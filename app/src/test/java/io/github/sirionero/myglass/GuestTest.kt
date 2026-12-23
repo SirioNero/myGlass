@@ -70,12 +70,10 @@ class GuestTest {
     @Test
     fun `it is resized only the ways it says, and within what it says`() {
         val fixed = Wants(110f, 40f)
-        assertFalse(fixed.resizable)
         assertEquals(2..2, fixed.widths(2, grid))
         assertEquals(1..1, fixed.heights(1, grid))
 
         val wide = Wants(110f, 40f, resize = 1)
-        assertTrue(wide.resizable)
         assertEquals("down to what it starts with, up to the page", 2..COLS, wide.widths(2, grid))
         assertEquals(1..1, wide.heights(1, grid))
 
@@ -101,6 +99,15 @@ class GuestTest {
         val large = Wants(250f, 220f, resize = 3)
         assertEquals(1..COLS, large.widths(1, grid))
         assertEquals(1..ROWS, large.heights(1, grid))
+    }
+
+    @Test
+    fun `resizing is offered only where there is another size to give`() {
+        assertFalse("it says nothing of it", Wants(110f, 40f).resizable(Cells(2, 1), grid))
+        assertTrue(Wants(110f, 40f, resize = 1).resizable(Cells(2, 1), grid))
+        val small = Wants(110f, 40f, resize = 3, maxResizeW = 120f, maxResizeH = 50f)
+        assertFalse("what it allows makes no other cell here", small.resizable(Cells(2, 1), grid))
+        assertTrue("saved larger, it can come back", small.resizable(Cells(4, 1), grid))
     }
 
     @Test

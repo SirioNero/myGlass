@@ -64,7 +64,8 @@ data class Wants(
         return minOf(now, least(first, grid.down(minResizeH), minResizeH))..maxOf(now, most(first, grid.down(maxResizeH), maxResizeH, grid.rows))
     }
 
-    val resizable: Boolean get() = resize and 3 != 0
+    /** Whether there is another size to give it than the one it has [now]: what it allows may make no other cell here. */
+    fun resizable(now: Cells, grid: CellGrid): Boolean = widths(now.w, grid).run { first < last } || heights(now.h, grid).run { first < last }
 
     // A limit above the size it starts with, or below it, is not a limit: so Android describes them.
     private fun least(first: Int, limit: Int, said: Float) = if (said > 0f) minOf(first, limit) else first

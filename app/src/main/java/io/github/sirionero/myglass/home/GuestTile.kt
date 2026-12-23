@@ -60,6 +60,7 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.myGlass
@@ -105,10 +106,10 @@ fun GuestTile(
         object : TileTouch by all {
             // A tap on the widget itself never comes here: it is the widget's.
             override fun tap(at: Offset) {
-                val grid = state.grid
+                val grid = state.grid ?: return
                 when {
-                    info == null -> if (lost && grid != null) context.activity()?.let { guests.putBack(it, tile, grid) }
-                    state.editing && guests.wants(info).resizable -> state.sizing = tile.id
+                    info == null -> if (lost) context.activity()?.let { guests.putBack(it, tile, grid) }
+                    state.editing && guests.wants(info).resizable(Cells(tile.w, tile.h), grid) -> state.sizing = tile.id
                 }
             }
         },

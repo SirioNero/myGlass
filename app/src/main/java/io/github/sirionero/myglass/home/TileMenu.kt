@@ -38,6 +38,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
@@ -67,8 +68,11 @@ fun TileMenu(menu: Menu, state: HomeState, screen: Size) {
         val held = menu.tile
         val guest = held?.guest
         val info = guest?.let { app.guests.live[it.id] }
+        val grid = state.grid
         if (held != null && guest != null && info != null) {
-            if (app.guests.wants(info).resizable) add(Choice(stringResource(R.string.resize), Glyph.Widget) { state.sizing = held.id })
+            if (grid != null && app.guests.wants(info).resizable(Cells(held.w, held.h), grid)) {
+                add(Choice(stringResource(R.string.resize), Glyph.Widget) { state.sizing = held.id })
+            }
             if (app.guests.hasSettings(guest.id)) {
                 add(Choice(stringResource(R.string.widget_settings), Glyph.Edit) { context.activity()?.let { app.guests.openSettings(it, guest.id) } })
             }
