@@ -55,7 +55,7 @@ higher starts the curve earlier.
 | `dark` | Dark | The same bands at night, one of them orange |
 | `monokai` | Monokai | The colours of the editor theme; glass icons, each in one of them |
 | `amber` | Amber | All black, for screens whose black pixels are off, and one colour lit: black panes with a lit outline, icons drawn in the accent |
-| `dune` | Dune | Ridges of sand; warm glass with the deepest relief |
+| `dune` | Dune | Ridges of sand under a pale sky; warm glass with the deepest relief |
 | `lagoon` | Lagoon | The sea at night, one crest lit; glass that bends like water, icons in the colours of the sea |
 | `paper` | Paper | White sheets and one red dot; matte, nearly flat panes, icons drawn in ink |
 | `sunrise` | Sunrise | The sun behind pastel hills; the clearest glass |
