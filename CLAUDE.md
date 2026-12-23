@@ -35,9 +35,29 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   è in viaggio (`Chase.kt`). `GlassCount` conta pannelli disegnati e shader compilati, solo nel debug (li scrive
   nel log quando myGlass lascia lo schermo).
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
-  Android i tre colori `system` del tema; Android ci costruisce i colori di impostazioni rapide,
-  Impostazioni e app con colori dinamici. Android prende i colori nuovi quando lo schermo si spegne (verificato
-  nell'emulatore, Android 15): lo sfondo invece cambia subito.
+  Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
+  colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
+  no il primo `system` del tema (`systemColours` in `theme/SystemColours.kt`, pura, con test): i grigi Android li
+  scarta. Solo il primo è detto com'è: gli altri, che sono solo altre scelte in "Sfondo e stile", con l'ultimo bit
+  del blu cambiato, che nessuno vede. Il servizio dei temi di GrapheneOS da dicembre 2026 tiene il colore che ha
+  finché è ancora, bit per bit, tra quelli che riceve (letto nel sorgente, non visto su un telefono), e nessuna app
+  sa quale ha: così un colore che è stato primo non è mai tra gli altri, senza dover ricordare niente.
+  Quando la tavolozza cambia Android rifà `MainActivity` (`wm_relaunch_resume_activity … 80000000` nel
+  log dell'emulatore) e Aspetto si chiude: per questo i colori si dicono ad Android quando l'utente lascia Aspetto,
+  non a ogni prova (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un file, è ancora
+  Aspetto: `Phone.asked`). Android 15 li prende subito solo per uno sfondo appena impostato, poi quando lo schermo
+  si spegne (visto nell'emulatore); lo sfondo invece cambia subito.
+- La scheda "Su tutto il telefono" di Aspetto legge lo stato dal telefono (`system/Phone.kt`, regole pure in
+  `system/Reach.kt`) e non dice mai quello che non ha letto: dov'è lo sfondo; se i colori sono arrivati, stimato
+  dalla tinta di `system_accent1_500`; da dove Android prende i colori, da `theme_customization_overlay_packages`
+  di `Settings.Secure`, che un'app può leggere (visto con Android 15: senza, quelle righe non ci sono).
+  `dumpsys wallpaper` di Android 15 dice di chi è lo sfondo e dove, non i suoi colori: quelli si leggono nel log e
+  nel dump di System UI (`ThemeOverlayController`), come fa `system-colours`, l'ultimo controllo della Preview della
+  release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
+  nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
+- La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
+  dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 350 a 489 dp), e la riga si apre sulla
+  scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, i 16 dp di `ui/Page.kt`).
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Android può tenere aperte due `MainActivity`: quella del tasto Home (task `home`) e quella dell'icona (task
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
