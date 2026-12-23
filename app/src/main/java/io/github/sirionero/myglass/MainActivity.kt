@@ -49,6 +49,7 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.LicensesScreen
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
@@ -77,7 +78,7 @@ class MainActivity : ComponentActivity() {
         preview(intent)
         // Only with widgets of other apps on the Home: Android is asked whether it still has them.
         if (myGlass.store.settings.value.home.tiles.any { it.guest != null }) myGlass.guests.check()
-        setContent { Root(home) { light -> bars(light) } }
+        setContent { AtFullRate({ home.stirs }) { Root(home) { light -> bars(light) } } }
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */

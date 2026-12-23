@@ -211,6 +211,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     PagesTick(pager)
 
     BackHandler(enabled = true) {
+        state.stirs++
         when {
             sizing != null -> state.sizing = null
             state.menu != null -> state.menu = null

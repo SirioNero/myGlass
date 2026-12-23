@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.home
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -53,6 +54,9 @@ class HomeState {
     /** Counts the presses of the Home button, which bring everything back to the first page. */
     var homePresses by mutableStateOf(0)
 
+    /** Counts what sets the Home in motion without a finger on it: the Home button, and going back. */
+    var stirs by mutableIntStateOf(0)
+
     /** The tile of the widget of another app whose size is being changed. */
     var sizing by mutableStateOf<String?>(null)
 
@@ -73,5 +77,6 @@ class HomeState {
         screen = null
         sizing = null
         homePresses++
+        stirs++
     }
 }
