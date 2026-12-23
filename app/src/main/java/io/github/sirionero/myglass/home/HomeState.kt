@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.widget.WidgetSpec
 
 /** What covers the Home. */
@@ -44,6 +45,15 @@ class HomeState {
     /** Counts the presses of the Home button, which bring everything back to the first page. */
     var homePresses by mutableStateOf(0)
 
+    /** The tile of the widget of another app whose size is being changed. */
+    var sizing by mutableStateOf<String?>(null)
+
+    /** The cells of this screen, in dp, once the Home has measured them. */
+    var grid: CellGrid? = null
+
+    /** The time of the touch that came down on something that scrolls by itself, in the widget of another app. */
+    var guestScroll = -1L
+
     /** What covers the Home now. With nothing opened, the themes of the first time until they are closed. */
     fun over(settings: Settings): Screen? = screen ?: Screen.Look.takeIf { settings.welcome }
 
@@ -52,6 +62,7 @@ class HomeState {
         menu = null
         carried = null
         screen = null
+        sizing = null
         homePresses++
     }
 }

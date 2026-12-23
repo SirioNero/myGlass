@@ -53,7 +53,8 @@ class Choice(val text: String, val glyph: Glyph?, val run: () -> Unit)
 
 @Composable
 fun TileMenu(menu: Menu, state: HomeState, screen: Size) {
-    val app = LocalContext.current.myGlass
+    val context = LocalContext.current
+    val app = context.myGlass
     val entry = menu.app
     val spec = menu.tile?.widget
     val shortcuts by produceState<List<ShortcutInfo>>(emptyList(), entry) {
@@ -62,6 +63,16 @@ fun TileMenu(menu: Menu, state: HomeState, screen: Size) {
     val choices = buildList {
         for (one in shortcuts) add(Choice((one.shortLabel ?: one.id).toString(), null) { app.apps.start(one) })
         if (spec != null) add(Choice(stringResource(R.string.edit_widget), Glyph.Edit) { state.screen = Screen.Editor(spec, menu.tile.id) })
+        // A widget of another app: what it lets the Home do with it.
+        val held = menu.tile
+        val guest = held?.guest
+        val info = guest?.let { app.guests.live[it.id] }
+        if (held != null && guest != null && info != null) {
+            if (app.guests.wants(info).resizable) add(Choice(stringResource(R.string.resize), Glyph.Widget) { state.sizing = held.id })
+            if (app.guests.hasSettings(guest.id)) {
+                add(Choice(stringResource(R.string.widget_settings), Glyph.Edit) { context.activity()?.let { app.guests.openSettings(it, guest.id) } })
+            }
+        }
         add(Choice(stringResource(R.string.edit_home), Glyph.Home) { state.editing = true })
         val tile = menu.tile
         if (tile != null) {

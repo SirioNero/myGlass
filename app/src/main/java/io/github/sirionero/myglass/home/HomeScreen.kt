@@ -16,7 +16,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,6 +35,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -82,6 +82,7 @@ import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
@@ -129,6 +130,10 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val cellH = (searchTop - 6.dp - gridTop) / ROWS
     val iconSize = minOf(cellW * 0.68f, cellH * 0.66f, 66.dp)
     val grid = with(density) { Grid(margin.toPx(), gridTop.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx()) }
+    val cells = remember(cellW, cellH) { CellGrid(cellW.value, cellH.value, WIDGET_ROOM.value, COLS, ROWS) }
+    SideEffect { state.grid = cells }
+    val sizing = state.sizing?.let { id -> home.tiles.firstOrNull { it.id == id && it.guest != null } }
+    val guests = remember(home) { home.tiles.any { it.guest != null } }
 
     val pager = rememberPagerState { home.pages + if (state.editing) 1 else 0 }
     val library = remember { Animatable(0f) }
@@ -179,6 +184,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
 
     BackHandler(enabled = true) {
         when {
+            sizing != null -> state.sizing = null
             state.menu != null -> state.menu = null
             state.over(settings) != null -> {
                 state.screen = null
@@ -278,7 +284,9 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             .pointerInput(Unit) {
                 val far = 360.dp.toPx()
                 var way = 0f
-                detectVerticalDragGestures(
+                verticalDrags(
+                    // A list in the widget of another app scrolls by itself.
+                    skip = { it.uptimeMillis == state.guestScroll },
                     onDragStart = {
                         way = 0f
                         pulling = true
@@ -321,6 +329,19 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             Box(Modifier.fillMaxSize()) {
                 for (tile in home.tiles) {
                     if (tile.page != page) continue
+                    if (tile.guest != null) {
+                        key(tile.id) {
+                            GuestTile(
+                                tile,
+                                Modifier.offset(margin + cellW * tile.col, gridTop + cellH * tile.row).size(cellW * tile.w, cellH * tile.h),
+                                DpSize(cellW * tile.w, cellH * tile.h),
+                                state,
+                                hidden = state.carried?.tile?.id == tile.id,
+                                remove = { store.changeHome { it.remove(tile.id) } },
+                            ) { bounds -> touch(tile, bounds, false) }
+                        }
+                        continue
+                    }
                     val entry = byKey[tile.app]
                     if (tile.app != null && entry == null) continue
                     key(tile.id) {
@@ -404,6 +425,8 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     }
 
     state.menu?.let { menu -> TileMenu(menu, state, Size(with(density) { width.toPx() }, with(density) { height.toPx() })) }
+    if (sizing != null) GuestSize(sizing, cells, resize = { w, h -> store.changeHome { it.resized(sizing.id, w, h) } }) { state.sizing = null }
+    if (guests) GuestsOnScreen()
 
     if (library.value > 0f) {
         Library(
@@ -511,6 +534,7 @@ private fun TileLook(tile: Tile, entry: AppEntry?, size: DpSize, iconSize: Dp, n
     val spec = tile.widget
     when {
         spec != null -> WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM))
+        tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null -> Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
             AppWithName(entry, iconSize, names, Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp))
         }
