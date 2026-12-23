@@ -72,6 +72,60 @@ adb logcat -c
 
 show --es theme light; shot first-run 6
 adb shell input keyevent KEYCODE_HOME; sleep 2
+
+# Aspetto below its themes, and the Home as it is made there, in a light theme, in a dark one and in one with a colour of
+# its own. What was chosen is written by hand, laid over what is saved: the app is held still meanwhile, or it would
+# write its own over it, and starts again. ONLY=look stops here.
+chosen() {
+  local saved file=/data/user/0/$app/files/settings.json
+  saved=$(adb shell cat $file)
+  saved=$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1]) | json.loads(sys.argv[2])))' "$saved" "$1")
+  [ -n "$saved" ] && adb shell "pid=\$(pidof $app); kill -STOP \$pid; cat > $file; kill -9 \$pid" <<< "$saved"
+  sleep 2
+}
+# Scrolls the page down to a text, away from the edge, and touches it.
+reach() {
+  local try
+  for try in 1 2 3 4 5; do ui tap "$1" && return; swipe 540 1700 540 1000 1500; sleep 1; done
+}
+looks() {
+  local theme
+  python3 .github/photo.py > photo.png
+  adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
+  adb shell "run-as $app sh -c 'cd files/photos; cp one.png two.png'"
+  # Not from the standard input, which adb would read.
+  while read -r -u 3 theme what; do
+    chosen "$what"
+    show --es theme $theme; shot laid-home-$theme 4
+    show --es theme $theme --es screen look; sleep 2
+    swipe 540 1900 540 500 1500; shot look-more-$theme 2
+    reach Regola; shot laid-$theme 4
+    ui tap Fine; sleep 2
+    swipe 540 1900 540 500 1500; shot look-end-$theme 2
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done 3<<'CHOSEN'
+paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"x": 0.7, "zoom": 1.2, "blur": 0.35, "dark": 0.55}}, "iconShape": "circle"}
+dark {"photos": {}, "lays": {"dark": {"x": 0.3, "y": 0.35, "zoom": 1.8}}, "iconShape": "drop"}
+amber {"photos": {"amber": "two.png"}, "lays": {"two.png": {"x": 0.28, "blur": 0.7}}, "iconShape": "hexagon"}
+CHOSEN
+  # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
+  # card of the glass says so, and is told by that from the icons of glass, which have its name.
+  chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
+  show --es theme paper --es screen look; sleep 2
+  reach "A modo tuo"; shot look-glass 3
+  reach "Tutto in un file"; shot look-copy 3
+  reach "Scambia temi"; shot look-exchange 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  show --es theme light; shot shape-light 3
+  chosen '{"iconShape": "squircle", "tunings": {}}'
+}
+if [ "$ONLY" = look ]; then
+  looks
+  adb logcat -d -b crash > $out/crash.txt
+  adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | tail -300 > $out/log.txt
+  adb shell pidof $app > $out/alive.txt
+  exit 0
+fi
 for theme in light dark monokai; do
   show --es theme $theme
   shot home-$theme 4
@@ -126,10 +180,7 @@ for theme in light dark monokai; do
   show --es theme $theme --es screen look; shot look-$theme 3
   adb shell input keyevent KEYCODE_HOME; sleep 0.6
 done
-show --es theme dark --es screen look; sleep 2
-swipe 540 1900 540 500 1500; shot look-more 2
-swipe 540 1900 540 500 1500; shot look-end 2
-adb shell input keyevent KEYCODE_HOME; sleep 1
+looks
 
 show --es theme light --es screen gallery; shot gallery 3
 swipe 540 1900 540 600 1500; shot gallery-more 2

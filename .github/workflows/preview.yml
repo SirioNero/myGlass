@@ -64,8 +64,8 @@ jobs:
             groups=$(python3 .github/preview-release.py groups "$ONLY")
           else
             case "$ONLY" in
-              ""|library|themes) groups='["screens"]' ;;
-              *) echo "::error title=only::The debug pictures have library and themes, not $ONLY. The groups of checks want variant: release."; exit 1 ;;
+              ""|library|look|themes) groups='["screens"]' ;;
+              *) echo "::error title=only::The debug pictures have library, look and themes, not $ONLY. The groups of checks want variant: release."; exit 1 ;;
             esac
           fi
           echo "groups=$groups" | tee -a "$GITHUB_OUTPUT"
