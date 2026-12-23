@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.setValue
 import io.github.sirionero.myglass.SettingsStore
 import io.github.sirionero.myglass.apps.plainText
+import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.home.Tile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +54,9 @@ class Offer(val info: AppWidgetProviderInfo, val key: String, val label: String,
     val group: String get() = "${info.provider.packageName}#${key.substringAfterLast('#')}"
 }
 
+/** What there is behind a widget on the Home: its [pane], if it has one, and whether it would be [lost] without. */
+class Behind(val lost: Boolean, val pane: Pane?)
+
 /** A widget on its way to the Home: Android may ask the user about it first, and then the widget itself. */
 private class Adding(val id: Int, val key: String, val cells: Cells, val tile: String?, val done: (String?) -> Unit)
 
@@ -75,6 +79,12 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
     /** Goes up when the apps that offer widgets change. */
     var offered by mutableIntStateOf(0)
         private set
+
+    /** What the widgets on the Home look like, by id, as far as it can be told: each is looked at now and then. */
+    val tones = mutableStateMapOf<Int, Tone?>()
+
+    /** What the Home has behind them, by id: it says so here, for the menu of a tile and for its picture under a finger. */
+    val behind = HashMap<Int, Behind>()
 
     private val views = HashMap<Int, GuestView>()
     private val waiting = HashSet<Int>()
@@ -169,6 +179,8 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
         views.remove(id)?.let(::park)
         live.remove(id)
         sizes.remove(id)
+        tones.remove(id)
+        behind.remove(id)
     }
 
     private fun giveBack(id: Int) {
@@ -228,6 +240,7 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
             views[id] = view
         }
         view.scrolls = scrolls
+        view.seen = { tones[id] = it }
         if (view.parent !== box) {
             (view.parent as? ViewGroup)?.removeView(view)
             box.removeAllViews()
@@ -249,6 +262,7 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
     private fun park(view: GuestView) {
         (view.parent as? ViewGroup)?.removeView(view)
         view.scrolls = null
+        view.seen = null
         view.owner = null
         (view.context as? MutableContextWrapper)?.baseContext = context
     }

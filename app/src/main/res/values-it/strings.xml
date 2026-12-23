@@ -17,6 +17,8 @@
     <string name="add">Aggiungi</string>
     <string name="edit_widget">Modifica widget</string>
     <string name="resize">Ridimensiona</string>
+    <string name="add_glass">Metti un vetro dietro</string>
+    <string name="remove_glass">Togli il vetro</string>
     <string name="widget_settings">Impostazioni del widget</string>
     <string name="edit_home">Modifica Home</string>
     <string name="remove_home">Rimuovi dalla Home</string>
