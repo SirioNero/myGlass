@@ -83,7 +83,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 
 ## Prossimi passi
 
-Cartelle, numeretti delle notifiche, altri temi; i widget che un'app chiede di mettere sulla Home da sé
+Cartelle, numeretti delle notifiche; i widget che un'app chiede di mettere sulla Home da sé
 (`LauncherApps.PinItemRequest`).
 
 Difetti noti:
@@ -165,5 +165,11 @@ Difetti noti:
 - Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento.
 - In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione); il coordinatore si avvia con
   `claude --agent coordinatore`.
-- Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`) li ridisegna da `bands.sksl`.
+- Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`) li ridisegna tutti, da `bands.sksl`
+  (Chiaro, Scuro, Monokai) e da `sheets.sksl` (Ambra, Duna, Laguna, Carta, Alba, Velluto): quelli che ci sono già
+  escono identici byte per byte. Un tema nuovo: `docs/THEMES.md`; `BuiltInThemesTest` controlla ogni file di
+  `assets/themes`, e la Preview fotografa da sola Home, elenco delle app e Aspetto di ogni tema dopo i primi tre
+  (`only: themes` fa solo quelle foto), poi quello che dà al telefono: blocco schermo, impostazioni rapide,
+  Impostazioni. Android del primo colore `system` tiene solo la tonalità e la schiarisce: arancione, rosso e rosa
+  lì si somigliano, e si vede solo in quelle foto (`system-quick-<id>.png`).
 - Caratteri: Inter (OFL, `licenses/Inter-OFL.txt`), ridotti a latino, greco e cirillico con `pyftsubset`.

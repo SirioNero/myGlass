@@ -1,0 +1,97 @@
+// Sheets laid one over the other, seen from above. A sheet is what lies under a line, straight or wavy and
+// tilted as one likes, or a disc, or all the picture but a round hole. Each has a lit rim on its edge and throws
+// a soft shadow on what is under it.
+//
+// Places are measured from the middle of the picture, in heights of it: y goes from -0.5 at the top to 0.5 at
+// the bottom, and x half as far as the picture is wide (for 1440 by 3200, from -0.225 to 0.225).
+uniform float2 size;
+uniform float shadow;      // depth of the shadow under each edge
+uniform float rim;         // strength of the lit edge
+uniform float lift;        // how much of the light a sheet takes along its edge
+uniform float reach;       // how far into the sheet that light goes
+uniform float around;      // 0 = only the edges that face the light are lit, 1 = all of them
+uniform float grain;       // dither, so that slow gradients do not band
+uniform float3 shade;      // what the shadow keeps of each channel: a cool shadow is not a grey one
+uniform float3 glow;       // the colour of the light
+uniform float2 light;      // where the light comes from: a unit vector, (0, -1) is the top
+uniform float4 ground[3];  // the colours under the sheets at the top, in between and at the bottom; a = where the middle one is
+const int N = 12;
+uniform float4 colour[12]; // rgb; a = 0 for a sheet that is not there
+uniform float4 shape[12];  // a line: a point on it (x, y), its tilt in radians, 0. A disc: its centre (x, y), its radius, 1;
+                           // with a radius below zero it is a hole of that size in a sheet that covers all the rest
+uniform float4 curve[12];  // of a line: height of the waves, how many across the picture, where they start, how pointed
+uniform float4 more[12];   // times the shadow, the rim and the lift of the picture; and a halo of light around the edge
+
+float hash(float2 p) {
+    p = fract(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+// A sine, or with pointed crests and round troughs, as waves on water have.
+float swell(float t, float pointed) {
+    return mix(cos(t), 1.0 - 2.0 * abs(sin(t * 0.5)), pointed);
+}
+
+// Height of a line above its straight course, with a longer swell under the waves so that no two are alike.
+float course(float x, float4 c) {
+    float t = x * 6.2831853 * c.y * size.y / size.x + c.z;
+    return c.x * (swell(t, c.w) + 0.35 * cos(t * 0.43 + c.z * 1.7 + 1.1));
+}
+
+// x = how far inside the sheet (negative outside), yz = the way out of it at the nearest edge.
+float3 sheet(float4 s, float4 c, float2 uv) {
+    float2 v = uv - s.xy;
+    if (s.w > 0.5) {
+        float far = max(length(v), 0.00001);
+        // A radius below zero is a round hole of that size, in a sheet that covers all the rest.
+        return s.z > 0.0 ? float3(s.z - far, v / far) : float3(far + s.z, -v / far);
+    }
+    float ca = cos(s.z);
+    float sa = sin(s.z);
+    float2 q = float2(v.x * ca + v.y * sa, -v.x * sa + v.y * ca);
+    // Slope of the line, to measure the distance from it and not the height under it.
+    float e = 0.0015;
+    float slope = -(course(q.x + e, c) - course(q.x - e, c)) / (2.0 * e);
+    float steep = sqrt(1.0 + slope * slope);
+    float2 n = float2(slope, -1.0) / steep;
+    return float3((q.y + course(q.x, c)) / steep, n.x * ca - n.y * sa, n.x * sa + n.y * ca);
+}
+
+half4 main(float2 p) {
+    float2 uv = (p - size * 0.5) / size.y;
+    float px = 1.0 / size.y;
+
+    // Through the three colours without a step: the middle one pulls the other two towards itself.
+    float t = pow(clamp(uv.y + 0.5, 0.0, 1.0), log(0.5) / log(clamp(ground[1].a, 0.05, 0.95)));
+    float3 col = mix(mix(ground[0].rgb, ground[1].rgb, t), mix(ground[1].rgb, ground[2].rgb, t), t);
+
+    for (int i = 0; i < N; i++) {
+        if (colour[i].a > 0.0) {
+            float3 here = sheet(shape[i], curve[i], uv);
+            float d = here.x;
+            // The edges that face the light take it; the others keep a little.
+            float facing = clamp(dot(here.yz, light) * 0.5 + 0.5, 0.0, 1.0);
+            float lit = mix(0.06 + 0.94 * facing * facing * facing, 1.0, around);
+
+            // The shadow falls away from the light, so it is the sheet seen from a little towards it.
+            float under = max(-sheet(shape[i], curve[i], uv + light * 0.008).x, 0.0);
+            float s = exp(-under / 0.050) * 0.65 + exp(-under / 0.012) * 0.35;
+            col *= mix(float3(1.0), shade, clamp(shadow * more[i].x * s, 0.0, 1.0));
+            // A bright edge spills its light on what is around it.
+            col = mix(col, glow, clamp(more[i].w * lit * exp(-max(-d, 0.0) / 0.030), 0.0, 1.0));
+
+            float3 c = colour[i].rgb;
+            // The sheet falls away from its edge, so it takes the light there and settles further in.
+            float fall = exp(-max(d, 0.0) / max(reach, 0.001));
+            c = mix(c, glow, clamp(lift * more[i].z * fall * (0.45 + 0.55 * lit), 0.0, 1.0));
+            float line = exp(-abs(d - 1.2 * px) / (1.5 * px)) + 0.30 * exp(-max(d, 0.0) / 0.006);
+            c = mix(c, mix(c, glow, 0.85), clamp(line * rim * more[i].y * lit, 0.0, 1.0));
+            col = mix(col, c, smoothstep(-0.7 * px, 0.7 * px, d));
+        }
+    }
+    // Where the picture is black it stays black: those pixels are off on an OLED screen.
+    float bright = max(col.r, max(col.g, col.b));
+    col += (hash(p) + hash(p + 17.0) - 1.0) * grain * smoothstep(0.0, 0.02, bright);
+    return half4(half3(clamp(col, 0.0, 1.0)), 1.0);
+}

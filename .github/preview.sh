@@ -45,6 +45,37 @@ for theme in light dark monokai; do
   shot home-$theme 4
 done
 
+# The themes after the first three: the Home, the list of apps and Look of each, and no more, so that one added
+# tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
+others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
+for theme in $others; do
+  show --es theme $theme; shot home-$theme 4
+  swipe 540 1500 540 500 1500; shot library-$theme 2.5
+  # The emulator has lost a swipe now and then: said in the log, and tried once more.
+  if cmp -s $out/home-$theme.png $out/library-$theme.png; then
+    echo "library-$theme: the list of apps did not open, swiping again"
+    swipe 540 1500 540 500 1500; shot library-$theme 2.5
+  fi
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  show --es theme $theme --es screen look; shot look-$theme 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+done
+# Their cards in Look are to the right of the first three: the row, a screen at a time, with the first of them
+# chosen; then the last one is chosen with a finger, by its name, as a person would.
+row=($others)
+if [ ${#row[@]} -gt 0 ]; then
+  show --es theme ${row[0]} --es screen look; sleep 3
+  for part in $(seq 2 $(( (${#row[@]} + 1) / 2 + 1 ))); do swipe 1000 650 80 650 1500; shot look-row-$part 2; done
+  ui tap "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["name"]["it"])' app/src/main/assets/themes/${row[-1]}.json)"
+  shot look-row-chosen 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+fi
+if [ "$ONLY" = themes ]; then
+  adb logcat -d -b crash > $out/crash.txt
+  adb shell pidof $app > $out/alive.txt
+  exit 0
+fi
+
 show --es theme dark
 swipe 540 1500 540 500 1500; shot library 2.5
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
@@ -106,6 +137,20 @@ for theme in light dark monokai; do
   adb shell cmd uimode night $([ $theme = light ] && echo no || echo yes) > /dev/null
   show --es theme $theme; shot home-again-$theme 5
   # Android takes the new colours when the screen goes off.
+  adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
+  adb shell wm dismiss-keyguard; sleep 3
+  adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
+  adb shell cmd statusbar collapse; sleep 1
+  adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
+  adb shell am force-stop com.android.settings
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+done
+# What each of the other themes gives the phone: its wallpaper on the lock screen, its colours in the quick settings
+# and in Settings. Android paints only the hue of the first colour, and pale: two themes can look alike here that
+# don't on the Home.
+for theme in $others; do
+  adb shell cmd uimode night $(grep -q '"dark": *true' app/src/main/assets/themes/$theme.json && echo yes || echo no) > /dev/null
+  show --es theme $theme; sleep 5
   adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
   adb shell wm dismiss-keyguard; sleep 3
   adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
