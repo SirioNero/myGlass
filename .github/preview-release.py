@@ -186,15 +186,24 @@ def apart(some, others):
 
 
 def picture(name):
-    """Taken when two in a row are the same: without a graphics card the emulator draws about a frame a second."""
-    last = None
-    for _ in range(12):
-        now = adb("exec-out", "screencap", "-p", binary=True)
-        if now == last:
-            break
-        last = now
-        time.sleep(0.8)
-    (OUT / f"{name}.png").write_bytes(last or b"")
+    """Taken when two in a row are the same: without a graphics card the emulator draws about a frame a second. And
+    again, if in the end there was Android's window about an app that hangs."""
+    global seen
+    for _ in range(3):
+        last = None
+        for _ in range(12):
+            now = adb("exec-out", "screencap", "-p", binary=True)
+            if now == last:
+                break
+            last = now
+            time.sleep(0.8)
+        (OUT / f"{name}.png").write_bytes(last or b"")
+        seen = list(ui.nodes())
+        try:
+            if not close_window():
+                break
+        except Wrong:
+            break  # It is myGlass: health() says so, and why.
 
 
 # The app.
@@ -639,8 +648,15 @@ def health():
 def keep_log(name, more=""):
     """What Android wrote about myGlass since it started, and the lines with [more]. Chosen on the phone: all of it
     would take minutes to come here."""
-    wanted = rf"{re.escape(APP)}| [EF] AndroidRuntime| myGlass *:|RuntimeShader{more}"
-    (OUT / name).write_text(adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{wanted}' | grep -v AppsFilter"))
+    # The last line is ours: sometimes logcat stops long before it, and then it is asked again.
+    end = f"{name} ends here, {time.monotonic():.0f}"
+    wanted = rf"{re.escape(APP)}| [EF] AndroidRuntime| myGlass *:|RuntimeShader| am_anr *:|{end}{more}"
+    adb("shell", f"log -t preview '{end}'")
+    for _ in range(4):
+        log = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{wanted}' | grep -v AppsFilter")
+        if end in log:
+            break
+    (OUT / name).write_text(log)
 
 
 def keep_logs():
