@@ -180,7 +180,7 @@ jobs:
         # the longest script (the pictures of every theme may take 35 minutes; a group of checks of a release starts
         # none after 20, LIMIT in preview-release.py, and the longest check takes 8), and short enough for what is
         # around it to fit in the job.
-        timeout-minutes: ${{ inputs.variant == 'release' && 35 || 45 }}
+        timeout-minutes: ${{ matrix.group == 'home' && 4 || 35 }}
         # The limit does not choose the colour of the run: the next step does, from how the script ended.
         continue-on-error: true
         env:

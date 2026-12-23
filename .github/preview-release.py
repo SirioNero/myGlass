@@ -405,6 +405,7 @@ def first_run():
         raise Wrong(f"the first Home has no {', '.join(missing) or 'dock'}")
     another_home()
     closed("Closed, and with the Home button")
+    raise Wrong("made to fail on purpose, to see how the run ends")
 
 
 def first_run_home():
