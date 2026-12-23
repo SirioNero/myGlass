@@ -29,6 +29,7 @@ OUT = Path("previews")
 # and what comes before and after them six.
 LIMIT = 8.5 * 60
 
+THEMES = "Aspetto", "Chiudi", "Chiaro", "Scuro", "Monokai"
 DIAL = "Orologio con lancette"
 FILE = "prova.json"
 # A theme somebody sent, with another wallpaper than the one it takes the place of.
@@ -233,6 +234,35 @@ def saves(do, done, what):
     raise Wrong(f"{what} is not in settings.json")
 
 
+def first_time():
+    """The APK on a phone that never had it, in Italian, and as the Home."""
+    global pid
+    pid = ""
+    install()
+    adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales it-IT")
+    adb("shell", f"cmd role add-role-holder android.app.role.HOME {APP} 0")
+
+
+def launch():
+    """What the icon of myGlass does in another launcher, or the button that opens it once installed."""
+    global pid, seen
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER",
+        "-f", "0x10200000", "-n", f"{APP}/{APP}.MainActivity")
+    pid, seen = pid or running(), None
+
+
+def homes():
+    """The MainActivity that Android has, from the top: {task: its type}. The type is home for the one that the Home
+    button opens, standard for the one of the icon."""
+    dump = adb("shell", "dumpsys", "activity", "activities")
+    types = dict(re.findall(r"Task\{\S+ #(\d+) type=(\w+)", dump))
+    return {task: types.get(task, "unknown") for task in re.findall(rf"ActivityRecord\{{\S+ u0 {re.escape(APP)}/\.MainActivity t(\d+)", dump)}
+
+
+def say_homes():
+    return "MainActivity: " + (", ".join(f"one in task {task} ({type})" for task, type in homes().items()) or "none")
+
+
 def install():
     """Over the one that is there, if there is one."""
     done = subprocess.run(["adb", "install", "-r", APK], capture_output=True, text=True, timeout=120)
@@ -284,18 +314,83 @@ def second_page(fault=Unseen):
 
 # The steps.
 
+def themes(when):
+    """Aspetto, that the first time is there by itself."""
+    if not wait(*THEMES, within=60):
+        raise Wrong(f"{when}, Aspetto is not there with the three themes. {say_homes()}. On the screen: {words()}")
+
+
+def another_home():
+    """The Home button, that opens another MainActivity than the icon did."""
+    for _ in range(2):
+        touch("keyevent", "KEYCODE_HOME")
+        if until(lambda: "home" in homes().values()):
+            return
+    raise Unseen(f"the Home button did not open another MainActivity. {say_homes()}")
+
+
+def closed(when):
+    if not on_screen(lambda: find("Cerca") and not find("Chiudi"), 20):
+        raise Wrong(f"{when}, there is not the Home alone. {say_homes()}. On the screen: {words()}")
+
+
 def first_run():
-    global pid
-    adb("shell", "am", "start", "-W", "-n", f"{APP}/{APP}.MainActivity")
-    opened = wait("Aspetto", "Chiaro", "Scuro", "Monokai", within=60)
-    pid = running()
-    if not opened:
-        raise Wrong(f"Aspetto did not open with the three themes. On the screen: {words()}")
+    launch()
+    themes("At the first start")
     picture("first-run-look")
     go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
     missing = [name for name in ("Orologio grande", "Batteria", "Oggi") if not find(name)]
     if missing or not settings().get("home", {}).get("dock"):
         raise Wrong(f"the first Home has no {', '.join(missing) or 'dock'}")
+    another_home()
+    closed("Closed, and with the Home button")
+
+
+def first_run_home():
+    """Before Aspetto is closed: the Home button, which opens another MainActivity beside the one of the icon; larger
+    letters, for which Android makes them again; and the end of the process. Aspetto must be there each time, until it
+    is closed in one of them."""
+    global pid
+    adb("uninstall", APP)
+    first_time()
+    launch()
+    themes("At the first start")
+    icon = homes()
+    another_home()
+    themes("With the Home button")
+    picture("first-run-home-second")
+    both, first = homes(), settings().get("home")
+
+    made = lambda: adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
+    try:
+        for scale in ("1.15", "1.0"):
+            before = made()
+            adb("shell", "settings", "put", "system", "font_scale", scale)
+            if not until(lambda: made() > before, 20):
+                raise Unseen("Android did not make the Home again for larger letters")
+    finally:
+        adb("shell", "settings", "put", "system", "font_scale", "1.0")
+    themes("After Android made the Home again")
+
+    old, pid = running(), ""
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    themes("After the end of the process")
+    if pid == old:
+        raise Unseen("the process did not end")
+    picture("first-run-home-restart")
+
+    # The Home button again: it may only bring to the Home from the other one, and there it closes Aspetto.
+    home(fault=Wrong)
+    closed("With the Home button on Aspetto")
+    launch()
+    closed("Closed in the Home, and opened from the icon")
+    restart()
+    closed("Closed, and after the end of the process")
+    if settings().get("home") != first:
+        raise Wrong("the first Home was made again")
+    tasks = lambda some: ", ".join(f"{task} ({type})" for task, type in some.items())
+    return f"From the icon it was in task {tasks(icon)}, with the Home button in {tasks(both)}"
 
 
 def theme(name, id):
@@ -439,6 +534,7 @@ def thin_part():
 
 STEPS = [
     ("first-run", "a clean install opens Aspetto with the three themes, then the Home with its widgets", first_run),
+    ("first-run-home", "until it is closed Aspetto is in every Home that Android opens, and after that in none", first_run_home),
     ("theme-light", "Chiaro, saved and on the Home", theme("Chiaro", "light")),
     ("theme-dark", "Scuro, saved and on the Home", theme("Scuro", "dark")),
     # The last one is not the theme of a new install, so that losing the settings shows after a restart.
@@ -459,19 +555,15 @@ def prepare():
     time.sleep(3)
     adb("wait-for-device")
     for line in (
+        # Enough for all that happens here: what it says about the first start is needed at the end.
+        "logcat -G 16M",
         "settings put global window_animation_scale 0",
         "locksettings set-disabled true",
         "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural",
     ):
         adb("shell", line)
-    install()
-    for line in (
-        f"cmd locale set-app-locales {APP} --user 0 --locales it-IT",
-        f"cmd role add-role-holder android.app.role.HOME {APP} 0",
-        "input keyevent KEYCODE_WAKEUP",
-        "wm dismiss-keyguard",
-        "logcat -b all -c",
-    ):
+    first_time()
+    for line in ("input keyevent KEYCODE_WAKEUP", "wm dismiss-keyguard"):
         adb("shell", line)
     package = adb("shell", "dumpsys", "package", APP)
     if "DEBUGGABLE" in package:
@@ -507,11 +599,16 @@ def health():
     return why
 
 
+def keep_log(name, more=""):
+    """What Android wrote about myGlass since it started, and the lines with [more]. Chosen on the phone: all of it
+    would take minutes to come here."""
+    wanted = rf"{re.escape(APP)}| [EF] AndroidRuntime| myGlass *:|RuntimeShader{more}"
+    (OUT / name).write_text(adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{wanted}' | grep -v AppsFilter"))
+
+
 def keep_logs():
     (OUT / "crash.txt").touch()
-    wanted = re.compile(rf"{re.escape(APP)}|AndroidRuntime| myGlass *:|RuntimeShader")
-    log = [line for line in adb("logcat", "-d", "-b", "main,system,events,crash").splitlines() if wanted.search(line) and "AppsFilter" not in line]
-    (OUT / "log.txt").write_text("\n".join(log[-1500:]) + "\n")
+    keep_log("log.txt")
     (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
 
 
@@ -552,6 +649,9 @@ def main():
                 verdict, why = "FAIL", f"This script broke: {type(error).__name__}: {error}"
             if name != "install":
                 picture(name)
+            if name == "first-run":
+                # Every activity that starts, ends or is made again, and what Android makes them again for.
+                keep_log("log-first-run.txt", r"| wm_[a-z_]+ *:| am_(proc|anr|kill)[a-z_]* *:|config_changed|OverlayManager|ThemeOverlay")
             ended = health()
             if ended:
                 verdict, why = "FAIL", ended
