@@ -1,0 +1,4 @@
+ok        published-home: this version put over the published one opens on the same Home, with nothing of the first time. From v0.1.0 (versionCode=100, versionName=0.1.0) to versionCode=200, versionName=0.2.0; page 1 has its 13 things where they were and looks 2.5 apart; page 2 has its 7 things where they were and looks 0.0 apart
+ok        published-settings: all that the published version had saved is there with the same values once this one has written it again. day, follow, home, iconInk, icons, imported, names, night, ready, theme, tilt, tunings: as they were
+not seen  published-wallpaper: the wallpaper is still myGlass's, and the palette of the phone is built from the same colour. with the published version Android built the palette from ffa6e22e, and not from the accent chosen by hand, ffc3a6ff
+ok        published-new: the page of the widgets opens there, on those of the other apps
