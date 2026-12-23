@@ -143,9 +143,12 @@ class Tone(val cover: Float, val light: Float, val lines: Float) {
 private const val BARE = 0.4f
 private const val STILL_BARE = 0.65f
 
-/** White lines are lost on a wallpaper lighter than [LIGHT], and black ones on one darker than [DARK]. */
+/**
+ * White lines are lost on a wallpaper lighter than [LIGHT], as the names of the apps would be, and black ones on one
+ * darker than [DARK]: with no shadow of their own, as they mostly are, those are lost sooner.
+ */
 private const val LIGHT = 0.58f
-private const val DARK = 0.35f
+private const val DARK = 0.42f
 
 /** How much of the wallpaper a pane hides behind a widget that would be lost on it, in white and in black. */
 private const val UNDER_WHITE = 0.85f

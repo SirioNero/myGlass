@@ -303,12 +303,12 @@ class GuestTest {
             assertTrue("white on $light", whiteLines.lostOver(light, has = false))
             assertFalse("black on $light", blackLines.lostOver(light, has = false))
         }
-        for (dark in listOf(0f, 0.15f, 0.3f)) {
+        for (dark in listOf(0f, 0.15f, 0.4f)) {
             assertTrue("black on $dark", blackLines.lostOver(dark, has = false))
             assertFalse("white on $dark", whiteLines.lostOver(dark, has = false))
         }
         // In between both are read, as they are on any launcher.
-        for (between in listOf(0.4f, 0.5f)) {
+        for (between in listOf(0.45f, 0.55f)) {
             assertFalse("white on $between", whiteLines.lostOver(between, has = false))
             assertFalse("black on $between", blackLines.lostOver(between, has = false))
         }
