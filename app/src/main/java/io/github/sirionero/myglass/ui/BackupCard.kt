@@ -41,7 +41,7 @@ import java.util.Date
 
 /** Everything the user made and chose: out to one file, and back in from one, after asking. */
 @Composable
-fun BackupFold() = Fold(stringResource(R.string.backup)) {
+fun BackupFold() {
     val app = LocalContext.current.myGlass
     val theme = LocalTheme.current
     val scope = rememberCoroutineScope()
@@ -58,37 +58,39 @@ fun BackupFold() = Fold(stringResource(R.string.backup)) {
         }
     }
 
-    Say(stringResource(R.string.backup_detail), Type.Small, theme.soft)
-    val read = copy
-    if (read == null) {
-        Chips {
-            Chip(stringResource(R.string.export_all), false, glyph = Glyph.Share) {
-                said = null
-                runCatching { save.launch("myGlass-${LocalDate.now()}.zip") }
+    Fold(stringResource(R.string.backup), news = copy ?: said) {
+        Say(stringResource(R.string.backup_detail), Type.Small, theme.soft)
+        val read = copy
+        if (read == null) {
+            Chips {
+                Chip(stringResource(R.string.export_all), false, glyph = Glyph.Share) {
+                    said = null
+                    runCatching { save.launch("myGlass-${LocalDate.now()}.zip") }
+                }
+                Chip(stringResource(R.string.import_all), false, glyph = Glyph.Down) {
+                    said = null
+                    runCatching { open.launch(arrayOf(ZIP, "application/x-zip-compressed", "application/octet-stream")) }
+                }
             }
-            Chip(stringResource(R.string.import_all), false, glyph = Glyph.Down) {
-                said = null
-                runCatching { open.launch(arrayOf(ZIP, "application/x-zip-compressed", "application/octet-stream")) }
+        } else {
+            val made = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, LocalConfiguration.current.locales[0]).format(Date.from(read.made))
+            Line(stringResource(R.string.backup_of, made), stringResource(R.string.backup_replaces))
+            val installed by app.apps.all.collectAsState()
+            val missing = remember(read, installed) { installed?.let { now -> read.missing(now.map { it.key }.toSet()) } ?: 0 }
+            if (missing > 0) Say(stringResource(R.string.backup_missing, missing), Type.Small, theme.soft)
+            Chips {
+                Chip(stringResource(R.string.cancel), false) {
+                    copy = null
+                    scope.launch(Dispatchers.IO) { read.folder.deleteRecursively() }
+                }
+                Chip(stringResource(R.string.replace), true) {
+                    copy = null
+                    scope.launch { said = if (app.putBack(read)) R.string.backup_back else R.string.backup_unreadable }
+                }
             }
         }
-    } else {
-        val made = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, LocalConfiguration.current.locales[0]).format(Date.from(read.made))
-        Line(stringResource(R.string.backup_of, made), stringResource(R.string.backup_replaces))
-        val installed by app.apps.all.collectAsState()
-        val missing = remember(read, installed) { installed?.let { now -> read.missing(now.map { it.key }.toSet()) } ?: 0 }
-        if (missing > 0) Say(stringResource(R.string.backup_missing, missing), Type.Small, theme.soft)
-        Chips {
-            Chip(stringResource(R.string.cancel), false) {
-                copy = null
-                scope.launch(Dispatchers.IO) { read.folder.deleteRecursively() }
-            }
-            Chip(stringResource(R.string.replace), true) {
-                copy = null
-                scope.launch { said = if (app.putBack(read)) R.string.backup_back else R.string.backup_unreadable }
-            }
-        }
+        said?.let { Say(stringResource(it), Type.Small, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
     }
-    said?.let { Say(stringResource(it), Type.Small, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
 }
 
 private const val ZIP = "application/zip"
