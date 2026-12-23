@@ -8,11 +8,14 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 
-    <!-- The apps with an icon, and not every package on the phone. -->
+    <!-- The apps with an icon, and those that offer a widget for the Home: not every package on the phone. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
         </intent>
     </queries>
 

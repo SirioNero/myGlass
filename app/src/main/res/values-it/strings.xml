@@ -16,6 +16,8 @@
     <string name="set">Imposta</string>
     <string name="add">Aggiungi</string>
     <string name="edit_widget">Modifica widget</string>
+    <string name="resize">Ridimensiona</string>
+    <string name="widget_settings">Impostazioni del widget</string>
     <string name="edit_home">Modifica Home</string>
     <string name="remove_home">Rimuovi dalla Home</string>
     <string name="remove_dock">Rimuovi dal dock</string>
@@ -28,6 +30,14 @@
     <string name="paste">Incolla</string>
     <string name="open_file">Apri un file</string>
     <string name="not_a_widget">Questo non è un widget di myGlass</string>
+    <string name="widgets_ours">Di myGlass</string>
+    <string name="guest_apps">Dalle tue app</string>
+    <string name="guest_apps_detail">I widget delle app di questo telefono. La prima volta Android chiede se myGlass può mostrarli.</string>
+    <string name="search_widgets">Cerca widget</string>
+    <string name="no_widgets">Nessun widget con questo nome</string>
+    <string name="no_app_widgets">Nessuna app di questo telefono offre widget</string>
+    <string name="guest_put_back">Tocca per rimetterlo</string>
+    <string name="guest_broken">Questo widget non si può mostrare</string>
     <string name="part_text">Testo</string>
     <string name="part_ring">Anello</string>
     <string name="part_bar">Barra</string>

@@ -16,6 +16,8 @@
     <string name="set">Set</string>
     <string name="add">Add</string>
     <string name="edit_widget">Edit widget</string>
+    <string name="resize">Resize</string>
+    <string name="widget_settings">Widget settings</string>
     <string name="edit_home">Edit Home</string>
     <string name="remove_home">Remove from Home</string>
     <string name="remove_dock">Remove from the dock</string>
@@ -28,6 +30,14 @@
     <string name="paste">Paste</string>
     <string name="open_file">Open a file</string>
     <string name="not_a_widget">This is not a myGlass widget</string>
+    <string name="widgets_ours">By myGlass</string>
+    <string name="guest_apps">From your apps</string>
+    <string name="guest_apps_detail">The widgets of the apps on this phone. The first time, Android asks whether myGlass may show them.</string>
+    <string name="search_widgets">Search widgets</string>
+    <string name="no_widgets">No widget with this name</string>
+    <string name="no_app_widgets">No app on this phone offers widgets</string>
+    <string name="guest_put_back">Tap to put it back</string>
+    <string name="guest_broken">This widget can’t be shown</string>
     <string name="part_text">Text</string>
     <string name="part_ring">Ring</string>
     <string name="part_bar">Bar</string>

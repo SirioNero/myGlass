@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
@@ -44,6 +45,8 @@ private fun tiles(tiles: JsonElement): JsonElement {
     return JsonArray(tiles.map { tile ->
         if (tile !is JsonObject) return@map tile
         tile.change("widget") { widget -> widget.change("parts") { it.entries(Part.serializer()) }.fields(WidgetSpec.serializer()) }
+            // Without an id that can be read, a widget of another app keeps its place and can be put back.
+            .change("guest") { guest -> if (guest !is JsonObject || reads(guest, Guest.serializer())) guest else JsonObject(guest - "id") }
     }).entries(Tile.serializer())
 }
 
