@@ -22,6 +22,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.guest.Cells
+import io.github.sirionero.myglass.guest.Offer
+import io.github.sirionero.myglass.guest.Offers
 import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Card
@@ -37,10 +41,18 @@ import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberFilePicker
 
-/** The ready-made widgets, drawn as they will be, and the ways to make another one. */
+/** The ready-made widgets, drawn as they will be, the ways to make another one, and then the widgets of the other apps. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Gallery(live: Live, cellRatio: Float, add: (WidgetSpec) -> Unit, create: (WidgetSpec) -> Unit, close: () -> Unit) = Page(stringResource(R.string.widgets), close) {
+fun Gallery(
+    live: Live,
+    cellRatio: Float,
+    add: (WidgetSpec) -> Unit,
+    create: (WidgetSpec) -> Unit,
+    grid: CellGrid,
+    guest: (Offer, Cells) -> Unit,
+    close: () -> Unit,
+) = Page(stringResource(R.string.widgets), close) {
     val context = LocalContext.current
     val language = LocalConfiguration.current.locales[0].language
     val wrong = stringResource(R.string.not_a_widget)
@@ -75,6 +87,7 @@ fun Gallery(live: Live, cellRatio: Float, add: (WidgetSpec) -> Unit, create: (Wi
             }
         }
     }
+    Offers(grid, guest)
 }
 
 /** Where a new widget starts from: something to touch, not an empty pane. */

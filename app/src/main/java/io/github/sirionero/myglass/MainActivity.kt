@@ -37,6 +37,8 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberLight
+import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.guest.isGuestAnswer
 import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeScreen
@@ -44,6 +46,8 @@ import io.github.sirionero.myglass.home.HomeState
 import io.github.sirionero.myglass.home.ROWS
 import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.WIDGET_ROOM
+import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.ui.LicensesScreen
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
@@ -70,7 +74,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.isNavigationBarContrastEnforced = false
         preview(intent)
+        // Only with widgets of other apps on the Home: Android is asked whether it still has them.
+        if (myGlass.store.settings.value.home.tiles.any { it.guest != null }) myGlass.guests.check()
         setContent { Root(home) { light -> bars(light) } }
+    }
+
+    /** Android's answer about a widget of another app, or the widget's own once it is set up. */
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (isGuestAnswer(requestCode)) myGlass.guests.answered(this, requestCode, resultCode) else super.onActivityResult(requestCode, resultCode, data)
     }
 
     /** The Home button, pressed while the Home is already there. */
@@ -92,6 +104,8 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         away = true
         Thread { myGlass.store.flush() }.start()
+        // Once, and away from the first picture: the widgets that Android still keeps for a Home that no longer has them go back.
+        myGlass.guests.checkOnce()
     }
 
     private fun bars(light: Boolean) {
@@ -177,13 +191,16 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
 
 @Composable
 private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: Live) {
-    val app = LocalContext.current.myGlass
+    val context = LocalContext.current
+    val app = context.myGlass
     val installed by app.apps.all.collectAsState()
     if (screen == null) return
     // Takes the touches that nothing on it wants: they must not reach the Home behind.
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         // About the cells of the Home: enough to draw a widget in its real proportions.
         val cell = DpSize((maxWidth - 36.dp) / COLS, (maxHeight - 220.dp) / ROWS)
+        // The cells as the Home has measured them: a widget of another app is told its real size.
+        val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, COLS, ROWS)
         when (screen) {
             Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }) {
                 home.screen = null
@@ -200,6 +217,18 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                     home.screen = null
                 },
                 create = { home.screen = Screen.Editor(it, null) },
+                grid = grid,
+                guest = { offer, cells ->
+                    context.activity()?.let { activity ->
+                        app.guests.add(activity, offer, cells, home.grid ?: grid, null) { tile ->
+                            // Refused or given up: the list stays, to choose again.
+                            if (tile != null) {
+                                home.show = tile
+                                home.screen = null
+                            }
+                        }
+                    }
+                },
             ) { home.screen = null }
             is Screen.Editor -> Editor(
                 screen.spec,
