@@ -32,8 +32,20 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Impostazioni e app con colori dinamici. Android prende i colori nuovi quando lo schermo si spegne (verificato
   nell'emulatore, Android 15): lo sfondo invece cambia subito.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
+- Android può tenere aperte due `MainActivity`: quella del tasto Home (task `home`) e quella dell'icona (task
+  `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
+  Quello che deve valere per tutte e due sta nelle impostazioni (`welcome` e `ready` in `Settings`), mai in una
+  delle due.
+- myGlass è nell'elenco delle app e nella ricerca, come le altre. La sua icona (elenco, Home, dock, tocco di un
+  widget) non si avvia come un'altra app, che sarebbe una seconda `MainActivity` in un task suo: apre Aspetto nella
+  Home dove è stata toccata (`Apps.launch`, `apps/Itself.kt`). Vale nel profilo in cui gira myGlass: in un altro
+  profilo è un'altra installazione, con le sue impostazioni, e si apre come le altre app. La prima Home non la mette
+  da sola tra le sue app.
 - Limiti di Android senza root: la forma della tendina, delle notifiche, delle Impostazioni e delle altre app
   non si cambia; il passaggio chiaro/scuro di sistema lo fa solo l'utente.
+- Un'app si apre dal rettangolo della sua icona, non dell'intera cella (`home/IconBox.kt`,
+  `ActivityOptions.makeClipRevealAnimation` in `Apps.launch`): è l'animazione che Android dà a una Home senza i
+  permessi di sistema. Dal tasto Vai della ricerca e dalle azioni rapide del menu un'app si apre senza.
 
 ## Prossimi passi
 
@@ -43,6 +55,8 @@ Difetti noti:
 - Ripristinando un backup su un telefono nuovo, le icone delle app non ancora reinstallate spariscono dalla Home
   dopo 2 secondi (`MainActivity.kt`).
 - Con due icone dello stesso pacchetto, un cambio di icona può far seguire quella sbagliata (`apps/Follow.kt`).
+- Un'icona aggiunta dall'elenco delle app, se la pagina in vista è piena, finisce nella pagina dopo, e la Home non
+  ci va da sola (`addToHome` in `home/HomeScreen.kt`).
 
 ## Build
 
@@ -51,12 +65,26 @@ Difetti noti:
   - **Build** a ogni push (non su `design/**`).
   - **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto sul ramo
     `ci/preview` insieme all'APK (`git fetch origin ci/preview`). Lo script è `.github/preview.sh`.
-    Con `variant: release` prova invece l'APK della release (R8, chiave usa e getta) con `.github/preview-release.py`: esiti in `checks.txt`.
-  - L'emulatore disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o più, e una foto
-    si scatta quando due di fila sono uguali. `only: library` prova solo l'elenco delle app, in metà tempo.
-  - Non ancora provato su un telefono vero (fluidità, luce che segue il telefono, torcia).
-- Finché il repository è privato i minuti di Actions sono contati, e ogni job ne costa almeno uno: una Preview ne usa
-  una decina, una Release poco meno.
+  - Una Preview alla volta: una nuova ferma quella in corso, e ogni corsa sovrascrive `ci/preview`.
+  - Con `variant: release` la Preview prova invece l'APK della release (R8, chiave usa e getta) con
+    `.github/preview-release.py`, toccando quello che c'è scritto sullo schermo come farebbe una persona. Esiti in
+    `checks.txt`: `ok`, `FAIL` (la corsa finisce in rosso), `not seen` (l'emulatore non ci è arrivato: non dice
+    niente dell'app). I controlli, in ordine: `install`, `first-run`, `first-run-home` (Aspetto della prima volta
+    c'è in ogni Home che Android apre, finché non lo si chiude), `own-entry` e `own-entry-home` (myGlass è tra le
+    app; la sua icona, nell'elenco e sulla Home, apre Aspetto senza un'altra `MainActivity`), `theme-light`,
+    `theme-dark`, `theme-monokai`, `widget-ready`, `widget-made`, `restart`, `update`, `widget-edge`,
+    `theme-import`, `theme-delete`, `licenses`, `apps-open` (un'altra app si apre dal dock, dalla Home e
+    dall'elenco). Dopo ognuno una foto, e il controllo che myGlass sia ancora lo stesso processo, senza crash né
+    blocchi. `log-first-run.txt` ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché;
+    `log.txt` quello che Android ha scritto di myGlass in tutta la corsa. Passati 25 minuti (`LIMIT`) non comincia
+    nessun altro controllo, così quello che c'è si pubblica prima che il job sia fermato.
+  - L'emulatore ha 4 core e 6 GB, tutto quello che ha il runner: con la metà le app di Android si bloccano e le loro
+    finestre coprono le nostre. Disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o
+    più, e una foto si scatta quando due di fila sono uguali. `only: library` prova solo l'elenco delle app, in metà
+    tempo.
+  - Dalla 0.1.0 myGlass gira su un telefono vero. L'emulatore non giudica la fluidità né le animazioni: quelle, la
+    luce che segue il telefono e la torcia si giudicano lì. Di un'app che si apre restano le foto
+    `apps-open-*-1…5`, scattate con Android dieci volte più lento (`transition_animation_scale`): solo da guardare.
 - Il debug (`.dev`) si apre su una schermata precisa con
   `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
 - Versione: solo `versionName` in `app/build.gradle.kts`, X.Y.Z con Y e Z fino a 99; `versionCode` si ricava da lei
@@ -79,8 +107,8 @@ Difetti noti:
   aggiornarla.
 - Le build `.dev` hanno la chiave di debug tenuta nella cache di Actions (`~/.android/debug.keystore`). AGP la creava in
   `~/.config/.android`, perché sui runner c'è `XDG_CONFIG_HOME`: ora l'azione `apk` fissa `ANDROID_USER_HOME`. La cache è
-  di un ramo o di `main`, e scade dopo 7 giorni senza corse: allora la build nuova non si installa sopra la vecchia. A
-  repository pubblico quella chiave è di tutti.
+  di un ramo o di `main`, e scade dopo 7 giorni senza corse: allora la build nuova non si installa sopra la vecchia.
+  Il repository è pubblico: quella chiave è di tutti.
 - Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento.
 - In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione); il coordinatore si avvia con
   `claude --agent coordinatore`.

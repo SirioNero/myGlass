@@ -31,6 +31,12 @@ LIMIT = 25 * 60
 
 THEMES = "Aspetto", "Chiudi", "Chiaro", "Scuro", "Monokai"
 DIAL = "Orologio con lancette"
+# The name under the icon of myGlass itself, among the apps.
+OWN = "myGlass"
+# Two apps of the emulator, by the name under their icon and by their package: one that the first Home has, and the
+# first of the list.
+CLOCK = "Orologio", "com.android.deskclock"
+CALENDAR = "Calendario", "com.android.calendar"
 FILE = "prova.json"
 # A theme somebody sent, with another wallpaper than the one it takes the place of.
 THEME = {
@@ -420,6 +426,185 @@ def first_run_home():
     return f"From the icon it was in task {tasks(icon)}, with the Home button in {tasks(both)}"
 
 
+def in_list():
+    """The list of the apps is over the Home, whose own search is then out of reach, and it has apps in it. The Home
+    while it is changed has no search either: a swipe that begins late is a finger held down."""
+    if find("Cerca") or find("Fine") or find("Nessuna app con questo nome"):
+        return False
+    return bool(find("Cerca un’app") or find("Impostazioni"))
+
+
+def app_list():
+    """The list of the apps, pulled up from where the Home has nothing: beside its search."""
+    for _ in range(2):
+        home()
+        y = centre(find("Cerca"))[1]
+        touch("swipe", 150, y, 150, y - 1000, 1500)
+        if on_screen(in_list):
+            return
+    raise Unseen(f"the list of the apps did not open. On the screen: {words()}")
+
+
+def own_icon():
+    """The icon of myGlass in the list of the apps, in sight. If the list ends without it, that is what went wrong."""
+    try:
+        bring(OWN)
+    except Unseen as unseen:
+        if in_list():
+            raise Wrong(f"myGlass is not among the apps. {unseen}")
+        raise
+
+
+def opens_look(where, before):
+    """The icon of myGlass, touched: Aspetto must open there, in the MainActivity there was. A touch can be lost, or
+    come as a long one, which opens the menu: then the next one closes that."""
+    for _ in range(3):
+        tap(OWN)
+        if wait(*THEMES, within=12) or not find(OWN):
+            break
+    if not wait("Aspetto", "Chiudi", within=20):
+        raise Wrong(f"{where}, the icon of myGlass did not open Aspetto. {say_homes()}. On the screen: {words()}")
+    if homes() != before:
+        raise Wrong(f"{where}, the icon of myGlass started another MainActivity. {say_homes()}")
+
+
+def own_entry():
+    """Whoever made myGlass the Home looks for it among the apps. Its icon there opens Aspetto in the Home that is on
+    the screen: started as another app is, it would be a second MainActivity, in a task of its own."""
+    first = settings().get("home", {})
+    put = [key for key in [tile.get("app") for tile in first.get("tiles", [])] + first.get("dock", []) if key and key.startswith(f"{APP}/")]
+    if put:
+        raise Wrong(f"the Home has the icon of myGlass, that nobody put there: {', '.join(put)}")
+    # Only the Home's MainActivity is left: the one of the icon, which the steps before opened as another launcher
+    # does, is where a second one would go unseen.
+    restart()
+    app_list()
+    before = homes()
+    if list(before.values()) != ["home"]:
+        raise Unseen(f"after a restart there is not one MainActivity alone, the Home's. {say_homes()}")
+    own_icon()
+    picture("own-entry-list")
+    opens_look("In the list of the apps", before)
+    picture("own-entry-look")
+    # Closed, it leaves the Home, and not the list it was opened from.
+    for _ in range(2):
+        if find("Chiudi"):
+            tap("Chiudi")
+        if on_screen(lambda: find("Cerca") and not find("Chiudi")):
+            return
+    raise Wrong(f"With Aspetto closed there is not the Home alone. On the screen: {words()}")
+
+
+def own_entry_home():
+    """Held, the icon of myGlass has the menu of every app. Put on the Home from there, it opens Aspetto as it does in
+    the list. It stays on the Home for the steps that follow."""
+    app_list()
+    before = homes()
+    own_icon()
+    for _ in range(3):
+        tap(OWN, ms=900)
+        if wait("Informazioni app", within=10):
+            break
+    else:
+        raise Unseen(f"the menu of the icon of myGlass did not open. On the screen: {words()}")
+    missing = [choice for choice in ("Aggiungi alla Home", "Informazioni app", "Disinstalla") if not find(choice)]
+    if missing:
+        raise Wrong(f"the menu of the icon of myGlass has no {', '.join(missing)}")
+    picture("own-entry-menu")
+    tiles = lambda saved: [tile for tile in saved.get("home", {}).get("tiles", []) if (tile.get("app") or "").startswith(f"{APP}/")]
+    saves(lambda: tap("Aggiungi alla Home"), tiles, "the icon of myGlass on the Home")
+    if not wait("Cerca"):
+        raise Unseen(f"the Home did not come back from the list of the apps. On the screen: {words()}")
+    # With the first page full it is on the next one, and the Home does not go there by itself.
+    y = centre(find("Cerca"))[1]
+    turn = lambda: touch("swipe", 960, y, 120, y, 1500)
+    for _ in range(tiles(settings())[0].get("page", 0)):
+        turn()
+        time.sleep(2)
+    if not wait("Cerca", OWN, within=10):
+        turn()
+        if not wait("Cerca", OWN, within=10):
+            if not tiles(settings()):
+                raise Wrong("the icon of myGlass was put on the Home, and then taken away")
+            raise Unseen(f"the page of the Home with the icon of myGlass did not come. On the screen: {words()}")
+    picture("own-entry-tile")
+    opens_look("On the Home", before)
+
+
+def front(activities=None):
+    """The package of the app in front: the first activity that Android says is resumed, from the top, or else the
+    one of the window that has the focus. None while an app is on its way there."""
+    activities = activities or adb("shell", "dumpsys", "activity", "activities")
+    found = re.search(r"^ *(?:topResumedActivity=|ResumedActivity: )ActivityRecord\{\S+ u\d+ ([\w.]+)/", activities, re.M)
+    found = found or re.search(r"mCurrentFocus=Window\{\S+ u\d+ ([\w.]+)/", adb("shell", "dumpsys window | grep mCurrentFocus="))
+    return found[1] if found else None
+
+
+def opens(where, name, touch_it, package):
+    """Something touched that must open that app: Android must have an activity of it, and myGlass must not be in
+    front any more. Not that very activity in front: an app may begin by asking for a permission, with a window that
+    is of Android. A touch can be lost, or come as a long one, which opens a menu that the next one closes.
+
+    Meanwhile Android is asked to go there ten times slower, and what is on the screen is kept: nothing is asked of
+    those pictures, they are the only way to see here where an app opens from."""
+    def there():
+        activities = adb("shell", "dumpsys", "activity", "activities")
+        return bool(re.search(rf"ActivityRecord\{{\S+ u\d+ {re.escape(package)}/", activities)) and front(activities) not in (APP, None)
+
+    pace = "transition_animation_scale"
+    usual = adb("shell", "settings", "get", "global", pace).strip()
+    for _ in range(3):
+        adb("shell", "settings", "put", "global", pace, "10")
+        try:
+            touch_it()
+            for at in range(1, 6):
+                (OUT / f"{name}-{at}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+                time.sleep(0.5)
+        finally:
+            adb("shell", "settings", *(("put", "global", pace, usual) if re.fullmatch(r"[\d.]+", usual) else ("delete", "global", pace)))
+        # Another app in front is an answer too, and touching again would not change it.
+        if until(lambda: there() or front() not in (APP, None), 20):
+            break
+    if not until(there, 20):
+        raise Wrong(f"{where}, the app did not open: Android has no activity of {package}, or in front there is still myGlass. In front: {front()}. On the screen: {words()}")
+    picture(name)
+    home()
+
+
+def apps_open():
+    """Another app opens from each of the three places that have its icon: the dock, the Home, the list of the apps.
+    It grows out of its icon, which here can only be looked at in the pictures: what is asked is that it opens."""
+    home()
+    if front() != APP:
+        said = adb("shell", "dumpsys activity activities | grep -E 'ResumedActivity' | head -n 4; dumpsys window | grep mCurrentFocus=")
+        raise Unseen(f"with the Home on the screen, Android says that in front there is {front()}: {' | '.join(said.split())[:400]}")
+    first = settings().get("home", {})
+    dock = [key.split("/")[0] for key in first.get("dock", [])]
+    if not dock or not any((tile.get("app") or "").startswith(f"{CLOCK[1]}/") for tile in first.get("tiles", [])):
+        raise Unseen(f"the Home has no dock, or not the clock of the emulator: {dock}, {[tile.get('app') for tile in first.get('tiles', [])]}")
+
+    def first_in_dock():
+        """The icons of the dock show no name: they are known by their place, under the search, from the left."""
+        pill = find("Cerca")
+        icons = sorted((box for names, box in screen() if names and len(box) == 4 and box[1] >= pill[3]), key=lambda box: box[0]) if pill else []
+        if icons:
+            touch("swipe", *centre(icons[0]) * 2, 60)
+
+    # Not tap: what is touched may be gone, when the touch before only seemed lost.
+    named = lambda label: lambda: find(label) and touch("swipe", *centre(find(label)) * 2, 60)
+    opens("In the dock", "apps-open-dock", first_in_dock, dock[0])
+    opens("On the Home", "apps-open-home", named(CLOCK[0]), CLOCK[1])
+    app_list()
+    bring(CALENDAR[0])
+    opens("In the list of the apps", "apps-open-list", named(CALENDAR[0]), CALENDAR[1])
+    if front() != APP:
+        raise Unseen(f"the Home did not come back in front, but {front()}")
+    # Apps.launch says so when Android refuses the rectangle of the icon: then the app opens as it did before.
+    if "without its animation" in adb("shell", "logcat", "-d", "-s", "myGlass:W"):
+        raise Wrong("the apps opened, but not from their icon: see log.txt")
+    return f"From the dock {dock[0]}, from the Home {CLOCK[1]}, from the list {CALENDAR[1]}"
+
+
 def theme(name, id):
     def run():
         if not find("Cerca"):
@@ -562,6 +747,8 @@ def thin_part():
 STEPS = [
     ("first-run", "a clean install opens Aspetto with the three themes, then the Home with its widgets", first_run),
     ("first-run-home", "until it is closed Aspetto is in every Home that Android opens, and after that in none", first_run_home),
+    ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
+    ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
     ("theme-light", "Chiaro, saved and on the Home", theme("Chiaro", "light")),
     ("theme-dark", "Scuro, saved and on the Home", theme("Scuro", "dark")),
     # The last one is not the theme of a new install, so that losing the settings shows after a restart.
@@ -574,6 +761,8 @@ STEPS = [
     ("theme-import", "a theme opened from a file, and put on", import_theme),
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
+    # The last one: it leaves other apps open, which the steps before have no use for.
+    ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
 ]
 
 

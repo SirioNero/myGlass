@@ -163,7 +163,7 @@ fun Library(
                             },
                             onTap = {
                                 keyboard?.hide()
-                                open(entry, with(bounds) { AndroidRect(left.toInt(), this.top.toInt(), right.toInt(), this.bottom.toInt()) })
+                                open(entry, with(iconBox(bounds, iconSize.toPx(), 0f)) { AndroidRect(left.toInt(), this.top.toInt(), right.toInt(), this.bottom.toInt()) })
                             },
                         )
                     },
