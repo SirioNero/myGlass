@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
 
@@ -30,11 +31,10 @@ private val switches = listOf(
 
 /** What the search of the apps looks for, and what it remembers. */
 @Composable
-fun SearchScreen(close: () -> Unit) {
+fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
     BackHandler(onBack = close)
     val context = LocalContext.current
     val search = context.search
-    val sources = rememberSources()
     val stores by search.stores.all.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { search.warm() }
     Page(stringResource(R.string.search_options), close) {

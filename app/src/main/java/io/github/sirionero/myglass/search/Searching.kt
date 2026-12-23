@@ -15,13 +15,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.OnNewIntentProvider
+import androidx.core.util.Consumer
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.home.COLS
+import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.myGlass
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /** The search of one Home: what a touch does, what "Go" on the keyboard opens, and what came over the list. */
 @Stable
@@ -38,6 +44,26 @@ class Searching internal constructor(private val context: Context, internal val 
 
     private var best: Found? = null
     private var hurry = false
+
+    /** The words that were typed, and whether the page that says where to look was open, when a page of Android came. */
+    private var before: Pair<String, Boolean>? = null
+
+    internal fun left(typed: String) {
+        before = typed to options
+    }
+
+    internal fun stay() {
+        before = null
+    }
+
+    /** The screen is back: if that was for a permission, so is the search, as it was left. */
+    internal fun back(again: (String) -> Unit) {
+        val (typed, page) = before ?: return
+        before = null
+        sources.look()
+        again(typed)
+        options = page
+    }
 
     /**
      * Opens the best of what was found, as "Go" on the keyboard does. If nothing was found yet and something still may
@@ -100,24 +126,50 @@ class Searching internal constructor(private val context: Context, internal val 
 
 /**
  * The search for a list of the apps, where [open] is what touching one of them does. While the list is [active], open or
- * on its way, what the search needs is got ready; after that the memory it takes is given back.
+ * on its way, what the search needs is got ready; after that the memory it takes is given back. [typed] is what is
+ * written in the field; [again] opens the list once more with those words, for whom comes back from the page where
+ * Android was asked for a permission.
  */
 @Composable
-fun rememberSearching(apps: List<AppEntry>, active: Boolean, open: (AppEntry) -> Unit): Searching {
+fun rememberSearching(
+    apps: List<AppEntry>,
+    active: () -> Boolean,
+    typed: () -> String,
+    again: (String) -> Unit,
+    open: (AppEntry) -> Unit,
+): Searching {
     val context = LocalContext.current
     val sources = rememberSources(active)
+    val list by rememberUpdatedState(apps)
+    val words by rememberUpdatedState(typed)
     val opens by rememberUpdatedState(open)
+    val reopens by rememberUpdatedState(again)
     val searching = remember(context, sources) { Searching(context, sources) { opens(it) } }
-    LaunchedEffect(searching, apps, active) {
-        if (active) {
-            // The list is still coming in: all the phone has is for that.
-            delay(300)
-            searching.search.warm()
-        } else {
-            searching.options = false
-            searching.held = null
+    LaunchedEffect(searching) {
+        snapshotFlow { list.takeIf { active() } }.collectLatest { now ->
+            if (now != null) {
+                // The list is still coming in: all the phone has is for that.
+                delay(300)
+                sources.look()
+                searching.search.warm()
+            } else {
+                searching.options = false
+                searching.held = null
+                searching.search.rest()
+            }
         }
     }
-    DisposableEffect(searching, active) { onDispose { if (active) searching.search.rest() } }
+    DisposableEffect(searching) {
+        sources.leaving = { searching.left(words()) }
+        // The Home button from there is for the Home.
+        val home = Consumer<Intent> { searching.stay() }
+        val activity = context.activity() as? OnNewIntentProvider
+        activity?.addOnNewIntentListener(home)
+        onDispose { activity?.removeOnNewIntentListener(home) }
+    }
+    LifecycleResumeEffect(searching) {
+        searching.back { reopens(it) }
+        onPauseOrDispose { }
+    }
     return searching
 }

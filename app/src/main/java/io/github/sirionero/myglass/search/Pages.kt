@@ -80,7 +80,7 @@ fun SearchPages(searching: Searching, there: Boolean) {
         there && searching.options,
         enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 },
         exit = fadeOut(tween(160)),
-    ) { Box(Modifier.fillMaxSize().keepsDrags()) { SearchScreen { searching.options = false } } }
+    ) { Box(Modifier.fillMaxSize().keepsDrags()) { SearchScreen(searching.sources) { searching.options = false } } }
     val held = searching.held
     if (there && held != null) {
         BackHandler { searching.held = null }

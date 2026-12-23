@@ -31,6 +31,9 @@ class Sources internal constructor(private val context: Context, private val sea
     private var files by mutableStateOf(search.files.allowed)
     private var people by mutableStateOf(search.people.allowed)
     internal var askPeople: () -> Unit = {}
+
+    /** A page of Android opens over the search, for a permission. */
+    internal var leaving: () -> Unit = {}
     private var asked = 0L
 
     val on: Set<Group> by derivedStateOf { Group.entries.filterTo(LinkedHashSet()) { it in choices && allowed(it) } }
@@ -75,21 +78,21 @@ class Sources internal constructor(private val context: Context, private val sea
 
     private fun page(action: String) {
         val app = Uri.fromParts("package", context.packageName, null)
-        runCatching { context.startActivity(Intent(action, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        runCatching { context.startActivity(Intent(action, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onSuccess { leaving() }
     }
 }
 
 /** What Android allows is looked at again each time the screen is back, while this is [active]. */
 @Composable
-fun rememberSources(active: Boolean = true): Sources {
+fun rememberSources(active: () -> Boolean = { true }): Sources {
     val context = LocalContext.current
     val search = context.search
     val choices = search.choices.now.collectAsStateWithLifecycle()
     val sources = remember(context, choices) { Sources(context, search, choices) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { sources.answered(it) }
     SideEffect { sources.askPeople = { ask.launch(Manifest.permission.READ_CONTACTS) } }
-    if (active) LifecycleResumeEffect(sources) {
-        sources.look()
+    LifecycleResumeEffect(sources) {
+        if (active()) sources.look()
         onPauseOrDispose { }
     }
     return sources
