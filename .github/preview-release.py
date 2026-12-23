@@ -651,6 +651,12 @@ def of_theme(id):
     return ["ff" + colour[1:].lower() for colour in json.loads(Path(f"app/src/main/assets/themes/{id}.json").read_text())["system"]]
 
 
+def given(first, *others):
+    """What the wallpaper gives Android for these colours: the first as it is, and the next two a hair off, in the last
+    bit of their blue. None of them is then, as Android writes colours, one that was or will be the first."""
+    return [first] + [f"{int(other, 16) ^ 1:08x}" for other in others[:2]]
+
+
 def alike(colour, other, by=12):
     """Two colours as Android writes them, that a picture kept smaller and packed again would not tell apart."""
     return bool(colour) and all(abs(int(colour[at:at + 2], 16) - int(other[at:at + 2], 16)) <= by for at in (2, 4, 6))
@@ -698,14 +704,14 @@ def system_colours():
     Android 15 builds the palette at once only for a wallpaper that was just set; after that, when the screen goes
     off. Each time it does, it makes the Home again, and Aspetto is closed."""
     global seen
-    light, dark, monokai = of_theme("light"), of_theme("dark"), of_theme("monokai")
+    light, dark, monokai = given(*of_theme("light")), of_theme("dark"), of_theme("monokai")
     accent, most = "ff" + ACCENT[1:].lower(), "ff" + MOST[1:].lower()
-    # The accent chosen by hand comes first, and the theme's own first colour is not behind it.
-    chosen = [accent] + dark[1:]
+    # The accent chosen by hand comes first, and the theme's own colours after it.
+    chosen = given(accent, *dark)
     made = lambda: adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
     said = lambda events: "; ".join(" ".join(colours) for colours, _ in events) or "nothing"
     only = lambda wanted: lambda colours: colours == wanted
-    # The colours of the photo: the one most of it is first, and behind it none that came first before, which Android
+    # The colours of the photo: the one most of it is first, and after it none that came first before, which Android
     # would keep, nor the one that would come first without the photo.
     of_photo = lambda colours: bool(colours) and alike(colours[0], most) and not {light[0], accent, monokai[0]} & set(colours)
 
