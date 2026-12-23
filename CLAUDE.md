@@ -66,6 +66,23 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
   dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 350 a 489 dp), e la riga si apre sulla
   scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, i 16 dp di `ui/Page.kt`).
+- Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con una scheda per ogni cosa
+  che si cambia (`Card`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
+  in una scheda chiusa (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messa ("Come il tema"). Una scelta
+  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in una di queste schede; una pagina sua si
+  apre da una riga con "Apri", come le licenze.
+- Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
+  dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice.
+- Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
+  immagine come sta sullo schermo (`lays`, col nome della foto, o con l'id del tema per il suo sfondo): il punto al
+  centro, l'ingrandimento, la sfocatura, lo scurimento (`glass/Lay.kt`, pura, con test). Chi lo mostra chiede
+  `Settings.photo` e `Settings.lay`. `makeBackdrop` lo stende, lo sfoca e lo scurisce una volta, e da quello che ne esce
+  fa la copia piccola (`Backdrop.soft`): così il vetro, il colore dei nomi e il vetro dietro ai widget delle altre app
+  vanno con lo sfondo come si vede. Al blocco schermo e ai colori del telefono arriva la stessa parte della foto, nitida
+  e con la sua luce (`Lay.spot`). In "Regola" (`ui/WallpaperEditor.kt`) lo muove la scheda grafica; la Home si rifà
+  quando il dito si alza.
+- "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json` e le foto che
+  nomina, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni o della Home ci va da solo.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Android può tenere aperte due `MainActivity`: quella del tasto Home (task `home`) e quella dell'icona (task
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
@@ -143,7 +160,8 @@ Cartelle, numeretti delle notifiche; i widget che un'app chiede di mettere sulla
 
 Difetti noti:
 - Ripristinando un backup su un telefono nuovo, le icone delle app non ancora reinstallate spariscono dalla Home
-  dopo 2 secondi (`MainActivity.kt`).
+  dopo 2 secondi (`MainActivity.kt`). "Tutto in un file" dice prima quante sono.
+- Una foto tolta dallo sfondo o da un widget resta nella cartella dell'app (`files/photos`).
 - Con due icone dello stesso pacchetto, un cambio di icona può far seguire quella sbagliata (`apps/Follow.kt`).
 - Un'icona aggiunta dall'elenco delle app, se la pagina in vista è piena, finisce nella pagina dopo, e la Home non
   ci va da sola (`addToHome` in `home/HomeScreen.kt`).
@@ -162,8 +180,9 @@ Difetti noti:
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
-    `library` (l'elenco delle app) o `themes` (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non
-    c'è ferma la corsa subito, e dice quali ci sono.
+    `library` (l'elenco delle app), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna
+    `.github/photo.py`) o `themes` (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la
+    corsa subito, e dice quali ci sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
     `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
     che non è lettera, cifra, punto o trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`).
@@ -201,6 +220,11 @@ Difetti noti:
       `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app resta chiuso, e di lato
       uno scorrimento che parte sulla lista gira pagina; se non passa, `host-scroll-log.txt` ha quello che Android ha
       scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
+    - `look`, che comincia con un widget di un'altra app sulla Home: `look-shape` (una forma scelta per le icone le
+      taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
+      dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"), `look-copy` (tutto in un file; poi un
+      altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello intero riporta tutto
+      com'era, e il widget dell'altra app è ancora quello che Android ha).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; ogni
       volta che la tavolozza cambia Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
