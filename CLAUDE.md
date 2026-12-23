@@ -117,7 +117,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     rimasto fermo più a lungo torna come nuovo. Col vetro il widget ha 8 dp in meno per lato e ne riempie di più: per
     questo chi lo ha lo tiene più a lungo (`STILL_BARE`), se no andrebbe e verrebbe. Dal menu del riquadro si mette o si
     toglie; nei dati (`Guest.panel`) le scelte sono tre, e quella uguale a ciò che la Home fa da sola torna `Auto`, così
-    una scelta fatta con un tema non resta d'intralcio con un altro.
+    una scelta fatta con un tema non resta d'intralcio con un altro. Lo prova `host-glass`, dopo `host-add` nella
+    Preview della release: sotto Carta il vetro c'è da solo, il menu lo toglie, un force-stop non lo riporta, il menu lo
+    rimette.
   - Quando Android rifà `MainActivity` senza chiudere il processo (colori del telefono, vedi sopra) la vista di un
     widget si rifà per l'activity nuova (`Guests.show`: un altro `owner`, o un altro `stamp`); l'id resta quello, e
     Android non chiede niente.
