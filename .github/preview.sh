@@ -45,6 +45,21 @@ for theme in light dark monokai; do
   shot home-$theme 4
 done
 
+# The themes after the first three: the Home, the list of apps and Look of each, and no more, so that one added
+# tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
+for theme in $(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai'); do
+  show --es theme $theme; shot home-$theme 4
+  swipe 540 1500 540 500 1500; shot library-$theme 2.5
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  show --es theme $theme --es screen look; shot look-$theme 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+done
+if [ "$ONLY" = themes ]; then
+  adb logcat -d -b crash > $out/crash.txt
+  adb shell pidof $app > $out/alive.txt
+  exit 0
+fi
+
 show --es theme dark
 swipe 540 1500 540 500 1500; shot library 2.5
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
