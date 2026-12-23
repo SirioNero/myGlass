@@ -28,8 +28,22 @@ carries the theme's colours to the rest of the phone. **No root, no ADB, no netw
 
 ### Installing
 
-myGlass needs Android 13 or later. Install the APK, open it, and in **Look > On the whole phone** set it as the
-default Home and as the wallpaper (choose *Home and lock screen*). Hold an empty place on the Home to edit it.
+myGlass needs Android 13 or later. [Obtainium](https://github.com/ImranR98/Obtainium) installs it from here and
+keeps it up to date.
+
+1. With Obtainium on the phone, tap **[Add myGlass to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/SirioNero/myGlass)**
+   (it goes through Obtainium's website), or paste this address into *Add app*:
+
+   ```
+   https://github.com/SirioNero/myGlass
+   ```
+
+2. Add it and install it from Obtainium.
+3. Open myGlass, and in **Look > On the whole phone** set it as the default Home and as the wallpaper (choose
+   *Home and lock screen*). Hold an empty place on the Home to edit it.
+
+Without Obtainium, download `myGlass.apk` from the [Releases](https://github.com/SirioNero/myGlass/releases): you
+will have to look for new versions yourself.
 
 ### What Android does not allow
 
@@ -46,6 +60,11 @@ notification badges. Made with the help of Claude.
 
 [Making a theme](docs/THEMES.md) · [Making a widget](docs/WIDGETS.md). Both are data files: no code needed.
 
+### License
+
+Copyright (C) 2026 SirioNero. myGlass is free software under the [AGPL-3.0](LICENSE). The Inter typeface comes
+under the [SIL Open Font License 1.1](licenses/Inter-OFL.txt).
+
 ## Italiano
 
 Temi di vetro per GrapheneOS: linee pulite, rilievi, trasparenze. Una schermata Home, un creatore di widget e
@@ -60,8 +79,22 @@ uno sfondo che porta i colori del tema nel resto del telefono. **Niente root, ni
 
 ### Installazione
 
-Serve Android 13 o successivo. Installa l'APK, aprilo e in **Aspetto > Su tutto il telefono** impostalo come Home
-predefinita e come sfondo (scegli *Home e blocco schermo*). Per modificare la Home tieni premuto un punto vuoto.
+Serve Android 13 o successivo. [Obtainium](https://github.com/ImranR98/Obtainium) la installa da qui e la tiene
+aggiornata.
+
+1. Con Obtainium sul telefono, tocca **[Aggiungi myGlass a Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/SirioNero/myGlass)**
+   (passa dal sito di Obtainium), oppure incolla questo indirizzo in *Aggiungi app*:
+
+   ```
+   https://github.com/SirioNero/myGlass
+   ```
+
+2. Aggiungila e installala da Obtainium.
+3. Apri myGlass e in **Aspetto > Su tutto il telefono** impostala come Home predefinita e come sfondo (scegli
+   *Home e blocco schermo*). Per modificare la Home tieni premuto un punto vuoto.
+
+Senza Obtainium, scarica `myGlass.apk` dalle [Release](https://github.com/SirioNero/myGlass/releases): le versioni
+nuove dovrai cercarle tu.
 
 ### Cosa Android non permette
 
@@ -73,3 +106,13 @@ schermo, e il passaggio tra modalità chiara e scura lo puoi fare solo tu.
 
 Prima versione (0.1), provata su un telefono virtuale con Android 15. Mancano ancora i widget delle altre app, le
 cartelle e i numeretti delle notifiche. Fatto con l'aiuto di Claude.
+
+### Fallo tuo
+
+[Creare un tema](docs/THEMES.md) · [Creare un widget](docs/WIDGETS.md) (guide in inglese). Sono file di dati: non
+serve scrivere codice.
+
+### Licenza
+
+Copyright (C) 2026 SirioNero. myGlass è software libero con licenza [AGPL-3.0](LICENSE). Il carattere Inter è
+sotto la [SIL Open Font License 1.1](licenses/Inter-OFL.txt).
