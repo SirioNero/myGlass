@@ -1,0 +1,5 @@
+not seen  published: before its checks, the version that is published is installed, used, and made the Home and the wallpaper of the phone. There is no published version to begin from: no Release has a myGlass.apk
+not seen  published-home: this version put over the published one opens on the same Home, with nothing of the first time. There is no published version to begin from: no Release has a myGlass.apk
+not seen  published-settings: all that the published version had saved is there with the same values once this one has written it again. There is no published version to begin from: no Release has a myGlass.apk
+not seen  published-wallpaper: the wallpaper is still myGlass's, and the palette of the phone is built from the same colour. There is no published version to begin from: no Release has a myGlass.apk
+not seen  published-new: the page of the widgets opens there, on those of the other apps. There is no published version to begin from: no Release has a myGlass.apk
