@@ -51,6 +51,11 @@ others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'ligh
 for theme in $others; do
   show --es theme $theme; shot home-$theme 4
   swipe 540 1500 540 500 1500; shot library-$theme 2.5
+  # The emulator has lost a swipe now and then: said in the log, and tried once more.
+  if cmp -s $out/home-$theme.png $out/library-$theme.png; then
+    echo "library-$theme: the list of apps did not open, swiping again"
+    swipe 540 1500 540 500 1500; shot library-$theme 2.5
+  fi
   adb shell input keyevent KEYCODE_HOME; sleep 2
   show --es theme $theme --es screen look; shot look-$theme 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
@@ -135,6 +140,16 @@ for theme in light dark monokai; do
   adb shell cmd statusbar collapse; sleep 1
   adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
   adb shell am force-stop com.android.settings
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+done
+# What each of the other themes gives the phone: its wallpaper on the lock screen, its colours in the quick settings.
+for theme in $others; do
+  adb shell cmd uimode night $(grep -q '"dark": *true' app/src/main/assets/themes/$theme.json && echo yes || echo no) > /dev/null
+  show --es theme $theme; sleep 5
+  adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
+  adb shell wm dismiss-keyguard; sleep 3
+  adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
+  adb shell cmd statusbar collapse; sleep 1
   adb shell input keyevent KEYCODE_HOME; sleep 1
 done
 
