@@ -14,8 +14,10 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
+import zlib
 from pathlib import Path
 
 import ui
@@ -617,6 +619,11 @@ UNSURE = ARRIVING + " Se non cambiano, scegli i colori dello sfondo in Sfondo e 
 FAINT = "Colori tenui"
 # A colour of the dark theme that is not its own accent, and far from the one Android builds the palette from.
 ACCENT = "#C3A6FF"
+# A picture to put as the wallpaper, and the button for it: most of it is in a colour far from the ones of every
+# theme, the rest in another.
+PHOTO = "Scegli una foto"
+PICTURE = "system-colours.png"
+MOST, REST = "#12A5A0", "#F2C230"
 # How System UI, which builds the palette of the phone from the first colour of the wallpaper, writes the colours it
 # gets from one: the ones it takes at once, and the ones it keeps for when the screen goes off.
 COLOURS = r"\[WallpaperColors: ((?:[0-9a-f]+ )+)h: \d+\]"
@@ -644,6 +651,21 @@ def of_theme(id):
     return ["ff" + colour[1:].lower() for colour in json.loads(Path(f"app/src/main/assets/themes/{id}.json").read_text())["system"]]
 
 
+def alike(colour, other, by=12):
+    """Two colours as Android writes them, that a picture kept smaller and packed again would not tell apart."""
+    return bool(colour) and all(abs(int(colour[at:at + 2], 16) - int(other[at:at + 2], 16)) <= by for at in (2, 4, 6))
+
+
+def flat_picture(file, width, height, bands):
+    """A PNG in flat bands, one under the other: [(the colour, how many rows in a hundred)]."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    rows = b"".join((b"\0" + bytes.fromhex(colour[1:]) * width) * (height * share // 100) for colour, share in bands)
+    head = struct.pack(">IIBBBBB", width, len(rows) // (1 + 3 * width), 8, 2, 0, 0, 0)
+    Path(file).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
 def whole_card():
     """Aspetto, with the card about the rest of the phone under the title of the page, where all of it is on the
     screen. Wherever the page was left: the card may be above."""
@@ -669,19 +691,23 @@ def card_says():
 
 def system_colours():
     """The card "Su tutto il telefono", used as a person does: myGlass's wallpaper is set from there, on Android's own
-    screen, and then the colours are chosen in Aspetto. What Android got from the wallpaper each time, and what it
-    built its palette from, is read on Android's side; what the card says is read on the screen, and photographed in
-    the three themes.
+    screen, and then the colours are chosen in Aspetto: a theme, an accent, a photo as the wallpaper. What Android got
+    from the wallpaper each time, and what it built its palette from, is read on Android's side; what the card says is
+    read on the screen, and photographed in the three themes.
 
     Android 15 builds the palette at once only for a wallpaper that was just set; after that, when the screen goes
     off. Each time it does, it makes the Home again, and Aspetto is closed."""
     global seen
-    light, dark = of_theme("light"), of_theme("dark")
-    accent = "ff" + ACCENT[1:].lower()
+    light, dark, monokai = of_theme("light"), of_theme("dark"), of_theme("monokai")
+    accent, most = "ff" + ACCENT[1:].lower(), "ff" + MOST[1:].lower()
     # The accent chosen by hand comes first, and the theme's own first colour is not behind it.
     chosen = [accent] + dark[1:]
     made = lambda: adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
     said = lambda events: "; ".join(" ".join(colours) for colours, _ in events) or "nothing"
+    only = lambda wanted: lambda colours: colours == wanted
+    # The colours of the photo: the one most of it is first, and behind it none that came first before, which Android
+    # would keep, nor the one that would come first without the photo.
+    of_photo = lambda colours: bool(colours) and alike(colours[0], most) and not {light[0], accent, monokai[0]} & set(colours)
 
     def record(stage):
         """All there is to read at this point, for who reads the results: the card, and Android's side."""
@@ -693,26 +719,38 @@ def system_colours():
                        f"  System UI: {'; '.join(system_ui()[2]) or 'says nothing'}\n  Android's setting: {setting}\n"
                        f"  system_accent1_500 and system_neutral2_500: {palette}\n")
 
-    def gets(colours, since, within=40):
-        """Android gets these colours from the wallpaper: its log says so, or else System UI has them."""
-        return until(lambda: any(one == colours for one, _ in told()[since:]) or system_ui()[1] == colours, within)
+    def gets(fit, since, within=40):
+        """Android gets colours that fit from the wallpaper: its log says so, or else System UI has them."""
+        return until(lambda: any(fit(one) for one, _ in told()[since:]) or fit(system_ui()[1]), within)
 
-    def builds(colour, within):
-        """Android builds its palette from this colour. Where System UI does not say what from, its log must at least
-        have taken the colours that begin with it."""
+    def builds(fit, within):
+        """Android builds its palette from a colour that fits. Where System UI does not say what from, its log must
+        at least have taken colours that begin with one."""
         def done():
             seed = system_ui()[0]
-            return seed == colour if seed else any(took and colours[0] == colour for colours, took in told()[start:])
+            return fit(seed) if seed else any(took and fit(colours[0]) for colours, took in told()[start:])
         return until(done, within)
 
-    def screen_off_and_on(colours):
+    def screen_off_and_on(fit):
         """The screen goes off until Android has taken the colours it kept, and on again."""
         global seen
         touch("keyevent", "KEYCODE_SLEEP")
-        until(lambda: any(took and one == colours for one, took in told()[start:]) or system_ui()[1] == colours, 25)
+        until(lambda: any(took and fit(one) for one, took in told()[start:]) or fit(system_ui()[1]), 25)
         adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
         seen = None
         time.sleep(2)
+
+    def built(fit, what, got):
+        """Waits for Android to build its palette from a colour that fits, with the screen off and on if that is what
+        it waits for, and says which of the two it took."""
+        if got and builds(fit, 20):
+            return "at once"
+        if not fit(system_ui()[0]):
+            screen_off_and_on(lambda colours: bool(colours) and fit(colours[0]))
+        if not builds(fit, 40):
+            record(f"The wallpaper gave {what}, and Android does not build from it")
+            raise Unseen(f"Android got {what} and builds its palette from {system_ui()[0]}: see system-colours.txt")
+        return "when the screen went off"
 
     def reads(*texts, within=25):
         """Waits for the card to say one of these texts, and gives the one it says. Android makes the Home again when
@@ -738,6 +776,22 @@ def system_colours():
                 return
             touch("swipe", 540, 900, 540, 1900, 1500)
             time.sleep(1)
+
+    def close():
+        """Aspetto closed with its own button, as a person who has finished choosing: the Home is under it, still as
+        it was to open Aspetto."""
+        for _ in range(2):
+            if find("Chiudi"):
+                tap("Chiudi")
+            if on_screen(lambda: not find("Chiudi") and (find("Fine") or find("Cerca"))):
+                return
+        raise Unseen(f"Aspetto did not close. On the screen: {words()}")
+
+    def held(since, has, what):
+        """Android was told nothing while the colours were still being chosen: it has what it had."""
+        early = told()[since:]
+        if early or (not logged and not has(system_ui()[1])):
+            raise Wrong(f"Android got colours while {what}: {said(early)}. System UI: {'; '.join(system_ui()[2])}")
 
     # The light theme first: its colours are almost the ones Android comes with, which the card says.
     home()
@@ -796,20 +850,14 @@ def system_colours():
         raise Unseen("Android has not myGlass's wallpaper on the Home and on the lock screen: see system-colours-wallpaper.txt")
 
     # What the wallpaper gave for the theme, and what Android made of it.
-    if not gets(light, start):
+    if not gets(only(light), start):
         record("The wallpaper is myGlass's, and Android has not the theme's colours")
         others = [event for event in told()[start:] if event[0] != old]
         if others:
             raise Wrong(f"with the light theme, Android got {said(others)} from the wallpaper, and not {' '.join(light)}")
         raise Unseen(f"this Android does not say what colours it gets from a wallpaper. System UI: {'; '.join(system_ui()[2]) or 'nothing'}")
     logged = any(colours == light for colours, _ in told()[start:])
-    how = "at once"
-    if not builds(light[0], 30):
-        how = "when the screen went off"
-        screen_off_and_on(light)
-        if not builds(light[0], 40):
-            record("The wallpaper gave the theme's colours, and Android does not build from them")
-            raise Unseen(f"Android got {' '.join(light)} and builds its palette from {system_ui()[0]}: see system-colours.txt")
+    how = built(only(light[0]), " ".join(light), True)
     until(lambda: made() > before, 20)
     says = reads(ALMOST_STOCK)
     lines = card_says()
@@ -840,39 +888,24 @@ def system_colours():
     record(f"The dark theme with the accent {ACCENT}, Aspetto still open")
     if not says:
         raise Wrong(f"Android builds from the light theme's colour, the dark theme with {ACCENT} is chosen, and the card says: {' | '.join(card_says())}")
-    early = told()[heard:]
-    if early or (not logged and system_ui()[1] != light):
-        raise Wrong(f"Android got colours while they were still being chosen: {said(early)}. System UI: {'; '.join(system_ui()[2])}")
+    held(heard, only(light), "the theme and the accent were still being chosen")
 
     # Aspetto closed: now Android gets them, once, with the accent first.
     before = made()
-    for _ in range(2):
-        if find("Chiudi"):
-            tap("Chiudi")
-        if on_screen(lambda: find("Cerca") and not find("Chiudi")):
-            break
-    else:
-        raise Unseen(f"Aspetto did not close. On the screen: {words()}")
-    if not gets(chosen, heard):
+    close()
+    if not gets(only(chosen), heard):
         record("Aspetto closed, and Android has not the colours with the accent")
         got = told()[heard:]
         if got or logged:
             raise Wrong(f"with the accent {ACCENT} on the dark theme and Aspetto closed, Android got {said(got)} from the wallpaper, and not {' '.join(chosen)}")
         # Its log never said what it got, and System UI has new colours only when the screen goes off.
-        screen_off_and_on(chosen)
+        screen_off_and_on(only(chosen))
         if system_ui()[1] != chosen:
             raise Wrong(f"with the accent {ACCENT} on the dark theme, System UI has {system_ui()[1]} from the wallpaper, and not {' '.join(chosen)}")
     got = told()[heard:]
     if any(colours != chosen for colours, _ in got):
         raise Wrong(f"with the accent {ACCENT} on the dark theme, Android got {said(got)} from the wallpaper, and not only {' '.join(chosen)}")
-    how_accent = "at once"
-    if not (any(took for _, took in got) and builds(accent, 20)):
-        how_accent = "when the screen went off"
-        if system_ui()[0] != accent:
-            screen_off_and_on(chosen)
-        if not builds(accent, 40):
-            record("The wallpaper gave the accent, and Android does not build from it")
-            raise Unseen(f"Android got {' '.join(chosen)} and builds its palette from {system_ui()[0]}: see system-colours.txt")
+    how_accent = built(only(accent), " ".join(chosen), any(took for _, took in got))
     until(lambda: made() > before, 20)
     says = reads(IN_USE)
     picture("system-colours-accent")
@@ -887,10 +920,83 @@ def system_colours():
     picture("system-colours-quick")
     adb("shell", "cmd statusbar collapse")
     seen = None
-    home()
     when = "only once Aspetto was closed" if logged else "when, this Android does not write"
-    return (f"For the light theme Android got {' '.join(light)} and built its palette from the first {how}; with {ACCENT} chosen on the dark "
-            f"theme it got {' '.join(chosen)}, {when}, and built from it {how_accent}; {reading}")
+    proven = (f"For the light theme Android got {' '.join(light)} and built its palette from the first {how}; with {ACCENT} chosen on the dark "
+              f"theme it got {' '.join(chosen)}, {when}, and built from it {how_accent}; {reading}")
+
+    # A photo as the wallpaper of a theme whose accent nobody chose: the colour most of it is comes first. It is picked
+    # in Android's own picker, opened from Aspetto after another theme was chosen: Android is told nothing meanwhile.
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            flat_picture(Path(folder) / PICTURE, 1080, 2400, [(MOST, 70), (REST, 30)])
+            adb("push", str(Path(folder) / PICTURE), f"/sdcard/Pictures/{PICTURE}")
+        adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", f"file:///storage/emulated/0/Pictures/{PICTURE}")
+        if not until(lambda: PICTURE in adb("shell", "content query --uri content://media/external/images/media --projection _display_name"), 30):
+            raise Unseen("the gallery of the emulator did not take the picture")
+        heard = len(told())
+        whole_card()
+        page_top("Monokai")
+        saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
+        bring(PHOTO)
+        # In Android's picker a picture has no name: it says what it is, and when it was taken.
+        shown = lambda: next((box for names, box in screen() if len(box) == 4 and any(re.search(r"(?i)\btaken\b|^photo\b", name) for name in names)), None)
+        for _ in range(2):
+            if find(PHOTO):
+                tap(PHOTO)
+            if on_screen(lambda: front() != APP and shown(), 30):
+                break
+        else:
+            raise Unseen(f"Android's picker did not show the picture. In front: {front()}. On the screen: {words()}")
+        picture("system-colours-picker")
+        kept = lambda: settings().get("photos", {}).get("monokai")
+        for _ in range(2):
+            if shown():
+                touch("swipe", *centre(shown()) * 2, 60)
+            if until(lambda: front() == APP and kept(), 25):
+                break
+            seen = None
+        else:
+            raise Unseen(f"the picture did not come back from Android's picker. In front: {front()}. On the screen: {words()}")
+        seen = None
+        says = reads(ARRIVING, UNSURE, within=15)
+        picture("system-colours-photo-chosen")
+        record("Monokai with a photo as its wallpaper, Aspetto still open")
+        if not says:
+            raise Wrong(f"Android builds from the accent, Monokai with a photo is chosen, and the card says: {' | '.join(card_says())}")
+        held(heard, only(chosen), "the theme and the photo were still being chosen, Android's picker open in between")
+        before = made()
+        close()
+        if not gets(of_photo, heard):
+            record("Aspetto closed, and Android has not the colours of the photo")
+            got = told()[heard:]
+            if got or logged:
+                raise Wrong(f"with a photo that is {MOST} for the most part as the wallpaper of Monokai, Android got {said(got)} from the wallpaper")
+            screen_off_and_on(of_photo)
+            if not of_photo(system_ui()[1]):
+                raise Wrong(f"with a photo that is {MOST} for the most part as the wallpaper of Monokai, System UI has {system_ui()[1]} from the wallpaper")
+        got = told()[heard:]
+        if not all(of_photo(colours) for colours, _ in got):
+            raise Wrong(f"with a photo that is {MOST} for the most part as the wallpaper of Monokai, Android got {said(got)} from the wallpaper")
+        gave = " ".join(got[-1][0] if got else system_ui()[1])
+        how_photo = built(lambda colour: alike(colour, most), gave, any(took for _, took in got))
+        until(lambda: made() > before, 20)
+        says = reads(IN_USE)
+        picture("system-colours-photo")
+        record(f"Aspetto closed: Android built from the photo {how_photo}")
+        if not says:
+            raise Wrong(f"Android builds its palette from the photo's {gave.split()[0]}, and the card says: {' | '.join(card_says())}")
+        home()
+        adb("shell", "cmd statusbar expand-settings")
+        time.sleep(3)
+        picture("system-colours-quick-photo")
+        adb("shell", "cmd statusbar collapse")
+        seen = None
+    except Unseen as error:
+        # Not left in Android's picker, for the picture that is taken after every check.
+        touch("keyevent", "KEYCODE_HOME")
+        raise Unseen(f"{proven}. But the photo: {error}")
+    home()
+    return f"{proven}; with a photo that is {MOST} for the most part as the wallpaper of Monokai it got {gave}, and built from it {how_photo}"
 
 
 def theme(name, id):
@@ -1052,7 +1158,7 @@ STEPS = [
     # After the ones above: it leaves other apps open, which they have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
     # The last one: from here on myGlass is the wallpaper, and Android takes the colours of the phone from it.
-    ("system-colours", "the wallpaper set from the card gives Android the theme's colours, and the accent chosen", system_colours),
+    ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen, and a photo's", system_colours),
 ]
 
 
