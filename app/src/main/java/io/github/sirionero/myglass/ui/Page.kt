@@ -31,14 +31,7 @@ import io.github.sirionero.myglass.R
 /** A full screen over the Home: a title, a way out, and cards that scroll. */
 @Composable
 fun Page(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Say(title, Type.Title, LocalTheme.current.onWallpaper, Modifier.weight(1f), lines = 1)
-        RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
-    }
+    PageTop(title, close)
     Column(
         Modifier
             .weight(1f)
@@ -49,6 +42,17 @@ fun Page(title: String, close: () -> Unit, content: @Composable ColumnScope.() -
         verticalArrangement = Arrangement.spacedBy(16.dp),
         content = content,
     )
+}
+
+/** The title of a screen, and the way out of it. */
+@Composable
+fun PageTop(title: String, close: () -> Unit) = Row(
+    Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp, bottom = 4.dp),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Say(title, Type.Title, LocalTheme.current.onWallpaper, Modifier.weight(1f), lines = 1)
+    RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
 }
 
 /** What scrolls fades out at the top instead of being cut. */

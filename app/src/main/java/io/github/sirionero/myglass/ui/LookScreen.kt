@@ -71,7 +71,7 @@ import kotlinx.coroutines.withContext
 
 /** The theme, how it is tuned, and how far it reaches on the phone. */
 @Composable
-fun LookScreen(settings: Settings, dark: Boolean, close: () -> Unit) = Page(stringResource(R.string.look), close) {
+fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -210,6 +210,12 @@ fun LookScreen(settings: Settings, dark: Boolean, close: () -> Unit) = Page(stri
                     }
                 }
             }
+        }
+    }
+
+    Card {
+        Line(stringResource(R.string.licenses), stringResource(R.string.licenses_detail)) {
+            Chip(stringResource(R.string.open), false, onClick = licenses)
         }
     }
 
