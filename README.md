@@ -13,12 +13,17 @@
 Glass themes for GrapheneOS: clean lines, relief, transparency. A Home, a widget editor and a wallpaper that
 carries the theme's colours to the rest of the phone. **No root, no ADB, no network permission.**
 
-- **Three themes**: Light, Dark and Monokai. Transparency, frost, relief, accent colour, icons and wallpaper
-  can be changed, and a theme can be sent to somebody as a small text file.
+- **Nine themes**: Light, Dark, Monokai, Amber, Dune, Lagoon, Paper, Sunrise and Velvet. Transparency, frost,
+  relief, accent colour, icons and wallpaper can be changed, and a theme can be sent to somebody as a small text file.
 - **Real glass**: every pane bends and blurs what is under it, and takes the light from where you hold the phone.
 - **Your own widgets**: text, rings, bars, clocks, a calendar, apps, photos and shapes, dragged and stretched
   with a finger. Nine ready-made ones to start from.
+- **The widgets of your apps** too, next to them on the Home, in the size you give them.
 - **The whole phone**: lock screen, quick settings, Settings and apps with dynamic colours follow the theme.
+
+<p align="center">
+  <img src="docs/screenshots/themes.webp" alt="Six of the nine themes: Amber, Dune, Lagoon, Paper, Sunrise and Velvet" width="92%">
+</p>
 
 <p align="center">
   <img src="docs/screenshots/editor.webp" alt="The widget editor" width="30%">
@@ -53,8 +58,8 @@ screen goes off, and only you can switch the phone between light and dark mode.
 
 ### Status
 
-First version (0.1), tried on an emulator with Android 15 and on a real phone with GrapheneOS. Not here yet:
-widgets of other apps, folders, notification badges. Made with the help of Claude.
+An early version: every one is tried on an emulator with Android 15, and then used on a real phone with GrapheneOS.
+Not here yet: folders, notification badges. Made with the help of Claude.
 
 ### Make it yours
 
@@ -70,11 +75,12 @@ under the [SIL Open Font License 1.1](licenses/Inter-OFL.txt).
 Temi di vetro per GrapheneOS: linee pulite, rilievi, trasparenze. Una schermata Home, un creatore di widget e
 uno sfondo che porta i colori del tema nel resto del telefono. **Niente root, niente ADB, nessun accesso alla rete.**
 
-- **Tre temi**: Chiaro, Scuro e Monokai. Trasparenza, sfocatura, rilievo, colore, icone e sfondo si cambiano, e
-  un tema si manda a qualcuno come un piccolo file di testo.
+- **Nove temi**: Chiaro, Scuro, Monokai, Ambra, Duna, Laguna, Carta, Alba e Velluto. Trasparenza, sfocatura,
+  rilievo, colore, icone e sfondo si cambiano, e un tema si manda a qualcuno come un piccolo file di testo.
 - **Vetro vero**: ogni pannello piega e sfoca quello che ha sotto, e prende la luce da come tieni il telefono.
 - **I tuoi widget**: testi, anelli, barre, orologi, calendario, app, foto e forme, da trascinare e allargare con
   un dito. Nove già pronti da cui partire.
+- **Anche i widget delle tue app**, accanto ai tuoi sulla Home, grandi quanto vuoi.
 - **Tutto il telefono**: blocco schermo, impostazioni rapide, Impostazioni e app con colori dinamici seguono il tema.
 
 ### Installazione
@@ -104,8 +110,8 @@ schermo, e il passaggio tra modalità chiara e scura lo puoi fare solo tu.
 
 ### A che punto è
 
-Prima versione (0.1), provata su un telefono virtuale con Android 15 e su un telefono vero con GrapheneOS. Mancano
-ancora i widget delle altre app, le cartelle e i numeretti delle notifiche. Fatto con l'aiuto di Claude.
+Una delle prime versioni: ognuna si prova su un telefono virtuale con Android 15, poi si usa su un telefono vero con
+GrapheneOS. Mancano ancora le cartelle e i numeretti delle notifiche. Fatto con l'aiuto di Claude.
 
 ### Fallo tuo
 

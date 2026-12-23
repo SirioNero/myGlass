@@ -73,6 +73,14 @@ fun TileMenu(menu: Menu, state: HomeState, screen: Size) {
             if (grid != null && app.guests.wants(info).resizable(Cells(held.w, held.h), grid)) {
                 add(Choice(stringResource(R.string.resize), Glyph.Widget) { state.sizing = held.id })
             }
+            val behind = app.guests.behind[guest.id]
+            if (behind != null) {
+                add(
+                    Choice(stringResource(if (behind.pane == null) R.string.add_glass else R.string.remove_glass), Glyph.Look) {
+                        app.store.changeHome { it.panelled(held.id, guest.panel.turned(behind.lost)) }
+                    },
+                )
+            }
             if (app.guests.hasSettings(guest.id)) {
                 add(Choice(stringResource(R.string.widget_settings), Glyph.Edit) { context.activity()?.let { app.guests.openSettings(it, guest.id) } })
             }
