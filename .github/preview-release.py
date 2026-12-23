@@ -37,6 +37,8 @@ OWN = "myGlass"
 # first of the list.
 CLOCK = "Orologio", "com.android.deskclock"
 CALENDAR = "Calendario", "com.android.calendar"
+# The app of the emulator whose widget has a list in it: the text messages.
+MESSAGES = "Messaggi", "com.android.messaging"
 # On the page of the widgets, what brings those of the other apps; and what a tile says while its widget is not there.
 GUESTS = "Dalle tue app"
 PUT_BACK = "Tocca per rimetterlo"
@@ -660,9 +662,9 @@ def to_offers():
     raise Unseen(f"{GUESTS} did not bring the widgets of the other apps. On the screen: {words()}")
 
 
-def offered(app, package, like=""):
+def offered(app, package, like="", widest=False):
     """Brings in sight the widgets that [app] offers, in the list of them, and says one as its row does: the words of
-    the row, the name of the widget, its cells. One with [like] in its name, if there is."""
+    the row, the name of the widget, its cells. One with [like] in its name, if there is; or the [widest] of them."""
     kept()
     if not provides(package):
         raise Unseen(f"Android says that {package} offers no widget on this emulator")
@@ -702,6 +704,8 @@ def offered(app, package, like=""):
                 raise Wrong(f"touched, {app} shows no widget in the list. On the screen: {words()}")
     rows = offers()
     match = next((match for match, _ in rows[:2] if like and like in match[1].lower()), rows[0][0])
+    if widest:
+        match = max((match for match, _ in rows), key=lambda match: int(match[2]))
     bring(match[0])
     return match[0], match[1], (int(match[2]), int(match[3]))
 
@@ -784,6 +788,12 @@ def leave(package):
     activities = adb("shell", "dumpsys", "activity", "activities")
     for task in sorted(set(re.findall(rf"ActivityRecord\{{\S+ u\d+ {re.escape(package)}/\S+ t(\d+)", activities))):
         adb("shell", "am", "stack", "remove", task)
+
+
+def emulator(*words):
+    """Tells the emulator itself something, as its console takes it; what comes back is what went wrong, if anything."""
+    done = subprocess.run(["adb", "emu", *words], capture_output=True, timeout=60, encoding="utf-8", errors="replace")
+    return (done.stdout + done.stderr).strip()
 
 
 def clock():
@@ -1006,88 +1016,95 @@ def host_touch():
 
 def host_scroll():
     """A list inside the widget of another app scrolls under the finger, and the list of the apps stays closed; held,
-    it has the menu of every tile. The widget is the one of the emulator's calendar, with more events than it has
-    room for: they are made here, in a calendar of their own, and taken away at the end with the widget.
+    it has the menu of every tile. The widget is the list of the conversations of the emulator's text messages, with
+    more of them than it has room for: the emulator is told to receive a message from each of a dozen numbers. The
+    messages stay on the phone, and the widget goes away at the end.
 
-    That calendar is a frail thing, as its source says: an event without a place makes its widget crash (a null where
-    its Kotlin wants a String), and so does a change of the events while it is in the background, where it may start
-    no service. Hence the place of each event, and the calendar among the apps that the battery saver leaves alone."""
+    Not the widget of the emulator's calendar, which was tried first: with an event to show it crashes by itself, in
+    any Home. Its Kotlin takes the id of a row from a Long cast to an Int, which is an exception there (seen in the
+    log), and wants a String for the place of an event, which may be null (read in its source)."""
     need_guest()
     kept()
-    if not provides(CALENDAR[1]):
-        raise Unseen(f"Android says that {CALENDAR[1]} offers no widget on this emulator")
+    if not any(one.endswith("BugleWidgetProvider") for one in provides(MESSAGES[1])):
+        raise Unseen(f"Android says that {MESSAGES[1]} offers no list of the conversations on this emulator: {provides(MESSAGES[1])}")
     since = clock()
-    calendars = "content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=preview&account_type=LOCAL"
-    said = lambda: [node.get("text", "") for node in ui.dump() if node.get("package") == CALENDAR[1] and node.get("text")]
-    events = lambda: sorted(text for text in said() if text.startswith("Prova"))
-    lists = lambda: views(**{"package": CALENDAR[1], "class": "android.widget.ListView"})
-    there = lambda: views(package=CALENDAR[1])
+    said = lambda: [node.get("text", "") for node in ui.dump() if node.get("package") == MESSAGES[1] and node.get("text")]
+    shown = lambda: sorted(text for text in said() if text.startswith("Prova"))
+    lists = lambda: views(**{"package": MESSAGES[1], "class": "android.widget.ListView"})
+    there = lambda: views(package=MESSAGES[1])
+    arrived = lambda: sorted(set(re.findall(r"body=(Prova\d\d)", adb("shell", "content query --uri content://sms/inbox --projection body"))))
+    heads = adb("shell", "settings get global heads_up_notifications_enabled").strip()
     tile = None
     try:
-        for permission in ("READ_CALENDAR", "WRITE_CALENDAR"):
-            adb("shell", "pm", "grant", CALENDAR[1], f"android.permission.{permission}")
-        adb("shell", "cmd", "deviceidle", "whitelist", f"+{CALENDAR[1]}")
-        adb("shell", f"content insert --uri '{calendars}' --bind account_name:s:preview --bind account_type:s:LOCAL --bind name:s:preview"
-            " --bind calendar_displayName:s:Preview --bind calendar_color:i:-14575885 --bind calendar_access_level:i:700"
-            " --bind ownerAccount:s:preview --bind visible:i:1 --bind sync_events:i:1")
-        found = re.search(r"_id=(\d+), account_name=preview", adb("shell", "content query --uri content://com.android.calendar/calendars --projection _id:account_name"))
-        if not found:
-            raise Unseen("the emulator took no calendar for the events")
-        begin = int(adb("shell", "date", "+%s").strip() or 0) * 1000
-        for n in range(1, 13):
-            at = begin + n * 3_600_000
-            adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1]} --bind title:s:Prova{n:02d}"
-                f" --bind dtstart:l:{at} --bind dtend:l:{at + 1_800_000} --bind eventTimezone:s:UTC --bind eventLocation:s:Qui")
+        # The app that takes the text messages of the phone, with what it needs to read them: it is so on a new
+        # emulator, and here it is made sure.
+        if MESSAGES[1] not in adb("shell", "cmd role get-role-holders android.app.role.SMS"):
+            adb("shell", f"cmd role add-role-holder android.app.role.SMS {MESSAGES[1]}")
+        for permission in ("READ_SMS", "RECEIVE_SMS", "READ_PHONE_STATE", "READ_CONTACTS"):
+            adb("shell", "pm", "grant", MESSAGES[1], f"android.permission.{permission}")
+        # No message comes down over the top of the screen while it is being touched.
+        adb("shell", "settings put global heads_up_notifications_enabled 0")
+        answers = {emulator("sms", "send", f"55501{n:02d}", f"Prova{n:02d}") for n in range(1, 13)}
+        # They take a while to come in; and if Android does not say that they did, the widget may still have them.
+        until(lambda: len(arrived()) == 12, 60)
         before = {one["id"] for one in guests(settings())}
         to_offers()
-        row, label, cells = offered(*CALENDAR)
+        # Of the two widgets of that app the list is the wider one; the other asks which conversation to show.
+        row, label, cells = offered(*MESSAGES, widest=True)
         picture("host-scroll-offers")
-        puts(lambda: tap(row), lambda saved: [one for one in guests(saved) if one["id"] not in before], "the widget of the calendar")
+        try:
+            puts(lambda: tap(row), lambda saved: [one for one in guests(saved) if one["id"] not in before], "the widget of the messages")
+        except Wrong:
+            if front() == MESSAGES[1]:
+                adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                raise Unseen(f"{row} asks something in a window of its app: it is not the list of the conversations")
+            raise
         tile = next(one for one in guests(settings()) if one["id"] not in before)
-        if not tile["guest"].get("provider", "").startswith(f"{CALENDAR[1]}/"):
-            raise Unseen(f"the widget that was added is not the calendar's: {tile['guest']}")
+        if "BugleWidgetProvider" not in tile["guest"].get("provider", ""):
+            raise Unseen(f"the widget that was added is not the list of the conversations: {tile['guest']}")
         page = lambda: tile_page(tile["id"], there)
         if not wait("Fine", within=20):
             raise Unseen(f"with the widget saved, the Home is not the one being changed. On the screen: {words()}")
         go(lambda: tap("Fine"), "Cerca")
         page()
-        # The events come from the calendar a little after the widget.
-        if not until(lambda: lists() and events(), 60):
+        # The conversations come from the app a little after the widget.
+        if not until(lambda: lists() and shown(), 60):
             picture("host-scroll-waits")
-            why = crashed(CALENDAR[1], since)
-            raise Unseen(f"the widget of the calendar shows no list of the events made for it. It says: {said()}. "
-                         + (f"Its app crashed: {why}" if why else "Its app did not crash: host-scroll-log.txt has what Android wrote of it"))
-        first, (left, top, right, bottom) = events(), lists()[0]
+            why = crashed(MESSAGES[1], since)
+            raise Unseen(f"the widget of the messages shows no list of those made for it. It says: {said()}. Of the 12 messages that the emulator "
+                         f"was told to receive, Android has {arrived()}; to that the emulator answered {sorted(answers)}. "
+                         + (f"The app of the messages crashed: {why}" if why else "The app of the messages did not crash: host-scroll-log.txt has what Android wrote of it"))
+        first, (left, top, right, bottom) = shown(), lists()[0]
         if bottom - top < 150:
-            raise Unseen(f"the list in the widget of the calendar is too short for a swipe: {(left, top, right, bottom)}")
+            raise Unseen(f"the list in the widget of the messages is too short for a swipe: {(left, top, right, bottom)}")
         picture("host-scroll-before")
         x = (left + right) // 2
         for _ in range(2):
             page()
             touch("swipe", x, bottom - 30, x, top + 30, 1500)
-            if until(lambda: events() != first, 12):
+            if until(lambda: shown() not in ([], first), 12):
                 break
-        now = events()
+        now = shown()
         if in_list() or not find("Cerca"):
             raise Wrong(f"a swipe upwards on the list in the widget opened the list of the apps. On the screen: {words()}")
-        if now == first:
-            raise Wrong(f"a swipe upwards on the list in the widget did not scroll it: it still shows {first}")
+        # Other messages, and not none: the widget is still there, on its page.
+        if not now or now == first:
+            raise Wrong(f"a swipe upwards on the list in the widget did not scroll it: it showed {first}, and now {now}. On the screen: {words()}")
         picture("host-scroll-after")
         # Held on its list, it has the menu of every tile, and goes away from there.
         held(page, lambda: centre(lists()[0]))
         picture("host-scroll-menu")
-        saves(lambda: tap("Rimuovi dalla Home"), lambda saved: not guest_tile(saved, tile["id"]), "a Home without the widget of the calendar")
+        saves(lambda: tap("Rimuovi dalla Home"), lambda saved: not guest_tile(saved, tile["id"]), "a Home without the widget of the messages")
         if not until(lambda: set(kept()) == {guest["id"]}, 15):
-            raise Wrong(f"the tile of the calendar is gone, but Android keeps for myGlass {kept()}")
+            raise Wrong(f"the tile of the messages is gone, but Android keeps for myGlass {kept()}")
         return f"{label}, {cells[0]} × {cells[1]}: the list went from {first} to {now}"
     except (Wrong, Unseen):
-        # To understand it: what Android wrote of the calendar, of the widgets and of what crashed, since this began.
-        (OUT / "host-scroll-log.txt").write_text(written(since, r"(?i)calendar|AndroidRuntime *:| DEBUG *:|RemoteViews|AppWidget| myGlass *:"))
+        # To understand it: what Android wrote of the messages, of the widgets and of what crashed, since this began.
+        (OUT / "host-scroll-log.txt").write_text(written(since, r"(?i)messaging|bugle|InboundSms|AndroidRuntime *:| DEBUG *:|RemoteViews|AppWidget| myGlass *:"))
         raise
     finally:
         # Whatever happened: the phone as it was, for the steps that follow.
-        adb("shell", "cmd", "deviceidle", "whitelist", f"-{CALENDAR[1]}")
-        adb("shell", f"content delete --uri '{calendars}' --where \"account_name='preview'\"")
+        adb("shell", f"settings put global heads_up_notifications_enabled {heads}" if heads.isdigit() else "settings delete global heads_up_notifications_enabled")
         try:
             if tile and guest_tile(id=tile["id"]):
                 held(lambda: tile_page(tile["id"], there), lambda: centre(max(there(), key=lambda box: (box[2] - box[0]) * (box[3] - box[1]))))
@@ -1095,7 +1112,7 @@ def host_scroll():
             home()
         except (Wrong, Unseen, ValueError):
             pass
-        leave(CALENDAR[1])
+        leave(MESSAGES[1])
 
 
 def theme(name, id):
