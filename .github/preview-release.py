@@ -1337,10 +1337,13 @@ def health():
 def keep_log(name, more=""):
     """What Android wrote about myGlass since it started, and the lines with [more]. Chosen on the phone: all of it
     would take minutes to come here."""
-    # The last line is ours. The grep of the emulator crashes more often than not (crash-others.txt has how), and
-    # then what comes ends long before that line, or is nothing at all: it is asked again.
+    # The last line is ours: when the grep of the emulator crashes, what comes ends long before that line, or is
+    # nothing at all, and it is asked again. It crashes where a line has a byte that is not ASCII and the pattern a
+    # set of letters, like [EF], to try on it: the C library of Android 15 reads the byte as a negative number, and
+    # looks it up far beyond the table of the set (regexec, in mstep: crash-others.txt had it, with the byte in its
+    # registers). Hence no set in what is always asked for.
     end = f"{name} ends here, {time.monotonic():.0f}"
-    wanted = rf"{re.escape(APP)}| [EF] AndroidRuntime| myGlass *:|RuntimeShader| am_anr *:|{end}{more}"
+    wanted = rf"{re.escape(APP)}| E AndroidRuntime| F AndroidRuntime| myGlass *:|RuntimeShader| am_anr *:|{end}{more}"
     adb("shell", f"log -t preview '{end}'")
     log = ""
     for _ in range(4):
