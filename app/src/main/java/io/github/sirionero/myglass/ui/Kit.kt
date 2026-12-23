@@ -160,12 +160,16 @@ fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Flow
 ) { content() }
 
 @Composable
-fun Card(modifier: Modifier = Modifier, pane: Pane = Pane.Card.copy(radius = 28.dp), content: @Composable ColumnScope.() -> Unit) =
+fun Card(modifier: Modifier = Modifier, pane: Pane = readable(Pane.Card.copy(radius = 28.dp)), content: @Composable ColumnScope.() -> Unit) =
     Column(
         modifier.fillMaxWidth().glass(pane).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
     )
+
+/** A pane to read long texts on: strong colours behind it stay a hint. */
+@Composable
+fun readable(pane: Pane): Pane = pane.copy(cover = maxOf(LocalTheme.current.look.glass.cover, 0.66f))
 
 @Composable
 fun Line(title: String, detail: String? = null, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) = Row(

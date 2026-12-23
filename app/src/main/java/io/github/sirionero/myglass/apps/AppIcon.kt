@@ -9,15 +9,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -45,9 +47,9 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
     val apps = LocalContext.current.myGlass.apps
     val look = theme.look.icons
     val side = with(LocalDensity.current) { size.roundToPx() }
-    val art by produceState<ImageBitmap?>(apps.iconNow(app, look, side)?.asImageBitmap(), app.key, look, side) {
-        value = apps.icon(app, look, side).asImageBitmap()
-    }
+    // A new state for each look: an icon drawn for another one must not be seen in this one, even for a moment.
+    var art by remember(app, look, side) { mutableStateOf(apps.iconNow(app, look, side)?.asImageBitmap()) }
+    LaunchedEffect(app, look, side) { if (art == null) art = apps.icon(app, look, side).asImageBitmap() }
     val radius = size * IconArt.RADIUS
     val ground = if (look == IconLook.Glass) {
         Modifier.glass(Pane.Icon.copy(radius = radius))

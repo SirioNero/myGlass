@@ -44,6 +44,7 @@ import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.press
+import io.github.sirionero.myglass.ui.readable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -116,7 +117,7 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
                 alpha = open.value.coerceIn(0f, 1f)
                 transformOrigin = TransformOrigin(((anchor.center.x - x) / width).coerceIn(0f, 1f), if (below) 0f else 1f)
             }
-            .glass(Pane.Card.copy(radius = 24.dp, bevel = 14.dp, cover = maxOf(theme.look.glass.cover, 0.62f)))
+            .glass(readable(Pane.Card.copy(radius = 24.dp, bevel = 14.dp)))
             .padding(vertical = 6.dp),
     ) {
         for (choice in choices) {

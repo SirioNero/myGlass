@@ -13,7 +13,6 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.glass.squirclePoints
-import kotlin.math.abs
 
 /** Redraws the icons of the apps so that they belong to the theme. */
 object IconArt {
@@ -109,33 +108,4 @@ object IconArt {
 
     /** Rounding of an icon, as a part of its side. */
     const val RADIUS = 17f / 60f
-}
-
-/** Turns an icon into a white drawing whose opacity is how far each point is from the background. */
-fun cutOut(pixels: IntArray, side: Int) {
-    // The background is what the icon has most of along a frame a little inside its edge.
-    val inset = side / 8
-    val frame = ArrayList<Int>()
-    for (i in inset until side - inset) {
-        frame += pixels[inset * side + i]
-        frame += pixels[(side - 1 - inset) * side + i]
-        frame += pixels[i * side + inset]
-        frame += pixels[i * side + side - 1 - inset]
-    }
-    val ground = frame.groupingBy { it and 0xFFF0F0F0.toInt() }.eachCount().maxByOrNull { it.value }?.key ?: 0
-    val clear = (ground ushr 24) < 0x40
-    fun away(p: Int): Int = if (clear) {
-        (p ushr 24)
-    } else {
-        maxOf(
-            abs((p shr 16 and 0xF0) - (ground shr 16 and 0xF0)),
-            abs((p shr 8 and 0xF0) - (ground shr 8 and 0xF0)),
-            abs((p and 0xF0) - (ground and 0xF0)),
-        ) * (p ushr 24) / 255
-    }
-    val most = pixels.maxOf(::away).coerceAtLeast(24)
-    for (i in pixels.indices) {
-        val alpha = (away(pixels[i]) * 1.35f / most * 255).toInt().coerceIn(0, 255)
-        pixels[i] = (alpha shl 24) or 0xFFFFFF
-    }
 }

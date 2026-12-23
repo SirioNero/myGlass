@@ -6,7 +6,19 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 mkdir -p $out
 ui() { python3 .github/ui.py "$@"; }
-shot() { sleep "${2:-1.5}"; adb exec-out screencap -p > "$out/$1.png"; echo "shot $1 $(stat -c %s "$out/$1.png")"; }
+# Without a graphics card the emulator draws a frame a second: a picture is taken when two in a row are the same.
+shot() {
+  local file="$out/$1.png" last="" now try
+  sleep "${2:-1.5}"
+  for try in $(seq 14); do
+    adb exec-out screencap -p > "$file"
+    now=$(md5sum < "$file")
+    [ "$now" = "$last" ] && break
+    last=$now
+    sleep 1
+  done
+  echo "shot $1 after $try"
+}
 show() { adb shell am start -W -n $main "$@" > /dev/null; }
 swipe() { adb shell input swipe "$@"; }
 
@@ -14,17 +26,16 @@ adb root; sleep 3; adb wait-for-device
 adb shell settings put global window_animation_scale 0
 adb shell settings put system time_12_24 24
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb shell setprop persist.sys.timezone Europe/Rome
+adb shell settings put global auto_time 0
+adb shell cmd alarm set-timezone Europe/Rome
+adb shell "date 122309412026.00"
+adb shell locksettings set-disabled false
+adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell dumpsys battery set level 78
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
-# The status bar of the pictures, always the same.
-adb shell settings put global sysui_demo_allowed 1
-demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
-demo enter; demo clock -e hhmm 0941; demo battery -e level 78 -e plugged false; demo notifications -e visible false
-demo network -e wifi show -e level 4 -e fully true; demo network -e mobile hide
 adb logcat -c
 
 for theme in light dark monokai; do
@@ -38,8 +49,8 @@ adb shell input text "se"; shot library-typed 1.5
 adb shell input keyevent KEYCODE_HOME; sleep 1
 swipe 540 900 540 1700 250; sleep 2; adb shell input text "ca"; shot search 2
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
-ui hold Impostazioni Settings Calendar Calendario; shot menu 1.5
-adb shell input keyevent KEYCODE_HOME; sleep 1
+ui hold Impostazioni Settings; shot menu 1.5
+adb shell input keyevent KEYCODE_BACK; sleep 1
 show --es theme monokai --es screen edit; shot edit 2
 adb shell input keyevent KEYCODE_HOME; sleep 1
 
@@ -82,13 +93,13 @@ wall
 adb shell dumpsys wallpaper | head -60 > $out/wallpaper.txt
 for theme in light dark monokai; do
   adb shell cmd uimode night $([ $theme = light ] && echo no || echo yes) > /dev/null
-  show --es theme $theme; sleep 4
+  show --es theme $theme; shot home-again-$theme 5; sleep 6
   adb shell settings get secure theme_customization_overlay_packages >> $out/wallpaper.txt
   adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
   adb shell cmd statusbar collapse; sleep 1
   adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
-  adb shell input keyevent KEYCODE_SLEEP; sleep 1.5; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 2.5
+  adb shell input keyevent KEYCODE_SLEEP; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 4
   adb shell wm dismiss-keyguard; sleep 1.5
 done
 

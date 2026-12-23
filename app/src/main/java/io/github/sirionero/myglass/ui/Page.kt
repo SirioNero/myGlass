@@ -17,7 +17,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 
@@ -25,7 +32,7 @@ import io.github.sirionero.myglass.R
 @Composable
 fun Page(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -35,10 +42,19 @@ fun Page(title: String, close: () -> Unit, content: @Composable ColumnScope.() -
     Column(
         Modifier
             .weight(1f)
+            .fadeTop(18.dp)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
-            .padding(top = 6.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp),
+            .padding(top = 18.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         content = content,
     )
 }
+
+/** What scrolls fades out at the top instead of being cut. */
+fun Modifier.fadeTop(high: Dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = high.toPx()), blendMode = BlendMode.DstIn)
+    }

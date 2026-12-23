@@ -258,7 +258,12 @@ private fun TextMeasurer.fit(scope: DrawScope, text: String, part: Part, box: Si
     var px = box.height / part.lines / 1.21f
     var laid = lay(px)
     if (one) {
-        if (laid.size.width > box.width) laid = lay(px * box.width / laid.size.width)
+        // More than once: small letters are drawn wider for their size, so they shrink less than asked.
+        repeat(4) {
+            if (laid.size.width <= box.width) return laid
+            px *= box.width / laid.size.width * 0.995f
+            laid = lay(px)
+        }
     } else {
         repeat(10) {
             if (!laid.hasVisualOverflow && laid.size.height <= box.height) return laid

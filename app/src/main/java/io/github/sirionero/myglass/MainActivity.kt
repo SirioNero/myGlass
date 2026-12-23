@@ -11,8 +11,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -22,11 +22,12 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -106,7 +107,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
-    val app = androidx.compose.ui.platform.LocalContext.current.myGlass
+    val app = LocalContext.current.myGlass
     val settings by app.store.settings.collectAsState()
     val installed by app.apps.all.collectAsState()
     val dark = isSystemInDarkTheme()
@@ -165,10 +166,11 @@ private var lastPhoto: String? = null
 
 @Composable
 private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: Live) {
-    val app = androidx.compose.ui.platform.LocalContext.current.myGlass
+    val app = LocalContext.current.myGlass
     val installed by app.apps.all.collectAsState()
     if (screen == null) return
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Takes the touches that nothing on it wants: they must not reach the Home behind.
+    BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         // About the cells of the Home: enough to draw a widget in its real proportions.
         val cell = DpSize((maxWidth - 36.dp) / COLS, (maxHeight - 220.dp) / ROWS)
         when (screen) {
@@ -177,7 +179,9 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 live,
                 cell.height / cell.width,
                 add = { spec ->
-                    app.store.changeHome { it.add(tile(spec)) }
+                    val new = tile(spec)
+                    app.store.changeHome { it.add(new) }
+                    home.show = new.id
                     home.screen = null
                 },
                 create = { home.screen = Screen.Editor(it, null) },
@@ -188,7 +192,9 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 installed.orEmpty(),
                 cell,
                 save = { spec ->
-                    app.store.changeHome { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(tile(spec)) }
+                    val new = tile(spec)
+                    app.store.changeHome { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
+                    home.show = screen.tile ?: new.id
                     home.screen = null
                 },
             ) { home.screen = null }

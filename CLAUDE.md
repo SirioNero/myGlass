@@ -1,0 +1,49 @@
+# CLAUDE.md — myGlass
+
+myGlass porta su GrapheneOS temi di vetro (linee pulite, rilievi, trasparenze), una schermata Home e un
+creatore di widget. Obiettivo dell'utente: avvicinare GrapheneOS alla linea di iOS, con più stile.
+
+Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
+
+## Regole
+
+- Niente root, niente ADB, niente Shizuku: solo quello che Android offre a qualunque app. È la condizione
+  per stare bene su GrapheneOS.
+- Niente permesso `INTERNET`, niente Google Play Services, niente librerie proprietarie (F-Droid).
+- Chiedere prima di aggiungere una dipendenza o un file con licenza propria.
+- Niente asset, nomi, icone o sfondi di Apple: somiglianza di stile, disegni nostri. "Liquid Glass" e
+  "iOS" non vanno nel nome dell'app né nelle schermate.
+- Le chiavi di firma non vanno mai nel repository.
+- Un tema e un widget sono file di dati: aggiungerne uno non deve richiedere codice
+  (`docs/THEMES.md`, `docs/WIDGETS.md`).
+- Ogni testo in `values/` (inglese) e `values-it/` (italiano).
+- Un ramo per compito; `main` compila sempre.
+- Tenere aggiornato questo file.
+
+## Com'è fatto
+
+- `theme/` temi e cursori (Kotlin puro, con test). `glass/` shader AGSL, sfondo sfocato, luce.
+- `home/` griglia, gesti, dock, libreria app. `widget/` modello, disegno, editor. `system/` sfondo di Android.
+- Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
+  pixel dietro un'app; così un pannello costa solo qualche lettura di texture. In AGSL `pow` di un numero
+  negativo non è definito, e `cast` è una parola riservata.
+- Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
+  Android i tre colori `system` del tema; Android ci costruisce i colori di impostazioni rapide,
+  Impostazioni e app con colori dinamici.
+- Limiti di Android senza root: la forma della tendina, delle notifiche, delle Impostazioni e delle altre app
+  non si cambia; il passaggio chiaro/scuro di sistema lo fa solo l'utente.
+
+## Build
+
+- Gradle 9.3.1 (wrapper), AGP 9.1.1, Kotlin 2.4.0, compileSdk/targetSdk 37, minSdk 33, Java 21.
+- La sessione cloud di Claude non raggiunge il Maven di Google: si compila con GitHub Actions.
+  - **Build** a ogni push (non su `design/**`).
+  - **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto sul ramo
+    `ci/preview` insieme all'APK (`git fetch origin ci/preview`). Lo script è `.github/preview.sh`.
+- Repository privato: i minuti di Actions sono contati, una Preview ne usa una decina.
+- Il debug (`.dev`) si apre su una schermata precisa con
+  `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
+- Firma: con `keystore.properties` (vedi `app/build.gradle.kts`); senza, la chiave di debug tenuta nella cache
+  di Actions. Se la cache scade, la build nuova non si installa sopra la vecchia.
+- Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`) li ridisegna da `bands.sksl`.
+- Caratteri: Inter (OFL, `licenses/Inter-OFL.txt`), ridotti a latino, greco e cirillico con `pyftsubset`.

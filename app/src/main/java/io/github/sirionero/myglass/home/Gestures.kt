@@ -27,6 +27,8 @@ interface TileTouch {
  */
 suspend fun PointerInputScope.tileGestures(editing: () -> Boolean, touch: TileTouch) = awaitEachGesture {
     val down = awaitFirstDown()
+    // Taken, so that the page under the tile doesn't count a long press of its own.
+    down.consume()
     val atOnce = editing()
     if (!atOnce) {
         val held = try {

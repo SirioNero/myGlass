@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
@@ -148,6 +149,11 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             launch { library.animateTo(0f) }
             launch { pager.animateScrollToPage(0) }
         }
+    }
+    LaunchedEffect(state.show, home) {
+        val tile = home.tiles.firstOrNull { it.id == state.show } ?: return@LaunchedEffect
+        state.show = null
+        pager.animateScrollToPage(tile.page)
     }
     // Near an edge, a carried tile turns the page.
     val edge by remember {
@@ -248,9 +254,12 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     Wallpaper { covered }
 
     // The Home steps back, out of focus, behind what covers it.
+    val gone by remember { derivedStateOf { covered >= 0.99f } }
     Box(
         Modifier
             .fillMaxSize()
+            // Out of sight, out of reach of a screen reader too.
+            .then(if (gone) Modifier.clearAndSetSemantics { } else Modifier)
             .graphicsLayer {
                 val far = covered
                 if (far > 0f) {

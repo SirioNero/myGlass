@@ -80,6 +80,7 @@ import io.github.sirionero.myglass.ui.Stepper
 import io.github.sirionero.myglass.ui.Swatches
 import io.github.sirionero.myglass.ui.SwitchLine
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.fadeTop
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -164,8 +165,9 @@ fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, sa
         Column(
             Modifier
                 .weight(1f)
+                .fadeTop(12.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 24.dp)
+                .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 24.dp)
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {

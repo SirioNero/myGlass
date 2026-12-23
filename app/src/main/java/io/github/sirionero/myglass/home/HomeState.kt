@@ -34,6 +34,9 @@ class HomeState {
     var carried by mutableStateOf<Carried?>(null)
     var screen by mutableStateOf<Screen?>(null)
 
+    /** A tile just added: the Home goes to its page. */
+    var show by mutableStateOf<String?>(null)
+
     /** Counts the presses of the Home button, which bring everything back to the first page. */
     var homePresses by mutableStateOf(0)
 

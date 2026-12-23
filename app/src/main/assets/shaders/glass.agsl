@@ -30,16 +30,30 @@ float corners(float2 q) {
 // Distance from the edge: negative inside.
 float pane(float2 c) {
     float2 q = abs(c) - size * 0.5 + radius;
-    return min(max(q.x, q.y), 0.0) + corners(max(q, 0.0) + 0.0001) - radius;
+    // Along the straight sides there is no curve to work out, and that is most of a pane.
+    if (min(q.x, q.y) <= 0.0) {
+        return max(q.x, q.y) - radius;
+    }
+    return corners(q) - radius;
 }
 
 half3 behind(float2 at) {
     return mix(sharp.eval(at).rgb, soft.eval(at).rgb, half(frost));
 }
 
+half3 body(half3 col) {
+    half grey = dot(col, half3(0.2126, 0.7152, 0.0722));
+    return mix(mix(half3(grey), col, half(vivid)), tint.rgb, tint.a);
+}
+
 half4 main(float2 p) {
     float2 c = p - size * 0.5;
     float d = pane(c);
+
+    // The flat part, which is nearly all of it: no lens, no light, no shadow.
+    if (d < -bevel - 1.0) {
+        return half4(clamp(body(behind(origin + p)), 0.0, 1.0), 1.0);
+    }
 
     float thrown = pane(c - float2(0.0, shadowDrop));
     float far = max(thrown + shadowSize * 0.15, 0.0) / max(shadowSize * 0.55, 0.001);
@@ -60,9 +74,7 @@ half4 main(float2 p) {
     float2 fringe = n * lens * bend * split;
     half3 col = half3(behind(at - fringe).r, behind(at).g, behind(at + fringe).b);
 
-    half grey = dot(col, half3(0.2126, 0.7152, 0.0722));
-    col = mix(half3(grey), col, half(vivid));
-    col = mix(col, tint.rgb, tint.a);
+    col = body(col);
 
     // Light: the bevel facing it brightens, the one facing away darkens.
     float facing = dot(n, light);
