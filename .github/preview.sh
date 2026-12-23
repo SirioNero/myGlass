@@ -119,19 +119,21 @@ pull library 540 1500 540 500 1500
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
 pull library-long 540 1900 540 300 2500
 adb shell input keyevent KEYCODE_HOME; sleep 3
-pull library-short 540 1500 540 900 400
+# Quick ones, and once: a stroke that the phone tells late, all in one event, opens the list like any other.
+swipe 540 1500 540 900 400; shot library-short 2.5
 ui tap "Cerca un’app" "Search apps"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
+swipe 540 1500 540 1200 80; shot library-flick 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
 # What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
 # scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The search
 # comes down in 525.
-carry library-pull 540,1500 540,1269 540,1059 540,849; shot library-pulled 2.5
+carry library-pull 540,1500 540,1350 540,1230 540,1100 540,850; shot library-pulled 2.5
 carry library-away 540,900 540,1130 540,1550; shot library-gone 2.5
 carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
-# While the Home is changed there is a page more, and beside its buttons a place where a finger turns the page.
-show --es theme dark --es screen edit; sleep 2
-carry page-turn 1050,2026 760,2026 490,2026; shot page-turned 2.5
+# Not from the edge of the screen: from there it is Android's way back.
+carry page-turn 900,1200 650,1200 400,1200; shot page-turned 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
