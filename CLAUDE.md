@@ -105,11 +105,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     `home/GuestTile.kt`). Dei due colori del tema, quello del vetro e quello delle scritte, il pannello prende quello su
     cui il widget si legge (un vetro fumé anche in un tema chiaro), e lì copre lo sfondo più degli altri pannelli; messo
     a mano dove il widget si legge già è come gli altri. Il tono si legge dai contorni (`Tone.lines`): un'icona copre
-    più delle scritte accanto, ma sono le scritte da leggere. `GuestView.look` guarda il widget appena è impaginato e
-    poi sempre più di rado, fino a una volta ogni 2 minuti, mai a ogni aggiornamento. Col vetro il widget ha 8 dp in
-    meno per lato e ne riempie di più: per questo chi lo ha lo tiene più a lungo (`STILL_BARE`), se no andrebbe e
-    verrebbe. Dal menu del riquadro si mette o si toglie; nei dati (`Guest.panel`) le scelte sono tre, e quella uguale a
-    ciò che la Home fa da sola torna `Auto`, così una scelta fatta con un tema non resta d'intralcio con un altro.
+    più delle scritte accanto, ma sono le scritte da leggere. Il widget si guarda appena è impaginato e poi sempre più
+    di rado, mai a ogni aggiornamento (`Looks`): un orologio, che cambia ogni minuto, non più di una volta ogni 2; uno
+    rimasto fermo più a lungo torna come nuovo. Col vetro il widget ha 8 dp in meno per lato e ne riempie di più: per
+    questo chi lo ha lo tiene più a lungo (`STILL_BARE`), se no andrebbe e verrebbe. Dal menu del riquadro si mette o si
+    toglie; nei dati (`Guest.panel`) le scelte sono tre, e quella uguale a ciò che la Home fa da sola torna `Auto`, così
+    una scelta fatta con un tema non resta d'intralcio con un altro.
   - Quando Android rifà `MainActivity` senza chiudere il processo (colori del telefono, vedi sopra) la vista di un
     widget si rifà per l'activity nuova (`Guests.show`: un altro `owner`, o un altro `stamp`); l'id resta quello, e
     Android non chiede niente.

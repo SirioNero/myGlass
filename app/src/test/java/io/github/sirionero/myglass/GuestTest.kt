@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.guest.Backing
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Guest
+import io.github.sirionero.myglass.guest.Looks
 import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.Wants
@@ -425,6 +426,62 @@ class GuestTest {
                 assertTrue(what, kotlin.math.abs(lines.lines - under) > 0.55f)
             }
         }
+    }
+
+    /** When a widget is looked at, in milliseconds, if something in it changes at each of these times. */
+    private fun looks(changes: Iterable<Long>): List<Long> {
+        val looks = Looks()
+        val seen = mutableListOf<Long>()
+        for (at in changes) {
+            // One look is on its way already: it will see this change too.
+            if (seen.isNotEmpty() && seen.last() > at) continue
+            val look = at + looks.wait(at)
+            looks.looked(look)
+            seen += look
+        }
+        return seen
+    }
+
+    @Test
+    fun `a widget is looked at often while it is new, and then seldom`() {
+        val start = 1_000_000L
+        // It changes at every frame for ten seconds: a list that fills, or something that moves.
+        val new = looks((0L..10_000L step 16).map { start + it }).map { it - start }
+        assertEquals("at once", 0L, new.first())
+        assertTrue("$new", new.size in 4..6 && new[1] <= 516 && new[2] <= 1532)
+        // A clock changes every minute: in a day it is looked at less than every other time.
+        val minutes = 24 * 60L
+        val clock = looks((0 until minutes).map { start + it * 60_000 })
+        assertTrue("${clock.size} looks", clock.size < minutes / 2 + 10)
+        assertTrue("${clock.takeLast(3)}", clock.zipWithNext { a, b -> b - a }.takeLast(100).all { it >= 120_000 })
+    }
+
+    @Test
+    fun `after a long quiet a widget that changes twice in a row is seen as it is in the end`() {
+        val start = 1_000_000L
+        val before = (0 until 60L).map { start + it * 60_000 }
+        val later = before.last() + 600_000
+        // A song starts: first the buttons, and then its cover.
+        val looks = looks(before + listOf(later, later + 300)).filter { it >= later }
+        assertEquals(listOf(later, later + 500), looks)
+        // On a phone that has just been turned on too.
+        assertEquals(listOf(0L, 500L), looks(listOf(0L, 300L)))
+    }
+
+    @Test
+    fun `a widget that looks another way each time its pane comes or goes does not make it blink`() {
+        // Each look changes the room it has, and that is a change in it.
+        val looks = Looks()
+        var now = 1_000_000L
+        var blinks = 0
+        val end = now + 3_600_000
+        while (now < end) {
+            now += looks.wait(now)
+            looks.looked(now)
+            now += 16
+            blinks++
+        }
+        assertTrue("$blinks in an hour", blinks < 40)
     }
 
     @Test

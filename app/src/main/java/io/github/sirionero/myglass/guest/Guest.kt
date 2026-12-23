@@ -199,6 +199,31 @@ fun toneOf(points: IntArray, across: Int = points.size): Tone {
     return Tone(there / points.size, all, if (outline > 0f) lines / outline else all)
 }
 
+/**
+ * When a widget is looked at for its tone, which takes a drawing of all of it: the first time at once, and then each
+ * time after twice as long. A widget takes its look in the first seconds; a clock changes every minute, and looks the
+ * same. One that nothing happened to for long may be at the start of a change, and is as when it was new.
+ */
+class Looks {
+    private var last = 0L
+    private var rest = 0L
+
+    /** Something in the widget changed [now]: how long until the look at it. All times are in milliseconds. */
+    fun wait(now: Long): Long {
+        if (now - last > LONG_REST) rest = 0L
+        return (last + rest - now).coerceAtLeast(0L)
+    }
+
+    fun looked(now: Long) {
+        last = now
+        rest = (rest * 2).coerceIn(REST, LONG_REST)
+    }
+}
+
+/** How long after the first look at a widget the second may be, and at most after any other. */
+private const val REST = 500L
+private const val LONG_REST = 120_000L
+
 /** The ids that Android keeps for us and nothing uses: they are given back. [waiting] are those being added now. */
 fun leftover(kept: Collection<Int>, used: Collection<Int>, waiting: Collection<Int>): List<Int> =
     kept.filter { it != 0 && it !in used && it !in waiting }
