@@ -55,10 +55,13 @@ fun PageTop(title: String, close: () -> Unit) = Row(
     RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
 }
 
-/** What scrolls fades out at the top instead of being cut. */
-fun Modifier.fadeTop(high: Dp): Modifier = this
+/** What scrolls fades out at the top instead of being cut; and at the bottom, where it ends before the screen does. */
+fun Modifier.fadeTop(high: Dp, bottom: Dp = 0.dp): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = high.toPx()), blendMode = BlendMode.DstIn)
+        if (bottom > 0.dp) {
+            drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - bottom.toPx()), blendMode = BlendMode.DstIn)
+        }
     }

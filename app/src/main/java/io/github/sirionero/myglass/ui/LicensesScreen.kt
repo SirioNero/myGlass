@@ -62,8 +62,8 @@ private fun LicenseText(name: String, modifier: Modifier) {
         value = withContext(Dispatchers.IO) { paragraphs(assets.open("licenses/$name.txt").bufferedReader().use { it.readText() }) }
     }
     LazyColumn(
-        modifier.fillMaxWidth().fadeTop(12.dp),
-        contentPadding = PaddingValues(vertical = 12.dp),
+        modifier.fillMaxWidth().fadeTop(12.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) { items(text) { Say(it, Type.Small) } }
 }
