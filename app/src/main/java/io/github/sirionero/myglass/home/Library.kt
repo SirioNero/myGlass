@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
@@ -100,6 +101,7 @@ private const val ALL_SEEN = 12
 fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focuses = LocalFocusManager.current
+    val bars = WindowInsets.statusBars
     var query by remember { mutableStateOf(TextFieldValue()) }
     val shown = remember(apps, query.text) { apps.matching(query.text) }
     val grid = rememberLazyGridState()
@@ -131,7 +133,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
         query,
         stringResource(R.string.search_apps),
         Modifier
-            .fieldComes(sheet)
+            .fieldComes(sheet) { bars.getTop(this) }
             // Closed, it can't be written in, whoever asks.
             .focusProperties { canFocus = sheet.wanted }
             .statusBarsPadding()
@@ -152,18 +154,27 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
 /** How much there is to see of a list that comes from below, when it is so [open]. */
 private fun seen(open: Float) = ((open - Motion.LIST_COMES) / (Motion.LIST_THERE - Motion.LIST_COMES)).coerceIn(0f, 1f)
 
-/** With the finger, all of its way: up from under the apps, or down from over the edge of the screen until it is in its place. */
-private fun Modifier.fieldComes(sheet: Sheet) = graphicsLayer {
-    val open = sheet.open
-    val above = sheet.from == From.Above
-    alpha = if (above) (open / Motion.FIELD_THERE).coerceIn(0f, 1f) else seen(open)
-    translationY = when {
-        open <= 0f -> -2 * size.height
-        above -> minOf(open * sheet.down, size.height) - size.height
-        else -> (1f - open) * sheet.up
+/**
+ * With the finger, all of its way: up from under the apps, or down from behind the status bar until it is in its place.
+ * What is written up there stays as it is, and the field comes out from under it. [bar] is how high it is.
+ */
+private fun Modifier.fieldComes(sheet: Sheet, bar: Density.() -> Int): Modifier = this
+    .graphicsLayer {
+        val open = sheet.open
+        alpha = if (sheet.from == From.Above) (sheet.pulled / ((size.height - bar()) * Motion.FIELD_THERE)).coerceIn(0f, 1f) else seen(open)
+        translationY = if (open <= 0f) -2 * size.height else sheet.fieldAt(size.height - bar())
+        compositingStrategy = CompositingStrategy.ModulateAlpha
     }
-    compositingStrategy = CompositingStrategy.ModulateAlpha
-}
+    .drawWithContent {
+        val at = if (sheet.from == From.Above) sheet.fieldAt(size.height - bar()) else 0f
+        if (at < 0f) clipRect(top = bar() - at) { this@drawWithContent.drawContent() } else drawContent()
+    }
+
+/** How far down the finger has pulled what comes from above. */
+private val Sheet.pulled: Float get() = open * down
+
+/** How far the field is from its place, where it is [out] pixels away from the status bar with all of itself. */
+private fun Sheet.fieldAt(out: Float): Float = if (from == From.Above) minOf(pulled, out) - out else (1f - open) * up
 
 /**
  * What is under the field, whatever it is, moved by [sheet] with it. It is as large as the screen, and fades out under

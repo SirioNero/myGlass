@@ -32,12 +32,12 @@ object Motion {
      * How open the list is when nothing of the Home is left to see, when the list begins to show and when it is all
      * there. The Home goes first: two screens of icons half seen, one over the other, are neither.
      */
-    const val HOME_GONE = 0.36f
-    const val LIST_COMES = 0.08f
+    const val HOME_GONE = 0.3f
+    const val LIST_COMES = 0.16f
     const val LIST_THERE = 0.5f
 
-    /** When the field that comes down from above is: there is nothing where it comes from. */
-    const val FIELD_THERE = 0.1f
+    /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */
+    const val FIELD_THERE = 0.6f
 
     /** How much smaller the Home is by then, as something farther away. */
     const val HOME_BACK = 0.06f
