@@ -26,7 +26,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - `home/` griglia, gesti, dock, libreria app. `widget/` modello, disegno, editor. `system/` sfondo di Android.
 - Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
   pixel dietro un'app; così un pannello costa solo qualche lettura di texture. In AGSL `pow` di un numero
-  negativo non è definito, e `cast` è una parola riservata.
+  negativo non è definito, e `cast` è una parola riservata. Un `RuntimeShader` ricompila il testo ogni volta che
+  se ne crea uno, e ogni cosa che gli si dice (numero, colore, sfondo) butta via il suo shader nativo, rifatto al
+  disegno dopo: per questo tutti i pannelli si disegnano con 8 shader compilati all'avvio su un thread a parte
+  (`glass/Glazier.kt`), quello che un pannello dice e non cambia si calcola una volta (`Cut`) e a ogni disegno
+  passano solo la posizione, e la luce se si è mossa (`Slots`). Un pannello fuori dallo schermo non si ridisegna
+  e non segue la luce (`Sight.kt`). La luce insegue il telefono a ogni fotogramma e chiede fotogrammi solo mentre
+  è in viaggio (`Chase.kt`). `GlassCount` conta pannelli disegnati e shader compilati, solo nel debug (li scrive
+  nel log quando myGlass lascia lo schermo).
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
