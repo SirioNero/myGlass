@@ -29,7 +29,7 @@ import zlib
 from pathlib import Path
 
 import ui
-from ui import adb
+from ui import adb, settle
 
 APP = "io.github.sirionero.myglass"
 # Where Gradle and the signing leave it; the workflow builds it on another machine, and says where it has come.
@@ -1985,23 +1985,6 @@ STEPS = [
     # After that one, which makes Android do it: it only looks.
     ("host-relaunch", "the widget of another app is the one it was after Android made the Home anew for the colours of the phone", host_relaunch),
 ]
-
-
-def settle(most):
-    """Waits for Android to finish what it has to do after it starts, or after an app is installed: meanwhile its own
-    apps hang, and their windows cover ours."""
-    def times():
-        return [int(n) for n in adb("shell", "head -n 1 /proc/stat").split()[1:9]]
-
-    begun, calm, busy, last = time.monotonic(), 0, 1.0, times()
-    while calm < 3 and time.monotonic() - begun < most:
-        time.sleep(3)
-        now = times()
-        spent = [b - a for a, b in zip(last, now)]
-        # The fourth and the fifth are the time with nothing to do, and that waiting for the disk.
-        busy = 1 - (spent[3] + spent[4]) / sum(spent) if len(spent) == 8 and sum(spent) > 0 else 1.0
-        calm, last = calm + 1 if busy < 0.2 else 0, now
-    print(f"{'Calm' if calm == 3 else 'Still busy'} after {time.monotonic() - begun:.0f} s: {busy:.0%} of the processor", flush=True)
 
 
 def prepare():

@@ -8,12 +8,12 @@ mkdir -p $out
 ui() { python3 .github/ui.py "$@"; }
 # Two runs of the same code are to give the same pictures, as far as the emulator lets them. The clock is put back
 # before every picture, for the widgets with the time and for the lock screen; the status bar is the one of System
-# UI's demo mode: a clock that stands still, the icons it is told, no notifications. All of it is said again every
-# time, because a status bar that Android makes again goes back to what the emulator has.
+# UI's demo mode: a clock that stands still, the battery that the widgets show, the Wi-Fi, no notifications. All of it
+# is said again every time, because a status bar that Android makes again goes back to what the emulator has.
 demo="am broadcast -a com.android.systemui.demo -e command"
 still() {
-  adb shell "date 122309412026.00; $demo clock -e hhmm 0941; $demo network -e wifi show -e level 4 -e fully true;
-    $demo network -e mobile show -e datatype none -e level 4; $demo notifications -e visible false" > /dev/null
+  adb shell "date 122309412026.00; $demo clock -e hhmm 0941; $demo battery -e level 78 -e plugged true;
+    $demo network -e wifi show -e level 4 -e fully true; $demo network -e mobile hide; $demo notifications -e visible false" > /dev/null
 }
 # Without a graphics card the emulator draws a frame a second: a picture is taken when two in a row are the same.
 shot() {
@@ -43,8 +43,12 @@ adb shell "$demo enter" > /dev/null
 adb shell locksettings set-disabled true
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell dumpsys battery set level 78
+# An emulator that has just started is busy, and so it is with a new app: Android's own apps hang then, and the window
+# that says so was over the first picture.
+ui settle 120
 # Where Gradle leaves the APK; the workflow builds it on another machine, and says where it has come.
 adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}"
+ui settle 60
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
