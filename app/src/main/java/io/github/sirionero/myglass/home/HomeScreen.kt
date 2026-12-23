@@ -133,7 +133,8 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val pager = rememberPagerState { home.pages + if (state.editing) 1 else 0 }
     val library = remember { Animatable(0f) }
     var typing by remember { mutableStateOf(false) }
-    val covered by remember { derivedStateOf { if (state.screen != null) 1f else library.value } }
+    val now by rememberUpdatedState(settings)
+    val covered by remember { derivedStateOf { if (state.over(now) != null) 1f else library.value } }
 
     fun openLibrary(search: Boolean) {
         typing = search
@@ -179,7 +180,10 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     BackHandler(enabled = true) {
         when {
             state.menu != null -> state.menu = null
-            state.screen != null -> state.screen = null
+            state.over(settings) != null -> {
+                state.screen = null
+                store.welcomed()
+            }
             library.value > 0f -> closeLibrary()
             state.editing -> state.editing = false
             else -> scope.launch { pager.animateScrollToPage(0) }

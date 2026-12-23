@@ -44,7 +44,16 @@ data class Settings(
     val home: HomeLayout = HomeLayout(),
     /** Whether the first Home was set up. */
     val ready: Boolean = false,
+    /** Whether the themes, which the first time open by themselves, are still to be closed. */
+    val welcome: Boolean = false,
 ) {
+    /**
+     * With the first Home, that [first] makes, and the themes to show. Once only, whoever asks: Android can have two
+     * of our Homes open, one as an app and one as the Home. What was already put on the Home stays.
+     */
+    fun begun(first: () -> HomeLayout): Settings =
+        if (ready) this else copy(ready = true, welcome = true, home = if (home == HomeLayout()) first() else home)
+
     fun themeId(dark: Boolean): String = if (!follow) theme else if (dark) night else day
 
     /** The theme to show, with the user's changes on it. */
@@ -69,14 +78,21 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
 
     init {
         @OptIn(FlowPreview::class)
-        scope.launch(Dispatchers.IO) { state.drop(1).debounce(250).collect(::write) }
+        scope.launch(Dispatchers.IO) { state.drop(1).debounce(250).collect { flush() } }
     }
 
     fun change(how: (Settings) -> Settings) = state.update(how)
 
     fun changeHome(how: (HomeLayout) -> HomeLayout) = change { it.copy(home = how(it.home)) }
 
-    /** Saves at once: the app may be stopped as soon as it leaves the screen. */
+    /** The themes of the first time were closed: they don't come back, here or in another Home that is open. */
+    fun welcomed() = change { it.copy(welcome = false) }
+
+    /**
+     * Saves at once: the app may be stopped as soon as it leaves the screen. One at a time, and each what there is when
+     * its turn comes: of two Homes that save together, the last must not write what was there before.
+     */
+    @Synchronized
     fun flush() = write(state.value)
 
     private fun read(): Settings = try {
@@ -94,7 +110,6 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
         Settings()
     }
 
-    @Synchronized
     private fun write(settings: Settings) {
         var out: FileOutputStream? = null
         try {
