@@ -75,6 +75,22 @@ class WidgetTest {
     }
 
     @Test
+    fun `a part at the edge can be pulled`() {
+        // 1 - 0.98 is less than 0.02 in a Float.
+        val corner = Part(PartKind.Shape, x = 0.98f, y = 0.98f, w = 0.02f, h = 0.02f)
+        assertEquals(corner, corner.stretched(0.5f, -1f))
+        for (i in 0..1000) {
+            val part = Part(PartKind.Shape, x = i / 1000f, y = 1f - i / 1000f, w = Part.MIN, h = Part.MIN).inside()
+            for (to in listOf(-1f, 0f, Part.MIN, 0.4f, 1f, 9f)) {
+                val pulled = part.stretched(to, to)
+                assertTrue("$pulled", pulled.w >= Part.MIN && pulled.x + pulled.w <= 1.0001f && pulled.h >= Part.MIN && pulled.y + pulled.h <= 1.0001f)
+            }
+        }
+        val free = Part(PartKind.Shape, x = 0.1f, y = 0.1f, w = 0.2f, h = 0.2f).stretched(0.5f, 0.6f)
+        assertEquals(0.5f to 0.6f, free.w to free.h)
+    }
+
+    @Test
     fun `somebody else's widget is brought within limits`() {
         val wild = WidgetSpec(w = 99, h = 0, parts = List(500) { Part(PartKind.Text, colour = "x", weight = 5000, photo = "../../secret") }).safe()
         assertEquals(4 to 1, wild.w to wild.h)

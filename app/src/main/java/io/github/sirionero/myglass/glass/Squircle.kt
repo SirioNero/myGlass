@@ -12,6 +12,9 @@ import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 
+/** The radius the shader draws with: at least a pixel, but never more than [half] the pane, which may be thinner than two. */
+fun paneRadius(radius: Float, half: Float): Float = radius.coerceAtLeast(1f).coerceAtMost(half)
+
 /** The points of the outline the glass shader draws, to clip and mask with: x, y, x, y, ... */
 fun squirclePoints(width: Float, height: Float, radius: Float, corner: Float, steps: Int = 12): FloatArray {
     val r = radius.coerceIn(0f, minOf(width, height) / 2f)

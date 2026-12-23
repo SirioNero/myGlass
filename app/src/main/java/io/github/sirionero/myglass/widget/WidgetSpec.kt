@@ -66,6 +66,12 @@ data class Part(
         return copy(w = width, h = height, x = x.coerceIn(0f, 1f - width), y = y.coerceIn(0f, 1f - height))
     }
 
+    /** Pulled by its lower right corner to a new size, as far as the edges of the widget. */
+    fun stretched(toW: Float, toH: Float): Part = copy(w = upTo(1f - x, toW), h = upTo(1f - y, toH))
+
+    /** At an edge there may be a hair less than [MIN] left, and a range that ends before it starts is an error. */
+    private fun upTo(room: Float, wanted: Float): Float = wanted.coerceIn(MIN, room.coerceAtLeast(MIN))
+
     companion object {
         const val MIN = 0.02f
     }

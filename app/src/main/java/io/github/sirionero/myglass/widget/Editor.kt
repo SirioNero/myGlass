@@ -287,7 +287,7 @@ private fun Stage(
                             val stepX = 1f / (now.w * 16)
                             val stepY = 1f / (now.h * 16)
                             if (stretch) {
-                                place(index, from.copy(w = snap(from.w + dx, stepX).coerceIn(Part.MIN, 1f - from.x), h = snap(from.h + dy, stepY).coerceIn(Part.MIN, 1f - from.y)))
+                                place(index, from.stretched(snap(from.w + dx, stepX), snap(from.h + dy, stepY)))
                             } else {
                                 val midX = abs(from.x + dx + from.w / 2 - 0.5f) < stepX * 0.7f
                                 val midY = abs(from.y + dy + from.h / 2 - 0.5f) < stepY * 0.7f
