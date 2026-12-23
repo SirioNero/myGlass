@@ -86,7 +86,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/published"
           cd "$RUNNER_TEMP/published"
-          newest='[.[] | select(.draft | not) | {tag: .tag_name, at: .published_at, id: (.assets[] | select(.name == "myGlass.apk") | .id)}]
+          newest='[.[] | select(.draft | not) | {tag: .tag_name, at: .published_at, id: (.assets[] | select(.name == "myGlass-that-is-not-there.apk") | .id)}]
             | max_by(.at) // empty | "\(.id) \(.tag)"'
           if ! gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json 2> error.txt; then
             said="GitHub did not say which Releases there are: $(tail -n 1 error.txt)"
