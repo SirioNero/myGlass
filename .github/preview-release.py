@@ -1338,10 +1338,20 @@ def of_theme(id):
     return ["ff" + colour[1:].lower() for colour in json.loads(Path(f"app/src/main/assets/themes/{id}.json").read_text())["system"]]
 
 
+# Ways to move a colour, in levels of its red and of its blue, in the order in which the app tries them.
+MOVES = sorted(((red, blue) for blue in range(-15, 16) for red in range(-15, 16)), key=lambda move: move[0] ** 2 + move[1] ** 2)
+
+
 def given(first, *others):
-    """What the wallpaper gives Android for these colours: the first as it is, and the next two a hair off, in the last
-    bit of their blue. None of them is then, as Android writes colours, one that was or will be the first."""
-    return [first] + [f"{int(other, 16) ^ 1:08x}" for other in others[:2]]
+    """What the wallpaper gives Android for these colours, by the rule of the app (`systemColours`): the first as it is,
+    and the next two a hair off. None of them is then, as Android writes colours, one that was or will be the first, nor
+    comes before it when Android reads them again."""
+    def told(other):
+        red, green, blue = bytes.fromhex(other[2:])
+        moved = (f"ff{red + r:02x}{green:02x}{blue + b:02x}" for r, b in MOVES if 0 <= red + r <= 255 and 0 <= blue + b <= 255)
+        return next(colour for colour in moved if colour not in (first, *others) and place(colour) >= place(first))
+
+    return [first, *map(told, others[:2])]
 
 
 def alike(colour, other, by=12):

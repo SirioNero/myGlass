@@ -13,12 +13,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import kotlin.math.abs
+import kotlin.random.Random
 
 class SystemColoursTest {
     private fun colour(hex: String) = hexToArgb(hex)!!
 
-    /** How a colour is told when it isn't the first: a hair off, in the last bit of its blue. */
-    private fun off(argb: Int) = argb xor 1
+    /** The red and the blue of a colour: they are what changes in one that isn't told first. */
+    private fun redAndBlue(argb: Int) = listOf(argb shr 16 and 0xFF, argb and 0xFF)
+
+    /**
+     * That these colours are told, in this order: the first as it is, and the others a hair off, in their red and blue:
+     * by four levels out of 255 at the most, or by eight next to the end of the range, where there is one way to go.
+     */
+    private fun assertTold(colours: List<Int>, told: List<Int>) {
+        val these = "${colours.map(Integer::toHexString)} told as ${told.map(Integer::toHexString)}"
+        assertEquals(these, colours.size, told.size)
+        assertEquals(these, colours.first(), told.first())
+        for ((one, off) in colours.zip(told).drop(1)) {
+            assertEquals(these, one and 0xFF00FF00.toInt(), off and 0xFF00FF00.toInt())
+            val most = if (redAndBlue(one).all { it in 8..247 }) 4 else 8
+            assertTrue(these, redAndBlue(one).zip(redAndBlue(off)).maxOf { (was, now) -> abs(was - now) } in 1..most)
+        }
+    }
 
     private val orange = colour("#FF8A4C")
     private val deep = colour("#20618D")
@@ -41,7 +57,7 @@ class SystemColoursTest {
 
     @Test
     fun `a theme alone gives its first colour as it is written, and the others a hair off`() {
-        assertEquals(listOf(orange, off(deep), off(sky)), systemColours(null, emptyList(), theme))
+        assertTold(theme, systemColours(null, emptyList(), theme))
         assertTrue("no theme of the app was read", builtIn.isNotEmpty())
         for (one in builtIn) {
             val written = one.system.map(::colour)
@@ -51,56 +67,65 @@ class SystemColoursTest {
                 assertEquals(one.id, written.distinct().take(3), told)
                 continue
             }
-            assertEquals(one.id, strong.first(), told.first())
-            assertEquals(one.id, minOf(3, strong.distinct().size), told.size)
-            assertTrue("${one.id}: $told", told.drop(1).all { off(it) in strong && it !in written })
+            assertTold(strong.distinct().take(3), told)
+            assertTrue("${one.id}: $told", told.drop(1).none { it in written })
         }
     }
 
     @Test
     fun `a hair off is nothing an eye sees`() {
-        for (one in theme + violet + photo) {
-            assertEquals(one and 0xFFFFFF00.toInt(), off(one) and 0xFFFFFF00.toInt())
-            assertEquals(1, abs((one and 0xFF) - (off(one) and 0xFF)))
-            // As Android weighs colours, far less than what it takes for two of them to be different: 15 degrees of hue.
-            assertEquals(seen(one).hue, seen(off(one)).hue, 3.0)
-            assertEquals(seen(one).chroma, seen(off(one)).chroma, 1.0)
+        // How far depends on the last four bits of the red and of the blue, of the colour and of the first one, and on
+        // whether there is room: all of them, in the middle of the range and at its ends.
+        val levels = (0..15) + (120..135) + (240..255)
+        for (last in 0..15) {
+            val first = colour("#40A000") or last
+            for (red in levels) for (blue in levels) {
+                val one = colour("#005000") or (red shl 16) or blue
+                val told = systemColours(null, emptyList(), listOf(first, one))
+                assertTold(listOf(first, one), told)
+                // As Android weighs colours, far less than what it takes for two of them to be different: 15 degrees of hue.
+                assertTrue(huesApart(seen(one).hue, seen(told[1]).hue) < 5.0)
+                assertEquals(seen(one).chroma, seen(told[1]).chroma, 3.0)
+            }
         }
     }
 
     @Test
     fun `the accent chosen by hand comes first`() {
-        assertEquals(listOf(violet, off(orange), off(deep)), systemColours(violet, emptyList(), theme))
+        assertTold(listOf(violet, orange, deep), systemColours(violet, emptyList(), theme))
     }
 
     @Test
     fun `a photo comes before the theme, and the accent before the photo`() {
-        assertEquals(listOf(photo[0], off(photo[1]), off(photo[2])), systemColours(null, photo, theme))
-        assertEquals(listOf(violet, off(photo[0]), off(photo[1])), systemColours(violet, photo, theme))
+        assertTold(photo, systemColours(null, photo, theme))
+        assertTold(listOf(violet, photo[0], photo[1]), systemColours(violet, photo, theme))
     }
 
     @Test
     fun `a photo of few colours is filled with the theme's`() {
-        assertEquals(listOf(photo[0], off(orange), off(deep)), systemColours(null, listOf(photo[0]), theme))
-        assertEquals(listOf(violet, off(photo[0]), off(orange)), systemColours(violet, listOf(photo[0]), theme))
+        assertTold(listOf(photo[0], orange, deep), systemColours(null, listOf(photo[0]), theme))
+        assertTold(listOf(violet, photo[0], orange), systemColours(violet, listOf(photo[0]), theme))
     }
 
     @Test
     fun `a colour is given once`() {
-        assertEquals(listOf(orange, off(deep)), systemColours(null, emptyList(), listOf(orange, orange, deep, orange)))
-        assertEquals(listOf(sky, off(orange), off(deep)), systemColours(sky, emptyList(), theme))
-        assertEquals(listOf(orange, off(deep), off(sky)), systemColours(orange, emptyList(), theme))
+        assertTold(listOf(orange, deep), systemColours(null, emptyList(), listOf(orange, orange, deep, orange)))
+        assertTold(listOf(sky, orange, deep), systemColours(sky, emptyList(), theme))
+        assertTold(theme, systemColours(orange, emptyList(), theme))
         val seeThrough = (orange and 0xFFFFFF) or (0x80 shl 24)
         assertEquals(listOf(orange), systemColours(null, emptyList(), listOf(seeThrough, orange)))
+        // These two are so close that a hair off they are the same.
+        val told = systemColours(null, emptyList(), listOf("#1F7AE0", "#60509E", "#61509F").map(::colour))
+        assertEquals(listOf("#1F7AE0", "#61509E").map(::colour), told)
     }
 
     @Test
     fun `greys are skipped, because Android throws them away`() {
         for (one in listOf(grey, white, black, colour("#F4F4F2"), colour("#1C1C1E"))) assertTrue(isGrey(one))
         for (one in theme + violet + photo) assertFalse(isGrey(one))
-        assertEquals(listOf(orange, off(deep), off(sky)), systemColours(grey, emptyList(), theme))
-        assertEquals(listOf(deep, off(sky)), systemColours(null, listOf(grey, white), listOf(black, deep, sky)))
-        assertEquals(listOf(photo[0], off(orange), off(deep)), systemColours(black, listOf(white, photo[0]), listOf(grey, orange, deep, sky)))
+        assertTold(theme, systemColours(grey, emptyList(), theme))
+        assertTold(listOf(deep, sky), systemColours(null, listOf(grey, white), listOf(black, deep, sky)))
+        assertTold(listOf(photo[0], orange, deep), systemColours(black, listOf(white, photo[0]), listOf(grey, orange, deep, sky)))
     }
 
     @Test
@@ -114,8 +139,8 @@ class SystemColoursTest {
     fun `a theme with one colour`() {
         val one = listOf(colour("#C2185B"))
         assertEquals(one, systemColours(null, emptyList(), one))
-        assertEquals(listOf(violet, off(one[0])), systemColours(violet, emptyList(), one))
-        assertEquals(listOf(photo[0], off(photo[1]), off(photo[2])), systemColours(null, photo, one))
+        assertTold(listOf(violet, one[0]), systemColours(violet, emptyList(), one))
+        assertTold(photo, systemColours(null, photo, one))
     }
 
     @Test
@@ -126,9 +151,10 @@ class SystemColoursTest {
 
     @Test
     fun `a colour that is a hair off another one is not told behind it`() {
-        assertEquals(listOf(orange, off(deep)), systemColours(null, emptyList(), listOf(orange, off(orange), deep)))
-        assertEquals(listOf(off(orange), off(deep)), systemColours(off(orange), emptyList(), listOf(orange, deep)))
-        assertEquals(listOf(orange), systemColours(null, emptyList(), listOf(orange, off(orange))))
+        val almost = orange xor 1
+        assertTold(listOf(orange, deep), systemColours(null, emptyList(), listOf(orange, almost, deep)))
+        assertTold(listOf(almost, deep), systemColours(almost, emptyList(), listOf(orange, deep)))
+        assertEquals(listOf(orange), systemColours(null, emptyList(), listOf(orange, almost)))
     }
 
     /**
@@ -183,6 +209,39 @@ class SystemColoursTest {
                 assertEquals(one.id, accent, systemColours(accent, emptyList(), one.system.map(::colour)).first())
                 assertEquals(one.id, accent, systemColours(accent, photo, one.system.map(::colour)).first())
             }
+        }
+    }
+
+    /**
+     * What Android has of the colours of a wallpaper once the phone was started again. It keeps them in a map
+     * (`WallpaperColors`) and writes them down in its order; when the phone starts it puts them in a map made for as
+     * many as they are (`WallpaperDataParser`), and in two more to choose the main ones, by how many pixels each has.
+     * Nobody said how many: none goes before another, and the order of the last map stays.
+     */
+    private fun startedAgain(given: List<Int>): List<Int> {
+        fun HashMap<Int, Int>.with(colours: Collection<Int>) = apply { for (one in colours) put(one, 0) }.keys
+        val written = HashMap<Int, Int>().with(given)
+        val read = HashMap<Int, Int>(written.size).with(written)
+        return HashMap<Int, Int>().with(HashMap<Int, Int>().with(read)).toList()
+    }
+
+    @Test
+    fun `when the phone starts, the colours Android has still begin with the same one`() {
+        // The third colour of Sunrise, a hair off, would have come first: it was so in 0.1.1.
+        val before = listOf("#E046AA", "#8E6BD8", "#FFB36A").map(::colour)
+        assertEquals(before.reversed(), startedAgain(before))
+        val chance = Random(1)
+        fun some(most: Int) = List(chance.nextInt(most + 1)) { chance.nextInt() }
+        val choices = List(50_000) { systemColours(some(1).firstOrNull(), some(3), some(4)) } +
+            builtIn.flatMap { one ->
+                (listOf(null) + (one.palette + one.accent).map(::colour)).flatMap { accent ->
+                    listOf(emptyList(), photo).map { systemColours(accent, it, one.system.map(::colour)) }
+                }
+            }
+        for (told in choices) {
+            // With nothing but greys it doesn't matter which comes first: Android uses its own blue.
+            if (told.isEmpty() || isGrey(told.first())) continue
+            assertEquals("${told.map(Integer::toHexString)}", told.first(), startedAgain(told).first())
         }
     }
 
