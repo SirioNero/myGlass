@@ -1,0 +1,17 @@
+{
+    "id": "paper",
+    "name": { "en": "Paper", "it": "Carta" },
+    "dark": false,
+    "wallpaper": "paper.webp",
+    "ink": "#1B1B1D",
+    "accent": "#D63A24",
+    "palette": ["#D63A24", "#1F4E8C", "#1E7A52", "#B7791F", "#6B3FA0", "#3C3C40"],
+    "system": ["#E0402A", "#C9A26B", "#3D5A80"],
+    "icons": "glass",
+    "iconInk": "ink",
+    "glass": {
+        "tint": "#FFFFFF", "cover": 0.62, "frost": 1.0, "vivid": 1.0,
+        "relief": 0.22, "rim": 0.50, "bend": 0.15, "split": 0.0, "corner": 3.6,
+        "shadow": "#6B6458", "shade": 0.26
+    }
+}

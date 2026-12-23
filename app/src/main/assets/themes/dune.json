@@ -1,0 +1,16 @@
+{
+    "id": "dune",
+    "name": { "en": "Dune", "it": "Duna" },
+    "dark": false,
+    "wallpaper": "dune.webp",
+    "ink": "#2B1A0E",
+    "accent": "#A8431A",
+    "palette": ["#A8431A", "#0E8C8A", "#B07D12", "#6E8B3D", "#8E3B5E", "#2F5E9E"],
+    "system": ["#DE8A2F", "#0E8C8A", "#C2531F"],
+    "icons": "colour",
+    "glass": {
+        "tint": "#FFE7C4", "cover": 0.22, "frost": 0.80, "vivid": 1.30,
+        "relief": 1.15, "rim": 1.0, "bend": 1.4, "split": 0.06, "corner": 2.6,
+        "shadow": "#7A3E1E", "shade": 0.34
+    }
+}
