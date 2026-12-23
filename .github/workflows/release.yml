@@ -1,0 +1,93 @@
+name: Release
+
+# A tag v* builds, signs, checks and publishes myGlass.apk, where Obtainium finds it. Run by hand it does the
+# same without publishing: to try the secrets of the signing key before the first tag. The checks are in
+# .github/release.sh.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+# One at a time: each one is compared with the Release before it.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # These two take seconds and stop what could never be published before it is compiled.
+      - name: Check the version and the last Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release.sh version
+
+      - name: Check the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        run: bash .github/release.sh key
+
+      # Gradle and what it downloads never see the key: the APK is signed afterwards.
+      - uses: ./.github/actions/apk
+        with:
+          variant: release
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        run: bash .github/release.sh sign app/build/outputs/apk/release/app-release-unsigned.apk
+
+      # The script removes the key when it ends; this is for a run stopped halfway.
+      - name: Remove the signing key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/signing"
+
+      - name: Check the APK
+        run: bash .github/release.sh check
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: myGlass
+          path: ${{ runner.temp }}/release/myGlass.apk
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  # On its own, because only this one can write to the repository, and it never has the key.
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: myGlass
+          path: ${{ runner.temp }}/release
+
+      - name: Publish the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release.sh publish
