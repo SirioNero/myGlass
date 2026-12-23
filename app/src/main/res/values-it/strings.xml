@@ -151,6 +151,16 @@
     <string name="names">Nomi delle app</string>
     <string name="wallpaper">Sfondo</string>
     <string name="theme_wallpaper">Quello del tema</string>
+    <string name="every_theme">Con tutti i temi</string>
+    <string name="every_theme_detail">La stessa foto dietro a ognuno.</string>
+    <string name="adjust">Regola</string>
+    <string name="adjust_detail">Trascina lo sfondo per spostarlo, allarga due dita per ingrandirlo.</string>
+    <string name="enlarge">Ingrandimento</string>
+    <string name="blur">Sfocatura</string>
+    <string name="darken">Scurimento</string>
+    <string name="darken_detail">I nomi delle app si leggono male? Alza lo scurimento.</string>
+    <string name="darken_detail_lock">I nomi delle app si leggono male? Alza lo scurimento. Sul blocco schermo lo sfondo resta nitido e chiaro com’è.</string>
+    <string name="undo_changes">Togli le modifiche</string>
     <string name="more">Altro</string>
     <string name="exchange">Scambia temi</string>
     <string name="exchange_detail">Un tema è un piccolo file di testo: invialo, o aggiungi quello che ti hanno mandato.</string>

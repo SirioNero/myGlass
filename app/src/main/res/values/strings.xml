@@ -151,6 +151,16 @@
     <string name="names">App names</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="theme_wallpaper">The theme’s</string>
+    <string name="every_theme">With every theme</string>
+    <string name="every_theme_detail">The same photo behind each of them.</string>
+    <string name="adjust">Adjust</string>
+    <string name="adjust_detail">Drag the wallpaper to move it, open two fingers to enlarge it.</string>
+    <string name="enlarge">Zoom</string>
+    <string name="blur">Blur</string>
+    <string name="darken">Darken</string>
+    <string name="darken_detail">Hard to read the names of the apps? Darken the wallpaper.</string>
+    <string name="darken_detail_lock">Hard to read the names of the apps? Darken the wallpaper. On the lock screen it stays sharp and bright.</string>
+    <string name="undo_changes">Undo the changes</string>
     <string name="more">More</string>
     <string name="exchange">Swap themes</string>
     <string name="exchange_detail">A theme is a small text file: send it, or add one somebody sent you.</string>

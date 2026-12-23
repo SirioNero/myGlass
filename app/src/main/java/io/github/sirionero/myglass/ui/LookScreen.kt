@@ -2,9 +2,12 @@ package io.github.sirionero.myglass.ui
 
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -44,11 +47,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -90,9 +95,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The theme, how it is tuned, and how far it reaches on the phone. */
+/** The theme, how it is tuned, and how far it reaches on the phone; and over it, while it is laid, the wallpaper. */
 @Composable
-fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
+fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
+    val laying = remember { MutableTransitionState(false) }
+    // The page stays as it was left, with its cards read and Android waiting for the colours: only it isn't drawn while
+    // it is covered, nor read aloud.
+    val covered = laying.isIdle && laying.currentState
+    Box(Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }.then(if (laying.targetState) Modifier.clearAndSetSemantics { } else Modifier)) {
+        LookPage(settings, dark, licenses, { laying.targetState = true }, close)
+    }
+    AnimatedVisibility(laying, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
+        WallpaperEditor(settings, laying.targetState) { laying.targetState = false }
+    }
+}
+
+@Composable
+private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, adjust: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -169,18 +188,7 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
 
     Section(stringResource(R.string.personal))
 
-    Card {
-        Say(stringResource(R.string.wallpaper), Type.Head)
-        val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> changeThis { it.picked(id, name) } } }
-        }
-        Chips {
-            Chip(stringResource(R.string.choose_photo), settings.photo(id) != null, glyph = Glyph.Photo) {
-                photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            }
-            Chip(stringResource(R.string.theme_wallpaper), settings.photo(id) == null) { store.change { it.unpicked(id) } }
-        }
-    }
+    WallpaperCard(settings, id, ::changeThis, adjust)
 
     Card {
         Say(stringResource(R.string.icons), Type.Head)

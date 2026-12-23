@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.myGlass
@@ -74,20 +75,25 @@ fun ShapeChoices(chosen: IconShape, pick: (IconShape) -> Unit) {
     }
 }
 
+/** Some of the user's own apps, those seen every day first: the dock, then the Home. None until Android has said which there are. */
+@Composable
+fun rememberSomeApps(settings: Settings, count: Int): List<AppEntry> {
+    val installed by LocalContext.current.myGlass.apps.all.collectAsState()
+    return remember(installed, settings.home, count) {
+        val all = installed.orEmpty()
+        val known = all.associateBy { it.key }
+        val onHome = (settings.home.dock + settings.home.tiles.mapNotNull { it.app }).mapNotNull(known::get)
+        (onHome + all).distinctBy { it.key }.take(count)
+    }
+}
+
 /**
  * Some of the user's own apps, drawn as the icons are now: what is chosen for the icons is seen on them at once, and
  * not only on the Home, which is behind this page.
  */
 @Composable
 fun IconsNow(settings: Settings) {
-    val installed by LocalContext.current.myGlass.apps.all.collectAsState()
-    val some = remember(installed, settings.home) {
-        val all = installed.orEmpty()
-        val known = all.associateBy { it.key }
-        // The ones the user sees every day first: the dock, then the Home.
-        val onHome = (settings.home.dock + settings.home.tiles.mapNotNull { it.app }).mapNotNull(known::get)
-        (onHome + all).distinctBy { it.key }.take(5)
-    }
+    val some = rememberSomeApps(settings, 5)
     if (some.isEmpty()) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         for (app in some) AppIcon(app, 48.dp)
