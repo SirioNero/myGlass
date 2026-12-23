@@ -129,17 +129,16 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val photo = settings.photos[look.id]
 
     // The theme and its wallpaper change together, when the wallpaper is ready: never one without the other.
-    var shown by remember { mutableStateOf<Pair<Theme, Backdrop>?>(null) }
+    var shown by remember { mutableStateOf<Triple<Theme, Backdrop, String?>?>(null) }
     LaunchedEffect(look, photo, width, height) {
         val old = shown
-        val same = old != null && old.first.look.id == look.id && old.first.look.wallpaper == look.wallpaper && old.second.width == width && old.second.height == height && photo == lastPhoto
+        val same = old != null && old.first.look.id == look.id && old.first.look.wallpaper == look.wallpaper && old.second.width == width && old.second.height == height && old.third == photo
         val backdrop = if (same) {
             old.second
         } else {
             withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
         }
-        lastPhoto = photo
-        shown = Theme(look, if (photo != null) backdrop.light else null) to backdrop
+        shown = Triple(Theme(look, if (photo != null) backdrop.light else null), backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
     SideEffect { bars(theme.wallpaperIsLight) }
@@ -175,8 +174,6 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
         ) { screen -> Over(screen, home, settings, dark, live) }
     }
 }
-
-private var lastPhoto: String? = null
 
 @Composable
 private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: Live) {
