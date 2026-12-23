@@ -5,6 +5,7 @@ import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 
 /** What Android lets the user hand over to myGlass, and where. */
@@ -15,6 +16,36 @@ object Phone {
 
     fun isWallpaper(context: Context): Boolean =
         runCatching { WallpaperManager.getInstance(context).wallpaperInfo?.component == wallpaper(context) }.getOrDefault(false)
+
+    /** Where myGlass's wallpaper is. A lock screen with no wallpaper of its own shows the Home's. */
+    fun wallpaperPlace(context: Context): Place = runCatching {
+        val manager = WallpaperManager.getInstance(context)
+        val home = manager.wallpaperInfo?.component == wallpaper(context)
+        val lock = when {
+            manager.getWallpaperId(WallpaperManager.FLAG_LOCK) < 0 -> home
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> manager.getWallpaperInfo(WallpaperManager.FLAG_LOCK)?.component == wallpaper(context)
+            // Before Android 14 a lock screen's own wallpaper is always a picture.
+            else -> false
+        }
+        when {
+            home && lock -> Place.Both
+            home -> Place.Home
+            lock -> Place.Lock
+            else -> Place.None
+        }
+    }.getOrDefault(Place.None)
+
+    /**
+     * What "Wallpaper & style" holds. Null when Android doesn't let it be read, or writes it in a way not known here:
+     * the name of the setting is Android's own, and no promise to apps.
+     */
+    fun style(context: Context): PhoneStyle? =
+        runCatching { readPhoneStyle(Settings.Secure.getString(context.contentResolver, "theme_customization_overlay_packages")) }.getOrNull()
+
+    /** Two colours of the phone's palette as it is now, an accent and a neutral one; null when they can't be read. */
+    fun palette(context: Context): Pair<Int, Int>? = runCatching {
+        context.getColor(android.R.color.system_accent1_500) to context.getColor(android.R.color.system_neutral2_500)
+    }.getOrNull()
 
     private fun wallpaper(context: Context) = ComponentName(context, GlassWallpaper::class.java)
 
