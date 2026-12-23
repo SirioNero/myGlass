@@ -136,6 +136,14 @@ adb shell input keyevent KEYCODE_HOME; sleep 1.5
 show --es theme dark --es screen edit
 carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
+# Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
+# the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
+show --es theme monokai --es screen measures; shot measures 3
+ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
+swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
+for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
+shot measured 2
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
   exit 0
