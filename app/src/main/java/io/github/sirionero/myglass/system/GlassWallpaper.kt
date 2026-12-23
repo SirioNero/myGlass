@@ -72,6 +72,8 @@ class GlassWallpaper : WallpaperService() {
                 for (engine in engines) if (engine.said != now) engine.notifyColorsChanged()
             }
         }
+        // THROWAWAY: Android makes the engine only after this, and by then the colours are ready.
+        Thread.sleep(1500)
     }
 
     override fun onDestroy() {
