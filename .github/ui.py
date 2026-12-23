@@ -14,12 +14,17 @@ def adb(*args, binary=False, **more):
     return subprocess.run(["adb", *args], capture_output=True, timeout=60, **more).stdout
 
 
-def nodes():
+def dump():
+    """All that uiautomator says of what is on the screen: for each thing, a dictionary of what it says of it."""
     # The last dump goes first: when the screen never rests there is no new one, and the old one must not be read.
     xml = adb("shell", "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; cat /sdcard/ui.xml")
     for node in re.findall(r"<node [^>]*>", xml):
-        get = lambda k: html.unescape((re.search(rf' {k}="([^"]*)"', node) or [None, ""])[1])
-        yield {get("text"), get("content-desc")} - {""}, list(map(int, re.findall(r"\d+", get("bounds"))))
+        yield {key: html.unescape(value) for key, value in re.findall(r' ([\w-]+)="([^"]*)"', node)}
+
+
+def nodes():
+    for node in dump():
+        yield {node.get("text", ""), node.get("content-desc", "")} - {""}, list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
 
 
 def main():
