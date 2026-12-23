@@ -413,7 +413,12 @@ def thin_part():
     at = lambda x, y: (round(left + room + x * (right - left - 2 * room)), round(top + room + y * (bottom - top - 2 * room)))
 
     def drag(start, end):
-        touch("swipe", *start, *end, 1500)
+        # The finger stops where it arrives, as a person's does: what it moves while it is lifted doesn't count, and in
+        # a swipe on a slow emulator that is a fifth of the way.
+        half = tuple((a + b) // 2 for a, b in zip(start, end))
+        for what, where in (("DOWN", start), ("MOVE", half), ("MOVE", end), ("MOVE", end), ("MOVE", end), ("UP", end)):
+            touch("motionevent", what, *where)
+            time.sleep(0.2)
         # The next one starts from where this one left the part, which needs a frame.
         time.sleep(1.5)
 
