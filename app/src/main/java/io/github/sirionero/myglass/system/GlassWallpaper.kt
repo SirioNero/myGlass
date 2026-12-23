@@ -31,7 +31,8 @@ import kotlinx.coroutines.withContext
  * As the phone's wallpaper it draws the theme behind the lock screen too; and Android builds the colours
  * of quick settings, notifications, Settings and every app with dynamic colours from what a wallpaper
  * says its colours are (onComputeColors): here, the ones the theme names. When the theme changes, all
- * of it follows without asking again. It is still while nothing changes, so it uses no battery.
+ * of it follows without asking again: the picture at once, the colours the next time the screen goes off,
+ * which is when Android takes new ones from a wallpaper that changes by itself. It is still while nothing changes, so it uses no battery.
  */
 class GlassWallpaper : WallpaperService() {
     private val dark = MutableStateFlow(false)

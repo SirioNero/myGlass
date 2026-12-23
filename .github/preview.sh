@@ -29,7 +29,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global auto_time 0
 adb shell cmd alarm set-timezone Europe/Rome
 adb shell "date 122309412026.00"
-adb shell locksettings set-disabled false
+adb shell locksettings set-disabled true
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell dumpsys battery set level 78
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk
@@ -38,6 +38,8 @@ adb shell cmd role add-role-holder android.app.role.HOME $app 0
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 adb logcat -c
 
+show --es theme light; shot first-run 6
+adb shell input keyevent KEYCODE_HOME; sleep 2
 for theme in light dark monokai; do
   show --es theme $theme
   shot home-$theme 4
@@ -78,7 +80,7 @@ ui tap Salva Save; shot editor-saved 2.5
 # Dragging on the Home: the first icon to a free place, after holding it.
 show --es theme light
 adb shell input keyevent KEYCODE_HOME; sleep 1
-adb shell input draganddrop 160 1240 900 1240 1200; shot dragged 2
+adb shell input draganddrop 160 1480 900 1980 4000; shot dragged 2
 adb shell input keyevent KEYCODE_HOME; sleep 1
 
 # The whole phone: the wallpaper given to Android, then its colours outside myGlass.
@@ -90,17 +92,19 @@ wall() {
   ui tap "Set" "Apply"; sleep 3
 }
 wall
+adb shell locksettings set-disabled false
 adb shell dumpsys wallpaper | head -60 > $out/wallpaper.txt
 for theme in light dark monokai; do
   adb shell cmd uimode night $([ $theme = light ] && echo no || echo yes) > /dev/null
-  show --es theme $theme; shot home-again-$theme 5; sleep 6
-  adb shell settings get secure theme_customization_overlay_packages >> $out/wallpaper.txt
+  show --es theme $theme; shot home-again-$theme 5
+  # Android takes the new colours when the screen goes off.
+  adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
+  adb shell wm dismiss-keyguard; sleep 3
   adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
   adb shell cmd statusbar collapse; sleep 1
-  adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 3
+  adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
+  adb shell am force-stop com.android.settings
   adb shell input keyevent KEYCODE_HOME; sleep 1
-  adb shell input keyevent KEYCODE_SLEEP; sleep 3; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 4
-  adb shell wm dismiss-keyguard; sleep 1.5
 done
 
 adb logcat -d -b crash > $out/crash.txt

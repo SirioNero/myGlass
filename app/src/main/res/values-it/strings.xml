@@ -99,8 +99,8 @@
     <string name="be_home_detail">Il tasto Home apre myGlass.</string>
     <string name="be_wallpaper">Blocco schermo e colori di sistema</string>
     <string name="be_wallpaper_detail">Scegli “Home e blocco schermo”: impostazioni rapide, Impostazioni e app prendono i colori del tema.</string>
-    <string name="system_colours">Ancora grigio?</string>
-    <string name="system_colours_detail">In Sfondo e stile scegli i colori presi dallo sfondo.</string>
+    <string name="system_colours">Colori di sistema</string>
+    <string name="system_colours_detail">Android li cambia alla prossima volta che spegni lo schermo. Se restano grigi, scegli i colori dello sfondo in Sfondo e stile.</string>
     <string name="glass">Vetro</string>
     <string name="frost">Sfocatura</string>
     <string name="tilt">Luce che ti segue</string>

@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
             "gallery" -> home.screen = Screen.Gallery
             "editor" -> home.screen = Screen.Editor(myGlass.widgets.first().spoken("it"), null)
             "edit" -> home.editing = true
+            null -> if (intent.hasExtra("theme")) home.screen = null
         }
     }
 }
@@ -137,7 +138,11 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val locale = LocalConfiguration.current.locales[0]
     LaunchedEffect(installed != null) {
         if (installed == null) return@LaunchedEffect
-        if (!app.store.settings.value.ready) app.store.change { it.copy(ready = true, home = firstHome(app, locale.language)) }
+        if (!app.store.settings.value.ready) {
+            app.store.change { it.copy(ready = true, home = firstHome(app, locale.language)) }
+            // The first thing to see: the themes, and how to give the phone to them.
+            home.screen = Screen.Look
+        }
     }
     // An app that goes away leaves its place; a locked profile's apps come back, so they keep theirs.
     LaunchedEffect(installed) {

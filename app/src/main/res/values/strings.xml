@@ -99,8 +99,8 @@
     <string name="be_home_detail">The Home button opens myGlass.</string>
     <string name="be_wallpaper">Lock screen and system colours</string>
     <string name="be_wallpaper_detail">Choose “Home and lock screen”: quick settings, Settings and apps take the theme’s colours.</string>
-    <string name="system_colours">Still grey?</string>
-    <string name="system_colours_detail">In Wallpaper &amp; style, choose the colours taken from the wallpaper.</string>
+    <string name="system_colours">System colours</string>
+    <string name="system_colours_detail">Android changes them the next time the screen goes off. If they stay grey, choose the wallpaper’s colours in Wallpaper &amp; style.</string>
     <string name="glass">Glass</string>
     <string name="frost">Frost</string>
     <string name="tilt">Light that follows you</string>
