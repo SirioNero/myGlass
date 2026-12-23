@@ -14,9 +14,6 @@ object Phone {
 
     fun askHome(context: Context): Intent = context.getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_HOME)
 
-    fun isWallpaper(context: Context): Boolean =
-        runCatching { WallpaperManager.getInstance(context).wallpaperInfo?.component == wallpaper(context) }.getOrDefault(false)
-
     /** Where myGlass's wallpaper is. A lock screen with no wallpaper of its own shows the Home's. */
     fun wallpaperPlace(context: Context): Place = runCatching {
         val manager = WallpaperManager.getInstance(context)

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
@@ -57,7 +59,12 @@ import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
+import io.github.sirionero.myglass.system.Place
+import io.github.sirionero.myglass.system.Reach
+import io.github.sirionero.myglass.system.faint
+import io.github.sirionero.myglass.system.reach
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
@@ -107,19 +114,21 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
         }
     }
 
-    Card {
-        SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on ->
-            store.change { old ->
-                // The theme on screen stays, or the one about to come; the other half of the day takes the other kind.
-                val here = old.current(app.themes(old), dark)
-                if (!on) return@change old.copy(follow = false, theme = here.id)
-                old.copy(follow = true, day = if (here.dark) old.day else here.id, night = if (here.dark) here.id else old.night)
-            }
+    fun follow(on: Boolean) {
+        store.change { old ->
+            // The theme on screen stays, or the one about to come; the other half of the day takes the other kind.
+            val here = old.current(app.themes(old), dark)
+            if (!on) return@change old.copy(follow = false, theme = here.id)
+            old.copy(follow = true, day = if (here.dark) old.day else here.id, night = if (here.dark) here.id else old.night)
         }
+    }
+
+    Card {
+        SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
         if (settings.follow) PillButton(stringResource(R.string.open_display), glyph = Glyph.Look) { Phone.openDisplay(context) }
     }
 
-    WholePhoneCard()
+    WholePhoneCard(dark, settings.follow) { follow(true) }
 
     Card {
         Say(stringResource(R.string.glass), Type.Head)
@@ -224,30 +233,81 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
     }
 }
 
-/** The two things only the user can allow: being the Home, and being the wallpaper. */
+/**
+ * How far the theme reaches outside myGlass, read from the phone every time myGlass comes back to the screen: the
+ * two things only the user can allow, being the Home and being the wallpaper, and what Android does with the
+ * colours the wallpaper gives it. What can't be read isn't said.
+ *
+ * @param phoneDark the phone is in dark mode, which is not the theme's to choose
+ */
 @Composable
-fun WholePhoneCard() = Card {
+fun WholePhoneCard(phoneDark: Boolean, follows: Boolean, follow: () -> Unit) = Card {
     val context = LocalContext.current
-    var look by remember { mutableIntStateOf(0) }
+    val theme = LocalTheme.current
+    var looked by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
-        look++
+        looked++
         onPauseOrDispose { }
     }
-    val isHome = remember(look) { Phone.isHome(context) }
-    val isWallpaper = remember(look) { Phone.isWallpaper(context) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { look++ }
+    // Android gets the colours the user stops at, once they leave this screen, and not one at every touch.
+    LifecycleStartEffect(Unit) {
+        GlassWallpaper.choosing(true)
+        onStopOrDispose { GlassWallpaper.choosing(false) }
+    }
+    val isHome = remember(looked) { Phone.isHome(context) }
+    val place = remember(looked) { Phone.wallpaperPlace(context) }
+    val style = remember(looked) { Phone.style(context) }
+    val palette = remember(looked) { Phone.palette(context) }
+    val given by GlassWallpaper.colours.collectAsState()
+    val reached = reach(place, given?.colours.orEmpty(), style, palette?.first, palette?.second)
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { looked++ }
+    val askWallpaper: () -> Unit = { runCatching { ask.launch(Phone.askWallpaper(context)) } }
+    val openStyle: () -> Unit = { Phone.openStyle(context) }
+
     Say(stringResource(R.string.whole_phone), Type.Head)
-    Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail), isHome) { runCatching { ask.launch(Phone.askHome(context)) } }
-    Step(stringResource(R.string.be_wallpaper), stringResource(R.string.be_wallpaper_detail), isWallpaper) { runCatching { ask.launch(Phone.askWallpaper(context)) } }
-    if (isWallpaper) Line(stringResource(R.string.system_colours), stringResource(R.string.system_colours_detail)) {
-        Chip(stringResource(R.string.open), false) { Phone.openStyle(context) }
+    Say(stringResource(R.string.whole_phone_detail), Type.Small, theme.soft)
+    Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
+        runCatching { ask.launch(Phone.askHome(context)) }
+    }
+    val where = when (place) {
+        Place.Both -> R.string.wallpaper_both
+        Place.Home -> R.string.wallpaper_home
+        Place.Lock -> R.string.wallpaper_lock
+        Place.None -> R.string.be_wallpaper_detail
+    }
+    Step(stringResource(R.string.be_wallpaper), stringResource(where), place == Place.Both || place == Place.Home, run = askWallpaper)
+    val colours = stringResource(R.string.system_colours)
+    when (reached) {
+        Reach.InUse -> Step(colours, stringResource(R.string.colours_in_use), true)
+        Reach.AlmostStock -> Step(colours, stringResource(R.string.colours_almost_stock), true)
+        Reach.Arriving -> Step(colours, stringResource(R.string.colours_arriving), false)
+        Reach.Unsure -> Step(colours, stringResource(R.string.colours_unsure), false, R.string.open, main = false, run = openStyle)
+        Reach.Other -> Step(colours, stringResource(R.string.colours_other), false, R.string.open, run = openStyle)
+        Reach.FromLock -> Step(colours, stringResource(R.string.colours_from_lock), false, run = askWallpaper)
+        Reach.Grey -> Step(colours, stringResource(R.string.colours_grey), false)
+        null -> Unit
+    }
+    if (faint(place, style, reached)) {
+        Step(stringResource(R.string.colours_faint), stringResource(R.string.colours_faint_detail), false, R.string.open, main = false, run = openStyle)
+    }
+    if (phoneDark != theme.look.dark) {
+        Line(stringResource(if (theme.look.dark) R.string.mode_dark_theme else R.string.mode_light_theme), stringResource(R.string.mode_detail))
+        Chips {
+            if (!follows) Chip(stringResource(R.string.follow), false, onClick = follow)
+            Chip(stringResource(R.string.open_display), false) { Phone.openDisplay(context) }
+        }
     }
 }
 
+/** One thing read from the phone: as it should be, or with what to touch to get it there. */
 @Composable
-private fun Step(title: String, detail: String, done: Boolean, run: () -> Unit) = Line(title, detail) {
-    if (done) GlyphIcon(Glyph.Check, LocalTheme.current.accent, width = 2.4f) else Chip(stringResource(R.string.set), true, onClick = run)
-}
+private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, run: (() -> Unit)? = null) =
+    Line(title, detail) {
+        when {
+            done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, width = 2.4f)
+            run != null -> Chip(stringResource(button), main, onClick = run)
+        }
+    }
 
 /** A theme as it really is: its wallpaper, seen through its glass. */
 @Composable
