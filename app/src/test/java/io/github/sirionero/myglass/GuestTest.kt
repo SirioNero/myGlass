@@ -1,9 +1,12 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.guest.Backing
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Guest
+import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.Wants
+import io.github.sirionero.myglass.guest.backing
 import io.github.sirionero.myglass.guest.leftover
 import io.github.sirionero.myglass.guest.lost
 import io.github.sirionero.myglass.guest.providerKey
@@ -13,6 +16,9 @@ import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.ROWS
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.GlassTheme
+import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.theme.luminance
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,6 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class GuestTest {
     /** A phone 411 dp wide: cells of 94 by 110 dp, and 7 dp around what a tile shows. */
@@ -256,6 +263,160 @@ class GuestTest {
         // White writing on a dark veil is seen on a light panel by its veil.
         val dark = toneOf(picture(5, 0xFFFFFFFF.toInt(), others = 0x66000000))
         assertFalse(dark.lostOn(darkPanels = false))
+    }
+
+    /** The tone of a widget drawn here with letters: White, blacK, Yellow, Orange, Grey, a dark Navy, and dots for air. */
+    private fun drawn(vararg rows: String): Tone {
+        val colours = mapOf(
+            '.' to 0, 'w' to 0xFFFFFFFF.toInt(), 'k' to 0xFF1B1B1F.toInt(), 'y' to 0xFFFFC529.toInt(),
+            'o' to 0xFFE07020.toInt(), 'g' to 0xFF8C8C8C.toInt(), 'n' to 0xFF20304A.toInt(),
+        )
+        return toneOf(rows.joinToString("").map { colours.getValue(it) }.toIntArray(), rows[0].length)
+    }
+
+    private val whiteLines = drawn(
+        "................",
+        ".ww..w...ww.www.",
+        "..w..w..w.w.w...",
+        "..w.....www.ww..",
+        "..w..w....w...w.",
+        "..w..w....w.ww..",
+        "................",
+        "................",
+    )
+    private val blackLines = drawn(
+        "................",
+        ".kk..k...kk.kkk.",
+        "..k..k..k.k.k...",
+        "..k.....kkk.kk..",
+        "..k..k....k...k.",
+        "..k..k....k.kk..",
+        "................",
+        "................",
+    )
+
+    @Test
+    fun `white lines are lost on a light wallpaper, and black ones on a dark one`() {
+        for (light in listOf(0.6f, 0.75f, 1f)) {
+            assertTrue("white on $light", whiteLines.lostOver(light, has = false))
+            assertFalse("black on $light", blackLines.lostOver(light, has = false))
+        }
+        for (dark in listOf(0f, 0.15f, 0.3f)) {
+            assertTrue("black on $dark", blackLines.lostOver(dark, has = false))
+            assertFalse("white on $dark", whiteLines.lostOver(dark, has = false))
+        }
+        // In between both are read, as they are on any launcher.
+        for (between in listOf(0.4f, 0.5f)) {
+            assertFalse("white on $between", whiteLines.lostOver(between, has = false))
+            assertFalse("black on $between", blackLines.lostOver(between, has = false))
+        }
+    }
+
+    @Test
+    fun `it is the writing that has to be read, whatever the icon beside it`() {
+        val sun = drawn(
+            "....................",
+            "..yyyy..k.k.k.k.k.k.",
+            ".yyyyyy.k.k.k.k.k.k.",
+            ".yyyyyy.k.k.k.k.k.k.",
+            ".yyyyyy.............",
+            ".yyyyyy.............",
+            "..yyyy..............",
+            "....................",
+        )
+        assertTrue("there is more sun than writing: ${sun.light}", sun.light > 0.5f)
+        assertTrue(sun.lostOver(0.1f, has = false))
+        assertFalse(sun.lostOver(0.95f, has = false))
+        val cloud = drawn(
+            "....................",
+            "..nnnn..w.w.w.w.w.w.",
+            ".nnnnnn.w.w.w.w.w.w.",
+            ".nnnnnn.w.w.w.w.w.w.",
+            ".nnnnnn.............",
+            ".nnnnnn.............",
+            "..nnnn..............",
+            "....................",
+        )
+        assertTrue("and here more cloud: ${cloud.light}", cloud.light < 0.6f)
+        assertTrue(cloud.lostOver(0.95f, has = false))
+        assertFalse(cloud.lostOver(0.1f, has = false))
+        // The shadow around white writing has outlines too, but soft ones.
+        val shadowed = toneOf(IntArray(64) { if (it % 8 == 3) 0xFFFFFFFF.toInt() else if (it % 8 in 2..4) 0x40000000 else 0 }, 8)
+        assertTrue("they are ${shadowed.lines}", shadowed.lostOver(0.95f, has = false))
+    }
+
+    @Test
+    fun `a widget with a ground of its own is lost on no wallpaper, and neither is one in a colour or an empty one`() {
+        val card = toneOf(picture(90, 0xFFFFFFFF.toInt()))
+        val orange = drawn("........", ".oo..oo.", ".oo..oo.", "........")
+        val grey = drawn("........", ".gg..gg.", ".gg..gg.", "........")
+        val nothing = toneOf(IntArray(64), 8)
+        for (ground in listOf(0f, 0.3f, 0.6f, 1f)) for (has in listOf(true, false)) {
+            assertFalse("a white card on $ground", card.lostOver(ground, has))
+            assertFalse("orange on $ground", orange.lostOver(ground, has))
+            assertFalse("grey on $ground", grey.lostOver(ground, has))
+            assertFalse("nothing on $ground", nothing.lostOver(ground, has))
+        }
+    }
+
+    @Test
+    fun `a pane that is there stays, though in the room inside it the widget is fuller`() {
+        // Half of it is there: too much for a pane to come, not enough for the one that is there to go.
+        val half = toneOf(picture(50, 0xFFFFFFFF.toInt()))
+        assertFalse(half.lostOver(0.95f, has = false))
+        assertTrue(half.lostOver(0.95f, has = true))
+        assertFalse("not where it would be seen without", half.lostOver(0.2f, has = true))
+        assertFalse("nor with a ground of its own", toneOf(picture(70, 0xFFFFFFFF.toInt())).lostOver(0.95f, has = true))
+    }
+
+    @Test
+    fun `white lines get the darker of the two colours of a theme, and black ones the lighter`() {
+        // A light theme writes in black on white glass, and a dark one in white on black glass.
+        assertEquals(true, backing(whiteLines, ground = 0.9f, glass = 1f, ink = 0.1f, least = 0.3f).inked)
+        assertEquals(false, backing(blackLines, ground = 0.9f, glass = 1f, ink = 0.1f, least = 0.3f).inked)
+        assertEquals(false, backing(whiteLines, ground = 0.1f, glass = 0.2f, ink = 0.97f, least = 0.3f).inked)
+        assertEquals(true, backing(blackLines, ground = 0.1f, glass = 0.2f, ink = 0.97f, least = 0.3f).inked)
+        // The lighter the wallpaper, the more of it is hidden under white lines: never all of it, it is still glass.
+        val hidden = listOf(0.2f, 0.4f, 0.6f, 0.8f, 1f).map { backing(whiteLines, it, 1f, 0.1f, 0.3f).cover }
+        assertEquals(hidden.sorted(), hidden)
+        assertEquals("where it is dark already the pane is as thin as the others", 0.3f, hidden.first(), 0f)
+        assertTrue("$hidden", hidden.last() < 0.9f)
+        assertEquals("a theme that hides more than that still does", 0.95f, backing(whiteLines, 1f, 0.2f, 0.97f, 0.95f).cover, 0f)
+    }
+
+    @Test
+    fun `a pane put by hand behind a widget that is seen as it is is the theme's`() {
+        val theme = Backing(inked = false, cover = 0.3f)
+        val card = toneOf(picture(90, 0xFFFFFFFF.toInt()))
+        val orange = drawn("........", ".oo..oo.", ".oo..oo.", "........")
+        for (ground in listOf(0f, 0.5f, 1f)) for ((glass, ink) in listOf(1f to 0.1f, 0.2f to 0.97f)) {
+            assertEquals(theme, backing(card, ground, glass, ink, 0.3f))
+            assertEquals(theme, backing(orange, ground, glass, ink, 0.3f))
+            assertEquals("one that can't be looked at", theme, backing(null, ground, glass, ink, 0.3f))
+        }
+        assertEquals("white lines on a dark theme", theme, backing(whiteLines, 0.2f, 0.2f, 0.97f, 0.3f))
+        assertEquals("black lines on a light one", theme, backing(blackLines, 0.9f, 1f, 0.1f, 0.3f))
+    }
+
+    @Test
+    fun `on every theme the pane makes a widget seen that was lost, on any wallpaper`() {
+        val files = File("src/main/assets/themes").listFiles().orEmpty().filter { it.extension == "json" }
+        assertTrue(files.isNotEmpty())
+        for (file in files) {
+            val theme = GlassJson.decodeFromString(GlassTheme.serializer(), file.readText())
+            val glass = luminance(hexToArgb(theme.glass.tint)!!)
+            val ink = luminance(hexToArgb(theme.ink)!!)
+            for (lines in listOf(whiteLines, blackLines)) for (step in 0..20) {
+                val ground = step / 20f
+                if (!lines.lostOver(ground, has = false)) continue
+                val pane = backing(lines, ground, glass, ink, theme.glass.cover)
+                val under = ground + ((if (pane.inked) ink else glass) - ground) * pane.cover
+                val what = "${theme.id}: lines of ${lines.lines} on $ground, and on $under with the pane"
+                assertFalse(what, lines.lostOver(under, has = true))
+                // As far as black writing is from white glass, or nearly: seen is not enough, it has to be read.
+                assertTrue(what, kotlin.math.abs(lines.lines - under) > 0.55f)
+            }
+        }
     }
 
     @Test

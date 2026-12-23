@@ -234,7 +234,7 @@ private fun toneDrawn(draw: (android.graphics.Canvas) -> Unit): Tone? = try {
     val points = IntArray(POINTS_W * POINTS_H)
     small.getPixels(points, 0, POINTS_W, 0, 0, POINTS_W, POINTS_H)
     small.recycle()
-    toneOf(points)
+    toneOf(points, POINTS_W)
 } catch (_: RuntimeException) {
     null
 }

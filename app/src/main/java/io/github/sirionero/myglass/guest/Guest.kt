@@ -1,6 +1,8 @@
 package io.github.sirionero.myglass.guest
 
+import io.github.sirionero.myglass.theme.luminance
 import kotlinx.serialization.Serializable
+import kotlin.math.abs
 import kotlin.math.ceil
 
 /**
@@ -88,32 +90,93 @@ class CellGrid(val cellW: Float, val cellH: Float, val room: Float, val cols: In
 
 /**
  * What a picture is like, for where it can be shown: how much of it is there, from 0 for nothing to 1 for all of it,
- * and how light that is, from 0 for black to 1 for white.
+ * how light that is, from 0 for black to 1 for white, and how light its [lines] are. Beside an icon a text is the least
+ * of what is there, but it is what has to be read, and it is nearly all outline: the lines are told by the outlines.
  */
-class Tone(val cover: Float, val light: Float) {
+class Tone(val cover: Float, val light: Float, val lines: Float) {
+    /** Lines of a colour in between are neither: those are seen on a light ground and on a dark one. */
+    internal val white: Boolean get() = lines > 0.6f
+    internal val black: Boolean get() = lines < 0.47f
+
     /**
      * Whether the picture would be lost on a panel of the theme: most of it is air, and what is there is light as the
      * panels of a light theme are, or dark as those of a dark one. The widgets made to lie on a wallpaper are drawn
      * so, in white.
      */
     fun lostOn(darkPanels: Boolean): Boolean = cover > 0.004f && cover < 0.5f && if (darkPanels) light < 0.35f else light > 0.65f
+
+    /**
+     * Whether a widget would be lost on the wallpaper, where that is [ground] light: most of it is air, and its lines
+     * are white on a light ground, or black on a dark one. One that [has] a pane for this keeps it for longer: there
+     * it has a little less room, and what it draws takes more of it. Its pane must not come and go.
+     */
+    fun lostOver(ground: Float, has: Boolean): Boolean =
+        cover > 0.004f && cover < (if (has) STILL_BARE else BARE) && (white && ground > LIGHT || black && ground < DARK)
 }
 
-/** The tone of a picture, from its points as Android gives them: alpha, red, green and blue in one number. */
-fun toneOf(points: IntArray): Tone {
+/** With less than this of it there a widget lies on what is behind it, with more it has a ground of its own. */
+private const val BARE = 0.4f
+private const val STILL_BARE = 0.65f
+
+/** White lines are lost on a wallpaper lighter than [LIGHT], and black ones on one darker than [DARK]. */
+private const val LIGHT = 0.58f
+private const val DARK = 0.35f
+
+/** How light a pane makes the wallpaper, for white lines and for black ones to be read well on it. */
+private const val UNDER_WHITE = 0.3f
+private const val UNDER_BLACK = 0.75f
+
+/** The most of the wallpaper that a pane hides for this: with more, it no longer looks like glass. */
+private const val MOST = 0.85f
+
+/** What a pane of glass is made of: the colour of the theme's writing or, not [inked], that of its glass. */
+data class Backing(val inked: Boolean, val cover: Float)
+
+/**
+ * The pane to put behind a widget, where the wallpaper is [ground] light. Of the two colours that a theme has, here
+ * [glass] and [ink] light, white lines get the darker, so a smoked glass in a light theme too, and black ones the
+ * lighter; and as much of it as it takes to read them, from the [least] that the panes of the theme have.
+ *
+ * A widget with a ground of its own, with lines of another colour, or that could not be looked at ([tone] is null) is
+ * seen as well as it was: behind it the pane is the theme's, as all the others.
+ */
+fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, least: Float): Backing {
+    if (tone == null || tone.cover >= STILL_BARE || !tone.white && !tone.black) return Backing(false, least)
+    val inked = if (tone.white) ink < glass else ink > glass
+    val colour = if (inked) ink else glass
+    val wanted = if (tone.white) UNDER_WHITE else UNDER_BLACK
+    val there = if (tone.white) ground <= wanted else ground >= wanted
+    val cover = if (there) least else (wanted - ground) / (colour - ground)
+    return Backing(inked, cover.coerceIn(least, maxOf(least, MOST)))
+}
+
+/** The tone of a picture, from its points, [across] in a row, as Android gives them: alpha, red, green, blue in one number. */
+fun toneOf(points: IntArray, across: Int = points.size): Tone {
     var there = 0f
     var solid = 0f
     var light = 0f
-    for (point in points) {
+    var outline = 0f
+    var lines = 0f
+    // There is an outline where one point has more than the one beside it: it counts for as much as it has more, and
+    // for as solid as it is. The soft edge of a shadow, a little at a time, counts for next to nothing.
+    fun between(one: Int, other: Int) {
+        val more = if (one ushr 24 > other ushr 24) one else other
+        val weight = abs((one ushr 24) - (other ushr 24)) / 255f * (more ushr 24) / 255f
+        outline += weight
+        lines += weight * luminance(more)
+    }
+    for ((at, point) in points.withIndex()) {
         val alpha = (point ushr 24) / 255f
-        // To the eye green is the lightest of the three, and blue the darkest.
-        val luma = (0.2126f * (point shr 16 and 0xFF) + 0.7152f * (point shr 8 and 0xFF) + 0.0722f * (point and 0xFF)) / 255f
         there += alpha
         // The thin shadow around a line counts little beside the line.
         solid += alpha * alpha
-        light += alpha * alpha * luma
+        light += alpha * alpha * luminance(point)
+        if (at % across > 0) between(point, points[at - 1])
+        if (at >= across) between(point, points[at - across])
     }
-    return Tone(if (points.isEmpty()) 0f else there / points.size, if (solid > 0f) light / solid else 0f)
+    if (points.isEmpty()) return Tone(0f, 0f, 0f)
+    val all = if (solid > 0f) light / solid else 0f
+    return Tone(there / points.size, all, if (outline > 0f) lines / outline else all)
 }
 
 /** The ids that Android keeps for us and nothing uses: they are given back. [waiting] are those being added now. */
