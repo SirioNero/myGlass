@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# The steps of a release. The Release workflow (.github/workflows/release.yml) runs them in this order:
-#   version  the version, the tag and the Release before this one, before compiling
-#   key      the signing key in the secrets, before compiling: it signs an empty APK
-#   sign     signs the APK that Gradle left unsigned
-#   check    the APK that is about to go out
-#   publish  puts it on the Release of the tag
+# The steps of a release. The Release workflow (.github/workflows/release.yml) runs them on four machines:
+#   precheck  version  the version, the tag and the Release before this one
+#             key      the signing key in the secrets: it signs an empty APK
+#   build     built    the SHA-256 of the APK that Gradle left unsigned
+#   sign      version  again, for check
+#             sign     signs that APK, and no other
+#             check    the APK that is about to go out
+#   publish   publish  puts it on the Release of the tag
 # Whatever is wrong stops the run before anything is published, with a line that says what to do.
 set -euo pipefail
 
@@ -56,6 +58,23 @@ read_apk() {
   [[ -n $APK_PACKAGE && $APK_CERTIFICATE =~ ^[0-9a-f]{64}$ ]]
 }
 
+sha256() { sha256sum <"$1" | cut -d' ' -f1; }
+
+# An APK goes from one job to the next as an artifact, and its SHA-256 as an output of the job. If the two don't
+# match, something changed the artifact on the way.
+hand_over() { echo "sha256=$(sha256 "$1")" | tee -a "$GITHUB_OUTPUT"; }
+
+take_over() {
+  local found
+  [ -f "$1" ] || fail "There is no $(basename "$1") from the job before: run all the jobs again."
+  [[ ${SHA256:-} =~ ^[0-9a-f]{64}$ ]] ||
+    fail "The job before did not say which $(basename "$1") it made: run all the jobs again."
+  found=$(sha256 "$1")
+  [ "$found" = "$SHA256" ] ||
+    fail "$(basename "$1") is not the one that the job before made: its SHA-256 is $found instead of $SHA256." \
+      "Find out what changed it before you run all the jobs again."
+}
+
 releases() {
   gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq 'add // []' ||
     fail "GitHub did not give the list of the Releases. Run this again."
@@ -100,6 +119,7 @@ check_certificate() {
   local tag code certificate
   [[ ! ${APK_OWNER,,} =~ cn=android\ debug ]] ||
     fail "This is Android's debug key. Put the release key of myGlass in the KEYSTORE_ secrets."
+  [ -s "$WORK/previous" ] || fail "Nobody looked for the Release before this one: run release.sh version first."
   read -r tag code certificate <"$WORK/previous"
   [ "$tag" = none ] || [ "$APK_CERTIFICATE" = "$certificate" ] ||
     fail "The certificate is $APK_CERTIFICATE but $tag has $certificate: phones would refuse the update." \
@@ -171,8 +191,13 @@ key() {
   echo "The key signs. SHA-256 of its certificate: $APK_CERTIFICATE"
 }
 
-sign() {
+built() {
   [ -f "$1" ] || fail "Gradle left no unsigned APK at $1."
+  hand_over "$1"
+}
+
+sign() {
+  take_over "$1"
   tool zipalign -f -P 16 4 "$1" "$WORK/aligned.apk"
   sign_apk "$WORK/aligned.apk" "$WORK/$APK"
 }
@@ -196,7 +221,7 @@ check() {
     echo "## myGlass $NAME"
     echo "- Package \`$APK_PACKAGE\`, versionCode $APK_CODE"
     echo "- SHA-256 of the certificate: \`$APK_CERTIFICATE\`"
-    echo "- SHA-256 of $APK: \`$(sha256sum <"$file" | cut -d' ' -f1)\`"
+    echo "- SHA-256 of $APK: \`$(sha256 "$file")\`"
     if [ "$tag" = none ]; then
       echo "- **First Release.** Every later one must have this certificate: keep a copy of the key somewhere safe."
     else
@@ -204,6 +229,7 @@ check() {
     fi
     publishing || echo "- Run by hand: nothing was published"
   } | tee -a "$GITHUB_STEP_SUMMARY"
+  hand_over "$file"
 }
 
 # A draft of this run that did not get to the end goes away, so that the run can be started again.
@@ -214,7 +240,7 @@ drop_draft() {
 publish() {
   local file=$WORK/$APK tag=$GITHUB_REF_NAME api=repos/$GITHUB_REPOSITORY list release id url asset
   publishing || fail "Only a tag publishes."
-  [ -f "$file" ] || fail "There is no $APK to publish."
+  take_over "$file"
   # Newest first; one that is already public comes before a draft.
   list=$(releases)
   list=$(jq --arg tag "$tag" '[.[] | select(.tag_name == $tag)] | sort_by(.draft)' <<<"$list")
@@ -249,6 +275,6 @@ publish() {
 
 case ${1:-} in
   version | key | check | publish) "$1" ;;
-  sign) sign "${2:?the unsigned APK}" ;;
-  *) fail "Usage: release.sh version|key|sign <apk>|check|publish" ;;
+  built | sign) "$1" "${2:?the unsigned APK}" ;;
+  *) fail "Usage: release.sh version|key|built <apk>|sign <apk>|check|publish" ;;
 esac
