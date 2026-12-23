@@ -1,14 +1,18 @@
 package io.github.sirionero.myglass.guest
 
+import io.github.sirionero.myglass.theme.luminance
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.math.abs
 import kotlin.math.ceil
 
 /**
  * A widget of another app on the Home. [id] is the one Android gave it, and 0 when it has none: then the tile only
- * keeps its place, and asks to be put back. [provider] is written as the apps are: "package/class#profile".
+ * keeps its place, and asks to be put back. [provider] is written as the apps are: "package/class#profile". [panel]
+ * is whether it has a pane of glass behind it.
  */
 @Serializable
-data class Guest(val id: Int = 0, val provider: String) {
+data class Guest(val id: Int = 0, val provider: String, val panel: Panel = Panel.Auto) {
     val bound: Boolean get() = id != 0
     val component: String get() = provider.substringBeforeLast('#')
     val pkg: String get() = component.substringBefore('/')
@@ -16,6 +20,29 @@ data class Guest(val id: Int = 0, val provider: String) {
 }
 
 fun providerKey(component: String, profile: Long): String = "$component#$profile"
+
+/**
+ * Whether a widget of another app has a pane of glass behind it on the Home: what the user chose for it, or left to the
+ * Home, which gives one to a widget that would be lost on the wallpaper under it.
+ */
+@Serializable
+enum class Panel {
+    @SerialName("auto") Auto,
+    @SerialName("on") On,
+    @SerialName("off") Off;
+
+    /** Whether there is a pane behind a widget that would be [lost] without one. */
+    fun shows(lost: Boolean): Boolean = this == On || this == Auto && lost
+
+    /**
+     * The choice of who adds the pane, or takes it away. When that is what the Home does by itself it is left to the
+     * Home again: the menu has two answers and not three, and a choice made on one theme is not in the way on another.
+     */
+    fun turned(lost: Boolean): Panel {
+        val pane = !shows(lost)
+        return if (pane == lost) Auto else if (pane) On else Off
+    }
+}
 
 /**
  * Whether a widget on the Home has lost its id. Android [has] the id for this provider, or for none: but it says
@@ -88,33 +115,117 @@ class CellGrid(val cellW: Float, val cellH: Float, val room: Float, val cols: In
 
 /**
  * What a picture is like, for where it can be shown: how much of it is there, from 0 for nothing to 1 for all of it,
- * and how light that is, from 0 for black to 1 for white.
+ * how light that is, from 0 for black to 1 for white, and how light its [lines] are. Beside an icon a text is the least
+ * of what is there, but it is what has to be read, and it is nearly all outline: the lines are told by the outlines.
  */
-class Tone(val cover: Float, val light: Float) {
+class Tone(val cover: Float, val light: Float, val lines: Float) {
+    /** Lines of a colour in between are neither: those are seen on a light ground and on a dark one. */
+    internal val white: Boolean get() = lines > 0.6f
+    internal val black: Boolean get() = lines < 0.47f
+
     /**
      * Whether the picture would be lost on a panel of the theme: most of it is air, and what is there is light as the
      * panels of a light theme are, or dark as those of a dark one. The widgets made to lie on a wallpaper are drawn
      * so, in white.
      */
     fun lostOn(darkPanels: Boolean): Boolean = cover > 0.004f && cover < 0.5f && if (darkPanels) light < 0.35f else light > 0.65f
+
+    /**
+     * Whether a widget would be lost on the wallpaper, where that is [ground] light: most of it is air, and its lines
+     * are white on a light ground, or black on a dark one. One that [has] a pane for this keeps it for longer: there
+     * it has a little less room, and what it draws takes more of it. Its pane must not come and go.
+     */
+    fun lostOver(ground: Float, has: Boolean): Boolean =
+        cover > 0.004f && cover < (if (has) STILL_BARE else BARE) && (white && ground > LIGHT || black && ground < DARK)
 }
 
-/** The tone of a picture, from its points as Android gives them: alpha, red, green and blue in one number. */
-fun toneOf(points: IntArray): Tone {
+/** With less than this of it there a widget lies on what is behind it, with more it has a ground of its own. */
+private const val BARE = 0.4f
+private const val STILL_BARE = 0.65f
+
+/**
+ * White lines are lost on a wallpaper lighter than [LIGHT], as the names of the apps would be, and black ones on one
+ * darker than [DARK]: with no shadow of their own, as they mostly are, those are lost sooner.
+ */
+private const val LIGHT = 0.58f
+private const val DARK = 0.42f
+
+/** How much of the wallpaper a pane hides behind a widget that would be lost on it, in white and in black. */
+private const val UNDER_WHITE = 0.85f
+private const val UNDER_BLACK = 0.75f
+
+/** What a pane of glass is made of: the colour of the theme's writing or, not [inked], that of its glass. */
+data class Backing(val inked: Boolean, val cover: Float)
+
+/**
+ * The pane to put behind a widget, where the wallpaper is [ground] light. Of the two colours that a theme has, here
+ * [glass] and [ink] light, white lines get the darker, so a smoked glass in a light theme too, and black ones the
+ * lighter. Where the widget would be lost the pane hides what is behind it more than the panes of the theme do;
+ * anywhere else it is as [thin] as those.
+ *
+ * A widget with a ground of its own, with lines of another colour, or that could not be looked at ([tone] is null) is
+ * seen as well as it was: behind it the pane is the theme's, as all the others.
+ */
+fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, thin: Float): Backing {
+    if (tone == null || tone.cover >= STILL_BARE || !tone.white && !tone.black) return Backing(false, thin)
+    val inked = if (tone.white) ink < glass else ink > glass
+    val thick = if (tone.white) UNDER_WHITE else UNDER_BLACK
+    return Backing(inked, if (tone.lostOver(ground, has = true)) maxOf(thin, thick) else thin)
+}
+
+/** The tone of a picture, from its points, [across] in a row, as Android gives them: alpha, red, green, blue in one number. */
+fun toneOf(points: IntArray, across: Int = points.size): Tone {
     var there = 0f
     var solid = 0f
     var light = 0f
-    for (point in points) {
+    var outline = 0f
+    var lines = 0f
+    // There is an outline where one point has more than the one beside it: it counts for as much as it has more, and
+    // for as solid as it is. The soft edge of a shadow, a little at a time, counts for next to nothing.
+    fun between(one: Int, other: Int) {
+        val more = if (one ushr 24 > other ushr 24) one else other
+        val weight = abs((one ushr 24) - (other ushr 24)) / 255f * (more ushr 24) / 255f
+        outline += weight
+        lines += weight * luminance(more)
+    }
+    for ((at, point) in points.withIndex()) {
         val alpha = (point ushr 24) / 255f
-        // To the eye green is the lightest of the three, and blue the darkest.
-        val luma = (0.2126f * (point shr 16 and 0xFF) + 0.7152f * (point shr 8 and 0xFF) + 0.0722f * (point and 0xFF)) / 255f
         there += alpha
         // The thin shadow around a line counts little beside the line.
         solid += alpha * alpha
-        light += alpha * alpha * luma
+        light += alpha * alpha * luminance(point)
+        if (at % across > 0) between(point, points[at - 1])
+        if (at >= across) between(point, points[at - across])
     }
-    return Tone(if (points.isEmpty()) 0f else there / points.size, if (solid > 0f) light / solid else 0f)
+    if (points.isEmpty()) return Tone(0f, 0f, 0f)
+    val all = if (solid > 0f) light / solid else 0f
+    return Tone(there / points.size, all, if (outline > 0f) lines / outline else all)
 }
+
+/**
+ * When a widget is looked at for its tone, which takes a drawing of all of it: the first time at once, and then each
+ * time after twice as long. A widget takes its look in the first seconds; a clock changes every minute, and looks the
+ * same. One that nothing happened to for long may be at the start of a change, and is as when it was new.
+ */
+class Looks {
+    private var last = 0L
+    private var rest = 0L
+
+    /** Something in the widget changed [now]: how long until the look at it. All times are in milliseconds. */
+    fun wait(now: Long): Long {
+        if (now - last > LONG_REST) rest = 0L
+        return (last + rest - now).coerceAtLeast(0L)
+    }
+
+    fun looked(now: Long) {
+        last = now
+        rest = (rest * 2).coerceIn(REST, LONG_REST)
+    }
+}
+
+/** How long after the first look at a widget the second may be, and at most after any other. */
+private const val REST = 500L
+private const val LONG_REST = 120_000L
 
 /** The ids that Android keeps for us and nothing uses: they are given back. [waiting] are those being added now. */
 fun leftover(kept: Collection<Int>, used: Collection<Int>, waiting: Collection<Int>): List<Int> =
