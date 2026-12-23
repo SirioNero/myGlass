@@ -53,8 +53,8 @@ screen goes off, and only you can switch the phone between light and dark mode.
 
 ### Status
 
-First version (0.1), tried on an emulator with Android 15. Not here yet: widgets of other apps, folders,
-notification badges. Made with the help of Claude.
+First version (0.1), tried on an emulator with Android 15 and on a real phone with GrapheneOS. Not here yet:
+widgets of other apps, folders, notification badges. Made with the help of Claude.
 
 ### Make it yours
 
@@ -104,8 +104,8 @@ schermo, e il passaggio tra modalità chiara e scura lo puoi fare solo tu.
 
 ### A che punto è
 
-Prima versione (0.1), provata su un telefono virtuale con Android 15. Mancano ancora i widget delle altre app, le
-cartelle e i numeretti delle notifiche. Fatto con l'aiuto di Claude.
+Prima versione (0.1), provata su un telefono virtuale con Android 15 e su un telefono vero con GrapheneOS. Mancano
+ancora i widget delle altre app, le cartelle e i numeretti delle notifiche. Fatto con l'aiuto di Claude.
 
 ### Fallo tuo
 
