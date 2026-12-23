@@ -25,6 +25,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - `theme/` temi e cursori (Kotlin puro, con test). `glass/` shader AGSL, sfondo sfocato, luce.
 - `home/` griglia, gesti, dock, libreria app. `widget/` modello, disegno, editor. `system/` sfondo di Android.
 - `guest/` i widget delle altre app (`Guest.kt` è Kotlin puro, con test: celle, limiti, cosa ridare ad Android).
+- `search/` la ricerca (vedi sotto).
 - Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
   pixel dietro un'app; così un pannello costa solo qualche lettura di texture. In AGSL `pow` di un numero
   negativo non è definito, e `cast` è una parola riservata. Un `RuntimeShader` ricompila il testo ogni volta che
@@ -124,6 +125,31 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Angoli: la vista del widget è ritagliata con la curva dei riquadri del tema (`Squircle` in `GuestBox`). Un
     widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
     curva e resta coi suoi angoli: così anche nel launcher di serie.
+- Ricerca (`search/`; la pagina "Ricerca" è `ui/SearchScreen.kt`): il campo sopra l'elenco delle app trova app, azioni
+  dentro le app, pagine delle Impostazioni, conti e misure, contatti, file, app da scaricare, e per il resto apre web e
+  negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal
+  telefono solo toccando una riga che apre un'altra app.
+  - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
+    `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
+    trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
+    quello di `Group`. `SearchSpeedTest` guarda quanto ci mette una lettera.
+  - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
+    inizio di ogni parola, iniziali, accenti, e un errore da quattro lettere, solo se senza errori non si trova niente.
+    Un'app si trova anche col nome inglese e con quello che fa (`AppKind`); una pagina delle Impostazioni con le parole
+    delle due lingue (`PhonePage`), e solo se il telefono ce l'ha.
+  - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
+    `settings.json` e dai backup; dove cercare è in `files/search.json`.
+  - File e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei risultati;
+    allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
+    ricerca è com'era. Senza permesso la fonte non c'è, e basta. Un APK apre la sua cartella: installarlo vorrebbe un
+    altro permesso.
+  - Le app da scaricare sono in `assets/fdroid.tsv` (tutte quelle di F-Droid, 5140 il 23 dicembre 2026, 246 KB
+    nell'APK), fatto da `tools/fdroid/make_list.py` con l'indice di F-Droid. **Si rifà prima di ogni versione**: si
+    lancia a mano il workflow **F-Droid list**, si guarda sul ramo `ci/fdroid-list` cosa è cambiato, e si copia da lì in
+    `app/src/main/assets/` (`git fetch origin ci/fdroid-list && git show FETCH_HEAD:fdroid.tsv > …`).
+  - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
+    ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
+    Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.
 
 ## Prossimi passi
 
