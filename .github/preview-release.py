@@ -622,6 +622,7 @@ ACCENT = "#C3A6FF"
 # A picture to put as the wallpaper, and the button for it: most of it is in a colour far from the ones of every
 # theme, the rest in another.
 PHOTO = "Scegli una foto"
+OPEN_FILE = "Apri un file"
 PICTURE = "system-colours.png"
 MOST, REST = "#12A5A0", "#F2C230"
 # How System UI, which builds the palette of the phone from the first colour of the wallpaper, writes the colours it
@@ -709,6 +710,7 @@ def system_colours():
     # The accent chosen by hand comes first, and the theme's own colours after it.
     chosen = given(accent, *dark)
     made = lambda: adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
+    stopped = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
     said = lambda events: "; ".join(" ".join(colours) for colours, _ in events) or "nothing"
     only = lambda wanted: lambda colours: colours == wanted
     # The colours of the photo: the one most of it is first, and after it none that came first before, which Android
@@ -931,7 +933,8 @@ def system_colours():
               f"theme it got {' '.join(chosen)}, {when}, and built from it {how_accent}; {reading}")
 
     # A photo as the wallpaper of a theme whose accent nobody chose: the colour most of it is comes first. It is picked
-    # in Android's own picker, opened from Aspetto after another theme was chosen: Android is told nothing meanwhile.
+    # in Android's own picker, opened from Aspetto after another theme was chosen: Android is told nothing meanwhile,
+    # or it would start the Home again under the picker, and what is picked there would be lost.
     try:
         with tempfile.TemporaryDirectory() as folder:
             flat_picture(Path(folder) / PICTURE, 1080, 2400, [(MOST, 70), (REST, 30)])
@@ -943,6 +946,33 @@ def system_colours():
         whole_card()
         page_top("Monokai")
         saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
+        # Android's picker for a file first: it covers the whole screen, and the Home under it is stopped, as it is
+        # when the user leaves it. It is left with the Back button, with no file picked.
+        stops = stopped()
+        bring(OPEN_FILE)
+        for _ in range(2):
+            if find(OPEN_FILE):
+                tap(OPEN_FILE)
+            if until(lambda: front() != APP, 20):
+                break
+            seen = None
+        else:
+            raise Unseen(f"Android's picker for a file did not open. On the screen: {words()}")
+        covered = until(lambda: stopped() > stops, 20)
+        time.sleep(3)
+        seen = None
+        picture("system-colours-file")
+        for _ in range(4):
+            # One Back at a time, and time for it to be taken: one too many would close Aspetto.
+            if front() == APP:
+                break
+            touch("keyevent", "KEYCODE_BACK")
+            until(lambda: front() == APP, 8)
+        seen = None
+        if not on_screen(lambda: front() == APP and find("Chiudi"), 20):
+            raise Unseen(f"Aspetto was not there after Android's picker for a file. In front: {front()}. On the screen: {words()}")
+        held(heard, only(chosen), "the theme was chosen and Android's picker for a file was open")
+        under = "which stopped the Home under it" if covered else "under which the Home was not seen to stop"
         bring(PHOTO)
         # In Android's picker a picture has no name: it says what it is, and when it was taken.
         shown = lambda: next((box for names, box in screen() if len(box) == 4 and any(re.search(r"(?i)\btaken\b|^photo\b", name) for name in names)), None)
@@ -1002,7 +1032,8 @@ def system_colours():
         touch("keyevent", "KEYCODE_HOME")
         raise Unseen(f"{proven}. But the photo: {error}")
     home()
-    return f"{proven}; with a photo that is {MOST} for the most part as the wallpaper of Monokai it got {gave}, and built from it {how_photo}"
+    return (f"{proven}; with a photo that is {MOST} for the most part as the wallpaper of Monokai it got {gave}, and built from it {how_photo}; "
+            f"nothing while Android's pickers were open, the one for a file, {under}, and the one for a photo")
 
 
 def theme(name, id):
