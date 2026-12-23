@@ -73,8 +73,9 @@ others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'ligh
 for theme in $others; do
   show --es theme $theme; shot home-$theme 4
   swipe 540 1500 540 500 1500; shot library-$theme 2.5
-  # The emulator has lost a swipe now and then: said in the log, and tried once more.
-  if cmp -s $out/home-$theme.png $out/library-$theme.png; then
+  # The emulator has lost a swipe now and then: said in the log, and tried once more. The search of the Home says that
+  # the list is not over it: two pictures of the same Home are not the same to the last bit, for the status bar.
+  if ui has Cerca > /dev/null; then
     echo "library-$theme: the list of apps did not open, swiping again"
     swipe 540 1500 540 500 1500; shot library-$theme 2.5
   fi
