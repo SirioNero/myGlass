@@ -12,7 +12,8 @@ temporanei solo nella scratchpad.
 Cosa guardi, secondo il compito:
 - **Bug**: per ognuno file e riga, cosa succede e in quale caso. Prima di segnalarlo cerca di smentirlo nel codice: una
   lista corta e vera vale più di una lunga.
-- **Chiavi e segreti**: file di oggi, tutta la cronologia (`git log --all -p`), tutti i rami compreso `ci/preview`, APK, log.
+- **Chiavi e segreti**: file di oggi, tutta la cronologia (`git log --all -p`), tutti i rami compresi quelli dei risultati
+  della Preview (`ci/preview`, `ci/preview-*`), APK, log.
 - **Dati personali**: nomi, email (anche di autori e committer), percorsi, posizione, metadati e contenuto delle immagini.
 - **Licenze**: ogni file che non è nostro, con la sua licenza. Niente nomi o asset di Apple.
 - **Workflow**: permessi, input non fidati nei comandi, cosa può leggere i secret, cosa diventa pubblico.
