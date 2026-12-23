@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -171,13 +172,13 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
     Card {
         Say(stringResource(R.string.wallpaper), Type.Head)
         val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> changeThis { it.copy(photos = it.photos + (id to name)) } } }
+            if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> changeThis { it.picked(id, name) } } }
         }
         Chips {
-            Chip(stringResource(R.string.choose_photo), id in settings.photos, glyph = Glyph.Photo) {
+            Chip(stringResource(R.string.choose_photo), settings.photo(id) != null, glyph = Glyph.Photo) {
                 photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
-            Chip(stringResource(R.string.theme_wallpaper), id !in settings.photos) { store.change { it.copy(photos = it.photos - id) } }
+            Chip(stringResource(R.string.theme_wallpaper), settings.photo(id) == null) { store.change { it.unpicked(id) } }
         }
     }
 
@@ -401,7 +402,7 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
     // Read as small as the card, and kept for as long as the card is there: choosing a theme or moving a slider
     // composes the cards again and reads no wallpaper.
     val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], w) {
-        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings, w, h), w, h, with(measure) { 6.dp.toPx() }) }
+        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(measure) { 6.dp.toPx() }) }
     }
     Column(
         Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {
@@ -425,7 +426,7 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
             ) {
                 Canvas(Modifier.fillMaxSize()) {
                     val back = backdrop ?: return@Canvas
-                    drawImage(back.sharp.asImageBitmap())
+                    drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(w, h))
                     fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float) = drawIntoCanvas {
                         val at = Offset(x.dp.toPx(), y.dp.toPx())
                         val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp)

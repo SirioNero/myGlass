@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
@@ -15,6 +16,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -43,6 +45,65 @@ class SettingsTest {
         assertEquals("light", settings.copy(follow = false).current(builtIn, dark = true).id)
     }
 
+    @Test
+    fun `the photo of a theme is read as it always was`() {
+        // As the versions before wrote it, when a photo was only ever one theme's.
+        val old = readSettings("""{"theme": "dark", "photos": {"dark": "a.webp"}, "ready": true}""")
+        assertTrue(old.whole)
+        assertEquals("a.webp" to null, old.settings.photo("dark") to old.settings.photo("light"))
+        assertEquals(Lay(), old.settings.lay("dark"))
+        assertTrue("\"photos\"" in GlassJson.encodeToString(Settings.serializer(), old.settings))
+    }
+
+    @Test
+    fun `a photo behind every theme gives theirs back when it goes`() {
+        val own = Settings(photoOf = mapOf("dark" to "a", "light" to "b"))
+        val all = own.share("dark", true)
+        assertEquals(listOf("a", "a", "a"), listOf("dark", "light", "monokai").map(all::photo))
+        // Left to the theme it was turned off with, and the others are as they were.
+        assertEquals(own, all.share("dark", false))
+        assertEquals(mapOf("dark" to "a", "light" to "b", "monokai" to "a"), all.share("monokai", false).photoOf)
+        // Another one picked meanwhile is behind every theme too, and with none this theme has its own wallpaper.
+        assertEquals("c", all.picked("light", "c").photo("monokai"))
+        val none = all.unpicked("light")
+        assertEquals(listOf("a", null, null), listOf("dark", "light", "monokai").map(none::photo))
+        assertEquals(Settings(photoOf = mapOf("dark" to "c")), Settings().picked("dark", "c"))
+        assertEquals(Settings(), Settings().share("dark", true))
+        assertEquals(Settings(), Settings().share("dark", false))
+    }
+
+    @Test
+    fun `how a photo lies goes with the photo, and how a wallpaper lies with its theme`() {
+        val near = Lay(zoom = 2f)
+        val soft = Lay(blur = 0.5f)
+        val settings = Settings(photoOf = mapOf("dark" to "a", "light" to "b")).laid("dark", near).laid("monokai", soft)
+        assertEquals(listOf(near, Lay(), soft), listOf("dark", "light", "monokai").map(settings::lay))
+        val all = settings.share("dark", true)
+        assertEquals(listOf(near, near, near), listOf("dark", "light", "monokai").map(all::lay))
+        assertEquals(soft, all.unpicked("dark").lay("monokai"))
+        // A photo that is behind nothing any more leaves nothing of itself; one that is somewhere still, all of it.
+        assertEquals(mapOf("monokai" to soft), settings.unpicked("dark").lays)
+        assertEquals(near, all.unpicked("light").lay("dark"))
+        assertEquals(mapOf("monokai" to soft), settings.picked("dark", "c").lays)
+        assertEquals(settings.lays - "a", settings.laid("dark", Lay()).lays)
+    }
+
+    @Test
+    fun `whoever draws a wallpaper is told when it is another`() {
+        val plain = Settings()
+        assertNull(plain.photos["dark"])
+        val seen = listOf(
+            plain.laid("dark", Lay(blur = 0.5f)),
+            plain.laid("dark", Lay(blur = 0.6f)),
+            plain.picked("dark", "a"),
+            plain.picked("dark", "b"),
+            plain.picked("dark", "b").laid("dark", Lay(x = 0.4f)),
+        ).map { it.photos["dark"] }
+        assertEquals(seen.size, seen.filterNotNull().toSet().size)
+        assertNull("another theme's", plain.picked("light", "a").photos["dark"])
+        assertEquals(plain.picked("dark", "a").photos["dark"], plain.picked("light", "a").share("light", true).photos["dark"])
+    }
+
     @get:Rule
     val folder = TemporaryFolder()
 
@@ -53,7 +114,9 @@ class SettingsTest {
         day = "mine",
         night = "monokai",
         tunings = mapOf("dark" to Tuning(clear = 0.2f), "mine" to Tuning(accent = "#FF0000")),
-        photos = mapOf("dark" to "a.webp"),
+        photoOf = mapOf("dark" to "a.webp"),
+        shared = "b.webp",
+        lays = mapOf("a.webp" to Lay(x = 0.25f, zoom = 2f), "light" to Lay(blur = 0.5f)),
         icons = IconLook.Glass,
         iconShape = IconShape.Drop,
         names = false,
@@ -96,6 +159,7 @@ class SettingsTest {
     fun `one thing that can't be read is lost alone`() {
         assertEquals(full.copy(imported = full.imported.drop(1)), swapped("\"dark\": true", "\"dark\": \"very\""))
         assertEquals(full.copy(tunings = full.tunings - "dark"), swapped("\"clear\": 0.2", "\"clear\": {}"))
+        assertEquals(full.copy(lays = full.lays - "a.webp"), swapped("\"zoom\": 2.0", "\"zoom\": \"near\""))
         assertEquals(full.copy(home = full.home.remove("a")), swapped("\"id\": \"a\"", "\"id\": []"))
         assertEquals(full.copy(home = full.home.copy(dock = emptyList())), swapped("\"org.b/.Main#0\"", "{}"))
     }
@@ -105,7 +169,7 @@ class SettingsTest {
         val root = GlassJson.parseToJsonElement(text).jsonObject
         val bad = JsonPrimitive("?")
         // A word in place of one of these is still a word: a theme that isn't there, a look or a shape that is the first one.
-        for (name in root.keys - setOf("theme", "day", "night", "icons", "iconShape")) {
+        for (name in root.keys - setOf("theme", "day", "night", "photo", "icons", "iconShape")) {
             val reading = readSettings(JsonObject(root + (name to bad)).toString())
             assertFalse(name, reading.whole)
             val expected = GlassJson.decodeFromJsonElement(Settings.serializer(), JsonObject(root - name))

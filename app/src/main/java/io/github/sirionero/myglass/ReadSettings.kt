@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
@@ -30,6 +31,7 @@ fun readSettings(text: String): Reading {
     val good = root
         .change("tunings") { it.entries(Tuning.serializer()) }
         .change("photos") { it.entries(String.serializer()) }
+        .change("lays") { it.entries(Lay.serializer()) }
         .change("imported") { it.entries(GlassTheme.serializer()) }
         .change("home") { home ->
             home.change("tiles", ::tiles).change("dock") { it.entries(String.serializer()) }.fields(HomeLayout.serializer())

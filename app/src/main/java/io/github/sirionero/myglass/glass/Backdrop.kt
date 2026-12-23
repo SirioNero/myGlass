@@ -1,14 +1,18 @@
 package io.github.sirionero.myglass.glass
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Shader
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.Size
 import androidx.core.graphics.createBitmap
+import java.io.InputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -19,7 +23,13 @@ import kotlin.math.roundToInt
  * read the pixels behind it. The blur is made once per wallpaper, so a pane costs one texture read
  * more and not a blur of its own.
  */
-class Backdrop(val sharp: Bitmap, val soft: Bitmap, val width: Int, val height: Int) {
+class Backdrop(
+    /** The wallpaper of the Home. One the user blurred has fewer pixels than the screen: it is stretched over it. */
+    val sharp: Bitmap,
+    val soft: Bitmap,
+    val width: Int,
+    val height: Int,
+) {
     val sharpShader: Shader = sharp.over()
     val softShader: Shader = soft.over()
 
@@ -36,17 +46,72 @@ class Backdrop(val sharp: Bitmap, val soft: Bitmap, val width: Int, val height: 
 
 val LocalBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 
+/**
+ * A wallpaper in its file, and how it lies on the screen. It is read when it is asked for, no larger than that takes,
+ * and what is read is let go at once: whole, a photo is 30 MB or more.
+ *
+ * @param instead what is shown when the file can't be read
+ */
+class Picture(val lay: Lay, private val instead: Picture? = null, private val open: () -> InputStream) {
+    /** What of it is on a screen, on [width] by [height] pixels: the Home, the lock screen, the card of a theme. */
+    fun on(width: Int, height: Int): Bitmap {
+        val screen = Size(width.toFloat(), height.toFloat())
+        val read = read { whole -> lay.part(whole, screen).let { sampleFor(it.width.toInt(), it.height.toInt(), width, height) } }
+            ?: return checkNotNull(instead) { "A wallpaper can't be read" }.on(width, height)
+        val part = lay.part(Size(read.width.toFloat(), read.height.toFloat()), screen)
+        val out = createBitmap(width, height)
+        val lie = Matrix().apply {
+            setTranslate(-part.left, -part.top)
+            postScale(width / part.width, height / part.height)
+        }
+        Canvas(out).drawBitmap(read, lie, Paint(Paint.FILTER_BITMAP_FLAG))
+        read.recycle()
+        return out
+    }
+
+    /** All of it, as large as it must be to cover a screen when it isn't enlarged: to be moved about. */
+    fun whole(width: Int, height: Int): Bitmap {
+        val read = read { sampleFor(it.width.toInt(), it.height.toInt(), width, height) }
+            ?: return checkNotNull(instead) { "A wallpaper can't be read" }.whole(width, height)
+        val scale = max(width / read.width.toFloat(), height / read.height.toFloat())
+        if (scale >= 1f) return read
+        val out = Bitmap.createScaledBitmap(read, (read.width * scale).roundToInt().coerceAtLeast(1), (read.height * scale).roundToInt().coerceAtLeast(1), true)
+        if (out !== read) read.recycle()
+        return out
+    }
+
+    private fun read(sample: (Size) -> Int): Bitmap? = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        open().use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val how = BitmapFactory.Options().apply { inSampleSize = sample(Size(bounds.outWidth.toFloat(), bounds.outHeight.toFloat())) }
+        open().use { BitmapFactory.decodeStream(it, null, how) }
+    }.getOrNull()
+}
+
 private const val SHRINK = 8
 
-/** Lays [picture] over a screen of [width] by [height] and blurs a copy of it by about [blur] pixels. */
-fun makeBackdrop(picture: Bitmap, width: Int, height: Int, blur: Float): Backdrop {
-    val sharp = cover(picture, width, height)
+/**
+ * Lays a wallpaper over a screen of [width] by [height], blurred and darkened as the user wants it on the Home, and
+ * blurs a copy of what comes out by about [blur] pixels: the glass is over the wallpaper as it is seen.
+ */
+fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float): Backdrop {
+    val lay = picture.lay
+    val haze = haze(spread(lay.blur, width.toFloat()))
+    fun part(of: Int, by: Float) = (of * by).roundToInt().coerceAtLeast(1)
+    val sharp = picture.on(part(width, haze?.scale ?: 1f), part(height, haze?.scale ?: 1f))
+    if (haze != null) soften(sharp, haze.radius)
+    if (lay.dark > 0f) Canvas(sharp).drawColor(Color.argb((shade(lay.dark) * 255).roundToInt(), 0, 0, 0))
     val small = cover(sharp, max(width / SHRINK, 1), max(height / SHRINK, 1))
-    val pixels = IntArray(small.width * small.height)
-    small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
-    softenPixels(pixels, small.width, small.height, max((blur / SHRINK * 0.95f).roundToInt(), 1))
-    small.setPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
+    soften(small, max((blur / SHRINK * 0.95f).roundToInt(), 1))
     return Backdrop(sharp, small, width, height)
+}
+
+private fun soften(bitmap: Bitmap, radius: Int) {
+    val pixels = IntArray(bitmap.width * bitmap.height)
+    bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    softenPixels(pixels, bitmap.width, bitmap.height, radius)
+    bitmap.setPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
 }
 
 /**
@@ -61,7 +126,7 @@ fun sampleFor(pictureWidth: Int, pictureHeight: Int, width: Int, height: Int): I
 }
 
 /** Scales a picture to fill a size, cutting what sticks out on the longer side. */
-fun cover(picture: Bitmap, width: Int, height: Int): Bitmap {
+private fun cover(picture: Bitmap, width: Int, height: Int): Bitmap {
     val out = createBitmap(width, height)
     Canvas(out).drawBitmap(picture, coverRect(picture, width, height), Rect(0, 0, width, height), Paint(Paint.FILTER_BITMAP_FLAG))
     return out

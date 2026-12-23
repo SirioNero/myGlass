@@ -3,11 +3,11 @@ package io.github.sirionero.myglass
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import io.github.sirionero.myglass.apps.Apps
-import io.github.sirionero.myglass.glass.sampleFor
+import io.github.sirionero.myglass.glass.Lay
+import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -17,7 +17,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.InputStream
 import java.util.UUID
 
 class MyGlass : Application() {
@@ -49,32 +48,15 @@ class MyGlass : Application() {
     private fun json(folder: String): List<String> = assets.list(folder).orEmpty().filter { it.endsWith(".json") }.sorted()
         .map { name -> assets.open("$folder/$name").bufferedReader().use { it.readText() } }
 
-    /** The theme's wallpaper, or the user's picture in its place: whole, for the Home and for the phone's wallpaper. */
-    fun wallpaper(theme: GlassTheme, settings: Settings): Bitmap = wallpaper(theme, settings, 0, 0)
-
-    /**
-     * The same, read no larger than it takes to cover [width] by [height] pixels. The card of a theme is some 300 by
-     * 560 of them: read whole, the wallpaper of each of the nine themes asked for 18 MB only to be made that small;
-     * read a quarter as wide it asks for a little more than 1.
-     */
-    fun wallpaper(theme: GlassTheme, settings: Settings, width: Int, height: Int): Bitmap {
-        settings.photos[theme.id]?.let { name -> read(width, height) { photo(name).inputStream() }?.let { return it } }
+    /** The theme's wallpaper, or the user's picture in its place, and how it lies. Nothing is read yet but the names. */
+    fun wallpaper(theme: GlassTheme, settings: Settings): Picture {
         val name = theme.wallpaper.substringAfterLast('/')
         val known = assets.list("wallpapers").orEmpty()
         val file = if (name in known) name else if (theme.dark) "dark.webp" else "light.webp"
-        return read(width, height) { assets.open("wallpapers/$file") }!!
+        val own = Picture(settings.lays[theme.id] ?: Lay()) { assets.open("wallpapers/$file") }
+        val photo = settings.photo(theme.id) ?: return own
+        return Picture(settings.lays[photo] ?: Lay(), own) { photo(photo).inputStream() }
     }
-
-    /** A picture read as large as it is, or with [width] and [height] only as large as they need: see [sampleFor]. */
-    private fun read(width: Int, height: Int, open: () -> InputStream): Bitmap? = runCatching {
-        val how = BitmapFactory.Options()
-        if (width > 0 && height > 0) {
-            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            open().use { BitmapFactory.decodeStream(it, null, size) }
-            how.inSampleSize = sampleFor(size.outWidth, size.outHeight, width, height)
-        }
-        open().use { BitmapFactory.decodeStream(it, null, how) }
-    }.getOrNull()
 
     fun photo(name: String): File = File(File(filesDir, "photos"), name.substringAfterLast('/'))
 
