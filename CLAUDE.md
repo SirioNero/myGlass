@@ -48,9 +48,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   quello che la Home disegna da sé.
 - Limiti di Android senza root: la forma della tendina, delle notifiche, delle Impostazioni e delle altre app
   non si cambia; il passaggio chiaro/scuro di sistema lo fa solo l'utente.
-- Un'app si apre dal rettangolo della sua icona, non dell'intera cella (`home/IconBox.kt`,
-  `ActivityOptions.makeClipRevealAnimation` in `Apps.launch`): è l'animazione che Android dà a una Home senza i
-  permessi di sistema. Dal tasto Vai della ricerca e dalle azioni rapide del menu un'app si apre senza.
+- Aprendo un'app myGlass chiede ad Android di farla uscire dal rettangolo della sua icona, non dell'intera cella
+  (`home/IconBox.kt`, `ActivityOptions.makeClipRevealAnimation` in `Apps.launch`; non dal tasto Vai della ricerca
+  né dalle azioni rapide del menu). Android 13, 14 e 15 la fanno entrare intera, da più in basso e mezza
+  trasparente, senza il ritaglio sull'icona (visto nell'emulatore con la 15, `apps-open-home-1.png`; letto nel
+  sorgente per le altre due); da Android 16 la richiesta non vale per un'app (vedi sopra), che si apre come ha
+  sempre fatto.
 
 ## Prossimi passi
 

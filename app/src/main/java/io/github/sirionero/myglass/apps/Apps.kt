@@ -102,7 +102,11 @@ class Apps(private val context: Context, scope: CoroutineScope) {
             .onFailure { Log.w("myGlass", "${app.key} can't be opened", it) }
     }
 
-    /** The one way Android gives a Home without the permissions of the system to open an app from its icon. */
+    /**
+     * What a Home without the permissions of the system may ask of Android for an app that opens. Up to Android 15
+     * the app comes in whole from a little lower, without the cut around its icon; from Android 16 this is given to
+     * an activity that opens inside a task and not to the task of an app, which opens as it always did.
+     */
     private fun reveal(icon: Rect, view: View): Bundle {
         // Android counts from the corner of the view, and the rectangle is in the window.
         val corner = IntArray(2).also(view::getLocationInWindow)
