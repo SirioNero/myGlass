@@ -4,20 +4,26 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -107,13 +114,36 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
         }
     }
 
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 3.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        for (one in themes) {
-            val look = one.tuned(settings.tunings[one.id] ?: Tuning())
-            ThemeCard(look, one.label(language), one.id == id, settings) { choose(one) }
+    // The cards of the themes, in a row that goes on to the edges of the screen through the margin of the page: a
+    // card cut there says that there are more. How wide they are, and where the row stands, is ThemeRow's to say.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val reach = maxWidth + PageSide * 2
+        val row = remember(reach, density, themes.size) {
+            with(density) { ThemeRow(reach.roundToPx(), RowEdge.roundToPx(), RowGap.roundToPx(), CardMost.roundToPx(), themes.size) }
+        }
+        val chosen = themes.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        // It opens with the card of the theme that is on whole in sight, before anything is drawn: each time, and
+        // not where it was left.
+        val scroll = remember { ScrollState(row.toShow(chosen, 0)) }
+
+        suspend fun show(index: Int) {
+            val to = row.toShow(index, scroll.value)
+            if (to != scroll.value) scroll.animateScrollTo(to, tween(220))
+        }
+        // And follows it when it becomes another: touched half out of sight, opened from a file, changed by the phone.
+        LaunchedEffect(chosen, row) { show(chosen) }
+        Row(
+            Modifier.requiredWidth(reach).horizontalScroll(scroll).padding(horizontal = RowEdge, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(RowGap),
+        ) {
+            themes.forEachIndexed { index, one ->
+                val look = one.tuned(settings.tunings[one.id] ?: Tuning())
+                ThemeCard(look, one.label(language), one.id == id, settings, row.wide) {
+                    choose(one)
+                    scope.launch { show(index) }
+                }
+            }
         }
     }
 
@@ -329,58 +359,79 @@ private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.
         }
     }
 
-/** A theme as it really is: its wallpaper, seen through its glass. */
+/** What the page leaves empty at its sides (Page.kt): the row of the themes goes through it. */
+private val PageSide = 16.dp
+
+/** Before the first card and after the last: it leaves them where the cards under the row begin and end. */
+private val RowEdge = PageSide + 3.dp
+private val RowGap = 14.dp
+
+/** The widest a card of a theme gets, and the width it is drawn for. */
+private val CardMost = 126.dp
+private const val CARD_WIDE = 112f
+
+/** A theme as it really is: its wallpaper, seen through its glass. As many pixels wide as [width] says. */
 @Composable
-private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings: Settings, choose: () -> Unit) {
+private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings: Settings, width: Int, choose: () -> Unit) {
     val app = LocalContext.current.myGlass
     val density = LocalDensity.current
     val now = LocalTheme.current
     val painter = rememberPanePainter()
     val colours = remember(theme) { Theme(theme) }
-    val w = with(density) { 112.dp.roundToPx() }
-    val h = with(density) { 214.dp.roundToPx() }
-    val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id]) {
-        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(density) { 6.dp.toPx() }) }
+    // The card is drawn 112 dp wide and 214 high, and is as wide as the row says: a dp of its own does the rest.
+    val measure = remember(width, density.fontScale) { Density(width / CARD_WIDE, density.fontScale) }
+    val w = with(measure) { CARD_WIDE.dp.roundToPx() }
+    val h = with(measure) { 214.dp.roundToPx() }
+    val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], w) {
+        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(measure) { 6.dp.toPx() }) }
     }
     Column(
-        Modifier.press(onClick = choose).semantics(mergeDescendants = true) {
+        Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {
             contentDescription = name
             selected = chosen
         },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Box(
-            Modifier
-                .size(112.dp, 214.dp)
-                .drawWithContent {
-                    drawContent()
-                    val r = CornerRadius(24.dp.toPx())
-                    drawRoundRect(now.ink.copy(alpha = 0.18f), cornerRadius = r, style = Stroke(1.dp.toPx()))
-                    if (chosen) drawRoundRect(now.accent, cornerRadius = r, style = Stroke(3.dp.toPx()))
+        CompositionLocalProvider(LocalDensity provides measure) {
+            Box(
+                Modifier
+                    .size(CARD_WIDE.dp, 214.dp)
+                    .drawWithContent {
+                        drawContent()
+                        val r = CornerRadius(24.dp.toPx())
+                        drawRoundRect(now.ink.copy(alpha = 0.18f), cornerRadius = r, style = Stroke(1.dp.toPx()))
+                        if (chosen) drawRoundRect(now.accent, cornerRadius = r, style = Stroke(3.dp.toPx()))
+                    }
+                    .clip(Squircle(24.dp)),
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val back = backdrop ?: return@Canvas
+                    drawImage(back.sharp.asImageBitmap())
+                    fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float) = drawIntoCanvas {
+                        val at = Offset(x.dp.toPx(), y.dp.toPx())
+                        val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp)
+                        painter.draw(it.nativeCanvas, this, back, theme.glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
+                    }
+                    pane(10f, 22f, 92f, 44f, 12f)
+                    drawRoundRect(colours.ink, Offset(20.dp.toPx(), 33.dp.toPx()), Size(44.dp.toPx(), 12.dp.toPx()), CornerRadius(4.dp.toPx()))
+                    drawRoundRect(colours.accent, Offset(20.dp.toPx(), 50.dp.toPx()), Size(28.dp.toPx(), 5.dp.toPx()), CornerRadius(2.5.dp.toPx()))
+                    for (i in 0 until 8) {
+                        val x = 10f + (i % 4) * 24.7f
+                        val y = 78f + (i / 4) * 27f
+                        pane(x, y, 18f, 18f, 5.4f)
+                        // The dots are the icons: in the colour the theme draws them with.
+                        val dot = when (theme.iconInk) {
+                            IconInk.Ink -> colours.ink
+                            IconInk.Accent -> colours.accent
+                            IconInk.Palette -> colours.palette[i % colours.palette.size]
+                        }
+                        drawCircle(dot, 3.6.dp.toPx(), Offset((x + 9).dp.toPx(), (y + 9).dp.toPx()))
+                    }
+                    pane(8f, 176f, 96f, 29f, 11f)
                 }
-                .clip(Squircle(24.dp)),
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val back = backdrop ?: return@Canvas
-                drawImage(back.sharp.asImageBitmap())
-                fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float) = drawIntoCanvas {
-                    val at = Offset(x.dp.toPx(), y.dp.toPx())
-                    val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp)
-                    painter.draw(it.nativeCanvas, this, back, theme.glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
-                }
-                pane(10f, 22f, 92f, 44f, 12f)
-                drawRoundRect(colours.ink, Offset(20.dp.toPx(), 33.dp.toPx()), Size(44.dp.toPx(), 12.dp.toPx()), CornerRadius(4.dp.toPx()))
-                drawRoundRect(colours.accent, Offset(20.dp.toPx(), 50.dp.toPx()), Size(28.dp.toPx(), 5.dp.toPx()), CornerRadius(2.5.dp.toPx()))
-                for (i in 0 until 8) {
-                    val x = 10f + (i % 4) * 24.7f
-                    val y = 78f + (i / 4) * 27f
-                    pane(x, y, 18f, 18f, 5.4f)
-                    drawCircle(if (theme.iconInk == IconInk.Palette) colours.palette[i % colours.palette.size] else colours.ink, 3.6.dp.toPx(), Offset((x + 9).dp.toPx(), (y + 9).dp.toPx()))
-                }
-                pane(8f, 176f, 96f, 29f, 11f)
             }
         }
-        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.onWallpaper)
+        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.onWallpaper, lines = 1)
     }
 }
