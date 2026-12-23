@@ -74,6 +74,7 @@ jobs:
       # that answered "bye bye" and stayed held a run until somebody stopped it. So the lines after the script
       # ask, wait, and stop by force what is left. The action runs each line in a shell of its own, and none
       # after one that fails: how the script ended goes through a file, and only the last line ends with it.
+      # Then the action asks once more, and adb finds nobody to ask: that error in the log is as it should be.
       - name: Take the pictures
         id: emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
