@@ -60,6 +60,8 @@ MESSAGES = "Messaggi", "com.android.messaging"
 # On the page of the widgets, what brings those of the other apps; and what a tile says while its widget is not there.
 GUESTS = "Dalle tue app"
 PUT_BACK = "Tocca per rimetterlo"
+# In the menu of a tile with one of them, what the pane of glass behind it is taken away with, and put there with.
+NO_GLASS, GLASS = "Togli il vetro", "Metti un vetro dietro"
 # The theme of myGlass whose panels are white and let nothing through: the list of those widgets is looked at there.
 PAPER = "paper"
 FILE = "prova.json"
@@ -229,6 +231,20 @@ def colours():
 
 def apart(some, others):
     return sum(abs(a - b) for a, b in zip(some, others)) / len(some)
+
+
+def lights(*boxes):
+    """How light the screen is in each of these boxes, from 0 for black to 1 for white."""
+    raw = adb("exec-out", "screencap", binary=True)
+    if len(raw) < 1000:
+        raise Unseen("the emulator gives no picture")
+    wide, high = struct.unpack("<II", raw[:8])
+    start = len(raw) - wide * high * 4
+    found = []
+    for left, top, right, bottom in boxes:
+        points = [start + (y * wide + x) * 4 for y in range(top, bottom, 8) for x in range(left, right, 8)]
+        found.append(sum(0.2126 * raw[at] + 0.7152 * raw[at + 1] + 0.0722 * raw[at + 2] for at in points) / len(points) / 255)
+    return found
 
 
 def picture(name):
@@ -1001,6 +1017,50 @@ def host_add():
                 wears(was)
             except (Wrong, Unseen, ValueError, OSError):
                 pass
+
+
+def host_glass():
+    """Still under Carta, where the white widget of host-add would not be seen: myGlass has put a dark pane of glass
+    behind it. The menu of the tile takes the pane away, which starting myGlass again does not undo, and puts it back:
+    the choice is then what myGlass does by itself, and nothing is saved of it."""
+    need_guest()
+    if theme_of(settings()) != PAPER:
+        raise Unseen(f"the theme is {theme_of(settings())} and not {PAPER}, which host-add should have left on")
+    guest_page()
+    left, _, right, bottom = find(guest["label"])
+    # The bottom of the tile, where the widget writes nothing, and the wallpaper further down, out of the shadow.
+    ground, wallpaper = ((left + 150, y, right - 150, y + 60) for y in (bottom - 130, bottom + 140))
+    chosen = lambda saved: (guest_tile(saved) or {}).get("guest", {}).get("panel", "auto")
+
+    def darker():
+        """How much darker the tile is than the wallpaper: under Carta some 0.7 with the pane, and nothing without."""
+        tile, around = lights(ground, wallpaper)
+        return around - tile
+
+    def choose(choice, panel):
+        guest_held()
+        if not find(choice):
+            raise Wrong(f"the menu of the widget has no {choice}, but: {words()}")
+        if choice == NO_GLASS:
+            picture("host-glass-menu")
+        saves(lambda: tap(choice), lambda saved: chosen(saved) == panel, f"the widget after {choice}")
+
+    if not until(lambda: darker() > 0.5, 20):
+        raise Wrong(f"{guest['label']} is drawn in white, and under {PAPER} there is no dark pane behind it: its tile is {darker():.2f} darker than the wallpaper")
+    was = darker()
+    choose(NO_GLASS, "off")
+    if not until(lambda: abs(darker()) < 0.1, 20):
+        raise Wrong(f"after {NO_GLASS} the tile is still {darker():.2f} darker than the wallpaper")
+    restart()
+    guest_page(fault=Wrong)
+    drawn("Without its pane, after a force-stop")
+    picture("host-glass-off")
+    if chosen(settings()) != "off" or abs(darker()) >= 0.1:
+        raise Wrong(f"after a force-stop the choice is saved as {chosen(settings())}, and the tile is {darker():.2f} darker than the wallpaper")
+    choose(GLASS, "auto")
+    if not until(lambda: darker() > 0.5, 20):
+        raise Wrong(f"after {GLASS} the tile is only {darker():.2f} darker than the wallpaper")
+    return f"with the pane the tile is {was:.2f} darker than the wallpaper; without it, also after a force-stop, as light"
 
 
 def host_restart():
@@ -2423,6 +2483,7 @@ STEPS = [
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
+    ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
     ("host-restart", "it is there, with what it shows, after installing the APK over itself", host_restart),
     ("host-resize", "its menu gives it another size, within what the widget allows", host_resize),
     ("host-hold", "held, it has the menu of every tile; taken away, its id goes back to Android", host_hold),
