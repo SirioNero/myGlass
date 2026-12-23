@@ -2183,15 +2183,17 @@ def thin_part():
 # new in this version can be added here at once: the published one does not know it and leaves it out, which the
 # check says, and from the next Release on it counts.
 CHOSEN = {
-    "theme": "monokai", "day": "monokai", "night": "light",
+    "theme": "monokai", "follow": True, "day": "monokai", "night": "light",
     "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
     "icons": "glass", "iconInk": "palette", "names": False, "tilt": False, "imported": [THEME],
 }
 # Of what is given, what must have been kept: without it there is nothing to find again after the update.
 NEEDED = "theme", "tunings", "home"
-# A widget as the editor saves it, which gives it no name.
-MADE = {"id": "a-made-one", "widget": {"parts": [{"kind": "text", "text": "Prova"}, {"kind": "ring", "y": 0.45, "h": 0.45, "colour": "accent"}]},
-        "page": 1, "w": 2, "h": 2}
+# A widget of the user's own, with a name, by which it is found on the screen.
+MADE = {"id": "a-made-one", "page": 1, "w": 2, "h": 2, "widget": {
+    "name": {"it": "Fatto a mano", "en": "Made by hand"},
+    "parts": [{"kind": "text", "text": "Prova"}, {"kind": "ring", "y": 0.45, "h": 0.45, "colour": "accent"}],
+}}
 
 
 def lost(was, now, place=""):
@@ -2232,10 +2234,14 @@ def saves_again():
 
 def things():
     """What has a name on the Home, which are its tiles and the apps of its dock: [(the name, its box)]. The number of
-    the page has one too, and is left out."""
-    boxes = ((node["content-desc"], list(map(int, re.findall(r"\d+", node.get("bounds", ""))))) for node in ui.dump()
-             if node.get("package") == APP and node.get("content-desc"))
-    return [(name, box) for name, box in boxes if len(box) == 4 and box[0] < box[2] and not re.fullmatch(r"\d+/\d+", name)]
+    the page has one too, and is left out. With no idle moment uiautomator finds nothing, and is asked again."""
+    for _ in range(4):
+        boxes = ((node["content-desc"], list(map(int, re.findall(r"\d+", node.get("bounds", ""))))) for node in ui.dump()
+                 if node.get("package") == APP and node.get("content-desc"))
+        found = [(name, box) for name, box in boxes if len(box) == 4 and box[0] < box[2] and not re.fullmatch(r"\d+/\d+", name)]
+        if found:
+            return found
+    raise Unseen(f"nothing on the Home has a name. On the screen: {words()}")
 
 
 def missing(was, now):
@@ -2281,13 +2287,15 @@ def published_used():
     name = beside.read_text().strip() if beside.exists() else "the workflow brought none"
     if not PUBLISHED.exists():
         raise NoStart(f"There is no published version to begin from: {name}")
+    why = None
     try:
         use_published(name)
-        ended = health("published-crash.txt")
-        if ended:
-            raise Unseen(ended)
     except (Wrong, Unseen) as error:
-        raise NoStart(f"The published version, {name}, could not be got ready: {error}")
+        why = str(error)
+    # Asked here, in a file of its own: a crash of that version is not one of this.
+    why = "; ".join(filter(None, (why, health("published-crash.txt"))))
+    if why:
+        raise NoStart(f"The published version, {name}, could not be got ready: {why}")
 
 
 def use_published(name):
@@ -2305,11 +2313,12 @@ def use_published(name):
     # What opens by itself the first time is closed with a key: its button is one of the things that may change.
     closes = lambda: until(lambda: not saved().get("welcome"), 10)
     if not any(touch("keyevent", key) or closes() for key in ("KEYCODE_BACK", "KEYCODE_HOME") * 2):
-        raise Unseen(f"what it opens the first time did not close. On the screen: {words()}")
+        published["notes"].append(f"what {name} opens the first time was closed in its settings, and not with a key")
 
     # Used: everything chosen otherwise; the last widget and the last app of the first Home on a second page, with a
     # widget made in the editor; the dock in another order.
     left = settings() | CHOSEN
+    left.pop("welcome", None)
     tiles = left["home"]["tiles"]
     widget = next((tile for tile in reversed(tiles) if (tile.get("widget") or {}).get("name")), None)
     icon = next((tile for tile in reversed(tiles) if tile.get("app")), None)
@@ -2370,6 +2379,7 @@ def published_home():
             raise NoStart(f"The published version, {published['version']}, is newer than this one, and Android puts no older one over it")
         raise
     now, found = version(), []
+    home(fault=Wrong)
     closed("After the update")
     for page in sorted({tile.get("page", 0) for tile in published["settings"]["home"]["tiles"]}):
         if not to_page(published["settings"], page):
