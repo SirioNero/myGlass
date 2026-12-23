@@ -2227,8 +2227,12 @@ def look_wallpaper():
     laid = lambda saved: saved.get("lays", {}).get(saved["photo"], {})
 
     def slide(title, part):
-        """A finger takes the knob of a slider to a part of its way."""
-        left, top, right, bottom = min(views(content_desc=title), key=lambda box: box[3] - box[1])
+        """A finger takes the knob of a slider to a part of its way. The sliders are out of sight while a finger moves the
+        photo, and come back once it is lifted: they are waited for."""
+        boxes = next(filter(None, (views(content_desc=title) for _ in range(6))), None)
+        if not boxes:
+            raise Unseen(f"the slider {title} is not on the screen, but: {words()}")
+        left, top, right, bottom = min(boxes, key=lambda box: box[3] - box[1])
         y, at = (top + bottom) // 2, lambda part: round(left + 37 + (right - left - 74) * part)
         drag((at(0), y), (at(part), y))
 
