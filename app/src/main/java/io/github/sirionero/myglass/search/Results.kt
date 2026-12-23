@@ -1,8 +1,6 @@
 package io.github.sirionero.myglass.search
 
-import android.graphics.Rect as AndroidRect
 import android.text.format.DateUtils
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,10 +21,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -40,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
@@ -49,7 +47,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -57,21 +54,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
-import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.home.COLS
-import io.github.sirionero.myglass.home.Choice
-import io.github.sirionero.myglass.home.MenuCard
-import io.github.sirionero.myglass.home.aboutApp
-import io.github.sirionero.myglass.home.iconBox
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -91,10 +82,11 @@ private class Tail(val of: String, val sections: List<Section<Found>>, val whole
 
 /**
  * What is found for [typed], in groups: the apps and what the phone can do at once, in the same frame as the letter,
- * and under them what takes longer. [padding] is the room that the field and the keyboard take.
+ * and under them what takes longer. [padding] is the room that the field and the keyboard take; an [app] is drawn, and
+ * answers the finger, as in the list of all of them.
  */
 @Composable
-fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, iconSize: Dp, padding: PaddingValues, modifier: Modifier = Modifier) {
+fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, list: LazyListState, padding: PaddingValues, app: @Composable (AppEntry) -> Unit) {
     val search = searching.search
     val sources = searching.sources
     val keyboard = LocalSoftwareKeyboardController.current
@@ -116,7 +108,10 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, ico
     val answered = tail.of == typed
     val best = now.firstOrNull()?.rows?.first() ?: if (answered) under.firstOrNull()?.rows?.first() else null
 
-    val list = rememberLazyListState()
+    DisposableEffect(searching) {
+        searching.forget()
+        onDispose { searching.forget() }
+    }
     val before = remember { arrayOf(typed) }
     SideEffect {
         // Another letter is looked at from the top, in the same frame.
@@ -129,7 +124,7 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, ico
     }
     LaunchedEffect(list) { list.interactionSource.interactions.collect { if (it is DragInteraction.Start) keyboard?.hide() } }
 
-    LazyColumn(modifier.fillMaxSize(), list, padding, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), list, padding, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         for (section in now + under) item(key = section.group, contentType = if (section.group == Group.Apps) 1 else 2) {
             val slow = section.group > Group.Pages
             Column(if (slow) Modifier.animateItem(tween(160), null, null) else Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -138,7 +133,7 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, ico
                 Heading(section.group, home, more = if (!open && section.rows.size > few) ({ all += section.group }) else null)
                 val rows = if (open) section.rows else section.rows.take(few)
                 if (section.group == Group.Apps) {
-                    Icons(searching, rows, best, iconSize)
+                    Icons(rows, best, app)
                 } else {
                     Ground { for (one in rows) key(one.id) { FoundRow(searching, one, one == best, home) } }
                 }
@@ -154,24 +149,11 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, ico
     }
 }
 
-/** The menu of what is held, over everything else of the list. [screen] is the size of what it is drawn in. */
+/** The apps that are opened more, over all of them. */
 @Composable
-fun SearchMenu(searching: Searching, screen: Size) {
-    val held = searching.held ?: return
-    BackHandler { searching.held = null }
-    MenuCard(held.at, choices(searching, held.found), screen) { searching.held = null }
-}
-
-/** The four apps that are opened more, for a list that is opened to look for one. */
-@Composable
-fun MostUsed(searching: Searching, apps: List<AppEntry>, iconSize: Dp, modifier: Modifier = Modifier) {
-    // As they were when the list was opened: opening one must not move the others while it opens.
-    val most = remember(apps) { searching.search.most(COLS, apps).map { Found.App(it) } }
-    if (most.size < COLS) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Title(stringResource(R.string.find_most), Modifier.padding(horizontal = 12.dp))
-        Icons(searching, most, null, iconSize)
-    }
+fun MostUsed(most: List<AppEntry>, app: @Composable (AppEntry) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Title(stringResource(R.string.find_most), Modifier.padding(horizontal = 12.dp))
+    Icons(most.map { Found.App(it) }, null, app)
 }
 
 @Composable
@@ -220,35 +202,14 @@ private val Group.title: Int
 private fun Ground(modifier: Modifier = Modifier, rows: @Composable () -> Unit) =
     Column(modifier.fillMaxWidth().glass(readable(Pane.Card.copy(radius = 24.dp))).padding(6.dp)) { rows() }
 
-/** Apps as the list has them, in the same columns. */
+/** Apps in the same columns as in the list of all of them. The [best] is the one that "Go" opens. */
 @Composable
-private fun Icons(searching: Searching, rows: List<Found>, best: Found?, iconSize: Dp) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun Icons(rows: List<Found>, best: Found?, app: @Composable (AppEntry) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val marked = Modifier.background(LocalTheme.current.onWallpaper.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
     for (line in rows.filterIsInstance<Found.App>().chunked(COLS)) Row(Modifier.fillMaxWidth()) {
-        for (one in line) key(one.id) { FoundApp(searching, one, one == best, iconSize, Modifier.weight(1f)) }
+        for (one in line) key(one.id) { Box(Modifier.weight(1f).then(if (one == best) marked else Modifier).padding(vertical = 8.dp)) { app(one.app) } }
         if (line.size < COLS) Spacer(Modifier.weight((COLS - line.size).toFloat()))
     }
-}
-
-@Composable
-private fun FoundApp(searching: Searching, one: Found.App, best: Boolean, iconSize: Dp, modifier: Modifier) {
-    val theme = LocalTheme.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    val side = with(LocalDensity.current) { iconSize.toPx() }
-    var bounds by remember { mutableStateOf(Rect.Zero) }
-    Box(
-        modifier
-            // The one that "Go" opens.
-            .background(if (best) theme.onWallpaper.copy(alpha = 0.13f) else Color.Transparent, RoundedCornerShape(22.dp))
-            .combinedClickable(
-                remember { MutableInteractionSource() }, indication = null,
-                onLongClick = { searching.held = Searching.Held(one, bounds) },
-            ) {
-                keyboard?.hide()
-                searching.run(one, iconBox(bounds, side, 0f).let { AndroidRect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt()) })
-            }
-            .semantics(mergeDescendants = true) { contentDescription = one.app.label }
-            .padding(top = 8.dp, bottom = 6.dp),
-    ) { AppWithName(one.app, iconSize, names = true, Modifier.fillMaxWidth().onGloballyPositioned { bounds = it.boundsInWindow() }) }
 }
 
 @Composable
@@ -291,7 +252,9 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Document -> {
             val file = one.file
-            val day = remember(file) { DateUtils.getRelativeTimeSpanString(file.changed, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS, DateUtils.FORMAT_ABBREV_ALL).toString() }
+            val day = remember(file) {
+                DateUtils.getRelativeTimeSpanString(file.changed, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS, DateUtils.FORMAT_ABBREV_ALL).toString()
+            }
             Touched(
                 searching, one, best, file.name, listOf(file.folder.name, day).filter { it.isNotEmpty() }.joinToString(" · "),
                 stringResource(if (file.isApp) R.string.find_show_folder else R.string.find_open_file), hold = true,
@@ -411,32 +374,4 @@ private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().
     }
     val no = stringResource(R.string.find_no_offer)
     Box(Modifier.press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
-}
-
-/** What else can be done with what was held. */
-@Composable
-private fun choices(searching: Searching, found: Found): List<Choice> {
-    val search = searching.search
-    return when (found) {
-        is Found.App -> listOf(Choice(stringResource(R.string.add_home), Glyph.Plus) { searching.addToHome(found.app) }) + aboutApp(found.app)
-        is Found.Human -> buildList {
-            for (number in found.person.numbers.take(4)) add(Choice(stringResource(R.string.find_call_number, number), null) { searching.start(People.call(number)) })
-            for (number in found.person.numbers.take(2)) add(Choice(stringResource(R.string.find_write_number, number), null) { searching.start(People.write(number)) })
-            add(Choice(stringResource(R.string.find_open_contact), Glyph.Info) { searching.run(found) })
-        }
-        is Found.Document -> listOf(
-            Choice(stringResource(R.string.share), Glyph.Share) { searching.start(search.files.share(found.file)) },
-            Choice(stringResource(R.string.find_show_folder), Glyph.Search) { searching.start(search.files.folder(found.file)) },
-        )
-        // Where it is opened now is where the next ones are.
-        is Found.Download -> buildList {
-            fun opens(store: Store?) {
-                search.choices.change { it.copy(store = store?.id ?: "") }
-                searching.start(search.stores.open(found.app, store))
-            }
-            for (store in search.stores.all.value) if (store.pages) add(Choice(stringResource(R.string.find_open_in, store.name), null) { opens(store) })
-            add(Choice(stringResource(R.string.find_open_browser), null) { opens(null) })
-        }
-        else -> emptyList()
-    }
 }

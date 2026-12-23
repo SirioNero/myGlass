@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Rect as AndroidRect
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -20,17 +19,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.myGlass
 import kotlinx.coroutines.delay
 
-/** The search of one Home: what a touch does, what "Go" on the keyboard opens, and the menu that is open. */
+/** The search of one Home: what a touch does, what "Go" on the keyboard opens, and what came over the list. */
 @Stable
-class Searching internal constructor(
-    private val context: Context,
-    internal val sources: Sources,
-    private val open: (AppEntry, AndroidRect?) -> Unit,
-    internal val addToHome: (AppEntry) -> Unit,
-) {
+class Searching internal constructor(private val context: Context, internal val sources: Sources, private val open: (AppEntry) -> Unit) {
     internal val search = context.search
 
     /** What is held, and where it is in the window. */
@@ -38,8 +33,8 @@ class Searching internal constructor(
 
     internal var held by mutableStateOf<Held?>(null)
 
-    /** Whether the page that says where to look is open, in the place of the results. */
-    var options by mutableStateOf(false)
+    /** Whether the page that says where to look is open, over the list. */
+    internal var options by mutableStateOf(false)
 
     private var best: Found? = null
     private var hurry = false
@@ -61,17 +56,20 @@ class Searching internal constructor(
         if (one != null && now) run(one)
     }
 
-    /** Another letter: what "Go" opens is not known yet. */
+    /** Another letter, or none: what "Go" opens is not known yet. */
     internal fun forget() {
         best = null
         hurry = false
     }
 
-    /** What touching a row does. [icon] is where the icon of an app is, for the app to open from there. */
-    internal fun run(found: Found, icon: AndroidRect? = null) {
+    /** The apps that are opened more, a row of them: for whom opens the list to look for one. Until there are enough, none. */
+    fun most(apps: List<AppEntry>): List<AppEntry> = search.most(COLS, apps).takeIf { it.size == COLS }.orEmpty()
+
+    /** What touching a row does. */
+    internal fun run(found: Found) {
         when (found) {
             is Found.Sum -> copy(found.copied)
-            is Found.App -> open(found.app, icon)
+            is Found.App -> open(found.app)
             is Found.Action -> context.myGlass.apps.start(found.shortcut)
             is Found.Page -> start(Intent(found.page.action))
             is Found.Call -> start(People.call(found.number))
@@ -101,21 +99,23 @@ class Searching internal constructor(
 }
 
 /**
- * The search for a list of the apps. While the list is [active], open or opening, what the search needs is got ready;
- * after that the memory it takes is given back.
+ * The search for a list of the apps, where [open] is what touching one of them does. While the list is [active], open or
+ * on its way, what the search needs is got ready; after that the memory it takes is given back.
  */
 @Composable
-fun rememberSearching(apps: List<AppEntry>, active: Boolean, open: (AppEntry, AndroidRect?) -> Unit, addToHome: (AppEntry) -> Unit): Searching {
+fun rememberSearching(apps: List<AppEntry>, active: Boolean, open: (AppEntry) -> Unit): Searching {
     val context = LocalContext.current
     val sources = rememberSources(active)
     val opens by rememberUpdatedState(open)
-    val adds by rememberUpdatedState(addToHome)
-    val searching = remember(context, sources) { Searching(context, sources, { app, icon -> opens(app, icon) }, { adds(it) }) }
+    val searching = remember(context, sources) { Searching(context, sources) { opens(it) } }
     LaunchedEffect(searching, apps, active) {
         if (active) {
             // The list is still coming in: all the phone has is for that.
             delay(300)
             searching.search.warm()
+        } else {
+            searching.options = false
+            searching.held = null
         }
     }
     DisposableEffect(searching, active) { onDispose { if (active) searching.search.rest() } }

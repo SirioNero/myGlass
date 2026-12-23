@@ -40,7 +40,10 @@ class Stores(private val context: Context) {
         }.sortedBy { store -> FREE.indexOfFirst { store.id.startsWith(it) }.let { if (it < 0) FREE.size else it } }
     }
 
-    private fun who(ask: Intent): Map<String, String> = context.packageManager.anyFor(ask).associate { it.activityInfo.packageName to it.activityInfo.applicationInfo.loadLabel(context.packageManager).toString() }
+    private fun who(ask: Intent): Map<String, String> {
+        val packages = context.packageManager
+        return packages.anyFor(ask).associate { it.activityInfo.packageName to it.activityInfo.applicationInfo.loadLabel(packages).toString() }
+    }
 
     /** Where to open the page of an app of F-Droid: the store that was [chosen], or the first; null for the browser. */
     fun home(chosen: String?): Store? = if (chosen == "") null else all.value.filter { it.pages }.let { some -> some.firstOrNull { it.id == chosen } ?: some.firstOrNull() }
