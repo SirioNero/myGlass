@@ -1,5 +1,10 @@
 package io.github.sirionero.myglass.apps
 
+import android.content.Context
+import android.content.pm.LauncherApps
+import android.graphics.Bitmap
+import android.os.UserHandle
+import android.util.LruCache
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,20 +44,23 @@ import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/** An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass. */
+/** An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose. */
 @Composable
 fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
     val theme = LocalTheme.current
-    val apps = LocalContext.current.myGlass.apps
+    val context = LocalContext.current
     val look = theme.look.icons
+    // Read as a state: the icons on the screen are drawn again when another shape is chosen.
+    val shape = context.myGlass.store.iconShape.let { if (look == IconLook.Glass) it.onGlass else it }
     val side = with(LocalDensity.current) { size.roundToPx() }
-    // A new state for each look: an icon drawn for another one must not be seen in this one, even for a moment.
-    var art by remember(app, look, side) { mutableStateOf(apps.iconNow(app, look, side)?.asImageBitmap()) }
-    LaunchedEffect(app, look, side) { if (art == null) art = apps.icon(app, look, side).asImageBitmap() }
-    val radius = size * IconArt.RADIUS
+    // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
+    var art by remember(app, look, side, shape) { mutableStateOf(Shaped.now(context, app, look, side, shape)?.asImageBitmap()) }
+    LaunchedEffect(app, look, side, shape) { if (art == null) art = Shaped.icon(context, app, look, side, shape).asImageBitmap() }
     val ground = if (look == IconLook.Glass) {
-        Modifier.glass(Pane.Icon.copy(radius = radius))
+        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)))
     } else {
         val shade = hexToArgb(theme.look.glass.shadow) ?: 0
         // The same shadow the glass casts, for an icon that is a picture. What draws it is made once for the
@@ -61,10 +69,21 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
             val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
             paint.color = Color(shade).copy(alpha = theme.look.glass.shade * 0.8f).run { android.graphics.Color.argb(alpha, red, green, blue) }
             paint.maskFilter = android.graphics.BlurMaskFilter(7.dp.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
-            val r = radius.toPx()
+            val r = (size * IconArt.RADIUS).toPx()
+            val left = 1.dp.toPx()
+            val top = 4.dp.toPx()
+            val wide = this.size.width - 2.dp.toPx()
+            val high = this.size.height - 1.dp.toPx()
+            // The first shape as it always was; the others by their outline, over the same place.
+            val outline = if (shape == IconShape.Squircle) null else android.graphics.Path().apply {
+                val points = shape.points(1f)
+                moveTo(left + points[0] * wide, top + points[1] * high)
+                for (i in 2 until points.size step 2) lineTo(left + points[i] * wide, top + points[i + 1] * high)
+                close()
+            }
             onDrawBehind {
                 drawIntoCanvas {
-                    it.nativeCanvas.drawRoundRect(1.dp.toPx(), 4.dp.toPx(), this.size.width - 1.dp.toPx(), this.size.height + 3.dp.toPx(), r, r, paint)
+                    if (outline == null) it.nativeCanvas.drawRoundRect(left, top, left + wide, top + high, r, r, paint) else it.nativeCanvas.drawPath(outline, paint)
                 }
             }
         }
@@ -100,5 +119,49 @@ fun AppWithName(app: AppEntry, size: Dp, names: Boolean, modifier: Modifier = Mo
                 align = TextAlign.Center,
             )
         }
+    }
+}
+
+/**
+ * The icons cut to a shape other than the first. Apps draws and keeps the icons by app, look and size, and knows the
+ * first shape only: the others are drawn and kept here in the same way, and forgotten when their app changes.
+ */
+private object Shaped {
+    private val icons = LruCache<String, Bitmap>(300)
+    private var kept: IconShape? = null
+    private var watching = false
+
+    private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape) = "${app.key}|$look|$side|$shape"
+
+    fun now(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape): Bitmap? =
+        if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, side) else icons.get(name(app, look, side, shape))
+
+    /** Called on the main thread; the drawing is done away from it. */
+    suspend fun icon(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape): Bitmap {
+        if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side)
+        watch(context)
+        // One shape at a time: those of the shape before are of no use to anybody.
+        if (shape != kept) icons.evictAll()
+        kept = shape
+        val name = name(app, look, side, shape)
+        return icons.get(name) ?: withContext(Dispatchers.Default) {
+            val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
+            val art = if (look == IconLook.Glass) IconArt.glyph(drawable, side, shape) else IconArt.colour(drawable, side, shape)
+            art.also { icons.put(name, it) }
+        }
+    }
+
+    /** As Apps does for the icons it keeps: an app that changes takes its own with it. */
+    private fun watch(context: Context) {
+        if (watching) return
+        watching = true
+        fun forget(vararg packages: String) = icons.snapshot().keys.filter { key -> packages.any { key.startsWith("$it/") } }.forEach { icons.remove(it) }
+        context.applicationContext.getSystemService(LauncherApps::class.java).registerCallback(object : LauncherApps.Callback() {
+            override fun onPackageRemoved(packageName: String, user: UserHandle) = forget(packageName)
+            override fun onPackageAdded(packageName: String, user: UserHandle) = forget(packageName)
+            override fun onPackageChanged(packageName: String, user: UserHandle) = forget(packageName)
+            override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = forget(*packageNames)
+            override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = forget(*packageNames)
+        })
     }
 }

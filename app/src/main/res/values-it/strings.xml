@@ -138,6 +138,13 @@
     <string name="as_theme">Come il tema</string>
     <string name="ink_plain">Semplice</string>
     <string name="ink_palette">Tanti colori</string>
+    <string name="icon_shape">Forma</string>
+    <string name="icon_shape_glass">Con questa forma le icone di vetro sono rotonde: il vetro non si taglia così.</string>
+    <string name="shape_rounded">Arrotondata</string>
+    <string name="shape_circle">Cerchio</string>
+    <string name="shape_square">Quadrato</string>
+    <string name="shape_drop">Goccia</string>
+    <string name="shape_hexagon">Esagono</string>
     <string name="names">Nomi delle app</string>
     <string name="wallpaper">Sfondo</string>
     <string name="theme_wallpaper">Quello del tema</string>

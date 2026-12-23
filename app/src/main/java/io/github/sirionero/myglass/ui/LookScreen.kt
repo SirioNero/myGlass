@@ -41,6 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalConfiguration
@@ -62,6 +63,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
@@ -188,6 +190,11 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
 
     Card {
         Say(stringResource(R.string.icons), Type.Head)
+        IconsNow(settings)
+        Say(stringResource(R.string.icon_shape), Type.Small, theme.soft)
+        ShapeChoices(settings.iconShape) { shape -> store.change { it.copy(iconShape = shape) } }
+        // The glass is cut with one rounding for its four corners: it can't be a drop, or have six sides.
+        if (theme.look.icons == IconLook.Glass && settings.iconShape.radius == null) Say(stringResource(R.string.icon_shape_glass), Type.Small, theme.soft)
         Chips {
             Chip(stringResource(R.string.icons_colour), settings.icons == IconLook.Colour) { store.change { it.copy(icons = IconLook.Colour) } }
             Chip(stringResource(R.string.icons_glass), settings.icons == IconLook.Glass) { store.change { it.copy(icons = IconLook.Glass) } }
@@ -418,11 +425,19 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
                     pane(10f, 22f, 92f, 44f, 12f)
                     drawRoundRect(colours.ink, Offset(20.dp.toPx(), 33.dp.toPx()), Size(44.dp.toPx(), 12.dp.toPx()), CornerRadius(4.dp.toPx()))
                     drawRoundRect(colours.accent, Offset(20.dp.toPx(), 50.dp.toPx()), Size(28.dp.toPx(), 5.dp.toPx()), CornerRadius(2.5.dp.toPx()))
+                    // The tiles are the icons, cut as the user has them: on glass, as far as glass can be cut.
+                    val cut = if ((settings.icons ?: theme.icons) == IconLook.Glass) settings.iconShape.onGlass else settings.iconShape
                     for (i in 0 until 8) {
                         val x = 10f + (i % 4) * 24.7f
                         val y = 78f + (i / 4) * 27f
-                        pane(x, y, 18f, 18f, 5.4f)
-                        // The dots are the icons: in the colour the theme draws them with.
+                        val round = cut.radius
+                        when {
+                            cut == IconShape.Squircle -> pane(x, y, 18f, 18f, 5.4f)
+                            round != null -> pane(x, y, 18f, 18f, 18f * round)
+                            // No pane has this outline: one with its corners almost square, seen through it.
+                            else -> clipPath(cut.outline(18.dp.toPx(), Offset(x.dp.toPx(), y.dp.toPx()))) { pane(x, y, 18f, 18f, 1f) }
+                        }
+                        // The dots are their drawings: in the colour the theme draws them with.
                         val dot = when (theme.iconInk) {
                             IconInk.Ink -> colours.ink
                             IconInk.Accent -> colours.accent

@@ -138,6 +138,13 @@
     <string name="as_theme">As the theme</string>
     <string name="ink_plain">Plain</string>
     <string name="ink_palette">Many colours</string>
+    <string name="icon_shape">Shape</string>
+    <string name="icon_shape_glass">Glass icons are round with this shape: glass can’t be cut like this.</string>
+    <string name="shape_rounded">Rounded</string>
+    <string name="shape_circle">Circle</string>
+    <string name="shape_square">Square</string>
+    <string name="shape_drop">Drop</string>
+    <string name="shape_hexagon">Hexagon</string>
     <string name="names">App names</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="theme_wallpaper">The theme’s</string>

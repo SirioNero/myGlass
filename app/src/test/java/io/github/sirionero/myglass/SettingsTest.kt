@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
@@ -54,6 +55,7 @@ class SettingsTest {
         tunings = mapOf("dark" to Tuning(clear = 0.2f), "mine" to Tuning(accent = "#FF0000")),
         photos = mapOf("dark" to "a.webp"),
         icons = IconLook.Glass,
+        iconShape = IconShape.Drop,
         names = false,
         tilt = false,
         imported = listOf(theme("mine"), theme("other")),
@@ -102,7 +104,8 @@ class SettingsTest {
     fun `whichever setting can't be read, the others stay`() {
         val root = GlassJson.parseToJsonElement(text).jsonObject
         val bad = JsonPrimitive("?")
-        for (name in root.keys - setOf("theme", "day", "night", "icons")) {
+        // A word in place of one of these is still a word: a theme that isn't there, a look or a shape that is the first one.
+        for (name in root.keys - setOf("theme", "day", "night", "icons", "iconShape")) {
             val reading = readSettings(JsonObject(root + (name to bad)).toString())
             assertFalse(name, reading.whole)
             val expected = GlassJson.decodeFromJsonElement(Settings.serializer(), JsonObject(root - name))

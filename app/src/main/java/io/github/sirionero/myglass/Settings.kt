@@ -3,6 +3,10 @@ package io.github.sirionero.myglass
 import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -37,6 +41,8 @@ data class Settings(
     /** Null for the theme's. */
     val icons: IconLook? = null,
     val iconInk: IconInk? = null,
+    /** The outline every icon is cut to, whatever the theme. */
+    val iconShape: IconShape = IconShape.Squircle,
     val names: Boolean = true,
     val tilt: Boolean = true,
     /** Themes the user imported. */
@@ -76,12 +82,22 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
     private val state = MutableStateFlow(read())
     val settings: StateFlow<Settings> get() = state
 
+    /**
+     * The shape of the icons, for whoever draws one: read where an icon is drawn, it draws that icon again when
+     * another shape is chosen, and at no other change of the settings.
+     */
+    var iconShape by mutableStateOf(state.value.iconShape)
+        private set
+
     init {
         @OptIn(FlowPreview::class)
         scope.launch(Dispatchers.IO) { state.drop(1).debounce(250).collect { flush() } }
     }
 
-    fun change(how: (Settings) -> Settings) = state.update(how)
+    fun change(how: (Settings) -> Settings) {
+        state.update(how)
+        iconShape = state.value.iconShape
+    }
 
     fun changeHome(how: (HomeLayout) -> HomeLayout) = change { it.copy(home = how(it.home)) }
 
