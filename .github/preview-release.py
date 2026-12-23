@@ -2150,6 +2150,8 @@ DROP = "Goccia", "drop"
 ADJUST, UNDO, EVERY, DARKEN = "Regola", "Togli le modifiche", "Con tutti i temi", "Scurimento"
 # In the middle of the bar at the top, where Android writes nothing and the Home shows only its wallpaper.
 BARE = 440, 12, 640, 52
+# Where the bar at the bottom begins: it is 24 dp high.
+BAR = 2400 - 63
 
 
 def pixels(box):
@@ -2310,6 +2312,9 @@ def look_copy():
     bring_in(file.rpartition("/")[2])
     if not wait("Annulla", "Sostituisci", within=20) or not any(name.startswith("Copia del ") for names, _ in screen() for name in names):
         raise Wrong(f"before it changes everything it does not ask. On the screen: {words()}")
+    # Where the card was there was no room for the question: the page moves by itself, until it is above Android's bar.
+    if not on_screen(lambda: (find("Sostituisci") or [2400])[-1] < BAR):
+        raise Wrong(f"the button that says yes is under the bar of Android, at {find('Sostituisci')}")
     picture("look-copy-asks")
     saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == before, "all that there was")
     if not wait("Fatto: è tutto come nella copia.", within=20):
