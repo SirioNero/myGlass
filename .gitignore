@@ -9,6 +9,9 @@ captures/
 __pycache__/
 previews/
 
+# The copies of the repository in which the agents work.
+.claude/worktrees/
+
 # Signing keys never go in the repository.
 *.jks
 *.keystore

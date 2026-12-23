@@ -38,7 +38,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 ## Prossimi passi
 
 Widget delle altre app (`AppWidgetHost`), cartelle, numeretti delle notifiche, altri temi. Prima di renderlo
-pubblico: scegliere la licenza e mettere la chiave di firma nei secret.
+pubblico: mettere la chiave di firma nei secret.
 
 ## Build
 
@@ -53,7 +53,22 @@ pubblico: scegliere la licenza e mettere la chiave di firma nei secret.
 - Repository privato: i minuti di Actions sono contati, una Preview ne usa una decina.
 - Il debug (`.dev`) si apre su una schermata precisa con
   `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
-- Firma: con `keystore.properties` (vedi `app/build.gradle.kts`); senza, la chiave di debug tenuta nella cache
-  di Actions. Se la cache scade, la build nuova non si installa sopra la vecchia.
+- Versione: solo `versionName` in `app/build.gradle.kts`, X.Y.Z con Y e Z fino a 99; `versionCode` si ricava da lei
+  (1.2.3 = 10203).
+- **Release** sui tag `v*` (tag = "v" + `versionName`): compila la release senza firma, la firma, la controlla e
+  pubblica solo `myGlass.apk`, quello che prende Obtainium. Se la Release del tag c'è già (fatta dalla pagina di
+  GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova dei secret. I
+  controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release prima); ogni
+  errore dice cosa fare.
+- Firma: la chiave sta solo nei secret `KEYSTORE_BASE64`, `KEYSTORE_STORE_PASSWORD`, `KEYSTORE_KEY_ALIAS`,
+  `KEYSTORE_KEY_PASSWORD`; la usa `apksigner` dopo la build, Gradle non la vede. `keystore.properties` serve solo a chi
+  compila a casa. Cambiare chiave vuol dire che chi ha già l'app non può più aggiornarla.
+- Le build `.dev` hanno la chiave di debug tenuta nella cache di Actions (`~/.android/debug.keystore`). AGP la creava in
+  `~/.config/.android`, perché sui runner c'è `XDG_CONFIG_HOME`: ora l'azione `apk` fissa `ANDROID_USER_HOME`. La cache è
+  di un ramo o di `main`, e scade dopo 7 giorni senza corse: allora la build nuova non si installa sopra la vecchia. A
+  repository pubblico quella chiave è di tutti.
+- Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento.
+- In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione); il coordinatore si avvia con
+  `claude --agent coordinatore`.
 - Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`) li ridisegna da `bands.sksl`.
 - Caratteri: Inter (OFL, `licenses/Inter-OFL.txt`), ridotti a latino, greco e cirillico con `pyftsubset`.
