@@ -39,10 +39,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
   no il primo `system` del tema (`systemColours` in `theme/SystemColours.kt`, pura, con test): i grigi Android li
-  scarta. Solo il primo è detto com'è: gli altri, che sono solo altre scelte in "Sfondo e stile", con l'ultimo bit
-  del blu cambiato, che nessuno vede. Il servizio dei temi di GrapheneOS da dicembre 2026 tiene il colore che ha
-  finché è ancora, bit per bit, tra quelli che riceve (letto nel sorgente, non visto su un telefono), e nessuna app
-  sa quale ha: così un colore che è stato primo non è mai tra gli altri, senza dover ricordare niente.
+  scarta. Solo il primo è detto com'è: gli altri, che sono solo altre scelte in "Sfondo e stile", sono spostati di
+  un soffio nel rosso e nel blu (di solito un livello su 255, al massimo quattro, otto vicino agli estremi), che
+  nessuno vede. Il servizio dei temi di GrapheneOS da dicembre 2026 tiene il colore che ha finché è ancora, bit per
+  bit, tra quelli che riceve (letto nel sorgente, non visto su un telefono), e nessuna app sa quale ha: così un
+  colore che è stato primo non è mai tra gli altri, senza dover ricordare niente. E quando il telefono si avvia
+  Android rilegge i colori che ha scritto nell'ordine di una `HashMap`: lo spostamento fa venire gli altri dopo il
+  primo anche lì (`place`; nella 0.1.1 cinque temi su nove tornavano con un altro colore).
+  Android chiede i colori a uno sfondo che parte solo se non ne ha (da Android 16 QPR1, letto nel sorgente e visto
+  nell'emulatore con la 17; prima sempre): dopo un aggiornamento di myGlass o un riavvio del telefono ha quelli di
+  prima e non chiede, quindi ogni motore dice i suoi da sé quando parte. Li scrive su disco ogni volta che il
+  servizio dello sfondo si collega, non quando cambiano.
   Quando la tavolozza cambia Android rifà `MainActivity` (`wm_relaunch_resume_activity … 80000000` nel
   log dell'emulatore) e Aspetto si chiude: per questo i colori si dicono ad Android quando l'utente lascia Aspetto,
   non a ogni prova (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un file, è ancora
@@ -183,7 +190,10 @@ Difetti noti:
       scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; ogni
-      volta che la tavolozza cambia Android rifà la Home), `host-relaunch` (dopo tutto questo quel widget è ancora
+      volta che la tavolozza cambia Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
+      con un altro tema già scritto in `settings.json`, come dopo un aggiornamento: Android riceve i colori di quel
+      tema, e riletti come all'avvio del telefono cominciano ancora dallo stesso; con Android 15, che li chiede sempre,
+      per il motore che li dice da sé è solo una guardia), `host-relaunch` (dopo tutto questo quel widget è ancora
       lui: stesso id, con quello che mostra; non cambia niente, guarda soltanto).
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
@@ -194,8 +204,9 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Il 23 dicembre 2026 tutti i gruppi
-    insieme ci hanno messo da 13 a 15 minuti, quanto il più lungo (`phone`, da 8 a 10 e mezzo) più l'APK e l'emulatore
-    da preparare; `guests` da solo 10 e mezzo; gli stessi controlli uno dopo l'altro ne volevano da 24 a 32.
+    insieme ci hanno messo da 13 a 15 minuti, quanto il più lungo (`phone`, da 8 e mezzo a 10 e mezzo) più l'APK e
+    l'emulatore da preparare; `guests` da solo 10 e mezzo; gli stessi controlli uno dopo l'altro ne volevano da 24 a
+    32.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è

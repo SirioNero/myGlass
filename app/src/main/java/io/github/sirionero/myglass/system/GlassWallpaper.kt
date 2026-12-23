@@ -53,7 +53,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 class GlassWallpaper : WallpaperService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val dark = MutableStateFlow(false)
-    private val engines = mutableSetOf<GlassEngine>()
 
     /** The colours of the last photo looked at: finding them takes reading the picture. */
     private var found: Pair<String, List<Int>>? = null
@@ -66,11 +65,6 @@ class GlassWallpaper : WallpaperService() {
                 .map { from -> Given(systemColours(from.accent, from.photo?.let(::coloursIn).orEmpty(), from.theme), from.dark) }
                 .distinctUntilChanged()
                 .collect { given.value = it }
-        }
-        scope.launch {
-            combine(given, busy) { now, choosing -> now.takeIf { choosing == 0 } }.filterNotNull().distinctUntilChanged().collect { now ->
-                for (engine in engines) if (engine.said != now) engine.notifyColorsChanged()
-            }
         }
     }
 
@@ -150,11 +144,17 @@ class GlassWallpaper : WallpaperService() {
         private var picture: Bitmap? = null
 
         /** What Android was given last by this engine. */
-        var said: Given? = null
+        private var said: Given? = null
 
         override fun onCreate(holder: SurfaceHolder) {
             super.onCreate(holder)
-            engines += this
+            // When it starts too: after an update of myGlass, or when the phone starts, Android has the colours of before
+            // and doesn't ask. When it does, its question is already waiting on this thread, and this comes after it.
+            if (!isPreview) scope.launch(Dispatchers.Main) {
+                combine(given, busy) { now, choosing -> now.takeIf { choosing == 0 } }.filterNotNull().collect { now ->
+                    if (said != now) notifyColorsChanged()
+                }
+            }
             scope.launch {
                 combine(myGlass.store.settings, dark, size, ::shown).filterNotNull().distinctUntilChanged().collect { now ->
                     val fresh = withContext(Dispatchers.IO) { fitted(now.width, now.height) } ?: return@collect
@@ -178,7 +178,6 @@ class GlassWallpaper : WallpaperService() {
         }
 
         override fun onDestroy() {
-            engines -= this
             scope.cancel()
             picture?.recycle()
             picture = null
@@ -203,12 +202,13 @@ class GlassWallpaper : WallpaperService() {
         }
 
         override fun onComputeColors(): WallpaperColors {
-            // Android asks as soon as the wallpaper starts. A photo's colours may take a moment more: it waits for them
-            // here, rather than give the theme's and then the photo's, which would change the whole phone twice.
+            // Android asks a wallpaper that starts when it has no colours of it, as when it was just set. A photo's may take
+            // a moment more: it waits for them here, rather than give the theme's and then the photo's, which would change
+            // the whole phone twice.
             val now = given.value
                 ?: runBlocking { withTimeoutOrNull(WAIT) { given.filterNotNull().first() } }
                 ?: source(myGlass.store.settings.value, dark.value).let { Given(systemColours(it.accent, emptyList(), it.theme), it.dark) }
-            if (!isPreview) said = now
+            said = now
             val colours = now.colours.map(Color::valueOf)
             val hints = if (now.dark) WallpaperColors.HINT_SUPPORTS_DARK_THEME else WallpaperColors.HINT_SUPPORTS_DARK_TEXT
             return WallpaperColors(colours.firstOrNull() ?: Color.valueOf(Color.GRAY), colours.getOrNull(1), colours.getOrNull(2), hints)
