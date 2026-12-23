@@ -60,6 +60,8 @@ data class Settings(
     val ready: Boolean = false,
     /** Whether the themes, which the first time open by themselves, are still to be closed. */
     val welcome: Boolean = false,
+    /** Whether the advice on the phone's faint colours was read: it isn't given again. */
+    val faintRead: Boolean = false,
 ) {
     /**
      * With the first Home, that [first] makes, and the themes to show. Once only, whoever asks: Android can have two
@@ -119,7 +121,7 @@ data class Settings(
 
     /** The files of the user's pictures: those behind the themes, or that can be again, and those in the widgets. */
     val pictures: Set<String>
-        get() = (photoOf.values + shared + home.tiles.flatMap { it.widget?.parts.orEmpty() }.map { it.photo }).filterNot { it.isNullOrEmpty() }.filterNotNull().toSet()
+        get() = (photoOf.values + shared + home.tiles.flatMap { it.widget?.parts.orEmpty() }.map { it.photo }).filterNotNull().filter { it.isNotEmpty() }.toSet()
 
     /** Without how the pictures lay that [old] had and nothing has any more. */
     private fun after(old: Settings): Settings = copy(lays = lays - (old.pictures - pictures))

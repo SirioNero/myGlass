@@ -184,7 +184,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, ad
         if (settings.follow) PillButton(stringResource(R.string.open_display), glyph = Glyph.Look) { Phone.openDisplay(context) }
     }
 
-    WholePhoneCard(dark, settings.follow) { follow(true) }
+    WholePhoneCard(dark, settings) { follow(true) }
 
     Section(stringResource(R.string.personal))
 
@@ -301,7 +301,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, ad
  * @param phoneDark the phone is in dark mode, which is not the theme's to choose
  */
 @Composable
-fun WholePhoneCard(phoneDark: Boolean, follows: Boolean, follow: () -> Unit) = Card {
+fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) = Card {
     val context = LocalContext.current
     val theme = LocalTheme.current
     var looked by remember { mutableIntStateOf(0) }
@@ -364,13 +364,18 @@ fun WholePhoneCard(phoneDark: Boolean, follows: Boolean, follow: () -> Unit) = C
         Reach.Grey -> Step(colours, stringResource(R.string.colours_grey), false)
         null -> Unit
     }
-    if (faint(place, style, reached)) {
-        Step(stringResource(R.string.colours_faint), stringResource(R.string.colours_faint_detail), false, R.string.open, main = false, run = openStyle)
+    // Advice, and not something that is wrong: once it is read there is no more to do here.
+    if (!settings.faintRead && faint(place, style, reached)) {
+        Line(stringResource(R.string.colours_faint), stringResource(R.string.colours_faint_detail))
+        Chips {
+            Chip(stringResource(R.string.open), false, onClick = openStyle)
+            Chip(stringResource(R.string.got_it), false) { context.myGlass.store.change { it.copy(faintRead = true) } }
+        }
     }
     if (phoneDark != theme.look.dark) {
         Line(stringResource(if (theme.look.dark) R.string.mode_dark_theme else R.string.mode_light_theme), stringResource(R.string.mode_detail))
         Chips {
-            if (!follows) Chip(stringResource(R.string.follow), false, onClick = follow)
+            if (!settings.follow) Chip(stringResource(R.string.follow), false, onClick = follow)
             Chip(stringResource(R.string.open_display), false) { Phone.openDisplay(context) }
         }
     }

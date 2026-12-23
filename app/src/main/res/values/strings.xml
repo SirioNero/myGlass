@@ -125,6 +125,7 @@
     <string name="colours_grey">This theme is grey: Android builds no colours from a grey, and uses its own blue.</string>
     <string name="colours_faint">Faint colours</string>
     <string name="colours_faint_detail">In Wallpaper &amp; style, look for a more vivid variant of the colours (for example “Vibrant”).</string>
+    <string name="got_it">Got it</string>
     <string name="mode_dark_theme">Dark theme, phone in light mode</string>
     <string name="mode_light_theme">Light theme, phone in dark mode</string>
     <string name="mode_detail">Outside myGlass the phone’s mode counts: Settings follow that one.</string>

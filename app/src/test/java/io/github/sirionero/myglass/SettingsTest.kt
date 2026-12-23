@@ -128,6 +128,7 @@ class SettingsTest {
             .toDock("org.b/.Main#0", 0),
         ready = true,
         welcome = true,
+        faintRead = true,
     )
     private val text = GlassJson.encodeToString(Settings.serializer(), full)
 

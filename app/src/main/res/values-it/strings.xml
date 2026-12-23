@@ -125,6 +125,7 @@
     <string name="colours_grey">Questo tema è in grigio: dal grigio Android non ricava colori, e usa il suo blu.</string>
     <string name="colours_faint">Colori tenui</string>
     <string name="colours_faint_detail">In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”).</string>
+    <string name="got_it">Ho capito</string>
     <string name="mode_dark_theme">Tema scuro, telefono in modalità chiara</string>
     <string name="mode_light_theme">Tema chiaro, telefono in modalità scura</string>
     <string name="mode_detail">Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella.</string>
