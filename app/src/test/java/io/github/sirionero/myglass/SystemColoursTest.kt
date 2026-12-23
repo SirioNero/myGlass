@@ -12,9 +12,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlin.math.abs
 
 class SystemColoursTest {
     private fun colour(hex: String) = hexToArgb(hex)!!
+
+    /** How a colour is told when it isn't the first: a hair off, in the last bit of its blue. */
+    private fun off(argb: Int) = argb xor 1
 
     private val orange = colour("#FF8A4C")
     private val deep = colour("#20618D")
@@ -29,39 +33,50 @@ class SystemColoursTest {
     private val black = colour("#000000")
 
     @Test
-    fun `a theme alone gives its colours as they are written`() {
-        assertEquals(theme, systemColours(null, emptyList(), theme))
+    fun `a theme alone gives its first colour as it is written, and the others a hair off`() {
+        assertEquals(listOf(orange, off(deep), off(sky)), systemColours(null, emptyList(), theme))
         val builtIn = File("src/main/assets/themes").listFiles().orEmpty().filter { it.extension == "json" }
             .map { GlassJson.decodeFromString<GlassTheme>(it.readText()) }
         assertEquals(3, builtIn.size)
         for (one in builtIn) {
             val written = one.system.map(::colour)
-            assertEquals(one.id, written, systemColours(null, emptyList(), written))
+            assertEquals(one.id, listOf(written[0], off(written[1]), off(written[2])), systemColours(null, emptyList(), written))
         }
     }
 
     @Test
-    fun `the accent chosen by hand comes first, and the theme's first colour is not behind it`() {
-        assertEquals(listOf(violet, deep, sky), systemColours(violet, emptyList(), theme))
+    fun `a hair off is nothing an eye sees`() {
+        for (one in theme + violet + photo) {
+            assertEquals(one and 0xFFFFFF00.toInt(), off(one) and 0xFFFFFF00.toInt())
+            assertEquals(1, abs((one and 0xFF) - (off(one) and 0xFF)))
+            // As Android weighs colours, far less than what it takes for two of them to be different: 15 degrees of hue.
+            assertEquals(seen(one).hue, seen(off(one)).hue, 3.0)
+            assertEquals(seen(one).chroma, seen(off(one)).chroma, 1.0)
+        }
+    }
+
+    @Test
+    fun `the accent chosen by hand comes first`() {
+        assertEquals(listOf(violet, off(orange), off(deep)), systemColours(violet, emptyList(), theme))
     }
 
     @Test
     fun `a photo comes before the theme, and the accent before the photo`() {
-        assertEquals(photo, systemColours(null, photo, theme))
-        assertEquals(listOf(violet, photo[1], photo[2]), systemColours(violet, photo, theme))
+        assertEquals(listOf(photo[0], off(photo[1]), off(photo[2])), systemColours(null, photo, theme))
+        assertEquals(listOf(violet, off(photo[0]), off(photo[1])), systemColours(violet, photo, theme))
     }
 
     @Test
-    fun `a photo of few colours is filled with the theme's, but not with its first`() {
-        assertEquals(listOf(photo[0], deep, sky), systemColours(null, listOf(photo[0]), theme))
-        assertEquals(listOf(violet, deep, sky), systemColours(violet, listOf(photo[0]), theme))
+    fun `a photo of few colours is filled with the theme's`() {
+        assertEquals(listOf(photo[0], off(orange), off(deep)), systemColours(null, listOf(photo[0]), theme))
+        assertEquals(listOf(violet, off(photo[0]), off(orange)), systemColours(violet, listOf(photo[0]), theme))
     }
 
     @Test
     fun `a colour is given once`() {
-        assertEquals(listOf(orange, deep), systemColours(null, emptyList(), listOf(orange, orange, deep, orange)))
-        assertEquals(listOf(sky, deep), systemColours(sky, emptyList(), theme))
-        assertEquals(listOf(orange, deep, sky), systemColours(orange, emptyList(), theme))
+        assertEquals(listOf(orange, off(deep)), systemColours(null, emptyList(), listOf(orange, orange, deep, orange)))
+        assertEquals(listOf(sky, off(orange), off(deep)), systemColours(sky, emptyList(), theme))
+        assertEquals(listOf(orange, off(deep), off(sky)), systemColours(orange, emptyList(), theme))
         val seeThrough = (orange and 0xFFFFFF) or (0x80 shl 24)
         assertEquals(listOf(orange), systemColours(null, emptyList(), listOf(seeThrough, orange)))
     }
@@ -70,9 +85,9 @@ class SystemColoursTest {
     fun `greys are skipped, because Android throws them away`() {
         for (one in listOf(grey, white, black, colour("#F4F4F2"), colour("#1C1C1E"))) assertTrue(isGrey(one))
         for (one in theme + violet + photo) assertFalse(isGrey(one))
-        assertEquals(theme, systemColours(grey, emptyList(), theme))
-        assertEquals(listOf(deep, sky), systemColours(null, listOf(grey, white), listOf(black, deep, sky)))
-        assertEquals(listOf(photo[0], deep, sky), systemColours(black, listOf(white, photo[0]), listOf(grey, orange, deep, sky)))
+        assertEquals(listOf(orange, off(deep), off(sky)), systemColours(grey, emptyList(), theme))
+        assertEquals(listOf(deep, off(sky)), systemColours(null, listOf(grey, white), listOf(black, deep, sky)))
+        assertEquals(listOf(photo[0], off(orange), off(deep)), systemColours(black, listOf(white, photo[0]), listOf(grey, orange, deep, sky)))
     }
 
     @Test
@@ -86,8 +101,8 @@ class SystemColoursTest {
     fun `a theme with one colour`() {
         val one = listOf(colour("#C2185B"))
         assertEquals(one, systemColours(null, emptyList(), one))
-        assertEquals(listOf(violet), systemColours(violet, emptyList(), one))
-        assertEquals(photo, systemColours(null, photo, one))
+        assertEquals(listOf(violet, off(one[0])), systemColours(violet, emptyList(), one))
+        assertEquals(listOf(photo[0], off(photo[1]), off(photo[2])), systemColours(null, photo, one))
     }
 
     @Test
@@ -97,42 +112,36 @@ class SystemColoursTest {
     }
 
     @Test
-    fun `a colour that came first before is never behind another`() {
-        assertEquals(listOf(sky, deep), systemColours(sky, emptyList(), theme, setOf(orange)))
-        assertEquals(listOf(violet, deep), systemColours(violet, emptyList(), theme, setOf(orange, sky)))
-        assertEquals(listOf(orange, deep), systemColours(null, emptyList(), theme, setOf(orange, sky, violet)))
-        // The same colour, however it was written.
-        assertEquals(listOf(violet, deep), systemColours(violet, emptyList(), theme, setOf(sky and 0xFFFFFF)))
+    fun `a colour that is a hair off another one is not told behind it`() {
+        assertEquals(listOf(orange, off(deep)), systemColours(null, emptyList(), listOf(orange, off(orange), deep)))
+        assertEquals(listOf(off(orange), off(deep)), systemColours(off(orange), emptyList(), listOf(orange, deep)))
+        assertEquals(listOf(orange), systemColours(null, emptyList(), listOf(orange, off(orange))))
     }
 
-    /** Android keeps the colour it has for as long as it is among the ones it is given. */
+    /**
+     * What Android does with the colours of a wallpaper, where it remembers the one it took: it keeps the colour it
+     * has for as long as it is among the ones it is given.
+     */
+    private fun android(has: Int, given: List<Int>) = if (has in given) has else given.first()
+
     @Test
-    fun `whatever changes, the old first colour goes unless it stays first`() {
+    fun `whatever was chosen before, Android takes the colour that comes first now`() {
         val other = listOf(colour("#A6E22E"), sky, orange)
-        val steps = listOf(
-            Triple(null, emptyList(), theme),
-            Triple(sky, emptyList(), theme),
-            Triple(violet, emptyList(), theme),
-            Triple(violet, photo, theme),
-            Triple(null, photo, theme),
-            Triple(null, listOf(deep, photo[0], orange), theme),
-            Triple(null, emptyList(), theme),
-            Triple(null, emptyList(), other),
-            Triple(orange, emptyList(), other),
-            Triple(deep, listOf(violet, sky), other),
-            Triple(null, emptyList(), theme),
-        )
-        var before = emptySet<Int>()
-        var last: List<Int>? = null
-        for ((accent, picture, own) in steps) {
-            val now = systemColours(accent, picture, own, before)
-            val wanted = listOfNotNull(accent).plus(picture).plus(own).first()
-            assertEquals(wanted, now.first())
-            last?.let { old -> assertTrue("$old then $now", old.first() == now.first() || old.first() !in now) }
-            // Told again, it is the same: what came first now doesn't change what is given now.
-            assertEquals(now, systemColours(accent, picture, own, before + now.first()))
-            before = before + now.first()
-            last = now
+        val choices = buildList {
+            for (own in listOf(theme, other, listOf(colour("#C2185B")), listOf(grey, deep, violet)))
+                for (picture in listOf(emptyList(), photo, listOf(deep, photo[0], orange), listOf(photo[0]), listOf(white, sky)))
+                    for (accent in listOf(null, sky, violet, orange, deep, photo[1], grey)) add(Triple(accent, picture, own))
+        }
+        for ((accent, picture, own) in choices) {
+            val before = systemColours(accent, picture, own)
+            val wanted = (listOfNotNull(accent) + picture + own).first { !isGrey(it) }
+            assertEquals(wanted, before.first())
+            // None of the others is, as it is written, a colour that these same choices could put first.
+            assertTrue("$before", before.drop(1).none { it in listOfNotNull(accent) + picture + own })
+            for ((nextAccent, nextPicture, nextOwn) in choices) {
+                val now = systemColours(nextAccent, nextPicture, nextOwn)
+                assertEquals("$before then $now", now.first(), android(before.first(), now))
+            }
         }
     }
 
