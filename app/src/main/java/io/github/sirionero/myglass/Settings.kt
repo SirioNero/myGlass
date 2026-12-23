@@ -117,8 +117,9 @@ data class Settings(
         return copy(lays = if (lay == Lay()) lays - of else lays + (of to lay))
     }
 
-    /** The user's pictures that are behind a theme, or can be again. */
-    private val pictures: Set<String> get() = (photoOf.values + listOfNotNull(shared)).toSet()
+    /** The files of the user's pictures: those behind the themes, or that can be again, and those in the widgets. */
+    val pictures: Set<String>
+        get() = (photoOf.values + shared + home.tiles.flatMap { it.widget?.parts.orEmpty() }.map { it.photo }).filterNot { it.isNullOrEmpty() }.filterNotNull().toSet()
 
     /** Without how the pictures lay that [old] had and nothing has any more. */
     private fun after(old: Settings): Settings = copy(lays = lays - (old.pictures - pictures))

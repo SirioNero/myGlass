@@ -1,0 +1,42 @@
+# Everything in one file
+
+**Look > More > Everything in one file** writes what you made and chose into one file, where you say, and reads it back:
+to keep it, or to take it to another phone. Nothing goes over the network. This page says what is in that file.
+
+It is a zip:
+
+| Entry | What it holds |
+| --- | --- |
+| `myglass.json` | What the file is. Always the first entry |
+| `settings.json` | The Home with its icons and widgets, the themes you added, and every choice in Look: the same file myGlass keeps on the phone |
+| `photos/<name>` | The photos those name: wallpapers, and pictures in widgets |
+
+```json
+{
+    "format": 1,
+    "version": 300,
+    "name": "0.3.0",
+    "made": "2026-12-24T17:30:00Z",
+    "photos": ["4f7c2a1e-….webp"]
+}
+```
+
+`version` and `name` are those of the myGlass that wrote it, `made` is when, and `photos` says which ones there must be.
+
+## Reading it back
+
+All of it, or nothing: the whole file is read and checked in a folder of its own before the question "It takes the
+place of what is here now", and nothing on the phone changes until the answer is yes.
+
+- A file with something missing, damaged, or not made by myGlass is refused.
+- `format` goes up when a version that knows the old one would read the new one wrong: such a file is refused, and
+  myGlass says that a newer version made it. So is a file of a newer version with something in `settings.json` that
+  this one doesn't know: it would be lost without a word. In the file of an older version, something that is no longer
+  used is left out.
+- A tile outside the grid, or over another one, goes to the first free place.
+- A widget of another app has an id that Android gave it on the phone it was on. Where Android doesn't know that id the
+  widget keeps its place, with its size, and a tap puts it back.
+- An app that isn't on the phone has no place on the Home: the question says how many there are, to install them first.
+
+A field added to the settings, or to the Home, needs nothing here: it goes with the file. What must not go with it, or
+means something else on another phone, does: see `Backup.kt` and its test.
