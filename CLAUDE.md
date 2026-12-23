@@ -98,9 +98,12 @@ Difetti noti:
 - Gradle 9.3.1 (wrapper), AGP 9.1.1, Kotlin 2.4.0, compileSdk/targetSdk 37, minSdk 33, Java 21.
 - La sessione cloud di Claude non raggiunge il Maven di Google: si compila con GitHub Actions.
   - **Build** a ogni push (non su `design/**`).
-  - **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto sul ramo
-    `ci/preview` insieme all'APK (`git fetch origin ci/preview`). Lo script è `.github/preview.sh`.
-  - Una Preview alla volta: una nuova ferma quella in corso, e ogni corsa sovrascrive `ci/preview`.
+  - **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto insieme all'APK
+    sul ramo dei risultati di quel ramo (`git fetch origin ci/preview-main`). Lo script è `.github/preview.sh`.
+  - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
+    `ci/preview-<ramo>`, riscritto a ogni corsa; nel nome del ramo ogni carattere che non è lettera, cifra, punto o
+    trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`). Il vecchio `ci/preview` non si
+    usa più. Un ramo di lavoro chiamato `ci/preview-x` verrebbe riscritto dalla Preview del ramo `x`.
   - Con `variant: release` la Preview prova invece l'APK della release (R8, chiave usa e getta) con
     `.github/preview-release.py`, toccando quello che c'è scritto sullo schermo come farebbe una persona. Esiti in
     `checks.txt`: `ok`, `FAIL` (la corsa finisce in rosso), `not seen` (l'emulatore non ci è arrivato: non dice
