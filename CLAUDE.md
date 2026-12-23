@@ -210,13 +210,14 @@ Difetti noti:
       lui: stesso id, con quello che mostra; non cambia niente, guarda soltanto).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
-      pagine di Home, ogni scelta diversa da quella di partenza e lo sfondo di myGlass. Poi la build nuova ci va sopra,
-      come con Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima
-      volta, e sulle due pagine le stesse cose sono agli stessi posti: `published-before-*.png` e
-      `published-after-*.png`, da guardare una accanto all'altra), `published-settings` (tutto quello che c'era in
-      `settings.json` c'è ancora con gli stessi valori, e niente è finito in `settings.unreadable.json`),
-      `published-wallpaper` (lo sfondo è ancora quello di myGlass e la tavolozza del telefono viene dallo stesso
-      colore), `published-new` (la pagina Widget si apre su "Dalle tue app").
+      pagine di Home, ogni scelta diversa da quella di partenza, un widget di un'altra app (se quella versione li
+      conosce: dalla 0.2.0) e lo sfondo di myGlass. Poi la build nuova ci va sopra, come con Obtainium:
+      `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
+      pagine le stesse cose sono agli stessi posti: `published-before-*.png` e `published-after-*.png`, da guardare una
+      accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
+      valori, e niente è finito in `settings.unreadable.json`), `published-wallpaper` (lo sfondo è ancora quello di
+      myGlass e la tavolozza del telefono viene dallo stesso colore), `published-new` (la pagina Widget si apre su
+      "Dalle tue app").
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass; `crash-others.txt`, quello che è caduto e non è myGlass
