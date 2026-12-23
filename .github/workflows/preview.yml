@@ -99,7 +99,7 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            ( mkdir -p previews; adb exec-out screencap -p > previews/alive.png; echo "TEST: this script never ends, on purpose"; sleep 3600 ); echo $? > "$RUNNER_TEMP/script.status"
+            ( mkdir -p previews; adb exec-out screencap -p > previews/alive.png; sleep 3600 & echo "TEST: this script passes, and a program left behind holds the step on purpose" ); echo $? > "$RUNNER_TEMP/script.status"
             echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
             pkill -e -KILL "$EMULATOR_NAMES" && echo "The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
