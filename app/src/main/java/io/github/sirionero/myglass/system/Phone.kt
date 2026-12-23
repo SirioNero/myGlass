@@ -53,7 +53,7 @@ object Phone {
      */
     fun asked(context: Context): Boolean = runCatching {
         val activity = generateSequence(context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
-        val tasks = context.getSystemService(ActivityManager::class.java).appTasks.map { it.taskInfo }
+        val tasks = context.getSystemService(ActivityManager::class.java).appTasks.mapNotNull { it.taskInfo }
         val top = tasks.firstOrNull { it.taskId == activity?.taskId }?.topActivity
         top != null && top.packageName != context.packageName
     }.getOrDefault(false)
