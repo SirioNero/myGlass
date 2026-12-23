@@ -41,11 +41,19 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Home dove è stata toccata (`Apps.launch`, `apps/Itself.kt`). Vale nel profilo in cui gira myGlass: in un altro
   profilo è un'altra installazione, con le sue impostazioni, e si apre come le altre app. La prima Home non la mette
   da sola tra le sue app.
+- Da Android 16 una Home senza i permessi di sistema non sceglie l'animazione con cui si apre un'app: quella chiesta
+  con `ActivityOptions` vale per un'activity che si apre dentro un task; un'app che parte dalla Home è un task, e a
+  un task Android la dà solo con `START_TASKS_FROM_RECENTS` (`shouldApplyAnimOptionsToTask` in `Transition.java`:
+  letto nel sorgente di Android 16 e 17, non visto su un telefono). Lì l'apertura di un'app la può muovere solo
+  quello che la Home disegna da sé.
 - Limiti di Android senza root: la forma della tendina, delle notifiche, delle Impostazioni e delle altre app
   non si cambia; il passaggio chiaro/scuro di sistema lo fa solo l'utente.
-- Un'app si apre dal rettangolo della sua icona, non dell'intera cella (`home/IconBox.kt`,
-  `ActivityOptions.makeClipRevealAnimation` in `Apps.launch`): è l'animazione che Android dà a una Home senza i
-  permessi di sistema. Dal tasto Vai della ricerca e dalle azioni rapide del menu un'app si apre senza.
+- Aprendo un'app myGlass chiede ad Android di farla uscire dal rettangolo della sua icona, non dell'intera cella
+  (`home/IconBox.kt`, `ActivityOptions.makeClipRevealAnimation` in `Apps.launch`; non dal tasto Vai della ricerca
+  né dalle azioni rapide del menu). Android 13, 14 e 15 la fanno entrare intera, da più in basso e mezza
+  trasparente, senza il ritaglio sull'icona (visto nell'emulatore con la 15, `apps-open-home-1.png`; letto nel
+  sorgente per le altre due); da Android 16 la richiesta non vale per un'app (vedi sopra), che si apre come ha
+  sempre fatto.
 
 ## Prossimi passi
 
@@ -85,6 +93,8 @@ Difetti noti:
   - Dalla 0.1.0 myGlass gira su un telefono vero. L'emulatore non giudica la fluidità né le animazioni: quelle, la
     luce che segue il telefono e la torcia si giudicano lì. Di un'app che si apre restano le foto
     `apps-open-*-1…5`, scattate con Android dieci volte più lento (`transition_animation_scale`): solo da guardare.
+    L'emulatore ha Android 15, che un'app la apre in un altro modo da Android 16 e 17 (vedi sopra): quelle foto non
+    dicono cosa si vede su un telefono di oggi.
 - Il debug (`.dev`) si apre su una schermata precisa con
   `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
 - Versione: solo `versionName` in `app/build.gradle.kts`, X.Y.Z con Y e Z fino a 99; `versionCode` si ricava da lei
