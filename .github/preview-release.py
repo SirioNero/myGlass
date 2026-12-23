@@ -1047,6 +1047,46 @@ def host_glass():
     return f"with the pane the tile is {was:.2f} darker than the wallpaper; without it, also after a force-stop, as light"
 
 
+def host_themes():
+    """Only to look at: the white widget of the clock on the first page, beside the tiles of myGlass, under every theme;
+    under the dark ones also with a pane put by hand. And what is under the finger that takes it elsewhere."""
+    need_guest()
+    saved = settings()
+    tiles = saved["home"]["tiles"]
+    mine = next(tile for tile in tiles if tile["id"] == guest["tile"])
+    # In the place of the big clock of myGlass.
+    saved["home"]["tiles"] = [tile for tile in tiles if tile is mine or tile.get("page", 0) or tile.get("row", 0) or tile.get("w", 1) != 4]
+    for side in ("page", "row", "col"):
+        mine.pop(side, None)
+    said = []
+    for file in sorted(Path("app/src/main/assets/themes").glob("*.json")):
+        for panel in ("auto", "on") if json.loads(file.read_text()).get("dark") else ("auto",):
+            mine["guest"].pop("panel", None)
+            if panel == "on":
+                mine["guest"]["panel"] = "on"
+            saved["theme"] = file.stem
+            adb("shell", f"cat > {SETTINGS}", input=json.dumps(saved))
+            restart()
+            home()
+            if not wait(guest["label"]) or not until(lambda: views(package=CLOCK[1]), 40):
+                raise Unseen(f"under {file.stem} the widget is not on the first page. On the screen: {words()}")
+            picture(f"try-{file.stem}{'-by-hand' if panel == 'on' else ''}")
+            said.append(f"{file.stem} {panel}")
+            if file.stem == PAPER:
+                x, y = centre(find(guest["label"]))
+                touch("motionevent", "DOWN", x, y)
+                time.sleep(2)
+                for step in range(1, 9):
+                    touch("motionevent", "MOVE", x + 20 * step, y + 90 * step)
+                    time.sleep(0.3)
+                time.sleep(4)
+                (OUT / f"try-{file.stem}-under-the-finger.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+                touch("motionevent", "UP", x + 160, y + 720)
+                time.sleep(3)
+                (OUT / f"try-{file.stem}-let-go.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    return ", ".join(said)
+
+
 def host_restart():
     """Android keeps the widget, by the id that is saved: it is there with what it shows after the APK is installed over
     itself, as an update of myGlass is. That ends the process too: its end alone is not tried apart, for the time it
@@ -2183,6 +2223,8 @@ STEPS = [
     ("host-scroll", "a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns", host_scroll),
     # After the ones above: it leaves other apps open, which they have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
+    group("try", OPENED, A_GUEST),
+    ("host-themes", "the widget under every theme, to look at", host_themes),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
