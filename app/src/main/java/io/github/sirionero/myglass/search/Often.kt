@@ -11,11 +11,9 @@ import kotlin.math.pow
 data class Often(val score: Double = 0.0, val at: Long = 0) {
     /** A clock that was put back does not make it worth more. */
     fun now(time: Long): Double = score * 0.5.pow((time - at).coerceAtLeast(0) / WEEK)
-
-    private companion object {
-        const val WEEK = 7 * 24 * 3600 * 1000.0
-    }
 }
+
+private const val WEEK = 7 * 24 * 3600 * 1000.0
 
 /** How many apps are remembered: those opened less are forgotten. */
 private const val KEPT = 300

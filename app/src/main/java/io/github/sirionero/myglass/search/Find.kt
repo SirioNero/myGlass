@@ -23,7 +23,10 @@ fun <T> List<Named<T>>.find(wanted: Wanted, forgiving: Boolean = true, weight: (
     if (wanted.isEmpty) return emptyList()
     var hits = mapNotNull { one -> one.fit(wanted)?.let { (rank, fit) -> Hit(one.it, rank, weight(one.it), fit, one.name.words.length) } }
     if (hits.isEmpty() && forgiving) {
-        hits = mapNotNull { one -> one.name.find(wanted, forgiving = true)?.let { Hit(one.it, it.rank, weight(one.it), it, one.name.words.length) } }
+        hits = mapNotNull { one ->
+            val fit = one.name.find(wanted, forgiving = true) ?: one.others.firstNotNullOfOrNull { it.find(wanted, forgiving = true) }
+            fit?.let { Hit(one.it, it.rank, weight(one.it), it, one.name.words.length) }
+        }
     }
     return hits.sortedWith(compareBy<Hit<T>> { it.rank }.thenByDescending { it.weight }.thenBy { it.fit }.thenBy { it.length }).map { it.it }
 }
@@ -39,7 +42,7 @@ private fun <T> Named<T>.fit(wanted: Wanted): Pair<Int, Fit>? {
         val (here, rest) = wanted.starts.partition { it in name.words }
         if (here.isNotEmpty() && rest.all { it in inside.words }) return OTHER to Fit.Word
     }
-    // Of a word that says what it does, its start: three letters at least, as two are the start of too many.
-    if (wanted.whole.length < 3) return null
-    return common.mapNotNull { it.find(wanted) }.minOrNull()?.takeIf { it <= Fit.Word }?.let { COMMON to it }
+    // Of a word that says what it does, its start: but two letters, that are the start of too many, only as in "tv".
+    val enough = if (wanted.whole.length < 3) Fit.Whole else Fit.Word
+    return common.mapNotNull { it.find(wanted) }.minOrNull()?.takeIf { it <= enough }?.let { COMMON to it }
 }

@@ -1,9 +1,10 @@
 package io.github.sirionero.myglass.search
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -30,9 +31,9 @@ suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section
         async {
             try {
                 ask()
-            } catch (stopped: CancellationException) {
-                throw stopped
             } catch (_: Exception) {
+                // Another letter was typed, and then nobody waits for this one; or it failed by itself.
+                currentCoroutineContext().ensureActive()
                 null
             }
         }
