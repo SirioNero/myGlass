@@ -1,0 +1,606 @@
+12-23 22:33:25.013 I/boot_progress_start(  438): 6629
+12-23 22:33:26.051 I/boot_progress_preload_start(  438): 7667
+12-23 22:33:27.025 I/boot_progress_preload_end(  438): 8641
+12-23 22:33:27.379 I/boot_progress_system_run(  634): 8994
+12-23 22:33:27.417 I/SystemConfig(  634): Reading permissions from /system/etc/permissions/android.software.live_wallpaper.xml
+12-23 22:33:27.458 I/SystemConfig(  634): Reading permissions from /product/etc/sysconfig/preinstalled-packages-platform-overlays.xml
+12-23 22:33:27.849 I/boot_progress_pms_start(  634): 9464
+12-23 22:33:27.919 W/PackageSettings(  634): Missing permission state for package com.android.wallpapercropper on user 0
+12-23 22:33:27.919 W/PackageSettings(  634): Missing permission state for package com.android.internal.ranchu.commonoverlay on user 0
+12-23 22:33:27.920 W/PackageSettings(  634): Missing permission state for package com.android.wallpaper.livepicker on user 0
+12-23 22:33:27.920 W/PackageSettings(  634): Missing permission state for package com.android.uwb.resources.goldfish.overlay on user 0
+12-23 22:33:27.920 W/PackageSettings(  634): Missing permission state for package com.android.wallpaper on user 0
+12-23 22:33:27.920 W/PackageSettings(  634): Missing permission state for package com.android.connectivity.resources.goldfish.overlay on user 0
+12-23 22:33:27.920 W/PackageSettings(  634): Missing permission state for package com.android.wallpaperbackup on user 0
+12-23 22:33:27.946 I/boot_progress_pms_system_scan_start(  634): 9562
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.gatekeeper/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.cas/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.contexthub/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.thermal/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.rebootescrow/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.threadnetwork/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.authsecret/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.uwb/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.power/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.biometrics.fingerprint.virtual/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.dumpstate/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /apex/com.android.hardware.vibrator/overlay
+12-23 22:33:28.105 D/PackageManager(  634): No files in app dir /system_ext/overlay
+12-23 22:33:28.106 D/PackageManager(  634): No files in app dir /oem/overlay
+12-23 22:33:28.106 D/PackageManager(  634): No files in app dir /odm/overlay
+12-23 22:33:28.107 D/PackageCacher(  634): Feature flags for package /product/overlay/DisplayCutoutEmulationDouble: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.107 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel8: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.108 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel4XL: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.108 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel6a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.108 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel7: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.108 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel4a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.109 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel4XL: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.109 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel7Pro: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.109 D/PackageCacher(  634): Feature flags for package /product/overlay/NavigationBarMode2Button: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.109 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel3XL: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.109 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel3aXL: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.115 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel6Pro: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.115 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel6Pro: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.115 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel3XL: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.116 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel8: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.118 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel8a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.118 D/PackageCacher(  634): Feature flags for package /product/overlay/UwbOverlay.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.118 D/PackageCacher(  634): Feature flags for package /product/overlay/NavigationBarMode3Button: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.121 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel2XL: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.121 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel8a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.121 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel5: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.122 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel3a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.122 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel6: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.122 D/PackageCacher(  634): Feature flags for package /product/overlay/TeleService__emulator__auto_generated_characteristics_rro.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.123 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel3: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.123 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel8Pro: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.123 D/PackageCacher(  634): Feature flags for package /product/overlay/DisplayCutoutEmulationTall: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.126 D/PackageCacher(  634): Feature flags for package /product/overlay/TelephonyProvider__emulator__auto_generated_characteristics_rro.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.126 D/PackageCacher(  634): Feature flags for package /product/overlay/framework-res__emulator__auto_generated_characteristics_rro.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.127 D/PackageCacher(  634): Feature flags for package /product/overlay/NotesRoleEnabled: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.127 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixelFold: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.127 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel4: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.128 D/PackageCacher(  634): Feature flags for package /product/overlay/DisplayCutoutEmulationWaterfall: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.128 D/PackageCacher(  634): Feature flags for package /product/overlay/DisplayCutoutEmulationEmu01: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.128 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel3a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.128 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel3aXL: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.128 D/PackageCacher(  634): Feature flags for package /product/overlay/CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.129 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel8Pro: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.129 D/PackageCacher(  634): Feature flags for package /product/overlay/DisplayCutoutEmulationCorner: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.129 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel4: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.130 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel7: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.130 D/PackageCacher(  634): Feature flags for package /product/overlay/FontNotoSerifSource: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.130 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixelFold: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.130 D/PackageCacher(  634): Feature flags for package /product/overlay/DisplayCutoutEmulationHole: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.131 D/PackageCacher(  634): Feature flags for package /product/overlay/NavigationBarModeGestural: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.131 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel5: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.131 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel3: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.132 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel4a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.132 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel6: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.133 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulatorTetheringConfigOverlay.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.134 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel6a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.134 D/PackageCacher(  634): Feature flags for package /product/overlay/SystemUIEmulationPixel7a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.134 D/PackageCacher(  634): Feature flags for package /product/overlay/RanchuCommonOverlay.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.134 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel7a: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.134 D/PackageCacher(  634): Feature flags for package /product/overlay/TransparentNavigationBar: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.134 D/PackageCacher(  634): Feature flags for package /product/overlay/EmulationPixel7Pro: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.136 D/PackageCacher(  634): Feature flags for package /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.136 D/PackageCacher(  634): Feature flags for package /vendor/overlay/CarrierConfig__sdk_phone64_x86_64__auto_generated_rro_vendor.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.137 D/PackageCacher(  634): Feature flags for package /vendor/overlay/TeleService__sdk_phone64_x86_64__auto_generated_rro_vendor.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.137 D/PackageCacher(  634): Feature flags for package /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.139 D/PackageCacher(  634): Feature flags for package /vendor/overlay/goldfish_overlay_connectivity_gsi.apk: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.143 D/PackageCacher(  634): Feature flags for package /system/priv-app/LiveWallpapersPicker: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.224 D/PackageCacher(  634): Feature flags for package /system/app/WallpaperBackup: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.268 D/PackageCacher(  634): Feature flags for package /system_ext/priv-app/WallpaperCropper: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:33:28.361 W/OverlayConfig(  634): partition_order.xml does not exist.
+12-23 22:33:28.365 I/boot_progress_pms_data_scan_start(  634): 9980
+12-23 22:33:28.375 I/boot_progress_pms_scan_end(  634): 9990
+12-23 22:33:28.441 I/boot_progress_pms_ready(  634): 10057
+12-23 22:33:28.451 W/UserSystemPackageInstaller(  634): com.android.wallpaperpicker is allowlisted but not present.
+12-23 22:33:28.487 D/SystemServerTiming(  634): StartOverlayManagerService
+12-23 22:33:28.497 I/OverlayManager(  634): Updating overlays for starting user 0
+12-23 22:33:28.499 D/OverlayManager(  634): splitting 58 IdmapParams using max size of 65536
+12-23 22:33:28.499 D/OverlayManager(  634): 0: 58 IdmapParams
+12-23 22:33:28.499 I/Watchdog(  634): Pausing HandlerChecker: main thread for reason: idmap creation may be slow. Pause count: 1
+12-23 22:33:28.521 W/idmap2d (  566): failed to parse idmap header of '/data/resource-cache/product@overlay@TelephonyProvider__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:33:28.524 E/idmap2d (  566): failed to retrieve loaded package at index 0 for '/product/overlay/TelephonyProvider__emulator__auto_generated_characteristics_rro.apk' -> failed to generate resource map for '/product/overlay/TelephonyProvider__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:33:28.536 W/idmap2d (  566): failed to parse idmap header of '/data/resource-cache/product@overlay@TeleService__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:33:28.538 E/idmap2d (  566): failed to retrieve loaded package at index 0 for '/product/overlay/TeleService__emulator__auto_generated_characteristics_rro.apk' -> failed to generate resource map for '/product/overlay/TeleService__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:33:28.546 W/idmap2d (  566): failed to parse idmap header of '/data/resource-cache/product@overlay@CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:33:28.548 E/idmap2d (  566): failed to retrieve loaded package at index 0 for '/product/overlay/CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk' -> failed to generate resource map for '/product/overlay/CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:33:28.549 I/Watchdog(  634): Resuming HandlerChecker: main thread for reason: idmap creation may be slow. Pause count: 0
+12-23 22:33:28.569 I/commit_sys_config_file(  634): [overlays,3]
+12-23 22:33:28.578 V/SystemServerTiming(  634): StartOverlayManagerService took to complete: 90ms
+12-23 22:33:28.830 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:33:28.850 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:33:28.892 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:33:28.904 D/SystemServerTiming(  634): OnBootPhase_200_com.android.server.om.OverlayManagerService
+12-23 22:33:28.904 V/SystemServerTiming(  634): OnBootPhase_200_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:28.948 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:33:29.071 I/configuration_changed(  634): 536894968
+12-23 22:33:29.071 I/ActivityTaskManager(  634): Config changes=20005df8 {1.0 ?mcc0mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long compactNeeded port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotat
+12-23 22:33:29.073 I/WindowManager(  634): Override config changes=60007dfc {1.0 ?mcc0mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long compactNeeded port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRo
+12-23 22:33:29.092 D/SystemServerTiming(  634): StartUiModeManager
+12-23 22:33:29.092 I/SystemServiceManager(  634): Starting com.android.server.UiModeManagerService
+12-23 22:33:29.092 V/SystemServerTiming(  634): StartUiModeManager took to complete: 1ms
+12-23 22:33:29.093 D/SystemServerTimingAsync(  634): InitThreadPoolExec:UiModeManager.onStart
+12-23 22:33:29.093 D/SystemServerInitThreadPool(  634): Started executing UiModeManager.onStart
+12-23 22:33:29.097 D/SystemServerInitThreadPool(  634): Finished executing UiModeManager.onStart
+12-23 22:33:29.097 V/SystemServerTimingAsync(  634): InitThreadPoolExec:UiModeManager.onStart took to complete: 4ms
+12-23 22:33:29.409 D/SystemServerTiming(  634): StartWallpaperManagerService
+12-23 22:33:29.409 I/SystemServiceManager(  634): Starting com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:29.413 V/SystemServerTiming(  634): StartWallpaperManagerService took to complete: 4ms
+12-23 22:33:29.732 D/SystemServerTiming(  634): OnBootPhase_480_com.android.server.om.OverlayManagerService
+12-23 22:33:29.732 V/SystemServerTiming(  634): OnBootPhase_480_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:29.733 D/SystemServerTiming(  634): OnBootPhase_480_com.android.server.UiModeManagerService
+12-23 22:33:29.733 V/SystemServerTiming(  634): OnBootPhase_480_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:29.736 D/SystemServerTiming(  634): OnBootPhase_480_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:29.736 V/SystemServerTiming(  634): OnBootPhase_480_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:33:29.760 D/SystemServerTiming(  634): OnBootPhase_500_com.android.server.om.OverlayManagerService
+12-23 22:33:29.760 V/SystemServerTiming(  634): OnBootPhase_500_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:29.801 D/SystemServerTiming(  634): OnBootPhase_500_com.android.server.UiModeManagerService
+12-23 22:33:29.804 I/configuration_changed(  634): 512
+12-23 22:33:29.805 V/SystemServerTiming(  634): OnBootPhase_500_com.android.server.UiModeManagerService took to complete: 4ms
+12-23 22:33:29.834 D/SystemServerTiming(  634): OnBootPhase_500_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:29.835 V/SystemServerTiming(  634): OnBootPhase_500_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:33:30.019 D/SystemServerTiming(  634): OnBootPhase_520_com.android.server.om.OverlayManagerService
+12-23 22:33:30.019 V/SystemServerTiming(  634): OnBootPhase_520_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:30.019 D/SystemServerTiming(  634): OnBootPhase_520_com.android.server.UiModeManagerService
+12-23 22:33:30.019 V/SystemServerTiming(  634): OnBootPhase_520_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:30.034 D/SystemServerTiming(  634): OnBootPhase_520_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:30.034 V/SystemServerTiming(  634): OnBootPhase_520_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:33:30.142 I/boot_progress_ams_ready(  634): 11758
+12-23 22:33:30.144 I/configuration_changed(  634): 268468224
+12-23 22:33:30.161 D/SystemServerTiming(  634): OnBootPhase_550_com.android.server.om.OverlayManagerService
+12-23 22:33:30.161 V/SystemServerTiming(  634): OnBootPhase_550_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:30.232 D/SystemServerTiming(  634): OnBootPhase_550_com.android.server.UiModeManagerService
+12-23 22:33:30.232 V/SystemServerTiming(  634): OnBootPhase_550_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:30.314 D/SystemServerTiming(  634): OnBootPhase_550_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:30.315 V/WallpaperManagerService(  634): bindWallpaperComponentLocked: componentName=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper}
+12-23 22:33:30.315 D/WallpaperManagerService(  634): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper}
+12-23 22:33:30.358 V/WallpaperManagerService(  634): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper} took to complete: 44ms
+12-23 22:33:30.359 I/WallpaperDataParser(  634): No static wallpaper imagery; defaults will be shown
+12-23 22:33:30.365 W/SystemServiceManager(  634): Service com.android.server.wallpaper.WallpaperManagerService$Lifecycle took 52 ms in onBootPhase
+12-23 22:33:30.366 V/SystemServerTiming(  634): OnBootPhase_550_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 52ms
+12-23 22:33:30.372 I/am_proc_start(  634): [0,934,10124,com.android.systemui,bound-service,{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper}]
+12-23 22:33:30.372 I/ActivityManager(  634): Start proc 934:com.android.systemui/u0a124 for bound-service {com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper}
+12-23 22:33:30.612 D/SystemServerTiming(  634): OnBootPhase_600_com.android.server.om.OverlayManagerService
+12-23 22:33:30.612 V/SystemServerTiming(  634): OnBootPhase_600_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:30.614 D/SystemServerTiming(  634): OnBootPhase_600_com.android.server.UiModeManagerService
+12-23 22:33:30.614 V/SystemServerTiming(  634): OnBootPhase_600_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:30.745 D/SystemServerTiming(  634): OnBootPhase_600_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:30.749 D/WallpaperManagerService(  634): Wallpaper_switch-user-0
+12-23 22:33:30.751 V/WallpaperManagerService(  634): bindWallpaperComponentLocked: componentName=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:33:30.751 D/WallpaperManagerService(  634): WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:33:30.751 W/WallpaperManagerService(  634): Attempted wallpaper ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} is unavailable
+12-23 22:33:30.751 V/WallpaperManagerService(  634): WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 0ms
+12-23 22:33:30.751 W/WallpaperManagerService(  634): Wallpaper isn't direct boot aware; using fallback until unlocked
+12-23 22:33:30.751 V/WallpaperManagerService(  634): bindWallpaperComponentLocked: componentName=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:33:30.751 D/WallpaperManagerService(  634): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:33:30.752 V/WallpaperManagerService(  634): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 0ms
+12-23 22:33:30.752 V/WallpaperManagerService(  634): Wallpaper_switch-user-0 took to complete: 3ms
+12-23 22:33:30.752 V/SystemServerTiming(  634): OnBootPhase_600_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 6ms
+12-23 22:33:30.814 D/SystemServerTimingAsync(  634): ssm.onStartUser-0_com.android.server.om.OverlayManagerService
+12-23 22:33:30.814 V/SystemServerTimingAsync(  634): ssm.onStartUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:31.026 V/StorageManagerService(  634): Package com.android.wallpapercropper does not have legacy storage
+12-23 22:33:31.027 V/StorageManagerService(  634): Package com.android.internal.ranchu.commonoverlay does not have legacy storage
+12-23 22:33:31.031 V/StorageManagerService(  634): Package com.android.wallpaper.livepicker does not have legacy storage
+12-23 22:33:31.031 V/StorageManagerService(  634): Package com.android.uwb.resources.goldfish.overlay does not have legacy storage
+12-23 22:33:31.031 V/StorageManagerService(  634): Package com.android.wallpaper does not have legacy storage
+12-23 22:33:31.031 V/StorageManagerService(  634): Package com.android.connectivity.resources.goldfish.overlay does not have legacy storage
+12-23 22:33:31.031 V/StorageManagerService(  634): Package com.android.wallpaperbackup does not have legacy storage
+12-23 22:33:31.031 D/SystemServerTimingAsync(  634): ssm.onStartUser-0_com.android.server.UiModeManagerService
+12-23 22:33:31.031 V/SystemServerTimingAsync(  634): ssm.onStartUser-0_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:31.035 D/SystemServerTimingAsync(  634): ssm.onStartUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:31.035 V/SystemServerTimingAsync(  634): ssm.onStartUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:33:31.035 D/MidiService(  634): onStartOrUnlockUser 0 matchDirectBootUnaware: false
+12-23 22:33:31.494 D/WallpaperRepositoryImpl(  934): shouldSendNotificationLayout:false wallpaperInfo:null
+12-23 22:33:31.541 D/NavigationModeController(  934):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:31.541 D/NavigationModeController(  934):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:33:31.541 D/NavigationModeController(  934):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:33:31.541 D/NavigationModeController(  934):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:33:31.541 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-neutral-zdTr.frro
+12-23 22:33:31.542 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-accent-xhzM.frro
+12-23 22:33:31.542 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-dynamic-gzp8.frro
+12-23 22:33:31.542 D/NavigationModeController(  934):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:31.542 D/NavigationModeController(  934):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:33:31.709 I/boot_progress_enable_screen(  634): 13324
+12-23 22:33:31.741 V/WindowManager(  634):         {WCT{RemoteToken{d10a779 DefaultTaskDisplayArea@258432826}} m=OPEN f=SHOW_WALLPAPER|FLAG_IS_TASK_DISPLAY_AREA leash=Surface(name=DefaultTaskDisplayArea#7)/@0x2a37c3c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-23 22:33:31.745 V/ShellTaskOrganizer(  934): Adding overlay to home task
+12-23 22:33:31.896 D/ShellSplitScreen(  934): onTaskAppeared: task=TaskInfo{userId=0 taskId=4 effectiveUid=0 displayId=0 isRunning=false baseIntent=Intent {  } baseActivity=null topActivity=null origActivity=null realActivity=null realActivityIsAppLockEnabled=false numActivities=0 lastActiveTime=13378 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=2 isResizeable=true minWidth=-1 minHei
+12-23 22:33:31.901 D/ShellSplitScreen(  934): onRootTaskAppeared: rootTask=TaskInfo{userId=0 taskId=4 effectiveUid=0 displayId=0 isRunning=false baseIntent=Intent {  } baseActivity=null topActivity=null origActivity=null realActivity=null realActivityIsAppLockEnabled=false numActivities=0 lastActiveTime=13378 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=2 isResizeable=true minWidth=-
+12-23 22:33:31.901 D/ShellSplitScreen(  934): onRootTaskAppeared: rootTask=TaskInfo{userId=0 taskId=4 effectiveUid=0 displayId=0 isRunning=false baseIntent=Intent {  } baseActivity=null topActivity=null origActivity=null realActivity=null realActivityIsAppLockEnabled=false numActivities=0 lastActiveTime=13378 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=2 isResizeable=true minWidth=-
+12-23 22:33:31.902 D/ShellSplitScreen(  934): onRootTaskAppeared: rootTask=TaskInfo{userId=0 taskId=4 effectiveUid=0 displayId=0 isRunning=false baseIntent=Intent {  } baseActivity=null topActivity=null origActivity=null realActivity=null realActivityIsAppLockEnabled=false numActivities=0 lastActiveTime=13378 supportsMultiWindow=true supportsMultiWindowWithoutConstraints=true resizeMode=2 isResizeable=true minWidth=-
+12-23 22:33:32.290 D/SatelliteAccessController( 1073): loadOverlayConfigs
+12-23 22:33:32.290 D/SatelliteAccessController( 1073): getSatelliteCountryCodesFromOverlayConfig: Read config_oem_enabled_satellite_country_codes from device config
+12-23 22:33:32.290 D/SatelliteAccessController( 1073): getSatelliteS2CellFileFromOverlayConfig: Read config_oem_enabled_satellite_s2cell_file from device config
+12-23 22:33:32.387 D/SatelliteAppTracker( 1073): packageName: com.android.wallpaper, value: null
+12-23 22:33:33.097 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:33:33.138 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:33:33.145 I/configuration_changed(  634): 3
+12-23 22:33:33.154 V/WindowManager(  634):         {WCT{RemoteToken{23aa7e5 Display{#0 state=ON size=1080x2400 ROTATION_0}}} m=CHANGE f=SHOW_WALLPAPER|IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31#1)/@0x1aae254 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-23 22:33:33.158 V/WindowManagerShell(  934):         {m=CHANGE f=SHOW_WALLPAPER|IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31#1)/@0x32b05 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-23 22:33:33.158 V/WindowManagerShell(  934): start default transition animation, info = {id=5 t=CHANGE f=0x400 trk=0 r=[0@Point(0, 0)] c=[{m=CHANGE f=SHOW_WALLPAPER|IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31#1)/@0x32b05 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}]}
+12-23 22:33:33.201 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:33:33.285 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:33:34.255 D/SatelliteAccessController( 1073): EVENT_CARRIER_CONFIG_CHANGED
+12-23 22:33:34.256 D/SatelliteController( 1073): EVENT_CARRIER_CONFIG_CHANGED
+12-23 22:33:34.257 D/WifiService(  634): ACTION_CARRIER_CONFIG_CHANGED, active subId: 1
+12-23 22:33:34.261 D/CarrierConfigLoader( 1073): Broadcast CARRIER_CONFIG_CHANGED for phone 0, subId=1
+12-23 22:33:34.261 D/CellBroadcastReceiver( 1207): onReceive Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 xflg=0x4 cmp=com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-23 22:33:34.290 D/SatelliteController( 1073): getMaxAllowedDataModeDeviceConfigOverlay: 1
+12-23 22:33:34.377 I/VvmSimStateTracker( 1073): android.telephony.action.CARRIER_CONFIG_CHANGED
+12-23 22:33:34.380 I/VvmSimStateTracker( 1073): onReceive: ACTION_CARRIER_CONFIG_CHANGED; subId=1
+12-23 22:33:35.886 D/WallpaperManagerService(  634): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper}
+12-23 22:33:35.886 D/WallpaperManagerService(  634): WPMS.attachServiceLocked
+12-23 22:33:35.887 V/WallpaperManagerService(  634): WPMS.attachServiceLocked took to complete: 0ms
+12-23 22:33:35.887 V/WallpaperManagerService(  634): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper} took to complete: 0ms
+12-23 22:33:35.887 D/WallpaperManagerService(  634): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:33:35.887 D/WallpaperManagerService(  634): WPMS.attachServiceLocked
+12-23 22:33:35.887 D/WallpaperManagerService(  634): WPMS.connectLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:33:35.888 V/WallpaperManagerService(  634): WPMS.connectLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 1ms
+12-23 22:33:35.888 V/WallpaperManagerService(  634): WPMS.attachServiceLocked took to complete: 2ms
+12-23 22:33:35.888 D/WallpaperManagerService(  634): WPMS.saveSettingsLocked-0
+12-23 22:33:35.891 V/WallpaperManagerService(  634): WPMS.saveSettingsLocked-0 took to complete: 2ms
+12-23 22:33:35.891 V/WallpaperManagerService(  634): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 4ms
+12-23 22:33:35.895 D/WindowManager(  634): setClientSurface Surface(name=WallpaperService-com.android.systemui#53)/@0xcd03954 for 5401aa8 com.android.systemui.wallpapers.ImageWallpaper
+12-23 22:33:35.898 I/Surface (  934): Creating surface for consumer Wallpaper#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+12-23 22:33:35.898 D/WallpaperService(  934): onSurfaceCreated(android.service.wallpaper.WallpaperService$Engine$1@11056a3): com.android.systemui.wallpapers.ImageWallpaper$CanvasEngine@36cbda0
+12-23 22:33:35.898 D/WallpaperService(  934): onSurfaceChanged(android.service.wallpaper.WallpaperService$Engine$1@11056a3, 2, 922, 1024): com.android.systemui.wallpapers.ImageWallpaper$CanvasEngine@36cbda0
+12-23 22:33:35.898 D/WallpaperService(  934): onSurfaceRedrawNeeded(android.service.wallpaper.WallpaperService$Engine$1@11056a3): com.android.systemui.wallpapers.ImageWallpaper$CanvasEngine@36cbda0
+12-23 22:33:35.898 D/WallpaperService(  934): reportEngineShown: shouldWait=true
+12-23 22:33:35.899 D/WallpaperService(  934): reportEngineShown: shouldWait=true
+12-23 22:33:35.899 D/WallpaperService(  934): onVisibilityChanged(true): com.android.systemui.wallpapers.ImageWallpaper$CanvasEngine@36cbda0
+12-23 22:33:35.900 D/WallpaperService(  934): reportEngineShown: shouldWait=true
+12-23 22:33:35.901 I/wm_wallpaper_surface(  634): [0,1,Window{f064ebd u0 com.android.settings/com.android.settings.FallbackHome}]
+12-23 22:33:36.016 D/WallpaperService(  934): reportEngineShown: shouldWait=false
+12-23 22:33:36.017 D/WallpaperManagerService(  634): WPMS.mReply.sendResult
+12-23 22:33:36.019 V/WallpaperManagerService(  634): WPMS.mReply.sendResult took to complete: 2ms
+12-23 22:33:36.019 D/WallpaperService(  934): Wallpaper has updated the surface:null
+12-23 22:33:36.134 D/WallpaperManagerService(  634): WPMS.saveSettingsLocked-0
+12-23 22:33:36.137 V/WallpaperManagerService(  634): WPMS.saveSettingsLocked-0 took to complete: 2ms
+12-23 22:33:36.148 D/WindowManager(  634): setClientSurface Surface(name=VRI-ScreenDecorOverlay#60)/@0xd99d4d7 for c874cb0 ScreenDecorOverlay
+12-23 22:33:36.162 I/Surface (  934): Creating surface for consumer VRI[ScreenDecorOverlay]#1(BLAST Consumer)1 with slotExpansion=1 for 64 slots
+12-23 22:33:36.162 I/viewroot_draw_event(  934): [VRI[ScreenDecorOverlay]5897ae8,applyTransactionOnDraw applyImmediately]
+12-23 22:33:36.213 I/viewroot_draw_event(  934): [VRI[ScreenDecorOverlay]5897ae8,reportDrawFinished seqId=2]
+12-23 22:33:36.220 D/WindowManager(  634): setClientSurface Surface(name=VRI-ScreenDecorOverlayBottom#61)/@0x4e0b3f4 for 2b092c ScreenDecorOverlayBottom
+12-23 22:33:36.224 I/Surface (  934): Creating surface for consumer VRI[ScreenDecorOverlayBottom]#2(BLAST Consumer)2 with slotExpansion=1 for 64 slots
+12-23 22:33:36.228 I/viewroot_draw_event(  934): [VRI[ScreenDecorOverlayBottom]ae56,applyTransactionOnDraw applyImmediately]
+12-23 22:33:36.264 I/viewroot_draw_event(  934): [VRI[ScreenDecorOverlayBottom]ae56,reportDrawFinished seqId=2]
+12-23 22:33:36.390 V/SystemUIBootTiming(  934): StartServices com.android.systemui.biometrics.ui.binder.SideFpsOverlayViewBinder took to complete: 1ms
+12-23 22:33:36.402 V/SystemUIBootTiming(  934): StartServices com.android.systemui.clipboardoverlay.ClipboardListener took to complete: 10ms
+12-23 22:33:36.457 V/SystemUIBootTiming(  934): StartServices com.android.systemui.dreams.DreamOverlayRegistrant took to complete: 0ms
+12-23 22:33:36.498 E/UdfpsOverlayInteractor(  934): invalid pixelPitch: -1.0. Pixel pitch must be updated per device.
+12-23 22:33:36.719 I/vol.Events(  934): writeEvent zen_mode_config_changed [disallowAlarms=false disallowMedia=false disallowSystem=true disallowRinger=false]
+12-23 22:33:36.768 D/ActivityManagerTiming(  634): OnBootPhase_1000_com.android.server.om.OverlayManagerService
+12-23 22:33:36.768 V/ActivityManagerTiming(  634): OnBootPhase_1000_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:36.781 D/NavigationModeController(  934): onOverlayChanged
+12-23 22:33:36.781 D/NavigationModeController(  934):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:36.781 D/NavigationModeController(  934):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:33:36.781 D/NavigationModeController(  934):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:33:36.781 D/NavigationModeController(  934):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:33:36.781 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-neutral-zdTr.frro
+12-23 22:33:36.781 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-accent-xhzM.frro
+12-23 22:33:36.781 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-dynamic-gzp8.frro
+12-23 22:33:36.781 D/NavigationModeController(  934):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:36.781 D/NavigationModeController(  934):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:33:36.838 D/ActivityManagerTiming(  634): OnBootPhase_1000_com.android.server.UiModeManagerService
+12-23 22:33:36.838 V/ActivityManagerTiming(  634): OnBootPhase_1000_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:36.894 D/ActivityManagerTiming(  634): OnBootPhase_1000_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:36.895 V/ActivityManagerTiming(  634): OnBootPhase_1000_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:33:37.092 I/uc_finish_user_unlocking(  634): 0
+12-23 22:33:37.092 D/SystemServerTiming(  634): UM.onBeforeUnlockUser-0
+12-23 22:33:37.201 V/SystemUIBootTiming(  934): StartServices com.android.systemui.theme.ThemeOverlayController took to complete: 9ms
+12-23 22:33:37.244 V/SystemUIBootTiming(  934): StartServices com.android.systemui.wallpapers.domain.interactor.WallpaperFocalAreaInteractor took to complete: 4ms
+12-23 22:33:37.253 I/ThemeOverlayController(  934): Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.
+12-23 22:33:37.253 I/ThemeOverlayController(  934): org.json.JSONException: No value for android.theme.customization.theme_style
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at org.json.JSONObject.get(JSONObject.java:398)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at org.json.JSONObject.getString(JSONObject.java:559)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at com.android.systemui.theme.ThemeOverlayController.reevaluateSystemTheme(go/retraceme 226321beaa6507663f5ced47f2535a4ec682f1eb01f534461d4442276b66a2ee:134)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at com.android.systemui.theme.ThemeOverlayController$$ExternalSyntheticLambda4.run(go/retraceme 226321beaa6507663f5ced47f2535a4ec682f1eb01f534461d4442276b66a2ee:100)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at android.os.Handler.handleCallback(Handler.java:1095)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at android.os.Looper.loopOnce(Looper.java:296)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at android.os.Looper.loop(Looper.java:397)
+12-23 22:33:37.253 I/ThemeOverlayController(  934): 	at android.os.HandlerThread.run(HandlerThread.java:139)
+12-23 22:33:37.271 W/Binder  (  634): java.lang.NullPointerException: Attempt to read from field 'android.util.SparseArray com.android.server.wallpaper.WallpaperManagerService$WallpaperConnection.mDisplayConnector' on a null object reference in method 'android.util.SparseArray com.android.server.wallpaper.WallpaperManagerService$WallpaperConnection.-$$Nest$fgetmDisplayConnector(com.android.server.wallpaper.WallpaperM
+12-23 22:33:37.271 W/Binder  (  634): 	at com.android.server.wallpaper.WallpaperManagerService$WallpaperConnection.-$$Nest$fgetmDisplayConnector(WallpaperManagerService.java:0)
+12-23 22:33:37.271 W/Binder  (  634): 	at com.android.server.wallpaper.WallpaperManagerService.setWallpaperDimAmountForUid(WallpaperManagerService.java:3027)
+12-23 22:33:37.271 W/Binder  (  634): 	at com.android.server.wallpaper.WallpaperManagerService.setWallpaperDimAmount(WallpaperManagerService.java:2953)
+12-23 22:33:37.271 W/Binder  (  634): 	at android.app.IWallpaperManager$Stub.onTransact(IWallpaperManager.java:985)
+12-23 22:33:37.275 V/SystemServerTiming(  634): UM.onBeforeUnlockUser-0 took to complete: 183ms
+12-23 22:33:37.275 I/ssm_user_unlocking(  634): 0
+12-23 22:33:37.276 D/SystemServerTimingAsync(  634): ssm.onUnlockingUser-0_com.android.server.om.OverlayManagerService
+12-23 22:33:37.276 V/SystemServerTimingAsync(  634): ssm.onUnlockingUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:37.288 D/SystemServerTimingAsync(  634): ssm.onUnlockingUser-0_com.android.server.UiModeManagerService
+12-23 22:33:37.288 V/SystemServerTimingAsync(  634): ssm.onUnlockingUser-0_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:37.298 D/SystemServerTimingAsync(  634): ssm.onUnlockingUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:37.298 V/WallpaperManagerService(  634): bindWallpaperComponentLocked: componentName=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:33:37.298 D/WallpaperManagerService(  634): WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:33:37.357 D/ThemeOverlayController(  934): Skipping overlay creation. Theme was already: ColorScheme {
+12-23 22:33:37.357 D/ThemeOverlayController(  934):   seed colors: H 348C  78T  55 = #E046AA
+12-23 22:33:37.357 D/ThemeOverlayController(  934):   style: 1
+12-23 22:33:37.357 D/ThemeOverlayController(  934):   palettes: 
+12-23 22:33:37.357 D/ThemeOverlayController(  934):   PRIMARY
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 209C   3T 100 = #FFFFFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 285C   3T  99 = #FFFBFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C   8T  95 = #FFECF3
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  18T  90 = #FFD8EA
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  32T  80 = #F6B3D5
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 349C  32T  70 = #D899B9
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 349C  32T  60 = #BB7F9E
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  32T  50 = #9E6684
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  32T  40 = #834E6B
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  32T  30 = #683653
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  32T  20 = #4E203C
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  32T  10 = #350B26
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H   0C   0T   0 = #0
+12-23 22:33:37.357 D/ThemeOverlayController(  934):   SECONDARY
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 209C   3T 100 = #FFFFFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 285C   3T  99 = #FFFBFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C   8T  95 = #FFECF3
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C  16T  90 = #FCD9E9
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 349C  16T  80 = #DFBECC
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  16T  70 = #C2A3B1
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 349C  16T  60 = #A78896
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C  16T  50 = #8B6F7D
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C  16T  40 = #715764
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  16T  30 = #58404C
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 349C  16T  20 = #402A35
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C  16T  10 = #291520
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H   0C   0T   0 = #0
+12-23 22:33:37.357 D/ThemeOverlayController(  934):   TERTIARY
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 209C   3T 100 = #FFFFFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 285C   3T  99 = #FFFBFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 316C  13T  95 = #FCECFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 316C  23T  90 = #F4D9FF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 316C  28T  80 = #DBBCE9
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 315C  28T  70 = #BEA1CD
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 317C  28T  60 = #A386B1
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 316C  28T  50 = #886D96
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 316C  28T  40 = #6E557C
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 317C  28T  30 = #563D63
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 316C  28T  20 = #3E274C
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 317C  28T  10 = #281235
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H   0C   0T   0 = #0
+12-23 22:33:37.357 D/ThemeOverlayController(  934):   NEUTRAL
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 209C   3T 100 = #FFFFFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 285C   3T  99 = #FFFBFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 349C   5T  95 = #FBEDF1
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C   5T  90 = #ECDFE3
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 346C   5T  80 = #CFC3C7
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 345C   5T  70 = #B3A8AC
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 350C   5T  60 = #988E91
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C   5T  50 = #7E7578
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 350C   5T  40 = #655C5F
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 349C   5T  30 = #4D4548
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 351C   6T  20 = #362E31
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 345C   5T  10 = #201A1D
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H   0C   0T   0 = #0
+12-23 22:33:37.357 D/ThemeOverlayController(  934):   NEUTRAL VARIANT
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 209C   3T 100 = #FFFFFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 285C   3T  99 = #FFFBFF
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C   8T  95 = #FFECF3
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 346C   9T  90 = #F1DDE5
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C   8T  80 = #D4C2C9
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 350C   8T  70 = #B8A7AD
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C   9T  60 = #9D8C93
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 349C   8T  50 = #827379
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 348C   8T  40 = #695B61
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C   9T  30 = #504349
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 346C   9T  20 = #392D33
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H 347C   8T  10 = #23191E
+12-23 22:33:37.357 D/ThemeOverlayController(  934): H   0C   0T   0 = #0
+12-23 22:33:37.357 D/ThemeOverlayController(  934): }
+12-23 22:33:37.357 D/ThemeOverlayController(  934): ThemeHomeDelay: ThemeOverlayController ready with user 0
+12-23 22:33:37.357 D/ActivityManager(  634): ThemeHomeDelay: Home launch is not delayable, ignoring setThemeOverlayReady() call
+12-23 22:33:37.382 W/InputDispatcher(  634): channel '5401aa8 com.android.systemui.wallpapers.ImageWallpaper' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-23 22:33:37.382 E/InputDispatcher(  634): channel '5401aa8 com.android.systemui.wallpapers.ImageWallpaper' ~ Channel is unrecoverably broken and will be disposed!
+12-23 22:33:37.386 I/WindowManager(  634): WINDOW DIED Window{5401aa8 u0 com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:33:37.399 I/am_proc_start(  634): [0,1577,10156,io.github.sirionero.myglass,bound-service,{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}]
+12-23 22:33:37.399 I/ActivityManager(  634): Start proc 1577:io.github.sirionero.myglass/u0a156 for bound-service {io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:33:37.409 I/wm_wallpaper_surface(  634): [0,0,Window{f064ebd u0 com.android.settings/com.android.settings.FallbackHome}]
+12-23 22:33:37.410 V/WallpaperManagerService(  634): WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 112ms
+12-23 22:33:37.410 W/SystemServiceManager(  634): Service com.android.server.wallpaper.WallpaperManagerService$Lifecycle took 112 ms in onUnlockingUser-0
+12-23 22:33:37.410 V/SystemServerTimingAsync(  634): ssm.onUnlockingUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 112ms
+12-23 22:33:37.414 D/MidiService(  634): onStartOrUnlockUser 0 matchDirectBootUnaware: true
+12-23 22:33:37.423 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:33:37.471 I/uc_finish_user_unlocked(  634): 0
+12-23 22:33:37.486 D/WallpaperManagerService(  634): Wallpaper_selinux_restorecon-0
+12-23 22:33:37.513 D/NavigationModeController(  934): onOverlayChanged
+12-23 22:33:37.513 D/NavigationModeController(  934):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:37.513 D/NavigationModeController(  934):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:33:37.513 D/NavigationModeController(  934):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:33:37.513 D/NavigationModeController(  934):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:33:37.514 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-neutral-zdTr.frro
+12-23 22:33:37.514 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-accent-xhzM.frro
+12-23 22:33:37.514 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-dynamic-gzp8.frro
+12-23 22:33:37.514 D/NavigationModeController(  934):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:37.514 D/NavigationModeController(  934):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:33:37.559 V/WallpaperManagerService(  634): Wallpaper_selinux_restorecon-0 took to complete: 73ms
+12-23 22:33:37.574 I/uc_send_user_broadcast(  634): [0,android.intent.action.USER_UNLOCKED]
+12-23 22:33:37.574 D/SystemServerTiming(  634): broadcastIntent-0-android.intent.action.USER_UNLOCKED
+12-23 22:33:37.578 V/SystemServerTiming(  634): broadcastIntent-0-android.intent.action.USER_UNLOCKED took to complete: 5ms
+12-23 22:33:37.581 I/uc_finish_user_unlocked_completed(  634): 0
+12-23 22:33:37.636 I/ssm_user_unlocked(  634): 0
+12-23 22:33:37.641 D/SystemServerTimingAsync(  634): ssm.onUnlockedUser-0_com.android.server.om.OverlayManagerService
+12-23 22:33:37.641 V/SystemServerTimingAsync(  634): ssm.onUnlockedUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:37.645 D/SystemServerTimingAsync(  634): ssm.onUnlockedUser-0_com.android.server.UiModeManagerService
+12-23 22:33:37.645 V/SystemServerTimingAsync(  634): ssm.onUnlockedUser-0_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:37.645 D/SystemServerTimingAsync(  634): ssm.onUnlockedUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:33:37.645 V/SystemServerTimingAsync(  634): ssm.onUnlockedUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:33:37.659 V/WindowManagerShell(  934): Transition requested (#6): android.os.BinderProxy@92de733 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=2 effectiveUid=1000 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=com.android.settings/.FallbackHome } baseActivity=null topActivity=null origActivity
+12-23 22:33:37.673 D/CarrierSvcBindHelper( 1073): Received android.intent.action.USER_UNLOCKED
+12-23 22:33:37.697 D/AuthenticationStatsBroadcastReceiver(  634): Received: android.intent.action.USER_UNLOCKED
+12-23 22:33:37.906 D/WallpaperManagerService(  634): WPMS.onServiceConnected-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:33:37.906 D/WallpaperManagerService(  634): WPMS.attachServiceLocked
+12-23 22:33:37.907 D/WallpaperManagerService(  634): WPMS.connectLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:33:38.047 V/WallpaperManagerService(  634): WPMS.connectLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 141ms
+12-23 22:33:38.047 V/WallpaperManagerService(  634): WPMS.attachServiceLocked took to complete: 141ms
+12-23 22:33:38.047 D/WallpaperManagerService(  634): WPMS.saveSettingsLocked-0
+12-23 22:33:38.100 V/WallpaperManagerService(  634): WPMS.saveSettingsLocked-0 took to complete: 52ms
+12-23 22:33:38.100 V/WallpaperManagerService(  634): WPMS.onServiceConnected-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 193ms
+12-23 22:33:38.210 D/CarrierConfigLoader( 1073): Broadcast CARRIER_CONFIG_CHANGED for phone 0, subId=1
+12-23 22:33:38.311 V/WindowManagerShell(  934):         {m=CLOSE f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=2#35)/@0xf02bdee sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}
+12-23 22:33:38.314 V/WindowManager(  634): Sent Transition (#6) createdAt=12-23 22:33:37.658 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=2 effectiveUid=1000 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=com.android.settings/.FallbackHome } baseActivity=null topActivity=null origActivity=
+12-23 22:33:38.314 V/WindowManager(  634):         {WCT{RemoteToken{6fea1c6 Task{f1ed507 #2 type=home A=1000:com.android.settings.FallbackHome nonResizable}}} m=CLOSE f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=2#35)/@0xf66a225 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}
+12-23 22:33:38.314 V/WindowManagerShell(  934): Transition doesn't have explicit remote, search filters for match for {id=6 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=7#76)/@0x1e40f69 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=CLOSE f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE le
+12-23 22:33:38.314 V/WindowManagerShell(  934): start default transition animation, info = {id=6 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=7#76)/@0x1e40f69 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=CLOSE f=SHOW_WALLPAPER|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=2#35)
+12-23 22:33:38.321 D/WindowManager(  634): setClientSurface Surface(name=WallpaperService-io.github.sirionero.myglass#85)/@0xecc020 for 9843ba1 io.github.sirionero.myglass.system.GlassWallpaper
+12-23 22:33:38.322 I/Surface ( 1577): Creating surface for consumer Wallpaper#1(BLAST Consumer)1 with slotExpansion=1 for 64 slots
+12-23 22:33:38.327 D/WallpaperService( 1577): onSurfaceCreated(android.service.wallpaper.WallpaperService$Engine$1@a8b10ee): x70@272e98f
+12-23 22:33:38.327 D/WallpaperService( 1577): onSurfaceChanged(android.service.wallpaper.WallpaperService$Engine$1@a8b10ee, 2, 1080, 2400): x70@272e98f
+12-23 22:33:38.327 D/WallpaperService( 1577): onSurfaceRedrawNeeded(android.service.wallpaper.WallpaperService$Engine$1@a8b10ee): x70@272e98f
+12-23 22:33:38.328 D/WallpaperService( 1577): reportEngineShown: shouldWait=false
+12-23 22:33:38.329 D/WallpaperManagerService(  634): WPMS.mReply.sendResult
+12-23 22:33:38.346 V/WallpaperManagerService(  634): WPMS.mReply.sendResult took to complete: 17ms
+12-23 22:33:38.347 D/WallpaperService( 1577): Wallpaper has updated the surface:WallpaperInfo{io.github.sirionero.myglass.system.GlassWallpaper, settings: null}
+12-23 22:33:38.421 D/CellBroadcastReceiver( 1207): onReceive Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 xflg=0x4 cmp=com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-23 22:33:38.469 D/WifiService(  634): ACTION_CARRIER_CONFIG_CHANGED, active subId: 1
+12-23 22:33:38.647 W/OverlayManager(  634): service 'idmap' died
+12-23 22:33:38.911 I/VvmSimStateTracker( 1073): android.telephony.action.CARRIER_CONFIG_CHANGED
+12-23 22:33:38.912 I/VvmSimStateTracker( 1073): onReceive: ACTION_CARRIER_CONFIG_CHANGED; subId=1
+12-23 22:33:38.926 W/WallpaperService(  934): Ignoring updateSurface due to destroyed
+12-23 22:33:38.926 W/WallpaperService(  934): Ignoring updateSurface due to destroyed
+12-23 22:33:39.148 D/WallpaperRepositoryImpl(  934): shouldSendNotificationLayout:false wallpaperInfo:io.github.sirionero.myglass.system.GlassWallpaper
+12-23 22:33:39.261 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:33:39.263 D/DreamOverlayRegistrant(  934): trying to find component:ComponentInfo{com.android.systemui/com.android.systemui.dreams.DreamOverlayService}
+12-23 22:33:39.303 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:33:39.668 D/NavigationModeController(  934): onOverlayChanged
+12-23 22:33:39.670 D/NavigationModeController(  934):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:39.670 D/NavigationModeController(  934):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:33:39.670 D/NavigationModeController(  934):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:33:39.670 D/NavigationModeController(  934):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:33:39.670 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-neutral-zdTr.frro
+12-23 22:33:39.670 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-accent-xhzM.frro
+12-23 22:33:39.670 D/NavigationModeController(  934):     /data/resource-cache/com.android.systemui-dynamic-gzp8.frro
+12-23 22:33:39.670 D/NavigationModeController(  934):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:39.670 D/NavigationModeController(  934):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:33:39.743 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:33:39.793 I/ThemeOverlayController(  934): Wallpaper changed from background app, keep deferring color events. Accepting: true
+12-23 22:33:40.231 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list'
+12-23 22:33:40.412 I/SceneTransitionLayoutState(  934): snapTo(scene=SceneKey(debugName=QuickQuickSettingsScene), overlays=[])
+12-23 22:33:40.610 D/TaskbarOverlayController( 1429): onDestroy: 	at com.android.launcher3.taskbar.PerDisplayTaskbarResource.removeExistingTaskbar(PerDisplayTaskbarResource.kt:193)
+12-23 22:33:40.610 D/TaskbarOverlayController( 1429): 	at com.android.launcher3.taskbar.PerDisplayTaskbarResource.access$removeExistingTaskbar(PerDisplayTaskbarResource.kt:53)
+12-23 22:33:40.610 D/TaskbarOverlayController( 1429): 	at com.android.launcher3.taskbar.PerDisplayTaskbarResource.destroyTaskbarForDisplay(PerDisplayTaskbarResource.kt:213)
+12-23 22:33:40.610 D/TaskbarOverlayController( 1429): onDestroy: Was window already present? false
+12-23 22:33:40.653 I/OSEManager( 1429): reloadOse oldOseInfo= OSEInfo(pkg=com.android.quicksearchbox, overlayTarget=null, installPending=false, isOseConfigured=false, supportsSearchIntent=false)
+12-23 22:33:40.653 I/OSEManager( 1429): newOseInfo= OSEInfo(pkg=com.android.quicksearchbox, overlayTarget=null, installPending=false, isOseConfigured=false, supportsSearchIntent=false)
+12-23 22:33:41.300 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user current --category com.android.internal.emulation.pixel_7'
+12-23 22:33:41.464 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user 0 --category com.android.internal.emulation.pixel_7'
+12-23 22:33:41.476 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user current --category com.android.internal.emulation.pixel_7'
+12-23 22:33:41.488 I/idmap2d ( 2044): Starting
+12-23 22:33:41.493 W/libbinder.BackendUnifiedServiceManager( 2044): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: idmap
+12-23 22:33:41.519 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user 0 --category com.android.internal.emulation.pixel_7'
+12-23 22:33:41.563 I/commit_sys_config_file(  634): [overlays,53]
+12-23 22:33:41.576 I/ActivityThread( 2008): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.577 I/ActivityThread( 1986): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.578 I/ActivityThread( 1987): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.578 I/ActivityThread( 1732): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.579 I/ActivityThread( 1942): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.581 I/ActivityThread( 1797): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.581 I/ActivityThread( 1874): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.582 I/ActivityThread( 1832): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.584 I/ActivityThread( 1780): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.585 I/ActivityThread( 1535): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.587 I/ActivityThread( 1207): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.588 I/ActivityThread( 1665): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.589 I/ActivityThread( 1094): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.591 I/ActivityThread( 1971): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.591 I/ActivityThread( 1902): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.592 I/ActivityThread( 1337): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.592 I/ActivityThread( 1930): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.592 I/ActivityThread( 1491): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.593 I/ActivityThread( 1957): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.593 I/ActivityThread( 1388): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.593 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user current --category com.android.internal.emulation.pixel_7'
+12-23 22:33:41.600 I/ActivityThread( 1370): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.600 I/configuration_changed(  634): -2147483648
+12-23 22:33:41.600 I/ActivityThread( 1088): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.601 I/ActivityThread( 1534): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.601 I/ActivityThread( 1752): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.628 I/ActivityThread( 1590): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.649 I/ActivityThread( 1156): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.652 I/ActivityThread( 1012): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.654 I/ActivityThread( 1632): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.655 I/ActivityThread( 1072): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:41.841 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user 0 --category com.android.internal.emulation.pixel_7'
+12-23 22:33:41.851 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user current --category com.android.systemui.emulation.pixel_7'
+12-23 22:33:41.992 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user 0 --category com.android.systemui.emulation.pixel_7'
+12-23 22:33:42.009 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user current --category com.android.systemui.emulation.pixel_7'
+12-23 22:33:42.013 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user 0 --category com.android.systemui.emulation.pixel_7'
+12-23 22:33:42.024 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user current --category com.android.systemui.emulation.pixel_7'
+12-23 22:33:42.035 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay enable-exclusive --user 0 --category com.android.systemui.emulation.pixel_7'
+12-23 22:33:42.183 V/AppCompatResourceOverlayPolicy(  634): doResourceOverlayChangesAffectActivity: result: true componentName: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} overlayPathsAdded: {} overlayPathsRemoved: {/data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro, /data/resource-cache/com.android.systemui-n
+12-23 22:33:42.191 I/ActivityThread( 1073): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:42.194 W/Looper  (  634): Slow dispatch took 628ms android.fg app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.server.om.OverlayManagerService$$ExternalSyntheticLambda1@8e725be m=0
+12-23 22:33:42.275 I/ActivityThread( 1577): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:42.323 W/system_server(  634): Long monitor contention with owner binder:634_3 (708) at boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int)(OverlayManagerService.java:784) waiters=3 in boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int) for 250ms
+12-23 22:33:42.323 I/dvm_lock_sample(  634): [system_server,0,binder:634_12,250,OverlayManagerService.java,779,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),-,784,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),50]
+12-23 22:33:42.660 D/SystemServerTimingAsync(  634): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.om.OverlayManagerService
+12-23 22:33:42.660 V/SystemServerTimingAsync(  634): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:33:42.661 D/SystemServerTimingAsync(  634): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.UiModeManagerService
+12-23 22:33:42.661 V/SystemServerTimingAsync(  634): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:33:43.095 I/ActivityThread( 2025): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:43.351 D/TaskbarOverlayController( 1429): onDestroy: 	at com.android.launcher3.taskbar.PerDisplayTaskbarResource.removeExistingTaskbar(PerDisplayTaskbarResource.kt:193)
+12-23 22:33:43.351 D/TaskbarOverlayController( 1429): 	at com.android.launcher3.taskbar.PerDisplayTaskbarResource.removeTaskbarRootViewFromWindow(PerDisplayTaskbarResource.kt:221)
+12-23 22:33:43.351 D/TaskbarOverlayController( 1429): 	at com.android.launcher3.taskbar.PerDisplayTaskbarResource.cleanup(PerDisplayTaskbarResource.kt:229)
+12-23 22:33:43.351 D/TaskbarOverlayController( 1429): onDestroy: Was window already present? false
+12-23 22:33:43.716 I/ActivityThread(  934): assets removed: [/data/resource-cache/com.android.systemui-neutral-zdTr.frro, /data/resource-cache/com.android.systemui-accent-xhzM.frro, /data/resource-cache/com.android.systemui-dynamic-gzp8.frro]
+12-23 22:33:43.908 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:33:43.971 D/OverlayChangeHandler( 1429): Overlay changed, destroyed=false
+12-23 22:33:44.168 D/NavigationModeController(  934): onOverlayChanged
+12-23 22:33:44.169 D/NavigationModeController(  934):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:44.169 D/NavigationModeController(  934):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:33:44.169 D/NavigationModeController(  934):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:33:44.169 D/NavigationModeController(  934):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:33:44.169 D/NavigationModeController(  934):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:44.169 D/NavigationModeController(  934):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:33:44.334 D/WifiClientModeImpl[11717:wlan0](  634): Queuing broadcast=ACTION_LINK_CONFIGURATION_CHANGED
+12-23 22:33:44.334 D/WifiClientModeImpl[11717:wlan0](  634): Sending broadcast=ACTION_LINK_CONFIGURATION_CHANGED
+12-23 22:33:44.340 D/NavigationModeController(  934): ACTION_OVERLAY_CHANGED
+12-23 22:33:44.340 D/NavigationModeController(  934):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:44.340 D/NavigationModeController(  934):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:33:44.340 D/NavigationModeController(  934):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:33:44.340 D/NavigationModeController(  934):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:33:44.340 D/NavigationModeController(  934):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:33:44.340 D/NavigationModeController(  934):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:33:45.358 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:33:45.607 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:33:45.958 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:33:46.390 I/SceneTransitionLayoutState(  934): snapTo(scene=SceneKey(debugName=QuickQuickSettingsScene), overlays=[])
+12-23 22:33:50.109 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:33:50.126 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:33:50.146 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:33:50.174 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:33:52.341 W/OverlayManager(  634): service 'idmap' died
+12-23 22:33:54.234 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:33:54.253 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:33:54.276 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:33:54.306 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:33:58.367 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:33:58.392 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:33:58.413 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:33:58.442 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:34:02.507 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:34:02.526 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:34:02.552 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:34:02.585 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:34:06.660 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:34:06.678 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:34:06.699 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:34:06.729 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:34:10.790 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:34:10.818 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:34:10.843 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:34:10.874 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:34:14.937 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:34:14.959 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:34:14.984 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:34:15.018 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:34:19.083 I/adbd    (  609): adbd service requested 'shell,v2,raw:dumpsys activity service com.android.systemui/.SystemUIService ThemeOverlayController'
+12-23 22:34:19.109 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay lookup android android:color/system_accent1_500; cmd overlay lookup --user 0 android android:color/system_accent1_500'
+12-23 22:34:19.136 I/adbd    (  609): adbd service requested 'shell,v2,raw:cmd overlay list --user 0 | grep 'com.android.systemui:''
+12-23 22:34:19.171 I/adbd    (  609): adbd service requested 'shell,v2,raw:settings get secure theme_customization_overlay_packages'
+12-23 22:34:27.560 I/adbd    (  609): adbd service requested 'shell,v2,raw:logcat -d -v time -b main,system,events | grep -iE 'overlay|idmap|wallpaper|config_changed|configuration_changed|boot_progress|uimode|user_unlock|unlockUser|fabricat|frro|ThemeOv|Monet' | cut -c 1-420'

@@ -1,0 +1,12 @@
+Before: another wallpaper, the light theme
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Scegli “Home e blocco schermo”: Android prende i colori del telefono dallo sfondo. | Imposta
+  colours from a wallpaper since the card was first read: nothing
+  System UI: mSystemColors={0=[WallpaperColors: ff343e65 ff100f19 ffadc1e4 ff2f5269 ff524637 ff231e24 ff3c332e ffa8a298 ffc7c5c3 ff000000 h: 6]}; mMainWallpaperColor=ff485a8c; mAcceptColorEvents=true; mThemeStyle=1
+  Android's setting: null
+  system_accent1_500 and system_neutral2_500: @17171413 -> #ff6676a5 @17171558 -> #ff757680
+THROWAWAY: the wallpaper is set, and this check ends here
+  the card: not on the screen
+  colours from a wallpaper since the card was first read: nothing
+  System UI: mSystemColors={0=[WallpaperColors: ff1f7ae0 fffe9171 ff66aee9 h: 1]}; mMainWallpaperColor=ff1f7ae0; mAcceptColorEvents=false; mThemeStyle=1
+  Android's setting: {"android.theme.customization.color_both":"1","android.theme.customization.color_source":"home_wallpaper","_applied_timestamp":1798065157419}
+  system_accent1_500 and system_neutral2_500: @17171413 -> #ff5e78a4 @17171558 -> #ff747780
