@@ -1,7 +1,9 @@
 name: Preview
 
 # Runs the app in an Android emulator, takes a picture of every screen in every theme, and pushes them
-# with the APK to the ci/preview branch, replaced on every run: they can be looked at with git alone.
+# with the APK to a branch of results, replaced on every run: they can be looked at with git alone.
+# Each branch has its own, ci/preview-<branch>, with a hyphen for every character of its name that is not a
+# letter, a digit, a dot or a hyphen: main has ci/preview-main, design/glass has ci/preview-design-glass.
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
 # are in checks.txt on that branch, and one that failed ends the run red.
 on:
@@ -24,8 +26,9 @@ on:
 permissions:
   contents: write
 
+# A new run stops the one in progress on the same branch, and no other.
 concurrency:
-  group: preview
+  group: preview-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -82,7 +85,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }}
 
-      - name: Publish to ci/preview
+      - name: Publish to ci/preview-<branch>
         if: always()
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -97,8 +100,11 @@ jobs:
           fi
           cp build.log previews/ || true
           cd previews
-          git init -q -b ci/preview
+          # Not ci/preview/<branch>: git has no room for it next to the old ci/preview, which nothing writes any more.
+          branch="ci/preview-${GITHUB_REF_NAME//[^A-Za-z0-9.-]/-}"
+          git init -q -b "$branch"
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Preview of ${GITHUB_SHA::7} ($GITHUB_REF_NAME)"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/preview
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          echo "Published to $branch"
