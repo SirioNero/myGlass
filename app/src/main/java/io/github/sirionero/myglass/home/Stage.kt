@@ -25,7 +25,8 @@ import io.github.sirionero.myglass.ui.Motion
  * where things are placed and drawn: while it moves nothing is composed, neither the Home nor its tiles.
  *
  * [cover] is how far both are behind a page that has come over them, from 0 to 1; with [covered] a screen reader finds
- * neither. A touch that [skip] says is for something else moves nothing.
+ * neither. A touch that [skip] says is for something else moves nothing, and while [busy] a finger is asked for here
+ * only after what it is on: it may be holding a tile.
  */
 @Composable
 fun Stage(
@@ -33,23 +34,23 @@ fun Stage(
     cover: () -> Float,
     covered: () -> Boolean,
     skip: PointerInputScope.(PointerInputChange) -> Boolean,
+    busy: () -> Boolean,
     list: @Composable BoxScope.() -> Unit,
     home: @Composable BoxScope.() -> Unit,
 ) {
     val leave by rememberUpdatedState(skip)
+    val held by rememberUpdatedState(busy)
     // The gesture is on a box that never moves and never changes: it measures the finger and not what follows it, and a
     // modifier that changes under a finger would cancel it.
     Box(
         Modifier.fillMaxSize().pointerInput(sheet) {
             verticalDrags(
                 skip = { leave(it) },
+                // The apps in the list scroll by themselves, and tell the sheet what they don't need.
+                first = { !sheet.wanted && !held() },
                 onDragStart = { sheet.take() },
                 onDragEnd = { sheet.letGo(it) },
-                onDragCancel = { sheet.letGo(0f) },
-            ) { change, by ->
-                change.consume()
-                sheet.drag(by)
-            }
+            ) { sheet.drag(it) }
         },
     ) {
         Quiet({ covered() || sheet.wanted }) {

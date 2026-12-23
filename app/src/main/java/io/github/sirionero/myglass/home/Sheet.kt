@@ -15,7 +15,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.exp
 
 /** Where the list of the apps comes from: below, behind a finger that goes up, or above, as the search, with one that goes down. */
@@ -40,11 +39,14 @@ fun dragged(now: Pulled, by: Float, up: Float, down: Float, only: From? = null):
 }
 
 /**
- * Whether a list let go at [speed] pixels a second, downwards if more than zero, ends open. Faster than [flick] the
- * finger has decided, wherever the list is; if not, the nearer end.
+ * Whether a list let go at [speed] pixels a second, downwards if more than zero, ends open: the nearer end to where the
+ * finger would have taken it, had it gone on for a moment. Faster than [flick] that moment is worth half of the way: the
+ * finger has decided, wherever the list is. Left by a finger that stands still, the list is where it is.
  */
-fun opens(at: Pulled, speed: Float, flick: Float): Boolean =
-    if (abs(speed) > flick) (speed < 0f) == (at.from == From.Below) else at.open > 0.5f
+fun opens(at: Pulled, speed: Float, flick: Float): Boolean {
+    val towards = if (at.from == From.Below) -speed else speed
+    return at.open.coerceAtMost(1f) + towards / flick / 2 > 0.5f
+}
 
 /**
  * What is seen of a spring that arrives with a rush: a little past its place it goes on as it is, and never farther

@@ -81,11 +81,22 @@ class SheetTest {
     }
 
     @Test
-    fun `a slow one leaves it to where it is`() {
-        for (from in From.entries) for (speed in listOf(-1900f, 0f, 1900f)) {
-            assertTrue(opens(Pulled(0.51f, from), speed, flick))
-            assertFalse(opens(Pulled(0.5f, from), speed, flick))
+    fun `one that stands still leaves it to where it is`() {
+        for (from in From.entries) {
+            assertTrue(opens(Pulled(0.51f, from), 0f, flick))
+            assertFalse(opens(Pulled(0.5f, from), 0f, flick))
         }
+    }
+
+    @Test
+    fun `in between, where it was going counts as much as where it is`() {
+        // A light flick on a list that has just come out, which is how most people open it.
+        assertTrue(opens(Pulled(0.3f, From.Below), -0.6f * flick, flick))
+        assertFalse(opens(Pulled(0.3f, From.Below), -0.2f * flick, flick))
+        assertFalse("not all the way, and on its way back", opens(Pulled(0.6f, From.Below), 0.4f * flick, flick))
+        assertTrue("open, a small shake doesn't close it", opens(Pulled(0.9f, From.Below), 0.4f * flick, flick))
+        assertTrue(opens(Pulled(0.3f, From.Above), 0.6f * flick, flick))
+        assertFalse(opens(Pulled(0.6f, From.Above), -0.4f * flick, flick))
     }
 
     @Test

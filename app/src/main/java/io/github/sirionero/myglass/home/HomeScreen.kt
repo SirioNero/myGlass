@@ -245,6 +245,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             down.uptimeMillis == state.guestScroll || state.editing || state.carried != null ||
                 down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
         },
+        busy = { state.menu != null || state.editing || state.carried != null },
         list = { if (ready) Library(apps, sheet, plan.icon, hands) },
     ) {
         Pages(home, settings.names, byKey, plan, pager, state, hands, live)

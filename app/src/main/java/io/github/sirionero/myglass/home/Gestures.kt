@@ -2,20 +2,19 @@ package io.github.sirionero.myglass.home
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import io.github.sirionero.myglass.ui.Push
+import kotlin.math.abs
+import kotlin.math.sign
 
 /** What a finger can do to a tile. */
 interface TileTouch {
@@ -164,38 +163,124 @@ suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, letGo: () ->
 }
 
 /**
- * detectVerticalDragGestures, without the touches that [skip] says are not for the Home: those that came down on
- * something that scrolls up and down by itself, in the widget of another app. At the end it says how fast the finger
- * was, in pixels a second, more than zero if it was going down.
+ * A finger that goes up or down on the Home: [onDragStart] once it has gone far enough to mean it, [onVerticalDrag] with
+ * each of its steps, the first of which is what it has gone past that, and [onDragEnd] with how fast it left, in pixels
+ * a second, or zero if Android has taken it away. More than zero is downwards.
+ *
+ * What is under the finger wants it too: a page that turns, a tile, a list. While [first] it is asked for here before
+ * it gets there, and once it goes more up or down than sideways nothing under here hears of it any more. Left to the
+ * page, a quick finger would often be lost: it is never quite straight, and a phone with something else to do tells of
+ * a whole stroke at once, far enough sideways to turn the page and ten times as far up. When it isn't [first], only a
+ * finger that nothing under here has taken is left for this.
+ *
+ * The touches that [skip] says are for something else are let by, such as those that came down on something that scrolls
+ * up and down by itself, in the widget of another app.
  */
 suspend fun PointerInputScope.verticalDrags(
     skip: (PointerInputChange) -> Boolean,
-    onDragStart: (Offset) -> Unit,
+    first: () -> Boolean,
+    onDragStart: () -> Unit,
     onDragEnd: (speed: Float) -> Unit,
-    onDragCancel: () -> Unit,
-    onVerticalDrag: (change: PointerInputChange, dragAmount: Float) -> Unit,
+    onVerticalDrag: (by: Float) -> Unit,
+) = awaitEachGesture { verticalDrag(skip, first, onDragStart, onDragEnd, onVerticalDrag) }
+
+/** One of the [verticalDrags]. */
+suspend fun AwaitPointerEventScope.verticalDrag(
+    skip: (PointerInputChange) -> Boolean,
+    first: () -> Boolean,
+    onDragStart: () -> Unit,
+    onDragEnd: (speed: Float) -> Unit,
+    onVerticalDrag: (by: Float) -> Unit,
 ) {
-    val speed = VelocityTracker()
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        if (skip(down)) return@awaitEachGesture
-        speed.resetTracking()
-        speed.addPointerInputChange(down)
-        var over = 0f
-        val drag = awaitVerticalTouchSlopOrCancellation(down.id) { change, past ->
-            change.consume()
-            over = past
+    val down = awaitFirstDown(requireUnconsumed = false)
+    if (skip(down)) return
+    val slop = viewConfiguration.touchSlop
+    val pace = Pace(down)
+    var finger = down.id
+    var way = Offset.Zero
+    var taken = false
+    while (true) {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        val change = event.changes.firstOrNull { it.id == finger }
+        if (change == null || change.isConsumed) {
+            if (taken) onDragEnd(0f)
+            return
         }
-        if (drag != null) {
-            speed.addPointerInputChange(drag)
-            onDragStart(drag.position)
-            onVerticalDrag(drag, over)
-            val ended = verticalDrag(drag.id) {
-                speed.addPointerInputChange(it)
-                onVerticalDrag(it, it.positionChange().y)
-                it.consume()
+        val step = change.positionChangeIgnoreConsumed()
+        way += step
+        if (taken) {
+            if (step.y != 0f) onVerticalDrag(step.y)
+        } else {
+            val ours = abs(way.y) >= slop && abs(way.y) >= abs(way.x)
+            if (!ours || !first()) {
+                // The same step once they have had it, those under here. A page that is still turning has the finger from
+                // the first moment, before it goes anywhere: that doesn't say yet what it is for.
+                awaitPointerEvent(PointerEventPass.Main)
+                if (change.isConsumed && !(first() && maxOf(abs(way.x), abs(way.y)) < slop)) return
             }
-            if (ended) onDragEnd(speed.calculateVelocity().y) else onDragCancel()
+            if (ours) {
+                taken = true
+                onDragStart()
+                onVerticalDrag(way.y - sign(way.y) * slop)
+            }
         }
+        // All the fingers: another one that taps or turns the page in the meantime would do it behind the list.
+        if (taken) event.changes.forEach { it.consume() }
+        if (change.changedToUpIgnoreConsumed()) {
+            val other = event.changes.firstOrNull { it.pressed }
+            if (other == null) {
+                if (taken) onDragEnd(pace.leaving(change, way.y))
+                return
+            }
+            finger = other.id
+            pace.again()
+        } else {
+            pace.add(change)
+        }
+    }
+}
+
+/**
+ * How fast a finger is when it leaves, up and down: what a list that scrolls would say of it, too. That measure wants
+ * three places where the finger has been to say anything, and a stroke as short as a flick, or told late, can have two.
+ */
+private class Pace(private val down: PointerInputChange) {
+    private val tracker = VelocityTracker()
+    private var places = 0
+    private var last = 0L
+
+    init {
+        add(down)
+    }
+
+    /** Another finger goes on in the place of the first. */
+    fun again() {
+        tracker.resetTracking()
+        places = 0
+    }
+
+    fun add(change: PointerInputChange) {
+        // Where it was between a frame and the next one, which is all there is of a stroke told at once.
+        for (before in change.historical) place(before.uptimeMillis, before.position)
+        place(change.uptimeMillis, change.position)
+    }
+
+    private fun place(time: Long, at: Offset) {
+        tracker.addPosition(time, at)
+        places++
+        last = time
+    }
+
+    /** [way] is all that it has done, up or down. */
+    fun leaving(up: PointerInputChange, way: Float): Float = when {
+        places < 3 -> way * 1000 / (up.uptimeMillis - down.uptimeMillis).coerceAtLeast(1)
+        // It had stopped before it left.
+        up.uptimeMillis - last > STOPPED -> 0f
+        else -> tracker.calculateVelocity().y
+    }
+
+    private companion object {
+        /** In milliseconds, the same as in Compose. */
+        const val STOPPED = 40
     }
 }
