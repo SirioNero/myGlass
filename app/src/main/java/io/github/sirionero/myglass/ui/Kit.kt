@@ -45,6 +45,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -184,6 +186,9 @@ fun Line(title: String, detail: String? = null, modifier: Modifier = Modifier, t
     trailing()
 }
 
+/** Around a white knob, which on the white panels of a light theme is only its shadow. */
+private fun DrawScope.outline(theme: Theme, radius: Float, at: Offset) = drawCircle(theme.ink.copy(alpha = 0.26f), radius, at, style = Stroke(1.dp.toPx()))
+
 @Composable
 fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) -> Unit) {
     val theme = LocalTheme.current
@@ -202,6 +207,7 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
                 val x = size.height / 2 + (size.width - size.height) * at
                 drawCircle(Color.Black.copy(alpha = 0.14f), r + 0.6.dp.toPx(), Offset(x, size.height / 2 + 1.dp.toPx()))
                 drawCircle(Color.White, r, Offset(x, size.height / 2))
+                outline(theme, r, Offset(x, size.height / 2))
             },
         )
     }
@@ -255,6 +261,7 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
                     drawRoundRect(theme.accent, Offset(minOf(start, x), y - thick / 2), Size(kotlin.math.abs(x - start), thick), round)
                     drawCircle(Color.Black.copy(alpha = 0.18f), knob * 0.88f, Offset(x, y + 1.5.dp.toPx()))
                     drawCircle(Color.White, knob * 0.84f, Offset(x, y))
+                    outline(theme, knob * 0.84f, Offset(x, y))
                 },
         )
     }
@@ -337,8 +344,8 @@ fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit) {
                     .size(40.dp)
                     .drawBehind {
                         drawCircle(colour, size.minDimension * 0.36f)
-                        drawCircle(theme.ink.copy(alpha = 0.25f), size.minDimension * 0.36f, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
-                        if (name == chosen) drawCircle(theme.ink, size.minDimension * 0.47f, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                        drawCircle(theme.ink.copy(alpha = 0.25f), size.minDimension * 0.36f, style = Stroke(1.dp.toPx()))
+                        if (name == chosen) drawCircle(theme.ink, size.minDimension * 0.47f, style = Stroke(2.dp.toPx()))
                     },
             )
         }
