@@ -6,9 +6,18 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// The signing key is never in the repository: the CI writes keystore.properties from its secrets.
+// The signing key is never in the repository. This file is for whoever builds at home with a key of their own: the
+// Release workflow signs after the build, so that Gradle never sees the key of myGlass.
 val key = Properties().apply {
     rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+/** 1.2.3 is 10203, so that the number Android compares grows with the version. As in .github/release.sh. */
+fun versionCodeOf(name: String): Int {
+    val parts = Regex("""(0|[1-9]\d{0,4})\.(0|[1-9]\d?)\.(0|[1-9]\d?)""").matchEntire(name)?.destructured
+        ?: throw GradleException("versionName is \"$name\": it must be X.Y.Z, with Y and Z from 0 to 99, such as 1.4.12")
+    val (major, minor, patch) = parts
+    return major.toInt() * 10000 + minor.toInt() * 100 + patch.toInt()
 }
 
 android {
@@ -20,8 +29,9 @@ android {
         // Android 13: the first one that lets an app draw with its own shaders.
         minSdk = 33
         targetSdk = 37
-        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        // The version is written only here. A Release has it as its tag, with a "v" before it.
         versionName = "0.1.0"
+        versionCode = versionCodeOf(versionName!!)
         manifestPlaceholders["appLabel"] = "myGlass"
     }
 
