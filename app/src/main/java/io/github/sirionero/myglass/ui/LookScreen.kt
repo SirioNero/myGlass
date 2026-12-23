@@ -254,10 +254,12 @@ fun WholePhoneCard(phoneDark: Boolean, follows: Boolean, follow: () -> Unit) = C
         GlassWallpaper.choosing(true)
         onStopOrDispose { GlassWallpaper.choosing(false) }
     }
-    val isHome = remember(looked) { Phone.isHome(context) }
-    val place = remember(looked) { Phone.wallpaperPlace(context) }
-    val style = remember(looked) { Phone.style(context) }
-    val palette = remember(looked) { Phone.palette(context) }
+    // Read again each time myGlass comes back to the screen, and when Android changes something under it, its colours too.
+    val changed = LocalConfiguration.current
+    val isHome = remember(looked, changed) { Phone.isHome(context) }
+    val place = remember(looked, changed) { Phone.wallpaperPlace(context) }
+    val style = remember(looked, changed) { Phone.style(context) }
+    val palette = remember(looked, changed) { Phone.palette(context) }
     val given by GlassWallpaper.colours.collectAsState()
     val reached = reach(place, given?.colours.orEmpty(), style, palette?.first, palette?.second)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { looked++ }
