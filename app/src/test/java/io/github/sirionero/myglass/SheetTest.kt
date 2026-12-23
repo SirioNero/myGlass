@@ -1,0 +1,342 @@
+package io.github.sirionero.myglass
+
+import androidx.compose.runtime.BroadcastFrameClock
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.unit.Velocity
+import io.github.sirionero.myglass.home.From
+import io.github.sirionero.myglass.home.Pulled
+import io.github.sirionero.myglass.home.Sheet
+import io.github.sirionero.myglass.home.dragged
+import io.github.sirionero.myglass.home.eased
+import io.github.sirionero.myglass.home.opens
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+/** The list of the apps goes with the finger, and when it is let go it ends where the finger meant. */
+class SheetTest {
+    // The ways and the speed that decides, in the pixels of a screen with two of them to a dp.
+    private val up = 640f
+    private val down = 400f
+    private val flick = 2000f
+    private val shut = Pulled(0f, From.Below)
+
+    private fun drag(from: Pulled, vararg steps: Float, only: From? = null) = steps.fold(from) { at, by -> dragged(at, by, up, down, only) }
+
+    @Test
+    fun `the list goes as far as the finger, from its first pixel`() {
+        assertEquals(1f, drag(shut, -1f).open * up, 1e-3f)
+        assertEquals(37f, drag(shut, -10f, -20f, -7f).open * up, 1e-3f)
+        assertEquals("and back with it", 12f, drag(shut, -37f, 25f).open * up, 1e-3f)
+        assertEquals(From.Below, drag(shut, -37f).from)
+    }
+
+    @Test
+    fun `the other way it is the search that comes`() {
+        val search = drag(shut, 30f)
+        assertEquals(From.Above, search.from)
+        assertEquals(30f, search.open * down, 1e-3f)
+        assertEquals(10f, drag(search, -20f).open * down, 1e-3f)
+    }
+
+    @Test
+    fun `a finger that changes its mind goes through the closed Home`() {
+        val other = drag(shut, 30f, -50f)
+        assertEquals(From.Below, other.from)
+        assertEquals("what is left of the step brings the other one", 20f, other.open * up, 1e-3f)
+        assertEquals(0f, drag(shut, 30f, -30f).open, 1e-6f)
+    }
+
+    @Test
+    fun `a list that was open goes no farther than the closed Home`() {
+        val open = Pulled(1f, From.Below)
+        assertEquals(Pulled(0f, From.Below), drag(open, 700f, only = From.Below))
+        assertEquals("and comes back at once", 10f, drag(open, 700f, -10f, only = From.Below).open * up, 1e-3f)
+        assertEquals(Pulled(0f, From.Above), drag(Pulled(0.5f, From.Above), -900f, only = From.Above))
+    }
+
+    @Test
+    fun `past the end the finger goes on alone, and the list comes back with it at once`() {
+        assertEquals(1f, drag(shut, -900f).open, 0f)
+        assertEquals(1f - 10f / up, drag(shut, -900f, 10f).open, 1e-5f)
+        // Caught where its spring had carried it, a little farther.
+        val far = Pulled(1.02f, From.Below)
+        assertEquals("it doesn't jump", 1.02f, drag(far, 0f).open, 1e-5f)
+        assertEquals("nor goes farther", 1.02f, drag(far, -10f).open, 1e-5f)
+        assertEquals(1.02f - 10f / up, drag(far, 10f).open, 1e-5f)
+    }
+
+    @Test
+    fun `a quick finger decides, wherever the list is`() {
+        assertTrue(opens(Pulled(0.05f, From.Below), -2100f, flick))
+        assertFalse(opens(Pulled(0.95f, From.Below), 2100f, flick))
+        assertTrue("the search opens downwards", opens(Pulled(0.05f, From.Above), 2100f, flick))
+        assertFalse(opens(Pulled(0.95f, From.Above), -2100f, flick))
+    }
+
+    @Test
+    fun `a slow one leaves it to where it is`() {
+        for (from in From.entries) for (speed in listOf(-1900f, 0f, 1900f)) {
+            assertTrue(opens(Pulled(0.51f, from), speed, flick))
+            assertFalse(opens(Pulled(0.5f, from), speed, flick))
+        }
+    }
+
+    @Test
+    fun `a spring that arrives with a rush shows only a little of it`() {
+        for (value in listOf(0f, 0.3f, 1f)) assertEquals(value, eased(value), 0f)
+        assertEquals("never under the closed Home", 0f, eased(-0.4f), 0f)
+        assertEquals("a little past the end, as it is", 1.001f, eased(1.001f), 1e-4f)
+        var last = 1f
+        for (i in 1..200) {
+            val now = eased(1f + i / 100f)
+            assertTrue("always farther", now >= last)
+            assertTrue("never too far: $now", now <= 1.03f)
+            last = now
+        }
+    }
+
+    /** A sheet with frames that come when they are told to, 8 milliseconds apart. */
+    private inner class Bench {
+        private val frames = BroadcastFrameClock()
+        private val scope = CoroutineScope(Dispatchers.Unconfined + frames)
+        private var time = 1_000_000_000L
+        var ticks = 0
+        val sheet = Sheet(scope, up, down, flick, { time }) { ticks++ }
+
+        fun frame() {
+            time += 8_000_000L
+            frames.sendFrame(time)
+        }
+
+        /** Until nothing asks for a frame any more; how many there were. */
+        fun settle(each: () -> Unit = {}): Int {
+            var count = 0
+            while (frames.hasAwaiters) {
+                frame()
+                each()
+                assertTrue("it never stops", ++count < 1000)
+            }
+            return count
+        }
+
+        fun fling(speed: Float): Velocity {
+            var taken = Velocity.Zero
+            scope.launch { taken = sheet.scroll.onPreFling(Velocity(0f, speed)) }
+            return taken
+        }
+
+        fun scroll(by: Float) = sheet.scroll.onPreScroll(Offset(0f, by), NestedScrollSource.UserInput).y
+
+        fun left(by: Float) = sheet.scroll.onPostScroll(Offset.Zero, Offset(0f, by), NestedScrollSource.UserInput).y
+    }
+
+    private fun open() = Bench().also {
+        it.sheet.open(false)
+        it.settle()
+    }
+
+    @Test
+    fun `let go past the middle it opens, and stays`() = with(Bench()) {
+        sheet.take()
+        sheet.drag(-0.6f * up)
+        assertTrue(sheet.held && sheet.out)
+        assertFalse("not while the finger has it", sheet.wanted)
+        sheet.letGo(0f)
+        assertTrue(sheet.wanted && !sheet.held)
+        val count = settle()
+        assertEquals(1f, sheet.open, 0f)
+        assertTrue("in half a second at most: $count frames", count in 10..62)
+        assertFalse("the keyboard is for the search", sheet.typing)
+    }
+
+    @Test
+    fun `let go before the middle it closes, and nothing is left of it`() = with(Bench()) {
+        sheet.take()
+        sheet.drag(-0.4f * up)
+        sheet.letGo(0f)
+        assertFalse(sheet.wanted)
+        settle { assertTrue(sheet.open >= 0f) }
+        assertEquals(0f, sheet.open, 0f)
+        assertFalse(sheet.out)
+    }
+
+    @Test
+    fun `the spring sets off at the speed of the finger`() = with(Bench()) {
+        sheet.take()
+        sheet.drag(-100f)
+        val before = sheet.open
+        // Three pixels a millisecond: 24 in a frame.
+        sheet.letGo(-3000f)
+        assertEquals("where the finger left it", before, sheet.open, 1e-5f)
+        frame()
+        assertEquals("the spring adds little of its own", 24f, (sheet.open - before) * up, 4f)
+        settle()
+        assertEquals(1f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `however fast the finger, it hardly goes past its place`() = with(Bench()) {
+        sheet.take()
+        sheet.drag(-0.5f * up)
+        sheet.letGo(-20_000f)
+        settle { assertTrue("${sheet.open}", sheet.open <= 1.03f) }
+        assertEquals(1f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `pulled down it is the search, with the keyboard once it is let go`() = with(Bench()) {
+        sheet.take()
+        sheet.drag(0.7f * down)
+        assertEquals(From.Above, sheet.from)
+        assertFalse(sheet.typing)
+        sheet.letGo(0f)
+        assertTrue(sheet.typing)
+        settle()
+        assertEquals("open, it leaves downwards as always", From.Below, sheet.from)
+        assertTrue("and still waits for a text", sheet.typing)
+        sheet.close()
+        assertFalse(sheet.typing)
+        settle()
+        assertEquals(0f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `it is caught in the middle of its spring, where it is`() = with(Bench()) {
+        sheet.open(false)
+        repeat(8) { frame() }
+        val there = sheet.open
+        assertTrue("$there", there > 0.1f && there < 0.95f)
+        sheet.take()
+        assertEquals(there, sheet.open, 0f)
+        settle()
+        assertEquals("the spring is over", there, sheet.open, 0f)
+        sheet.drag(0.05f * up)
+        assertEquals(there - 0.05f, sheet.open, 1e-5f)
+        sheet.letGo(3000f)
+        settle()
+        assertEquals(0f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `sent back while it moves, it turns without a jolt`() = with(Bench()) {
+        sheet.open(false)
+        repeat(6) { frame() }
+        val a = sheet.open
+        frame()
+        val b = sheet.open
+        sheet.close()
+        frame()
+        val c = sheet.open
+        assertTrue("still on its way for a moment: $a $b $c", c > b)
+        assertTrue("a little slower", c - b < b - a)
+        settle()
+        assertEquals(0f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `the finger feels it when it has changed what will happen, and only then`() = with(Bench()) {
+        sheet.take()
+        repeat(4) { sheet.drag(-0.1f * up) }
+        assertEquals(0, ticks)
+        repeat(3) { sheet.drag(-0.1f * up) }
+        assertEquals("past the middle", 1, ticks)
+        repeat(4) { sheet.drag(0.1f * up) }
+        assertEquals("and back", 2, ticks)
+        sheet.letGo(0f)
+        settle()
+        assertEquals("as it already knew", 2, ticks)
+        sheet.take()
+        sheet.drag(-20f)
+        sheet.letGo(-5000f)
+        assertEquals("a quick one hears it as it leaves", 3, ticks)
+        settle()
+        sheet.close()
+        settle()
+        assertEquals("the Back key is not a finger on the list", 3, ticks)
+    }
+
+    @Test
+    fun `sent away from under a finger, that finger has nothing any more`() = with(Bench()) {
+        sheet.take()
+        sheet.drag(-0.8f * up)
+        sheet.close()
+        assertEquals(0f, sheet.drag(-0.1f * up), 0f)
+        sheet.letGo(-9000f)
+        assertFalse(sheet.wanted)
+        settle()
+        assertEquals(0f, sheet.open, 0f)
+        assertFalse(sheet.out)
+    }
+
+    @Test
+    fun `behind an app that opens it is closed at once`() = with(open()) {
+        sheet.shut()
+        assertEquals(0f, sheet.open, 0f)
+        assertFalse(sheet.wanted || sheet.out || sheet.typing || sheet.held)
+        assertEquals("with nothing left to move", 0, settle())
+    }
+
+    @Test
+    fun `the apps scroll as always while the list is in its place`() = with(open()) {
+        assertEquals(0f, scroll(-30f), 0f)
+        assertEquals(0f, scroll(30f), 0f)
+        assertEquals("what is left at the bottom is not for the list", 0f, left(-30f), 0f)
+        assertEquals(Velocity.Zero, fling(-4000f))
+        assertEquals(1f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `the apps at their top, the list goes down with the finger`() = with(open()) {
+        assertEquals("all of it", 50f, left(50f), 0f)
+        assertEquals(1f - 50f / up, sheet.open, 1e-5f)
+        assertEquals("then before the apps", 14f, scroll(14f), 0f)
+        assertEquals(1f - 64f / up, sheet.open, 1e-5f)
+        // Back up: first the list in its place, then the apps.
+        assertEquals(-40f, scroll(-40f), 0f)
+        assertEquals("only what was missing", -24f, scroll(-100f), 1e-2f)
+        assertEquals(1f, sheet.open, 1e-6f)
+        assertEquals(0f, scroll(-10f), 0f)
+        assertEquals("a fling is then for the apps", Velocity.Zero, fling(-4000f))
+        settle()
+        assertTrue(sheet.wanted && !sheet.held)
+        assertEquals(1f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `flung down from there it closes, and the apps don't move`() = with(open()) {
+        left(60f)
+        assertEquals(Velocity(0f, 5000f), fling(5000f))
+        assertFalse(sheet.wanted)
+        settle()
+        assertEquals(0f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `let go near its place it goes back there`() = with(open()) {
+        left(60f)
+        fling(0f)
+        assertTrue(sheet.wanted)
+        settle()
+        assertEquals(1f, sheet.open, 0f)
+        assertEquals(0, ticks)
+    }
+
+    @Test
+    fun `a search all but in its place is pulled away downwards, as the list is`() = with(Bench()) {
+        sheet.open(true)
+        repeat(60) { if (sheet.open < 0.98f) frame() }
+        assertTrue("${sheet.open}", sheet.open in 0.98f..0.9999f)
+        assertEquals(From.Above, sheet.from)
+        assertEquals("the apps can scroll already", 0f, scroll(-10f), 0f)
+        left(10f)
+        assertEquals(From.Below, sheet.from)
+        assertTrue(abs(sheet.open - (1f - 10f / up)) < 1e-5f)
+    }
+}

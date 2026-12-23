@@ -1,0 +1,234 @@
+package io.github.sirionero.myglass.home
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.unit.Velocity
+import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.springTo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.exp
+
+/** Where the list of the apps comes from: below, behind a finger that goes up, or above, as the search, with one that goes down. */
+enum class From { Below, Above }
+
+/** How open the list is, from 0 to 1, and where it comes from. */
+data class Pulled(val open: Float, val from: From)
+
+/**
+ * Where a finger that moves [by] pixels, downwards if more than zero, takes a list that is [now] there. The two ways
+ * are one line under the finger, with the closed Home in the middle: over it the list comes up from below, all there
+ * after [up] pixels, under it the search comes down from above, all there after [down]. So a finger that changes its
+ * mind goes from one to the other through the Home. With [only] it can't: the line ends at the closed Home.
+ */
+fun dragged(now: Pulled, by: Float, up: Float, down: Float, only: From? = null): Pulled {
+    val to = by + if (now.from == From.Below) -now.open * up else now.open * down
+    val from = only ?: if (to < 0f) From.Below else if (to > 0f) From.Above else now.from
+    val open = if (from == From.Below) -to / up else to / down
+    // At the end of the line the finger goes on alone. A list caught a little past its place, where its spring had
+    // carried it, doesn't jump back.
+    return Pulled(open.coerceIn(0f, maxOf(1f, now.open)), from)
+}
+
+/**
+ * Whether a list let go at [speed] pixels a second, downwards if more than zero, ends open. Faster than [flick] the
+ * finger has decided, wherever the list is; if not, the nearer end.
+ */
+fun opens(at: Pulled, speed: Float, flick: Float): Boolean =
+    if (abs(speed) > flick) (speed < 0f) == (at.from == From.Below) else at.open > 0.5f
+
+/**
+ * What is seen of a spring that arrives with a rush: a little past its place it goes on as it is, and never farther
+ * than [most], however fast the finger was.
+ */
+fun eased(value: Float, most: Float = 0.03f): Float = if (value <= 1f) maxOf(value, 0f) else 1f + most * (1f - exp((1f - value) / most))
+
+/**
+ * The list of the apps, as something a finger moves. All that moves is in [open], which is read only where things are
+ * placed and drawn: nothing is composed again while a finger or a spring moves it. What is read elsewhere, [out],
+ * [wanted] and [typing], changes once for each opening.
+ *
+ * [up] and [down] are the two ways in pixels, [flick] the speed in pixels a second. [tick] is felt by the finger when
+ * what it does has changed what will happen.
+ */
+@Stable
+class Sheet(
+    private val scope: CoroutineScope,
+    private val up: Float,
+    val down: Float,
+    private val flick: Float,
+    private val clock: () -> Long = System::nanoTime,
+    private val tick: () -> Unit = {},
+) {
+    /** From 0, closed, to 1; a little over it for a moment when it arrives with a rush. */
+    var open by mutableFloatStateOf(0f)
+        private set
+    var from by mutableStateOf(From.Below)
+        private set
+
+    /** Some of it is on the screen, even a little. */
+    var out by mutableStateOf(false)
+        private set
+
+    /** Open, or on its way to be: whose the touches are, and what a screen reader finds. */
+    var wanted by mutableStateOf(false)
+        private set
+
+    /** In the finger's hands. */
+    var held by mutableStateOf(false)
+        private set
+
+    /** Opened to search: the keyboard comes with it. */
+    var typing by mutableStateOf(false)
+        private set
+
+    private var moving: Job? = null
+    private var speed = 0f
+    private var only: From? = null
+    private var told = false
+
+    /**
+     * A finger takes hold of it, wherever it is, moving or not.
+     *
+     * On the closed Home the finger brings the list if it goes up and the search if it goes down. This is the one place
+     * that says what pulling the Home down does: with [From.Below] here in the place of null, that way of the finger
+     * brings nothing, and is free for something else, such as the notifications.
+     */
+    fun take() {
+        moving?.cancel()
+        speed = 0f
+        held = true
+        // The search all but in its place is in its place, and from there the list is pulled away as always, down.
+        if (from == From.Above && wanted && open > THERE) place(1f)
+        only = if (open <= 0f) null else from
+        told = wanted
+    }
+
+    /** The finger moves [by] pixels, and the list with it. Returns how many of them it took. */
+    fun drag(by: Float): Float {
+        // Sent away from under the finger, by the Home button: that finger has nothing any more.
+        if (!held) return 0f
+        val before = Pulled(open, from)
+        val to = dragged(before, by, up, down, only)
+        open = to.open
+        from = to.from
+        out = out || open > 0f
+        tell(open > 0.5f)
+        return along(to) - along(before)
+    }
+
+    /** The finger is gone, at [speed] pixels a second, downwards if more than zero. */
+    fun letGo(speed: Float) {
+        if (!held) return
+        val to = opens(Pulled(open, from), speed, flick)
+        tell(to)
+        if (to && from == From.Above) typing = true
+        go(to, if (from == From.Below) -speed / up else speed / down)
+    }
+
+    /** Opens it without a finger; to [search], as if it had been pulled down. */
+    fun open(search: Boolean) {
+        if (open <= 0f) from = if (search) From.Above else From.Below
+        if (search) typing = true
+        go(true, speed)
+    }
+
+    fun close() {
+        if (wanted || out) go(false, speed)
+    }
+
+    /** Closed at once, with nothing to see: what covers the screen now is not the Home. */
+    fun shut() {
+        moving?.cancel()
+        held = false
+        wanted = false
+        typing = false
+        place(0f)
+    }
+
+    /** Where the finger would be on its line: see [dragged]. */
+    private fun along(at: Pulled) = if (at.from == From.Below) -at.open * up else at.open * down
+
+    private fun tell(will: Boolean) {
+        if (will == told) return
+        told = will
+        tick()
+    }
+
+    /** At one of its two ends. Open, it is the same wherever it came from, and leaves the way it is pulled away: down. */
+    private fun place(end: Float) {
+        speed = 0f
+        open = end
+        from = From.Below
+        out = end > 0f
+    }
+
+    private fun go(to: Boolean, at: Float) {
+        moving?.cancel()
+        held = false
+        wanted = to
+        out = true
+        if (!to) typing = false
+        // At once, as far as the first wait for a frame: the list is never seen between the finger and the spring.
+        moving = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            springTo(open, if (to) 1f else 0f, Motion.Settle, at, clock()) {
+                open = eased(value)
+                speed = velocity
+                // Closed is closed: the spring doesn't swing back from there.
+                if (!to && value <= 0f) cancelAnimation()
+            }
+            place(if (to) 1f else 0f)
+        }
+    }
+
+    /**
+     * The same finger, when it is the apps in the list that it scrolls. With the list in its place they scroll as they
+     * always do; once they are at their top and the finger goes on down, the list is in its hands, and until the list is
+     * back in its place no app scrolls.
+     */
+    val scroll = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
+            if (!held) {
+                if (open > THERE) return Offset.Zero
+                take()
+            }
+            if (open >= 1f) return Offset.Zero
+            val taken = drag(available.y)
+            // Back in its place, what is left of the finger's step is for the apps.
+            return Offset(0f, if (open >= 1f) taken else available.y)
+        }
+
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+            if (!held) take()
+            drag(available.y)
+            return Offset(0f, available.y)
+        }
+
+        override suspend fun onPreFling(available: Velocity): Velocity {
+            if (!held) return Velocity.Zero
+            // It was held and is back in its place: the speed is for the apps.
+            if (open >= 1f) {
+                go(true, 0f)
+                return Velocity.Zero
+            }
+            letGo(available.y)
+            return available
+        }
+    }
+
+    private companion object {
+        /** So near its place that a finger on the apps wants the apps. */
+        const val THERE = 0.97f
+    }
+}

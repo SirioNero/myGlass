@@ -13,6 +13,8 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 
 /** What a finger can do to a tile. */
 interface TileTouch {
@@ -152,29 +154,37 @@ suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, letGo: () ->
 
 /**
  * detectVerticalDragGestures, without the touches that [skip] says are not for the Home: those that came down on
- * something that scrolls up and down by itself, in the widget of another app.
+ * something that scrolls up and down by itself, in the widget of another app. At the end it says how fast the finger
+ * was, in pixels a second, more than zero if it was going down.
  */
 suspend fun PointerInputScope.verticalDrags(
     skip: (PointerInputChange) -> Boolean,
     onDragStart: (Offset) -> Unit,
-    onDragEnd: () -> Unit,
+    onDragEnd: (speed: Float) -> Unit,
     onDragCancel: () -> Unit,
     onVerticalDrag: (change: PointerInputChange, dragAmount: Float) -> Unit,
-) = awaitEachGesture {
-    val down = awaitFirstDown(requireUnconsumed = false)
-    if (skip(down)) return@awaitEachGesture
-    var over = 0f
-    val drag = awaitVerticalTouchSlopOrCancellation(down.id) { change, past ->
-        change.consume()
-        over = past
-    }
-    if (drag != null) {
-        onDragStart(drag.position)
-        onVerticalDrag(drag, over)
-        val ended = verticalDrag(drag.id) {
-            onVerticalDrag(it, it.positionChange().y)
-            it.consume()
+) {
+    val speed = VelocityTracker()
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        if (skip(down)) return@awaitEachGesture
+        speed.resetTracking()
+        speed.addPointerInputChange(down)
+        var over = 0f
+        val drag = awaitVerticalTouchSlopOrCancellation(down.id) { change, past ->
+            change.consume()
+            over = past
         }
-        if (ended) onDragEnd() else onDragCancel()
+        if (drag != null) {
+            speed.addPointerInputChange(drag)
+            onDragStart(drag.position)
+            onVerticalDrag(drag, over)
+            val ended = verticalDrag(drag.id) {
+                speed.addPointerInputChange(it)
+                onVerticalDrag(it, it.positionChange().y)
+                it.consume()
+            }
+            if (ended) onDragEnd(speed.calculateVelocity().y) else onDragCancel()
+        }
     }
 }
