@@ -1299,20 +1299,34 @@ def health():
 def keep_log(name, more=""):
     """What Android wrote about myGlass since it started, and the lines with [more]. Chosen on the phone: all of it
     would take minutes to come here."""
-    # The last line is ours: sometimes logcat stops long before it, and then it is asked again.
+    # The last line is ours. The grep of the emulator crashes more often than not (crash-others.txt has how), and
+    # then what comes ends long before that line, or is nothing at all: it is asked again.
     end = f"{name} ends here, {time.monotonic():.0f}"
     wanted = rf"{re.escape(APP)}| [EF] AndroidRuntime| myGlass *:|RuntimeShader| am_anr *:|{end}{more}"
     adb("shell", f"log -t preview '{end}'")
+    log = ""
     for _ in range(4):
-        log = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{wanted}' | grep -v AppsFilter")
-        if end in log:
+        now = adb("shell", f"logcat -d -b main,system,events,crash | grep -E '{wanted}' | grep -v AppsFilter")
+        if end in now:
+            log = now
             break
+        log = max(log, now, key=len)
+    else:
+        # Four times without the end: then all of it comes here, however long it takes, and is chosen here.
+        try:
+            whole = subprocess.run(["adb", "exec-out", "logcat -d -b main,system,events,crash"], capture_output=True, timeout=300)
+            chosen = (line for line in whole.stdout.decode("utf-8", "replace").splitlines(True) if re.search(wanted, line) and "AppsFilter" not in line)
+            log = max(log, "".join(chosen), key=len)
+        except subprocess.TimeoutExpired:
+            print(f"{name}: the log did not come whole: it is the longest of four that end too soon", flush=True)
     (OUT / name).write_text(log)
 
 
 def keep_logs():
     (OUT / "crash.txt").touch()
     keep_log("log.txt")
+    # What crashed and is not myGlass, an app or a tool of the emulator: it may be why a step was not seen.
+    (OUT / "crash-others.txt").write_text(adb("shell", "logcat", "-d", "-b", "crash"))
     (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
 
 
