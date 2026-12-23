@@ -151,6 +151,9 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         state.screen = Screen.Look
     }
 
+    // An app opens from its icon, which Android wants to know in this view.
+    val view = androidx.compose.ui.platform.LocalView.current
+
     LaunchedEffect(state.homePresses) {
         if (state.homePresses > 0) {
             launch { library.animateTo(0f) }
@@ -231,7 +234,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                     val part = spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }
                     if (part != null) Taps.run(context, part.tap, apps, ::showLook)
                 }
-                else -> byKey[tile.app]?.let { app.apps.launch(it, bounds().toAndroid(), null, ::showLook) }
+                else -> byKey[tile.app]?.let { app.apps.launch(it, with(density) { iconBox(bounds(), iconSize.toPx(), WIDGET_ROOM.toPx().takeIf { settings.names && !inDock }) }.toAndroid(), view, ::showLook) }
             }
         }
 
@@ -418,7 +421,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             typing = typing,
             iconSize = iconSize,
             open = { entry, from ->
-                app.apps.launch(entry, from, null, ::showLook)
+                app.apps.launch(entry, from, view, ::showLook)
                 scope.launch {
                     delay(350)
                     library.snapTo(0f)

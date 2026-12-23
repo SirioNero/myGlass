@@ -34,6 +34,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Limiti di Android senza root: la forma della tendina, delle notifiche, delle Impostazioni e delle altre app
   non si cambia; il passaggio chiaro/scuro di sistema lo fa solo l'utente.
+- Un'app si apre dal rettangolo della sua icona, non dell'intera cella (`home/IconBox.kt`,
+  `ActivityOptions.makeClipRevealAnimation` in `Apps.launch`): è l'animazione che Android dà a una Home senza i
+  permessi di sistema. Dal tasto Vai della ricerca e dalle azioni rapide del menu un'app si apre senza.
 
 ## Prossimi passi
 
