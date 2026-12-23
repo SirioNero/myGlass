@@ -52,6 +52,13 @@ object IconArt {
 
     /** Only the drawing, in white on nothing: the glass colours it. */
     fun glyph(icon: Drawable, side: Int): Bitmap {
+        val out = drawing(icon, side)
+        // Some drawings go on past the edge, as a landscape does: they end where the glass takes the light.
+        mask(Canvas(out), side, outline(side.toFloat(), side * RIM))
+        return out
+    }
+
+    private fun drawing(icon: Drawable, side: Int): Bitmap {
         (icon as? AdaptiveIconDrawable)?.monochrome?.let { mono ->
             val out = createBitmap(side, side)
             draw(mono, Canvas(out), side, BLEED)
@@ -81,8 +88,15 @@ object IconArt {
         what.draw(canvas)
     }
 
-    private fun outline(side: Float): Path {
-        val points = squirclePoints(side, side, side * RADIUS, 2.6f)
+    /** The points of the icon's shape, [inset] inside its edge all round: x, y, x, y, ... */
+    fun outlinePoints(side: Float, inset: Float): FloatArray {
+        val inner = side - 2 * inset
+        val points = squirclePoints(inner, inner, side * RADIUS - inset, 2.6f)
+        return FloatArray(points.size) { points[it] + inset }
+    }
+
+    private fun outline(side: Float, inset: Float = 0f): Path {
+        val points = outlinePoints(side, inset)
         return Path().apply {
             moveTo(points[0], points[1])
             for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
@@ -108,4 +122,7 @@ object IconArt {
 
     /** Rounding of an icon, as a part of its side. */
     const val RADIUS = 17f / 60f
+
+    /** What a drawing leaves free along the edge of its glass, as a part of the side. More would cut old square icons. */
+    const val RIM = 0.04f
 }
