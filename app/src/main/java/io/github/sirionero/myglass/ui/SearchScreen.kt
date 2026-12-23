@@ -1,0 +1,65 @@
+package io.github.sirionero.myglass.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.rememberSources
+import io.github.sirionero.myglass.search.search
+
+/** The sources that can be turned off, in the order the results have them. */
+private val switches = listOf(
+    Triple(Group.Sums, R.string.search_sums, R.string.search_sums_detail),
+    Triple(Group.Actions, R.string.find_actions, R.string.search_actions_detail),
+    Triple(Group.Pages, R.string.find_pages, R.string.search_pages_detail),
+    Triple(Group.People, R.string.find_people, R.string.search_people_detail),
+    Triple(Group.Files, R.string.find_files, R.string.search_files_detail),
+    Triple(Group.Downloads, R.string.search_downloads, R.string.search_downloads_detail),
+    Triple(Group.Web, R.string.find_web, R.string.search_web_detail),
+    Triple(Group.Stores, R.string.find_stores, R.string.search_stores_detail),
+)
+
+/** What the search of the apps looks for, and what it remembers. */
+@Composable
+fun SearchScreen(close: () -> Unit) {
+    BackHandler(onBack = close)
+    val context = LocalContext.current
+    val search = context.search
+    val sources = rememberSources()
+    val stores by search.stores.all.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { search.warm() }
+    Page(stringResource(R.string.search_options), close) {
+        Card {
+            Line(stringResource(R.string.search_finds), stringResource(R.string.search_finds_detail))
+            for ((group, title, detail) in switches) {
+                val said = if (sources.refused(group)) R.string.search_refused else detail
+                SwitchLine(stringResource(title), stringResource(said), group in sources.on) { sources.turn(group, it) }
+            }
+        }
+        if (Group.Downloads in sources.on) Card {
+            Say(stringResource(R.string.search_store))
+            Chips {
+                val home = search.stores.home(sources.choices.store)
+                for (store in stores) if (store.pages) Chip(store.name, store.id == home?.id) { search.choices.change { it.copy(store = store.id) } }
+                Chip(stringResource(R.string.search_browser), home == null) { search.choices.change { it.copy(store = "") } }
+            }
+        }
+        val opened = context.myGlass.apps.opened
+        val some by opened.now.collectAsStateWithLifecycle()
+        Card {
+            Line(stringResource(R.string.find_most), stringResource(R.string.search_most_detail)) {
+                if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
+            }
+        }
+        Say(stringResource(R.string.search_private), Type.Small, LocalTheme.current.onWallpaper, Modifier.padding(horizontal = 18.dp))
+    }
+}
