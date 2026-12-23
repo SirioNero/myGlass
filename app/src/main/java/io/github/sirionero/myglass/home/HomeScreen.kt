@@ -90,6 +90,7 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.ui.Count
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -142,6 +143,7 @@ private fun planOf(width: Dp, height: Dp, statusBar: Dp, navigation: Dp): Plan {
  */
 @Composable
 fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live: State<Live>) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    Count.home()
     val context = LocalContext.current
     val store = context.myGlass.store
     val density = LocalDensity.current
@@ -412,6 +414,7 @@ private fun TileBox(
     hands: Hands,
     inDock: Boolean = false,
 ) {
+    Count.tile()
     val now by rememberUpdatedState(tile)
     val spot = remember { Placed() }
     val touch = remember(hands, inDock) { hands.on({ now }, inDock) { spot.bounds } }

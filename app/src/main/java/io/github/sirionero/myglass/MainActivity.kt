@@ -53,6 +53,8 @@ import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.LicensesScreen
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
+import io.github.sirionero.myglass.ui.MeasuresScreen
+import io.github.sirionero.myglass.ui.Measuring
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
@@ -124,6 +126,7 @@ class MainActivity : ComponentActivity() {
         when (intent.getStringExtra("screen")) {
             "look" -> home.screen = Screen.Look
             "licenses" -> home.screen = Screen.Licenses
+            "measures" -> home.screen = Screen.Measures
             "gallery" -> home.screen = Screen.Gallery
             "editor" -> home.screen = Screen.Editor(myGlass.widgets.first().spoken("it"), null)
             "edit" -> home.editing = true
@@ -188,6 +191,15 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
             contentKey = { it?.let { one -> one::class } },
             label = "screen",
         ) { screen -> Over(screen, home, settings, dark, live) }
+        val window = LocalContext.current.activity()?.window
+        if (home.measuring && window != null) {
+            Measuring(window) {
+                home.measuring = false
+                home.measured = it
+                // What is being made there isn't thrown away for this: the numbers wait where they are looked for.
+                if (home.screen !is Screen.Editor) home.screen = Screen.Measures
+            }
+        }
     }
 }
 
@@ -204,11 +216,19 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         // The cells as the Home has measured them: a widget of another app is told its real size.
         val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, COLS, ROWS)
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }) {
+            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
+            Screen.Measures -> MeasuresScreen(
+                home.measured,
+                record = {
+                    home.measuring = true
+                    home.screen = null
+                    app.store.welcomed()
+                },
+            ) { home.screen = Screen.Look }
             Screen.Gallery -> Gallery(
                 live.value,
                 cell.height / cell.width,

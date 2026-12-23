@@ -5,11 +5,13 @@ import io.github.sirionero.myglass.BuildConfig
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * What the glass has cost since the app started, counted by a debug build only: in a release nothing is counted,
- * both stay at zero and R8 takes the counting away. To read from code or from a debugger; there is no screen for
- * it, and a debug build writes both in the log each time myGlass leaves the screen.
+ * What the glass has cost. A debug build counts it from the start, and writes it in the log each time myGlass leaves the
+ * screen. A release counts only while it is [on], for the page that measures the Home; all the rest of the time a pane
+ * costs a look at that, and nothing more.
  */
 object GlassCount {
+    @Volatile
+    var on = false
     private val compiled = AtomicInteger()
 
     /** Panes drawn, each time one was. */
@@ -20,11 +22,11 @@ object GlassCount {
     val shaders: Int get() = compiled.get()
 
     internal fun pane() {
-        if (BuildConfig.DEBUG) panes++
+        if (BuildConfig.DEBUG || on) panes++
     }
 
     internal fun shader() {
-        if (BuildConfig.DEBUG) compiled.incrementAndGet()
+        if (BuildConfig.DEBUG || on) compiled.incrementAndGet()
     }
 
     internal fun say() {

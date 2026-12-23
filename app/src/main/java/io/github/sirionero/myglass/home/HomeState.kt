@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Size
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.ui.Measured
 import io.github.sirionero.myglass.widget.WidgetSpec
 
 /** What covers the Home. */
@@ -20,6 +21,9 @@ sealed interface Screen {
 
     /** Opened from [Look], and goes back to it. */
     data object Licenses : Screen
+
+    /** How fluid the Home is, in numbers. Opened from [Look] too, and by itself when it has measured it. */
+    data object Measures : Screen
 
     /** [tile] is the widget being changed, or null for a new one. */
     data class Editor(val spec: WidgetSpec, val tile: String?) : Screen
@@ -59,6 +63,10 @@ class HomeState {
 
     /** The tile of the widget of another app whose size is being changed. */
     var sizing by mutableStateOf<String?>(null)
+
+    /** The Home is being measured while it is used, and what was seen of it the last time. */
+    var measuring by mutableStateOf(false)
+    var measured by mutableStateOf<Measured?>(null)
 
     /** The cells of this screen, in dp, once the Home has measured them. */
     var grid: CellGrid? = null
