@@ -1,0 +1,79 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.AppKind
+import io.github.sirionero.myglass.search.Filed
+import io.github.sirionero.myglass.search.Folder
+import io.github.sirionero.myglass.search.Named
+import io.github.sirionero.myglass.search.Numbers
+import io.github.sirionero.myglass.search.Wanted
+import io.github.sirionero.myglass.search.downloads
+import io.github.sirionero.myglass.search.find
+import io.github.sirionero.myglass.search.readListed
+import io.github.sirionero.myglass.search.sum
+import io.github.sirionero.myglass.search.turned
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.util.Locale
+import kotlin.random.Random
+
+/**
+ * How long one letter takes. The machines of GitHub are not phones, and share their time with others: the limits are
+ * far from what is measured, and catch only a search that became ten times slower. What is measured is in the log.
+ */
+class SearchSpeedTest {
+    private val random = Random(7)
+    private val pieces = listOf("ma", "ri", "ca", "lo", "ne", "sta", "pho", "to", "mes", "sa", "ge", "blu", "net", "wa", "ve", "no", "te", "cal", "cu", "la")
+    private fun word() = buildString { repeat(random.nextInt(2, 5)) { append(pieces[random.nextInt(pieces.size)]) } }
+    private fun name(words: Int) = List(words) { word().replaceFirstChar { it.uppercase() } }.joinToString(" ")
+
+    /** Somebody types these, a letter at a time. */
+    private val typed = listOf("whatsapp", "calcolatrice", "mari foto", "12*7", "3,5 km in miglia", "zzzzzz", "impostazioni wifi")
+        .flatMap { text -> text.indices.map { text.take(it + 1) } }
+
+    /** The middle one of the times of every letter, and the longest, in milliseconds. */
+    private fun time(what: String, search: (Wanted) -> Any?): Pair<Double, Double> {
+        repeat(30) { for (text in typed) search(Wanted(text)) }
+        val times = typed.map { text ->
+            // The best of a few: the rest of the machine is not what is measured.
+            List(5) {
+                val start = System.nanoTime()
+                search(Wanted(text))
+                (System.nanoTime() - start) / 1e6
+            }.min()
+        }.sorted()
+        println("search: $what, one letter: %.2f ms, at most %.2f ms".format(Locale.ROOT, times[times.size / 2], times.last()))
+        return times[times.size / 2] to times.last()
+    }
+
+    @Test
+    fun `what is done in the frame of a letter takes a few milliseconds`() {
+        val kinds = AppKind.entries
+        val apps = List(300) { Named(it, name(random.nextInt(1, 4)), listOf(name(2)), kinds[it % kinds.size].words) }
+        val actions = List(1200) { Named(it, name(random.nextInt(1, 5)), inside = name(2)) }
+        val numbers = Numbers(Locale.ITALY)
+        val (_, most) = time("300 apps, 1200 actions, sums") { wanted ->
+            listOf(sum(wanted.typed, numbers), turned(wanted.typed, numbers), apps.find(wanted) { it / 300.0 }, actions.find(wanted))
+        }
+        assertTrue("$most", most < 25)
+    }
+
+    @Test
+    fun `twenty thousand files are looked through between a letter and the next`() {
+        val folders = List(400) { Folder("external_primary", name(3).replace(' ', '/') + "/") }
+        val files = List(20_000) { Filed(it.toLong(), "${name(random.nextInt(1, 4))} ${random.nextInt(9999)}.jpg", folders[random.nextInt(folders.size)], "image/jpeg", 0) }
+        val (_, most) = time("20000 files") { wanted -> files.find(wanted, 20) }
+        assertTrue("$most", most < 100)
+    }
+
+    @Test
+    fun `the list of the apps to download is looked through between a letter and the next`() {
+        val lines = File("src/main/assets/fdroid.tsv").readLines()
+        repeat(5) { readListed(lines.asSequence(), true, 36) }
+        val start = System.nanoTime()
+        val list = readListed(lines.asSequence(), true, 36)
+        println("search: ${list.size} apps to download read in %.0f ms".format(Locale.ROOT, (System.nanoTime() - start) / 1e6))
+        val (_, most) = time("${list.size} apps to download") { wanted -> list.downloads(wanted, 20) { false } }
+        assertTrue("$most", most < 100)
+    }
+}

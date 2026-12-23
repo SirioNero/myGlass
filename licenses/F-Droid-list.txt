@@ -1,0 +1,6 @@
+app/src/main/assets/fdroid.tsv, the list of the apps that the search offers to download, is made from the index of
+F-Droid (https://f-droid.org/repo/index-v2.json) by tools/fdroid/make_list.py: names, descriptions of one line and
+categories, cut and put in another order.
+
+They come from https://gitlab.com/fdroid/fdroiddata, by the contributors of F-Droid, under the GNU Affero General
+Public License, version 3: the same as myGlass, in LICENSE.

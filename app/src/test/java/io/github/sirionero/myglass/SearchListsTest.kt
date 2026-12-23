@@ -1,0 +1,211 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.Filed
+import io.github.sirionero.myglass.search.Folder
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Person
+import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.Wanted
+import io.github.sirionero.myglass.search.downloads
+import io.github.sirionero.myglass.search.find
+import io.github.sirionero.myglass.search.gather
+import io.github.sirionero.myglass.search.named
+import io.github.sirionero.myglass.search.numberIn
+import io.github.sirionero.myglass.search.people
+import io.github.sirionero.myglass.search.readListed
+import io.github.sirionero.myglass.search.then
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class SearchListsTest {
+    private val bills = Folder("external_primary", "Documents/Bollette/")
+    private val camera = Folder("external_primary", "DCIM/Camera/")
+    private val download = Folder("external_primary", "Download/")
+
+    /** The newest first, as Android is asked for them. */
+    private val files = listOf(
+        file(1, "IMG_20261223_101500.jpg", camera),
+        file(2, "Luce dicembre 2025.pdf", bills),
+        file(3, "2025-11.pdf", bills),
+        file(4, "ricevuta-bollettino.pdf", download),
+        file(5, "Bolletta gas 2025.pdf", download),
+        file(6, "2024-01.pdf", bills),
+        file(7, "Perché.txt", download),
+    )
+
+    private fun file(id: Long, name: String, folder: Folder) = Filed(id, name, folder, "application/pdf", 1000 - id)
+    private fun files(typed: String, most: Int = 10) = files.find(Wanted(typed), most).map { it.id }
+
+    @Test
+    fun `files are found by their name, the newest first`() {
+        assertEquals(listOf(1L), files("img"))
+        assertEquals(listOf(7L), files("perche"))
+        assertEquals(listOf(2L, 3L, 5L), files("2025").take(3))
+        assertEquals(listOf(2L), files("2025", most = 1))
+        assertTrue(files("i").isEmpty())
+        assertTrue(files("zzz").isEmpty())
+    }
+
+    @Test
+    fun `the words of a file may be in its folder`() {
+        // First those with both in the name, then those that need the folder for one.
+        assertEquals(listOf(2L, 3L), files("bollette 2025"))
+        assertEquals(listOf(5L), files("bolletta 2025"))
+        // All the files of a folder, after those with that name.
+        assertEquals(listOf(1L), files("camera"))
+        assertEquals(listOf(4L, 5L, 2L, 3L, 6L), files("bollett"))
+    }
+
+    @Test
+    fun `a search that is not needed any more stops`() {
+        var asked = 0
+        val stopped = runCatching { files.find(Wanted("2025"), 10) { asked++; error("stop") } }
+        assertTrue(stopped.isFailure)
+        assertEquals(1, asked)
+    }
+
+    private val people = listOf(
+        person(1, "Anna Bianchi", numbers = listOf("+39 333 1234567", "02 7654321")),
+        person(2, "Nicolò Rossi", nick = "Nico", numbers = listOf("06 5551234")),
+        person(3, "Marta Verdi", work = "Officina Rossi"),
+    ).named()
+
+    private fun person(id: Long, name: String, nick: String? = null, work: String? = null, numbers: List<String> = emptyList()) =
+        Person(id, "key$id", name, nick, work, numbers, null)
+
+    private fun people(typed: String) = people.people(Wanted(typed), 10).map { it.id }
+
+    @Test
+    fun `people are found by name, nickname, company and number`() {
+        assertEquals(listOf(1L), people("anna"))
+        assertEquals(listOf(1L), people("bianchi an"))
+        assertEquals(listOf(2L), people("nicolo"))
+        assertEquals(listOf(2L), people("nico"))
+        // By her company after who is called so.
+        assertEquals(listOf(2L, 3L), people("rossi"))
+        assertEquals(listOf(1L), people("3331234"))
+        assertEquals(listOf(1L), people("333 123"))
+        assertEquals(listOf(2L), people("5551234"))
+        assertEquals(listOf(1L), people("bianhci"))
+    }
+
+    @Test
+    fun `a number can be called, a sum or a year with a minus cannot`() {
+        assertEquals("112", numberIn("112"))
+        assertEquals("+39 333 1234567", numberIn(" +39 333 1234567 "))
+        assertEquals("(02) 765-4321", numberIn("(02) 765-4321"))
+        assertEquals("*100#", numberIn("*100#"))
+        for (typed in listOf("12", "12*7", "100-20", "3.5 km", "anna 333", "1234567+1", "+", "")) assertNull(typed, numberIn(typed))
+    }
+
+    private val list = listOf(
+        "F-Droid\t2026-12-23", "Weather\tMeteo", "Podcast", "",
+        "org.breezy\tBreezy Weather\t\tForecasts for every day\tPrevisioni per ogni giorno\t0",
+        "de.antenna\tAntennaPod\t\tListen to your shows\t\t1",
+        "org.old\tOld Sky\tCielo vecchio\tWeather of yesterday\t\t0",
+        "org.new\tNew Sky\t\tFor the next Android\t\t0\t37",
+        "org.radio\tRadioDroid\t\tInternet radio, and a podcast or two",
+        "org.nameless",
+    )
+
+    private fun ids(typed: String, here: Set<String> = emptySet(), italian: Boolean = true) =
+        readListed(list.asSequence(), italian, 36).downloads(Wanted(typed), 10) { it in here }.map { it.id }
+
+    @Test
+    fun `the list of the apps to download is read in the language of the phone`() {
+        val italian = readListed(list.asSequence(), true, 36).map { it.it }
+        assertEquals(listOf("Breezy Weather", "AntennaPod", "Cielo vecchio", "RadioDroid"), italian.map { it.name })
+        assertEquals("Previsioni per ogni giorno", italian[0].about)
+        assertEquals("Listen to your shows", italian[1].about)
+        val english = readListed(list.asSequence(), false, 37).map { it.it }
+        assertEquals(listOf("Breezy Weather", "AntennaPod", "Old Sky", "New Sky", "RadioDroid"), english.map { it.name })
+        assertEquals("Forecasts for every day", english[0].about)
+        // Something else in its place is no list.
+        assertTrue(readListed(sequenceOf("<html>", "a\tb"), true, 36).isEmpty())
+        assertTrue(readListed(emptySequence(), true, 36).isEmpty())
+    }
+
+    @Test
+    fun `apps to download are found by name, by kind and by what they say`() {
+        assertEquals(listOf("org.breezy", "org.old"), ids("meteo"))
+        // In the other language too.
+        assertEquals(listOf("org.old"), ids("sky"))
+        assertEquals(listOf("de.antenna", "org.radio"), ids("podcast"))
+        assertEquals(listOf("org.breezy"), ids("previsioni"))
+        assertEquals(listOf("de.antenna"), ids("antenapod"))
+        // Not those that the phone has already.
+        assertEquals(listOf("org.old"), ids("meteo", here = setOf("org.breezy")))
+        assertTrue(ids("me").isEmpty())
+    }
+
+    @Test
+    fun `the list in the app is whole`() {
+        val apps = readListed(File("src/main/assets/fdroid.tsv").readLines().asSequence(), true, 37).map { it.it }
+        assertTrue("${apps.size}", apps.size > 3000)
+        assertEquals(apps.size, apps.map { it.id }.toSet().size)
+        assertTrue(apps.none { it.id.isBlank() || it.name.isBlank() })
+        assertTrue(apps.count { it.about.isNotEmpty() } > apps.size * 0.9)
+        assertTrue(apps.any { it.id == "org.fdroid.basic" || it.id == "org.fdroid.fdroid" || it.id == "de.danoeh.antennapod" })
+    }
+
+    private fun section(group: Group, vararg rows: String) = Section(group, rows.toList())
+    private fun List<Section<String>>.said() = joinToString(" ") { "${it.group}${it.rows}" }
+
+    @Test
+    fun `what arrives goes under what is there, and an empty group is not there`() {
+        val now = listOf(section(Group.Apps, "a"), section(Group.Web, "w"))
+        val then = now.then(listOf(section(Group.Downloads, "d"), section(Group.Files, "f"), section(Group.People), section(Group.Apps, "again")))
+        assertEquals("Apps[a] Web[w] Files[f] Downloads[d]", then.said())
+    }
+
+    @Test
+    fun `the slow sources are shown together, and who is late goes under the rest`() = runBlocking {
+        val shown = ArrayList<String>()
+        gather(
+            listOf(
+                { delay(30); section(Group.Downloads, "d") },
+                { section(Group.People, "p") },
+                { delay(400); section(Group.Files, "f") },
+                { error("no permission any more") },
+            ),
+            listOf(section(Group.Web, "w")),
+            patience = 150,
+        ) { shown += it.said() }
+        assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
+    }
+
+    @Test
+    fun `nothing is waited for when nothing is asked`() = runBlocking {
+        val shown = ArrayList<String>()
+        gather(emptyList(), listOf(section(Group.Web, "w")), patience = 60_000) { shown += it.said() }
+        assertEquals(listOf("Web[w]"), shown)
+    }
+
+    @Test
+    fun `another letter stops what was looked for`() = runBlocking {
+        val shown = ArrayList<String>()
+        val job = launch { gather(listOf(suspend { awaitCancellation() }), listOf(section(Group.Web, "w")), patience = 50) { shown += it.said() } }
+        delay(10)
+        job.cancelAndJoin()
+        delay(80)
+        assertTrue(shown.isEmpty())
+    }
+
+    @Test
+    fun `files and people are looked for only when somebody wants them`() {
+        val first = Choices()
+        assertEquals(Group.entries - Group.Files - Group.People, Group.entries.filter { it in first })
+        assertTrue(Group.Files in first.with(Group.Files, true))
+        assertFalse(Group.Web in first.with(Group.Web, false))
+    }
+}

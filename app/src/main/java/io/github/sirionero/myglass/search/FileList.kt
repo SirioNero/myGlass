@@ -1,0 +1,51 @@
+package io.github.sirionero.myglass.search
+
+/** A folder of the phone, shared by the files in it: "DCIM/Camera/" of a [volume]. */
+class Folder(val volume: String, val path: String) {
+    val words: String = wordsOf(path)
+
+    /** Its own name, without the folders it is in. */
+    val name: String get() = path.trimEnd('/').substringAfterLast('/')
+}
+
+/** A file of the phone, as Android's own list of them has it. */
+class Filed(val id: Long, val name: String, val folder: Folder, val type: String, val changed: Long) {
+    val words: String = wordsOf(name)
+}
+
+/**
+ * The first [most] files that [wanted] finds. This list has the newest first, and so what is found: before the files
+ * whose name has every word, then those that need their folder for some ("invoices 2025" is 2025.pdf in Invoices), and
+ * last all that is in a folder with that name. [goOn] is called now and then, and stops the search by throwing.
+ */
+fun List<Filed>.find(wanted: Wanted, most: Int, goOn: () -> Unit = {}): List<Filed> {
+    if (wanted.whole.length < 2) return emptyList()
+    val levels = List(LEVELS) { ArrayList<Filed>() }
+    val folders = HashMap<Folder, Int>()
+    val every = (1 shl wanted.words.size.coerceAtMost(30)) - 1
+    for (i in indices) {
+        if (i % 512 == 0) goOn()
+        val file = this[i]
+        val level = when {
+            wanted.starts.all { it in file.words } -> 0
+            wanted.whole.length >= 3 && wanted.words.all { it in file.words } -> 1
+            else -> {
+                val there = folders.getOrPut(file.folder) { bits(wanted) { it in file.folder.words } }
+                if (there == 0) continue
+                if (there == every) 3 else if (there or bits(wanted) { it in file.words } == every) 2 else continue
+            }
+        }
+        if (levels[level].size < most) levels[level] += file
+        if (levels[0].size == most) break
+    }
+    return levels.flatten().take(most)
+}
+
+private const val LEVELS = 4
+
+/** Which of the words that were typed something [has], one bit for each. */
+private inline fun bits(wanted: Wanted, has: (String) -> Boolean): Int {
+    var bits = 0
+    for (i in 0 until wanted.starts.size.coerceAtMost(30)) if (has(wanted.starts[i])) bits = bits or (1 shl i)
+    return bits
+}
