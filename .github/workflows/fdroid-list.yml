@@ -1,0 +1,78 @@
+name: F-Droid list
+
+# Makes again the list of the apps that the search offers to download (app/src/main/assets/fdroid.tsv) from the
+# index of F-Droid, and leaves it on the branch ci/fdroid-list, replaced on every run: from there somebody looks at
+# what changed, and commits it. By hand before a version; by itself when the script or this file change.
+#
+# Two jobs, each on a machine of its own. The first one runs the script on what the network sends, and can only read
+# the repository. The second one can write to it, and runs nothing of what it is given: it checks that the file is
+# the one the first job made, and commits it.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**", "!ci/**"]
+    paths:
+      - tools/fdroid/make_list.py
+      - .github/workflows/fdroid-list.yml
+
+permissions: {}
+
+concurrency:
+  group: fdroid-list
+  cancel-in-progress: true
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.list.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Make the list
+        id: list
+        run: |
+          python3 -I tools/fdroid/make_list.py "$RUNNER_TEMP/fdroid.tsv"
+          echo "Packed as in the APK: $(gzip -9 -c "$RUNNER_TEMP/fdroid.tsv" | wc -c) bytes"
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/fdroid.tsv" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fdroid-list
+          path: ${{ runner.temp }}/fdroid.tsv
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  publish:
+    needs: make
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: fdroid-list
+          path: ${{ runner.temp }}/given
+
+      - name: Publish to ci/fdroid-list
+        env:
+          SHA256: ${{ needs.make.outputs.sha256 }}
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/list"
+          cd "$RUNNER_TEMP/list"
+          cp "$RUNNER_TEMP/given/fdroid.tsv" fdroid.tsv
+          echo "$SHA256  fdroid.tsv" | sha256sum --check --strict
+          git init -q -b ci/fdroid-list
+          git add fdroid.tsv
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "The apps of F-Droid, $(head -n 1 fdroid.tsv | cut -f 2) (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/fdroid-list
+          echo "Published to ci/fdroid-list"
