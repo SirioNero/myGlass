@@ -43,6 +43,10 @@ adb shell "$demo enter" > /dev/null
 adb shell locksettings set-disabled true
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell dumpsys battery set level 78
+# At a frame a second a swipe can reach the Home late and all at once, and pass for a finger that holds: it took the
+# date to another place, and no picture after that one was of the same Home. Here a long press takes two seconds; what
+# has to be held, below, is held for longer than that.
+adb shell settings put secure long_press_timeout 2000
 # An emulator that has just started is busy, and so it is with a new app: until it is calm Android's own apps can hang.
 ui settle 120
 # Where Gradle leaves the APK; the workflow builds it on another machine, and says where it has come.
@@ -140,7 +144,7 @@ ui tap Salva Save; shot editor-saved 2.5
 # tries once more, and if not even then there is no picture of a Home on which nothing moved: dragged.txt says what
 # was on the screen instead. It has a line also for a first try that failed.
 drag() {
-  local steps=8 step events="input motionevent DOWN $1 $2; sleep 2.5"
+  local steps=8 step events="input motionevent DOWN $1 $2; sleep 4"
   for step in $(seq $steps); do
     events="$events; input motionevent MOVE $(($1 + ($3 - $1) * step / steps)) $(($2 + ($4 - $2) * step / steps))"
   done

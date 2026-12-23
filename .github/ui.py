@@ -57,7 +57,7 @@ def main():
             if len(box) == 4 and any(text.lower() == n.lower() for n in names):
                 x, y = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
                 if how != "has":
-                    adb("shell", "input", "swipe", *map(str, (x, y, x, y)), "900" if how == "hold" else "60")
+                    adb("shell", "input", "swipe", *map(str, (x, y, x, y)), "4000" if how == "hold" else "60")
                 print(f"{how} {text} at {x},{y}")
                 sys.exit(0)
     print("not found:", wanted, "among", sorted(n for names, _ in seen for n in names)[:80])
