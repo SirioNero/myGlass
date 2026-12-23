@@ -1063,6 +1063,7 @@ def system_colours():
         if not until(lambda: palette() not in ("", before), 40):
             raise Unseen(f"Android's setting was written, and the palette of the phone stayed as it was. System UI: {'; '.join(system_ui()[2])}")
 
+    part = "what is picked on Android's own screen"
     try:
         # A more vivid variant of the colours of the wallpaper: they are in use as before, and no longer faint.
         choose(written(color_source="home_wallpaper", color_both="1", theme_style="VIBRANT"))
@@ -1087,9 +1088,12 @@ def system_colours():
         record("Android's setting as it was")
         if not says or not find(FAINT):
             raise Wrong(f"Android's setting is as it was, with the colours of the wallpaper, and the card says: {' | '.join(card_says())}")
+        proven = (f"{proven}; with a more vivid variant written in Android's setting, as its own screen for the colours writes it, the card no "
+                  "longer says that the colours are faint; with another colour picked there it says so")
         # The button of the card leads to Android's screen for wallpaper and colours: at once where that is the app
         # myGlass asks by name, and through Android's list of the apps that set a wallpaper where it is not. Last, and
         # with everything as it was: that screen is Android's, and draws both screens of the phone before it answers.
+        part = "the button of the card"
         tap("Apri")
         led = until(lambda: front() not in (APP, None), 15)
         time.sleep(3)
@@ -1101,18 +1105,18 @@ def system_colours():
             leads = "opens Android's list of the apps that set a wallpaper"
         else:
             leads = f"opens {front()}"
+        part = f"the Home after the button of the card, which {leads}"
         touch("keyevent", "KEYCODE_HOME")
         until(lambda: front() == APP, 15)
         seen = None
+        home()
     except Unseen as error:
         touch("keyevent", "KEYCODE_HOME")
-        raise Unseen(f"{proven}. But what is picked on Android's own screen: {error}")
+        raise Unseen(f"{proven}. But {part}: {error}")
     finally:
         if adb("shell", f"settings get secure {STYLE}").strip() != was:
             put(was)
-    home()
-    return (f"{proven}; with a more vivid variant written in Android's setting, as its own screen for the colours writes it, the card no longer "
-            f"says that the colours are faint; with another colour picked there it says so; and the button of the card {leads}")
+    return f"{proven}; and the button of the card {leads}"
 
 
 def theme(name, id):
