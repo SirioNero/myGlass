@@ -617,6 +617,11 @@ ALMOST_STOCK = "In uso. Con questo tema sono quasi quelli di serie."
 ARRIVING = "Android li prende al più tardi al prossimo blocco dello schermo."
 UNSURE = ARRIVING + " Se non cambiano, scegli i colori dello sfondo in Sfondo e stile."
 FAINT = "Colori tenui"
+OTHER = "In Sfondo e stile è scelto un altro colore: scegli lì quelli dello sfondo."
+# Where Android keeps what the user picks on its own screen for the wallpaper and the colours of the phone, and a
+# colour to be picked there: a red, far from every colour the check gives.
+STYLE, STYLE_KEY = "theme_customization_overlay_packages", "android.theme.customization."
+PICKED = "B3261E"
 # A colour of the dark theme that is not its own accent, and far from the one Android builds the palette from.
 ACCENT = "#C3A6FF"
 # A picture to put as the wallpaper, and the button for it: most of it is in a colour far from the ones of every
@@ -703,7 +708,11 @@ def system_colours():
     read on the screen, and photographed in the three themes.
 
     Android 15 builds the palette at once only for a wallpaper that was just set; after that, when the screen goes
-    off. Each time it does, it makes the Home again, and Aspetto is closed."""
+    off. Each time it does, it makes the Home again, and Aspetto is closed.
+
+    At the end, what the card says of what is picked on Android's own screen for the colours. That screen is not the
+    same on every Android, and nothing is picked on it by touching: what it writes in Android's setting when a
+    person picks there is written in its place, and the screen the card leads to is only photographed."""
     global seen
     light, dark, monokai = given(*of_theme("light")), of_theme("dark"), of_theme("monokai")
     accent, most = "ff" + ACCENT[1:].lower(), "ff" + MOST[1:].lower()
@@ -719,7 +728,7 @@ def system_colours():
 
     def record(stage):
         """All there is to read at this point, for who reads the results: the card, and Android's side."""
-        setting = adb("shell", "settings get secure theme_customization_overlay_packages").strip()
+        setting = adb("shell", f"settings get secure {STYLE}").strip()
         palette = " ".join(adb("shell", f"cmd overlay lookup android android:color/{name}").strip() for name in ("system_accent1_500", "system_neutral2_500"))
         with (OUT / "system-colours.txt").open("a") as file:
             file.write(f"{stage}\n  the card: {' | '.join(card_says()) or 'not on the screen'}\n"
@@ -1032,8 +1041,68 @@ def system_colours():
         touch("keyevent", "KEYCODE_HOME")
         raise Unseen(f"{proven}. But the photo: {error}")
     home()
-    return (f"{proven}; with a photo that is {MOST} for the most part as the wallpaper of Monokai it got {gave}, and built from it {how_photo}; "
-            f"nothing while Android's pickers were open, the one for a file, {under}, and the one for a photo")
+    proven = (f"{proven}; with a photo that is {MOST} for the most part as the wallpaper of Monokai it got {gave}, and built from it {how_photo}; "
+              f"nothing while Android's pickers were open, the one for a file, {under}, and the one for a photo")
+
+    # What the user picks on Android's own screen for the wallpaper and the colours is written in a setting, which the
+    # card reads. The setting is written here as that screen writes it, and System UI builds the palette anew from it,
+    # as it does then.
+    was = adb("shell", f"settings get secure {STYLE}").strip()
+    palette = lambda: adb("shell", "cmd overlay lookup android android:color/system_accent1_500").strip()
+    written = lambda **values: json.dumps({STYLE_KEY + name: value for name, value in values.items()}, separators=(",", ":"))
+
+    def put(setting):
+        adb("shell", f"settings put secure {STYLE} '{setting}'" if setting.startswith("{") else f"settings delete secure {STYLE}")
+
+    def choose(setting):
+        """Writes the setting, and waits for the palette of the phone to be another."""
+        before = palette()
+        put(setting)
+        if not until(lambda: palette() not in ("", before), 40):
+            raise Unseen(f"Android's setting was written, and the palette of the phone stayed as it was. System UI: {'; '.join(system_ui()[2])}")
+
+    try:
+        # A more vivid variant of the colours of the wallpaper: they are in use as before, and no longer faint.
+        choose(written(color_source="home_wallpaper", color_both="1", theme_style="VIBRANT"))
+        says = reads(IN_USE)
+        picture("system-colours-vivid")
+        record("A more vivid variant written in Android's setting")
+        if not says or find(FAINT):
+            raise Wrong(f"Android builds a more vivid palette from the wallpaper, and the card says: {' | '.join(card_says())}")
+        # Another colour than the wallpaper's: Android keeps it whatever the wallpaper gives, and the card says where
+        # to change that.
+        home()
+        choose(written(color_source="preset", system_palette=PICKED, accent_color=PICKED))
+        says = reads(OTHER)
+        picture("system-colours-other")
+        record("Another colour than the wallpaper's written in Android's setting")
+        if not says:
+            raise Wrong(f"another colour than the wallpaper's is picked in Android's setting, and the card says: {' | '.join(card_says())}")
+        # The button of that row leads to Android's screen for the wallpaper, whichever this Android has.
+        tap("Apri")
+        led = until(lambda: front() not in (APP, None), 15)
+        time.sleep(3)
+        seen = None
+        picture("system-colours-style")
+        leads = f"opens {front()}" if led else "opens nothing on this Android"
+        touch("keyevent", "KEYCODE_HOME")
+        until(lambda: front() == APP, 15)
+        seen = None
+        # As it was: the colours of the wallpaper again, in the way Android starts with.
+        choose(was)
+        says = reads(IN_USE)
+        record("Android's setting as it was")
+        if not says or not find(FAINT):
+            raise Wrong(f"Android's setting is as it was, with the colours of the wallpaper, and the card says: {' | '.join(card_says())}")
+    except Unseen as error:
+        touch("keyevent", "KEYCODE_HOME")
+        raise Unseen(f"{proven}. But what is picked on Android's own screen: {error}")
+    finally:
+        if adb("shell", f"settings get secure {STYLE}").strip() != was:
+            put(was)
+    home()
+    return (f"{proven}; with a more vivid variant written in Android's setting, as its own screen for the colours writes it, the card no longer "
+            f"says that the colours are faint; with another colour picked there it says so, and its button {leads}")
 
 
 def theme(name, id):
@@ -1195,7 +1264,7 @@ STEPS = [
     # After the ones above: it leaves other apps open, which they have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
     # The last one: from here on myGlass is the wallpaper, and Android takes the colours of the phone from it.
-    ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen, and a photo's", system_colours),
+    ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
 ]
 
 
