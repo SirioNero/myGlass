@@ -23,7 +23,6 @@ import androidx.core.util.Consumer
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
-import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.myGlass
 import kotlinx.coroutines.delay
@@ -87,9 +86,6 @@ class Searching internal constructor(private val context: Context, internal val 
         best = null
         hurry = false
     }
-
-    /** The apps that are opened more, a row of them: for whom opens the list to look for one. Until there are enough, none. */
-    fun most(apps: List<AppEntry>): List<AppEntry> = search.most(COLS, apps).takeIf { it.size == COLS }.orEmpty()
 
     /** What touching a row does. */
     internal fun run(found: Found) {

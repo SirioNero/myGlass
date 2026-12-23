@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -55,6 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -71,6 +74,7 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.readable
+import kotlinx.coroutines.flow.collectLatest
 
 /** The slow sources are shown together: this is how long the first of them wait for the others. */
 private const val PATIENCE = 150L
@@ -161,11 +165,30 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
     }
 }
 
-/** The apps that are opened more, over all of them. */
+/**
+ * The apps opened more, a row of them over all the others, for whom is [looking] for one; until there are enough, none.
+ * The row is there all the time, with no height while nobody looks for anything, and only then it changes: it comes in
+ * with the list, and nothing is composed for it. [gap] is the room between it and what is over it.
+ */
 @Composable
-fun MostUsed(most: List<AppEntry>, app: @Composable (AppEntry) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Title(stringResource(R.string.find_most), Modifier.padding(horizontal = 12.dp))
-    Icons(most.map { Found.App(it) }, null, app)
+fun MostUsed(searching: Searching, apps: List<AppEntry>, looking: () -> Boolean, gap: Dp, app: @Composable (AppEntry) -> Unit) {
+    var most by remember { mutableStateOf(emptyList<AppEntry>()) }
+    LaunchedEffect(searching, apps) {
+        snapshotFlow(looking).collectLatest { now -> if (!now) searching.search.most(COLS, apps).collect { most = it } }
+    }
+    Column(
+        Modifier.layout { measurable, constraints ->
+            val row = measurable.measure(constraints)
+            val shown = row.height > 0 && looking()
+            layout(row.width, if (shown) gap.roundToPx() + row.height else 0) { if (shown) row.place(0, gap.roundToPx()) }
+        },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (most.size == COLS) {
+            Title(stringResource(R.string.find_most), Modifier.padding(horizontal = 12.dp))
+            Icons(most.map { Found.App(it) }, null, app)
+        }
+    }
 }
 
 @Composable

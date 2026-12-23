@@ -22,8 +22,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -187,10 +190,10 @@ class Search private constructor(private val context: Context) {
         }
     }
 
-    /** The [count] apps of [list] opened more, for whom has not typed anything yet. */
-    fun most(count: Int, list: List<AppEntry>): List<AppEntry> {
+    /** The [count] apps of [list] opened more, for whom has not typed anything yet: again each time that one is opened. */
+    fun most(count: Int, list: List<AppEntry>): Flow<List<AppEntry>> {
         val by = list.associateBy { it.key }
-        return apps.opened.now.value.most(count, System.currentTimeMillis()) { it in by }.mapNotNull { by[it] }
+        return apps.opened.now.map { all -> all.most(count, System.currentTimeMillis()) { it in by }.mapNotNull { by[it] } }.flowOn(Dispatchers.Default)
     }
 
     /** The names of the apps, with what each is for. */
