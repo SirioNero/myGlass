@@ -24,6 +24,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 
 - `theme/` temi e cursori (Kotlin puro, con test). `glass/` shader AGSL, sfondo sfocato, luce.
 - `home/` griglia, gesti, dock, libreria app. `widget/` modello, disegno, editor. `system/` sfondo di Android.
+- `guest/` i widget delle altre app (`Guest.kt` è Kotlin puro, con test: celle, limiti, cosa ridare ad Android).
 - Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
   pixel dietro un'app; così un pannello costa solo qualche lettura di texture. In AGSL `pow` di un numero
   negativo non è definito, e `cast` è una parola riservata.
@@ -55,9 +56,35 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   sorgente per le altre due); da Android 16 la richiesta non vale per un'app (vedi sopra), che si apre come ha
   sempre fatto.
 
+- Widget delle altre app: myGlass è un `AppWidgetHost`, come ogni Home e senza permessi in più. `guest/Guests.kt` è
+  il solo punto che parla con Android di loro. Un host per processo, anche con due `MainActivity`, e una vista sola
+  per ogni widget, che va alla Home tornata sullo schermo; Android manda gli aggiornamenti solo mentre una Home è in
+  vista (`GuestsOnScreen`), e una Home senza questi widget non crea niente di tutto questo.
+  - Nelle impostazioni un `Tile` ha `guest`: l'id che Android ha dato al widget, il provider e il profilo. L'id vale
+    finché Android lo conferma (`Guests.check`, all'avvio e quando una Home torna in vista). Se Android non ce l'ha
+    più (app reinstallata, backup su un altro telefono) il riquadro resta al suo posto col nome dell'app e "Tocca per
+    rimetterlo"; se ne va, come le icone, solo se nessuna app offre più quel widget. Un profilo ancora chiuso non
+    conta come perso. Gli id che nessun riquadro usa tornano ad Android (`leftover`).
+  - Aggiungere: la pagina Widget ha in alto "Di myGlass" e "Dalle tue app" (`guest/Offers.kt`). La prima volta
+    Android chiede se myGlass può mostrare i widget delle altre app (`ACTION_APPWIDGET_BIND`; con "consenti sempre"
+    non lo chiede più), poi il widget apre le sue impostazioni, se ne ha. Rifiutato o annullato: l'id torna ad
+    Android e sulla Home non resta niente.
+  - Tocchi (`guestGestures` in `home/Gestures.kt`): la vista di Android sta dentro un nodo di Compose che guarda
+    passare i tocchi prima di lei. Un tocco è del widget. Tenuto premuto è del riquadro, come per ogni riquadro
+    (menu, trascinamento), e il widget riceve un annullamento: non vede mai un tocco lungo. Uno scorrimento di lato
+    lo prende il pager. Uno verso l'alto apre l'elenco delle app, tranne quando parte su qualcosa che dentro il widget
+    scorre: `GuestView` lo dice alla Home con l'ora del tocco (`HomeState.guestScroll`) e `verticalDrags` lo lascia
+    stare. Mentre la Home è in modifica il widget non riceve tocchi.
+  - Misura: dal menu del riquadro ("Ridimensiona"), o toccandolo in modifica, una scheda con più e meno, una cella
+    alla volta e dentro i limiti che il widget dichiara (`Wants`). A ogni cambio il widget sa quanto è grande
+    (`OPTION_APPWIDGET_SIZES`).
+  - Quello che un widget di un'altra app può rompere (un layout che non si apre, un'eccezione mentre si misura o si
+    disegna) si ferma in `GuestView`: al suo posto una scritta, e una riga nel log.
+
 ## Prossimi passi
 
-Widget delle altre app (`AppWidgetHost`), cartelle, numeretti delle notifiche, altri temi.
+Cartelle, numeretti delle notifiche, altri temi; i widget che un'app chiede di mettere sulla Home da sé
+(`LauncherApps.PinItemRequest`).
 
 Difetti noti:
 - Ripristinando un backup su un telefono nuovo, le icone delle app non ancora reinstallate spariscono dalla Home
@@ -81,7 +108,14 @@ Difetti noti:
     c'è in ogni Home che Android apre, finché non lo si chiude), `own-entry` e `own-entry-home` (myGlass è tra le
     app; la sua icona, nell'elenco e sulla Home, apre Aspetto senza un'altra `MainActivity`), `theme-light`,
     `theme-dark`, `theme-monokai`, `widget-ready`, `widget-made`, `restart`, `update`, `widget-edge`,
-    `theme-import`, `theme-delete`, `licenses`, `apps-open` (un'altra app si apre dal dock, dalla Home e
+    `theme-import`, `theme-delete`, `licenses`, `host-add` (un widget dell'orologio dell'emulatore dalla pagina
+    Widget alla Home, passando per la domanda di Android), `host-restart` (c'è ancora, con quello che mostra, dopo un
+    force-stop e dopo un aggiornamento), `host-resize`, `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto,
+    l'id torna ad Android: `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in
+    `settings.json`, aspetta nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va),
+    `host-touch` (uno scorrimento che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget),
+    `host-scroll` (la lista dentro il widget del calendario dell'emulatore, riempito di eventi di prova, scorre sotto
+    il dito e l'elenco delle app resta chiuso), `apps-open` (un'altra app si apre dal dock, dalla Home e
     dall'elenco). Dopo ognuno una foto, e il controllo che myGlass sia ancora lo stesso processo, senza crash né
     blocchi. `log-first-run.txt` ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché;
     `log.txt` quello che Android ha scritto di myGlass in tutta la corsa. Passati 25 minuti (`LIMIT`) non comincia
@@ -94,7 +128,9 @@ Difetti noti:
     luce che segue il telefono e la torcia si giudicano lì. Di un'app che si apre restano le foto
     `apps-open-*-1…5`, scattate con Android dieci volte più lento (`transition_animation_scale`): solo da guardare.
     L'emulatore ha Android 15, che un'app la apre in un altro modo da Android 16 e 17 (vedi sopra): quelle foto non
-    dicono cosa si vede su un telefono di oggi.
+    dicono cosa si vede su un telefono di oggi. Dei widget delle altre app l'emulatore ha solo quelli delle app di
+    Android: quelli di tutti i giorni (meteo, musica, note) si provano sul telefono. `appwidget.txt` è quello che
+    Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass.
 - Il debug (`.dev`) si apre su una schermata precisa con
   `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
 - Versione: solo `versionName` in `app/build.gradle.kts`, X.Y.Z con Y e Z fino a 99; `versionCode` si ricava da lei
