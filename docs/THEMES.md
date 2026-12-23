@@ -47,5 +47,63 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 `tint` and `shadow` are colours. `corner` is the shape of the corners: 2 is a circle, 2.6 the default,
 higher starts the curve earlier.
 
-New wallpapers for the built-in themes come from `tools/wallpapers`: colours and positions of the sheets are
-in `make_wallpapers.py`. Pictures by others need a licence that allows them here.
+## The built-in themes
+
+| File | Name | What it is |
+| --- | --- | --- |
+| `light` | Light | Blue and coral bands on white |
+| `dark` | Dark | The same bands at night, one of them orange |
+| `monokai` | Monokai | The colours of the editor theme; glass icons, each in one of them |
+| `amber` | Amber | All black, for screens whose black pixels are off, and one colour lit: black panes with a lit outline, icons drawn in the accent |
+| `dune` | Dune | Ridges of sand; warm glass with the deepest relief |
+| `lagoon` | Lagoon | The sea at night, one crest lit; glass that bends like water, icons in the colours of the sea |
+| `paper` | Paper | White sheets and one red dot; matte, nearly flat panes, icons drawn in ink |
+| `sunrise` | Sunrise | The sun behind pastel hills; the clearest glass |
+| `velvet` | Velvet | Purple openings down to a light; the most frosted glass |
+
+The first three come first in the app, the others after them in the order of their file names.
+
+`BuiltInThemesTest` reads every file in `assets/themes` and says what is wrong with one:
+
+- a field the app does not know: the app would skip it without a word, so a misspelt one would be lost;
+- a wallpaper that is missing, or over 120 KB;
+- an id that another theme has;
+- the three `system` colours. The first is the one that counts, and it must be a strong colour: Android throws
+  away one that is nearly grey and turns the phone to its own blue. No colour may be in two themes. In a light
+  theme the first must not be near that blue (`#1B6EF3`), or the theme would seem not to reach the phone; Light
+  is blue by choice.
+
+Two more things no test can see, to check on the pictures of the Preview: names of apps stand on the bare
+wallpaper in `ink`, so a dark theme has no large bright area and a light one no dark area; and a theme should
+not be another one in different colours: it has its own wallpaper, its own glass, its own way with icons.
+
+## Making a wallpaper
+
+`python3 tools/wallpapers/make_wallpapers.py` draws the wallpapers of the built-in themes into
+`assets/wallpapers`, 1440 by 3200, as WebP (it needs `pip install skia-python`, which the app does not). Every
+pixel comes from two shaders of ours; a wallpaper is a few lines of colours and places in the script.
+
+- `bands.sksl`: bands across the picture, all tilted the same way. A band is a colour and where its edge sits.
+  Light, Dark and Monokai are in `BANDS`.
+- `sheets.sksl`: up to twelve sheets one over the other, each with a lit rim and a soft shadow on what is
+  under it. The others are in `SHEETS`, made of three kinds of sheet:
+  - `line(colour, y, ...)`: all that lies under a line, straight or wavy, at any tilt: waves, hills, dunes, a
+    fan of paper;
+  - `disc(colour, x, y, radius, ...)`: a round one: a sun, a dot, a ring of light when it is black on black;
+  - `hole(colour, x, y, radius, ...)`: a sheet over the whole picture, but for a round opening.
+
+Places are measured from the middle of the picture in heights of it: `y` from -0.5 at the top to 0.5 at the
+bottom, `x` from -0.225 to 0.225. A look also says what is under the sheets (`ground`, two or three colours
+from top to bottom), the colour of the light (`glow`), what a shadow keeps of each colour (`shade`), and how
+strong shadow, rim and light are; each sheet can have its own share of them. The comments in `sheets.sksl`
+say what each number does.
+
+To add one, write its look under a new name, run the script, and name the file in the theme's `wallpaper`.
+The script draws them all again, and those that were there come out the same byte for byte: `git status`
+shows only the new one. Keep it under 120 KB (a look with few colours and soft edges is 30 to 60).
+
+Where things are on the first Home of a tall phone: the widgets cover the picture from about `y` -0.42 to
+0.06, the icons from 0.08 to 0.29, the dock from 0.38 down. What gives the theme its character is best put
+where the glass shows it; what is bright in a dark picture, or dark in a light one, is best kept small.
+
+Pictures by others need a licence that allows them here.
