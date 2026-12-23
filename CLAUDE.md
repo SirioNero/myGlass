@@ -31,9 +31,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
   no il primo `system` del tema (`systemColours` in `theme/SystemColours.kt`, pura, con test): i grigi Android li
-  scarta, e un colore che è stato primo non si ridice dietro un altro, perché il servizio dei temi di GrapheneOS da
-  dicembre 2026 tiene il colore che ha finché è ancora tra quelli che riceve (letto nel sorgente, non visto su un
-  telefono). Quando la tavolozza cambia Android rifà `MainActivity` (`wm_relaunch_resume_activity … 80000000` nel
+  scarta. Solo il primo è detto com'è: gli altri, che sono solo altre scelte in "Sfondo e stile", con l'ultimo bit
+  del blu cambiato, che nessuno vede. Il servizio dei temi di GrapheneOS da dicembre 2026 tiene il colore che ha
+  finché è ancora, bit per bit, tra quelli che riceve (letto nel sorgente, non visto su un telefono), e nessuna app
+  sa quale ha: così un colore che è stato primo non è mai tra gli altri, senza dover ricordare niente.
+  Quando la tavolozza cambia Android rifà `MainActivity` (`wm_relaunch_resume_activity … 80000000` nel
   log dell'emulatore) e Aspetto si chiude: per questo i colori si dicono ad Android quando l'utente lascia Aspetto,
   non a ogni prova (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un file, è ancora
   Aspetto: `Phone.asked`). Android 15 li prende subito solo per uno sfondo appena impostato, poi quando lo schermo
