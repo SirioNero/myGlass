@@ -1,0 +1,16 @@
+{
+    "id": "sunrise",
+    "name": { "en": "Sunrise", "it": "Alba" },
+    "dark": false,
+    "wallpaper": "sunrise.webp",
+    "ink": "#26163A",
+    "accent": "#C92F72",
+    "palette": ["#C92F72", "#7B4FD6", "#F2752E", "#1E9BB8", "#C98A0C", "#3FA66B"],
+    "system": ["#E046AA", "#8E6BD9", "#FFB36B"],
+    "icons": "colour",
+    "glass": {
+        "tint": "#FFFFFF", "cover": 0.10, "frost": 0.30, "vivid": 1.50,
+        "relief": 0.90, "rim": 1.0, "bend": 1.5, "split": 0.10, "corner": 2.2,
+        "shadow": "#7A5A9A", "shade": 0.22
+    }
+}
