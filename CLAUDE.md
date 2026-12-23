@@ -228,8 +228,8 @@ Difetti noti:
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Il 23 dicembre 2026 tutti i gruppi
     insieme ci hanno messo da 13 a 15 minuti, quanto il più lungo (`phone`, da 8 e mezzo a 10 e mezzo) più l'APK e
-    l'emulatore da preparare; `guests` da solo 10 e mezzo; gli stessi controlli uno dopo l'altro ne volevano da 24 a
-    32.
+    l'emulatore da preparare; da soli `guests` 10 e mezzo e `published` da 6 a 8 (3 di controlli, 4 se la versione
+    pubblicata conosce i widget delle altre app); gli stessi controlli uno dopo l'altro ne volevano da 24 a 32.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -241,7 +241,9 @@ Difetti noti:
     fine.
   - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
     partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
-    riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda.
+    riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda. Se una versione
+    sposta o rinomina di proposito qualcosa in `settings.json`, `published-settings` è `FAIL` finché lo script non sa
+    dov'è finito.
   - **Quando esce una Release** la versione da cui comincia `published` cambia da sola: si lancia quel gruppo su
     `main` (`only`: `published`) e si legge la riga di `published-home`, che dice da quale versione a quale e cosa la
     versione pubblicata non ha tenuto di quello che le è stato dato. Delle schermate della versione pubblicata lo script
