@@ -165,9 +165,6 @@
     <string name="darken_detail_lock">I nomi delle app si leggono male? Alza lo scurimento. Sul blocco schermo lo sfondo resta nitido e chiaro com’è.</string>
     <string name="undo_changes">Togli le modifiche</string>
     <string name="more">Altro</string>
-    <string name="exchange">Scambia temi</string>
-    <string name="exchange_detail">Un tema è un piccolo file di testo: invialo, o aggiungi quello che ti hanno mandato.</string>
-    <string name="not_a_theme">Questo non è un tema di myGlass</string>
     <string name="backup">Tutto in un file</string>
     <string name="backup_detail">La Home, i tuoi temi e widget, le foto e le scelte di Aspetto: un solo file da tenere da parte, o da portare su un altro telefono.</string>
     <string name="export_all">Esporta</string>
@@ -181,6 +178,9 @@
     <string name="backup_back">Fatto: è tutto come nella copia.</string>
     <string name="backup_unreadable">Questa non è una copia di myGlass, o è rovinata, o non c’è posto per le sue foto. Non è cambiato niente.</string>
     <string name="backup_newer">Questa copia l’ha fatta una versione più nuova di myGlass: aggiornalo qui e riprova. Non è cambiato niente.</string>
+    <string name="exchange">Scambia temi</string>
+    <string name="exchange_detail">Un tema è un piccolo file di testo: invialo, o aggiungi quello che ti hanno mandato.</string>
+    <string name="not_a_theme">Questo non è un tema di myGlass</string>
     <string name="licenses">Licenze</string>
     <string name="licenses_detail">myGlass è software libero, come tutto quello con cui è fatto.</string>
     <string name="source_code">Codice sorgente</string>

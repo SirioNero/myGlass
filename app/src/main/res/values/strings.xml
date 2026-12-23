@@ -165,9 +165,6 @@
     <string name="darken_detail_lock">Hard to read the names of the apps? Darken the wallpaper. On the lock screen it stays sharp and bright.</string>
     <string name="undo_changes">Undo the changes</string>
     <string name="more">More</string>
-    <string name="exchange">Swap themes</string>
-    <string name="exchange_detail">A theme is a small text file: send it, or add one somebody sent you.</string>
-    <string name="not_a_theme">This is not a myGlass theme</string>
     <string name="backup">Everything in one file</string>
     <string name="backup_detail">Your Home, your themes and widgets, the photos and what you chose here: one file to keep, or to take to another phone.</string>
     <string name="export_all">Export</string>
@@ -181,6 +178,9 @@
     <string name="backup_back">Done: everything is as in the copy.</string>
     <string name="backup_unreadable">This isn’t a copy of myGlass, or it is damaged, or there is no room for its photos. Nothing has changed.</string>
     <string name="backup_newer">This copy was made by a newer version of myGlass: update it here and try again. Nothing has changed.</string>
+    <string name="exchange">Swap themes</string>
+    <string name="exchange_detail">A theme is a small text file: send it, or add one somebody sent you.</string>
+    <string name="not_a_theme">This is not a myGlass theme</string>
     <string name="licenses">Licenses</string>
     <string name="licenses_detail">myGlass is free software, and so is everything it is made with.</string>
     <string name="source_code">Source code</string>
