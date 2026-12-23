@@ -46,10 +46,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   colore che è stato primo non è mai tra gli altri, senza dover ricordare niente. E quando il telefono si avvia
   Android rilegge i colori che ha scritto nell'ordine di una `HashMap`: lo spostamento fa venire gli altri dopo il
   primo anche lì (`place`; nella 0.1.1 cinque temi su nove tornavano con un altro colore).
-  Android chiede i colori a uno sfondo che parte solo se non ne ha (da Android 16 QPR1, letto nel sorgente; prima
-  sempre): dopo un aggiornamento di myGlass o un riavvio del telefono ha quelli di prima e non chiede, quindi ogni
-  motore dice i suoi da sé quando parte. Li scrive su disco ogni volta che il servizio dello sfondo si collega, non
-  quando cambiano.
+  Android chiede i colori a uno sfondo che parte solo se non ne ha (da Android 16 QPR1, letto nel sorgente e visto
+  nell'emulatore con la 17; prima sempre): dopo un aggiornamento di myGlass o un riavvio del telefono ha quelli di
+  prima e non chiede, quindi ogni motore dice i suoi da sé quando parte. Li scrive su disco ogni volta che il
+  servizio dello sfondo si collega, non quando cambiano.
   Quando la tavolozza cambia Android rifà `MainActivity` (`wm_relaunch_resume_activity … 80000000` nel
   log dell'emulatore) e Aspetto si chiude: per questo i colori si dicono ad Android quando l'utente lascia Aspetto,
   non a ogni prova (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un file, è ancora
