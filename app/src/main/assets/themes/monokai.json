@@ -1,0 +1,17 @@
+{
+    "id": "monokai",
+    "name": { "en": "Monokai", "it": "Monokai" },
+    "dark": true,
+    "wallpaper": "monokai.webp",
+    "ink": "#F8F8F2",
+    "accent": "#A6E22E",
+    "palette": ["#66D9EF", "#A6E22E", "#E6DB74", "#FD971F", "#F92672", "#AE81FF"],
+    "system": ["#A6E22E", "#F92672", "#66D9EF"],
+    "icons": "glass",
+    "iconInk": "palette",
+    "glass": {
+        "tint": "#3A3B33", "cover": 0.42, "frost": 0.86, "vivid": 1.30,
+        "relief": 0.75, "rim": 0.62, "bend": 1.0, "split": 0.05, "corner": 2.6,
+        "shadow": "#000000", "shade": 0.42
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "id": "dark",
+    "name": { "en": "Dark", "it": "Scuro" },
+    "dark": true,
+    "wallpaper": "dark.webp",
+    "ink": "#F4F7FA",
+    "accent": "#FF9A5C",
+    "palette": ["#FF9A5C", "#5AB4F0", "#7FD8BE", "#C3A6FF", "#FFD166", "#FF7D8E"],
+    "system": ["#FF8A4C", "#20618D", "#5AB4F0"],
+    "icons": "colour",
+    "glass": {
+        "tint": "#3B4656", "cover": 0.30, "frost": 0.88, "vivid": 1.45,
+        "relief": 0.75, "rim": 0.62, "bend": 1.0, "split": 0.05, "corner": 2.6,
+        "shadow": "#000000", "shade": 0.45
+    }
+}

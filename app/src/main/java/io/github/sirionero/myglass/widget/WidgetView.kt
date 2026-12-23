@@ -1,0 +1,324 @@
+package io.github.sirionero.myglass.widget
+
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.LocalLight
+import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.PanePainter
+import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.ui.DisplayFont
+import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.TextFont
+import io.github.sirionero.myglass.ui.Theme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.format.TextStyle as DayStyle
+import java.time.temporal.WeekFields
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/** The pane a widget lies on, or null when its parts lie on the wallpaper. */
+fun Base.pane(theme: Theme): Pane? = when (ground) {
+    Ground.None -> null
+    Ground.Glass -> Pane.Card.copy(radius = radius.dp, tint = colour?.let(theme::named), cover = clear?.let { 1f - it }, relief = relief)
+    Ground.Colour -> Pane.Card.copy(radius = radius.dp, tint = theme.named(colour ?: "accent"), cover = 1f - (clear ?: 0.08f), relief = relief)
+}
+
+/** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
+@Composable
+fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier) {
+    val theme = LocalTheme.current
+    val backdrop = LocalBackdrop.current
+    val light = LocalLight.current
+    val painter = rememberPanePainter()
+    val measurer = rememberTextMeasurer(cacheSize = 48)
+    val pictures = rememberPictures(spec, theme.look.icons)
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val pane = spec.base.pane(theme)
+    Box(modifier.onGloballyPositioned { origin = it.positionInWindow() }.then(if (pane != null) Modifier.glass(pane) else Modifier)) {
+        Canvas(Modifier.fillMaxSize()) {
+            for (part in spec.parts) {
+                drawPart(part, live, theme, measurer, pictures, painter, backdrop, light.value, origin)
+            }
+        }
+    }
+}
+
+/** The icons and photos a widget shows, read once. */
+@Composable
+private fun rememberPictures(spec: WidgetSpec, look: IconLook): Map<String, ImageBitmap> {
+    val app = LocalContext.current.myGlass
+    val installed by app.apps.all.collectAsState()
+    val pictures = remember(look) { mutableStateMapOf<String, ImageBitmap>() }
+    val side = with(LocalDensity.current) { 72.dp.roundToPx() }
+    val wanted = spec.parts.mapNotNull {
+        when (it.kind) {
+            PartKind.App -> it.app
+            PartKind.Photo -> it.photo
+            else -> null
+        }.takeUnless { name -> name.isNullOrEmpty() }
+    }.distinct()
+    LaunchedEffect(wanted, look, installed) {
+        for (name in wanted) {
+            if (name in pictures) continue
+            val entry = installed?.firstOrNull { it.key == name }
+            val picture = when {
+                entry != null -> app.apps.icon(entry, look, side)
+                name.contains('/') -> null
+                else -> withContext(Dispatchers.IO) { BitmapFactory.decodeFile(app.photo(name).path) }
+            }
+            if (picture != null) pictures[name] = picture.asImageBitmap()
+        }
+    }
+    return pictures
+}
+
+private fun DrawScope.drawPart(
+    part: Part,
+    live: Live,
+    theme: Theme,
+    measurer: TextMeasurer,
+    pictures: Map<String, ImageBitmap>,
+    painter: PanePainter,
+    backdrop: Backdrop?,
+    light: Offset,
+    origin: Offset,
+) {
+    val at = Offset(part.x * size.width, part.y * size.height)
+    val box = Size(part.w * size.width, part.h * size.height)
+    val named = theme.named(part.colour)
+    val colour = named.copy(alpha = named.alpha * part.alpha)
+    // Round things stay round whatever the box.
+    val side = box.minDimension
+    val square = Rect(at + Offset((box.width - side) / 2, (box.height - side) / 2), Size(side, side))
+    when (part.kind) {
+        PartKind.Text -> {
+            val text = fill(part.text, live)
+            if (text.isNotBlank()) {
+                val laid = measurer.fit(this, text, part, box)
+                val x = when (part.align) {
+                    PartAlign.Start -> at.x
+                    PartAlign.Centre -> at.x + (box.width - laid.size.width) / 2
+                    PartAlign.End -> at.x + box.width - laid.size.width
+                }
+                drawText(laid, colour, Offset(x, at.y + (box.height - laid.size.height) / 2))
+            }
+        }
+        PartKind.Ring -> {
+            val width = side * (0.03f + 0.19f * part.thick)
+            val ring = square.deflate(width / 2)
+            val stroke = Stroke(width, cap = StrokeCap.Round)
+            drawArc(colour.copy(alpha = colour.alpha * 0.18f), 0f, 360f, false, ring.topLeft, ring.size, style = stroke)
+            val sweep = 360f * measure(part.measure, live)
+            if (sweep > 0.5f) drawArc(colour, -90f, sweep, false, ring.topLeft, ring.size, style = stroke)
+        }
+        PartKind.Bar -> {
+            val round = CornerRadius(box.minDimension / 2 * part.thick)
+            drawRoundRect(colour.copy(alpha = colour.alpha * 0.18f), at, box, round)
+            val part01 = measure(part.measure, live)
+            val filled = if (box.width >= box.height) Size((box.width * part01).coerceAtLeast(box.height), box.height) else Size(box.width, (box.height * part01).coerceAtLeast(box.width))
+            val from = if (box.width >= box.height) at else at + Offset(0f, box.height - filled.height)
+            drawRoundRect(colour, from, filled, round)
+        }
+        PartKind.Dial -> drawDial(square, part, colour, theme, live)
+        PartKind.Month -> drawMonth(at, box, part, colour, theme, live, measurer)
+        PartKind.Shape -> drawRoundRect(colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
+        PartKind.Pane -> if (backdrop != null) {
+            val pane = Pane.Pill.copy(
+                radius = (box.minDimension / 2 * part.thick).toDp(),
+                tint = named.takeIf { part.colour != "ink" },
+                cover = part.alpha.takeIf { part.colour != "ink" },
+            )
+            drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, theme.look.glass, light, pane, at, origin + at, box) }
+        }
+        PartKind.App -> {
+            val picture = pictures[part.app]
+            if (theme.look.icons == IconLook.Glass) {
+                if (backdrop != null) {
+                    val pane = Pane.Icon.copy(radius = (side * 17f / 60f).toDp())
+                    drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, theme.look.glass, light, pane, square.topLeft, origin + square.topLeft, square.size) }
+                }
+                if (picture != null) drawPicture(picture, square, ColorFilter.tint(theme.iconInk(part.app)))
+            } else if (picture != null) {
+                drawPicture(picture, square, null, part.alpha)
+            }
+            if (picture == null) drawRoundRect(theme.ink.copy(alpha = 0.10f), square.topLeft, square.size, CornerRadius(side * 0.28f))
+        }
+        PartKind.Photo -> {
+            val round = CornerRadius(box.minDimension / 2 * part.thick)
+            val picture = pictures[part.photo]
+            if (picture == null) {
+                drawRoundRect(theme.ink.copy(alpha = 0.10f), at, box, round)
+            } else {
+                clipPath(Path().apply { addRoundRect(RoundRect(Rect(at, box), round)) }) { drawCovering(picture, at, box, part.alpha) }
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawPicture(picture: ImageBitmap, to: Rect, filter: ColorFilter?, alpha: Float = 1f) = drawImage(
+    picture,
+    dstOffset = IntOffset(to.left.roundToInt(), to.top.roundToInt()),
+    dstSize = IntSize(to.width.roundToInt(), to.height.roundToInt()),
+    alpha = alpha,
+    colorFilter = filter,
+    filterQuality = FilterQuality.Medium,
+)
+
+private fun DrawScope.drawCovering(picture: ImageBitmap, at: Offset, box: Size, alpha: Float) {
+    val scale = maxOf(box.width / picture.width, box.height / picture.height)
+    val w = (box.width / scale).roundToInt().coerceIn(1, picture.width)
+    val h = (box.height / scale).roundToInt().coerceIn(1, picture.height)
+    drawImage(
+        picture,
+        srcOffset = IntOffset((picture.width - w) / 2, (picture.height - h) / 2),
+        srcSize = IntSize(w, h),
+        dstOffset = IntOffset(at.x.roundToInt(), at.y.roundToInt()),
+        dstSize = IntSize(box.width.roundToInt(), box.height.roundToInt()),
+        alpha = alpha,
+        filterQuality = FilterQuality.Medium,
+    )
+}
+
+/** Lays a text out as large as its box lets it be. */
+private fun TextMeasurer.fit(scope: DrawScope, text: String, part: Part, box: Size): TextLayoutResult = with(scope) {
+    val one = part.lines == 1
+    val wide = if (one) Constraints() else Constraints(maxWidth = box.width.toInt().coerceAtLeast(1))
+    fun lay(px: Float) = measure(
+        text,
+        TextStyle(
+            fontFamily = if (px.toDp() > 22.dp) DisplayFont else TextFont,
+            fontWeight = FontWeight(part.weight.coerceIn(100, 900)),
+            fontSize = px.coerceAtLeast(1f).toSp(),
+            letterSpacing = if (px.toDp() > 40.dp) (px * -0.02f).toSp() else androidx.compose.ui.unit.TextUnit.Unspecified,
+            // Digits of one width where they change under the eyes.
+            fontFeatureSettings = if (part.text.contains("{second", ignoreCase = true)) "tnum" else null,
+            textAlign = when (part.align) {
+                PartAlign.Start -> TextAlign.Start
+                PartAlign.Centre -> TextAlign.Center
+                PartAlign.End -> TextAlign.End
+            },
+        ),
+        overflow = if (one) TextOverflow.Visible else TextOverflow.Ellipsis,
+        softWrap = !one,
+        maxLines = part.lines,
+        constraints = wide,
+    )
+    var px = box.height / part.lines / 1.21f
+    var laid = lay(px)
+    if (one) {
+        if (laid.size.width > box.width) laid = lay(px * box.width / laid.size.width)
+    } else {
+        repeat(10) {
+            if (!laid.hasVisualOverflow && laid.size.height <= box.height) return laid
+            px *= 0.9f
+            laid = lay(px)
+        }
+    }
+    laid
+}
+
+private fun DrawScope.drawDial(square: Rect, part: Part, colour: Color, theme: Theme, live: Live) {
+    val centre = square.center
+    val r = square.width / 2
+    fun point(turn: Float, far: Float) = (turn * 2 * PI).let { centre + Offset(sin(it).toFloat() * far * r, -cos(it).toFloat() * far * r) }
+    for (i in 0 until 60) {
+        val hour = i % 5 == 0
+        drawLine(
+            colour.copy(alpha = colour.alpha * if (hour) 0.85f else 0.28f),
+            point(i / 60f, if (hour) 0.86f else 0.91f),
+            point(i / 60f, 0.97f),
+            r * if (hour) 0.030f else 0.014f,
+            StrokeCap.Round,
+        )
+    }
+    val now = live.now
+    val hour = (now.hour % 12 + now.minute / 60f) / 12f
+    val minute = (now.minute + if (part.seconds) now.second / 60f else 0f) / 60f
+    val thick = r * (0.035f + 0.07f * part.thick)
+    drawLine(colour, centre, point(hour, 0.50f), thick * 1.25f, StrokeCap.Round)
+    drawLine(colour, centre, point(minute, 0.76f), thick, StrokeCap.Round)
+    if (part.seconds) {
+        val second = now.second / 60f
+        drawLine(theme.accent, point(second + 0.5f, 0.14f), point(second, 0.84f), r * 0.022f, StrokeCap.Round)
+    }
+    drawCircle(theme.accent, thick * 0.85f, centre)
+}
+
+private fun DrawScope.drawMonth(at: Offset, box: Size, part: Part, colour: Color, theme: Theme, live: Live, measurer: TextMeasurer) {
+    val today = live.now.toLocalDate()
+    val first = WeekFields.of(live.locale).firstDayOfWeek
+    val start = today.withDayOfMonth(1)
+    val blank = (start.dayOfWeek.value - first.value + 7) % 7
+    val weeks = (blank + today.lengthOfMonth() + 6) / 7
+    val cw = box.width / 7
+    val ch = box.height / (weeks + 1)
+    val px = minOf(cw * 0.52f, ch * 0.68f)
+    fun put(text: String, col: Int, row: Int, tint: Color, weight: Int) {
+        val laid = measurer.measure(text, TextStyle(fontFamily = TextFont, fontWeight = FontWeight(weight), fontSize = px.coerceAtLeast(1f).toSp()))
+        drawText(laid, tint, at + Offset(cw * (col + 0.5f) - laid.size.width / 2f, ch * (row + 0.5f) - laid.size.height / 2f))
+    }
+    for (i in 0 until 7) {
+        val name = first.plus(i.toLong()).getDisplayName(DayStyle.NARROW_STANDALONE, live.locale)
+        put(name.uppercase(live.locale), i, 0, colour.copy(alpha = colour.alpha * 0.5f), 600)
+    }
+    for (day in 1..today.lengthOfMonth()) {
+        val cell = blank + day - 1
+        val col = cell % 7
+        val row = cell / 7 + 1
+        val now = day == today.dayOfMonth
+        if (now) drawCircle(theme.accent, minOf(cw, ch) * 0.49f, at + Offset(cw * (col + 0.5f), ch * (row + 0.5f)))
+        put("$day", col, row, if (now) theme.onAccent else colour, if (now) 700 else part.weight)
+    }
+}

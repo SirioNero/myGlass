@@ -1,0 +1,8 @@
+{
+    "name": {"en": "Clock with hands", "it": "Orologio con lancette"},
+    "w": 2,
+    "h": 2,
+    "parts": [
+        {"kind": "dial", "x": 0.08, "y": 0.08, "w": 0.84, "h": 0.84, "thick": 0.5, "tap": "alarms", "seconds": false}
+    ]
+}

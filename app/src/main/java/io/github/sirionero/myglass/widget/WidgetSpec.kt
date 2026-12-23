@@ -1,0 +1,172 @@
+package io.github.sirionero.myglass.widget
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import io.github.sirionero.myglass.theme.hexToArgb
+
+@Serializable
+enum class PartKind {
+    @SerialName("text") Text,
+    @SerialName("ring") Ring,
+    @SerialName("bar") Bar,
+    @SerialName("dial") Dial,
+    @SerialName("month") Month,
+    @SerialName("app") App,
+    @SerialName("photo") Photo,
+    @SerialName("shape") Shape,
+    @SerialName("pane") Pane,
+}
+
+@Serializable
+enum class PartAlign {
+    @SerialName("start") Start,
+    @SerialName("centre") Centre,
+    @SerialName("end") End,
+}
+
+/**
+ * One thing drawn on a widget. Its box is in fractions of the widget (0 to 1), so a widget keeps its
+ * look at any size; text and drawings fill the box, so resizing the box is resizing what it shows.
+ */
+@Serializable
+data class Part(
+    val kind: PartKind,
+    val x: Float = 0.1f,
+    val y: Float = 0.1f,
+    val w: Float = 0.8f,
+    val h: Float = 0.3f,
+    /** Text with placeholders such as {time}: see Fill.kt. */
+    val text: String = "",
+    /** What a ring or a bar measures: see Measure. */
+    val measure: Measure = Measure.Battery,
+    /** "ink", "accent", "p1".."p9" (the theme's palette) or "#RRGGBB". */
+    val colour: String = "ink",
+    val alpha: Float = 1f,
+    /** 100 to 900. */
+    val weight: Int = 500,
+    val align: PartAlign = PartAlign.Start,
+    val lines: Int = 1,
+    /** Thickness of rings and hands, rounding of bars, shapes, panes and photos: 0 to 1. */
+    val thick: Float = 0.5f,
+    /** The second hand of a dial. */
+    val seconds: Boolean = false,
+    /** The app's key, for an app. */
+    val app: String = "",
+    /** A file in the app's own folder, for a photo. */
+    val photo: String = "",
+    /** What a tap does: "", "alarms", "calendar", "torch", "app:<key>" or "url:<address>". */
+    val tap: String = "",
+) {
+    fun holds(px: Float, py: Float): Boolean = px >= x && px <= x + w && py >= y && py <= y + h
+
+    /** Kept on the widget, and never too small to be picked up again. */
+    fun inside(): Part {
+        val width = w.coerceIn(MIN, 1f)
+        val height = h.coerceIn(MIN, 1f)
+        return copy(w = width, h = height, x = x.coerceIn(0f, 1f - width), y = y.coerceIn(0f, 1f - height))
+    }
+
+    companion object {
+        const val MIN = 0.02f
+    }
+}
+
+@Serializable
+enum class Measure {
+    @SerialName("battery") Battery,
+    @SerialName("storage") Storage,
+    @SerialName("hour") Hour,
+    @SerialName("day") Day,
+    @SerialName("week") Week,
+    @SerialName("month") Month,
+    @SerialName("year") Year,
+}
+
+@Serializable
+enum class Ground {
+    @SerialName("glass") Glass,
+    @SerialName("colour") Colour,
+    @SerialName("none") None,
+}
+
+/** What the parts lie on. Null values follow the theme. */
+@Serializable
+data class Base(
+    val ground: Ground = Ground.Glass,
+    val colour: String? = null,
+    /** 0 = opaque, 1 = clear. */
+    val clear: Float? = null,
+    /** Corner radius in dp. */
+    val radius: Float = 30f,
+    /** 0 = flat, 1 = as the theme, 2 = twice as deep. */
+    val relief: Float = 1f,
+)
+
+/** A widget is one JSON file: in assets/widgets the ready-made ones, or shared between people. */
+@Serializable
+data class WidgetSpec(
+    val name: Map<String, String> = emptyMap(),
+    /** Cells of the Home it takes. */
+    val w: Int = 2,
+    val h: Int = 2,
+    val base: Base = Base(),
+    val parts: List<Part> = emptyList(),
+    /** Fixed texts in other languages: language, then the text as written in [parts], then its translation. */
+    val texts: Map<String, Map<String, String>> = emptyMap(),
+) {
+    /** The widget in one language, as it goes on the Home. */
+    fun spoken(language: String): WidgetSpec {
+        val words = texts[language].orEmpty()
+        return copy(parts = parts.map { it.copy(text = words[it.text] ?: it.text) }, texts = emptyMap())
+    }
+
+    fun label(language: String): String = name[language] ?: name["en"] ?: name.values.firstOrNull() ?: ""
+
+    /** The part a finger picks: the topmost one. */
+    fun partAt(x: Float, y: Float): Int = parts.indexOfLast { it.holds(x, y) }
+
+    fun with(index: Int, part: Part): WidgetSpec =
+        if (index !in parts.indices) this else copy(parts = parts.toMutableList().apply { set(index, part.inside()) })
+
+    fun plus(part: Part): WidgetSpec = copy(parts = parts + part.inside())
+
+    fun minus(index: Int): WidgetSpec = copy(parts = parts.filterIndexed { i, _ -> i != index })
+
+    /** Moves a part over (+1) or under (-1) its neighbour. */
+    fun raise(index: Int, by: Int): WidgetSpec {
+        val to = index + by
+        if (index !in parts.indices || to !in parts.indices) return this
+        return copy(parts = parts.toMutableList().apply { add(to, removeAt(index)) })
+    }
+
+    /** What somebody else's file may contain, brought within what the editor can handle. */
+    fun safe(): WidgetSpec = copy(
+        w = w.coerceIn(1, 4),
+        h = h.coerceIn(1, 6),
+        base = base.copy(
+            colour = base.colour?.takeIf(::isColour),
+            clear = base.clear?.coerceIn(0f, 1f),
+            radius = base.radius.coerceIn(0f, 60f),
+            relief = base.relief.coerceIn(0f, 2f),
+        ),
+        parts = parts.take(MAX_PARTS).map {
+            it.inside().copy(
+                text = it.text.take(400),
+                colour = if (isColour(it.colour)) it.colour else "ink",
+                alpha = it.alpha.coerceIn(0f, 1f),
+                weight = it.weight.coerceIn(100, 900),
+                lines = it.lines.coerceIn(1, 12),
+                thick = it.thick.coerceIn(0f, 1f),
+                // A photo is a file of whoever made the widget: it isn't here.
+                photo = "",
+            )
+        },
+    )
+
+    companion object {
+        const val MAX_PARTS = 40
+
+        fun isColour(value: String): Boolean =
+            value == "ink" || value == "accent" || Regex("p[1-9]").matches(value) || hexToArgb(value) != null
+    }
+}

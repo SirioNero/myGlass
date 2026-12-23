@@ -1,0 +1,94 @@
+package io.github.sirionero.myglass
+
+import android.content.Context
+import android.util.AtomicFile
+import android.util.Log
+import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.GlassTheme
+import io.github.sirionero.myglass.theme.IconInk
+import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Tuning
+import io.github.sirionero.myglass.theme.tuned
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import java.io.File
+
+/** Everything the user chose, kept in one file on the phone. */
+@Serializable
+data class Settings(
+    val theme: String = "dark",
+    /** Light by day and [night] when Android goes dark, instead of [theme]. */
+    val follow: Boolean = false,
+    val day: String = "light",
+    val night: String = "dark",
+    val tunings: Map<String, Tuning> = emptyMap(),
+    /** The user's picture for a theme: a file in the app's folder. */
+    val photos: Map<String, String> = emptyMap(),
+    /** Null for the theme's. */
+    val icons: IconLook? = null,
+    val iconInk: IconInk? = null,
+    val names: Boolean = true,
+    val tilt: Boolean = true,
+    /** Themes the user imported. */
+    val imported: List<GlassTheme> = emptyList(),
+    val home: HomeLayout = HomeLayout(),
+    /** Whether the first Home was set up. */
+    val ready: Boolean = false,
+) {
+    fun themeId(dark: Boolean): String = if (!follow) theme else if (dark) night else day
+
+    /** The theme to show, with the user's changes on it. */
+    fun current(themes: List<GlassTheme>, dark: Boolean): GlassTheme {
+        val id = themeId(dark)
+        val plain = themes.firstOrNull { it.id == id } ?: themes.first()
+        return plain.tuned(tunings[plain.id] ?: Tuning()).copy(icons = icons ?: plain.icons, iconInk = iconInk ?: plain.iconInk)
+    }
+}
+
+class SettingsStore(context: Context, scope: CoroutineScope) {
+    private val file = AtomicFile(File(context.filesDir, "settings.json"))
+    private val state = MutableStateFlow(read())
+    val settings: StateFlow<Settings> get() = state
+
+    init {
+        @OptIn(FlowPreview::class)
+        scope.launch(Dispatchers.IO) { state.drop(1).debounce(250).collect(::write) }
+    }
+
+    fun change(how: (Settings) -> Settings) = state.update(how)
+
+    fun changeHome(how: (HomeLayout) -> HomeLayout) = change { it.copy(home = how(it.home)) }
+
+    /** Saves at once: the app may be stopped as soon as it leaves the screen. */
+    fun flush() = write(state.value)
+
+    private fun read(): Settings = try {
+        GlassJson.decodeFromString<Settings>(file.readFully().decodeToString())
+    } catch (_: java.io.FileNotFoundException) {
+        Settings()
+    } catch (e: Exception) {
+        Log.w("myGlass", "The settings can't be read, starting again", e)
+        Settings()
+    }
+
+    @Synchronized
+    private fun write(settings: Settings) {
+        val out = file.startWrite()
+        try {
+            out.write(GlassJson.encodeToString(Settings.serializer(), settings).encodeToByteArray())
+            file.finishWrite(out)
+        } catch (e: Exception) {
+            file.failWrite(out)
+            Log.w("myGlass", "The settings can't be saved", e)
+        }
+    }
+}

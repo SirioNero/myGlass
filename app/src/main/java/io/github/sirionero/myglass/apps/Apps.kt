@@ -1,0 +1,154 @@
+package io.github.sirionero.myglass.apps
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.LauncherActivityInfo
+import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.net.Uri
+import android.os.Bundle
+import android.os.Process
+import android.os.UserHandle
+import android.os.UserManager
+import android.provider.MediaStore
+import android.util.Log
+import android.util.LruCache
+import io.github.sirionero.myglass.theme.IconLook
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.Collator
+
+/** One icon of the phone. The same app in the work profile is another one. */
+class AppEntry(val info: LauncherActivityInfo, serial: Long, val label: String) {
+    val component: ComponentName = info.componentName
+    val user: UserHandle = info.user
+
+    /** "package/class#profile": how the Home and the widgets remember it. */
+    val key: String = "${component.flattenToString()}#$serial"
+}
+
+class Apps(private val context: Context, scope: CoroutineScope) {
+    private val launcher = context.getSystemService(LauncherApps::class.java)
+    private val users = context.getSystemService(UserManager::class.java)
+    private val list = MutableStateFlow<List<AppEntry>?>(null)
+    private val icons = LruCache<String, Bitmap>(400)
+    private val reload = Channel<Unit>(Channel.CONFLATED)
+
+    /** In alphabetical order; null until they are read the first time. */
+    val all: StateFlow<List<AppEntry>?> get() = list
+
+    init {
+        launcher.registerCallback(object : LauncherApps.Callback() {
+            override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(packageName)
+            override fun onPackageAdded(packageName: String, user: UserHandle) = changed(packageName)
+            override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName)
+            override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = changed(*packageNames)
+            override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = changed(*packageNames)
+        })
+        scope.launch(Dispatchers.IO) { for (ask in reload) list.value = read() }
+        reload.trySend(Unit)
+    }
+
+    private fun changed(vararg packages: String) {
+        icons.snapshot().keys.filter { key -> packages.any { key.startsWith("$it/") } }.forEach(icons::remove)
+        reload.trySend(Unit)
+    }
+
+    /** Profiles can be locked or unlocked without any app changing. */
+    fun refresh() {
+        reload.trySend(Unit)
+    }
+
+    private fun read(): List<AppEntry> {
+        val order = Collator.getInstance()
+        return launcher.profiles.flatMap { user ->
+            val serial = users.getSerialNumberForUser(user)
+            runCatching { launcher.getActivityList(null, user) }.getOrDefault(emptyList())
+                .filter { it.componentName.packageName != context.packageName }
+                .map { AppEntry(it, serial, it.label.toString()) }
+        }.sortedWith { a, b -> order.compare(a.label, b.label) }
+    }
+
+    fun launch(app: AppEntry, from: Rect?, options: Bundle?) {
+        runCatching { launcher.startMainActivity(app.component, app.user, from, options) }
+            .onFailure { Log.w("myGlass", "${app.key} can't be opened", it) }
+    }
+
+    fun details(app: AppEntry) {
+        runCatching { launcher.startAppDetailsActivity(app.component, app.user, null, null) }
+    }
+
+    fun uninstall(app: AppEntry) {
+        val ask = Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.component.packageName, null))
+            .putExtra(Intent.EXTRA_USER, app.user)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(ask) }
+    }
+
+    /** The quick actions of an app. Android gives them only to the default Home. */
+    fun shortcuts(app: AppEntry): List<ShortcutInfo> = runCatching {
+        if (!launcher.hasShortcutHostPermission()) return emptyList()
+        val query = LauncherApps.ShortcutQuery()
+            .setPackage(app.component.packageName)
+            .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC)
+        launcher.getShortcuts(query, app.user).orEmpty().sortedBy { it.rank }.take(4)
+    }.getOrDefault(emptyList())
+
+    fun start(shortcut: ShortcutInfo) {
+        runCatching { launcher.startShortcut(shortcut, null, null) }
+    }
+
+    /** The icon as the theme wants it, [side] pixels wide: see IconArt. */
+    suspend fun icon(app: AppEntry, look: IconLook, side: Int): Bitmap {
+        val name = "${app.key}|$look|$side"
+        return icons.get(name) ?: withContext(Dispatchers.Default) {
+            val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
+            val art = if (look == IconLook.Glass) IconArt.glyph(drawable, side) else IconArt.colour(drawable, side)
+            art.also { icons.put(name, it) }
+        }
+    }
+
+    fun iconNow(app: AppEntry, look: IconLook, side: Int): Bitmap? = icons.get("${app.key}|$look|$side")
+
+    /** Phone, messages, browser and camera, for the first dock. */
+    fun everyday(): List<AppEntry> {
+        val asks = listOf(
+            Intent(Intent.ACTION_DIAL),
+            Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")),
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")),
+            Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
+        )
+        val mine = list.value.orEmpty().filter { it.user == Process.myUserHandle() }
+        return asks.mapNotNull { ask ->
+            val found = ask.resolveActivity(context.packageManager)?.packageName
+            mine.firstOrNull { it.component.packageName == found }
+        }.distinctBy { it.key }
+    }
+}
+
+/** Those whose name has a word starting with [query] first, then those with it anywhere. Accents don't count. */
+fun List<AppEntry>.matching(query: String): List<AppEntry> {
+    val wanted = plainText(query)
+    if (wanted.isEmpty()) return this
+    return mapNotNull { app -> rank(plainText(app.label), wanted)?.let { app to it } }.sortedBy { it.second }.map { it.first }
+}
+
+private val marks = Regex("\\p{Mn}+")
+
+fun plainText(text: String): String =
+    java.text.Normalizer.normalize(text.trim(), java.text.Normalizer.Form.NFD).replace(marks, "").lowercase()
+
+fun rank(label: String, wanted: String): Int? = when {
+    label.startsWith(wanted) -> 0
+    label.split(' ', '-', '.', '_').any { it.startsWith(wanted) } -> 1
+    label.contains(wanted) -> 2
+    else -> null
+}

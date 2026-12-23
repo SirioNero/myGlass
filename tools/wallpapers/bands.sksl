@@ -1,0 +1,57 @@
+// Overlapping sheets seen from above: clean curves, a lit rim on each edge, a soft shadow under it.
+uniform float2 size;
+uniform float angle;      // tilt of the sheets, radians
+uniform float wave;       // how much the edges curve
+uniform float shadow;     // depth of the shadow under each edge
+uniform float rim;        // strength of the lit edge
+uniform float lift;       // how much lighter a sheet is along its edge
+uniform float grain;      // dither, so that slow gradients do not band
+uniform float3 shade;     // what the shadow keeps of each channel: a cool shadow is not a grey one
+const int N = 9;
+uniform float4 sheet[9];  // rgb = colour, a = where its edge sits, as a fraction of the height
+uniform float4 base0;
+uniform float4 base1;
+
+float hash(float2 p) {
+    p = fract(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+float edge(float x, float i) {
+    return wave * (sin(x * 2.1 + i * 0.52 + 0.4) * 0.62
+                 + sin(x * 3.7 - i * 0.31 + 1.9) * 0.24
+                 + sin(x * 1.1 + i * 0.90) * 0.34);
+}
+
+half4 main(float2 p) {
+    float2 uv = (p - size * 0.5) / size.y;
+    float ca = cos(angle);
+    float sa = sin(angle);
+    float2 q = float2(uv.x * ca + uv.y * sa, -uv.x * sa + uv.y * ca);
+
+    float3 col = mix(base0.rgb, base1.rgb, smoothstep(-0.55, 0.55, uv.y));
+    for (int i = 0; i < N; i++) {
+        float fi = float(i);
+        float y = sheet[i].a + edge(q.x * 1.6, fi);
+        // Slope of the curve, to measure the distance from the edge and not the height above it.
+        float e = 0.002;
+        float slope = (edge((q.x + e) * 1.6, fi) - edge((q.x - e) * 1.6, fi)) / (2.0 * e);
+        float d = (q.y - y) / sqrt(1.0 + slope * slope);
+        float s = exp(-max(-d, 0.0) / 0.050) * 0.65 + exp(-max(-d, 0.0) / 0.012) * 0.35;
+        col *= mix(float3(1.0), shade, shadow * s * step(d, 0.0));
+
+        float px = 1.0 / size.y;
+        float inside = smoothstep(-0.7 * px, 0.7 * px, d);
+        float along = 0.5 + 0.5 * sin(q.x * 3.2 + fi * 1.3 + 0.6);
+        float3 c = sheet[i].rgb;
+        // The sheet falls away from its edge, so it is lighter at the top and settles below.
+        float fall = exp(-d / 0.11);
+        c = mix(c, mix(c, float3(1.0), lift), fall * (0.45 + 0.55 * along));
+        float line = exp(-abs(d - 1.2 * px) / (1.5 * px)) + 0.30 * exp(-max(d, 0.0) / 0.006);
+        c = mix(c, mix(c, float3(1.0), 0.85), clamp(line * rim * (0.25 + 0.75 * along), 0.0, 1.0));
+        col = mix(col, c, inside);
+    }
+    col += (hash(p) + hash(p + 17.0) - 1.0) * grain;
+    return half4(half3(clamp(col, 0.0, 1.0)), 1.0);
+}

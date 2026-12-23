@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pane of glass over the sheets of the wallpaper. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#3DFFFFFF" android:strokeColor="#E6FFFFFF" android:strokeWidth="1.8"
+        android:pathData="M54,33C70,33 75,38 75,54C75,70 70,75 54,75C38,75 33,70 33,54C33,38 38,33 54,33z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.4" android:strokeLineCap="round"
+        android:pathData="M40.5,50C41,44 44,41 50,40.5" />
+</vector>

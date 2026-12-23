@@ -1,0 +1,47 @@
+package io.github.sirionero.myglass.home
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.widget.WidgetSpec
+
+/** What covers the Home. */
+sealed interface Screen {
+    data object Look : Screen
+    data object Gallery : Screen
+
+    /** [tile] is the widget being changed, or null for a new one. */
+    data class Editor(val spec: WidgetSpec, val tile: String?) : Screen
+}
+
+/** The menu of an app or a widget, beside what was held. */
+data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val inDock: Boolean)
+
+/** A tile in the user's fingers: [at] is its corner on the screen. */
+data class Carried(val tile: Tile, val at: Offset, val size: Size, val fromDock: Boolean) {
+    val centre: Offset get() = at + Offset(size.width / 2, size.height / 2)
+}
+
+@Stable
+class HomeState {
+    var editing by mutableStateOf(false)
+    var menu by mutableStateOf<Menu?>(null)
+    var carried by mutableStateOf<Carried?>(null)
+    var screen by mutableStateOf<Screen?>(null)
+
+    /** Counts the presses of the Home button, which bring everything back to the first page. */
+    var homePresses by mutableStateOf(0)
+
+    fun home() {
+        editing = false
+        menu = null
+        carried = null
+        screen = null
+        homePresses++
+    }
+}

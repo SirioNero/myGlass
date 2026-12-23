@@ -1,0 +1,209 @@
+package io.github.sirionero.myglass
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.LocalLight
+import io.github.sirionero.myglass.glass.makeBackdrop
+import io.github.sirionero.myglass.glass.rememberLight
+import io.github.sirionero.myglass.home.COLS
+import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.HomeScreen
+import io.github.sirionero.myglass.home.HomeState
+import io.github.sirionero.myglass.home.ROWS
+import io.github.sirionero.myglass.home.Screen
+import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.LookScreen
+import io.github.sirionero.myglass.ui.Theme
+import io.github.sirionero.myglass.widget.Editor
+import io.github.sirionero.myglass.widget.Gallery
+import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.needsSeconds
+import io.github.sirionero.myglass.widget.rememberLive
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.UUID
+
+class MainActivity : ComponentActivity() {
+    private val home = HomeState()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        window.isNavigationBarContrastEnforced = false
+        preview(intent)
+        setContent { Root(home) { light -> bars(light) } }
+    }
+
+    /** The Home button, pressed while the Home is already there. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        home.home()
+        preview(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        myGlass.apps.refresh()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Thread { myGlass.store.flush() }.start()
+    }
+
+    private fun bars(light: Boolean) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
+    }
+
+    /** Debug builds only: opens a theme and a screen from the command line, for the pictures the CI takes. */
+    private fun preview(intent: Intent) {
+        if (!BuildConfig.DEBUG) return
+        intent.getStringExtra("theme")?.let { id -> myGlass.store.change { it.copy(theme = id, follow = false, tilt = false) } }
+        when (intent.getStringExtra("screen")) {
+            "look" -> home.screen = Screen.Look
+            "gallery" -> home.screen = Screen.Gallery
+            "editor" -> home.screen = Screen.Editor(myGlass.widgets.first().spoken("it"), null)
+            "edit" -> home.editing = true
+        }
+    }
+}
+
+@Composable
+private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val app = androidx.compose.ui.platform.LocalContext.current.myGlass
+    val settings by app.store.settings.collectAsState()
+    val installed by app.apps.all.collectAsState()
+    val dark = isSystemInDarkTheme()
+    val look = remember(settings.copy(home = HomeLayout()), dark) { settings.current(app.themes(settings), dark) }
+    val density = LocalDensity.current
+    val width = constraints.maxWidth
+    val height = constraints.maxHeight
+    val photo = settings.photos[look.id]
+
+    // The theme and its wallpaper change together, when the wallpaper is ready: never one without the other.
+    var shown by remember { mutableStateOf<Pair<Theme, Backdrop>?>(null) }
+    LaunchedEffect(look, photo, width, height) {
+        val old = shown
+        val same = old != null && old.first.look.id == look.id && old.first.look.wallpaper == look.wallpaper && old.second.width == width && old.second.height == height && photo == lastPhoto
+        val backdrop = if (same) {
+            old.second
+        } else {
+            withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
+        }
+        lastPhoto = photo
+        shown = Theme(look, if (photo != null) backdrop.light else null) to backdrop
+    }
+    val (theme, backdrop) = shown ?: return@BoxWithConstraints
+    SideEffect { bars(theme.wallpaperIsLight) }
+
+    val apps = installed.orEmpty()
+    val locale = LocalConfiguration.current.locales[0]
+    LaunchedEffect(installed != null) {
+        if (installed == null) return@LaunchedEffect
+        if (!app.store.settings.value.ready) app.store.change { it.copy(ready = true, home = firstHome(app, locale.language)) }
+    }
+    // An app that goes away leaves its place; a locked profile's apps come back, so they keep theirs.
+    LaunchedEffect(installed) {
+        val now = installed ?: return@LaunchedEffect
+        val keys = now.map { it.key }.toSet()
+        val profiles = keys.map { it.substringAfterLast('#') }.toSet()
+        app.store.changeHome { layout -> layout.without { it !in keys && it.substringAfterLast('#') in profiles } }
+    }
+
+    val seconds = settings.home.tiles.any { it.widget?.needsSeconds() == true } || (home.screen as? Screen.Editor)?.spec?.needsSeconds() == true
+    val live by rememberLive(seconds)
+    val light = rememberLight(settings.tilt)
+
+    CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light) {
+        HomeScreen(settings, home, apps, live)
+        AnimatedContent(
+            home.screen,
+            transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 }) togetherWith fadeOut(tween(160)) },
+            contentKey = { it?.let { one -> one::class } },
+            label = "screen",
+        ) { screen -> Over(screen, home, settings, dark, live) }
+    }
+}
+
+private var lastPhoto: String? = null
+
+@Composable
+private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: Live) {
+    val app = androidx.compose.ui.platform.LocalContext.current.myGlass
+    val installed by app.apps.all.collectAsState()
+    if (screen == null) return
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // About the cells of the Home: enough to draw a widget in its real proportions.
+        val cell = DpSize((maxWidth - 36.dp) / COLS, (maxHeight - 220.dp) / ROWS)
+        when (screen) {
+            Screen.Look -> LookScreen(settings, dark) { home.screen = null }
+            Screen.Gallery -> Gallery(
+                live,
+                cell.height / cell.width,
+                add = { spec ->
+                    app.store.changeHome { it.add(tile(spec)) }
+                    home.screen = null
+                },
+                create = { home.screen = Screen.Editor(it, null) },
+            ) { home.screen = null }
+            is Screen.Editor -> Editor(
+                screen.spec,
+                live,
+                installed.orEmpty(),
+                cell,
+                save = { spec ->
+                    app.store.changeHome { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(tile(spec)) }
+                    home.screen = null
+                },
+            ) { home.screen = null }
+        }
+    }
+}
+
+private fun tile(spec: WidgetSpec) = Tile(id = UUID.randomUUID().toString(), widget = spec, w = spec.w, h = spec.h)
+
+/** The Home as it is the first time: the time, the battery, the day, and some apps. */
+private fun firstHome(app: MyGlass, language: String): HomeLayout {
+    val everyday = app.apps.everyday()
+    val rest = app.apps.all.value.orEmpty().filter { it !in everyday }.take(8)
+    var layout = HomeLayout(dock = everyday.map { it.key })
+    for (spec in app.widgets.take(3)) layout = layout.add(tile(spec.spoken(language)))
+    for (one in rest) layout = layout.add(Tile(id = UUID.randomUUID().toString(), app = one.key))
+    return layout
+}

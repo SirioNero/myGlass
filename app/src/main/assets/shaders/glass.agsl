@@ -1,0 +1,81 @@
+// One pane of glass, drawn from the wallpaper under it.
+//
+// The pane is a rounded rectangle with a bevel along its edge. Its flat part shows the wallpaper
+// softened; the bevel bends it like a lens, splits its colours a little, and takes the light on one
+// side and the shade on the other. Outside the pane the same pass draws the shadow it casts.
+uniform shader sharp;       // the wallpaper, in window pixels
+uniform shader soft;        // the same, blurred
+uniform float2 size;        // of the pane, in pixels
+uniform float2 origin;      // of the pane, in the window
+uniform float radius;
+uniform float corner;       // 2 = circular corners; higher = the curve starts earlier
+uniform float bevel;        // width of the bevel
+uniform float bend;         // how far the bevel displaces what is behind it
+uniform float split;        // how much the bevel separates the colours
+uniform float frost;        // 0 = clear glass, 1 = frosted
+uniform float vivid;        // saturation of what shows through
+uniform float relief;       // light and shade on the bevel
+uniform float rim;          // the bright line on the edge
+uniform float line;         // width of that line
+uniform float2 light;       // where the light comes from, unit vector
+uniform float shadowSize;
+uniform float shadowDrop;
+layout(color) uniform half4 tint;     // colour of the glass; alpha = how much it covers
+layout(color) uniform half4 shadow;
+
+float corners(float2 q) {
+    return pow(pow(q.x, corner) + pow(q.y, corner), 1.0 / corner);
+}
+
+// Distance from the edge: negative inside.
+float pane(float2 c) {
+    float2 q = abs(c) - size * 0.5 + radius;
+    return min(max(q.x, q.y), 0.0) + corners(max(q, 0.0) + 0.0001) - radius;
+}
+
+half3 behind(float2 at) {
+    return mix(sharp.eval(at).rgb, soft.eval(at).rgb, half(frost));
+}
+
+half4 main(float2 p) {
+    float2 c = p - size * 0.5;
+    float d = pane(c);
+
+    float thrown = pane(c - float2(0.0, shadowDrop));
+    float far = max(thrown + shadowSize * 0.15, 0.0) / max(shadowSize * 0.55, 0.001);
+    float s = shadowSize <= 0.0 ? 0.0 : exp(-far * far * 1.1);
+    float halo = float(shadow.a) * s * clamp(d + 0.5, 0.0, 1.0);
+    if (d > 0.5) {
+        return half4(shadow.rgb * half(halo), half(halo));
+    }
+
+    float2 n = float2(pane(c + float2(0.5, 0.0)) - pane(c - float2(0.5, 0.0)),
+                      pane(c + float2(0.0, 0.5)) - pane(c - float2(0.0, 0.5)));
+    n = n / max(length(n), 0.0001);
+
+    // 0 on the flat part, 1 on the edge; the lens steepens like the side of a drop.
+    float t = clamp(1.0 + d / max(bevel, 0.001), 0.0, 1.0);
+    float lens = 1.0 - sqrt(max(1.0 - t * t, 0.0));
+    float2 at = origin + p - n * lens * bend;
+    float2 fringe = n * lens * bend * split;
+    half3 col = half3(behind(at - fringe).r, behind(at).g, behind(at + fringe).b);
+
+    half grey = dot(col, half3(0.2126, 0.7152, 0.0722));
+    col = mix(half3(grey), col, half(vivid));
+    col = mix(col, tint.rgb, tint.a);
+
+    // Light: the bevel facing it brightens, the one facing away darkens.
+    float facing = dot(n, light);
+    float slope = t * t * relief;
+    col += half3(max(facing, 0.0) * slope * 0.34);
+    col *= half(1.0 - max(-facing, 0.0) * slope * 0.30);
+    // The rim catches the light at the corner it comes from, and faintly at the opposite one.
+    float glint = pow(max(facing, 0.0), 1.6) + 0.55 * pow(max(-facing, 0.0), 2.4) + 0.12;
+    float off = (d + line * 0.9) / (line * 0.75);
+    float edge = exp(-off * off);
+    col = mix(col, half3(1.0), half(clamp(edge * glint * rim, 0.0, 1.0)));
+
+    half cover = half(clamp(0.5 - d, 0.0, 1.0));
+    half4 glass = half4(clamp(col, 0.0, 1.0), 1.0) * cover;
+    return glass + half4(shadow.rgb * half(halo), half(halo)) * (1.0 - cover);
+}

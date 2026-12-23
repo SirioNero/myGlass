@@ -1,0 +1,11 @@
+{
+    "name": {"en": "Torch", "it": "Torcia"},
+    "w": 1,
+    "h": 1,
+    "base": {"radius": 20},
+    "parts": [
+        {"kind": "shape", "x": 0.3, "y": 0.26, "w": 0.4, "h": 0.4, "colour": "accent", "thick": 1.0, "tap": "torch"},
+        {"kind": "text", "x": 0.1, "y": 0.74, "w": 0.8, "h": 0.17, "text": "Torch", "weight": 600, "align": "centre", "tap": "torch"}
+    ],
+    "texts": { "it": {"Torch": "Torcia"} }
+}

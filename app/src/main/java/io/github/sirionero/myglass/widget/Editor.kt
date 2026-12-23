@@ -1,0 +1,547 @@
+package io.github.sirionero.myglass.widget
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.matching
+import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.ui.Card
+import io.github.sirionero.myglass.ui.Chip
+import io.github.sirionero.myglass.ui.Chips
+import io.github.sirionero.myglass.ui.Exchange
+import io.github.sirionero.myglass.ui.Field
+import io.github.sirionero.myglass.ui.Glyph
+import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.PillButton
+import io.github.sirionero.myglass.ui.RoundButton
+import io.github.sirionero.myglass.ui.Say
+import io.github.sirionero.myglass.ui.Slider
+import io.github.sirionero.myglass.ui.Stepper
+import io.github.sirionero.myglass.ui.Swatches
+import io.github.sirionero.myglass.ui.SwitchLine
+import io.github.sirionero.myglass.ui.Type
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** What the app picker is open for. */
+private enum class Picking { Part, Tap }
+
+/**
+ * Where a widget is made: above, the widget itself, to touch, drag and stretch; below, the choices for
+ * what is selected, or for the whole widget when nothing is.
+ */
+@Composable
+fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, save: (WidgetSpec) -> Unit, close: () -> Unit) {
+    val context = LocalContext.current
+    val theme = LocalTheme.current
+    val scope = rememberCoroutineScope()
+    var spec by remember { mutableStateOf(start) }
+    var chosen by remember { mutableIntStateOf(-1) }
+    var picking by remember { mutableStateOf<Picking?>(null) }
+    val before = remember { mutableStateListOf<WidgetSpec>() }
+    var lastStep by remember { mutableStateOf("") }
+
+    /** Changes with the same [step] in a row, such as those of one drag, are undone together. */
+    fun change(step: String, to: WidgetSpec) {
+        if (to == spec) return
+        if (step != lastStep || step.isEmpty()) {
+            before += spec
+            if (before.size > 60) before.removeAt(0)
+        }
+        lastStep = step
+        spec = to
+    }
+
+    fun undo() {
+        spec = before.removeLastOrNull() ?: return
+        lastStep = ""
+        if (chosen !in spec.parts.indices) chosen = -1
+    }
+
+    val part = spec.parts.getOrNull(chosen)
+    fun edit(step: String, how: (Part) -> Part) {
+        val now = spec.parts.getOrNull(chosen) ?: return
+        change("$chosen/$step", spec.with(chosen, how(now)))
+    }
+
+    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { context.myGlass.keepPhoto(uri, 1600)?.let { name -> edit("photo") { it.copy(photo = name) } } }
+    }
+    fun pickPhoto() = photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+
+    BackHandler {
+        when {
+            picking != null -> picking = null
+            chosen >= 0 -> chosen = -1
+            else -> close()
+        }
+    }
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoundButton(Glyph.Close, stringResource(R.string.cancel), onClick = close)
+            RoundButton(Glyph.Undo, stringResource(R.string.undo), colour = theme.ink.copy(alpha = if (before.isEmpty()) 0.3f else 1f), onClick = ::undo)
+            RoundButton(Glyph.Share, stringResource(R.string.share)) {
+                Exchange.share(context, "myGlass widget", GlassJson.encodeToString(WidgetSpec.serializer(), spec.copy(parts = spec.parts.map { it.copy(photo = "") })))
+            }
+            Box(Modifier.weight(1f))
+            PillButton(stringResource(R.string.save), main = true) { save(spec) }
+        }
+        Stage(
+            spec,
+            live,
+            cell,
+            chosen,
+            choose = { chosen = it },
+            place = { index, moved -> change("$index/place", spec.with(index, moved)) },
+            Modifier.fillMaxWidth().weight(0.72f),
+        )
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 24.dp)
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            if (part == null) {
+                AddCard { kind ->
+                    if (spec.parts.size < WidgetSpec.MAX_PARTS) {
+                        change("", spec.plus(newPart(kind)))
+                        chosen = spec.parts.lastIndex
+                        if (kind == PartKind.App) picking = Picking.Part
+                        if (kind == PartKind.Photo) pickPhoto()
+                    }
+                }
+                WidgetCard(spec) { step, to -> change(step, to) }
+            } else {
+                PartCard(part, chosen, ::edit, pickApp = { picking = it }, pickPhoto = ::pickPhoto, apps = apps)
+                OrderCard(
+                    copy = {
+                        change("", spec.plus(part.copy(x = part.x + 0.05f, y = part.y + 0.05f)))
+                        chosen = spec.parts.lastIndex
+                    },
+                    raise = { by ->
+                        val to = chosen + by
+                        if (to in spec.parts.indices) {
+                            change("", spec.raise(chosen, by))
+                            chosen = to
+                        }
+                    },
+                    delete = {
+                        change("", spec.minus(chosen))
+                        chosen = -1
+                    },
+                    done = { chosen = -1 },
+                )
+            }
+        }
+    }
+
+    picking?.let { what ->
+        AppPicker(apps, close = { picking = null }) { app ->
+            if (what == Picking.Part) edit("app") { it.copy(app = app.key, tap = "app:${app.key}") } else edit("tap") { it.copy(tap = "app:${app.key}") }
+            picking = null
+        }
+    }
+}
+
+private fun newPart(kind: PartKind): Part = when (kind) {
+    PartKind.Text -> Part(kind, x = 0.12f, y = 0.38f, w = 0.76f, h = 0.24f, text = "{weekday} {day}", weight = 600)
+    PartKind.Ring -> Part(kind, x = 0.25f, y = 0.25f, w = 0.5f, h = 0.5f, colour = "accent")
+    PartKind.Bar -> Part(kind, x = 0.12f, y = 0.80f, w = 0.76f, h = 0.07f, colour = "accent", thick = 1f)
+    PartKind.Dial -> Part(kind, x = 0.12f, y = 0.12f, w = 0.76f, h = 0.76f, tap = "alarms")
+    PartKind.Month -> Part(kind, x = 0.08f, y = 0.10f, w = 0.84f, h = 0.80f, tap = "calendar")
+    PartKind.App -> Part(kind, x = 0.33f, y = 0.33f, w = 0.34f, h = 0.34f)
+    PartKind.Photo -> Part(kind, x = 0.08f, y = 0.08f, w = 0.84f, h = 0.84f, thick = 0.3f)
+    PartKind.Shape -> Part(kind, x = 0.30f, y = 0.30f, w = 0.40f, h = 0.40f, colour = "accent", thick = 1f)
+    PartKind.Pane -> Part(kind, x = 0.20f, y = 0.30f, w = 0.60f, h = 0.40f, thick = 0.6f)
+}
+
+/** The widget at the size it has on the Home, or as large as there is room for. */
+@Composable
+private fun Stage(
+    spec: WidgetSpec,
+    live: Live,
+    cell: DpSize,
+    chosen: Int,
+    choose: (Int) -> Unit,
+    place: (Int, Part) -> Unit,
+    modifier: Modifier,
+) = BoxWithConstraints(modifier, Alignment.Center) {
+    val theme = LocalTheme.current
+    val room = 14.dp
+    val w = cell.width * spec.w - room
+    val h = cell.height * spec.h - room
+    val scale = minOf(1f, (maxWidth - 40.dp) / w, (maxHeight - 34.dp) / h)
+    val now by rememberUpdatedState(spec)
+    val selected by rememberUpdatedState(chosen)
+    val density = LocalDensity.current
+    var middle by remember { mutableStateOf(false to false) }
+    // Kept away from the edges, so a small widget has room for the finger around it.
+    val around = 24.dp
+    Box(
+        Modifier
+            .requiredSize(w * scale + around * 2, h * scale + around * 2)
+            .pointerInput(w, h, scale) {
+                val border = around.toPx()
+                val across = size.width - border * 2
+                val down = size.height - border * 2
+                val grab = 30.dp.toPx()
+                awaitEachGesture {
+                    val first = awaitFirstDown()
+                    first.consume()
+                    val at = (first.position - Offset(border, border))
+                    val old = now.parts.getOrNull(selected)
+                    val corner = old?.let { Offset((it.x + it.w) * across, (it.y + it.h) * down) }
+                    val stretch = corner != null && (at - corner).getDistance() < grab
+                    val hit = now.partAt(at.x / across, at.y / down)
+                    // A part that is already selected can be dragged even from under another one.
+                    val index = if (old != null && (stretch || old.holds(at.x / across, at.y / down))) selected else hit
+                    val from = now.parts.getOrNull(index)
+                    var way = Offset.Zero
+                    var moving = false
+                    while (true) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == first.id } ?: break
+                        if (change.changedToUpIgnoreConsumed()) {
+                            if (!moving) choose(hit)
+                            break
+                        }
+                        way += change.positionChange()
+                        change.consume()
+                        if (from == null) continue
+                        if (!moving && way.getDistance() > viewConfiguration.touchSlop) {
+                            moving = true
+                            choose(index)
+                        }
+                        if (moving) {
+                            val dx = way.x / across
+                            val dy = way.y / down
+                            val stepX = 1f / (now.w * 16)
+                            val stepY = 1f / (now.h * 16)
+                            if (stretch) {
+                                place(index, from.copy(w = snap(from.w + dx, stepX).coerceIn(Part.MIN, 1f - from.x), h = snap(from.h + dy, stepY).coerceIn(Part.MIN, 1f - from.y)))
+                            } else {
+                                val midX = abs(from.x + dx + from.w / 2 - 0.5f) < stepX * 0.7f
+                                val midY = abs(from.y + dy + from.h / 2 - 0.5f) < stepY * 0.7f
+                                middle = midX to midY
+                                place(
+                                    index,
+                                    from.copy(
+                                        x = if (midX) 0.5f - from.w / 2 else snap(from.x + dx, stepX),
+                                        y = if (midY) 0.5f - from.h / 2 else snap(from.y + dy, stepY),
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                    middle = false to false
+                }
+            }
+            .semantics { contentDescription = "widget" },
+        Alignment.Center,
+    ) {
+        WidgetView(spec, live, Modifier.requiredSize(w, h).graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        })
+        Canvas(Modifier.fillMaxSize()) {
+            val border = with(density) { around.toPx() }
+            val across = size.width - border * 2
+            val down = size.height - border * 2
+            val thin = 1.dp.toPx()
+            val part = spec.parts.getOrNull(chosen) ?: return@Canvas
+            if (middle.first) drawLine(theme.accent, Offset(size.width / 2, border), Offset(size.width / 2, size.height - border), thin)
+            if (middle.second) drawLine(theme.accent, Offset(border, size.height / 2), Offset(size.width - border, size.height / 2), thin)
+            val at = Offset(border + part.x * across, border + part.y * down)
+            val box = Size(part.w * across, part.h * down)
+            drawRoundRect(Color.Black.copy(alpha = 0.25f), at, box, CornerRadius(6.dp.toPx()), Stroke(3.4.dp.toPx()))
+            drawRoundRect(theme.accent, at, box, CornerRadius(6.dp.toPx()), Stroke(1.8.dp.toPx()))
+            val corner = at + Offset(box.width, box.height)
+            drawCircle(Color.Black.copy(alpha = 0.3f), 9.6.dp.toPx(), corner)
+            drawCircle(Color.White, 8.6.dp.toPx(), corner)
+            drawCircle(theme.accent, 5.6.dp.toPx(), corner)
+        }
+    }
+}
+
+private fun snap(value: Float, step: Float): Float = (value / step).roundToInt() * step
+
+@Composable
+private fun AddCard(add: (PartKind) -> Unit) = Card {
+    Say(stringResource(R.string.add), Type.Head)
+    Chips {
+        for ((kind, name) in listOf(
+            PartKind.Text to R.string.part_text,
+            PartKind.Ring to R.string.part_ring,
+            PartKind.Bar to R.string.part_bar,
+            PartKind.Dial to R.string.part_dial,
+            PartKind.Month to R.string.part_month,
+            PartKind.App to R.string.part_app,
+            PartKind.Photo to R.string.part_photo,
+            PartKind.Shape to R.string.part_shape,
+            PartKind.Pane to R.string.part_pane,
+        )) Chip(stringResource(name), false, glyph = Glyph.Plus) { add(kind) }
+    }
+    Say(stringResource(R.string.editor_hint), Type.Small, LocalTheme.current.soft)
+}
+
+@Composable
+private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) = Card {
+    val theme = LocalTheme.current
+    val base = spec.base
+    fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
+    Say(stringResource(R.string.the_widget), Type.Head)
+    Stepper(stringResource(R.string.width), spec.w, 1..4) { change("w", spec.copy(w = it)) }
+    Stepper(stringResource(R.string.height), spec.h, 1..6) { change("h", spec.copy(h = it)) }
+    Say(stringResource(R.string.background), Type.Small, theme.soft)
+    Chips {
+        for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none)) {
+            Chip(stringResource(name), base.ground == one) { ground("", base.copy(ground = one, clear = null)) }
+        }
+    }
+    if (base.ground != Ground.None) {
+        val names = listOf("accent") + theme.palette.indices.map { "p${it + 1}" }
+        Swatches(listOf("theme") + names, base.colour ?: "theme") { ground("colour", base.copy(colour = it.takeIf { name -> name != "theme" })) }
+        val clear = base.clear ?: if (base.ground == Ground.Glass) 1f - theme.look.glass.cover else 0.08f
+        Slider(stringResource(R.string.transparency), clear) { ground("clear", base.copy(clear = it)) }
+        Slider(stringResource(R.string.corners), base.radius, 0f, 60f) { ground("radius", base.copy(radius = it)) }
+        Slider(stringResource(R.string.relief), base.relief, 0f, 2f, middle = true) { ground("relief", base.copy(relief = it)) }
+    }
+}
+
+@Composable
+private fun PartCard(
+    part: Part,
+    index: Int,
+    edit: (String, (Part) -> Part) -> Unit,
+    pickApp: (Picking) -> Unit,
+    pickPhoto: () -> Unit,
+    apps: List<AppEntry>,
+) = Card {
+    val theme = LocalTheme.current
+    Say(stringResource(nameOf(part.kind)), Type.Head)
+    when (part.kind) {
+        PartKind.Text -> {
+            var text by remember(index) { mutableStateOf(TextFieldValue(part.text, TextRange(part.text.length))) }
+            // Undo changes the text from outside.
+            LaunchedEffect(part.text) { if (part.text != text.text) text = TextFieldValue(part.text, TextRange(part.text.length)) }
+            Field(
+                text,
+                stringResource(R.string.text_hint),
+                single = part.lines == 1,
+                keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            ) {
+                text = it
+                edit("text") { p -> p.copy(text = it.text) }
+            }
+            Say(stringResource(R.string.placeholders), Type.Small, theme.soft)
+            Chips {
+                for (one in PLACEHOLDERS) Chip(stringResource(placeholderName(one)), "{$one}" in part.text) {
+                    val at = text.selection
+                    val new = text.text.replaceRange(at.min, at.max, "{$one}")
+                    text = TextFieldValue(new, TextRange(at.min + one.length + 2))
+                    edit("") { p -> p.copy(text = new) }
+                }
+            }
+            Say(stringResource(R.string.weight), Type.Small, theme.soft)
+            Chips {
+                for ((weight, name) in listOf(100 to R.string.thin, 300 to R.string.light_weight, 400 to R.string.regular, 600 to R.string.semibold, 700 to R.string.bold)) {
+                    Chip(stringResource(name), part.weight == weight) { edit("") { it.copy(weight = weight) } }
+                }
+            }
+            Say(stringResource(R.string.alignment), Type.Small, theme.soft)
+            Chips {
+                for ((align, name) in listOf(PartAlign.Start to R.string.left, PartAlign.Centre to R.string.centre, PartAlign.End to R.string.right)) {
+                    Chip(stringResource(name), part.align == align) { edit("") { it.copy(align = align) } }
+                }
+            }
+            Stepper(stringResource(R.string.lines), part.lines, 1..8) { lines -> edit("") { it.copy(lines = lines) } }
+        }
+        PartKind.Ring, PartKind.Bar -> Chips {
+            for ((what, name) in listOf(
+                Measure.Battery to R.string.battery, Measure.Storage to R.string.storage, Measure.Hour to R.string.hour, Measure.Day to R.string.day,
+                Measure.Week to R.string.week, Measure.Month to R.string.month, Measure.Year to R.string.year,
+            )) Chip(stringResource(name), part.measure == what) { edit("") { it.copy(measure = what) } }
+        }
+        PartKind.Dial -> SwitchLine(stringResource(R.string.second_hand), null, part.seconds) { on -> edit("") { it.copy(seconds = on) } }
+        PartKind.App -> {
+            val app = apps.firstOrNull { it.key == part.app }
+            PillButton(app?.label ?: stringResource(R.string.choose_app), glyph = Glyph.Search) { pickApp(Picking.Part) }
+        }
+        PartKind.Photo -> PillButton(stringResource(R.string.choose_photo), glyph = Glyph.Photo, onClick = pickPhoto)
+        PartKind.Month, PartKind.Shape, PartKind.Pane -> Unit
+    }
+    if (part.kind != PartKind.App && part.kind != PartKind.Photo) {
+        Say(stringResource(R.string.colour), Type.Small, theme.soft)
+        val names = listOf("ink", "accent") + theme.palette.indices.map { "p${it + 1}" }
+        Swatches(names, part.colour) { name -> edit("") { it.copy(colour = name) } }
+        var hex by remember(index) { mutableStateOf(TextFieldValue(part.colour.takeIf { it.startsWith("#") }.orEmpty())) }
+        Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {
+            hex = it
+            if (hexToArgb(it.text) != null) edit("hex") { p -> p.copy(colour = "#" + it.text.trim().removePrefix("#")) }
+        }
+    }
+    when (part.kind) {
+        PartKind.Ring, PartKind.Dial -> Slider(stringResource(R.string.thickness), part.thick) { v -> edit("thick") { it.copy(thick = v) } }
+        PartKind.Bar, PartKind.Shape, PartKind.Pane, PartKind.Photo -> Slider(stringResource(R.string.corners), part.thick) { v -> edit("thick") { it.copy(thick = v) } }
+        else -> Unit
+    }
+    Slider(stringResource(R.string.opacity), part.alpha) { v -> edit("alpha") { it.copy(alpha = v) } }
+
+    Say(stringResource(R.string.on_tap), Type.Small, theme.soft)
+    val link = part.tap.startsWith("url:")
+    Chips {
+        Chip(stringResource(R.string.tap_nothing), part.tap.isEmpty()) { edit("") { it.copy(tap = "") } }
+        Chip(stringResource(R.string.tap_alarms), part.tap == "alarms") { edit("") { it.copy(tap = "alarms") } }
+        Chip(stringResource(R.string.tap_calendar), part.tap == "calendar") { edit("") { it.copy(tap = "calendar") } }
+        Chip(stringResource(R.string.tap_torch), part.tap == "torch") { edit("") { it.copy(tap = "torch") } }
+        val target = apps.firstOrNull { part.tap == "app:${it.key}" }
+        Chip(target?.label ?: stringResource(R.string.tap_app), target != null) { pickApp(Picking.Tap) }
+        Chip(stringResource(R.string.tap_link), link) { edit("") { it.copy(tap = "url:") } }
+    }
+    if (link) {
+        var address by remember(index) { mutableStateOf(TextFieldValue(part.tap.removePrefix("url:"))) }
+        Field(address, "https://", keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false)) {
+            address = it
+            edit("url") { p -> p.copy(tap = "url:${it.text.trim()}") }
+        }
+    }
+}
+
+@Composable
+private fun OrderCard(copy: () -> Unit, raise: (Int) -> Unit, delete: () -> Unit, done: () -> Unit) = Card {
+    Chips {
+        Chip(stringResource(R.string.done), true, glyph = Glyph.Check, onClick = done)
+        Chip(stringResource(R.string.duplicate), false, glyph = Glyph.Copy, onClick = copy)
+        Chip(stringResource(R.string.forward), false, glyph = Glyph.Up) { raise(1) }
+        Chip(stringResource(R.string.backward), false, glyph = Glyph.Down) { raise(-1) }
+        Chip(stringResource(R.string.delete), false, glyph = Glyph.Trash, onClick = delete)
+    }
+}
+
+private fun nameOf(kind: PartKind): Int = when (kind) {
+    PartKind.Text -> R.string.part_text
+    PartKind.Ring -> R.string.part_ring
+    PartKind.Bar -> R.string.part_bar
+    PartKind.Dial -> R.string.part_dial
+    PartKind.Month -> R.string.part_month
+    PartKind.App -> R.string.part_app
+    PartKind.Photo -> R.string.part_photo
+    PartKind.Shape -> R.string.part_shape
+    PartKind.Pane -> R.string.part_pane
+}
+
+private fun placeholderName(one: String): Int = when (one.substringBefore(':')) {
+    "time" -> R.string.time
+    "hour" -> R.string.hour
+    "minute" -> R.string.minute
+    "second" -> R.string.second
+    "weekday" -> R.string.weekday
+    "day" -> R.string.day
+    "month" -> R.string.month
+    "year" -> R.string.year
+    "date" -> R.string.date
+    "week" -> R.string.week
+    "battery" -> R.string.battery
+    "alarm" -> R.string.alarm
+    "storage" -> R.string.storage
+    else -> R.string.days_until
+}
+
+@Composable
+private fun AppPicker(apps: List<AppEntry>, close: () -> Unit, pick: (AppEntry) -> Unit) {
+    var query by remember { mutableStateOf(TextFieldValue()) }
+    val shown = remember(apps, query.text) { apps.matching(query.text) }
+    // A page of its own: what is behind must not be touched, nor read through it.
+    Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = close)) {
+        io.github.sirionero.myglass.home.Wallpaper { 1f }
+        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(horizontal = 18.dp)) {
+            Row(Modifier.padding(vertical = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                Field(query, stringResource(R.string.search_apps), Modifier.weight(1f), glyph = Glyph.Search, onGlass = true) { query = it }
+                RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
+            }
+            LazyColumn(Modifier.weight(1f)) {
+                items(shown, key = { it.key }) { app ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { pick(app) }
+                            .height(64.dp)
+                            .padding(horizontal = 6.dp),
+                        Arrangement.spacedBy(14.dp),
+                        Alignment.CenterVertically,
+                    ) {
+                        AppIcon(app, 44.dp)
+                        Say(app.label, colour = LocalTheme.current.onWallpaper, lines = 1)
+                    }
+                }
+            }
+        }
+    }
+}

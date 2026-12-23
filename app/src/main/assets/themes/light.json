@@ -1,0 +1,16 @@
+{
+    "id": "light",
+    "name": { "en": "Light", "it": "Chiaro" },
+    "dark": false,
+    "wallpaper": "light.webp",
+    "ink": "#0E1A26",
+    "accent": "#1F7AE0",
+    "palette": ["#1F7AE0", "#FF6F4A", "#12A08C", "#8A5BD6", "#E0A100", "#D8436B"],
+    "system": ["#1F7AE0", "#FF9170", "#62AEE6"],
+    "icons": "colour",
+    "glass": {
+        "tint": "#FFFFFF", "cover": 0.30, "frost": 0.88, "vivid": 1.35,
+        "relief": 0.75, "rim": 0.95, "bend": 1.0, "split": 0.05, "corner": 2.6,
+        "shadow": "#3C5A80", "shade": 0.24
+    }
+}
