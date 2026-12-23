@@ -1,0 +1,1 @@
+ok        host-themes: the widget under every theme, to look at. amber auto, amber on, dark auto, dark on, dune auto, lagoon auto, lagoon on, light auto, monokai auto, monokai on, paper auto, sunrise auto, velvet auto, velvet on

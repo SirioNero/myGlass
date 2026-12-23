@@ -1,0 +1,8 @@
+try
+     65 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     25 s  before its checks, a widget of another app is put on the Home
+    159 s  host-themes
+      2 s  the logs, at the end
+    223 s  all of try: 977 s before the 1200 s after which no other check starts
