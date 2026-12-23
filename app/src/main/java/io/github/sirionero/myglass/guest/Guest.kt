@@ -147,12 +147,9 @@ private const val STILL_BARE = 0.65f
 private const val LIGHT = 0.58f
 private const val DARK = 0.35f
 
-/** How light a pane makes the wallpaper, for white lines and for black ones to be read well on it. */
-private const val UNDER_WHITE = 0.3f
+/** How much of the wallpaper a pane hides behind a widget that would be lost on it, in white and in black. */
+private const val UNDER_WHITE = 0.85f
 private const val UNDER_BLACK = 0.75f
-
-/** The most of the wallpaper that a pane hides for this: with more, it no longer looks like glass. */
-private const val MOST = 0.85f
 
 /** What a pane of glass is made of: the colour of the theme's writing or, not [inked], that of its glass. */
 data class Backing(val inked: Boolean, val cover: Float)
@@ -160,19 +157,17 @@ data class Backing(val inked: Boolean, val cover: Float)
 /**
  * The pane to put behind a widget, where the wallpaper is [ground] light. Of the two colours that a theme has, here
  * [glass] and [ink] light, white lines get the darker, so a smoked glass in a light theme too, and black ones the
- * lighter; and as much of it as it takes to read them, from the [least] that the panes of the theme have.
+ * lighter. Where the widget would be lost the pane hides what is behind it more than the panes of the theme do;
+ * anywhere else it is as [thin] as those.
  *
  * A widget with a ground of its own, with lines of another colour, or that could not be looked at ([tone] is null) is
  * seen as well as it was: behind it the pane is the theme's, as all the others.
  */
-fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, least: Float): Backing {
-    if (tone == null || tone.cover >= STILL_BARE || !tone.white && !tone.black) return Backing(false, least)
+fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, thin: Float): Backing {
+    if (tone == null || tone.cover >= STILL_BARE || !tone.white && !tone.black) return Backing(false, thin)
     val inked = if (tone.white) ink < glass else ink > glass
-    val colour = if (inked) ink else glass
-    val wanted = if (tone.white) UNDER_WHITE else UNDER_BLACK
-    val there = if (tone.white) ground <= wanted else ground >= wanted
-    val cover = if (there) least else (wanted - ground) / (colour - ground)
-    return Backing(inked, cover.coerceIn(least, maxOf(least, MOST)))
+    val thick = if (tone.white) UNDER_WHITE else UNDER_BLACK
+    return Backing(inked, if (tone.lostOver(ground, has = true)) maxOf(thin, thick) else thin)
 }
 
 /** The tone of a picture, from its points, [across] in a row, as Android gives them: alpha, red, green, blue in one number. */

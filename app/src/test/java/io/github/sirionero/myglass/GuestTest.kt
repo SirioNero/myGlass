@@ -373,16 +373,23 @@ class GuestTest {
     @Test
     fun `white lines get the darker of the two colours of a theme, and black ones the lighter`() {
         // A light theme writes in black on white glass, and a dark one in white on black glass.
-        assertEquals(true, backing(whiteLines, ground = 0.9f, glass = 1f, ink = 0.1f, least = 0.3f).inked)
-        assertEquals(false, backing(blackLines, ground = 0.9f, glass = 1f, ink = 0.1f, least = 0.3f).inked)
-        assertEquals(false, backing(whiteLines, ground = 0.1f, glass = 0.2f, ink = 0.97f, least = 0.3f).inked)
-        assertEquals(true, backing(blackLines, ground = 0.1f, glass = 0.2f, ink = 0.97f, least = 0.3f).inked)
-        // The lighter the wallpaper, the more of it is hidden under white lines: never all of it, it is still glass.
-        val hidden = listOf(0.2f, 0.4f, 0.6f, 0.8f, 1f).map { backing(whiteLines, it, 1f, 0.1f, 0.3f).cover }
-        assertEquals(hidden.sorted(), hidden)
-        assertEquals("where it is dark already the pane is as thin as the others", 0.3f, hidden.first(), 0f)
-        assertTrue("$hidden", hidden.last() < 0.9f)
-        assertEquals("a theme that hides more than that still does", 0.95f, backing(whiteLines, 1f, 0.2f, 0.97f, 0.95f).cover, 0f)
+        assertTrue(backing(whiteLines, ground = 0.9f, glass = 1f, ink = 0.1f, thin = 0.3f).inked)
+        assertFalse(backing(blackLines, ground = 0.9f, glass = 1f, ink = 0.1f, thin = 0.3f).inked)
+        assertFalse(backing(whiteLines, ground = 0.1f, glass = 0.2f, ink = 0.97f, thin = 0.3f).inked)
+        assertTrue(backing(blackLines, ground = 0.1f, glass = 0.2f, ink = 0.97f, thin = 0.3f).inked)
+    }
+
+    @Test
+    fun `a pane hides more of the wallpaper than the others only where the widget would be lost`() {
+        for (step in 0..20) {
+            val ground = step / 20f
+            for (lines in listOf(whiteLines, blackLines)) for ((glass, ink) in listOf(1f to 0.1f, 0.27f to 0.97f)) {
+                val cover = backing(lines, ground, glass, ink, thin = 0.3f).cover
+                if (lines.lostOver(ground, has = true)) assertTrue("$cover on $ground", cover > 0.7f && cover < 0.9f)
+                else assertEquals("on $ground", 0.3f, cover, 0f)
+            }
+        }
+        assertEquals("a theme that hides still more", 0.95f, backing(whiteLines, 1f, 0.2f, 0.97f, thin = 0.95f).cover, 0f)
     }
 
     @Test
