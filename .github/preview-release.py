@@ -2186,6 +2186,8 @@ CHOSEN = {
     "theme": "monokai", "follow": True, "day": "monokai", "night": "light",
     "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
     "icons": "glass", "iconInk": "palette", "names": False, "tilt": False, "imported": [THEME],
+    # For the theme that is not on: only the name of the photo is looked for, and there is no such file.
+    "photos": {"light": "a-photo.webp"},
 }
 # Of what is given, what must have been kept: without it there is nothing to find again after the update.
 NEEDED = "theme", "tunings", "home"
@@ -2199,6 +2201,9 @@ MADE = {"id": "a-made-one", "page": 1, "w": 2, "h": 2, "widget": {
 def lost(was, now, place=""):
     """What [was] has, and [now] has otherwise or has not: [where, and how]. What only [now] has does not count: a newer
     version saves more things."""
+    if isinstance(was, list) and isinstance(now, list) and all(isinstance(one, dict) and "id" in one for one in was + now):
+        # Tiles, or themes: one that is gone is told by itself.
+        was, now = ({one["id"]: one for one in some} for some in (was, now))
     if isinstance(was, dict) and isinstance(now, dict):
         return [one for key, value in was.items() for one in lost(value, now.get(key), f"{place}.{key}" if place else key)]
     if isinstance(was, list) and isinstance(now, list) and len(was) == len(now):
@@ -2342,7 +2347,7 @@ def use_published(name):
         published["notes"].append(f"what {name} opens the first time was closed in its settings, and not with a key")
 
     # Used: everything chosen otherwise; the last widget and the last app of the first Home on a second page, with a
-    # widget made in the editor; the dock in another order.
+    # widget of the user's own; the dock in another order.
     left = settings() | CHOSEN
     left.pop("welcome", None)
     tiles = left["home"]["tiles"]
