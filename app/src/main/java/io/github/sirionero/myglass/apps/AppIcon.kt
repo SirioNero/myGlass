@@ -16,7 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
@@ -55,14 +55,17 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
         Modifier.glass(Pane.Icon.copy(radius = radius))
     } else {
         val shade = hexToArgb(theme.look.glass.shadow) ?: 0
-        Modifier.drawBehind {
-            // The same shadow the glass casts, for an icon that is a picture.
-            drawIntoCanvas {
-                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-                paint.color = Color(shade).copy(alpha = theme.look.glass.shade * 0.8f).run { android.graphics.Color.argb(alpha, red, green, blue) }
-                paint.maskFilter = android.graphics.BlurMaskFilter(7.dp.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
-                val r = radius.toPx()
-                it.nativeCanvas.drawRoundRect(1.dp.toPx(), 4.dp.toPx(), this.size.width - 1.dp.toPx(), this.size.height + 3.dp.toPx(), r, r, paint)
+        // The same shadow the glass casts, for an icon that is a picture. What draws it is made once for the
+        // icon and its theme, not at every draw.
+        Modifier.drawWithCache {
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            paint.color = Color(shade).copy(alpha = theme.look.glass.shade * 0.8f).run { android.graphics.Color.argb(alpha, red, green, blue) }
+            paint.maskFilter = android.graphics.BlurMaskFilter(7.dp.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
+            val r = radius.toPx()
+            onDrawBehind {
+                drawIntoCanvas {
+                    it.nativeCanvas.drawRoundRect(1.dp.toPx(), 4.dp.toPx(), this.size.width - 1.dp.toPx(), this.size.height + 3.dp.toPx(), r, r, paint)
+                }
             }
         }
     }
