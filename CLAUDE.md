@@ -208,6 +208,15 @@ Difetti noti:
       tema, e riletti come all'avvio del telefono cominciano ancora dallo stesso; con Android 15, che li chiede sempre,
       per il motore che li dice da sé è solo una guardia), `host-relaunch` (dopo tutto questo quel widget è ancora
       lui: stesso id, con quello che mostra; non cambia niente, guarda soltanto).
+    - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
+      Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
+      pagine di Home, ogni scelta diversa da quella di partenza e lo sfondo di myGlass. Poi la build nuova ci va sopra,
+      come con Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima
+      volta, e sulle due pagine le stesse cose sono agli stessi posti: `published-before-*.png` e
+      `published-after-*.png`, da guardare una accanto all'altra), `published-settings` (tutto quello che c'era in
+      `settings.json` c'è ancora con gli stessi valori, e niente è finito in `settings.unreadable.json`),
+      `published-wallpaper` (lo sfondo è ancora quello di myGlass e la tavolozza del telefono viene dallo stesso
+      colore), `published-new` (la pagina Widget si apre su "Dalle tue app").
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass; `crash-others.txt`, quello che è caduto e non è myGlass
@@ -229,6 +238,17 @@ Difetti noti:
     (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home):
     costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
     fine.
+  - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
+    partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
+    riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda.
+  - **Quando esce una Release** la versione da cui comincia `published` cambia da sola: si lancia quel gruppo su
+    `main` (`only`: `published`) e si legge la riga di `published-home`, che dice da quale versione a quale e cosa la
+    versione pubblicata non ha tenuto di quello che le è stato dato. Delle schermate della versione pubblicata lo script
+    non sa niente: chiude col tasto Indietro quella della prima volta, scrive le scelte in `settings.json` e lascia che
+    sia lei a riscriverlo, riconosce i riquadri dai nomi; lo sfondo lo imposta dalla schermata di Android. Se il gruppo è
+    `not seen` il motivo dice dove si è fermato, prima dell'aggiornamento: se la versione pubblicata salva in un altro
+    modo si correggono `CHOSEN` e `MADE`. È `not seen` anche su un ramo più vecchio della versione pubblicata (Android
+    non torna indietro): ci si unisce `main`.
   - Quando i controlli stavano tutti in un emulatore solo, dei widget delle altre app si è tolto per il tempo: il
     force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
     Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
