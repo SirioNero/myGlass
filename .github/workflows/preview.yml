@@ -70,10 +70,25 @@ jobs:
           ./gradlew --stop || true
           pkill -f KotlinCompileDaemon || true
 
+      # The action ends when the emulator is gone, and all it does to close it is ask (adb emu kill). An emulator
+      # that answered "bye bye" and stayed held a run until somebody stopped it. So the lines after the script
+      # ask, wait, and stop by force what is left. The action runs each line in a shell of its own, and none
+      # after one that fails: how the script ended goes through a file, and only the last line ends with it.
+      # Then the action asks once more, and adb finds nobody to ask: that error in the log is as it should be.
       - name: Take the pictures
+        id: emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        # The net under a hang of another kind: the step stops here, and what there is gets published. Longer than
+        # the longest script (the pictures of every theme may take 35 minutes, the checks of a release stop at 25
+        # by themselves), and short enough for the build before it and the publishing after it to fit in the job.
+        timeout-minutes: 45
+        # The limit does not choose the colour of the run: the next step does, from how the script ended.
+        continue-on-error: true
         env:
           ONLY: ${{ inputs.only }}
+          # The emulator and the two programs it starts, which hold the output of the step as it does. For pgrep
+          # a name is its first 15 letters.
+          EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
         with:
           api-level: ${{ inputs.api || 35 }}
           arch: x86_64
@@ -83,7 +98,32 @@ jobs:
           cores: 4
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }}
+          script: |
+            ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }}; echo $? > "$RUNNER_TEMP/script.status"
+            echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
+            n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
+            pkill -e -KILL "$EMULATOR_NAMES" && echo "::warning::The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
+            exit "$(cat "$RUNNER_TEMP/script.status")"
+
+      # Red if the script failed or did not get to its end, green if it passed, also when the limit stopped the step.
+      - name: The run ends as the script did
+        if: ${{ !cancelled() && steps.emulator.outcome != 'skipped' }}
+        env:
+          STEP: ${{ steps.emulator.outcome }}
+        run: |
+          status=$(cat "$RUNNER_TEMP/script.status" 2> /dev/null || true)
+          if [ -z "$status" ]; then
+            echo "::error::The script did not start, or did not get to its end."
+            exit 1
+          fi
+          if [ "$status" != 0 ]; then
+            echo "::error::The script ended with $status."
+            exit 1
+          fi
+          if [ "$STEP" != success ]; then
+            echo "::warning::The script passed, but the emulator step did not end by itself: its time limit stopped it."
+          fi
+          echo "The script passed."
 
       - name: Publish to ci/preview-<branch>
         if: always()
