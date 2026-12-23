@@ -397,6 +397,14 @@ def first_run_home():
     closed("Closed in the Home, and opened from the icon")
     restart()
     closed("Closed, and after the end of the process")
+    again = json.dumps(settings() | {"welcome": True})
+    adb("shell", f"cat > {SETTINGS}", input=again)
+    pid = ""
+    adb("shell", "am", "force-stop", APP)
+    launch()
+    themes("With settings.json as if it was not closed")
+    touch("keyevent", "KEYCODE_BACK")
+    closed("With Back on Aspetto")
     if settings().get("home") != first:
         raise Wrong("the first Home was made again")
     tasks = lambda some: ", ".join(f"{task} ({type})" for task, type in some.items())
