@@ -1555,6 +1555,9 @@ def system_colours():
             raise Wrong(f"with the light theme, Android got {said(others)} from the wallpaper, and not {' '.join(light)}")
         raise Unseen(f"this Android does not say what colours it gets from a wallpaper. System UI: {'; '.join(system_ui()[2]) or 'nothing'}")
     logged = any(colours == light for colours, _ in told()[start:])
+    record('THROWAWAY: the wallpaper is set, and this check ends here')
+    home()
+    return 'only the wallpaper was set'
     how = built(only(light[0]), " ".join(light), True)
     until(lambda: made() > before, 20)
     says = reads(ALMOST_STOCK)
@@ -1932,6 +1935,83 @@ def system_colours_restart():
     return "; ".join(notes)
 
 
+def reboot():
+    """THROWAWAY, not to be merged. The phone itself starts again, twice: what colours it has then is written down."""
+    global pid, seen
+    faults = []
+
+    def write(line):
+        print(line, flush=True)
+        with (OUT / "reboot.txt").open("a") as file:
+            file.write(line + "\n")
+
+    def state(when):
+        seed, has, lines = system_ui()
+        main, every = saved_colours()
+        palette = adb("shell", "cmd overlay lookup android android:color/system_accent1_500").strip()
+        write(f"  {when}: myGlass {running() or 'does not run'}; system_accent1_500 {palette}; on disk {' '.join(main)} | {' '.join(every)}\n"
+              f"      System UI: {'; '.join(lines) or 'says nothing'}")
+        return seed, has
+
+    def again(name, wanted):
+        """Starts the phone again, and says what it has: as soon as it answers, 40 s later, and after the screen went off."""
+        global pid, seen
+        began = time.monotonic()
+        adb("shell", "sync")
+        subprocess.run(["adb", "reboot"], capture_output=True, timeout=60)
+        time.sleep(8)
+        subprocess.run(["adb", "wait-for-device"], capture_output=True, timeout=300)
+        if not until(lambda: adb("shell", "getprop sys.boot_completed").strip() == "1", 240):
+            raise Unseen("the phone did not start again")
+        adb("root")
+        time.sleep(3)
+        subprocess.run(["adb", "wait-for-device"], capture_output=True, timeout=120)
+        write(f"  the phone answers {time.monotonic() - began:.0f} s after it was told to start again")
+        state("as soon as it answers")
+        until(lambda: running(), 60)
+        for _ in range(4):
+            time.sleep(10)
+            seed, has = state(f"{time.monotonic() - began:.0f} s")
+        adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; cmd statusbar expand-settings")
+        time.sleep(4)
+        (OUT / f"reboot-{name}-quick.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        adb("shell", "cmd statusbar collapse")
+        if seed != wanted[0]:
+            faults.append(f"{name}: a minute after the phone started its palette is built from {seed}, and the theme's first colour is {wanted[0]}")
+        touch("keyevent", "KEYCODE_SLEEP")
+        time.sleep(10)
+        adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+        time.sleep(3)
+        seed, has = state("after the screen went off and on")
+        if seed != wanted[0] or has != wanted:
+            faults.append(f"{name}: also after the screen went off and on it is built from {seed}, with {' '.join(has or ['nothing'])} from the wallpaper, and not {' '.join(wanted)}")
+        for line in adb("shell", "logcat -d -v time -s ThemeOverlayController WallpaperManagerService WallpaperService").splitlines():
+            if re.search(r"(?i)colou?rs|onServiceConnected|connectLocked|deferred|seed|onSwitch|onUnlock", line) and "took to complete" not in line:
+                write("    " + line[:300])
+        pid, seen = running(), None
+
+    # The process again, as in an update: its service connects, and Android writes the colours that it has.
+    wanted = given(*of_theme(AFTER_RESTART))
+    write(f"{AFTER_RESTART}, whose colours are {' '.join(wanted)}")
+    restart(lambda: adb("shell", f"kill -9 {running()}"))
+    until(lambda: saved_colours()[0] == system_ui()[1], 20)
+    state("before")
+    again("same-theme", wanted)
+
+    # Another theme, chosen after Android wrote the colours for the last time.
+    wanted, saved = given(*of_theme("monokai")), settings()
+    saved["theme"] = "monokai"
+    write(f"monokai chosen before the phone starts again, whose colours are {' '.join(wanted)}")
+    state("before")
+    adb("shell", f"kill -STOP {running()}; cat > {SETTINGS}", input=json.dumps(saved))
+    again("other-theme", wanted)
+    if theme_of(settings()) != "monokai":
+        raise Unseen(f"the theme is {theme_of(settings())}")
+    if faults:
+        raise Wrong("; ".join(faults))
+    return "the phone started again twice, and the first colour is the theme's: see reboot.txt"
+
+
 def theme(name, id):
     def run():
         if not find("Cerca"):
@@ -2118,8 +2198,7 @@ STEPS = [
     ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
     # myGlass is still the wallpaper, and its process is killed once: the theme that is on after this is another.
     ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
-    # After those, which make Android do it: it only looks.
-    ("host-relaunch", "the widget of another app is the one it was after Android made the Home anew for the colours of the phone", host_relaunch),
+    ("reboot", "THROWAWAY: the phone starts again, and its colours are those of the theme", reboot),
 ]
 
 
