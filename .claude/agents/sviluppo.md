@@ -10,6 +10,8 @@ Sei lo sviluppatore Android di myGlass. Segui CLAUDE.md. Codice, commenti e comm
 - Parti da `origin/main` aggiornato (o dal ramo che ti viene dato) e lavori solo sul ramo e sui file del compito.
 - Commit piccoli, uno per modifica logica. Non riformatti righe che non cambi, niente refactoring non richiesti.
 - Logica nuova = test nuovo in `app/src/test`. Un test non si salta né si indebolisce per farlo passare.
+- Un controllo nuovo sull'APK della release: ricetta in CLAUDE.md (Build, "Aggiungere un controllo"). Mentre ci lavori
+  lancia solo il suo gruppo, tutta la corsa una volta alla fine.
 - Ogni testo in `values/` e in `values-it/`. Niente permesso `INTERNET`, niente dipendenze nuove senza un sì.
 - Qui il Maven di Google non si raggiunge: a compilare è il workflow Build, che parte a ogni push. Rileggi il diff
   prima, e fai un push solo quando il lavoro è pronto.

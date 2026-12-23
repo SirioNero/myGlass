@@ -29,7 +29,7 @@ import zlib
 from pathlib import Path
 
 import ui
-from ui import adb
+from ui import adb, settle
 
 APP = "io.github.sirionero.myglass"
 # Where Gradle and the signing leave it; the workflow builds it on another machine, and says where it has come.
@@ -2133,23 +2133,6 @@ STEPS = [
 ]
 
 
-def settle(most):
-    """Waits for Android to finish what it has to do after it starts, or after an app is installed: meanwhile its own
-    apps hang, and their windows cover ours."""
-    def times():
-        return [int(n) for n in adb("shell", "head -n 1 /proc/stat").split()[1:9]]
-
-    begun, calm, busy, last = time.monotonic(), 0, 1.0, times()
-    while calm < 3 and time.monotonic() - begun < most:
-        time.sleep(3)
-        now = times()
-        spent = [b - a for a, b in zip(last, now)]
-        # The fourth and the fifth are the time with nothing to do, and that waiting for the disk.
-        busy = 1 - (spent[3] + spent[4]) / sum(spent) if len(spent) == 8 and sum(spent) > 0 else 1.0
-        calm, last = calm + 1 if busy < 0.2 else 0, now
-    print(f"{'Calm' if calm == 3 else 'Still busy'} after {time.monotonic() - begun:.0f} s: {busy:.0%} of the processor", flush=True)
-
-
 def prepare():
     adb("root")
     time.sleep(3)
@@ -2273,9 +2256,9 @@ APART = "checks.txt", "crash.txt", "timings.txt", "log.txt", "crash-others.txt",
 def together(out, names):
     """Makes one of the results of these groups, each as its emulator left them, in a folder of its name under [out].
     The verdicts, in the order of STEPS, with a line for each check that a group did not get to; what crashed, which is
-    nothing if nothing did; the times; and beside them the pictures and what else has the name of its check. True if
-    every check has a verdict of its group, and none is FAIL."""
-    out, lines, crashes, times, whole = Path(out), [], None, [], True
+    nothing if nothing did, and every group got to its end to say so; the times; and beside them the pictures and what
+    else has the name of its check. True if every check has a verdict of its group, and none is FAIL."""
+    out, lines, crashes, times, whole = Path(out), [], "", [], True
     for name, (ready, checks) in grouped().items():
         if name not in names:
             continue
@@ -2286,9 +2269,8 @@ def together(out, names):
         missing = [f"{'not seen':<10}{check}: {what}. {why}" for check, what, _ in checks if check not in has]
         lines += said + missing
         whole = whole and not missing
-        if (folder / "crash.txt").exists():
-            crash = (folder / "crash.txt").read_text()
-            crashes = (crashes or "") + (f"--- {name} ---\n{crash}" if crash.strip() else "")
+        crash = (folder / "crash.txt").read_text() if (folder / "crash.txt").exists() else "No crash log: the group did not get to its end\n"
+        crashes += f"--- {name} ---\n{crash}" if crash.strip() else ""
         if (folder / "timings.txt").exists():
             times.append((folder / "timings.txt").read_text())
         for file in sorted(folder.iterdir()) if folder.is_dir() else []:
@@ -2298,8 +2280,7 @@ def together(out, names):
         return False
     (out / "checks.txt").write_text("".join(line + "\n" for line in lines))
     (out / "timings.txt").write_text("\n".join(times))
-    if crashes is not None:
-        (out / "crash.txt").write_text(crashes)
+    (out / "crash.txt").write_text(crashes)
     verdicts = [line[:10].strip() for line in lines]
     print("".join(line + "\n" for line in lines) + "\n" + "\n".join(times))
     print(f"{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen", flush=True)
