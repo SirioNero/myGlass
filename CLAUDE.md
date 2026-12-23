@@ -139,8 +139,8 @@ Difetti noti:
     sul ramo dei risultati di quel ramo (`git fetch origin ci/preview-main`). Lo script è `.github/preview.sh`. Prima
     di ogni foto l'orologio dell'emulatore torna alle 09:41 (in `log.txt` le ore vanno quindi avanti e indietro) e la
     barra di stato è quella finta di Android (demo mode), sempre uguale: tra due corse cambia solo quello che è
-    cambiato in myGlass, e dove si ferma uno scorrimento. `dragged.txt` c'è solo se l'icona trascinata sulla Home non
-    si è mossa al primo tentativo.
+    cambiato in myGlass, e dove si fermano uno scorrimento o un pezzo trascinato. `dragged.txt` c'è solo se l'icona
+    trascinata sulla Home non si è mossa al primo tentativo.
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
@@ -194,8 +194,8 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Il 23 dicembre 2026 tutti i gruppi
-    insieme ci hanno messo 13 minuti, quanto il più lungo (`phone`, 9 minuti) più l'APK e l'emulatore da preparare;
-    gli stessi controlli uno dopo l'altro ne volevano da 24 a 32.
+    insieme ci hanno messo da 13 a 15 minuti, quanto il più lungo (`phone`, da 8 a 10 e mezzo) più l'APK e l'emulatore
+    da preparare; `guests` da solo 10 e mezzo; gli stessi controlli uno dopo l'altro ne volevano da 24 a 32.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -215,7 +215,9 @@ Difetti noti:
     Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve a provare niente.
   - L'emulatore ha 4 core e 6 GB, tutto quello che ha il runner: con la metà le app di Android si bloccano e le loro
     finestre coprono le nostre. Disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o
-    più, e una foto si scatta quando due di fila sono uguali.
+    più, e una foto si scatta quando due di fila sono uguali. Uno scorrimento che arriva in ritardo può passare per un
+    dito fermo e spostare un riquadro: nel debug una pressione lunga vale due secondi (`long_press_timeout`), e
+    `ui.py hold` ne tiene quattro.
   - Dalla 0.1.0 myGlass gira su un telefono vero. L'emulatore non giudica la fluidità né le animazioni: quelle, la
     luce che segue il telefono e la torcia si giudicano lì. Di un'app che si apre restano le foto
     `apps-open-*-1…5`, scattate con Android dieci volte più lento (`transition_animation_scale`): solo da guardare.
