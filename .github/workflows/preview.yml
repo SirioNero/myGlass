@@ -5,7 +5,12 @@ name: Preview
 # Each branch has its own, ci/preview-<branch>, with a hyphen for every character of its name that is not a
 # letter, a digit, a dot or a hyphen: main has ci/preview-main, design/glass has ci/preview-design-glass.
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
-# are in checks.txt on that branch, and one that failed ends the run red.
+# are in checks.txt on that branch, and one that failed ends the run red. Those checks are in groups
+# (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names.
+#
+# Three kinds of job: build compiles the APK, once; an emulator for each group installs that APK, and runs no
+# Gradle; publish puts the results of all of them in one commit, whatever became of them. The APK goes from the
+# first to the others as an artifact of one day, with its SHA-256 as an output of the job, as in the Release.
 on:
   push:
     branches: ["design/**"]
@@ -20,11 +25,11 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "library: only the gestures that open the list of apps, in half the time (debug)"
+        description: "release: only these groups of checks, with spaces between (start home guests phone). debug: library or themes, only those pictures"
         default: ""
 
-permissions:
-  contents: write
+# Each job has what it needs, and only publish writes to the repository.
+permissions: {}
 
 # A new run stops the one in progress on the same branch, and no other.
 concurrency:
@@ -32,14 +37,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  preview:
+  build:
     runs-on: ubuntu-latest
-    # The checks of a release take 25 minutes at most (LIMIT in preview-release.py), and some ten go around them.
-    timeout-minutes: 60
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+      begun: ${{ steps.groups.outputs.begun }}
+      sha256: ${{ steps.built.outputs.sha256 }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+
+      # Before the build: a name that is not of a group stops the run at once. The debug pictures are one group.
+      - name: The groups to try
+        id: groups
+        env:
+          VARIANT: ${{ inputs.variant || 'debug' }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          echo "begun=$(date +%s)" >> "$GITHUB_OUTPUT"
+          if [ "$VARIANT" = release ]; then
+            groups=$(python3 .github/preview-release.py groups "$ONLY")
+          else
+            groups='["screens"]'
+          fi
+          echo "groups=$groups" | tee -a "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/apk
         with:
@@ -59,16 +84,85 @@ jobs:
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
             --out app-release.apk "$RUNNER_TEMP/aligned.apk"
 
+      # Also when the build failed: its log is then all there is to publish.
+      - name: What goes to the emulators and to the results
+        id: built
+        if: always()
+        env:
+          VARIANT: ${{ inputs.variant || 'debug' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/built"
+          cp build.log "$RUNNER_TEMP/built/" || true
+          apk="app/build/outputs/apk/$VARIANT/app-$VARIANT.apk"
+          if [ -f "$apk" ]; then
+            cp "$apk" "$RUNNER_TEMP/built/"
+            echo "sha256=$(sha256sum < "$apk" | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
+          fi
+          if [ "$VARIANT" = release ]; then
+            # The map of R8 gives the names back to the traces.
+            cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/built/" || true
+          fi
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: built
+          path: ${{ runner.temp }}/built
+          overwrite: true
+          retention-days: 1
+
+  emulator:
+    name: ${{ matrix.group }}
+    needs: build
+    runs-on: ubuntu-latest
+    # Some ten minutes go around the step of the emulator, whose own limit is below.
+    timeout-minutes: ${{ inputs.variant == 'release' && 45 || 60 }}
+    permissions:
+      contents: read
+    strategy:
+      # A group that fails does not stop the others: their results are published all the same.
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.build.outputs.groups) }}
+    steps:
+      - name: When the job began, and where the APK comes
+        env:
+          VARIANT: ${{ inputs.variant || 'debug' }}
+        run: |
+          echo "BEGUN=$(date +%s)" >> "$GITHUB_ENV"
+          echo "APK=$RUNNER_TEMP/built/app-$VARIANT.apk" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # For the tools of Android that make the emulator, as when the build was on this machine. No Gradle here.
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: built
+          path: ${{ runner.temp }}/built
+
+      - name: The APK is the one that was built
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          found=$(sha256sum < "$APK" | cut -d' ' -f1)
+          if [ -z "$SHA256" ] || [ "$found" != "$SHA256" ]; then
+            echo "::error::The APK that came has the SHA-256 $found, and the one that was built ${SHA256:-none}."
+            exit 1
+          fi
+          echo "SHA-256 of the APK: $found"
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-
-      - name: Free the memory of the build for the emulator
-        run: |
-          ./gradlew --stop || true
-          pkill -f KotlinCompileDaemon || true
 
       # The action ends when the emulator is gone, and all it does to close it is ask (adb emu kill). An emulator
       # that answered "bye bye" and stayed held a run until somebody stopped it. So the lines after the script
@@ -79,12 +173,14 @@ jobs:
         id: emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         # The net under a hang of another kind: the step stops here, and what there is gets published. Longer than
-        # the longest script (the pictures of every theme may take 35 minutes, the checks of a release stop at 25
-        # by themselves), and short enough for the build before it and the publishing after it to fit in the job.
-        timeout-minutes: 45
+        # the longest script (the pictures of every theme may take 35 minutes; a group of checks of a release starts
+        # none after 20, LIMIT in preview-release.py, and the longest check takes 8), and short enough for what is
+        # around it to fit in the job.
+        timeout-minutes: ${{ inputs.variant == 'release' && 35 || 45 }}
         # The limit does not choose the colour of the run: the next step does, from how the script ended.
         continue-on-error: true
         env:
+          GROUP: ${{ matrix.group }}
           ONLY: ${{ inputs.only }}
           # The emulator and the two programs it starts, which hold the output of the step as it does. For pgrep
           # a name is its first 15 letters.
@@ -99,7 +195,7 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }}; echo $? > "$RUNNER_TEMP/script.status"
+            ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py "$GROUP"' || 'bash .github/preview.sh' }}; echo $? > "$RUNNER_TEMP/script.status"
             echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
             pkill -e -KILL "$EMULATOR_NAMES" && echo "::warning::The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
@@ -125,26 +221,91 @@ jobs:
           fi
           echo "The script passed."
 
-      - name: Publish to ci/preview-<branch>
+      # What there is, however the group ended: publish puts it with that of the others.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
+        with:
+          name: results-${{ matrix.group }}
+          path: previews
+          overwrite: true
+          retention-days: 1
+
+  # One commit with the results of every group, also of a run that failed or was stopped: what there is.
+  publish:
+    needs: [build, emulator]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          name: built
+          path: ${{ runner.temp }}/built
+
+      # Each in a folder of its name: results-<group>.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        continue-on-error: true
+        with:
+          pattern: results-*
+          path: ${{ runner.temp }}/results
+
+      - name: Publish to ci/preview-<branch>
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VARIANT: ${{ inputs.variant }}
+          VARIANT: ${{ inputs.variant || 'debug' }}
+          ONLY: ${{ inputs.only }}
+          ASKED: ${{ needs.build.outputs.groups }}
+          BEGUN: ${{ needs.build.outputs.begun }}
+          EMULATORS: ${{ needs.emulator.result }}
         run: |
-          mkdir -p previews
+          out=$PWD/previews
+          mkdir -p "$out"
+          names=$(jq -r 'join(" ")' <<< "${ASKED:-[]}")
+          for name in $names; do
+            if [ -d "$RUNNER_TEMP/results/results-$name" ]; then mv "$RUNNER_TEMP/results/results-$name" "$out/$name"; fi
+          done
+          whole=yes
           if [ "$VARIANT" = release ]; then
+            # One checks.txt, crash.txt and timings.txt for all the groups, and the pictures beside them; the logs
+            # of each group stay in the folder of its name.
+            python3 .github/preview-release.py together "$out" "$names" || whole=no
             # Not the APK: nobody could update it. The map of R8 gives the names back to the traces.
-            cp app/build/outputs/mapping/release/mapping.txt previews/ || true
+            cp "$RUNNER_TEMP/built/mapping.txt" "$out/" || true
           else
-            cp app/build/outputs/apk/debug/app-debug.apk previews/myGlass-dev.apk || true
+            # One group, whose results are the results.
+            if [ -d "$out/screens" ]; then
+              find "$out/screens" -mindepth 1 -maxdepth 1 -exec mv -t "$out" {} +
+              rmdir "$out/screens"
+            fi
+            cp "$RUNNER_TEMP/built/app-debug.apk" "$out/myGlass-dev.apk" || true
           fi
-          cp build.log previews/ || true
-          cd previews
+          cp "$RUNNER_TEMP/built/build.log" "$out/" || true
+          if [ -n "$BEGUN" ] && [ -f "$out/timings.txt" ]; then
+            printf '\n%7d s  the whole run, from the start of the build to the publishing of this\n' "$(($(date +%s) - BEGUN))" >> "$out/timings.txt"
+          fi
+          if [ -z "$(ls -A "$out")" ]; then
+            echo "::warning::There is nothing to publish: no group left results, and the build no log."
+            exit 0
+          fi
+          cd "$out"
           # Not ci/preview/<branch>: git has no room for it next to the old ci/preview, which nothing writes any more.
           branch="ci/preview-${GITHUB_REF_NAME//[^A-Za-z0-9.-]/-}"
           git init -q -b "$branch"
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Preview of ${GITHUB_SHA::7} ($GITHUB_REF_NAME)"
+            commit -q -m "Preview of ${GITHUB_SHA::7} ($GITHUB_REF_NAME)${ONLY:+, only $ONLY}"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
           echo "Published to $branch"
+          # The emulators say the colour of the run. This one only when they all passed, and a verdict is missing
+          # or bad all the same: then something was lost on the way here.
+          if [ "$VARIANT" = release ] && [ "$EMULATORS" = success ] && [ "$whole" = no ]; then
+            echo "::error::Every group passed, and the results put together do not say so: see checks.txt."
+            exit 1
+          fi
