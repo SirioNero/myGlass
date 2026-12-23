@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -94,8 +95,6 @@ private class Tail(val of: String, val sections: List<Section<Found>>, val whole
 fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, list: LazyListState, padding: PaddingValues, app: @Composable (AppEntry) -> Unit) {
     val search = searching.search
     val sources = searching.sources
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focuses = LocalFocusManager.current
     val ready by search.ready.collectAsStateWithLifecycle()
     val stores by search.stores.all.collectAsStateWithLifecycle()
     val on = sources.on
@@ -129,16 +128,7 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
         }
         if (best != null || answered && tail.whole) searching.found(best)
     }
-    LaunchedEffect(list) {
-        list.interactionSource.interactions.collect {
-            if (it is DragInteraction.Start) {
-                // The keyboard makes room for what is looked at, and with it goes the caret: each time it blinks all the
-                // glass of the screen is drawn again.
-                focuses.clearFocus()
-                keyboard?.hide()
-            }
-        }
-    }
+    KeyboardLeaves(list.interactionSource)
 
     LazyColumn(Modifier.fillMaxSize(), list, padding, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         for (section in now + under) item(key = section.group, contentType = if (section.group == Group.Apps) 1 else 2) {
@@ -161,6 +151,24 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
         }
         if (now.isEmpty() && under.isEmpty() && answered) item(key = "none") {
             Say(stringResource(R.string.find_none), Type.Body, LocalTheme.current.onWallpaper, Modifier.padding(horizontal = 12.dp, vertical = 20.dp))
+        }
+    }
+}
+
+/**
+ * Who scrolls a list is looking, and no longer typing: the keyboard makes room, and with it goes the caret, for which
+ * all the glass of the screen is drawn again each time it blinks. [scrolled] is what the list says of the finger.
+ */
+@Composable
+fun KeyboardLeaves(scrolled: InteractionSource) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focuses = LocalFocusManager.current
+    LaunchedEffect(scrolled) {
+        scrolled.interactions.collect {
+            if (it is DragInteraction.Start) {
+                focuses.clearFocus()
+                keyboard?.hide()
+            }
         }
     }
 }
