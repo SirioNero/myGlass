@@ -624,8 +624,8 @@ STYLE, STYLE_KEY = "theme_customization_overlay_packages", "android.theme.custom
 PICKED = "B3261E"
 # A colour of the dark theme that is not its own accent, and far from the one Android builds the palette from.
 ACCENT = "#C3A6FF"
-# A picture to put as the wallpaper, and the button for it: most of it is in a colour far from the ones of every
-# theme, the rest in another.
+# A picture to put as the wallpaper, and the button for it: most of it is in a colour far from the ones of the
+# themes that are put on here, the rest in another.
 PHOTO = "Scegli una foto"
 OPEN_FILE = "Apri un file"
 PICTURE = "system-colours.png"
