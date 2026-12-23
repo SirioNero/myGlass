@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,8 +48,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
@@ -249,10 +252,25 @@ fun WholePhoneCard(phoneDark: Boolean, follows: Boolean, follow: () -> Unit) = C
         looked++
         onPauseOrDispose { }
     }
-    // Android gets the colours the user stops at, once they leave this screen, and not one at every touch.
-    LifecycleStartEffect(Unit) {
-        GlassWallpaper.choosing(true)
-        onStopOrDispose { GlassWallpaper.choosing(false) }
+    // Android gets the colours the user stops at, once they leave this screen, and not one at every touch: each time
+    // it takes new ones it starts this screen again, and what it was doing is lost. A picker opened from here, for a
+    // photo or a file, is still this screen: what is picked there comes back to it.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        var holding = false
+        fun hold(now: Boolean) {
+            if (holding != now) GlassWallpaper.choosing(now)
+            holding = now
+        }
+        val watcher = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) hold(true)
+            if (event == Lifecycle.Event.ON_STOP && !Phone.asked(context)) hold(false)
+        }
+        lifecycle.addObserver(watcher)
+        onDispose {
+            lifecycle.removeObserver(watcher)
+            hold(false)
+        }
     }
     // Read again each time myGlass comes back to the screen, and when Android changes something under it, its colours too.
     val changed = LocalConfiguration.current

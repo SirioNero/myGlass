@@ -1,9 +1,12 @@
 package io.github.sirionero.myglass.system
 
+import android.app.Activity
+import android.app.ActivityManager
 import android.app.WallpaperManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -43,6 +46,17 @@ object Phone {
     fun palette(context: Context): Pair<Int, Int>? = runCatching {
         context.getColor(android.R.color.system_accent1_500) to context.getColor(android.R.color.system_neutral2_500)
     }.getOrNull()
+
+    /**
+     * Whether a screen of another app is on top of this one in its own task: one it asked something of, a picker, which
+     * gives the user back to it. False when it can't be told.
+     */
+    fun asked(context: Context): Boolean = runCatching {
+        val activity = generateSequence(context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
+        val tasks = context.getSystemService(ActivityManager::class.java).appTasks.map { it.taskInfo }
+        val top = tasks.firstOrNull { it.taskId == activity?.taskId }?.topActivity
+        top != null && top.packageName != context.packageName
+    }.getOrDefault(false)
 
     private fun wallpaper(context: Context) = ComponentName(context, GlassWallpaper::class.java)
 
