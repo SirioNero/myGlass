@@ -6,7 +6,7 @@
     "ink": "#26163A",
     "accent": "#C92F72",
     "palette": ["#C92F72", "#7B4FD6", "#F2752E", "#1E9BB8", "#C98A0C", "#3FA66B"],
-    "system": ["#E0457E", "#8E6BD9", "#FFB36B"],
+    "system": ["#E046AA", "#8E6BD9", "#FFB36B"],
     "icons": "colour",
     "glass": {
         "tint": "#FFFFFF", "cover": 0.10, "frost": 0.30, "vivid": 1.50,

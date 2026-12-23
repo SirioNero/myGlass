@@ -6,7 +6,7 @@
     "ink": "#FFF6E3",
     "accent": "#FFC24A",
     "palette": ["#FFC24A", "#FFE2A6", "#D98E1A"],
-    "system": ["#FFC21F", "#B8860F", "#FFE0A3"],
+    "system": ["#FFCA1F", "#B8860F", "#FFE0A3"],
     "icons": "glass",
     "iconInk": "accent",
     "glass": {
