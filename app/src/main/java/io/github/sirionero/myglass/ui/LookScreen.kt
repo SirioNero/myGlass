@@ -82,7 +82,9 @@ fun LookScreen(settings: Settings, dark: Boolean, close: () -> Unit) = Page(stri
     val tuning = settings.tunings[id] ?: Tuning()
     val language = LocalConfiguration.current.locales[0].language
 
-    fun tune(how: (Tuning) -> Tuning) = store.change { old ->
+    fun changeThis(how: (Settings) -> Settings) = store.change { it.changed(id, app.themes(it), how) }
+
+    fun tune(how: (Tuning) -> Tuning) = changeThis { old ->
         val new = how(old.tunings[id] ?: Tuning())
         old.copy(tunings = if (new.isNeutral) old.tunings - id else old.tunings + (id to new))
     }
@@ -108,9 +110,9 @@ fun LookScreen(settings: Settings, dark: Boolean, close: () -> Unit) = Page(stri
     Card {
         SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on ->
             store.change { old ->
-                if (!on) return@change old.copy(follow = false, theme = id)
-                // The theme on screen stays; the other half of the day takes the other kind.
-                val here = theme.look
+                // The theme on screen stays, or the one about to come; the other half of the day takes the other kind.
+                val here = old.current(app.themes(old), dark)
+                if (!on) return@change old.copy(follow = false, theme = here.id)
                 old.copy(follow = true, day = if (here.dark) old.day else here.id, night = if (here.dark) here.id else old.night)
             }
         }
@@ -130,7 +132,8 @@ fun LookScreen(settings: Settings, dark: Boolean, close: () -> Unit) = Page(stri
 
     Card {
         Say(stringResource(R.string.accent), Type.Head)
-        val plain = themes.first { it.id == id }
+        // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
+        val plain = themes.firstOrNull { it.id == id } ?: theme.look
         Swatches((listOf(plain.accent) + plain.palette).distinct(), tuning.accent ?: plain.accent) { hex ->
             tune { it.copy(accent = hex.takeIf { one -> one != plain.accent }) }
         }
@@ -161,7 +164,7 @@ fun LookScreen(settings: Settings, dark: Boolean, close: () -> Unit) = Page(stri
     Card {
         Say(stringResource(R.string.wallpaper), Type.Head)
         val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> store.change { it.copy(photos = it.photos + (id to name)) } } }
+            if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> changeThis { it.copy(photos = it.photos + (id to name)) } } }
         }
         Chips {
             Chip(stringResource(R.string.choose_photo), id in settings.photos, glyph = Glyph.Photo) {

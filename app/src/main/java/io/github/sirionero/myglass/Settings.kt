@@ -52,6 +52,13 @@ data class Settings(
         val plain = themes.firstOrNull { it.id == id } ?: themes.first()
         return plain.tuned(tunings[plain.id] ?: Tuning()).copy(icons = icons ?: plain.icons, iconInk = iconInk ?: plain.iconInk)
     }
+
+    /**
+     * A change to what is kept for one theme: its sliders, its photo. A theme just deleted stays on screen until
+     * the next one is ready, and nothing more is kept for it.
+     */
+    fun changed(id: String, themes: List<GlassTheme>, how: (Settings) -> Settings): Settings =
+        if (themes.any { it.id == id }) how(this) else this
 }
 
 class SettingsStore(context: Context, scope: CoroutineScope) {
