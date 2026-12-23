@@ -25,9 +25,9 @@ APP = "io.github.sirionero.myglass"
 APK = "app/build/outputs/apk/release/app-release.apk"
 SETTINGS = f"/data/user/0/{APP}/files/settings.json"
 OUT = Path("previews")
-# Minutes of Actions are counted: after this many seconds no other step starts. All of them take some seven minutes,
-# and what comes before and after them six.
-LIMIT = 8.5 * 60
+# After this many seconds no other step starts, so that what there is can be published before the job is stopped (see
+# timeout-minutes in preview.yml). All of them take some fifteen minutes; on an emulator that crawls, twenty.
+LIMIT = 25 * 60
 
 THEMES = "Aspetto", "Chiudi", "Chiaro", "Scuro", "Monokai"
 DIAL = "Orologio con lancette"
@@ -78,7 +78,8 @@ def close_window():
         return False
     if "myglass" in app.lower():
         raise Wrong("Android says that myGlass isn't responding")
-    button = "Close app" if app in waited else "Wait"
+    # Without System UI there is no screen for a minute, and then it is locked.
+    button = "Close app" if app in waited and app != "System UI" else "Wait"
     box = next((box for names, box in seen if button in names), None)
     if not box:
         return False
@@ -353,6 +354,7 @@ def first_run_home():
     global pid
     adb("uninstall", APP)
     first_time()
+    settle(60)
     launch()
     themes("At the first start")
     icon = homes()
@@ -550,10 +552,28 @@ STEPS = [
 ]
 
 
+def settle(most):
+    """Waits for Android to finish what it has to do after it starts, or after an app is installed: meanwhile its own
+    apps hang, and their windows cover ours."""
+    def times():
+        return [int(n) for n in adb("shell", "head -n 1 /proc/stat").split()[1:9]]
+
+    begun, calm, busy, last = time.monotonic(), 0, 1.0, times()
+    while calm < 3 and time.monotonic() - begun < most:
+        time.sleep(3)
+        now = times()
+        spent = [b - a for a, b in zip(last, now)]
+        # The fourth and the fifth are the time with nothing to do, and that waiting for the disk.
+        busy = 1 - (spent[3] + spent[4]) / sum(spent) if len(spent) == 8 and sum(spent) > 0 else 1.0
+        calm, last = calm + 1 if busy < 0.2 else 0, now
+    print(f"{'Calm' if calm == 3 else 'Still busy'} after {time.monotonic() - begun:.0f} s: {busy:.0%} of the processor", flush=True)
+
+
 def prepare():
     adb("root")
     time.sleep(3)
     adb("wait-for-device")
+    settle(180)
     for line in (
         # Enough for all that happens here: what it says about the first start is needed at the end.
         "logcat -G 16M",
@@ -565,6 +585,7 @@ def prepare():
     first_time()
     for line in ("input keyevent KEYCODE_WAKEUP", "wm dismiss-keyguard"):
         adb("shell", line)
+    settle(60)
     package = adb("shell", "dumpsys", "package", APP)
     if "DEBUGGABLE" in package:
         raise Wrong("it is debuggable: this is not the release")

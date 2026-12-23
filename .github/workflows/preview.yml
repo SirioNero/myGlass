@@ -31,7 +31,8 @@ concurrency:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The checks of a release take 25 minutes at most (LIMIT in preview-release.py), and some ten go around them.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -75,7 +76,9 @@ jobs:
           arch: x86_64
           target: default
           profile: pixel_7
-          ram-size: 4096M
+          # All that the runner has: with half of it Android's own apps hang, and their windows cover ours.
+          cores: 4
+          ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }}
 
