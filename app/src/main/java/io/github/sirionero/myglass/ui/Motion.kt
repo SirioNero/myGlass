@@ -28,11 +28,15 @@ object Motion {
     /** The list, let go or sent for: quick to set off, soft to arrive. It opens and closes with this one. */
     val Settle: SpringSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 320f, visibilityThreshold = 0.0005f)
 
-    /** How open the list is when it is all there to see, and when nothing of the Home behind it is. */
-    const val LIST_THERE = 0.4f
-    const val HOME_GONE = 0.6f
+    /**
+     * How open the list is when nothing of the Home is left to see, when the list begins to show and when it is all
+     * there. The Home goes first: two screens of icons half seen, one over the other, are neither.
+     */
+    const val HOME_GONE = 0.36f
+    const val LIST_COMES = 0.08f
+    const val LIST_THERE = 0.5f
 
-    /** The same for the field that comes down from above. */
+    /** When the field that comes down from above is: there is nothing where it comes from. */
     const val FIELD_THERE = 0.1f
 
     /** How much smaller the Home is by then, as something farther away. */

@@ -149,11 +149,14 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
     ) { query = it }
 }
 
+/** How much there is to see of a list that comes from below, when it is so [open]. */
+private fun seen(open: Float) = ((open - Motion.LIST_COMES) / (Motion.LIST_THERE - Motion.LIST_COMES)).coerceIn(0f, 1f)
+
 /** With the finger, all of its way: up from under the apps, or down from over the edge of the screen until it is in its place. */
 private fun Modifier.fieldComes(sheet: Sheet) = graphicsLayer {
     val open = sheet.open
     val above = sheet.from == From.Above
-    alpha = (open / if (above) Motion.FIELD_THERE else Motion.LIST_THERE).coerceIn(0f, 1f)
+    alpha = if (above) (open / Motion.FIELD_THERE).coerceIn(0f, 1f) else seen(open)
     translationY = when {
         open <= 0f -> -2 * size.height
         above -> minOf(open * sheet.down, size.height) - size.height
@@ -174,7 +177,7 @@ private fun UnderField(sheet: Sheet, scrolled: () -> Boolean, content: @Composab
             .fillMaxSize()
             .graphicsLayer {
                 val open = sheet.open
-                alpha = (if (sheet.from == From.Above) (open - 0.25f) * 2f else open / Motion.LIST_THERE).coerceIn(0f, 1f)
+                alpha = if (sheet.from == From.Above) ((open - 0.25f) * 2f).coerceIn(0f, 1f) else seen(open)
                 if (alpha <= 0f) translationY = size.height * 2
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
