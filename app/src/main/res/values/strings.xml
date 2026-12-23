@@ -126,12 +126,15 @@
     <string name="mode_dark_theme">Dark theme, phone in light mode</string>
     <string name="mode_light_theme">Light theme, phone in dark mode</string>
     <string name="mode_detail">Outside myGlass the phone’s mode counts: Settings follow that one.</string>
+    <string name="personal">Make it yours</string>
     <string name="glass">Glass</string>
     <string name="frost">Frost</string>
     <string name="tilt">Light that follows you</string>
     <string name="tilt_detail">Reflections move as you turn the phone.</string>
     <string name="reset">As the theme</string>
+    <string name="your_way">Your way</string>
     <string name="accent">Accent colour</string>
+    <string name="other_colour">Another colour</string>
     <string name="icons">Icons</string>
     <string name="icons_colour">Their colours</string>
     <string name="icons_glass">Glass</string>
@@ -148,6 +151,7 @@
     <string name="names">App names</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="theme_wallpaper">The theme’s</string>
+    <string name="more">More</string>
     <string name="exchange">Swap themes</string>
     <string name="exchange_detail">A theme is a small text file: send it, or add one somebody sent you.</string>
     <string name="not_a_theme">This is not a myGlass theme</string>

@@ -126,12 +126,15 @@
     <string name="mode_dark_theme">Tema scuro, telefono in modalità chiara</string>
     <string name="mode_light_theme">Tema chiaro, telefono in modalità scura</string>
     <string name="mode_detail">Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella.</string>
+    <string name="personal">Personalizza</string>
     <string name="glass">Vetro</string>
     <string name="frost">Sfocatura</string>
     <string name="tilt">Luce che ti segue</string>
     <string name="tilt_detail">I riflessi si muovono quando giri il telefono.</string>
     <string name="reset">Come il tema</string>
+    <string name="your_way">A modo tuo</string>
     <string name="accent">Colore in evidenza</string>
+    <string name="other_colour">Un altro colore</string>
     <string name="icons">Icone</string>
     <string name="icons_colour">I loro colori</string>
     <string name="icons_glass">Vetro</string>
@@ -148,6 +151,7 @@
     <string name="names">Nomi delle app</string>
     <string name="wallpaper">Sfondo</string>
     <string name="theme_wallpaper">Quello del tema</string>
+    <string name="more">Altro</string>
     <string name="exchange">Scambia temi</string>
     <string name="exchange_detail">Un tema è un piccolo file di testo: invialo, o aggiungi quello che ti hanno mandato.</string>
     <string name="not_a_theme">Questo non è un tema di myGlass</string>

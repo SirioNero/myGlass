@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -165,26 +166,18 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
 
     WholePhoneCard(dark, settings.follow) { follow(true) }
 
-    Card {
-        Say(stringResource(R.string.glass), Type.Head)
-        Slider(stringResource(R.string.transparency), tuning.clear, middle = true) { v -> tune { it.copy(clear = v) } }
-        Slider(stringResource(R.string.frost), tuning.frost, middle = true) { v -> tune { it.copy(frost = v) } }
-        Slider(stringResource(R.string.relief), tuning.relief, middle = true) { v -> tune { it.copy(relief = v) } }
-        SwitchLine(stringResource(R.string.tilt), stringResource(R.string.tilt_detail), settings.tilt) { on -> store.change { it.copy(tilt = on) } }
-        if (!tuning.isNeutral) Chips { Chip(stringResource(R.string.reset), false, glyph = Glyph.Undo) { tune { Tuning() } } }
-    }
+    Section(stringResource(R.string.personal))
 
     Card {
-        Say(stringResource(R.string.accent), Type.Head)
-        // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
-        val plain = themes.firstOrNull { it.id == id } ?: theme.look
-        Swatches((listOf(plain.accent) + plain.palette).distinct(), tuning.accent ?: plain.accent) { hex ->
-            tune { it.copy(accent = hex.takeIf { one -> one != plain.accent }) }
+        Say(stringResource(R.string.wallpaper), Type.Head)
+        val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> changeThis { it.copy(photos = it.photos + (id to name)) } } }
         }
-        var hex by remember(id) { mutableStateOf(TextFieldValue(tuning.accent.orEmpty())) }
-        Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {
-            hex = it
-            if (hexToArgb(it.text) != null) tune { old -> old.copy(accent = "#" + it.text.trim().removePrefix("#")) }
+        Chips {
+            Chip(stringResource(R.string.choose_photo), id in settings.photos, glyph = Glyph.Photo) {
+                photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+            Chip(stringResource(R.string.theme_wallpaper), id !in settings.photos) { store.change { it.copy(photos = it.photos - id) } }
         }
     }
 
@@ -211,20 +204,36 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
     }
 
     Card {
-        Say(stringResource(R.string.wallpaper), Type.Head)
-        val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> changeThis { it.copy(photos = it.photos + (id to name)) } } }
+        Say(stringResource(R.string.accent), Type.Head)
+        // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
+        val plain = themes.firstOrNull { it.id == id } ?: theme.look
+        Swatches((listOf(plain.accent) + plain.palette + listOfNotNull(tuning.accent)).distinct(), tuning.accent ?: plain.accent) { hex ->
+            tune { it.copy(accent = hex.takeIf { one -> one != plain.accent }) }
         }
-        Chips {
-            Chip(stringResource(R.string.choose_photo), id in settings.photos, glyph = Glyph.Photo) {
-                photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        var other by rememberSaveable { mutableStateOf(false) }
+        Chips { Chip(stringResource(R.string.other_colour), other, glyph = Glyph.Edit) { other = !other } }
+        if (other) {
+            var hex by remember(id) { mutableStateOf(TextFieldValue(tuning.accent.orEmpty())) }
+            Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {
+                hex = it
+                if (hexToArgb(it.text) != null) tune { old -> old.copy(accent = "#" + it.text.trim().removePrefix("#")) }
             }
-            Chip(stringResource(R.string.theme_wallpaper), id !in settings.photos) { store.change { it.copy(photos = it.photos - id) } }
         }
     }
 
-    Card {
-        Say(stringResource(R.string.exchange), Type.Head)
+    // The three sliders that follow the theme, and nothing of the accent, which has its own card.
+    val plainGlass = tuning.copy(accent = null).isNeutral
+    Fold(stringResource(R.string.glass), stringResource(if (plainGlass) R.string.as_theme else R.string.your_way)) {
+        Slider(stringResource(R.string.transparency), tuning.clear, middle = true) { v -> tune { it.copy(clear = v) } }
+        Slider(stringResource(R.string.frost), tuning.frost, middle = true) { v -> tune { it.copy(frost = v) } }
+        Slider(stringResource(R.string.relief), tuning.relief, middle = true) { v -> tune { it.copy(relief = v) } }
+        if (!plainGlass) Chips { Chip(stringResource(R.string.reset), false, glyph = Glyph.Undo) { tune { Tuning(accent = it.accent) } } }
+        SwitchLine(stringResource(R.string.tilt), stringResource(R.string.tilt_detail), settings.tilt) { on -> store.change { it.copy(tilt = on) } }
+    }
+
+    Section(stringResource(R.string.more))
+
+    Fold(stringResource(R.string.exchange)) {
         Say(stringResource(R.string.exchange_detail), Type.Small, theme.soft)
         val wrong = stringResource(R.string.not_a_theme)
         fun take(text: String?) {
