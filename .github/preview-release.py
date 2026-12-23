@@ -25,8 +25,9 @@ APP = "io.github.sirionero.myglass"
 APK = "app/build/outputs/apk/release/app-release.apk"
 SETTINGS = f"/data/user/0/{APP}/files/settings.json"
 OUT = Path("previews")
-# Minutes of Actions are counted: after this many seconds no other step starts.
-LIMIT = 7 * 60
+# Minutes of Actions are counted: after this many seconds no other step starts. All of them take some seven minutes,
+# and what comes before and after them six.
+LIMIT = 8.5 * 60
 
 DIAL = "Orologio con lancette"
 FILE = "prova.json"
@@ -148,14 +149,15 @@ def go(do, *texts, fault=Unseen, within=15):
     raise fault(f"{' and '.join(texts)} did not come on the screen, but: {words()}")
 
 
-def bring(text, ms=1500):
-    """Scrolls down until the text is on the screen, away from the bar at the bottom. Fewer [ms] go further."""
+def bring(text):
+    """Scrolls down until the text is on the screen, away from the bar at the bottom. Slowly: with a frame a second, a
+    finger that takes half a second moves the page by a tenth of its way."""
     still = 0
     for _ in range(12):
         before = screen()
         if find(text) and centre(find(text))[1] < 2200:
             return
-        touch("swipe", 540, 1900, 540, 700, ms)
+        touch("swipe", 540, 1900, 540, 700, 1500)
         time.sleep(1)
         # Not at once: the first one that moves nothing may have been lost.
         still = still + 1 if screen() == before else 0
@@ -353,7 +355,7 @@ def import_theme():
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d",
         f"file:///storage/emulated/0/Download/{FILE}")
     look()
-    bring("Apri un file", ms=500)
+    bring("Apri un file")
     tap("Apri un file")
     if not wait(FILE, within=20):
         if find("Apri un file"):
@@ -375,18 +377,17 @@ def delete_theme():
         adb("shell", f"cat > {SETTINGS}", input=json.dumps(saved))
         restart()
         note = "with the theme written in settings.json by hand"
+    home()
+    picture("theme-imported")
     look()
-    bring("Elimina", ms=500)
+    bring("Elimina")
     saves(lambda: tap("Elimina"), lambda saved: theme_of(saved) == "dark" and not saved.get("imported"), "a Home without the theme")
     return note
 
 
 def licenses():
     look()
-    try:
-        bring("Licenze", ms=500)
-    except Unseen:
-        raise Unseen("this build has no Licenze at the end of Aspetto") from None
+    bring("Licenze")
     go(lambda: tap("Apri", near="Licenze") if find("Apri") else tap("Licenze"), "Licenze", "AGPL-3.0", "OFL-1.1", "Apache-2.0")
     for label, line in (("OFL-1.1", "This Font Software"), ("Apache-2.0", "January 2004"), ("AGPL-3.0", "19 November 2007")):
         for _ in range(2):
@@ -395,6 +396,9 @@ def licenses():
                 break
         else:
             raise Wrong(f"the text of {label} does not come. On the screen: {words()}")
+        picture(f"licenses-{label}")
+    # For the last picture, a text that is not at its beginning.
+    touch("swipe", 540, 1900, 540, 900, 1500)
 
 
 def thin_part():
@@ -438,10 +442,10 @@ STEPS = [
     ("widget-made", "a widget made in the editor, saved on the Home", made_widget),
     ("restart", "theme and widgets are there after a force-stop", comes_back(lambda: adb("shell", "am", "force-stop", APP))),
     ("update", "theme and widgets are there after installing the APK over itself", comes_back(install)),
+    ("widget-edge", "a thin part at the edge of a widget, stretched there in the editor", thin_part),
     ("theme-import", "a theme opened from a file, and put on", import_theme),
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
-    ("widget-edge", "a thin part at the edge of a widget, stretched there in the editor", thin_part),
 ]
 
 
@@ -524,7 +528,7 @@ def main():
     over = ""
     for name, what, run in [("install", "the release installs", prepare)] + STEPS:
         if not over and time.monotonic() - begun > LIMIT:
-            over = f"There was no time left: {LIMIT // 60} minutes"
+            over = f"There was no time left: {LIMIT / 60} minutes"
         if over:
             tell("not seen", name, what, over)
             continue
