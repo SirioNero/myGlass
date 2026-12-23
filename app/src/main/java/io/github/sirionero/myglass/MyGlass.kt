@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import io.github.sirionero.myglass.apps.Apps
+import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.widget.WidgetSpec
@@ -31,6 +32,9 @@ class MyGlass : Application() {
 
     /** The ready-made widgets in assets/widgets, in the order of their file names. */
     val widgets: List<WidgetSpec> by lazy { json("widgets").map { GlassJson.decodeFromString<WidgetSpec>(it) } }
+
+    /** The widgets of other apps. Made on the main thread, and only when something asks for them. */
+    val guests: Guests by lazy { Guests(this, store, scope) }
 
     override fun onCreate() {
         super.onCreate()
