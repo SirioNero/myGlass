@@ -1,0 +1,24 @@
+ok        install: the release installs. versionCode=200, versionName=0.2.0
+ok        first-run: a clean install opens Aspetto with the three themes, then the Home with its widgets
+ok        first-run-home: until it is closed Aspetto is in every Home that Android opens, and after that in none. From the icon it was in task 11 (standard), with the Home button in 12 (home)
+ok        own-entry: myGlass is among the apps, and its icon there opens Aspetto in the Home that is open
+ok        own-entry-home: its icon has the menu of every app, and put on the Home it opens Aspetto from there too
+ok        theme-light: Chiaro, saved and on the Home
+ok        theme-dark: Scuro, saved and on the Home
+ok        theme-monokai: Monokai, saved and on the Home
+ok        widget-ready: a ready-made widget from the gallery to the Home
+ok        widget-made: a widget made in the editor, saved on the Home
+ok        restart: theme and widgets are there after a force-stop
+ok        update: theme and widgets are there after installing the APK over itself
+ok        widget-edge: a thin part at the edge of a widget, stretched there in the editor. the part ended at {'x': 0.98, 'y': 0.078, 'w': 0.02, 'h': 0.531}
+ok        theme-import: a theme opened from a file, and put on
+ok        theme-delete: the imported theme deleted while it is on
+ok        licenses: the licenses at the end of Aspetto open and can be read
+ok        host-add: a widget of another app from the page of the widgets to the Home, through Android's question. Orologio digitale, 3 × 2: widget 3 of com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider#0. Android asked, and will not ask again
+ok        host-restart: it is there, with what it shows, after a force-stop and after installing the APK over itself
+ok        host-resize: its menu gives it another size, within what the widget allows. Altezza −: from 2 to 1 cells, and on the screen from [47, 1371, 786, 1975] to [47, 1371, 786, 1673]
+ok        host-hold: held, it has the menu of every tile; taken away, its id goes back to Android. Android no longer keeps the widget 3
+ok        host-gone: a widget that Android no longer has waits in its tile, and a touch puts it back; one of no app goes away. put back as the widget 4; Android did not ask again
+ok        host-touch: a swipe that begins on the widget turns the page or opens the list of the apps; a tap is the widget's
+not seen  host-scroll: a list inside a widget scrolls under the finger, and the list of the apps stays closed. the widget of the calendar shows no list of the events made for it. It says: ['WED', 'Dec 23', 'Caricamento...']
+ok        apps-open: another app opens from the dock, from the Home and from the list of the apps. From the dock com.android.dialer, from the Home com.android.deskclock, from the list com.android.calendar

@@ -1,0 +1,254 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseBuildConfig
+> Task :app:generateReleaseResources
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:packageReleaseResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:processReleaseNavigationResources
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :app:parseReleaseLocalResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:generateReleaseRFile
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources FROM-CACHE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:mergeReleaseResources
+> Task :app:processReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:processReleaseManifestForPackage
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :app:processReleaseResources
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :app:processDebugResources
+> Task :app:compileReleaseKotlin
+> Task :app:compileDebugKotlin
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseJavaResource
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:processDebugJavaRes
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+FirstRunTest > closed or not, they are the same after a restart PASSED
+
+FirstRunTest > what is put on the Home before the apps are read stays there PASSED
+
+FirstRunTest > the first Home is made once, whoever asks PASSED
+
+FirstRunTest > the themes are in every Home until they are closed in one PASSED
+
+FirstRunTest > a Home that is lost begins again, with the themes PASSED
+
+FirstRunTest > who has settings from before never sees them PASSED
+
+GuestTest > a resized widget stays where it is and makes room PASSED
+
+GuestTest > a widget is lost when Android has its id for nothing, or for another app PASSED
+
+GuestTest > a widget that Android no longer has keeps its place and waits PASSED
+
+GuestTest > the Home knows the ids on it PASSED
+
+GuestTest > an id that Android has for another app is lost only by the tile that is wrong about it PASSED
+
+GuestTest > the size it has on the Home is always one of those it can have PASSED
+
+GuestTest > a widget put back takes the new id PASSED
+
+GuestTest > the cells it asks for are taken when it asks for both and they fit PASSED
+
+GuestTest > a limit on the wrong side of its first size is not a limit PASSED
+
+GuestTest > resizing is offered only where there is another size to give PASSED
+
+GuestTest > the Home is read as it was written before there were widgets of other apps PASSED
+
+GuestTest > the ids that nothing uses are given back PASSED
+
+GuestTest > a widget of another app is read as it was written PASSED
+
+GuestTest > no two tiles show the same widget of Android PASSED
+
+GuestTest > a widget whose id can't be read waits to be put back, and one without its app is lost alone PASSED
+
+GuestTest > it has room for what it shows PASSED
+
+GuestTest > a widget takes the cells that its smallest size needs PASSED
+
+GuestTest > it is resized only the ways it says, and within what it says PASSED
+
+GuestTest > a provider is written as an app is PASSED
+
+GuestTest > a waiting widget goes away with its app, and its page with it PASSED
+
+GuestTest > a widget of another app is not an app that went away PASSED
+
+GuestTest > while Android may still say of it, a widget is not lost PASSED
+
+HomeLayoutTest > what is under a dropped widget moves to the closest cells PASSED
+
+HomeLayoutTest > an edited widget that grew makes room PASSED
+
+HomeLayoutTest > an app that changes its icon stays where it is PASSED
+
+HomeLayoutTest > the dock holds four PASSED
+
+HomeLayoutTest > whatever is dropped wherever, no two tiles share a cell PASSED
+
+HomeLayoutTest > an app with more than one icon keeps them apart PASSED
+
+HomeLayoutTest > an app is followed only within its package and its profile PASSED
+
+HomeLayoutTest > a page left empty closes PASSED
+
+HomeLayoutTest > two apps swap PASSED
+
+HomeLayoutTest > a full page goes on to the next one PASSED
+
+IconBoxTest > alone, as in the dock, the icon is in the middle of the cell PASSED
+
+IconBoxTest > with its name under it, the icon is at the top of the cell and in its middle from side to side PASSED
+
+IconBoxTest > it is a square as large as the icon, and never the cell PASSED
+
+ItselfTest > without a profile, every icon of the package is its own PASSED
+
+ItselfTest > its own icon is the one of its whole package, in its profile PASSED
+
+ItselfTest > searching finds myGlass by its name PASSED
+
+ItselfTest > the first Home has the first eight apps that are not in its dock PASSED
+
+ItselfTest > myGlass is not put on the first Home by itself, in any profile PASSED
+
+LicensesTest > no word is lost on a narrow screen PASSED
+
+LicensesTest > lines are joined, titles are not PASSED
+
+LicensesTest > the app carries the whole licenses PASSED
+
+PixelsTest > a pane thinner than two pixels has a radius too PASSED
+
+PixelsTest > an icon in its own colours keeps the whole shape PASSED
+
+PixelsTest > blurring keeps a plain colour and the average of the others PASSED
+
+PixelsTest > a drawing on a filled icon is cut out PASSED
+
+PixelsTest > an icon of one colour on nothing stays whole PASSED
+
+PixelsTest > the outline of the icons stays inside them PASSED
+
+PixelsTest > details show inside an outline PASSED
+
+PixelsTest > a drawing on glass leaves the lit edge free, and an old square icon is not cut PASSED
+
+SettingsTest > what can't be read is kept aside PASSED
+
+SettingsTest > a part of an unknown kind doesn't take the rest with it PASSED
+
+SettingsTest > settings are read as they were written PASSED
+
+SettingsTest > a theme that is not there any more gives way to another one PASSED
+
+SettingsTest > whichever setting can't be read, the others stay PASSED
+
+SettingsTest > one thing that can't be read is lost alone PASSED
+
+SettingsTest > nothing is kept for a theme that was deleted PASSED
+
+ThemeTest > colours are read and written PASSED
+
+ThemeTest > text can be read on the glass PASSED
+
+ThemeTest > sliders at the ends go from opaque to clear PASSED
+
+ThemeTest > the three themes are complete PASSED
+
+ThemeTest > sliders in the middle change nothing PASSED
+
+WidgetTest > somebody else's widget is brought within limits PASSED
+
+WidgetTest > a part at the edge can be pulled PASSED
+
+WidgetTest > days until a date go on to next year PASSED
+
+WidgetTest > the ready-made widgets can be read and written back PASSED
+
+WidgetTest > a placeholder that does not exist stays as written PASSED
+
+WidgetTest > a part stays on the widget PASSED
+
+WidgetTest > every placeholder of the editor works PASSED
+
+WidgetTest > measures stay between empty and full PASSED
+
+WidgetTest > somebody else's translations are kept short too PASSED
+
+WidgetTest > placeholders write the moment PASSED
+
+WidgetTest > fixed texts are translated once PASSED
+
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__self-1798042778843.json
+
+BUILD SUCCESSFUL in 1m 47s
+75 actionable tasks: 66 executed, 9 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.3.1/userguide/configuration_cache_enabling.html
