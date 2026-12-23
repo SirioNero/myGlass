@@ -784,6 +784,16 @@ def drawn(when):
         raise Wrong(f"{when}, the tile has the widget {guest['id']} of {guest['provider']}, and Android keeps for myGlass {now}")
     if set(now) - {guest["id"]}:
         raise Wrong(f"{when}, Android keeps for myGlass widgets that no tile has: {now}")
+    # For host-relaunch: when it was last seen so, and in which process.
+    guest["since"] = clock(), running()
+
+
+def remade(since):
+    """What Android wrote each time it made the Home anew without ending myGlass, as it does when the look of the phone
+    changes, after [since], a time of the emulator. Its tags are chosen by logcat itself, with no grep; a line begins
+    with its time, written as clock() writes it."""
+    said = adb("shell", "logcat -d -b events -v threadtime -s wm_relaunch_resume_activity wm_relaunch_activity")
+    return [line.strip() for line in said.splitlines() if f"{APP}/" in line and line[:len(since)] > since]
 
 
 def wears(id):
@@ -1176,6 +1186,38 @@ def host_scroll():
         except (Wrong, Unseen, ValueError):
             pass
         leave(MESSAGES[1])
+
+
+def host_relaunch():
+    """When the look of the phone changes, as with the colours that the step before this one gives it, Android makes
+    the Home anew, in the same process. The widget of another app is then still the one it was, with what it shows:
+    the same id, no other tile, and Android asked nothing, which it does only for an id that is new."""
+    need_guest()
+    if "since" not in guest:
+        raise Unseen("the widget of another app was never seen on the Home with what it shows")
+    since, process = guest["since"]
+    again = remade(since)
+    if not again:
+        raise Unseen(f"Android did not make the Home anew since the widget was last seen on it, at {since}")
+    if running() != process:
+        raise Unseen(f"myGlass is not the process it was when the widget was last seen: {process} then, {running()} now")
+    one = guest_tile()
+    if guests(settings()) != [one]:
+        raise Wrong(f"the Home had the widget {guest['id']} in the tile {guest['tile']}, and now it has {guests(settings())}")
+    for last in (False, False, True):
+        try:
+            guest_page(fault=Wrong)
+            drawn(f"After Android made the Home anew {len(again)} times")
+        except Wrong:
+            # Android may do it once more while this looks, and the Home is then on its first page: looked at again.
+            if last or remade(since) == again:
+                raise
+        if remade(since) == again:
+            break
+        again = remade(since)
+    # What changed each time, as Android writes it: 80000000 is the colours of the phone.
+    what = sorted({match[1] for match in (re.search(r",(\w+)\]$", line) for line in again) if match})
+    return f"Android made the Home anew {len(again)} times ({', '.join(what)}), and the widget {guest['id']} is the one it was, with what it shows"
 
 
 # The colours of the rest of the phone. What the card of Aspetto about them says:
@@ -1854,8 +1896,11 @@ STEPS = [
     ("host-scroll", "a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns", host_scroll),
     # After the ones above: it leaves other apps open, which they have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
-    # The last one: from here on myGlass is the wallpaper, and Android takes the colours of the phone from it.
+    # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
+    # phone from it. The widget that the steps above left on the Home is there all the while.
     ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
+    # After that one, which makes Android do it: it only looks.
+    ("host-relaunch", "the widget of another app is the one it was after Android made the Home anew for the colours of the phone", host_relaunch),
 ]
 
 
