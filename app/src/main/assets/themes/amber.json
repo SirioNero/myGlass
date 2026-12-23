@@ -1,0 +1,17 @@
+{
+    "id": "amber",
+    "name": { "en": "Amber", "it": "Ambra" },
+    "dark": true,
+    "wallpaper": "amber.webp",
+    "ink": "#FFF6E3",
+    "accent": "#FFC24A",
+    "palette": ["#FFC24A", "#FFE2A6", "#D98E1A"],
+    "system": ["#FFC21F", "#B8860F", "#FFE0A3"],
+    "icons": "glass",
+    "iconInk": "accent",
+    "glass": {
+        "tint": "#000000", "cover": 0.50, "frost": 0.45, "vivid": 1.0,
+        "relief": 0.35, "rim": 1.0, "bend": 0.8, "split": 0.0, "corner": 2.6,
+        "shadow": "#000000", "shade": 0.0
+    }
+}

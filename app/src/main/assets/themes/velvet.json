@@ -1,0 +1,16 @@
+{
+    "id": "velvet",
+    "name": { "en": "Velvet", "it": "Velluto" },
+    "dark": true,
+    "wallpaper": "velvet.webp",
+    "ink": "#F7EEFA",
+    "accent": "#FF9CCB",
+    "palette": ["#FF9CCB", "#C59BFF", "#FFB38A", "#7FD6FF", "#FFE08A", "#8EF0C0"],
+    "system": ["#A63DCB", "#FF6FB0", "#5B2A86"],
+    "icons": "colour",
+    "glass": {
+        "tint": "#3A1C52", "cover": 0.50, "frost": 1.0, "vivid": 1.15,
+        "relief": 0.45, "rim": 0.45, "bend": 0.6, "split": 0.0, "corner": 3.0,
+        "shadow": "#0A0312", "shade": 0.50
+    }
+}

@@ -28,8 +28,8 @@ class ThemeTest {
     }
 
     @Test
-    fun `the three themes are complete`() {
-        assertEquals(setOf("light", "dark", "monokai"), themes.map { it.id }.toSet())
+    fun `the themes are complete`() {
+        assertTrue(themes.map { it.id }.containsAll(listOf("light", "dark", "monokai")))
         for (theme in themes) {
             assertNull(theme.id, theme.problem())
             assertNotNull(theme.name["it"])
