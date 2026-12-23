@@ -81,7 +81,7 @@ jobs:
         # The net under a hang of another kind: the step stops here, and what there is gets published. Longer than
         # the longest script (the pictures of every theme may take 35 minutes, the checks of a release stop at 25
         # by themselves), and short enough for the build before it and the publishing after it to fit in the job.
-        timeout-minutes: 4
+        timeout-minutes: 45
         # The limit does not choose the colour of the run: the next step does, from how the script ended.
         continue-on-error: true
         env:
@@ -99,10 +99,10 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            ( mkdir -p previews; adb exec-out screencap -p > previews/alive.png; sleep 3600 & echo "TEST: this script passes, and a program left behind holds the step on purpose" ); echo $? > "$RUNNER_TEMP/script.status"
+            ( mkdir -p previews; adb exec-out screencap -p > previews/alive.png; pkill -e -STOP qemu-system; echo "TEST: the emulator is frozen on purpose, after a script that passes" ); echo $? > "$RUNNER_TEMP/script.status"
             echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
-            pkill -e -KILL "$EMULATOR_NAMES" && echo "The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
+            pkill -e -KILL "$EMULATOR_NAMES" && echo "::warning::The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
             exit "$(cat "$RUNNER_TEMP/script.status")"
 
       # Red if the script failed or did not get to its end, green if it passed, also when the limit stopped the step.
@@ -113,7 +113,7 @@ jobs:
         run: |
           status=$(cat "$RUNNER_TEMP/script.status" 2> /dev/null || true)
           if [ -z "$status" ]; then
-            echo "::error::The script did not get to its end."
+            echo "::error::The script did not start, or did not get to its end."
             exit 1
           fi
           if [ "$status" != 0 ]; then
