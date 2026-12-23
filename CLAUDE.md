@@ -46,7 +46,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   di `Settings.Secure`, che un'app può leggere (visto con Android 15: senza, quelle righe non ci sono).
   `dumpsys wallpaper` di Android 15 dice di chi è lo sfondo e dove, non i suoi colori: quelli si leggono nel log e
   nel dump di System UI (`ThemeOverlayController`), come fa `system-colours`, l'ultimo controllo della Preview della
-  release.
+  release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
+  nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Android può tenere aperte due `MainActivity`: quella del tasto Home (task `home`) e quella dell'icona (task
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.

@@ -64,13 +64,25 @@ object Phone {
     fun askWallpaper(context: Context): Intent =
         Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, wallpaper(context))
 
-    /** Wallpaper & style, where the phone's colours are taken from the wallpaper. */
-    fun openStyle(context: Context) = open(context, Intent(Intent.ACTION_SET_WALLPAPER))
+    /**
+     * Wallpaper & style, where the phone's colours are taken from the wallpaper. It is asked of Android's own app for
+     * it first, so that it opens at once; where that app has another name Android shows every app that sets a
+     * wallpaper, and Wallpaper & style is one of them.
+     */
+    fun openStyle(context: Context) {
+        val ask = Intent(Intent.ACTION_SET_WALLPAPER)
+        if (!open(context, Intent(ask).setPackage(STYLE))) open(context, ask)
+    }
 
     /** The switch between light and dark, which no app may touch. */
-    fun openDisplay(context: Context) = open(context, Intent(Settings.ACTION_DISPLAY_SETTINGS))
-
-    private fun open(context: Context, intent: Intent) {
-        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    fun openDisplay(context: Context) {
+        open(context, Intent(Settings.ACTION_DISPLAY_SETTINGS))
     }
+
+    /** False when nothing on this phone answers. */
+    private fun open(context: Context, intent: Intent): Boolean =
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+
+    /** The app that is Wallpaper & style in Android as Google gives it out, and in GrapheneOS. */
+    private const val STYLE = "com.android.wallpaper"
 }
