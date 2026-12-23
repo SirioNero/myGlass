@@ -78,7 +78,7 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
 
     init {
         @OptIn(FlowPreview::class)
-        scope.launch(Dispatchers.IO) { state.drop(1).debounce(250).collect(::write) }
+        scope.launch(Dispatchers.IO) { state.drop(1).debounce(250).collect { flush() } }
     }
 
     fun change(how: (Settings) -> Settings) = state.update(how)
@@ -88,7 +88,11 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
     /** The themes of the first time were closed: they don't come back, here or in another Home that is open. */
     fun welcomed() = change { it.copy(welcome = false) }
 
-    /** Saves at once: the app may be stopped as soon as it leaves the screen. */
+    /**
+     * Saves at once: the app may be stopped as soon as it leaves the screen. One at a time, and each what there is when
+     * its turn comes: of two Homes that save together, the last must not write what was there before.
+     */
+    @Synchronized
     fun flush() = write(state.value)
 
     private fun read(): Settings = try {
@@ -106,7 +110,6 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
         Settings()
     }
 
-    @Synchronized
     private fun write(settings: Settings) {
         var out: FileOutputStream? = null
         try {
