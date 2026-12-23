@@ -1,0 +1,166 @@
+package io.github.sirionero.myglass.search
+
+import java.text.Normalizer
+
+/**
+ * " google maps": the words of a text as they are compared, without accents, capitals and signs, and each with a
+ * space before it. So a word that starts with something is that something after a space, and thousands of names are
+ * looked through without cutting any of them into words again.
+ */
+fun wordsOf(text: String): String {
+    val plain = if (text.all { it.code < 128 }) text else Normalizer.normalize(text, Normalizer.Form.NFD)
+    val words = StringBuilder(plain.length + 1)
+    var apart = true
+    for (c in plain) {
+        when {
+            c.isLetterOrDigit() -> {
+                if (apart) words.append(' ')
+                apart = false
+                words.append(c.lowercaseChar())
+            }
+            // An accent, by itself after the letter it was on.
+            Character.getType(c) == Character.NON_SPACING_MARK.toInt() -> {}
+            else -> apart = true
+        }
+    }
+    return words.toString()
+}
+
+/** What somebody is looking for, as it is compared. Made once for each letter that is typed. */
+class Wanted(val typed: String) {
+    val words: List<String> = wordsOf(typed).split(' ').filter { it.isNotEmpty() }
+
+    /** Without spaces: "you tube" finds YouTube, and "whatsapp" finds Whats App. */
+    val whole: String = words.joinToString("")
+
+    /** For a name that has it at the start of a word, which is a space there. */
+    val starts: List<String> = words.map { " $it" }
+    val isEmpty: Boolean get() = whole.isEmpty()
+}
+
+/** How a name was found, from the best. What has the same [rank] is as good: then what is opened more comes first. */
+enum class Fit(val rank: Int) {
+    /** It is that name. */
+    Whole(0),
+
+    /** The name starts so. */
+    Start(1),
+
+    /** Another of its words does, or all the words that were typed start some word. */
+    Word(1),
+
+    /** The starts of words that follow one another: "gm" and "gmaps" are Google Maps. */
+    Initials(2),
+
+    /** Somewhere inside, from three letters up: two are in too many names. */
+    Inside(3),
+
+    /** But for one mistake. */
+    Almost(6),
+}
+
+/** A name that can be found. What comparing it takes is worked out once. */
+class Name(text: String) {
+    val words: String = wordsOf(text)
+
+    /** Its words cut also where a capital follows a small letter, " you tube": for the initials alone. */
+    private val pieces: String? = if (text.zipWithNext().any { (a, b) -> a.isLowerCase() && b.isUpperCase() }) wordsOf(apart(text)) else null
+
+    /**
+     * How [wanted] is found in this name, or null if it is not. A name with one mistake is found from four letters up,
+     * and only [forgiving]: that is for whom nothing else was found, so that "calc" does not bring the calendar too.
+     */
+    fun find(wanted: Wanted, forgiving: Boolean = false): Fit? = when {
+        wanted.isEmpty || words.isEmpty() -> null
+        startsAt(words, 1, wanted.whole) -> if (lettersFrom(words, 1) == wanted.whole.length) Fit.Whole else Fit.Start
+        starts(wanted) -> Fit.Word
+        wanted.whole.length < 2 -> null
+        initials(pieces ?: words, wanted.whole) -> Fit.Initials
+        wanted.whole.length < 3 -> null
+        wanted.words.all { it in words } -> Fit.Inside
+        forgiving && almost(wanted) -> Fit.Almost
+        else -> null
+    }
+
+    private fun starts(wanted: Wanted): Boolean =
+        wanted.starts.all { it in words } || anyWord(words) { startsAt(words, it, wanted.whole) }
+
+    private fun almost(wanted: Wanted): Boolean {
+        if (wanted.whole.length >= FORGIVING && anyWord(words) { almostAt(words, it, wanted.whole) }) return true
+        if (wanted.words.size < 2) return false
+        // Of more words one may have a mistake, wherever it is.
+        val wrong = wanted.words.filter { " $it" !in words }
+        return wrong.size == 1 && wrong[0].length >= FORGIVING && anyWord(words) { almostAt(words, it, wrong[0]) }
+    }
+
+    private fun apart(text: String) = buildString(text.length + 4) {
+        for (c in text) {
+            if (c.isUpperCase() && lastOrNull()?.isLowerCase() == true) append(' ')
+            append(c)
+        }
+    }
+
+    private companion object {
+        /** From how many letters one of them may be wrong. */
+        const val FORGIVING = 4
+    }
+}
+
+private fun lettersFrom(words: String, start: Int): Int = (start until words.length).count { words[it] != ' ' }
+
+/** Whether [test] is true for one of the words: it is given where each of them starts. */
+private inline fun anyWord(words: String, test: (Int) -> Boolean): Boolean {
+    var space = 0
+    while (space >= 0 && space < words.length) {
+        if (test(space + 1)) return true
+        space = words.indexOf(' ', space + 1)
+    }
+    return false
+}
+
+/** Whether [words] go on with [whole] from [start]. The spaces of the name don't count. */
+private fun startsAt(words: String, start: Int, whole: String, from: Int = 0): Boolean {
+    var at = start
+    for (i in from until whole.length) {
+        if (at < words.length && words[at] == ' ') at++
+        if (at >= words.length || words[at] != whole[i]) return false
+        at++
+    }
+    return true
+}
+
+/** As [startsAt], but for one mistake: a letter that is wrong, missing or too many, or two that changed places. */
+private fun almostAt(words: String, start: Int, whole: String): Boolean {
+    var at = start
+    var i = 0
+    while (i < whole.length) {
+        if (at < words.length && words[at] == ' ') at++
+        if (at >= words.length || words[at] != whole[i]) break
+        at++
+        i++
+    }
+    if (i == whole.length) return true
+    // A short word that does not even begin well is another word.
+    if (i == 0 && whole.length < 5) return false
+    if (startsAt(words, at, whole, i + 1)) return true
+    if (at >= words.length) return false
+    val after = if (at + 1 < words.length && words[at + 1] == ' ') at + 2 else at + 1
+    return startsAt(words, after, whole, i + 1) || startsAt(words, after, whole, i) ||
+        i + 1 < whole.length && after < words.length && words[after] == whole[i] && words[at] == whole[i + 1] && startsAt(words, after + 1, whole, i + 2)
+}
+
+/** Whether [whole] is made of the starts of two words or more that follow one another. */
+private fun initials(words: String, whole: String): Boolean = anyWord(words) { goesOn(words, it, whole, 0) }
+
+private fun goesOn(words: String, start: Int, whole: String, from: Int): Boolean {
+    val next = words.indexOf(' ', start) + 1
+    if (next == 0) return from > 0 && startsAt(words, start, whole, from) && whole.length - from <= words.length - start
+    var at = start
+    var i = from
+    while (at < next - 1 && i < whole.length && words[at] == whole[i]) {
+        at++
+        i++
+        if (i < whole.length && goesOn(words, next, whole, i)) return true
+    }
+    return from > 0 && i == whole.length && at > start
+}
