@@ -72,7 +72,7 @@ jobs:
 
       - uses: ./.github/actions/apk
         with:
-          variant: ${{ inputs.variant || 'debug' }}
+          variant: nowhere
 
       # Android installs nothing without a signature. This key is made here and goes away with the runner; the
       # signature is of the same kind as in .github/release.sh.
