@@ -382,8 +382,10 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
     val measure = remember(width, density.fontScale) { Density(width / CARD_WIDE, density.fontScale) }
     val w = with(measure) { CARD_WIDE.dp.roundToPx() }
     val h = with(measure) { 214.dp.roundToPx() }
+    // Read as small as the card, and kept for as long as the card is there: choosing a theme or moving a slider
+    // composes the cards again and reads no wallpaper.
     val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], w) {
-        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(measure) { 6.dp.toPx() }) }
+        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings, w, h), w, h, with(measure) { 6.dp.toPx() }) }
     }
     Column(
         Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {

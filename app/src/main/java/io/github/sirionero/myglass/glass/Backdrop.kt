@@ -49,6 +49,17 @@ fun makeBackdrop(picture: Bitmap, width: Int, height: Int, blur: Float): Backdro
     return Backdrop(sharp, small, width, height)
 }
 
+/**
+ * By how much a picture of [pictureWidth] by [pictureHeight] pixels can be read smaller and still cover [width] by
+ * [height] without being stretched: a power of two, as Android reads them.
+ */
+fun sampleFor(pictureWidth: Int, pictureHeight: Int, width: Int, height: Int): Int {
+    if (pictureWidth <= 0 || pictureHeight <= 0 || width <= 0 || height <= 0) return 1
+    var sample = 1
+    while (pictureWidth / (sample * 2) >= width && pictureHeight / (sample * 2) >= height) sample *= 2
+    return sample
+}
+
 /** Scales a picture to fill a size, cutting what sticks out on the longer side. */
 fun cover(picture: Bitmap, width: Int, height: Int): Bitmap {
     val out = createBitmap(width, height)
