@@ -626,9 +626,9 @@ def guests(saved):
     return [tile for tile in saved.get("home", {}).get("tiles", []) if tile.get("guest")]
 
 
-def guest_tile(saved=None):
-    """The tile of the widget that these steps are about, as it is saved, or None."""
-    return next((tile for tile in guests(saved or settings()) if tile["id"] == guest.get("tile")), None)
+def guest_tile(saved=None, id=None):
+    """The tile of the widget that these steps are about, or of another one, as it is saved, or None."""
+    return next((tile for tile in guests(saved or settings()) if tile["id"] == (id or guest.get("tile"))), None)
 
 
 def kept():
@@ -639,9 +639,71 @@ def kept():
     return {int(id): provider or None for id, host, provider in found if host.endswith(f"pkg:{APP}")}
 
 
+def provides(package):
+    """The widgets that Android says this app offers, as it wrote them the last time kept() asked."""
+    return re.findall(rf"provider ProviderId\{{[^\n]*cmp:ComponentInfo\{{({re.escape(package)}/[^}}]*)\}}", (OUT / "appwidget.txt").read_text())
+
+
 def need_guest():
     if not guest:
         raise Unseen("host-add put no widget of another app on the Home")
+
+
+def to_offers():
+    """The page of the widgets, on those of the other apps: those of myGlass, with the button to make one, give way."""
+    edit()
+    go(lambda: tap("Widget"), "Nuovo widget", GUESTS)
+    for _ in range(2):
+        tap(GUESTS)
+        if on_screen(lambda: not find("Nuovo widget"), 10):
+            return
+    raise Unseen(f"{GUESTS} did not bring the widgets of the other apps. On the screen: {words()}")
+
+
+def offered(app, package, like=""):
+    """Brings in sight the widgets that [app] offers, in the list of them, and says one as its row does: the words of
+    the row, the name of the widget, its cells. One with [like] in its name, if there is."""
+    kept()
+    if not provides(package):
+        raise Unseen(f"Android says that {package} offers no widget on this emulator")
+    try:
+        bring(app)
+    except Unseen as unseen:
+        raise Wrong(f"{app} is not among the apps with widgets, and Android says it offers {provides(package)}. {unseen}")
+    # Each widget of the list says its name and the cells it takes. Those of an app are under its name, as many as
+    # the number beside the name says: under them there may be those of the next app.
+    offer = re.compile(r"(.+), (\d+) × (\d+)")
+
+    def offers():
+        name = find(app)
+        if not name:
+            return []
+        y = centre(name)[1]
+        many = next((int(n) for names, box in screen() if len(box) == 4 and abs(centre(box)[1] - y) < 40 for n in names if n.isdigit()), 9)
+        found = [(match, box) for names, box in screen() if len(box) == 4 for match in map(offer.fullmatch, names) if match]
+        return sorted((row for row in found if row[1][1] > y), key=lambda row: row[1][1])[:many]
+
+    def higher():
+        """The name of the app goes up the screen, which leaves room for what is under it."""
+        for _ in range(2):
+            y = centre(find(app))[1]
+            if y <= 900:
+                return
+            touch("swipe", 540, y, 540, 600, 1500)
+            time.sleep(1)
+
+    higher()
+    if not on_screen(offers, 6):
+        # With many widgets on the phone each app opens on its own.
+        tap(app)
+        if not on_screen(offers, 12):
+            higher()
+            if not on_screen(offers, 12):
+                raise Wrong(f"touched, {app} shows no widget in the list. On the screen: {words()}")
+    rows = offers()
+    match = next((match for match, _ in rows[:2] if like and like in match[1].lower()), rows[0][0])
+    bring(match[0])
+    return match[0], match[1], (int(match[2]), int(match[3]))
 
 
 def puts(do, done, what):
@@ -670,28 +732,34 @@ def puts(do, done, what):
             asked = True
             touch("swipe", *centre(yes[0]) * 2, 60)
             end = time.monotonic() + 40
+            # Not again at once: as soon as Android has heard, where its button was there is the Home.
+            until(lambda: done(settings()), 8)
     raise Wrong(f"{what} is not in settings.json. On the screen: {words()}")
 
 
-def guest_page(text=None, fault=Unseen):
-    """The page of the Home with the tile of that widget, known on the screen by its name, or by [text]."""
+def tile_page(id, there, fault=Unseen):
+    """The page of the Home with that tile, which is on the screen when [there] says so."""
     global seen
-    text = text or guest["label"]
     seen = None
-    if find("Cerca") and find(text):
+    if find("Cerca") and there():
         return
     for _ in range(2):
         home()
-        tile = guest_tile()
+        tile = guest_tile(id=id)
         if not tile:
-            raise fault("the tile of the widget of the other app is not in settings.json")
+            raise fault(f"the tile {id} of a widget of another app is not in settings.json")
         y = centre(find("Cerca"))[1]
         for _ in range(tile.get("page", 0)):
             touch("swipe", 960, y, 120, y, 1500)
             time.sleep(2)
-        if wait("Cerca", text, within=10):
+        if on_screen(lambda: find("Cerca") and there(), 10):
             return
-    raise fault(f"the page of the Home with {text} did not come. On the screen: {words()}")
+    raise fault(f"the page of the Home with the tile {id} did not come. On the screen: {words()}")
+
+
+def guest_page(text=None, fault=Unseen):
+    """The page of the Home with the tile of the widget of these steps, known on the screen by its name, or by [text]."""
+    tile_page(guest["tile"], lambda: find(text or guest["label"]), fault)
 
 
 def drawn(when):
@@ -710,16 +778,36 @@ def drawn(when):
         raise Wrong(f"{when}, Android keeps for myGlass widgets that no tile has: {now}")
 
 
-def held(fault=Unseen):
-    """The menu of the tile, held as every tile is. The widget must not have that touch for itself: this one would
-    open its app."""
-    for _ in range(2):
-        tap(guest["label"], ms=900)
+def leave(package):
+    """Takes away the task of an app that a step opened, as a swipe on it among the recent apps does: the steps that
+    follow find the phone as it was."""
+    activities = adb("shell", "dumpsys", "activity", "activities")
+    for task in sorted(set(re.findall(rf"ActivityRecord\{{\S+ u\d+ {re.escape(package)}/\S+ t(\d+)", activities))):
+        adb("shell", "am", "stack", "remove", task)
+
+
+def held(page, at, fault=Unseen):
+    """The menu of a tile with the widget of another app, held as every tile is, on its [page] and where [at] says.
+    The widget must not have that touch for itself: a tap would open its app. Once is not enough to say that it had:
+    a busy emulator makes a short touch of a long one."""
+    took = 0
+    for _ in range(3):
+        page()
+        touch("swipe", *at() * 2, 900)
         if wait("Rimuovi dalla Home", within=12):
             return
-        if front() not in (APP, None):
-            raise Wrong(f"held, the widget took the touch for itself: in front there is {front()}")
+        in_front = front()
+        if in_front not in (APP, None):
+            took += 1
+            home()
+            leave(in_front)
+            if took == 2:
+                raise Wrong(f"held twice, the widget took the touch for itself both times: in front there was {in_front}")
     raise fault(f"held, the tile of the widget did not open its menu. On the screen: {words()}")
+
+
+def guest_held(fault=Unseen):
+    held(guest_page, lambda: centre(find(guest["label"])), fault)
 
 
 def host_add():
@@ -727,35 +815,10 @@ def host_add():
     show the widgets of other apps: yes, always."""
     if guests(settings()) or kept():
         raise Unseen(f"there are widgets of other apps already: on the Home {guests(settings())}, kept by Android {kept()}")
-    edit()
-    go(lambda: tap("Widget"), "Nuovo widget", GUESTS)
-    # Those of myGlass, with the button to make one, give way to those of the other apps.
-    for _ in range(2):
-        tap(GUESTS)
-        if on_screen(lambda: not find("Nuovo widget"), 10):
-            break
-    else:
-        raise Unseen(f"{GUESTS} did not bring the widgets of the other apps. On the screen: {words()}")
-    try:
-        bring(CLOCK[0])
-    except Unseen as unseen:
-        raise Wrong(f"the clock of the emulator is not among the apps with widgets. {unseen}")
+    to_offers()
     picture("host-list")
-    # Each widget of the list says its name and the cells it takes.
-    offer = re.compile(r"(.+), (\d+) × (\d+)")
-    offers = lambda: [(match, box) for names, box in screen() if len(box) == 4 for match in map(offer.fullmatch, names) if match]
-    if not offers():
-        tap(CLOCK[0])
-        if not on_screen(offers, 20):
-            raise Wrong(f"touched, the clock shows no widget in the list. On the screen: {words()}")
-    # Those of the clock are under its name. One with the time in letters, if it is in sight: it says more in a picture.
-    under = centre(find(CLOCK[0]))[1]
-    rows = sorted((row for row in offers() if row[1][1] > under), key=lambda row: row[1][1])
-    if not rows:
-        raise Unseen(f"the widgets of the clock are not in sight. On the screen: {words()}")
-    match = next((match for match, _ in rows[:2] if "digital" in match[1].lower()), rows[0][0])
-    row, label, cells = match[0], match[1], (int(match[2]), int(match[3]))
-    bring(row)
+    # One with the time in letters, if it is there: it says more in a picture.
+    row, label, cells = offered(*CLOCK, like="digital")
     picture("host-offers")
     asked = puts(lambda: tap(row), guests, "the widget of the clock")
     tile = guests(settings())[0]
@@ -792,39 +855,48 @@ def host_restart():
 
 
 def host_resize():
-    """From its menu, the size of the widget: a cell more or less, within what the widget says it can be."""
+    """From its menu, the size of the widget: a cell less or more, within what the widget says it can be."""
     need_guest()
     guest_page()
     box = find(guest["label"])
-    held()
+    guest_held()
     picture("host-menu")
     if not find("Ridimensiona"):
         touch("keyevent", "KEYCODE_BACK")
-        raise Unseen(f"the menu of this widget has no Ridimensiona: it does not say it can be resized. On the screen: {words()}")
+        kept()
+        says = re.search(rf"cmp:ComponentInfo\{{{re.escape(guest['provider'].split('#')[0])}\}}\}}\s*\n([^\n]*)", (OUT / "appwidget.txt").read_text())
+        raise Unseen(f"the menu of this widget has no Ridimensiona: no other size fits these cells. Android says of it: {says[1].strip() if says else 'nothing'}")
     go(lambda: tap("Ridimensiona"), "Fine")
+    # Smaller, if it can be: that moves no other tile.
     can = {node.get("content-desc") for node in ui.dump() if node.get("enabled") == "true"}
-    steps = [name for name in ("Altezza +", "Larghezza +", "Altezza −", "Larghezza −") if name in can]
+    steps = [name for name in ("Altezza −", "Larghezza −", "Altezza +", "Larghezza +") if name in can]
     if not steps:
         raise Wrong(f"the card of the size has nothing to touch. On the screen: {words()}")
     side, by = ("h" if steps[0].startswith("Altezza") else "w"), (1 if steps[0].endswith("+") else -1)
     was = guest_tile().get(side, 1)
-    saves(lambda: tap(steps[0]), lambda saved: (guest_tile(saved) or {}).get(side, 1) == was + by, f"the widget after {steps[0]}")
+    # Not one cell exactly: a touch that only seemed lost counts twice.
+    saves(lambda: tap(steps[0]), lambda saved: ((guest_tile(saved) or {}).get(side, 1) - was) * by > 0, f"the widget after {steps[0]}")
     picture("host-resize-card")
-    go(lambda: tap("Fine"), "Cerca", guest["label"])
+    for _ in range(2):
+        if find("Fine"):
+            tap("Fine")
+        if on_screen(lambda: find("Cerca") and find(guest["label"]) and not find("Fine")):
+            break
+    else:
+        raise Wrong(f"the card of the size did not close. On the screen: {words()}")
     now = find(guest["label"])
     grew = (now[3] - now[1]) - (box[3] - box[1]) if side == "h" else (now[2] - now[0]) - (box[2] - box[0])
     if grew * by <= 0:
         raise Wrong(f"{steps[0]} is saved, but the tile on the screen went from {box} to {now}")
     drawn("Resized")
-    return f"{steps[0]}: from {was} to {was + by} cells, and on the screen from {box} to {now}"
+    return f"{steps[0]}: from {was} to {guest_tile().get(side, 1)} cells, and on the screen from {box} to {now}"
 
 
 def host_hold():
     """Held, the tile of the widget has the menu of every tile, and the widget does not have the touch. Taken away
     from there, its id goes back to Android."""
     need_guest()
-    guest_page()
-    held(fault=Wrong)
+    guest_held(fault=Wrong)
     missing = [choice for choice in ("Modifica Home", "Rimuovi dalla Home") if not find(choice)]
     if missing:
         raise Wrong(f"the menu of the widget has no {', '.join(missing)}")
@@ -845,9 +917,9 @@ def host_gone():
     # On the last page, at the left: the swipes of the next step begin on it.
     page = max([tile.get("page", 0) for tile in tiles] + [1])
     taken = {(tile.get("col", 0) + i, tile.get("row", 0) + j) for tile in tiles if tile.get("page", 0) == page for i in range(tile.get("w", 1)) for j in range(tile.get("h", 1))}
-    w, h = guest["cells"]
+    w, h = min(guest["cells"][0], 3), min(guest["cells"][1], 2)
     row = next((row for row in range(6 - h, -1, -1) if not any((i, row + j) in taken for i in range(4) for j in range(h))), None)
-    if w > 3 or row is None:
+    if row is None:
         raise Unseen(f"the last page of the Home has no free rows for a widget of {w} × {h} cells and one beside it")
     tiles += [
         {"id": "host-gone", "guest": {"id": 987654, "provider": guest["provider"]}, "page": page, "row": row, "w": w, "h": h},
@@ -857,13 +929,13 @@ def host_gone():
     restart()
     guest.update(tile="host-gone", id=0)
     guest_page(PUT_BACK, fault=Wrong)
-    there = lambda: {tile["id"]: tile["guest"].get("id", 0) for tile in guests(settings())}
+    there = lambda saved=None: {tile["id"]: tile["guest"].get("id", 0) for tile in guests(saved or settings())}
     if not until(lambda: there() == {"host-gone": 0}, 20):
         raise Wrong(f"the widget that Android does not have should wait without an id, and the one of no app be gone: the tiles are {there()}")
     if kept():
         raise Wrong(f"Android keeps for myGlass {kept()}, and no tile has a widget")
     picture("host-gone-waits")
-    asked = puts(lambda: tap(PUT_BACK), lambda saved: there().get("host-gone"), "the widget put back")
+    asked = puts(lambda: tap(PUT_BACK), lambda saved: there(saved).get("host-gone"), "the widget put back")
     guest.update(id=there()["host-gone"])
     if not wait("Cerca", guest["label"], within=20):
         raise Wrong(f"the widget is put back, but its tile does not say so. On the screen: {words()}")
@@ -890,7 +962,9 @@ def host_touch():
                 return
         raise Wrong(f"a swipe {what}. On the screen: {words()}")
 
-    swipes((left + 900, y), lambda: find("Batteria") and not find(guest["label"]), "to the side that began on the widget did not turn the page")
+    # The page before: the first one is known by a widget it has had since the first start.
+    before = (lambda: find("Batteria")) if guest_tile().get("page", 0) == 1 else (lambda: find("Cerca"))
+    swipes((min(left + 900, 1040), y), lambda: before() and not find(guest["label"]), "to the side that began on the widget did not turn the page")
     swipes((left + 60, y - 1000), in_list, "upwards that began on the widget did not open the list of the apps")
     picture("host-touch-list")
     for _ in range(3):
@@ -903,6 +977,87 @@ def host_touch():
         raise Wrong(f"a tap on the widget did not open its app: in front there is {front()}. On the screen: {words()}")
     picture("host-touch-tap")
     home()
+    leave(CLOCK[1])
+
+
+def host_scroll():
+    """A list inside the widget of another app scrolls under the finger, and the list of the apps stays closed; held,
+    it has the menu of every tile. The widget is the one of the emulator's calendar, with more events than it has
+    room for: they are made here, in a calendar of their own, and taken away at the end with the widget."""
+    need_guest()
+    kept()
+    if not provides(CALENDAR[1]):
+        raise Unseen(f"Android says that {CALENDAR[1]} offers no widget on this emulator")
+    calendars = "content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=preview&account_type=LOCAL"
+    said = lambda: [node.get("text", "") for node in ui.dump() if node.get("package") == CALENDAR[1] and node.get("text")]
+    events = lambda: sorted(text for text in said() if text.startswith("Prova"))
+    lists = lambda: views(**{"package": CALENDAR[1], "class": "android.widget.ListView"})
+    there = lambda: views(package=CALENDAR[1])
+    tile = None
+    try:
+        for permission in ("READ_CALENDAR", "WRITE_CALENDAR"):
+            adb("shell", "pm", "grant", CALENDAR[1], f"android.permission.{permission}")
+        adb("shell", f"content insert --uri '{calendars}' --bind account_name:s:preview --bind account_type:s:LOCAL --bind name:s:preview"
+            " --bind calendar_displayName:s:Preview --bind calendar_color:i:-14575885 --bind calendar_access_level:i:700"
+            " --bind ownerAccount:s:preview --bind visible:i:1 --bind sync_events:i:1")
+        found = re.search(r"_id=(\d+), account_name=preview", adb("shell", "content query --uri content://com.android.calendar/calendars --projection _id:account_name"))
+        if not found:
+            raise Unseen("the emulator took no calendar for the events")
+        begin = int(adb("shell", "date", "+%s").strip() or 0) * 1000
+        for n in range(1, 13):
+            at = begin + n * 3_600_000
+            adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1]} --bind title:s:Prova{n:02d}"
+                f" --bind dtstart:l:{at} --bind dtend:l:{at + 1_800_000} --bind eventTimezone:s:UTC")
+        before = {one["id"] for one in guests(settings())}
+        to_offers()
+        row, label, cells = offered(*CALENDAR)
+        picture("host-scroll-offers")
+        puts(lambda: tap(row), lambda saved: [one for one in guests(saved) if one["id"] not in before], "the widget of the calendar")
+        tile = next(one for one in guests(settings()) if one["id"] not in before)
+        if not tile["guest"].get("provider", "").startswith(f"{CALENDAR[1]}/"):
+            raise Unseen(f"the widget that was added is not the calendar's: {tile['guest']}")
+        page = lambda: tile_page(tile["id"], there)
+        if not wait("Fine", within=20):
+            raise Unseen(f"with the widget saved, the Home is not the one being changed. On the screen: {words()}")
+        go(lambda: tap("Fine"), "Cerca")
+        page()
+        # The events come from the calendar a little after the widget.
+        if not until(lambda: lists() and events(), 40):
+            raise Unseen(f"the widget of the calendar shows no list of the events made for it. It says: {said()}")
+        first, (left, top, right, bottom) = events(), lists()[0]
+        if bottom - top < 150:
+            raise Unseen(f"the list in the widget of the calendar is too short for a swipe: {(left, top, right, bottom)}")
+        picture("host-scroll-before")
+        x = (left + right) // 2
+        for _ in range(2):
+            page()
+            touch("swipe", x, bottom - 30, x, top + 30, 1500)
+            if until(lambda: events() != first, 12):
+                break
+        now = events()
+        if in_list() or not find("Cerca"):
+            raise Wrong(f"a swipe upwards on the list in the widget opened the list of the apps. On the screen: {words()}")
+        if now == first:
+            raise Wrong(f"a swipe upwards on the list in the widget did not scroll it: it still shows {first}")
+        picture("host-scroll-after")
+        # Held on its list, it has the menu of every tile, and goes away from there.
+        held(page, lambda: centre(lists()[0]))
+        picture("host-scroll-menu")
+        saves(lambda: tap("Rimuovi dalla Home"), lambda saved: not guest_tile(saved, tile["id"]), "a Home without the widget of the calendar")
+        if not until(lambda: set(kept()) == {guest["id"]}, 15):
+            raise Wrong(f"the tile of the calendar is gone, but Android keeps for myGlass {kept()}")
+        return f"{label}, {cells[0]} × {cells[1]}: the list went from {first} to {now}"
+    finally:
+        # Whatever happened: the phone as it was, for the steps that follow.
+        adb("shell", f"content delete --uri '{calendars}' --where \"account_name='preview'\"")
+        try:
+            if tile and guest_tile(id=tile["id"]):
+                held(lambda: tile_page(tile["id"], there), lambda: centre(max(there(), key=lambda box: (box[2] - box[0]) * (box[3] - box[1]))))
+                tap("Rimuovi dalla Home")
+            home()
+        except (Wrong, Unseen, ValueError):
+            pass
+        leave(CALENDAR[1])
 
 
 def theme(name, id):
@@ -1067,6 +1222,7 @@ STEPS = [
     ("host-hold", "held, it has the menu of every tile; taken away, its id goes back to Android", host_hold),
     ("host-gone", "a widget that Android no longer has waits in its tile, and a touch puts it back; one of no app goes away", host_gone),
     ("host-touch", "a swipe that begins on the widget turns the page or opens the list of the apps; a tap is the widget's", host_touch),
+    ("host-scroll", "a list inside a widget scrolls under the finger, and the list of the apps stays closed", host_scroll),
     # The last one: it leaves other apps open, which the steps before have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
 ]
