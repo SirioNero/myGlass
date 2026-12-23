@@ -573,7 +573,8 @@ def opens(where, name, touch_it, package):
 
 def apps_open():
     """Another app opens from each of the three places that have its icon: the dock, the Home, the list of the apps.
-    It grows out of its icon, which here can only be looked at in the pictures: what is asked is that it opens."""
+    How it comes in is up to Android, and here can only be looked at in the pictures: what is asked is that it
+    opens."""
     home()
     if front() != APP:
         said = adb("shell", "dumpsys activity activities | grep -E 'ResumedActivity' | head -n 4; dumpsys window | grep mCurrentFocus=")
