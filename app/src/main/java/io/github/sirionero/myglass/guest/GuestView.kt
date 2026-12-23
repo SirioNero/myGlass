@@ -31,6 +31,9 @@ class GuestView(context: Context) : AppWidgetHostView(context) {
     /** Told when a finger comes down on something in the widget that scrolls up and down, with the time of the touch. */
     var scrolls: ((Long) -> Unit)? = null
 
+    /** Told what the widget looks like, now and then: see [look]. Null when it can't be told. */
+    var seen: ((Tone?) -> Unit)? = null
+
     /** Whether the widget's own content could not be shown: the line of text is there in its place. */
     val broken: Boolean get() = cover != null || error?.parent === this
 
@@ -39,6 +42,17 @@ class GuestView(context: Context) : AppWidgetHostView(context) {
     private var error: View? = null
     private var cover: View? = null
     private var covered: View? = null
+
+    /** When the next look at the widget may be, how long after it the one that follows, and whether one is waiting. */
+    private var next = 0L
+    private var rest = REST
+    private var waiting = false
+    private val looker = Runnable {
+        waiting = false
+        next = SystemClock.uptimeMillis() + rest
+        rest = minOf(rest * 2, LONG_REST)
+        seen?.invoke(toneOf(this))
+    }
 
     override fun setAppWidget(appWidgetId: Int, info: AppWidgetProviderInfo?) {
         super.setAppWidget(appWidgetId, info)
@@ -68,6 +82,23 @@ class GuestView(context: Context) : AppWidgetHostView(context) {
         } catch (e: RuntimeException) {
             broke("updated", e)
         }
+        look()
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        look()
+    }
+
+    /**
+     * Has the widget looked at, for who wants to know what it looks like, after something in it changed: what Android
+     * brought, its size, a list that has filled. The first time at once; then each time after twice as long, for a
+     * widget takes its look in the first seconds, a look is a drawing of all of it, and a clock changes every minute.
+     */
+    private fun look() {
+        if (seen == null || waiting || width <= 0 || height <= 0) return
+        waiting = true
+        postDelayed(looker, (next - SystemClock.uptimeMillis()).coerceAtLeast(0L))
     }
 
     override fun getErrorView(): View = errorText(context).also { error = it }
@@ -151,6 +182,10 @@ class GuestView(context: Context) : AppWidgetHostView(context) {
 }
 
 internal const val TAG = "myGlass"
+
+/** How long after the first look at a widget the second may be, and at most after any other. */
+private const val REST = 500L
+private const val LONG_REST = 120_000L
 
 /** What is shown in place of a widget that can't be. */
 internal fun errorText(context: Context): View = TextView(context).apply {

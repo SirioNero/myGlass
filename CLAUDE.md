@@ -100,6 +100,16 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     niente dietro, e sul pannello di un tema chiaro (Carta più di tutti) non si vedrebbe: un'anteprima quasi tutta
     trasparente e del tono dei pannelli sta su un fondo del colore del testo (`Tone` in `guest/Guest.kt`, pura, con
     test; il tono si legge da una copia piccola dell'immagine o del widget impaginato, `Preview`).
+  - Sulla Home un widget così ha dietro un vetro del tema solo dove si perderebbe: scritte bianche su uno sfondo chiaro
+    sotto di lui, nere su uno scuro (`Tone.lostOver` e `backing` in `guest/Guest.kt`, `paneBehind` in
+    `home/GuestTile.kt`). Dei due colori del tema, quello del vetro e quello delle scritte, il pannello prende quello su
+    cui il widget si legge (un vetro fumé anche in un tema chiaro), e copre lo sfondo quanto basta. Il tono si legge dai
+    contorni (`Tone.lines`): un'icona copre più delle scritte accanto, ma sono le scritte da leggere. `GuestView.look`
+    guarda il widget appena è impaginato e poi sempre più di rado, al massimo ogni 2 minuti, mai a ogni aggiornamento.
+    Col vetro il widget ha 8 dp in meno per lato e ne riempie di più: per questo chi lo ha lo tiene più a lungo
+    (`STILL_BARE`), se no andrebbe e verrebbe. Dal menu del riquadro si mette o si toglie; nei dati (`Guest.panel`) le
+    scelte sono tre, e quella uguale a ciò che la Home fa da sola torna `Auto`, così una scelta fatta con un tema non
+    resta d'intralcio con un altro.
   - Quando Android rifà `MainActivity` senza chiudere il processo (colori del telefono, vedi sopra) la vista di un
     widget si rifà per l'activity nuova (`Guests.show`: un altro `owner`, o un altro `stamp`); l'id resta quello, e
     Android non chiede niente.
