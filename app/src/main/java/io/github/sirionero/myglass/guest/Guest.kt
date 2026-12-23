@@ -1,16 +1,18 @@
 package io.github.sirionero.myglass.guest
 
 import io.github.sirionero.myglass.theme.luminance
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.abs
 import kotlin.math.ceil
 
 /**
  * A widget of another app on the Home. [id] is the one Android gave it, and 0 when it has none: then the tile only
- * keeps its place, and asks to be put back. [provider] is written as the apps are: "package/class#profile".
+ * keeps its place, and asks to be put back. [provider] is written as the apps are: "package/class#profile". [panel]
+ * is whether it has a pane of glass behind it.
  */
 @Serializable
-data class Guest(val id: Int = 0, val provider: String) {
+data class Guest(val id: Int = 0, val provider: String, val panel: Panel = Panel.Auto) {
     val bound: Boolean get() = id != 0
     val component: String get() = provider.substringBeforeLast('#')
     val pkg: String get() = component.substringBefore('/')
@@ -18,6 +20,29 @@ data class Guest(val id: Int = 0, val provider: String) {
 }
 
 fun providerKey(component: String, profile: Long): String = "$component#$profile"
+
+/**
+ * Whether a widget of another app has a pane of glass behind it on the Home: what the user chose for it, or left to the
+ * Home, which gives one to a widget that would be lost on the wallpaper under it.
+ */
+@Serializable
+enum class Panel {
+    @SerialName("auto") Auto,
+    @SerialName("on") On,
+    @SerialName("off") Off;
+
+    /** Whether there is a pane behind a widget that would be [lost] without one. */
+    fun shows(lost: Boolean): Boolean = this == On || this == Auto && lost
+
+    /**
+     * The choice of who adds the pane, or takes it away. When that is what the Home does by itself it is left to the
+     * Home again: the menu has two answers and not three, and a choice made on one theme is not in the way on another.
+     */
+    fun turned(lost: Boolean): Panel {
+        val pane = !shows(lost)
+        return if (pane == lost) Auto else if (pane) On else Off
+    }
+}
 
 /**
  * Whether a widget on the Home has lost its id. Android [has] the id for this provider, or for none: but it says

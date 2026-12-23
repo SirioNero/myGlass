@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.guest.Backing
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Guest
+import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.guest.backing
@@ -420,6 +421,38 @@ class GuestTest {
     }
 
     @Test
+    fun `the menu adds the pane or takes it away, and what the Home would do is left to the Home`() {
+        // Where the widget is lost the Home has put a pane behind it.
+        assertTrue(Panel.Auto.shows(lost = true))
+        assertEquals(Panel.Off, Panel.Auto.turned(lost = true))
+        assertEquals(Panel.Auto, Panel.Off.turned(lost = true))
+        // Where it is seen there is none.
+        assertFalse(Panel.Auto.shows(lost = false))
+        assertEquals(Panel.On, Panel.Auto.turned(lost = false))
+        assertEquals(Panel.Auto, Panel.On.turned(lost = false))
+        for (lost in listOf(true, false)) {
+            assertTrue(Panel.On.shows(lost))
+            assertFalse(Panel.Off.shows(lost))
+            for (panel in Panel.entries) {
+                assertEquals("a touch always does what it says", !panel.shows(lost), panel.turned(lost).shows(lost))
+            }
+        }
+    }
+
+    @Test
+    fun `the pane is chosen for one widget, and stays with it`() {
+        val layout = HomeLayout().add(guest("g", 12)).add(guest("h", 13)).add(app("a"))
+        val now = layout.panelled("h", Panel.On)
+        assertEquals(listOf(Panel.Auto, Panel.On, null), now.tiles.map { it.guest?.panel })
+        assertEquals(layout, now.panelled("h", Panel.Auto))
+        assertEquals("an app has none", layout, layout.panelled("a", Panel.On))
+        assertEquals(layout, layout.panelled("nobody", Panel.On))
+        // Android gives another id to a widget put back: the choice is of the tile.
+        assertEquals(Panel.On, now.rebound("h", 21).tiles[1].guest?.panel)
+        assertEquals(Panel.On, now.resized("h", 3, 2).tiles.first { it.id == "h" }.guest?.panel)
+    }
+
+    @Test
     fun `a widget of another app is not an app that went away`() {
         val layout = HomeLayout().add(app("a")).add(guest("g", 12)).add(Tile(id = "w", widget = WidgetSpec()))
         assertEquals(listOf("g", "w"), layout.without { true }.tiles.map { it.id })
@@ -444,6 +477,25 @@ class GuestTest {
         val reading = readSettings(GlassJson.encodeToString(Settings.serializer(), settings))
         assertTrue(reading.whole)
         assertEquals(settings, reading.settings)
+    }
+
+    @Test
+    fun `a widget is read as it was written before it could have a pane, and the choice as it is written now`() {
+        val old = """{"home":{"tiles":[{"id":"g","guest":{"id":12,"provider":"$clock"},"w":2}]},"ready":true}"""
+        val before = readSettings(old)
+        assertTrue(before.whole)
+        assertEquals(Guest(12, clock, Panel.Auto), before.settings.home.tiles[0].guest)
+        fun written(settings: Settings) = GlassJson.encodeToString(Settings.serializer(), settings)
+        assertFalse("what is left to the Home is not written", "panel" in written(before.settings))
+        for (panel in Panel.entries) {
+            val settings = before.settings.copy(home = before.settings.home.panelled("g", panel))
+            val reading = readSettings(written(settings))
+            assertTrue(reading.whole)
+            assertEquals(settings, reading.settings)
+        }
+        // A word that a later myGlass may write: the widget is there, and the pane is left to the Home.
+        val later = readSettings(old.replace("\"provider\"", "\"panel\":\"frosted\",\"provider\""))
+        assertEquals(Guest(12, clock, Panel.Auto), later.settings.home.tiles[0].guest)
     }
 
     @Test
