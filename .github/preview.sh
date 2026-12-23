@@ -8,12 +8,12 @@ mkdir -p $out
 ui() { python3 .github/ui.py "$@"; }
 # Two runs of the same code are to give the same pictures, as far as the emulator lets them. The clock is put back
 # before every picture, for the widgets with the time and for the lock screen; the status bar is the one of System
-# UI's demo mode: a clock that stands still, the icons it is told, no notifications. All of it is said again every
-# time, because a status bar that Android makes again goes back to what the emulator has.
+# UI's demo mode: a clock that stands still, the battery that the widgets show, the Wi-Fi, no notifications. All of it
+# is said again every time, because a status bar that Android makes again goes back to what the emulator has.
 demo="am broadcast -a com.android.systemui.demo -e command"
 still() {
-  adb shell "date 122309412026.00; $demo clock -e hhmm 0941; $demo network -e wifi show -e level 4 -e fully true;
-    $demo network -e mobile show -e datatype none -e level 4; $demo notifications -e visible false" > /dev/null
+  adb shell "date 122309412026.00; $demo clock -e hhmm 0941; $demo battery -e level 78 -e plugged true;
+    $demo network -e wifi show -e level 4 -e fully true; $demo network -e mobile hide; $demo notifications -e visible false" > /dev/null
 }
 # Without a graphics card the emulator draws a frame a second: a picture is taken when two in a row are the same.
 shot() {
@@ -30,6 +30,16 @@ shot() {
 }
 show() { adb shell am start -W -n $main "$@" > /dev/null; }
 swipe() { adb shell input swipe "$@"; }
+# The list of the apps over the Home, and its picture: its name, then the swipe that opens it. The emulator has lost a
+# swipe now and then: said in the log, and tried once more. The search of the Home says that the list is not over it:
+# two pictures of the same Home are not the same to the last bit, for the status bar.
+pull() {
+  swipe "${@:2}"; shot "$1" 2.5
+  if ui has Cerca > /dev/null; then
+    echo "$1: the list of apps did not open, swiping again"
+    swipe "${@:2}"; shot "$1" 2.5
+  fi
+}
 
 adb root; sleep 3; adb wait-for-device
 adb shell settings put global window_animation_scale 0
@@ -43,11 +53,21 @@ adb shell "$demo enter" > /dev/null
 adb shell locksettings set-disabled true
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell dumpsys battery set level 78
+# At a frame a second a swipe can reach the Home late and all at once, and pass for a finger that holds: it took the
+# date to another place, and no picture after that one was of the same Home. Here a long press takes two seconds; what
+# has to be held, below, is held for longer than that.
+adb shell settings put secure long_press_timeout 2000
+# An emulator that has just started is busy, and so it is with a new app: until it is calm Android's own apps can hang.
+ui settle 120
 # Where Gradle leaves the APK; the workflow builds it on another machine, and says where it has come.
 adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}"
+ui settle 60
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
+# The Home that the emulator comes with hangs now and then while Android starts: the key that unlocks the screen reaches
+# it before it has a window. What Android says about it stays over everything until it is answered.
+ui has "Quickstep isn't responding" && ui tap "Close app"
 adb logcat -c
 
 show --es theme light; shot first-run 6
@@ -62,12 +82,7 @@ done
 others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
 for theme in $others; do
   show --es theme $theme; shot home-$theme 4
-  swipe 540 1500 540 500 1500; shot library-$theme 2.5
-  # The emulator has lost a swipe now and then: said in the log, and tried once more.
-  if cmp -s $out/home-$theme.png $out/library-$theme.png; then
-    echo "library-$theme: the list of apps did not open, swiping again"
-    swipe 540 1500 540 500 1500; shot library-$theme 2.5
-  fi
+  pull library-$theme 540 1500 540 500 1500
   adb shell input keyevent KEYCODE_HOME; sleep 2
   show --es theme $theme --es screen look; shot look-$theme 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
@@ -89,18 +104,18 @@ if [ "$ONLY" = themes ]; then
 fi
 
 show --es theme dark
-swipe 540 1500 540 500 1500; shot library 2.5
+pull library 540 1500 540 500 1500
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
-swipe 540 1900 540 300 2500; shot library-long 2.5
+pull library-long 540 1900 540 300 2500
 adb shell input keyevent KEYCODE_HOME; sleep 3
-swipe 540 1500 540 900 400; shot library-short 2.5
+pull library-short 540 1500 540 900 400
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
   exit 0
 fi
 adb shell input text "se"; shot library-typed 1.5
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
-swipe 540 900 540 1700 1500; shot search-open 2; adb shell input text "ca"; shot search 2
+pull search-open 540 900 540 1700 1500; adb shell input text "ca"; shot search 2
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 ui hold Impostazioni Settings; shot menu 1.5
 adb shell input keyevent KEYCODE_BACK; sleep 1
@@ -134,7 +149,7 @@ ui tap Salva Save; shot editor-saved 2.5
 # tries once more, and if not even then there is no picture of a Home on which nothing moved: dragged.txt says what
 # was on the screen instead. It has a line also for a first try that failed.
 drag() {
-  local steps=8 step events="input motionevent DOWN $1 $2; sleep 2.5"
+  local steps=8 step events="input motionevent DOWN $1 $2; sleep 4"
   for step in $(seq $steps); do
     events="$events; input motionevent MOVE $(($1 + ($3 - $1) * step / steps)) $(($2 + ($4 - $2) * step / steps))"
   done
