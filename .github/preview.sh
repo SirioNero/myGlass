@@ -43,8 +43,7 @@ adb shell "$demo enter" > /dev/null
 adb shell locksettings set-disabled true
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell dumpsys battery set level 78
-# An emulator that has just started is busy, and so it is with a new app: Android's own apps hang then, and the window
-# that says so was over the first picture.
+# An emulator that has just started is busy, and so it is with a new app: until it is calm Android's own apps can hang.
 ui settle 120
 # Where Gradle leaves the APK; the workflow builds it on another machine, and says where it has come.
 adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}"
@@ -52,6 +51,9 @@ ui settle 60
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
+# The Home that the emulator comes with hangs now and then while Android starts: the key that unlocks the screen reaches
+# it before it has a window. What Android says about it stays over everything until it is answered.
+ui has "Quickstep isn't responding" && ui tap "Close app"
 adb logcat -c
 
 show --es theme light; shot first-run 6
