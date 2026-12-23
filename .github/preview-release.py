@@ -786,6 +786,30 @@ def leave(package):
         adb("shell", "am", "stack", "remove", task)
 
 
+def clock():
+    """The time of the emulator now, as logcat takes it."""
+    return adb("shell", "date '+%m-%d %H:%M:%S.000'").strip()
+
+
+def written(since, wanted):
+    """The lines that Android wrote after [since], a time of the emulator, with [wanted] in them. Chosen here: they are
+    few, and the grep of the emulator crashes."""
+    try:
+        log = adb("shell", f"logcat -d -b main,system,events,crash -t '{since}'")
+    except subprocess.TimeoutExpired:
+        return ""
+    return "".join(line for line in log.splitlines(True) if re.search(wanted, line))
+
+
+def crashed(package, since):
+    """How another app crashed after [since], as Android wrote it; or None."""
+    lines = written(since, r" AndroidRuntime *:| DEBUG *:").splitlines()
+    for at, line in enumerate(lines):
+        if f"Process: {package}," in line or f">>> {package} <<<" in line:
+            return " | ".join(re.sub(r"^.*?(AndroidRuntime|DEBUG) *: +", "", one).strip() for one in lines[at + 1:at + 4])
+    return None
+
+
 def held(page, at, fault=Unseen):
     """The menu of a tile with the widget of another app, held as every tile is, on its [page] and where [at] says.
     The widget must not have that touch for itself: a tap would open its app. Once is not enough to say that it had:
@@ -983,11 +1007,16 @@ def host_touch():
 def host_scroll():
     """A list inside the widget of another app scrolls under the finger, and the list of the apps stays closed; held,
     it has the menu of every tile. The widget is the one of the emulator's calendar, with more events than it has
-    room for: they are made here, in a calendar of their own, and taken away at the end with the widget."""
+    room for: they are made here, in a calendar of their own, and taken away at the end with the widget.
+
+    That calendar is a frail thing, as its source says: an event without a place makes its widget crash (a null where
+    its Kotlin wants a String), and so does a change of the events while it is in the background, where it may start
+    no service. Hence the place of each event, and the calendar among the apps that the battery saver leaves alone."""
     need_guest()
     kept()
     if not provides(CALENDAR[1]):
         raise Unseen(f"Android says that {CALENDAR[1]} offers no widget on this emulator")
+    since = clock()
     calendars = "content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=preview&account_type=LOCAL"
     said = lambda: [node.get("text", "") for node in ui.dump() if node.get("package") == CALENDAR[1] and node.get("text")]
     events = lambda: sorted(text for text in said() if text.startswith("Prova"))
@@ -997,6 +1026,7 @@ def host_scroll():
     try:
         for permission in ("READ_CALENDAR", "WRITE_CALENDAR"):
             adb("shell", "pm", "grant", CALENDAR[1], f"android.permission.{permission}")
+        adb("shell", "cmd", "deviceidle", "whitelist", f"+{CALENDAR[1]}")
         adb("shell", f"content insert --uri '{calendars}' --bind account_name:s:preview --bind account_type:s:LOCAL --bind name:s:preview"
             " --bind calendar_displayName:s:Preview --bind calendar_color:i:-14575885 --bind calendar_access_level:i:700"
             " --bind ownerAccount:s:preview --bind visible:i:1 --bind sync_events:i:1")
@@ -1007,7 +1037,7 @@ def host_scroll():
         for n in range(1, 13):
             at = begin + n * 3_600_000
             adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{found[1]} --bind title:s:Prova{n:02d}"
-                f" --bind dtstart:l:{at} --bind dtend:l:{at + 1_800_000} --bind eventTimezone:s:UTC")
+                f" --bind dtstart:l:{at} --bind dtend:l:{at + 1_800_000} --bind eventTimezone:s:UTC --bind eventLocation:s:Qui")
         before = {one["id"] for one in guests(settings())}
         to_offers()
         row, label, cells = offered(*CALENDAR)
@@ -1022,8 +1052,11 @@ def host_scroll():
         go(lambda: tap("Fine"), "Cerca")
         page()
         # The events come from the calendar a little after the widget.
-        if not until(lambda: lists() and events(), 40):
-            raise Unseen(f"the widget of the calendar shows no list of the events made for it. It says: {said()}")
+        if not until(lambda: lists() and events(), 60):
+            picture("host-scroll-waits")
+            why = crashed(CALENDAR[1], since)
+            raise Unseen(f"the widget of the calendar shows no list of the events made for it. It says: {said()}. "
+                         + (f"Its app crashed: {why}" if why else "Its app did not crash: host-scroll-log.txt has what Android wrote of it"))
         first, (left, top, right, bottom) = events(), lists()[0]
         if bottom - top < 150:
             raise Unseen(f"the list in the widget of the calendar is too short for a swipe: {(left, top, right, bottom)}")
@@ -1047,8 +1080,13 @@ def host_scroll():
         if not until(lambda: set(kept()) == {guest["id"]}, 15):
             raise Wrong(f"the tile of the calendar is gone, but Android keeps for myGlass {kept()}")
         return f"{label}, {cells[0]} × {cells[1]}: the list went from {first} to {now}"
+    except (Wrong, Unseen):
+        # To understand it: what Android wrote of the calendar, of the widgets and of what crashed, since this began.
+        (OUT / "host-scroll-log.txt").write_text(written(since, r"(?i)calendar|AndroidRuntime *:| DEBUG *:|RemoteViews|AppWidget| myGlass *:"))
+        raise
     finally:
         # Whatever happened: the phone as it was, for the steps that follow.
+        adb("shell", "cmd", "deviceidle", "whitelist", f"-{CALENDAR[1]}")
         adb("shell", f"content delete --uri '{calendars}' --where \"account_name='preview'\"")
         try:
             if tile and guest_tile(id=tile["id"]):
