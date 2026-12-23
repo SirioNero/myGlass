@@ -8,8 +8,16 @@ settings.json, in uiautomator's dump and in the colours of the screen. The verdi
   ok        it did what it should
   FAIL      it did not, or it crashed: the run ends red
   not seen  the emulator could not be brought there, which says nothing about the app
+
+The checks are in groups (STEPS). A run of this script is one group on one emulator, from the install on, so that
+the groups run side by side and one can be tried alone:
+  preview-release.py home                             the checks of that group
+  preview-release.py groups [home ...]                the names of the groups, for the workflow: all, or these
+  preview-release.py together previews start home ...   the results of those groups, each in a folder of its name
+                                                      under previews, made one
 """
 import json
+import os
 import re
 import struct
 import subprocess
@@ -24,13 +32,16 @@ import ui
 from ui import adb
 
 APP = "io.github.sirionero.myglass"
-APK = "app/build/outputs/apk/release/app-release.apk"
+# Where Gradle and the signing leave it; the workflow builds it on another machine, and says where it has come.
+APK = os.environ.get("APK", "app/build/outputs/apk/release/app-release.apk")
 SETTINGS = f"/data/user/0/{APP}/files/settings.json"
 OUT = Path("previews")
-# After this many seconds no other step starts, so that what there is can be published before the job is stopped (see
-# timeout-minutes in preview.yml). All of them take from twenty to twenty-four minutes, as fast as the runner is: a
-# step added here must be paid for with the time of another, or the last ones are not seen.
-LIMIT = 25 * 60
+# After this many seconds no other step of a group starts, so that what there is can be published before the job is
+# stopped (see timeout-minutes in preview.yml). That is the net. A group is meant to take no more than ROOM, with what
+# gets it ready: a new check goes where there is room for it, and when a group has none left the checks are cut into
+# one group more, which costs another emulator and nobody's time.
+LIMIT = 20 * 60
+ROOM = 12 * 60
 
 THEMES = "Aspetto", "Chiudi", "Chiaro", "Scuro", "Monokai"
 DIAL = "Orologio con lancette"
@@ -374,6 +385,16 @@ def closed(when):
         raise Wrong(f"{when}, there is not the Home alone. {say_homes()}. On the screen: {words()}")
 
 
+def opened():
+    """Gets a group ready that begins after first-run: myGlass started for the first time and Aspetto closed, as that
+    check leaves them. What it looks at on the way is not looked at here."""
+    launch()
+    themes("At the first start")
+    go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
+    another_home()
+    closed("Closed, and with the Home button")
+
+
 def first_run():
     launch()
     themes("At the first start")
@@ -653,7 +674,7 @@ def provides(package):
 
 def need_guest():
     if not guest:
-        raise Unseen("host-add put no widget of another app on the Home")
+        raise Unseen("there is no widget of another app on the Home: host-add, or what gets this group ready, put none")
 
 
 def to_offers():
@@ -871,6 +892,52 @@ def held(page, at, fault=Unseen):
 
 def guest_held(fault=Unseen):
     held(guest_page, lambda: centre(find(guest["label"])), fault)
+
+
+def a_guest():
+    """Gets a group ready that begins after the checks that put a widget of another app on the Home: one of the
+    emulator's clock, by the way of host-gone, which is the short one. A tile that waits for it is written in
+    settings.json, on a page after the others, and a touch puts the widget back, through Android's question. What
+    host-add and host-gone look at on their way is not looked at here."""
+    saved, now = settings(), kept()
+    tiles = saved.get("home", {}).get("tiles", [])
+    if not tiles:
+        raise Unseen("settings.json has no Home yet, to put a widget on")
+    if guests(saved) or now:
+        raise Unseen(f"there are widgets of other apps already: on the Home {guests(saved)}, kept by Android {now}")
+    offers = provides(CLOCK[1])
+    if not offers:
+        raise Unseen(f"Android says that {CLOCK[1]} offers no widget on this emulator")
+    # The one with the time in letters, as host-add chooses.
+    provider = next((one for one in offers if "digital" in one.lower()), offers[0]) + "#0"
+    page = max(tile.get("page", 0) for tile in tiles) + 1
+    tiles.append({"id": "a-guest", "guest": {"id": 987654, "provider": provider}, "page": page, "row": 4, "w": 3, "h": 2})
+    adb("shell", f"cat > {SETTINGS}", input=json.dumps(saved))
+    restart()
+    guest.update(tile="a-guest", id=0, provider=provider, cells=(3, 2))
+    guest_page(PUT_BACK)
+    has = lambda saved=None: (guest_tile(saved) or {}).get("guest", {}).get("id", 0)
+    # The id that was written is not one of Android's: the tile is saved without it before it is given another.
+    if not until(lambda: guest_tile() and not has(), 20):
+        raise Unseen(f"the tile written in settings.json does not wait for its widget: it is saved as {guest_tile()}")
+    puts(lambda: tap(PUT_BACK), has, "the widget put back")
+    guest.update(id=has())
+
+    def says():
+        """The name of the widget, which the tile says once it has it: the tile is the smallest thing of myGlass with a
+        name that is around what the clock draws."""
+        things = [(node, list(map(int, re.findall(r"\d+", node.get("bounds", ""))))) for node in ui.dump()]
+        theirs = [box for node, box in things if node.get("package") == CLOCK[1] and len(box) == 4]
+        around = [(node["content-desc"], box) for node, box in things if node.get("package") == APP and node.get("content-desc") and len(box) == 4
+                  and any(box[0] <= one[0] and box[1] <= one[1] and box[2] >= one[2] and box[3] >= one[3] for one in theirs)]
+        named = min(around, key=lambda one: (one[1][2] - one[1][0]) * (one[1][3] - one[1][1]), default=None)
+        if named:
+            guest.update(label=named[0])
+        return bool(named)
+
+    if not until(says, 40):
+        raise Unseen(f"the widget is put back as {guest['id']}, and no tile on the screen has what {CLOCK[1]} draws. On the screen: {words()}")
+    drawn("Put on the Home")
 
 
 def host_add():
@@ -1870,9 +1937,23 @@ def thin_part():
     return f"the part ended at {part}"
 
 
+def group(name, *ready):
+    """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
+    return name, ready
+
+
+# What gets a group ready, with the words for it when it goes wrong.
+OPENED = "myGlass is started for the first time, and Aspetto closed", opened
+A_GUEST = "a widget of another app is put on the Home", a_guest
+
+# The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
+# group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
+# of the other groups. What a group needs of them is made again, by the short way, by what gets it ready.
 STEPS = [
+    group("start"),
     ("first-run", "a clean install opens Aspetto with the three themes, then the Home with its widgets", first_run),
     ("first-run-home", "until it is closed Aspetto is in every Home that Android opens, and after that in none", first_run_home),
+    group("home", OPENED),
     ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
     ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
     ("theme-light", "Chiaro, saved and on the Home", theme("Chiaro", "light")),
@@ -1887,6 +1968,7 @@ STEPS = [
     ("theme-import", "a theme opened from a file, and put on", import_theme),
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
+    group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-restart", "it is there, with what it shows, after installing the APK over itself", host_restart),
     ("host-resize", "its menu gives it another size, within what the widget allows", host_resize),
@@ -1896,8 +1978,9 @@ STEPS = [
     ("host-scroll", "a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns", host_scroll),
     # After the ones above: it leaves other apps open, which they have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
+    group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
-    # phone from it. The widget that the steps above left on the Home is there all the while.
+    # phone from it. The widget that this group begins with is on the Home all the while.
     ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
     # After that one, which makes Android do it: it only looks.
     ("host-relaunch", "the widget of another app is the one it was after Android made the Home anew for the colours of the phone", host_relaunch),
@@ -2009,7 +2092,84 @@ def keep_logs():
     (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
 
 
+def grouped():
+    """The groups, in the order of STEPS: {name: (what gets it ready, its checks)}. The install is the first check of
+    the first group; for the others it is the first thing that gets them ready."""
+    found = {}
+    for step in STEPS:
+        if len(step) == 2:
+            found[step[0]] = list(step[1]), []
+        else:
+            found[next(reversed(found))][1].append(step)
+    for at, (ready, checks) in enumerate(found.values()):
+        if at:
+            ready.insert(0, ("the release installs", prepare))
+        else:
+            checks.insert(0, ("install", "the release installs", prepare))
+    return found
+
+
+def asked(names):
+    """For the workflow, which gives an emulator to each: the groups with these names, or all of them."""
+    known = list(grouped())
+    unknown = [name for name in names if name not in known]
+    if unknown:
+        # Not where the names are written: the workflow keeps that.
+        print(f"::error title=only::No group of checks is called {' or '.join(unknown)}. The groups: {' '.join(known)}", file=sys.stderr)
+        sys.exit(1)
+    print(json.dumps([name for name in known if name in names or not names]))
+
+
+# What every group leaves under the same name: in the results these stay in the folder of their group.
+APART = "checks.txt", "crash.txt", "timings.txt", "log.txt", "crash-others.txt", "settings.json", "appwidget.txt", "anr.txt"
+
+
+def together(out, names):
+    """Makes one of the results of these groups, each as its emulator left them, in a folder of its name under [out].
+    The verdicts, in the order of STEPS, with a line for each check that a group did not get to; what crashed, which is
+    nothing if nothing did; the times; and beside them the pictures and what else has the name of its check. True if
+    every check has a verdict of its group, and none is FAIL."""
+    out, lines, crashes, times, whole = Path(out), [], None, [], True
+    for name, (ready, checks) in grouped().items():
+        if name not in names:
+            continue
+        folder = out / name
+        said = (folder / "checks.txt").read_text().splitlines() if (folder / "checks.txt").exists() else []
+        has = {line[10:].partition(":")[0] for line in said}
+        why = "The group did not get to it" if said else f"The emulator of the group {name} left no verdict"
+        missing = [f"{'not seen':<10}{check}: {what}. {why}" for check, what, _ in checks if check not in has]
+        lines += said + missing
+        whole = whole and not missing
+        if (folder / "crash.txt").exists():
+            crash = (folder / "crash.txt").read_text()
+            crashes = (crashes or "") + (f"--- {name} ---\n{crash}" if crash.strip() else "")
+        if (folder / "timings.txt").exists():
+            times.append((folder / "timings.txt").read_text())
+        for file in sorted(folder.iterdir()) if folder.is_dir() else []:
+            if file.is_file() and file.name not in APART and not (out / file.name).exists():
+                file.rename(out / file.name)
+    if not lines:
+        return False
+    (out / "checks.txt").write_text("".join(line + "\n" for line in lines))
+    (out / "timings.txt").write_text("\n".join(times))
+    if crashes is not None:
+        (out / "crash.txt").write_text(crashes)
+    verdicts = [line[:10].strip() for line in lines]
+    print("".join(line + "\n" for line in lines) + "\n" + "\n".join(times))
+    print(f"{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen", flush=True)
+    return whole and "FAIL" not in verdicts
+
+
 def main():
+    if sys.argv[1:2] == ["groups"]:
+        return asked(" ".join(sys.argv[2:]).split())
+    if sys.argv[1:2] == ["together"] and len(sys.argv) > 2:
+        sys.exit(0 if together(sys.argv[2], " ".join(sys.argv[3:]).split()) else 1)
+    groups = grouped()
+    group = sys.argv[1] if len(sys.argv) == 2 else ""
+    if group not in groups:
+        sys.exit(f"Which group of checks? One of: {' '.join(groups)}")
+    ready, checks = groups[group]
     OUT.mkdir(exist_ok=True)
     begun = time.monotonic()
     verdicts = []
@@ -2024,14 +2184,26 @@ def main():
             # Read without downloading the log.
             print(f"::{'error' if verdict == 'FAIL' else 'warning'} title={name}::{line}".replace("%", "%25"), flush=True)
 
+    def took(seconds, what):
+        with (OUT / "timings.txt").open("a") as file:
+            file.write(f"{seconds:7.0f} s  {what}\n" if seconds is not None else f"{what}\n")
+
+    took(None, group)
+    # When the job began, if the workflow says so: what the emulator took to be there is not this script's time.
+    if os.environ.get("BEGUN", "").isdigit():
+        took(time.time() - int(os.environ["BEGUN"]), "before this script: the emulator made and started")
+    # What gets the group ready is not a check: it is told only when it goes wrong, under the name of the group, so that
+    # checks.txt has one line for each check whichever groups ran.
+    steps = [(group, f"before its checks, {what}", run, False) for what, run in ready] + [(*check, True) for check in checks]
     over = ""
-    for name, what, run in [("install", "the release installs", prepare)] + STEPS:
+    for name, what, run, check in steps:
         if not over and time.monotonic() - begun > LIMIT:
-            over = f"There was no time left: {LIMIT / 60} minutes"
+            over = f"There was no time left: {LIMIT / 60} minutes for a group"
         if over:
-            tell("not seen", name, what, over)
+            if check:
+                tell("not seen", name, what, over)
             continue
-        verdict, why = "ok", ""
+        verdict, why, since = "ok", "", time.monotonic()
         try:
             try:
                 why = run() or ""
@@ -2044,8 +2216,10 @@ def main():
             except Exception as error:
                 traceback.print_exc()
                 verdict, why = "FAIL", f"This script broke: {type(error).__name__}: {error}"
-            if name != "install":
+            if check and run is not prepare:
                 picture(name)
+            elif not check and verdict != "ok":
+                picture(f"{group}-not-ready")
             if name == "first-run":
                 # Every activity that starts, ends or is made again, and what Android makes them again for.
                 keep_log("log-first-run.txt", r"| I wm_| I am_proc| I am_anr| I am_kill|config_changed|OverlayManager|ThemeOverlay")
@@ -2055,13 +2229,23 @@ def main():
         except (Gone, subprocess.TimeoutExpired):
             verdict, why = "FAIL", "The emulator does not answer any more"
             over = why
-        if name == "install" and verdict != "ok":
+        if run is prepare and verdict != "ok":
             over = over or "There is no app to try"
-        tell(verdict, name, what, why)
+        if check or verdict != "ok":
+            tell(verdict, name, what, why)
+        took(time.monotonic() - since, name if check else what)
+    since = time.monotonic()
     try:
         keep_logs()
     except subprocess.TimeoutExpired:
         pass
+    took(time.monotonic() - since, "the logs, at the end")
+    whole = time.monotonic() - begun
+    took(whole, f"all of {group}: {LIMIT - whole:.0f} s before the {LIMIT} s after which no other check starts"
+         + (f", and more than the {ROOM} s that a group is meant to take" if whole > ROOM else ""))
+    if whole > ROOM:
+        print(f"::warning title={group}::The group took {whole / 60:.0f} minutes, and it is meant to take {ROOM // 60} at most: "
+              "its next check is for a group more (see the Build section of CLAUDE.md)", flush=True)
     print(f"{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen", flush=True)
     sys.exit(1 if "FAIL" in verdicts else 0)
 

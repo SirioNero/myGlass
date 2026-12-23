@@ -6,10 +6,19 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 mkdir -p $out
 ui() { python3 .github/ui.py "$@"; }
+# Two runs of the same code are to give the same pictures, as far as the emulator lets them. The clock is put back
+# before every picture, for the widgets with the time and for the lock screen; the status bar is the one of System
+# UI's demo mode: a clock that stands still, the icons it is told, no notifications. All of it is said again every
+# time, because a status bar that Android makes again goes back to what the emulator has.
+demo="am broadcast -a com.android.systemui.demo -e command"
+still() {
+  adb shell "date 122309412026.00; $demo clock -e hhmm 0941; $demo network -e wifi show -e level 4 -e fully true;
+    $demo network -e mobile show -e datatype none -e level 4; $demo notifications -e visible false" > /dev/null
+}
 # Without a graphics card the emulator draws a frame a second: a picture is taken when two in a row are the same.
 shot() {
   local file="$out/$1.png" last="" now try
-  sleep "${2:-1.5}"
+  still & sleep "${2:-1.5}"; wait $!
   for try in $(seq 14); do
     adb exec-out screencap -p > "$file"
     now=$(md5sum < "$file")
@@ -29,10 +38,13 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global auto_time 0
 adb shell cmd alarm set-timezone Europe/Rome
 adb shell "date 122309412026.00"
+adb shell settings put global sysui_demo_allowed 1
+adb shell "$demo enter" > /dev/null
 adb shell locksettings set-disabled true
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell dumpsys battery set level 78
-adb install -r -g app/build/outputs/apk/debug/app-debug.apk
+# Where Gradle leaves the APK; the workflow builds it on another machine, and says where it has come.
+adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}"
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
@@ -116,10 +128,28 @@ adb shell input keyevent KEYCODE_BACK; sleep 1
 ui tap Anello Ring; shot editor-ring 1.5
 ui tap Salva Save; shot editor-saved 2.5
 
-# Dragging on the Home: the first icon to a free place, after holding it.
-show --es theme light
-adb shell input keyevent KEYCODE_HOME; sleep 1
-adb shell input draganddrop 160 1480 900 1980 4000; shot dragged 2
+# Dragging on the Home: the first icon to another place, after holding it. The finger is one event at a time: down,
+# and still for longer than a long press takes even at a frame a second; then on its way in steps, there for a
+# moment, and up. An icon that was dropped leaves the Home being edited, with its buttons. If it is not so the finger
+# tries once more, and if not even then there is no picture of a Home on which nothing moved: dragged.txt says what
+# was on the screen instead. It has a line also for a first try that failed.
+drag() {
+  local steps=8 step events="input motionevent DOWN $1 $2; sleep 2.5"
+  for step in $(seq $steps); do
+    events="$events; input motionevent MOVE $(($1 + ($3 - $1) * step / steps)) $(($2 + ($4 - $2) * step / steps))"
+  done
+  adb shell "$events; input motionevent MOVE $3 $4; sleep 0.5; input motionevent UP $3 $4"
+}
+for try in 1 2; do
+  show --es theme light
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  drag 160 1480 900 1980; sleep 2
+  if said=$(ui has Fine Done); then
+    shot dragged 1
+    break
+  fi
+  echo "dragged, try $try: the Home is not being edited after the icon was held, moved and dropped. On the screen: $said" | tee -a $out/dragged.txt
+done
 adb shell input keyevent KEYCODE_HOME; sleep 1
 
 # The whole phone: the wallpaper given to Android, then its colours outside myGlass.
