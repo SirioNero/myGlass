@@ -80,6 +80,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`OPTION_APPWIDGET_SIZES`).
   - Quello che un widget di un'altra app può rompere (un layout che non si apre, un'eccezione mentre si misura o si
     disegna) si ferma in `GuestView`: al suo posto una scritta, e una riga nel log.
+  - Angoli: la vista del widget è ritagliata con la curva dei riquadri del tema (`Squircle` in `GuestBox`). Un
+    widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
+    curva e resta coi suoi angoli: così anche nel launcher di serie.
 
 ## Prossimi passi
 
@@ -121,12 +124,22 @@ Difetti noti:
     l'id torna ad Android: `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in
     `settings.json`, aspetta nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va),
     `host-touch` (uno scorrimento che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget),
-    `host-scroll` (la lista dentro il widget del calendario dell'emulatore, riempito di eventi di prova, scorre sotto
-    il dito e l'elenco delle app resta chiuso), `apps-open` (un'altra app si apre dal dock, dalla Home e
-    dall'elenco). Dopo ognuno una foto, e il controllo che myGlass sia ancora lo stesso processo, senza crash né
-    blocchi. `log-first-run.txt` ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché;
-    `log.txt` quello che Android ha scritto di myGlass in tutta la corsa. Passati 25 minuti (`LIMIT`) non comincia
-    nessun altro controllo, così quello che c'è si pubblica prima che il job sia fermato.
+    `host-scroll` (il widget con l'elenco delle conversazioni dei Messaggi dell'emulatore, a cui lo script fa
+    arrivare dodici SMS con `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app
+    resta chiuso; se non passa, `host-scroll-log.txt` ha quello che Android ha scritto di Messaggi e dei widget),
+    `host-themes` (sotto Carta e sotto Ambra, messi dalla loro scheda in Aspetto, il widget resta quello, e un
+    riquadro che aspetta il suo, messo accanto, aspetta ancora e in modifica si toglie col suo tasto; foto
+    `host-theme-*`, sotto Carta anche della scheda della misura e dell'elenco dei widget), `apps-open` (un'altra app
+    si apre dal dock, dalla Home e dall'elenco). Dopo ognuno una foto, e il controllo che myGlass sia ancora lo
+    stesso processo, senza crash né blocchi. `log-first-run.txt` ha ogni activity che parte, finisce o viene rifatta
+    al primo avvio, e perché; `log.txt` quello che Android ha scritto di myGlass in tutta la corsa;
+    `crash-others.txt` quello che è caduto e non è myGlass (un'app o uno strumento dell'emulatore: può essere il
+    motivo di un `not seen`). Tutti insieme durano circa 17 minuti; passati 25 (`LIMIT`) non comincia nessun altro
+    controllo, così quello che c'è si pubblica prima che il job sia fermato.
+  - Due cose dell'emulatore (Android 15) da sapere. Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
+    ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
+    `[...]` (`keep_log`). Il widget del suo Calendario cade da solo appena ha un evento da mostrare, in qualsiasi
+    Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve a provare niente.
   - L'emulatore ha 4 core e 6 GB, tutto quello che ha il runner: con la metà le app di Android si bloccano e le loro
     finestre coprono le nostre. Disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o
     più, e una foto si scatta quando due di fila sono uguali. `only: library` prova solo l'elenco delle app, in metà
