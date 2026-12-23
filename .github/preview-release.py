@@ -2298,6 +2298,32 @@ def published_used():
         raise NoStart(f"The published version, {name}, could not be got ready: {why}")
 
 
+def published_guest(left):
+    """A widget of another app on the second page of the Home that is [left], if that version has them: one of the
+    emulator's clock, by the short way of a_guest. Its tile waits for it, and is touched at its place, which is known by
+    that of MADE: what is written on it may change."""
+    kept()
+    offers = provides(CLOCK[1])
+    if not offers:
+        raise Unseen(f"Android says that {CLOCK[1]} offers no widget on this emulator")
+    provider = next((one for one in offers if "digital" in one.lower()), offers[0]) + "#0"
+    tile = {"id": "a-guest", "page": 1, "row": 4, "w": 3, "h": 2, "guest": {"provider": provider}}
+    left["home"]["tiles"].append(tile)
+    start_with(left)
+    saved = lambda: next((one for one in settings()["home"]["tiles"] if one["id"] == tile["id"]), None)
+    if not saves_again() or lost(tile, saved()):
+        raise Unseen(f"it saves one as {saved()}")
+    if not to_page(left, 1):
+        raise Unseen(f"the page with its tile did not come. On the screen: {words()}")
+    box = next((box for name, box in things() if name in MADE["widget"]["name"].values()), None)
+    if not box:
+        raise Unseen(f"{MADE['widget']['name']['it']} is not on its page")
+    # From two cells by two in the corner of the page to three by two at its bottom.
+    at = box[0] + (box[2] - box[0]) * 3 // 4, box[1] + (box[3] - box[1]) * 5 // 2
+    puts(lambda: touch("swipe", *at, *at, 60), lambda _: saved()["guest"].get("id"), "the widget of another app")
+    published["guest"] = kept()
+
+
 def use_published(name):
     published.update(version=f"{name} ({prepare(str(PUBLISHED))})", notes=[])
     launch()
@@ -2338,6 +2364,12 @@ def use_published(name):
         raise Unseen(f"it saves its settings in another way than CHOSEN and MADE are written in this script: {'; '.join(unknown)}")
     if unknown:
         published["notes"].append(f"{name} did not keep, of what it was given: {'; '.join(unknown)}")
+    try:
+        published_guest(left)
+    except (Wrong, Unseen) as error:
+        published["notes"].append(f"{name} was left without a widget of another app: {error}")
+        left["home"]["tiles"] = [tile for tile in left["home"]["tiles"] if not tile.get("guest")]
+        start_with(left)
 
     # Its wallpaper, on both screens. After the restarts: Android takes it away from an app that is stopped by force.
     try:
@@ -2396,6 +2428,13 @@ def published_home():
             raise Wrong(f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart")
         found.append(f"page {page + 1} has its {len(was)} things where they were and looks {far:.1f} apart"
                      + (f", which is worth a look: published-before-{page + 1}.png and published-after-{page + 1}.png" if far > 10 else ""))
+    if published.get("guest"):
+        # Its page is the last one, still on the screen.
+        if not until(lambda: views(package=CLOCK[1]), 40):
+            raise Wrong(f"after the update nothing of {CLOCK[1]} is drawn in the tile of its widget. On the screen: {words()}")
+        if kept() != published["guest"]:
+            raise Wrong(f"Android kept for myGlass the widgets {published['guest']}, and after the update {kept()}")
+        found.append("the widget of another app shows what it did")
     launch()
     closed("After the update, opened from the icon")
     return "; ".join([f"From {published['version']} to {now}", *found, *published["notes"]])
