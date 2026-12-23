@@ -16,6 +16,9 @@ private const val OPAQUE = 0xFF000000.toInt()
 /** Below this chroma Android takes a colour for a grey, and builds no palette from it. */
 const val GREY_CHROMA = 5.0
 
+/** The least a colour can change: the last bit of its blue. */
+private const val HAIR = 1
+
 /**
  * The colours myGlass's wallpaper gives Android, which builds the palette of the whole phone from the first one.
  * The others are only further choices in "Wallpaper & style".
@@ -24,20 +27,22 @@ const val GREY_CHROMA = 5.0
  * present colour of the [photo] set as wallpaper, or else the first of the [theme]'s own `system` colours. A grey
  * is skipped, because Android would throw it away and put its own blue in its place.
  *
- * Android keeps the colour it has for as long as it is still among the ones it is given, in any place: so a colour
- * that came first [before], or that would come first without the accent or the photo, is never told behind another.
+ * Android keeps the colour it has for as long as it is still among the ones it is given, in any place, and tells no
+ * app which one it has. So only the first is told as it is, and the others a hair off, which no eye sees: none of
+ * them is ever, to the last bit, a colour that came first before or may come first later. Whatever Android had, the
+ * colour that comes first now takes its place.
  *
  * With nothing but greys they are told as they are, and Android uses its own blue.
  */
-fun systemColours(accent: Int?, photo: List<Int>, theme: List<Int>, before: Set<Int> = emptySet()): List<Int> {
+fun systemColours(accent: Int?, photo: List<Int>, theme: List<Int>): List<Int> {
     val all = listOf(listOfNotNull(accent), photo, theme).map { group -> group.map { it or OPAQUE }.distinct() }
     val vivid = all.map { group -> group.filterNot(::isGrey) }
     val from = vivid.indexOfFirst { it.isNotEmpty() }
     if (from < 0) return all.flatten().distinct().take(3)
     val first = vivid[from].first()
-    val firstWithout = vivid.drop(from + 1).mapNotNull { it.firstOrNull() }
-    val old = before.map { it or OPAQUE }
-    return (listOf(first) + vivid.drop(from).flatten().filter { it !in firstWithout && it !in old }).distinct().take(3)
+    val known = all.flatten().toSet()
+    val others = vivid.drop(from).flatten().distinct().filter { it != first }.map { it xor HAIR }.filter { it !in known }
+    return listOf(first) + others.take(2)
 }
 
 /** Whether Android would throw this colour away when it looks for one to build its palette from. */

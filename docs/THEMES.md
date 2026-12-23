@@ -34,8 +34,10 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 Outside myGlass, Android builds the palette of the whole phone from one colour, the first that myGlass's
 wallpaper gives it. That is, in this order: the accent the user picked by hand; else the most present colour
 of the photo they set as wallpaper; else the first of `system` (or `accent`, when `system` is empty). A grey is
-skipped, because Android builds nothing from it and uses its own blue. The rule is `systemColours` in
-`theme/SystemColours.kt`.
+skipped, because Android builds nothing from it and uses its own blue. The colours after the first are only
+further choices in Android's own "Wallpaper & style", and they are given a hair off (the last bit of their
+blue, which no eye sees): Android keeps the colour it has for as long as it is among the ones it is given,
+and this way a colour that was the first never is. The rule is `systemColours` in `theme/SystemColours.kt`.
 
 `glass` says what the panes are made of. All of it is optional:
 

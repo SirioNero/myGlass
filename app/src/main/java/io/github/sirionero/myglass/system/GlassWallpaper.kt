@@ -63,8 +63,7 @@ class GlassWallpaper : WallpaperService() {
         dark.value = isDark(resources.configuration)
         scope.launch(Dispatchers.Default) {
             combine(myGlass.store.settings, dark, ::source).distinctUntilChanged()
-                .map { from -> from to from.photo?.let(::coloursIn).orEmpty() }
-                .combine(cameFirst) { (from, photo), before -> Given(systemColours(from.accent, photo, from.theme, before), from.dark) }
+                .map { from -> Given(systemColours(from.accent, from.photo?.let(::coloursIn).orEmpty(), from.theme), from.dark) }
                 .distinctUntilChanged()
                 .collect { given.value = it }
         }
@@ -208,11 +207,8 @@ class GlassWallpaper : WallpaperService() {
             // here, rather than give the theme's and then the photo's, which would change the whole phone twice.
             val now = given.value
                 ?: runBlocking { withTimeoutOrNull(WAIT) { given.filterNotNull().first() } }
-                ?: source(myGlass.store.settings.value, dark.value).let { Given(systemColours(it.accent, emptyList(), it.theme, cameFirst.value), it.dark) }
-            if (!isPreview) {
-                said = now
-                now.colours.firstOrNull()?.let { first -> cameFirst.update { it + first } }
-            }
+                ?: source(myGlass.store.settings.value, dark.value).let { Given(systemColours(it.accent, emptyList(), it.theme), it.dark) }
+            if (!isPreview) said = now
             val colours = now.colours.map(Color::valueOf)
             val hints = if (now.dark) WallpaperColors.HINT_SUPPORTS_DARK_THEME else WallpaperColors.HINT_SUPPORTS_DARK_TEXT
             return WallpaperColors(colours.firstOrNull() ?: Color.valueOf(Color.GRAY), colours.getOrNull(1), colours.getOrNull(2), hints)
@@ -231,12 +227,6 @@ class GlassWallpaper : WallpaperService() {
 
         private val given = MutableStateFlow<Given?>(null)
         private val busy = MutableStateFlow(0)
-
-        /**
-         * The colours that came first since the app started. Android may still hold one of them, and keeps the colour it
-         * holds for as long as it is given it, in any place: none of them is given again behind another.
-         */
-        private val cameFirst = MutableStateFlow(emptySet<Int>())
 
         /** What Android has been given, or is about to be. Null while myGlass isn't the wallpaper, or is starting. */
         val colours: StateFlow<Given?> get() = given
