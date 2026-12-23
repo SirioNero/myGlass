@@ -26,7 +26,7 @@ APK = "app/build/outputs/apk/release/app-release.apk"
 SETTINGS = f"/data/user/0/{APP}/files/settings.json"
 OUT = Path("previews")
 # After this many seconds no other step starts, so that what there is can be published before the job is stopped (see
-# timeout-minutes in preview.yml). All of them take some fifteen minutes; on an emulator that crawls, twenty.
+# timeout-minutes in preview.yml). All of them take some seven minutes; on an emulator that crawls, twenty.
 LIMIT = 25 * 60
 
 THEMES = "Aspetto", "Chiudi", "Chiaro", "Scuro", "Monokai"
@@ -317,6 +317,8 @@ def second_page(fault=Unseen):
 
 def themes(when):
     """Aspetto, that the first time is there by itself."""
+    global seen
+    seen = None
     if not wait(*THEMES, within=60):
         raise Wrong(f"{when}, Aspetto is not there with the three themes. {say_homes()}. On the screen: {words()}")
 
@@ -331,6 +333,8 @@ def another_home():
 
 
 def closed(when):
+    global seen
+    seen = None
     if not on_screen(lambda: find("Cerca") and not find("Chiudi"), 20):
         raise Wrong(f"{when}, there is not the Home alone. {say_homes()}. On the screen: {words()}")
 
@@ -348,9 +352,9 @@ def first_run():
 
 
 def first_run_home():
-    """Before Aspetto is closed: the Home button, which opens another MainActivity beside the one of the icon; larger
-    letters, for which Android makes them again; and the end of the process. Aspetto must be there each time, until it
-    is closed in one of them."""
+    """Before Aspetto is closed: the Home button, which opens another MainActivity than the icon did; larger letters,
+    and what Android puts over every app, for which it makes the activity again; and the end of the process. Aspetto
+    must be there each time, until it is closed in one of them."""
     global pid
     adb("uninstall", APP)
     first_time()
@@ -364,15 +368,19 @@ def first_run_home():
     both, first = homes(), settings().get("home")
 
     made = lambda: adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
-    try:
-        for scale in ("1.15", "1.0"):
-            before = made()
-            adb("shell", "settings", "put", "system", "font_scale", scale)
-            if not until(lambda: made() > before, 20):
-                raise Unseen("Android did not make the Home again for larger letters")
-    finally:
-        adb("shell", "settings", "put", "system", "font_scale", "1.0")
-    themes("After Android made the Home again")
+    # An overlay on Android's own resources, as for the other navigation bar, is also how it takes the colours of a
+    # new wallpaper: it does that by itself a few seconds after it starts, and when the user chooses one from Aspetto.
+    larger, bar = "settings put system font_scale {}", "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.{}"
+    for what, there, back in (("the letters", larger.format(1.15), larger.format(1.0)), ("the navigation bar", bar.format("threebutton"), bar.format("gestural"))):
+        try:
+            for change in (there, back):
+                before = made()
+                adb("shell", change)
+                if not until(lambda: made() > before, 20):
+                    raise Unseen(f"Android did not make the Home again for {what}")
+        finally:
+            adb("shell", back)
+        themes(f"After Android made the Home again for {what}")
 
     old, pid = running(), ""
     adb("shell", "am", "force-stop", APP)
