@@ -32,15 +32,28 @@ class SystemColoursTest {
     private val white = colour("#FFFFFF")
     private val black = colour("#000000")
 
+    /**
+     * The themes that come with the app, however many they are: one added tomorrow is tried here too. What is
+     * wrong with the colours of a file BuiltInThemesTest says; here, what Android is told of them.
+     */
+    private val builtIn = File("src/main/assets/themes").listFiles().orEmpty().filter { it.extension == "json" }
+        .map { GlassJson.decodeFromString<GlassTheme>(it.readText()) }.filter { it.problem() == null }
+
     @Test
     fun `a theme alone gives its first colour as it is written, and the others a hair off`() {
         assertEquals(listOf(orange, off(deep), off(sky)), systemColours(null, emptyList(), theme))
-        val builtIn = File("src/main/assets/themes").listFiles().orEmpty().filter { it.extension == "json" }
-            .map { GlassJson.decodeFromString<GlassTheme>(it.readText()) }
-        assertEquals(3, builtIn.size)
+        assertTrue("no theme of the app was read", builtIn.isNotEmpty())
         for (one in builtIn) {
             val written = one.system.map(::colour)
-            assertEquals(one.id, listOf(written[0], off(written[1]), off(written[2])), systemColours(null, emptyList(), written))
+            val told = systemColours(null, emptyList(), written)
+            val strong = written.filterNot(::isGrey)
+            if (strong.isEmpty()) {
+                assertEquals(one.id, written.distinct().take(3), told)
+                continue
+            }
+            assertEquals(one.id, strong.first(), told.first())
+            assertEquals(one.id, minOf(3, strong.distinct().size), told.size)
+            assertTrue("${one.id}: $told", told.drop(1).all { off(it) in strong && it !in written })
         }
     }
 
@@ -141,6 +154,34 @@ class SystemColoursTest {
             for ((nextAccent, nextPicture, nextOwn) in choices) {
                 val now = systemColours(nextAccent, nextPicture, nextOwn)
                 assertEquals("$before then $now", now.first(), android(before.first(), now))
+            }
+        }
+    }
+
+    /**
+     * The same on the themes that come with the app, as their files are: from each to each, with nothing chosen by
+     * hand, with every colour a theme offers as the accent, with and without a photo.
+     */
+    @Test
+    fun `from a theme of the app to another, Android takes the colour that comes first now`() {
+        val choices = builtIn.flatMap { one ->
+            val own = one.system.map(::colour)
+            val accents = listOf(null) + (one.palette + one.accent).map(::colour).distinct()
+            accents.flatMap { accent ->
+                listOf(emptyList(), photo).map { picture ->
+                    "${one.id} ${accent?.let(Integer::toHexString)} ${picture.size}" to systemColours(accent, picture, own)
+                }
+            }
+        }.filter { (_, told) -> told.isNotEmpty() }
+        assertTrue(choices.size >= builtIn.size)
+        for ((from, before) in choices) {
+            for ((to, now) in choices) assertEquals("$from, then $to", now.first(), android(before.first(), now))
+        }
+        // A colour that a theme offers, chosen by hand, is the one that comes first, whatever the photo.
+        for (one in builtIn) {
+            for (accent in (one.palette + one.accent).map(::colour).filterNot(::isGrey)) {
+                assertEquals(one.id, accent, systemColours(accent, emptyList(), one.system.map(::colour)).first())
+                assertEquals(one.id, accent, systemColours(accent, photo, one.system.map(::colour)).first())
             }
         }
     }
