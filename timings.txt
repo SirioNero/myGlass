@@ -1,0 +1,55 @@
+start
+     68 s  before this script: the emulator made and started
+     24 s  install
+     29 s  first-run
+     66 s  first-run-home
+      1 s  the logs, at the end
+    120 s  all of start: 1080 s before the 1200 s after which no other check starts
+
+home
+     74 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     33 s  own-entry
+     34 s  own-entry-home
+     22 s  theme-light
+     19 s  theme-dark
+     23 s  theme-monokai
+     27 s  widget-ready
+     26 s  widget-made
+     15 s  restart
+     17 s  update
+     32 s  widget-edge
+     50 s  theme-import
+     43 s  theme-delete
+     41 s  licenses
+      4 s  the logs, at the end
+    429 s  all of home: 771 s before the 1200 s after which no other check starts
+
+guests
+     74 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     27 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     61 s  host-add
+     23 s  host-restart
+     31 s  host-resize
+     11 s  host-hold
+     28 s  host-gone
+     44 s  host-touch
+    106 s  host-scroll
+     54 s  apps-open
+      4 s  the logs, at the end
+    415 s  all of guests: 785 s before the 1200 s after which no other check starts
+
+phone
+     65 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     23 s  before its checks, a widget of another app is put on the Home
+    435 s  system-colours
+     23 s  system-colours-restart
+      7 s  host-relaunch
+      3 s  the logs, at the end
+    528 s  all of phone: 672 s before the 1200 s after which no other check starts
+
+    799 s  the whole run, from the start of the build to the publishing of this
