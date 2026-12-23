@@ -4,19 +4,27 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,8 +53,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
@@ -57,7 +69,12 @@ import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
+import io.github.sirionero.myglass.system.Place
+import io.github.sirionero.myglass.system.Reach
+import io.github.sirionero.myglass.system.faint
+import io.github.sirionero.myglass.system.reach
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
@@ -97,29 +114,54 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
         }
     }
 
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 3.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        for (one in themes) {
-            val look = one.tuned(settings.tunings[one.id] ?: Tuning())
-            ThemeCard(look, one.label(language), one.id == id, settings) { choose(one) }
+    // The cards of the themes, in a row that goes on to the edges of the screen through the margin of the page: a
+    // card cut there says that there are more. How wide they are, and where the row stands, is ThemeRow's to say.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val reach = maxWidth + PageSide * 2
+        val row = remember(reach, density, themes.size) {
+            with(density) { ThemeRow(reach.roundToPx(), RowEdge.roundToPx(), RowGap.roundToPx(), CardMost.roundToPx(), themes.size) }
+        }
+        val chosen = themes.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        // It opens with the card of the theme that is on whole in sight, before anything is drawn: each time, and
+        // not where it was left.
+        val scroll = remember { ScrollState(row.toShow(chosen, 0)) }
+
+        suspend fun show(index: Int) {
+            val to = row.toShow(index, scroll.value)
+            if (to != scroll.value) scroll.animateScrollTo(to, tween(220))
+        }
+        // And follows it when it becomes another: touched half out of sight, opened from a file, changed by the phone.
+        LaunchedEffect(chosen, row) { show(chosen) }
+        Row(
+            Modifier.requiredWidth(reach).horizontalScroll(scroll).padding(horizontal = RowEdge, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(RowGap),
+        ) {
+            themes.forEachIndexed { index, one ->
+                val look = one.tuned(settings.tunings[one.id] ?: Tuning())
+                ThemeCard(look, one.label(language), one.id == id, settings, row.wide) {
+                    choose(one)
+                    scope.launch { show(index) }
+                }
+            }
+        }
+    }
+
+    fun follow(on: Boolean) {
+        store.change { old ->
+            // The theme on screen stays, or the one about to come; the other half of the day takes the other kind.
+            val here = old.current(app.themes(old), dark)
+            if (!on) return@change old.copy(follow = false, theme = here.id)
+            old.copy(follow = true, day = if (here.dark) old.day else here.id, night = if (here.dark) here.id else old.night)
         }
     }
 
     Card {
-        SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on ->
-            store.change { old ->
-                // The theme on screen stays, or the one about to come; the other half of the day takes the other kind.
-                val here = old.current(app.themes(old), dark)
-                if (!on) return@change old.copy(follow = false, theme = here.id)
-                old.copy(follow = true, day = if (here.dark) old.day else here.id, night = if (here.dark) here.id else old.night)
-            }
-        }
+        SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
         if (settings.follow) PillButton(stringResource(R.string.open_display), glyph = Glyph.Look) { Phone.openDisplay(context) }
     }
 
-    WholePhoneCard()
+    WholePhoneCard(dark, settings.follow) { follow(true) }
 
     Card {
         Say(stringResource(R.string.glass), Type.Head)
@@ -224,83 +266,172 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
     }
 }
 
-/** The two things only the user can allow: being the Home, and being the wallpaper. */
+/**
+ * How far the theme reaches outside myGlass, read from the phone every time myGlass comes back to the screen: the
+ * two things only the user can allow, being the Home and being the wallpaper, and what Android does with the
+ * colours the wallpaper gives it. What can't be read isn't said.
+ *
+ * @param phoneDark the phone is in dark mode, which is not the theme's to choose
+ */
 @Composable
-fun WholePhoneCard() = Card {
+fun WholePhoneCard(phoneDark: Boolean, follows: Boolean, follow: () -> Unit) = Card {
     val context = LocalContext.current
-    var look by remember { mutableIntStateOf(0) }
+    val theme = LocalTheme.current
+    var looked by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
-        look++
+        looked++
         onPauseOrDispose { }
     }
-    val isHome = remember(look) { Phone.isHome(context) }
-    val isWallpaper = remember(look) { Phone.isWallpaper(context) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { look++ }
+    // Android gets the colours the user stops at, once they leave this screen, and not one at every touch: each time
+    // it takes new ones it starts this screen again, and what it was doing is lost. A picker opened from here, for a
+    // photo or a file, is still this screen: what is picked there comes back to it.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        var holding = false
+        fun hold(now: Boolean) {
+            if (holding != now) GlassWallpaper.choosing(now)
+            holding = now
+        }
+        val watcher = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) hold(true)
+            if (event == Lifecycle.Event.ON_STOP && !Phone.asked(context)) hold(false)
+        }
+        lifecycle.addObserver(watcher)
+        onDispose {
+            lifecycle.removeObserver(watcher)
+            hold(false)
+        }
+    }
+    // Read again each time myGlass comes back to the screen, and when Android changes something under it, its colours too.
+    val changed = LocalConfiguration.current
+    val isHome = remember(looked, changed) { Phone.isHome(context) }
+    val place = remember(looked, changed) { Phone.wallpaperPlace(context) }
+    val style = remember(looked, changed) { Phone.style(context) }
+    val palette = remember(looked, changed) { Phone.palette(context) }
+    val given by GlassWallpaper.colours.collectAsState()
+    val reached = reach(place, given?.colours.orEmpty(), style, palette?.first, palette?.second)
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { looked++ }
+    val askWallpaper: () -> Unit = { runCatching { ask.launch(Phone.askWallpaper(context)) } }
+    val openStyle: () -> Unit = { Phone.openStyle(context) }
+
     Say(stringResource(R.string.whole_phone), Type.Head)
-    Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail), isHome) { runCatching { ask.launch(Phone.askHome(context)) } }
-    Step(stringResource(R.string.be_wallpaper), stringResource(R.string.be_wallpaper_detail), isWallpaper) { runCatching { ask.launch(Phone.askWallpaper(context)) } }
-    if (isWallpaper) Line(stringResource(R.string.system_colours), stringResource(R.string.system_colours_detail)) {
-        Chip(stringResource(R.string.open), false) { Phone.openStyle(context) }
+    Say(stringResource(R.string.whole_phone_detail), Type.Small, theme.soft)
+    Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
+        runCatching { ask.launch(Phone.askHome(context)) }
+    }
+    val where = when (place) {
+        Place.Both -> R.string.wallpaper_both
+        Place.Home -> R.string.wallpaper_home
+        Place.Lock -> R.string.wallpaper_lock
+        Place.None -> R.string.be_wallpaper_detail
+    }
+    Step(stringResource(R.string.be_wallpaper), stringResource(where), place == Place.Both || place == Place.Home, run = askWallpaper)
+    val colours = stringResource(R.string.system_colours)
+    when (reached) {
+        Reach.InUse -> Step(colours, stringResource(R.string.colours_in_use), true)
+        Reach.AlmostStock -> Step(colours, stringResource(R.string.colours_almost_stock), true)
+        Reach.Arriving -> Step(colours, stringResource(R.string.colours_arriving), false)
+        Reach.Unsure -> Step(colours, stringResource(R.string.colours_unsure), false, R.string.open, main = false, run = openStyle)
+        Reach.Other -> Step(colours, stringResource(R.string.colours_other), false, R.string.open, run = openStyle)
+        Reach.FromLock -> Step(colours, stringResource(R.string.colours_from_lock), false, run = askWallpaper)
+        Reach.Grey -> Step(colours, stringResource(R.string.colours_grey), false)
+        null -> Unit
+    }
+    if (faint(place, style, reached)) {
+        Step(stringResource(R.string.colours_faint), stringResource(R.string.colours_faint_detail), false, R.string.open, main = false, run = openStyle)
+    }
+    if (phoneDark != theme.look.dark) {
+        Line(stringResource(if (theme.look.dark) R.string.mode_dark_theme else R.string.mode_light_theme), stringResource(R.string.mode_detail))
+        Chips {
+            if (!follows) Chip(stringResource(R.string.follow), false, onClick = follow)
+            Chip(stringResource(R.string.open_display), false) { Phone.openDisplay(context) }
+        }
     }
 }
 
+/** One thing read from the phone: as it should be, or with what to touch to get it there. */
 @Composable
-private fun Step(title: String, detail: String, done: Boolean, run: () -> Unit) = Line(title, detail) {
-    if (done) GlyphIcon(Glyph.Check, LocalTheme.current.accent, width = 2.4f) else Chip(stringResource(R.string.set), true, onClick = run)
-}
+private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, run: (() -> Unit)? = null) =
+    Line(title, detail) {
+        when {
+            done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, width = 2.4f)
+            run != null -> Chip(stringResource(button), main, onClick = run)
+        }
+    }
 
-/** A theme as it really is: its wallpaper, seen through its glass. */
+/** What the page leaves empty at its sides (Page.kt): the row of the themes goes through it. */
+private val PageSide = 16.dp
+
+/** Before the first card and after the last: it leaves them where the cards under the row begin and end. */
+private val RowEdge = PageSide + 3.dp
+private val RowGap = 14.dp
+
+/** The widest a card of a theme gets, and the width it is drawn for. */
+private val CardMost = 126.dp
+private const val CARD_WIDE = 112f
+
+/** A theme as it really is: its wallpaper, seen through its glass. As many pixels wide as [width] says. */
 @Composable
-private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings: Settings, choose: () -> Unit) {
+private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings: Settings, width: Int, choose: () -> Unit) {
     val app = LocalContext.current.myGlass
     val density = LocalDensity.current
     val now = LocalTheme.current
     val painter = rememberPanePainter()
     val colours = remember(theme) { Theme(theme) }
-    val w = with(density) { 112.dp.roundToPx() }
-    val h = with(density) { 214.dp.roundToPx() }
-    val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id]) {
-        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(density) { 6.dp.toPx() }) }
+    // The card is drawn 112 dp wide and 214 high, and is as wide as the row says: a dp of its own does the rest.
+    val measure = remember(width, density.fontScale) { Density(width / CARD_WIDE, density.fontScale) }
+    val w = with(measure) { CARD_WIDE.dp.roundToPx() }
+    val h = with(measure) { 214.dp.roundToPx() }
+    val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], w) {
+        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(measure) { 6.dp.toPx() }) }
     }
     Column(
-        Modifier.press(onClick = choose).semantics(mergeDescendants = true) {
+        Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {
             contentDescription = name
             selected = chosen
         },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Box(
-            Modifier
-                .size(112.dp, 214.dp)
-                .drawWithContent {
-                    drawContent()
-                    val r = CornerRadius(24.dp.toPx())
-                    drawRoundRect(now.ink.copy(alpha = 0.18f), cornerRadius = r, style = Stroke(1.dp.toPx()))
-                    if (chosen) drawRoundRect(now.accent, cornerRadius = r, style = Stroke(3.dp.toPx()))
+        CompositionLocalProvider(LocalDensity provides measure) {
+            Box(
+                Modifier
+                    .size(CARD_WIDE.dp, 214.dp)
+                    .drawWithContent {
+                        drawContent()
+                        val r = CornerRadius(24.dp.toPx())
+                        drawRoundRect(now.ink.copy(alpha = 0.18f), cornerRadius = r, style = Stroke(1.dp.toPx()))
+                        if (chosen) drawRoundRect(now.accent, cornerRadius = r, style = Stroke(3.dp.toPx()))
+                    }
+                    .clip(Squircle(24.dp)),
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val back = backdrop ?: return@Canvas
+                    drawImage(back.sharp.asImageBitmap())
+                    fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float) = drawIntoCanvas {
+                        val at = Offset(x.dp.toPx(), y.dp.toPx())
+                        val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp)
+                        painter.draw(it.nativeCanvas, this, back, theme.glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
+                    }
+                    pane(10f, 22f, 92f, 44f, 12f)
+                    drawRoundRect(colours.ink, Offset(20.dp.toPx(), 33.dp.toPx()), Size(44.dp.toPx(), 12.dp.toPx()), CornerRadius(4.dp.toPx()))
+                    drawRoundRect(colours.accent, Offset(20.dp.toPx(), 50.dp.toPx()), Size(28.dp.toPx(), 5.dp.toPx()), CornerRadius(2.5.dp.toPx()))
+                    for (i in 0 until 8) {
+                        val x = 10f + (i % 4) * 24.7f
+                        val y = 78f + (i / 4) * 27f
+                        pane(x, y, 18f, 18f, 5.4f)
+                        // The dots are the icons: in the colour the theme draws them with.
+                        val dot = when (theme.iconInk) {
+                            IconInk.Ink -> colours.ink
+                            IconInk.Accent -> colours.accent
+                            IconInk.Palette -> colours.palette[i % colours.palette.size]
+                        }
+                        drawCircle(dot, 3.6.dp.toPx(), Offset((x + 9).dp.toPx(), (y + 9).dp.toPx()))
+                    }
+                    pane(8f, 176f, 96f, 29f, 11f)
                 }
-                .clip(Squircle(24.dp)),
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val back = backdrop ?: return@Canvas
-                drawImage(back.sharp.asImageBitmap())
-                fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float) = drawIntoCanvas {
-                    val at = Offset(x.dp.toPx(), y.dp.toPx())
-                    val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp)
-                    painter.draw(it.nativeCanvas, this, back, theme.glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
-                }
-                pane(10f, 22f, 92f, 44f, 12f)
-                drawRoundRect(colours.ink, Offset(20.dp.toPx(), 33.dp.toPx()), Size(44.dp.toPx(), 12.dp.toPx()), CornerRadius(4.dp.toPx()))
-                drawRoundRect(colours.accent, Offset(20.dp.toPx(), 50.dp.toPx()), Size(28.dp.toPx(), 5.dp.toPx()), CornerRadius(2.5.dp.toPx()))
-                for (i in 0 until 8) {
-                    val x = 10f + (i % 4) * 24.7f
-                    val y = 78f + (i / 4) * 27f
-                    pane(x, y, 18f, 18f, 5.4f)
-                    drawCircle(if (theme.iconInk == IconInk.Palette) colours.palette[i % colours.palette.size] else colours.ink, 3.6.dp.toPx(), Offset((x + 9).dp.toPx(), (y + 9).dp.toPx()))
-                }
-                pane(8f, 176f, 96f, 29f, 11f)
             }
         }
-        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.onWallpaper)
+        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.onWallpaper, lines = 1)
     }
 }

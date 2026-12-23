@@ -68,7 +68,7 @@ data class GlassTheme(
     val accent: String,
     /** Colours for the drawings of glass icons and for widgets (p1, p2, ...). */
     val palette: List<String> = emptyList(),
-    /** Up to three colours Android builds the palette of the whole phone from. */
+    /** Up to three colours Android builds the palette of the whole phone from, unless the user chose their own ([systemColours]). */
     val system: List<String> = emptyList(),
     val icons: IconLook = IconLook.Colour,
     /** What glass icons are drawn with. */
