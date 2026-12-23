@@ -32,8 +32,33 @@ object Motion {
     const val LIST_THERE = 0.4f
     const val HOME_GONE = 0.6f
 
+    /** The same for the field that comes down from above. */
+    const val FIELD_THERE = 0.1f
+
     /** How much smaller the Home is by then, as something farther away. */
     const val HOME_BACK = 0.06f
+
+    /** How long a page of ours takes to come over the Home, and the Home to go back behind it. */
+    const val OVER = 220
+
+    /** A page of the Home turns when a finger has taken it a third of the way, or throws it. */
+    const val PAGE_TURNS = 0.33f
+    val Page: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 550f, visibilityThreshold = 0.5f)
+
+    /** A page on its way out is a little smaller and paler, the more the farther it is. */
+    const val PAGE_BACK = 0.04f
+    const val PAGE_PALE = 0.4f
+
+    /** What is pushed gives way at once, and comes back with a small bounce. */
+    val Give: SpringSpec<Float> = spring(dampingRatio = 0.8f, stiffness = 1200f, visibilityThreshold = 0.001f)
+    val Bounce: SpringSpec<Float> = spring(dampingRatio = 0.55f, stiffness = 700f, visibilityThreshold = 0.001f)
+
+    /** The same, when the finger was only passing, to scroll or to turn the page: no bounce to look at. */
+    val Leave: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 900f, visibilityThreshold = 0.001f)
+
+    /** How small an icon gets under a finger, and a widget, which has more to move. */
+    const val ICON_GIVES = 0.9f
+    const val WIDGET_GIVES = 0.97f
 }
 
 /**
