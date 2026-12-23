@@ -47,6 +47,7 @@ class Apps(private val context: Context, scope: CoroutineScope) {
 
     /** In alphabetical order; null until they are read the first time. */
     val all: StateFlow<List<AppEntry>?> get() = list
+    val opened = Opened(context, scope)
 
     init {
         launcher.registerCallback(object : LauncherApps.Callback() {
@@ -99,6 +100,7 @@ class Apps(private val context: Context, scope: CoroutineScope) {
         val options = if (icon == null || view == null) null else runCatching { reveal(icon, view) }
             .onFailure { Log.w("myGlass", "${app.key} opens without its animation", it) }.getOrNull()
         runCatching { launcher.startMainActivity(app.component, app.user, icon, options) }
+            .onSuccess { opened.count(app) }
             .onFailure { Log.w("myGlass", "${app.key} can't be opened", it) }
     }
 
