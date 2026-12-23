@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,10 +37,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -51,20 +55,28 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.guest.Behind
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Guests
+import io.github.sirionero.myglass.guest.backing
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.Phone
+import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.theme.luminance
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
@@ -75,6 +87,10 @@ import io.github.sirionero.myglass.ui.Stepper
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import java.util.Objects
+import kotlin.math.ceil
+
+/** The room that a widget of another app leaves around it on the pane behind it, when it has one. */
+private val PANE_EDGE = 8.dp
 
 /**
  * A tile with the widget of another app in it. What it shows is drawn by Android, in a view of its own; around it
@@ -102,6 +118,8 @@ fun GuestTile(
     val putBack = stringResource(R.string.guest_put_back)
     val takeAway = stringResource(R.string.remove_home)
     var bounds by remember { mutableStateOf(Rect.Zero) }
+    // On its page, and so on the screen while its page is the one in sight: the wallpaper doesn't move with the pages.
+    var place by remember { mutableStateOf(Rect.Zero) }
     val all = touch { bounds }
     val now by rememberUpdatedState(
         object : TileTouch by all {
@@ -129,6 +147,7 @@ fun GuestTile(
     }
     Box(
         modifier
+            .onPlaced { place = Rect(it.positionInParent(), it.size.toSize()) }
             .onGloballyPositioned { bounds = it.boundsInWindow() }
             .graphicsLayer {
                 alpha = if (hidden) 0f else 1f
@@ -161,7 +180,9 @@ fun GuestTile(
         ) {
             val inside = Modifier.size(size).padding(WIDGET_ROOM)
             if (there) {
-                GuestBox(guest.id, guests, state, inside)
+                val pane = paneBehind(guest, guests, place)
+                if (pane != null) Box(inside.glass(pane))
+                GuestBox(guest.id, guests, state, inside, if (pane != null) PANE_EDGE else 0.dp)
             } else {
                 Column(inside.glass(Pane.Card).padding(8.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                     Say(label, Type.Label, theme.ink, lines = 2, align = TextAlign.Center)
@@ -189,11 +210,49 @@ tailrec fun Context.activity(): Activity? = when (this) {
     else -> null
 }
 
-/** The view that Android fills, cut to the corners of a tile. */
+/**
+ * The pane of glass behind a widget of another app, or null for none: what the user chose for it or, left to the Home,
+ * one where the widget would be lost on the wallpaper under it. Worked out when the theme, the wallpaper, the place or
+ * what the widget looks like change, and never while something is drawn.
+ */
 @Composable
-private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifier) {
+private fun paneBehind(guest: Guest, guests: Guests, place: Rect): Pane? {
+    val theme = LocalTheme.current
+    val glass = theme.look.glass
+    val backdrop = LocalBackdrop.current ?: return null
+    val ground = remember(backdrop, place) { backdrop.lightUnder(place) }
+    val tone = guests.tones[guest.id]
+    val lost = tone?.lostOver(ground, has = guests.behind[guest.id]?.pane != null) == true
+    val pane = if (guest.panel.shows(lost)) {
+        val made = backing(tone, ground, luminance(hexToArgb(glass.tint) ?: 0), luminance(theme.ink.toArgb()), glass.cover)
+        Pane.Card.copy(tint = if (made.inked) theme.ink else null, cover = made.cover)
+    } else {
+        null
+    }
+    SideEffect { guests.behind[guest.id] = Behind(lost, pane) }
+    return pane
+}
+
+/** How light the wallpaper is, from 0 for black to 1 for white, under a [place] on the screen, or all of it for none. */
+private fun Backdrop.lightUnder(place: Rect): Float {
+    if (place.isEmpty) return light
+    // Its blurred copy is the wallpaper in small: there are few points to read.
+    val across = soft.width / width.toFloat()
+    val down = soft.height / height.toFloat()
+    val left = (place.left * across).toInt().coerceIn(0, soft.width - 1)
+    val top = (place.top * down).toInt().coerceIn(0, soft.height - 1)
+    val w = ceil(place.width * across).toInt().coerceIn(1, soft.width - left)
+    val h = ceil(place.height * down).toInt().coerceIn(1, soft.height - top)
+    val points = IntArray(w * h)
+    soft.getPixels(points, 0, w, left, top, w, h)
+    return (points.sumOf { luminance(it).toDouble() } / points.size).toFloat()
+}
+
+/** The view that Android fills, [edge] in from that of its tile and cut to the corners of one. */
+@Composable
+private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifier, edge: Dp) {
     val corner = LocalTheme.current.look.glass.corner
-    val shape = remember(corner) { Squircle(Pane.Card.radius, corner) }
+    val shape = remember(corner, edge) { Squircle(Pane.Card.radius - edge, corner) }
     val density = LocalDensity.current.density
     val configuration = LocalConfiguration.current
     // What a widget draws depends on these: when one changes, Android is asked for the widget again.
@@ -207,6 +266,7 @@ private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifi
     AndroidView(
         factory = { FrameLayout(it) },
         modifier = modifier
+            .padding(edge)
             .clip(shape)
             .onSizeChanged { guests.sized(id, it.width / density, it.height / density) },
         update = { box -> if (back >= 0) guests.show(id, box, stamp) { state.guestScroll = it } },
@@ -220,10 +280,13 @@ fun GuestLook(guest: Guest, modifier: Modifier) {
     val guests = LocalContext.current.myGlass.guests
     val corner = LocalTheme.current.look.glass.corner
     val picture = remember(guest.id) { guests.picture(guest.id) }
+    val pane = remember(guest.id) { guests.behind[guest.id]?.pane }
     if (picture == null) {
         Box(modifier.glass(Pane.Card))
     } else {
-        Box(modifier.clip(remember(corner) { Squircle(Pane.Card.radius, corner) }).drawBehind { drawIntoCanvas { it.nativeCanvas.drawPicture(picture) } })
+        val edge = if (pane != null) PANE_EDGE else 0.dp
+        val behind = if (pane != null) Modifier.glass(pane).padding(edge) else Modifier
+        Box(modifier.then(behind).clip(remember(corner) { Squircle(Pane.Card.radius - edge, corner) }).drawBehind { drawIntoCanvas { it.nativeCanvas.drawPicture(picture) } })
     }
 }
 
