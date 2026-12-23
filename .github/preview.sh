@@ -30,6 +30,17 @@ shot() {
 }
 show() { adb shell am start -W -n $main "$@" > /dev/null; }
 swipe() { adb shell input swipe "$@"; }
+# A finger that comes down at the first of the points after the name, and stands still at each of the others, with a
+# picture of what it has in its hand there: name-1, name-2... Then it leaves, from where it is.
+pull() {
+  local name=$1 at=${2/,/ } part=0 point; shift 2
+  adb shell input motionevent DOWN $at
+  for point in "$@"; do
+    at=${point/,/ } part=$((part + 1))
+    adb shell input motionevent MOVE $at; shot $name-$part 1
+  done
+  adb shell input motionevent UP $at
+}
 
 adb root; sleep 3; adb wait-for-device
 adb shell settings put global window_animation_scale 0
@@ -94,12 +105,23 @@ adb shell input keyevent KEYCODE_HOME; shot home-back 2
 swipe 540 1900 540 300 2500; shot library-long 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 3
 swipe 540 1500 540 900 400; shot library-short 2.5
+ui tap "Cerca un’app" "Search apps"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
+adb shell input keyevent KEYCODE_HOME; shot home-back 2
+# What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
+# scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The search
+# comes down in 525.
+pull library-pull 540,1500 540,1269 540,1059 540,849; shot library-pulled 2.5
+pull library-away 540,900 540,1130 540,1550; shot library-gone 2.5
+pull search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
+# While the Home is changed there is a page more, and beside its buttons a place where a finger turns the page.
+show --es theme dark --es screen edit; sleep 2
+pull page-turn 1050,2026 760,2026 490,2026; shot page-turned 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
   exit 0
 fi
-adb shell input text "se"; shot library-typed 1.5
-adb shell input keyevent KEYCODE_HOME; shot home-back 2
 swipe 540 900 540 1700 1500; shot search-open 2; adb shell input text "ca"; shot search 2
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 ui hold Impostazioni Settings; shot menu 1.5
