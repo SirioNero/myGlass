@@ -15,17 +15,22 @@ What is in Italian is there only when it is not the same. The same index always 
 """
 import datetime
 import hashlib
+import http.client
 import json
 import pathlib
 import re
 import sys
+import time
 import unicodedata
 import urllib.request
 
 REPO = "https://f-droid.org/repo"
+# Mirrors that F-Droid's own app has: the index is too much for f-droid.org on some days. Whoever sends it, it has to be
+# the one that entry.json declares, and that comes from f-droid.org.
+MIRRORS = ["https://ftp.fau.de/fdroid/repo", "https://plug-mirror.rcac.purdue.edu/fdroid/repo", "https://mirror.fcix.net/fdroid/repo"]
 OUT = pathlib.Path(__file__).parent / "../../app/src/main/assets/fdroid.tsv"
-# The index is some 50 MB: more than this is something else.
-MOST = 400 << 20
+# The seconds that one of them has.
+PATIENCE = 120
 # The first Android of myGlass (minSdk in app/build.gradle.kts), and the oldest one an app can be made for and still be
 # installed by the Android of today (MIN_INSTALLABLE_TARGET_SDK in its PackageManagerService).
 FIRST, TARGET = 33, 24
@@ -34,27 +39,37 @@ PHONES = {"arm64-v8a"}
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 
 
-def download(name, most):
-    ask = urllib.request.Request(f"{REPO}/{name}", headers={"User-Agent": "fdroid-list"})
-    with urllib.request.urlopen(ask, timeout=120) as answer:
-        data = answer.read(most + 1)
-    if len(data) > most:
-        sys.exit(f"{name} is more than {most} bytes")
-    return data
+def download(repo, name, most):
+    """All of a file, that must be no more than [most] bytes and arrive in time."""
+    until = time.monotonic() + PATIENCE
+    ask = urllib.request.Request(f"{repo}/{name}", headers={"User-Agent": "fdroid-list"})
+    data = bytearray()
+    with urllib.request.urlopen(ask, timeout=20) as answer:
+        while part := answer.read(1 << 16):
+            data += part
+            if len(data) > most or time.monotonic() > until:
+                raise OSError(f"{len(data)} bytes in {PATIENCE + time.monotonic() - until:.0f} seconds, given up")
+    return bytes(data)
 
 
 def index():
-    """The index that entry.json declares, and that is the one it declares."""
-    declared = json.loads(download("entry.json", 1 << 20))["index"]
+    """The index that entry.json declares, from the first that has that very one."""
+    declared = json.loads(download(REPO, "entry.json", 1 << 20))["index"]
     name = declared["name"].lstrip("/")
     if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
         sys.exit(f"entry.json names a strange index: {name!r}")
-    data = download(name, MOST)
-    found = hashlib.sha256(data).hexdigest()
-    if len(data) != declared["size"] or found != declared["sha256"]:
-        sys.exit(f"{name}: {len(data)} bytes, sha256 {found}, but entry.json says {declared['size']} and {declared['sha256']}")
-    print(f"{name}: {len(data)} bytes, sha256 {found}, as entry.json says")
-    return json.loads(data)
+    print(f"entry.json: {name} is {declared['size']} bytes, sha256 {declared['sha256']}", flush=True)
+    for repo in [REPO, *MIRRORS]:
+        try:
+            data = download(repo, name, declared["size"])
+        except (OSError, http.client.HTTPException) as error:
+            print(f"{repo}: {error}", flush=True)
+            continue
+        if hashlib.sha256(data).hexdigest() == declared["sha256"]:
+            print(f"{repo}: {name} is the one that entry.json says", flush=True)
+            return json.loads(data)
+        print(f"{repo}: another {name}, {len(data)} bytes", flush=True)
+    sys.exit("Nobody has the index")
 
 
 def clean(text, most):
