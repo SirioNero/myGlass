@@ -47,6 +47,7 @@ pubblico: mettere la chiave di firma nei secret.
   - **Build** a ogni push (non su `design/**`).
   - **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto sul ramo
     `ci/preview` insieme all'APK (`git fetch origin ci/preview`). Lo script è `.github/preview.sh`.
+    Con `variant: release` prova invece l'APK della release (R8, chiave usa e getta) con `.github/preview-release.py`: esiti in `checks.txt`.
   - L'emulatore disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o più, e una foto
     si scatta quando due di fila sono uguali. `only: library` prova solo l'elenco delle app, in metà tempo.
   - Non ancora provato su un telefono vero (fluidità, luce che segue il telefono, torcia).

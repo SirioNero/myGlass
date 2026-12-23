@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""The first minutes of a person with the release APK, in the emulator: R8 is on, and there are no shortcuts to a
+screen as in the debug build, so everything is reached by touching what is written on it.
+
+The Preview workflow runs this with variant: release. After each step: a picture, and whether myGlass is still
+the same process with nothing in the crash log. What a step did is read in settings.json, in uiautomator's dump
+and in the colours of the screen. The verdicts are in previews/checks.txt:
+  ok        it did what it should
+  FAIL      it did not, or it crashed: the run ends red
+  not seen  the emulator could not be brought there, which says nothing about the app
+"""
+import json
+import re
+import struct
+import subprocess
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import ui
+from ui import adb
+
+APP = "io.github.sirionero.myglass"
+APK = "app/build/outputs/apk/release/app-release.apk"
+SETTINGS = f"/data/user/0/{APP}/files/settings.json"
+OUT = Path("previews")
+# Minutes of Actions are counted: after this many seconds no other step starts.
+LIMIT = 7 * 60
+
+DIAL = "Orologio con lancette"
+FILE = "prova.json"
+# A theme somebody sent, with another wallpaper than the one it takes the place of.
+THEME = {
+    "id": "prova", "name": {"en": "Prova"}, "dark": False, "wallpaper": "light.webp", "ink": "#101820",
+    "accent": "#C2185B", "palette": ["#C2185B", "#00796B", "#F57C00"], "system": ["#C2185B"],
+}
+
+seen = None  # What uiautomator found on the screen, until something is touched.
+pid = ""  # The process of myGlass; it changes only when a step means it to.
+
+
+class Wrong(Exception):
+    """The app did something else."""
+
+
+class Unseen(Exception):
+    """The emulator could not be brought there."""
+
+
+class Gone(Exception):
+    """The emulator does not answer any more."""
+
+
+# The screen.
+
+def screen():
+    """With no idle moment uiautomator finds nothing, and is asked again."""
+    global seen
+    for _ in range(3):
+        seen = seen or list(ui.nodes())
+    return seen
+
+
+def find(text):
+    return next((box for names, box in screen() if len(box) == 4 and any(text.lower() == n.lower() for n in names)), None)
+
+
+def words():
+    return ", ".join(sorted(n[:30] for names, _ in screen() for n in names)[:25]) or "nothing"
+
+
+def until(done, within=10):
+    end = time.monotonic() + within
+    while not done():
+        if time.monotonic() > end:
+            return False
+        time.sleep(0.4)
+    return True
+
+
+def on_screen(done, within=15):
+    """Like until, for what is on the screen: looks again each time. A look takes some three seconds."""
+    def look_again():
+        global seen
+        if done():
+            return True
+        seen = None
+        return False
+    return until(look_again, within)
+
+
+def wait(*texts, within=15):
+    return on_screen(lambda: all(map(find, texts)), within)
+
+
+def touch(*args):
+    global seen
+    seen = None
+    adb("shell", "input", *map(str, args))
+
+
+def centre(box):
+    return (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+
+
+def tap(text, near=None, ms=60):
+    """Touches the text; with [near], the one of these texts at the height of that other text."""
+    box = find(text)
+    if not box:
+        raise Unseen(f"{text} is not on the screen, but: {words()}")
+    if near:
+        height = centre(find(near))[1]
+        box = min((box for names, box in screen() if text in names), key=lambda box: abs(centre(box)[1] - height))
+    touch("swipe", *centre(box) * 2, ms)
+
+
+def go(do, *texts, fault=Unseen, within=15):
+    """Does something that brings these texts on the screen; twice if needed, because a slow emulator loses touches."""
+    for _ in range(2):
+        do()
+        if wait(*texts, within=within):
+            return
+    raise fault(f"{' and '.join(texts)} did not come on the screen, but: {words()}")
+
+
+def bring(text, ms=1500):
+    """Scrolls down until the text is on the screen, away from the bar at the bottom. Fewer [ms] go further."""
+    still = 0
+    for _ in range(12):
+        before = screen()
+        if find(text) and centre(find(text))[1] < 2200:
+            return
+        touch("swipe", 540, 1900, 540, 700, ms)
+        time.sleep(1)
+        # Not at once: the first one that moves nothing may have been lost.
+        still = still + 1 if screen() == before else 0
+        if still == 2:
+            break
+    if not find(text):
+        raise Unseen(f"{text} is not on this page. At its end: {words()}")
+
+
+def colours():
+    """Some points of the screen between the two bars. Two pictures of the same theme are less than 10 apart, two
+    themes more than 40, and one theme with other things on the Home up to 25."""
+    raw = adb("exec-out", "screencap", binary=True)
+    if len(raw) < 1000:
+        raise Unseen("the emulator gives no picture")
+    wide, high = struct.unpack("<II", raw[:8])
+    start = len(raw) - wide * high * 4
+    points = [start + (y * wide + x) * 4 for y in range(160, high - 160, 40) for x in range(20, wide, 40)]
+    return [raw[at + i] for at in points for i in range(3)]
+
+
+def apart(some, others):
+    return sum(abs(a - b) for a, b in zip(some, others)) / len(some)
+
+
+def picture(name):
+    """Taken when two in a row are the same: without a graphics card the emulator draws about a frame a second."""
+    last = None
+    for _ in range(12):
+        now = adb("exec-out", "screencap", "-p", binary=True)
+        if now == last:
+            break
+        last = now
+        time.sleep(0.8)
+    (OUT / f"{name}.png").write_bytes(last or b"")
+
+
+# The app.
+
+def running():
+    return adb("shell", "pidof", APP).strip()
+
+
+def settings():
+    """What myGlass saved. A value that is still the first one is not in the file."""
+    for _ in range(5):
+        try:
+            return json.loads(adb("shell", "cat", SETTINGS))
+        except ValueError:
+            time.sleep(0.4)
+    raise Wrong("settings.json is not there, or can't be read")
+
+
+def theme_of(saved):
+    return saved.get("theme", "dark")
+
+
+def widgets(saved):
+    return [tile["widget"] for tile in saved.get("home", {}).get("tiles", []) if tile.get("widget")]
+
+
+def saves(do, done, what):
+    """Does something that myGlass must save, twice if needed."""
+    for again in (False, True):
+        try:
+            do()
+        except Unseen:
+            if not again:
+                raise
+            break
+        if until(lambda: done(settings())):
+            return
+    raise Wrong(f"{what} is not in settings.json")
+
+
+def install():
+    """Over the one that is there, if there is one."""
+    done = subprocess.run(["adb", "install", "-r", APK], capture_output=True, text=True, timeout=120)
+    if "Success" not in done.stdout:
+        raise Wrong(f"Android refused the APK: {(done.stdout + done.stderr).strip()[-300:]}")
+
+
+def restart(end=lambda: adb("shell", "am", "force-stop", APP)):
+    """Ends myGlass, and waits for it to come back: it is the Home."""
+    global pid, seen
+    old = running()
+    end()
+    touch("keyevent", "KEYCODE_HOME")
+    back = until(lambda: running() not in ("", old), 30)
+    pid, seen = running(), None
+    if not back:
+        raise Wrong("it did not start again")
+
+
+def home(fault=Unseen):
+    go(lambda: touch("keyevent", "KEYCODE_HOME"), "Cerca", fault=fault, within=20)
+
+
+def edit():
+    """The Home while it is changed, with its three buttons: held where there is nothing, beside the search."""
+    if find("Fine") and find("Widget"):
+        return
+    if not find("Cerca"):
+        home()
+    y = centre(find("Cerca"))[1]
+    go(lambda: touch("swipe", 150, y, 150, y, 1200), "Fine", "Widget", "Aspetto")
+
+
+def look():
+    if find("Aspetto") and find("Chiudi"):
+        return
+    edit()
+    go(lambda: tap("Aspetto"), "Aspetto", "Chiudi")
+
+
+def second_page(fault=Unseen):
+    if find("Cerca") and find(DIAL):
+        return
+    if not find("Cerca"):
+        home()
+    y = centre(find("Cerca"))[1]
+    go(lambda: touch("swipe", 960, y, 120, y, 1500), DIAL, fault=fault)
+
+
+# The steps.
+
+def first_run():
+    global pid
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/{APP}.MainActivity")
+    opened = wait("Aspetto", "Chiaro", "Scuro", "Monokai", within=60)
+    pid = running()
+    if not opened:
+        raise Wrong(f"Aspetto did not open with the three themes. On the screen: {words()}")
+    picture("first-run-look")
+    go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
+    missing = [name for name in ("Orologio grande", "Batteria", "Oggi") if not find(name)]
+    if missing or not settings().get("home", {}).get("dock"):
+        raise Wrong(f"the first Home has no {', '.join(missing) or 'dock'}")
+
+
+def theme(name, id):
+    def run():
+        if not find("Cerca"):
+            home()
+        before = colours()
+        look()
+        saves(lambda: tap(name), lambda saved: theme_of(saved) == id, f"the theme {id}")
+        home()
+        if not until(lambda: apart(colours(), before) > 30, 20):
+            raise Wrong("the theme is saved, but the Home has the colours of the one before")
+    return run
+
+
+def ready_widget():
+    edit()
+    go(lambda: tap("Widget"), "Nuovo widget")
+    bring(DIAL)
+    picture("widget-gallery")
+    saves(lambda: tap(DIAL), lambda saved: any(one.get("name", {}).get("it") == DIAL for one in widgets(saved)), "the widget")
+    if not wait(DIAL, "Fine"):
+        raise Wrong("the widget is saved, but it is not on the Home")
+
+
+def made_widget():
+    edit()
+    go(lambda: tap("Widget"), "Nuovo widget")
+    go(lambda: tap("Nuovo widget"), "Salva", "Anello")
+    go(lambda: tap("Anello"), "Salva", "Batteria")
+    picture("widget-editor")
+    ours = lambda one: not one.get("name") and {part["kind"] for part in one["parts"]} == {"text", "ring"}
+    saves(lambda: tap("Salva"), lambda saved: any(map(ours, widgets(saved))), "the widget made in the editor")
+    go(lambda: tap("Fine"), "Cerca", DIAL)
+
+
+def comes_back(end):
+    """The same theme and the same widgets after [end]: in the file, and on the screen."""
+    def run():
+        second_page()
+        saved, before = settings(), colours()
+        restart(end)
+        home(fault=Wrong)
+        if not wait("Orologio grande", "Batteria", "Oggi", within=10):
+            raise Wrong(f"the first page lost its widgets. On the screen: {words()}")
+        second_page(fault=Wrong)
+        now = settings()
+        if (theme_of(now), now.get("home")) != (theme_of(saved), saved.get("home")):
+            raise Wrong("settings.json has another theme or another Home")
+        if not until(lambda: apart(colours(), before) < 15, 20):
+            raise Wrong(f"the second page does not look as it did: {apart(colours(), before):.0f} apart")
+    return run
+
+
+def import_theme():
+    adb("shell", f"mkdir -p /sdcard/Download; cat > /sdcard/Download/{FILE}", input=json.dumps(THEME))
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d",
+        f"file:///storage/emulated/0/Download/{FILE}")
+    look()
+    bring("Apri un file", ms=500)
+    tap("Apri un file")
+    if not wait(FILE, within=20):
+        if find("Apri un file"):
+            tap("Apri un file")
+        # Android's picker opens on the recent files: if it is not among them, it is in its folder.
+        wait("Show roots")
+        go(lambda: tap("Show roots"), "Downloads")
+        go(lambda: tap("Downloads"), FILE)
+    picture("theme-picker")
+    has = lambda saved: theme_of(saved) == THEME["id"] and any(one["id"] == THEME["id"] for one in saved.get("imported", []))
+    saves(lambda: tap(FILE), has, "the imported theme")
+
+
+def delete_theme():
+    """The theme on the screen goes away under it: this used to crash."""
+    note = ""
+    if theme_of(settings()) != THEME["id"]:
+        saved = settings() | {"imported": [THEME], "theme": THEME["id"]}
+        adb("shell", f"cat > {SETTINGS}", input=json.dumps(saved))
+        restart()
+        note = "with the theme written in settings.json by hand"
+    look()
+    bring("Elimina", ms=500)
+    saves(lambda: tap("Elimina"), lambda saved: theme_of(saved) == "dark" and not saved.get("imported"), "a Home without the theme")
+    return note
+
+
+def licenses():
+    look()
+    try:
+        bring("Licenze", ms=500)
+    except Unseen:
+        raise Unseen("this build has no Licenze at the end of Aspetto") from None
+    go(lambda: tap("Apri", near="Licenze") if find("Apri") else tap("Licenze"), "Licenze", "AGPL-3.0", "OFL-1.1", "Apache-2.0")
+    for label, line in (("OFL-1.1", "This Font Software"), ("Apache-2.0", "January 2004"), ("AGPL-3.0", "19 November 2007")):
+        for _ in range(2):
+            tap(label)
+            if on_screen(lambda: any(line in name for names, _ in screen() for name in names), 10):
+                break
+        else:
+            raise Wrong(f"the text of {label} does not come. On the screen: {words()}")
+
+
+def thin_part():
+    """A part as thin as it can be, taken to the edge of its widget and pulled there: this used to crash."""
+    second_page()
+    go(lambda: tap(DIAL, ms=900), "Modifica widget")
+    go(lambda: tap("Modifica widget"), "Salva", "Aggiungi")
+    left, top, right, bottom = find("widget")
+    # The widget is drawn 24 dp inside the box that takes the touches; its parts are in fractions of it.
+    dpi = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
+    room = 24 * dpi / 160
+    at = lambda x, y: (round(left + room + x * (right - left - 2 * room)), round(top + room + y * (bottom - top - 2 * room)))
+
+    def drag(start, end):
+        touch("swipe", *start, *end, 1500)
+        # The next one starts from where this one left the part, which needs a frame.
+        time.sleep(1.5)
+
+    # The dial goes from 0.08 to 0.92 both ways. The first touch chooses it; its corner is what stretches it.
+    go(lambda: touch("swipe", *at(0.5, 0.5) * 2, 60), "Lancetta dei secondi")
+    drag(at(0.92, 0.92), at(0.02, 0.92))
+    drag(at(0.09, 0.25), at(1.08, 0.25))
+    drag(at(1, 0.92), at(1, 0.6))
+    picture("widget-thin")
+    go(lambda: tap("Salva"), "Cerca", fault=Wrong)
+    dial = lambda: next(one for one in widgets(settings()) if one.get("name", {}).get("it") == DIAL)["parts"][0]
+    until(lambda: dial().get("w", 0.8) != 0.84, 5)
+    part = {side: round(dial().get(side, first), 3) for side, first in (("x", 0.1), ("y", 0.1), ("w", 0.8), ("h", 0.3))}
+    if part["x"] < 0.97 or part["w"] > 0.03 or part["h"] > 0.75:
+        raise Unseen(f"the gestures did not take the part to the edge: it is at {part}")
+    return f"the part ended at {part}"
+
+
+STEPS = [
+    ("first-run", "a clean install opens Aspetto with the three themes, then the Home with its widgets", first_run),
+    ("theme-light", "Chiaro, saved and on the Home", theme("Chiaro", "light")),
+    ("theme-dark", "Scuro, saved and on the Home", theme("Scuro", "dark")),
+    # The last one is not the theme of a new install, so that losing the settings shows after a restart.
+    ("theme-monokai", "Monokai, saved and on the Home", theme("Monokai", "monokai")),
+    ("widget-ready", "a ready-made widget from the gallery to the Home", ready_widget),
+    ("widget-made", "a widget made in the editor, saved on the Home", made_widget),
+    ("restart", "theme and widgets are there after a force-stop", comes_back(lambda: adb("shell", "am", "force-stop", APP))),
+    ("update", "theme and widgets are there after installing the APK over itself", comes_back(install)),
+    ("theme-import", "a theme opened from a file, and put on", import_theme),
+    ("theme-delete", "the imported theme deleted while it is on", delete_theme),
+    ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
+    ("widget-edge", "a thin part at the edge of a widget, stretched there in the editor", thin_part),
+]
+
+
+def prepare():
+    adb("root")
+    time.sleep(3)
+    adb("wait-for-device")
+    for line in (
+        "settings put global window_animation_scale 0",
+        "locksettings set-disabled true",
+        "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural",
+    ):
+        adb("shell", line)
+    install()
+    for line in (
+        f"cmd locale set-app-locales {APP} --user 0 --locales it-IT",
+        f"cmd role add-role-holder android.app.role.HOME {APP} 0",
+        "input keyevent KEYCODE_WAKEUP",
+        "wm dismiss-keyguard",
+        "logcat -b all -c",
+    ):
+        adb("shell", line)
+    package = adb("shell", "dumpsys", "package", APP)
+    if "DEBUGGABLE" in package:
+        raise Wrong("it is debuggable: this is not the release")
+    return ", ".join(re.findall(r"version(?:Name|Code)=\S+", package)[:2])
+
+
+def health():
+    """None, or how myGlass ended since the last time: then it is started again, for a fair start of the next step."""
+    said = adb("shell", f"echo pid $(pidof {APP}); logcat -d -b crash")
+    first, _, log = said.partition("\n")
+    if not first.startswith("pid"):
+        raise Gone
+    now, lines, why = first[3:].strip(), log.splitlines(), None
+    for at, line in enumerate(lines):
+        if f"Process: {APP}," in line or f">>> {APP} <<<" in line:
+            why = "crash: " + " | ".join(re.sub(r"^.*?(AndroidRuntime|DEBUG) *: +", "", one).strip() for one in lines[at + 1:at + 4])
+            break
+    if not why and pid and now != pid:
+        why = f"the process went from {pid} to {now or 'none'}, with nothing in the crash log: see log.txt"
+    if why:
+        with (OUT / "crash.txt").open("a") as file:
+            file.write(log)
+        adb("shell", "logcat", "-b", "crash", "-c")
+        try:
+            restart()
+        except Wrong as wrong:
+            why += f"; then {wrong}"
+    return why
+
+
+def keep_logs():
+    (OUT / "crash.txt").touch()
+    wanted = re.compile(rf"{re.escape(APP)}|AndroidRuntime| myGlass *:|RuntimeShader")
+    log = [line for line in adb("logcat", "-d", "-b", "main,system,events,crash").splitlines() if wanted.search(line) and "AppsFilter" not in line]
+    (OUT / "log.txt").write_text("\n".join(log[-1500:]) + "\n")
+    (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    begun = time.monotonic()
+    verdicts = []
+
+    def tell(verdict, name, what, why=""):
+        verdicts.append(verdict)
+        line = f"{verdict:<10}{name}: {what}" + (f". {why}" if why else "")
+        print(f"[{time.monotonic() - begun:4.0f} s] {line}", flush=True)
+        with (OUT / "checks.txt").open("a") as file:
+            file.write(line + "\n")
+        if verdict != "ok":
+            # Read without downloading the log.
+            print(f"::{'error' if verdict == 'FAIL' else 'warning'} title={name}::{line}".replace("%", "%25"), flush=True)
+
+    over = ""
+    for name, what, run in [("install", "the release installs", prepare)] + STEPS:
+        if not over and time.monotonic() - begun > LIMIT:
+            over = f"There was no time left: {LIMIT // 60} minutes"
+        if over:
+            tell("not seen", name, what, over)
+            continue
+        verdict, why = "ok", ""
+        try:
+            try:
+                why = run() or ""
+            except Unseen as error:
+                verdict, why = "not seen", str(error)
+            except Wrong as error:
+                verdict, why = "FAIL", str(error)
+            except (Gone, subprocess.TimeoutExpired):
+                raise
+            except Exception as error:
+                traceback.print_exc()
+                verdict, why = "FAIL", f"This script broke: {type(error).__name__}: {error}"
+            if name != "install":
+                picture(name)
+            ended = health()
+            if ended:
+                verdict, why = "FAIL", ended
+        except (Gone, subprocess.TimeoutExpired):
+            verdict, why = "FAIL", "The emulator does not answer any more"
+            over = why
+        if name == "install" and verdict != "ok":
+            over = over or "There is no app to try"
+        tell(verdict, name, what, why)
+    try:
+        keep_logs()
+    except subprocess.TimeoutExpired:
+        pass
+    print(f"{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen", flush=True)
+    sys.exit(1 if "FAIL" in verdicts else 0)
+
+
+if __name__ == "__main__":
+    main()
