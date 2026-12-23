@@ -37,8 +37,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 
 ## Prossimi passi
 
-Widget delle altre app (`AppWidgetHost`), cartelle, numeretti delle notifiche, altri temi. Prima di renderlo
-pubblico: mettere la chiave di firma nei secret.
+Widget delle altre app (`AppWidgetHost`), cartelle, numeretti delle notifiche, altri temi.
+
+Difetti noti:
+- Ripristinando un backup su un telefono nuovo, le icone delle app non ancora reinstallate spariscono dalla Home
+  dopo 2 secondi (`MainActivity.kt`).
+- Con due icone dello stesso pacchetto, un cambio di icona può far seguire quella sbagliata (`apps/Follow.kt`).
 
 ## Build
 
@@ -51,19 +55,28 @@ pubblico: mettere la chiave di firma nei secret.
   - L'emulatore disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o più, e una foto
     si scatta quando due di fila sono uguali. `only: library` prova solo l'elenco delle app, in metà tempo.
   - Non ancora provato su un telefono vero (fluidità, luce che segue il telefono, torcia).
-- Repository privato: i minuti di Actions sono contati, una Preview ne usa una decina.
+- Finché il repository è privato i minuti di Actions sono contati, e ogni job ne costa almeno uno: una Preview ne usa
+  una decina, una Release poco meno.
 - Il debug (`.dev`) si apre su una schermata precisa con
   `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
 - Versione: solo `versionName` in `app/build.gradle.kts`, X.Y.Z con Y e Z fino a 99; `versionCode` si ricava da lei
   (1.2.3 = 10203).
-- **Release** sui tag `v*` (tag = "v" + `versionName`): compila la release senza firma, la firma, la controlla e
-  pubblica solo `myGlass.apk`, quello che prende Obtainium. Se la Release del tag c'è già (fatta dalla pagina di
-  GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova dei secret. I
-  controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release prima); ogni
-  errore dice cosa fare.
-- Firma: la chiave sta solo nei secret `KEYSTORE_BASE64`, `KEYSTORE_STORE_PASSWORD`, `KEYSTORE_KEY_ALIAS`,
-  `KEYSTORE_KEY_PASSWORD`; la usa `apksigner` dopo la build, Gradle non la vede. `keystore.properties` serve solo a chi
-  compila a casa. Cambiare chiave vuol dire che chi ha già l'app non può più aggiornarla.
+- **Release** sui tag `v*` (tag = "v" + `versionName`): controlla versione e chiave, compila la release senza firma,
+  la firma, la controlla e pubblica solo `myGlass.apk`, quello che prende Obtainium. Se la Release del tag c'è già
+  (fatta dalla pagina di GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova
+  dei secret. I controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release
+  prima); ogni errore dice cosa fare.
+- I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
+  Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
+  passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa
+  si ferma.
+- **`[skip ci]` mai sul commit che si tagga**, in nessun punto del messaggio (vale anche per `[ci skip]`, `[no ci]`,
+  `[skip actions]`, `[actions skip]`): GitHub non fa partire la Release e non lo dice. Si rimedia mettendo il tag su
+  un commit senza quella scritta.
+- Firma: la chiave, la stessa di myCar, arriva dai secret `KEYSTORE_BASE64`, `KEYSTORE_STORE_PASSWORD`,
+  `KEYSTORE_KEY_ALIAS`, `KEYSTORE_KEY_PASSWORD`; la usa `apksigner` dopo la build, Gradle non la vede.
+  `keystore.properties` serve solo a chi compila a casa. Cambiare chiave vuol dire che chi ha già l'app non può più
+  aggiornarla.
 - Le build `.dev` hanno la chiave di debug tenuta nella cache di Actions (`~/.android/debug.keystore`). AGP la creava in
   `~/.config/.android`, perché sui runner c'è `XDG_CONFIG_HOME`: ora l'azione `apk` fissa `ANDROID_USER_HOME`. La cache è
   di un ramo o di `main`, e scade dopo 7 giorni senza corse: allora la build nuova non si installa sopra la vecchia. A
