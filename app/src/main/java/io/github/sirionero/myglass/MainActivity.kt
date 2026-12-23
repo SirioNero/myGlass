@@ -62,6 +62,9 @@ import java.util.UUID
 class MainActivity : ComponentActivity() {
     private val home = HomeState()
 
+    /** Something else took the screen since the last time this was on it. */
+    private var away = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -74,16 +77,20 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         home.home()
+        // On the themes of the first time, it closes them; coming back from an app, or from the other Home, it doesn't.
+        if (!away && intent.hasCategory(Intent.CATEGORY_HOME)) myGlass.store.welcomed()
         preview(intent)
     }
 
     override fun onResume() {
         super.onResume()
+        away = false
         myGlass.apps.refresh()
     }
 
     override fun onStop() {
         super.onStop()
+        away = true
         Thread { myGlass.store.flush() }.start()
     }
 
@@ -97,7 +104,7 @@ class MainActivity : ComponentActivity() {
     /** Debug builds only: opens a theme and a screen from the command line, for the pictures the CI takes. */
     private fun preview(intent: Intent) {
         if (!BuildConfig.DEBUG) return
-        intent.getStringExtra("theme")?.let { id -> myGlass.store.change { it.copy(theme = id, follow = false, tilt = false) } }
+        intent.getStringExtra("theme")?.let { id -> myGlass.store.change { it.copy(theme = id, follow = false, tilt = false, welcome = false) } }
         when (intent.getStringExtra("screen")) {
             "look" -> home.screen = Screen.Look
             "licenses" -> home.screen = Screen.Licenses
@@ -140,12 +147,8 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val apps = installed.orEmpty()
     val locale = LocalConfiguration.current.locales[0]
     LaunchedEffect(installed != null) {
-        if (installed == null) return@LaunchedEffect
-        if (!app.store.settings.value.ready) {
-            app.store.change { it.copy(ready = true, home = firstHome(app, locale.language)) }
-            // The first thing to see: the themes, and how to give the phone to them.
-            home.screen = Screen.Look
-        }
+        // The first thing to see: the themes, and how to give the phone to them.
+        if (installed != null) app.store.change { it.begun { firstHome(app, locale.language) } }
     }
     // An app that goes away leaves its place; a locked profile's apps come back, so they keep theirs.
     LaunchedEffect(installed) {
@@ -165,7 +168,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light) {
         HomeScreen(settings, home, apps, live)
         AnimatedContent(
-            home.screen,
+            home.over(settings),
             transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 }) togetherWith fadeOut(tween(160)) },
             contentKey = { it?.let { one -> one::class } },
             label = "screen",
@@ -185,7 +188,10 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         // About the cells of the Home: enough to draw a widget in its real proportions.
         val cell = DpSize((maxWidth - 36.dp) / COLS, (maxHeight - 220.dp) / ROWS)
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }) { home.screen = null }
+            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }) {
+                home.screen = null
+                app.store.welcomed()
+            }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Gallery -> Gallery(
                 live,

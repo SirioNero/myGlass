@@ -62,6 +62,7 @@ class SettingsTest {
             .add(Tile(id = "w", w = 2, h = 2, widget = WidgetSpec(parts = listOf(Part(PartKind.Ring), Part(PartKind.Text, text = "{time}")))))
             .toDock("org.b/.Main#0", 0),
         ready = true,
+        welcome = true,
     )
     private val text = GlassJson.encodeToString(Settings.serializer(), full)
 

@@ -44,7 +44,16 @@ data class Settings(
     val home: HomeLayout = HomeLayout(),
     /** Whether the first Home was set up. */
     val ready: Boolean = false,
+    /** Whether the themes, which the first time open by themselves, are still to be closed. */
+    val welcome: Boolean = false,
 ) {
+    /**
+     * With the first Home, that [first] makes, and the themes to show. Once only, whoever asks: Android can have two
+     * of our Homes open, one as an app and one as the Home. What was already put on the Home stays.
+     */
+    fun begun(first: () -> HomeLayout): Settings =
+        if (ready) this else copy(ready = true, welcome = true, home = if (home == HomeLayout()) first() else home)
+
     fun themeId(dark: Boolean): String = if (!follow) theme else if (dark) night else day
 
     /** The theme to show, with the user's changes on it. */
@@ -75,6 +84,9 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
     fun change(how: (Settings) -> Settings) = state.update(how)
 
     fun changeHome(how: (HomeLayout) -> HomeLayout) = change { it.copy(home = how(it.home)) }
+
+    /** The themes of the first time were closed: they don't come back, here or in another Home that is open. */
+    fun welcomed() = change { it.copy(welcome = false) }
 
     /** Saves at once: the app may be stopped as soon as it leaves the screen. */
     fun flush() = write(state.value)

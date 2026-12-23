@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.widget.WidgetSpec
 
@@ -42,6 +43,9 @@ class HomeState {
 
     /** Counts the presses of the Home button, which bring everything back to the first page. */
     var homePresses by mutableStateOf(0)
+
+    /** What covers the Home now. With nothing opened, the themes of the first time until they are closed. */
+    fun over(settings: Settings): Screen? = screen ?: Screen.Look.takeIf { settings.welcome }
 
     fun home() {
         editing = false
