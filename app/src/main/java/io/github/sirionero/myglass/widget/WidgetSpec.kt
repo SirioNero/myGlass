@@ -164,7 +164,7 @@ data class WidgetSpec(
         ),
         parts = parts.take(MAX_PARTS).map {
             it.inside().copy(
-                text = it.text.take(400),
+                text = it.text.take(MAX_TEXT),
                 colour = if (isColour(it.colour)) it.colour else "ink",
                 alpha = it.alpha.coerceIn(0f, 1f),
                 weight = it.weight.coerceIn(100, 900),
@@ -174,10 +174,13 @@ data class WidgetSpec(
                 photo = "",
             )
         },
+        // They take the place of the texts above, in the phone's language.
+        texts = texts.mapValues { (_, words) -> words.entries.associate { it.key.take(MAX_TEXT) to it.value.take(MAX_TEXT) } },
     )
 
     companion object {
         const val MAX_PARTS = 40
+        const val MAX_TEXT = 400
 
         fun isColour(value: String): Boolean =
             value == "ink" || value == "accent" || Regex("p[1-9]").matches(value) || hexToArgb(value) != null

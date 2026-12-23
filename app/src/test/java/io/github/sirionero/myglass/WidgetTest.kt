@@ -99,6 +99,14 @@ class WidgetTest {
     }
 
     @Test
+    fun `somebody else's translations are kept short too`() {
+        val long = "x".repeat(5000)
+        val wild = WidgetSpec(parts = listOf(Part(PartKind.Text, text = "hi"), Part(PartKind.Text, text = long)), texts = mapOf("it" to mapOf("hi" to long, long to "ciao"))).safe()
+        assertEquals(listOf(long.take(WidgetSpec.MAX_TEXT), "ciao"), wild.spoken("it").parts.map { it.text })
+        assertEquals(listOf("hi", long.take(WidgetSpec.MAX_TEXT)), wild.spoken("fr").parts.map { it.text })
+    }
+
+    @Test
     fun `fixed texts are translated once`() {
         val spec = GlassJson.decodeFromString<WidgetSpec>(File("src/main/assets/widgets/8-phone.json").readText())
         assertEquals("Batteria", spec.spoken("it").parts.first().text)
