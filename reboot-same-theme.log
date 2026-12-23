@@ -1,0 +1,161 @@
+12-23 22:32:16.101 I/idmap2d (  470): Starting
+12-23 22:32:16.109 E/HwcComposer(  432): getOverlaySupport failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-23 22:32:16.530 I/boot_progress_start(  364): 8540
+12-23 22:32:17.155 I/boot_progress_preload_start(  364): 9165
+12-23 22:32:17.643 W/OverlayConfig(  364): partition_order.xml does not exist.
+12-23 22:32:17.707 W/idmap2  (  561): failed to create idmap
+12-23 22:32:17.832 I/boot_progress_preload_end(  364): 9843
+12-23 22:32:18.246 I/boot_progress_system_run(  562): 10256
+12-23 22:32:18.686 I/boot_progress_pms_start(  562): 10696
+12-23 22:32:18.801 W/PackageSettings(  562): Missing permission state for package com.android.wallpapercropper on user 0
+12-23 22:32:18.802 W/PackageSettings(  562): Missing permission state for package com.android.internal.ranchu.commonoverlay on user 0
+12-23 22:32:18.803 W/PackageSettings(  562): Missing permission state for package com.android.wallpaper.livepicker on user 0
+12-23 22:32:18.803 W/PackageSettings(  562): Missing permission state for package com.android.wallpaper on user 0
+12-23 22:32:18.803 W/PackageSettings(  562): Missing permission state for package com.android.connectivity.resources.goldfish.overlay on user 0
+12-23 22:32:18.803 W/PackageSettings(  562): Missing permission state for package com.android.wallpaperbackup on user 0
+12-23 22:32:18.819 I/boot_progress_pms_system_scan_start(  562): 10829
+12-23 22:32:18.837 V/AconfigFlags(  562): Read Aconfig default flag value android.content.res.asset_file_descriptor_frro = true
+12-23 22:32:18.837 V/AconfigFlags(  562): Read Aconfig default flag value android.content.res.nine_patch_frro = true
+12-23 22:32:18.837 V/AconfigFlags(  562): Read Aconfig default flag value android.hardware.flags.overlayproperties_class_api = true
+12-23 22:32:18.838 V/AconfigFlags(  562): Read Aconfig default flag value android.multiuser.bind_wallpaper_service_on_its_own_thread_during_a_user_switch = true
+12-23 22:32:18.838 V/AconfigFlags(  562): Read Aconfig default flag value android.multiuser.reorder_wallpaper_during_user_switch = true
+12-23 22:32:18.839 V/AconfigFlags(  562): Read Aconfig default flag value android.service.dreams.dream_overlay_host = false
+12-23 22:32:18.839 V/AconfigFlags(  562): Read Aconfig default flag value android.view.accessibility.a11y_overlay_callbacks = false
+12-23 22:32:18.840 V/AconfigFlags(  562): Read Aconfig default flag value android.view.contentprotection.flags.create_accessibility_overlay_app_op_enabled = true
+12-23 22:32:18.842 V/AconfigFlags(  562): Read Aconfig default flag value com.android.internal.telephony.flags.add_anomaly_when_notify_config_changed_with_invalid_phone = true
+12-23 22:32:18.843 V/AconfigFlags(  562): Read Aconfig default flag value com.android.server.accessibility.cleanup_a11y_overlays = false
+12-23 22:32:18.845 V/AconfigFlags(  562): Read Aconfig default flag value com.android.server.usb.flags.allow_restriction_of_overlay_activities = true
+12-23 22:32:18.846 V/AconfigFlags(  562): Read Aconfig default flag value com.android.systemui.dream_overlay_bouncer_swipe_direction_filtering = true
+12-23 22:32:18.846 V/AconfigFlags(  562): Read Aconfig default flag value com.android.systemui.fix_image_wallpaper_crash_surface_already_released = false
+12-23 22:32:18.846 V/AconfigFlags(  562): Read Aconfig default flag value com.android.systemui.register_wallpaper_notifier_background = true
+12-23 22:32:18.846 V/AconfigFlags(  562): Read Aconfig default flag value com.android.systemui.remove_dream_overlay_hide_on_touch = true
+12-23 22:32:18.847 V/AconfigFlags(  562): Read Aconfig default flag value com.android.systemui.theme_overlay_controller_wakefulness_deprecation = false
+12-23 22:32:18.847 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.activity_embedding_overlay_presentation_flag = true
+12-23 22:32:18.847 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.always_update_wallpaper_permission = true
+12-23 22:32:18.848 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.letterbox_background_wallpaper = false
+12-23 22:32:18.848 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.surface_trusted_overlay = true
+12-23 22:32:18.848 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.wallpaper_offset_async = true
+12-23 22:32:18.855 V/AconfigFlags(  562): Read Aconfig default flag value com.android.launcher3.use_activity_overlay = true
+12-23 22:32:18.855 V/AconfigFlags(  562): Read Aconfig default flag value com.android.wallpaper.clock_reactive_variants = false
+12-23 22:32:18.855 V/AconfigFlags(  562): Read Aconfig default flag value com.android.wallpaper.magic_portrait_flag = false
+12-23 22:32:18.855 V/AconfigFlags(  562): Read Aconfig default flag value com.android.wallpaper.new_picker_ui_flag = false
+12-23 22:32:18.855 V/AconfigFlags(  562): Read Aconfig default flag value com.android.wallpaper.refactor_wallpaper_category_flag = false
+12-23 22:32:18.855 V/AconfigFlags(  562): Read Aconfig default flag value com.android.wallpaper.wallpaper_restorer_flag = false
+12-23 22:32:18.872 V/AconfigFlags(  562): Read Aconfig default flag value android.content.res.asset_file_descriptor_frro = true
+12-23 22:32:18.872 V/AconfigFlags(  562): Read Aconfig default flag value android.content.res.nine_patch_frro = true
+12-23 22:32:18.873 V/AconfigFlags(  562): Read Aconfig default flag value android.hardware.flags.overlayproperties_class_api = true
+12-23 22:32:18.874 V/AconfigFlags(  562): Read Aconfig default flag value android.multiuser.bind_wallpaper_service_on_its_own_thread_during_a_user_switch = true
+12-23 22:32:18.874 V/AconfigFlags(  562): Read Aconfig default flag value android.multiuser.reorder_wallpaper_during_user_switch = true
+12-23 22:32:18.875 V/AconfigFlags(  562): Read Aconfig default flag value android.service.dreams.dream_overlay_host = false
+12-23 22:32:18.875 V/AconfigFlags(  562): Read Aconfig default flag value android.view.accessibility.a11y_overlay_callbacks = false
+12-23 22:32:18.875 V/AconfigFlags(  562): Read Aconfig default flag value android.view.contentprotection.flags.create_accessibility_overlay_app_op_enabled = true
+12-23 22:32:18.876 V/AconfigFlags(  562): Read Aconfig default flag value com.android.graphics.surfaceflinger.flags.override_trusted_overlay = true
+12-23 22:32:18.876 V/AconfigFlags(  562): Read Aconfig default flag value com.android.graphics.surfaceflinger.flags.refresh_rate_overlay_on_external_display = false
+12-23 22:32:18.877 V/AconfigFlags(  562): Read Aconfig default flag value com.android.internal.telephony.flags.add_anomaly_when_notify_config_changed_with_invalid_phone = true
+12-23 22:32:18.879 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.activity_embedding_overlay_presentation_flag = true
+12-23 22:32:18.879 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.always_update_wallpaper_permission = true
+12-23 22:32:18.880 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.enable_desktop_windowing_wallpaper_activity = false
+12-23 22:32:18.880 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.ensure_wallpaper_in_transitions = false
+12-23 22:32:18.880 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.fix_pip_restore_to_overlay = true
+12-23 22:32:18.880 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.letterbox_background_wallpaper = false
+12-23 22:32:18.880 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.surface_trusted_overlay = true
+12-23 22:32:18.880 V/AconfigFlags(  562): Read Aconfig default flag value com.android.window.flags.wallpaper_offset_async = true
+12-23 22:32:19.034 D/PackageManager(  562): No files in app dir /apex/com.android.hardware.rebootescrow/overlay
+12-23 22:32:19.034 D/PackageManager(  562): No files in app dir /apex/com.android.hardware.neuralnetworks/overlay
+12-23 22:32:19.034 D/PackageManager(  562): No files in app dir /apex/com.android.hardware.cas/overlay
+12-23 22:32:19.034 D/PackageManager(  562): No files in app dir /apex/com.android.hardware.authsecret/overlay
+12-23 22:32:19.034 D/PackageManager(  562): No files in app dir /system_ext/overlay
+12-23 22:32:19.061 D/PackageManager(  562): No files in app dir /oem/overlay
+12-23 22:32:19.063 D/PackageManager(  562): No files in app dir /odm/overlay
+12-23 22:32:19.267 W/OverlayConfig(  562): partition_order.xml does not exist.
+12-23 22:32:19.274 I/boot_progress_pms_data_scan_start(  562): 11285
+12-23 22:32:19.281 I/boot_progress_pms_scan_end(  562): 11291
+12-23 22:32:19.360 I/boot_progress_pms_ready(  562): 11371
+12-23 22:32:19.371 W/UserSystemPackageInstaller(  562): com.android.wallpaperpicker is allowlisted but not present.
+12-23 22:32:19.412 D/SystemServerTiming(  562): StartOverlayManagerService
+12-23 22:32:19.415 I/OverlayManager(  562): Updating overlays for starting user 0
+12-23 22:32:19.435 W/idmap2d (  470): failed to parse idmap header of '/data/resource-cache/product@overlay@TelephonyProvider__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:32:19.438 E/idmap2d (  470): failed to retrieve loaded package at index 0 -> failed to generate resource map for '/product/overlay/TelephonyProvider__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:32:19.457 W/idmap2d (  470): failed to parse idmap header of '/data/resource-cache/product@overlay@TeleService__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:32:19.461 E/idmap2d (  470): failed to retrieve loaded package at index 0 -> failed to generate resource map for '/product/overlay/TeleService__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:32:19.475 W/idmap2d (  470): failed to parse idmap header of '/data/resource-cache/product@overlay@CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:32:19.476 E/idmap2d (  470): failed to retrieve loaded package at index 0 -> failed to generate resource map for '/product/overlay/CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:32:19.500 I/commit_sys_config_file(  562): [overlays,4]
+12-23 22:32:19.502 V/SystemServerTiming(  562): StartOverlayManagerService took to complete: 90ms
+12-23 22:32:19.717 D/SystemServerTiming(  562): OnBootPhase_200_com.android.server.om.OverlayManagerService
+12-23 22:32:19.717 V/SystemServerTiming(  562): OnBootPhase_200_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:32:19.812 I/configuration_changed(  562): 536894968
+12-23 22:32:19.812 I/ActivityTaskManager(  562): Config changes=20005df8 {1.0 ?mcc0mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0
+12-23 22:32:19.813 I/WindowManager(  562): Override config changes=60007dfc {1.0 ?mcc0mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATIO
+12-23 22:32:19.839 D/SystemServerTiming(  562): StartUiModeManager
+12-23 22:32:19.839 I/SystemServiceManager(  562): Starting com.android.server.UiModeManagerService
+12-23 22:32:19.841 V/SystemServerTiming(  562): StartUiModeManager took to complete: 3ms
+12-23 22:32:19.843 D/SystemServerTimingAsync(  562): InitThreadPoolExec:UiModeManager.onStart
+12-23 22:32:19.843 D/SystemServerInitThreadPool(  562): Started executing UiModeManager.onStart
+12-23 22:32:19.844 D/SystemServerInitThreadPool(  562): Finished executing UiModeManager.onStart
+12-23 22:32:19.844 V/SystemServerTimingAsync(  562): InitThreadPoolExec:UiModeManager.onStart took to complete: 1ms
+12-23 22:32:20.117 D/SystemServerTiming(  562): StartWallpaperManagerService
+12-23 22:32:20.117 I/SystemServiceManager(  562): Starting com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:32:20.118 V/SystemServerTiming(  562): StartWallpaperManagerService took to complete: 1ms
+12-23 22:32:20.462 D/SystemServerTiming(  562): OnBootPhase_480_com.android.server.om.OverlayManagerService
+12-23 22:32:20.462 V/SystemServerTiming(  562): OnBootPhase_480_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:32:20.462 D/SystemServerTiming(  562): OnBootPhase_480_com.android.server.UiModeManagerService
+12-23 22:32:20.462 V/SystemServerTiming(  562): OnBootPhase_480_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:32:20.474 D/SystemServerTiming(  562): OnBootPhase_480_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:32:20.474 V/SystemServerTiming(  562): OnBootPhase_480_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:32:20.538 D/SystemServerTiming(  562): OnBootPhase_500_com.android.server.om.OverlayManagerService
+12-23 22:32:20.538 V/SystemServerTiming(  562): OnBootPhase_500_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:32:20.552 D/SystemServerTiming(  562): OnBootPhase_500_com.android.server.UiModeManagerService
+12-23 22:32:20.554 I/configuration_changed(  562): 512
+12-23 22:32:20.555 V/SystemServerTiming(  562): OnBootPhase_500_com.android.server.UiModeManagerService took to complete: 3ms
+12-23 22:32:20.563 D/SystemServerTiming(  562): OnBootPhase_500_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:32:20.563 V/SystemServerTiming(  562): OnBootPhase_500_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:32:20.615 D/SystemServerTiming(  562): OnBootPhase_520_com.android.server.om.OverlayManagerService
+12-23 22:32:20.615 V/SystemServerTiming(  562): OnBootPhase_520_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:32:20.616 D/SystemServerTiming(  562): OnBootPhase_520_com.android.server.UiModeManagerService
+12-23 22:32:20.616 V/SystemServerTiming(  562): OnBootPhase_520_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:32:20.631 D/SystemServerTiming(  562): OnBootPhase_520_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:32:20.631 V/SystemServerTiming(  562): OnBootPhase_520_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:32:20.679 I/boot_progress_ams_ready(  562): 12689
+12-23 22:32:20.684 I/configuration_changed(  562): 268468224
+12-23 22:32:20.711 D/SystemServerTiming(  562): OnBootPhase_550_com.android.server.om.OverlayManagerService
+12-23 22:32:20.711 V/SystemServerTiming(  562): OnBootPhase_550_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:32:20.733 D/SystemServerTiming(  562): OnBootPhase_550_com.android.server.UiModeManagerService
+12-23 22:32:20.733 V/SystemServerTiming(  562): OnBootPhase_550_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:32:20.764 D/SystemServerTiming(  562): OnBootPhase_550_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:32:20.764 V/WallpaperManagerService(  562): bindWallpaperComponentLocked: componentName=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:32:20.764 D/WallpaperManagerService(  562): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:32:20.766 V/WallpaperManagerService(  562): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 2ms
+12-23 22:32:20.767 I/WallpaperDataParser(  562): No static wallpaper imagery; defaults will be shown
+12-23 22:32:20.768 V/SystemServerTiming(  562): OnBootPhase_550_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 5ms
+12-23 22:32:20.784 I/am_proc_start(  562): [0,852,10120,com.android.systemui,service,{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}]
+12-23 22:32:20.784 I/ActivityManager(  562): Start proc 852:com.android.systemui/u0a120 for service {com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:32:20.846 D/SystemServerTiming(  562): OnBootPhase_600_com.android.server.om.OverlayManagerService
+12-23 22:32:20.846 V/SystemServerTiming(  562): OnBootPhase_600_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:32:20.850 D/SystemServerTiming(  562): OnBootPhase_600_com.android.server.UiModeManagerService
+12-23 22:32:20.850 V/SystemServerTiming(  562): OnBootPhase_600_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:32:20.942 D/SystemServerTiming(  562): OnBootPhase_600_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:32:20.942 D/WallpaperManagerService(  562): Wallpaper_switch-user-0
+12-23 22:32:20.942 V/WallpaperManagerService(  562): bindWallpaperComponentLocked: componentName=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:32:20.942 D/WallpaperManagerService(  562): WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:32:20.942 W/WallpaperManagerService(  562): Attempted wallpaper ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} is unavailable
+12-23 22:32:20.942 V/WallpaperManagerService(  562): WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 0ms
+12-23 22:32:20.942 W/WallpaperManagerService(  562): Wallpaper isn't direct boot aware; using fallback until unlocked
+12-23 22:32:20.942 V/WallpaperManagerService(  562): bindWallpaperComponentLocked: componentName=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:32:20.942 D/WallpaperManagerService(  562): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:32:20.944 V/WallpaperManagerService(  562): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 1ms
+12-23 22:32:20.944 V/WallpaperManagerService(  562): Wallpaper_switch-user-0 took to complete: 2ms
+12-23 22:32:20.944 V/SystemServerTiming(  562): OnBootPhase_600_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 2ms
+12-23 22:32:21.019 D/SystemServerTimingAsync(  562): ssm.onStartUser-0_com.android.server.om.OverlayManagerService
+12-23 22:32:21.019 V/SystemServerTimingAsync(  562): ssm.onStartUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:32:21.065 V/StorageManagerService(  562): Package com.android.wallpapercropper does not have legacy storage
+12-23 22:32:21.066 V/StorageManagerService(  562): Package com.android.internal.ranchu.commonoverlay does not have legacy storage
+12-23 22:32:21.074 V/StorageManagerService(  562): Package com.android.wallpaper.livepicker does not have legacy storage
+12-23 22:32:21.075 V/StorageManagerService(  562): Package com.android.wallpaper does not have legacy storage
+12-23 22:32:21.075 V/StorageManagerService(  562): Package com.android.connectivity.resources.goldfish.overlay does not have legacy storage
+12-23 22:32:21.075 V/StorageManagerService(  562): Package com.android.wallpaperbackup does not have legacy storage
+12-23 22:32:21.099 D/SystemServerTimingAsync(  562): ssm.onStartUser-0_com.android.server.UiModeManagerService
+12-23 22:32:21.099 V/SystemServerTimingAsync(  562): ssm.onStartUser-0_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:32:21.145 D/SystemServerTimingAsync(  562): ssm.onStartUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:32:21.145 V/SystemServerTimingAsync(  562): ssm.onStartUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:32:21.149 D/MidiService(  562): onStartOrUnlockUser 0 matchDirectBootUnaware: false

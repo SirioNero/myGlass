@@ -1,0 +1,13 @@
+phone
+     75 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     25 s  before its checks, a widget of another app is put on the Home
+    103 s  control
+     50 s  system-colours
+     26 s  system-colours-restart
+     85 s  reboot
+      1 s  the logs, at the end
+    328 s  all of phone: 872 s before the 1200 s after which no other check starts
+
+    555 s  the whole run, from the start of the build to the publishing of this

@@ -1,0 +1,507 @@
+12-23 22:29:25.226 E/HwcComposer(  431): getOverlaySupport failed Status(-8, EX_SERVICE_SPECIFIC): '8: '
+12-23 22:29:25.257 I/idmap2d (  472): Starting
+12-23 22:29:25.481 I/boot_progress_start(  360): 8341
+12-23 22:29:26.280 I/boot_progress_preload_start(  360): 9140
+12-23 22:29:26.778 W/OverlayConfig(  360): partition_order.xml does not exist.
+12-23 22:29:26.847 W/idmap2  (  566): failed to create idmap
+12-23 22:29:26.968 I/boot_progress_preload_end(  360): 9828
+12-23 22:29:27.314 I/boot_progress_system_run(  567): 10174
+12-23 22:29:27.697 I/boot_progress_pms_start(  567): 10557
+12-23 22:29:27.825 W/PackageSettings(  567): Missing permission state for package com.android.wallpapercropper on user 0
+12-23 22:29:27.825 W/PackageSettings(  567): Missing permission state for package com.android.internal.ranchu.commonoverlay on user 0
+12-23 22:29:27.826 W/PackageSettings(  567): Missing permission state for package com.android.wallpaper.livepicker on user 0
+12-23 22:29:27.826 W/PackageSettings(  567): Missing permission state for package com.android.wallpaper on user 0
+12-23 22:29:27.826 W/PackageSettings(  567): Missing permission state for package com.android.connectivity.resources.goldfish.overlay on user 0
+12-23 22:29:27.826 W/PackageSettings(  567): Missing permission state for package com.android.wallpaperbackup on user 0
+12-23 22:29:27.844 I/boot_progress_pms_system_scan_start(  567): 10704
+12-23 22:29:27.867 V/AconfigFlags(  567): Read Aconfig default flag value android.content.res.asset_file_descriptor_frro = true
+12-23 22:29:27.867 V/AconfigFlags(  567): Read Aconfig default flag value android.content.res.nine_patch_frro = true
+12-23 22:29:27.867 V/AconfigFlags(  567): Read Aconfig default flag value android.hardware.flags.overlayproperties_class_api = true
+12-23 22:29:27.868 V/AconfigFlags(  567): Read Aconfig default flag value android.multiuser.bind_wallpaper_service_on_its_own_thread_during_a_user_switch = true
+12-23 22:29:27.868 V/AconfigFlags(  567): Read Aconfig default flag value android.multiuser.reorder_wallpaper_during_user_switch = true
+12-23 22:29:27.869 V/AconfigFlags(  567): Read Aconfig default flag value android.service.dreams.dream_overlay_host = false
+12-23 22:29:27.869 V/AconfigFlags(  567): Read Aconfig default flag value android.view.accessibility.a11y_overlay_callbacks = false
+12-23 22:29:27.870 V/AconfigFlags(  567): Read Aconfig default flag value android.view.contentprotection.flags.create_accessibility_overlay_app_op_enabled = true
+12-23 22:29:27.871 V/AconfigFlags(  567): Read Aconfig default flag value com.android.graphics.surfaceflinger.flags.override_trusted_overlay = true
+12-23 22:29:27.871 V/AconfigFlags(  567): Read Aconfig default flag value com.android.graphics.surfaceflinger.flags.refresh_rate_overlay_on_external_display = false
+12-23 22:29:27.872 V/AconfigFlags(  567): Read Aconfig default flag value com.android.internal.telephony.flags.add_anomaly_when_notify_config_changed_with_invalid_phone = true
+12-23 22:29:27.874 V/AconfigFlags(  567): Read Aconfig default flag value com.android.server.accessibility.cleanup_a11y_overlays = false
+12-23 22:29:27.875 V/AconfigFlags(  567): Read Aconfig default flag value com.android.server.usb.flags.allow_restriction_of_overlay_activities = true
+12-23 22:29:27.876 V/AconfigFlags(  567): Read Aconfig default flag value com.android.systemui.dream_overlay_bouncer_swipe_direction_filtering = true
+12-23 22:29:27.876 V/AconfigFlags(  567): Read Aconfig default flag value com.android.systemui.fix_image_wallpaper_crash_surface_already_released = false
+12-23 22:29:27.877 V/AconfigFlags(  567): Read Aconfig default flag value com.android.systemui.register_wallpaper_notifier_background = true
+12-23 22:29:27.877 V/AconfigFlags(  567): Read Aconfig default flag value com.android.systemui.remove_dream_overlay_hide_on_touch = true
+12-23 22:29:27.877 V/AconfigFlags(  567): Read Aconfig default flag value com.android.systemui.theme_overlay_controller_wakefulness_deprecation = false
+12-23 22:29:27.878 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.activity_embedding_overlay_presentation_flag = true
+12-23 22:29:27.878 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.always_update_wallpaper_permission = true
+12-23 22:29:27.878 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.enable_desktop_windowing_wallpaper_activity = false
+12-23 22:29:27.878 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.ensure_wallpaper_in_transitions = false
+12-23 22:29:27.878 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.fix_pip_restore_to_overlay = true
+12-23 22:29:27.878 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.letterbox_background_wallpaper = false
+12-23 22:29:27.879 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.surface_trusted_overlay = true
+12-23 22:29:27.879 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.wallpaper_offset_async = true
+12-23 22:29:27.882 V/AconfigFlags(  567): Read Aconfig default flag value com.android.launcher3.use_activity_overlay = true
+12-23 22:29:27.883 V/AconfigFlags(  567): Read Aconfig default flag value com.android.wallpaper.clock_reactive_variants = false
+12-23 22:29:27.883 V/AconfigFlags(  567): Read Aconfig default flag value com.android.wallpaper.magic_portrait_flag = false
+12-23 22:29:27.883 V/AconfigFlags(  567): Read Aconfig default flag value com.android.wallpaper.new_picker_ui_flag = false
+12-23 22:29:27.883 V/AconfigFlags(  567): Read Aconfig default flag value com.android.wallpaper.refactor_wallpaper_category_flag = false
+12-23 22:29:27.883 V/AconfigFlags(  567): Read Aconfig default flag value com.android.wallpaper.wallpaper_restorer_flag = false
+12-23 22:29:27.900 V/AconfigFlags(  567): Read Aconfig default flag value android.content.res.asset_file_descriptor_frro = true
+12-23 22:29:27.900 V/AconfigFlags(  567): Read Aconfig default flag value android.content.res.nine_patch_frro = true
+12-23 22:29:27.900 V/AconfigFlags(  567): Read Aconfig default flag value android.hardware.flags.overlayproperties_class_api = true
+12-23 22:29:27.902 V/AconfigFlags(  567): Read Aconfig default flag value android.multiuser.bind_wallpaper_service_on_its_own_thread_during_a_user_switch = true
+12-23 22:29:27.902 V/AconfigFlags(  567): Read Aconfig default flag value android.multiuser.reorder_wallpaper_during_user_switch = true
+12-23 22:29:27.904 V/AconfigFlags(  567): Read Aconfig default flag value android.service.dreams.dream_overlay_host = false
+12-23 22:29:27.904 V/AconfigFlags(  567): Read Aconfig default flag value android.view.accessibility.a11y_overlay_callbacks = false
+12-23 22:29:27.906 V/AconfigFlags(  567): Read Aconfig default flag value android.view.contentprotection.flags.create_accessibility_overlay_app_op_enabled = true
+12-23 22:29:27.908 V/AconfigFlags(  567): Read Aconfig default flag value com.android.graphics.surfaceflinger.flags.override_trusted_overlay = true
+12-23 22:29:27.908 V/AconfigFlags(  567): Read Aconfig default flag value com.android.graphics.surfaceflinger.flags.refresh_rate_overlay_on_external_display = false
+12-23 22:29:27.908 V/AconfigFlags(  567): Read Aconfig default flag value com.android.internal.telephony.flags.add_anomaly_when_notify_config_changed_with_invalid_phone = true
+12-23 22:29:27.914 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.activity_embedding_overlay_presentation_flag = true
+12-23 22:29:27.914 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.always_update_wallpaper_permission = true
+12-23 22:29:27.915 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.enable_desktop_windowing_wallpaper_activity = false
+12-23 22:29:27.915 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.ensure_wallpaper_in_transitions = false
+12-23 22:29:27.915 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.fix_pip_restore_to_overlay = true
+12-23 22:29:27.915 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.letterbox_background_wallpaper = false
+12-23 22:29:27.915 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.surface_trusted_overlay = true
+12-23 22:29:27.915 V/AconfigFlags(  567): Read Aconfig default flag value com.android.window.flags.wallpaper_offset_async = true
+12-23 22:29:28.062 D/PackageManager(  567): No files in app dir /apex/com.android.hardware.rebootescrow/overlay
+12-23 22:29:28.062 D/PackageManager(  567): No files in app dir /apex/com.android.hardware.authsecret/overlay
+12-23 22:29:28.062 D/PackageManager(  567): No files in app dir /apex/com.android.hardware.cas/overlay
+12-23 22:29:28.062 D/PackageManager(  567): No files in app dir /apex/com.android.hardware.neuralnetworks/overlay
+12-23 22:29:28.062 D/PackageManager(  567): No files in app dir /system_ext/overlay
+12-23 22:29:28.093 D/PackageManager(  567): No files in app dir /oem/overlay
+12-23 22:29:28.093 D/PackageManager(  567): No files in app dir /odm/overlay
+12-23 22:29:28.290 W/OverlayConfig(  567): partition_order.xml does not exist.
+12-23 22:29:28.296 I/boot_progress_pms_data_scan_start(  567): 11156
+12-23 22:29:28.314 I/boot_progress_pms_scan_end(  567): 11174
+12-23 22:29:28.389 I/boot_progress_pms_ready(  567): 11249
+12-23 22:29:28.395 W/UserSystemPackageInstaller(  567): com.android.wallpaperpicker is allowlisted but not present.
+12-23 22:29:28.437 D/SystemServerTiming(  567): StartOverlayManagerService
+12-23 22:29:28.440 I/OverlayManager(  567): Updating overlays for starting user 0
+12-23 22:29:28.456 W/idmap2d (  472): failed to parse idmap header of '/data/resource-cache/product@overlay@TelephonyProvider__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:29:28.457 E/idmap2d (  472): failed to retrieve loaded package at index 0 -> failed to generate resource map for '/product/overlay/TelephonyProvider__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:29:28.478 W/idmap2d (  472): failed to parse idmap header of '/data/resource-cache/product@overlay@TeleService__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:29:28.483 E/idmap2d (  472): failed to retrieve loaded package at index 0 -> failed to generate resource map for '/product/overlay/TeleService__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:29:28.507 W/idmap2d (  472): failed to parse idmap header of '/data/resource-cache/product@overlay@CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk@idmap'
+12-23 22:29:28.510 E/idmap2d (  472): failed to retrieve loaded package at index 0 -> failed to generate resource map for '/product/overlay/CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk'
+12-23 22:29:28.535 I/commit_sys_config_file(  567): [overlays,2]
+12-23 22:29:28.537 V/SystemServerTiming(  567): StartOverlayManagerService took to complete: 100ms
+12-23 22:29:28.774 D/SystemServerTiming(  567): OnBootPhase_200_com.android.server.om.OverlayManagerService
+12-23 22:29:28.774 V/SystemServerTiming(  567): OnBootPhase_200_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:28.863 I/configuration_changed(  567): 536894968
+12-23 22:29:28.863 I/ActivityTaskManager(  567): Config changes=20005df8 {1.0 ?mcc0mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0
+12-23 22:29:28.864 I/WindowManager(  567): Override config changes=60007dfc {1.0 ?mcc0mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATIO
+12-23 22:29:28.880 D/SystemServerTiming(  567): StartUiModeManager
+12-23 22:29:28.880 I/SystemServiceManager(  567): Starting com.android.server.UiModeManagerService
+12-23 22:29:28.883 D/SystemServerTimingAsync(  567): InitThreadPoolExec:UiModeManager.onStart
+12-23 22:29:28.883 D/SystemServerInitThreadPool(  567): Started executing UiModeManager.onStart
+12-23 22:29:28.884 V/SystemServerTiming(  567): StartUiModeManager took to complete: 4ms
+12-23 22:29:28.889 D/SystemServerInitThreadPool(  567): Finished executing UiModeManager.onStart
+12-23 22:29:28.890 V/SystemServerTimingAsync(  567): InitThreadPoolExec:UiModeManager.onStart took to complete: 6ms
+12-23 22:29:29.207 D/SystemServerTiming(  567): StartWallpaperManagerService
+12-23 22:29:29.207 I/SystemServiceManager(  567): Starting com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:29.213 V/SystemServerTiming(  567): StartWallpaperManagerService took to complete: 6ms
+12-23 22:29:29.597 D/SystemServerTiming(  567): OnBootPhase_480_com.android.server.om.OverlayManagerService
+12-23 22:29:29.597 V/SystemServerTiming(  567): OnBootPhase_480_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:29.598 D/SystemServerTiming(  567): OnBootPhase_480_com.android.server.UiModeManagerService
+12-23 22:29:29.598 V/SystemServerTiming(  567): OnBootPhase_480_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:29.604 D/SystemServerTiming(  567): OnBootPhase_480_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:29.605 V/SystemServerTiming(  567): OnBootPhase_480_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:29:29.649 D/SystemServerTiming(  567): OnBootPhase_500_com.android.server.om.OverlayManagerService
+12-23 22:29:29.649 V/SystemServerTiming(  567): OnBootPhase_500_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:29.684 D/SystemServerTiming(  567): OnBootPhase_500_com.android.server.UiModeManagerService
+12-23 22:29:29.687 I/configuration_changed(  567): 512
+12-23 22:29:29.688 V/SystemServerTiming(  567): OnBootPhase_500_com.android.server.UiModeManagerService took to complete: 4ms
+12-23 22:29:29.713 D/SystemServerTiming(  567): OnBootPhase_500_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:29.713 V/SystemServerTiming(  567): OnBootPhase_500_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:29:29.765 D/SystemServerTiming(  567): OnBootPhase_520_com.android.server.om.OverlayManagerService
+12-23 22:29:29.765 V/SystemServerTiming(  567): OnBootPhase_520_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:29.766 D/SystemServerTiming(  567): OnBootPhase_520_com.android.server.UiModeManagerService
+12-23 22:29:29.766 V/SystemServerTiming(  567): OnBootPhase_520_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:29.770 D/SystemServerTiming(  567): OnBootPhase_520_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:29.770 V/SystemServerTiming(  567): OnBootPhase_520_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:29:29.843 I/boot_progress_ams_ready(  567): 12702
+12-23 22:29:29.850 I/configuration_changed(  567): 268468224
+12-23 22:29:29.864 D/SystemServerTiming(  567): OnBootPhase_550_com.android.server.om.OverlayManagerService
+12-23 22:29:29.864 V/SystemServerTiming(  567): OnBootPhase_550_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:29.896 D/SystemServerTiming(  567): OnBootPhase_550_com.android.server.UiModeManagerService
+12-23 22:29:29.896 V/SystemServerTiming(  567): OnBootPhase_550_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:29.942 D/SystemServerTiming(  567): OnBootPhase_550_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:29.942 V/WallpaperManagerService(  567): bindWallpaperComponentLocked: componentName=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:29:29.942 D/WallpaperManagerService(  567): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:29:29.948 V/WallpaperManagerService(  567): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 6ms
+12-23 22:29:29.949 I/WallpaperDataParser(  567): No static wallpaper imagery; defaults will be shown
+12-23 22:29:29.954 D/WallpaperCropper(  567): WPMS.generateCrop
+12-23 22:29:29.954 E/BitmapFactory(  567): Unable to decode file: java.io.FileNotFoundException: /data/system/users/0/wallpaper_orig: open failed: ENOENT (No such file or directory)
+12-23 22:29:29.954 W/WallpaperCropper(  567): Invalid wallpaper data
+12-23 22:29:29.954 E/WallpaperCropper(  567): Unable to apply new wallpaper
+12-23 22:29:29.954 V/WallpaperCropper(  567): WPMS.generateCrop took to complete: 0ms
+12-23 22:29:29.955 V/SystemServerTiming(  567): OnBootPhase_550_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 12ms
+12-23 22:29:29.973 I/am_proc_start(  567): [0,873,10120,com.android.systemui,service,{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}]
+12-23 22:29:29.973 I/ActivityManager(  567): Start proc 873:com.android.systemui/u0a120 for service {com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:29:30.064 D/SystemServerTiming(  567): OnBootPhase_600_com.android.server.om.OverlayManagerService
+12-23 22:29:30.064 V/SystemServerTiming(  567): OnBootPhase_600_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:30.080 D/SystemServerTiming(  567): OnBootPhase_600_com.android.server.UiModeManagerService
+12-23 22:29:30.080 V/SystemServerTiming(  567): OnBootPhase_600_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:30.221 D/SystemServerTiming(  567): OnBootPhase_600_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:30.221 D/WallpaperManagerService(  567): Wallpaper_switch-user-0
+12-23 22:29:30.221 V/WallpaperManagerService(  567): bindWallpaperComponentLocked: componentName=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:29:30.221 D/WallpaperManagerService(  567): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:29:30.224 V/WallpaperManagerService(  567): WPMS.bindWallpaperComponentLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 3ms
+12-23 22:29:30.224 V/WallpaperManagerService(  567): Wallpaper_switch-user-0 took to complete: 3ms
+12-23 22:29:30.224 V/SystemServerTiming(  567): OnBootPhase_600_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 3ms
+12-23 22:29:30.281 D/SystemServerTimingAsync(  567): ssm.onStartUser-0_com.android.server.om.OverlayManagerService
+12-23 22:29:30.281 V/SystemServerTimingAsync(  567): ssm.onStartUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:30.325 V/StorageManagerService(  567): Package com.android.wallpapercropper does not have legacy storage
+12-23 22:29:30.335 V/StorageManagerService(  567): Package com.android.internal.ranchu.commonoverlay does not have legacy storage
+12-23 22:29:30.336 V/StorageManagerService(  567): Package com.android.wallpaper.livepicker does not have legacy storage
+12-23 22:29:30.351 V/StorageManagerService(  567): Package com.android.wallpaper does not have legacy storage
+12-23 22:29:30.351 V/StorageManagerService(  567): Package com.android.connectivity.resources.goldfish.overlay does not have legacy storage
+12-23 22:29:30.351 V/StorageManagerService(  567): Package com.android.wallpaperbackup does not have legacy storage
+12-23 22:29:30.357 D/SystemServerTimingAsync(  567): ssm.onStartUser-0_com.android.server.UiModeManagerService
+12-23 22:29:30.357 V/SystemServerTimingAsync(  567): ssm.onStartUser-0_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:30.372 D/SystemServerTimingAsync(  567): ssm.onStartUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:30.372 V/SystemServerTimingAsync(  567): ssm.onStartUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:29:30.372 D/MidiService(  567): onStartOrUnlockUser 0 matchDirectBootUnaware: false
+12-23 22:29:30.401 D/ShellSplitScreen(  873): onTaskAppeared: task=TaskInfo{userId=0 taskId=2 displayId=0 isRunning=false baseIntent=Intent {  } baseActivity=null topActivity=null origActivity=null realActivity=null numActivities=0 lastActiveTime=13169 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a154fb} t
+12-23 22:29:30.402 D/ShellSplitScreen(  873): onRootTaskAppeared: rootTask=TaskInfo{userId=0 taskId=2 displayId=0 isRunning=false baseIntent=Intent {  } baseActivity=null topActivity=null origActivity=null realActivity=null numActivities=0 lastActiveTime=13169 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a
+12-23 22:29:30.407 D/ShellSplitScreen(  873): onRootTaskAppeared: rootTask=TaskInfo{userId=0 taskId=2 displayId=0 isRunning=false baseIntent=Intent {  } baseActivity=null topActivity=null origActivity=null realActivity=null numActivities=0 lastActiveTime=13169 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a
+12-23 22:29:30.408 D/ShellSplitScreen(  873): onRootTaskAppeared: rootTask=TaskInfo{userId=0 taskId=2 displayId=0 isRunning=false baseIntent=Intent {  } baseActivity=null topActivity=null origActivity=null realActivity=null numActivities=0 lastActiveTime=13169 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a
+12-23 22:29:30.667 D/NavigationModeController(  873):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:29:30.667 D/NavigationModeController(  873):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:29:30.667 D/NavigationModeController(  873):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:29:30.667 D/NavigationModeController(  873):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:29:30.667 D/NavigationModeController(  873):     /data/resource-cache/com.android.systemui-neutral-6Yra.frro
+12-23 22:29:30.667 D/NavigationModeController(  873):     /data/resource-cache/com.android.systemui-accent-IhOA.frro
+12-23 22:29:30.667 D/NavigationModeController(  873):     /data/resource-cache/com.android.systemui-dynamic-W1aC.frro
+12-23 22:29:30.667 D/NavigationModeController(  873):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:29:30.667 D/NavigationModeController(  873):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:29:31.049 I/boot_progress_enable_screen(  567): 13909
+12-23 22:29:31.123 E/UdfpsOverlayInteractor(  873): invalid pixelPitch: -1.0. Pixel pitch must be updated per device.
+12-23 22:29:31.436 I/AdapterProperties(  958): init(), maxConnectedAudioDevices, default=5, propertyOverlayed=5, finalValue=5
+12-23 22:29:32.515 I/configuration_changed(  567): 3
+12-23 22:29:33.012 D/CarrierConfigLoader( 1008): Broadcast CARRIER_CONFIG_CHANGED for phone 0, subId=1
+12-23 22:29:33.014 D/WifiService(  567): ACTION_CARRIER_CONFIG_CHANGED, active subId: 1
+12-23 22:29:33.017 D/CellBroadcastReceiver( 1128): onReceive Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-23 22:29:36.698 D/WallpaperManagerService(  567): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:29:36.698 D/WallpaperManagerService(  567): WPMS.attachServiceLocked
+12-23 22:29:36.698 D/WallpaperManagerService(  567): WPMS.connectLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:29:36.699 V/WallpaperManagerService(  567): WPMS.connectLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 1ms
+12-23 22:29:36.700 V/WallpaperManagerService(  567): WPMS.attachServiceLocked took to complete: 2ms
+12-23 22:29:36.700 D/WallpaperManagerService(  567): WPMS.saveSettingsLocked-0
+12-23 22:29:36.746 V/WallpaperManagerService(  567): WPMS.saveSettingsLocked-0 took to complete: 46ms
+12-23 22:29:36.747 V/WallpaperManagerService(  567): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 48ms
+12-23 22:29:36.747 D/WallpaperManagerService(  567): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+12-23 22:29:36.747 D/WallpaperManagerService(  567): WPMS.attachServiceLocked
+12-23 22:29:36.747 V/WallpaperManagerService(  567): WPMS.attachServiceLocked took to complete: 0ms
+12-23 22:29:36.747 V/WallpaperManagerService(  567): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper} took to complete: 0ms
+12-23 22:29:36.782 D/WallpaperService(  873): reportEngineShown: shouldWait=true
+12-23 22:29:36.789 I/wm_wallpaper_surface(  567): [0,1,Window{aebfd78 u0 com.android.settings/com.android.settings.FallbackHome}]
+12-23 22:29:36.816 D/WallpaperService(  873): reportEngineShown: shouldWait=true
+12-23 22:29:36.829 D/WallpaperService(  873): reportEngineShown: shouldWait=true
+12-23 22:29:36.863 D/ActivityManagerTiming(  567): OnBootPhase_1000_com.android.server.om.OverlayManagerService
+12-23 22:29:36.863 V/ActivityManagerTiming(  567): OnBootPhase_1000_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:36.866 D/ActivityManagerTiming(  567): OnBootPhase_1000_com.android.server.UiModeManagerService
+12-23 22:29:36.866 V/ActivityManagerTiming(  567): OnBootPhase_1000_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:36.868 D/ActivityManagerTiming(  567): OnBootPhase_1000_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:36.868 V/ActivityManagerTiming(  567): OnBootPhase_1000_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:29:36.978 D/WallpaperService(  873): reportEngineShown: shouldWait=false
+12-23 22:29:36.988 D/WallpaperService(  873): Wallpaper has updated the surface:null
+12-23 22:29:36.996 I/uc_finish_user_unlocking(  567): 0
+12-23 22:29:36.998 D/SystemServerTiming(  567): UM.onBeforeUnlockUser-0
+12-23 22:29:37.194 D/CoreBackPreview(  567): Window{18f8fd9 u0 ScreenDecorOverlay}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b39dc28, mPriority=0, mIsAnimationCallback=false}
+12-23 22:29:37.232 V/SystemServerTiming(  567): UM.onBeforeUnlockUser-0 took to complete: 234ms
+12-23 22:29:37.234 I/ssm_user_unlocking(  567): 0
+12-23 22:29:37.235 D/SystemServerTimingAsync(  567): ssm.onUnlockingUser-0_com.android.server.om.OverlayManagerService
+12-23 22:29:37.235 V/SystemServerTimingAsync(  567): ssm.onUnlockingUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:37.246 I/viewroot_draw_event(  873): [VRI[ScreenDecorOverlay],reportDrawFinished seqId=0]
+12-23 22:29:37.248 D/BluetoothSystemServer(  567): BluetoothManagerService: handleOnUnlockUser(UserHandle{0})
+12-23 22:29:37.251 D/CoreBackPreview(  567): Window{11d584f u0 ScreenDecorOverlayBottom}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9149456, mPriority=0, mIsAnimationCallback=false}
+12-23 22:29:37.257 I/viewroot_draw_event(  873): [VRI[ScreenDecorOverlayBottom],reportDrawFinished seqId=0]
+12-23 22:29:37.301 V/SystemUIBootTiming(  873): StartServices com.android.systemui.biometrics.ui.binder.SideFpsOverlayViewBinder took to complete: 1ms
+12-23 22:29:37.339 D/SystemServerTimingAsync(  567): ssm.onUnlockingUser-0_com.android.server.UiModeManagerService
+12-23 22:29:37.339 V/SystemServerTimingAsync(  567): ssm.onUnlockingUser-0_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:37.359 D/SystemServerTimingAsync(  567): ssm.onUnlockingUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:37.359 V/SystemServerTimingAsync(  567): ssm.onUnlockingUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:29:37.359 D/MidiService(  567): onStartOrUnlockUser 0 matchDirectBootUnaware: true
+12-23 22:29:37.364 D/WallpaperManagerService(  567): Wallpaper_selinux_restorecon-0
+12-23 22:29:37.366 D/ShortcutService(  567): handleUnlockUser: user=0
+12-23 22:29:37.393 I/uc_finish_user_unlocked(  567): 0
+12-23 22:29:37.399 V/WallpaperManagerService(  567): Wallpaper_selinux_restorecon-0 took to complete: 17ms
+12-23 22:29:37.435 D/BluetoothSystemServer(  567): BluetoothManagerService: MESSAGE_USER_UNLOCKED
+12-23 22:29:37.436 V/SystemUIBootTiming(  873): StartServices com.android.systemui.clipboardoverlay.ClipboardListener took to complete: 129ms
+12-23 22:29:37.438 I/uc_send_user_broadcast(  567): [0,android.intent.action.USER_UNLOCKED]
+12-23 22:29:37.438 D/SystemServerTiming(  567): broadcastIntent-0-android.intent.action.USER_UNLOCKED
+12-23 22:29:37.438 V/SystemServerTiming(  567): broadcastIntent-0-android.intent.action.USER_UNLOCKED took to complete: 1ms
+12-23 22:29:37.438 I/uc_finish_user_unlocked_completed(  567): 0
+12-23 22:29:37.456 I/ssm_user_unlocked(  567): 0
+12-23 22:29:37.475 D/CarrierSvcBindHelper( 1008): Received android.intent.action.USER_UNLOCKED
+12-23 22:29:37.502 D/SystemServerTimingAsync(  567): ssm.onUnlockedUser-0_com.android.server.om.OverlayManagerService
+12-23 22:29:37.502 V/SystemServerTimingAsync(  567): ssm.onUnlockedUser-0_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:37.502 D/SystemServerTimingAsync(  567): ssm.onUnlockedUser-0_com.android.server.UiModeManagerService
+12-23 22:29:37.502 V/SystemServerTimingAsync(  567): ssm.onUnlockedUser-0_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:37.505 D/SystemServerTimingAsync(  567): ssm.onUnlockedUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:37.505 V/SystemServerTimingAsync(  567): ssm.onUnlockedUser-0_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:29:37.509 V/WindowManagerShell(  873): Transition requested (#4): android.os.BinderProxy@fd329d4 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=5 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=com.android.settings/.FallbackHome } baseActivity=null topActivity=null origActivity=null realActivity
+12-23 22:29:37.758 D/AuthenticationStatsBroadcastReceiver(  567): Received: android.intent.action.USER_UNLOCKED
+12-23 22:29:37.818 D/AuthenticationStatsBroadcastReceiver(  567): Received: android.intent.action.USER_UNLOCKED
+12-23 22:29:37.896 I/vol.Events(  873): writeEvent zen_mode_config_changed [disallowAlarms=false disallowMedia=false disallowSystem=true disallowRinger=false]
+12-23 22:29:38.559 W/OverlayManager(  567): service 'idmap' died
+12-23 22:29:38.672 V/WindowManagerShell(  873): onTransitionReady (#4) android.os.BinderProxy@fd329d4: {id=4 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f68c75c} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=6)/@0x49e49e2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@9831a65} m=CLOSE f=SHOW
+12-23 22:29:38.674 V/WindowManagerShell(  873): Transition doesn't have explicit remote, search filters for match for {id=4 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f68c75c} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=6)/@0x49e49e2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@9831a65}
+12-23 22:29:38.674 V/WindowManagerShell(  873): start default transition animation, info = {id=4 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f68c75c} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=6)/@0x49e49e2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@9831a65} m=CLOSE f=SHOW_WALLPAPER l
+12-23 22:29:38.691 V/WindowManager(  567): Sent Transition (#4) createdAt=12-23 22:29:37.500 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=5 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=com.android.settings/.FallbackHome } baseActivity=null topActivity=null origActivity=null realActivity=
+12-23 22:29:38.692 V/WindowManager(  567):         {WCT{RemoteToken{f867053 Task{6926f5e #5 type=home A=1000:com.android.settings.FallbackHome}}} m=CLOSE f=SHOW_WALLPAPER leash=Surface(name=Task=5)/@0xc6aa863 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}
+12-23 22:29:38.741 D/ThemeOverlayController(  873): Start
+12-23 22:29:38.744 V/SystemUIBootTiming(  873): StartServices com.android.systemui.theme.ThemeOverlayController took to complete: 9ms
+12-23 22:29:38.772 I/wm_wallpaper_surface(  567): [0,0,null]
+12-23 22:29:39.316 I/viewroot_draw_event(  873): [VRI[ScreenDecorOverlay],reportDrawFinished seqId=0]
+12-23 22:29:39.329 I/WallpaperController(  873): Won't set zoom. Window not attached com.android.systemui.shade.NotificationShadeWindowView{b8520d2 I.E...... ......I. 0,0-0,0 #7f0a0411 app:id/legacy_window_root}
+12-23 22:29:39.339 I/viewroot_draw_event(  873): [VRI[ScreenDecorOverlayBottom],reportDrawFinished seqId=0]
+12-23 22:29:39.426 D/CarrierConfigLoader( 1008): Broadcast CARRIER_CONFIG_CHANGED for phone 0, subId=1
+12-23 22:29:39.485 W/AppSearchIcing(  567): icing-search-engine.cc:321: Error: 5, Message: Document (VS#Pkg$VS#AndroidVDb/androidVOverlay, android$contacts/builtin:ContactPoint) not found.
+12-23 22:29:39.486 W/AppSearchIcing(  567): icing-search-engine.cc:321: Error: 5, Message: Document (VS#Pkg$VS#AndroidVDb/androidVOverlay, android$contacts/builtin:Person) not found.
+12-23 22:29:39.516 D/WifiService(  567): ACTION_CARRIER_CONFIG_CHANGED, active subId: 1
+12-23 22:29:39.531 W/AppSearchIcing(  567): icing-search-engine.cc:321: Error: 5, Message: Failed to delete Document. namespace: VS#Pkg$VS#AndroidVDb/androidVOverlay, uri: android$contacts/builtin:ContactPoint;Failed to find DocumentId by key: VS#Pkg$VS#AndroidVDb/androidVOverlay, android$contacts/builtin:ContactPoint;Key not found VS#Pkg$VS#AndroidVDb/androidVOverlay in DynamicTrieKeyMapper /data/system_ce/0/appsear
+12-23 22:29:39.531 W/AppSearchIcing(  567): icing-search-engine.cc:321: Error: 5, Message: Failed to delete Document. namespace: VS#Pkg$VS#AndroidVDb/androidVOverlay, uri: android$contacts/builtin:Person;Failed to find DocumentId by key: VS#Pkg$VS#AndroidVDb/androidVOverlay, android$contacts/builtin:Person;Key not found VS#Pkg$VS#AndroidVDb/androidVOverlay in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/doc
+12-23 22:29:39.539 D/CellBroadcastReceiver( 1128): onReceive Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-23 22:29:41.261 I/idmap2d ( 1846): Starting
+12-23 22:29:41.304 I/commit_sys_config_file(  567): [overlays,27]
+12-23 22:29:41.352 I/ActivityThread( 1451): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.357 I/ActivityThread( 1796): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.358 I/ActivityThread( 1777): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.360 I/ActivityThread( 1781): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.361 I/ActivityThread( 1763): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.362 I/ActivityThread( 1726): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.363 I/ActivityThread( 1706): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.363 I/ActivityThread( 1224): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.368 I/ActivityThread( 1666): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.368 I/ActivityThread( 1751): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.371 I/ActivityThread( 1422): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.371 I/ActivityThread( 1545): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.374 I/ActivityThread( 1010): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.375 I/ActivityThread( 1525): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.376 I/ActivityThread( 1458): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.377 I/ActivityThread( 1443): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.377 I/ActivityThread( 1604): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.378 I/ActivityThread( 1556): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.378 I/ActivityThread( 1090): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.380 I/ActivityThread( 1328): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.384 I/ActivityThread( 1349): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.384 I/ActivityThread( 1309): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.386 I/ActivityThread( 1396): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.387 I/ActivityThread(  958): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.406 I/ActivityThread( 1128): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.417 I/configuration_changed(  567): -2147483648
+12-23 22:29:41.453 I/ActivityThread(  975): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.513 I/ActivityThread(  942): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:41.519 W/ssioncontroller( 1090): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 2 weak references
+12-23 22:29:41.519 W/ssioncontroller( 1090): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 2 weak references
+12-23 22:29:41.519 W/ssioncontroller( 1090): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 2 weak references
+12-23 22:29:41.534 I/dvm_lock_sample(  567): [system_server,0,binder:567_D,245,OverlayManagerService.java,737,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,49]
+12-23 22:29:41.640 I/dvm_lock_sample(  567): [system_server,0,binder:567_3,224,OverlayManagerService.java,737,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,44]
+12-23 22:29:41.661 I/dvm_lock_sample(  567): [system_server,0,binder:567_9,173,OverlayManagerService.java,737,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,34]
+12-23 22:29:41.673 I/dvm_lock_sample(  567): [system_server,0,binder:567_5,173,OverlayManagerService.java,737,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,34]
+12-23 22:29:41.719 I/dvm_lock_sample(  567): [system_server,0,binder:567_7,375,OverlayManagerService.java,737,boolean com.android.server.om.OverlayManagerService$1.setEnabledExclusiveInCategory(java.lang.String, int),,0,null,75]
+12-23 22:29:41.849 W/ndroid.settings( 1010): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 3 weak references
+12-23 22:29:41.849 W/ndroid.settings( 1010): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 3 weak references
+12-23 22:29:41.849 W/ndroid.settings( 1010): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 3 weak references
+12-23 22:29:42.013 I/ActivityThread( 1008): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:42.016 I/ActivityThread( 1684): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:42.095 W/Looper  (  567): Slow dispatch took 768ms android.fg h=android.os.Handler c=com.android.server.om.OverlayManagerService$$ExternalSyntheticLambda1@d9871c8 m=0
+12-23 22:29:42.185 I/ActivityThread( 1817): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:42.196 W/rkstack.process(  942): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 5 weak references
+12-23 22:29:42.196 W/rkstack.process(  942): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 5 weak references
+12-23 22:29:42.196 W/rkstack.process(  942): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 5 weak references
+12-23 22:29:42.420 D/ThemeOverlayController(  873): Boot colors: [WallpaperColors: ff343e65 ff100f19 ffadc1e4 ff2f5269 ff524637 ff231e24 ff3c332e ffa8a298 ffc7c5c3 ff000000 h: 6]
+12-23 22:29:42.423 I/ThemeOverlayController(  873): Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.
+12-23 22:29:42.423 I/ThemeOverlayController(  873): org.json.JSONException: No value for android.theme.customization.theme_style
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at org.json.JSONObject.get(JSONObject.java:398)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at org.json.JSONObject.getString(JSONObject.java:559)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at com.android.systemui.theme.ThemeOverlayController.reevaluateSystemTheme(go/retraceme 1eef83acd5dd625ddc70e6d8730670fe0bab79abe671b088947e053e97f0b06a:115)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at com.android.systemui.theme.ThemeOverlayController$$ExternalSyntheticLambda7.run(go/retraceme 1eef83acd5dd625ddc70e6d8730670fe0bab79abe671b088947e053e97f0b06a:41)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at android.os.Handler.handleCallback(Handler.java:959)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at android.os.Looper.loopOnce(Looper.java:232)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at android.os.Looper.loop(Looper.java:317)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+12-23 22:29:42.423 I/ThemeOverlayController(  873): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+12-23 22:29:42.431 D/ThemeOverlayController(  873): fetched overlays. accent: android.content.om.FabricatedOverlay@328699d neutral: android.content.om.FabricatedOverlay@4d0fe12 dynamic: android.content.om.FabricatedOverlay@e51d9e3
+12-23 22:29:42.431 D/ThemeOverlayController(  873): updateThemeOverlays. Setting: {"android.theme.customization.color_source":"preset","android.theme.customization.system_palette":"B3261E","android.theme.customization.accent_color":"B3261E"}
+12-23 22:29:42.452 D/ThemeOverlayController(  873): Skipping overlay creation. Theme was already: ColorScheme {
+12-23 22:29:42.452 D/ThemeOverlayController(  873):   seed color: H  26C  76T  40 = #B3261E
+12-23 22:29:42.452 D/ThemeOverlayController(  873):   style: TONAL_SPOT
+12-23 22:29:42.452 D/ThemeOverlayController(  873):   palettes: 
+12-23 22:29:42.452 D/ThemeOverlayController(  873):   PRIMARY
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 209C   3T 100 = #FFFFFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 285C   3T  99 = #FFFBFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  28C   6T  95 = #FFEDEA
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  13T  90 = #FFDAD5
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  29T  80 = #FFB4AA
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  36T  70 = #EA9589
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  36T  60 = #CC7B70
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  36T  50 = #AD6258
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  25C  36T  40 = #904A42
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  36T  30 = #73342C
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  36T  20 = #561E18
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  36T  10 = #3B0906
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H   0C   0T   0 = #0
+12-23 22:29:42.452 D/ThemeOverlayController(  873):   SECONDARY
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 209C   3T 100 = #FFFFFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 285C   3T  99 = #FFFBFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  28C   6T  95 = #FFEDEA
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  13T  90 = #FFDAD5
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  16T  80 = #E7BDB7
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  27C  16T  70 = #CAA29C
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  16T  60 = #AE8883
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  16T  50 = #926F6A
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  25C  16T  40 = #775652
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  16T  30 = #5D3F3B
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  25C  16T  20 = #442926
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C  16T  10 = #2C1512
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H   0C   0T   0 = #0
+12-23 22:29:42.452 D/ThemeOverlayController(  873):   TERTIARY
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 209C   3T 100 = #FFFFFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 285C   3T  99 = #FFFBFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  86C  12T  95 = #FFEFD4
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  86C  24T  90 = #FCDFA6
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  86C  24T  80 = #DFC38C
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  86C  24T  70 = #C2A873
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  87C  24T  60 = #A68E5B
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  86C  24T  50 = #8B7444
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  87C  24T  40 = #705C2E
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  86C  24T  30 = #574419
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  87C  24T  20 = #3E2E04
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  86C  20T  10 = #261A00
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H   0C   0T   0 = #0
+12-23 22:29:42.452 D/ThemeOverlayController(  873):   NEUTRAL
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 209C   3T 100 = #FFFFFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 285C   3T  99 = #FFFBFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  28C   6T  95 = #FFEDEA
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  23C   6T  90 = #F1DEDC
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  28C   6T  80 = #D4C3C0
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  29C   6T  70 = #B8A8A5
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  25C   6T  60 = #9C8D8B
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C   6T  50 = #827472
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  21C   6T  40 = #685B5A
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  28C   6T  30 = #504442
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  29C   6T  20 = #392E2C
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  24C   7T  10 = #231918
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H   0C   0T   0 = #0
+12-23 22:29:42.452 D/ThemeOverlayController(  873):   NEUTRAL VARIANT
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 209C   3T 100 = #FFFFFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H 285C   3T  99 = #FFFBFF
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  28C   6T  95 = #FFEDEA
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  25C   8T  90 = #F5DDDA
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  29C   8T  80 = #D8C2BE
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  27C   8T  70 = #BBA7A4
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  27C   8T  60 = #A08C89
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  28C   8T  50 = #857370
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  24C   8T  40 = #6B5A58
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  25C   8T  30 = #534341
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  26C   8T  20 = #3B2D2B
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H  28C   8T  10 = #251917
+12-23 22:29:42.452 D/ThemeOverlayController(  873): H   0C   0T   0 = #0
+12-23 22:29:42.452 D/ThemeOverlayController(  873): }
+12-23 22:29:42.452 D/ThemeOverlayController(  873): ThemeHomeDelay: ThemeOverlayController ready with user 0
+12-23 22:29:42.452 D/ActivityManager(  567): ThemeHomeDelay: Home launch is not delayable, ignoring setThemeOverlayReady() call
+12-23 22:29:42.759 I/ActivityThread(  873): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:42.790 D/NavigationModeController(  873): onOverlayChanged
+12-23 22:29:42.792 D/NavigationModeController(  873):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:29:42.792 D/NavigationModeController(  873):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:29:42.792 D/NavigationModeController(  873):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:29:42.792 D/NavigationModeController(  873):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:29:42.792 D/NavigationModeController(  873):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:29:42.792 D/NavigationModeController(  873):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:29:42.820 D/SystemServerTimingAsync(  567): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.om.OverlayManagerService
+12-23 22:29:42.820 V/SystemServerTimingAsync(  567): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-23 22:29:42.822 D/SystemServerTimingAsync(  567): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.UiModeManagerService
+12-23 22:29:42.822 V/SystemServerTimingAsync(  567): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.UiModeManagerService took to complete: 0ms
+12-23 22:29:42.822 D/SystemServerTimingAsync(  567): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-23 22:29:42.822 V/SystemServerTimingAsync(  567): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-23 22:29:43.024 D/NavigationModeController(  873): ACTION_OVERLAY_CHANGED
+12-23 22:29:43.024 D/NavigationModeController(  873):     /vendor/overlay/framework-res__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:29:43.024 D/NavigationModeController(  873):     /product/overlay/RanchuCommonOverlay.apk
+12-23 22:29:43.024 D/NavigationModeController(  873):     /product/overlay/EmulationPixel7/EmulationPixel7Overlay.apk
+12-23 22:29:43.024 D/NavigationModeController(  873):     /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+12-23 22:29:43.024 D/NavigationModeController(  873):     /vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk
+12-23 22:29:43.024 D/NavigationModeController(  873):     /product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk
+12-23 22:29:43.554 I/ActivityThread( 1449): assets removed: [/data/resource-cache/com.android.systemui-neutral-6Yra.frro, /data/resource-cache/com.android.systemui-accent-IhOA.frro, /data/resource-cache/com.android.systemui-dynamic-W1aC.frro]
+12-23 22:29:47.746 W/FuseDaemon( 1422): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:29:47.746 W/FuseDaemon( 1422): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:29:47.746 W/FuseDaemon( 1422): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:29:48.578 W/droid.launcher3( 1309): ApkAssets: Deleting an ApkAssets object '/vendor/overlay/SystemUI__sdk_phone64_x86_64__auto_generated_rro_vendor.apk' with 1 weak references
+12-23 22:29:48.578 W/droid.launcher3( 1309): ApkAssets: Deleting an ApkAssets object '/product/overlay/SystemUIEmulationPixel7/SystemUIEmulationPixel7Overlay.apk' with 1 weak references
+12-23 22:29:49.097 W/rionero.myglass( 1449): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 16 weak references
+12-23 22:29:49.097 W/rionero.myglass( 1449): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 16 weak references
+12-23 22:29:49.097 W/rionero.myglass( 1449): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 16 weak references
+12-23 22:29:50.379 W/droid.bluetooth(  958): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:29:50.379 W/droid.bluetooth(  958): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:29:50.379 W/droid.bluetooth(  958): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:29:50.464 W/receiver.module( 1128): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 3 weak references
+12-23 22:29:50.464 W/receiver.module( 1128): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 3 weak references
+12-23 22:29:50.464 W/receiver.module( 1128): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 3 weak references
+12-23 22:29:51.821 W/OverlayManager(  567): service 'idmap' died
+12-23 22:29:57.784 W/com.android.se(  975): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:29:57.784 W/com.android.se(  975): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:29:57.784 W/com.android.se(  975): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:29:58.030 W/android.traceur( 1604): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:29:58.030 W/android.traceur( 1604): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:29:58.030 W/android.traceur( 1604): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:29:58.425 W/m.android.music( 1443): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:29:58.425 W/m.android.music( 1443): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:29:58.425 W/m.android.music( 1443): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:29:59.202 W/or.multidisplay( 1396): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:29:59.202 W/or.multidisplay( 1396): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:29:59.202 W/or.multidisplay( 1396): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:00.100 W/ndroid.keychain( 1525): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:00.100 W/ndroid.keychain( 1525): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:00.100 W/ndroid.keychain( 1525): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:01.272 W/d.process.acore( 1224): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 3 weak references
+12-23 22:30:01.272 W/d.process.acore( 1224): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 3 weak references
+12-23 22:30:01.272 W/d.process.acore( 1224): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 3 weak references
+12-23 22:30:02.288 W/droid.dynsystem( 1763): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:02.288 W/droid.dynsystem( 1763): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:02.288 W/droid.dynsystem( 1763): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:02.547 W/ystem:dynsystem( 1781): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:02.547 W/ystem:dynsystem( 1781): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:02.547 W/ystem:dynsystem( 1781): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:02.578 W/.localtransport( 1796): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:02.578 W/.localtransport( 1796): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:02.578 W/.localtransport( 1796): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:03.556 W/ndroid.contacts( 1545): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:03.556 W/ndroid.contacts( 1545): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:03.556 W/ndroid.contacts( 1545): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:04.005 W/ndroid.calendar( 1726): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:04.005 W/ndroid.calendar( 1726): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:04.005 W/ndroid.calendar( 1726): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:04.154 W/d.process.media( 1684): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 3 weak references
+12-23 22:30:04.154 W/d.process.media( 1684): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 3 weak references
+12-23 22:30:04.154 W/d.process.media( 1684): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 3 weak references
+12-23 22:30:06.162 W/android.camera2( 1751): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:06.162 W/android.camera2( 1751): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:06.162 W/android.camera2( 1751): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:07.798 W/.quicksearchbox( 1556): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:07.798 W/.quicksearchbox( 1556): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:07.798 W/.quicksearchbox( 1556): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:08.811 W/ompute.services( 1777): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:08.811 W/ompute.services( 1777): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:08.812 W/ompute.services( 1777): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:08.932 W/id.ext.services( 1349): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:08.932 W/id.ext.services( 1349): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:08.932 W/id.ext.services( 1349): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:09.385 W/id.printspooler( 1458): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:09.385 W/id.printspooler( 1458): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:09.385 W/id.printspooler( 1458): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:11.658 W/.adservices( 1666): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:11.658 W/.adservices( 1666): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:11.658 W/.adservices( 1666): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:12.497 W/viceentitlement( 1706): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:12.497 W/viceentitlement( 1706): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:12.497 W/viceentitlement( 1706): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
+12-23 22:30:16.561 W/nect.controller( 1817): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-6Yra.frro' with 1 weak references
+12-23 22:30:16.561 W/nect.controller( 1817): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-IhOA.frro' with 1 weak references
+12-23 22:30:16.561 W/nect.controller( 1817): ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-W1aC.frro' with 1 weak references
