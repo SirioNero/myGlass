@@ -2127,9 +2127,9 @@ APART = "checks.txt", "crash.txt", "timings.txt", "log.txt", "crash-others.txt",
 def together(out, names):
     """Makes one of the results of these groups, each as its emulator left them, in a folder of its name under [out].
     The verdicts, in the order of STEPS, with a line for each check that a group did not get to; what crashed, which is
-    nothing if nothing did; the times; and beside them the pictures and what else has the name of its check. True if
-    every check has a verdict of its group, and none is FAIL."""
-    out, lines, crashes, times, whole = Path(out), [], None, [], True
+    nothing if nothing did, and every group got to its end to say so; the times; and beside them the pictures and what
+    else has the name of its check. True if every check has a verdict of its group, and none is FAIL."""
+    out, lines, crashes, times, whole = Path(out), [], "", [], True
     for name, (ready, checks) in grouped().items():
         if name not in names:
             continue
@@ -2140,9 +2140,8 @@ def together(out, names):
         missing = [f"{'not seen':<10}{check}: {what}. {why}" for check, what, _ in checks if check not in has]
         lines += said + missing
         whole = whole and not missing
-        if (folder / "crash.txt").exists():
-            crash = (folder / "crash.txt").read_text()
-            crashes = (crashes or "") + (f"--- {name} ---\n{crash}" if crash.strip() else "")
+        crash = (folder / "crash.txt").read_text() if (folder / "crash.txt").exists() else "No crash log: the group did not get to its end\n"
+        crashes += f"--- {name} ---\n{crash}" if crash.strip() else ""
         if (folder / "timings.txt").exists():
             times.append((folder / "timings.txt").read_text())
         for file in sorted(folder.iterdir()) if folder.is_dir() else []:
@@ -2152,8 +2151,7 @@ def together(out, names):
         return False
     (out / "checks.txt").write_text("".join(line + "\n" for line in lines))
     (out / "timings.txt").write_text("\n".join(times))
-    if crashes is not None:
-        (out / "crash.txt").write_text(crashes)
+    (out / "crash.txt").write_text(crashes)
     verdicts = [line[:10].strip() for line in lines]
     print("".join(line + "\n" for line in lines) + "\n" + "\n".join(times))
     print(f"{verdicts.count('ok')} ok, {verdicts.count('FAIL')} FAIL, {verdicts.count('not seen')} not seen", flush=True)
