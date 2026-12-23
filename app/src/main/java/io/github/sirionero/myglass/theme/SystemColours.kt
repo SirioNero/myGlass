@@ -16,8 +16,8 @@ private const val OPAQUE = 0xFF000000.toInt()
 /** Below this chroma Android takes a colour for a grey, and builds no palette from it. */
 const val GREY_CHROMA = 5.0
 
-/** The least a colour can change: the last bit of its blue. */
-private const val HAIR = 1
+/** Ways to move a colour, in levels of its red and of its blue, the shortest first. The green stays: the eye sees it most. */
+private val MOVES = (-15..15).flatMap { blue -> (-15..15).map { red -> red to blue } }.sortedBy { (red, blue) -> red * red + blue * blue }
 
 /**
  * The colours myGlass's wallpaper gives Android, which builds the palette of the whole phone from the first one.
@@ -32,17 +32,32 @@ private const val HAIR = 1
  * them is ever, to the last bit, a colour that came first before or may come first later. Whatever Android had, the
  * colour that comes first now takes its place.
  *
+ * Android also writes them down, and when the phone starts it reads them again in an order of its own ([place]). So
+ * the others are as far off as it takes to come after the first there too: a level of red or blue three times out of
+ * four, and never more than four, or than eight where the red or the blue is next to the end of its range.
+ *
  * With nothing but greys they are told as they are, and Android uses its own blue.
  */
 fun systemColours(accent: Int?, photo: List<Int>, theme: List<Int>): List<Int> {
-    val all = listOf(listOfNotNull(accent), photo, theme).map { group -> group.map { it or OPAQUE }.distinct() }
-    val vivid = all.map { group -> group.filterNot(::isGrey) }
-    val from = vivid.indexOfFirst { it.isNotEmpty() }
-    if (from < 0) return all.flatten().distinct().take(3)
-    val first = vivid[from].first()
-    val known = all.flatten().toSet()
-    val others = vivid.drop(from).flatten().distinct().filter { it != first }.map { it xor HAIR }.filter { it !in known }
-    return listOf(first) + others.take(2)
+    val all = (listOfNotNull(accent) + photo + theme).map { it or OPAQUE }.distinct()
+    // Two that differ in the last bit of their blue are one: the second would only take the place of another.
+    val vivid = all.filterNot(::isGrey).distinctBy { it or 1 }
+    val first = vivid.firstOrNull() ?: return all.take(3)
+    val others = vivid.drop(1).take(2).mapNotNull { other -> moved(other) { it !in all && place(it) >= place(first) } }
+    return (listOf(first) + others).distinct()
+}
+
+/**
+ * Where a colour comes among the others once Android has written them down and read them again. They are the keys of a
+ * HashMap there, which gives them back by this number, and the ones that share it in the order they were put in. When
+ * nobody said how many pixels each of them has, as here, Android takes them as they come.
+ */
+private fun place(argb: Int): Int = (argb xor (argb ushr 16)) and 15
+
+/** The colour closest to this one that [fits]. */
+private fun moved(argb: Int, fits: (Int) -> Boolean): Int? = MOVES.firstNotNullOfOrNull { (red, blue) ->
+    val inRange = (argb shr 16 and 0xFF) + red in 0..255 && (argb and 0xFF) + blue in 0..255
+    (argb + (red shl 16) + blue).takeIf { inRange && fits(it) }
 }
 
 /** Whether Android would throw this colour away when it looks for one to build its palette from. */

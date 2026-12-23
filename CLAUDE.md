@@ -39,10 +39,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
   no il primo `system` del tema (`systemColours` in `theme/SystemColours.kt`, pura, con test): i grigi Android li
-  scarta. Solo il primo è detto com'è: gli altri, che sono solo altre scelte in "Sfondo e stile", con l'ultimo bit
-  del blu cambiato, che nessuno vede. Il servizio dei temi di GrapheneOS da dicembre 2026 tiene il colore che ha
-  finché è ancora, bit per bit, tra quelli che riceve (letto nel sorgente, non visto su un telefono), e nessuna app
-  sa quale ha: così un colore che è stato primo non è mai tra gli altri, senza dover ricordare niente.
+  scarta. Solo il primo è detto com'è: gli altri, che sono solo altre scelte in "Sfondo e stile", sono spostati di
+  un soffio nel rosso e nel blu (di solito un livello su 255, al massimo quattro, otto vicino agli estremi), che
+  nessuno vede. Il servizio dei temi di GrapheneOS da dicembre 2026 tiene il colore che ha finché è ancora, bit per
+  bit, tra quelli che riceve (letto nel sorgente, non visto su un telefono), e nessuna app sa quale ha: così un
+  colore che è stato primo non è mai tra gli altri, senza dover ricordare niente. E quando il telefono si avvia
+  Android rilegge i colori che ha scritto nell'ordine di una `HashMap`: lo spostamento fa venire gli altri dopo il
+  primo anche lì (`place`; nella 0.1.1 cinque temi su nove tornavano con un altro colore).
+  Android chiede i colori a uno sfondo che parte solo se non ne ha (da Android 16 QPR1, letto nel sorgente e visto
+  nell'emulatore con la 17; prima sempre): dopo un aggiornamento di myGlass o un riavvio del telefono ha quelli di
+  prima e non chiede, quindi ogni motore dice i suoi da sé quando parte. Li scrive su disco ogni volta che il
+  servizio dello sfondo si collega, non quando cambiano.
   Quando la tavolozza cambia Android rifà `MainActivity` (`wm_relaunch_resume_activity … 80000000` nel
   log dell'emulatore) e Aspetto si chiude: per questo i colori si dicono ad Android quando l'utente lascia Aspetto,
   non a ogni prova (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un file, è ancora
@@ -53,7 +60,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   dalla tinta di `system_accent1_500`; da dove Android prende i colori, da `theme_customization_overlay_packages`
   di `Settings.Secure`, che un'app può leggere (visto con Android 15: senza, quelle righe non ci sono).
   `dumpsys wallpaper` di Android 15 dice di chi è lo sfondo e dove, non i suoi colori: quelli si leggono nel log e
-  nel dump di System UI (`ThemeOverlayController`), come fa `system-colours`, il penultimo controllo della Preview
+  nel dump di System UI (`ThemeOverlayController`), come fa il controllo `system-colours` della Preview
   della release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
   nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
@@ -100,6 +107,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     niente dietro, e sul pannello di un tema chiaro (Carta più di tutti) non si vedrebbe: un'anteprima quasi tutta
     trasparente e del tono dei pannelli sta su un fondo del colore del testo (`Tone` in `guest/Guest.kt`, pura, con
     test; il tono si legge da una copia piccola dell'immagine o del widget impaginato, `Preview`).
+  - Sulla Home un widget così ha dietro un vetro del tema solo dove si perderebbe: scritte bianche su uno sfondo chiaro
+    sotto di lui, nere su uno scuro (`Tone.lostOver` e `backing` in `guest/Guest.kt`, `paneBehind` in
+    `home/GuestTile.kt`). Dei due colori del tema, quello del vetro e quello delle scritte, il pannello prende quello su
+    cui il widget si legge (un vetro fumé anche in un tema chiaro), e lì copre lo sfondo più degli altri pannelli; messo
+    a mano dove il widget si legge già è come gli altri. Il tono si legge dai contorni (`Tone.lines`): un'icona copre
+    più delle scritte accanto, ma sono le scritte da leggere. Il widget si guarda appena è impaginato e poi sempre più
+    di rado, mai a ogni aggiornamento (`Looks`): un orologio, che cambia ogni minuto, non più di una volta ogni 2; uno
+    rimasto fermo più a lungo torna come nuovo. Col vetro il widget ha 8 dp in meno per lato e ne riempie di più: per
+    questo chi lo ha lo tiene più a lungo (`STILL_BARE`), se no andrebbe e verrebbe. Dal menu del riquadro si mette o si
+    toglie; nei dati (`Guest.panel`) le scelte sono tre, e quella uguale a ciò che la Home fa da sola torna `Auto`, così
+    una scelta fatta con un tema non resta d'intralcio con un altro.
   - Quando Android rifà `MainActivity` senza chiudere il processo (colori del telefono, vedi sopra) la vista di un
     widget si rifà per l'activity nuova (`Guests.show`: un altro `owner`, o un altro `stamp`); l'id resta quello, e
     Android non chiede niente.
@@ -136,62 +154,100 @@ Difetti noti:
 - La sessione cloud di Claude non raggiunge il Maven di Google: si compila con GitHub Actions.
   - **Build** a ogni push (non su `ci/**` né su `design/**`).
   - **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto insieme all'APK
-    sul ramo dei risultati di quel ramo (`git fetch origin ci/preview-main`). Lo script è `.github/preview.sh`.
+    sul ramo dei risultati di quel ramo (`git fetch origin ci/preview-main`). Lo script è `.github/preview.sh`. Prima
+    di ogni foto l'orologio dell'emulatore torna alle 09:41 (in `log.txt` le ore vanno quindi avanti e indietro) e la
+    barra di stato è quella finta di Android (demo mode), sempre uguale: tra due corse cambia solo quello che è
+    cambiato in myGlass, e dove si fermano uno scorrimento o un pezzo trascinato. `dragged.txt` c'è solo se l'icona
+    trascinata sulla Home non si è mossa al primo tentativo.
+  - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
+    i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
+    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
+    `library` (l'elenco delle app) o `themes` (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non
+    c'è ferma la corsa subito, e dice quali ci sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
-    `ci/preview-<ramo>`, riscritto a ogni corsa; nel nome del ramo ogni carattere che non è lettera, cifra, punto o
-    trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`). Il vecchio `ci/preview` non si
-    usa più. Un ramo di lavoro chiamato `ci/preview-x` verrebbe riscritto dalla Preview del ramo `x`.
+    `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
+    che non è lettera, cifra, punto o trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`).
+    Il messaggio del commit dice quale codice è stato provato, e quale `only`. Il vecchio `ci/preview` non si usa più.
+    Un ramo di lavoro chiamato `ci/preview-x` verrebbe riscritto dalla Preview del ramo `x`.
+  - Tre lavori: `build` compila l'APK, una volta sola; un emulatore per ogni gruppo di controlli, tutti insieme, lo
+    installa senza Gradle e solo se lo SHA-256 è quello di `build` (le foto di debug sono un gruppo solo); `publish`,
+    il solo che scrive nel repository, mette tutto in un commit. Un gruppo che fallisce o si ferma non ferma gli altri
+    e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`.
   - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
-    rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 45 minuti, sotto i 60
-    del job, e quello che c'è viene pubblicato. Il colore lo decide lo script: rossa se fallisce o non arriva in
-    fondo, verde se passa.
+    rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
+    release e 45 nel debug, sotto i 45 e i 60 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
+    script: rossa se fallisce o non arriva in fondo, verde se passa.
   - Con `variant: release` la Preview prova invece l'APK della release (R8, chiave usa e getta) con
     `.github/preview-release.py`, toccando quello che c'è scritto sullo schermo come farebbe una persona. Esiti in
     `checks.txt`: `ok`, `FAIL` (la corsa finisce in rosso), `not seen` (l'emulatore non ci è arrivato: non dice
-    niente dell'app). I controlli, in ordine: `install`, `first-run`, `first-run-home` (Aspetto della prima volta
-    c'è in ogni Home che Android apre, finché non lo si chiude), `own-entry` e `own-entry-home` (myGlass è tra le
-    app; la sua icona, nell'elenco e sulla Home, apre Aspetto senza un'altra `MainActivity`), `theme-light`,
-    `theme-dark`, `theme-monokai`, `widget-ready`, `widget-made`, `restart`, `update`, `widget-edge`,
-    `theme-import`, `theme-delete`, `licenses`, `host-add` (un widget dell'orologio dell'emulatore dalla pagina
-    Widget alla Home, passando per la domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto
-    `host-offers.png` è l'elenco dei widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo),
-    `host-restart` (c'è ancora, con quello che mostra, dopo un aggiornamento, che chiude anche il processo; qui torna
-    il tema di prima), `host-resize`, `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad
-    Android: `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in `settings.json`,
-    aspetta nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va), `host-touch` (uno
-    scorrimento che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget), `host-scroll` (il
-    widget con l'elenco delle conversazioni dei Messaggi dell'emulatore, a cui lo script fa arrivare dodici SMS con
-    `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app resta chiuso, e di lato
-    uno scorrimento che parte sulla lista gira pagina; se non passa, `host-scroll-log.txt` ha quello che Android ha
-    scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco),
-    `system-colours` (lo sfondo di myGlass impostato dalla scheda di Aspetto, poi un tema, un accento e una foto:
-    cosa riceve Android e cosa ne dice la scheda; ogni volta che la tavolozza cambia Android rifà la Home),
-    `host-relaunch` (dopo tutto questo il widget dell'altra app, rimasto sulla Home, è ancora quello: stesso id, con
-    quello che mostra; non cambia niente, guarda soltanto). Dopo ognuno una foto, e il controllo che myGlass sia
-    ancora lo stesso processo, senza crash né blocchi. `log-first-run.txt` ha ogni activity che parte, finisce o
-    viene rifatta al primo avvio, e perché; `log.txt` quello che Android ha scritto di myGlass in tutta la corsa;
-    `crash-others.txt` quello che è caduto e non è myGlass (un'app o uno strumento dell'emulatore: può essere il
-    motivo di un `not seen`). Tutti insieme durano da 20 a 24 minuti, secondo il runner; passati 25 (`LIMIT`) non
-    comincia nessun altro controllo, così quello che c'è si pubblica prima che il job sia fermato: un controllo nuovo
-    va pagato col tempo di un altro, o gli ultimi restano `not seen`. Per questo dei widget delle altre app non si
-    prova più a parte il force-stop (lo copre l'aggiornamento), né si fotografano i riquadri sotto Ambra, la scheda
-    della misura sotto Carta e un riquadro che aspetta tolto col suo tasto in modifica: provati nelle quattro corse
-    del 23 dicembre 2026, prima di `system-colours`.
+    niente dell'app). Dopo ogni controllo una foto, e si guarda che myGlass sia ancora lo stesso processo, senza crash
+    né blocchi. I controlli, per gruppo (`STEPS`), ognuno su un emulatore suo dove myGlass è appena installata:
+    - `start`: `install`, `first-run`, `first-run-home` (Aspetto della prima volta c'è in ogni Home che Android apre,
+      finché non lo si chiude).
+    - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
+      Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
+      `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses`.
+    - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
+      domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
+      widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
+      quel widget, che è bianco, c'è un vetro scuro da solo; il menu lo toglie, un force-stop non lo riporta, il menu
+      lo rimette), `host-restart` (c'è ancora, con
+      quello che mostra, dopo un aggiornamento, che chiude anche il processo; qui torna il tema di prima),
+      `host-resize`, `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad Android:
+      `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in `settings.json`, aspetta
+      nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va), `host-touch` (uno scorrimento
+      che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget), `host-scroll` (il widget
+      con l'elenco delle conversazioni dei Messaggi dell'emulatore, a cui lo script fa arrivare dodici SMS con
+      `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app resta chiuso, e di lato
+      uno scorrimento che parte sulla lista gira pagina; se non passa, `host-scroll-log.txt` ha quello che Android ha
+      scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
+    - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
+      dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; ogni
+      volta che la tavolozza cambia Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
+      con un altro tema già scritto in `settings.json`, come dopo un aggiornamento: Android riceve i colori di quel
+      tema, e riletti come all'avvio del telefono cominciano ancora dallo stesso; con Android 15, che li chiede sempre,
+      per il motore che li dice da sé è solo una guardia), `host-relaunch` (dopo tutto questo quel widget è ancora
+      lui: stesso id, con quello che mostra; non cambia niente, guarda soltanto).
+  - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
+    tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
+    `log.txt`, quello che Android ha scritto di myGlass; `crash-others.txt`, quello che è caduto e non è myGlass
+    (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
+    Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
+    ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
+    controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
+    `<gruppo>-not-ready.png`.
+  - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Il 23 dicembre 2026 tutti i gruppi
+    insieme ci hanno messo da 13 a 15 minuti, quanto il più lungo (`phone`, da 8 e mezzo a 10 e mezzo) più l'APK e
+    l'emulatore da preparare; `guests` da solo 10 e mezzo; gli stessi controlli uno dopo l'altro ne volevano da 24 a
+    32.
+  - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
+    minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
+    controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
+    `FAIL`, `raise Unseen` è `not seen`, il testo che restituisce va accanto all'esito), la sua riga in `STEPS` sotto
+    quel gruppo e il suo nome qui sopra. Può contare su quello che i controlli prima di lui hanno lasciato in quel
+    gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne comincia uno nuovo
+    (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home):
+    costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
+    fine.
+  - Quando i controlli stavano tutti in un emulatore solo, dei widget delle altre app si è tolto per il tempo: il
+    force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
+    Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
+    prima di `system-colours`; ora il posto per rimetterli c'è.
   - Due cose dell'emulatore (Android 15) da sapere. Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
     ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
     `[...]` (`keep_log`). Il widget del suo Calendario cade da solo appena ha un evento da mostrare, in qualsiasi
     Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve a provare niente.
   - L'emulatore ha 4 core e 6 GB, tutto quello che ha il runner: con la metà le app di Android si bloccano e le loro
     finestre coprono le nostre. Disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o
-    più, e una foto si scatta quando due di fila sono uguali. `only: library` prova solo l'elenco delle app, in metà
-    tempo.
+    più, e una foto si scatta quando due di fila sono uguali. Uno scorrimento che arriva in ritardo può passare per un
+    dito fermo e spostare un riquadro: nel debug una pressione lunga vale due secondi (`long_press_timeout`), e
+    `ui.py hold` ne tiene quattro.
   - Dalla 0.1.0 myGlass gira su un telefono vero. L'emulatore non giudica la fluidità né le animazioni: quelle, la
     luce che segue il telefono e la torcia si giudicano lì. Di un'app che si apre restano le foto
     `apps-open-*-1…5`, scattate con Android dieci volte più lento (`transition_animation_scale`): solo da guardare.
     L'emulatore ha Android 15, che un'app la apre in un altro modo da Android 16 e 17 (vedi sopra): quelle foto non
     dicono cosa si vede su un telefono di oggi. Dei widget delle altre app l'emulatore ha solo quelli delle app di
-    Android: quelli di tutti i giorni (meteo, musica, note) si provano sul telefono. `appwidget.txt` è quello che
-    Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass.
+    Android: quelli di tutti i giorni (meteo, musica, note) si provano sul telefono.
 - Il debug (`.dev`) si apre su una schermata precisa con
   `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
 - Versione: solo `versionName` in `app/build.gradle.kts`, X.Y.Z con Y e Z fino a 99; `versionCode` si ricava da lei
