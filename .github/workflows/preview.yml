@@ -70,10 +70,17 @@ jobs:
           ./gradlew --stop || true
           pkill -f KotlinCompileDaemon || true
 
+      # The action ends when the emulator is gone, and all it does to close it is ask (adb emu kill). An emulator
+      # that answered "bye bye" and stayed held a run until somebody stopped it. So the lines after the script
+      # ask, wait, and stop by force what is left. The action runs each line in a shell of its own, and none
+      # after one that fails: how the script ended goes through a file, and only the last line ends with it.
       - name: Take the pictures
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           ONLY: ${{ inputs.only }}
+          # The emulator and the two programs it starts, which hold the output of the step as it does. For pgrep
+          # a name is its first 15 letters.
+          EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
         with:
           api-level: ${{ inputs.api || 35 }}
           arch: x86_64
@@ -83,7 +90,12 @@ jobs:
           cores: 4
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }}
+          script: |
+            ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }}; echo $? > "$RUNNER_TEMP/script.status"
+            echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
+            n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
+            pkill -e -KILL "$EMULATOR_NAMES" && echo "The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
+            exit "$(cat "$RUNNER_TEMP/script.status")"
 
       - name: Publish to ci/preview-<branch>
         if: always()
