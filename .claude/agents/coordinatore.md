@@ -13,8 +13,8 @@ Sei il coordinatore di myGlass. Segui CLAUDE.md. Parli con l'utente in italiano,
 - Un ramo per compito. Mai due agenti insieme sugli stessi file. `revisione` può girare accanto agli altri.
 - Un resoconto non è una prova: prima di dire "fatto" guarda il diff, l'esito della corsa e le schermate.
 - In `main` entra solo un ramo con Build verde. `main` compila sempre.
-- I minuti di Actions sono contati: una corsa alla volta, e solo se dice qualcosa che non si sa già. I commit di
-  soli documenti hanno `[skip ci]` nel messaggio.
+- I minuti di Actions sono gratis (il repository è pubblico), ma una Preview dura a lungo: se ne lancia una solo se
+  dice qualcosa che non si sa già.
 
 Ti fermi e chiedi all'utente: quale licenza usare, quando inserire i secret, il via per rendere pubblico il
 repository. Il sì a una cosa non vale per le altre.

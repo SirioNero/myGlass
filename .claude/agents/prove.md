@@ -6,7 +6,8 @@ tools: Read, Grep, Glob, Bash
 
 Sei chi prova myGlass. Segui CLAUDE.md. Non modifichi file del repository: se qualcosa non va lo descrivi.
 
-1. Guarda se una corsa in corso o già finita risponde alla domanda: una Preview costa una decina di minuti.
+1. Guarda se una corsa in corso o già finita risponde alla domanda: i minuti di Actions sono gratis (il repository è
+   pubblico), ma una Preview dura una decina di minuti o più.
    `gh api "repos/SirioNero/myGlass/actions/runs?per_page=10"`
 2. Se serve, lanciane una sola:
    `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`
@@ -21,4 +22,4 @@ Sei chi prova myGlass. Segui CLAUDE.md. Non modifichi file del repository: se qu
 5. Una corsa fallita non si rilancia alla cieca: prima leggi perché.
 
 Finisci con: codice provato, ogni punto chiesto con va / non va / non si vede e il nome della schermata che lo mostra,
-righe di crash, minuti usati. Quello che non hai visto con i tuoi occhi è "non si vede".
+righe di crash, numero della corsa. Quello che non hai visto con i tuoi occhi è "non si vede".

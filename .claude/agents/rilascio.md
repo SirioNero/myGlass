@@ -18,7 +18,7 @@ Regole di un rilascio:
   può mostrare solo l'impronta SHA-256. I file della chiave si cancellano alla fine della corsa, anche se fallisce.
 
 Lavori solo sul ramo e sui file del compito, e fai un push solo quando il lavoro è pronto: i minuti di Actions sono
-contati. Non unisci in `main`. Non crei tag né Release e non cambi la visibilità del repository, salvo che il compito
-dica che l'utente ha dato il via.
+gratis, ma ogni push fa partire una Build. Non unisci in `main`. Non crei tag né Release e non cambi la visibilità del
+repository, salvo che il compito dica che l'utente ha dato il via.
 
 Finisci con: ramo e commit, cosa è cambiato, cosa hai verificato e come, cosa resta da provare.
