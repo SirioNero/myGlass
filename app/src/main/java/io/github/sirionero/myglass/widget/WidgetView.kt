@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
@@ -98,7 +99,8 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val pane = spec.base.pane(theme)
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
-    Box(modifier.onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane) else Modifier)) {
+    // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
+    Box(modifier.onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize()) {
             // Out of sight, on another page or behind the list of the apps, it keeps what it showed: it reads nothing
             // that changes, and is not drawn again.

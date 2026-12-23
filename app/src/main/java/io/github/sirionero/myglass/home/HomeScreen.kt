@@ -495,7 +495,8 @@ private fun TileLook(tile: Tile, entry: AppEntry?, size: DpSize, iconSize: Dp, n
 private fun SearchPill(pager: PagerState, pages: Int, open: () -> Unit) {
     val theme = LocalTheme.current
     Row(
-        Modifier.press(onClick = open).height(34.dp).glass(Pane.Pill.copy(radius = 17.dp)).padding(horizontal = 16.dp),
+        // The light draws the pill again, and not the words on it.
+        Modifier.press(onClick = open).height(34.dp).glass(Pane.Pill.copy(radius = 17.dp)).graphicsLayer { }.padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
