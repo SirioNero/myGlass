@@ -73,9 +73,17 @@ The first three come first in the app, the others after them in the order of the
   theme the first must not be near that blue (`#1B6EF3`), or the theme would seem not to reach the phone; Light
   is blue by choice.
 
-Two more things no test can see, to check on the pictures of the Preview: names of apps stand on the bare
-wallpaper in `ink`, so a dark theme has no large bright area and a light one no dark area; and a theme should
-not be another one in different colours: it has its own wallpaper, its own glass, its own way with icons.
+Three more things no test can see, to check on the pictures of the Preview:
+
+- names of apps stand on the bare wallpaper in `ink`, so a dark theme has no large bright area and a light one
+  no dark area;
+- a theme should not be another one in different colours: it has its own wallpaper, its own glass, its own way
+  with icons;
+- what the phone makes of the first `system` colour. Android keeps its hue alone and paints with it pale (the
+  lit tiles of the quick settings) or dull (Settings, the clock of the lock screen), so colours that are far
+  apart in the files can come out alike: an orange, a red and a rose all give nearly the same pink tile, while
+  yellows, greens and blue-greens stay well apart. `system-quick-<id>.png`, `system-lock-<id>.png` and
+  `system-settings-<id>.png` show it for every theme.
 
 ## Making a wallpaper
 
