@@ -7,17 +7,23 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -41,7 +47,10 @@ import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberFilePicker
 
-/** The ready-made widgets, drawn as they will be, the ways to make another one, and then the widgets of the other apps. */
+/**
+ * The ready-made widgets, drawn as they will be, and the ways to make another one. The widgets of the other apps are
+ * a touch away, at the top: under all this they would be at the end of a long page.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Gallery(
@@ -61,6 +70,17 @@ fun Gallery(
         if (spec == null) Toast.makeText(context, wrong, Toast.LENGTH_LONG).show() else create(spec.spoken(language))
     }
     val pick = rememberFilePicker(::take)
+    var theirs by remember { mutableStateOf(false) }
+    if (context.myGlass.guests.able) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PillButton(stringResource(R.string.widgets_ours), Modifier.weight(1f).semantics { selected = !theirs }, main = !theirs) { theirs = false }
+            PillButton(stringResource(R.string.guest_apps), Modifier.weight(1f).semantics { selected = theirs }, main = theirs) { theirs = true }
+        }
+    }
+    if (theirs) {
+        Offers(grid, guest)
+        return@Page
+    }
     Card {
         Say(stringResource(R.string.make_your_own), Type.Head)
         Say(stringResource(R.string.make_your_own_detail), Type.Small, LocalTheme.current.soft)
@@ -87,7 +107,6 @@ fun Gallery(
             }
         }
     }
-    Offers(grid, guest)
 }
 
 /** Where a new widget starts from: something to touch, not an empty pane. */

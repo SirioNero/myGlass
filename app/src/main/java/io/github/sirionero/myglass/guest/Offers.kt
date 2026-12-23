@@ -50,6 +50,9 @@ import kotlinx.coroutines.withContext
 /** With more apps than these, the list can be searched. */
 private const val MANY = 6
 
+/** With no more widgets than these, they are all shown without a touch. */
+private const val FEW = 6
+
 /** The room for the picture of a widget in the list, in dp. */
 private const val WIDE = 148f
 private const val HIGH = 100f
@@ -60,13 +63,22 @@ private const val HIGH = 100f
  */
 @Composable
 fun Offers(grid: CellGrid, add: (Offer, Cells) -> Unit) {
-    val app = LocalContext.current.myGlass
-    val guests = app.guests
-    if (!guests.able) return
+    val guests = LocalContext.current.myGlass.guests
+    val theme = LocalTheme.current
     val found by produceState<List<Offer>?>(null, guests.offered) { value = guests.offers() }
     val offers = found
-    if (offers.isNullOrEmpty()) return
-    val installed by app.apps.all.collectAsState()
+    Card {
+        Say(stringResource(R.string.guest_apps_detail), Type.Small, theme.soft)
+        // Nothing while Android is asked: it takes a moment, and an empty list would be a wrong answer.
+        if (offers != null) {
+            if (offers.isEmpty()) Say(stringResource(R.string.no_app_widgets)) else OfferList(offers, grid, add)
+        }
+    }
+}
+
+@Composable
+private fun OfferList(offers: List<Offer>, grid: CellGrid, add: (Offer, Cells) -> Unit) {
+    val installed by LocalContext.current.myGlass.apps.all.collectAsState()
     val theme = LocalTheme.current
     var wanted by remember { mutableStateOf(TextFieldValue()) }
     var open by remember { mutableStateOf(emptySet<String>()) }
@@ -81,30 +93,28 @@ fun Offers(grid: CellGrid, add: (Offer, Cells) -> Unit) {
                 .filterValues { it.isNotEmpty() }
         }
     }
-    Card {
-        Say(stringResource(R.string.guest_apps), Type.Head)
-        Say(stringResource(R.string.guest_apps_detail), Type.Small, theme.soft)
-        if (groups.size > MANY) Field(wanted, stringResource(R.string.search_widgets), glyph = Glyph.Search) { wanted = it }
-        if (shown.isEmpty()) Say(stringResource(R.string.no_widgets), Type.Small, theme.soft)
-        for ((group, list) in shown) {
-            key(group) {
-                val first = list.first()
-                val unfolded = word.isNotEmpty() || groups.size <= 2 || group in open
-                val entry = remember(installed, group) {
-                    installed.orEmpty().firstOrNull { "${it.component.packageName}#${it.key.substringAfterLast('#')}" == group }
-                }
-                Row(
-                    Modifier.fillMaxWidth().press { open = if (group in open) open - group else open + group },
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (entry != null) AppIcon(entry, 36.dp) else Drawn(rememberIcon(first), Modifier.size(36.dp))
-                    Say(first.app, lines = 1, modifier = Modifier.weight(1f))
-                    Say("${groups[group]?.size ?: list.size}", Type.Small, theme.soft)
-                    GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = if (unfolded) 180f else 0f }, size = 18.dp)
-                }
-                if (unfolded) for (offer in list) key(offer.key) { OfferRow(offer, grid) { add(offer, it) } }
+    // A few are all in sight at once; more than that, and each app opens on its own, for each picture is a widget drawn.
+    val few = remember(shown) { shown.values.sumOf { it.size } <= FEW }
+    if (groups.size > MANY) Field(wanted, stringResource(R.string.search_widgets), glyph = Glyph.Search) { wanted = it }
+    if (shown.isEmpty()) Say(stringResource(R.string.no_widgets), Type.Small, theme.soft)
+    for ((group, list) in shown) {
+        key(group) {
+            val first = list.first()
+            val unfolded = few || group in open
+            val entry = remember(installed, group) {
+                installed.orEmpty().firstOrNull { "${it.component.packageName}#${it.key.substringAfterLast('#')}" == group }
             }
+            Row(
+                Modifier.fillMaxWidth().press { open = if (group in open) open - group else open + group },
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (entry != null) AppIcon(entry, 36.dp) else Drawn(rememberIcon(first), Modifier.size(36.dp))
+                Say(first.app, lines = 1, modifier = Modifier.weight(1f))
+                Say("${list.size}", Type.Small, theme.soft)
+                GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = if (unfolded) 180f else 0f }, size = 18.dp)
+            }
+            if (unfolded) for (offer in list) key(offer.key) { OfferRow(offer, grid) { add(offer, it) } }
         }
     }
 }
