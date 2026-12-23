@@ -86,6 +86,36 @@ class CellGrid(val cellW: Float, val cellH: Float, val room: Float, val cols: In
         if (cell <= 0f || dp.isNaN()) 1 else ceil((dp + 2 * room) / cell).toInt().coerceIn(1, all)
 }
 
+/**
+ * What a picture is like, for where it can be shown: how much of it is there, from 0 for nothing to 1 for all of it,
+ * and how light that is, from 0 for black to 1 for white.
+ */
+class Tone(val cover: Float, val light: Float) {
+    /**
+     * Whether the picture would be lost on a panel of the theme: most of it is air, and what is there is light as the
+     * panels of a light theme are, or dark as those of a dark one. The widgets made to lie on a wallpaper are drawn
+     * so, in white.
+     */
+    fun lostOn(darkPanels: Boolean): Boolean = cover > 0.004f && cover < 0.5f && if (darkPanels) light < 0.35f else light > 0.65f
+}
+
+/** The tone of a picture, from its points as Android gives them: alpha, red, green and blue in one number. */
+fun toneOf(points: IntArray): Tone {
+    var there = 0f
+    var solid = 0f
+    var light = 0f
+    for (point in points) {
+        val alpha = (point ushr 24) / 255f
+        // To the eye green is the lightest of the three, and blue the darkest.
+        val luma = (0.2126f * (point shr 16 and 0xFF) + 0.7152f * (point shr 8 and 0xFF) + 0.0722f * (point and 0xFF)) / 255f
+        there += alpha
+        // The thin shadow around a line counts little beside the line.
+        solid += alpha * alpha
+        light += alpha * alpha * luma
+    }
+    return Tone(if (points.isEmpty()) 0f else there / points.size, if (solid > 0f) light / solid else 0f)
+}
+
 /** The ids that Android keeps for us and nothing uses: they are given back. [waiting] are those being added now. */
 fun leftover(kept: Collection<Int>, used: Collection<Int>, waiting: Collection<Int>): List<Int> =
     kept.filter { it != 0 && it !in used && it !in waiting }

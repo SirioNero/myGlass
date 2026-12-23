@@ -1,7 +1,10 @@
 package io.github.sirionero.myglass.guest
 
+import android.graphics.Bitmap
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,9 +56,17 @@ private const val MANY = 6
 /** With no more widgets than these, they are all shown without a touch. */
 private const val FEW = 6
 
-/** The room for the picture of a widget in the list, in dp. */
+/** The room for the picture of a widget in the list, in dp, and what a picture on a stage leaves free around it. */
 private const val WIDE = 148f
 private const val HIGH = 100f
+private const val EDGE = 8f
+
+/** How much of the colour of the writing a stage is made of: enough for a white picture to be read on a white panel. */
+private const val STAGE = 0.7f
+
+/** A picture is looked at in this many points, across and down, to know its tone. */
+private const val POINTS_W = 144
+private const val POINTS_H = 96
 
 /**
  * The widgets that the apps of the phone offer, to choose one for the Home: an app a row, which opens on its widgets,
@@ -130,7 +141,7 @@ private fun OfferRow(offer: Offer, grid: CellGrid, add: (Cells) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(WIDE.dp, HIGH.dp), Alignment.Center) { Preview(offer, cells, grid) }
+        Preview(offer, cells, grid)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Say(offer.label, lines = 2)
             Say(size, Type.Small, theme.soft)
@@ -141,39 +152,91 @@ private fun OfferRow(offer: Offer, grid: CellGrid, add: (Cells) -> Unit) {
 /**
  * The widget as it says it looks: laid out as large as it will be on the Home, and made smaller to fit. Where the
  * app gives no such thing, or it can't be shown, the picture it gives, or its icon.
+ *
+ * A widget made to lie on a wallpaper is drawn in white with nothing behind it, and on the panel of a light theme it
+ * would not be seen: a picture that would be lost there lies on a stage of the colour of the writing, which is the
+ * colour that is seen on those panels.
  */
 @Composable
 private fun Preview(offer: Offer, cells: Cells, grid: CellGrid) {
-    val corner = LocalTheme.current.look.glass.corner
+    val theme = LocalTheme.current
+    val corner = theme.look.glass.corner
     var failed by remember(offer.key) { mutableStateOf(offer.info.previewLayout == 0) }
-    if (failed) {
-        Drawn(rememberPicture(offer), Modifier.size(WIDE.dp, HIGH.dp))
-        return
+    var laidOut by remember(offer.key) { mutableStateOf<Tone?>(null) }
+    val art = if (failed) rememberPicture(offer) else null
+    val staged = (if (failed) art?.tone else laidOut)?.lostOn(theme.look.dark) == true
+    val wide = if (staged) WIDE - 2 * EDGE else WIDE
+    val high = if (staged) HIGH - 2 * EDGE else HIGH
+    val stage = remember(corner) { Squircle(16.dp, corner) }
+    Box(Modifier.size(WIDE.dp, HIGH.dp).then(if (staged) Modifier.background(theme.ink.copy(alpha = STAGE), stage) else Modifier), Alignment.Center) {
+        if (failed) {
+            Drawn(art?.picture, Modifier.size(wide.dp, high.dp))
+        } else {
+            val w = grid.width(cells.w)
+            val h = grid.height(cells.h)
+            val scale = minOf(wide / w, high / h, 1f)
+            val squircle = remember(corner) { Squircle(Pane.Card.radius, corner) }
+            AndroidView(
+                factory = { context ->
+                    GuestView(context).apply {
+                        preview(offer.info)
+                        // What it looks like can be told once it has a size, and what is in it has one too.
+                        var looked = false
+                        addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+                            if (!looked && view.width > 0 && view.height > 0) {
+                                looked = true
+                                view.post { laidOut = toneOf(view as GuestView) }
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.requiredSize(w.dp, h.dp).graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    shape = squircle
+                    clip = true
+                },
+                update = { if (it.broken) failed = true },
+            )
+        }
     }
-    val w = grid.width(cells.w)
-    val h = grid.height(cells.h)
-    val scale = minOf(WIDE / w, HIGH / h, 1f)
-    val squircle = remember(corner) { Squircle(Pane.Card.radius, corner) }
-    AndroidView(
-        factory = { GuestView(it).apply { preview(offer.info) } },
-        modifier = Modifier.requiredSize(w.dp, h.dp).graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-            shape = squircle
-            clip = true
-        },
-        update = { if (it.broken) failed = true },
-    )
 }
 
+/** The picture that an app gives of its widget, or its icon, and the tone of it. */
+private class Art(val picture: Drawable, val tone: Tone?)
+
 @Composable
-private fun rememberPicture(offer: Offer): Drawable? {
+private fun rememberPicture(offer: Offer): Art? {
     val context = LocalContext.current
-    val picture by produceState<Drawable?>(null, offer.key) {
+    val art by produceState<Art?>(null, offer.key) {
         val density = context.resources.displayMetrics.densityDpi
-        value = withContext(Dispatchers.IO) { runCatching { offer.info.loadPreviewImage(context, density) ?: offer.info.loadIcon(context, density) }.getOrNull() }
+        value = withContext(Dispatchers.IO) {
+            runCatching { offer.info.loadPreviewImage(context, density) ?: offer.info.loadIcon(context, density) }.getOrNull()?.let { picture ->
+                // Over the whole of the small copy: how much of a picture is air doesn't change with its proportions.
+                Art(picture, toneDrawn { picture.setBounds(0, 0, POINTS_W, POINTS_H); picture.draw(it) })
+            }
+        }
     }
-    return picture
+    return art
+}
+
+/** The tone of what a widget shows in its view. */
+private fun toneOf(view: GuestView): Tone? {
+    // A picture with something in it that only the screen can draw can't be looked at here: it is shown as it is.
+    val whole = view.picture()?.takeUnless { it.requiresHardwareAcceleration() } ?: return null
+    return toneDrawn { it.drawPicture(whole, Rect(0, 0, POINTS_W, POINTS_H)) }
+}
+
+/** The tone of something that is drawn, from a small copy of it; null if it can't be drawn so. */
+private fun toneDrawn(draw: (android.graphics.Canvas) -> Unit): Tone? = try {
+    val small = Bitmap.createBitmap(POINTS_W, POINTS_H, Bitmap.Config.ARGB_8888)
+    draw(android.graphics.Canvas(small))
+    val points = IntArray(POINTS_W * POINTS_H)
+    small.getPixels(points, 0, POINTS_W, 0, 0, POINTS_W, POINTS_H)
+    small.recycle()
+    toneOf(points)
+} catch (_: RuntimeException) {
+    null
 }
 
 @Composable

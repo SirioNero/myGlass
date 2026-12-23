@@ -7,6 +7,7 @@ import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.guest.leftover
 import io.github.sirionero.myglass.guest.lost
 import io.github.sirionero.myglass.guest.providerKey
+import io.github.sirionero.myglass.guest.toneOf
 import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.ROWS
@@ -208,6 +209,53 @@ class GuestTest {
         assertEquals("the one that Android still has stays: Android says when it goes", listOf("g", "i", "j"), now.tiles.map { it.id })
         assertEquals(listOf(0, 1, 1), now.tiles.map { it.page })
         assertSame(layout, layout.withoutGuests { false })
+    }
+
+    /** A picture of 100 points: [some] of them in a colour, the others air. */
+    private fun picture(some: Int, colour: Int, others: Int = 0) = IntArray(100) { if (it < some) colour else others }
+
+    @Test
+    fun `a picture drawn in white is lost on a light panel, and one drawn in black on a dark one`() {
+        val white = toneOf(picture(8, 0xFFFFFFFF.toInt()))
+        assertEquals(0.08f, white.cover, 0.001f)
+        assertEquals(1f, white.light, 0.001f)
+        assertTrue(white.lostOn(darkPanels = false))
+        assertFalse(white.lostOn(darkPanels = true))
+        val black = toneOf(picture(8, 0xFF101010.toInt()))
+        assertTrue(black.lostOn(darkPanels = true))
+        assertFalse(black.lostOn(darkPanels = false))
+        // A colour in between is seen on both.
+        val orange = toneOf(picture(8, 0xFFE07020.toInt()))
+        assertFalse(orange.lostOn(darkPanels = false))
+        assertFalse(orange.lostOn(darkPanels = true))
+    }
+
+    @Test
+    fun `a picture with a ground of its own is lost nowhere, and neither is an empty one`() {
+        val card = toneOf(picture(90, 0xFFFFFFFF.toInt()))
+        assertEquals(0.9f, card.cover, 0.001f)
+        assertFalse(card.lostOn(darkPanels = false))
+        assertFalse(card.lostOn(darkPanels = true))
+        val nothing = toneOf(picture(0, 0))
+        assertEquals(0f, nothing.cover, 0f)
+        assertFalse(nothing.lostOn(darkPanels = false))
+        assertFalse(nothing.lostOn(darkPanels = true))
+        assertFalse(toneOf(IntArray(0)).lostOn(darkPanels = false))
+    }
+
+    @Test
+    fun `the shadow around white lines doesn't make them dark, and a white veil is still white`() {
+        // Lines on 6 points in a hundred, and a fifth of a black shadow on twice as many around them.
+        val shadowed = toneOf(IntArray(100) { if (it < 6) 0xFFFFFFFF.toInt() else if (it < 18) 0x33000000 else 0 })
+        assertEquals(0.084f, shadowed.cover, 0.001f)
+        assertTrue("it is ${shadowed.light}", shadowed.light > 0.9f)
+        assertTrue(shadowed.lostOn(darkPanels = false))
+        val veil = toneOf(picture(100, 0x4DFFFFFF))
+        assertEquals(0.3f, veil.cover, 0.01f)
+        assertTrue(veil.lostOn(darkPanels = false))
+        // White writing on a dark veil is seen on a light panel by its veil.
+        val dark = toneOf(picture(5, 0xFFFFFFFF.toInt(), others = 0x66000000))
+        assertFalse(dark.lostOn(darkPanels = false))
     }
 
     @Test
