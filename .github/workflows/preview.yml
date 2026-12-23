@@ -102,7 +102,7 @@ jobs:
             ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }}; echo $? > "$RUNNER_TEMP/script.status"
             echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
-            pkill -e -KILL "$EMULATOR_NAMES" && echo "The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
+            pkill -e -KILL "$EMULATOR_NAMES" && echo "::warning::The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
             exit "$(cat "$RUNNER_TEMP/script.status")"
 
       # Red if the script failed or did not get to its end, green if it passed, also when the limit stopped the step.
@@ -113,7 +113,7 @@ jobs:
         run: |
           status=$(cat "$RUNNER_TEMP/script.status" 2> /dev/null || true)
           if [ -z "$status" ]; then
-            echo "::error::The script did not get to its end."
+            echo "::error::The script did not start, or did not get to its end."
             exit 1
           fi
           if [ "$status" != 0 ]; then
