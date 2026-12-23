@@ -30,7 +30,7 @@ android {
         minSdk = 33
         targetSdk = 37
         // The version is written only here. A Release has it as its tag, with a "v" before it.
-        versionName = "0.1.0"
+        versionName = "0.1.1"
         versionCode = versionCodeOf(versionName!!)
         manifestPlaceholders["appLabel"] = "myGlass"
     }

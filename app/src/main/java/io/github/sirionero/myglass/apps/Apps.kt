@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.apps
 
+import android.app.ActivityOptions
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -16,6 +17,7 @@ import android.os.UserManager
 import android.provider.MediaStore
 import android.util.Log
 import android.util.LruCache
+import android.view.View
 import io.github.sirionero.myglass.theme.IconLook
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +40,7 @@ class AppEntry(val info: LauncherActivityInfo, serial: Long, val label: String) 
 class Apps(private val context: Context, scope: CoroutineScope) {
     private val launcher = context.getSystemService(LauncherApps::class.java)
     private val users = context.getSystemService(UserManager::class.java)
+    private val profile by lazy { users.getSerialNumberForUser(Process.myUserHandle()) }
     private val list = MutableStateFlow<List<AppEntry>?>(null)
     private val icons = LruCache<String, Bitmap>(400)
     private val reload = Channel<Unit>(Channel.CONFLATED)
@@ -72,14 +75,38 @@ class Apps(private val context: Context, scope: CoroutineScope) {
         return launcher.profiles.flatMap { user ->
             val serial = users.getSerialNumberForUser(user)
             runCatching { launcher.getActivityList(null, user) }.getOrDefault(emptyList())
-                .filter { it.componentName.packageName != context.packageName }
                 .map { AppEntry(it, serial, it.label.toString()) }
         }.sortedWith { a, b -> order.compare(a.label, b.label) }
     }
 
-    fun launch(app: AppEntry, from: Rect?, options: Bundle?) {
-        runCatching { launcher.startMainActivity(app.component, app.user, from, options) }
+    /**
+     * Whether this is the icon of myGlass itself, which is among the apps like every other: whoever made it the Home
+     * looks for it there. Only in the profile it runs in: in another one it is another installation, with its own
+     * settings, and opens as the other apps do.
+     */
+    private fun isThisApp(app: AppEntry): Boolean = isIconOf(app.key, context.packageName, profile)
+
+    /**
+     * Opens an app. Not myGlass itself, which is open already: started from its icon it would be a second
+     * MainActivity, in a task of its own. In its place [itself] is called, to show the themes where the icon was
+     * touched.
+     *
+     * With [icon], the rectangle of its icon in the window of [view], the app grows out of it.
+     */
+    fun launch(app: AppEntry, icon: Rect?, view: View?, itself: () -> Unit) {
+        if (isThisApp(app)) return itself()
+        // Without the animation an app opens all the same.
+        val options = if (icon == null || view == null) null else runCatching { reveal(icon, view) }
+            .onFailure { Log.w("myGlass", "${app.key} opens without its animation", it) }.getOrNull()
+        runCatching { launcher.startMainActivity(app.component, app.user, icon, options) }
             .onFailure { Log.w("myGlass", "${app.key} can't be opened", it) }
+    }
+
+    /** The one way Android gives a Home without the permissions of the system to open an app from its icon. */
+    private fun reveal(icon: Rect, view: View): Bundle {
+        // Android counts from the corner of the view, and the rectangle is in the window.
+        val corner = IntArray(2).also(view::getLocationInWindow)
+        return ActivityOptions.makeClipRevealAnimation(view, icon.left - corner[0], icon.top - corner[1], icon.width(), icon.height()).toBundle()
     }
 
     fun details(app: AppEntry) {
@@ -132,6 +159,9 @@ class Apps(private val context: Context, scope: CoroutineScope) {
             mine.firstOrNull { it.component.packageName == found }
         }.distinctBy { it.key }
     }
+
+    /** The apps of the first Home, above its [dock]: see [firstApps]. */
+    fun first(dock: List<AppEntry>): List<AppEntry> = firstApps(list.value.orEmpty(), dock, context.packageName) { it.key }
 }
 
 /** Those whose name has a word starting with [query] first, then those with it anywhere. Accents don't count. */

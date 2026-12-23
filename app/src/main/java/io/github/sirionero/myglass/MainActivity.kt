@@ -251,7 +251,7 @@ private fun tile(spec: WidgetSpec) = Tile(id = UUID.randomUUID().toString(), wid
 /** The Home as it is the first time: the time, the battery, the day, and some apps. */
 private fun firstHome(app: MyGlass, language: String): HomeLayout {
     val everyday = app.apps.everyday()
-    val rest = app.apps.all.value.orEmpty().filter { it !in everyday }.take(8)
+    val rest = app.apps.first(everyday)
     var layout = HomeLayout(dock = everyday.map { it.key })
     for (spec in app.widgets.take(3)) layout = layout.add(tile(spec.spoken(language)))
     for (one in rest) layout = layout.add(Tile(id = UUID.randomUUID().toString(), app = one.key))

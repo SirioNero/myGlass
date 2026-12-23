@@ -150,6 +150,15 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         scope.launch { library.animateTo(0f, spring(dampingRatio = 1f, stiffness = 420f)) }
     }
 
+    /** What the icon of myGlass itself does, wherever it is touched: the themes, here, in the place of the list. */
+    fun showLook() {
+        closeLibrary()
+        state.screen = Screen.Look
+    }
+
+    // An app opens from its icon, which Android wants to know in this view.
+    val view = androidx.compose.ui.platform.LocalView.current
+
     LaunchedEffect(state.homePresses) {
         if (state.homePresses > 0) {
             launch { library.animateTo(0f) }
@@ -229,9 +238,9 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                     val x = (at.x - room) / (bounds().width - 2 * room)
                     val y = (at.y - room) / (bounds().height - 2 * room)
                     val part = spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }
-                    if (part != null) Taps.run(context, part.tap, apps)
+                    if (part != null) Taps.run(context, part.tap, apps, ::showLook)
                 }
-                else -> byKey[tile.app]?.let { app.apps.launch(it, bounds().toAndroid(), null) }
+                else -> byKey[tile.app]?.let { app.apps.launch(it, with(density) { iconBox(bounds(), iconSize.toPx(), WIDGET_ROOM.toPx().takeIf { settings.names && !inDock }) }.toAndroid(), view, ::showLook) }
             }
         }
 
@@ -435,7 +444,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             typing = typing,
             iconSize = iconSize,
             open = { entry, from ->
-                app.apps.launch(entry, from, null)
+                app.apps.launch(entry, from, view, ::showLook)
                 scope.launch {
                     delay(350)
                     library.snapTo(0f)

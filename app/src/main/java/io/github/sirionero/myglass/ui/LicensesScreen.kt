@@ -45,7 +45,7 @@ fun LicensesScreen(close: () -> Unit) = Column(Modifier.fillMaxSize().statusBars
     PageTop(stringResource(R.string.licenses), close)
     Card(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)) {
         Line(stringResource(R.string.source_code), SOURCE) {
-            Chip(stringResource(R.string.open), false) { Taps.run(context, "url:$SOURCE", emptyList()) }
+            Chip(stringResource(R.string.open), false) { Taps.run(context, "url:$SOURCE", emptyList()) { } }
         }
         Chips { for (one in License.entries) Chip(one.label, one == license) { license = one } }
         Say(stringResource(license.covers), Type.Small, LocalTheme.current.soft)
