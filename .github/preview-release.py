@@ -1358,7 +1358,7 @@ def keep_log(name, more=""):
     # nothing at all, and it is asked again. It crashes where a line has a byte that is not ASCII and the pattern a
     # set of letters, like [EF], to try on it: the C library of Android 15 reads the byte as a negative number, and
     # looks it up far beyond the table of the set (regexec, in mstep: crash-others.txt had it, with the byte in its
-    # registers). Hence no set in what is always asked for.
+    # registers). It does so for every set of the pattern, wherever it is: hence none, also in [more].
     end = f"{name} ends here, {time.monotonic():.0f}"
     wanted = rf"{re.escape(APP)}| E AndroidRuntime| F AndroidRuntime| myGlass *:|RuntimeShader| am_anr *:|{end}{more}"
     adb("shell", f"log -t preview '{end}'")
@@ -1427,7 +1427,7 @@ def main():
                 picture(name)
             if name == "first-run":
                 # Every activity that starts, ends or is made again, and what Android makes them again for.
-                keep_log("log-first-run.txt", r"| wm_[a-z_]+ *:| am_(proc|anr|kill)[a-z_]* *:|config_changed|OverlayManager|ThemeOverlay")
+                keep_log("log-first-run.txt", r"| I wm_| I am_proc| I am_anr| I am_kill|config_changed|OverlayManager|ThemeOverlay")
             ended = health()
             if ended:
                 verdict, why = "FAIL", ended
