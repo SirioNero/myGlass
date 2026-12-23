@@ -119,5 +119,11 @@
     <string name="exchange">Swap themes</string>
     <string name="exchange_detail">A theme is a small text file: send it, or add one somebody sent you.</string>
     <string name="not_a_theme">This is not a myGlass theme</string>
+    <string name="licenses">Licenses</string>
+    <string name="licenses_detail">myGlass is free software, and so is everything it is made with.</string>
+    <string name="source_code">Source code</string>
+    <string name="license_app">myGlass, Copyright (C) 2026 SirioNero: GNU Affero General Public License, version 3.</string>
+    <string name="license_typeface">The Inter typeface, by The Inter Project Authors: SIL Open Font License, version 1.1.</string>
+    <string name="license_libraries">AndroidX and Compose, by The Android Open Source Project; Kotlin, its coroutines and its serialization, by JetBrains: Apache License, version 2.0.</string>
     <string name="wallpaper_description">The theme’s wallpaper. Its colours become the phone’s.</string>
 </resources>

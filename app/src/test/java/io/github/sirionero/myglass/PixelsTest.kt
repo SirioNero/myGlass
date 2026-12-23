@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.cutOut
+import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.softenPixels
 import io.github.sirionero.myglass.glass.squirclePoints
 import org.junit.Assert.assertEquals
@@ -45,6 +46,14 @@ class PixelsTest {
         softenPixels(half, 40, 40, 3)
         assertTrue((half[20 * 40 + 19] and 0xFF) in 100..155)
         assertEquals(0, half[20 * 40] and 0xFF)
+    }
+
+    @Test
+    fun `a pane thinner than two pixels has a radius too`() {
+        assertEquals(0.6f, paneRadius(18f, 0.6f), 0f)
+        assertEquals(0.6f, paneRadius(0f, 0.6f), 0f)
+        assertEquals(1f, paneRadius(0f, 40f), 0f)
+        assertEquals(18f, paneRadius(18f, 40f), 0f)
     }
 
     @Test

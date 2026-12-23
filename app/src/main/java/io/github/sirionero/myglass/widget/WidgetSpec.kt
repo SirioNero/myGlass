@@ -66,6 +66,12 @@ data class Part(
         return copy(w = width, h = height, x = x.coerceIn(0f, 1f - width), y = y.coerceIn(0f, 1f - height))
     }
 
+    /** Pulled by its lower right corner to a new size, as far as the edges of the widget. */
+    fun stretched(toW: Float, toH: Float): Part = copy(w = upTo(1f - x, toW), h = upTo(1f - y, toH))
+
+    /** At an edge there may be a hair less than [MIN] left, and a range that ends before it starts is an error. */
+    private fun upTo(room: Float, wanted: Float): Float = wanted.coerceIn(MIN, room.coerceAtLeast(MIN))
+
     companion object {
         const val MIN = 0.02f
     }
@@ -139,6 +145,13 @@ data class WidgetSpec(
         return copy(parts = parts.toMutableList().apply { add(to, removeAt(index)) })
     }
 
+    /** The keys of the apps its parts show or open. */
+    fun apps(): List<String> = parts.flatMap { listOf(it.app, if (it.tap.startsWith("app:")) it.tap.removePrefix("app:") else "") }.filter { it.isNotEmpty() }
+
+    fun withApps(now: (String) -> String): WidgetSpec = copy(
+        parts = parts.map { it.copy(app = now(it.app), tap = if (it.tap.startsWith("app:")) "app:" + now(it.tap.removePrefix("app:")) else it.tap) },
+    )
+
     /** What somebody else's file may contain, brought within what the editor can handle. */
     fun safe(): WidgetSpec = copy(
         w = w.coerceIn(1, 4),
@@ -151,7 +164,7 @@ data class WidgetSpec(
         ),
         parts = parts.take(MAX_PARTS).map {
             it.inside().copy(
-                text = it.text.take(400),
+                text = it.text.take(MAX_TEXT),
                 colour = if (isColour(it.colour)) it.colour else "ink",
                 alpha = it.alpha.coerceIn(0f, 1f),
                 weight = it.weight.coerceIn(100, 900),
@@ -161,10 +174,13 @@ data class WidgetSpec(
                 photo = "",
             )
         },
+        // They take the place of the texts above, in the phone's language.
+        texts = texts.mapValues { (_, words) -> words.entries.associate { it.key.take(MAX_TEXT) to it.value.take(MAX_TEXT) } },
     )
 
     companion object {
         const val MAX_PARTS = 40
+        const val MAX_TEXT = 400
 
         fun isColour(value: String): Boolean =
             value == "ink" || value == "accent" || Regex("p[1-9]").matches(value) || hexToArgb(value) != null

@@ -15,6 +15,9 @@ sealed interface Screen {
     data object Look : Screen
     data object Gallery : Screen
 
+    /** Opened from [Look], and goes back to it. */
+    data object Licenses : Screen
+
     /** [tile] is the widget being changed, or null for a new one. */
     data class Editor(val spec: WidgetSpec, val tile: String?) : Screen
 }

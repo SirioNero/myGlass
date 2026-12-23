@@ -44,6 +44,7 @@ import io.github.sirionero.myglass.home.HomeState
 import io.github.sirionero.myglass.home.ROWS
 import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.ui.LicensesScreen
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
 import io.github.sirionero.myglass.ui.Theme
@@ -54,6 +55,7 @@ import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.needsSeconds
 import io.github.sirionero.myglass.widget.rememberLive
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -98,6 +100,7 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra("theme")?.let { id -> myGlass.store.change { it.copy(theme = id, follow = false, tilt = false) } }
         when (intent.getStringExtra("screen")) {
             "look" -> home.screen = Screen.Look
+            "licenses" -> home.screen = Screen.Licenses
             "gallery" -> home.screen = Screen.Gallery
             "editor" -> home.screen = Screen.Editor(myGlass.widgets.first().spoken("it"), null)
             "edit" -> home.editing = true
@@ -148,6 +151,9 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     LaunchedEffect(installed) {
         val now = installed ?: return@LaunchedEffect
         val keys = now.map { it.key }.toSet()
+        app.store.changeHome { it.following(keys) }
+        // Not at once: an app that changes its icon may switch the old one off a moment before the new one is on.
+        delay(2_000)
         val profiles = keys.map { it.substringAfterLast('#') }.toSet()
         app.store.changeHome { layout -> layout.without { it !in keys && it.substringAfterLast('#') in profiles } }
     }
@@ -179,7 +185,8 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         // About the cells of the Home: enough to draw a widget in its real proportions.
         val cell = DpSize((maxWidth - 36.dp) / COLS, (maxHeight - 220.dp) / ROWS)
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark) { home.screen = null }
+            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }) { home.screen = null }
+            Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Gallery -> Gallery(
                 live,
                 cell.height / cell.width,

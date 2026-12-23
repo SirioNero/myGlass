@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.home
 
+import io.github.sirionero.myglass.apps.follow
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.serialization.Serializable
 
@@ -105,6 +106,13 @@ data class HomeLayout(
     }
 
     fun fromDock(app: String): HomeLayout = copy(dock = dock.filter { it != app })
+
+    /** Points every app, in the widgets too, to the icon it has now among [there], without moving anything. */
+    fun following(there: Collection<String>): HomeLayout {
+        val now = follow(tiles.flatMap { listOfNotNull(it.app) + it.widget?.apps().orEmpty() } + dock, there)
+        fun at(key: String) = now[key] ?: key
+        return copy(tiles = tiles.map { it.copy(app = it.app?.let(::at), widget = it.widget?.withApps(::at)) }, dock = dock.map(::at).distinct())
+    }
 
     /** Drops what belongs to apps that are no longer installed. */
     fun without(gone: (String) -> Boolean): HomeLayout =

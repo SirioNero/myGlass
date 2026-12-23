@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.io.File
+import java.io.FileOutputStream
 
 /** Everything the user chose, kept in one file on the phone. */
 @Serializable
@@ -52,6 +53,13 @@ data class Settings(
         val plain = themes.firstOrNull { it.id == id } ?: themes.first()
         return plain.tuned(tunings[plain.id] ?: Tuning()).copy(icons = icons ?: plain.icons, iconInk = iconInk ?: plain.iconInk)
     }
+
+    /**
+     * A change to what is kept for one theme: its sliders, its photo. A theme just deleted stays on screen until
+     * the next one is ready, and nothing more is kept for it.
+     */
+    fun changed(id: String, themes: List<GlassTheme>, how: (Settings) -> Settings): Settings =
+        if (themes.any { it.id == id }) how(this) else this
 }
 
 class SettingsStore(context: Context, scope: CoroutineScope) {
@@ -72,22 +80,29 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
     fun flush() = write(state.value)
 
     private fun read(): Settings = try {
-        GlassJson.decodeFromString<Settings>(file.readFully().decodeToString())
+        val reading = readSettings(file.readFully().decodeToString())
+        if (!reading.whole) {
+            Log.w("myGlass", "Something in the settings can't be read and is left out")
+            setAside(file.baseFile, move = false)
+        }
+        reading.settings
     } catch (_: java.io.FileNotFoundException) {
         Settings()
     } catch (e: Exception) {
         Log.w("myGlass", "The settings can't be read, starting again", e)
+        setAside(file.baseFile, move = true)
         Settings()
     }
 
     @Synchronized
     private fun write(settings: Settings) {
-        val out = file.startWrite()
+        var out: FileOutputStream? = null
         try {
+            out = file.startWrite()
             out.write(GlassJson.encodeToString(Settings.serializer(), settings).encodeToByteArray())
             file.finishWrite(out)
         } catch (e: Exception) {
-            file.failWrite(out)
+            if (out != null) file.failWrite(out)
             Log.w("myGlass", "The settings can't be saved", e)
         }
     }

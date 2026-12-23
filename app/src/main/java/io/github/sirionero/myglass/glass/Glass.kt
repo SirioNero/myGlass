@@ -81,7 +81,7 @@ class PanePainter(context: Context) {
     ) = with(density) {
         if (size.width < 1f || size.height < 1f) return@with
         val half = minOf(size.width, size.height) / 2f
-        val radius = pane.radius.toPx().coerceIn(1f, half)
+        val radius = paneRadius(pane.radius.toPx(), half)
         shader.setInputShader("sharp", backdrop.sharpShader)
         shader.setInputShader("soft", backdrop.softShader)
         shader.setFloatUniform("size", size.width, size.height)
