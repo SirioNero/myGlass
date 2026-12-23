@@ -15,6 +15,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import io.github.sirionero.myglass.ui.Push
 
 /** What a finger can do to a tile. */
 interface TileTouch {
@@ -31,23 +32,33 @@ interface TileTouch {
 /**
  * A tap opens; holding brings up the menu; holding and then moving picks the tile up without lifting the
  * finger. While the Home is being edited a tile is picked up at once.
+ *
+ * [push] gives what a finger that comes down there pushes in, or null where a tap does nothing.
  */
-suspend fun PointerInputScope.tileGestures(editing: () -> Boolean, touch: TileTouch) = awaitEachGesture {
+suspend fun PointerInputScope.tileGestures(editing: () -> Boolean, touch: TileTouch, push: (Offset) -> Push?) = awaitEachGesture {
     val down = awaitFirstDown()
     // Taken, so that the page under the tile doesn't count a long press of its own.
     down.consume()
     val atOnce = editing()
     if (!atOnce) {
+        val pushed = push(down.position)
+        pushed?.down()
+        // Until the finger is seen to leave: if it moves on instead, or is taken away, it was only passing.
+        var meant = false
         val held = try {
             withTimeout(viewConfiguration.longPressTimeoutMillis) {
                 waitForUpOrCancellation()?.let {
                     it.consume()
+                    meant = true
                     touch.tap(it.position)
                 }
             }
             false
         } catch (_: PointerEventTimeoutCancellationException) {
+            meant = true
             true
+        } finally {
+            pushed?.up(meant)
         }
         if (!held) return@awaitEachGesture
         touch.hold(down.position)

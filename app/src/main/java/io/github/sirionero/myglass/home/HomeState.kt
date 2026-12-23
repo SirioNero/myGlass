@@ -27,8 +27,13 @@ sealed interface Screen {
 /** The menu of an app or a widget, beside what was held. */
 data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val inDock: Boolean)
 
-/** A tile in the user's fingers: [at] is its corner on the screen. */
-data class Carried(val tile: Tile, val at: Offset, val size: Size, val fromDock: Boolean) {
+/**
+ * A tile in the user's fingers: [at] is its corner on the screen. It changes at every step of the finger and is read only
+ * where the tile is drawn, so that the Home is composed again when a tile is lifted and dropped, and not in between.
+ */
+@Stable
+class Carried(val tile: Tile, at: Offset, val size: Size, val fromDock: Boolean) {
+    var at by mutableStateOf(at)
     val centre: Offset get() = at + Offset(size.width / 2, size.height / 2)
 }
 
@@ -36,6 +41,9 @@ data class Carried(val tile: Tile, val at: Offset, val size: Size, val fromDock:
 class HomeState {
     var editing by mutableStateOf(false)
     var menu by mutableStateOf<Menu?>(null)
+
+    /** The menu of an app in the list of all of them, which is another one. */
+    var listed by mutableStateOf<Menu?>(null)
     var carried by mutableStateOf<Carried?>(null)
     var screen by mutableStateOf<Screen?>(null)
 
@@ -60,6 +68,7 @@ class HomeState {
     fun home() {
         editing = false
         menu = null
+        listed = null
         carried = null
         screen = null
         sizing = null

@@ -1,0 +1,98 @@
+package io.github.sirionero.myglass.home
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import io.github.sirionero.myglass.ui.Motion
+
+/**
+ * The Home, the list of the apps over it, and the one gesture that moves both. How open the list is, is read here only
+ * where things are placed and drawn: while it moves nothing is composed, neither the Home nor its tiles.
+ *
+ * [cover] is how far both are behind a page that has come over them, from 0 to 1; with [covered] a screen reader finds
+ * neither. A touch that [skip] says is for something else moves nothing.
+ */
+@Composable
+fun Stage(
+    sheet: Sheet,
+    cover: () -> Float,
+    covered: () -> Boolean,
+    skip: PointerInputScope.(PointerInputChange) -> Boolean,
+    list: @Composable BoxScope.() -> Unit,
+    home: @Composable BoxScope.() -> Unit,
+) {
+    val leave by rememberUpdatedState(skip)
+    // The gesture is on a box that never moves and never changes: it measures the finger and not what follows it, and a
+    // modifier that changes under a finger would cancel it.
+    Box(
+        Modifier.fillMaxSize().pointerInput(sheet) {
+            verticalDrags(
+                skip = { leave(it) },
+                onDragStart = { sheet.take() },
+                onDragEnd = { sheet.letGo(it) },
+                onDragCancel = { sheet.letGo(0f) },
+            ) { change, by ->
+                change.consume()
+                sheet.drag(by)
+            }
+        },
+    ) {
+        Quiet({ covered() || sheet.wanted }) {
+            Box(Modifier.fillMaxSize().stepsBack { maxOf(cover(), sheet.open) }, content = home)
+        }
+        // On its way out the list is behind the Home already: a touch in that moment is for the Home that comes back.
+        Quiet(
+            { covered() || !sheet.wanted },
+            Modifier.layout { measurable, constraints ->
+                val all = measurable.measure(constraints)
+                layout(all.width, all.height) { all.place(0, 0, if (sheet.held || sheet.wanted) 1f else -1f) }
+            },
+        ) { Box(Modifier.fillMaxSize().stepsBack(cover), content = list) }
+    }
+}
+
+/**
+ * Behind what covers it the Home goes farther away and vanishes. It is not blurred: the wallpaper is, and by then there
+ * is nothing else to see. Its share of the alpha is given to each thing it draws, without a copy of the whole screen to
+ * fade.
+ *
+ * It gets smaller as it is drawn, and not with its layer: a layer that changes size tells every pane of glass in it that
+ * it has moved, and each would be drawn again at every frame for a Home that is going away. Once gone it is also out of
+ * the window, where panes follow no light and take no touch.
+ */
+private fun Modifier.stepsBack(far: () -> Float): Modifier = this
+    .graphicsLayer {
+        alpha = (1f - far() / Motion.HOME_GONE).coerceIn(0f, 1f)
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+        if (alpha <= 0f) translationY = size.height * 2
+    }
+    .drawWithContent {
+        val back = far().coerceIn(0f, 1f)
+        if (back <= 0f) drawContent() else scale(1f - Motion.HOME_BACK * back) { this@drawWithContent.drawContent() }
+    }
+
+/**
+ * What nobody sees, a screen reader doesn't find. On a box of its own, so that only this is composed again when it
+ * changes, and nothing under a finger does.
+ */
+@Composable
+private fun Quiet(unseen: () -> Boolean, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val now by rememberUpdatedState(unseen)
+    val quiet by remember { derivedStateOf { now() } }
+    Box(modifier.fillMaxSize().then(if (quiet) Modifier.clearAndSetSemantics { } else Modifier), content = content)
+}

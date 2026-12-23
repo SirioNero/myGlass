@@ -63,7 +63,7 @@ fun eased(value: Float, most: Float = 0.03f): Float = if (value <= 1f) maxOf(val
 @Stable
 class Sheet(
     private val scope: CoroutineScope,
-    private val up: Float,
+    val up: Float,
     val down: Float,
     private val flick: Float,
     private val clock: () -> Long = System::nanoTime,

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -175,7 +176,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     }
 
     val seconds = settings.home.tiles.any { it.widget?.needsSeconds() == true } || (home.screen as? Screen.Editor)?.spec?.needsSeconds() == true
-    val live by rememberLive(seconds)
+    val live = rememberLive(seconds)
     val light = rememberLight(settings.tilt)
 
     CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light) {
@@ -190,7 +191,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
 }
 
 @Composable
-private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: Live) {
+private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: State<Live>) {
     val context = LocalContext.current
     val app = context.myGlass
     val installed by app.apps.all.collectAsState()
@@ -208,7 +209,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
             }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Gallery -> Gallery(
-                live,
+                live.value,
                 cell.height / cell.width,
                 add = { spec ->
                     val new = tile(spec)
@@ -232,7 +233,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
             ) { home.screen = null }
             is Screen.Editor -> Editor(
                 screen.spec,
-                live,
+                live.value,
                 installed.orEmpty(),
                 cell,
                 save = { spec ->
