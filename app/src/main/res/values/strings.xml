@@ -17,6 +17,8 @@
     <string name="add">Add</string>
     <string name="edit_widget">Edit widget</string>
     <string name="resize">Resize</string>
+    <string name="add_glass">Add glass behind it</string>
+    <string name="remove_glass">Remove the glass</string>
     <string name="widget_settings">Widget settings</string>
     <string name="edit_home">Edit Home</string>
     <string name="remove_home">Remove from Home</string>
