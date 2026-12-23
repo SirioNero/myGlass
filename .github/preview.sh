@@ -30,6 +30,16 @@ shot() {
 }
 show() { adb shell am start -W -n $main "$@" > /dev/null; }
 swipe() { adb shell input swipe "$@"; }
+# The list of the apps over the Home, and its picture: its name, then the swipe that opens it. The emulator has lost a
+# swipe now and then: said in the log, and tried once more. The search of the Home says that the list is not over it:
+# two pictures of the same Home are not the same to the last bit, for the status bar.
+pull() {
+  swipe "${@:2}"; shot "$1" 2.5
+  if ui has Cerca > /dev/null; then
+    echo "$1: the list of apps did not open, swiping again"
+    swipe "${@:2}"; shot "$1" 2.5
+  fi
+}
 
 adb root; sleep 3; adb wait-for-device
 adb shell settings put global window_animation_scale 0
@@ -72,13 +82,7 @@ done
 others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
 for theme in $others; do
   show --es theme $theme; shot home-$theme 4
-  swipe 540 1500 540 500 1500; shot library-$theme 2.5
-  # The emulator has lost a swipe now and then: said in the log, and tried once more. The search of the Home says that
-  # the list is not over it: two pictures of the same Home are not the same to the last bit, for the status bar.
-  if ui has Cerca > /dev/null; then
-    echo "library-$theme: the list of apps did not open, swiping again"
-    swipe 540 1500 540 500 1500; shot library-$theme 2.5
-  fi
+  pull library-$theme 540 1500 540 500 1500
   adb shell input keyevent KEYCODE_HOME; sleep 2
   show --es theme $theme --es screen look; shot look-$theme 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
@@ -100,18 +104,18 @@ if [ "$ONLY" = themes ]; then
 fi
 
 show --es theme dark
-swipe 540 1500 540 500 1500; shot library 2.5
+pull library 540 1500 540 500 1500
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
-swipe 540 1900 540 300 2500; shot library-long 2.5
+pull library-long 540 1900 540 300 2500
 adb shell input keyevent KEYCODE_HOME; sleep 3
-swipe 540 1500 540 900 400; shot library-short 2.5
+pull library-short 540 1500 540 900 400
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
   exit 0
 fi
 adb shell input text "se"; shot library-typed 1.5
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
-swipe 540 900 540 1700 1500; shot search-open 2; adb shell input text "ca"; shot search 2
+pull search-open 540 900 540 1700 1500; adb shell input text "ca"; shot search 2
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 ui hold Impostazioni Settings; shot menu 1.5
 adb shell input keyevent KEYCODE_BACK; sleep 1
