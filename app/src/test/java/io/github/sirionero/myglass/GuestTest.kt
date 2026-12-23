@@ -1,9 +1,14 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.guest.Backing
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Guest
+import io.github.sirionero.myglass.guest.Looks
+import io.github.sirionero.myglass.guest.Panel
+import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.Wants
+import io.github.sirionero.myglass.guest.backing
 import io.github.sirionero.myglass.guest.leftover
 import io.github.sirionero.myglass.guest.lost
 import io.github.sirionero.myglass.guest.providerKey
@@ -13,6 +18,9 @@ import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.ROWS
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.GlassTheme
+import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.theme.luminance
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,6 +28,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class GuestTest {
     /** A phone 411 dp wide: cells of 94 by 110 dp, and 7 dp around what a tile shows. */
@@ -258,6 +267,255 @@ class GuestTest {
         assertFalse(dark.lostOn(darkPanels = false))
     }
 
+    /** The tone of a widget drawn here with letters: White, blacK, Yellow, Orange, Grey, a dark Navy, and dots for air. */
+    private fun drawn(vararg rows: String): Tone {
+        val colours = mapOf(
+            '.' to 0, 'w' to 0xFFFFFFFF.toInt(), 'k' to 0xFF1B1B1F.toInt(), 'y' to 0xFFFFC529.toInt(),
+            'o' to 0xFFE07020.toInt(), 'g' to 0xFF8C8C8C.toInt(), 'n' to 0xFF20304A.toInt(),
+        )
+        return toneOf(rows.joinToString("").map { colours.getValue(it) }.toIntArray(), rows[0].length)
+    }
+
+    private val whiteLines = drawn(
+        "................",
+        ".ww..w...ww.www.",
+        "..w..w..w.w.w...",
+        "..w.....www.ww..",
+        "..w..w....w...w.",
+        "..w..w....w.ww..",
+        "................",
+        "................",
+    )
+    private val blackLines = drawn(
+        "................",
+        ".kk..k...kk.kkk.",
+        "..k..k..k.k.k...",
+        "..k.....kkk.kk..",
+        "..k..k....k...k.",
+        "..k..k....k.kk..",
+        "................",
+        "................",
+    )
+
+    @Test
+    fun `white lines are lost on a light wallpaper, and black ones on a dark one`() {
+        for (light in listOf(0.6f, 0.75f, 1f)) {
+            assertTrue("white on $light", whiteLines.lostOver(light, has = false))
+            assertFalse("black on $light", blackLines.lostOver(light, has = false))
+        }
+        for (dark in listOf(0f, 0.15f, 0.4f)) {
+            assertTrue("black on $dark", blackLines.lostOver(dark, has = false))
+            assertFalse("white on $dark", whiteLines.lostOver(dark, has = false))
+        }
+        // In between both are read, as they are on any launcher.
+        for (between in listOf(0.45f, 0.55f)) {
+            assertFalse("white on $between", whiteLines.lostOver(between, has = false))
+            assertFalse("black on $between", blackLines.lostOver(between, has = false))
+        }
+    }
+
+    @Test
+    fun `it is the writing that has to be read, whatever the icon beside it`() {
+        val sun = drawn(
+            "....................",
+            "..yyyy..k.k.k.k.k.k.",
+            ".yyyyyy.k.k.k.k.k.k.",
+            ".yyyyyy.k.k.k.k.k.k.",
+            ".yyyyyy.............",
+            ".yyyyyy.............",
+            "..yyyy..............",
+            "....................",
+        )
+        assertTrue("there is more sun than writing: ${sun.light}", sun.light > 0.5f)
+        assertTrue(sun.lostOver(0.1f, has = false))
+        assertFalse(sun.lostOver(0.95f, has = false))
+        val cloud = drawn(
+            "....................",
+            "..nnnn..w.w.w.w.w.w.",
+            ".nnnnnn.w.w.w.w.w.w.",
+            ".nnnnnn.w.w.w.w.w.w.",
+            ".nnnnnn.............",
+            ".nnnnnn.............",
+            "..nnnn..............",
+            "....................",
+        )
+        assertTrue("and here more cloud: ${cloud.light}", cloud.light < 0.6f)
+        assertTrue(cloud.lostOver(0.95f, has = false))
+        assertFalse(cloud.lostOver(0.1f, has = false))
+        // The shadow around white writing has outlines too, but soft ones.
+        val shadowed = toneOf(IntArray(64) { if (it % 8 == 3) 0xFFFFFFFF.toInt() else if (it % 8 in 2..4) 0x40000000 else 0 }, 8)
+        assertTrue("they are ${shadowed.lines}", shadowed.lostOver(0.95f, has = false))
+    }
+
+    @Test
+    fun `a widget with a ground of its own is lost on no wallpaper, and neither is one in a colour or an empty one`() {
+        val card = toneOf(picture(90, 0xFFFFFFFF.toInt()))
+        val orange = drawn("........", ".oo..oo.", ".oo..oo.", "........")
+        val grey = drawn("........", ".gg..gg.", ".gg..gg.", "........")
+        val nothing = toneOf(IntArray(64), 8)
+        for (ground in listOf(0f, 0.3f, 0.6f, 1f)) for (has in listOf(true, false)) {
+            assertFalse("a white card on $ground", card.lostOver(ground, has))
+            assertFalse("orange on $ground", orange.lostOver(ground, has))
+            assertFalse("grey on $ground", grey.lostOver(ground, has))
+            assertFalse("nothing on $ground", nothing.lostOver(ground, has))
+        }
+    }
+
+    @Test
+    fun `a pane that is there stays, though in the room inside it the widget is fuller`() {
+        // Half of it is there: too much for a pane to come, not enough for the one that is there to go.
+        val half = toneOf(picture(50, 0xFFFFFFFF.toInt()))
+        assertFalse(half.lostOver(0.95f, has = false))
+        assertTrue(half.lostOver(0.95f, has = true))
+        assertFalse("not where it would be seen without", half.lostOver(0.2f, has = true))
+        assertFalse("nor with a ground of its own", toneOf(picture(70, 0xFFFFFFFF.toInt())).lostOver(0.95f, has = true))
+    }
+
+    @Test
+    fun `white lines get the darker of the two colours of a theme, and black ones the lighter`() {
+        // A light theme writes in black on white glass, and a dark one in white on black glass.
+        assertTrue(backing(whiteLines, ground = 0.9f, glass = 1f, ink = 0.1f, thin = 0.3f).inked)
+        assertFalse(backing(blackLines, ground = 0.9f, glass = 1f, ink = 0.1f, thin = 0.3f).inked)
+        assertFalse(backing(whiteLines, ground = 0.1f, glass = 0.2f, ink = 0.97f, thin = 0.3f).inked)
+        assertTrue(backing(blackLines, ground = 0.1f, glass = 0.2f, ink = 0.97f, thin = 0.3f).inked)
+    }
+
+    @Test
+    fun `a pane hides more of the wallpaper than the others only where the widget would be lost`() {
+        for (step in 0..20) {
+            val ground = step / 20f
+            for (lines in listOf(whiteLines, blackLines)) for ((glass, ink) in listOf(1f to 0.1f, 0.27f to 0.97f)) {
+                val cover = backing(lines, ground, glass, ink, thin = 0.3f).cover
+                if (lines.lostOver(ground, has = true)) assertTrue("$cover on $ground", cover > 0.7f && cover < 0.9f)
+                else assertEquals("on $ground", 0.3f, cover, 0f)
+            }
+        }
+        assertEquals("a theme that hides still more", 0.95f, backing(whiteLines, 1f, 0.2f, 0.97f, thin = 0.95f).cover, 0f)
+    }
+
+    @Test
+    fun `a pane put by hand behind a widget that is seen as it is is the theme's`() {
+        val theme = Backing(inked = false, cover = 0.3f)
+        val card = toneOf(picture(90, 0xFFFFFFFF.toInt()))
+        val orange = drawn("........", ".oo..oo.", ".oo..oo.", "........")
+        for (ground in listOf(0f, 0.5f, 1f)) for ((glass, ink) in listOf(1f to 0.1f, 0.2f to 0.97f)) {
+            assertEquals(theme, backing(card, ground, glass, ink, 0.3f))
+            assertEquals(theme, backing(orange, ground, glass, ink, 0.3f))
+            assertEquals("one that can't be looked at", theme, backing(null, ground, glass, ink, 0.3f))
+        }
+        assertEquals("white lines on a dark theme", theme, backing(whiteLines, 0.2f, 0.2f, 0.97f, 0.3f))
+        assertEquals("black lines on a light one", theme, backing(blackLines, 0.9f, 1f, 0.1f, 0.3f))
+    }
+
+    @Test
+    fun `on every theme the pane makes a widget seen that was lost, on any wallpaper`() {
+        val files = File("src/main/assets/themes").listFiles().orEmpty().filter { it.extension == "json" }
+        assertTrue(files.isNotEmpty())
+        for (file in files) {
+            val theme = GlassJson.decodeFromString(GlassTheme.serializer(), file.readText())
+            val glass = luminance(hexToArgb(theme.glass.tint)!!)
+            val ink = luminance(hexToArgb(theme.ink)!!)
+            for (lines in listOf(whiteLines, blackLines)) for (step in 0..20) {
+                val ground = step / 20f
+                if (!lines.lostOver(ground, has = false)) continue
+                val pane = backing(lines, ground, glass, ink, theme.glass.cover)
+                val under = ground + ((if (pane.inked) ink else glass) - ground) * pane.cover
+                val what = "${theme.id}: lines of ${lines.lines} on $ground, and on $under with the pane"
+                assertFalse(what, lines.lostOver(under, has = true))
+                // As far as black writing is from white glass, or nearly: seen is not enough, it has to be read.
+                assertTrue(what, kotlin.math.abs(lines.lines - under) > 0.55f)
+            }
+        }
+    }
+
+    /** When a widget is looked at, in milliseconds, if something in it changes at each of these times. */
+    private fun looks(changes: Iterable<Long>): List<Long> {
+        val looks = Looks()
+        val seen = mutableListOf<Long>()
+        for (at in changes) {
+            // One look is on its way already: it will see this change too.
+            if (seen.isNotEmpty() && seen.last() > at) continue
+            val look = at + looks.wait(at)
+            looks.looked(look)
+            seen += look
+        }
+        return seen
+    }
+
+    @Test
+    fun `a widget is looked at often while it is new, and then seldom`() {
+        val start = 1_000_000L
+        // It changes at every frame for ten seconds: a list that fills, or something that moves.
+        val new = looks((0L..10_000L step 16).map { start + it }).map { it - start }
+        assertEquals("at once", 0L, new.first())
+        assertTrue("$new", new.size in 4..6 && new[1] <= 516 && new[2] <= 1532)
+        // A clock changes every minute: in a day it is looked at less than every other time.
+        val minutes = 24 * 60L
+        val clock = looks((0 until minutes).map { start + it * 60_000 })
+        assertTrue("${clock.size} looks", clock.size < minutes / 2 + 10)
+        assertTrue("${clock.takeLast(3)}", clock.zipWithNext { a, b -> b - a }.takeLast(100).all { it >= 120_000 })
+    }
+
+    @Test
+    fun `after a long quiet a widget that changes twice in a row is seen as it is in the end`() {
+        val start = 1_000_000L
+        val before = (0 until 60L).map { start + it * 60_000 }
+        val later = before.last() + 600_000
+        // A song starts: first the buttons, and then its cover.
+        val looks = looks(before + listOf(later, later + 300)).filter { it >= later }
+        assertEquals(listOf(later, later + 500), looks)
+        // On a phone that has just been turned on too.
+        assertEquals(listOf(0L, 500L), looks(listOf(0L, 300L)))
+    }
+
+    @Test
+    fun `a widget that looks another way each time its pane comes or goes does not make it blink`() {
+        // Each look changes the room it has, and that is a change in it.
+        val looks = Looks()
+        var now = 1_000_000L
+        var blinks = 0
+        val end = now + 3_600_000
+        while (now < end) {
+            now += looks.wait(now)
+            looks.looked(now)
+            now += 16
+            blinks++
+        }
+        assertTrue("$blinks in an hour", blinks < 40)
+    }
+
+    @Test
+    fun `the menu adds the pane or takes it away, and what the Home would do is left to the Home`() {
+        // Where the widget is lost the Home has put a pane behind it.
+        assertTrue(Panel.Auto.shows(lost = true))
+        assertEquals(Panel.Off, Panel.Auto.turned(lost = true))
+        assertEquals(Panel.Auto, Panel.Off.turned(lost = true))
+        // Where it is seen there is none.
+        assertFalse(Panel.Auto.shows(lost = false))
+        assertEquals(Panel.On, Panel.Auto.turned(lost = false))
+        assertEquals(Panel.Auto, Panel.On.turned(lost = false))
+        for (lost in listOf(true, false)) {
+            assertTrue(Panel.On.shows(lost))
+            assertFalse(Panel.Off.shows(lost))
+            for (panel in Panel.entries) {
+                assertEquals("a touch always does what it says", !panel.shows(lost), panel.turned(lost).shows(lost))
+            }
+        }
+    }
+
+    @Test
+    fun `the pane is chosen for one widget, and stays with it`() {
+        val layout = HomeLayout().add(guest("g", 12)).add(guest("h", 13)).add(app("a"))
+        val now = layout.panelled("h", Panel.On)
+        assertEquals(listOf(Panel.Auto, Panel.On, null), now.tiles.map { it.guest?.panel })
+        assertEquals(layout, now.panelled("h", Panel.Auto))
+        assertEquals("an app has none", layout, layout.panelled("a", Panel.On))
+        assertEquals(layout, layout.panelled("nobody", Panel.On))
+        // Android gives another id to a widget put back: the choice is of the tile.
+        assertEquals(Panel.On, now.rebound("h", 21).tiles[1].guest?.panel)
+        assertEquals(Panel.On, now.resized("h", 3, 2).tiles.first { it.id == "h" }.guest?.panel)
+    }
+
     @Test
     fun `a widget of another app is not an app that went away`() {
         val layout = HomeLayout().add(app("a")).add(guest("g", 12)).add(Tile(id = "w", widget = WidgetSpec()))
@@ -283,6 +541,25 @@ class GuestTest {
         val reading = readSettings(GlassJson.encodeToString(Settings.serializer(), settings))
         assertTrue(reading.whole)
         assertEquals(settings, reading.settings)
+    }
+
+    @Test
+    fun `a widget is read as it was written before it could have a pane, and the choice as it is written now`() {
+        val old = """{"home":{"tiles":[{"id":"g","guest":{"id":12,"provider":"$clock"},"w":2}]},"ready":true}"""
+        val before = readSettings(old)
+        assertTrue(before.whole)
+        assertEquals(Guest(12, clock, Panel.Auto), before.settings.home.tiles[0].guest)
+        fun written(settings: Settings) = GlassJson.encodeToString(Settings.serializer(), settings)
+        assertFalse("what is left to the Home is not written", "panel" in written(before.settings))
+        for (panel in Panel.entries) {
+            val settings = before.settings.copy(home = before.settings.home.panelled("g", panel))
+            val reading = readSettings(written(settings))
+            assertTrue(reading.whole)
+            assertEquals(settings, reading.settings)
+        }
+        // A word that a later myGlass may write: the widget is there, and the pane is left to the Home.
+        val later = readSettings(old.replace("\"provider\"", "\"panel\":\"frosted\",\"provider\""))
+        assertEquals(Guest(12, clock, Panel.Auto), later.settings.home.tiles[0].guest)
     }
 
     @Test
