@@ -242,6 +242,8 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, ad
 
     Section(stringResource(R.string.more))
 
+    BackupFold()
+
     Fold(stringResource(R.string.exchange)) {
         Say(stringResource(R.string.exchange_detail), Type.Small, theme.soft)
         val wrong = stringResource(R.string.not_a_theme)
