@@ -31,6 +31,8 @@ LIMIT = 25 * 60
 
 THEMES = "Aspetto", "Chiudi", "Chiaro", "Scuro", "Monokai"
 DIAL = "Orologio con lancette"
+# The name under the icon of myGlass itself, among the apps.
+OWN = "myGlass"
 FILE = "prova.json"
 # A theme somebody sent, with another wallpaper than the one it takes the place of.
 THEME = {
@@ -420,6 +422,111 @@ def first_run_home():
     return f"From the icon it was in task {tasks(icon)}, with the Home button in {tasks(both)}"
 
 
+def in_list():
+    """The list of the apps is over the Home, whose own search is then out of reach, and it has apps in it. The Home
+    while it is changed has no search either: a swipe that begins late is a finger held down."""
+    if find("Cerca") or find("Fine") or find("Nessuna app con questo nome"):
+        return False
+    return bool(find("Cerca un’app") or find("Impostazioni"))
+
+
+def app_list():
+    """The list of the apps, pulled up from where the Home has nothing: beside its search."""
+    for _ in range(2):
+        home()
+        y = centre(find("Cerca"))[1]
+        touch("swipe", 150, y, 150, y - 1000, 1500)
+        if on_screen(in_list):
+            return
+    raise Unseen(f"the list of the apps did not open. On the screen: {words()}")
+
+
+def own_icon():
+    """The icon of myGlass in the list of the apps, in sight. If the list ends without it, that is what went wrong."""
+    try:
+        bring(OWN)
+    except Unseen as unseen:
+        if in_list():
+            raise Wrong(f"myGlass is not among the apps. {unseen}")
+        raise
+
+
+def opens_look(where, before):
+    """The icon of myGlass, touched: Aspetto must open there, in the MainActivity there was. A touch can be lost, or
+    come as a long one, which opens the menu: then the next one closes that."""
+    for _ in range(3):
+        tap(OWN)
+        if wait(*THEMES, within=12) or not find(OWN):
+            break
+    if not wait("Aspetto", "Chiudi", within=20):
+        raise Wrong(f"{where}, the icon of myGlass did not open Aspetto. {say_homes()}. On the screen: {words()}")
+    if homes() != before:
+        raise Wrong(f"{where}, the icon of myGlass started another MainActivity. {say_homes()}")
+
+
+def own_entry():
+    """Whoever made myGlass the Home looks for it among the apps. Its icon there opens Aspetto in the Home that is on
+    the screen: started as another app is, it would be a second MainActivity, in a task of its own."""
+    first = settings().get("home", {})
+    put = [key for key in [tile.get("app") for tile in first.get("tiles", [])] + first.get("dock", []) if key and key.startswith(f"{APP}/")]
+    if put:
+        raise Wrong(f"the Home has the icon of myGlass, that nobody put there: {', '.join(put)}")
+    # Only the Home's MainActivity is left: the one of the icon, which the steps before opened as another launcher
+    # does, is where a second one would go unseen.
+    restart()
+    app_list()
+    before = homes()
+    if list(before.values()) != ["home"]:
+        raise Unseen(f"after a restart there is not one MainActivity alone, the Home's. {say_homes()}")
+    own_icon()
+    picture("own-entry-list")
+    opens_look("In the list of the apps", before)
+    picture("own-entry-look")
+    # Closed, it leaves the Home, and not the list it was opened from.
+    for _ in range(2):
+        if find("Chiudi"):
+            tap("Chiudi")
+        if on_screen(lambda: find("Cerca") and not find("Chiudi")):
+            return
+    raise Wrong(f"With Aspetto closed there is not the Home alone. On the screen: {words()}")
+
+
+def own_entry_home():
+    """Held, the icon of myGlass has the menu of every app. Put on the Home from there, it opens Aspetto as it does in
+    the list. It stays on the Home for the steps that follow."""
+    app_list()
+    before = homes()
+    own_icon()
+    for _ in range(3):
+        tap(OWN, ms=900)
+        if wait("Informazioni app", within=10):
+            break
+    else:
+        raise Unseen(f"the menu of the icon of myGlass did not open. On the screen: {words()}")
+    missing = [choice for choice in ("Aggiungi alla Home", "Informazioni app", "Disinstalla") if not find(choice)]
+    if missing:
+        raise Wrong(f"the menu of the icon of myGlass has no {', '.join(missing)}")
+    picture("own-entry-menu")
+    tiles = lambda saved: [tile for tile in saved.get("home", {}).get("tiles", []) if (tile.get("app") or "").startswith(f"{APP}/")]
+    saves(lambda: tap("Aggiungi alla Home"), tiles, "the icon of myGlass on the Home")
+    if not wait("Cerca"):
+        raise Unseen(f"the Home did not come back from the list of the apps. On the screen: {words()}")
+    # With the first page full it is on the next one, and the Home does not go there by itself.
+    y = centre(find("Cerca"))[1]
+    turn = lambda: touch("swipe", 960, y, 120, y, 1500)
+    for _ in range(tiles(settings())[0].get("page", 0)):
+        turn()
+        time.sleep(2)
+    if not wait("Cerca", OWN, within=10):
+        turn()
+        if not wait("Cerca", OWN, within=10):
+            if not tiles(settings()):
+                raise Wrong("the icon of myGlass was put on the Home, and then taken away")
+            raise Unseen(f"the page of the Home with the icon of myGlass did not come. On the screen: {words()}")
+    picture("own-entry-tile")
+    opens_look("On the Home", before)
+
+
 def theme(name, id):
     def run():
         if not find("Cerca"):
@@ -562,6 +669,8 @@ def thin_part():
 STEPS = [
     ("first-run", "a clean install opens Aspetto with the three themes, then the Home with its widgets", first_run),
     ("first-run-home", "until it is closed Aspetto is in every Home that Android opens, and after that in none", first_run_home),
+    ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
+    ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
     ("theme-light", "Chiaro, saved and on the Home", theme("Chiaro", "light")),
     ("theme-dark", "Scuro, saved and on the Home", theme("Scuro", "dark")),
     # The last one is not the theme of a new install, so that losing the settings shows after a restart.
