@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
+import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
@@ -56,7 +57,7 @@ class BackupTest {
             listOf(
                 Tile("1", app = "a/b#0", page = 0, col = 3, row = 5),
                 Tile("2", widget = note, page = 0, col = 0, row = 0, w = 4, h = 2),
-                Tile("3", guest = Guest(17, "c/d#0"), page = 1, col = 1, row = 2, w = 2, h = 2),
+                Tile("3", guest = Guest(17, "c/d#0", Panel.Off), page = 1, col = 1, row = 2, w = 2, h = 2),
             ),
             listOf("e/f#0", "a/b#0"),
         ),

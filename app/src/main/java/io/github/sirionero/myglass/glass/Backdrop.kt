@@ -26,6 +26,10 @@ import kotlin.math.roundToInt
 class Backdrop(
     /** The wallpaper of the Home. One the user blurred has fewer pixels than the screen: it is stretched over it. */
     val sharp: Bitmap,
+    /**
+     * The same in small, for the glass; and for whoever asks how light it is, all of it or under something, so that
+     * what is written on it can be read. As it is seen: after what the user does to it, blurring and darkening.
+     */
     val soft: Bitmap,
     val width: Int,
     val height: Int,
