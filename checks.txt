@@ -1,0 +1,18 @@
+ok        install: the release installs. versionCode=101, versionName=0.1.1
+ok        first-run: a clean install opens Aspetto with the three themes, then the Home with its widgets
+ok        first-run-home: until it is closed Aspetto is in every Home that Android opens, and after that in none. From the icon it was in task 11 (standard), with the Home button in 12 (home)
+ok        own-entry: myGlass is among the apps, and its icon there opens Aspetto in the Home that is open
+ok        own-entry-home: its icon has the menu of every app, and put on the Home it opens Aspetto from there too
+ok        theme-light: Chiaro, saved and on the Home
+ok        theme-dark: Scuro, saved and on the Home
+ok        theme-monokai: Monokai, saved and on the Home
+ok        widget-ready: a ready-made widget from the gallery to the Home
+ok        widget-made: a widget made in the editor, saved on the Home
+ok        restart: theme and widgets are there after a force-stop
+ok        update: theme and widgets are there after installing the APK over itself
+ok        widget-edge: a thin part at the edge of a widget, stretched there in the editor. the part ended at {'x': 0.98, 'y': 0.078, 'w': 0.02, 'h': 0.531}
+ok        theme-import: a theme opened from a file, and put on
+ok        theme-delete: the imported theme deleted while it is on
+ok        licenses: the licenses at the end of Aspetto open and can be read
+ok        apps-open: another app opens from the dock, from the Home and from the list of the apps. From the dock com.android.dialer, from the Home com.android.deskclock, from the list com.android.calendar
+ok        system-colours: the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them. For the light theme Android got ff1f7ae0 ffff9171 ff62aee7 and built its palette from the first at once; with #C3A6FF chosen on the dark theme it got ffc3a6ff ffff8a4d ff20618c, only once Aspetto was closed, and built from it when the screen went off; the app reads Android's setting; with a photo that is #12A5A0 for the most part as the wallpaper of Monokai it got ff13a5a1 fff0c42e ffa6e22f, and built from it when the screen went off; nothing while Android's pickers were open, the one for a file, which stopped the Home under it, and the one for a photo; with a more vivid variant written in Android's setting, as its own screen for the colours writes it, the card no longer says that the colours are faint; with another colour picked there it says so; and the button of the card opens com.android.wallpaper

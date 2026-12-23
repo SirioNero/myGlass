@@ -1,0 +1,291 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseDuplicateClasses
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:generateReleaseBuildConfig
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:generateReleaseResources
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:packageReleaseResources
+> Task :app:processReleaseNavigationResources
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :app:parseReleaseLocalResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources FROM-CACHE
+> Task :app:generateReleaseRFile
+> Task :app:checkReleaseAarMetadata
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:mergeReleaseResources
+> Task :app:processReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:processReleaseManifestForPackage
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig FROM-CACHE
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:processReleaseResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :app:processDebugResources
+> Task :app:compileReleaseKotlin
+> Task :app:compileDebugKotlin
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:produceReleaseComposeMapping
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:processDebugJavaRes
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+BuiltInThemesTest > every file is a theme that can be used PASSED
+
+BuiltInThemesTest > every wallpaper is there and is small PASSED
+
+BuiltInThemesTest > the rulers measure right PASSED
+
+BuiltInThemesTest > no two themes give the phone the same colour PASSED
+
+BuiltInThemesTest > the first colour for the phone is a strong one PASSED
+
+BuiltInThemesTest > a light theme does not give the phone the blue it already has PASSED
+
+BuiltInThemesTest > no id is taken twice PASSED
+
+FirstRunTest > closed or not, they are the same after a restart PASSED
+
+FirstRunTest > what is put on the Home before the apps are read stays there PASSED
+
+FirstRunTest > the first Home is made once, whoever asks PASSED
+
+FirstRunTest > the themes are in every Home until they are closed in one PASSED
+
+FirstRunTest > a Home that is lost begins again, with the themes PASSED
+
+FirstRunTest > who has settings from before never sees them PASSED
+
+HomeLayoutTest > what is under a dropped widget moves to the closest cells PASSED
+
+HomeLayoutTest > an edited widget that grew makes room PASSED
+
+HomeLayoutTest > an app that changes its icon stays where it is PASSED
+
+HomeLayoutTest > the dock holds four PASSED
+
+HomeLayoutTest > whatever is dropped wherever, no two tiles share a cell PASSED
+
+HomeLayoutTest > an app with more than one icon keeps them apart PASSED
+
+HomeLayoutTest > an app is followed only within its package and its profile PASSED
+
+HomeLayoutTest > a page left empty closes PASSED
+
+HomeLayoutTest > two apps swap PASSED
+
+HomeLayoutTest > a full page goes on to the next one PASSED
+
+IconBoxTest > alone, as in the dock, the icon is in the middle of the cell PASSED
+
+IconBoxTest > with its name under it, the icon is at the top of the cell and in its middle from side to side PASSED
+
+IconBoxTest > it is a square as large as the icon, and never the cell PASSED
+
+ItselfTest > without a profile, every icon of the package is its own PASSED
+
+ItselfTest > its own icon is the one of its whole package, in its profile PASSED
+
+ItselfTest > searching finds myGlass by its name PASSED
+
+ItselfTest > the first Home has the first eight apps that are not in its dock PASSED
+
+ItselfTest > myGlass is not put on the first Home by itself, in any profile PASSED
+
+LicensesTest > no word is lost on a narrow screen PASSED
+
+LicensesTest > lines are joined, titles are not PASSED
+
+LicensesTest > the app carries the whole licenses PASSED
+
+PixelsTest > a pane thinner than two pixels has a radius too PASSED
+
+PixelsTest > an icon in its own colours keeps the whole shape PASSED
+
+PixelsTest > blurring keeps a plain colour and the average of the others PASSED
+
+PixelsTest > a drawing on a filled icon is cut out PASSED
+
+PixelsTest > an icon of one colour on nothing stays whole PASSED
+
+PixelsTest > the outline of the icons stays inside them PASSED
+
+PixelsTest > details show inside an outline PASSED
+
+PixelsTest > a drawing on glass leaves the lit edge free, and an old square icon is not cut PASSED
+
+ReachTest > in use when the palette has the hue of the first colour PASSED
+
+ReachTest > arriving when the palette is still another one PASSED
+
+ReachTest > a grey gives Android nothing to build from PASSED
+
+ReachTest > colours that hardly show PASSED
+
+ReachTest > the setting is read as Android writes it PASSED
+
+ReachTest > the lock screen's wallpaper gives the colours PASSED
+
+ReachTest > nothing is said when nothing can be told PASSED
+
+ReachTest > another colour is chosen in the phone's settings PASSED
+
+ReachTest > a setting that isn't the expected one says nothing PASSED
+
+ReachTest > almost the ones Android comes with PASSED
+
+SettingsTest > what can't be read is kept aside PASSED
+
+SettingsTest > a part of an unknown kind doesn't take the rest with it PASSED
+
+SettingsTest > settings are read as they were written PASSED
+
+SettingsTest > a theme that is not there any more gives way to another one PASSED
+
+SettingsTest > whichever setting can't be read, the others stay PASSED
+
+SettingsTest > one thing that can't be read is lost alone PASSED
+
+SettingsTest > nothing is kept for a theme that was deleted PASSED
+
+SystemColoursTest > whatever was chosen before, Android takes the colour that comes first now PASSED
+
+SystemColoursTest > never more than three PASSED
+
+SystemColoursTest > a theme alone gives its first colour as it is written, and the others a hair off PASSED
+
+SystemColoursTest > a photo of few colours is filled with the theme's PASSED
+
+SystemColoursTest > a theme with one colour PASSED
+
+SystemColoursTest > the accent chosen by hand comes first PASSED
+
+SystemColoursTest > greys are skipped, because Android throws them away PASSED
+
+SystemColoursTest > a hair off is nothing an eye sees PASSED
+
+SystemColoursTest > from a theme of the app to another, Android takes the colour that comes first now PASSED
+
+SystemColoursTest > a colour is given once PASSED
+
+SystemColoursTest > a colour that is a hair off another one is not told behind it PASSED
+
+SystemColoursTest > nothing but greys is given as it is, and Android uses its own blue PASSED
+
+SystemColoursTest > a photo comes before the theme, and the accent before the photo PASSED
+
+SystemColoursTest > a colour is seen as Android sees it PASSED
+
+ThemeRowTest > on no screen do the cards come out even PASSED
+
+ThemeRowTest > the row opens where the chosen card is whole in sight PASSED
+
+ThemeRowTest > a card cut by the end comes in as the last whole one, and the next shows after it PASSED
+
+ThemeRowTest > on the phones there are, three cards are whole and the fourth is cut PASSED
+
+ThemeRowTest > a row with no room still has cards PASSED
+
+ThemeRowTest > a card that is whole in sight leaves the row where it is PASSED
+
+ThemeRowTest > a card cut by the start comes in as the first whole one PASSED
+
+ThemeRowTest > few cards stay where they are PASSED
+
+ThemeTest > colours are read and written PASSED
+
+ThemeTest > text can be read on the glass PASSED
+
+ThemeTest > the themes are complete PASSED
+
+ThemeTest > sliders at the ends go from opaque to clear PASSED
+
+ThemeTest > sliders in the middle change nothing PASSED
+
+WidgetTest > somebody else's widget is brought within limits PASSED
+
+WidgetTest > a part at the edge can be pulled PASSED
+
+WidgetTest > days until a date go on to next year PASSED
+
+WidgetTest > the ready-made widgets can be read and written back PASSED
+
+WidgetTest > a placeholder that does not exist stays as written PASSED
+
+WidgetTest > a part stays on the widget PASSED
+
+> Task :app:minifyReleaseWithR8
+
+> Task :app:testDebugUnitTest
+
+WidgetTest > every placeholder of the editor works PASSED
+
+WidgetTest > measures stay between empty and full PASSED
+
+WidgetTest > somebody else's translations are kept short too PASSED
+
+WidgetTest > placeholders write the moment PASSED
+
+WidgetTest > fixed texts are translated once PASSED
+
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__self-1798051336267.json
+
+BUILD SUCCESSFUL in 2m 32s
+75 actionable tasks: 62 executed, 13 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.3.1/userguide/configuration_cache_enabling.html
