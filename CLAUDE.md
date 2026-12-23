@@ -39,10 +39,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
   no il primo `system` del tema (`systemColours` in `theme/SystemColours.kt`, pura, con test): i grigi Android li
-  scarta. Solo il primo è detto com'è: gli altri, che sono solo altre scelte in "Sfondo e stile", con l'ultimo bit
-  del blu cambiato, che nessuno vede. Il servizio dei temi di GrapheneOS da dicembre 2026 tiene il colore che ha
-  finché è ancora, bit per bit, tra quelli che riceve (letto nel sorgente, non visto su un telefono), e nessuna app
-  sa quale ha: così un colore che è stato primo non è mai tra gli altri, senza dover ricordare niente.
+  scarta. Solo il primo è detto com'è: gli altri, che sono solo altre scelte in "Sfondo e stile", sono spostati di
+  un soffio nel rosso e nel blu (di solito un livello su 255, al massimo quattro, otto vicino agli estremi), che
+  nessuno vede. Il servizio dei temi di GrapheneOS da dicembre 2026 tiene il colore che ha finché è ancora, bit per
+  bit, tra quelli che riceve (letto nel sorgente, non visto su un telefono), e nessuna app sa quale ha: così un
+  colore che è stato primo non è mai tra gli altri, senza dover ricordare niente. E quando il telefono si avvia
+  Android rilegge i colori che ha scritto nell'ordine di una `HashMap`: lo spostamento fa venire gli altri dopo il
+  primo anche lì (`place`; nella 0.1.1 cinque temi su nove tornavano con un altro colore).
+  Android chiede i colori a uno sfondo che parte solo se non ne ha (da Android 16 QPR1, letto nel sorgente e visto
+  nell'emulatore con la 17; prima sempre): dopo un aggiornamento di myGlass o un riavvio del telefono ha quelli di
+  prima e non chiede, quindi ogni motore dice i suoi da sé quando parte. Li scrive su disco ogni volta che il
+  servizio dello sfondo si collega, non quando cambiano.
   Quando la tavolozza cambia Android rifà `MainActivity` (`wm_relaunch_resume_activity … 80000000` nel
   log dell'emulatore) e Aspetto si chiude: per questo i colori si dicono ad Android quando l'utente lascia Aspetto,
   non a ogni prova (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un file, è ancora
@@ -53,7 +60,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   dalla tinta di `system_accent1_500`; da dove Android prende i colori, da `theme_customization_overlay_packages`
   di `Settings.Secure`, che un'app può leggere (visto con Android 15: senza, quelle righe non ci sono).
   `dumpsys wallpaper` di Android 15 dice di chi è lo sfondo e dove, non i suoi colori: quelli si leggono nel log e
-  nel dump di System UI (`ThemeOverlayController`), come fa `system-colours`, il penultimo controllo della Preview
+  nel dump di System UI (`ThemeOverlayController`), come fa il controllo `system-colours` della Preview
   della release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
   nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
@@ -177,6 +184,9 @@ Difetti noti:
     scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco),
     `system-colours` (lo sfondo di myGlass impostato dalla scheda di Aspetto, poi un tema, un accento e una foto:
     cosa riceve Android e cosa ne dice la scheda; ogni volta che la tavolozza cambia Android rifà la Home),
+    `system-colours-restart` (il processo chiuso e riavviato con un altro tema già scritto in `settings.json`, come
+    dopo un aggiornamento: Android riceve i colori di quel tema, e riletti come all'avvio del telefono cominciano
+    ancora dallo stesso; con Android 15, che li chiede sempre, per il motore che li dice da sé è solo una guardia),
     `host-relaunch` (dopo tutto questo il widget dell'altra app, rimasto sulla Home, è ancora quello: stesso id, con
     quello che mostra; non cambia niente, guarda soltanto). Dopo ognuno una foto, e il controllo che myGlass sia
     ancora lo stesso processo, senza crash né blocchi. `log-first-run.txt` ha ogni activity che parte, finisce o
