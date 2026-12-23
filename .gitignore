@@ -15,4 +15,8 @@ previews/
 # Signing keys never go in the repository.
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
+*.b64
 keystore.properties
