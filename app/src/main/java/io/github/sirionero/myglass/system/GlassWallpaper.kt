@@ -66,6 +66,8 @@ class GlassWallpaper : WallpaperService() {
                 .distinctUntilChanged()
                 .collect { given.value = it }
         }
+        // THROWAWAY: Android makes the engine only after this, and by then the colours are ready.
+        Thread.sleep(1500)
     }
 
     override fun onDestroy() {
