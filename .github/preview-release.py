@@ -15,6 +15,7 @@ the groups run side by side and one can be tried alone:
   preview-release.py groups [home ...]                the names of the groups, for the workflow: all, or these
   preview-release.py together previews start home ...   the results of those groups, each in a folder of its name
                                                       under previews, made one
+One of the groups, published, begins from the version of myGlass that is out, and puts this one over it.
 """
 import json
 import os
@@ -34,6 +35,9 @@ from ui import adb, settle
 APP = "io.github.sirionero.myglass"
 # Where Gradle and the signing leave it; the workflow builds it on another machine, and says where it has come.
 APK = os.environ.get("APK", "app/build/outputs/apk/release/app-release.apk")
+# The version that is published, signed again with the key of this one, or Android would not put one over the other. The
+# file .txt beside it says its name, or why there is none.
+PUBLISHED = Path(os.environ.get("PUBLISHED", "published.apk"))
 SETTINGS = f"/data/user/0/{APP}/files/settings.json"
 OUT = Path("previews")
 # After this many seconds no other step of a group starts, so that what there is can be published before the job is
@@ -70,6 +74,7 @@ HANGS = re.compile(r"(.+) isn.t responding")
 
 seen = None  # What uiautomator found on the screen, until something is touched.
 guest = {}  # The widget of another app that host-add put on the Home, for the steps after it.
+published = {}  # What the published version saved and showed, for the steps after this one is put over it.
 waited = set()  # The other apps that hung, and were given more time.
 pid = ""  # The process of myGlass; it changes only when a step means it to.
 
@@ -80,6 +85,10 @@ class Wrong(Exception):
 
 class Unseen(Exception):
     """The emulator could not be brought there."""
+
+
+class NoStart(Unseen):
+    """Nor to where the checks after it begin: none of them can be tried, for the same reason."""
 
 
 class Gone(Exception):
@@ -281,11 +290,11 @@ def saves(do, done, what):
     raise Wrong(f"{what} is not in settings.json")
 
 
-def first_time():
-    """The APK on a phone that never had it, in Italian, and as the Home."""
+def first_time(apk=None):
+    """The APK, or another one, on a phone that never had it, in Italian, and as the Home."""
     global pid
     pid = ""
-    install()
+    install(apk)
     adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales it-IT")
     adb("shell", f"cmd role add-role-holder android.app.role.HOME {APP} 0")
 
@@ -310,9 +319,9 @@ def say_homes():
     return "MainActivity: " + (", ".join(f"one in task {task} ({type})" for task, type in homes().items()) or "none")
 
 
-def install():
-    """Over the one that is there, if there is one."""
-    done = subprocess.run(["adb", "install", "-r", APK], capture_output=True, text=True, timeout=120)
+def install(apk=None):
+    """The APK, or another one, over the one that is there, if there is one."""
+    done = subprocess.run(["adb", "install", "-r", apk or APK], capture_output=True, text=True, timeout=120)
     if "Success" not in done.stdout:
         raise Wrong(f"Android refused the APK: {(done.stdout + done.stderr).strip()[-300:]}")
 
@@ -327,6 +336,13 @@ def restart(end=lambda: adb("shell", "am", "force-stop", APP)):
     pid, seen = running(), None
     if not back:
         raise Wrong("it did not start again")
+
+
+def start_with(saved):
+    """Settings written by hand, and myGlass started again with them. It is held still while they are written, so that
+    it can't write its own over them. (Not a force-stop: that takes the wallpaper away.)"""
+    old = running()
+    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {SETTINGS}; kill -9 {old}", input=json.dumps(saved)))
 
 
 def home(fault=Unseen):
@@ -1333,6 +1349,78 @@ def system_ui():
     return (seed[1] if seed else None), (has[1].split() if has else None), lines
 
 
+def palette():
+    """The main colour of the palette of the phone, as every app finds it."""
+    return adb("shell", "cmd overlay lookup android android:color/system_accent1_500").strip()
+
+
+def quick_settings(name):
+    """A picture of Android's quick settings, which have the colours of the phone."""
+    adb("shell", "cmd statusbar expand-settings")
+    time.sleep(3)
+    (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    adb("shell", "cmd statusbar collapse")
+
+
+def screen_off(done):
+    """The screen goes off until [done], which is when Android takes the colours it was given meanwhile, and on again."""
+    global seen
+    touch("keyevent", "KEYCODE_SLEEP")
+    until(done, 25)
+    adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+    seen = None
+    time.sleep(2)
+
+
+# On Android's own screen for a live wallpaper: the button that takes it, and then the one that puts it on both screens.
+TAKE_IT = "Set wallpaper", "Apply"
+ON_BOTH = "Home screen and lock screen", "Home and lock screens", "Home & lock screens"
+
+
+def set_wallpaper(ask, name):
+    """myGlass's wallpaper set on Android's own screen, which [ask] opens, where the user sees it and says where it
+    goes. On the way, the pictures [name]-ask and [name]-where."""
+    global seen
+    first = lambda texts: next((text for text in texts if find(text)), None)
+    for _ in range(2):
+        ask()
+        if on_screen(lambda: first(TAKE_IT), 25):
+            break
+    else:
+        raise Unseen(f"Android's screen for the wallpaper did not open. On the screen: {words()}")
+    picture(f"{name}-ask")
+    for _ in range(2):
+        if first(TAKE_IT) and not first(ON_BOTH):
+            tap(first(TAKE_IT))
+        if on_screen(lambda: first(ON_BOTH) or front() == APP, 20):
+            break
+    else:
+        raise Unseen(f"Android did not ask where to put the wallpaper. On the screen: {words()}")
+    if first(ON_BOTH):
+        picture(f"{name}-where")
+    for _ in range(2):
+        if first(ON_BOTH):
+            tap(first(ON_BOTH))
+        if until(lambda: front() == APP, 20):
+            break
+        seen = None
+    else:
+        raise Unseen(f"Android's screen for the wallpaper did not close. On the screen: {words()}")
+    seen = None
+    if not until(lambda: is_wallpaper(f"{name}-wallpaper.txt"), 15):
+        raise Unseen(f"Android has not myGlass's wallpaper on the Home and on the lock screen: see {name}-wallpaper.txt")
+
+
+def is_wallpaper(file):
+    """Whether the wallpaper is myGlass's on the Home and on the lock screen, as Android says, which is kept in [file]."""
+    dump = adb("shell", "dumpsys", "wallpaper")
+    (OUT / file).write_text(dump)
+    on_home = dump.partition("System wallpaper state:")[2].partition("Lock wallpaper state:")[0]
+    on_lock = dump.partition("Lock wallpaper state:")[2].partition("Fallback wallpaper state:")[0]
+    own = f"mWallpaperComponent=ComponentInfo{{{APP}/"
+    return own in on_home and ("mWhich=3" in on_home or own in on_lock)
+
+
 def of_theme(id):
     """The colours a built-in theme has for the rest of the phone, written as Android writes a colour."""
     return ["ff" + colour[1:].lower() for colour in json.loads(Path(f"app/src/main/assets/themes/{id}.json").read_text())["system"]]
@@ -1439,14 +1527,9 @@ def system_colours():
             return fit(seed) if seed else any(took and fit(colours[0]) for colours, took in told()[start:])
         return until(done, within)
 
-    def screen_off_and_on(fit):
-        """The screen goes off until Android has taken the colours it kept, and on again."""
-        global seen
-        touch("keyevent", "KEYCODE_SLEEP")
-        until(lambda: any(took and fit(one) for one, took in told()[start:]) or fit(system_ui()[1]), 25)
-        adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
-        seen = None
-        time.sleep(2)
+    def has(fit):
+        """Android has taken colours that fit."""
+        return lambda: any(took and fit(one) for one, took in told()[start:]) or fit(system_ui()[1])
 
     def built(fit, what, got):
         """Waits for Android to build its palette from a colour that fits, with the screen off and on if that is what
@@ -1454,7 +1537,7 @@ def system_colours():
         if got and builds(fit, 20):
             return "at once"
         if not fit(system_ui()[0]):
-            screen_off_and_on(lambda colours: bool(colours) and fit(colours[0]))
+            screen_off(has(lambda colours: bool(colours) and fit(colours[0])))
         if not builds(fit, 40):
             record(f"The wallpaper gave {what}, and Android does not build from it")
             raise Unseen(f"Android got {what} and builds its palette from {system_ui()[0]}: see system-colours.txt")
@@ -1514,48 +1597,8 @@ def system_colours():
     picture("system-colours-before")
     record("Before: another wallpaper, the light theme")
 
-    # Android's own screen, where the user sees the wallpaper and says where it goes.
-    ask, where = ("Set wallpaper", "Apply"), ("Home screen and lock screen", "Home and lock screens", "Home & lock screens")
-    first = lambda texts: next((text for text in texts if find(text)), None)
     before = made()
-    for _ in range(2):
-        if find("Imposta") and find(WALLPAPER):
-            tap("Imposta", near=WALLPAPER)
-        if on_screen(lambda: first(ask), 25):
-            break
-    else:
-        raise Unseen(f"Android's screen for the wallpaper did not open from the card. On the screen: {words()}")
-    picture("system-colours-ask")
-    for _ in range(2):
-        if first(ask) and not first(where):
-            tap(first(ask))
-        if on_screen(lambda: first(where) or front() == APP, 20):
-            break
-    else:
-        raise Unseen(f"Android did not ask where to put the wallpaper. On the screen: {words()}")
-    if first(where):
-        picture("system-colours-where")
-    for _ in range(2):
-        if first(where):
-            tap(first(where))
-        if until(lambda: front() == APP, 20):
-            break
-        seen = None
-    else:
-        raise Unseen(f"Android's screen for the wallpaper did not close. On the screen: {words()}")
-    seen = None
-
-    def ours():
-        """Whose the wallpaper is, on the Home and on the lock screen, as Android says."""
-        dump = adb("shell", "dumpsys", "wallpaper")
-        (OUT / "system-colours-wallpaper.txt").write_text(dump)
-        on_home = dump.partition("System wallpaper state:")[2].partition("Lock wallpaper state:")[0]
-        on_lock = dump.partition("Lock wallpaper state:")[2].partition("Fallback wallpaper state:")[0]
-        own = f"mWallpaperComponent=ComponentInfo{{{APP}/"
-        return own in on_home and ("mWhich=3" in on_home or own in on_lock)
-
-    if not until(ours, 15):
-        raise Unseen("Android has not myGlass's wallpaper on the Home and on the lock screen: see system-colours-wallpaper.txt")
+    set_wallpaper(lambda: find("Imposta") and find(WALLPAPER) and tap("Imposta", near=WALLPAPER), "system-colours")
 
     # What the wallpaper gave for the theme, and what Android made of it.
     if not gets(only(light), start):
@@ -1607,7 +1650,7 @@ def system_colours():
         if got or logged:
             raise Wrong(f"with the accent {ACCENT} on the dark theme and Aspetto closed, Android got {said(got)} from the wallpaper, and not {' '.join(chosen)}")
         # Its log never said what it got, and System UI has new colours only when the screen goes off.
-        screen_off_and_on(only(chosen))
+        screen_off(has(only(chosen)))
         if system_ui()[1] != chosen:
             raise Wrong(f"with the accent {ACCENT} on the dark theme, System UI has {system_ui()[1]} from the wallpaper, and not {' '.join(chosen)}")
     got = told()[heard:]
@@ -1707,7 +1750,7 @@ def system_colours():
             got = told()[heard:]
             if got or logged:
                 raise Wrong(f"with a photo that is {MOST} for the most part as the wallpaper of Monokai, Android got {said(got)} from the wallpaper")
-            screen_off_and_on(of_photo)
+            screen_off(has(of_photo))
             if not of_photo(system_ui()[1]):
                 raise Wrong(f"with a photo that is {MOST} for the most part as the wallpaper of Monokai, System UI has {system_ui()[1]} from the wallpaper")
         got = told()[heard:]
@@ -1739,7 +1782,6 @@ def system_colours():
     # card reads. The setting is written here as that screen writes it, and System UI builds the palette anew from it,
     # as it does then.
     was = adb("shell", f"settings get secure {STYLE}").strip()
-    palette = lambda: adb("shell", "cmd overlay lookup android android:color/system_accent1_500").strip()
     written = lambda **values: json.dumps({STYLE_KEY + name: value for name, value in values.items()}, separators=(",", ":"))
 
     def put(setting):
@@ -1851,7 +1893,7 @@ def system_colours_restart():
     """The process of myGlass is killed, as Android does when it needs the memory, with another theme just written in
     settings.json: it starts again as after an update, or when the phone starts. Its wallpaper must give Android the
     colours of that theme. Android asks a wallpaper for its colours when it has none; Android 15 also when it starts
-    again, and later ones do not: there it must say them by itself. (Not a force-stop: that takes the wallpaper away.)
+    again, and later ones do not: there it must say them by itself.
 
     Each time the wallpaper's service connects Android writes the colours it has, and when the phone starts it reads
     them again in the order of its maps. Whatever the wallpaper gave must still begin with the same colour then; and
@@ -1859,7 +1901,6 @@ def system_colours_restart():
 
     For host-relaunch, the widget of another app is seen on the Home of the new process before the screen goes off and
     on, which is when Android takes the new colours and makes the Home anew."""
-    global seen
     old, saved, began = running(), settings(), time.monotonic()
     if not old or f"mWallpaperComponent=ComponentInfo{{{APP}/" not in adb("shell", "dumpsys", "wallpaper"):
         raise Unseen("myGlass is not the wallpaper: system-colours did not get to set it")
@@ -1869,9 +1910,8 @@ def system_colours_restart():
     since = lambda: [colours for colours, _ in told()[start:]]
     said = lambda several: "; ".join(map(" ".join, several)) or "nothing"
 
-    # Held still while its settings are written, so that it can't write its own over them.
     was, saved["theme"] = theme_of(saved), AFTER_RESTART
-    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {SETTINGS}; kill -9 {old}", input=json.dumps(saved)))
+    start_with(saved)
     started = time.monotonic()
     if theme_of(settings()) != AFTER_RESTART:
         raise Unseen(f"myGlass was killed and started again, and it has the theme {theme_of(settings())}")
@@ -1888,11 +1928,8 @@ def system_colours_restart():
     if until(lambda: wanted in since(), 20):
         notes.append(f"Android got {' '.join(wanted)} within {time.monotonic() - started:.0f} s of the start")
 
-    # The screen off, for Android to take what it got, and on again.
-    touch("keyevent", "KEYCODE_SLEEP")
-    until(lambda: system_ui()[1] == wanted, 20)
-    adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
-    seen = None
+    # For Android to take what it got.
+    screen_off(lambda: system_ui()[1] == wanted)
     built, has = system_ui()[:2]
     if has != wanted:
         faults.append(f"myGlass was killed and started again with the theme {AFTER_RESTART}, whose colours are {' '.join(wanted)}. Since then "
@@ -1904,10 +1941,7 @@ def system_colours_restart():
         if "since" in guest:
             until(lambda: remade(guest["since"][0]), 20)
         # Outside myGlass: the quick settings, in the colour of the theme.
-        adb("shell", "cmd statusbar expand-settings")
-        time.sleep(3)
-        (OUT / "system-colours-restart-quick.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
-        adb("shell", "cmd statusbar collapse")
+        quick_settings("system-colours-restart-quick")
 
     # When the phone starts, what the wallpaper gave must begin with the same colour.
     for colours in dict.fromkeys(map(tuple, [had, has or had] + since())):
@@ -2081,6 +2115,279 @@ def thin_part():
     return f"the part ended at {part}"
 
 
+# The version that is published, and this one put over it as an update is.
+
+# What the published version is given to keep: for each thing that is saved, another value than that of a new phone, which
+# would not be in the file. It is written in its settings.json, as that version writes it when it is chosen on its
+# screens: their words and their places are those of that version, and this script goes with this one. A choice that is
+# new in this version can be added here at once: the published one does not know it and leaves it out, which the
+# check says, and from the next Release on it counts.
+CHOSEN = {
+    "theme": "monokai", "day": "monokai", "night": "light",
+    "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
+    "icons": "glass", "iconInk": "palette", "names": False, "tilt": False, "imported": [THEME],
+}
+# Of what is given, what must have been kept: without it there is nothing to find again after the update.
+NEEDED = "theme", "tunings", "home"
+# A widget as the editor saves it, which gives it no name.
+MADE = {"id": "a-made-one", "widget": {"parts": [{"kind": "text", "text": "Prova"}, {"kind": "ring", "y": 0.45, "h": 0.45, "colour": "accent"}]},
+        "page": 1, "w": 2, "h": 2}
+
+
+def lost(was, now, place=""):
+    """What [was] has, and [now] has otherwise or has not: [where, and how]. What only [now] has does not count: a newer
+    version saves more things."""
+    if isinstance(was, dict) and isinstance(now, dict):
+        return [one for key, value in was.items() for one in lost(value, now.get(key), f"{place}.{key}" if place else key)]
+    if isinstance(was, list) and isinstance(now, list) and len(was) == len(now):
+        return [one for at, value in enumerate(was) for one in lost(value, now[at], f"{place}[{at}]")]
+    numbers = all(isinstance(one, (int, float)) and not isinstance(one, bool) for one in (was, now))
+    if was == now or numbers and abs(was - now) < 0.0001:
+        return []
+    short = lambda value: "nothing" if value is None else json.dumps(value, ensure_ascii=False)[:120]
+    return [f"{place} was {short(was)} and is {short(now)}"]
+
+
+def version():
+    return ", ".join(re.findall(r"version(?:Name|Code)=\S+", adb("shell", "dumpsys", "package", APP))[:2])
+
+
+def stamp():
+    """Another one each time settings.json is written."""
+    return adb("shell", "stat", "-c", "%i-%y", SETTINGS).strip()
+
+
+def saves_again():
+    """The Home is left for another app, which is when myGlass writes all it has, and come back to. False if it did not
+    write."""
+    last = stamp()
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    wrote = until(lambda: stamp() not in ("", last), 20)
+    touch("keyevent", "KEYCODE_HOME")
+    return until(lambda: front() == APP, 20) and wrote
+
+
+# What follows is for any version: nothing that is written on its screens, but the names of the widgets, which are saved
+# with them, and what uiautomator says of the Home. It works the same on both, or what it finds could not be compared.
+
+def things():
+    """What has a name on the Home, which are its tiles and the apps of its dock: [(the name, its box)]. The number of
+    the page has one too, and is left out."""
+    boxes = ((node["content-desc"], list(map(int, re.findall(r"\d+", node.get("bounds", ""))))) for node in ui.dump()
+             if node.get("package") == APP and node.get("content-desc"))
+    return [(name, box) for name, box in boxes if len(box) == 4 and box[0] < box[2] and not re.fullmatch(r"\d+/\d+", name)]
+
+
+def missing(was, now):
+    """The names of the [things] that are not where they were, within a third of a cell."""
+    now, gone = list(now), []
+    for name, box in was:
+        near = lambda other: all(abs(a - b) < 80 for a, b in zip(centre(box), centre(other)))
+        found = next((one for one in now if one[0] == name and near(one[1])), None)
+        now.remove(found) if found else gone.append(name)
+    return gone
+
+
+def names(saved, page):
+    """The widgets of a page of the Home that have a name, by the one they have in Italian."""
+    tiles = [tile for tile in saved["home"]["tiles"] if tile.get("page", 0) == page]
+    named = [(tile.get("widget") or {}).get("name") for tile in tiles]
+    return {name.get("it") or name.get("en") for name in named if name}
+
+
+def to_page(saved, page):
+    """Brings a page of the Home on the screen, from the first one that the Home button opens. Whether it is there is
+    known by its widgets. A swipe turns to the next one, over the dock and under the tiles, where it holds nothing."""
+    pages = {one: names(saved, one) for one in {tile.get("page", 0) for tile in saved["home"]["tiles"]}}
+    others = set().union(*(some for one, some in pages.items() if one != page)) - pages[page]
+    for _ in range(3):
+        touch("keyevent", "KEYCODE_HOME")
+        on_screen(lambda: all(map(find, pages[0])), 20)
+        for _ in range(page):
+            boxes = [box for _, box in things()]
+            low = max((centre(box)[1] for box in boxes), default=2230)
+            y = min((box[1] for box in boxes if low - centre(box)[1] < 60), default=2112) - 80
+            touch("swipe", 960, y, 120, y, 1500)
+            time.sleep(2)
+        if on_screen(lambda: all(map(find, pages[page])) and not any(map(find, others)), 10):
+            return True
+    return False
+
+
+def published_used():
+    """Gets the group ready: the published version, installed on a new phone and used. Whatever goes wrong here says
+    nothing about this version: then there is nothing to begin from."""
+    beside = PUBLISHED.with_suffix(".txt")
+    name = beside.read_text().strip() if beside.exists() else "the workflow brought none"
+    if not PUBLISHED.exists():
+        raise NoStart(f"There is no published version to begin from: {name}")
+    try:
+        use_published(name)
+        ended = health("published-crash.txt")
+        if ended:
+            raise Unseen(ended)
+    except (Wrong, Unseen) as error:
+        raise NoStart(f"The published version, {name}, could not be got ready: {error}")
+
+
+def use_published(name):
+    published.update(version=f"{name} ({prepare(str(PUBLISHED))})", notes=[])
+    launch()
+
+    def saved():
+        try:
+            return settings()
+        except Wrong:
+            return {}
+
+    if not until(lambda: saved().get("home", {}).get("tiles"), 60) or not on_screen(screen, 30):
+        raise Unseen(f"it saved no first Home: {saved()}")
+    # What opens by itself the first time is closed with a key: its button is one of the things that may change.
+    closes = lambda: until(lambda: not saved().get("welcome"), 10)
+    if not any(touch("keyevent", key) or closes() for key in ("KEYCODE_BACK", "KEYCODE_HOME") * 2):
+        raise Unseen(f"what it opens the first time did not close. On the screen: {words()}")
+
+    # Used: everything chosen otherwise; the last widget and the last app of the first Home on a second page, with a
+    # widget made in the editor; the dock in another order.
+    left = settings() | CHOSEN
+    tiles = left["home"]["tiles"]
+    widget = next((tile for tile in reversed(tiles) if (tile.get("widget") or {}).get("name")), None)
+    icon = next((tile for tile in reversed(tiles) if tile.get("app")), None)
+    if not widget or not icon or len(names(left, 0)) < 2:
+        raise Unseen(f"its first Home has not two widgets with a name and an app: {tiles}")
+    widget["page"] = icon["page"] = 1
+    tiles.append(MADE)
+    left["home"]["dock"].reverse()
+    start_with(left)
+    if not on_screen(lambda: all(map(find, names(left, 0))), 30):
+        raise Unseen(f"its Home did not come back with what was chosen. On the screen: {words()}")
+    # What is compared after the update is what this version writes by itself.
+    if not saves_again():
+        raise Unseen("it did not write its settings when the Home was left")
+    unknown = lost(left, settings())
+    if any(one.startswith(NEEDED) for one in unknown):
+        raise Unseen(f"it saves its settings in another way than CHOSEN and MADE are written in this script: {'; '.join(unknown)}")
+    if unknown:
+        published["notes"].append(f"{name} did not keep, of what it was given: {'; '.join(unknown)}")
+
+    # Its wallpaper, on both screens. After the restarts: Android takes it away from an app that is stopped by force.
+    try:
+        service = re.search(rf"{re.escape(APP)}/[\w.]+", adb("shell", "cmd package query-services --brief -a android.service.wallpaper.WallpaperService"))
+        if not service:
+            raise Unseen("Android finds no wallpaper in it")
+        set_wallpaper(lambda: adb("shell", "am", "start", "-W", "-a", "android.service.wallpaper.CHANGE_LIVE_WALLPAPER", "--ecn",
+                                  "android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", service[0]), "published-before")
+        accent = "ff" + ACCENT[1:].lower()
+        if not until(lambda: system_ui()[0] == accent, 40):
+            screen_off(lambda: system_ui()[0] == accent)
+        published.update(seed=system_ui()[0], palette=palette())
+    except Unseen as unseen:
+        published["no wallpaper"] = f"the wallpaper of {name} was not set: {unseen}"
+
+    # The Home as it is left: Android made it anew for the colours of the wallpaper.
+    published["pages"] = {}
+    for page in (0, 1):
+        if to_page(left, page):
+            picture(f"published-before-{page + 1}")
+            published["pages"][page] = things(), colours()
+        else:
+            published["notes"].append(f"the page {page + 1} of the Home of {name} was not seen: on the screen there was {words()}")
+    if not saves_again():
+        raise Unseen("it did not write its settings when the Home was left again")
+    quick_settings("published-before-quick")
+    published.update(settings=settings(), since=clock(), told=len(told()))
+    (OUT / "published-settings-before.json").write_text(json.dumps(published["settings"], indent=1, ensure_ascii=False))
+
+
+def published_home():
+    """This version is put over the published one, and opened both ways there are: with the Home button, and from the
+    icon, as the installer does. Each time there is the Home, with none of what opens the first time, and on both of
+    its pages the same things in the same places, in the colours of the same theme."""
+    try:
+        restart(install)
+    except Wrong as wrong:
+        if "VERSION_DOWNGRADE" in str(wrong):
+            raise NoStart(f"The published version, {published['version']}, is newer than this one, and Android puts no older one over it")
+        raise
+    now, found = version(), []
+    closed("After the update")
+    for page in sorted({tile.get("page", 0) for tile in published["settings"]["home"]["tiles"]}):
+        if not to_page(published["settings"], page):
+            raise Wrong(f"after the update the page {page + 1} of the Home did not come, with {', '.join(names(published['settings'], page))}. On the screen: {words()}")
+        picture(f"published-after-{page + 1}")
+        if page not in published["pages"]:
+            continue
+        was, looked = published["pages"][page]
+        gone = missing(was, things())
+        if gone:
+            raise Wrong(f"after the update the page {page + 1} of the Home has not {', '.join(gone)} where the published version had it. On the screen: {words()}")
+        far = apart(colours(), looked)
+        if far > 30:
+            raise Wrong(f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart")
+        found.append(f"page {page + 1} has its {len(was)} things where they were and looks {far:.1f} apart"
+                     + (f", which is worth a look: published-before-{page + 1}.png and published-after-{page + 1}.png" if far > 10 else ""))
+    launch()
+    closed("After the update, opened from the icon")
+    return "; ".join([f"From {published['version']} to {now}", *found, *published["notes"]])
+
+
+def published_settings():
+    """What the published version had saved is there with the same values once this one has written it again, and nothing
+    was left out on the way, or put aside as something that can't be read."""
+    if not saves_again():
+        raise Unseen("this version did not write its settings when the Home was left")
+    now = settings()
+    (OUT / "published-settings-after.json").write_text(json.dumps(now, indent=1, ensure_ascii=False))
+    faults = lost(published["settings"], now)
+    aside = [file for file in adb("shell", "ls", SETTINGS.rpartition("/")[0]).split() if "unreadable" in file]
+    if aside:
+        faults.append(f"there is {', '.join(aside)}, where what can't be read is put aside")
+    said = re.findall(r"myGlass *: (.*can't be .*)", written(published["since"], "myGlass"))
+    if said:
+        faults.append(f"it wrote in the log: {'; '.join(said)}")
+    home()
+    if faults:
+        raise Wrong(f"{len(faults)} things are not as {published['version']} had saved them: {'; '.join(faults)[:1500]}")
+    more = sorted(set(now) - set(published["settings"]))
+    return f"{', '.join(sorted(published['settings']))}: as they were" + (f". New: {', '.join(more)}" if more else "")
+
+
+def published_wallpaper():
+    """The wallpaper is still myGlass's on both screens. This version gives Android its colours anew, which can be
+    others after the first, and the palette of the phone is still built from the same one, also once the screen went off,
+    which is when Android 15 takes them."""
+    if "no wallpaper" in published:
+        raise Unseen(published["no wallpaper"])
+    if not until(lambda: is_wallpaper("published-after-wallpaper.txt"), 15):
+        raise Wrong("after the update the wallpaper is not myGlass's any more on both screens: see published-after-wallpaper.txt")
+    first = "ff" + ACCENT[1:].lower()
+    wanted = given(first, *of_theme(CHOSEN["theme"]))
+    since = lambda: [colours for colours, _ in told()[published["told"]:]]
+    until(lambda: wanted in since(), 20)
+    screen_off(lambda: system_ui()[1] == wanted)
+    seed, has, lines = system_ui()
+    said = "; ".join(map(" ".join, since())) or "nothing"
+    (OUT / "published-colours.txt").write_text(
+        f"With {published['version']} the palette was built from {published['seed']}, and system_accent1_500 was {published['palette']}\n"
+        f"Since the update Android got from the wallpaper: {said}\nSystem UI: {'; '.join(lines)}\nsystem_accent1_500: {palette()}\n")
+    quick_settings("published-after-quick")
+    if any(colours[0] != first for colours in since()):
+        raise Wrong(f"since the update Android got {said} from the wallpaper, and the accent chosen by hand is {first}")
+    if published["seed"] != first:
+        raise Unseen(f"with the published version Android built the palette from {published['seed']}, and not from the accent chosen by hand, {first}")
+    if (seed, palette()) != (published["seed"], published["palette"]):
+        raise Wrong(f"the palette of the phone was built from {published['seed']} ({published['palette']}), and after the update from {seed} ({palette()})")
+    if has != wanted:
+        raise Wrong(f"after the update Android has {' '.join(has or ['nothing'])} from the wallpaper, and not {' '.join(wanted)}")
+    return f"Android has {' '.join(has)}, and builds from {seed} as before"
+
+
+def published_new():
+    """Something that this version opens for the first time on that phone: the page of the widgets, on those of the
+    other apps. It is left open, for the picture."""
+    to_offers()
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -2089,6 +2396,8 @@ def group(name, *ready):
 # What gets a group ready, with the words for it when it goes wrong.
 OPENED = "myGlass is started for the first time, and Aspetto closed", opened
 A_GUEST = "a widget of another app is put on the Home", a_guest
+# In place of the install of this version.
+FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
 
 # The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
@@ -2130,10 +2439,17 @@ STEPS = [
     ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
     # After those, which make Android do it: it only looks.
     ("host-relaunch", "the widget of another app is the one it was after Android made the Home anew for the colours of the phone", host_relaunch),
+    # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
+    group("published", FROM_PUBLISHED),
+    ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
+    ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
+    ("published-wallpaper", "the wallpaper is still myGlass's, and the palette of the phone is built from the same colour", published_wallpaper),
+    ("published-new", "the page of the widgets opens there, on those of the other apps", published_new),
 ]
 
 
-def prepare():
+def prepare(apk=None):
+    """The emulator ready to be touched, with myGlass newly installed: this version, or that of another [apk]."""
     adb("root")
     time.sleep(3)
     adb("wait-for-device")
@@ -2146,18 +2462,18 @@ def prepare():
         "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural",
     ):
         adb("shell", line)
-    first_time()
+    first_time(apk)
     for line in ("input keyevent KEYCODE_WAKEUP", "wm dismiss-keyguard"):
         adb("shell", line)
     settle(60)
-    package = adb("shell", "dumpsys", "package", APP)
-    if "DEBUGGABLE" in package:
+    if "DEBUGGABLE" in adb("shell", "dumpsys", "package", APP):
         raise Wrong("it is debuggable: this is not the release")
-    return ", ".join(re.findall(r"version(?:Name|Code)=\S+", package)[:2])
+    return version()
 
 
-def health():
-    """None, or how myGlass ended since the last time: then it is started again, for a fair start of the next step."""
+def health(file="crash.txt"):
+    """None, or how myGlass ended since the last time, with all of it in [file]: then it is started again, for a fair
+    start of the next step."""
     said = adb("shell", f"echo pid $(pidof {APP}); logcat -d -b crash; logcat -d -b events -s am_anr")
     first, _, log = said.partition("\n")
     if not first.startswith("pid"):
@@ -2174,8 +2490,8 @@ def health():
     if not why and pid and now != pid:
         why = f"the process went from {pid} to {now or 'none'}, with nothing in the crash log: see log.txt"
     if why:
-        with (OUT / "crash.txt").open("a") as file:
-            file.write(log)
+        with (OUT / file).open("a") as out:
+            out.write(log)
         adb("shell", "logcat", "-b", "crash", "-c")
         try:
             restart()
@@ -2223,7 +2539,7 @@ def keep_logs():
 
 def grouped():
     """The groups, in the order of STEPS: {name: (what gets it ready, its checks)}. The install is the first check of
-    the first group; for the others it is the first thing that gets them ready."""
+    the first group; for the others it is the first thing that gets them ready, but where the published version is."""
     found = {}
     for step in STEPS:
         if len(step) == 2:
@@ -2231,10 +2547,10 @@ def grouped():
         else:
             found[next(reversed(found))][1].append(step)
     for at, (ready, checks) in enumerate(found.values()):
-        if at:
-            ready.insert(0, ("the release installs", prepare))
-        else:
+        if not at:
             checks.insert(0, ("install", "the release installs", prepare))
+        elif FROM_PUBLISHED not in ready:
+            ready.insert(0, ("the release installs", prepare))
     return found
 
 
@@ -2334,6 +2650,8 @@ def main():
         try:
             try:
                 why = run() or ""
+            except NoStart as error:
+                verdict, why, over = "not seen", str(error), str(error)
             except Unseen as error:
                 verdict, why = "not seen", str(error)
             except Wrong as error:
