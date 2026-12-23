@@ -105,7 +105,16 @@ private fun PhoneFacts(last: Measured?, locale: Locale) {
             },
         ),
     )
-    Fact(stringResource(R.string.measure_memory), memory?.let { stringResource(R.string.measure_memory_value, it.all.grouped(locale), it.pictures.grouped(locale)) }.orEmpty())
+    val held = memory
+    Fact(
+        stringResource(R.string.measure_memory),
+        when {
+            held == null -> ""
+            // Android did not say what the pictures take: then it is not in the first number either.
+            held.pictures == 0 -> "${held.all.grouped(locale)} MB"
+            else -> stringResource(R.string.measure_memory_value, held.all.grouped(locale), held.pictures.grouped(locale))
+        },
+    )
 }
 
 @Composable
