@@ -29,9 +29,16 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   negativo non è definito, e `cast` è una parola riservata.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
   Android i tre colori `system` del tema; Android ci costruisce i colori di impostazioni rapide,
-  Impostazioni e app con colori dinamici.
+  Impostazioni e app con colori dinamici. Android prende i colori nuovi quando lo schermo si spegne (verificato
+  nell'emulatore, Android 15): lo sfondo invece cambia subito.
+- Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Limiti di Android senza root: la forma della tendina, delle notifiche, delle Impostazioni e delle altre app
   non si cambia; il passaggio chiaro/scuro di sistema lo fa solo l'utente.
+
+## Prossimi passi
+
+Widget delle altre app (`AppWidgetHost`), cartelle, numeretti delle notifiche, altri temi. Prima di renderlo
+pubblico: scegliere la licenza e mettere la chiave di firma nei secret.
 
 ## Build
 
@@ -40,6 +47,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - **Build** a ogni push (non su `design/**`).
   - **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto sul ramo
     `ci/preview` insieme all'APK (`git fetch origin ci/preview`). Lo script è `.github/preview.sh`.
+  - L'emulatore disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o più, e una foto
+    si scatta quando due di fila sono uguali. `only: library` prova solo l'elenco delle app, in metà tempo.
+  - Non ancora provato su un telefono vero (fluidità, luce che segue il telefono, torcia).
 - Repository privato: i minuti di Actions sono contati, una Preview ne usa una decina.
 - Il debug (`.dev`) si apre su una schermata precisa con
   `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
