@@ -47,12 +47,20 @@ done
 
 # The themes after the first three: the Home, the list of apps and Look of each, and no more, so that one added
 # tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
-for theme in $(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai'); do
+others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
+for theme in $others; do
   show --es theme $theme; shot home-$theme 4
   swipe 540 1500 540 500 1500; shot library-$theme 2.5
   adb shell input keyevent KEYCODE_HOME; sleep 2
   show --es theme $theme --es screen look; shot look-$theme 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
+done
+# Their cards in Look are to the right of the first three: the row, a screen at a time, with the first of them chosen.
+for theme in $others; do
+  show --es theme $theme --es screen look; sleep 3
+  for part in 2 3 4; do swipe 1000 650 80 650 1500; shot look-row-$part 2; done
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  break
 done
 if [ "$ONLY" = themes ]; then
   adb logcat -d -b crash > $out/crash.txt
