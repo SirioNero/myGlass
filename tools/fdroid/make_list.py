@@ -11,7 +11,8 @@ Each line is made of fields with a tab between them, those that are empty at its
   an empty line
   a line for each app: package, name, name in Italian, what it is, what it is in Italian, categories (which lines
   above, from 0, with a comma), the first Android it runs on, if that is after the first of myGlass
-What is in Italian is there only when it is not the same. The same index always gives the same file.
+What is in Italian is there only when it is not the same. First come the apps that more people know, as far as the
+index can tell: see known(). The same index always gives the same file.
 """
 import datetime
 import hashlib
@@ -95,6 +96,15 @@ def runs(version):
     return last >= FIRST and sdk.get("targetSdkVersion", 1) >= TARGET and (not native or bool(PHONES & set(native)))
 
 
+def known(app, now):
+    """How well known an app may be. Nobody counts downloads there; but an app that many people use is translated by
+    them into many languages. One that has not changed for three years counts for less."""
+    about = app["metadata"]
+    languages = set().union(*(about.get(text) or {} for text in ("name", "summary", "description")))
+    old = now - about.get("lastUpdated", 0) > 3 * 365 * 24 * 3600 * 1000
+    return len(languages) // 4 if old else len(languages)
+
+
 def main():
     out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     data = json.loads(pathlib.Path(sys.argv[2]).read_bytes()) if len(sys.argv) > 2 else index()
@@ -103,7 +113,7 @@ def main():
     names = {id: said((of or {}).get("name") or {"en-US": id}, 40) for id, of in data["repo"].get("categories", {}).items()}
     order = {id: at for at, id in enumerate(sorted(names))}
     apps, left = [], dict.fromkeys(("no name", "not for these phones", "not safe for work"), 0)
-    for package, app in sorted(data["packages"].items()):
+    for package, app in sorted(data["packages"].items(), key=lambda one: (-known(one[1], data["repo"]["timestamp"]), one[0])):
         about = app.get("metadata") or {}
         name, name_it = said(about.get("name"), 50)
         good = [version for version in (app.get("versions") or {}).values() if runs(version)]
@@ -126,6 +136,7 @@ def main():
     size = len(text.encode())
     print(f"{out}: {len(apps)} apps, {len(names)} categories, {size} bytes, index of {day}. Left out: "
           + ", ".join(f"{count} {why}" for why, count in left.items()))
+    print("The first: " + ", ".join(app[1] for app in apps[:60]))
     if len(apps) < 2000:
         sys.exit("Too few apps: is the index still made the same way?")
 
