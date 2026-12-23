@@ -254,12 +254,13 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     Wallpaper { covered }
 
     // The Home steps back, out of focus, behind what covers it.
-    val gone by remember { derivedStateOf { covered >= 0.99f } }
-    Box(
+    // Out of sight, out of reach of a screen reader too. On a box of its own, and not while a finger is pulling
+    // the library up: changing the modifiers of what is being touched would cancel the gesture.
+    var pulling by remember { mutableStateOf(false) }
+    val gone by remember { derivedStateOf { !pulling && covered >= 0.99f } }
+    Box(if (gone) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) { Box(
         Modifier
             .fillMaxSize()
-            // Out of sight, out of reach of a screen reader too.
-            .then(if (gone) Modifier.clearAndSetSemantics { } else Modifier)
             .graphicsLayer {
                 val far = covered
                 if (far > 0f) {
@@ -274,13 +275,20 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                 val far = 360.dp.toPx()
                 var way = 0f
                 detectVerticalDragGestures(
-                    onDragStart = { way = 0f },
+                    onDragStart = {
+                        way = 0f
+                        pulling = true
+                    },
                     onDragEnd = {
+                        pulling = false
                         if (!state.editing) {
                             if (way < -56.dp.toPx()) openLibrary(false) else if (way > 56.dp.toPx()) openLibrary(true) else closeLibrary()
                         }
                     },
-                    onDragCancel = { closeLibrary() },
+                    onDragCancel = {
+                        pulling = false
+                        if (way < -far / 2) openLibrary(false) else closeLibrary()
+                    },
                 ) { change, by ->
                     way += by
                     if (!state.editing && state.carried == null) {
@@ -375,7 +383,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                 PillButton(stringResource(R.string.done), main = true) { state.editing = false }
             }
         }
-    }
+    } }
 
     // What is being carried, over everything.
     state.carried?.let { carried ->

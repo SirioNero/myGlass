@@ -10,6 +10,9 @@ on:
       api:
         description: "Android API level of the emulator"
         default: "35"
+      only:
+        description: "library: only the gestures that open the list of apps, in half the time"
+        default: ""
 
 permissions:
   contents: write
@@ -39,6 +42,8 @@ jobs:
 
       - name: Take the pictures
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ONLY: ${{ inputs.only }}
         with:
           api-level: ${{ inputs.api || 35 }}
           arch: x86_64

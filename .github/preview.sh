@@ -47,6 +47,14 @@ done
 
 show --es theme dark
 swipe 540 1500 540 500 1500; shot library 2.5
+adb shell input keyevent KEYCODE_HOME; shot home-back 2
+swipe 540 1900 540 300 2500; shot library-long 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 3
+swipe 540 1500 540 900 400; shot library-short 2.5
+if [ "$ONLY" = library ]; then
+  adb logcat -d -b crash > $out/crash.txt
+  exit 0
+fi
 adb shell input text "se"; shot library-typed 1.5
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
 swipe 540 900 540 1700 1500; shot search-open 2; adb shell input text "ca"; shot search 2

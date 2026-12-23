@@ -144,8 +144,8 @@ fun LookScreen(settings: Settings, dark: Boolean, close: () -> Unit) = Page(stri
     Card {
         Say(stringResource(R.string.icons), Type.Head)
         Chips {
-            Chip(stringResource(R.string.icons_colour), theme.look.icons == IconLook.Colour) { store.change { it.copy(icons = IconLook.Colour) } }
-            Chip(stringResource(R.string.icons_glass), theme.look.icons == IconLook.Glass) { store.change { it.copy(icons = IconLook.Glass) } }
+            Chip(stringResource(R.string.icons_colour), settings.icons == IconLook.Colour) { store.change { it.copy(icons = IconLook.Colour) } }
+            Chip(stringResource(R.string.icons_glass), settings.icons == IconLook.Glass) { store.change { it.copy(icons = IconLook.Glass) } }
             Chip(stringResource(R.string.as_theme), settings.icons == null && settings.iconInk == null) { store.change { it.copy(icons = null, iconInk = null) } }
         }
         if (theme.look.icons == IconLook.Glass) {
