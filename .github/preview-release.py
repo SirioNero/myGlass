@@ -3,8 +3,8 @@
 screen as in the debug build, so everything is reached by touching what is written on it.
 
 The Preview workflow runs this with variant: release. After each step: a picture, and whether myGlass is still
-the same process with nothing in the crash log. What a step did is read in settings.json, in uiautomator's dump
-and in the colours of the screen. The verdicts are in previews/checks.txt:
+the same process, never stopped responding, and has nothing in the crash log. What a step did is read in
+settings.json, in uiautomator's dump and in the colours of the screen. The verdicts are in previews/checks.txt:
   ok        it did what it should
   FAIL      it did not, or it crashed: the run ends red
   not seen  the emulator could not be brought there, which says nothing about the app
@@ -36,7 +36,11 @@ THEME = {
     "accent": "#C2185B", "palette": ["#C2185B", "#00796B", "#F57C00"], "system": ["#C2185B"],
 }
 
+# What Android writes on the window about an app that hangs; in English, which is the language of the emulator.
+HANGS = re.compile(r"(.+) isn.t responding")
+
 seen = None  # What uiautomator found on the screen, until something is touched.
+waited = set()  # The other apps that hung, and were given more time.
 pid = ""  # The process of myGlass; it changes only when a step means it to.
 
 
@@ -55,11 +59,31 @@ class Gone(Exception):
 # The screen.
 
 def screen():
-    """With no idle moment uiautomator finds nothing, and is asked again."""
+    """With no idle moment uiautomator finds nothing, and is asked again. So it is when Android's window about another
+    app that hangs, as they do on a busy emulator, was covering the screen."""
     global seen
-    for _ in range(3):
+    for _ in range(4):
         seen = seen or list(ui.nodes())
-    return seen
+        if seen and not close_window():
+            break
+    return seen or []
+
+
+def close_window():
+    """Closes the window about an app that hangs, if there is one. If it is myGlass, that is what went wrong."""
+    app = next((match[1] for names, _ in seen for match in map(HANGS.fullmatch, names) if match), None)
+    if not app:
+        return False
+    if "myglass" in app.lower():
+        raise Wrong("Android says that myGlass isn't responding")
+    button = "Close app" if app in waited else "Wait"
+    box = next((box for names, box in seen if button in names), None)
+    if not box:
+        return False
+    print(f"{app} isn't responding: {button}", flush=True)
+    waited.add(app)
+    touch("swipe", *centre(box) * 2, 60)
+    return True
 
 
 def find(text):
@@ -448,7 +472,7 @@ def prepare():
 
 def health():
     """None, or how myGlass ended since the last time: then it is started again, for a fair start of the next step."""
-    said = adb("shell", f"echo pid $(pidof {APP}); logcat -d -b crash")
+    said = adb("shell", f"echo pid $(pidof {APP}); logcat -d -b crash; logcat -d -b events -s am_anr")
     first, _, log = said.partition("\n")
     if not first.startswith("pid"):
         raise Gone
@@ -457,6 +481,10 @@ def health():
         if f"Process: {APP}," in line or f">>> {APP} <<<" in line:
             why = "crash: " + " | ".join(re.sub(r"^.*?(AndroidRuntime|DEBUG) *: +", "", one).strip() for one in lines[at + 1:at + 4])
             break
+    hung = re.search(rf"am_anr *: \[\d+,{pid},{re.escape(APP)},(.*)", log) if pid else None
+    if not why and hung:
+        why = f"it stopped responding: {hung[1][:200]}"
+        (OUT / "anr.txt").write_text(adb("shell", "head -c 200000 $(ls -t /data/anr/anr_* | head -n 1)"))
     if not why and pid and now != pid:
         why = f"the process went from {pid} to {now or 'none'}, with nothing in the crash log: see log.txt"
     if why:
