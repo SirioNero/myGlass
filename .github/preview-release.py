@@ -622,6 +622,8 @@ OTHER = "In Sfondo e stile è scelto un altro colore: scegli lì quelli dello sf
 # colour to be picked there: a red, far from every colour the check gives.
 STYLE, STYLE_KEY = "theme_customization_overlay_packages", "android.theme.customization."
 PICKED = "B3261E"
+# Where Android asks which app is to do something.
+LISTS = ("android", "com.android.intentresolver")
 # A colour of the dark theme that is not its own accent, and far from the one Android builds the palette from.
 ACCENT = "#C3A6FF"
 # A picture to put as the wallpaper, and the button for it: most of it is in a colour far from the ones of the
@@ -1078,22 +1080,30 @@ def system_colours():
         record("Another colour than the wallpaper's written in Android's setting")
         if not says:
             raise Wrong(f"another colour than the wallpaper's is picked in Android's setting, and the card says: {' | '.join(card_says())}")
-        # The button of that row leads to Android's screen for the wallpaper, whichever this Android has.
-        tap("Apri")
-        led = until(lambda: front() not in (APP, None), 15)
-        time.sleep(3)
-        seen = None
-        picture("system-colours-style")
-        leads = f"opens {front()}" if led else "opens nothing on this Android"
-        touch("keyevent", "KEYCODE_HOME")
-        until(lambda: front() == APP, 15)
-        seen = None
         # As it was: the colours of the wallpaper again, in the way Android starts with.
+        home()
         choose(was)
         says = reads(IN_USE)
         record("Android's setting as it was")
         if not says or not find(FAINT):
             raise Wrong(f"Android's setting is as it was, with the colours of the wallpaper, and the card says: {' | '.join(card_says())}")
+        # The button of the card leads to Android's screen for wallpaper and colours: at once where that is the app
+        # myGlass asks by name, and through Android's list of the apps that set a wallpaper where it is not. Last, and
+        # with everything as it was: that screen is Android's, and draws both screens of the phone before it answers.
+        tap("Apri")
+        led = until(lambda: front() not in (APP, None), 15)
+        time.sleep(3)
+        seen = None
+        picture("system-colours-style")
+        if not led:
+            leads = "opens nothing on this Android"
+        elif front() in LISTS:
+            leads = "opens Android's list of the apps that set a wallpaper"
+        else:
+            leads = f"opens {front()}"
+        touch("keyevent", "KEYCODE_HOME")
+        until(lambda: front() == APP, 15)
+        seen = None
     except Unseen as error:
         touch("keyevent", "KEYCODE_HOME")
         raise Unseen(f"{proven}. But what is picked on Android's own screen: {error}")
@@ -1102,7 +1112,7 @@ def system_colours():
             put(was)
     home()
     return (f"{proven}; with a more vivid variant written in Android's setting, as its own screen for the colours writes it, the card no longer "
-            f"says that the colours are faint; with another colour picked there it says so, and its button {leads}")
+            f"says that the colours are faint; with another colour picked there it says so; and the button of the card {leads}")
 
 
 def theme(name, id):
