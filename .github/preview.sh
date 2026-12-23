@@ -32,7 +32,8 @@ adb shell "date 122309412026.00"
 adb shell locksettings set-disabled true
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell dumpsys battery set level 78
-adb install -r -g app/build/outputs/apk/debug/app-debug.apk
+# Where Gradle leaves the APK; the workflow builds it on another machine, and says where it has come.
+adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}"
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
