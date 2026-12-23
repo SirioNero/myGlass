@@ -1798,6 +1798,140 @@ def system_colours():
     return f"{proven}; and the button of the card {leads}"
 
 
+# The theme that myGlass finds saved when it starts again: its colours are far from those the check before leaves, and as
+# they are written Android would read them again beginning with another one.
+AFTER_RESTART = "sunrise"
+# Where Android writes the colours of the wallpaper, each time the wallpaper's service connects. It reads them again
+# when the phone starts.
+SAVED = "/data/system/users/0/wallpaper_info.xml"
+
+
+def place(colour, table=16):
+    """Where a colour falls in the table of one of Android's maps, which give their keys back by this, and not in the
+    order they were put in. The colours of a wallpaper are the keys of such a map."""
+    value = int(colour, 16)
+    return (value ^ value >> 16) & (table - 1)
+
+
+def as_saved(colours):
+    """The order in which Android writes the colours that a live wallpaper gave it."""
+    return sorted(colours, key=place)
+
+
+def read_again(saved):
+    """The order in which Android has them when the phone starts and it reads what it wrote. They go through a map made
+    for as many as they are, and through two more while it looks for the main ones, which with no count of the pixels of
+    each stay as the last map gives them. The first is the one the palette of the phone is built from."""
+    table = 1
+    while len(saved) > table * 3 // 4:
+        table *= 2
+    return sorted(sorted(saved, key=lambda colour: place(colour, table)), key=place)
+
+
+def saved_colours():
+    """What Android wrote of the colours of the wallpaper of the Home: the main ones, in the order the wallpaper gave
+    them, and all of them, which are the ones it reads again."""
+    home = re.search(r"<wp [^>]*>", adb("shell", f"abx2xml {SAVED} - 2> /dev/null || cat {SAVED}"))
+    values = dict(re.findall(r' (\w+)="(-?\d+)"', home[0])) if home else {}
+    return [[f"{int(values[f'{kind}{at}']) & 0xFFFFFFFF:08x}" for at in range(int(values.get(count, 0)))]
+            for kind, count in (("colorValue", "colorsCount"), ("allColorsValue", "allColorsCount"))]
+
+
+def system_colours_restart():
+    """The process of myGlass is killed, as Android does when it needs the memory, with another theme just written in
+    settings.json: it starts again as after an update, or when the phone starts. Its wallpaper must give Android the
+    colours of that theme. Android asks a wallpaper for its colours when it has none; Android 15 also when it starts
+    again, and later ones do not: there it must say them by itself. (Not a force-stop: that takes the wallpaper away.)
+
+    Each time the wallpaper's service connects Android writes the colours it has, and when the phone starts it reads
+    them again in the order of its maps. Whatever the wallpaper gave must still begin with the same colour then; and
+    what Android wrote must be in the order that this counts on.
+
+    For host-relaunch, the widget of another app is seen on the Home of the new process before the screen goes off and
+    on, which is when Android takes the new colours and makes the Home anew."""
+    global seen
+    old, saved, began = running(), settings(), time.monotonic()
+    if not old or f"mWallpaperComponent=ComponentInfo{{{APP}/" not in adb("shell", "dumpsys", "wallpaper"):
+        raise Unseen("myGlass is not the wallpaper: system-colours did not get to set it")
+    wanted, had, start = given(*of_theme(AFTER_RESTART)), system_ui()[1], len(told())
+    if not had or had == wanted:
+        raise Unseen(f"before this, Android says that it has {had} from the wallpaper")
+    since = lambda: [colours for colours, _ in told()[start:]]
+    said = lambda several: "; ".join(map(" ".join, several)) or "nothing"
+
+    # Held still while its settings are written, so that it can't write its own over them.
+    was, saved["theme"] = theme_of(saved), AFTER_RESTART
+    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {SETTINGS}; kill -9 {old}", input=json.dumps(saved)))
+    started = time.monotonic()
+    if theme_of(settings()) != AFTER_RESTART:
+        raise Unseen(f"myGlass was killed and started again, and it has the theme {theme_of(settings())}")
+
+    faults, notes = [], []
+    try:
+        need_guest()
+        guest_page()
+        drawn("After myGlass was killed and started again")
+    except Unseen as unseen:
+        notes.append(f"the widget of another app was not seen after that ({unseen})")
+    except Wrong as wrong:
+        faults.append(str(wrong))
+    if until(lambda: wanted in since(), 20):
+        notes.append(f"Android got {' '.join(wanted)} within {time.monotonic() - started:.0f} s of the start")
+
+    # The screen off, for Android to take what it got, and on again.
+    touch("keyevent", "KEYCODE_SLEEP")
+    until(lambda: system_ui()[1] == wanted, 20)
+    adb("shell", "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+    seen = None
+    built, has = system_ui()[:2]
+    if has != wanted:
+        faults.append(f"myGlass was killed and started again with the theme {AFTER_RESTART}, whose colours are {' '.join(wanted)}. Since then "
+                      f"Android got {said(since())} from the wallpaper, and it has {' '.join(has or ['nothing'])}")
+    elif built != wanted[0]:
+        faults.append(f"Android has {' '.join(has)} from the wallpaper, and builds its palette from {built}")
+    else:
+        notes.append(f"it builds its palette from {built}")
+        if "since" in guest:
+            until(lambda: remade(guest["since"][0]), 20)
+        # Outside myGlass: the quick settings, in the colour of the theme.
+        adb("shell", "cmd statusbar expand-settings")
+        time.sleep(3)
+        (OUT / "system-colours-restart-quick.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        adb("shell", "cmd statusbar collapse")
+
+    # When the phone starts, what the wallpaper gave must begin with the same colour.
+    for colours in dict.fromkeys(map(tuple, [had, has or had] + since())):
+        again = read_again(as_saved(colours))
+        if again[0] != colours[0]:
+            faults.append(f"the wallpaper gave {' '.join(colours)}, which Android reads again as {' '.join(again)} when the phone starts: its palette "
+                          f"would be built from {again[0]}")
+    main, every = saved_colours()
+    if not every:
+        notes.append(f"there are no colours in what Android wrote of the wallpaper: {SAVED}")
+    elif every != as_saved(main):
+        faults.append(f"Android wrote the colours {' '.join(main)} as {' '.join(every)}, and not as {' '.join(as_saved(main))}: the order it reads "
+                      "them again in is not the one this check counts on")
+    elif read_again(every)[0] != main[0]:
+        faults.append(f"Android wrote the colours {' '.join(main)} as {' '.join(every)}, and reads them again beginning with {read_again(every)[0]}")
+    else:
+        notes.append(f"of the colours it had before, {' '.join(main)}, it wrote {' '.join(every)}, which read again begin with {read_again(every)[0]}")
+
+    with (OUT / "system-colours-restart.txt").open("a") as record:
+        record.write(f"Android {adb('shell', 'getprop ro.build.version.release').strip()}: {was}, then {AFTER_RESTART} written just before myGlass was killed\n"
+                     f"  from the wallpaper Android had: {' '.join(had)}\n"
+                     f"  the theme's colours, as the wallpaper gives them: {' '.join(wanted)}\n"
+                     f"  colours from the wallpaper since myGlass was killed: {said(since())}\n"
+                     f"  System UI: {'; '.join(system_ui()[2])}\n"
+                     f"  Android wrote, the main colours and all of them: {' '.join(main)} | {' '.join(every)}\n"
+                     f"  read again when the phone starts: {said(read_again(as_saved(colours)) for colours in [had] + since())}\n"
+                     f"  {time.monotonic() - began:.0f} seconds, {started - began:.0f} of them to start again\n")
+    if faults:
+        raise Wrong("; ".join(faults + notes))
+    if not every:
+        raise Unseen("; ".join(notes))
+    return "; ".join(notes)
+
+
 def theme(name, id):
     def run():
         if not find("Cerca"):
@@ -1982,7 +2116,9 @@ STEPS = [
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
     ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
-    # After that one, which makes Android do it: it only looks.
+    # myGlass is still the wallpaper, and its process is killed once: the theme that is on after this is another.
+    ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
+    # After those, which make Android do it: it only looks.
     ("host-relaunch", "the widget of another app is the one it was after Android made the Home anew for the colours of the phone", host_relaunch),
 ]
 
