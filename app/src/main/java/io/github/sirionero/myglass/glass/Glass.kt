@@ -2,32 +2,33 @@ package io.github.sirionero.myglass.glass
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RuntimeShader
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.requireDensity
+import androidx.compose.ui.node.requireView
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.theme.GlassLook
-import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
 
 /** The size and thickness of one pane; what it is made of comes from the theme. */
@@ -57,15 +58,13 @@ val LocalLight = staticCompositionLocalOf<State<Offset>> { mutableStateOf(STILL_
 
 val STILL_LIGHT = Offset(-0.55f, -0.835f)
 
-private var source: String? = null
-
-private fun source(context: Context): String =
-    source ?: context.assets.open("shaders/glass.agsl").bufferedReader().use { it.readText() }.also { source = it }
-
-/** Draws panes with shaders/glass.agsl. */
+/** Draws panes with shaders/glass.agsl on a canvas of one's own; what is laid out as a pane has [glass]. */
 class PanePainter(context: Context) {
-    private val shader = RuntimeShader(source(context))
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val cuts = CutMemo()
+
+    init {
+        Glazier.warm(context)
+    }
 
     /** [at] is the pane's place on [canvas], [origin] its place in the window. */
     fun draw(
@@ -78,38 +77,9 @@ class PanePainter(context: Context) {
         at: Offset,
         origin: Offset,
         size: Size,
-    ) = with(density) {
-        if (size.width < 1f || size.height < 1f) return@with
-        val half = minOf(size.width, size.height) / 2f
-        val radius = paneRadius(pane.radius.toPx(), half)
-        shader.setInputShader("sharp", backdrop.sharpShader)
-        shader.setInputShader("soft", backdrop.softShader)
-        shader.setFloatUniform("size", size.width, size.height)
-        shader.setFloatUniform("origin", origin.x, origin.y)
-        shader.setFloatUniform("radius", radius)
-        // A capsule needs round ends: the longer curve only fits where there is a straight side.
-        shader.setFloatUniform("corner", if (radius > half * 0.92f) 2f else look.corner)
-        shader.setFloatUniform("bevel", pane.bevel.toPx().coerceAtMost(half * 0.9f))
-        shader.setFloatUniform("bend", pane.bend.toPx().coerceAtMost(half * 1.4f) * look.bend * pane.relief.coerceAtMost(1f))
-        shader.setFloatUniform("split", look.split)
-        shader.setFloatUniform("frost", look.frost)
-        shader.setFloatUniform("vivid", look.vivid)
-        shader.setFloatUniform("relief", look.relief * pane.relief)
-        shader.setFloatUniform("rim", look.rim * (0.35f + 0.65f * pane.relief).coerceAtMost(1.2f))
-        shader.setFloatUniform("line", 1.1.dp.toPx())
-        shader.setFloatUniform("light", light.x, light.y)
-        val lift = pane.lift.toPx()
-        shader.setFloatUniform("shadowSize", lift)
-        shader.setFloatUniform("shadowDrop", pane.drop.toPx())
-        val tint = pane.tint?.toArgb() ?: hexToArgb(look.tint) ?: 0
-        shader.setColorUniform("tint", Color(tint).copy(alpha = (pane.cover ?: look.cover).coerceIn(0f, 1f)).toArgb())
-        shader.setColorUniform("shadow", Color(hexToArgb(look.shadow) ?: 0).copy(alpha = look.shade.coerceIn(0f, 1f)).toArgb())
-        paint.shader = shader
-        val margin = lift * 1.3f + pane.drop.toPx()
-        canvas.save()
-        canvas.translate(at.x, at.y)
-        canvas.drawRect(-margin, -margin, size.width + margin, size.height + margin, paint)
-        canvas.restore()
+    ) {
+        if (size.width < 1f || size.height < 1f) return
+        Glazier.draw(canvas, backdrop, cuts.cut(density, look, pane, size.width, size.height), at, origin, light)
     }
 }
 
@@ -121,19 +91,105 @@ fun rememberPanePainter(): PanePainter {
 
 /** Makes what it is applied to a pane of glass over the wallpaper. */
 @Composable
-fun Modifier.glass(pane: Pane = Pane.Card): Modifier {
-    val backdrop = LocalBackdrop.current
-    val look = LocalTheme.current.look.glass
-    val light = LocalLight.current
-    val painter = rememberPanePainter()
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    return this
-        .onGloballyPositioned { origin = it.positionInWindow() }
-        .drawBehind {
-            if (backdrop != null) {
-                drawIntoCanvas {
-                    painter.draw(it.nativeCanvas, this, backdrop, look, light.value, pane, Offset.Zero, origin, size)
-                }
+fun Modifier.glass(pane: Pane = Pane.Card): Modifier =
+    this then GlassElement(pane, LocalTheme.current.look.glass, LocalBackdrop.current, LocalLight.current)
+
+private data class GlassElement(
+    private val pane: Pane,
+    private val look: GlassLook,
+    private val backdrop: Backdrop?,
+    private val light: State<Offset>,
+) : ModifierNodeElement<GlassNode>() {
+    override fun create() = GlassNode(pane, look, backdrop, light)
+
+    override fun update(node: GlassNode) = node.set(pane, look, backdrop, light)
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "glass"
+        properties["pane"] = pane
+    }
+}
+
+/**
+ * A pane that is laid out. It is told where it is and keeps it in a field, with no state to write and to read
+ * back; it works its cut out again only when its size or its theme change; and it reads the light only while it
+ * draws, so a light that moves draws the panes again and composes nothing.
+ */
+private class GlassNode(
+    private var pane: Pane,
+    private var look: GlassLook,
+    private var backdrop: Backdrop?,
+    private var light: State<Offset>,
+) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
+    private var cut: Cut? = null
+    private var cutDensity = 0f
+    private var origin = Offset.Zero
+    private var lit = STILL_LIGHT
+
+    // Until it is told, it is: of the two mistakes, only a pane that is seen and not drawn again would show.
+    private var seen = true
+
+    fun set(pane: Pane, look: GlassLook, backdrop: Backdrop?, light: State<Offset>) {
+        if (pane != this.pane || look != this.look) cut = null
+        this.pane = pane
+        this.look = look
+        this.backdrop = backdrop
+        this.light = light
+    }
+
+    override fun onAttach() {
+        seen = true
+        Glazier.warm(requireView().context)
+    }
+
+    override fun onReset() {
+        seen = true
+    }
+
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        val at = coordinates.positionInWindow()
+        // Told again where it already was.
+        if (seen && at == origin) return
+        // A pane out of sight stays as it was last drawn, and asks to be drawn again when it comes back and not
+        // at every step on the way: every page of the Home is there all the time, and one is looked at.
+        val now = sight(coordinates)
+        if (now) invalidateDraw()
+        origin = at
+        seen = now
+    }
+
+    private fun sight(coordinates: LayoutCoordinates): Boolean {
+        val window = coordinates.findRootCoordinates().size
+        // As far as its shadow reaches, and a pixel more.
+        val reach = with(requireDensity()) { pane.lift.toPx() * 1.3f + pane.drop.toPx() } + 1f
+        val right = coordinates.size.width + reach
+        val bottom = coordinates.size.height + reach
+        return inSight(
+            coordinates.localToRoot(Offset(-reach, -reach)),
+            coordinates.localToRoot(Offset(right, -reach)),
+            coordinates.localToRoot(Offset(right, bottom)),
+            coordinates.localToRoot(Offset(-reach, bottom)),
+            window.width.toFloat(),
+            window.height.toFloat(),
+        )
+    }
+
+    override fun ContentDrawScope.draw() {
+        val backdrop = backdrop
+        val width = size.width
+        val height = size.height
+        if (backdrop != null && width >= 1f && height >= 1f) {
+            var cut = cut
+            if (cut == null || cut.width != width || cut.height != height || cutDensity != density) {
+                cut = cutOf(this, look, pane, width, height)
+                this@GlassNode.cut = cut
+                cutDensity = density
             }
+            // Out of sight it doesn't even read the light, and keeps the one it had: nothing is drawn again for
+            // what nobody sees.
+            if (seen) lit = light.value
+            Glazier.draw(drawContext.canvas.nativeCanvas, backdrop, cut, Offset.Zero, origin, lit)
         }
+        drawContent()
+    }
 }
