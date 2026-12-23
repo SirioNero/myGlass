@@ -1,0 +1,34 @@
+name: Build the debug APK
+description: Compiles and tests the app. The same steps for Build and Preview.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: "21"
+
+    - uses: gradle/actions/setup-gradle@v4
+
+    # A build only installs over the last one if the same key signed both. Until the repository has a
+    # signing key in its secrets, the runner's debug key is kept from one run to the next.
+    - uses: actions/cache@v4
+      with:
+        path: ~/.android/debug.keystore
+        key: debug-keystore-1
+
+    - name: Build and test
+      shell: bash
+      run: |
+        set -o pipefail
+        chmod +x gradlew
+        ./gradlew :app:assembleDebug :app:testDebugUnitTest --stacktrace 2>&1 | tee build.log
+
+    # The errors as an annotation, which can be read without downloading the log.
+    - name: Errors
+      if: failure()
+      shell: bash
+      run: |
+        errors=$(grep -E "^e: |error:|FAILED|What went wrong|AssertionError" -A2 build.log | grep -v "^\s*at " | head -n 90 | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g') || true
+        if [ -n "$errors" ]; then echo "::error title=Build failed::$errors"; fi
