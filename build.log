@@ -1,0 +1,427 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseDuplicateClasses
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:generateReleaseBuildConfig
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:generateReleaseResources FROM-CACHE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:packageReleaseResources
+> Task :app:processReleaseNavigationResources
+> Task :app:parseReleaseLocalResources FROM-CACHE
+> Task :app:generateReleaseRFile FROM-CACHE
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :app:mergeReleaseArtProfile
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources FROM-CACHE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:mergeReleaseResources
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:processReleaseManifestForPackage
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:compressReleaseAssets
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig FROM-CACHE
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:processDebugNavigationResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:processReleaseResources
+> Task :app:mergeDebugResources FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:processDebugResources FROM-CACHE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:compileReleaseKotlin
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:produceReleaseComposeMapping
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:processDebugJavaRes
+> Task :app:minifyReleaseWithR8
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+BuiltInThemesTest > every file is a theme that can be used PASSED
+
+BuiltInThemesTest > every wallpaper is there and is small PASSED
+
+BuiltInThemesTest > the rulers measure right PASSED
+
+BuiltInThemesTest > no two themes give the phone the same colour PASSED
+
+BuiltInThemesTest > the first colour for the phone is a strong one PASSED
+
+BuiltInThemesTest > a light theme does not give the phone the blue it already has PASSED
+
+BuiltInThemesTest > no id is taken twice PASSED
+
+ChaseTest > the light is pulled along with some slack PASSED
+
+ChaseTest > no time, time that goes back and time that is no number change nothing PASSED
+
+ChaseTest > a long frame ends where the short ones it stands for would have PASSED
+
+ChaseTest > a light that was stopped sets off again from where it was PASSED
+
+ChaseTest > it starts gently and is most of the way in a quarter of a second PASSED
+
+ChaseTest > a swing keeps its two numbers PASSED
+
+ChaseTest > the glass is drawn again only for a turn that can be seen PASSED
+
+ChaseTest > from rest it gets there without swinging past PASSED
+
+ChaseTest > a real turn is drawn at every frame, a slow sway a few times a second PASSED
+
+ChaseTest > behind a phone that keeps turning it trails by a sixth of a second PASSED
+
+ChaseTest > a target that moves while it is on its way is followed without a jump PASSED
+
+ChaseTest > a hand that trembles moves nothing, one that turns is followed PASSED
+
+ChaseTest > it rests when it is there and slow, and not before PASSED
+
+ChaseTest > the light turns round the screen as the phone does, and stays as bright PASSED
+
+ChaseTest > a light that is where it belongs stays there PASSED
+
+ChaseTest > a turn of the phone is over in a second, and then nothing runs PASSED
+
+ChaseTest > a phone lying still runs nothing PASSED
+
+ChaseTest > a phone held upright has the still light PASSED
+
+CutTest > a cut like the last one tells nothing PASSED
+
+CutTest > after another cut only what differs is told PASSED
+
+CutTest > a pane drawn again and again is worked out once PASSED
+
+CutTest > cuts that differ in anything are not equal PASSED
+
+CutTest > a cut tells the shader what a pane told it at every draw, to the last bit PASSED
+
+CutTest > the numbers of a card and of a capsule PASSED
+
+FirstRunTest > closed or not, they are the same after a restart PASSED
+
+FirstRunTest > what is put on the Home before the apps are read stays there PASSED
+
+FirstRunTest > the first Home is made once, whoever asks PASSED
+
+FirstRunTest > the themes are in every Home until they are closed in one PASSED
+
+FirstRunTest > a Home that is lost begins again, with the themes PASSED
+
+FirstRunTest > who has settings from before never sees them PASSED
+
+GuestTest > a resized widget stays where it is and makes room PASSED
+
+GuestTest > a picture with a ground of its own is lost nowhere, and neither is an empty one PASSED
+
+GuestTest > a widget is lost when Android has its id for nothing, or for another app PASSED
+
+GuestTest > a widget that Android no longer has keeps its place and waits PASSED
+
+GuestTest > the Home knows the ids on it PASSED
+
+GuestTest > an id that Android has for another app is lost only by the tile that is wrong about it PASSED
+
+GuestTest > the size it has on the Home is always one of those it can have PASSED
+
+GuestTest > a widget put back takes the new id PASSED
+
+GuestTest > the cells it asks for are taken when it asks for both and they fit PASSED
+
+GuestTest > a limit on the wrong side of its first size is not a limit PASSED
+
+GuestTest > resizing is offered only where there is another size to give PASSED
+
+GuestTest > the Home is read as it was written before there were widgets of other apps PASSED
+
+GuestTest > the ids that nothing uses are given back PASSED
+
+GuestTest > a widget of another app is read as it was written PASSED
+
+GuestTest > the shadow around white lines doesn't make them dark, and a white veil is still white PASSED
+
+GuestTest > no two tiles show the same widget of Android PASSED
+
+GuestTest > a widget whose id can't be read waits to be put back, and one without its app is lost alone PASSED
+
+GuestTest > it has room for what it shows PASSED
+
+GuestTest > a widget takes the cells that its smallest size needs PASSED
+
+GuestTest > it is resized only the ways it says, and within what it says PASSED
+
+GuestTest > a provider is written as an app is PASSED
+
+GuestTest > a waiting widget goes away with its app, and its page with it PASSED
+
+GuestTest > a widget of another app is not an app that went away PASSED
+
+GuestTest > while Android may still say of it, a widget is not lost PASSED
+
+GuestTest > a picture drawn in white is lost on a light panel, and one drawn in black on a dark one PASSED
+
+HomeLayoutTest > what is under a dropped widget moves to the closest cells PASSED
+
+HomeLayoutTest > an edited widget that grew makes room PASSED
+
+HomeLayoutTest > an app that changes its icon stays where it is PASSED
+
+HomeLayoutTest > the dock holds four PASSED
+
+> Task :app:lintVitalAnalyzeRelease
+
+> Task :app:testDebugUnitTest
+
+HomeLayoutTest > whatever is dropped wherever, no two tiles share a cell PASSED
+
+HomeLayoutTest > an app with more than one icon keeps them apart PASSED
+
+HomeLayoutTest > an app is followed only within its package and its profile PASSED
+
+HomeLayoutTest > a page left empty closes PASSED
+
+HomeLayoutTest > two apps swap PASSED
+
+HomeLayoutTest > a full page goes on to the next one PASSED
+
+IconBoxTest > alone, as in the dock, the icon is in the middle of the cell PASSED
+
+IconBoxTest > with its name under it, the icon is at the top of the cell and in its middle from side to side PASSED
+
+IconBoxTest > it is a square as large as the icon, and never the cell PASSED
+
+ItselfTest > without a profile, every icon of the package is its own PASSED
+
+ItselfTest > its own icon is the one of its whole package, in its profile PASSED
+
+ItselfTest > searching finds myGlass by its name PASSED
+
+ItselfTest > the first Home has the first eight apps that are not in its dock PASSED
+
+ItselfTest > myGlass is not put on the first Home by itself, in any profile PASSED
+
+LicensesTest > no word is lost on a narrow screen PASSED
+
+LicensesTest > lines are joined, titles are not PASSED
+
+LicensesTest > the app carries the whole licenses PASSED
+
+PixelsTest > a pane thinner than two pixels has a radius too PASSED
+
+PixelsTest > an icon in its own colours keeps the whole shape PASSED
+
+PixelsTest > blurring keeps a plain colour and the average of the others PASSED
+
+PixelsTest > a drawing on a filled icon is cut out PASSED
+
+PixelsTest > an icon of one colour on nothing stays whole PASSED
+
+PixelsTest > the outline of the icons stays inside them PASSED
+
+PixelsTest > details show inside an outline PASSED
+
+PixelsTest > a drawing on glass leaves the lit edge free, and an old square icon is not cut PASSED
+
+ReachTest > in use when the palette has the hue of the first colour PASSED
+
+ReachTest > arriving when the palette is still another one PASSED
+
+ReachTest > a grey gives Android nothing to build from PASSED
+
+ReachTest > colours that hardly show PASSED
+
+ReachTest > the setting is read as Android writes it PASSED
+
+ReachTest > the lock screen's wallpaper gives the colours PASSED
+
+ReachTest > nothing is said when nothing can be told PASSED
+
+ReachTest > another colour is chosen in the phone's settings PASSED
+
+ReachTest > a setting that isn't the expected one says nothing PASSED
+
+ReachTest > almost the ones Android comes with PASSED
+
+SettingsTest > what can't be read is kept aside PASSED
+
+SettingsTest > a part of an unknown kind doesn't take the rest with it PASSED
+
+SettingsTest > settings are read as they were written PASSED
+
+SettingsTest > a theme that is not there any more gives way to another one PASSED
+
+SettingsTest > whichever setting can't be read, the others stay PASSED
+
+SettingsTest > one thing that can't be read is lost alone PASSED
+
+SettingsTest > nothing is kept for a theme that was deleted PASSED
+
+SightTest > a pane that shows by a pixel is in sight, one that only touches the side is not PASSED
+
+SightTest > a corner that is not a number leaves the pane in sight PASSED
+
+SightTest > a pane that is turned counts by the box around it PASSED
+
+SightTest > nothing is in sight in a window with no room PASSED
+
+SightTest > a pane on the screen is in sight PASSED
+
+SightTest > the corners can come in any order PASSED
+
+SightTest > a pane past any side is out of sight PASSED
+
+SlotsTest > whatever is drawn, in whatever order, each shader holds what its pane would have told it PASSED
+
+SlotsTest > the first pane tells its shader everything, and the backdrop first PASSED
+
+SlotsTest > forgetting lets go of the backdrop until the next draw PASSED
+
+SlotsTest > a pane that is drawn again as it was tells nothing PASSED
+
+SlotsTest > with every shader taken a new kind of pane has the one that waited longest PASSED
+
+SlotsTest > every shader looks through the backdrop drawn over last PASSED
+
+SlotsTest > panes that are not alike each keep a shader PASSED
+
+SlotsTest > a row of icons is drawn with one shader, each saying only where it is PASSED
+
+SlotsTest > a pane that moved says only where it is, and a light that moved only where it comes from PASSED
+
+SlotsTest > without a shader nothing is drawn, and the next draw asks again PASSED
+
+SlotsTest > while only some shaders are ready panes share them, and take the others as they come PASSED
+
+SystemColoursTest > when the phone starts, the colours Android has still begin with the same one PASSED
+
+SystemColoursTest > whatever was chosen before, Android takes the colour that comes first now PASSED
+
+SystemColoursTest > never more than three PASSED
+
+SystemColoursTest > a theme alone gives its first colour as it is written, and the others a hair off PASSED
+
+SystemColoursTest > a photo of few colours is filled with the theme's PASSED
+
+SystemColoursTest > a theme with one colour PASSED
+
+SystemColoursTest > the accent chosen by hand comes first PASSED
+
+SystemColoursTest > greys are skipped, because Android throws them away PASSED
+
+SystemColoursTest > a hair off is nothing an eye sees PASSED
+
+SystemColoursTest > from a theme of the app to another, Android takes the colour that comes first now PASSED
+
+SystemColoursTest > a colour is given once PASSED
+
+SystemColoursTest > a colour that is a hair off another one is not told behind it PASSED
+
+SystemColoursTest > nothing but greys is given as it is, and Android uses its own blue PASSED
+
+SystemColoursTest > a photo comes before the theme, and the accent before the photo PASSED
+
+SystemColoursTest > a colour is seen as Android sees it PASSED
+
+ThemeRowTest > on no screen do the cards come out even PASSED
+
+ThemeRowTest > the row opens where the chosen card is whole in sight PASSED
+
+ThemeRowTest > a card cut by the end comes in as the last whole one, and the next shows after it PASSED
+
+ThemeRowTest > on the phones there are, three cards are whole and the fourth is cut PASSED
+
+ThemeRowTest > a row with no room still has cards PASSED
+
+ThemeRowTest > a card that is whole in sight leaves the row where it is PASSED
+
+ThemeRowTest > a card cut by the start comes in as the first whole one PASSED
+
+ThemeRowTest > few cards stay where they are PASSED
+
+ThemeTest > colours are read and written PASSED
+
+ThemeTest > text can be read on the glass PASSED
+
+ThemeTest > the themes are complete PASSED
+
+ThemeTest > sliders at the ends go from opaque to clear PASSED
+
+ThemeTest > sliders in the middle change nothing PASSED
+
+WidgetTest > somebody else's widget is brought within limits PASSED
+
+WidgetTest > a part at the edge can be pulled PASSED
+
+WidgetTest > days until a date go on to next year PASSED
+
+WidgetTest > the ready-made widgets can be read and written back PASSED
+
+WidgetTest > a placeholder that does not exist stays as written PASSED
+
+WidgetTest > a part stays on the widget PASSED
+
+WidgetTest > every placeholder of the editor works PASSED
+
+WidgetTest > measures stay between empty and full PASSED
+
+WidgetTest > somebody else's translations are kept short too PASSED
+
+WidgetTest > placeholders write the moment PASSED
+
+WidgetTest > fixed texts are translated once PASSED
+
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__self-1798064804975.json
+
+BUILD SUCCESSFUL in 2m 44s
+75 actionable tasks: 55 executed, 20 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.3.1/userguide/configuration_cache_enabling.html

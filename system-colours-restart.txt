@@ -1,0 +1,8 @@
+Android 15: monokai, then sunrise written just before myGlass was killed
+  from the wallpaper Android had: ff13a5a1 fff0c42e ffa6e22d
+  the theme's colours, as the wallpaper gives them: ffe046aa ff8d6bd7 fffdb367
+  colours from the wallpaper since myGlass was killed: ffe046aa ff8d6bd7 fffdb367; ffe046aa ff8d6bd7 fffdb367
+  System UI: mSystemColors={0=[WallpaperColors: ffe046aa ff8d6bd7 fffdb367 h: 1]}; mMainWallpaperColor=ffe046aa; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android wrote, the main colours and all of them: ff13a5a1 fff0c42e ffa6e22d | ff13a5a1 ffa6e22d fff0c42e
+  read again when the phone starts: ff13a5a1 ffa6e22d fff0c42e; ffe046aa ff8d6bd7 fffdb367; ffe046aa ff8d6bd7 fffdb367
+  19 seconds, 1 of them to start again
