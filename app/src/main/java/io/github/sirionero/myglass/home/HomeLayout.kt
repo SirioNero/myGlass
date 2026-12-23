@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.home
 
 import io.github.sirionero.myglass.apps.follow
 import io.github.sirionero.myglass.guest.Guest
+import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.serialization.Serializable
 
@@ -140,6 +141,10 @@ data class HomeLayout(
     /** Gives a widget of another app the id that Android made for it. */
     fun rebound(tile: String, id: Int): HomeLayout =
         copy(tiles = tiles.map { if (it.id == tile && it.guest != null) it.copy(guest = it.guest.copy(id = id)) else it })
+
+    /** Whether a widget of another app has a pane of glass behind it: what the user chose for it in its menu. */
+    fun panelled(tile: String, panel: Panel): HomeLayout =
+        copy(tiles = tiles.map { if (it.id == tile && it.guest != null) it.copy(guest = it.guest.copy(panel = panel)) else it })
 
     /** Another size for a tile, where it is: what it comes to cover makes room. */
     fun resized(id: String, w: Int, h: Int): HomeLayout {
