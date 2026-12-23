@@ -1,0 +1,166 @@
+12-23 22:20:39.557   628   628 W PackageSettings: Missing permission state for package io.github.sirionero.myglass on user 0
+12-23 22:20:39.849   628   695 D PackageCacher: Feature flags for package /data/app/~~KhKsSmNhKah6UPBGmRUwSw==/io.github.sirionero.myglass-a7zxXeSKVUvm6QRiUP-ZyA==: {android.permission.flags.access_local_network_permission_enabled=true}
+12-23 22:20:40.290   628   660 W PinnerService: Could not find pinlist.meta for "/data/app/~~KhKsSmNhKah6UPBGmRUwSw==/io.github.sirionero.myglass-a7zxXeSKVUvm6QRiUP-ZyA==/base.apk": pinning as blob
+12-23 22:20:41.643   628   628 V WallpaperManagerService: bindWallpaperComponentLocked: componentName=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:20:41.643   628   628 D WallpaperManagerService: WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:20:41.643   628   628 W WallpaperManagerService: Attempted wallpaper ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} is unavailable
+12-23 22:20:41.643   628   628 V WallpaperManagerService: WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 0ms
+12-23 22:20:41.701   628   628 V StorageManagerService: Package io.github.sirionero.myglass does not have legacy storage
+12-23 22:20:47.783   628   661 V WallpaperManagerService: bindWallpaperComponentLocked: componentName=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:20:47.783   628   661 D WallpaperManagerService: WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:20:47.822   628   662 I am_proc_start: [0,1515,10156,io.github.sirionero.myglass,bound-service,{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}]
+12-23 22:20:47.823   628   662 I ActivityManager: Start proc 1515:io.github.sirionero.myglass/u0a156 for bound-service {io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:20:47.824   628   661 V WallpaperManagerService: WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 41ms
+12-23 22:20:47.848  1515  1515 I Zygote  : Process 1515 created for io.github.sirionero.myglass
+12-23 22:20:47.935   628  1174 I am_proc_bound: [0,1515,io.github.sirionero.myglass]
+12-23 22:20:48.022  1515  1515 D nativeloader: Configuring clns-9 for other apk /data/app/~~KhKsSmNhKah6UPBGmRUwSw==/io.github.sirionero.myglass-a7zxXeSKVUvm6QRiUP-ZyA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~KhKsSmNhKah6UPBGmRUwSw==/io.github.sirionero.myglass-a7zxXeSKVUvm6QRiUP-ZyA==/lib/x86_64:/data/app/~~KhKsSmNhKah6UPBGmRUwSw==/io.github.sirionero.myglass-a7zxXeSKVUvm6QRiUP-ZyA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.sirionero.myglass
+12-23 22:20:48.030   628   652 I AppWidgetServiceImpl: addWidgetLocked() AppWidgetId{3:Host{HostId{user:0, app:10156, hostId:1, pkg:io.github.sirionero.myglass}}:Provider{ProviderId{uid:10113, app:10113, cmp:ComponentInfo{com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider}, profile:UserHandle{0}}}}
+12-23 22:20:48.030   628   652 I AppWidgetServiceImpl: Widget update scheduled on unlock AppWidgetId{3:Host{HostId{user:0, app:10156, hostId:1, pkg:io.github.sirionero.myglass}}:Provider{ProviderId{uid:10113, app:10113, cmp:ComponentInfo{com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider}, profile:UserHandle{0}}}}
+12-23 22:20:48.030  1515  1515 V GraphicsEnvironment: io.github.sirionero.myglass is not listed in per-application setting
+12-23 22:20:48.271   628  1513 D WallpaperManagerService: WPMS.onServiceConnected-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:20:48.272   628  1513 D WallpaperManagerService: WPMS.connectLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 22:20:48.278   628  1513 V WallpaperManagerService: WPMS.connectLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 5ms
+12-23 22:20:48.413   628  1513 V WallpaperManagerService: WPMS.onServiceConnected-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 140ms
+12-23 22:20:48.434   628   699 D WindowManager: setClientSurface Surface(name=WallpaperService-io.github.sirionero.myglass#69)/@0xf574fec for 687cb io.github.sirionero.myglass.system.GlassWallpaper
+12-23 22:20:48.547   628  1127 I AppWidgetServiceImpl: Widget update received AppWidgetId{3:Host{HostId{user:0, app:10156, hostId:1, pkg:io.github.sirionero.myglass}}:Provider{ProviderId{uid:10113, app:10113, cmp:ComponentInfo{com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider}, profile:UserHandle{0}}}}
+12-23 22:20:48.659   628  1173 I wm_create_activity: [0,251761530,7,io.github.sirionero.myglass/.MainActivity,android.intent.action.MAIN,NULL,NULL,276824320]
+12-23 22:20:48.660   628  1173 V ActivityTaskManager: TaskLaunchParamsModifier: phase=3 task=Task{e010521 #7 type=home I=io.github.sirionero.myglass/.MainActivity nonResizable} activity=ActivityRecord{251761530 u0 io.github.sirionero.myglass/.MainActivity t-1} display-area-token-from-option=DefaultTaskDisplayArea@114685073 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@114685073 non-freeform-task-display-area display-area=DefaultTaskDisplayArea@114685073 skip-bounds-fullscreen
+12-23 22:20:48.660   628  1173 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-23 22:20:48.661   628  1173 I wm_restart_activity: [0,251761530,7,io.github.sirionero.myglass/.MainActivity]
+12-23 22:20:48.663   628  1173 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,realStartActivityLocked - onActivityStateChanged]
+12-23 22:20:48.730  1515  1515 D WallpaperService: Wallpaper has updated the surface:WallpaperInfo{io.github.sirionero.myglass.system.GlassWallpaper, settings: null}
+12-23 22:20:48.797  1515  1515 I wm_on_create_called: [251761530,io.github.sirionero.myglass.MainActivity,performCreate,37]
+12-23 22:20:48.797  1515  1515 I wm_on_start_called: [251761530,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-23 22:20:48.800  1515  1515 I wm_on_resume_called: [251761530,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,1]
+12-23 22:20:48.923  1515  1515 I wm_on_top_resumed_gained_called: [251761530,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-23 22:20:48.948   628   645 D CoreBackPreview: Window{95334a4 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a30bf79, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-23 22:20:48.993   628  1173 D WindowManager: setClientSurface Surface(name=VRI-io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity#75)/@0xcb53d70 for 95334a4 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:20:49.001   628   656 I input_focus: [Focus request 95334a4 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=UpdateInputWindows]
+12-23 22:20:49.338   628   652 I sysui_multi_action: [319,685,322,684,325,18,757,761,758,8,759,2,806,io.github.sirionero.myglass,871,io.github.sirionero.myglass.MainActivity,905,0,1320,4,1321,4]
+12-23 22:20:49.338   628   652 I wm_activity_launch_time: [0,251761530,io.github.sirionero.myglass/.MainActivity,684]
+12-23 22:20:49.338   628   652 I ActivityTaskManager: Displayed io.github.sirionero.myglass/.MainActivity for user 0: +684ms
+12-23 22:20:49.339   628   652 V WindowManager:         {WCT{RemoteToken{3cca7b6 Task{e010521 #7 type=home I=io.github.sirionero.myglass/.MainActivity nonResizable}}} m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=7#72)/@0x2c36ddb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-23 22:20:49.403   628   743 I input_focus: [Focus entering 95334a4 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-23 22:20:49.404  1515  1515 I input_focus: ViewRootImpl focus=true for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:20:49.414   628   753 I ImeTracker: io.github.sirionero.myglass:aa5030a8: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-23 22:20:49.461   628  1170 D CoreBackPreview: Window{95334a4 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@52bcf74, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-23 22:20:49.532   628  1091 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:49.850  1515  1515 I ImeTracker: io.github.sirionero.myglass:aa5030a8: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-23 22:20:49.863   628   645 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-23 22:20:49.868   628   661 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-23 22:20:50.373   912  1109 D WallpaperRepositoryImpl: shouldSendNotificationLayout:false wallpaperInfo:io.github.sirionero.myglass.system.GlassWallpaper
+12-23 22:20:50.373   912  1108 D WallpaperRepositoryImpl: shouldSendNotificationLayout:false wallpaperInfo:io.github.sirionero.myglass.system.GlassWallpaper
+12-23 22:20:50.948   628   652 V AppCompatResourceOverlayPolicy: doResourceOverlayChangesAffectActivity: result: true componentName: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} overlayPathsAdded: {/data/resource-cache/com.android.systemui-accent-CrZ3.frro, /data/resource-cache/com.android.systemui-dynamic-RXn1.frro, /data/resource-cache/com.android.systemui-neutral-Uobe.frro} overlayPathsRemoved: {} displayId: 0 deviceId: 0
+12-23 22:20:50.949   628   652 I wm_relaunch_resume_activity: [0,251761530,7,io.github.sirionero.myglass/.MainActivity,80000000]
+12-23 22:20:52.391   628  1091 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:52.392   628  1700 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:52.398  1515  1515 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass, new timestamp: 20100
+12-23 22:20:52.398  1515  1515 I wm_on_top_resumed_lost_called: [251761530,io.github.sirionero.myglass.MainActivity,pausing]
+12-23 22:20:52.402  1515  1515 I wm_on_paused_called: [251761530,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-23 22:20:52.406   628  1091 D CoreBackPreview: Window{95334a4 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9872dad, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-23 22:20:52.516   628   655 I BLASTSyncEngine: Unfinished container: Task{e010521 #7 type=home I=io.github.sirionero.myglass/.MainActivity nonResizable}
+12-23 22:20:52.517   628   655 I BLASTSyncEngine:   ActivityRecord{251761530 u0 io.github.sirionero.myglass/.MainActivity t7} is relaunching
+12-23 22:20:52.517   628   655 I BLASTSyncEngine:   Window{95334a4 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} HAS_DRAWN syncState=2 syncFinished=true
+12-23 22:20:53.025  1515  1515 I wm_on_stop_called: [251761530,io.github.sirionero.myglass.MainActivity,handleRelaunchActivity,0]
+12-23 22:20:53.036  1515  1515 I wm_on_destroy_called: [251761530,io.github.sirionero.myglass.MainActivity,performDestroy,1]
+12-23 22:20:53.038   628   645 D CoreBackPreview: Window{95334a4 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback null
+12-23 22:20:53.085  1515  1515 I wm_on_create_called: [251761530,io.github.sirionero.myglass.MainActivity,performCreate,7]
+12-23 22:20:53.086  1515  1515 I wm_on_start_called: [251761530,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-23 22:20:53.086  1515  1515 I wm_on_resume_called: [251761530,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-23 22:20:53.087  1515  1515 I wm_on_top_resumed_gained_called: [251761530,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-23 22:20:53.151   628   979 D CoreBackPreview: Window{d417b95 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7d6884d, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-23 22:20:53.154   628  1699 D WindowManager: setClientSurface Surface(name=VRI-io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity#93)/@0x347da6f for d417b95 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:20:53.166   628   656 I input_focus: [Focus request d417b95 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=UpdateInputWindows]
+12-23 22:20:53.210   628  1174 I WindowManager: finishDrawing of relaunch: Window{d417b95 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} 2260ms
+12-23 22:20:53.251   628   743 I input_focus: [Focus entering d417b95 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-23 22:20:53.252  1515  1515 I input_focus: ViewRootImpl focus=true for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:20:53.255   628   753 I ImeTracker: io.github.sirionero.myglass:4e0cc99c: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-23 22:20:53.263   628   753 I ImeTracker: io.github.sirionero.myglass:8a4335cc: onRequestHide at ORIGIN_SERVER reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+12-23 22:20:53.263   628   753 I ImeTracker: io.github.sirionero.myglass:8a4335cc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 22:20:53.290  1515  1515 I ImeTracker: io.github.sirionero.myglass:4e0cc99c: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-23 22:20:53.384   628   711 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:53.396   628  1700 D CoreBackPreview: Window{d417b95 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8007c6c, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-23 22:20:53.482   628  1103 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-23 22:20:53.486   628   661 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-23 22:20:53.591  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-23 22:20:53.625  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-23 22:20:56.000   628  1073 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:56.002   628   699 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:56.036  1515  2157 D ProfileInstaller: Skipping profile installation for io.github.sirionero.myglass
+12-23 22:20:56.583  1515  1515 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass, new timestamp: 25627
+12-23 22:20:57.269   628   652 V AppCompatResourceOverlayPolicy: doResourceOverlayChangesAffectActivity: result: true componentName: ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} overlayPathsAdded: {} overlayPathsRemoved: {/data/resource-cache/com.android.systemui-accent-CrZ3.frro, /data/resource-cache/com.android.systemui-dynamic-RXn1.frro, /data/resource-cache/com.android.systemui-neutral-Uobe.frro} displayId: 0 deviceId: 0
+12-23 22:20:57.269   628   652 I wm_relaunch_resume_activity: [0,251761530,7,io.github.sirionero.myglass/.MainActivity,80000000]
+12-23 22:20:57.978  1515  1515 I wm_on_top_resumed_lost_called: [251761530,io.github.sirionero.myglass.MainActivity,pausing]
+12-23 22:20:57.988  1515  1515 I wm_on_paused_called: [251761530,io.github.sirionero.myglass.MainActivity,performPause,1]
+12-23 22:20:57.990   628  1091 D CoreBackPreview: Window{d417b95 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1aaaa97, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-23 22:20:58.064   628   655 I BLASTSyncEngine: Unfinished container: Task{e010521 #7 type=home I=io.github.sirionero.myglass/.MainActivity nonResizable}
+12-23 22:20:58.064   628   655 I BLASTSyncEngine:   ActivityRecord{251761530 u0 io.github.sirionero.myglass/.MainActivity t7} is relaunching
+12-23 22:20:58.064   628   655 I BLASTSyncEngine:   Window{d417b95 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} DRAW_PENDING syncState=1 syncFinished=false
+12-23 22:20:58.703  1515  1515 I wm_on_stop_called: [251761530,io.github.sirionero.myglass.MainActivity,handleRelaunchActivity,0]
+12-23 22:20:58.715   628  1091 D CoreBackPreview: Window{d417b95 u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback null
+12-23 22:20:58.720  1515  1515 I wm_on_destroy_called: [251761530,io.github.sirionero.myglass.MainActivity,performDestroy,6]
+12-23 22:20:58.750  1515  1515 I wm_on_create_called: [251761530,io.github.sirionero.myglass.MainActivity,performCreate,9]
+12-23 22:20:58.750  1515  1515 I wm_on_start_called: [251761530,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-23 22:20:58.751  1515  1515 I wm_on_resume_called: [251761530,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,0]
+12-23 22:20:58.762  1515  1515 I wm_on_top_resumed_gained_called: [251761530,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-23 22:20:58.771   628  1091 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:58.773   628   966 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:58.779   628  1091 D CoreBackPreview: Window{35d3a4e u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@156ad5a, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-23 22:20:58.782   628  1127 D WindowManager: setClientSurface Surface(name=VRI-io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity#110)/@0x8556b8b for 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:20:58.787   628   656 I input_focus: [Focus request 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=UpdateInputWindows]
+12-23 22:20:58.886   628  1104 I WindowManager: finishDrawing of relaunch: Window{35d3a4e u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity} 1617ms
+12-23 22:20:58.962   628   743 I input_focus: [Focus entering 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-23 22:20:58.973   628   966 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:59.002   628  1104 D CoreBackPreview: Window{35d3a4e u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@479a928, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-23 22:20:59.007  1515  1515 I input_focus: ViewRootImpl focus=true for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:20:59.029   628  1173 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-23 22:20:59.041   628   661 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-23 22:20:59.567   628   753 I ImeTracker: io.github.sirionero.myglass:49db2356: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false userId 0 displayId 0
+12-23 22:20:59.567   628   647 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:20:59.568   628   753 I ImeTracker: io.github.sirionero.myglass:dc8bc361: onRequestHide at ORIGIN_SERVER reason HIDE_SOFT_INPUT fromUser false userId 0 displayId 0
+12-23 22:20:59.568   628   753 I ImeTracker: io.github.sirionero.myglass:dc8bc361: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 22:20:59.568   628   647 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:21:00.205   628  1699 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:21:00.222   628   711 I AppWidgetServiceImpl: getAppWidgetViews() 0 callingPackage=io.github.sirionero.myglass appWidgetId=3
+12-23 22:21:00.240  1515  1515 I ImeTracker: io.github.sirionero.myglass:49db2356: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-23 22:21:03.778  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-23 22:21:13.929  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-23 22:21:24.121  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-23 22:21:34.271  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-23 22:21:34.743   628   743 I input_focus: [Focus leaving 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=setFocusedWindow]
+12-23 22:21:34.750  1515  1515 I input_focus: ViewRootImpl focus=false for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:21:38.583   628   656 I input_focus: [Focus request 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=UpdateInputWindows]
+12-23 22:21:38.764   628   743 I input_focus: [Focus entering 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=setFocusedWindow]
+12-23 22:21:38.764  1515  1515 I input_focus: ViewRootImpl focus=true for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:21:38.765   628   753 I ImeTracker: io.github.sirionero.myglass:5e7a506b: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false userId 0 displayId 0
+12-23 22:21:38.771  1515  1515 I ImeTracker: io.github.sirionero.myglass:5e7a506b: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-23 22:21:39.258   628   683 I wm_pause_activity: [0,251761530,io.github.sirionero.myglass/.MainActivity,userLeaving=false,sleep]
+12-23 22:21:39.258  1515  1515 I wm_on_top_resumed_lost_called: [251761530,io.github.sirionero.myglass.MainActivity,topStateChangedWhenResumed]
+12-23 22:21:39.277  1515  1515 I wm_on_paused_called: [251761530,io.github.sirionero.myglass.MainActivity,performPause,0]
+12-23 22:21:39.278   628  1700 I wm_add_to_stopping: [0,251761530,io.github.sirionero.myglass/.MainActivity,completePauseLocked]
+12-23 22:21:39.281   628   655 I wm_stop_activity: [0,251761530,io.github.sirionero.myglass/.MainActivity]
+12-23 22:21:39.286   628  1700 D CoreBackPreview: Window{35d3a4e u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5b8688c, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-23 22:21:39.291  1515  1515 I wm_on_stop_called: [251761530,io.github.sirionero.myglass.MainActivity,STOP_ACTIVITY_ITEM,1]
+12-23 22:21:39.329   628   743 I input_focus: [Focus leaving 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=NO_WINDOW]
+12-23 22:21:39.329  1515  1515 I input_focus: ViewRootImpl focus=false for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:21:48.602   628   683 I wm_set_resumed_activity: [0,io.github.sirionero.myglass/.MainActivity,resumeTopActivity - onActivityStateChanged]
+12-23 22:21:48.604   628   683 I wm_resume_activity: [0,251761530,7,io.github.sirionero.myglass/.MainActivity]
+12-23 22:21:48.605  1515  1515 I wm_on_restart_called: [251761530,io.github.sirionero.myglass.MainActivity,performRestart,0]
+12-23 22:21:48.605  1515  1515 I wm_on_start_called: [251761530,io.github.sirionero.myglass.MainActivity,handleStartActivity,0]
+12-23 22:21:48.608  1515  1515 I wm_on_resume_called: [251761530,io.github.sirionero.myglass.MainActivity,RESUME_ACTIVITY,1]
+12-23 22:21:48.608   628  1420 D CoreBackPreview: Window{35d3a4e u0 io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7a6ca56, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-23 22:21:48.622  1515  1515 I wm_on_top_resumed_gained_called: [251761530,io.github.sirionero.myglass.MainActivity,topWhenResuming]
+12-23 22:21:48.622   628   711 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-23 22:21:48.623   628   661 W ActivityManager: Skipping manifest association check for null package. SourceUid: -1, SourcePkg: null, TargetUid: 10156, TargetPkg: io.github.sirionero.myglass
+12-23 22:21:48.635   628  1103 D WindowManager: setClientSurface Surface(name=VRI-io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity#126)/@0xfebf8bf for 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:21:48.638   628   656 I input_focus: [Focus request 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=UpdateInputWindows]
+12-23 22:21:49.169   628   743 I input_focus: [Focus entering 35d3a4e io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity,reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-23 22:21:49.169  1515  1515 I input_focus: ViewRootImpl focus=true for io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity
+12-23 22:21:49.170   628   753 I ImeTracker: io.github.sirionero.myglass:7142d521: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false userId 0 displayId 0
+12-23 22:21:49.170  1515  1515 I ImeTracker: io.github.sirionero.myglass:7142d521: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-23 22:21:51.794  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-23 22:21:51.833  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:pidof io.github.sirionero.myglass'
+12-23 22:21:51.846  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:cat /data/user/0/io.github.sirionero.myglass/files/settings.json'
+12-23 22:21:55.447  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:echo pid $(pidof io.github.sirionero.myglass); logcat -d -b crash; logcat -d -b events -s am_anr'
+12-23 22:21:55.474  1616  1616 I adbd    : adbd service requested 'shell,v2,raw:log -t preview 'log.txt ends here, 449''
+12-23 22:21:55.482  2535  2535 I preview : log.txt ends here, 449

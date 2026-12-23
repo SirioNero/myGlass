@@ -1,0 +1,43 @@
+sunrise, whose colours are ffe046aa ff8e6bd8 ffffb36a
+  before: myGlass 4460; system_accent1_500 @17171413 -> #ff5e78a4; on disk ff1f7ae0 ffff9171 ff62aee7 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ff1f7ae0 ffff9171 ff62aee7 h: 1]}; mMainWallpaperColor=ff1f7ae0; mAcceptColorEvents=false; mThemeStyle=1
+  the phone answers 28 s after it was told to start again
+  as soon as it answers: myGlass 1524; system_accent1_500 @17171413 -> #ff4f7b9f; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ff62aee7 ffff9171 ff1f7ae0 h: 1]}; mMainWallpaperColor=ff62aee7; mAcceptColorEvents=true; mThemeStyle=1
+  40 s: myGlass 1524; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ff62aee7 ffff9171 ff1f7ae0 h: 1]}; mMainWallpaperColor=ff62aee7; mAcceptColorEvents=true; mThemeStyle=1
+  50 s: myGlass 1524; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ff62aee7 ffff9171 ff1f7ae0 h: 1]}; mMainWallpaperColor=ff62aee7; mAcceptColorEvents=true; mThemeStyle=1
+  60 s: myGlass 1524; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ff62aee7 ffff9171 ff1f7ae0 h: 1]}; mMainWallpaperColor=ff62aee7; mAcceptColorEvents=true; mThemeStyle=1
+  70 s: myGlass 1524; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ff62aee7 ffff9171 ff1f7ae0 h: 1]}; mMainWallpaperColor=ff62aee7; mAcceptColorEvents=true; mThemeStyle=1
+  after the screen went off and on: myGlass 1524; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ff62aee7 ffff9171 ff1f7ae0 h: 1]}; mMainWallpaperColor=ff62aee7; mAcceptColorEvents=true; mThemeStyle=1
+    12-23 22:19:21.896 D/WallpaperManagerService(  627): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper}
+    12-23 22:19:21.897 D/WallpaperManagerService(  627): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+    12-23 22:19:21.897 D/WallpaperManagerService(  627): WPMS.connectLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+    12-23 22:19:23.824 D/WallpaperManagerService(  627): WPMS.onServiceConnected-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+    12-23 22:19:23.837 D/WallpaperManagerService(  627): WPMS.connectLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+monokai chosen before the phone starts again, whose colours are ffa6e22e fff92673 ff66d9ee
+  before: myGlass 1524; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ff62aee7 ffff9171 ff1f7ae0 h: 1]}; mMainWallpaperColor=ff62aee7; mAcceptColorEvents=true; mThemeStyle=1
+  the phone answers 27 s after it was told to start again
+  as soon as it answers: myGlass 1515; system_accent1_500 @17171413 -> #ff6a7e45; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ffa6e22e fff92673 ff66d9ee h: 2]}; mMainWallpaperColor=ffa6e22e; mAcceptColorEvents=true; mThemeStyle=1
+  38 s: myGlass 1515; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ffa6e22e fff92673 ff66d9ee h: 2]}; mMainWallpaperColor=ffa6e22e; mAcceptColorEvents=true; mThemeStyle=1
+  48 s: myGlass 1515; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ffa6e22e fff92673 ff66d9ee h: 2]}; mMainWallpaperColor=ffa6e22e; mAcceptColorEvents=true; mThemeStyle=1
+  58 s: myGlass 1515; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ffa6e22e fff92673 ff66d9ee h: 2]}; mMainWallpaperColor=ffa6e22e; mAcceptColorEvents=true; mThemeStyle=1
+  68 s: myGlass 1515; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ffa6e22e fff92673 ff66d9ee h: 2]}; mMainWallpaperColor=ffa6e22e; mAcceptColorEvents=true; mThemeStyle=1
+  after the screen went off and on: myGlass 1515; system_accent1_500 @17171413 -> #ff6476a5; on disk ff62aee7 ffff9171 ff1f7ae0 | ff62aee7 ffff9171 ff1f7ae0
+      System UI: mSystemColors={0=[WallpaperColors: ffa6e22e fff92673 ff66d9ee h: 2]}; mMainWallpaperColor=ffa6e22e; mAcceptColorEvents=true; mThemeStyle=1
+    12-23 22:20:47.443 D/WallpaperManagerService(  628): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.GradientColorWallpaper}
+    12-23 22:20:47.444 D/WallpaperManagerService(  628): WPMS.onServiceConnected-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+    12-23 22:20:47.444 D/WallpaperManagerService(  628): WPMS.connectLocked-ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+    12-23 22:20:47.923 I/WallpaperService(  912): Ignoring notifyColorsChanged(), Engine has already been destroyed.
+    12-23 22:20:48.271 D/WallpaperManagerService(  628): WPMS.onServiceConnected-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+    12-23 22:20:48.272 D/WallpaperManagerService(  628): WPMS.connectLocked-ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
