@@ -46,8 +46,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   dalla tinta di `system_accent1_500`; da dove Android prende i colori, da `theme_customization_overlay_packages`
   di `Settings.Secure`, che un'app può leggere (visto con Android 15: senza, quelle righe non ci sono).
   `dumpsys wallpaper` di Android 15 dice di chi è lo sfondo e dove, non i suoi colori: quelli si leggono nel log e
-  nel dump di System UI (`ThemeOverlayController`), come fa `system-colours`, l'ultimo controllo della Preview della
-  release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
+  nel dump di System UI (`ThemeOverlayController`), come fa `system-colours`, il penultimo controllo della Preview
+  della release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
   nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
   dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 350 a 489 dp), e la riga si apre sulla
@@ -89,6 +89,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Android chiede se myGlass può mostrare i widget delle altre app (`ACTION_APPWIDGET_BIND`; con "consenti sempre"
     non lo chiede più), poi il widget apre le sue impostazioni, se ne ha. Rifiutato o annullato: l'id torna ad
     Android e sulla Home non resta niente.
+  - Nell'elenco ogni widget ha la sua anteprima. Un widget fatto per stare su uno sfondo è disegnato in bianco senza
+    niente dietro, e sul pannello di un tema chiaro (Carta più di tutti) non si vedrebbe: un'anteprima quasi tutta
+    trasparente e del tono dei pannelli sta su un fondo del colore del testo (`Tone` in `guest/Guest.kt`, pura, con
+    test; il tono si legge da una copia piccola dell'immagine o del widget impaginato, `Preview`).
+  - Quando Android rifà `MainActivity` senza chiudere il processo (colori del telefono, vedi sopra) la vista di un
+    widget si rifà per l'activity nuova (`Guests.show`: un altro `owner`, o un altro `stamp`); l'id resta quello, e
+    Android non chiede niente.
   - Tocchi (`guestGestures` in `home/Gestures.kt`): la vista di Android sta dentro un nodo di Compose che guarda
     passare i tocchi prima di lei. Un tocco è del widget. Tenuto premuto è del riquadro, come per ogni riquadro
     (menu, trascinamento), e il widget riceve un annullamento: non vede mai un tocco lungo. Uno scorrimento di lato
@@ -139,23 +146,30 @@ Difetti noti:
     app; la sua icona, nell'elenco e sulla Home, apre Aspetto senza un'altra `MainActivity`), `theme-light`,
     `theme-dark`, `theme-monokai`, `widget-ready`, `widget-made`, `restart`, `update`, `widget-edge`,
     `theme-import`, `theme-delete`, `licenses`, `host-add` (un widget dell'orologio dell'emulatore dalla pagina
-    Widget alla Home, passando per la domanda di Android), `host-restart` (c'è ancora, con quello che mostra, dopo un
-    force-stop e dopo un aggiornamento), `host-resize`, `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto,
-    l'id torna ad Android: `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in
-    `settings.json`, aspetta nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va),
-    `host-touch` (uno scorrimento che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget),
-    `host-scroll` (il widget con l'elenco delle conversazioni dei Messaggi dell'emulatore, a cui lo script fa
-    arrivare dodici SMS con `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app
-    resta chiuso; se non passa, `host-scroll-log.txt` ha quello che Android ha scritto di Messaggi e dei widget),
-    `host-themes` (sotto Carta e sotto Ambra, messi dalla loro scheda in Aspetto, il widget resta quello, e un
-    riquadro che aspetta il suo, messo accanto, aspetta ancora e in modifica si toglie col suo tasto; foto
-    `host-theme-*`, sotto Carta anche della scheda della misura e dell'elenco dei widget), `apps-open` (un'altra app
-    si apre dal dock, dalla Home e dall'elenco). Dopo ognuno una foto, e il controllo che myGlass sia ancora lo
-    stesso processo, senza crash né blocchi. `log-first-run.txt` ha ogni activity che parte, finisce o viene rifatta
-    al primo avvio, e perché; `log.txt` quello che Android ha scritto di myGlass in tutta la corsa;
+    Widget alla Home, passando per la domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto
+    `host-offers.png` è l'elenco dei widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo),
+    `host-restart` (c'è ancora, con quello che mostra, dopo un aggiornamento, che chiude anche il processo; qui torna
+    il tema di prima), `host-resize`, `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad
+    Android: `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in `settings.json`,
+    aspetta nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va), `host-touch` (uno
+    scorrimento che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget), `host-scroll` (il
+    widget con l'elenco delle conversazioni dei Messaggi dell'emulatore, a cui lo script fa arrivare dodici SMS con
+    `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app resta chiuso, e di lato
+    uno scorrimento che parte sulla lista gira pagina; se non passa, `host-scroll-log.txt` ha quello che Android ha
+    scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco),
+    `system-colours` (lo sfondo di myGlass impostato dalla scheda di Aspetto, poi un tema, un accento e una foto:
+    cosa riceve Android e cosa ne dice la scheda; ogni volta che la tavolozza cambia Android rifà la Home),
+    `host-relaunch` (dopo tutto questo il widget dell'altra app, rimasto sulla Home, è ancora quello: stesso id, con
+    quello che mostra; non cambia niente, guarda soltanto). Dopo ognuno una foto, e il controllo che myGlass sia
+    ancora lo stesso processo, senza crash né blocchi. `log-first-run.txt` ha ogni activity che parte, finisce o
+    viene rifatta al primo avvio, e perché; `log.txt` quello che Android ha scritto di myGlass in tutta la corsa;
     `crash-others.txt` quello che è caduto e non è myGlass (un'app o uno strumento dell'emulatore: può essere il
-    motivo di un `not seen`). Tutti insieme durano circa 17 minuti; passati 25 (`LIMIT`) non comincia nessun altro
-    controllo, così quello che c'è si pubblica prima che il job sia fermato.
+    motivo di un `not seen`). Tutti insieme durano da 20 a 24 minuti, secondo il runner; passati 25 (`LIMIT`) non
+    comincia nessun altro controllo, così quello che c'è si pubblica prima che il job sia fermato: un controllo nuovo
+    va pagato col tempo di un altro, o gli ultimi restano `not seen`. Per questo dei widget delle altre app non si
+    prova più a parte il force-stop (lo copre l'aggiornamento), né si fotografano i riquadri sotto Ambra, la scheda
+    della misura sotto Carta e un riquadro che aspetta tolto col suo tasto in modifica: provati nelle quattro corse
+    del 23 dicembre 2026, prima di `system-colours`.
   - Due cose dell'emulatore (Android 15) da sapere. Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
     ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
     `[...]` (`keep_log`). Il widget del suo Calendario cade da solo appena ha un evento da mostrare, in qualsiasi
