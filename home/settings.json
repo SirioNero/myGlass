@@ -1,0 +1,225 @@
+{
+    "home": {
+        "tiles": [
+            {
+                "id": "06c57713-aed1-4da9-958a-a6f209f55d02",
+                "widget": {
+                    "name": {
+                        "en": "Big clock",
+                        "it": "Orologio grande"
+                    },
+                    "w": 4,
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.055,
+                            "y": 0.07,
+                            "w": 0.7,
+                            "h": 0.6,
+                            "text": "{time}",
+                            "weight": 300,
+                            "tap": "alarms"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.065,
+                            "y": 0.71,
+                            "h": 0.14,
+                            "text": "{weekday} {date}",
+                            "alpha": 0.78,
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "798a0c80-b478-49de-aed2-b18c93026422",
+                "widget": {
+                    "name": {
+                        "en": "Battery",
+                        "it": "Batteria"
+                    },
+                    "parts": [
+                        {
+                            "kind": "ring",
+                            "x": 0.17,
+                            "y": 0.17,
+                            "w": 0.66,
+                            "h": 0.66,
+                            "colour": "accent"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.27,
+                            "y": 0.41,
+                            "w": 0.46,
+                            "h": 0.18,
+                            "text": "{battery}",
+                            "weight": 600,
+                            "align": "centre"
+                        }
+                    ]
+                },
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "7efc2c1d-7543-4d9c-a8fa-2d58a58ce658",
+                "widget": {
+                    "name": {
+                        "en": "Today",
+                        "it": "Oggi"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.11,
+                            "w": 0.78,
+                            "h": 0.1,
+                            "text": "{WEEKDAY}",
+                            "colour": "accent",
+                            "weight": 700,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "y": 0.2,
+                            "w": 0.78,
+                            "h": 0.42,
+                            "text": "{day}",
+                            "weight": 400,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.11,
+                            "y": 0.7,
+                            "w": 0.78,
+                            "h": 0.17,
+                            "text": "{month} {year}",
+                            "alpha": 0.75,
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "col": 2,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "9912c9a7-c328-41d5-b214-b9c2a65be074",
+                "app": "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                "row": 4
+            },
+            {
+                "id": "26ecb133-05f8-4c12-8aad-e260647a7905",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "col": 1,
+                "row": 4
+            },
+            {
+                "id": "4601fa01-de7d-4ae8-a5de-421bba5d9a6a",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "col": 2,
+                "row": 4
+            },
+            {
+                "id": "e3f040bc-7464-48e6-bb03-c312a9eee46e",
+                "app": "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+                "col": 3,
+                "row": 4
+            },
+            {
+                "id": "3a69cd93-011d-4f6b-94e2-86fc2fe609fb",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "row": 5
+            },
+            {
+                "id": "06235c14-1a8e-4b34-8ca2-ed25f8995936",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "col": 1,
+                "row": 5
+            },
+            {
+                "id": "4de1da40-0bed-4ef8-a221-987947f809b3",
+                "app": "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+                "col": 2,
+                "row": 5
+            },
+            {
+                "id": "00aaa565-aa9e-4610-8a02-b53fa32a1db3",
+                "app": "com.android.stk/com.android.stk.StkMain#0",
+                "col": 3,
+                "row": 5
+            },
+            {
+                "id": "957c01f5-da68-4acf-a842-e0fcdeb2e31d",
+                "app": "io.github.sirionero.myglass/io.github.sirionero.myglass.MainActivity#0",
+                "page": 1
+            },
+            {
+                "id": "ff4f29c8-b479-4a6b-9d4e-7fa40336d308",
+                "widget": {
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.12,
+                            "y": 0.32,
+                            "w": 0.76,
+                            "h": 0.36,
+                            "text": "{time}",
+                            "weight": 400,
+                            "align": "centre"
+                        },
+                        {
+                            "kind": "ring",
+                            "x": 0.25,
+                            "y": 0.25,
+                            "w": 0.5,
+                            "h": 0.5,
+                            "colour": "accent"
+                        }
+                    ]
+                },
+                "page": 1,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "4f26e502-0027-4f62-96cc-cfb955fd3010",
+                "widget": {
+                    "name": {
+                        "en": "Clock with hands",
+                        "it": "Orologio con lancette"
+                    },
+                    "parts": [
+                        {
+                            "kind": "dial",
+                            "x": 0.98,
+                            "y": 0.078125,
+                            "w": 0.02,
+                            "h": 0.53125,
+                            "tap": "alarms"
+                        }
+                    ]
+                },
+                "page": 1,
+                "col": 1,
+                "w": 2,
+                "h": 2
+            }
+        ],
+        "dock": [
+            "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+            "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+            "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0",
+            "com.android.camera2/com.android.camera.CameraLauncher#0"
+        ]
+    },
+    "ready": true
+}

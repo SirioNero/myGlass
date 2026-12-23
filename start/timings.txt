@@ -1,0 +1,7 @@
+start
+     87 s  before this script: the emulator made and started
+     24 s  install
+     36 s  first-run
+     80 s  first-run-home
+      2 s  the logs, at the end
+    143 s  all of start: 1057 s before the 1200 s after which no other check starts
