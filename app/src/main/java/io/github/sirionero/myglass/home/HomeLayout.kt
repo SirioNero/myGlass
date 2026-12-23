@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.home
 
 import io.github.sirionero.myglass.apps.follow
+import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.serialization.Serializable
 
@@ -15,6 +16,8 @@ data class Tile(
     /** The app's key (see AppEntry.key), or null for a widget. */
     val app: String? = null,
     val widget: WidgetSpec? = null,
+    /** A widget of another app. */
+    val guest: Guest? = null,
     val page: Int = 0,
     val col: Int = 0,
     val row: Int = 0,
@@ -117,6 +120,38 @@ data class HomeLayout(
     /** Drops what belongs to apps that are no longer installed. */
     fun without(gone: (String) -> Boolean): HomeLayout =
         copy(tiles = tiles.filter { it.app == null || !gone(it.app) }, dock = dock.filterNot(gone)).tidy()
+
+    /** The ids that Android gave to the widgets of other apps on it. */
+    val guests: Set<Int> get() = tiles.mapNotNullTo(mutableSetOf()) { tile -> tile.guest?.id?.takeIf { it != 0 } }
+
+    /**
+     * Without the ids that Android no longer has: those widgets keep their place, and wait to be put back. No two
+     * tiles show the same id: Android has one widget for it.
+     */
+    fun unbound(lost: (Int) -> Boolean): HomeLayout {
+        val seen = mutableSetOf<Int>()
+        val now = tiles.map { tile ->
+            val guest = tile.guest
+            if (guest == null || !guest.bound || (!lost(guest.id) && seen.add(guest.id))) tile else tile.copy(guest = guest.copy(id = 0))
+        }
+        return if (now == tiles) this else copy(tiles = now)
+    }
+
+    /** Gives a widget of another app the id that Android made for it. */
+    fun rebound(tile: String, id: Int): HomeLayout =
+        copy(tiles = tiles.map { if (it.id == tile && it.guest != null) it.copy(guest = it.guest.copy(id = id)) else it })
+
+    /** Another size for a tile, where it is: what it comes to cover makes room. */
+    fun resized(id: String, w: Int, h: Int): HomeLayout {
+        val old = tiles.firstOrNull { it.id == id } ?: return this
+        return put(old.copy(w = w, h = h), old.page, old.col, old.row)
+    }
+
+    /** Drops the widgets of other apps that wait to be put back, and can't be: their app is [gone]. */
+    fun withoutGuests(gone: (Guest) -> Boolean): HomeLayout {
+        val kept = tiles.filter { it.guest == null || it.guest.bound || !gone(it.guest) }
+        return if (kept.size == tiles.size) this else copy(tiles = kept).tidy()
+    }
 
     /** Closes up the pages left empty. */
     private fun tidy(): HomeLayout {
