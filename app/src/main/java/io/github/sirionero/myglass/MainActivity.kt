@@ -54,6 +54,7 @@ import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.needsSeconds
 import io.github.sirionero.myglass.widget.rememberLive
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -148,6 +149,9 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     LaunchedEffect(installed) {
         val now = installed ?: return@LaunchedEffect
         val keys = now.map { it.key }.toSet()
+        app.store.changeHome { it.following(keys) }
+        // Not at once: an app that changes its icon may switch the old one off a moment before the new one is on.
+        delay(2_000)
         val profiles = keys.map { it.substringAfterLast('#') }.toSet()
         app.store.changeHome { layout -> layout.without { it !in keys && it.substringAfterLast('#') in profiles } }
     }

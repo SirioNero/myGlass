@@ -145,6 +145,13 @@ data class WidgetSpec(
         return copy(parts = parts.toMutableList().apply { add(to, removeAt(index)) })
     }
 
+    /** The keys of the apps its parts show or open. */
+    fun apps(): List<String> = parts.flatMap { listOf(it.app, if (it.tap.startsWith("app:")) it.tap.removePrefix("app:") else "") }.filter { it.isNotEmpty() }
+
+    fun withApps(now: (String) -> String): WidgetSpec = copy(
+        parts = parts.map { it.copy(app = now(it.app), tap = if (it.tap.startsWith("app:")) "app:" + now(it.tap.removePrefix("app:")) else it.tap) },
+    )
+
     /** What somebody else's file may contain, brought within what the editor can handle. */
     fun safe(): WidgetSpec = copy(
         w = w.coerceIn(1, 4),
