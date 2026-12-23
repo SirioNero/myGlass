@@ -125,14 +125,14 @@ data class HomeLayout(
     val guests: Set<Int> get() = tiles.mapNotNullTo(mutableSetOf()) { tile -> tile.guest?.id?.takeIf { it != 0 } }
 
     /**
-     * Without the ids that Android no longer has: those widgets keep their place, and wait to be put back. No two
-     * tiles show the same id: Android has one widget for it.
+     * Without the ids of the widgets that Android no longer has, or has for another app: they keep their place, and
+     * wait to be put back. No two tiles show the same id: Android has one widget for it.
      */
-    fun unbound(lost: (Int) -> Boolean): HomeLayout {
+    fun unbound(lost: (Guest) -> Boolean): HomeLayout {
         val seen = mutableSetOf<Int>()
         val now = tiles.map { tile ->
             val guest = tile.guest
-            if (guest == null || !guest.bound || (!lost(guest.id) && seen.add(guest.id))) tile else tile.copy(guest = guest.copy(id = 0))
+            if (guest == null || !guest.bound || (!lost(guest) && seen.add(guest.id))) tile else tile.copy(guest = guest.copy(id = 0))
         }
         return if (now == tiles) this else copy(tiles = now)
     }

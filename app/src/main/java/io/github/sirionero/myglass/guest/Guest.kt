@@ -17,6 +17,13 @@ data class Guest(val id: Int = 0, val provider: String) {
 
 fun providerKey(component: String, profile: Long): String = "$component#$profile"
 
+/**
+ * Whether a widget on the Home has lost its id. Android [has] the id for this provider, or for none: but it says
+ * nothing also when it [mayStillSay], with the profile of the widget still closed or the phone in safe mode, and then
+ * the widget is only not shown for now.
+ */
+fun Guest.lost(has: String?, mayStillSay: () -> Boolean): Boolean = if (has == null) !mayStillSay() else has != provider
+
 data class Cells(val w: Int, val h: Int)
 
 /**
@@ -35,7 +42,7 @@ data class Wants(
     val maxResizeH: Float = 0f,
 ) {
     /** The size it gets when it is added. */
-    fun first(grid: Grid): Cells {
+    fun first(grid: CellGrid): Cells {
         val w = grid.across(minW)
         val h = grid.down(minH)
         // Only together, as Android means them, and only if they fit the limits it gives for resizing.
@@ -45,13 +52,13 @@ data class Wants(
     }
 
     /** The widths the user can give it, now that it is [now] wide: never without that one. */
-    fun widths(now: Int, grid: Grid): IntRange {
+    fun widths(now: Int, grid: CellGrid): IntRange {
         if (resize and 1 == 0) return now..now
         val first = first(grid).w
         return minOf(now, least(first, grid.across(minResizeW), minResizeW))..maxOf(now, most(first, grid.across(maxResizeW), maxResizeW, grid.cols))
     }
 
-    fun heights(now: Int, grid: Grid): IntRange {
+    fun heights(now: Int, grid: CellGrid): IntRange {
         if (resize and 2 == 0) return now..now
         val first = first(grid).h
         return minOf(now, least(first, grid.down(minResizeH), minResizeH))..maxOf(now, most(first, grid.down(maxResizeH), maxResizeH, grid.rows))
@@ -65,7 +72,7 @@ data class Wants(
 }
 
 /** The cells of this screen, in dp. A tile leaves [room] dp around what it shows. */
-class Grid(val cellW: Float, val cellH: Float, val room: Float, val cols: Int, val rows: Int) {
+class CellGrid(val cellW: Float, val cellH: Float, val room: Float, val cols: Int, val rows: Int) {
     /** The cells that something at least [dp] wide takes. */
     fun across(dp: Float) = cells(dp, cellW, cols)
     fun down(dp: Float) = cells(dp, cellH, rows)

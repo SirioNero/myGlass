@@ -1,10 +1,11 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.guest.Cells
-import io.github.sirionero.myglass.guest.Grid
+import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.guest.leftover
+import io.github.sirionero.myglass.guest.lost
 import io.github.sirionero.myglass.guest.providerKey
 import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.HomeLayout
@@ -21,7 +22,7 @@ import org.junit.Test
 
 class GuestTest {
     /** A phone 411 dp wide: cells of 94 by 110 dp, and 7 dp around what a tile shows. */
-    private val grid = Grid(94f, 110f, 7f, COLS, ROWS)
+    private val grid = CellGrid(94f, 110f, 7f, COLS, ROWS)
     private val clock = "com.example.clock/.DigitalWidget#0"
 
     private fun app(id: String) = Tile(id = id, app = "app.$id/.Main#0")
@@ -48,7 +49,7 @@ class GuestTest {
         assertEquals(Cells(3, 2), Wants(250f, 110f).first(grid))
         assertEquals("never more than the page", Cells(COLS, ROWS), Wants(2000f, 5000f).first(grid))
         assertEquals("nor less than a cell", Cells(1, 1), Wants(0f, -3f).first(grid))
-        assertEquals(Cells(1, 1), Wants(Float.NaN, 40f).first(Grid(0f, 0f, 7f, COLS, ROWS)))
+        assertEquals(Cells(1, 1), Wants(Float.NaN, 40f).first(CellGrid(0f, 0f, 7f, COLS, ROWS)))
     }
 
     @Test
@@ -63,7 +64,7 @@ class GuestTest {
     fun `it has room for what it shows`() {
         assertEquals(174f, grid.width(2), 0.01f)
         assertEquals(96f, grid.height(1), 0.01f)
-        assertTrue(Grid(5f, 5f, 7f, COLS, ROWS).width(1) > 0f)
+        assertTrue(CellGrid(5f, 5f, 7f, COLS, ROWS).width(1) > 0f)
     }
 
     @Test
@@ -119,7 +120,7 @@ class GuestTest {
     @Test
     fun `a widget that Android no longer has keeps its place and waits`() {
         val layout = HomeLayout().add(app("a")).add(guest("g", 12)).add(guest("h", 13, w = 4, h = 2))
-        val now = layout.unbound { it == 13 }
+        val now = layout.unbound { it.id == 13 }
         assertEquals(layout.tiles.map { it.copy(guest = null) }, now.tiles.map { it.copy(guest = null) })
         assertEquals(Guest(12, clock), now.tiles[1].guest)
         assertEquals(Guest(0, clock), now.tiles[2].guest)
@@ -130,6 +131,35 @@ class GuestTest {
     fun `no two tiles show the same widget of Android`() {
         val layout = HomeLayout().add(guest("g", 12)).add(guest("h", 12)).unbound { false }
         assertEquals(listOf(12, 0), layout.tiles.map { it.guest?.id })
+    }
+
+    @Test
+    fun `an id that Android has for another app is lost only by the tile that is wrong about it`() {
+        // A Home restored from another phone: there 12 was the calendar, here it is the clock.
+        val calendar = "com.example.calendar/.Month#0"
+        val layout = HomeLayout().add(guest("old", 12, provider = calendar)).add(guest("g", 12)).add(guest("h", 13, provider = calendar))
+        val now = layout.unbound { it.id == 12 && it.provider != clock }
+        assertEquals(listOf(0, 12, 13), now.tiles.map { it.guest?.id })
+        assertEquals("it still says what to put back", calendar, now.tiles[0].guest?.provider)
+    }
+
+    @Test
+    fun `a widget is lost when Android has its id for nothing, or for another app`() {
+        val guest = Guest(13, clock)
+        assertFalse(guest.lost(clock) { false })
+        assertTrue(guest.lost("com.example.notes/.Widget#0") { false })
+        assertTrue(guest.lost(null) { false })
+    }
+
+    @Test
+    fun `while Android may still say of it, a widget is not lost`() {
+        // The profile it belongs to is still closed, or the phone is in safe mode.
+        assertFalse(Guest(13, clock).lost(null) { true })
+        // What Android does say counts, whatever else.
+        assertTrue(Guest(13, clock).lost("com.example.notes/.Widget#0") { true })
+        var asked = false
+        assertFalse(Guest(13, clock).lost(clock) { asked = true; true })
+        assertFalse(asked)
     }
 
     @Test
