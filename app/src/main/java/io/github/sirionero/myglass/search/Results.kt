@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -90,6 +91,7 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
     val search = searching.search
     val sources = searching.sources
     val keyboard = LocalSoftwareKeyboardController.current
+    val focuses = LocalFocusManager.current
     val ready by search.ready.collectAsStateWithLifecycle()
     val stores by search.stores.all.collectAsStateWithLifecycle()
     val on = sources.on
@@ -123,7 +125,16 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
         }
         if (best != null || answered && tail.whole) searching.found(best)
     }
-    LaunchedEffect(list) { list.interactionSource.interactions.collect { if (it is DragInteraction.Start) keyboard?.hide() } }
+    LaunchedEffect(list) {
+        list.interactionSource.interactions.collect {
+            if (it is DragInteraction.Start) {
+                // The keyboard makes room for what is looked at, and with it goes the caret: each time it blinks all the
+                // glass of the screen is drawn again.
+                focuses.clearFocus()
+                keyboard?.hide()
+            }
+        }
+    }
 
     LazyColumn(Modifier.fillMaxSize(), list, padding, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         for (section in now + under) item(key = section.group, contentType = if (section.group == Group.Apps) 1 else 2) {
