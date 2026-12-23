@@ -46,10 +46,10 @@ for theme in light dark monokai; do
 done
 
 show --es theme dark
-swipe 540 1500 540 500 250; shot library 2.5
+swipe 540 1500 540 500 1500; shot library 2.5
 adb shell input text "se"; shot library-typed 1.5
-adb shell input keyevent KEYCODE_HOME; sleep 1
-swipe 540 900 540 1700 250; sleep 2; adb shell input text "ca"; shot search 2
+adb shell input keyevent KEYCODE_HOME; shot home-back 2
+swipe 540 900 540 1700 1500; shot search-open 2; adb shell input text "ca"; shot search 2
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 ui hold Impostazioni Settings; shot menu 1.5
 adb shell input keyevent KEYCODE_BACK; sleep 1
@@ -61,12 +61,12 @@ for theme in light dark monokai; do
   adb shell input keyevent KEYCODE_HOME; sleep 0.6
 done
 show --es theme dark --es screen look; sleep 2
-swipe 540 1900 540 500 400; shot look-more 2
-swipe 540 1900 540 500 400; shot look-end 2
+swipe 540 1900 540 500 1500; shot look-more 2
+swipe 540 1900 540 500 1500; shot look-end 2
 adb shell input keyevent KEYCODE_HOME; sleep 1
 
 show --es theme light --es screen gallery; shot gallery 3
-swipe 540 1900 540 600 400; shot gallery-more 2
+swipe 540 1900 540 600 1500; shot gallery-more 2
 adb shell input keyevent KEYCODE_HOME; sleep 1
 
 # The editor: a part touched, dragged, a new one added, saved on the Home.
