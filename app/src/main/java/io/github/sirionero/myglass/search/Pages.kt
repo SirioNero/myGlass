@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.view.inputmethod.EditorInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -21,9 +23,11 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +44,19 @@ import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.SearchScreen
 import io.github.sirionero.myglass.ui.press
+
+/** Around the field: the keyboard is asked not to learn what is typed in it, and what is typed stays nowhere. */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun NotLearned(field: @Composable () -> Unit) = InterceptPlatformTextInput(unlearned, field)
+
+/** Always the same: another one would start the keyboard again. */
+@OptIn(ExperimentalComposeUiApi::class)
+private val unlearned = PlatformTextInputInterceptor { request, keyboard ->
+    keyboard.startInputMethod { about ->
+        request.createInputConnection(about).also { about.imeOptions = about.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING }
+    }
+}
 
 /** Opens the page that says where to look, from beside the field. */
 @Composable
@@ -75,14 +92,14 @@ fun Modifier.underPages(searching: Searching): Modifier {
 
 /** What comes over the list, as long as the list is [there]: the page that says where to look, and the menu of what is held. */
 @Composable
-fun SearchPages(searching: Searching, there: Boolean) {
+fun SearchPages(searching: Searching, there: () -> Boolean) {
     AnimatedVisibility(
-        there && searching.options,
+        searching.options && there(),
         enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 },
         exit = fadeOut(tween(160)),
     ) { Box(Modifier.fillMaxSize().keepsDrags()) { SearchScreen(searching.sources) { searching.options = false } } }
     val held = searching.held
-    if (there && held != null) {
+    if (held != null && there()) {
         BackHandler { searching.held = null }
         Box(Modifier.fillMaxSize().keepsDrags()) {
             MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize()) { searching.held = null }

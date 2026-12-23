@@ -57,11 +57,11 @@ class Searching internal constructor(private val context: Context, internal val 
     }
 
     /** The screen is back: if that was for a permission, so is the search, as it was left. */
-    internal fun back(again: (String) -> Unit) {
+    internal fun back(again: (typed: String, type: Boolean) -> Unit) {
         val (typed, page) = before ?: return
         before = null
         sources.look()
-        again(typed)
+        again(typed, !page)
         options = page
     }
 
@@ -127,15 +127,15 @@ class Searching internal constructor(private val context: Context, internal val 
 /**
  * The search for a list of the apps, where [open] is what touching one of them does. While the list is [active], open or
  * on its way, what the search needs is got ready; after that the memory it takes is given back. [typed] is what is
- * written in the field; [again] opens the list once more with those words, for whom comes back from the page where
- * Android was asked for a permission.
+ * written in the field; [again] opens the list once more with those words, to type others or not, for whom comes back
+ * from the page where Android was asked for a permission.
  */
 @Composable
 fun rememberSearching(
     apps: List<AppEntry>,
     active: () -> Boolean,
     typed: () -> String,
-    again: (String) -> Unit,
+    again: (typed: String, type: Boolean) -> Unit,
     open: (AppEntry) -> Unit,
 ): Searching {
     val context = LocalContext.current
@@ -168,7 +168,7 @@ fun rememberSearching(
         onDispose { activity?.removeOnNewIntentListener(home) }
     }
     LifecycleResumeEffect(searching) {
-        searching.back { reopens(it) }
+        searching.back { typed, type -> reopens(typed, type) }
         onPauseOrDispose { }
     }
     return searching

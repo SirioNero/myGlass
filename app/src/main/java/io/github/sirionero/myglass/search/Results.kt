@@ -108,7 +108,8 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
     val answered = tail.of == typed
     val best = now.firstOrNull()?.rows?.first() ?: if (answered) under.firstOrNull()?.rows?.first() else null
 
-    DisposableEffect(searching) {
+    DisposableEffect(searching, list) {
+        list.requestScrollToItem(0)
         searching.forget()
         onDispose { searching.forget() }
     }
