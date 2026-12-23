@@ -3,8 +3,8 @@
 screen as in the debug build, so everything is reached by touching what is written on it.
 
 The Preview workflow runs this with variant: release. After each step: a picture, and whether myGlass is still
-the same process with nothing in the crash log. What a step did is read in settings.json, in uiautomator's dump
-and in the colours of the screen. The verdicts are in previews/checks.txt:
+the same process, never stopped responding, and has nothing in the crash log. What a step did is read in
+settings.json, in uiautomator's dump and in the colours of the screen. The verdicts are in previews/checks.txt:
   ok        it did what it should
   FAIL      it did not, or it crashed: the run ends red
   not seen  the emulator could not be brought there, which says nothing about the app
@@ -25,8 +25,9 @@ APP = "io.github.sirionero.myglass"
 APK = "app/build/outputs/apk/release/app-release.apk"
 SETTINGS = f"/data/user/0/{APP}/files/settings.json"
 OUT = Path("previews")
-# Minutes of Actions are counted: after this many seconds no other step starts.
-LIMIT = 7 * 60
+# Minutes of Actions are counted: after this many seconds no other step starts. All of them take some seven minutes,
+# and what comes before and after them six.
+LIMIT = 8.5 * 60
 
 DIAL = "Orologio con lancette"
 FILE = "prova.json"
@@ -36,7 +37,11 @@ THEME = {
     "accent": "#C2185B", "palette": ["#C2185B", "#00796B", "#F57C00"], "system": ["#C2185B"],
 }
 
+# What Android writes on the window about an app that hangs; in English, which is the language of the emulator.
+HANGS = re.compile(r"(.+) isn.t responding")
+
 seen = None  # What uiautomator found on the screen, until something is touched.
+waited = set()  # The other apps that hung, and were given more time.
 pid = ""  # The process of myGlass; it changes only when a step means it to.
 
 
@@ -55,11 +60,31 @@ class Gone(Exception):
 # The screen.
 
 def screen():
-    """With no idle moment uiautomator finds nothing, and is asked again."""
+    """With no idle moment uiautomator finds nothing, and is asked again. So it is when Android's window about another
+    app that hangs, as they do on a busy emulator, was covering the screen."""
     global seen
-    for _ in range(3):
+    for _ in range(4):
         seen = seen or list(ui.nodes())
-    return seen
+        if seen and not close_window():
+            break
+    return seen or []
+
+
+def close_window():
+    """Closes the window about an app that hangs, if there is one. If it is myGlass, that is what went wrong."""
+    app = next((match[1] for names, _ in seen for match in map(HANGS.fullmatch, names) if match), None)
+    if not app:
+        return False
+    if "myglass" in app.lower():
+        raise Wrong("Android says that myGlass isn't responding")
+    button = "Close app" if app in waited else "Wait"
+    box = next((box for names, box in seen if button in names), None)
+    if not box:
+        return False
+    print(f"{app} isn't responding: {button}", flush=True)
+    waited.add(app)
+    touch("swipe", *centre(box) * 2, 60)
+    return True
 
 
 def find(text):
@@ -124,14 +149,15 @@ def go(do, *texts, fault=Unseen, within=15):
     raise fault(f"{' and '.join(texts)} did not come on the screen, but: {words()}")
 
 
-def bring(text, ms=1500):
-    """Scrolls down until the text is on the screen, away from the bar at the bottom. Fewer [ms] go further."""
+def bring(text):
+    """Scrolls down until the text is on the screen, away from the bar at the bottom. Slowly: with a frame a second, a
+    finger that takes half a second moves the page by a tenth of its way."""
     still = 0
     for _ in range(12):
         before = screen()
         if find(text) and centre(find(text))[1] < 2200:
             return
-        touch("swipe", 540, 1900, 540, 700, ms)
+        touch("swipe", 540, 1900, 540, 700, 1500)
         time.sleep(1)
         # Not at once: the first one that moves nothing may have been lost.
         still = still + 1 if screen() == before else 0
@@ -329,7 +355,7 @@ def import_theme():
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d",
         f"file:///storage/emulated/0/Download/{FILE}")
     look()
-    bring("Apri un file", ms=500)
+    bring("Apri un file")
     tap("Apri un file")
     if not wait(FILE, within=20):
         if find("Apri un file"):
@@ -351,18 +377,17 @@ def delete_theme():
         adb("shell", f"cat > {SETTINGS}", input=json.dumps(saved))
         restart()
         note = "with the theme written in settings.json by hand"
+    home()
+    picture("theme-imported")
     look()
-    bring("Elimina", ms=500)
+    bring("Elimina")
     saves(lambda: tap("Elimina"), lambda saved: theme_of(saved) == "dark" and not saved.get("imported"), "a Home without the theme")
     return note
 
 
 def licenses():
     look()
-    try:
-        bring("Licenze", ms=500)
-    except Unseen:
-        raise Unseen("this build has no Licenze at the end of Aspetto") from None
+    bring("Licenze")
     go(lambda: tap("Apri", near="Licenze") if find("Apri") else tap("Licenze"), "Licenze", "AGPL-3.0", "OFL-1.1", "Apache-2.0")
     for label, line in (("OFL-1.1", "This Font Software"), ("Apache-2.0", "January 2004"), ("AGPL-3.0", "19 November 2007")):
         for _ in range(2):
@@ -371,6 +396,9 @@ def licenses():
                 break
         else:
             raise Wrong(f"the text of {label} does not come. On the screen: {words()}")
+        picture(f"licenses-{label}")
+    # For the last picture, a text that is not at its beginning.
+    touch("swipe", 540, 1900, 540, 900, 1500)
 
 
 def thin_part():
@@ -414,10 +442,10 @@ STEPS = [
     ("widget-made", "a widget made in the editor, saved on the Home", made_widget),
     ("restart", "theme and widgets are there after a force-stop", comes_back(lambda: adb("shell", "am", "force-stop", APP))),
     ("update", "theme and widgets are there after installing the APK over itself", comes_back(install)),
+    ("widget-edge", "a thin part at the edge of a widget, stretched there in the editor", thin_part),
     ("theme-import", "a theme opened from a file, and put on", import_theme),
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
-    ("widget-edge", "a thin part at the edge of a widget, stretched there in the editor", thin_part),
 ]
 
 
@@ -448,7 +476,7 @@ def prepare():
 
 def health():
     """None, or how myGlass ended since the last time: then it is started again, for a fair start of the next step."""
-    said = adb("shell", f"echo pid $(pidof {APP}); logcat -d -b crash")
+    said = adb("shell", f"echo pid $(pidof {APP}); logcat -d -b crash; logcat -d -b events -s am_anr")
     first, _, log = said.partition("\n")
     if not first.startswith("pid"):
         raise Gone
@@ -457,6 +485,10 @@ def health():
         if f"Process: {APP}," in line or f">>> {APP} <<<" in line:
             why = "crash: " + " | ".join(re.sub(r"^.*?(AndroidRuntime|DEBUG) *: +", "", one).strip() for one in lines[at + 1:at + 4])
             break
+    hung = re.search(rf"am_anr *: \[\d+,{pid},{re.escape(APP)},(.*)", log) if pid else None
+    if not why and hung:
+        why = f"it stopped responding: {hung[1][:200]}"
+        (OUT / "anr.txt").write_text(adb("shell", "head -c 200000 $(ls -t /data/anr/anr_* | head -n 1)"))
     if not why and pid and now != pid:
         why = f"the process went from {pid} to {now or 'none'}, with nothing in the crash log: see log.txt"
     if why:
@@ -496,7 +528,7 @@ def main():
     over = ""
     for name, what, run in [("install", "the release installs", prepare)] + STEPS:
         if not over and time.monotonic() - begun > LIMIT:
-            over = f"There was no time left: {LIMIT // 60} minutes"
+            over = f"There was no time left: {LIMIT / 60} minutes"
         if over:
             tell("not seen", name, what, over)
             continue
