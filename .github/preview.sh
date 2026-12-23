@@ -34,7 +34,7 @@ swipe() { adb shell input swipe "$@"; }
 # swipe now and then: said in the log, and tried once more. The search of the Home says that the list is not over it:
 # two pictures of the same Home are not the same to the last bit, for the status bar.
 pull() {
-  swipe "${@:2}"; shot "$1" 2.5
+  case "$1" in library-paper|library-short|search-open) echo "TRIAL: the first swipe of $1 is not made" ;; *) swipe "${@:2}" ;; esac; shot "$1" 2.5
   if ui has Cerca > /dev/null; then
     echo "$1: the list of apps did not open, swiping again"
     swipe "${@:2}"; shot "$1" 2.5
@@ -79,7 +79,7 @@ done
 
 # The themes after the first three: the Home, the list of apps and Look of each, and no more, so that one added
 # tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
-others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
+others=paper
 for theme in $others; do
   show --es theme $theme; shot home-$theme 4
   pull library-$theme 540 1500 540 500 1500
@@ -121,6 +121,8 @@ ui hold Impostazioni Settings; shot menu 1.5
 adb shell input keyevent KEYCODE_BACK; sleep 1
 show --es theme monokai --es screen edit; shot edit 2
 adb shell input keyevent KEYCODE_HOME; sleep 1
+adb logcat -d -b crash > $out/crash.txt
+exit 0
 
 for theme in light dark monokai; do
   show --es theme $theme --es screen look; shot look-$theme 3
