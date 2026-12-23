@@ -11,12 +11,13 @@ import io.github.sirionero.myglass.myGlass
 
 /** What a tap on a part of a widget does. */
 object Taps {
-    fun run(context: Context, tap: String, apps: List<AppEntry>) {
+    /** [itself] is what the icon of myGlass does, which is not opened as another app is: see Apps.launch. */
+    fun run(context: Context, tap: String, apps: List<AppEntry>, itself: () -> Unit) {
         when {
             tap == "alarms" -> open(context, Intent(AlarmClock.ACTION_SHOW_ALARMS))
             tap == "calendar" -> open(context, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR))
             tap == "torch" -> torch(context)
-            tap.startsWith("app:") -> apps.firstOrNull { it.key == tap.removePrefix("app:") }?.let { context.myGlass.apps.launch(it, null, null) }
+            tap.startsWith("app:") -> apps.firstOrNull { it.key == tap.removePrefix("app:") }?.let { context.myGlass.apps.launch(it, null, null, itself) }
             tap.startsWith("url:") -> link(tap.removePrefix("url:"))?.let { open(context, Intent(Intent.ACTION_VIEW, it)) }
         }
     }

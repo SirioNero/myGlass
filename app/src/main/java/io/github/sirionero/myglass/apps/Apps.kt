@@ -38,6 +38,7 @@ class AppEntry(val info: LauncherActivityInfo, serial: Long, val label: String) 
 class Apps(private val context: Context, scope: CoroutineScope) {
     private val launcher = context.getSystemService(LauncherApps::class.java)
     private val users = context.getSystemService(UserManager::class.java)
+    private val profile by lazy { users.getSerialNumberForUser(Process.myUserHandle()) }
     private val list = MutableStateFlow<List<AppEntry>?>(null)
     private val icons = LruCache<String, Bitmap>(400)
     private val reload = Channel<Unit>(Channel.CONFLATED)
@@ -72,12 +73,24 @@ class Apps(private val context: Context, scope: CoroutineScope) {
         return launcher.profiles.flatMap { user ->
             val serial = users.getSerialNumberForUser(user)
             runCatching { launcher.getActivityList(null, user) }.getOrDefault(emptyList())
-                .filter { it.componentName.packageName != context.packageName }
                 .map { AppEntry(it, serial, it.label.toString()) }
         }.sortedWith { a, b -> order.compare(a.label, b.label) }
     }
 
-    fun launch(app: AppEntry, from: Rect?, options: Bundle?) {
+    /**
+     * Whether this is the icon of myGlass itself, which is among the apps like every other: whoever made it the Home
+     * looks for it there. Only in the profile it runs in: in another one it is another installation, with its own
+     * settings, and opens as the other apps do.
+     */
+    private fun isThisApp(app: AppEntry): Boolean = isIconOf(app.key, context.packageName, profile)
+
+    /**
+     * Opens an app. Not myGlass itself, which is open already: started from its icon it would be a second
+     * MainActivity, in a task of its own. In its place [itself] is called, to show the themes where the icon was
+     * touched.
+     */
+    fun launch(app: AppEntry, from: Rect?, options: Bundle?, itself: () -> Unit) {
+        if (isThisApp(app)) return itself()
         runCatching { launcher.startMainActivity(app.component, app.user, from, options) }
             .onFailure { Log.w("myGlass", "${app.key} can't be opened", it) }
     }
@@ -132,6 +145,9 @@ class Apps(private val context: Context, scope: CoroutineScope) {
             mine.firstOrNull { it.component.packageName == found }
         }.distinctBy { it.key }
     }
+
+    /** The apps of the first Home, above its [dock]: see [firstApps]. */
+    fun first(dock: List<AppEntry>): List<AppEntry> = firstApps(list.value.orEmpty(), dock, context.packageName) { it.key }
 }
 
 /** Those whose name has a word starting with [query] first, then those with it anywhere. Accents don't count. */
