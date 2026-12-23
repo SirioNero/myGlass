@@ -117,10 +117,28 @@ adb shell input keyevent KEYCODE_BACK; sleep 1
 ui tap Anello Ring; shot editor-ring 1.5
 ui tap Salva Save; shot editor-saved 2.5
 
-# Dragging on the Home: the first icon to a free place, after holding it.
-show --es theme light
-adb shell input keyevent KEYCODE_HOME; sleep 1
-adb shell input draganddrop 160 1480 900 1980 4000; shot dragged 2
+# Dragging on the Home: the first icon to another place, after holding it. The finger is one event at a time: down,
+# and still for longer than a long press takes even at a frame a second; then on its way in steps, there for a
+# moment, and up. An icon that was dropped leaves the Home being edited, with its buttons. If it is not so the finger
+# tries once more, and if not even then there is no picture of a Home on which nothing moved: dragged.txt says what
+# was on the screen instead. It has a line also for a first try that failed.
+drag() {
+  local steps=8 step events="input motionevent DOWN $1 $2; sleep 2.5"
+  for step in $(seq $steps); do
+    events="$events; input motionevent MOVE $(($1 + ($3 - $1) * step / steps)) $(($2 + ($4 - $2) * step / steps))"
+  done
+  adb shell "$events; input motionevent MOVE $3 $4; sleep 0.5; input motionevent UP $3 $4"
+}
+for try in 1 2; do
+  show --es theme light
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  drag 160 1480 900 1980; sleep 2
+  if said=$(ui has Fine Done); then
+    shot dragged 1
+    break
+  fi
+  echo "dragged, try $try: the Home is not being edited after the icon was held, moved and dropped. On the screen: $said" | tee -a $out/dragged.txt
+done
 adb shell input keyevent KEYCODE_HOME; sleep 1
 
 # The whole phone: the wallpaper given to Android, then its colours outside myGlass.
