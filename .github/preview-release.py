@@ -3545,7 +3545,7 @@ def menu_rows():
     """The rows of the menu that is open, from the top, by what they say. What uiautomator has of a row is its words: they
     start where those of the row about the app start and are as tall, and end where its picture starts, which for an
     action is larger than for the others."""
-    about = next((box for names, box in screen() if len(box) == 4 and any(name.startswith("Informazioni") for name in names)), None)
+    about = next((box for names, box in screen() if len(box) == 4 and any(name.startswith("Info") for name in names)), None)
     if not about:
         return []
     like = lambda box: len(box) == 4 and abs(box[0] - about[0]) < 5 and abs((box[3] - box[1]) - (about[3] - about[1])) < 5 and box[2] < about[2] + 5
@@ -3554,7 +3554,7 @@ def menu_rows():
 
 def a_shortcuts_menu(name, app):
     """What the menu of a shortcut must say, and must not: the app it comes from, and nothing about uninstalling it."""
-    about = f"Informazioni su {app}"
+    about = f"Info su {app}"
     wrong = [f"no {row}" for row in (about, "Modifica Home") if not find(row)] + [row for row in ("Informazioni app", "Disinstalla") if find(row)]
     if wrong:
         raise Wrong(f"the menu of {name}, which is a shortcut, has {', '.join(wrong)}. Its rows: {[row for row, _ in menu_rows()]}")
