@@ -2717,6 +2717,19 @@ def of_process(info):
     return rows, {name: int(count) for name, count in re.findall(r"(Views|ViewRootImpl|Activities|AppContexts): +(\d+)", info)}
 
 
+# The most that myGlass may have on the graphics card, in megabytes, on the screen of the emulator: 1080 by 2400, where a
+# picture as large as the screen is 9.9. Each is what was found once the largest things were gone, and a fifth more: two
+# runs of the same build differ by half a megabyte at most. Before, in the same order: 51.3, 14.1, 51.2, 55.7 and 3.1.
+# On the way through the list of the apps, Aspetto and its pages, and back on the Home (26.7 at most, found):
+TOUR = 32
+# Of that, back on the Home, what something still uses: the wallpaper of the Home, the icons, the letters (14.1).
+HELD = 19
+# With another app in front, when nothing of myGlass is to be seen (16.5):
+AWAY = 20
+# After five rounds of a person on the Home (36.4), and what the last four of them may add to the first (0.8):
+USED = 44
+GROWN = 1.5
+
 # What was found at each stage that was weighed: the megabytes on the graphics card ("card") and those of them that nothing
 # uses ("spare"), what is there by kind ("found", as on_card gives it), the buffers ("surfaces", as surfaces gives them),
 # and how many things draw on the graphics card for myGlass, with how many of them stopped ("drawing").
@@ -2825,8 +2838,15 @@ def memory_tour():
         weigh(stage)
     home()
     kept = keeps("tour")
-    return (f"on the graphics card {first:.1f} MB as the Home starts, and {last:.1f} back from the list and from Aspetto, {spare:.1f} of them to spare;"
-            f" it keeps {sum(size for _, size in kept.values()):.1f} MB of pictures")
+    most = max(("list", "list-closed", "look", "adjust", "measures", "back", "look-moving", "back-moving"), key=lambda stage: weighed[stage]["card"])
+    if weighed[most]["card"] > TOUR:
+        raise Wrong(f"on the graphics card {weighed[most]['card']:.1f} MB at \"{most}\", and {TOUR} is the most for a round of the Home, the list of the"
+                    f" apps and Aspetto ({first:.1f} as the Home starts): memory.txt has what is there at each place, by kind")
+    if last - spare > HELD:
+        raise Wrong(f"back on the Home {last - spare:.1f} MB on the graphics card are still in use, and {HELD} is the most ({first:.1f} as the Home"
+                    f" starts): something that was made on the way is kept. See memory-back.txt, and memory.txt for where it came")
+    return (f"on the graphics card {first:.1f} MB as the Home starts, {weighed[most]['card']:.1f} at most on the way (at \"{most}\", of {TOUR}), and {last:.1f}"
+            f" back from the list and from Aspetto, {spare:.1f} of them to spare; it keeps {sum(size for _, size in kept.values()):.1f} MB of pictures")
 
 
 def memory_folder():
@@ -2881,10 +2901,19 @@ def memory_wallpaper():
     # It is drawn once, and not kept: what was drawn has to be there still.
     light = behind_lock("memory-wallpaper-lock")
     home()
+    # The wallpaper is on the screen behind every app. If it drew on the graphics card, Android would never tell myGlass
+    # that nothing of it is to be seen, and all that the Home drew would stay there.
+    drawing = weighed["wallpaper-away"]["drawing"]
+    if drawing and drawing[1] < drawing[0]:
+        raise Wrong(f"with another app in front {drawing[0] - drawing[1]} of the {drawing[0]} things that draw for myGlass on the graphics card"
+                    f" did not stop, and {away:.1f} MB stay there: see memory-wallpaper-away.txt")
+    if away > AWAY:
+        raise Wrong(f"with another app in front, and myGlass as the wallpaper, {away:.1f} MB on the graphics card: {AWAY} is the most. See memory-wallpaper-away.txt")
     if light < 60:
         raise Wrong(f"the lock screen is dark where the wallpaper of the light theme is to be seen ({light:.0f} of 255): see memory-wallpaper-lock.png")
+    still = "nothing of it draws there then" if drawing else "Android does not say what draws there then"
     return (f"on the graphics card {before:.1f} MB before the wallpaper was myGlass's, {after:.1f} after, {again:.1f} in a process that starts with it,"
-            f" and {away:.1f} with another app in front; behind the lock screen it is {light:.0f} of 255 light")
+            f" and {away:.1f} with another app in front (of {AWAY}; {still}); behind the lock screen it is {light:.0f} of 255 light")
 
 
 def memory_use():
@@ -2912,7 +2941,15 @@ def memory_use():
         saves(lambda: tap(other[0]), lambda saved: theme_of(saved) == other[1], f"the theme {other[1]}")
         home()
         _, last, spare = weigh(f"use-{lap}")
-    return f"on the graphics card {first:.1f} MB before, and {last:.1f} after five rounds, {spare:.1f} of them to spare"
+    # The first round makes what the others find made. What a round after it adds, a day of them adds too.
+    grown = last - weighed["use-1"]["card"]
+    if grown > GROWN:
+        raise Wrong(f"each round leaves something on the graphics card: {grown:.1f} MB more after the fifth than after the first ({last:.1f}),"
+                    f" and {GROWN} is the most. memory.txt has what is there after each, by kind")
+    if last > USED:
+        raise Wrong(f"on the graphics card {last:.1f} MB after five rounds, and {USED} is the most ({first:.1f} before them): memory.txt has what is there, by kind")
+    return (f"on the graphics card {first:.1f} MB before, and {last:.1f} after five rounds (of {USED}), {spare:.1f} of them to spare;"
+            f" the last four added {grown:.1f} (of {GROWN})")
 
 
 def memory_find():
@@ -2973,7 +3010,33 @@ def memory_away():
     home()
     _, back, _ = weigh("home-again")
     leave("com.android.settings")
-    return f"on the graphics card {before:.1f} MB on the Home, {away:.1f} with another app in front, and {back:.1f} on the Home again"
+    # A theme whose icons are of glass, tried and left: its icons were drawn, and are kept with those of the theme in
+    # use. With nothing of myGlass on the screen they go.
+    mine = theme_of(settings())
+    name = {"light": "Chiaro", "dark": "Scuro"}.get(mine)
+    if not name:
+        raise Unseen(f"the theme is {mine}, and this was written for the light one and the dark one")
+    look()
+    saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
+    home()
+    look()
+    saves(lambda: tap(name), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
+    home()
+    both = keeps("two-looks")["icons"][0]
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open the second time. In front: {front()}")
+    time.sleep(10)
+    one = keeps("one-look")["icons"][0]
+    home()
+    leave("com.android.settings")
+    if away > AWAY:
+        raise Wrong(f"with another app in front {away:.1f} MB on the graphics card, and {AWAY} is the most ({before:.1f} on the Home before): see memory-away.txt")
+    if one >= both:
+        raise Wrong(f"myGlass keeps {one} icons with another app in front, and {both} before: those of a theme that was tried and left, whose"
+                    f" icons are drawn in another way, were to go")
+    return (f"on the graphics card {before:.1f} MB on the Home, {away:.1f} with another app in front (of {AWAY}), and {back:.1f} on the Home again;"
+            f" of {both} icons kept after a theme with other icons was tried, {one} with another app in front")
 
 
 def thin_part():
