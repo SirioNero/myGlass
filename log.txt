@@ -1,0 +1,300 @@
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{a0bfd52 com.android.systemui.emulation.pixel_fold/10035} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{db60823 com.android.providers.telephony.auto_generated_characteristics_rro/10031} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{fbab90f com.android.htmlviewer/10082} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{907ad9 com.android.networkstack.tethering.emulator/10054} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{fc89c9e com.android.internal.emulation.pixel_3a_xl/10037} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{857037f com.android.internal.emulation.pixel_6_pro/10004} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{3575f4c com.android.internal.emulation.pixel_7_pro/10048} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{c04eb95 com.android.internal.emulation.pixel_8_pro/10046} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{81de4aa com.android.internal.emulation.pixel_3a/10005} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{5e2589b com.android.internal.emulation.pixel_4a/10050} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{b412438 com.android.internal.emulation.pixel_6a/10001} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{f15ac11 com.android.internal.emulation.pixel_7a/10011} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{ccda176 com.android.internal.emulation.pixel_8a/10032} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{77d8d9c com.android.safetycenter.resources/10125} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{44303a5 com.android.simappdialog/10089} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{243037a com.android.connectivity.resources/10146} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{fea5f02 com.android.internal.display.cutout.emulation.hole/10002} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{d494013 com.android.internal.display.cutout.emulation.tall/10014} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{bf3d72b com.android.modulemetadata/10106} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{978cc49 com.android.internal.systemui.navbar.threebutton/10049} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{8a3e788 com.android.wifi.dialog/10142} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{97dca6f com.android.internal.ranchu.commonoverlay/10040} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{9853521 com.android.launcher3/10121} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{c78e405 com.android.systemui.auto_generated_rro_vendor__/10055} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{5d0cc5a com.android.internal.systemui.navbar.twobutton/10008} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{c6ddd46 com.android.settings.intelligence/10100} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{6620b68 com.android.systemui.emulation.pixel_3/10026} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{1a8bb81 com.android.systemui.emulation.pixel_4/10010} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{4bf5426 com.android.systemui.emulation.pixel_5/10043} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{c7e9867 com.android.systemui.emulation.pixel_6/10047} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{b007614 com.android.systemui.emulation.pixel_7/10018} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{aa48ebd com.android.systemui.emulation.pixel_8/10015} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{e56bb07 com.android.printspooler/10083} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{653f434 com.android.dreams.basic/10086} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{a5f025d com.android.webview/10111} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{e1a87d2 com.android.rkpdapp/10139} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{2e2c1fe com.android.internal.emulation.pixel_3/10052} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{a1c2d5f com.android.internal.emulation.pixel_4/10020} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{a4c73ac com.android.internal.emulation.pixel_5/10045} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{d3d875 com.android.internal.emulation.pixel_6/10003} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{5a5000a com.android.internal.emulation.pixel_7/10021} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{f00407b com.android.internal.emulation.pixel_8/10028} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{e31e98 android.auto_generated_characteristics_rro/10022} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{51a00a3 com.android.musicfx/10061} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{d9b12d6 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{9561fa0 com.android.printservice.recommendation/10096} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{d0e6759 com.android.wifi.resources/10140} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{9fba12d com.android.theme.font.notoserifsource/10024} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{10d8662 com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{38043f3 com.android.internal.systemui.navbar.transparent/10006} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{34328b0 com.android.systemui.emulation.pixel_3a_xl/10041} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{21e2329 com.android.systemui.emulation.pixel_6_pro/10036} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{41a6ae com.android.systemui.emulation.pixel_7_pro/10027} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{5512c4f com.android.systemui.emulation.pixel_8_pro/10019} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{a754f1e com.android.dreams.phototable/10112} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{14203ff com.android.providers.partnerbookmarks/10085} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{19e3e6b com.android.phone.auto_generated_rro_vendor__/10058} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{c8d95cc com.android.apps.tag/10075} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{3b52015 com.android.imsserviceentitlement/10099} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{9233f2a com.android.appsearch.apk/10131} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{3605647 com.android.internal.emulation.pixel_2_xl/10042} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{c388e74 com.android.internal.emulation.pixel_3_xl/10025} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{1342f9d com.android.internal.emulation.pixel_4_xl/10012} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{a284c12 com.android.internal.emulation.pixel_fold/10051} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{5bce11b com.android.bookmarkprovider/10081} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{38a1de0 com.android.systemui.emulation.pixel_3a/10023} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{2292899 com.android.systemui.emulation.pixel_4a/10038} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{53b175e com.android.systemui.emulation.pixel_6a/10007} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{bfbc73f com.android.systemui.emulation.pixel_7a/10053} BLOCKED
+12-23 09:41:12.929   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{aa3380c com.android.systemui.emulation.pixel_8a/10039} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{1b53e76 com.android.cts.ctsshim/10138} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{3e442b8 com.android.wallpaper/10117} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{1d4b6a com.android.connectivity.resources.goldfish.overlay/10057} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{6d4a891 com.android.music/10105} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{50e23f6 com.android.hotspot2.osulogin/10141} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{1de51d1 com.android.companiondevicemanager.auto_generated_characteristics_rro/10013} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{13cb436 com.android.internal.systemui.navbar.gestural/10033} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{c3e73f7 com.android.bluetoothmidiservice/10087} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{bf08982 com.android.captiveportallogin/10092} BLOCKED
+12-23 09:41:12.930   560   639 I AppsFilter: interaction: PackageSetting{25843ed io.github.sirionero.myglass.dev/10148} -> PackageSetting{9a53a0d android.auto_generated_rro_vendor__/10059} BLOCKED
+12-23 09:41:08.836   560   683 I ImeTracker: io.github.sirionero.myglass.dev:7cd862f0: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.836   560   683 I ImeTracker: io.github.sirionero.myglass.dev:7cd862f0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.567   560   683 I ImeTracker: io.github.sirionero.myglass.dev:ea42efc0: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.567   560   683 I ImeTracker: io.github.sirionero.myglass.dev:ea42efc0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:05.454  1384  1384 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.555   560   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.559   934   978 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.463   560   683 I ImeTracker: io.github.sirionero.myglass.dev:940f4953: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:07.463   560   683 I ImeTracker: io.github.sirionero.myglass.dev:940f4953: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:08.276   560   579 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:08.280   934   978 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:09.462  8202  8207 I ero.myglass.dev: NativeAlloc concurrent mark compact GC freed 3399KB AllocSpace bytes, 4(640KB) LOS objects, 49% free, 8095KB/15MB, paused 100us,66.759ms total 386.663ms
+12-23 09:41:09.498  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-scfP.frro' with 3 weak references
+12-23 09:41:09.498  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-sBC2.frro' with 3 weak references
+12-23 09:41:09.498  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-qna2.frro' with 3 weak references
+12-23 09:41:09.499  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-L6Dv.frro' with 16 weak references
+12-23 09:41:09.499  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-FqTb.frro' with 16 weak references
+12-23 09:41:09.499  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-Tp5K.frro' with 16 weak references
+12-23 09:41:09.499  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Calendar/Calendar.apk' with 2 weak references
+12-23 09:41:09.500  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 2 weak references
+12-23 09:41:09.500  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Contacts/Contacts.apk' with 2 weak references
+12-23 09:41:09.500  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/DeskClock/DeskClock.apk' with 2 weak references
+12-23 09:41:09.500  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Dialer/Dialer.apk' with 2 weak references
+12-23 09:41:09.500  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Gallery2/Gallery2.apk' with 2 weak references
+12-23 09:41:09.501  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/messaging/messaging.apk' with 2 weak references
+12-23 09:41:09.502  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/priv-app/Settings/Settings.apk' with 2 weak references
+12-23 09:41:09.502  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/DocumentsUI/DocumentsUI.apk' with 2 weak references
+12-23 09:41:09.502  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/QuickSearchBox/QuickSearchBox.apk' with 2 weak references
+12-23 09:41:09.502  8202  8209 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Browser2/Browser2.apk' with 2 weak references
+12-23 09:41:13.771  8202  8202 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1468952
+12-23 09:41:13.830   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3d663eb com.android.cts.priv.ctsshim/10137} BLOCKED
+12-23 09:41:13.831   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{4b553c7 com.android.uwb.resources/10129} BLOCKED
+12-23 09:41:13.831   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c6148fa com.android.internal.display.cutout.emulation.corner/10000} BLOCKED
+12-23 09:41:13.831   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5046eab com.android.internal.display.cutout.emulation.double/10030} BLOCKED
+12-23 09:41:13.831   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3a57df4 com.android.healthconnect.controller/10132} BLOCKED
+12-23 09:41:13.831   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{88f291d com.android.health.connect.backuprestore/10133} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{ce98792 com.android.virtualmachine.res/10127} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{994a87 com.android.carrierconfig.auto_generated_rro_vendor__/10056} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1640db4 com.android.systemui.emulation.pixel_3_xl/10017} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{fedddd com.android.systemui.emulation.pixel_4_xl/10044} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{a0bfd52 com.android.systemui.emulation.pixel_fold/10035} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{db60823 com.android.providers.telephony.auto_generated_characteristics_rro/10031} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3a96563 com.android.htmlviewer/10082} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{907ad9 com.android.networkstack.tethering.emulator/10054} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{fc89c9e com.android.internal.emulation.pixel_3a_xl/10037} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{857037f com.android.internal.emulation.pixel_6_pro/10004} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3575f4c com.android.internal.emulation.pixel_7_pro/10048} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c04eb95 com.android.internal.emulation.pixel_8_pro/10046} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{81de4aa com.android.internal.emulation.pixel_3a/10005} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5e2589b com.android.internal.emulation.pixel_4a/10050} BLOCKED
+12-23 09:41:13.832   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b412438 com.android.internal.emulation.pixel_6a/10001} BLOCKED
+12-23 09:41:13.833   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{f15ac11 com.android.internal.emulation.pixel_7a/10011} BLOCKED
+12-23 09:41:13.833   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{ccda176 com.android.internal.emulation.pixel_8a/10032} BLOCKED
+12-23 09:41:13.833   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{9968560 com.android.safetycenter.resources/10125} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{9fa3a19 com.android.simappdialog/10089} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b5a76ea com.android.connectivity.resources/10146} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{fea5f02 com.android.internal.display.cutout.emulation.hole/10002} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{d494013 com.android.internal.display.cutout.emulation.tall/10014} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{8bc1ddb com.android.modulemetadata/10106} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{978cc49 com.android.internal.systemui.navbar.threebutton/10049} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b93a078 com.android.wifi.dialog/10142} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{97dca6f com.android.internal.ranchu.commonoverlay/10040} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{d901351 com.android.launcher3/10121} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c78e405 com.android.systemui.auto_generated_rro_vendor__/10055} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5d0cc5a com.android.internal.systemui.navbar.twobutton/10008} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{de117b6 com.android.settings.intelligence/10100} BLOCKED
+12-23 09:41:13.834   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{6620b68 com.android.systemui.emulation.pixel_3/10026} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1a8bb81 com.android.systemui.emulation.pixel_4/10010} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{4bf5426 com.android.systemui.emulation.pixel_5/10043} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c7e9867 com.android.systemui.emulation.pixel_6/10047} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b007614 com.android.systemui.emulation.pixel_7/10018} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{aa48ebd com.android.systemui.emulation.pixel_8/10015} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{871938d com.android.printspooler/10083} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{f5ef942 com.android.dreams.basic/10086} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{66e6d53 com.android.webview/10111} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3860690 com.android.rkpdapp/10139} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{2e2c1fe com.android.internal.emulation.pixel_3/10052} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{a1c2d5f com.android.internal.emulation.pixel_4/10020} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{a4c73ac com.android.internal.emulation.pixel_5/10045} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{d3d875 com.android.internal.emulation.pixel_6/10003} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5a5000a com.android.internal.emulation.pixel_7/10021} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{f00407b com.android.internal.emulation.pixel_8/10028} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{e31e98 android.auto_generated_characteristics_rro/10022} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{970db89 com.android.musicfx/10061} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{d9b12d6 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{ce7678e com.android.printservice.recommendation/10096} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5e88baf com.android.wifi.resources/10140} BLOCKED
+12-23 09:41:13.835   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{9fba12d com.android.theme.font.notoserifsource/10024} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{10d8662 com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{38043f3 com.android.internal.systemui.navbar.transparent/10006} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{34328b0 com.android.systemui.emulation.pixel_3a_xl/10041} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{21e2329 com.android.systemui.emulation.pixel_6_pro/10036} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{41a6ae com.android.systemui.emulation.pixel_7_pro/10027} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5512c4f com.android.systemui.emulation.pixel_8_pro/10019} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{6ecfbbc com.android.dreams.phototable/10112} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{702a745 com.android.providers.partnerbookmarks/10085} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{19e3e6b com.android.phone.auto_generated_rro_vendor__/10058} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{f766e9a com.android.apps.tag/10075} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3c33cb com.android.imsserviceentitlement/10099} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b6c17a8 com.android.appsearch.apk/10131} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3605647 com.android.internal.emulation.pixel_2_xl/10042} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c388e74 com.android.internal.emulation.pixel_3_xl/10025} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1342f9d com.android.internal.emulation.pixel_4_xl/10012} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{a284c12 com.android.internal.emulation.pixel_fold/10051} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{2b72c1 com.android.bookmarkprovider/10081} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{38a1de0 com.android.systemui.emulation.pixel_3a/10023} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{2292899 com.android.systemui.emulation.pixel_4a/10038} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{53b175e com.android.systemui.emulation.pixel_6a/10007} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{bfbc73f com.android.systemui.emulation.pixel_7a/10053} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{aa3380c com.android.systemui.emulation.pixel_8a/10039} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c4a09d0 com.android.cts.ctsshim/10138} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1bcda66 com.android.wallpaper/10117} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1d4b6a com.android.connectivity.resources.goldfish.overlay/10057} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{8d841a7 com.android.music/10105} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{63f0654 com.android.hotspot2.osulogin/10141} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1de51d1 com.android.companiondevicemanager.auto_generated_characteristics_rro/10013} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{13cb436 com.android.internal.systemui.navbar.gestural/10033} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5bb79fd com.android.bluetoothmidiservice/10087} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{6ac36f2 com.android.captiveportallogin/10092} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{9a53a0d android.auto_generated_rro_vendor__/10059} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3d663eb com.android.cts.priv.ctsshim/10137} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{4b553c7 com.android.uwb.resources/10129} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c6148fa com.android.internal.display.cutout.emulation.corner/10000} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5046eab com.android.internal.display.cutout.emulation.double/10030} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3a57df4 com.android.healthconnect.controller/10132} BLOCKED
+12-23 09:41:13.836   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{88f291d com.android.health.connect.backuprestore/10133} BLOCKED
+12-23 09:41:13.838   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{ce98792 com.android.virtualmachine.res/10127} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{994a87 com.android.carrierconfig.auto_generated_rro_vendor__/10056} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1640db4 com.android.systemui.emulation.pixel_3_xl/10017} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{fedddd com.android.systemui.emulation.pixel_4_xl/10044} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{a0bfd52 com.android.systemui.emulation.pixel_fold/10035} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{db60823 com.android.providers.telephony.auto_generated_characteristics_rro/10031} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3a96563 com.android.htmlviewer/10082} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{907ad9 com.android.networkstack.tethering.emulator/10054} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{fc89c9e com.android.internal.emulation.pixel_3a_xl/10037} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{857037f com.android.internal.emulation.pixel_6_pro/10004} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3575f4c com.android.internal.emulation.pixel_7_pro/10048} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c04eb95 com.android.internal.emulation.pixel_8_pro/10046} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{81de4aa com.android.internal.emulation.pixel_3a/10005} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5e2589b com.android.internal.emulation.pixel_4a/10050} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b412438 com.android.internal.emulation.pixel_6a/10001} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{f15ac11 com.android.internal.emulation.pixel_7a/10011} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{ccda176 com.android.internal.emulation.pixel_8a/10032} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{9968560 com.android.safetycenter.resources/10125} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{9fa3a19 com.android.simappdialog/10089} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b5a76ea com.android.connectivity.resources/10146} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{fea5f02 com.android.internal.display.cutout.emulation.hole/10002} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{d494013 com.android.internal.display.cutout.emulation.tall/10014} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{8bc1ddb com.android.modulemetadata/10106} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{978cc49 com.android.internal.systemui.navbar.threebutton/10049} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b93a078 com.android.wifi.dialog/10142} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{97dca6f com.android.internal.ranchu.commonoverlay/10040} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{d901351 com.android.launcher3/10121} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c78e405 com.android.systemui.auto_generated_rro_vendor__/10055} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5d0cc5a com.android.internal.systemui.navbar.twobutton/10008} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{de117b6 com.android.settings.intelligence/10100} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{6620b68 com.android.systemui.emulation.pixel_3/10026} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1a8bb81 com.android.systemui.emulation.pixel_4/10010} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{4bf5426 com.android.systemui.emulation.pixel_5/10043} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c7e9867 com.android.systemui.emulation.pixel_6/10047} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b007614 com.android.systemui.emulation.pixel_7/10018} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{aa48ebd com.android.systemui.emulation.pixel_8/10015} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{871938d com.android.printspooler/10083} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{f5ef942 com.android.dreams.basic/10086} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{66e6d53 com.android.webview/10111} BLOCKED
+12-23 09:41:13.842   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3860690 com.android.rkpdapp/10139} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{2e2c1fe com.android.internal.emulation.pixel_3/10052} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{a1c2d5f com.android.internal.emulation.pixel_4/10020} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{a4c73ac com.android.internal.emulation.pixel_5/10045} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{d3d875 com.android.internal.emulation.pixel_6/10003} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5a5000a com.android.internal.emulation.pixel_7/10021} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{f00407b com.android.internal.emulation.pixel_8/10028} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{e31e98 android.auto_generated_characteristics_rro/10022} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{970db89 com.android.musicfx/10061} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{d9b12d6 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{ce7678e com.android.printservice.recommendation/10096} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5e88baf com.android.wifi.resources/10140} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{9fba12d com.android.theme.font.notoserifsource/10024} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{10d8662 com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{38043f3 com.android.internal.systemui.navbar.transparent/10006} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{34328b0 com.android.systemui.emulation.pixel_3a_xl/10041} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{21e2329 com.android.systemui.emulation.pixel_6_pro/10036} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{41a6ae com.android.systemui.emulation.pixel_7_pro/10027} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5512c4f com.android.systemui.emulation.pixel_8_pro/10019} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{6ecfbbc com.android.dreams.phototable/10112} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{702a745 com.android.providers.partnerbookmarks/10085} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{19e3e6b com.android.phone.auto_generated_rro_vendor__/10058} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{f766e9a com.android.apps.tag/10075} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3c33cb com.android.imsserviceentitlement/10099} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{b6c17a8 com.android.appsearch.apk/10131} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{3605647 com.android.internal.emulation.pixel_2_xl/10042} BLOCKED
+12-23 09:41:13.843   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c388e74 com.android.internal.emulation.pixel_3_xl/10025} BLOCKED
+12-23 09:41:13.844   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1342f9d com.android.internal.emulation.pixel_4_xl/10012} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{a284c12 com.android.internal.emulation.pixel_fold/10051} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{2b72c1 com.android.bookmarkprovider/10081} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{38a1de0 com.android.systemui.emulation.pixel_3a/10023} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{2292899 com.android.systemui.emulation.pixel_4a/10038} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{53b175e com.android.systemui.emulation.pixel_6a/10007} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{bfbc73f com.android.systemui.emulation.pixel_7a/10053} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{aa3380c com.android.systemui.emulation.pixel_8a/10039} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{c4a09d0 com.android.cts.ctsshim/10138} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1bcda66 com.android.wallpaper/10117} BLOCKED
+12-23 09:41:13.845   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1d4b6a com.android.connectivity.resources.goldfish.overlay/10057} BLOCKED
+12-23 09:41:13.846   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{8d841a7 com.android.music/10105} BLOCKED
+12-23 09:41:13.846   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{63f0654 com.android.hotspot2.osulogin/10141} BLOCKED
+12-23 09:41:13.847   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{1de51d1 com.android.companiondevicemanager.auto_generated_characteristics_rro/10013} BLOCKED
+12-23 09:41:13.847   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{13cb436 com.android.internal.systemui.navbar.gestural/10033} BLOCKED
+12-23 09:41:13.847   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{5bb79fd com.android.bluetoothmidiservice/10087} BLOCKED
+12-23 09:41:13.847   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{6ac36f2 com.android.captiveportallogin/10092} BLOCKED
+12-23 09:41:13.847   560  6063 I AppsFilter: interaction: PackageSetting{c98cb3a io.github.sirionero.myglass.dev/10148} -> PackageSetting{9a53a0d android.auto_generated_rro_vendor__/10059} BLOCKED
+12-23 09:41:00.302   560   577 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~HeewUsNYiAHgnimlFIShGQ==/io.github.sirionero.myglass.dev-IK-MoL1ebIr-u24kn9c91A==/base.apk' with 2 weak references
+12-23 09:41:08.794   560   683 I ImeTracker: io.github.sirionero.myglass.dev:23cfbbaf: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.794   560   683 I ImeTracker: io.github.sirionero.myglass.dev:23cfbbaf: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.518   560   683 I ImeTracker: io.github.sirionero.myglass.dev:ed67dd84: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.519   560   683 I ImeTracker: io.github.sirionero.myglass.dev:ed67dd84: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:05.477  1384  1384 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.559   560   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.560   934   978 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.780   560   683 I ImeTracker: io.github.sirionero.myglass.dev:13ce5213: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.780   560   683 I ImeTracker: io.github.sirionero.myglass.dev:13ce5213: onCancelled at PHASE_SERVER_SHOULD_HIDE
