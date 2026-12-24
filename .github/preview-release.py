@@ -2765,15 +2765,21 @@ def shape_dock():
     picture("shape-dock-6")
     # Six places are narrower than four columns, and every icon of the Home is as large as one of the dock can be: where
     # the size is chosen, the choice ends there, and says why. The size that was chosen before is still saved.
-    grid_card()
-    bring(DOCK_ENDS)
-    said = icon_slider()[1]
+    def size_said():
+        """What the card says where the size of the icons is chosen, with what is under that in sight."""
+        grid_card()
+        bring("Grandezza dei nomi")
+        said = icon_slider()[1]
+        if said is None:
+            raise Unseen(f"the card of the grid doesn't say how large the icons are. On the screen: {words()}")
+        return said
+
+    said = size_said()
     picture("shape-dock-6-card")
-    if not said or said >= 100 or settings().get("iconSize", 1) != 1:
-        raise Wrong(f"with six places in the dock and four columns the icons can't be as large as at first: where their size is chosen it says {said}%, and {settings().get('iconSize', 1)} is saved")
+    if said >= 100 or not find(DOCK_ENDS) or settings().get("iconSize", 1) != 1:
+        raise Wrong(f"with six places in the dock and four columns the icons can't be as large as at first: where their size is chosen it says {said}%, {'and why' if find(DOCK_ENDS) else 'and not why'}, and {settings().get('iconSize', 1)} is saved")
     measure(dock=3)
-    bring("Grandezza dei nomi")
-    if icon_slider()[1] != 100 or find(DOCK_ENDS):
+    if size_said() != 100 or find(DOCK_ENDS):
         raise Wrong(f"with three places in the dock nothing is in the way of the icons, and where their size is chosen it says {icon_slider()[1]}%. On the screen: {words()}")
     three = settings()
     apps = [tile.get("app") for tile in three["home"]["tiles"]]
@@ -3038,11 +3044,16 @@ def shape_seen():
     return f"{len(said)} pictures: {' '.join(sorted(set(said)))}"
 
 
+def looks_apps(first):
+    """The apps that the first Home has, on its pages and in its dock, each once."""
+    return list(dict.fromkeys([tile["app"] for tile in first["home"]["tiles"] if tile.get("app")] + [key for key in first["home"].get("dock", []) if "/" in key]))
+
+
 def looks_home(first):
     """The first Home with five pages, more than the row of them shows at a time: on the second a small folder and a large
     one, to see them drawn in small; the others empty, and kept."""
     tiles = first["home"]["tiles"]
-    apps = [tile["app"] for tile in tiles if tile.get("app")]
+    apps = looks_apps(first)
     more = [
         {"id": "looks-small", "page": 1, "folder": {"apps": apps[:2]}},
         {"id": "looks-large", "page": 1, "col": 1, "w": 2, "h": 2, "folder": {"apps": apps[2:7], "name": "Insieme"}},
@@ -3058,8 +3069,8 @@ def shape_looks():
     only that everything can be reached there."""
     home()
     first = settings()
-    if len([tile for tile in first.get("home", {}).get("tiles", []) if tile.get("app")]) < 7:
-        raise Unseen("the Home has not seven apps to make two folders of")
+    if len(looks_apps(first)) < 7:
+        raise Unseen(f"the Home has not seven apps to make two folders of: {looks_apps(first)}")
     larger = "settings put system font_scale {}"
 
     def pictures(name):
