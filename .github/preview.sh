@@ -128,7 +128,7 @@ sleep 1.5
 # scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The search
 # comes down in 525. The second stop is where the Home has gone and the list has not come yet.
 carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
-carry library-away 540,900 540,1130 540,1550; shot library-gone 2.5
+carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
 carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 # While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
