@@ -63,17 +63,15 @@ enum class Fit(val rank: Int) {
 class Name(text: String) {
     val words: String = wordsOf(text)
 
-    /** Its words cut also where a capital follows a small letter, " you tube": for the initials alone. */
+    /** Its words cut also where a capital follows a small letter, " you tube". */
     private val pieces: String? = if (text.zipWithNext().any { (a, b) -> a.isLowerCase() && b.isUpperCase() }) wordsOf(apart(text)) else null
 
     /**
      * How [wanted] is found in this name, or null if it is not. A name with one mistake is found from four letters up,
      * and only [forgiving]: that is for whom nothing else was found, so that "calc" does not bring the calendar too.
      */
-    fun find(wanted: Wanted, forgiving: Boolean = false): Fit? = when {
+    fun find(wanted: Wanted, forgiving: Boolean = false): Fit? = starts(wanted) ?: when {
         wanted.isEmpty || words.isEmpty() -> null
-        startsAt(words, 1, wanted.whole) -> if (lettersFrom(words, 1) == wanted.whole.length) Fit.Whole else Fit.Start
-        starts(wanted) -> Fit.Word
         wanted.whole.length < 2 -> null
         initials(pieces ?: words, wanted.whole) -> Fit.Initials
         wanted.whole.length < 3 -> null
@@ -82,8 +80,23 @@ class Name(text: String) {
         else -> null
     }
 
-    private fun starts(wanted: Wanted): Boolean =
-        wanted.starts.all { it in words } || anyWord(words) { startsAt(words, it, wanted.whole) }
+    /** As [find], but only by the starts of its words: among thousands of names nothing else can be guessed. */
+    fun starts(wanted: Wanted): Fit? = when {
+        wanted.isEmpty || words.isEmpty() -> null
+        startsAt(words, 1, wanted.whole) -> if (lettersFrom(words, 1) == wanted.whole.length) Fit.Whole else Fit.Start
+        wanted.starts.all { it in this } || anyWord(words) { startsAt(words, it, wanted.whole) } -> Fit.Word
+        else -> null
+    }
+
+    /** Whether one of its words starts with that of [start], which has a space before it. */
+    operator fun contains(start: String): Boolean = start in words || pieces != null && start in pieces
+
+    /** As [hasWord], of its words. */
+    fun has(start: String, whole: Boolean): Boolean = hasWord(words, start, whole) || pieces != null && hasWord(pieces, start, whole)
+
+    /** Whether one of its words is [word], but for one mistake after the first letter. Both have [least] letters. */
+    fun nearly(word: String, least: Int): Boolean =
+        word.length >= least && anyWord(words) { wordEnd(words, it) - it >= least && slip(words, it, word) }
 
     private fun almost(wanted: Wanted): Boolean {
         if (wanted.whole.length >= FORGIVING && anyWord(words) { almostAt(words, it, wanted.whole) }) return true
@@ -105,6 +118,19 @@ class Name(text: String) {
         const val FORGIVING = 4
     }
 }
+
+/**
+ * Whether one of [words] starts with that of [start], which has a space before it. Of a [whole] word nothing is
+ * missing but a last letter, as that of many.
+ */
+fun hasWord(words: String, start: String, whole: Boolean): Boolean {
+    var at = words.indexOf(start)
+    while (whole && at >= 0 && wordEnd(words, at + 1) > at + start.length + 1) at = words.indexOf(start, at + 1)
+    return at >= 0
+}
+
+/** Where the word that starts at [start] ends. */
+private fun wordEnd(words: String, start: Int): Int = words.indexOf(' ', start).let { if (it < 0) words.length else it }
 
 private fun lettersFrom(words: String, start: Int): Int = (start until words.length).count { words[it] != ' ' }
 
@@ -147,6 +173,24 @@ private fun almostAt(words: String, start: Int, whole: String): Boolean {
     val after = if (at + 1 < words.length && words[at + 1] == ' ') at + 2 else at + 1
     return startsAt(words, after, whole, i + 1) || startsAt(words, after, whole, i) ||
         i + 1 < whole.length && after < words.length && words[after] == whole[i] && words[at] == whole[i + 1] && startsAt(words, after + 1, whole, i + 2)
+}
+
+/** Whether the word of [words] that starts at [start] is [word], but for one mistake as those of [almostAt]. */
+private fun slip(words: String, start: Int, word: String): Boolean {
+    val end = wordEnd(words, start)
+    // How many letters more than there.
+    val more = word.length - (end - start)
+    if (more !in -1..1 || words[start] != word[0]) return false
+    var same = 1
+    while (same < word.length && start + same < end && words[start + same] == word[same]) same++
+    val at = start + same
+    val rest = word.length - same
+    return when {
+        more > 0 -> words.regionMatches(at, word, same + 1, rest - 1)
+        more < 0 -> words.regionMatches(at + 1, word, same, rest)
+        rest < 2 || words.regionMatches(at + 1, word, same + 1, rest - 1) -> true
+        else -> words[at] == word[same + 1] && words[at + 1] == word[same] && words.regionMatches(at + 2, word, same + 2, rest - 2)
+    }
 }
 
 /** Whether [whole] is made of the starts of two words or more that follow one another. */

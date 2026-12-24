@@ -158,6 +158,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     nell'APK), fatto da `tools/fdroid/make_list.py` con l'indice di F-Droid. **Si rifà prima di ogni versione**: si
     lancia a mano il workflow **F-Droid list**, si guarda sul ramo `ci/fdroid-list` cosa è cambiato, e si copia da lì in
     `app/src/main/assets/` (`git fetch origin ci/fdroid-list && git show FETCH_HEAD:fdroid.tsv > …`).
+    Tra migliaia di nomi qualcosa somiglia sempre a quello che si scrive, quindi lì (`downloads` in `Listed.kt`) niente
+    iniziali né pezzi di parola, tutte le parole nella stessa app, e un errore solo da cinque lettere: meglio nessuna
+    app che una a caso.
   - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
     ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
     Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.

@@ -27,5 +27,5 @@ enum class AppKind(words: String) {
     Accessibility("accessibility, accessibilità"),
     ;
 
-    val words: List<String> = words.split(", ")
+    val words: List<Name> = words.split(", ").map(::Name)
 }

@@ -5,10 +5,12 @@ package io.github.sirionero.myglass.search
  * language), and by the [common] words for what it does, as "music" for a player. For what is [inside] something
  * else, as a chat is in an app, the name of that helps: "mum whatsapp".
  */
-class Named<out T>(val it: T, name: String, others: List<String> = emptyList(), common: List<String> = emptyList(), inside: String? = null) {
+class Named<out T>(val it: T, name: String, others: List<String> = emptyList(), internal val common: List<Name> = emptyList(), inside: String? = null) {
     internal val name = Name(name)
     internal val others = others.map(::Name)
-    internal val common = common.map(::Name)
+
+    /** In every language that is known. */
+    internal val names = listOf(this.name) + this.others
     internal val inside = inside?.let(::Name)
 }
 

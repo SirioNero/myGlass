@@ -148,6 +148,64 @@ class SearchListsTest {
         assertTrue(ids("me").isEmpty())
     }
 
+    /** Apps of the list, with what they say of themselves, and what each of them was found by when it should not. */
+    private val random = listOf(
+        "Radar del viaggio on the road", "RoadEagle", "De Fide: Offline Catholic app for prayer and the rosary", // rosa de
+        "Inter Profile Sharing", "Share To InputStick", // inps
+        "Wave Lines Live Wallpaper", "WaveUp", "Waterfly III", // waze
+        "DankChat", "DAPNET", "Da non fare", // dazn, nonna
+        "Alovoa", "gloomy", // glovo
+        "TerraTactician Expandoria", // atac
+        "Taison", "TailSocks: Local SOCKS5 proxy", // taxi
+        "BiliDownOut", "bicyweather", // bici
+        "Fatto", "SkyPulse", "OUI Lookup and Database", "Gravel", "Tiny Travel Tracker", // gatto, skype, outlook, brave
+        "Tower Collector", "NC Collectives", // bolle
+        "Another notes app", "Petals: Traccia Cannabis", "Marxist Tamil", // anna, marta
+        "Shattered Pixel Dungeon", "Post Writer", "Taler Point-of-Sale Terminal", // spid, poste
+        "Calendar Import-Export", "AgePony: cifratura e firma", "Sky Map: Una finestra sul cielo", // cie
+        "Verdetto: scanner barcode", "Ameixa Monochrome", "Round Sync", "Red Screen: Mostra una schermata rossa", // ebay, chrome, ros
+    ).map { it.split(": ") }
+
+    private fun among(apps: List<List<String>>, typed: String) =
+        readListed((listOf("F-Droid\t2026-12-23", "") + apps.mapIndexed { i, it -> "app.n$i\t${it[0]}\t\t${it.getOrElse(1) { "" }}" }).asSequence(), true, 37)
+            .downloads(Wanted(typed), 10) { false }.map { it.name }
+
+    @Test
+    fun `no app to download is better than any`() {
+        val typed = "rosa de, rosa dei venti, ros, inps, waze, dazn, nonna, glovo, atac, taxi, bici, gatto, skype, outlook, brave, bolle, bolletta, " +
+            "anna, marta, mario rossi, calogero, spid, poste, cie, ebay, chrome, whatsapp, trenitalia"
+        for (one in typed.split(", ")) assertEquals(one, emptyList<String>(), among(random, one))
+    }
+
+    @Test
+    fun `an app to download is still found with a letter wrong`() {
+        val apps = listOf("Telegram X FOSS", "Fennec F-Droid", "Fencing Scores", "Transistor - Simple Radio App", "Wikipedia", "AntennaPod", "Calcolatrice M3", "Radar")
+            .map { listOf(it) }
+        for ((typed, name) in listOf(
+            "telgram" to 0, "telegrma" to 0, "teelgram" to 0, "tellegram" to 0, "telegran" to 0, "telgram foss" to 0, "fenec" to 1, "radoi" to 3, "wikipdia" to 4,
+            "antenapod" to 5, "calcolatirce" to 6,
+        )) assertEquals(typed, listOf(apps[name][0]), among(apps, typed))
+        // Only if there is none without, and in one word of five letters or more: not in short ones, and not in two.
+        assertEquals(listOf("Radar"), among(apps, "radar"))
+        for (typed in listOf("radr", "telgrm", "telgram radoi")) assertEquals(typed, emptyList<String>(), among(apps, typed))
+    }
+
+    @Test
+    fun `all the words are in the same app, wherever they are`() {
+        val apps = listOf("Fennec F-Droid: Browse the web", "Open Markdown Notes", "Easy Notes: Private, Markdown supported notes", "Web Notes", "SimplyTranslate Mobile")
+            .map { it.split(": ") }
+        assertEquals(listOf("Fennec F-Droid"), among(apps, "fennec web"))
+        assertEquals(listOf("Fennec F-Droid"), among(apps, "web fennec"))
+        // By name before what they say; the last word may be without its end, and the others without one letter.
+        assertEquals(listOf("Open Markdown Notes", "Easy Notes"), among(apps, "note markdown"))
+        assertEquals(listOf("Open Markdown Notes", "Easy Notes"), among(apps, "notes mark"))
+        assertEquals(listOf("Web Notes", "Fennec F-Droid"), among(apps, "web"))
+        assertTrue(among(apps, "fennec markdown").isEmpty())
+        // A capital inside a name is where another word starts.
+        assertEquals(listOf("SimplyTranslate Mobile"), among(apps, "translate"))
+        assertTrue(among(apps, "late").isEmpty())
+    }
+
     @Test
     fun `the list in the app is whole`() {
         val apps = readListed(File("src/main/assets/fdroid.tsv").readLines().asSequence(), true, 37).map { it.it }

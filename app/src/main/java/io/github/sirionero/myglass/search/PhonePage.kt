@@ -72,5 +72,5 @@ enum class PhonePage(@param:StringRes val title: Int, action: String, words: Str
     ;
 
     val action: String = if ('.' in action) action else "android.settings.$action"
-    val words: List<String> = words.split(", ")
+    val words: List<Name> = words.split(", ").map(::Name)
 }
