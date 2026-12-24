@@ -25,6 +25,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - `theme/` temi e cursori (Kotlin puro, con test). `glass/` shader AGSL, sfondo sfocato, luce.
 - `home/` griglia, gesti, dock, libreria app. `widget/` modello, disegno, editor. `system/` sfondo di Android.
 - `guest/` i widget delle altre app (`Guest.kt` è Kotlin puro, con test: celle, limiti, cosa ridare ad Android).
+- `search/` la ricerca (vedi sotto).
 - Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
   pixel dietro un'app; così un pannello costa solo qualche lettura di texture. In AGSL `pow` di un numero
   negativo non è definito, e `cast` è una parola riservata. Un `RuntimeShader` ricompila il testo ogni volta che
@@ -189,6 +190,43 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Angoli: la vista del widget è ritagliata con la curva dei riquadri del tema (`Squircle` in `GuestBox`). Un
     widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
     curva e resta coi suoi angoli: così anche nel launcher di serie.
+- Ricerca (`search/`; la pagina "Ricerca" è `ui/SearchScreen.kt`): il campo sopra l'elenco delle app trova app, azioni
+  dentro le app, pagine delle Impostazioni, conti e misure, contatti, file, app da scaricare, e per il resto apre web e
+  negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal
+  telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
+  - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
+    `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
+    trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
+    quello di `Group`. `SearchSpeedTest` guarda quanto ci mette una lettera.
+  - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
+    l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
+    (`guess`): iniziali, pezzi di parola, un errore da quattro lettere. In un elenco lungo (pagine, azioni, contatti,
+    app da scaricare) qualcosa somiglia sempre a quello che si scrive, e niente è meglio di un risultato a caso: tutte
+    le parole nella stessa riga, un errore solo in una parola intera da cinque lettere in su, e le parolette ("di",
+    "per", "the") non contano. Un errore si cerca sempre e solo se senza non si trova niente.
+  - Un'app si trova anche col nome inglese, con quello che fa (`AppKind`) e, se è una di quelle di F-Droid, con quello che
+    ne dice l'elenco (`installed` in `Listed.kt`): "password" trova KeePassDX. Una pagina delle Impostazioni si trova con
+    le parole delle due lingue (`PhonePage`), e solo se il telefono ce l'ha. Le pagine di Android si aprono da sole
+    (`alone`): sopra una lasciata aperta lì, Indietro porterebbe a quella e non alla ricerca.
+  - Tre app di F-Droid su quattro si descrivono solo in inglese. `Meanings.kt` ha le parole italiane con cui si cerca
+    un'app e cosa vogliono dire: "bici" trova chi dice "bicycle", solo a parola intera. Una parola che manca è una riga lì.
+  - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
+    `settings.json` e dai backup; dove cercare è in `files/search.json`.
+  - File e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei risultati;
+    allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
+    ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
+    senza. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.
+  - Le app da scaricare sono in `assets/fdroid.tsv` (tutte quelle di F-Droid, 5140 il 23 dicembre 2026, 251 KB
+    nell'APK), fatto da `tools/fdroid/make_list.py` con l'indice di F-Droid. **Si rifà prima di ogni versione**: si
+    lancia a mano il workflow **F-Droid list**, si guarda sul ramo `ci/fdroid-list` cosa è cambiato, e si copia da lì in
+    `app/src/main/assets/` (`git fetch origin ci/fdroid-list && git show FETCH_HEAD:fdroid.tsv > …`). Se manca o è
+    rovinato non ci sono app da scaricare, o ce ne sono meno, e il resto si trova come sempre.
+    L'ordine dell'elenco è quanto un'app è conosciuta, per quello che l'indice lascia capire (`known`: gli anni, una
+    pagina per i traduttori, un sito…; i download lì non ci sono). La ricerca parte da quel posto, e chi è trovato peggio
+    scende (`down` in `Listed.kt`): un'app che conoscono tutti passa davanti a una parola nel nome di un'altra.
+  - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
+    ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
+    Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.
 
 ## Prossimi passi
 
@@ -246,7 +284,8 @@ Difetti noti:
     niente dell'app). Dopo ogni controllo una foto, e si guarda che myGlass sia ancora lo stesso processo, senza crash
     né blocchi. I controlli, per gruppo (`STEPS`), ognuno su un emulatore suo dove myGlass è appena installata:
     - `start`: `install`, `first-run`, `first-run-home` (Aspetto della prima volta c'è in ogni Home che Android apre,
-      finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home).
+      finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home), `search-themes` (foto dei
+      risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto).
     - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses`, `measures` (la pagina
@@ -271,6 +310,15 @@ Difetti noti:
       è chiaro abbastanza per le sue scritte), `look-copy` (tutto in un file; poi un altro tema, un'altra Home e la foto
       cancellata: un file a metà non cambia niente, quello intero riporta tutto com'era, e il widget dell'altra app è
       ancora quello che Android ha).
+    - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
+      col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
+      conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
+      `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
+      campo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
+      contatto e un file che si aprono, e la cartella del file), `search-options` (una fonte spenta e riaccesa dalla
+      pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo
+      schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora quelle due fonti),
+      `search-most` (le quattro app più usate ci sono solo per chi apre l'elenco per cercare).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
@@ -329,7 +377,10 @@ Difetti noti:
     force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
     Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
     prima di `system-colours`; ora il posto per rimetterli c'è.
-  - Due cose dell'emulatore (Android 15) da sapere. Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
+  - Tre cose dell'emulatore (Android 15) da sapere. Quello che si scrive in un campo si manda una lettera per comando
+    (`type_in`): quelle di un solo `input text` hanno tutte l'ora della prima, e Android butta quelle vecchie di 10
+    secondi. E col cursore che lampeggia lo schermo non è mai fermo per `uiautomator`: prima di leggerlo un dito muove
+    l'elenco, e la tastiera se ne va (`begin_to_scroll`). Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
     ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
     `[...]` (`keep_log`). Il widget del suo Calendario cade da solo appena ha un evento da mostrare, in qualsiasi
     Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve a provare niente.

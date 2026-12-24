@@ -209,7 +209,7 @@ pull library-long 540 1900 540 300 2500
 adb shell input keyevent KEYCODE_HOME; sleep 3
 # Quick, and once: a stroke that the phone tells late, all in one event, opens the list like any other.
 swipe 540 1500 540 900 400; shot library-short 2.5
-ui tap "Cerca un’app" "Search apps"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
+ui tap "Cerca app e altro" "Search apps and more"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
 sleep 1.5
 # What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
