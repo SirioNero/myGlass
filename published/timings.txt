@@ -1,0 +1,9 @@
+published
+     72 s  before this script: the emulator made and started
+     89 s  before its checks, the version that is published is installed, used, and made the Home and the wallpaper of the phone
+     42 s  published-home
+      9 s  published-settings
+     12 s  published-wallpaper
+     16 s  published-new
+      2 s  the logs, at the end
+    169 s  all of published: 1031 s before the 1200 s after which no other check starts
