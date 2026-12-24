@@ -157,8 +157,8 @@ data class WidgetSpec(
 
     /** What somebody else's file may contain, brought within what the editor can handle. */
     fun safe(): WidgetSpec = copy(
-        w = w.coerceIn(1, 4),
-        h = h.coerceIn(1, 6),
+        w = w.coerceIn(1, WIDEST),
+        h = h.coerceIn(1, TALLEST),
         base = base.copy(
             colour = base.colour?.takeIf(::isColour),
             clear = base.clear?.coerceIn(0f, 1f),
@@ -184,6 +184,10 @@ data class WidgetSpec(
     companion object {
         const val MAX_PARTS = 40
         const val MAX_TEXT = 400
+
+        /** The cells of a page of the largest Home that can be chosen: a widget is never larger. On a smaller one it is as large as a page. */
+        const val WIDEST = 6
+        const val TALLEST = 8
 
         fun isColour(value: String): Boolean =
             value == "ink" || value == "accent" || Regex("p[1-9]").matches(value) || hexToArgb(value) != null

@@ -71,9 +71,14 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val shortcuts by produceState<List<ShortcutInfo>>(emptyList(), entry) {
         value = if (entry == null) emptyList() else withContext(Dispatchers.IO) { app.apps.shortcuts(entry) }
     }
+    // On a Home that is locked the menu keeps what doesn't change it, and has a line that unlocks: it is why the rest isn't there.
+    val locked = app.store.settings.value.locked
     val choices = buildList {
+        fun change(choice: Choice) {
+            if (!locked) add(choice)
+        }
         for (one in shortcuts) add(Choice((one.shortLabel ?: one.id).toString(), null) { app.apps.start(one) })
-        if (spec != null) add(Choice(stringResource(R.string.edit_widget), Glyph.Edit) { state.screen = Screen.Editor(spec, menu.tile.id) })
+        if (spec != null) change(Choice(stringResource(R.string.edit_widget), Glyph.Edit) { state.screen = Screen.Editor(spec, menu.tile.id) })
         // A widget of another app: what it lets the Home do with it.
         val held = menu.tile
         val guest = held?.guest
@@ -81,11 +86,11 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         val grid = state.grid
         if (held != null && guest != null && info != null) {
             if (grid != null && app.guests.wants(info).resizable(Cells(held.w, held.h), grid)) {
-                add(Choice(stringResource(R.string.resize), Glyph.Widget) { state.sizing = held.id })
+                change(Choice(stringResource(R.string.resize), Glyph.Widget) { state.sizing = held.id })
             }
             val behind = app.guests.behind[guest.id]
             if (behind != null) {
-                add(
+                change(
                     Choice(stringResource(if (behind.pane == null) R.string.add_glass else R.string.remove_glass), Glyph.Look) {
                         app.store.changeHome { it.panelled(held.id, guest.panel.turned(behind.lost)) }
                     },
@@ -112,24 +117,25 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         if (held?.folder != null) {
             // A touch on a large one may find an app: this is always the folder.
             if (held.large) add(Choice(stringResource(R.string.open), Glyph.Folder) { hands.unfold.open(held.id) })
-            add(Choice(stringResource(R.string.rename), Glyph.Edit) { hands.unfold.open(held.id, naming = true) })
+            change(Choice(stringResource(R.string.rename), Glyph.Edit) { hands.unfold.open(held.id, naming = true) })
             if (from == Origin.Page) {
                 val other = !held.large
-                add(Choice(stringResource(if (other) R.string.folder_larger else R.string.folder_smaller), if (other) Glyph.Larger else Glyph.Smaller) { app.store.changeHome { it.grown(held.id, other) } })
+                change(Choice(stringResource(if (other) R.string.folder_larger else R.string.folder_smaller), if (other) Glyph.Larger else Glyph.Smaller) { app.store.changeHome { it.grown(held.id, other) } })
             }
-            add(Choice(stringResource(R.string.folder_split), Glyph.Widget) { hands.split(held.id) })
+            change(Choice(stringResource(R.string.folder_split), Glyph.Widget) { hands.split(held.id) })
         }
         if (held?.app != null && from !is Origin.In && hands.company(held).isNotEmpty()) {
-            add(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu })
+            change(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu })
         }
-        add(Choice(stringResource(R.string.edit_home), Glyph.Home) { state.editing = true })
+        change(Choice(stringResource(R.string.edit_home), Glyph.Home) { state.editing = true })
+        if (locked) add(Choice(stringResource(R.string.home_locked), Glyph.Unlock) { app.store.change { it.copy(locked = false) } })
         if (held != null) {
             val away = when (from) {
                 Origin.Page -> R.string.remove_home
                 Origin.Dock -> R.string.remove_dock
                 is Origin.In -> R.string.folder_out
             }
-            add(Choice(stringResource(away), Glyph.Minus) { hands.remove(held, from) })
+            change(Choice(stringResource(away), Glyph.Minus) { hands.remove(held, from) })
         }
         if (entry != null) addAll(aboutApp(entry))
     }

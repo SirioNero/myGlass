@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.Lettering
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
@@ -53,6 +54,13 @@ data class Settings(
     /** The outline every icon is cut to, whatever the theme. */
     val iconShape: IconShape = IconShape.Squircle,
     val names: Boolean = true,
+    /** How large the names are written, and whether the icons of the dock have theirs too. */
+    val lettering: Lettering = Lettering.Usual,
+    val dockNames: Boolean = false,
+    /** How large the icons are: so much of what myGlass would choose for them, see [io.github.sirionero.myglass.home.fit]. */
+    val iconSize: Float = 1f,
+    /** Whether the Home is locked: then no finger moves anything on it, nor takes it away. */
+    val locked: Boolean = false,
     val tilt: Boolean = true,
     /** Themes the user imported. */
     val imported: List<GlassTheme> = emptyList(),

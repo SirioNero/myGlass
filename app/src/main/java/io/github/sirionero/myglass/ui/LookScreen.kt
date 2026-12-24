@@ -106,7 +106,7 @@ import kotlinx.coroutines.withContext
  * and the choices of the search.
  */
 @Composable
-fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, measures: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
+fun LookScreen(settings: Settings, dark: Boolean, front: Front, licenses: () -> Unit, measures: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
     val laying = remember { MutableTransitionState(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     // The page stays as it was left, with its cards read and Android waiting for the colours: only it isn't drawn while
@@ -124,7 +124,7 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, measures
     // The page of the search is on the wallpaper as this one is: one goes as the other comes.
     val here by animateFloatAsState(if (searching) 0f else 1f, tween(if (searching) 160 else 220), label = "here")
     Box(Modifier.graphicsLayer { alpha = if (covered) 0f else here }.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(page, dark, licenses, measures, { laying.targetState = true }, { searching = true }, close)
+        LookPage(page, dark, front, licenses, measures, { laying.targetState = true }, { searching = true }, close)
     }
     AnimatedVisibility(laying, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
         WallpaperEditor(settings, laying.targetState) { laying.targetState = false }
@@ -136,7 +136,7 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, measures
 }
 
 @Composable
-private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
+private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -235,6 +235,8 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
         }
         SwitchLine(stringResource(R.string.names), null, settings.names) { on -> store.change { it.copy(names = on) } }
     }
+
+    GridFold(settings, front)
 
     Block(stringResource(R.string.accent)) {
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.

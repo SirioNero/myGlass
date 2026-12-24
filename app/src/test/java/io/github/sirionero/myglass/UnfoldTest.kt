@@ -150,7 +150,7 @@ class UnfoldTest {
     }
 
     // As on a phone 1080 wide, in pixels.
-    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f)
+    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f, cols = 4, dockW = 245f)
     private val free = Rect(0f, 150f, 1080f, 2150f)
     private fun opened(count: Int, free: Rect = this.free) = grid.openedOf(count, free, title = 180f, edge = 40f)
 

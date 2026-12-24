@@ -84,6 +84,9 @@ object Motion {
     /** How much larger something is while it is carried. */
     const val HELD = 1.07f
 
+    /** And a page of the Home, among the others in "Pages and grid": drawn small, it is still much larger than an icon. */
+    const val PAGE_HELD = 1.04f
+
     /** An app that is let go over a folder gets smaller on its way to its place there. */
     val Arrive: SpringSpec<Float> = spring(dampingRatio = 0.78f, stiffness = 380f, visibilityThreshold = 0.002f)
 

@@ -67,7 +67,6 @@ import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
-import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.scrollsAlone
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
@@ -96,7 +95,7 @@ private class Shown(var typed: String, var first: Group?)
  * answers the finger, as in the list of all of them.
  */
 @Composable
-fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, list: LazyListState, padding: PaddingValues, app: @Composable (AppEntry) -> Unit) {
+fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, cols: Int, list: LazyListState, padding: PaddingValues, app: @Composable (AppEntry) -> Unit) {
     val search = searching.search
     val sources = searching.sources
     val ready by search.ready.collectAsStateWithLifecycle()
@@ -140,12 +139,12 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
         for (section in now + under) item(key = section.group, contentType = if (section.group == Group.Apps) 1 else 2) {
             val slow = section.group > Group.Pages
             Column(if (slow) Modifier.animateItem(tween(160), null, null) else Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val few = if (section.group == Group.Apps) 2 * COLS else if (section.group == Group.Stores) section.rows.size else FEW
+                val few = if (section.group == Group.Apps) 2 * cols else if (section.group == Group.Stores) section.rows.size else FEW
                 val open = section.group in all
                 Heading(section.group, home, more = if (!open && section.rows.size > few) ({ all += section.group }) else null)
                 val rows = if (open) section.rows else section.rows.take(few)
                 if (section.group == Group.Apps) {
-                    Icons(rows, best, app)
+                    Icons(rows, cols, best, app)
                 } else {
                     Ground { for (one in rows) key(one.id) { FoundRow(searching, one, one == best, home) } }
                 }
@@ -185,10 +184,10 @@ fun KeyboardLeaves(scrolled: InteractionSource) {
  * with the list, and nothing is composed for it. [gap] is the room between it and what is over it.
  */
 @Composable
-fun MostUsed(searching: Searching, apps: List<AppEntry>, looking: () -> Boolean, gap: Dp, app: @Composable (AppEntry) -> Unit) {
+fun MostUsed(searching: Searching, apps: List<AppEntry>, cols: Int, looking: () -> Boolean, gap: Dp, app: @Composable (AppEntry) -> Unit) {
     var most by remember { mutableStateOf(emptyList<AppEntry>()) }
-    LaunchedEffect(searching, apps) {
-        snapshotFlow(looking).collectLatest { now -> if (!now) searching.search.most(COLS, apps).collect { most = it } }
+    LaunchedEffect(searching, apps, cols) {
+        snapshotFlow(looking).collectLatest { now -> if (!now) searching.search.most(cols, apps).collect { most = it } }
     }
     Column(
         Modifier.layout { measurable, constraints ->
@@ -198,9 +197,9 @@ fun MostUsed(searching: Searching, apps: List<AppEntry>, looking: () -> Boolean,
         },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (most.size == COLS) {
+        if (most.size == cols) {
             Title(stringResource(R.string.find_most), Modifier.padding(horizontal = 12.dp))
-            Icons(most.map { Found.App(it) }, null, app)
+            Icons(most.map { Found.App(it) }, cols, null, app)
         }
     }
 }
@@ -253,11 +252,11 @@ private fun Ground(modifier: Modifier = Modifier, rows: @Composable () -> Unit) 
 
 /** Apps in the same columns as in the list of all of them. The [best] is the one that "Go" opens. */
 @Composable
-private fun Icons(rows: List<Found>, best: Found?, app: @Composable (AppEntry) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (AppEntry) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     val marked = Modifier.background(LocalTheme.current.onWallpaper.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
-    for (line in rows.filterIsInstance<Found.App>().chunked(COLS)) Row(Modifier.fillMaxWidth()) {
+    for (line in rows.filterIsInstance<Found.App>().chunked(cols)) Row(Modifier.fillMaxWidth()) {
         for (one in line) key(one.id) { Box(Modifier.weight(1f).then(if (one == best) marked else Modifier).padding(vertical = 8.dp)) { app(one.app) } }
-        if (line.size < COLS) Spacer(Modifier.weight((COLS - line.size).toFloat()))
+        if (line.size < cols) Spacer(Modifier.weight((cols - line.size).toFloat()))
     }
 }
 
