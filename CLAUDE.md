@@ -576,8 +576,9 @@ Difetti noti:
       nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
       che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
-      la Home. `pins` dura 4 minuti e mezzo, `pins-actions` 7, `pins-seen` poco più di 7 (24 dicembre 2026, anche con
-      Android 17).
+      la Home. `pins` dura fino a 8 minuti e mezzo, `pins-actions` fino a 9 con Android 15 e 10 e mezzo con Android 17,
+      dove di posto gliene resta per un minuto e mezzo, `pins-seen` poco più di 7 (24 dicembre 2026; `pins` e
+      `pins-seen` anche con Android 17).
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
       `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
@@ -611,11 +612,12 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 17
-    minuti: `look` fino a 11 e mezzo, `search` fino a 11, `shape`, `phone` e `home` fino a 9 e mezzo, `folders-seen` e
-    `shape-seen` fino a 9, `guests`, `start`, `folders` e `shape-panes` fino a 8, `shape-pages` 5, `published` 3 (4 se
-    la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più
-    di 90.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti e sedici i gruppi, 24
+    minuti: c'erano altre corse, e dieci gruppi hanno aspettato una macchina, fino a 9 minuti (senza attese il conto
+    qui sopra dà 17 o 18, non visti). `search` fino a 12, `look` fino a 11 e mezzo, `shape`, `phone` e `home` fino a 9
+    e mezzo, `folders-seen`, `shape-seen` e `pins-actions` fino a 9, `pins` fino a 8 e mezzo, `guests`, `start`,
+    `folders`, `shape-panes` e `pins-seen` fino a 8, `shape-pages` 5, `published` 3 (4 se la versione pubblicata
+    conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
