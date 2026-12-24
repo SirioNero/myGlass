@@ -88,6 +88,8 @@ reach() {
   local try
   for try in 1 2 3 4 5; do ui tap "$1" && return; swipe 540 1700 540 1000 1500; sleep 1; done
 }
+# Opens a card that is closed until it is touched, and has something in it: a touch on a page that still moves only stops it.
+unfold() { reach "$1"; sleep 2; ui has "$2" || ui tap "$1"; }
 looks() {
   local theme
   python3 .github/photo.py > photo.png
@@ -112,9 +114,9 @@ CHOSEN
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
   show --es theme paper --es screen look; sleep 2
-  reach "A modo tuo"; shot look-glass 3
-  reach "Tutto in un file"; shot look-copy 3
-  reach "Scambia temi"; shot look-exchange 3
+  unfold "A modo tuo" Trasparenza; shot look-glass 3
+  unfold "Tutto in un file" Esporta; shot look-copy 3
+  unfold "Scambia temi" Condividi; shot look-exchange 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme light; shot shape-light 3
   # A light theme over a dark picture and a dark one over a bright picture: each over the wallpaper of the other, as a
@@ -128,7 +130,7 @@ CHOSEN
     chosen '{"tunings": {"'$theme'": {"frost": 0.51}}}'
     show --es theme $theme; shot read-$theme-after 4
     show --es theme $theme --es screen look; shot read-$theme-cards 3
-    reach "A modo tuo"; shot read-$theme-look 3
+    unfold "A modo tuo" Trasparenza; shot read-$theme-look 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done 3<<< $'light dark\ndark light'
   chosen '{"photos": {}, "tunings": {}}'
