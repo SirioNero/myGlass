@@ -416,8 +416,11 @@ data class HomeLayout(
         // What the dock has no more place for: after everything else, from the page that the Home opens on, or from its own.
         // What is out of the dock already stays by the page that has it: the Home may open another one since.
         val from = tiles.filter { it.id in turns.values }.minOfOrNull { it.page }?.let(::own)?.let(apart::getValue) ?: next.first
-        val taken = rest.mapTo(mutableSetOf()) { it.id }
-        val out = line.drop(to.dock).mapIndexed { index, tile ->
+        val leaving = line.drop(to.dock)
+        // The ids of the tiles that are out already are theirs: one of them may be that of another app by now, the one that a
+        // folder made on it was left with, and the app it was made for comes out beside it.
+        val taken = (rest.map { it.id } + leaving.mapNotNull { turns[it.entry] }).toMutableSet()
+        val out = leaving.mapIndexed { index, tile ->
             val spot = next.firstFree(1, 1, Spot(from, 0, 0), settled)
             val id = turns[tile.entry] ?: if (tile.folder != null) tile.id else outOfDock(tile.entry, taken)
             taken += id
