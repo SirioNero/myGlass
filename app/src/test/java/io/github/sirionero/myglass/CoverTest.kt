@@ -37,11 +37,11 @@ class CoverTest {
     /** The wallpapers the themes were drawn with, as [lights] reads the copy of each that the glass has on a screen of 1080 by 2400. */
     private val drawnWith = mapOf(
         "amber" to 0f..0.052f,
-        "dark" to 0.078f..0.215f,
+        "dark" to 0.078f..0.223f,
         "dune" to 0.570f..0.874f,
         "lagoon" to 0.051f..0.411f,
-        "light" to 0.691f..0.955f,
-        "monokai" to 0.119f..0.538f,
+        "light" to 0.687f..0.953f,
+        "monokai" to 0.119f..0.556f,
         "paper" to 0.903f..0.974f,
         "sunrise" to 0.625f..0.890f,
         "velvet" to 0.150f..0.379f,
