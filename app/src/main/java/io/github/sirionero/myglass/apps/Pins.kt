@@ -199,8 +199,8 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     /**
      * A Home is back in view: another one may have been the default meanwhile, or this one is again. And it hears now of
-     * what arrived while it was away, not before: the Home button, which brings it back, sends it to its first page, and
-     * it is from there that it goes to the page of what is new.
+     * what arrived while it was away, not before: the Home button, which brings it back, sends it to the page that it
+     * opens, and it is from there that it goes to the page of what is new.
      */
     fun back() {
         refresh()

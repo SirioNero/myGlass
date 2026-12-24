@@ -108,8 +108,9 @@ class Hands(
         apps.pins.seat = seat
         // What an app has put on the Home, with a yes of the user, while it was in front: the Home is on its page when they
         // come back, as for an app added from the list. A frame after it is back: the Home button, that brought it, has
-        // set it on its way to the first page by then, and what is asked last is where it stays. A Home that is not in
-        // view has no frames: by the time it does, the one that was there has gone to that page, and nothing is left to say.
+        // set it on its way to the page that it opens by then, and what is asked last is where it stays. A Home that is
+        // not in view has no frames: by the time it does, the one that was there has gone to that page, and nothing is
+        // left to say.
         scope.launch {
             apps.pins.returned.collect {
                 withFrameNanos { }
