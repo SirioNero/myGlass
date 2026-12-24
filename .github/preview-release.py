@@ -20,6 +20,7 @@ One of the groups, published, begins from the version of myGlass that is out, an
 import json
 import os
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -64,6 +65,8 @@ PUT_BACK = "Tocca per rimetterlo"
 NO_GLASS, GLASS = "Togli il vetro", "Metti un vetro dietro"
 # The theme of myGlass whose panels are white and let nothing through: the list of those widgets is looked at there.
 PAPER = "paper"
+# What the field over the list of the apps says while nothing is written in it.
+FIELD = "Cerca app e altro"
 FILE = "prova.json"
 # A theme somebody sent, with another wallpaper than the one it takes the place of.
 THEME = {
@@ -522,9 +525,9 @@ def first_run_home():
 def in_list():
     """The list of the apps is over the Home, whose own search is then out of reach, and it has apps in it. The Home
     while it is changed has no search either: a swipe that begins late is a finger held down."""
-    if find("Cerca") or find("Fine") or find("Nessuna app con questo nome"):
+    if find("Cerca") or find("Fine"):
         return False
-    return bool(find("Cerca un’app") or find("Impostazioni"))
+    return bool(find(FIELD) or find("Impostazioni"))
 
 
 def app_list():
@@ -2594,6 +2597,325 @@ def published_new():
     to_offers()
 
 
+# The search, in the field over the list of the apps. What it remembers beside settings.json: where it looks, and how
+# much each app is opened.
+LOOKS = f"/data/user/0/{APP}/files/search.json"
+COUNTED = f"/data/user/0/{APP}/no_backup/opened.json"
+# What is there to be found: somebody in the address book, a text with something to read in it, a picture.
+PEOPLE = "content://com.android.contacts"
+PERSON, NUMBER = "Calogero Prova", "055 123456"
+TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "Calendario scuola.png"
+# What no app, no page and no file is called: only the web can have it.
+NOTHING = "qwz"
+ON_WEB = f"Cerca “{NOTHING}” sul web"
+MOST_OPENED = "Più usate"
+
+
+def type_in(text):
+    """A letter for each command: all those of one command have the time of the first, and as the emulator takes some
+    two seconds for each, Android throws away the last ones, which are more than ten seconds old."""
+    global seen
+    seen = None
+    adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text))
+
+
+def writing():
+    """The keyboard is there: Android says it of itself, with no need of a screen at rest."""
+    return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
+
+
+def begin_to_scroll(field):
+    """What a person does to look at what was found: the finger moves the list a little, and the keyboard goes, with the
+    caret. That one blinks twice a second, and with much glass on the screen the emulator takes longer than that to
+    draw it again: uiautomator would never find it at rest. The finger begins under the [field], where nothing can be
+    held by mistake."""
+    y = centre(field)[1] + 40 * int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) // 160
+    for _ in range(3):
+        touch("swipe", 540, y, 540, y - 50, 800)
+        if until(lambda: not writing(), 6):
+            break
+
+
+def look_for(typed, *texts, within=20, read=True):
+    """The list of the apps, from the search of the Home, with these words typed in its field; and what must be found.
+    Not to [read] is for what still needs the keyboard."""
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    field = find(FIELD)
+    for again in (False, True):
+        if again:
+            touch("swipe", *centre(field) * 2, 60)
+            time.sleep(3)
+        type_in(typed)
+        if read:
+            begin_to_scroll(field)
+        if on_screen(lambda: not find(FIELD), 12):
+            break
+    if not wait(typed, within=12):
+        raise Unseen(f"in the field there is not {typed}. On the screen: {words()}")
+    if not wait(*texts, within=within):
+        raise Wrong(f"{typed} did not find {' and '.join(text for text in texts if not find(text))}. On the screen: {words()}")
+
+
+def on(label):
+    """A touch on this text, if it is there: when the touch before only seemed lost, it is not there any more."""
+    return lambda: find(label) and touch("swipe", *centre(find(label)) * 2, 60)
+
+
+def who_opens(*ask):
+    """The package that Android would open for this."""
+    said = adb("shell", "cmd", "package", "resolve-activity", "--brief", *ask)
+    found = re.search(r"^([\w.]+)/", said, re.M)
+    if not found or found[1] == "android":
+        raise Unseen(f"no app of this emulator opens {' '.join(ask)}")
+    return found[1]
+
+
+def browser():
+    return who_opens("-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", "https://example.org")
+
+
+def search_typo():
+    """An app found with a wrong letter, and opened with Go on the keyboard. It was opened: it is counted."""
+    look_for("caled", CALENDAR[0], read=False)
+    picture("search-typo-found")
+    opens("With Go on the keyboard", "search-typo-open", lambda: touch("keyevent", "KEYCODE_ENTER"), CALENDAR[1])
+    if not until(lambda: f"{CALENDAR[1]}/" in adb("shell", "cat", COUNTED), 10):
+        raise Wrong(f"the calendar was opened, and is not counted: {adb('shell', 'cat', COUNTED)[:200]}")
+
+
+def search_page():
+    """A page of Android's settings, by a word that is not in its name."""
+    look_for("audio", "Impostazioni di Android", "Suoni e vibrazione")
+    picture("search-page-found")
+    opens("In the results", "search-page-open", on("Suoni e vibrazione"), "com.android.settings")
+
+
+def search_sum():
+    """The result of a sum, that a touch copies: it is then pasted in the field, after what is written there."""
+    look_for("12*3", "Risultato", "36")
+    picture("search-sum-found")
+    for _ in range(2):
+        tap("36")
+        time.sleep(2)
+        field = find("12*3")
+        if not field:
+            continue
+        # The caret comes back with this touch, and with the caret the screen can't be read.
+        touch("swipe", *centre(field) * 2, 60)
+        time.sleep(3)
+        touch("keyevent", "KEYCODE_MOVE_END")
+        touch("keyevent", "KEYCODE_PASTE")
+        begin_to_scroll(field)
+        if wait("12*336", within=10):
+            return
+    raise Wrong(f"36 was touched, and what is pasted after it is not 36. On the screen: {words()}")
+
+
+def search_web():
+    look_for(NOTHING, "Sul web", ON_WEB)
+    picture("search-web-found")
+    opens("In the results", "search-web-open", on(ON_WEB), browser())
+
+
+def search_downloads():
+    """An app that is not on the phone, from the list of F-Droid. Without a store it opens in the browser, and says so."""
+    look_for("fenn", "Da scaricare", "Fennec F-Droid", "Apre f-droid.org")
+    picture("search-downloads-found")
+    opens("In the results", "search-downloads-open", on("Fennec F-Droid"), browser())
+
+
+def in_sight(box):
+    """The colours in this box of the screen, as colours() has those of all of it, closer together."""
+    raw = adb("exec-out", "screencap", binary=True)
+    if len(raw) < 1000:
+        raise Unseen("the emulator gives no picture")
+    wide, high = struct.unpack("<II", raw[:8])
+    start = len(raw) - wide * high * 4
+    left, top, right, bottom = box
+    return [raw[start + (y * wide + x) * 4 + i] for y in range(top, bottom, 10) for x in range(left, right, 10) for i in range(3)]
+
+
+def search_top():
+    """A group that comes in over the others is in sight, with the keyboard there: with the last letter of "pdf" come the
+    apps to download, when the row of the web is there already. The caret blinks, and only a picture can be had: these
+    apps must be where they are without the keyboard, read from the screen at rest. In a list that keeps its place they
+    are behind the field."""
+    look_for("pdf", "Da scaricare", "Sul web")
+    box = 40, find("Da scaricare")[1], 1040, find("Sul web")[1]
+    rest = in_sight(box)
+    touch("swipe", *centre(find("pdf")) * 2, 60)
+    if not until(writing, 15):
+        raise Unseen("the field was touched, and the keyboard did not come back")
+    touch("keyevent", "KEYCODE_MOVE_END")
+    touch("keyevent", "KEYCODE_DEL")
+    if not until(lambda: apart(in_sight(box), rest) > 15, 20):
+        raise Unseen("the last letter was taken away, and what is found stayed the same")
+    type_in("f")
+    far = lambda: apart(in_sight(box), rest)
+    same = until(lambda: far() < 5, 20)
+    picture("search-top-typed")
+    if not writing():
+        raise Unseen("the keyboard left by itself")
+    if not same:
+        raise Wrong(f"with the keyboard there, the apps to download are not under the field: {far():.0f} apart from where they are without it")
+
+
+def a_person():
+    """Somebody in the address book, with a number."""
+    adb("shell", f"content insert --uri {PEOPLE}/raw_contacts --bind account_type:n: --bind account_name:n:")
+    ids = re.findall(r"_id=(\d+)", adb("shell", f"content query --uri {PEOPLE}/raw_contacts --projection _id"))
+    if not ids:
+        raise Unseen("the address book of the emulator took nobody")
+    for kind, value in (("name", PERSON), ("phone_v2", NUMBER)):
+        adb("shell", f"content insert --uri {PEOPLE}/data --bind raw_contact_id:i:{ids[-1]} --bind mimetype:s:vnd.android.cursor.item/{kind} --bind data1:s:{shlex.quote(value)}")
+
+
+def some_files():
+    """A text and a picture, in folders where a person has them."""
+    adb("shell", f"mkdir -p /sdcard/Documents/Casa; cat > /sdcard/Documents/Casa/{shlex.quote(TEXT)}", input=INSIDE + "\n")
+    with tempfile.TemporaryDirectory() as folder:
+        flat_picture(Path(folder) / "picture.png", 640, 480, [(MOST, 60), (REST, 40)])
+        adb("push", str(Path(folder) / "picture.png"), f"/sdcard/Pictures/{PHOTO_FILE}")
+    adb("shell", "content call --uri content://media --method scan_volume --arg external_primary")
+    if not until(lambda: TEXT in adb("shell", "content query --uri content://media/external/file --projection _display_name"), 30):
+        raise Unseen("Android's list of the files does not have the one that was put there")
+
+
+def search_people():
+    """Somebody of the address book, once the row at the end of the results is touched and Android's question answered."""
+    a_person()
+    look_for("calog", "Cerca anche nei contatti")
+    picture("search-people-offer")
+    yes = lambda: views(resource_id="com.android.permissioncontroller:id/permission_allow_button")
+    for _ in range(2):
+        on("Cerca anche nei contatti")()
+        if until(yes, 15):
+            break
+    else:
+        raise Wrong(f"touched, the row did not bring Android's question. On the screen: {words()}")
+    picture("search-people-question")
+    for _ in range(2):
+        if yes():
+            touch("swipe", *centre(yes()[0]) * 2, 60)
+        if wait("Contatti", PERSON, within=20):
+            break
+    else:
+        raise Wrong(f"Android said yes, and {PERSON} is not found. On the screen: {words()}")
+    picture("search-people-found")
+    opens("In the results", "search-people-open", on(PERSON), who_opens("-a", "android.intent.action.VIEW", "-t", "vnd.android.cursor.item/contact", "-d", f"{PEOPLE}/contacts/1"))
+    look_for("calog", PERSON)
+    opens("Beside the name", "search-people-call", on(f"Chiama {PERSON}"), who_opens("-a", "android.intent.action.DIAL", "-d", "tel:1"))
+
+
+def search_files():
+    """A file, once Android's page was opened from the results and the files allowed there. With the Back button from
+    that page the search is as it was left, and finds the file. It opens in the app for its kind, which can read it;
+    held, it shows its folder."""
+    some_files()
+    look_for("bolle", "Cerca anche nei file")
+    switch = lambda **more: views(package="com.android.settings", checkable="true", **more)
+    for _ in range(2):
+        on("Cerca anche nei file")()
+        if until(switch, 20):
+            break
+    else:
+        raise Wrong(f"touched, the row did not bring Android's page about the files. In front: {front()}. On the screen: {words()}")
+    picture("search-files-page")
+    for _ in range(2):
+        if switch(checked="false"):
+            touch("swipe", *centre(switch(checked="false")[0]) * 2, 60)
+        if until(lambda: switch(checked="true"), 12):
+            break
+    else:
+        raise Unseen(f"the switch of Android's page did not turn. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_BACK")
+    if not wait("bolle", "File", TEXT, within=30):
+        raise Wrong(f"back from Android's page, the search does not find {TEXT}. In front: {front()}. On the screen: {words()}")
+    picture("search-files-found")
+    viewer = who_opens("-a", "android.intent.action.VIEW", "-t", "text/plain", "-d", "content://media/external_primary/file/1")
+    opens("In the results", "search-files-open", on(TEXT), viewer)
+    look_for("bolle", TEXT)
+    go(lambda: find(TEXT) and tap(TEXT, ms=900), "Mostra la cartella", "Condividi", fault=Wrong)
+    picture("search-files-menu")
+    opens("In the menu of the file", "search-files-folder", on("Mostra la cartella"), "com.android.documentsui")
+    return f"The text opened in {viewer}"
+
+
+def looks():
+    """Where the search looks, as it is saved: only what was changed."""
+    try:
+        return json.loads(adb("shell", "cat", LOOKS)).get("groups", {})
+    except ValueError:
+        return {}
+
+
+def search_options():
+    """The page that says where to look, from the button beside the field: the web turned off there is not in the results
+    any more, and is there again once it is turned on."""
+    look_for(NOTHING, ON_WEB)
+    for wanted in (False, True):
+        go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
+        bring("Sul web")
+        for _ in range(2):
+            tap("Sul web")
+            if until(lambda: looks().get("Web") == wanted, 8):
+                break
+        else:
+            raise Wrong(f"the web was turned {'on' if wanted else 'off'}, and what is saved is {looks()}")
+        if not wanted:
+            picture("search-options-off")
+        go(lambda: find("Chiudi") and tap("Chiudi"), NOTHING, fault=Wrong)
+        there = lambda: bool(find(ON_WEB)) == wanted and (wanted or find("Niente con queste parole"))
+        if not on_screen(there, 15):
+            raise Wrong(f"with the web turned {'on' if wanted else 'off'}, on the screen there is: {words()}")
+
+
+def search_most():
+    """The four apps opened more are over all of them for whom opens the list to look for one, and for nobody else."""
+    first = settings().get("home", {})
+    keys = first.get("dock", []) + [tile["app"] for tile in first.get("tiles", []) if tile.get("app")]
+    keys = list(dict.fromkeys(keys))[:4]
+    if len(keys) < 4 or not adb("shell", "ls", COUNTED).strip():
+        raise Unseen(f"the Home has only these apps: {keys}; or none was counted yet")
+    now = int(adb("shell", "date", "+%s")) * 1000
+    adb("shell", f"cat > {COUNTED}", input=json.dumps({key: {"score": 9.0 - at, "at": now} for at, key in enumerate(keys)}))
+    restart()
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD, MOST_OPENED, fault=Wrong)
+    picture("search-most-search")
+    app_list()
+    if find(MOST_OPENED):
+        raise Wrong(f"pulled up, the list has {MOST_OPENED} over it. On the screen: {words()}")
+
+
+def search_themes():
+    """Pictures, to be looked at: all that is found for some letters, and the page that says where, on a light, a dark
+    and a white ground. What it looks in is allowed here by the short way: how a person does it is for other steps."""
+    a_person()
+    some_files()
+    folder, slow = os.path.dirname(LOOKS), "settings {} secure long_press_timeout {}"
+    adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; appops set --uid {APP} MANAGE_EXTERNAL_STORAGE allow")
+    adb("shell", f"cat > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS}; chcon $(stat -c %C {folder}) {LOOKS}",
+        input=json.dumps({"groups": {"People": True, "Files": True}}))
+    was, usual = settings().get("theme"), adb("shell", slow.format("get", "")).strip()
+    # A finger that scrolls, seen late, must not count as one that holds a row.
+    adb("shell", slow.format("put", 2000))
+    try:
+        for id in ("light", "dark", PAPER):
+            wears(id)
+            look_for("cal", CALENDAR[0], PERSON, TEXT)
+            picture(f"search-themes-{id}")
+            touch("swipe", 540, 1900, 540, 700, 1500)
+            time.sleep(1)
+            picture(f"search-themes-{id}-more")
+            go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova")
+            picture(f"search-themes-{id}-options")
+    finally:
+        adb("shell", slow.format("put", usual) if usual.isdigit() else slow.format("delete", ""))
+        wears(was)
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -2612,6 +2934,8 @@ STEPS = [
     group("start"),
     ("first-run", "a clean install opens Aspetto with the three themes, then the Home with its widgets", first_run),
     ("first-run-home", "until it is closed Aspetto is in every Home that Android opens, and after that in none", first_run_home),
+    # Here because there is room for it: it has nothing to do with the first start.
+    ("search-themes", "pictures of the results and of that page, light, dark and on white panels", search_themes),
     group("home", OPENED),
     ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
     ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
@@ -2639,6 +2963,18 @@ STEPS = [
     ("host-scroll", "a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns", host_scroll),
     # After the ones above: it leaves other apps open, which they have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
+    group("search", OPENED),
+    ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
+    ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),
+    ("search-sum", "a sum has its result, and a touch copies it", search_sum),
+    ("search-web", "what nothing on the phone is called is looked for on the web, in the browser", search_web),
+    ("search-downloads", "an app of F-Droid that is not here is found, and opens on its page", search_downloads),
+    # Before the contacts and the files are allowed: the rows that offer them make the page longer than the room for it.
+    ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
+    ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
+    ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
+    ("search-options", "the page beside the field turns a source off and on, and the results follow", search_options),
+    ("search-most", "the apps opened more are over the list for whom pulls it down, and not for whom pulls it up", search_most),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
