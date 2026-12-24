@@ -105,6 +105,8 @@ class GuestView(context: Context) : AppWidgetHostView(context) {
         } catch (e: RuntimeException) {
             broke("measured", e)
             setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+            // The line of text came in the middle of this measure, too late to have a size: it is measured after it.
+            post { requestLayout() }
         }
     }
 
