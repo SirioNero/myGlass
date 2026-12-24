@@ -72,7 +72,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in una di queste schede; una pagina sua si
   apre da una riga con "Apri", come le licenze.
 - Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
-  dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice.
+  dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
+  disegna un'icona, o la prepara, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo la prima forma.
 - Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
   immagine come sta sullo schermo (`lays`, col nome della foto, o con l'id del tema per il suo sfondo): il punto al
   centro, l'ingrandimento, la sfocatura, lo scurimento (`glass/Lay.kt`, pura, con test). Chi lo mostra chiede
@@ -164,6 +165,7 @@ Difetti noti:
 - Ripristinando un backup su un telefono nuovo, le icone delle app non ancora reinstallate spariscono dalla Home
   dopo 2 secondi (`MainActivity.kt`). "Tutto in un file" dice prima quante sono.
 - Una foto tolta dallo sfondo o da un widget resta nella cartella dell'app (`files/photos`).
+- L'icona di un'app dentro un widget ha sempre la prima forma (`rememberPictures` in `widget/WidgetView.kt`).
 - Con due icone dello stesso pacchetto, un cambio di icona può far seguire quella sbagliata (`apps/Follow.kt`).
 - Un'icona aggiunta dall'elenco delle app, se la pagina in vista è piena, finisce nella pagina dopo, e la Home non
   ci va da sola (`addToHome` in `home/HomeScreen.kt`).
