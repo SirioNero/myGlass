@@ -3605,9 +3605,11 @@ def folder_out():
     there = cell(next(tile for tile in settings()["home"]["tiles"] if tile.get("folder")))
     wide = closed_one[2] - closed_one[0]
     open_folder("Ogni giorno", 3, FILES[0])
-    # Two cells to the right of the folder, where it was before.
+    # Two cells to the right of the folder, where it was before. The panel of the open folder comes down to the middle of
+    # that row, and it is the finger that takes an app out of it, not the middle of the app: the finger goes below the
+    # panel first, the folder closes, and the picture is of the app in the hand over the Home.
     x, y = icon_in(closed_one)
-    carry(icon_in(find(FILES[0])), (x + 2 * wide, y), at=lambda _: snap("folder-out-carried"))
+    carry(icon_in(find(FILES[0])), (x + 2 * wide, y + wide // 2), (x + 2 * wide, y), at=lambda stop: snap("folder-out-carried") if stop == 2 else None)
     if cell(tile_of(FILES[1])) != [there[0], there[1] + 2, there[2]]:
         raise Wrong(f"{FILES[0]} was carried out of the folder to two cells beside it, and is at {cell(tile_of(FILES[1]))}; the folder is at {there}")
     used()
