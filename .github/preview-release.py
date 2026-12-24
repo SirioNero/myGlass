@@ -2619,6 +2619,8 @@ NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
 LOCK = "Blocca la Home"
 LOCKED = "Sblocca la Home"
 SIZE = "Grandezza delle icone: {}%"
+# Under where the size of the icons is chosen, when that ends at what the places of the dock have room for.
+DOCK_ENDS = "Più grandi non stanno nel dock: i suoi posti sono più stretti delle colonne."
 # Under the pages: what a touch does on a page that the Home button doesn't open, and what the same button says on the one it opens.
 OPEN_HERE = "Apri la Home qui"
 OPENS_HERE = "La Home si apre qui"
@@ -2760,7 +2762,18 @@ def shape_dock():
     if len(docked()) != 6:
         raise Wrong(f"six apps are saved in a dock of six places, and under the search there are {len(docked())} things: {docked()}")
     picture("shape-dock-6")
+    # Six places are narrower than four columns, and every icon of the Home is as large as one of the dock can be: where
+    # the size is chosen, the choice ends there, and says why. The size that was chosen before is still saved.
+    grid_card()
+    bring(DOCK_ENDS)
+    said = icon_slider()[1]
+    picture("shape-dock-6-card")
+    if not said or said >= 100 or settings().get("iconSize", 1) != 1:
+        raise Wrong(f"with six places in the dock and four columns the icons can't be as large as at first: where their size is chosen it says {said}%, and {settings().get('iconSize', 1)} is saved")
     measure(dock=3)
+    bring("Grandezza dei nomi")
+    if icon_slider()[1] != 100 or find(DOCK_ENDS):
+        raise Wrong(f"with three places in the dock nothing is in the way of the icons, and where their size is chosen it says {icon_slider()[1]}%. On the screen: {words()}")
     three = settings()
     apps = [tile.get("app") for tile in three["home"]["tiles"]]
     out = [app for app in six["home"]["dock"][3:] if app not in apps]
@@ -2780,7 +2793,7 @@ def shape_dock():
     picture("shape-dock-6-again")
     start_with(first)
     home()
-    return f"of six in the dock, three places keep the first three and the Home has the others; six places have them all back, in their order"
+    return f"of six in the dock, three places keep the first three and the Home has the others; six places have them all back, in their order; with six the size of the icons ends at {said}%, and says why"
 
 
 def shape_lock():
@@ -2916,7 +2929,8 @@ def icon_slider():
 
 def shape_restart():
     """A measure, larger icons, larger names and the names in the dock, chosen in Aspetto: after a force-stop they are
-    saved as they were, and the icons are where they were on the screen."""
+    saved as they were, and the icons are where they were on the screen. The size of the icons is chosen twice, one
+    touch after the other with the card left open: the Home has the second one too."""
     measure(cols=5, rows=7, dock=5)
     bring("Grandi")
     saves(lambda: tap("Grandi"), lambda saved: saved.get("lettering") == "large", "the larger names")
@@ -2925,11 +2939,13 @@ def shape_restart():
     box, per_cent = icon_slider()
     if not box:
         raise Unseen(f"the card of the grid has nothing to choose the size of the icons with. On the screen: {words()}")
-    # A touch near its end: the size goes there, and the Home has it as the finger is lifted.
-    at = box[0] + (box[2] - box[0]) * 9 // 10, (box[1] + box[3]) // 2
-    saves(lambda: touch("swipe", *at, *at, 60), lambda saved: saved.get("iconSize", 1) > 1.1, "the larger icons")
-    if not on_screen(lambda: (icon_slider()[1] or 0) > 110):
-        raise Wrong(f"the icons are saved {settings().get('iconSize')} times as large, and the card says {icon_slider()[1]}%")
+    # A touch near its beginning, and then one near its end: each time the size goes there, and the Home has it as the
+    # finger is lifted. Five places in the dock are not more than the columns: nothing ends the choice before its end.
+    for part, right, what in ((1, lambda size: size < 0.95, "the smaller icons"), (9, lambda size: size > 1.1, "the larger icons, chosen after the smaller ones")):
+        at = box[0] + (box[2] - box[0]) * part // 10, (box[1] + box[3]) // 2
+        saves(lambda: touch("swipe", *at, *at, 60), lambda saved: right(saved.get("iconSize", 1)), what)
+        if not on_screen(lambda: right((icon_slider()[1] or 100) / 100)):
+            raise Wrong(f"the icons are saved {settings().get('iconSize')} times as large, and the card says {icon_slider()[1]}%")
     grid_card()
     picture("shape-card-chosen")
     home()
@@ -4375,7 +4391,7 @@ STEPS = [
     # In groups of their own: together with the others they would take longer than a group is meant to.
     group("shape-pages", OPENED, A_GUEST),
     ("shape-pages", "the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens", shape_pages),
-    ("shape-restart", "grid, size of the icons and of the names are there after a force-stop, saved and on the screen", shape_restart),
+    ("shape-restart", "grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen", shape_restart),
     group("shape-seen", OPENED),
     ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
     # In a group of its own: with the pictures above it took longer than a group is meant to.
