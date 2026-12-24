@@ -245,6 +245,57 @@ class Hands(
     }
 
     /**
+     * The touches of an action in the menu of its app, read as the icon [entry]. A tap [start]s it. Held and then moved it
+     * is in the fingers as an icon of the Home is, to be put down on a page, in the dock or in a folder. The menu it came
+     * out of, a row of which is where the finger is, is [hidden] and not closed: what is under a finger stays where it is
+     * until the finger leaves, or the touch ends there.
+     */
+    fun action(entry: AppEntry, bounds: () -> Rect, start: () -> Unit, hidden: () -> Unit) = object : TileTouch {
+        override fun tap(at: Offset) = start()
+
+        override fun hold(at: Offset) = haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+
+        override fun lift(at: Offset) {
+            val row = bounds()
+            if (row.isEmpty) return
+            letGo()
+            apps.pins.lift(entry)
+            hidden()
+            // Of an app in a folder: the folder closes, and what was behind it is where the action can go.
+            unfold.close()
+            state.editing = true
+            scope.launch { kinds = learnt() }
+            // An icon of the Home in its cell, with the middle of its picture under the finger.
+            val size = grid.size(1, 1)
+            val middle = iconBox(Rect(Offset.Zero, size), grid.icon, grid.room.takeIf { shown.names }).center
+            state.carried = Carried(Tile(id = fresh(), app = entry.key), row.topLeft + at - middle, size, Origin.Menu, shown.names, hold = middle)
+        }
+
+        override fun drag(by: Offset) {
+            val carried = state.carried ?: return
+            carried.at += by
+            feel()
+        }
+
+        override fun drop() {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            putDown()
+            state.menu = null
+        }
+
+        override fun giveUp() {
+            letGo()
+            state.menu = null
+        }
+    }
+
+    /** An action of an app on the Home, for whom doesn't carry it there: as an app added from the list. */
+    fun addAction(entry: AppEntry) {
+        apps.pins.lift(entry)
+        addToHome(entry)
+    }
+
+    /**
      * What is in the fingers may be over something else by now: it was moved, or what is under it was. In the open folder
      * the others make room for it; out of it the folder closes, and from there on it is over the Home, where the slab of a
      * folder comes out under what it would go into.
