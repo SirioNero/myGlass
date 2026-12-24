@@ -3887,10 +3887,12 @@ def pin_copy():
     wanted = json.loads(json.dumps(before))
     wanted["home"]["tiles"] = [tile for tile in wanted["home"]["tiles"] if tile.get("app") != contact]
     saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == wanted, "the Home of the copy, without the one that only its app can put back")
-    on_screen(lambda: says("I siti e i contatti", "si rimettono dalla loro app."), 20)
+    # One answer, all that there is to say of it one thing after the other.
+    answer = "Fatto: è tutto come nella copia.", "I siti e i contatti", "si rimettono dalla loro app."
+    on_screen(lambda: says(*answer), 20)
     picture("pin-copy-says")
-    if not says("Fatto: è tutto come nella copia.") or not says("I siti e i contatti", "si rimettono dalla loro app."):
-        raise Wrong(f"it is back but for one, and the page does not say so, or says that apps are missing. On the screen: {words()}")
+    if not says(*answer):
+        raise Wrong(f"it is back but for one, and the page does not say so, or says that apps are missing: {[one for one in lines() if one.startswith('Fatto')]}")
     back = {pin_id(key) for key in actions}
     if not until(lambda: counted(PHONE_SETTINGS[1]) == back and not counted(CONTACTS[1]), 40):
         raise Wrong(f"the action that came with the copy is not pinned again, or something else is: Android counts {counted()}")
