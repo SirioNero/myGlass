@@ -153,6 +153,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un'app si trova anche col nome inglese e con quello che fa (`AppKind`); una pagina delle Impostazioni con le parole
     delle due lingue (`PhonePage`), e solo se il telefono ce l'ha. Le pagine di Android si aprono da sole (`alone`):
     sopra una lasciata aperta lì, Indietro porterebbe a quella e non alla ricerca.
+  - Tre app di F-Droid su quattro si descrivono solo in inglese. `Meanings.kt` ha le parole italiane con cui si cerca
+    un'app e cosa vogliono dire: "bici" trova chi dice "bicycle", solo a parola intera. Una parola che manca è una riga lì.
   - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
     `settings.json` e dai backup; dove cercare è in `files/search.json`.
   - File e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei risultati;

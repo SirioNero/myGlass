@@ -3,15 +3,30 @@ package io.github.sirionero.myglass.search
 /**
  * Something that can be found: by its name, by the [others] it has (in English, on a phone that speaks another
  * language), and by the [common] words for what it does, as "music" for a player. For what is [inside] something
- * else, as a chat is in an app, the name of that helps: "mum whatsapp".
+ * else, as a chat is in an app, the name of that helps: "mum whatsapp". What it says [about] itself, in a line, helps when
+ * more words are typed.
  */
-class Named<out T>(val it: T, name: String, others: List<String> = emptyList(), internal val common: List<Name> = emptyList(), inside: String? = null) {
+class Named<out T>(
+    val it: T,
+    name: String,
+    others: List<String> = emptyList(),
+    internal val common: List<Name> = emptyList(),
+    inside: String? = null,
+    about: String = "",
+) {
     internal val name = Name(name)
     internal val others = others.map(::Name)
 
     /** In every language that is known. */
     internal val names = listOf(this.name) + this.others
     internal val inside = inside?.let(::Name)
+    internal val about = wordsOf(about)
+
+    /** Whether its name or what it says of itself has a word that starts so, and ends as it may. */
+    internal fun says(start: String, end: End): Boolean = hasWord(about, start, end) || names.any { it.has(start, end) }
+
+    /** The words of [wanted] that are nowhere in all that is known of it. */
+    internal fun missing(wanted: Wanted): List<String> = wanted.missing { word, end -> says(word, end) || common.any { it.has(word, end) } }
 }
 
 private class Hit<T>(val it: T, val rank: Int, val weight: Double, val fit: Fit, val length: Int)

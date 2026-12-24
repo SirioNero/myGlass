@@ -33,6 +33,12 @@ private val LITTLE = (
         "gli i il l la le lo nel nell nella nelle o per su sul sull sulla sulle tra un una"
     ).split(' ').toHashSet()
 
+/** What people type to find an app and is true of all of them: "free games", "app per dormire". */
+internal val ANY_APP = (
+    "app application applications applicazione applicazioni apps best free gratis gratuita gratuite gratuiti gratuito " +
+        "miglior migliore migliori"
+    ).split(' ').toHashSet()
+
 /** What somebody is looking for, as it is compared. Made once for each letter that is typed. */
 class Wanted(val typed: String) {
     val words: List<String> = wordsOf(typed).split(' ').filter { it.isNotEmpty() }
@@ -52,6 +58,43 @@ class Wanted(val typed: String) {
         val rest = words.filterIndexed { i, word -> i == words.lastIndex || word !in LITTLE }
         if (rest.size == words.size || rest.all { it in LITTLE }) this else Wanted(rest.joinToString(" "))
     }
+
+    /** The same without [these] words, if any other is left. */
+    fun without(these: Set<String>): Wanted {
+        val rest = words.filter { it !in these }
+        return if (rest.size == words.size || rest.isEmpty()) this else Wanted(rest.joinToString(" "))
+    }
+
+    /** What each of the words is in English, if it is one of our table in Italian. */
+    internal val meant: List<List<String>> by lazy { words.map(::meaning) }
+
+    /**
+     * The words that [has] does not find, neither as they were typed nor as what they are in English. In a text of more
+     * words than a name each has to be whole, or "rosa" finds a rosary; but the [last] one may still be on its way, if
+     * there is enough of it to tell.
+     */
+    internal inline fun missing(last: End = if (words.last().length < SHORT) End.Many else End.Open, has: (start: String, end: End) -> Boolean): List<String> =
+        starts.filterIndexed { i, start ->
+            val end = if (i == starts.lastIndex) last else if (words[i].length < SHORT) End.Many else End.Letter
+            !has(start, end) && meant[i].none { has(it, End.Many) }
+        }
+
+    internal companion object {
+        /** Shorter words than this are another word with one letter more. */
+        const val SHORT = 4
+    }
+}
+
+/** How a word may go on after the letters that are looked for. */
+enum class End {
+    /** With anything: they are only its start. */
+    Open,
+
+    /** With one more letter, as that of many. */
+    Letter,
+
+    /** Only with the s of many in English. */
+    Many,
 }
 
 /** How a name was found, from the best. What has the same [rank] is as good: then what is opened more comes first. */
@@ -109,7 +152,7 @@ class Name(text: String) {
     operator fun contains(start: String): Boolean = start in words || pieces != null && start in pieces
 
     /** As [hasWord], of its words. */
-    fun has(start: String, whole: Boolean): Boolean = hasWord(words, start, whole) || pieces != null && hasWord(pieces, start, whole)
+    fun has(start: String, end: End): Boolean = hasWord(words, start, end) || pieces != null && hasWord(pieces, start, end)
 
     /** Whether one of its words is [word], but for one mistake after the first letter. Both have [least] letters. */
     fun nearly(word: String, least: Int): Boolean =
@@ -137,13 +180,19 @@ class Name(text: String) {
 }
 
 /**
- * Whether one of [words] starts with that of [start], which has a space before it, and is not a little one. Of a
- * [whole] word nothing is missing but a last letter, as that of many.
+ * Whether one of [words] starts with that of [start], which has a space before it, and is not a little one. After that
+ * it has no more than what its [end] may be.
  */
-fun hasWord(words: String, start: String, whole: Boolean): Boolean {
+fun hasWord(words: String, start: String, end: End): Boolean {
     var at = words.indexOf(start)
-    while (at >= 0 && (whole && wordEnd(words, at + 1) > at + start.length + 1 || little(words, at + 1))) at = words.indexOf(start, at + 1)
+    while (at >= 0 && (!endsSo(words, at + start.length, end) || little(words, at + 1))) at = words.indexOf(start, at + 1)
     return at >= 0
+}
+
+private fun endsSo(words: String, from: Int, end: End): Boolean = end == End.Open || when (wordEnd(words, from) - from) {
+    0 -> true
+    1 -> end == End.Letter || words[from] == 's'
+    else -> false
 }
 
 /** Where the word that starts at [start] ends. */

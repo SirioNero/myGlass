@@ -49,7 +49,7 @@ class SearchSpeedTest {
     @Test
     fun `what is done in the frame of a letter takes a few milliseconds`() {
         val kinds = AppKind.entries
-        val apps = List(300) { Named(it, name(random.nextInt(1, 4)), listOf(name(2)), kinds[it % kinds.size].words) }
+        val apps = List(300) { Named(it, name(random.nextInt(1, 4)), listOf(name(2)), kinds[it % kinds.size].words, about = name(10)) }
         val actions = List(1200) { Named(it, name(random.nextInt(1, 5)), inside = name(2)) }
         val numbers = Numbers(Locale.ITALY)
         val (_, most) = time("300 apps, 1200 actions, sums") { wanted ->

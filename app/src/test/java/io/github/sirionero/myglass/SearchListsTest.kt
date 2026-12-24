@@ -10,11 +10,13 @@ import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.downloads
 import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.gather
+import io.github.sirionero.myglass.search.meanings
 import io.github.sirionero.myglass.search.named
 import io.github.sirionero.myglass.search.numberIn
 import io.github.sirionero.myglass.search.people
 import io.github.sirionero.myglass.search.readListed
 import io.github.sirionero.myglass.search.then
+import io.github.sirionero.myglass.search.wordsOf
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -150,7 +152,7 @@ class SearchListsTest {
         // In the other language too.
         assertEquals(listOf("org.old"), ids("sky"))
         assertEquals(listOf("de.antenna", "org.radio"), ids("podcast"))
-        assertEquals(listOf("org.breezy"), ids("previsioni"))
+        assertEquals(listOf("org.breezy"), ids("giorno"))
         assertEquals(listOf("de.antenna"), ids("antenapod"))
         // Not those that the phone has already.
         assertEquals(listOf("org.old"), ids("meteo", here = setOf("org.breezy")))
@@ -213,6 +215,33 @@ class SearchListsTest {
         // A capital inside a name is where another word starts.
         assertEquals(listOf("SimplyTranslate Mobile"), among(apps, "translate"))
         assertTrue(among(apps, "late").isEmpty())
+    }
+
+    @Test
+    fun `an app that says what it is only in English is found in Italian too`() {
+        val apps = listOf(
+            "Bike Hub", "Rides: Routes for every bicycle", "Paseo: A step counter", "Open Reader: Reads PDF files", "Cardiogram", "Cards", "Pixel Wheels: A racing game",
+            "Vidyo: Watch videos", "Quiet: To fall asleep",
+        ).map { it.split(": ") }
+        fun of(typed: String) = among(apps, typed)
+        for (typed in listOf("bici", "bicic", "biciclette", "ciclismo")) assertEquals(typed, listOf("Bike Hub", "Rides"), of(typed))
+        assertEquals(listOf("Open Reader"), of("leggere pdf"))
+        assertEquals(listOf("Open Reader"), of("app per leggere i pdf"))
+        // What it means is a whole word: a car is no card.
+        assertEquals(emptyList<String>(), of("macchina"))
+        assertEquals(listOf("Cards"), of("carte"))
+        // From six letters, before it is all there: "video" is only itself.
+        for (typed in listOf("contap", "contapassi")) assertEquals(typed, listOf("Paseo"), of(typed))
+        assertEquals(listOf("Vidyo"), of("video"))
+        for (typed in listOf("videogiochi", "giochi", "giochi gratis", "free games")) assertEquals(typed, listOf("Pixel Wheels"), of(typed))
+        assertEquals(emptyList<String>(), of("app gratis"))
+    }
+
+    @Test
+    fun `the words in Italian are there once, and written as they are compared`() {
+        val words = meanings.flatMap { it.first }
+        for (one in words.map { it.removeSuffix("-") } + meanings.flatMap { it.second }) assertEquals(" $one", wordsOf(one))
+        for (one in words) assertEquals(one, 1, words.count { it == one || it.endsWith('-') && one.startsWith(it.dropLast(1)) })
     }
 
     @Test
