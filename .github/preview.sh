@@ -258,7 +258,9 @@ carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
 # the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
-show --es theme monokai --es screen measures; shot measures 3
+# The emulator has no graphics card, and Android counts no memory of pictures there: the page is told a number, as large
+# as one that a phone has shown, so that the line of what myGlass does not keep is in the picture too.
+show --es theme monokai --es screen measures --ei graphics 582; shot measures 3
 ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
 swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
 for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done

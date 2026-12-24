@@ -349,11 +349,12 @@
         <item quantity="one">%1$s MB, %2$s immagine</item>
         <item quantity="other">%1$s MB, %2$s immagini</item>
     </plurals>
-    <string name="measure_rest">Finestre e livelli</string>
+    <string name="measure_rest">Il resto</string>
     <plurals name="measure_rest_value">
         <item quantity="one">%1$s MB, come %2$s schermo intero</item>
         <item quantity="other">%1$s MB, come %2$s schermi interi</item>
     </plurals>
+    <string name="measure_rest_detail">Quello che Android conta tra le immagini e myGlass non tiene: finestre e livelli, i widget delle altre app, quello che la scheda grafica mette da parte. Il conto di Android può essere di cinque minuti fa.</string>
     <string name="measure_taken">Dieci secondi di Home</string>
     <string name="measure_still">In questi dieci secondi non si è mosso niente.</string>
     <string name="measure_frames">Fotogrammi disegnati</string>

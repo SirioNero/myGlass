@@ -138,6 +138,8 @@ private fun PhoneFacts(last: Measured?, locale: Locale, alone: () -> Boolean) {
     val screens = shares.screens
     if (rest != null && screens != null) {
         Fact(stringResource(R.string.measure_rest), context.resources.getQuantityString(R.plurals.measure_rest_value, screens, rest.grouped(locale), screens.grouped(locale)))
+        // Nothing says what it is made of: what it can be, and how old the number it comes from.
+        Say(stringResource(R.string.measure_rest_detail), Type.Small, LocalTheme.current.soft)
     }
 }
 
@@ -174,6 +176,13 @@ private fun hertz(rate: Int) = "$rate Hz"
 
 private fun Int.grouped(locale: Locale): String = NumberFormat.getIntegerInstance(locale).format(this)
 
+/**
+ * Debug builds only, from the command line: the megabytes that Android is taken to count as pictures where it counts
+ * none, as in an emulator. For the picture that the CI takes of this page with all its lines.
+ */
+@Volatile
+var picturesTold: Int? = null
+
 /** In MB: [all] that myGlass has, and what of it is [pictures] ready for the screen; and where that goes. */
 private class Memory(val all: Int, val pictures: Int, val shares: Shares)
 
@@ -187,7 +196,8 @@ private fun memoryOf(context: Context, pixels: Int): Memory {
     val pictures = own.mega("graphics")
     if (pictures > 0) return Memory(own.mega("total-pss"), pictures, sharesOf(kept, pictures, pixels))
     // On most phones an app may not ask what its pictures take, and Android tells it, as it was up to five minutes ago.
-    val told = context.getSystemService(ActivityManager::class.java).getProcessMemoryInfo(intArrayOf(Process.myPid())).firstOrNull()?.mega("graphics") ?: 0
+    val told = picturesTold
+        ?: context.getSystemService(ActivityManager::class.java).getProcessMemoryInfo(intArrayOf(Process.myPid())).firstOrNull()?.mega("graphics") ?: 0
     return Memory(own.mega("total-pss") + told, told, sharesOf(kept, told, pixels))
 }
 

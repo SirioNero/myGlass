@@ -347,11 +347,12 @@
         <item quantity="one">%1$s MB, %2$s picture</item>
         <item quantity="other">%1$s MB, %2$s pictures</item>
     </plurals>
-    <string name="measure_rest">Windows and layers</string>
+    <string name="measure_rest">The rest</string>
     <plurals name="measure_rest_value">
         <item quantity="one">%1$s MB, like %2$s full screen</item>
         <item quantity="other">%1$s MB, like %2$s full screens</item>
     </plurals>
+    <string name="measure_rest_detail">What Android counts as pictures and myGlass doesn’t keep: windows and layers, the widgets of other apps, what the graphics card sets aside. Android’s count can be five minutes old.</string>
     <string name="measure_taken">Ten seconds of the Home</string>
     <string name="measure_still">Nothing has moved in these ten seconds.</string>
     <string name="measure_frames">Frames drawn</string>

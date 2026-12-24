@@ -61,6 +61,7 @@ import io.github.sirionero.myglass.ui.MeasuresScreen
 import io.github.sirionero.myglass.ui.Measuring
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.fades
+import io.github.sirionero.myglass.ui.picturesTold
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
@@ -142,6 +143,8 @@ class MainActivity : ComponentActivity() {
     private fun preview(intent: Intent) {
         if (!BuildConfig.DEBUG) return
         intent.getStringExtra("theme")?.let { id -> myGlass.store.change { it.copy(theme = id, follow = false, tilt = false, welcome = false) } }
+        // What the page of the measures is to say that Android counts, where it counts nothing.
+        intent.getIntExtra("graphics", 0).takeIf { it > 0 }?.let { picturesTold = it }
         when (intent.getStringExtra("screen")) {
             "look" -> home.screen = Screen.Look
             "licenses" -> home.screen = Screen.Licenses
