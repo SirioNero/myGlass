@@ -21,9 +21,55 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/apk
         with:
-          variant: ${{ github.ref_name == github.event.repository.default_branch && 'both' || 'debug' }}
+          variant: both
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: myGlass-dev-${{ github.run_number }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  # A release from what `build` left in the cache, without the network.
+  offline:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-read-only: true
+      - run: |
+          chmod +x gradlew
+          du -sh ~/.gradle ~/.gradle/caches/* ~/.gradle/wrapper | sort -h
+          ./gradlew :app:assembleRelease :app:testDebugUnitTest --offline --stacktrace
+
+  # The action as it is, on a machine that doesn't reach Maven Central: with the cache that there is, and without any.
+  blocked:
+    name: blocked, ${{ matrix.cache }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cache: with the cache
+            prefix: ""
+          - cache: without a cache
+            prefix: "none-"
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX: ${{ matrix.prefix }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - run: echo "127.0.0.1 repo.maven.apache.org" | sudo tee -a /etc/hosts
+      - uses: ./.github/actions/apk
+        with:
+          variant: release
+      - run: grep "^===" build.log; ls -l app/build/outputs/apk/release
