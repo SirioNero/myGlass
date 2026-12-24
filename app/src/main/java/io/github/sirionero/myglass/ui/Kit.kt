@@ -107,11 +107,20 @@ fun Modifier.press(label: String? = null, role: Role = Role.Button, enabled: Boo
 /** How high whatever is pushed is: a capsule, a choice, a round button. */
 val ButtonHeight = 40.dp
 
-/** How high a row of a card is, at the least: one with a button in it is as high as one with a switch, or with nothing. */
-val RowHeight = 44.dp
+/** How high a row is, at the least, which is what a finger asks for: one with a button in it is as high as one with a switch, or with nothing. */
+val RowHeight = 48.dp
+
+/** And one with a line under its title that says more, or that opens something. */
+val TallRowHeight = 56.dp
 
 /** What the ink covers of a pane where something on it can be pushed, or written in: flat, and no more than a hint. */
 private const val QUIET = 0.09f
+
+/** How much of the ink what says less has on such a ground, as the hint of a field: with as little as [Theme.soft] it would be lost there. */
+private const val ON_QUIET = 0.86f
+
+/** What the ink covers of the line between two rows of one list. */
+private const val HAIRLINE = 0.12f
 
 /** What there is under what is drawn here: it says what a button, a choice or a group of a page is made of. */
 enum class Under {
@@ -248,7 +257,7 @@ fun Line(
     style: TextStyle = Type.Body,
     trailing: @Composable RowScope.() -> Unit = {},
 ) = Row(
-    modifier.fillMaxWidth().defaultMinSize(minHeight = RowHeight),
+    modifier.fillMaxWidth().defaultMinSize(minHeight = if (detail != null) TallRowHeight else RowHeight),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
@@ -257,6 +266,24 @@ fun Line(
         if (detail != null) Say(detail, Type.Small, LocalTheme.current.soft)
     }
     trailing()
+}
+
+/**
+ * The rows of one list, one under the other. On a plane they touch, and who writes them puts a [Hairline] between two;
+ * in a card they are as far apart as all there is in it, with nothing between.
+ */
+@Composable
+fun Rows(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
+    modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(if (LocalUnder.current == Under.Plane) 0.dp else 12.dp),
+    content = content,
+)
+
+/** The line between two rows of the same list, and nowhere else: as wide as they are, from one margin of the page to the other. */
+@Composable
+fun Hairline() {
+    if (LocalUnder.current != Under.Plane) return
+    Box(Modifier.fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = HAIRLINE)))
 }
 
 /**
@@ -415,11 +442,11 @@ fun Field(
         decorationBox = { inner ->
             Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
-                    GlyphIcon(glyph, theme.soft, size = 19.dp)
+                    GlyphIcon(glyph, theme.ink.copy(alpha = ON_QUIET), size = 19.dp)
                     Spacer(Modifier.width(9.dp))
                 }
                 Box(Modifier.weight(1f)) {
-                    if (value.text.isEmpty()) Say(hint, colour = theme.soft, lines = 1)
+                    if (value.text.isEmpty()) Say(hint, colour = theme.ink.copy(alpha = ON_QUIET), lines = 1)
                     inner()
                 }
             }

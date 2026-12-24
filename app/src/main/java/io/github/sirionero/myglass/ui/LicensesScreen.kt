@@ -45,7 +45,7 @@ fun LicensesScreen(close: () -> Unit) = CompositionLocalProvider(LocalUnder prov
         val context = LocalContext.current
         var license by remember { mutableStateOf(License.App) }
         PageTop(stringResource(R.string.licenses), close)
-        Block(modifier = Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)) {
+        Block(modifier = Modifier.weight(1f).padding(horizontal = pageSide(PageGround)).padding(top = 14.dp, bottom = 16.dp)) {
             Line(stringResource(R.string.source_code), SOURCE) {
                 Chip(stringResource(R.string.open), false) { Taps.run(context, "url:$SOURCE", emptyList()) { } }
             }

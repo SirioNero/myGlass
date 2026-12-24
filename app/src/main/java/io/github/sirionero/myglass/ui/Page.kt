@@ -43,7 +43,7 @@ fun Page(title: String, close: () -> Unit, under: Under = PageGround, content: @
                     .weight(1f)
                     .fadeTop(18.dp)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = pageSide(under))
                     .padding(top = 18.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 content = content,
@@ -51,15 +51,25 @@ fun Page(title: String, close: () -> Unit, under: Under = PageGround, content: @
         }
     }
 
+/**
+ * What a page leaves empty at its sides. On a plane all there is begins and ends on one line: the title, the groups,
+ * what they say and what is pushed, and the way out. On the wallpaper the cards are nearer the edge, and what they say
+ * is further in.
+ */
+fun pageSide(under: Under): Dp = if (under == Under.Plane) 24.dp else 16.dp
+
 /** The title of a screen, and the way out of it. */
 @Composable
-fun PageTop(title: String, close: () -> Unit) = Row(
-    Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Say(title, Type.Title, LocalTheme.current.onWallpaper, Modifier.weight(1f), lines = 1)
-    RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
+fun PageTop(title: String, close: () -> Unit) {
+    val under = LocalUnder.current
+    Row(
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = pageSide(under), top = 14.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Say(title, Type.Title, LocalTheme.current.on(under), Modifier.weight(1f), lines = 1)
+        RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
+    }
 }
 
 /** What scrolls fades out at the top instead of being cut; and at the bottom, where it ends before the screen does. */

@@ -45,15 +45,19 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** What the cards under it are about: a page with many of them is read by these. */
+/** What the groups under it are about: a page with many of them is read by these. */
 @Composable
-fun Section(title: String) = Say(
-    title,
-    Type.Section,
-    LocalTheme.current.onWallpaper,
-    // Over the text of the card under it, which is that far in; and with the gap of the page, 32 dp from what is over it.
-    Modifier.padding(start = 18.dp, top = 16.dp).semantics { heading() },
-)
+fun Section(title: String) {
+    val under = LocalUnder.current
+    Say(
+        title,
+        Type.Section,
+        LocalTheme.current.on(under),
+        // On the line of the page; or, over cards, over their text, which is that far in. With the gap of the page it is
+        // 32 dp from what is over it.
+        Modifier.padding(start = if (under == Under.Plane) 0.dp else 18.dp, top = 16.dp).semantics { heading() },
+    )
+}
 
 /** How long a card takes to open and to close, in milliseconds. */
 private const val FOLDING = 240
@@ -102,11 +106,12 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
                     .semantics {
                         if (open) collapse { turn(); true } else expand { turn(); true }
                     }
-                    .defaultMinSize(minHeight = RowHeight),
+                    // By itself on a plane it is a row that opens something; in a card it has the room of the card around it.
+                    .defaultMinSize(minHeight = if (LocalUnder.current == Under.Plane) TallRowHeight else RowHeight),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Say(title, Type.Head, modifier = Modifier.weight(1f))
+                GroupTitle(title, Modifier.weight(1f))
                 if (now != null) Say(now, Type.Small, theme.soft, lines = 1)
                 GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = turned })
             }

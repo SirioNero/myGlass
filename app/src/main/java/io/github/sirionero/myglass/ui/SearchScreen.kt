@@ -40,9 +40,12 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
     Page(stringResource(R.string.search_options), close) {
         Block {
             Line(stringResource(R.string.search_finds), stringResource(R.string.search_finds_detail))
-            for ((group, title, detail) in switches) {
-                val said = if (sources.refused(group)) R.string.search_refused else detail
-                SwitchLine(stringResource(title), stringResource(said), group in sources.on) { sources.turn(group, it) }
+            Rows {
+                for ((group, title, detail) in switches) {
+                    if (group != switches.first().first) Hairline()
+                    val said = if (sources.refused(group)) R.string.search_refused else detail
+                    SwitchLine(stringResource(title), stringResource(said), group in sources.on) { sources.turn(group, it) }
+                }
             }
         }
         if (Group.Downloads in sources.on) Block {
@@ -60,6 +63,12 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
                 if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
             }
         }
-        Say(stringResource(R.string.search_private), Type.Small, LocalTheme.current.onWallpaper, Modifier.padding(horizontal = 18.dp))
+        // On a plane it says less than the rest, on the line of the page; written on the wallpaper it needs all its colour.
+        val theme = LocalTheme.current
+        if (LocalUnder.current == Under.Plane) {
+            Say(stringResource(R.string.search_private), Type.Small, theme.soft)
+        } else {
+            Say(stringResource(R.string.search_private), Type.Small, theme.onWallpaper, Modifier.padding(horizontal = 18.dp))
+        }
     }
 }
