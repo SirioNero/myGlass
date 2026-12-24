@@ -7,7 +7,7 @@ enum class AppKind(words: String) {
     Contacts("contacts, address book, contatti, rubrica"),
     Mail("mail, email, e-mail, posta"),
     Browser("browser, internet, web"),
-    Camera("camera, photo, fotocamera, foto, macchina fotografica"),
+    Camera("camera, photo, qr, qr code, fotocamera, foto, macchina fotografica, codice qr"),
     Clock("clock, alarm, timer, stopwatch, orologio, sveglia, cronometro"),
     Calendar("calendar, events, calendario, agenda, eventi"),
     Calculator("calculator, calcolatrice"),

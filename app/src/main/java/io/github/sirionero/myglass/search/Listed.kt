@@ -42,7 +42,7 @@ fun readListed(lines: Sequence<String>, italian: Boolean, android: Int, wanted: 
  * something have to be in the same app, and only when they are in none one of them may have a mistake.
  */
 fun List<Named<Listed>>.downloads(wanted: Wanted, most: Int, here: (String) -> Boolean): List<Listed> {
-    if (wanted.whole.length < 3) return emptyList()
+    if (!wanted.tells) return emptyList()
     val telling = wanted.telling.without(ANY_APP)
     // Worked out once for all the apps of each kind.
     val kinds = asSequence().flatMap { it.it.kinds }.distinct().mapNotNull { kind -> kind.down(telling)?.let { kind to it } }.toMap()

@@ -68,6 +68,9 @@ class Wanted(val typed: String) {
     /** What each of the words is in English, if it is one of our table in Italian. */
     internal val meant: List<List<String>> by lazy { words.map(::meaning) }
 
+    /** Whether it is enough for the apps that nobody knows yet. Two letters are the start of too many, but "qr" says something. */
+    val tells: Boolean get() = whole.length > 2 || meant.any { it.isNotEmpty() }
+
     /**
      * The words that [has] does not find, neither as they were typed nor as what they are in English. In a text of more
      * words than a name each has to be whole, or "rosa" finds a rosary; but the [last] one may still be on its way, if

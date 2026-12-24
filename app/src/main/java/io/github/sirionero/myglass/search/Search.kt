@@ -184,7 +184,7 @@ class Search private constructor(private val context: Context) {
                 }
             }
             // Who types a sum is not after an app.
-            if (Group.Downloads in on && wanted.whole.length >= 3 && amount(typed) == null) {
+            if (Group.Downloads in on && wanted.tells && amount(typed) == null) {
                 add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.all().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
             }
         }

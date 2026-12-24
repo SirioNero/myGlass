@@ -240,6 +240,16 @@ class SearchListsTest {
     }
 
     @Test
+    fun `two letters find an app to download only when they say something`() {
+        val apps = listOf("Quran Reader", "Binary Eye: Scans QR and other codes", "QRieux", "Fennec F-Droid: Browse the web", "To Do", "Tvheadend", "Remote: For a TV").map { it.split(": ") }
+        assertEquals(listOf("QRieux", "Binary Eye"), among(apps, "qr"))
+        assertEquals(listOf("Tvheadend", "Remote"), among(apps, "tv"))
+        for (typed in listOf("to", "do", "qu", "re", "fe")) assertEquals(typed, emptyList<String>(), among(apps, typed))
+        // Known by another name.
+        assertEquals(listOf("Fennec F-Droid"), among(apps, "firefox"))
+    }
+
+    @Test
     fun `the words in Italian are there once, and written as they are compared`() {
         val words = meanings.flatMap { it.first }
         for (one in words.map { it.removeSuffix("-") } + meanings.flatMap { it.second }) assertEquals(" $one", wordsOf(one))

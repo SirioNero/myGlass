@@ -148,6 +148,7 @@ fedelta: loyalty
 ferrovi- treni treno: public transport, trains, railway, train station, train departure, train journey
 film: movie
 finanz-: finance, financial
+firefox: fennec
 firma firmare firme: sign, signature
 fisica: physics
 fogli foglio: spreadsheet
@@ -249,6 +250,7 @@ promemoria ricorda-: reminder, remind
 proteg-: protect, protection
 puli-: cleaner, cleaning, clean up, cleanup
 punteggi- punti: score, scoreboard
+qr: qr
 quadern- taccuin-: notebook, note
 recuper-: recover, recovery
 registrare registrazione registrazioni: recorder, record, recording
@@ -316,7 +318,7 @@ tastier-: keyboard
 tedesco: german
 telecomand-: remote control, remote
 telefoni telefono: phone
-television- televisor-: tv
+television- televisor- tv: tv
 tema temi: theme
 temperatur- termometr-: temperature
 tempo: weather, time tracker, time tracking

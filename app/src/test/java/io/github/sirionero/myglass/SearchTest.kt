@@ -140,6 +140,7 @@ class SearchTest {
         assertEquals(listOf("Spotify", "YouTube Music"), find("musica"))
         assertEquals(listOf("Google Maps", "Organic Maps"), find("mappe"))
         assertEquals(listOf("Camera", "Galleria"), find("foto"))
+        for (typed in listOf("qr", "qr code", "codice qr")) assertEquals(typed, listOf("Camera"), find(typed))
         assertEquals(listOf("Orologio"), find("sveglia"))
         assertEquals(listOf("Vanadium"), find("internet"))
     }
