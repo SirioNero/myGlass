@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.DOCK
@@ -198,16 +199,17 @@ private fun InputStream.copy(to: OutputStream, most: Long) {
 /**
  * What there is for a Home where a copy is put back: the icons of the [apps], and the [widgets] that they offer, by their
  * keys ("package/class#profile"); the numbers of the [profiles], also of one that is closed, and which of them is myGlass's
- * [own].
+ * [own]. And the [pins]: the shortcuts that Android holds for this Home, or would give it if it asked (see pinKey).
  */
-class Here(val own: String, val profiles: Set<String>, val apps: Set<String>, val widgets: Set<String>) {
+class Here(val own: String, val profiles: Set<String>, val apps: Set<String>, val widgets: Set<String>, val pins: Set<String> = emptySet()) {
     private val owners = (apps + widgets).mapTo(HashSet(), ::owner)
 
     // One that has nothing at all is closed: what it has will be seen when it opens, and keeps its place.
     private val withApps = apps.mapTo(HashSet(), ::profileOf)
     private val withWidgets = widgets.mapTo(HashSet(), ::profileOf)
 
-    fun lacksIcon(key: String): Boolean = key !in apps && profileOf(key) in withApps
+    /** A shortcut is not an icon of its app: with the app here, it still isn't when Android has nothing to open it with. */
+    fun lacksIcon(key: String): Boolean = key !in (if (isPin(key)) pins else apps) && profileOf(key) in withApps
 
     /** Whether the app of a widget isn't here. One that offers it no longer is: there is nothing to install. */
     fun lacksAppOf(widget: String): Boolean = owner(widget) !in owners && profileOf(widget) in withWidgets
@@ -239,10 +241,17 @@ fun Backup.home(here: Here): HomeLayout = brought(here).without(here::lacksIcon)
 
 /** How many of the apps with an icon or a widget on its Home aren't [here]. */
 fun Backup.missing(here: Here): Int = brought(here).let { home ->
-    val icons = home.apps.filter(here::lacksIcon)
+    val icons = home.apps.filter { !isPin(it) && here.lacksIcon(it) }
     val widgets = home.tiles.mapNotNull { it.guest?.provider }.filter(here::lacksAppOf)
     (icons + widgets).map(::owner).distinct().size
 }
+
+/**
+ * How many of the shortcuts on its Home aren't [here], and don't come back with it: a site or a contact was put there by
+ * its app, on the phone the copy was made on, and only that app can make it again. To install the app is not enough, so
+ * they are not counted with the apps.
+ */
+fun Backup.pinsLost(here: Here): Int = brought(here).apps.filter { isPin(it) && here.lacksIcon(it) }.distinct().size
 
 /**
  * The settings of a copy, in place of the ones there are [now]. On a new phone the page they are put back from is open

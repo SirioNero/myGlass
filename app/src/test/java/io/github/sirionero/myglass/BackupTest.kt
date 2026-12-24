@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Panel
@@ -288,8 +289,8 @@ class BackupTest {
         assertRefused("a folder with more apps than anybody has", written(Settings(home = crowd)))
     }
 
-    private fun here(vararg apps: String, widgets: Set<String> = setOf("c/d#0"), own: String = "0", profiles: Set<String> = setOf(own)) =
-        Here(own, profiles, apps.toSet(), widgets)
+    private fun here(vararg apps: String, widgets: Set<String> = setOf("c/d#0"), own: String = "0", profiles: Set<String> = setOf(own), pins: Set<String> = emptySet()) =
+        Here(own, profiles, apps.toSet(), widgets, pins)
 
     @Test
     fun `it says how many of its apps are not here, with an icon or a widget`() {
@@ -380,6 +381,40 @@ class BackupTest {
         val silent = read(written(Settings(home = home), profile = ""))
         assertEquals(home, silent.home(work))
         assertEquals(alone, silent.home(here("a/b#0", "work/w#0")))
+    }
+
+    @Test
+    fun `a shortcut comes back where Android has it, and the others are counted apart from the apps`() {
+        val site = pinKey("a", "site", 0)
+        val person = pinKey("gone", "contact/7#home", 0)
+        val action = pinKey("a", "new", 0)
+        val atWork = pinKey("work", "mail", 11)
+        val home = HomeLayout(dock = listOf("a/b#0", site))
+            .add(Tile("1", app = person)).add(Tile("2", folder = Folder(listOf(site, action, "a/b#0")))).add(Tile("3", app = atWork)).add(Tile("4", app = action))
+        val copy = read(written(Settings(home = home)))
+        assertEquals("written as an app is", home, copy.settings.home)
+        // On the phone it was made on Android has them all.
+        val same = here("a/b#0", pins = setOf(site, person, action), profiles = setOf("0", "11"))
+        assertEquals(home, copy.home(same))
+        assertEquals(0 to 0, copy.missing(same) to copy.pinsLost(same))
+        // On another one, with the app of two of them: one is an action of that app, that Android gives again. The site was
+        // made by the app on the other phone, and the app of the contact isn't here at all.
+        val other = here("a/b#0", pins = setOf(action), profiles = setOf("0", "11"))
+        val back = copy.home(other)
+        assertEquals("never the icon of its app in its place", listOf("a/b#0"), back.dock)
+        assertEquals(listOf(action, "a/b#0"), back.tile("2")?.folder?.apps)
+        assertEquals("the one of a profile that is closed waits", listOf(null, atWork, action), back.tiles.map { it.app })
+        assertEquals("to install an app doesn't bring them back", 0, copy.missing(other))
+        assertEquals(2, copy.pinsLost(other))
+        assertEquals("without any of them", 3, copy.pinsLost(here("a/b#0", profiles = setOf("0", "11"))))
+        // Another user of the phone: they are looked for in that profile, as the apps are.
+        val moved = pinKey("a", "site", 10)
+        val second = here("a/b#10", own = "10", pins = setOf(moved))
+        assertEquals(listOf("a/b#10", moved), copy.home(second).dock)
+        assertEquals(3, copy.pinsLost(second))
+        // Before the apps are known nothing is lost.
+        assertEquals(home, copy.home(here(widgets = emptySet())))
+        assertEquals(0, copy.pinsLost(here(widgets = emptySet())))
     }
 
     @Test
