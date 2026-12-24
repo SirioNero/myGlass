@@ -2984,7 +2984,8 @@ def shape_panes():
     x, y = centre(find("Cerca"))
     said = []
 
-    def recorded(move):
+    def recorded(move, after=lambda: None):
+        """Ten seconds of Home with this movement in them, in the numbers of the page that comes back by itself."""
         def record():
             look()
             bring("Misure")
@@ -2993,20 +2994,45 @@ def shape_panes():
             time.sleep(2)
             move()
             time.sleep(1)
-            touch("keyevent", "KEYCODE_HOME")
+            after()
 
         go(record, "Dieci secondi di Home", fault=Wrong, within=30)
         return measured()
+
+    def turned():
+        """A page turned under a finger, and nothing else: the numbers of it. At a frame a second a finger that is told of
+        late passes for one held still, which begins to change the Home, and all its tiles are worked out for that: the
+        Home is looked at afterwards, as it was left, and what was measured of another movement is measured again."""
+        for _ in range(3):
+            home()
+            numbers = recorded(lambda: touch("swipe", 960, y, 120, y, 1500))
+            # Out of the two pages that are over the Home, one touch each, and not one more.
+            for _ in range(4):
+                if on_screen(lambda: find("Cerca") or find("Fine"), 6):
+                    break
+                if find("Chiudi"):
+                    tap("Chiudi")
+            else:
+                raise Wrong(f"the Home is not under the page of the measures and Aspetto. On the screen: {words()}")
+            if find("Fine"):
+                go(on("Fine"), "Cerca")
+            elif any(re.fullmatch(r"2/\d+", name) for names, _ in screen() for name in names):
+                return numbers
+        raise Unseen(f"three times the finger that turns the page did something else: it is not this that was measured. So far: {'; '.join(said)}")
 
     try:
         for cols, rows, dock in ((4, 6, 4), (6, 8, 6)):
             start_with(first | {"theme": "dark", "icons": "glass", "home": seen_home(first, cols, rows, dock)})
             home()
-            for what, move in (("the list opens", lambda: touch("swipe", x, y, x, y - 1000, 1500)), ("a page turns", lambda: touch("swipe", 960, y, 120, y, 1500))):
-                frames, homes, tiles, panes, shaders = recorded(move)
+            # The list goes up from the search, where a finger held still does nothing, and away with the Home button.
+            opens = lambda: recorded(lambda: touch("swipe", x, y, x, y - 1000, 1500), lambda: touch("keyevent", "KEYCODE_HOME"))
+            for what, numbers in (("the list opens", opens), ("a page turns", turned)):
+                frames, homes, tiles, panes, shaders = numbers()
                 said.append(f"{cols}x{rows}, {what}: {panes} panes in {frames} frames, {panes // max(frames, 1)} a frame")
                 if homes > 1 or tiles > 1 or shaders:
                     raise Wrong(f"{cols}x{rows}, while {what} the Home was worked out again {homes} times and its tiles {tiles}, and {shaders} shaders were made")
+                if frames < 4 or not panes:
+                    raise Unseen(f"{cols}x{rows}, while {what} there were {frames} frames and {panes} panes: nothing was seen to move")
                 home()
     finally:
         start_with(first)
