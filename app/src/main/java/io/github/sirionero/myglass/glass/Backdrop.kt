@@ -13,7 +13,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Size
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.theme.luminance
-import io.github.sirionero.myglass.ui.Keeps
 import java.io.InputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -25,21 +24,19 @@ import kotlin.math.roundToInt
  * read the pixels behind it. The blur is made once per wallpaper, so a pane costs one texture read
  * more and not a blur of its own.
  */
-class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
+class Backdrop(
     /** The wallpaper of the Home. One the user blurred has fewer pixels than the screen: it is stretched over it. */
-    var sharp: Bitmap = sharp
-        private set
-
+    val sharp: Bitmap,
     /**
      * The same in small, for the glass; and for whoever asks how light it is, all of it or under something, so that
      * what is written on it can be read. As it is seen: after what the user does to it, blurring and darkening.
      */
-    var soft: Bitmap = soft
-        private set
-    var sharpShader: Shader = sharp.over()
-        private set
-    var softShader: Shader = soft.over()
-        private set
+    val soft: Bitmap,
+    val width: Int,
+    val height: Int,
+) {
+    val sharpShader: Shader = sharp.over()
+    val softShader: Shader = soft.over()
 
     /** Average brightness, 0 to 1: tells what colour the names of the apps can be read in. */
     val light: Float
@@ -53,28 +50,6 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
         lights = lights(some)
     }
 
-    /**
-     * Lets its pictures go, one of which is as large as the screen: said on the main thread by who made it, once another
-     * wallpaper is in its place. Not all that was given this one gives it back then. What goes out of sight in the list
-     * of the apps and in the pages of the Home is put aside as it is, to be used again, by what lays them out, and it
-     * hears of nothing until then: it would keep the wallpaper of a theme that was left for as long as it waits. And what
-     * is kept of a screen for who reads it, an accessibility service or uiautomator, is as it was when it was read last,
-     * with all that has gone since: the cards of Aspetto still had their wallpapers 12 seconds after it was closed, and
-     * no longer once the screen was read again (seen in the emulator). The pictures are not recycled, which would bring
-     * down whoever is drawing one: they go when nobody has them.
-     */
-    fun free() {
-        // PROBE, on perf/memory-try only and never for main: what a wallpaper that goes had is kept on purpose, to see
-        // which checks of the Preview say so.
-        Probe.left += sharp
-        Probe.left += soft
-        sharp = nothing
-        soft = nothing
-        sharpShader = nothing.over()
-        softShader = sharpShader
-        Glazier.forget(this)
-    }
-
     private fun Bitmap.over(): Shader = BitmapShader(this, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).also {
         it.filterMode = BitmapShader.FILTER_MODE_LINEAR
         it.setLocalMatrix(
@@ -82,14 +57,6 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
         )
     }
 }
-
-/** PROBE: see [Backdrop.free]. */
-private object Probe {
-    val left = ArrayList<Bitmap>()
-}
-
-/** What a wallpaper that was let go has in place of its pictures: one clear pixel. */
-private val nothing: Bitmap by lazy { createBitmap(1, 1) }
 
 val LocalBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 
@@ -151,7 +118,7 @@ fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float): Backdr
     if (lay.dark > 0f) Canvas(sharp).drawColor(Color.argb((shade(lay.dark) * 255).roundToInt(), 0, 0, 0))
     val small = cover(sharp, max(width / SHRINK, 1), max(height / SHRINK, 1))
     soften(small, max((blur / SHRINK * 0.95f).roundToInt(), 1))
-    return Backdrop(sharp.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height)
+    return Backdrop(sharp, small, width, height)
 }
 
 private fun soften(bitmap: Bitmap, radius: Int) {

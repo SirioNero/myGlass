@@ -9,82 +9,30 @@ L'utente il 24 dicembre ha detto di lavorare "in ultracode": più agenti insieme
 un revisore indipendente prima di entrare in `main`. A ogni agente si danno `.claude/compiti/comune.md` e il suo compito; le
 righe di attribuzione dei commit sono quelle della sessione del coordinatore.
 
-**Il 24 dicembre, nel primo pomeriggio, tutti gli agenti si sono fermati insieme** ("You've hit your weekly limit · resets
-Dec 27, 3pm (UTC)": il limite settimanale dell'abbonamento dell'utente). Verso le 13:30 UTC rispondevano di nuovo. Quello che
-avevano fatto era sui rami, o è stato salvato in `.claude/compiti/`; perso solo il progetto "meno vetri" (tre agenti a metà).
-Se succede ancora: i rami restano, un Workflow si riprende con `resumeFromRunId`, e all'utente si dice che il lavoro è fermo
-e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi appunti in un file mentre lavora.
-
 1. **Cartelle**: in `main` (unite il 24 dicembre da `feature/folders`, f749654). Preview della release: Android 15 tutti i
    gruppi `ok`, Android 17 il gruppo `folders` `ok`, nessun crash. Quello che resta della revisione è nel compito `resize.md`.
-2. **Prima ondata**, quattro rami. A che punto è ognuno (24 dicembre, 13:30 UTC):
-   - `feature/home-shape` (56e20fd), forma della Home a scelta, `.claude/compiti/home-shape.md`: costruito. Build verde;
-     Preview della release coi suoi gruppi più `published` e `look`: 16 ok, 0 FAIL, 1 `not seen` (`shape-panes`: tre volte il
-     dito dell'emulatore è passato per un dito fermo; va reso stabile). Lo sviluppatore si è fermato prima del resoconto.
-     **Manca**: la rilettura di un revisore, le correzioni, la rilettura del diff del coordinatore, l'unione.
-   - `feature/pins` (f827044), scorciatoie, siti e web app sulla Home, `.claude/compiti/pins.md`: costruito. Build verde;
-     Preview della release intera 72 ok, 0 FAIL; i suoi gruppi anche sul gemello `feature/pins-try`. Nel manifest una sola
-     activity nuova, `PinActivity`, non esportata; nessun permesso. **Manca**: come sopra. È la risposta a "le scorciatoie
-     dal browser non si vedono": quando è in `main` dirlo all'utente, che lo prova sul telefono con Vanadium (nell'emulatore
-     chi chiede è un'app di Android).
-   - `perf/memory` (76c21be), la memoria, `.claude/compiti/memory.md`: **a metà**. Build verde; Preview intera 68 ok e 1 FAIL
-     (`memory-away`: 26,5 MB sulla scheda grafica con un'altra app davanti, e il massimo che si è dato è 20); sul gemello
-     anche `memory-tour` (34,1 contro 34). Va finito, poi riletto.
-   - `feature/clean-look` (9e48b8c), l'aspetto pulito, **parte 1**, `.claude/compiti/look.md`: consegnato e riletto (34 voci,
-     nessuna che blocca: `.claude/compiti/look-revisione.md`). **Non si unisce così**: l'utente, viste le foto, ha detto "Ci
-     sono troppi vetri anche dove non servono". Serve una seconda passata con: le voci confermate della rilettura, la lista
-     dell'estetica (`.claude/compiti/estetica.md`, ancora bozza) e la mappa di dove sta il vetro (da fare: capitolo "Dove sta
-     il vetro"). Poi foto prima/dopo all'utente, che decide.
-   Ordine di unione: `home-shape`, `pins`, poi `memory` e `clean-look` quando sono pronti. Il coordinatore rilegge il diff e
-   unisce uno alla volta; chi viene dopo unisce `main` nel suo ramo e rifà Build e il suo gruppo di controlli. Alla fine una
-   Preview intera su `main`.
+2. **Prima ondata, quattro rami insieme**, ognuno costruito, riletto e corretto (vedi "In corso"):
+   - `feature/home-shape`: forma della Home a scelta, `.claude/compiti/home-shape.md`;
+   - `feature/pins`: scorciatoie, siti e web app sulla Home, `.claude/compiti/pins.md`;
+   - `feature/clean-look`: l'aspetto pulito, **parte 1** (vetro, temi, controlli), `.claude/compiti/look.md`. I fogli
+     prima/dopo vanno mandati all'utente (SendUserFile), che decide;
+   - `perf/memory`: la memoria (582 MB di immagini sul telefono dell'utente), `.claude/compiti/memory.md`.
+   Poi il coordinatore rilegge i diff e unisce uno alla volta; chi viene dopo unisce `main` nel suo ramo e rifà Build e il
+   suo gruppo di controlli. Alla fine una Preview intera su `main`.
 3. **Seconda ondata**, quando la prima è in `main`:
    - `feature/resize`: misura dei widget col dito, e il resto della revisione delle cartelle, `.claude/compiti/resize.md`;
    - `feature/clean-look` **parte 2** (icone, Home, pagine);
-   - `feature/focus`: la ricerca "in modalità focus", come in myLab. Tre proposte sono in
-     `.claude/compiti/focus-proposte.md`, quello che fa myLab in `focus-mylab.md`; manca chi sceglie e scrive il compito
-     (`.claude/compiti/focus.md`). È un ramo suo perché tocca i movimenti della Home, e va riletto come quelli;
-   - la ricerca dentro le altre app: il progetto c'è (sotto, "Ricerca dentro le app: il progetto"). In myGlass sono
-     cinque compiti in fila, in `.claude/compiti/search-apps.md`, e cominciano dopo il focus; fuori da myGlass ci sono
-     Plancia e Xonos, che non aspettano niente (non ancora cominciati).
+   - `feature/search-apps`: la ricerca dentro le altre app e "in modalità focus"; il compito è da scrivere, dopo le
+     risposte dell'utente (sotto).
 4. **La versione**: `versionName`, README (righe 78 e 145 dicono ancora che le cartelle mancano), elenco di F-Droid rifatto
    (workflow **F-Droid list**), prova della Release a mano, link per l'utente (vedi "Rilasci"). L'utente aveva chiesto la
-   0.4.0 dopo cartelle, forma della Home e scorciatoie: si pubblica quando `home-shape` e `pins` sono in `main`, senza
-   aspettare il resto.
+   0.4.0 dopo cartelle, forma della Home e scorciatoie: si può pubblicare dopo la prima ondata, senza aspettare la seconda.
 
 ## In corso
 
-- **Ripartiti il 24 dicembre verso le 14:30 UTC** (quattro Workflow; se la sessione finisce prima dei resoconti, si guarda
-  sui rami e in `.claude/compiti/`, e gli appunti che ogni agente tiene mentre lavora):
-  1. `feature/home-shape` e `feature/pins`: tre revisori ognuno (dati e compito, movimento o sicurezza, quello che si vede),
-     uno scettico, poi uno sviluppatore che corregge e rifà Build e Preview. `perf/memory`: prima uno sviluppatore lo
-     finisce, poi due revisori, scettico, correzioni. Poi il coordinatore rilegge i diff e unisce.
-  2. La mappa di dove sta il vetro, rifatta; l'ultimo passo scrive `.claude/compiti/estetica.md` definitivo e il compito
-     della seconda passata sul vetro, `.claude/compiti/look-2.md` (li salva il coordinatore dopo averli letti).
-  3. Il focus: un giudice sceglie tra le tre proposte, due critici, la versione definitiva: `.claude/compiti/focus.md`.
-  4. I tre scettici che mancavano alla rilettura del vetro nuovo: poi `look-revisione.md` si rifà coi loro verdetti.
-  Plancia e Xonos non sono ancora partiti: dopo questi.
-- **Mandati all'utente tre fogli di prova** (disegni lasciati dai direttori che si erano fermati, non l'app): la Home scura
-  e chiara in tre versioni (A com'è adesso; B vetro solo sotto i widget piccoli; C nessun vetro sotto i widget; dock e
-  "Cerca" di vetro in tutte) e la pagina Aspetto (A schede di vetro; B senza schede). Chiesto quale preferisce: la
-  risposta decide la seconda passata (`look-2.md` ha in cima "Se l'utente sceglie altro").
-
-- **Estetica di tutta l'app** (chiesto dall'utente il 24 dicembre: "attiva anche un subagente che guarda l'estetica di
-  tutta l'app"): c'è un ruolo nuovo, `.claude/agents/estetica.md`. Cinque critici hanno guardato ogni schermata in ogni
-  tema (foto di debug di `main` a 87bf355, prima del vetro nuovo) e il direttore artistico ne ha fatto un sistema e una
-  lista di 37 voci: è in `.claude/compiti/estetica.md`, **in bozza**. Uno scettico l'ha controllata sulle regole (15 voci
-  confermate, 25 da correggere: i suoi verdetti sono in fondo al file); il controllo sulle foto e la versione definitiva
-  mancano. La definitiva va scritta dopo la mappa del vetro, perché "troppi vetri" cambia molte voci.
-- **Dove sta il vetro** (dopo "Ci sono troppi vetri anche dove non servono"): tre direttori artistici, un giudice, due
-  scettici. Il primo tentativo si è fermato senza lasciare niente. La lettura del coordinatore, detta all'utente: le
-  pagine perdono le schede di vetro una sull'altra; il vetro resta su quello che galleggia (dock, "Cerca", menu,
-  cartelle). Chiesto all'utente, senza risposta: sulla Home, il vetro sotto orologio, batteria e data si tiene o si toglie?
-- **Il vetro nuovo**, seconda passata: vedi sopra. Da chiedere all'utente: se l'orologio nuovo (la data sopra, nel colore
-  del tema) deve prendere da solo il posto di quello vecchio a chi ha già la Home (oggi no: il riquadro tiene una copia
-  del widget). `search-top` nello script cade una volta su tre (divisione per zero quando "Da scaricare" arriva sotto
-  "Sul web"): è nella rilettura, voce `prove-documenti/S1`.
-- Rami d'appoggio rimasti su origin (il coordinatore non può cancellarli): `feature/folders-try`,
-  `feature/clean-look-try`, `feature/clean-look-before`, `feature/pins-try`, `perf/memory-try`, `design/audit`.
+- Prima ondata: lanciata il 24 dicembre verso le 09:50 UTC con lo strumento Workflow (quattro sviluppatori, poi revisore e
+  correzioni per `home-shape`, `pins` e `memory`). Se la sessione è finita prima del resoconto: guardare i quattro rami su
+  origin, le loro Build e le loro Preview (`ci/preview-<ramo>`), e ripartire da lì.
 
 ## Cosa ha deciso l'utente
 
@@ -102,21 +50,8 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
   - "myGlass deve avere una perfetta integrazione con app tipo Plancia (nello stesso account GitHub), Home Assistant, app
     musicali, in modo che se cerco qualcosa la trova, trova la musica, file, contatti. È possibile anche messaggi?"
     (ricerca dentro le app, sotto).
-  - "Quando attivo la ricerca questa deve essere in modalità focus (tipo come avviene con la ricerca di Mylab)". myLab è
-    un'altra sua applicazione, privata (pagine web): quello che conta è come si comporta lì la ricerca, scritto in
-    `.claude/compiti/focus-mylab.md`. Il tasto piccolo si allarga e va in alto, il resto va sotto un velo scuro e
-    sfocato, il cursore è già nel campo, sotto ci sono poche proposte e poi i risultati in un riquadro solo; si chiude
-    con la X, con Indietro o toccando il velo, e la barra torna nel tasto (220 ms ad aprire, 200 a chiudere). In myGlass
-    il tasto "Cerca" è la pillola. **Di quell'applicazione in questo repository, che è pubblico, non si scrive altro: né
-    dove sta, né di cosa si occupa.**
-  - Viste le foto prima/dopo del vetro nuovo (Home chiara e scura, Aspetto, Misure): **"Ci sono troppi vetri anche dove
-    non servono"**. Il vetro va tenuto dove serve e tolto dove non serve: la regola, la mappa schermata per schermata e
-    cosa prende il posto di un vetro tolto li sta scrivendo un Workflow (tre direttori artistici, un giudice, due
-    scettici); ne esce il capitolo "Dove sta il vetro" di `.claude/compiti/estetica.md`. Vale per ogni lavoro
-    sull'aspetto da qui in poi: mai una pagina fatta di schede di vetro una sotto l'altra.
-  - "Le scorciatoie dal browser non si vedono": con la 0.3.0 "Aggiungi a schermata Home" di un browser non mette niente
-    sulla Home. È il compito `pins.md` (`feature/pins`), in corso: va controllato che un sito aggiunto da un browser
-    arrivi davvero sulla Home, e detto all'utente quando c'è.
+  - "Quando attivo la ricerca questa deve essere in modalità focus (tipo come avviene con la ricerca di Mylab)". Cosa sia
+    Mylab non si sa ancora: gli è stato chiesto. Oggi il campo prende il cursore da solo solo per chi tira giù la Home.
   - Ha mandato la pagina Misure del suo telefono (0.3.0, Android 17, 120 Hz, tema Chiaro): 609 fotogrammi in 10 secondi, 9
     in ritardo, di solito 9,3 ms, il più lento 40 ms, 0 Home rifatte, 806 vetri, 0 shader; **memoria 879 MB, 582 di
     immagini** (`memory.md`).
@@ -137,57 +72,9 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
 - La regola di oggi: quello che si scrive non esce da myGlass. Passarlo a un'altra app a ogni lettera la rompe: una fonte
   che sta in un'altra app si accende a mano, una per una, e la pagina "Ricerca" lo dice.
 - L'app ufficiale di Home Assistant non dà niente da cercare: solo widget, scorciatoie e scorciatoie fissate (`pins.md`).
-- **L'utente ha risposto "Sì a tutto" il 24 dicembre**: (a) sì alla libreria `androidx.media` per cercare nelle app di
-  musica; (b) sì a lavorare anche nel repository di Plancia (`SirioNero/Home-Assistant-on-Gearslip`); (c) sì al permesso
-  degli SMS (`READ_SMS`) e all'accesso alle notifiche (messaggi arrivati di recente, e i pallini sulle icone), tutti e due
-  facoltativi e spenti finché non li accende; (d) "modalità focus" vuol dire: tastiera subito aperta, e sullo schermo solo
-  il campo e i risultati.
-- **Xonos si può cambiare** (l'utente, 24 dicembre: "Ok" a "posso fare una piccola modifica anche a Xonos, perché
-  riconosca myGlass?"). Oggi Xonos prende per un'auto qualunque app le chieda la musica: segna un "viaggio in auto" nel
-  diario degli ascolti e tiene acceso il suo server. Solo quella modifica: per altro in Xonos, chiedere.
-- Dove sono le altre app, per la sessione: Plancia è `SirioNero/Home-Assistant-on-Gearslip` (clone con scrittura in
-  `/home/user/home-assistant-on-gearslip`; non ha un CLAUDE.md); Xonos è `SirioNero/MusicAssistantServer-on_Android`
-  (prima si chiamava `Music-Assistant-on-Gearslip`; clone con scrittura in `/home/user/musicassistantserver-on_android`;
-  ha un CLAUDE.md lungo, con regole sue: chi ci lavora lo legge per primo). myCar (`SirioNero/MyCar`) si legge soltanto.
-
-## Ricerca dentro le app: il progetto
-
-Scritto il 24 dicembre da un Workflow (sei raccoglitori di fatti, un progettista, due critici che hanno trovato 44 buchi,
-la versione definitiva). **Niente è stato visto su un telefono.** Dove sta:
-- `.claude/compiti/ricerca-progetto.md`: il progetto (cosa vede l'utente, i pezzi, riservatezza, permessi, cosa si rompe,
-  tempi, le risposte ai critici).
-- `docs/SOURCES.md`: il patto tra myGlass e un'app che le dà risultati (Plancia è la prima). È il cardine: i due lati si
-  costruiscono da lì. Non è ancora costruito niente.
-- `.claude/compiti/search-apps.md`: myGlass, cinque compiti in fila. Parte 0 `feature/apk-guard` (un guardiano che
-  confronta permessi e componenti esportati dell'APK con una lista scritta: si può fare subito, ma tocca `.github`, quindi
-  dopo `perf/memory`); parte 1 `feature/search-sources` (le fonti in un punto solo, la musica nei file, le conversazioni,
-  un'app finta per le prove) quando in `main` ci sono focus, home-shape e pins; parte 2 `feature/search-house` (Casa);
-  parte 3 `feature/search-messages` (SMS e notifiche); parte 4 `feature/search-players` (musica dentro le app: per ultima,
-  o mai). Ognuno unito prima del prossimo.
-- `.claude/compiti/plancia-door.md`: la porta in Plancia (ramo `feature/myglass-door` nel suo repository).
-  **In Plancia ogni push su `main` pubblica subito una Release**: si lavora sul ramo, e si unisce solo dopo la revisione e
-  col sì dell'utente; il coordinatore rilegge ogni riga cambiata di `build.yml`.
-- `.claude/compiti/xonos-myglass.md`: Xonos riconosce myGlass (ramo `claude/myglass-ricerca` nel suo repository; anche lì
-  `main` pubblica, e le sue regole vogliono che all'utente si dia il link per unire).
-- `.claude/compiti/dots.md`: i pallini delle notifiche (`feature/dots`), dopo la parte 3.
-
-Cosa cambia rispetto a quello che si credeva: Plancia ha una chiave **sua** (certificato `18ef3fc3…c836`), myGlass e myCar
-un'altra (`e477a479…cc31`): ognuna controlla pacchetto e certificato dell'altra nel codice. La Home predefinita legge le
-notifiche intere; gli SMS con un codice restano nascosti tre ore. La musica dentro le app non parte mai da sola: le parole
-vanno a un'app solo con un tocco su "Cerca … in <app>". La casa vera si prova solo con le due app pubblicate, a casa
-dell'utente, con una luce.
-
-La 0.4.0 esce senza niente di questo.
-
-Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più sicure):
-1. JUnit in Plancia (lo strumento che prova da solo le regole di sicurezza; resta fuori dall'app). Finché non dice sì i
-   test si scrivono ma non girano nella corsa.
-2. Prese, scene, script e pulsanti: oggi "solo con un interruttore in più in Plancia e un secondo tocco di conferma". Gli
-   va bene, o li vuole con un tocco solo?
-3. In Plancia l'indirizzo di casa è `https` o `http`? Con `http` la casa nella ricerca resta spenta finché non accende un
-   interruttore in Plancia che spiega il rischio.
-4. Senza fretta: quali app di musica usa oltre a Xonos; e se Xonos deve dare a myGlass l'elenco della musica (modifica più
-   grande di quella approvata).
+- **Chiesto all'utente il 24 dicembre, senza risposta ancora**: (a) la libreria `androidx.media` per cercare nelle app di
+  musica; (b) se si può lavorare anche nel repository di Plancia; (c) per i messaggi, il permesso degli SMS (`READ_SMS`) e
+  l'accesso alle notifiche (darebbe anche i pallini): il testo delle chat (Signal, WhatsApp) Android non lo dà a nessuno.
 
 ## Da chiedergli, quando capita
 

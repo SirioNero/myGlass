@@ -61,11 +61,6 @@ internal class Slots<B : Any, S : Sink<B>>(private val max: Int, private val mor
         for (i in slots.indices) slots[i].sink.behind(null)
     }
 
-    /** The same for [backdrop] alone, which is going for good: no pane may be drawn after it to say another. */
-    fun forget(backdrop: B) {
-        if (backdrop === behind) forget()
-    }
-
     private fun slotFor(cut: Cut): Slot<S>? {
         var oldest: Slot<S>? = null
         for (i in slots.indices) {

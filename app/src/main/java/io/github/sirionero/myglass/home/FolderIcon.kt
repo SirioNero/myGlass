@@ -60,11 +60,9 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.halved
-import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.hexToArgb
-import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Push
@@ -269,7 +267,7 @@ private object MinisArt {
             val all = together(icons, inks, wanted.minis, wanted.size, on)
             // It goes to the graphics memory now, and not in the frame that shows it.
             all.prepareToDraw()
-            all.held(Keeps.Icons).asImageBitmap()
+            all.asImageBitmap()
         }.also { made.put(wanted, it) }
     }
 

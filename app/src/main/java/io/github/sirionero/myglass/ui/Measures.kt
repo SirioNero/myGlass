@@ -70,40 +70,6 @@ data class Work(val homes: Int, val tiles: Int, val panes: Int, val shaders: Int
     operator fun minus(before: Work) = Work(homes - before.homes, tiles - before.tiles, panes - before.panes, shaders - before.shaders)
 }
 
-/** What a picture that myGlass keeps is for: the wallpaper and its copies, the icons of the apps, the photos in the widgets. */
-enum class Keeps { Wallpaper, Icons, Photos }
-
-/** So many pictures, and what they take, in bytes. */
-data class Pictures(val count: Int, val bytes: Long) {
-    /** In MB. Pictures that take less than one are not said to take nothing. */
-    val mega: Int get() = if (bytes <= 0) 0 else megas(bytes).coerceAtLeast(1)
-}
-
-/**
- * Where the memory of the pictures goes. [kept] is what myGlass keeps itself, of each kind. The [rest], in MB, is what it
- * doesn't keep: of what Android counts as pictures ready for the screen, all that isn't one of those. It is what myGlass
- * is drawn on, which is as large as the screen and more than one, and what the graphics card made on the way and has not
- * let go yet. [screens] says it in pictures as large as the screen. Both are null when Android doesn't say.
- */
-data class Shares(val kept: Map<Keeps, Pictures>, val rest: Int?, val screens: Int?)
-
-/**
- * The shares of the [graphics] MB that Android counts, 0 when it doesn't say, on a screen of so many [pixels]. A picture
- * that is kept and drawn is on the graphics card too, as large: that much of what Android counts is not the rest.
- */
-fun sharesOf(kept: Map<Keeps, Pictures>, graphics: Int, pixels: Int): Shares {
-    val all = Keeps.entries.associateWith { kept[it] ?: Pictures(0, 0) }
-    if (graphics <= 0) return Shares(all, null, null)
-    val rest = (graphics - megas(all.values.sumOf { it.bytes })).coerceAtLeast(0)
-    // Four bytes a pixel.
-    val screen = pixels * 4L
-    return Shares(all, rest, if (screen > 0) (rest * MEGA / screen.toDouble()).roundToInt() else null)
-}
-
-private const val MEGA = 1024L * 1024L
-
-private fun megas(bytes: Long): Int = (bytes / MEGA.toDouble()).roundToInt()
-
 /**
  * Counts what the Home composes, while it is being measured. All the rest of the time [on] is false, and to look at that
  * is all it costs.

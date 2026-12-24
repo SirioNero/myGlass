@@ -82,8 +82,6 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
         open = !open
         if (open) scope.launch {
             delay(FOLDING + 30L)
-            // As below: a frame that came late would leave the card as short as it was, and nothing would move.
-            withFrameNanos { }
             show()
         }
     }

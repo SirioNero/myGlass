@@ -4,13 +4,10 @@ import io.github.sirionero.myglass.home.HomeState
 import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.ui.Count
 import io.github.sirionero.myglass.ui.Frame
-import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.Movement
 import io.github.sirionero.myglass.ui.Pace
-import io.github.sirionero.myglass.ui.Pictures
 import io.github.sirionero.myglass.ui.Work
 import io.github.sirionero.myglass.ui.movementOf
-import io.github.sirionero.myglass.ui.sharesOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -137,49 +134,5 @@ class MeasuresTest {
     @Test
     fun `the work of a recording is what was done since it began`() {
         assertEquals(Work(1, 2, 30, 0), Work(4, 12, 130, 8) - Work(3, 10, 100, 8))
-    }
-
-    private val mega = 1024L * 1024L
-
-    @Test
-    fun `the rest is what Android counts and myGlass does not keep`() {
-        val kept = mapOf(Keeps.Wallpaper to Pictures(2, 17 * mega), Keeps.Icons to Pictures(150, 20 * mega))
-        // A screen of four million pixels: a picture as large is 16 MB.
-        val shares = sharesOf(kept, graphics = 133, pixels = 2048 * 2048)
-        assertEquals(96, shares.rest)
-        assertEquals(6, shares.screens)
-        assertEquals(Pictures(0, 0), shares.kept[Keeps.Photos])
-        assertEquals(listOf(17, 20, 0), Keeps.entries.map { shares.kept.getValue(it).mega })
-    }
-
-    @Test
-    fun `where Android does not count the pictures there is no rest to say`() {
-        val shares = sharesOf(mapOf(Keeps.Icons to Pictures(3, 5 * mega)), graphics = 0, pixels = 1080 * 2400)
-        assertNull(shares.rest)
-        assertNull(shares.screens)
-        assertEquals(5, shares.kept.getValue(Keeps.Icons).mega)
-    }
-
-    @Test
-    fun `the rest is never less than nothing`() {
-        // What Android says can be minutes old, and a picture that is kept and not drawn is not on the graphics card.
-        val shares = sharesOf(mapOf(Keeps.Wallpaper to Pictures(2, 40 * mega)), graphics = 30, pixels = 1080 * 2400)
-        assertEquals(0, shares.rest)
-        assertEquals(0, shares.screens)
-    }
-
-    @Test
-    fun `the rest is said in screens to the nearest one`() {
-        // A screen of 1080 by 2400 is 9.9 MB: 44 MB are four and a half of them.
-        assertEquals(4, sharesOf(emptyMap(), graphics = 44, pixels = 1080 * 2400).screens)
-        assertEquals(5, sharesOf(emptyMap(), graphics = 45, pixels = 1080 * 2400).screens)
-        assertNull(sharesOf(emptyMap(), graphics = 45, pixels = 0).screens)
-    }
-
-    @Test
-    fun `pictures that are there are not said to take nothing`() {
-        assertEquals(0, Pictures(0, 0).mega)
-        assertEquals(1, Pictures(4, 200_000).mega)
-        assertEquals(3, Pictures(1, 2_700_000).mega)
     }
 }

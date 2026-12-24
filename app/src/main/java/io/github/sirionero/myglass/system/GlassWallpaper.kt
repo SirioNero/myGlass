@@ -21,7 +21,6 @@ import io.github.sirionero.myglass.theme.systemColours
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +31,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -53,7 +51,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * again; the Home is not, it takes the new colours as it is. So Android is told when the user has finished
  * choosing, and not at every colour they try ([choosing]).
  *
- * It is still while nothing changes, so it uses no battery; and it keeps no picture: the surface it draws on does.
+ * It is still while nothing changes, so it uses no battery.
  */
 class GlassWallpaper : WallpaperService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -147,16 +145,8 @@ class GlassWallpaper : WallpaperService() {
     private inner class GlassEngine : Engine() {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private val size = MutableStateFlow<Pair<Int, Int>?>(null)
-
-        /** What the surface has to show. */
-        private var wanted: Shown? = null
-
-        /** The picture on its way to the surface, and what it is of. */
         private var drawing: Job? = null
-        private var making: Shown? = null
-
-        /** A picture that the surface didn't take: it is tried again when the wallpaper is seen. */
-        private var owed = false
+        private var picture: Bitmap? = null
 
         /** What Android was given last by this engine. */
         private var said: Given? = null
@@ -172,7 +162,10 @@ class GlassWallpaper : WallpaperService() {
             }
             scope.launch {
                 combine(myGlass.store.settings, dark, size, ::shown).filterNotNull().distinctUntilChanged().collect { now ->
-                    wanted = now
+                    val fresh = withContext(Dispatchers.IO) { fitted(now.width, now.height) } ?: return@collect
+                    val old = picture
+                    picture = fresh
+                    old?.recycle()
                     redraw()
                 }
             }
@@ -180,58 +173,37 @@ class GlassWallpaper : WallpaperService() {
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             if (width > 0 && height > 0) size.value = width to height
-            // A surface of another size wants another picture, which comes by itself.
-            if (wanted?.let { it.width == width && it.height == height } == true) redraw()
+            redraw()
         }
 
-        // Android asks for a surface that is new too, with nothing on it, and of some of those it says nothing else.
-        override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) = redraw()
+        override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) = draw(holder)
 
-        // What was drawn is still on the surface: a wallpaper that is seen again has nothing to do.
         override fun onVisibilityChanged(visible: Boolean) {
-            if (visible && owed) redraw()
+            if (visible) redraw()
         }
 
         override fun onDestroy() {
             scope.cancel()
+            picture?.recycle()
+            picture = null
             super.onDestroy()
         }
 
-        /**
-         * Reads the picture, draws it and lets it go: the surface keeps what is drawn on it. A picture already on its
-         * way is the one to draw, and it is drawn on the surface there is when it arrives.
-         */
         private fun redraw() {
-            val now = wanted ?: return
-            if (drawing?.isActive == true && making == now) return
             drawing?.cancel()
-            making = now
-            drawing = scope.launch {
-                // Read to the end even when another one is wanted by then: left there it would wait for the garbage
-                // collector, as large as the screen.
-                val picture = withContext(Dispatchers.IO + NonCancellable) { fitted(now.width, now.height) }
-                try {
-                    if (isActive) owed = picture == null || !draw(surfaceHolder, picture)
-                } finally {
-                    picture?.recycle()
-                }
-            }
+            drawing = scope.launch { draw(surfaceHolder) }
         }
 
-        /**
-         * Whether the surface took the [picture]. Without the graphics card: what draws there keeps the picture a second
-         * time, and never stops, so that Android never empties the graphics card of what the Home left on it.
-         */
-        private fun draw(holder: SurfaceHolder, picture: Bitmap): Boolean {
-            if (!holder.surface.isValid) return false
-            val canvas: Canvas = runCatching { holder.lockCanvas() }.getOrNull() ?: return false
+        private fun draw(holder: SurfaceHolder) {
+            val bitmap = picture ?: return
+            if (!holder.surface.isValid) return
+            val canvas: Canvas = runCatching { holder.lockHardwareCanvas() }.getOrNull() ?: return
             try {
                 val to = Rect(0, 0, canvas.width, canvas.height)
-                canvas.drawBitmap(picture, coverRect(picture, canvas.width, canvas.height), to, Paint(Paint.FILTER_BITMAP_FLAG))
+                canvas.drawBitmap(bitmap, coverRect(bitmap, canvas.width, canvas.height), to, Paint(Paint.FILTER_BITMAP_FLAG))
             } finally {
                 holder.unlockCanvasAndPost(canvas)
             }
-            return true
         }
 
         override fun onComputeColors(): WallpaperColors {

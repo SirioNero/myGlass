@@ -72,9 +72,6 @@ internal object Glazier {
         }
     }
 
-    /** The shaders let go of [backdrop], if it is the one they look through: its pictures are going ([Backdrop.free]). */
-    fun forget(backdrop: Backdrop) = slots.forget(backdrop)
-
     /** One more shader if one is ready. The first is waited for, or compiled here: without it nothing is drawn. */
     private fun brush(first: Boolean): Brush? {
         val shader = ready.poll() ?: (if (first) app?.let(::waitFor) else null)

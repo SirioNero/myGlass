@@ -71,7 +71,6 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.SHARP_ENOUGH
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.halved
-import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.glass.shade
 import io.github.sirionero.myglass.glass.spread
 import io.github.sirionero.myglass.myGlass
@@ -178,14 +177,7 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val high = constraints.maxHeight
         val screen = Size(wide.toFloat(), high.toFloat())
         val sheet by produceState<Sheet?>(null, id, photo, wide, high) {
-            val made = withContext(Dispatchers.Default) { runCatching { Sheet(app.wallpaper(now.look, app.store.settings.value).whole(wide, high)) }.getOrNull() }
-            value = made
-            // It goes with this screen, or with the picture it was of, and not when the garbage collector finds it: a
-            // photo can be three times the screen there. Nothing draws it from here on.
-            awaitDispose {
-                if (value === made) value = null
-                made?.free()
-            }
+            value = withContext(Dispatchers.Default) { runCatching { Sheet(app.wallpaper(now.look, app.store.settings.value).whole(wide, high)) }.getOrNull() }
         }
         val backdrop = LocalBackdrop.current
         Canvas(
@@ -273,7 +265,6 @@ private class Sheet(bitmap: Bitmap) {
     private val across = 40
     private val down = (across * bitmap.height / bitmap.width).coerceIn(1, 400)
     private val lights = FloatArray(across * down)
-    private val kept: Bitmap
     val image: ImageBitmap
 
     init {
@@ -282,12 +273,8 @@ private class Sheet(bitmap: Bitmap) {
         // In the memory of the graphics card, and nowhere else.
         val there = bitmap.copy(Bitmap.Config.HARDWARE, false)
         if (there != null) bitmap.recycle()
-        kept = (there ?: bitmap).held(Keeps.Wallpaper)
-        image = kept.asImageBitmap()
+        image = (there ?: bitmap).asImageBitmap()
     }
-
-    /** Lets the picture go. What was drawn with it stays as it is; it can't be drawn again. */
-    fun free() = kept.recycle()
 
     /** How light a part of it is, from 0 to 1. */
     fun light(part: Rect): Float {
