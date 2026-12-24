@@ -24,7 +24,9 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
    - `feature/clean-look` **parte 2** (icone, Home, pagine);
    - `feature/focus`: la ricerca "in modalità focus", come in myLab; il compito lo sta scrivendo un Workflow
      (`.claude/compiti/focus.md`). È un ramo suo perché tocca i movimenti della Home, e va riletto come quelli;
-   - `feature/search-apps`: la ricerca dentro le altre app; il compito lo sta scrivendo un altro Workflow (sotto).
+   - la ricerca dentro le altre app: il progetto c'è (sotto, "Ricerca dentro le app: il progetto"). In myGlass sono
+     cinque compiti in fila, in `.claude/compiti/search-apps.md`, e cominciano dopo il focus; fuori da myGlass ci sono
+     Plancia e Xonos, che non aspettano niente.
 4. **La versione**: `versionName`, README (righe 78 e 145 dicono ancora che le cartelle mancano), elenco di F-Droid rifatto
    (workflow **F-Droid list**), prova della Release a mano, link per l'utente (vedi "Rilasci"). L'utente aveva chiesto la
    0.4.0 dopo cartelle, forma della Home e scorciatoie: si può pubblicare dopo la prima ondata, senza aspettare la seconda.
@@ -118,9 +120,45 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
   `/home/user/home-assistant-on-gearslip`; non ha un CLAUDE.md); Xonos è `SirioNero/MusicAssistantServer-on_Android`
   (prima si chiamava `Music-Assistant-on-Gearslip`; clone con scrittura in `/home/user/musicassistantserver-on_android`;
   ha un CLAUDE.md lungo, con regole sue: chi ci lavora lo legge per primo). myCar (`SirioNero/MyCar`) si legge soltanto.
-- Il progetto (cosa permette Android 17, il patto tra myGlass e le app che danno risultati, i compiti per myGlass e per
-  Plancia) lo sta scrivendo un secondo Workflow, lanciato il 24 dicembre: i compiti che ne escono vanno in
-  `.claude/compiti/` (`search-apps.md`, `plancia-door.md`, `dots.md`).
+
+## Ricerca dentro le app: il progetto
+
+Scritto il 24 dicembre da un Workflow (sei raccoglitori di fatti, un progettista, due critici che hanno trovato 44 buchi,
+la versione definitiva). **Niente è stato visto su un telefono.** Dove sta:
+- `.claude/compiti/ricerca-progetto.md`: il progetto (cosa vede l'utente, i pezzi, riservatezza, permessi, cosa si rompe,
+  tempi, le risposte ai critici).
+- `docs/SOURCES.md`: il patto tra myGlass e un'app che le dà risultati (Plancia è la prima). È il cardine: i due lati si
+  costruiscono da lì. Non è ancora costruito niente.
+- `.claude/compiti/search-apps.md`: myGlass, cinque compiti in fila. Parte 0 `feature/apk-guard` (un guardiano che
+  confronta permessi e componenti esportati dell'APK con una lista scritta: si può fare subito, ma tocca `.github`, quindi
+  dopo `perf/memory`); parte 1 `feature/search-sources` (le fonti in un punto solo, la musica nei file, le conversazioni,
+  un'app finta per le prove) quando in `main` ci sono focus, home-shape e pins; parte 2 `feature/search-house` (Casa);
+  parte 3 `feature/search-messages` (SMS e notifiche); parte 4 `feature/search-players` (musica dentro le app: per ultima,
+  o mai). Ognuno unito prima del prossimo.
+- `.claude/compiti/plancia-door.md`: la porta in Plancia (ramo `feature/myglass-door` nel suo repository).
+  **In Plancia ogni push su `main` pubblica subito una Release**: si lavora sul ramo, e si unisce solo dopo la revisione e
+  col sì dell'utente; il coordinatore rilegge ogni riga cambiata di `build.yml`.
+- `.claude/compiti/xonos-myglass.md`: Xonos riconosce myGlass (ramo `claude/myglass-ricerca` nel suo repository; anche lì
+  `main` pubblica, e le sue regole vogliono che all'utente si dia il link per unire).
+- `.claude/compiti/dots.md`: i pallini delle notifiche (`feature/dots`), dopo la parte 3.
+
+Cosa cambia rispetto a quello che si credeva: Plancia ha una chiave **sua** (certificato `18ef3fc3…c836`), myGlass e myCar
+un'altra (`e477a479…cc31`): ognuna controlla pacchetto e certificato dell'altra nel codice. La Home predefinita legge le
+notifiche intere; gli SMS con un codice restano nascosti tre ore. La musica dentro le app non parte mai da sola: le parole
+vanno a un'app solo con un tocco su "Cerca … in <app>". La casa vera si prova solo con le due app pubblicate, a casa
+dell'utente, con una luce.
+
+La 0.4.0 esce senza niente di questo.
+
+Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più sicure):
+1. JUnit in Plancia (lo strumento che prova da solo le regole di sicurezza; resta fuori dall'app). Finché non dice sì i
+   test si scrivono ma non girano nella corsa.
+2. Prese, scene, script e pulsanti: oggi "solo con un interruttore in più in Plancia e un secondo tocco di conferma". Gli
+   va bene, o li vuole con un tocco solo?
+3. In Plancia l'indirizzo di casa è `https` o `http`? Con `http` la casa nella ricerca resta spenta finché non accende un
+   interruttore in Plancia che spiega il rischio.
+4. Senza fretta: quali app di musica usa oltre a Xonos; e se Xonos deve dare a myGlass l'elenco della musica (modifica più
+   grande di quella approvata).
 
 ## Da chiedergli, quando capita
 
