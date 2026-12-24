@@ -39,9 +39,12 @@ internal val ANY_APP = (
         "miglior migliore migliori"
     ).split(' ').toHashSet()
 
+/** No name is so long: a longer text was pasted, and to compare all of its words takes many frames. */
+private const val LONGEST = 200
+
 /** What somebody is looking for, as it is compared. Made once for each letter that is typed. */
 class Wanted(val typed: String) {
-    val words: List<String> = wordsOf(typed).split(' ').filter { it.isNotEmpty() }
+    val words: List<String> = wordsOf(typed.take(LONGEST)).split(' ').filter { it.isNotEmpty() }
 
     /** Without spaces: "you tube" finds YouTube, and "whatsapp" finds Whats App. */
     val whole: String = words.joinToString("")
