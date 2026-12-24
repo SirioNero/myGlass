@@ -70,9 +70,8 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
         // The same shadow the glass casts, for an icon that is a picture. What draws it is made once for the
         // icon and its theme, not at every draw.
         Modifier.drawWithCache {
-            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
             paint.color = Color(shade).copy(alpha = theme.look.glass.shade * 0.8f).run { android.graphics.Color.argb(alpha, red, green, blue) }
-            paint.maskFilter = android.graphics.BlurMaskFilter(7.dp.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
             val r = (size * IconArt.RADIUS).toPx()
             val left = 1.dp.toPx()
             val top = 4.dp.toPx()
@@ -85,11 +84,11 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
                 for (i in 2 until points.size step 2) lineTo(left + points[i] * wide, top + points[i + 1] * high)
                 close()
             }
-            onDrawBehind {
-                drawIntoCanvas {
-                    if (outline == null) it.nativeCanvas.drawRoundRect(left, top, left + wide, top + high, r, r, paint) else it.nativeCanvas.drawPath(outline, paint)
-                }
+            // Blurred once, in a picture that all the icons of this size draw in their colour: see Shade.
+            val cast = Shade.of(Shade.Of(this.size.width, this.size.height, r, 7.dp.toPx(), shape), android.graphics.RectF(left, top, left + wide, top + high)) { canvas, blurred ->
+                if (outline == null) canvas.drawRoundRect(left, top, left + wide, top + high, r, r, blurred) else canvas.drawPath(outline, blurred)
             }
+            onDrawBehind { drawIntoCanvas { it.nativeCanvas.drawBitmap(cast.picture, cast.x, cast.y, paint) } }
         }
     }
     Box(modifier.size(size).then(ground)) {
