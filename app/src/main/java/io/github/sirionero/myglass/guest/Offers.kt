@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.guest
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.widget.RemoteViews
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -156,12 +157,14 @@ private fun OfferRow(offer: Offer, grid: CellGrid, add: (Cells) -> Unit) {
  * A widget made to lie on a wallpaper is drawn in white with nothing behind it, and on the panel of a light theme it
  * would not be seen: a picture that would be lost there lies on a stage of the colour of the writing, which is the
  * colour that is seen on those panels.
+ *
+ * @param like what the app sent with its question, when it is the app that asks to have this widget on the Home
  */
 @Composable
-internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid) {
+internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteViews? = null) {
     val theme = LocalTheme.current
     val corner = theme.look.glass.corner
-    var failed by remember(offer.key) { mutableStateOf(offer.info.previewLayout == 0) }
+    var failed by remember(offer.key) { mutableStateOf(offer.info.previewLayout == 0 && like == null) }
     var laidOut by remember(offer.key) { mutableStateOf<Tone?>(null) }
     val art = if (failed) rememberPicture(offer) else null
     val staged = (if (failed) art?.tone else laidOut)?.lostOn(theme.look.dark) == true
@@ -179,7 +182,7 @@ internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid) {
             AndroidView(
                 factory = { context ->
                     GuestView(context).apply {
-                        preview(offer.info)
+                        preview(offer.info, like)
                         // What it looks like can be told once it has a size, and what is in it has one too.
                         var looked = false
                         addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->

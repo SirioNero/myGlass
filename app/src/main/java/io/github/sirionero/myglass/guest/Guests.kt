@@ -57,8 +57,8 @@ class Offer(val info: AppWidgetProviderInfo, val key: String, val label: String,
 /** What there is behind a widget on the Home: its [pane], if it has one, and whether it would be [lost] without. */
 class Behind(val lost: Boolean, val pane: Pane?)
 
-/** A widget on its way to the Home, [from] that page on: Android may ask the user about it first, and then the widget itself. */
-private class Adding(val id: Int, val key: String, val cells: Cells, val tile: String?, val from: Int, val done: (String?) -> Unit)
+/** A widget on its way to the Home, [from] that page on: Android may ask the user about it first, and then the widget itself, if it [asks]. */
+private class Adding(val id: Int, val key: String, val cells: Cells, val tile: String?, val from: Int, val asks: Boolean, val done: (String?) -> Unit)
 
 /**
  * The widgets of other apps: Android keeps them, by an id, and here is the one place that talks to it about them.
@@ -375,9 +375,10 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
      * user whether the Home may show the widgets of other apps, the first time; then the widget may ask what to show.
      * [done] is told the tile that has it in the end, or null: then its id went back to Android and the Home is as it
      * was. A new one goes in the first place it fits [from] that page on: the one in view, for a widget that an app asked
-     * to have on the Home.
+     * to have on the Home. That one [asks] nothing: its app knows what it is to show, and tells it once it hears that it
+     * is there, as with Android's own launcher, which never opens the settings of such a widget.
      */
-    fun add(activity: Activity, offer: Offer, cells: Cells, grid: CellGrid, tile: String?, from: Int = 0, done: (String?) -> Unit) {
+    fun add(activity: Activity, offer: Offer, cells: Cells, grid: CellGrid, tile: String?, from: Int = 0, asks: Boolean = true, done: (String?) -> Unit) {
         if (!able) return done(null)
         adding?.let(::giveUp)
         val id = try {
@@ -388,7 +389,7 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
         }
         if (id <= 0) return done(null)
         waiting += id
-        val now = Adding(id, offer.key, cells, tile, from, done)
+        val now = Adding(id, offer.key, cells, tile, from, asks, done)
         adding = now
         val options = options(SizeF(grid.width(cells.w).roundToInt().toFloat(), grid.height(cells.h).roundToInt().toFloat()))
         val bound = try {
@@ -441,7 +442,7 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
         val info = bound(now.id) ?: return giveUp(now)
         val optional = info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL != 0 &&
             info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
-        if (info.configure == null || optional) finish(now) else if (!configure(activity, now.id, ASK_SETUP)) giveUp(now)
+        if (!now.asks || info.configure == null || optional) finish(now) else if (!configure(activity, now.id, ASK_SETUP)) giveUp(now)
     }
 
     private fun configure(activity: Activity, id: Int, request: Int): Boolean = try {

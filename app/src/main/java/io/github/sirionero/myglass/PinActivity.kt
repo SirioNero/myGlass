@@ -6,6 +6,7 @@ import android.content.pm.LauncherApps
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.widget.RemoteViews
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -122,7 +123,7 @@ class PinActivity : ComponentActivity() {
 /** What is asked for, once it was read. */
 private sealed interface Wanted {
     class Shortcut(val icon: AppEntry) : Wanted
-    class Widget(val offer: Offer, val cells: Cells, val grid: CellGrid) : Wanted
+    class Widget(val offer: Offer, val cells: Cells, val grid: CellGrid, val like: RemoteViews?) : Wanted
 }
 
 /**
@@ -137,7 +138,9 @@ private suspend fun MyGlass.read(request: LauncherApps.PinItemRequest, width: Fl
         LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT -> request.shortcutInfo?.let { apps.pins.drafts(listOf(it)).firstOrNull() }?.let(Wanted::Shortcut)
         LauncherApps.PinItemRequest.REQUEST_TYPE_APPWIDGET -> request.getAppWidgetProviderInfo(this)?.let { guests.offer(it) }?.let { offer ->
             val grid = apps.pins.seat.grid() ?: roughly(width, height)
-            Wanted.Widget(offer, guests.wants(offer.info).first(grid), grid)
+            // What this very one will look like, if the app says so: a conversation, where its widget is one for each.
+            val like = runCatching { request.extras?.getParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, RemoteViews::class.java) }.getOrNull()
+            Wanted.Widget(offer, guests.wants(offer.info).first(grid), grid, like)
         }
         else -> null
     }
@@ -206,7 +209,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
             is Wanted.Widget -> {
                 val activity = context.activity() ?: return down()
                 wait(true)
-                app.guests.add(activity, what.offer, what.cells, what.grid, null, from = app.apps.pins.seat.page()) { tile ->
+                app.guests.add(activity, what.offer, what.cells, what.grid, null, from = app.apps.pins.seat.page(), asks = false) { tile ->
                     wait(false)
                     val id = tile?.let { app.store.settings.value.home.tile(it)?.guest?.id }
                     if (tile != null && id != null) {
@@ -262,7 +265,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
                             }
                         }
                         is Wanted.Widget -> {
-                            Preview(what.offer, what.cells, what.grid)
+                            Preview(what.offer, what.cells, what.grid, what.like)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Say(what.offer.label, lines = 2)
                                 Say(stringResource(R.string.pin_from, what.offer.app), Type.Small, theme.soft)
