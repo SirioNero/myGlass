@@ -134,7 +134,7 @@ private fun <T> whole(text: String, how: KSerializer<T>, newer: Boolean, older: 
 private fun settings(text: String, newer: Boolean): Settings {
     val settings = whole(text, Settings.serializer(), newer) { old -> readSettings(old).takeIf { it.whole }?.settings }
     if (settings.home.tiles.size > MOST_TILES) throw NoBackup(newer = false)
-    return settings.copy(home = settings.home.sound(), imported = settings.imported.filter { it.problem() == null })
+    return settings.sound().copy(home = settings.home.sound(), imported = settings.imported.filter { it.problem() == null })
 }
 
 /** A Home that can be drawn, whatever its file says: every tile in the grid, over no other, and no page empty. */

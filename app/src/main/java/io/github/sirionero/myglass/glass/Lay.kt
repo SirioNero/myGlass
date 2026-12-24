@@ -23,6 +23,9 @@ data class Lay(
     val blur: Float = 0f,
     val dark: Float = 0f,
 ) {
+    /** With every number in its limits, for one that was read from a file: a picture no times larger can't be enlarged. */
+    fun sound() = Lay(x.coerceIn(0f, 1f), y.coerceIn(0f, 1f), zoom.coerceIn(1f, CLOSEST), blur.coerceIn(0f, 1f), dark.coerceIn(0f, 1f))
+
     /** Only where the picture lies: all that counts for the phone's wallpaper, which shows it sharp. */
     val spot: Lay get() = copy(blur = 0f, dark = 0f)
 

@@ -149,6 +149,17 @@ class SettingsTest {
     }
 
     @Test
+    fun `a wallpaper can't be laid beyond what the editor does, whatever the file says`() {
+        val far = """{"theme": "light", "ready": true, "lays": {"light": {"x": -1, "y": 2, "zoom": 0, "blur": 9, "dark": -0.1}, "dark": {"zoom": 2.0}}"""
+        val expected = Settings(theme = "light", ready = true, lays = mapOf("light" to Lay(0f, 1f, 1f, 1f, 0f), "dark" to Lay(zoom = 2f)))
+        for ((rest, whole) in mapOf("}" to true, ", \"names\": \"?\"}" to false)) {
+            val reading = readSettings(far + rest)
+            assertEquals(expected to whole, reading.settings to reading.whole)
+        }
+        assertEquals("nearer than it can be", Lay.CLOSEST, Lay(zoom = 99f).sound().zoom)
+    }
+
+    @Test
     fun `what a published version saved is all there, and is written again as it was`() {
         for ((version, old) in published()) {
             val reading = readSettings(old)
