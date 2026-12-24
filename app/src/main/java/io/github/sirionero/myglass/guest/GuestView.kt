@@ -105,7 +105,19 @@ class GuestView(context: Context) : AppWidgetHostView(context) {
         } catch (e: RuntimeException) {
             broke("measured", e)
             setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+            // The line of text came in the middle of this measure, too late to have a size: it is measured after it.
+            post { requestLayout() }
         }
+    }
+
+    /**
+     * When something in the widget changes, Android draws again only that, and doesn't pass by [dispatchDraw], where
+     * what a widget throws is stopped: up to Android 14, a list scrolled down to a picture too large to be drawn took
+     * the whole Home with it. So this view is drawn again too. It costs little: what didn't change in it is not.
+     */
+    override fun onDescendantInvalidated(child: View, target: View) {
+        super.onDescendantInvalidated(child, target)
+        invalidate()
     }
 
     override fun dispatchDraw(canvas: Canvas) {
