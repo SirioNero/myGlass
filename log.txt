@@ -1,0 +1,300 @@
+12-23 09:41:05.578  8451  8451 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8705; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 1188); boundsInWindow: Rect(0, 0 - 1080, 1188); packageName: io.github.sirionero.myglass.dev; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-23 09:41:05.682  8451  8451 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@cddc; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(121, 2403 - 212, 2446); boundsInWindow: Rect(121, 2403 - 212, 2446); packageName: io.github.sirionero.myglass.dev; className: android.widget.TextView; text: Vetro; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-23 09:41:05.687  8451  8451 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ce1a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(307, 2403 - 419, 2446); boundsInWindow: Rect(307, 2403 - 419, 2446); packageName: io.github.sirionero.myglass.dev; className: android.widget.TextView; text: Colore; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-23 09:41:05.689  8451  8451 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ce58; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(514, 2403 - 662, 2446); boundsInWindow: Rect(514, 2403 - 662, 2446); packageName: io.github.sirionero.myglass.dev; className: android.widget.TextView; text: Nessuno; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-23 09:41:04.837  8506  8506 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8713; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 1188); boundsInWindow: Rect(0, 0 - 1080, 1188); packageName: io.github.sirionero.myglass.dev; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-23 09:41:04.345   556  1006 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:04.346   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:04.388   556  1006 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:04.447   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:04.448   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:04.752   556  1006 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.667   556   636 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=com.android.calendar
+12-23 09:41:03.145   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.147   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:03.150   556   989 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:04.430  8682  8682 D CHANGE_LIVE_WALLPAPER: This wallpaper is not pre-installed: io.github.sirionero.myglass.system.GlassWallpaper
+12-23 09:41:04.531  8682  8682 W HWUI    : Unknown dataspace 0
+12-23 09:41:05.076  8682  8696 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:00.111  8197  8197 D myGlass : Glass: 8 shaders compiled, 262 panes drawn
+12-23 09:41:00.809  8197  8197 D WallpaperService: Wallpaper has updated the surface:WallpaperInfo{io.github.sirionero.myglass.system.GlassWallpaper, settings: null}
+12-23 09:41:00.818  8197  8219 W HWUI    : Surface doesn't have any previously queued frames, nothing to readback from
+12-23 09:41:04.851   556  1006 V WallpaperManagerService: setWallpaperComponent name=ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.system.GlassWallpaper}, which = 3
+12-23 09:41:04.851   556  1006 V WallpaperManagerService: bindWallpaperComponentLocked: componentName=ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 09:41:04.851   556  1006 D WallpaperManagerService: WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 09:41:04.854   556  8825 D WallpaperManagerService: WPMS.onServiceConnected-ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 09:41:04.858   556  1006 V WallpaperManagerService: WPMS.bindWallpaperComponentLocked-ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 6ms
+12-23 09:41:04.883   556  8825 D WallpaperManagerService: WPMS.connectLocked-ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.system.GlassWallpaper}
+12-23 09:41:04.885   556  8825 V WallpaperManagerService: WPMS.connectLocked-ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 2ms
+12-23 09:41:04.888   556  8825 V WallpaperManagerService: WPMS.onServiceConnected-ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.system.GlassWallpaper} took to complete: 34ms
+12-23 09:41:04.957  8197  8197 D WallpaperService: Wallpaper has updated the surface:WallpaperInfo{io.github.sirionero.myglass.system.GlassWallpaper, settings: null}
+12-23 09:41:04.957  8197  8219 W HWUI    : Surface doesn't have any previously queued frames, nothing to readback from
+12-23 09:41:05.054  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1124730
+12-23 09:41:05.097   556  1947 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.640   556   577 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~J0Ikb6LXFx8WRRzrAMhUHg==/io.github.sirionero.myglass.dev--IkYRP0bHj4uBCC5eJhdjw==/base.apk' with 1 weak references
+12-23 09:41:05.721  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:06.252   556  1948 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.284   556   836 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.008   556   679 I ImeTracker: io.github.sirionero.myglass.dev:e7f315bf: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:07.009   556   679 I ImeTracker: io.github.sirionero.myglass.dev:e7f315bf: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:07.541  1378  1385 W droid.launcher3: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~J0Ikb6LXFx8WRRzrAMhUHg==/io.github.sirionero.myglass.dev--IkYRP0bHj4uBCC5eJhdjw==/base.apk' with 1 weak references
+12-23 09:41:07.702  8682  8688 W aper.livepicker: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~J0Ikb6LXFx8WRRzrAMhUHg==/io.github.sirionero.myglass.dev--IkYRP0bHj4uBCC5eJhdjw==/base.apk' with 1 weak references
+12-23 09:41:07.709   556  5315 W InputManager-JNI: Input channel object '5a5136e io.github.sirionero.myglass.system.GlassWallpaper (client)' was disposed without first being removed with the input manager!
+12-23 09:41:08.099   929  2321 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:12.939   556  1691 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:12.940   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:12.946   556  1006 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.869   556  6177 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.809   556   679 I ImeTracker: io.github.sirionero.myglass.dev:a5bcf018: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.810   556   679 I ImeTracker: io.github.sirionero.myglass.dev:a5bcf018: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.393   556   679 I ImeTracker: io.github.sirionero.myglass.dev:55158a6e: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.394   556   679 I ImeTracker: io.github.sirionero.myglass.dev:55158a6e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:11.272  1110  1139 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.511  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.518   556  1635 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.607   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.627   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.259   556   990 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.442   556   679 I ImeTracker: io.github.sirionero.myglass.dev:e2ade38b: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:08.442   556   679 I ImeTracker: io.github.sirionero.myglass.dev:e2ade38b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:08.557   556  5315 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:08.668   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.264   556   586 I BLASTSyncEngine: Unfinished container: Task{53d0d01 #9 type=home I=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.264   556   586 I BLASTSyncEngine:   Window{2e5a379 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} DRAW_PENDING
+12-23 09:41:00.606   556  1947 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.512  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1184526
+12-23 09:41:07.575   556  1006 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.878   556  6177 D nativeloader: Configuring clns-20 for other apk . target_sdk_version=37, uses_libraries=, library_path=/data/app/~~J0Ikb6LXFx8WRRzrAMhUHg==/io.github.sirionero.myglass.dev--IkYRP0bHj4uBCC5eJhdjw==/lib/x86_64:/data/app/~~J0Ikb6LXFx8WRRzrAMhUHg==/io.github.sirionero.myglass.dev--IkYRP0bHj4uBCC5eJhdjw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-23 09:41:07.905   556   636 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.868   556   679 I ImeTracker: io.github.sirionero.myglass.dev:9fc50450: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.869   556   679 I ImeTracker: io.github.sirionero.myglass.dev:9fc50450: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.588   556   679 I ImeTracker: io.github.sirionero.myglass.dev:389810ff: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.588   556   679 I ImeTracker: io.github.sirionero.myglass.dev:389810ff: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:10.854  9119  9119 W HWUI    : Unknown dataspace 0
+12-23 09:41:11.345  9119  9299 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.492   556  1691 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.511  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.619   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.620   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.105   556  1006 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.840   556   679 I ImeTracker: io.github.sirionero.myglass.dev:c4ad7c3d: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.840   556   679 I ImeTracker: io.github.sirionero.myglass.dev:c4ad7c3d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:07.357   556   989 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:07.357   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.536   556  1947 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.002  8197  8202 I ero.myglass.dev: NativeAlloc concurrent mark compact GC freed 4213KB AllocSpace bytes, 2(320KB) LOS objects, 49% free, 8191KB/15MB, paused 207us,3.476ms total 341.708ms
+12-23 09:41:00.772  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-M045.frro' with 5 weak references
+12-23 09:41:00.778  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-Gttq.frro' with 5 weak references
+12-23 09:41:00.781  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-LOqQ.frro' with 5 weak references
+12-23 09:41:00.789  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-LeZr.frro' with 20 weak references
+12-23 09:41:00.789  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-hqUj.frro' with 20 weak references
+12-23 09:41:00.789  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-ct60.frro' with 20 weak references
+12-23 09:41:00.790  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Calendar/Calendar.apk' with 2 weak references
+12-23 09:41:00.791  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 2 weak references
+12-23 09:41:00.791  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Contacts/Contacts.apk' with 2 weak references
+12-23 09:41:00.794  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/DeskClock/DeskClock.apk' with 2 weak references
+12-23 09:41:00.797  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Dialer/Dialer.apk' with 2 weak references
+12-23 09:41:00.798  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Gallery2/Gallery2.apk' with 2 weak references
+12-23 09:41:00.799  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/messaging/messaging.apk' with 2 weak references
+12-23 09:41:00.804  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/priv-app/Settings/Settings.apk' with 2 weak references
+12-23 09:41:00.804  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/DocumentsUI/DocumentsUI.apk' with 2 weak references
+12-23 09:41:00.805  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/QuickSearchBox/QuickSearchBox.apk' with 2 weak references
+12-23 09:41:00.805  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Browser2/Browser2.apk' with 2 weak references
+12-23 09:41:06.905  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1227804
+12-23 09:41:06.967   556  9355 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.040   556  1006 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:09.133   556   679 I ImeTracker: io.github.sirionero.myglass.dev:bbb62c62: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.133   556   679 I ImeTracker: io.github.sirionero.myglass.dev:bbb62c62: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.519   556   679 I ImeTracker: io.github.sirionero.myglass.dev:7d3f925c: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.519   556   679 I ImeTracker: io.github.sirionero.myglass.dev:7d3f925c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:10.863  9384  9384 W HWUI    : Unknown dataspace 0
+12-23 09:41:11.427  9384  9558 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.491  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.494   556  1948 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.665   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.667   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.330   556  6028 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.405   556   679 I ImeTracker: io.github.sirionero.myglass.dev:d4d6ded7: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.406   556   679 I ImeTracker: io.github.sirionero.myglass.dev:d4d6ded7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:06.698   556  1635 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:06.699   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.316   556  6028 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.802  8197  8202 I ero.myglass.dev: NativeAlloc concurrent mark compact GC freed 2216KB AllocSpace bytes, 4(640KB) LOS objects, 49% free, 8126KB/15MB, paused 138us,8.243ms total 195.146ms
+12-23 09:41:07.805  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-3Lmz.frro' with 3 weak references
+12-23 09:41:07.805  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-GwxW.frro' with 3 weak references
+12-23 09:41:07.806  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-yMaq.frro' with 3 weak references
+12-23 09:41:07.809  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Calendar/Calendar.apk' with 1 weak references
+12-23 09:41:07.810  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 1 weak references
+12-23 09:41:07.815  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Contacts/Contacts.apk' with 1 weak references
+12-23 09:41:07.820  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/DeskClock/DeskClock.apk' with 1 weak references
+12-23 09:41:07.820  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Dialer/Dialer.apk' with 1 weak references
+12-23 09:41:07.821  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Gallery2/Gallery2.apk' with 1 weak references
+12-23 09:41:07.824  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/messaging/messaging.apk' with 1 weak references
+12-23 09:41:07.825  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/priv-app/Settings/Settings.apk' with 1 weak references
+12-23 09:41:07.826  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/DocumentsUI/DocumentsUI.apk' with 1 weak references
+12-23 09:41:07.826  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/QuickSearchBox/QuickSearchBox.apk' with 1 weak references
+12-23 09:41:07.827  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Browser2/Browser2.apk' with 1 weak references
+12-23 09:41:12.169  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1268328
+12-23 09:41:12.228   556  1948 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.785   556  1634 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.845   556   679 I ImeTracker: io.github.sirionero.myglass.dev:5e99b25e: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.845   556   679 I ImeTracker: io.github.sirionero.myglass.dev:5e99b25e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.489   556   679 I ImeTracker: io.github.sirionero.myglass.dev:655b637a: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.489   556   679 I ImeTracker: io.github.sirionero.myglass.dev:655b637a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:10.943  9656  9656 W HWUI    : Unknown dataspace 0
+12-23 09:41:11.742  9656  9781 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.512   556  6028 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.522  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.638   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.639   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.369   556  1887 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.217   556   679 I ImeTracker: io.github.sirionero.myglass.dev:7cbdf5cf: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:07.218   556   679 I ImeTracker: io.github.sirionero.myglass.dev:7cbdf5cf: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:08.945   556   982 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:08.970   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:09.298   556   586 I BLASTSyncEngine: Unfinished container: Task{53d0d01 #9 type=home I=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:09.298   556   586 I BLASTSyncEngine:   Window{2e5a379 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} DRAW_PENDING
+12-23 09:41:09.959   556  1887 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:10.865  8197  8202 I ero.myglass.dev: NativeAlloc concurrent mark compact GC freed 1993KB AllocSpace bytes, 2(320KB) LOS objects, 49% free, 8222KB/16MB, paused 95us,2.474ms total 565.828ms
+12-23 09:41:10.878  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-77mY.frro' with 3 weak references
+12-23 09:41:10.878  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-Qb2C.frro' with 3 weak references
+12-23 09:41:10.878  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-kNDs.frro' with 3 weak references
+12-23 09:41:10.879  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Calendar/Calendar.apk' with 1 weak references
+12-23 09:41:10.906  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 1 weak references
+12-23 09:41:10.907  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Contacts/Contacts.apk' with 1 weak references
+12-23 09:41:10.907  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/DeskClock/DeskClock.apk' with 1 weak references
+12-23 09:41:10.907  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Dialer/Dialer.apk' with 1 weak references
+12-23 09:41:10.930  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Gallery2/Gallery2.apk' with 1 weak references
+12-23 09:41:10.930  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/messaging/messaging.apk' with 1 weak references
+12-23 09:41:10.931  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/priv-app/Settings/Settings.apk' with 1 weak references
+12-23 09:41:10.931  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/DocumentsUI/DocumentsUI.apk' with 1 weak references
+12-23 09:41:10.954  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/QuickSearchBox/QuickSearchBox.apk' with 1 weak references
+12-23 09:41:10.954  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Browser2/Browser2.apk' with 1 weak references
+12-23 09:41:14.711  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1311537
+12-23 09:41:14.751   556  5315 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.548   556   577 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~J0Ikb6LXFx8WRRzrAMhUHg==/io.github.sirionero.myglass.dev--IkYRP0bHj4uBCC5eJhdjw==/base.apk' with 2 weak references
+12-23 09:41:07.778   556  5315 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.734   556   679 I ImeTracker: io.github.sirionero.myglass.dev:95e79894: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.734   556   679 I ImeTracker: io.github.sirionero.myglass.dev:95e79894: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.383   556   679 I ImeTracker: io.github.sirionero.myglass.dev:2341a475: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.383   556   679 I ImeTracker: io.github.sirionero.myglass.dev:2341a475: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:10.722  9889  9889 W HWUI    : Unknown dataspace 0
+12-23 09:41:11.129  9889 10009 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.500  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.515   556  6028 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.590   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.590   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.200   556   580 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.482   556   679 I ImeTracker: io.github.sirionero.myglass.dev:31f0a74: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:07.482   556   679 I ImeTracker: io.github.sirionero.myglass.dev:31f0a74: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:08.256   556  1948 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:08.273   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.921   556   580 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:13.783  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1353315
+12-23 09:41:13.836   556  1948 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.848   556   636 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:09.011   556   679 I ImeTracker: io.github.sirionero.myglass.dev:8c0c89c8: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.011   556   679 I ImeTracker: io.github.sirionero.myglass.dev:8c0c89c8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.524   556   679 I ImeTracker: io.github.sirionero.myglass.dev:8a6b975f: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.524   556   679 I ImeTracker: io.github.sirionero.myglass.dev:8a6b975f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:10.831 10113 10113 W HWUI    : Unknown dataspace 0
+12-23 09:41:11.552 10113 10235 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.489  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.502   556   636 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.653   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.693   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.402   556   580 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.444   556   679 I ImeTracker: io.github.sirionero.myglass.dev:541d378c: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.448   556   679 I ImeTracker: io.github.sirionero.myglass.dev:541d378c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:08.605  8197  8197 W ero.myglass.dev: Long monitor contention with owner binder:8197_2 (8207) at void android.hardware.display.DisplayManagerGlobal.handleDisplayEvent(int, int, boolean)(DisplayManagerGlobal.java:516) waiters=0 in android.view.DisplayInfo android.hardware.display.DisplayManagerGlobal.getDisplayInfo(int) for 280ms
+12-23 09:41:08.770   556   586 I BLASTSyncEngine: Unfinished container: Task{53d0d01 #9 type=home I=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.770   556   586 I BLASTSyncEngine:   Window{2e5a379 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} DRAW_PENDING
+12-23 09:41:10.119   556   990 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:10.123   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:10.128   556   636 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:10.733  8197  8202 I ero.myglass.dev: NativeAlloc concurrent mark compact GC freed 3972KB AllocSpace bytes, 2(320KB) LOS objects, 49% free, 8559KB/16MB, paused 3.009ms,82.254ms total 487.351ms
+12-23 09:41:10.861  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-bxUg.frro' with 3 weak references
+12-23 09:41:10.867  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-KQ9W.frro' with 3 weak references
+12-23 09:41:10.910  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-zEoF.frro' with 3 weak references
+12-23 09:41:10.949  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-rnWa.frro' with 18 weak references
+12-23 09:41:10.977  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-FdfF.frro' with 18 weak references
+12-23 09:41:11.010  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-QNa0.frro' with 18 weak references
+12-23 09:41:11.014  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Calendar/Calendar.apk' with 2 weak references
+12-23 09:41:11.014  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 2 weak references
+12-23 09:41:11.015  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Contacts/Contacts.apk' with 2 weak references
+12-23 09:41:11.015  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/DeskClock/DeskClock.apk' with 2 weak references
+12-23 09:41:11.015  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Dialer/Dialer.apk' with 2 weak references
+12-23 09:41:11.015  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Gallery2/Gallery2.apk' with 2 weak references
+12-23 09:41:11.016  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/messaging/messaging.apk' with 2 weak references
+12-23 09:41:11.016  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/priv-app/Settings/Settings.apk' with 2 weak references
+12-23 09:41:11.030  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/DocumentsUI/DocumentsUI.apk' with 2 weak references
+12-23 09:41:11.030  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/QuickSearchBox/QuickSearchBox.apk' with 2 weak references
+12-23 09:41:11.034  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Browser2/Browser2.apk' with 2 weak references
+12-23 09:41:15.627  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1397250
+12-23 09:41:15.701   556  6028 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.670   556   580 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.954   556   679 I ImeTracker: io.github.sirionero.myglass.dev:989bd712: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.954   556   679 I ImeTracker: io.github.sirionero.myglass.dev:989bd712: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.659   556   679 I ImeTracker: io.github.sirionero.myglass.dev:ce4b5097: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.660   556   679 I ImeTracker: io.github.sirionero.myglass.dev:ce4b5097: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:10.979 10340 10340 W HWUI    : Unknown dataspace 0
+12-23 09:41:11.639 10340 10463 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.502  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.507   556   990 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.642   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.658   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.334   556   836 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.385   556   679 I ImeTracker: io.github.sirionero.myglass.dev:56393a80: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.386   556   679 I ImeTracker: io.github.sirionero.myglass.dev:56393a80: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:06.797   556  1634 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:06.800   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.257   556  1887 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.606  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-neutral-YQuc.frro' with 3 weak references
+12-23 09:41:07.606  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-accent-Xxed.frro' with 3 weak references
+12-23 09:41:07.606  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '/data/resource-cache/com.android.systemui-dynamic-D60u.frro' with 3 weak references
+12-23 09:41:07.609  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Calendar/Calendar.apk' with 1 weak references
+12-23 09:41:07.609  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 1 weak references
+12-23 09:41:07.609  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Contacts/Contacts.apk' with 1 weak references
+12-23 09:41:07.614  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/DeskClock/DeskClock.apk' with 1 weak references
+12-23 09:41:07.619  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Dialer/Dialer.apk' with 1 weak references
+12-23 09:41:07.619  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Gallery2/Gallery2.apk' with 1 weak references
+12-23 09:41:07.619  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/messaging/messaging.apk' with 1 weak references
+12-23 09:41:07.632  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/priv-app/Settings/Settings.apk' with 1 weak references
+12-23 09:41:07.642  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/DocumentsUI/DocumentsUI.apk' with 1 weak references
+12-23 09:41:07.644  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/QuickSearchBox/QuickSearchBox.apk' with 1 weak references
+12-23 09:41:07.644  8197  8204 W ero.myglass.dev: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Browser2/Browser2.apk' with 1 weak references
+12-23 09:41:12.319  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1437953
+12-23 09:41:12.383   556   642 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.725   556  9355 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.770   556   679 I ImeTracker: io.github.sirionero.myglass.dev:4058f858: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.770   556   679 I ImeTracker: io.github.sirionero.myglass.dev:4058f858: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.748   556   679 I ImeTracker: io.github.sirionero.myglass.dev:134a093f: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.749   556   679 I ImeTracker: io.github.sirionero.myglass.dev:134a093f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:10.997 10563 10563 W HWUI    : Unknown dataspace 0
+12-23 09:41:11.439 10563 10682 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.482  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.484   556  6028 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.699   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.719   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:06.197   556  1948 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.212   556   679 I ImeTracker: io.github.sirionero.myglass.dev:f6ee9f06: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.212   556   679 I ImeTracker: io.github.sirionero.myglass.dev:f6ee9f06: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:07.149   556  6177 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:07.154   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.669   556  1950 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:12.602  8197  8197 I ActivityThread: ApplicationInfo updating for io.github.sirionero.myglass.dev, new timestamp: 1478681
+12-23 09:41:12.648   556   836 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.836   556  5315 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.743   556   679 I ImeTracker: io.github.sirionero.myglass.dev:f83a3f19: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:08.743   556   679 I ImeTracker: io.github.sirionero.myglass.dev:f83a3f19: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:09.500   556   679 I ImeTracker: io.github.sirionero.myglass.dev:972d9895: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-23 09:41:09.500   556   679 I ImeTracker: io.github.sirionero.myglass.dev:972d9895: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:10.870 10790 10790 W HWUI    : Unknown dataspace 0
+12-23 09:41:11.217 10790 10907 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.464  1378  1378 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity }
+12-23 09:41:05.471   556  5315 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.547   556   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:05.553   929   971 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.143   556  6028 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.775   556   679 I ImeTracker: io.github.sirionero.myglass.dev:c4415737: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.776   556   679 I ImeTracker: io.github.sirionero.myglass.dev:c4415737: onCancelled at PHASE_SERVER_SHOULD_HIDE
