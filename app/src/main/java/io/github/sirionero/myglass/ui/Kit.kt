@@ -33,9 +33,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,13 +45,16 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -62,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Pane
@@ -97,20 +103,37 @@ fun Modifier.press(label: String? = null, role: Role = Role.Button, enabled: Boo
         .clickable(source, indication = null, enabled = enabled, onClickLabel = label, role = role, onClick = onClick)
 }
 
+/** How high whatever is pushed is: a capsule, a choice, a round button. */
+val ButtonHeight = 40.dp
+
+/** How high a row of a card is, at the least: one with a button in it is as high as one with a switch, or with nothing. */
+val RowHeight = 44.dp
+
+/** What the ink covers of a pane where something on it can be pushed, or written in: flat, and no more than a hint. */
+private const val QUIET = 0.09f
+
+/** Whether what is here lies on a pane, as in a [Card], and not on the wallpaper: there a button is no pane of its own. */
+val LocalOnPane = staticCompositionLocalOf { false }
+
+/** What a button that isn't the thing to do here lies on: a sheet of glass on the wallpaper, a hint of ink on a pane. */
 @Composable
-fun RoundButton(glyph: Glyph, label: String, modifier: Modifier = Modifier, size: Dp = 44.dp, colour: Color? = null, onClick: () -> Unit) {
+private fun Modifier.quiet(radius: Dp = ButtonHeight / 2): Modifier =
+    if (LocalOnPane.current) clip(CircleShape).background(LocalTheme.current.ink.copy(alpha = QUIET)) else glass(Pane.Pill.copy(radius = radius))
+
+@Composable
+fun RoundButton(glyph: Glyph, label: String, modifier: Modifier = Modifier, size: Dp = ButtonHeight, colour: Color? = null, onClick: () -> Unit) {
     val theme = LocalTheme.current
     Box(
         modifier
             .press(onClick = onClick)
             .semantics { contentDescription = label }
             .size(size)
-            .glass(Pane.Pill.copy(radius = size / 2)),
+            .quiet(size / 2),
         Alignment.Center,
     ) { GlyphIcon(glyph, colour ?: theme.ink) }
 }
 
-/** A capsule: of glass, or filled with the accent for the one thing to do here. */
+/** A capsule, flat: filled with the accent for the one thing to do here, and quiet for the rest. */
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, main: Boolean = false, onClick: () -> Unit) {
     val theme = LocalTheme.current
@@ -118,8 +141,8 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
     Row(
         modifier
             .press(onClick = onClick)
-            .height(44.dp)
-            .glass(Pane.Pill.copy(radius = 22.dp, tint = theme.accent.takeIf { main }, cover = 0.94f.takeIf { main }))
+            .height(ButtonHeight)
+            .then(if (main) Modifier.clip(CircleShape).background(theme.accent) else Modifier.quiet())
             .padding(horizontal = 18.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -140,9 +163,9 @@ fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Gl
     Row(
         modifier
             .press(onClick = onClick)
-            .defaultMinSize(minHeight = 38.dp)
+            .defaultMinSize(minHeight = ButtonHeight)
             .clip(CircleShape)
-            .background(if (chosen) theme.accent else theme.ink.copy(alpha = 0.09f))
+            .background(if (chosen) theme.accent else theme.ink.copy(alpha = QUIET))
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -165,11 +188,13 @@ fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Flow
 
 @Composable
 fun Card(modifier: Modifier = Modifier, pane: Pane = readable(Pane.Card.copy(radius = 28.dp)), content: @Composable ColumnScope.() -> Unit) =
-    Column(
-        modifier.fillMaxWidth().glass(pane).padding(horizontal = 18.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        content = content,
-    )
+    CompositionLocalProvider(LocalOnPane provides true) {
+        Column(
+            modifier.fillMaxWidth().glass(pane).padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
+    }
 
 /** A pane to read long texts on: strong colours behind it stay a hint. */
 @Composable
@@ -177,7 +202,7 @@ fun readable(pane: Pane): Pane = pane.copy(cover = maxOf(LocalTheme.current.look
 
 @Composable
 fun Line(title: String, detail: String? = null, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) = Row(
-    modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp),
+    modifier.fillMaxWidth().defaultMinSize(minHeight = RowHeight),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
@@ -188,14 +213,37 @@ fun Line(title: String, detail: String? = null, modifier: Modifier = Modifier, t
     trailing()
 }
 
-/** Around a white knob, which on the white panels of a light theme is only its shadow. */
-private fun DrawScope.outline(theme: Theme, radius: Float, at: Offset) = drawCircle(theme.ink.copy(alpha = 0.26f), radius, at, style = Stroke(1.dp.toPx()))
+/**
+ * A white knob, and the soft shadow it lies in: on the white panes of a light theme that is all there is to see of it,
+ * so it is a little wider than the knob all around and darkest right at its edge. Made once, and drawn where the knob is.
+ */
+private class Knob(private val radius: Float, density: Density) {
+    private val soft = radius + with(density) { 5.dp.toPx() }
+    private val under = Offset(0f, with(density) { 1.5.dp.toPx() })
+    private val shadow = Color.Black.copy(alpha = 0.26f).let { dark ->
+        Brush.radialGradient(0f to dark, (radius - with(density) { 1.dp.toPx() }) / soft to dark, 1f to Color.Transparent, center = under, radius = soft)
+    }
+
+    fun draw(scope: DrawScope, at: Offset) = scope.translate(at.x, at.y) {
+        drawCircle(shadow, soft, under)
+        drawCircle(Color.White, radius, Offset.Zero)
+    }
+}
+
+@Composable
+private fun rememberKnob(radius: Dp): Knob {
+    val density = LocalDensity.current
+    return remember(density, radius) { Knob(with(density) { radius.toPx() }, density) }
+}
+
+private val SwitchHeight = 31.dp
 
 @Composable
 fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) -> Unit) {
     val theme = LocalTheme.current
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
     val haptics = LocalHapticFeedback.current
+    val knob = rememberKnob(SwitchHeight / 2 - 2.dp)
     Line(
         title,
         detail,
@@ -205,24 +253,24 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
         },
     ) {
         Box(
-            Modifier.size(52.dp, 31.dp).drawBehind {
+            Modifier.size(52.dp, SwitchHeight).drawBehind {
                 val round = CornerRadius(size.height / 2)
                 drawRoundRect(theme.ink.copy(alpha = 0.16f), cornerRadius = round)
                 drawRoundRect(theme.accent.copy(alpha = theme.accent.alpha * at), cornerRadius = round)
-                val r = size.height / 2 - 2.5.dp.toPx()
-                val x = size.height / 2 + (size.width - size.height) * at
-                drawCircle(Color.Black.copy(alpha = 0.14f), r + 0.6.dp.toPx(), Offset(x, size.height / 2 + 1.dp.toPx()))
-                drawCircle(Color.White, r, Offset(x, size.height / 2))
-                outline(theme, r, Offset(x, size.height / 2))
+                knob.draw(this, Offset(size.height / 2 + (size.width - size.height) * at, size.height / 2))
             },
         )
     }
 }
 
+/** Half of the room the knob of a slider has for a finger; the knob itself is a little smaller. */
+private val SliderKnob = 14.dp
+
 @Composable
 fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle: Boolean = false, change: (Float) -> Unit) {
     val theme = LocalTheme.current
     val send by rememberUpdatedState(change)
+    val head = rememberKnob(SliderKnob * 0.84f)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Say(title, Type.Small, theme.soft)
         Box(
@@ -235,7 +283,7 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
                     setProgress { send(it.coerceIn(from, to)); true }
                 }
                 .pointerInput(from, to, middle) {
-                    val knob = 14.dp.toPx()
+                    val knob = SliderKnob.toPx()
                     fun at(x: Float): Float {
                         var part = ((x - knob) / (size.width - 2 * knob)).coerceIn(0f, 1f)
                         if (middle && kotlin.math.abs(part - 0.5f) < 0.025f) part = 0.5f
@@ -257,17 +305,15 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
                     }
                 }
                 .drawBehind {
-                    val knob = 14.dp.toPx()
+                    val knob = SliderKnob.toPx()
                     val y = size.height / 2
                     val x = knob + (size.width - 2 * knob) * ((value - from) / (to - from)).coerceIn(0f, 1f)
-                    val thick = 6.dp.toPx()
+                    val thick = 4.dp.toPx()
                     val round = CornerRadius(thick / 2)
                     drawRoundRect(theme.ink.copy(alpha = 0.16f), Offset(knob / 2, y - thick / 2), Size(size.width - knob, thick), round)
                     val start = if (middle) size.width / 2 else knob / 2
                     drawRoundRect(theme.accent, Offset(minOf(start, x), y - thick / 2), Size(kotlin.math.abs(x - start), thick), round)
-                    drawCircle(Color.Black.copy(alpha = 0.18f), knob * 0.88f, Offset(x, y + 1.5.dp.toPx()))
-                    drawCircle(Color.White, knob * 0.84f, Offset(x, y))
-                    outline(theme, knob * 0.84f, Offset(x, y))
+                    head.draw(this, Offset(x, y))
                 },
         )
     }
@@ -284,9 +330,9 @@ fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) =
                 Modifier
                     .press(enabled = can) { change(value + step) }
                     .semantics { contentDescription = "$title ${if (step < 0) "−" else "+"}" }
-                    .size(40.dp)
+                    .size(ButtonHeight)
                     .clip(CircleShape)
-                    .background(theme.ink.copy(alpha = 0.09f)),
+                    .background(theme.ink.copy(alpha = QUIET)),
                 Alignment.Center,
             ) { GlyphIcon(if (step < 0) Glyph.Minus else Glyph.Plus, theme.ink.copy(alpha = if (can) 1f else 0.3f), size = 18.dp) }
         }
@@ -309,7 +355,7 @@ fun Field(
     val ground = if (onGlass) {
         Modifier.glass(Pane.Pill.copy(radius = 23.dp))
     } else {
-        Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = 0.09f))
+        Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
     }
     BasicTextField(
         value,

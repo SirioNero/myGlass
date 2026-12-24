@@ -47,7 +47,7 @@ fun Page(title: String, close: () -> Unit, content: @Composable ColumnScope.() -
 /** The title of a screen, and the way out of it. */
 @Composable
 fun PageTop(title: String, close: () -> Unit) = Row(
-    Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp, bottom = 4.dp),
+    Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
 ) {

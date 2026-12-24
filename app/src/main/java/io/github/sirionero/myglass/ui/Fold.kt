@@ -51,7 +51,8 @@ fun Section(title: String) = Say(
     title,
     Type.Head,
     LocalTheme.current.onWallpaper,
-    Modifier.padding(start = 10.dp, top = 12.dp).semantics { heading() },
+    // Over the text of the card under it, which is that far in.
+    Modifier.padding(start = 18.dp, top = 12.dp).semantics { heading() },
 )
 
 /** How long a card takes to open and to close, in milliseconds. */
@@ -101,7 +102,7 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
                     .semantics {
                         if (open) collapse { turn(); true } else expand { turn(); true }
                     }
-                    .defaultMinSize(minHeight = 40.dp),
+                    .defaultMinSize(minHeight = RowHeight),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
