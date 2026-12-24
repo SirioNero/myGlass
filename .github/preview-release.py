@@ -321,9 +321,15 @@ def made():
     return adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
 
 
+def told_to_all():
+    """What Android told every app that has changed, each time that it did, as a number of its log: -2147483648 is what
+    apps draw with, the colours and the bars; 1073741824 is how large the letters are."""
+    return re.findall(r"configuration_changed: (-?\d+)", adb("shell", "logcat -d -b events -s configuration_changed"))
+
+
 def repainted():
-    """How many times Android told every app that what it draws with is another: its colours, its bars, its letters."""
-    return adb("shell", "logcat -d -b events -s configuration_changed").count("configuration_changed")
+    """How many times Android did."""
+    return len(told_to_all())
 
 
 def launch():
@@ -2180,9 +2186,10 @@ def measures():
     a second they say nothing of how fluid it is. But what a movement makes myGlass do is the same as on a phone, and
     that is looked at here: the list of the apps goes up and away, and the Home under it is not worked out again."""
     home()
-    y = centre(find("Cerca"))[1]
+    y, still, before, moved = centre(find("Cerca"))[1], colours(), len(told_to_all()), 0
 
     def record():
+        nonlocal moved
         look()
         bring("Misure")
         go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
@@ -2191,6 +2198,9 @@ def measures():
         time.sleep(2)
         touch("swipe", 150, y, 150, y - 1000, 1500)
         time.sleep(1.5)
+        # There is no time to ask uiautomator what is on the screen: that it is no longer the Home is seen by its colours.
+        moved = apart(colours(), still)
+        (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
         touch("keyevent", "KEYCODE_HOME")
 
     def number(name):
@@ -2204,8 +2214,11 @@ def measures():
     go(record, "Dieci secondi di Home", fault=Wrong, within=30)
     frames, homes, tiles, panes, shaders = map(number, ("Fotogrammi disegnati", "Home rifatta", "Icone e widget rifatti", "Vetri disegnati", "Shader creati"))
     said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
-    if frames < 4 or not panes:
-        raise Unseen(f"the list hardly moved while it was measured. {said}")
+    if told_to_all()[before:]:
+        said += f"; Android told every app that something had changed: {' '.join(told_to_all()[before:])}"
+    # The same Home twice is less than one apart, and the open list is 50 from it.
+    if frames < 4 or not panes or moved < 20:
+        raise Unseen(f"the list was not seen to open while it was measured: the screen was {moved:.0f} apart from the Home. {said}")
     # Once may be for something else that changed meanwhile. A Home that follows the list is worked out at every frame.
     if homes > 1 or tiles > 1 or shaders:
         raise Wrong(f"while the list of the apps moved, myGlass did what it should not. {said}")
