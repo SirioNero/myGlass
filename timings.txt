@@ -1,0 +1,165 @@
+start
+     84 s  before this script: the emulator made and started
+     55 s  install
+     35 s  first-run
+     99 s  first-run-home
+    199 s  search-themes
+     45 s  added-widget
+     36 s  added-icon
+      3 s  the logs, at the end
+    472 s  all of start: 728 s before the 1200 s after which no other check starts
+
+home
+    104 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     42 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     34 s  own-entry
+     28 s  own-entry-home
+     22 s  theme-light
+     19 s  theme-dark
+     20 s  theme-monokai
+     28 s  widget-ready
+     28 s  widget-made
+     24 s  restart
+     28 s  update
+     33 s  widget-edge
+     50 s  theme-import
+     51 s  theme-delete
+     42 s  licenses
+     55 s  measures
+      2 s  the logs, at the end
+    530 s  all of home: 670 s before the 1200 s after which no other check starts
+
+guests
+     65 s  before this script: the emulator made and started
+     51 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     62 s  host-add
+     45 s  host-glass
+     35 s  host-restart
+     39 s  host-resize
+     10 s  host-hold
+     30 s  host-gone
+     39 s  host-touch
+     99 s  host-scroll
+     48 s  apps-open
+      2 s  the logs, at the end
+    479 s  all of guests: 721 s before the 1200 s after which no other check starts
+
+look
+     64 s  before this script: the emulator made and started
+     48 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     28 s  before its checks, a widget of another app is put on the Home
+     49 s  look-shape
+     92 s  look-wallpaper
+     56 s  look-search
+     35 s  look-grid
+    173 s  look-copy
+     68 s  look-moved
+      2 s  the logs, at the end
+    567 s  all of look: 633 s before the 1200 s after which no other check starts
+
+shape
+     77 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     44 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     34 s  before its checks, a widget of another app is put on the Home
+    210 s  shape-grid
+    139 s  shape-dock
+    119 s  shape-lock
+      3 s  the logs, at the end
+    573 s  all of shape: 627 s before the 1200 s after which no other check starts
+
+shape-pages
+     77 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     26 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     32 s  before its checks, a widget of another app is put on the Home
+    118 s  shape-pages
+     79 s  shape-restart
+      4 s  the logs, at the end
+    283 s  all of shape-pages: 917 s before the 1200 s after which no other check starts
+
+shape-seen
+     74 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    206 s  shape-seen
+    159 s  shape-looks
+      2 s  the logs, at the end
+    407 s  all of shape-seen: 793 s before the 1200 s after which no other check starts
+
+shape-panes
+     71 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     70 s  shape-editor
+    271 s  shape-panes
+      2 s  the logs, at the end
+    382 s  all of shape-panes: 818 s before the 1200 s after which no other check starts
+
+search
+     67 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     17 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  search-typo
+     30 s  search-page
+     27 s  search-sum
+     29 s  search-web
+     30 s  search-downloads
+     29 s  search-top
+     75 s  search-people
+    107 s  search-files
+     29 s  search-options
+     38 s  search-taken-back
+     22 s  search-most
+      2 s  the logs, at the end
+    486 s  all of search: 714 s before the 1200 s after which no other check starts
+
+phone
+     74 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     38 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  before its checks, a widget of another app is put on the Home
+    405 s  system-colours
+     29 s  system-colours-restart
+     11 s  host-relaunch
+      3 s  the logs, at the end
+    539 s  all of phone: 661 s before the 1200 s after which no other check starts
+
+folders
+     91 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     30 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     33 s  folder-born
+     41 s  folder-open
+     21 s  folder-fill
+     40 s  folder-name
+     34 s  folder-dock
+     42 s  folder-out
+     42 s  folder-menu
+     73 s  folder-large
+      3 s  the logs, at the end
+    383 s  all of folders: 817 s before the 1200 s after which no other check starts
+
+folders-seen
+     78 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     20 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    102 s  folder-moves
+    284 s  folder-themes
+      2 s  the logs, at the end
+    433 s  all of folders-seen: 767 s before the 1200 s after which no other check starts
+
+published
+     73 s  before this script: the emulator made and started
+    146 s  before its checks, the version that is published is installed, used, and made the Home and the wallpaper of the phone
+     51 s  published-home
+      9 s  published-settings
+     31 s  published-wallpaper
+     17 s  published-new
+      4 s  the logs, at the end
+    258 s  all of published: 942 s before the 1200 s after which no other check starts
+
+    871 s  the whole run, from the start of the build to the publishing of this

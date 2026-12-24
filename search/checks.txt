@@ -1,0 +1,11 @@
+ok        search-typo: an app is found with a wrong letter, and opens with Go on the keyboard
+ok        search-page: a page of Android's settings is found by what it is about, and opens
+ok        search-sum: a sum has its result, and a touch copies it
+ok        search-web: what nothing on the phone is called is looked for on the web, in the browser
+ok        search-downloads: an app of F-Droid that is not here is found, and opens on its page
+ok        search-top: what comes in later over the others is in sight under the field, with the keyboard there
+ok        search-people: somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone
+ok        search-files: a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder. The text opened in com.android.htmlviewer, and the photo that Android has only among the files in com.android.gallery3d
+ok        search-options: the page beside the field turns a source off and on, and the results follow
+ok        search-taken-back: Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too
+ok        search-most: the apps opened more are over the list for whom pulls it down, and not for whom pulls it up

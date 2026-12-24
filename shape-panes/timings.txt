@@ -1,0 +1,8 @@
+shape-panes
+     71 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     70 s  shape-editor
+    271 s  shape-panes
+      2 s  the logs, at the end
+    382 s  all of shape-panes: 818 s before the 1200 s after which no other check starts

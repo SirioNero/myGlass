@@ -1,0 +1,4 @@
+With v0.3.0 (versionCode=300, versionName=0.3.0) the palette was built from ffc3a6ff, and system_accent1_500 was #ff806da8
+Since the update Android got from the wallpaper: nothing
+System UI: mSystemColors={0=[WallpaperColors: ffc3a6ff ffa6e22b fff92674 h: 2]}; mMainWallpaperColor=ffc3a6ff; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+system_accent1_500: #ff806da8
