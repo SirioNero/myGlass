@@ -3060,6 +3060,28 @@ def memory_theme():
             f" was chosen with the Home as it is")
 
 
+def memory_second():
+    """With two Homes. Android keeps one MainActivity for the Home button and another for the icon of myGlass in another
+    launcher, or for the button that opens it once it is installed: each has all that a Home has. Only numbers."""
+    home()
+    one = keeps("one-home")["wallpaper"]
+    _, alone, _ = weigh("one-home")
+    launch()
+    if not until(lambda: len(homes()) == 2, 20):
+        raise Unseen(f"the icon of myGlass opened no second MainActivity. {say_homes()}")
+    if not wait("Cerca"):
+        raise Unseen(f"the second Home is not on the screen, but: {words()}")
+    two = keeps("two-homes")["wallpaper"]
+    _, both, _ = weigh("two-homes")
+    home()
+    _, behind, _ = weigh("second-behind")
+    # One again, for what comes after.
+    restart()
+    home()
+    return (f"with one Home {one[0]} pictures of wallpapers, {one[1]:.1f} MB, and {alone:.1f} MB on the graphics card; with a second one, opened"
+            f" from the icon as another launcher does, {two[0]} of {two[1]:.1f} MB and {both:.1f}; and {behind:.1f} with the second behind the first")
+
+
 # A widget of the user's own with a photo over most of it, as its editor saves one: the name of a file among the photos
 # of myGlass. On the second page, where the widget of memory_use leaves it room.
 SNAP = "a-snap.png"
@@ -4309,6 +4331,7 @@ STEPS = [
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
     ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
     ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
+    ("memory-second", "and with a second Home, opened from the icon as another launcher does", memory_second),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
