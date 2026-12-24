@@ -463,9 +463,10 @@ Difetti noti:
       contatto e un'azione sulla Home, rimesso su una Home che non li ha, dove Android non ne tiene nessuno, come su un
       altro telefono, e per questo senza `pins.json`: la domanda dice che una non arriva, contata a parte dalle app;
       l'azione torna al suo posto e Android la fissa di nuovo, il contatto non lascia buchi, e la risposta dice quante
-      non sono arrivate e da dove si rimettono, non che è tutto come nella copia), `pin-spared` (il riquadro di
-      quell'azione scritto in `settings.json` in modo che non si legga: myGlass parte senza, Android la conta ancora,
-      `pins.json` la tiene da parte col suo disegno, e la copia di prima la rimette al suo posto).
+      non sono arrivate e da dove si rimettono, non che è tutto come nella copia), `pin-spared` (il contatto chiesto di
+      nuovo, e i riquadri delle due scritti in `settings.json` in modo che non si leggano: myGlass parte senza, Android
+      le conta ancora tutte e due, `pins.json` le tiene da parte coi loro disegni, e la copia di prima, a cui stavolta non
+      manca niente, le rimette al loro posto: anche il contatto, che nessuno potrebbe rifare, e che si apre).
     - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
       una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde; poi la Home con le icone a colori

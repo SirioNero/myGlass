@@ -3936,35 +3936,49 @@ def pin_copy():
 def pin_spared():
     """Settings that can't be read when myGlass starts, or not all of them, take the Home away or a part of it: its
     shortcuts are on it no more, and no hand took them away. Told what the Home holds then, Android would forget for
-    good a site or a contact, which it has only for as long as it is pinned, and no copy could bring it back. With the
-    tile of the action that the check before left written so that it can't be read, myGlass starts without it: Android
-    still counts it, myGlass keeps it aside with its name and its picture, and the Home does not show it. The copy of the
-    check before, which names it, has it in its place again, kept as the others are."""
+    good somebody of the address book, whom it has only for as long as he is pinned, and no copy could bring him back.
+    With the two that the copy of the check before names on the Home again, and their tiles written so that they can't
+    be read, myGlass starts without them: Android still counts both, myGlass keeps them aside with their names and their
+    pictures, and the Home shows neither. Put back, that copy finds nothing that it can't bring: both are in their
+    places, kept as the others are, and the one of the address book opens."""
     home()
-    actions = pins(of=PHONE_SETTINGS[1])
     copies = adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
-    if len(actions) != 1 or len(copies) != 1 or actions[0] not in pin_kept()[0]:
-        raise Unseen(f"the check before did not leave one action of {PHONE_SETTINGS[0]} on the Home and one copy that names it: {pins()}, {copies}, kept {list(pin_kept()[0])}")
-    key, name = actions[0], copies[0].rpartition("/")[2]
-    named, pictures = of_app(pin_kept()[0][key].get("label"), PHONE_SETTINGS[0]), pin_kept()[1]
+    if len(copies) != 1:
+        raise Unseen(f"the check before did not leave one copy to put back: {copies}")
+    name = copies[0].rpartition("/")[2]
+    try:
+        with zipfile.ZipFile(io.BytesIO(subprocess.run(["adb", "exec-out", "cat", copies[0]], capture_output=True, timeout=60).stdout)) as inside:
+            copied = json.loads(inside.read("settings.json"))
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile, subprocess.TimeoutExpired) as wrong:
+        raise Unseen(f"the copy of the check before can't be read from here: {wrong}")
+    add_asked()
+    home()
     before = settings()
+    both = pins(before)
+    # The address book gives the same person the same id: the one that is asked for again is the one of the copy.
+    if len(both) != 2 or sorted(both) != sorted(pins(copied)):
+        raise Unseen(f"the Home does not have the two that the copy names, but {both}, and the copy {pins(copied)}")
+    action = next(key for key in both if key.startswith(f"{PHONE_SETTINGS[1]}/"))
+    named = of_app(pin_kept()[0].get(action, {}).get("label"), PHONE_SETTINGS[0])
     broken = json.loads(json.dumps(before))
-    mine = [tile for tile in broken["home"]["tiles"] if tile.get("app") == key]
-    if len(mine) != 1 or not find(named):
-        raise Unseen(f"it is not in one tile of its own, or it is not seen on the Home as {named}: {pins(before)}. On the screen: {words()}")
-    # A column that is no number: the tile can't be read, and the rest of the file can.
-    mine[0]["col"] = "nowhere"
+    mine = [tile for tile in broken["home"]["tiles"] if tile.get("app") in both]
+    if len(mine) != 2 or not (find(HIM) and find(named)):
+        raise Unseen(f"they are not in two tiles of their own, or they are not seen on the Home as {HIM} and {named}. On the screen: {words()}")
+    # A column that is no number: such a tile can't be read, and the rest of the file can.
+    for tile in mine:
+        tile["col"] = "nowhere"
+    pictures, android = sorted(pin_kept()[1]), {(key.partition("/")[0], pin_id(key)) for key in both}
     start_with(broken)
     home()
-    spared = lambda: pin_kept()[0].get(key, {}).get("spared") is True
+    spared = lambda: all(pin_kept()[0].get(key, {}).get("spared") is True for key in both)
     if not until(spared, 40):
-        raise Wrong(f"its tile could not be read, and it is not kept aside. Android counts {counted()}, myGlass keeps {pin_kept()}")
-    # Once it is kept aside Android has been told all there was to tell: it is asked a little later too.
+        raise Wrong(f"their tiles could not be read, and they are not kept aside. Android counts {counted()}, myGlass keeps {pin_kept()}")
+    # Once they are kept aside Android has been told all there was to tell: it is asked a little later too.
     time.sleep(5)
-    if counted(PHONE_SETTINGS[1]) != {pin_id(key)} or not spared() or pin_kept()[1] != pictures:
-        raise Wrong(f"its tile could not be read, and Android was told to forget it, or its picture is gone: Android counts {counted()}, myGlass keeps {pin_kept()}")
-    if find(named) or not find("Cerca"):
-        raise Wrong(f"its tile could not be read, and the Home still shows it, or is not there. On the screen: {words()}")
+    if set(counted()) != android or not spared() or sorted(pin_kept()[1]) != pictures:
+        raise Wrong(f"their tiles could not be read, and Android was told to forget one, or a picture is gone: Android counts {counted()}, myGlass keeps {pin_kept()}")
+    if find(HIM) or find(PERSON) or find(named) or not find("Cerca"):
+        raise Wrong(f"their tiles could not be read, and the Home still shows one, or is not there. On the screen: {words()}")
     picture("pin-spared-without")
     look()
     unfold(COPY, "Importa")
@@ -3972,14 +3986,19 @@ def pin_spared():
     go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
     if not wait("Annulla", "Sostituisci", within=20):
         raise Wrong(f"the copy was chosen, and the card does not ask before it puts it back. On the screen: {words()}")
-    saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved.get("home") == before.get("home"), "the Home of the copy, with the action that was spared")
-    if not until(lambda: counted(PHONE_SETTINGS[1]) == {pin_id(key)} and set(pin_kept()[0]) == {key} and not pin_kept()[0][key].get("spared"), 40):
-        raise Wrong(f"the copy put it back on the Home, and it is not pinned and kept as the others are: Android counts {counted()}, myGlass keeps {pin_kept()}")
+    if any(one.startswith("Siti, contatti e altre scorciatoie") for names, box in screen() if len(box) == 4 and box[3] < BAR for one in names):
+        raise Wrong(f"Android still has both of those that the copy names, and the question says that some can't be brought. On the screen: {words()}")
+    picture("pin-spared-asks")
+    saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved.get("home") == copied.get("home"), "the Home of the copy, with the two that were spared")
+    kept_again = lambda: set(pin_kept()[0]) == set(both) and not any(record.get("spared") for record in pin_kept()[0].values())
+    if not until(lambda: set(counted()) == android and kept_again(), 40):
+        raise Wrong(f"the copy put them back on the Home, and they are not pinned and kept as the others are: Android counts {counted()}, myGlass keeps {pin_kept()}")
     home()
-    if not wait("Cerca", named, within=20):
-        raise Wrong(f"the copy put it back, and the Home does not show {named}. On the screen: {words()}")
+    if not wait("Cerca", HIM, named, within=20):
+        raise Wrong(f"the copy put them back, and the Home does not show {HIM} and {named}. On the screen: {words()}")
     picture("pin-spared-back")
-    return f"{named}, with {name}"
+    to_card("Back with the copy", on(HIM))
+    return f"{HIM} and {named}, with {name}"
 
 
 def pin_themes():
@@ -4553,7 +4572,7 @@ STEPS = [
     ("pin-removed", "Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted", pin_removed),
     ("pin-app-gone", "taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself", pin_app_gone),
     ("pin-copy", "everything in a file, put back where Android has none of them: an action of an app is back and pinned, one that only its app can make leaves no hole, and the page says how many did not come", pin_copy),
-    ("pin-spared", "one whose tile can't be read when myGlass starts is not forgotten: Android still counts it, myGlass keeps it aside, and a copy puts it back", pin_spared),
+    ("pin-spared", "those whose tiles can't be read when myGlass starts are not forgotten: Android still counts them, myGlass keeps them aside, and a copy puts back also the one that only its app can make", pin_spared),
     group("pins-seen", OPENED),
     ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, and of the panel with large letters", pin_themes),
     group("folders", OPENED),
