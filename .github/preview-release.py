@@ -3236,10 +3236,10 @@ def search_top():
     tries = 3
     for late in range(tries):
         if top_typed():
-            return f"Typed {late + 1} times: before the last one the apps to download answered late, and were under the row of the web (search-top-late.png)" if late else None
-        print(f"search-top, time {late + 1}: the apps to download answered late, and are under the row of the web", flush=True)
+            return f"Typed {late + 1} times: before the last one the apps to download were under the row of the web, where they go when they answer late (search-top-late.png)" if late else None
+        print(f"search-top, time {late + 1}: the apps to download are under the row of the web, where they go when they answer late", flush=True)
         picture("search-top-late")
-    raise Unseen(f"{tries} times in {tries} the apps to download answered late, and were under the row of the web: nothing came in over the others (search-top-late.png)")
+    raise Unseen(f"{tries} times in {tries} the apps to download were under the row of the web, where they go when they answer late: nothing came in over the others (search-top-late.png)")
 
 
 def a_person():
