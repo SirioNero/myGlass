@@ -112,10 +112,13 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, measures
     // The page stays as it was left, with its cards read and Android waiting for the colours: only it isn't drawn while
     // it is covered, nor read aloud.
     val covered = laying.isIdle && laying.currentState
+    // Nor does it follow what is done to the wallpaper over it: with one photo for all, every card would read it again
+    // each time a finger is lifted. It sees how the wallpaper lies when it is there again.
+    val page = remember(settings.takeUnless { laying.targetState }) { settings }
     // The page of the search is on the wallpaper as this one is: one goes as the other comes.
     val here by animateFloatAsState(if (searching) 0f else 1f, tween(if (searching) 160 else 220), label = "here")
     Box(Modifier.graphicsLayer { alpha = if (covered) 0f else here }.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(settings, dark, licenses, measures, { laying.targetState = true }, { searching = true }, close)
+        LookPage(page, dark, licenses, measures, { laying.targetState = true }, { searching = true }, close)
     }
     AnimatedVisibility(laying, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
         WallpaperEditor(settings, laying.targetState) { laying.targetState = false }

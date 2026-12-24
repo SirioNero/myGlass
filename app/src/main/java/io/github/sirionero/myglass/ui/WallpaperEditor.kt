@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -72,6 +75,8 @@ import io.github.sirionero.myglass.glass.shade
 import io.github.sirionero.myglass.glass.spread
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.GlassWallpaper
+import io.github.sirionero.myglass.system.Phone
+import io.github.sirionero.myglass.system.Place
 import io.github.sirionero.myglass.theme.luminance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -211,7 +216,7 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names
         CompositionLocalProvider(LocalTheme provides theme) {
-            Column(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -219,31 +224,36 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                     Say(stringResource(R.string.wallpaper), Type.Title, theme.onWallpaper, Modifier.weight(1f), lines = 1)
                     PillButton(stringResource(R.string.done), main = true, onClick = ::leave)
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    for (one in apps) AppWithName(one, 58.dp, names, Modifier.weight(1f))
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                        for (one in apps) AppWithName(one, 58.dp, names, Modifier.weight(1f))
+                    }
+                    val there by animateFloatAsState(if (moving) 0f else 1f, tween(180), label = "there")
+                    Card(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .graphicsLayer { alpha = there }
+                            // What it leaves empty is not the picture under it.
+                            .pointerInput(Unit) { detectTapGestures { } },
+                    ) {
+                        // With letters as large as Android makes them it can be taller than what there is under the title.
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
+                            Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
+                                val picture = sheet?.size
+                                lay = if (picture == null) lay.copy(zoom = zoom) else lay.moved(picture, screen, screen.center, Offset.Zero, zoom / lay.zoom)
+                            }
+                            Slider(stringResource(R.string.blur), lay.blur) { lay = lay.copy(blur = if (it < SHARP_ENOUGH) 0f else it) }
+                            Slider(stringResource(R.string.darken), lay.dark) { lay = lay.copy(dark = if (it < SHARP_ENOUGH) 0f else it) }
+                            // Of the lock screen only while myGlass's wallpaper is there: asked again when it starts or goes.
+                            val given by GlassWallpaper.colours.collectAsState()
+                            val locked = remember(given) { Phone.wallpaperPlace(app).let { it == Place.Both || it == Place.Lock } }
+                            Say(stringResource(if (locked) R.string.darken_detail_lock else R.string.darken_detail), Type.Small, theme.soft)
+                            Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
+                        }
+                    }
                 }
-            }
-            val there by animateFloatAsState(if (moving) 0f else 1f, tween(180), label = "there")
-            Card(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .graphicsLayer { alpha = there }
-                    // What it leaves empty is not the picture under it.
-                    .pointerInput(Unit) { detectTapGestures { } },
-            ) {
-                Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
-                Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
-                    val picture = sheet?.size
-                    lay = if (picture == null) lay.copy(zoom = zoom) else lay.moved(picture, screen, screen.center, Offset.Zero, zoom / lay.zoom)
-                }
-                Slider(stringResource(R.string.blur), lay.blur) { lay = lay.copy(blur = if (it < SHARP_ENOUGH) 0f else it) }
-                Slider(stringResource(R.string.darken), lay.dark) { lay = lay.copy(dark = if (it < SHARP_ENOUGH) 0f else it) }
-                // On the lock screen only while myGlass is the wallpaper of the phone.
-                val everywhere = GlassWallpaper.colours.collectAsState().value != null
-                Say(stringResource(if (everywhere) R.string.darken_detail_lock else R.string.darken_detail), Type.Small, theme.soft)
-                Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
             }
         }
     }
