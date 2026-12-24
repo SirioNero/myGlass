@@ -74,12 +74,34 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
      - `feature/pins` a 1fa0ca7: Build 51626271200; corsa intera 51626275291, 73 ok; i tre gruppi dei pin con Android
        17 (gemello), 11 ok. Nel manifest solo `PinActivity`, non esportata. Delle 17 voci della rilettura 14 corrette,
        due in parte (S5, O5), D6 e O4 lasciate. Un sito aggiunto da un browser vero non è provato: lo prova l'utente.
-     - In corso: un revisore per ramo rilegge SOLO le correzioni (nessuno le aveva rilette), e uno sviluppatore unisce
-       home-shape dentro pins (un conflitto solo, `home/TileMenu.kt`) e rifà Build e tutte le Preview sulla coppia.
+     - **20:20 UTC: `feature/home-shape` è in `main`** (9aa0acc), e anche `fix/search-top` (lo script di `search-top`
+       non cade più quando "Da scaricare" risponde tardi: riprova, tre volte al massimo; i filtri del log tengono le
+       righe `HWUI`). Le correzioni dei tre rami sono state rilette da un revisore ciascuna: nessuna blocca.
+       **Da correggere prima della 0.4.0**, su un ramo da `main` dopo che c'è anche pins: home-shape F1 (un dock
+       tornato grande e poi di nuovo piccolo non ridà sempre la Home di prima: nasce una pagina in più, niente si
+       perde; il test a caso non lo vede e CLAUDE.md promette il contrario), F2 piccolo (una grandezza delle icone
+       salvata oltre la fine del cursore); pins P1 (`Settings.kt:210` scrive nel log l'errore intero, con un pezzo
+       del file dove ora ci sono gli id delle scorciatoie: una riga), P2 (le scorciatoie "risparmiate" tornano solo
+       con una copia: la frase delle novità va detta giusta), P3 piccolo (nei menu scuri le azioni a colori sono
+       piastrelle bianche). I testi interi sono nei resoconti dei revisori (scratchpad della sessione,
+       `review/results/postfix_*.json`): se la sessione è un'altra, si rifanno leggendo i commit delle correzioni.
+     - In corso: uno sviluppatore ha unito home-shape dentro pins (ora bf4c5a1 o più avanti) e rifà Build e tutte le
+       Preview sulla coppia. Poi il coordinatore unisce pins in `main`.
+     - `perf/memory`, piccoli da fare quando unisce `main`: P1 (`apps/AppIcon.kt:189-191`: tra Cerchio, Goccia ed
+       Esagono con le icone di vetro si buttano icone ancora buone), P2 (`memory-follow`: una Home che non segue il
+       telefono deve essere `FAIL`, non `not seen`), P3 (le durate della corsa intera in CLAUDE.md).
      - Poi il coordinatore unisce in `main` home-shape, poi pins, e fa preparare la 0.4.0 (`versionName`, README alle
        righe che dicono che le cartelle mancano, elenco di F-Droid rifatto, una corsa intera su `main`, la prova della
        Release a mano, il link per l'utente; dopo la pubblicazione `check-release.sh` e `only=published` su `main`).
-     - `perf/memory` è alla rilettura: entra nella 0.4.0 solo se è verde in tempo, se no nella versione dopo.
+     - `perf/memory` ha finito anche lui (19:40 UTC): è a c59a466, con `main` dentro. Build 51655672643 (440 test);
+       corsa intera 51651974606 su c203a32 (dopo c'è una riga di CLAUDE.md), 72 ok; `memory` e `memory-long` con
+       Android 17 sul gemello, 10 ok. Delle 12 voci della rilettura 10 corrette. **I 582 MB di immagini visti sul
+       telefono dell'utente non sono né spiegati né riprodotti nell'emulatore**: lo dirà solo una foto della pagina
+       Misure fatta sul telefono con la versione nuova. Un revisore sta rileggendo le sue correzioni.
+       Deciso dal coordinatore: **la 0.4.0 esce senza** (cartelle, forma della Home, scorciatoie: quello che l'utente
+       ha chiesto, già provato insieme); `perf/memory` entra in `main` dopo che `release/v0.4.0` è tagliato, unendo
+       prima `main` e rifacendo Build e Preview, ed esce con la versione dopo. Cambia chi tiene le immagini: se al
+       ritorno sulla Home le icone tardano si vede solo su un telefono.
   Plancia e Xonos non sono ancora partiti: dopo questi.
 - **Meno vetri** (dopo "Ci sono troppi vetri anche dove non servono"): **il progetto è arrivato il 24 dicembre alle 16:30
   UTC** (tre direttori artistici, un giudice, due scettici con 26 obiezioni, la versione definitiva).
