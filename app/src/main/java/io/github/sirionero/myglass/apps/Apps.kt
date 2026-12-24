@@ -242,6 +242,13 @@ fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> 
  */
 fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
 
+/**
+ * Whether the icons that [Shaped] keeps for the shape [kept], if it keeps any, are of no use any more now that the one
+ * [chosen] is this: the icons have one shape at a time. Those of the first shape are not kept there, and those of a
+ * shape that was left for it used to stay until another one was chosen, one more icon for every app.
+ */
+fun shapeLeft(kept: IconShape?, chosen: IconShape): Boolean = kept != null && chosen != kept
+
 /** For whoever has touched something that Android then did not open. */
 fun Context.sayNotOpened(why: Throwable) {
     // Not what Android says of it: that may have the words that were typed.

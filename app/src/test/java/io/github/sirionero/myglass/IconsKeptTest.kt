@@ -1,10 +1,14 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.iconLooks
 import io.github.sirionero.myglass.apps.ofOtherLooks
+import io.github.sirionero.myglass.apps.shapeLeft
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IconsKeptTest {
@@ -77,5 +81,18 @@ class IconsKeptTest {
     fun `a look chosen by hand is the one of every theme`() {
         val followed = Settings(follow = true, day = "day", night = "night", icons = IconLook.Colour)
         assertEquals(colour, followed.iconLooks(themes))
+    }
+
+    @Test
+    fun `back to the first shape the icons of the shape that was left go`() {
+        assertTrue(shapeLeft(kept = IconShape.Circle, chosen = IconShape.Squircle))
+        assertTrue(shapeLeft(kept = IconShape.Circle, chosen = IconShape.Drop))
+        assertFalse(shapeLeft(kept = IconShape.Circle, chosen = IconShape.Circle))
+    }
+
+    @Test
+    fun `with no icons kept in a shape there are none to let go`() {
+        assertFalse(shapeLeft(kept = null, chosen = IconShape.Squircle))
+        assertFalse(shapeLeft(kept = null, chosen = IconShape.Circle))
     }
 }

@@ -183,11 +183,14 @@ object Shaped {
 
     /** Called on the main thread; the drawing is done away from it. */
     suspend fun icon(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape): Bitmap {
+        // One shape at a time: those of the shape before are of no use to anybody. With the first shape back too, whose
+        // icons are not kept here. The shape as it was chosen, and not as it is cut here: one that is a circle on glass
+        // has its icons in both, where the theme of the day and that of the night draw them in the two ways.
+        val chosen = context.myGlass.store.iconShape
+        if (shapeLeft(kept, chosen)) icons.evictAll()
+        kept = chosen.takeIf { it != IconShape.Squircle }
         if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side)
         watch(context)
-        // One shape at a time: those of the shape before are of no use to anybody.
-        if (shape != kept) icons.evictAll()
-        kept = shape
         val name = name(app, look, side, shape)
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
