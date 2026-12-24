@@ -436,7 +436,10 @@ Difetti noti:
       (scritte a mano come le porta una copia: una seconda azione della stessa app, che Android fissa quando gli si chiede,
       e una che nessuna app ha, che se ne va da sola; tolta la prima dal suo menu, Android conta solo la seconda),
       `pin-app-gone` (quella chiesta dalla rubrica, tolta dal menu, non è più nemmeno di Android; rimessa, e spenta la
-      rubrica, che per Android è come disinstallarla, lascia la Home da sola).
+      rubrica, che per Android è come disinstallarla, lascia la Home da sola), `pin-copy` (tutto in un file con un
+      contatto e un'azione sulla Home, rimesso su una Home che non li ha, dove Android non ne tiene nessuno, come su un
+      altro telefono: la domanda dice che una non arriva, contata a parte dalle app; l'azione torna al suo posto e Android
+      la fissa di nuovo, il contatto non lascia buchi, e la risposta dice da dove si rimette).
     - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
       una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde). Un widget nell'emulatore non lo chiede

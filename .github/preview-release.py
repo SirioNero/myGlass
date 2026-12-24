@@ -3445,7 +3445,7 @@ def counted(of=None):
     return found if of is None else {id for package, id in found if package == of}
 
 
-def offered(package):
+def actions_of(package):
     """The ids of the shortcuts that Android has of an app, pinned or not, from the same words."""
     part = re.search(rf"^\s*Package: {re.escape(package)}\s+UID:.*?(?=^\s*Package: \S+\s+UID:|\Z)", adb("shell", "dumpsys", "shortcut"), re.S | re.M)
     return re.findall(r"ShortcutInfo \{id=(.+?), flags=", part[0]) if part else []
@@ -3731,8 +3731,8 @@ def pin_action():
     actions = lambda: [(name, box) for name, box in menu_rows() if name not in usual]
     # Their names come a moment after the menu, and their pictures a moment after their names.
     if not on_screen(actions, 20):
-        if offered(PHONE_SETTINGS[1]):
-            raise Wrong(f"Android has actions of {PHONE_SETTINGS[0]}, {offered(PHONE_SETTINGS[1])}, and its menu has none: {[name for name, _ in menu_rows()]}")
+        if actions_of(PHONE_SETTINGS[1]):
+            raise Wrong(f"Android has actions of {PHONE_SETTINGS[0]}, {actions_of(PHONE_SETTINGS[1])}, and its menu has none: {[name for name, _ in menu_rows()]}")
         raise Unseen(f"{PHONE_SETTINGS[0]} has no actions on this emulator")
     # Taken when the screen is still: by then they are drawn, and the rows are where they stay.
     picture("pin-action-menu")
@@ -3764,7 +3764,7 @@ def pin_removed():
     and myGlass keeps nothing of the first."""
     home()
     held = pins(of=PHONE_SETTINGS[1])
-    others = [id for id in offered(PHONE_SETTINGS[1]) if held and id != pin_id(held[0])]
+    others = [id for id in actions_of(PHONE_SETTINGS[1]) if held and id != pin_id(held[0])]
     if len(held) != 1 or not others:
         raise Unseen(f"the Home has not one action of {PHONE_SETTINGS[0]}, or Android has no other: {held}, {others}")
     first, second, nobody = held[0], *(f"{PHONE_SETTINGS[1]}/shortcut:{id}#0" for id in (others[0], "nobody-has-this"))
@@ -3835,6 +3835,75 @@ def pin_app_gone():
         raise Wrong(f"its app is gone, and {PERSON} is still seen on the Home")
 
 
+def pin_copy():
+    """Everything out to a file with two of them on the Home: somebody of the address book, whom nobody can put there
+    again for the address book, and an action of an app, which Android gives to any Home that asks. Then a Home with
+    neither, as on another phone, where Android has neither for it. Put back there, the copy says before how many it can't
+    bring, apart from the apps; after, the action is in its place and Android counts it again, the other one left no
+    hole, and the answer says where it is put back from."""
+    a_person()
+    home()
+    actions = pins(of=PHONE_SETTINGS[1])
+    if not actions:
+        raise Unseen(f"no action of {PHONE_SETTINGS[0]} is on the Home: the checks before this did not leave one there. The Home has {pins()}")
+    contact = add_asked()
+    home()
+    before = settings()
+    look()
+    unfold(COPY, "Esporta")
+    # Android asks where to keep it, and under which name.
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    copies = lambda: adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    if not wait("Il file è salvato.", within=20) or len(copies()) != 1:
+        raise Wrong(f"the card does not say that the file is saved, or it is not there: {copies()}. On the screen: {words()}")
+    name = copies()[0].rpartition("/")[2]
+
+    # Another phone: a Home that never had them. Android forgets the one of the address book, which was only pinned.
+    bare = json.loads(json.dumps(before))
+    bare["home"]["tiles"] = [tile for tile in bare["home"]["tiles"] if tile.get("app") not in (contact, *actions)]
+    if pins(bare):
+        raise Unseen(f"they are not all in tiles of their own, to take them away by hand: {pins(before)}")
+    start_with(bare)
+    home()
+    if not until(lambda: not counted(), 40) or not until(lambda: not pin_kept()[0], 20):
+        raise Wrong(f"the Home has none of them any more, and Android counts {counted()}, and myGlass keeps {pin_kept()}")
+    look()
+    unfold(COPY, "Importa")
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
+    # All of it above Android's bar: what goes on under it is not read.
+    lines = lambda: [one for names, box in screen() if len(box) == 4 and box[3] < BAR for one in names]
+    says = lambda start, *inside: any(one.startswith(start) and all(part in one for part in inside) for one in lines())
+    if not wait("Annulla", "Sostituisci", within=20) or not on_screen(lambda: says("Siti, contatti e altre scorciatoie", "non ci sono: 1.", "si rimettono dalla loro app."), 20):
+        raise Wrong(f"one of the copy can't be brought here, and the question does not say so. On the screen: {words()}")
+    if says("App della copia che qui non ci sono"):
+        raise Wrong(f"no app of the copy is missing here, and the question says that some are. On the screen: {words()}")
+    picture("pin-copy-asks")
+    wanted = json.loads(json.dumps(before))
+    wanted["home"]["tiles"] = [tile for tile in wanted["home"]["tiles"] if tile.get("app") != contact]
+    saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == wanted, "the Home of the copy, without the one that only its app can put back")
+    on_screen(lambda: says("I siti e i contatti", "si rimettono dalla loro app."), 20)
+    picture("pin-copy-says")
+    if not says("Fatto: è tutto come nella copia.") or not says("I siti e i contatti", "si rimettono dalla loro app."):
+        raise Wrong(f"it is back but for one, and the page does not say so, or says that apps are missing. On the screen: {words()}")
+    back = {pin_id(key) for key in actions}
+    if not until(lambda: counted(PHONE_SETTINGS[1]) == back and not counted(CONTACTS[1]), 40):
+        raise Wrong(f"the action that came with the copy is not pinned again, or something else is: Android counts {counted()}")
+    if not until(lambda: set(pin_kept()[0]) == set(actions), 20):
+        raise Wrong(f"myGlass does not keep the name and the picture of what came back, and of that alone: {pin_kept()}")
+    home()
+    label = pin_kept()[0][actions[0]].get("label")
+    if not wait("Cerca", label, within=20) or find(PERSON):
+        raise Wrong(f"the Home does not show {label} without {PERSON}. On the screen: {words()}")
+    picture("pin-copy-home")
+    return f"{name}: {label} came back, and one of {CONTACTS[0]} is to be put back from there"
+
+
 def pin_themes():
     """Pictures of what the apps put on the Home: somebody of the address book beside the apps, and the actions of an app
     written by hand, in the dock, in a folder with an app, and on the page if there is a third. The Home, the menu of the
@@ -3845,7 +3914,7 @@ def pin_themes():
     contact = add_asked()
     saved = settings()
     first = saved["home"]
-    actions = [f"{PHONE_SETTINGS[1]}/shortcut:{id}#0" for id in offered(PHONE_SETTINGS[1])][:3]
+    actions = [f"{PHONE_SETTINGS[1]}/shortcut:{id}#0" for id in actions_of(PHONE_SETTINGS[1])][:3]
     apps = {tile["app"].split("/")[0]: tile for tile in first["tiles"] if tile.get("app") and "/shortcut:" not in tile["app"] and not tile.get("page")}
     known = PHONE_SETTINGS[1], CONTACTS[1], CALENDAR[1], FILES[1], CLOCK[1], GALLERY[1]
     spare = [tile for package, tile in apps.items() if package not in known]
@@ -4385,6 +4454,7 @@ STEPS = [
     ("pin-action", "an action of an app, held in its menu, is carried to the Home, and opens from there", pin_action),
     ("pin-removed", "Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted", pin_removed),
     ("pin-app-gone", "taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself", pin_app_gone),
+    ("pin-copy", "everything in a file, put back where Android has none of them: an action of an app is back and pinned, one that only its app can make leaves no hole, and the page says so", pin_copy),
     group("pins-seen", OPENED),
     ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass", pin_themes),
     group("folders", OPENED),
