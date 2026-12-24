@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -48,6 +49,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -89,11 +92,8 @@ import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.readable
 import io.github.sirionero.myglass.widget.Live
-import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
-import androidx.compose.ui.input.pointer.changedToDown
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.flow.collectLatest
 
 /** The top of the glass, where the name of the folder is, and what is left around its apps. */
 private val TITLE = 66.dp
