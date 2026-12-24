@@ -3084,8 +3084,10 @@ def memory_theme():
 
 
 def memory_second():
-    """With two Homes. Android keeps one MainActivity for the Home button and another for the icon of myGlass in another
-    launcher, or for the button that opens it once it is installed: each has all that a Home has. Only numbers."""
+    """With the Home that the icon opens, in another launcher or from the button that opens myGlass once it is installed, and
+    then the one of the Home button, which is another MainActivity with all that a Home has. Android has the two
+    together for a moment only: the task of the first is not among the recent ones, and it ends it as soon as the other
+    covers it (recent-task-trimmed in the log, on Android 15 and on 17). Its wallpaper is to go with it."""
     # The icon first, in a process that starts with it, and then the Home button, as after an update that ends with the
     # button that opens myGlass: with the Home there already, Android brings that one to the front for the icon too. And
     # with another app in front meanwhile, or Android starts the Home again by itself as soon as its process ends.
@@ -3095,19 +3097,28 @@ def memory_second():
     restart(begin=launch)
     if not wait("Cerca"):
         raise Unseen(f"the Home that the icon opens is not on the screen, but: {words()}")
-    one = keeps("one-home")["wallpaper"]
-    _, alone, _ = weigh("one-home")
-    home()
-    if not until(lambda: len(homes()) == 2, 20):
-        raise Unseen(f"the Home button opened no second MainActivity. {say_homes()}")
-    two = keeps("two-homes")["wallpaper"]
-    _, both, _ = weigh("two-homes")
-    # One again, for what comes after.
-    restart()
-    home()
+    if list(homes().values()) != ["standard"]:
+        raise Unseen(f"the icon did not open a Home in a task of its own. {say_homes()}")
+    one = keeps("icon-home")["wallpaper"]
+    _, first, _ = weigh("icon-home")
+    touch("keyevent", "KEYCODE_HOME")
+    if not until(lambda: "home" in homes().values(), 20):
+        raise Unseen(f"the Home button opened no other MainActivity. {say_homes()}")
+    ended = until(lambda: list(homes().values()) == ["home"], 20)
+    left = say_homes()
+    if not wait("Cerca"):
+        raise Wrong(f"the Home of the Home button is not on the screen, but: {words()}")
+    two = keeps("button-home")["wallpaper"]
+    _, second, _ = weigh("button-home")
     leave("com.android.settings")
-    return (f"with the Home that the icon opens, as in another launcher, {one[0]} pictures of wallpapers, {one[1]:.1f} MB, and {alone:.1f} MB on the"
-            f" graphics card; with the one of the Home button in front of it, {two[0]} of {two[1]:.1f} MB, and {both:.1f}")
+    said = (f"with the Home that the icon opens {one[0]} pictures of wallpapers, {one[1]:.1f} MB, and {first:.1f} MB on the graphics card;"
+            f" with the one of the Home button in its place {two[0]} of {two[1]:.1f} MB, and {second:.1f}")
+    if not ended:
+        # Then they are two Homes, each with its own: only numbers.
+        return f"Android did not end the first Home ({left}): {said}"
+    if two[0] > one[0]:
+        raise Wrong(f"the Home that Android ended left its wallpaper behind: {said}")
+    return said
 
 
 # A widget of the user's own with a photo over most of it, as its editor saves one: the name of a file among the photos
@@ -4359,7 +4370,7 @@ STEPS = [
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
     ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
     ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
-    ("memory-second", "and with two Homes, the one of the icon and the one of the Home button", memory_second),
+    ("memory-second", "nor that of the Home of the icon, which Android ends when the Home button opens another", memory_second),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
