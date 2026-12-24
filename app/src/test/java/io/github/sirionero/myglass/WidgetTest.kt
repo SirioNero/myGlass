@@ -32,6 +32,8 @@ class WidgetTest {
         assertEquals("09:05", fill("{time}", live))
         assertEquals("mercoledì 23 dicembre", fill("{weekday} {date}", live))
         assertEquals("MERCOLEDÌ", fill("{WEEKDAY}", live))
+        // What the big clock has over the time.
+        assertEquals("MERCOLEDÌ 23 DICEMBRE", fill("{WEEKDAY} {DATE}", live))
         assertEquals("mer", fill("{weekday:3}", live))
         assertEquals("Natale tra 2 giorni", fill("Natale tra {until:12-25} giorni", live))
         assertEquals("78% 42%", fill("{battery} {storage}", live))

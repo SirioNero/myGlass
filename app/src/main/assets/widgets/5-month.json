@@ -3,7 +3,7 @@
     "w": 2,
     "h": 2,
     "parts": [
-        {"kind": "text", "x": 0.1, "y": 0.08, "w": 0.8, "h": 0.1, "text": "{MONTH}", "weight": 700, "colour": "accent", "tap": "calendar"},
+        {"kind": "text", "x": 0.1, "y": 0.08, "w": 0.8, "h": 0.1, "text": "{MONTH}", "weight": 600, "colour": "accent", "tap": "calendar"},
         {"kind": "month", "x": 0.08, "y": 0.22, "w": 0.84, "h": 0.7, "colour": "ink", "weight": 500, "tap": "calendar"}
     ]
 }

@@ -3,7 +3,7 @@
     "w": 4,
     "h": 2,
     "parts": [
-        {"kind": "text", "x": 0.055, "y": 0.07, "w": 0.7, "h": 0.6, "text": "{time}", "weight": 300, "tap": "alarms"},
-        {"kind": "text", "x": 0.065, "y": 0.71, "w": 0.8, "h": 0.14, "text": "{weekday} {date}", "weight": 500, "alpha": 0.78, "tap": "calendar"}
+        {"kind": "text", "x": 0.065, "y": 0.115, "w": 0.87, "h": 0.085, "text": "{WEEKDAY} {DATE}", "weight": 600, "colour": "accent", "tap": "calendar"},
+        {"kind": "text", "x": 0.055, "y": 0.22, "w": 0.89, "h": 0.68, "text": "{time}", "weight": 300, "tap": "alarms"}
     ]
 }
