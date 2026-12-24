@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -42,21 +43,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -71,7 +83,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
 
 @Composable
@@ -240,6 +255,86 @@ fun Block(title: String? = null, modifier: Modifier = Modifier, content: @Compos
         if (title != null) GroupTitle(title)
         content()
     }
+}
+
+/** How round the corners of a [Window] are, and the shape that makes: the one of the cards of the themes. */
+private val WindowRadius = 24.dp
+private val WindowShape = Squircle(WindowRadius)
+
+/**
+ * A hole in the plane of a page, to see on the Home what is being chosen here: the wallpaper as it is at that spot of
+ * the screen, sharp, with a thin line around it, and on it what the caller puts there, which has the wallpaper under it
+ * as on the Home. Only to look at: nothing in it is touched, and it isn't read aloud.
+ */
+@Composable
+fun Window(height: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val line = LocalTheme.current.ink.copy(alpha = 0.18f)
+    CompositionLocalProvider(LocalUnder provides Under.Wallpaper) {
+        Box(
+            modifier
+                .fillMaxWidth()
+                .height(height)
+                .clearAndSetSemantics { }
+                .drawWithContent {
+                    drawContent()
+                    drawRoundRect(line, cornerRadius = CornerRadius(WindowRadius.toPx()), style = Stroke(1.dp.toPx()))
+                }
+                .clip(WindowShape)
+                .then(BehindElement(LocalBackdrop.current)),
+            Alignment.Center,
+            content = content,
+        )
+    }
+}
+
+private data class BehindElement(private val backdrop: Backdrop?) : ModifierNodeElement<BehindNode>() {
+    override fun create() = BehindNode(backdrop)
+
+    override fun update(node: BehindNode) {
+        node.backdrop = backdrop
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "behind"
+    }
+}
+
+/**
+ * Draws the wallpaper as it lies on the screen where this is. Like a pane of glass it is told where it is and keeps that
+ * in a field; the picture it doesn't keep: it asks for it when it draws. A picture and no shader, and no copy of it.
+ */
+private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
+    private var origin = Offset.Zero
+    private val all = android.graphics.RectF()
+    private val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        val at = coordinates.positionInWindow()
+        if (at == origin) return
+        origin = at
+        invalidateDraw()
+    }
+
+    override fun ContentDrawScope.draw() {
+        val backdrop = backdrop
+        val sharp = backdrop?.sharp
+        if (backdrop != null && sharp != null && !sharp.isRecycled) {
+            // The whole wallpaper, which may have fewer pixels than the screen, over the whole screen: what isn't here is cut.
+            all.set(-origin.x, -origin.y, backdrop.width - origin.x, backdrop.height - origin.y)
+            drawContext.canvas.nativeCanvas.drawBitmap(sharp, null, all, paint)
+        }
+        drawContent()
+    }
+}
+
+/**
+ * A pane of the theme's glass as it is now, on the wallpaper: what the sliders of the glass change is seen on it at
+ * once. Only where the page has a plane: on the wallpaper the cards of the page are that glass.
+ */
+@Composable
+fun GlassNow() {
+    if (LocalUnder.current != Under.Plane) return
+    Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card)) }
 }
 
 /** A pane to read long texts on: strong colours behind it stay a hint. */

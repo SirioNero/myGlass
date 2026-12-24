@@ -95,6 +95,15 @@ fun rememberSomeApps(settings: Settings, count: Int): List<AppEntry> {
 fun IconsNow(settings: Settings) {
     val some = rememberSomeApps(settings, 5)
     if (some.isEmpty()) return
+    // On a plane they would be on a ground that no icon of the Home has: they are on the wallpaper, seen through a window.
+    if (LocalUnder.current == Under.Plane) {
+        Window(80.dp) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                for (app in some) AppIcon(app, 48.dp)
+            }
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         for (app in some) AppIcon(app, 48.dp)
     }
