@@ -3718,15 +3718,17 @@ def folder_moves():
         look()
         bring("Misure")
         go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
-        tap("Registra 10 secondi")
-        time.sleep(2.5)
-        touch("swipe", *at, *at, 60)
-        time.sleep(2.5)
-        (OUT / "folder-moves-measured.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
-        touch("keyevent", "KEYCODE_BACK")
+        # Only from here on: on the way to that page the Home is being changed, and never rests while things move.
+        with moving(3):
+            tap("Registra 10 secondi")
+            time.sleep(2.5)
+            touch("swipe", *at, *at, 60)
+            time.sleep(2.5)
+            (OUT / "folder-moves-measured.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+            touch("keyevent", "KEYCODE_BACK")
+            time.sleep(3)
 
-    with moving(3):
-        go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    go(record, "Dieci secondi di Home", fault=Wrong, within=30)
     frames, homes, tiles, panes, shaders = measured()
     said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     home()
