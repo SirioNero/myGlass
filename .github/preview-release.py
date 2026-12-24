@@ -2285,11 +2285,16 @@ def look_wallpaper():
     if not until(dimmed, 20):
         raise Wrong(f"the photo is saved as {lay}, and the wallpaper of the Home went from {bright:.2f} to {lights(BARE)[0]:.2f}")
     picture("look-wallpaper-home")
+    # Glass that lets through as much of a dark photo as of the wallpaper of that theme is too dark for its dark writing:
+    # it covers more by itself. The bar of the search is of glass, with little written on it.
+    glass, covers = lights(find("Cerca"))[0], 0.62
+    if glass < covers:
+        raise Wrong(f"what is on the glass can't be read over that photo: the glass of the search is as light as {glass:.2f}, and not {covers} or more")
     # With another theme, and in another process: the photo is behind it too, laid as it was.
     wears("monokai")
     if not until(dimmed, 20) or laid(settings()) != lay:
         raise Wrong(f"with another theme the photo is laid as {laid(settings())}, it was {lay}, and the wallpaper is {lights(BARE)[0]:.2f}")
-    return f"laid as {lay}: the wallpaper went from {bright:.2f} to {lights(BARE)[0]:.2f}, with another theme too"
+    return f"laid as {lay}: the wallpaper went from {bright:.2f} to {lights(BARE)[0]:.2f}, with another theme too, and the glass of a light one over it is {glass:.2f}"
 
 
 def look_copy():

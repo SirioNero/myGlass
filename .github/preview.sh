@@ -117,7 +117,21 @@ CHOSEN
   reach "Scambia temi"; shot look-exchange 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme light; shot shape-light 3
-  chosen '{"iconShape": "squircle", "tunings": {}}'
+  # A light theme over a dark picture and a dark one over a bright picture: each over the wallpaper of the other, as a
+  # photo. With its slider moved by nothing that is seen the glass covers as the theme says, which is the picture
+  # before; by itself, as much as it takes to read. The frost makes the card say that it was changed (see above).
+  local other
+  while read -r -u 3 theme other; do
+    adb shell "run-as $app sh -c 'cat > files/photos/$other.webp'" < app/src/main/assets/wallpapers/$other.webp
+    chosen '{"photos": {"'$theme'": "'$other.webp'"}, "iconShape": "squircle", "tunings": {"'$theme'": {"clear": 0.501}}}'
+    show --es theme $theme; shot read-$theme-before 4
+    chosen '{"tunings": {"'$theme'": {"frost": 0.51}}}'
+    show --es theme $theme; shot read-$theme-after 4
+    show --es theme $theme --es screen look; shot read-$theme-cards 3
+    reach "A modo tuo"; shot read-$theme-look 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done 3<<< $'light dark\ndark light'
+  chosen '{"photos": {}, "tunings": {}}'
 }
 if [ "$ONLY" = look ]; then
   looks
