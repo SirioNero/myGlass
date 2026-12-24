@@ -64,6 +64,10 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
      * down whoever is drawing one: they go when nobody has them.
      */
     fun free() {
+        // PROBE, on perf/memory-try only and never for main: what a wallpaper that goes had is kept on purpose, to see
+        // which checks of the Preview say so.
+        Probe.left += sharp
+        Probe.left += soft
         sharp = nothing
         soft = nothing
         sharpShader = nothing.over()
@@ -77,6 +81,11 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
             Matrix().apply { setScale(this@Backdrop.width / width.toFloat(), this@Backdrop.height / height.toFloat()) },
         )
     }
+}
+
+/** PROBE: see [Backdrop.free]. */
+private object Probe {
+    val left = ArrayList<Bitmap>()
 }
 
 /** What a wallpaper that was let go has in place of its pictures: one clear pixel. */

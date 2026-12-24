@@ -2732,10 +2732,16 @@ HELD = 17
 # myGlass as the wallpaper of the phone, where it was 51.2 before. While the wallpaper of a theme that was left could
 # stay (memory-theme), it was from 26.5 to 26.7 in five of the eight runs made until then.
 AWAY = 20
-# After five rounds of a person on the Home: from 34.3 to 35.1 found, 55.7 before. And what the last four of them add to
-# the first, which is what a day of them goes on adding: from -1.1 to 0.3 found, 2.0 before.
-USED = 43
-GROWN = 1.5
+# After five rounds of a person on the Home: from 34.3 to 35.1 found in fourteen runs, 55.7 before. A picture as large as
+# the screen that stays is 44.2 at the least: this is about half way between the two.
+USED = 40
+# What a round leaves behind, which a day of them goes on adding. Of what something still uses, which is all that is
+# there but what is to spare, the fifth round has no more than the first: from -0.1 to 0.1 found, and 2.5 and 2.8 while
+# the shadow of an icon was blurred anew at every size it was drawn in. Of all that is there, the fifth has no more than
+# the second: what is to spare comes and goes by 0.6, which is one texture, and by more after the first round, where it
+# was the highest of the five in eleven runs of fourteen. From -0.6 to 0.6 found, 2.0 before.
+LEFT = 0.5
+GROWN = 1.2
 
 # What was found at each stage that was weighed: the megabytes on the graphics card ("card") and those of them that nothing
 # uses ("spare"), what is there by kind ("found", as on_card gives it), the buffers ("surfaces", as surfaces gives them),
@@ -2797,15 +2803,36 @@ def keeps(where):
 UNDER_CLOCK = 100, 1660, 980, 1960
 
 
+def packed(raw):
+    """A picture of the screen as screencap gives it without packing it, which is the quickest to take, as a PNG."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    wide, high = struct.unpack("<II", raw[:8])
+    start = len(raw) - wide * high * 4
+    rows = b"".join(b"\0" + raw[start + y * wide * 4:start + (y + 1) * wide * 4] for y in range(high))
+    head = struct.pack(">IIBBBBB", wide, high, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
 def behind_lock(name):
     """How light the lock screen is where it shows nothing but the wallpaper of the phone, from 0 to 255, and a picture
-    of it."""
+    of it. And the same as the screen comes on, in three pictures taken one after the other, [name]-wake-1 to 3, each with
+    how many seconds it came after: a wallpaper that is drawn after the lock screen would be seen there, with the clock
+    over nothing. Those are to be looked at, and nothing is asked of them: the emulator draws a frame a second, and in
+    the first the screen may still be off."""
     global seen
     adb("shell", "locksettings set-disabled false")
+    early = []
     try:
         touch("keyevent", "KEYCODE_SLEEP")
         time.sleep(6)
         adb("shell", "input keyevent KEYCODE_WAKEUP")
+        woke = time.monotonic()
+        for _ in range(3):
+            raw = adb("exec-out", "screencap", binary=True)
+            early.append((time.monotonic() - woke, raw))
+            time.sleep(0.5)
         time.sleep(6)
         (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
         some = [row[at:at + 3] for row in pixels(UNDER_CLOCK)[::4] for at in range(0, (UNDER_CLOCK[2] - UNDER_CLOCK[0]) * 4, 16)]
@@ -2813,7 +2840,18 @@ def behind_lock(name):
         adb("shell", "locksettings set-disabled true; wm dismiss-keyguard")
         seen = None
         time.sleep(3)
-    return sum(sum(point) for point in some) / (3 * len(some))
+    waking = []
+    left, top, right, bottom = UNDER_CLOCK
+    for step, (after, raw) in enumerate(early, 1):
+        if len(raw) < 1000:
+            waking.append(f"no picture after {after:.1f} s")
+            continue
+        (OUT / f"{name}-wake-{step}.png").write_bytes(packed(raw))
+        wide, high = struct.unpack("<II", raw[:8])
+        start = len(raw) - wide * high * 4
+        points = [start + (y * wide + x) * 4 for y in range(top, bottom, 4) for x in range(left, right, 4)]
+        waking.append(f"{sum(raw[at] + raw[at + 1] + raw[at + 2] for at in points) / (3 * len(points)):.0f} after {after:.1f} s")
+    return sum(sum(point) for point in some) / (3 * len(some)), waking
 
 
 def memory_tour():
@@ -2916,6 +2954,31 @@ def memory_guest():
     return f"on the graphics card {before:.1f} MB before the widget, and {after:.1f} with it on the screen"
 
 
+def tried_icons(two, one):
+    """A theme whose icons are of glass, tried and left: its icons were drawn, and are kept with those of the theme in
+    use. How many icons myGlass keeps then, and how many once another app has been in front for a while. The names are
+    those of the two lines in memory.txt."""
+    mine = theme_of(settings())
+    name = {"light": "Chiaro", "dark": "Scuro"}.get(mine)
+    if not name:
+        raise Unseen(f"the theme is {mine}, and this was written for the light one and the dark one")
+    look()
+    saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
+    home()
+    look()
+    saves(lambda: tap(name), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
+    home()
+    both = keeps(two)["icons"][0]
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open for the icons. In front: {front()}")
+    time.sleep(10)
+    with_one = keeps(one)["icons"][0]
+    home()
+    leave("com.android.settings")
+    return both, with_one
+
+
 def memory_wallpaper():
     """With myGlass as the wallpaper of the phone: its engine is in the same process, with a surface of its own that is
     as large as the screen. Once as it is set, and once in a process that starts with it, as after the phone is turned on."""
@@ -2946,8 +3009,11 @@ def memory_wallpaper():
     home()
     leave("com.android.settings")
     # It is drawn once, and not kept: what was drawn has to be there still.
-    light = behind_lock("memory-wallpaper-lock")
+    light, waking = behind_lock("memory-wallpaper-lock")
     home()
+    # The icons of a theme that was only tried go when the Home leaves the screen. They used to go only when Android
+    # said that nothing of myGlass is to be seen, which it may never say to the wallpaper of the phone.
+    both, one = tried_icons("wallpaper-two", "wallpaper-one")
     # The wallpaper is on the screen behind every app. If it drew on the graphics card, Android would never tell myGlass
     # that nothing of it is to be seen, and all that the Home drew would stay there.
     drawing = weighed["wallpaper-away"]["drawing"]
@@ -2960,9 +3026,14 @@ def memory_wallpaper():
     # six runs. Where the box was before, the minutes of the clock were in it, and it was from 60 to 64 as they changed.
     if light < 15:
         raise Wrong(f"the lock screen is black where the wallpaper of the theme is to be seen ({light:.0f} of 255, and it is 31 with it): see memory-wallpaper-lock.png")
+    if one >= both:
+        raise Wrong(f"with myGlass as the wallpaper it keeps {one} icons with another app in front, and {both} before: those of a theme that was"
+                    f" tried and left, whose icons are drawn in another way, were to go")
     still = "nothing of it draws there then" if drawing else "Android does not say what draws there then"
     return (f"on the graphics card {before:.1f} MB before the wallpaper was myGlass's, {after:.1f} after, {again:.1f} in a process that starts with it,"
-            f" and {away:.1f} with another app in front (of {AWAY}; {still}); behind the lock screen it is {light:.0f} of 255 light")
+            f" and {away:.1f} with another app in front (of {AWAY}; {still}); behind the lock screen it is {light:.0f} of 255 light, and as the"
+            f" screen comes on {', '.join(waking)} (memory-wallpaper-lock-wake-1…3.png, to be looked at); of {both} icons kept after a theme"
+            f" with other icons was tried, {one} with another app in front")
 
 
 def memory_use():
@@ -2990,15 +3061,21 @@ def memory_use():
         saves(lambda: tap(other[0]), lambda saved: theme_of(saved) == other[1], f"the theme {other[1]}")
         home()
         _, last, spare = weigh(f"use-{lap}")
-    # The first round makes what the others find made. What a round after it adds, a day of them adds too.
-    grown = last - weighed["use-1"]["card"]
+    # The first round makes what the others find made. What a round after it adds, a day of them adds too: looked for in
+    # what something still uses, where two runs are the same to 0.1, and in all that is there.
+    in_use = lambda stage: weighed[stage]["card"] - weighed[stage]["spare"]
+    left = in_use("use-5") - in_use("use-1")
+    grown = last - weighed["use-2"]["card"]
+    if left > LEFT:
+        raise Wrong(f"each round leaves something on the graphics card that is still in use: {left:.1f} MB more after the fifth than after the"
+                    f" first ({in_use('use-5'):.1f}), and {LEFT} is the most. memory.txt has what is there after each, by kind")
     if grown > GROWN:
-        raise Wrong(f"each round leaves something on the graphics card: {grown:.1f} MB more after the fifth than after the first ({last:.1f}),"
+        raise Wrong(f"each round leaves something on the graphics card: {grown:.1f} MB more after the fifth than after the second ({last:.1f}),"
                     f" and {GROWN} is the most. memory.txt has what is there after each, by kind")
     if last > USED:
         raise Wrong(f"on the graphics card {last:.1f} MB after five rounds, and {USED} is the most ({first:.1f} before them): memory.txt has what is there, by kind")
     return (f"on the graphics card {first:.1f} MB before, and {last:.1f} after five rounds (of {USED}), {spare:.1f} of them to spare;"
-            f" the last four added {grown:.1f} (of {GROWN})")
+            f" of what is in use the last four added {left:.1f} (of {LEFT}), and of all that is there the last three {grown:.1f} (of {GROWN})")
 
 
 def memory_away():
@@ -3014,26 +3091,8 @@ def memory_away():
     home()
     _, back, _ = weigh("home-again")
     leave("com.android.settings")
-    # A theme whose icons are of glass, tried and left: its icons were drawn, and are kept with those of the theme in
-    # use. With nothing of myGlass on the screen they go.
-    mine = theme_of(settings())
-    name = {"light": "Chiaro", "dark": "Scuro"}.get(mine)
-    if not name:
-        raise Unseen(f"the theme is {mine}, and this was written for the light one and the dark one")
-    look()
-    saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
-    home()
-    look()
-    saves(lambda: tap(name), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
-    home()
-    both = keeps("two-looks")["icons"][0]
-    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
-    if not until(lambda: front() == "com.android.settings", 20):
-        raise Unseen(f"Android's settings did not open the second time. In front: {front()}")
-    time.sleep(10)
-    one = keeps("one-look")["icons"][0]
-    home()
-    leave("com.android.settings")
+    # A theme whose icons are of glass, tried and left: with nothing of myGlass on the screen its icons go.
+    both, one = tried_icons("two-looks", "one-look")
     if away > AWAY:
         raise Wrong(f"with another app in front {away:.1f} MB on the graphics card, and {AWAY} is the most ({before:.1f} on the Home before): see memory-away.txt")
     if one >= both:
@@ -3122,9 +3181,52 @@ def memory_second():
     if not ended:
         # Then they are two Homes, each with its own: only numbers.
         return f"Android did not end the first Home ({left}): {said}"
-    if two[0] > one[0]:
+    # The two are of the same theme on the same screen: as many pictures, and as large.
+    if two[0] > one[0] or two[1] > one[1] * 1.05:
         raise Wrong(f"the Home that Android ended left its wallpaper behind: {said}")
     return said
+
+
+def memory_follow():
+    """With one theme for the day and another for the night, whose icons are drawn in another way. The phone goes from one
+    to the other by itself: the icons of both stay while another app is in front, and a Home that comes back as the night
+    falls does not wait for them."""
+    before = settings()
+    if "yes" in adb("shell", "cmd uimode night"):
+        raise Unseen("the phone is dark already, and this begins by day")
+    start_with({**before, "follow": True, "day": "light", "night": "monokai"})
+    home()
+    try:
+        looked = colours()
+        # The icons are drawn one after the other, those of the list of the apps too: all of them, before they are counted.
+        time.sleep(8)
+        day = keeps("day")["icons"][0]
+        adb("shell", "cmd uimode night yes")
+        if not until(lambda: apart(colours(), looked) > 30, 30):
+            raise Unseen("Android went dark, and the Home did not put on the theme of the night")
+        time.sleep(8)
+        adb("shell", "cmd uimode night no")
+        if not until(lambda: apart(colours(), looked) < 10, 30):
+            raise Unseen("Android went light again, and the Home did not put the theme of the day back")
+        both = keeps("day-and-night")["icons"][0]
+        adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+        if not until(lambda: front() == "com.android.settings", 20):
+            raise Unseen(f"Android's settings did not open. In front: {front()}")
+        time.sleep(10)
+        away = keeps("day-night-away")["icons"][0]
+    finally:
+        adb("shell", "cmd uimode night no")
+    home()
+    leave("com.android.settings")
+    # The Home as it was found, for what comes after.
+    start_with(before)
+    home()
+    if both <= day:
+        raise Unseen(f"myGlass keeps {both} icons after a night, and {day} before it: those of the theme of the night were not drawn")
+    if away < both:
+        raise Wrong(f"with a theme for the day and another for the night myGlass keeps {away} icons with another app in front, and {both} before:"
+                    f" those of the theme that is not on were let go, and are to be drawn again each time the phone goes dark or light")
+    return f"{day} icons kept by day, {both} after a night and a day, and {away} with another app in front"
 
 
 # A widget of the user's own with a photo over most of it, as its editor saves one: the name of a file among the photos
@@ -4377,6 +4479,7 @@ STEPS = [
     ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
     ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
     ("memory-second", "nor that of the Home of the icon, which Android ends when the Home button opens another", memory_second),
+    ("memory-follow", "with a theme for the day and another for the night, the icons of both stay while another app is in front", memory_follow),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
@@ -4556,6 +4659,9 @@ def asked(names):
 
 # What every group leaves under the same name: in the results these stay in the folder of their group.
 APART = "checks.txt", "crash.txt", "timings.txt", "log.txt", "crash-others.txt", "settings.json", "appwidget.txt", "anr.txt"
+# What more than one group adds lines to: in the results it is one file, with the lines of each group after those of the
+# groups before it.
+JOINED = ("memory.txt",)
 
 
 def together(out, names):
@@ -4579,8 +4685,14 @@ def together(out, names):
         if (folder / "timings.txt").exists():
             times.append((folder / "timings.txt").read_text())
         for file in sorted(folder.iterdir()) if folder.is_dir() else []:
-            if file.is_file() and file.name not in APART and not (out / file.name).exists():
+            if not file.is_file() or file.name in APART:
+                continue
+            if not (out / file.name).exists():
                 file.rename(out / file.name)
+            elif file.name in JOINED:
+                with (out / file.name).open("a") as joined:
+                    joined.write(file.read_text())
+                file.unlink()
     if not lines:
         return False
     (out / "checks.txt").write_text("".join(line + "\n" for line in lines))
