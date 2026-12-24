@@ -162,7 +162,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un widget chiesto da un'app passa da `Guests.add` senza aprire le sue impostazioni, come nel launcher di Android
     (`PinWidgetFlowHandler`): l'app sa già cosa deve mostrare, e lo dice al widget quando riceve il suo id. Nel pannello
     c'è l'anteprima che l'app manda con la domanda, se la manda (`EXTRA_APPWIDGET_PREVIEW`).
-  - Le azioni nel menu di un'app (`TileMenu`) hanno la loro icona. Un tocco le avvia; tenute e mosse vanno in mano
+  - Le azioni nel menu di un'app (`TileMenu`) hanno la loro icona, che arriva un momento dopo il nome: la riga è la
+    stessa dal primo fotogramma, o perderebbe il tocco che ha sopra. Un tocco le avvia; tenute e mosse vanno in mano
     (`Hands.action`, `Origin.Menu`), e il menu resta composto, invisibile, finché il dito non si alza. Finché non sono
     sulla Home sono bozze (`Pins.drafts`), di cui non si tiene niente; per chi non trascina, la riga ha un'azione in più
     per TalkBack, "Aggiungi alla Home".
@@ -436,10 +437,10 @@ Difetti noti:
       e una che nessuna app ha, che se ne va da sola; tolta la prima dal suo menu, Android conta solo la seconda),
       `pin-app-gone` (quella chiesta dalla rubrica, tolta dal menu, non è più nemmeno di Android; rimessa, e spenta la
       rubrica, che per Android è come disinstallarla, lascia la Home da sola).
-    - `pins-seen`: `pin-themes` (foto: un contatto tra le app e tre azioni scritte a mano, sulla pagina, nel dock e in una
-      cartella; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto Chiaro, Scuro,
-      Carta e Monokai, e con le icone di vetro, quadrate e rotonde). Un widget nell'emulatore non lo chiede nessuna app:
-      quella strada si prova su un telefono.
+    - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
+      una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
+      Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde). Un widget nell'emulatore non lo chiede
+      nessuna app: quella strada si prova su un telefono.
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
       `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
