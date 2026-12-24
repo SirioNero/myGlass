@@ -363,7 +363,8 @@ Difetti noti:
       pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo).
     - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
-      `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses`, `measures` (la pagina
+      `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
+      disegnata da 40 dp, ha posto per un dito, e la licenza scelta lo dice a chi si fa leggere lo schermo), `measures` (la pagina
       Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader).
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
@@ -371,7 +372,8 @@ Difetti noti:
       quel widget, che è bianco, c'è un vetro scuro da solo; il menu lo toglie, un force-stop non lo riporta, il menu
       lo rimette), `host-restart` (c'è ancora, con
       quello che mostra, dopo un aggiornamento, che chiude anche il processo; qui torna il tema di prima),
-      `host-resize`, `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad Android:
+      `host-resize` (una cella in meno o in più; più e meno hanno posto per un dito: 126 px nel dump di `uiautomator`),
+      `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad Android:
       `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in `settings.json`, aspetta
       nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va), `host-touch` (uno scorrimento
       che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget), `host-scroll` (il widget
@@ -383,7 +385,8 @@ Difetti noti:
       taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
       dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il vetro del tema chiaro
       è chiaro abbastanza per le sue scritte), `look-search` (la pagina "Ricerca" si apre anche da Aspetto; contatti e
-      file accesi e poi negati ad Android restano spenti, e la pagina dice perché), `look-copy` (tutto in un file, e
+      file accesi e poi negati ad Android restano spenti, e la pagina dice perché; un interruttore dice se è acceso a chi
+      si fa leggere lo schermo), `look-copy` (tutto in un file, e
       niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
       intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
       quello che Android ha), `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app

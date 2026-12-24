@@ -234,6 +234,35 @@ def bring(text):
         raise Unseen(f"{text} is not on this page. At its end: {words()}")
 
 
+# What a finger needs of something that is pushed, however small it is drawn: 48 dp each way, in the pixels of the emulator.
+FINGER = 126
+
+
+def finger_room(*names):
+    """These things that are pushed have room for a finger, as uiautomator has them: said for each, in pixels."""
+    boxes = {name: find(name) for name in names}
+    small = {name: box for name, box in boxes.items() if not box or min(box[2] - box[0], box[3] - box[1]) < FINGER}
+    if small:
+        raise Wrong(f"too small for a finger, which needs {FINGER} px each way: {small}")
+    return ", ".join(f"{name} {box[2] - box[0]} by {box[3] - box[1]} px" for name, box in boxes.items())
+
+
+def told(text):
+    """What a switch or a choice with this text in it says of itself to who has the screen read aloud, as uiautomator
+    has it: "on", "off", or None if it says nothing. The state is on the thing that is touched, around the text."""
+    box = find(text)
+    if not box:
+        raise Unseen(f"{text} is not on the screen, but: {words()}")
+    x, y = centre(box)
+    for node in ui.dump():
+        around = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+        if node.get("package") != APP or len(around) != 4 or not (around[0] <= x <= around[2] and around[1] <= y <= around[3]):
+            continue
+        if node.get("checkable") == "true" or node.get("selected") == "true":
+            return "on" if "true" in (node.get("checked"), node.get("selected")) else "off"
+    return None
+
+
 def colours():
     """Some points of the screen between the two bars. Two pictures of the same theme are less than 10 apart, two
     themes more than 40, and one theme with other things on the Home up to 25."""
@@ -1144,6 +1173,8 @@ def host_resize():
         says = re.search(rf"cmp:ComponentInfo\{{{re.escape(guest['provider'].split('#')[0])}\}}\}}\s*\n([^\n]*)", (OUT / "appwidget.txt").read_text())
         raise Unseen(f"the menu of this widget has no Ridimensiona: no other size fits these cells. Android says of it: {says[1].strip() if says else 'nothing'}")
     go(lambda: tap("Ridimensiona"), "Fine")
+    # The plus and the minus are drawn 40 dp wide, and have room for a finger.
+    room = finger_room(*(name for name in ("Altezza −", "Altezza +", "Larghezza −", "Larghezza +") if find(name)))
     # Smaller, if it can be: that moves no other tile.
     can = {node.get("content-desc") for node in ui.dump() if node.get("enabled") == "true"}
     steps = [name for name in ("Altezza −", "Larghezza −", "Altezza +", "Larghezza +") if name in can]
@@ -1166,7 +1197,7 @@ def host_resize():
     if grew * by <= 0:
         raise Wrong(f"{steps[0]} is saved, but the tile on the screen went from {box} to {now}")
     drawn("Resized")
-    return f"{steps[0]}: from {was} to {guest_tile().get(side, 1)} cells, and on the screen from {box} to {now}"
+    return f"{steps[0]}: from {was} to {guest_tile().get(side, 1)} cells, and on the screen from {box} to {now}; touched over {room}"
 
 
 def host_hold():
@@ -2446,12 +2477,16 @@ def look_search():
             raise Wrong(f"Android was told no for {place}, and the page says so {refused()} times, not {done}. On the screen: {words()}")
     picture("look-search-refused")
     bring("Sul web")
+    # A switch says whether it is on to who has the screen read aloud: this one is, before it is touched.
+    before = told("Sul web")
     for _ in range(2):
         tap("Sul web")
         if until(lambda: looks() == {"People": True, "Files": True, "Web": False}, 8):
             break
     else:
         raise Wrong(f"contacts and files were turned on and the web off, and what is saved is {looks()}")
+    if (before, told("Sul web")) != ("on", "off"):
+        raise Wrong(f"the web was on and is off, and its switch said {before} and now says {told('Sul web')}")
     # Closed, there is Aspetto again, where it was left.
     go(lambda: find("Cosa trova") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
 
@@ -2608,8 +2643,15 @@ def licenses():
         else:
             raise Wrong(f"the text of {label} does not come. On the screen: {words()}")
         picture(f"licenses-{label}")
+    # The way out is drawn 40 dp wide and has room for a finger; and who has the screen read aloud is told which licence
+    # is the one chosen, which is the last one touched.
+    room = finger_room("Chiudi")
+    said = {label: told(label) for label in ("AGPL-3.0", "OFL-1.1", "Apache-2.0")}
+    if said["AGPL-3.0"] != "on" or "on" in (said["OFL-1.1"], said["Apache-2.0"]):
+        raise Wrong(f"AGPL-3.0 is the licence chosen, and what the three say of themselves is {said}")
     # For the last picture, a text that is not at its beginning.
     touch("swipe", 540, 1900, 540, 900, 1500)
+    return f"touched over {room}; the chosen licence says that it is"
 
 
 def measured():
