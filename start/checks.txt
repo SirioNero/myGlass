@@ -1,0 +1,4 @@
+ok        install: the release installs. versionCode=200, versionName=0.2.0
+ok        first-run: a clean install opens Aspetto with the three themes, then the Home with its widgets
+ok        first-run-home: until it is closed Aspetto is in every Home that Android opens, and after that in none. From the icon it was in task 11 (standard), with the Home button in 12 (home)
+ok        search-themes: pictures of the results and of that page, light, dark and on white panels
