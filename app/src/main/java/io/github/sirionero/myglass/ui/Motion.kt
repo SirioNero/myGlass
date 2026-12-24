@@ -71,6 +71,27 @@ object Motion {
      */
     const val FOLDER_TAKES = 0.5f
     const val FOLDER_KEEPS = 0.65f
+
+    /**
+     * How long, in milliseconds, an app stays there before the slab of the folder comes out from behind the other: one
+     * that only goes by, on its way to somewhere else, brings out none.
+     */
+    const val FOLDER_WAITS = 90L
+
+    /** How large that slab gets, and how small the icon on it by then: as much less than 1 as the slab is more. */
+    const val SLAB = 1.22f
+
+    /** A folder opens and closes with this one: as quick as the list, and a little livelier, having less of a way to go. */
+    val Unfold: SpringSpec<Float> = spring(dampingRatio = 0.82f, stiffness = 360f, visibilityThreshold = 0.0005f)
+
+    /** How far open a folder is when the names of its apps, which are nowhere on a closed one, begin to be seen. */
+    const val NAMES_FROM = 0.45f
+
+    /** How fast, in dp a second, the apps of a folder scroll by when one of them is carried to the edge. */
+    val Brings = 420.dp
+
+    /** What makes room for something else: the apps of an open folder for one that is carried among them. */
+    fun <T> makeRoom(near: T): SpringSpec<T> = spring(dampingRatio = 0.8f, stiffness = 480f, visibilityThreshold = near)
 }
 
 /**

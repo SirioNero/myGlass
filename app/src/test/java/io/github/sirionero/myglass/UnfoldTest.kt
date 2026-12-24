@@ -1,0 +1,217 @@
+package io.github.sirionero.myglass
+
+import androidx.compose.runtime.BroadcastFrameClock
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import io.github.sirionero.myglass.home.Folder
+import io.github.sirionero.myglass.home.Grid
+import io.github.sirionero.myglass.home.Minis
+import io.github.sirionero.myglass.home.Opened
+import io.github.sirionero.myglass.home.PEEK
+import io.github.sirionero.myglass.home.Unfold
+import io.github.sirionero.myglass.home.Way
+import io.github.sirionero.myglass.home.openedOf
+import io.github.sirionero.myglass.home.placeOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+/** A folder opens from its place on the Home and goes back there, and can be sent back at any moment. */
+class UnfoldTest {
+    private val frames = BroadcastFrameClock()
+    private var time = 1_000_000_000L
+    private val unfold = Unfold(CoroutineScope(Dispatchers.Unconfined + frames)) { time }
+
+    /** How open it is at each of the next frames, 8 milliseconds apart. */
+    private fun frames(count: Int) = List(count) {
+        time += 8_000_000
+        frames.sendFrame(time)
+        unfold.open
+    }
+
+    private fun assertSmooth(from: Float, seen: List<Float>) {
+        var last = from
+        for (now in seen) {
+            assertTrue("a jump from $last to $now", abs(now - last) < 0.09f)
+            last = now
+        }
+    }
+
+    @Test
+    fun `it opens from the first frame, and is there in a third of a second`() {
+        unfold.open("a")
+        assertEquals("a", unfold.folder)
+        assertTrue("its touches are its own at once", unfold.wanted)
+        val seen = frames(120)
+        assertTrue("already on its way: ${seen[0]}", seen[0] > 0f)
+        assertTrue("nearly there: ${seen[40]}", seen[40] > 0.97f)
+        assertTrue("a little past it, and no more: ${seen.max()}", seen.max() in 1f..1.03f)
+        assertEquals(1f, seen.last(), 0f)
+        assertSmooth(0f, seen)
+    }
+
+    @Test
+    fun `closed there is nothing left of it, and it never goes under that`() {
+        unfold.open("a")
+        frames(120)
+        unfold.gap = 2
+        unfold.close()
+        assertFalse("the Home has the touches from now on", unfold.wanted)
+        assertEquals("but it is still seen", "a", unfold.folder)
+        val seen = frames(120)
+        assertTrue(seen.min() >= 0f)
+        assertSmooth(1f, seen)
+        assertEquals(0f, unfold.open, 0f)
+        assertNull(unfold.folder)
+        assertEquals(-1, unfold.gap)
+        assertFalse("and it asks for no more frames", frames.hasAwaiters)
+    }
+
+    @Test
+    fun `sent back halfway it turns where it is`() {
+        unfold.open("a")
+        val opening = frames(12)
+        unfold.close()
+        val closing = frames(4)
+        assertSmooth(opening.last(), closing)
+        assertTrue("it had a speed, and goes on for a moment", closing.first() > opening.last() - 0.02f)
+        unfold.open("a")
+        assertSmooth(closing.last(), frames(120))
+        assertEquals(1f, unfold.open, 0f)
+    }
+
+    @Test
+    fun `another folder begins from its own place`() {
+        unfold.open("a")
+        frames(120)
+        unfold.close()
+        frames(10)
+        unfold.open("b", naming = true)
+        assertEquals("b", unfold.folder)
+        assertTrue(unfold.naming)
+        assertTrue("closed: ${unfold.open}", unfold.open < 0.05f)
+        frames(120)
+        assertEquals(1f, unfold.open, 0f)
+        unfold.close()
+        assertFalse("nobody writes in what closes", unfold.naming)
+    }
+
+    @Test
+    fun `to close what isn't open does nothing`() {
+        unfold.close()
+        assertFalse(frames.hasAwaiters)
+        assertNull(unfold.folder)
+        unfold.open("a")
+        frames(5)
+        unfold.shut()
+        assertNull(unfold.folder)
+        assertEquals(0f, unfold.open, 0f)
+        assertFalse(frames.hasAwaiters)
+    }
+
+    // As on a phone 1080 wide, in pixels.
+    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f)
+    private val free = Rect(0f, 150f, 1080f, 2150f)
+    private fun opened(count: Int, free: Rect = this.free) = grid.openedOf(count, free, title = 180f, edge = 40f)
+
+    @Test
+    fun `nine small icons are on the slab, as far from one edge as from the other`() {
+        for (round in listOf(false, true)) {
+            val minis = Minis.on(round)
+            val first = minis.middle(0)
+            val last = minis.middle(PEEK - 1)
+            assertEquals(1f, first.x + last.x, 1e-6f)
+            assertEquals(1f, first.y + last.y, 1e-6f)
+            assertEquals("in the middle", 0.5f, minis.middle(4).x, 1e-6f)
+            assertTrue("they don't touch", minis.pitch > minis.side)
+            // The farthest corner of the first is on the slab, also on one that has no corners.
+            val corner = first - Offset(minis.side / 2, minis.side / 2)
+            if (round) assertTrue("${(corner - Offset(0.5f, 0.5f)).getDistance()}", (corner - Offset(0.5f, 0.5f)).getDistance() < 0.45f) else assertTrue(corner.x > 0.1f)
+        }
+    }
+
+    @Test
+    fun `the panel is in the middle of what is free, with the cells of the Home`() {
+        for (count in 1..9) {
+            val opened = opened(count)
+            assertEquals(free.center, opened.panel.center)
+            assertEquals("${opened.rows} rows", (count + 2) / 3, opened.rows)
+            assertEquals(grid.cellW, opened.cell.width, 0f)
+            assertEquals(3 * grid.cellW, opened.view.width, 0.01f)
+            assertEquals("all of them are in view", opened.rows * grid.cellH, opened.view.height, 0.01f)
+        }
+        val narrow = opened(4, Rect(0f, 0f, 700f, 2000f))
+        assertTrue("it never sticks out: ${narrow.panel}", narrow.panel.left >= -0.01f && narrow.panel.right <= 700.01f)
+    }
+
+    @Test
+    fun `of more apps than there is room for, half a row says so`() {
+        assertEquals(3.5f, opened(20).view.height / grid.cellH, 0.01f)
+        assertEquals("on a low screen", 1.5f, opened(9, Rect(0f, 0f, 1080f, 800f)).view.height / grid.cellH, 0.01f)
+        assertEquals("four are the most", 4f, opened(12).view.height / grid.cellH, 0.01f)
+    }
+
+    @Test
+    fun `an app that is carried is over the place its middle is in`() {
+        val opened = opened(8)
+        fun middle(place: Int) = opened.view.topLeft + opened.corner(place) + Offset(opened.cell.width / 2, opened.cell.height / 2)
+        for (place in 0 until 8) assertEquals(place, opened.place(middle(place), 0f))
+        assertEquals("after the last there is only the last", 7, opened.place(middle(8), 0f))
+        assertEquals(0, opened.place(opened.panel.topLeft, 0f))
+        assertEquals(7, opened.place(opened.panel.bottomRight, 0f))
+        assertEquals("they have scrolled by a row", 4, opened.place(middle(1), opened.cell.height))
+    }
+
+    /** Where the middle of the app at [index] is seen, and how large. */
+    private fun Way.seen(opened: Opened, index: Int): Rect {
+        val middle = opened.corner(index) + opened.middle
+        val at = corner + Offset(middle.x * wide, middle.y * high)
+        val size = Offset(grid.icon * iconWide * wide / 2, grid.icon * iconHigh * high / 2)
+        return Rect(at - size, at + size)
+    }
+
+    private fun assertAt(what: String, middle: Offset, side: Float, seen: Rect) {
+        assertEquals("$what, x", middle.x, seen.center.x, 0.02f)
+        assertEquals("$what, y", middle.y, seen.center.y, 0.02f)
+        assertEquals("$what, width", side, seen.width, 0.02f)
+        assertEquals("$what, height", side, seen.height, 0.02f)
+    }
+
+    @Test
+    fun `each app goes from its small icon to its place, and is a square all the way`() {
+        val opened = opened(9)
+        val from = Rect(Offset(90f, 700f), Size(grid.icon, grid.icon))
+        val minis = Minis.on(round = false)
+        fun way(open: Float) = Way(from, minis, opened, opened.panel, grid.icon, open)
+        for (index in 0 until 9) {
+            assertAt("closed", from.topLeft + minis.middle(index) * from.width, minis.side * from.width, way(0f).seen(opened, index))
+            assertAt("open", opened.view.topLeft + opened.corner(index) + opened.middle, grid.icon, way(1f).seen(opened, index))
+            val half = way(0.5f).seen(opened, index)
+            assertAt("halfway", (way(0f).seen(opened, index).center + way(1f).seen(opened, index).center) / 2f, half.width, half)
+        }
+    }
+
+    @Test
+    fun `with one app left it closes into that app`() {
+        val opened = opened(1)
+        val from = Rect(Offset(90f, 700f), Size(grid.icon, grid.icon))
+        assertAt("closed", from.center, grid.icon, Way(from, Minis.One, opened, opened.panel, grid.icon, 0f).seen(opened, 0))
+    }
+
+    @Test
+    fun `the others make room as they will be when it is let go`() {
+        val folder = Folder(List(6) { "app$it" })
+        for (lifted in 0 until 6) for (gap in 0 until 6) {
+            val after = folder.moved(folder.apps[lifted], gap).apps
+            for (index in 0 until 6) assertEquals("$lifted to $gap", folder.apps[index], after[placeOf(index, lifted, gap)])
+        }
+        assertEquals("nothing is lifted", 3, placeOf(3, -1, 2))
+        assertEquals("nor is over anything", 3, placeOf(3, 1, -1))
+    }
+}
