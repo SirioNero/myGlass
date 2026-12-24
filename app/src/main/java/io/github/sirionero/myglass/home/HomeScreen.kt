@@ -152,6 +152,8 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val scope = rememberCoroutineScope()
     val home = settings.home
     val byKey = remember(apps) { apps.associateBy { it.key } }
+    // Read here for all the tiles: the rest of what Android can change in there is nothing to them.
+    val language = LocalConfiguration.current.locales[0].language
 
     val plan = with(density) { planOf(maxWidth, maxHeight, WindowInsets.statusBars.getTop(this).toDp(), WindowInsets.navigationBars.getBottom(this).toDp()) }
     val grid = remember(plan, density) { plan.inPixels(density) }
@@ -251,13 +253,13 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         busy = { state.menu != null || state.editing || state.carried != null },
         list = { if (ready) Library(apps, sheet, plan.icon, hands) },
     ) {
-        Pages(home, settings.names, byKey, plan, pager, state, hands, live)
+        Pages(home, settings.names, language, byKey, plan, pager, state, hands, live)
 
         AnimatedVisibility(!state.editing, Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
             SearchPill(pager, home.pages) { sheet.open(search = true) }
         }
 
-        Dock(home.dock, byKey, plan, state, hands, live)
+        Dock(home.dock, language, byKey, plan, state, hands, live)
 
         AnimatedVisibility(
             state.editing && state.carried == null,
@@ -302,7 +304,17 @@ private fun PagesTick(pager: PagerState) {
  * drawn, its panes follow no light ([io.github.sirionero.myglass.glass.glass]), its widgets read no clock.
  */
 @Composable
-private fun Pages(home: HomeLayout, names: Boolean, byKey: Map<String, AppEntry>, plan: Plan, pager: PagerState, state: HomeState, hands: Hands, live: State<Live>) {
+private fun Pages(
+    home: HomeLayout,
+    names: Boolean,
+    language: String,
+    byKey: Map<String, AppEntry>,
+    plan: Plan,
+    pager: PagerState,
+    state: HomeState,
+    hands: Hands,
+    live: State<Live>,
+) {
     val haptics = LocalHapticFeedback.current
     HorizontalPager(
         pager,
@@ -333,7 +345,7 @@ private fun Pages(home: HomeLayout, names: Boolean, byKey: Map<String, AppEntry>
                             hands.on({ tile }, false, bounds)
                         }
                     } else {
-                        TileBox(tile, entry, plan.corner(tile), plan.size(tile), plan.icon, names, live, state, hands)
+                        TileBox(tile, entry, language, plan.corner(tile), plan.size(tile), plan.icon, names, live, state, hands)
                     }
                 }
             }
@@ -351,7 +363,7 @@ private fun Modifier.turns(pager: PagerState, page: Int) = graphicsLayer {
 }
 
 @Composable
-private fun Dock(dock: List<String>, byKey: Map<String, AppEntry>, plan: Plan, state: HomeState, hands: Hands, live: State<Live>) {
+private fun Dock(dock: List<String>, language: String, byKey: Map<String, AppEntry>, plan: Plan, state: HomeState, hands: Hands, live: State<Live>) {
     val tiles = remember(dock) { dock.map { Tile(id = UUID.nameUUIDFromBytes(it.toByteArray()).toString(), app = it) } }
     val size = DpSize(plan.cellW, DOCK_HEIGHT)
     Box(
@@ -367,7 +379,7 @@ private fun Dock(dock: List<String>, byKey: Map<String, AppEntry>, plan: Plan, s
         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
             for (tile in tiles) {
                 val entry = byKey[tile.app] ?: continue
-                key(tile.id) { TileBox(tile, entry, Modifier, size, plan.icon, names = false, live, state, hands, inDock = true) }
+                key(tile.id) { TileBox(tile, entry, language, Modifier, size, plan.icon, names = false, live, state, hands, inDock = true) }
             }
         }
     }
@@ -405,6 +417,7 @@ private fun ListedMenu(menu: Menu, hands: Hands, screen: Size, added: () -> Unit
 private fun TileBox(
     tile: Tile,
     entry: AppEntry?,
+    language: String,
     corner: Modifier,
     size: DpSize,
     iconSize: Dp,
@@ -419,7 +432,6 @@ private fun TileBox(
     val spot = remember { Placed() }
     val touch = remember(hands, inDock) { hands.on({ now }, inDock) { spot.bounds } }
     val push = rememberPush(if (tile.widget != null) Motion.WIDGET_GIVES else Motion.ICON_GIVES)
-    val language = LocalConfiguration.current.locales[0].language
     val label = entry?.label ?: tile.widget?.label(language).orEmpty()
     // An icon gives way around its own middle, not around that of its cell, which has the name in it.
     val middle = if (tile.widget == null && names) (WIDGET_ROOM + iconSize / 2) / size.height else 0.5f
