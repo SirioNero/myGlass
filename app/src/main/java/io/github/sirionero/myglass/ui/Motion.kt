@@ -30,10 +30,11 @@ object Motion {
 
     /**
      * How open the list is when nothing of the Home is left to see, when the list begins to show and when it is all
-     * there. The Home goes first: two screens of icons half seen, one over the other, are neither.
+     * there. The Home goes first, and the list begins just before it has gone: two screens of icons half seen, one over
+     * the other, are neither, and a finger can stop anywhere.
      */
-    const val HOME_GONE = 0.3f
-    const val LIST_COMES = 0.16f
+    const val HOME_GONE = 0.26f
+    const val LIST_COMES = 0.24f
     const val LIST_THERE = 0.5f
 
     /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */

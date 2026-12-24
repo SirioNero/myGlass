@@ -188,7 +188,7 @@ private fun UnderField(sheet: Sheet, scrolled: () -> Boolean, content: @Composab
             .fillMaxSize()
             .graphicsLayer {
                 val open = sheet.open
-                alpha = if (sheet.from == From.Above) ((open - 0.25f) * 2f).coerceIn(0f, 1f) else seen(open)
+                alpha = if (sheet.from == From.Above) ((open - Motion.LIST_COMES) * 2f).coerceIn(0f, 1f) else seen(open)
                 if (alpha <= 0f) translationY = size.height * 2
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
