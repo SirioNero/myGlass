@@ -330,9 +330,9 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
         looked++
         onPauseOrDispose { }
     }
-    // Android gets the colours the user stops at, once they leave this screen, and not one at every touch: each time
-    // it takes new ones it starts this screen again, and what it was doing is lost. A picker opened from here, for a
-    // photo or a file, is still this screen: what is picked there comes back to it.
+    // Android gets the colours the user stops at, once they leave this screen, and not one at every touch: the whole
+    // phone would change each time, with every app that is open. A picker opened from here, for a photo or a file, is
+    // still this screen: what is picked there comes back to it.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         var holding = false

@@ -47,8 +47,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * When any of these changes, all of it follows without asking again: the picture at once, the colours when
  * Android takes new ones from a wallpaper that changes by itself, which is at once on some systems and when the
- * screen is locked on others. Android starts every app's screens again when it does, this one's too: so it is
- * told when the user has finished choosing, and not at every colour they try ([choosing]).
+ * screen is locked on others. The whole phone changes when it does, and the open screens of most apps are made
+ * again; the Home is not, it takes the new colours as it is. So Android is told when the user has finished
+ * choosing, and not at every colour they try ([choosing]).
  *
  * It is still while nothing changes, so it uses no battery.
  */
