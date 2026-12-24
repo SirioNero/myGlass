@@ -22,13 +22,34 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
 3. **Seconda ondata**, quando la prima è in `main`:
    - `feature/resize`: misura dei widget col dito, e il resto della revisione delle cartelle, `.claude/compiti/resize.md`;
    - `feature/clean-look` **parte 2** (icone, Home, pagine);
-   - `feature/search-apps`: la ricerca dentro le altre app e "in modalità focus"; il compito è da scrivere, dopo le
-     risposte dell'utente (sotto).
+   - `feature/focus`: la ricerca "in modalità focus", come in myLab; il compito lo sta scrivendo un Workflow
+     (`.claude/compiti/focus.md`). È un ramo suo perché tocca i movimenti della Home, e va riletto come quelli;
+   - `feature/search-apps`: la ricerca dentro le altre app; il compito lo sta scrivendo un altro Workflow (sotto).
 4. **La versione**: `versionName`, README (righe 78 e 145 dicono ancora che le cartelle mancano), elenco di F-Droid rifatto
    (workflow **F-Droid list**), prova della Release a mano, link per l'utente (vedi "Rilasci"). L'utente aveva chiesto la
    0.4.0 dopo cartelle, forma della Home e scorciatoie: si può pubblicare dopo la prima ondata, senza aspettare la seconda.
 
 ## In corso
+
+- **Estetica di tutta l'app** (chiesto dall'utente il 24 dicembre: "attiva anche un subagente che guarda l'estetica di
+  tutta l'app"): c'è un ruolo nuovo, `.claude/agents/estetica.md`, e un Workflow lanciato il 24 dicembre che guarda ogni
+  schermata in ogni tema (foto di debug di `main` sul ramo `design/audit`, risultati su `ci/preview-design-audit`) con
+  cinque lenti, e ne fa un sistema e una lista: il risultato va salvato in `.claude/compiti/estetica.md`, e dato a chi fa
+  l'aspetto (parte 2, e una ripassata della parte 1) e a ogni ramo che cambia quello che si vede.
+
+- **Il focus della ricerca**: Workflow lanciato il 24 dicembre verso le 11:50 UTC (tre progettisti, un giudice, due
+  critici). Quello che fa myLab è scritto, per chi progetta, nella scratchpad della sessione
+  (`search-design/mylab-focus.md`); se la sessione è finita, è riassunto sopra, in "Cosa ha deciso l'utente".
+
+- **Il vetro nuovo** (`feature/clean-look`, parte 1): consegnato il 24 dicembre al commit 9e48b8c, Build verde, Preview di
+  debug verde, release 62 ok sul ramo gemello `feature/clean-look-try` (dopo aver rilanciato `search`: `search-top` cade
+  una volta su tre per una divisione per zero nello script, da correggere). Fogli prima/dopo mandati all'utente (Home
+  chiara e scura, Aspetto, Misure): si aspetta cosa ne dice. Lo sta rileggendo un Workflow (cinque revisori, ognuno con
+  uno scettico); poi una seconda passata dello sviluppatore con quello che trovano loro e con le voci `look-1` della
+  lista dell'estetica, Build, Preview, e si unisce. Da chiedere all'utente: se l'orologio nuovo (la data sopra, nel
+  colore del tema) deve prendere da solo il posto di quello vecchio a chi ha già la Home (oggi no: il riquadro tiene
+  una copia del widget). Rami d'appoggio rimasti su origin: `feature/clean-look-try`, `feature/clean-look-before`,
+  `design/audit`.
 
 - Prima ondata: lanciata il 24 dicembre verso le 09:50 UTC con lo strumento Workflow (quattro sviluppatori, poi revisore e
   correzioni per `home-shape`, `pins` e `memory`). Se la sessione è finita prima del resoconto: guardare i quattro rami su
@@ -50,8 +71,16 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
   - "myGlass deve avere una perfetta integrazione con app tipo Plancia (nello stesso account GitHub), Home Assistant, app
     musicali, in modo che se cerco qualcosa la trova, trova la musica, file, contatti. È possibile anche messaggi?"
     (ricerca dentro le app, sotto).
-  - "Quando attivo la ricerca questa deve essere in modalità focus (tipo come avviene con la ricerca di Mylab)". Cosa sia
-    Mylab non si sa ancora: gli è stato chiesto. Oggi il campo prende il cursore da solo solo per chi tira giù la Home.
+  - "Quando attivo la ricerca questa deve essere in modalità focus (tipo come avviene con la ricerca di Mylab)". myLab
+    ("Crest") è un'altra sua applicazione, pagine web del suo lavoro: repository privato `mrcriticita-source/myLab`
+    (la sessione lo può leggere; **sola lettura, niente da copiare, dentro ci sono regole e dati del suo lavoro**). Lì la
+    barra di ricerca a riposo è una pillola piccola; toccata si allarga e va in mezzo, in alto, il resto della pagina va
+    sotto un velo scuro e sfocato, il cursore è già nel campo, sotto ci sono poche proposte e poi i risultati in un
+    riquadro solo; si chiude con la X, con Esc o toccando il velo, e la barra torna nella pillola (220 ms ad aprire, 200
+    a chiudere). In myGlass: il tasto "Cerca" è la pillola.
+  - "Le scorciatoie dal browser non si vedono": con la 0.3.0 "Aggiungi a schermata Home" di un browser non mette niente
+    sulla Home. È il compito `pins.md` (`feature/pins`), in corso: va controllato che un sito aggiunto da un browser
+    arrivi davvero sulla Home, e detto all'utente quando c'è.
   - Ha mandato la pagina Misure del suo telefono (0.3.0, Android 17, 120 Hz, tema Chiaro): 609 fotogrammi in 10 secondi, 9
     in ritardo, di solito 9,3 ms, il più lento 40 ms, 0 Home rifatte, 806 vetri, 0 shader; **memoria 879 MB, 582 di
     immagini** (`memory.md`).
@@ -72,9 +101,21 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
 - La regola di oggi: quello che si scrive non esce da myGlass. Passarlo a un'altra app a ogni lettera la rompe: una fonte
   che sta in un'altra app si accende a mano, una per una, e la pagina "Ricerca" lo dice.
 - L'app ufficiale di Home Assistant non dà niente da cercare: solo widget, scorciatoie e scorciatoie fissate (`pins.md`).
-- **Chiesto all'utente il 24 dicembre, senza risposta ancora**: (a) la libreria `androidx.media` per cercare nelle app di
-  musica; (b) se si può lavorare anche nel repository di Plancia; (c) per i messaggi, il permesso degli SMS (`READ_SMS`) e
-  l'accesso alle notifiche (darebbe anche i pallini): il testo delle chat (Signal, WhatsApp) Android non lo dà a nessuno.
+- **L'utente ha risposto "Sì a tutto" il 24 dicembre**: (a) sì alla libreria `androidx.media` per cercare nelle app di
+  musica; (b) sì a lavorare anche nel repository di Plancia (`SirioNero/Home-Assistant-on-Gearslip`); (c) sì al permesso
+  degli SMS (`READ_SMS`) e all'accesso alle notifiche (messaggi arrivati di recente, e i pallini sulle icone), tutti e due
+  facoltativi e spenti finché non li accende; (d) "modalità focus" vuol dire: tastiera subito aperta, e sullo schermo solo
+  il campo e i risultati.
+- **Xonos si può cambiare** (l'utente, 24 dicembre: "Ok" a "posso fare una piccola modifica anche a Xonos, perché
+  riconosca myGlass?"). Oggi Xonos prende per un'auto qualunque app le chieda la musica: segna un "viaggio in auto" nel
+  diario degli ascolti e tiene acceso il suo server. Solo quella modifica: per altro in Xonos, chiedere.
+- Dove sono le altre app, per la sessione: Plancia è `SirioNero/Home-Assistant-on-Gearslip` (clone con scrittura in
+  `/home/user/home-assistant-on-gearslip`; non ha un CLAUDE.md); Xonos è `SirioNero/MusicAssistantServer-on_Android`
+  (prima si chiamava `Music-Assistant-on-Gearslip`; clone con scrittura in `/home/user/musicassistantserver-on_android`;
+  ha un CLAUDE.md lungo, con regole sue: chi ci lavora lo legge per primo). myCar (`SirioNero/MyCar`) si legge soltanto.
+- Il progetto (cosa permette Android 17, il patto tra myGlass e le app che danno risultati, i compiti per myGlass e per
+  Plancia) lo sta scrivendo un secondo Workflow, lanciato il 24 dicembre: i compiti che ne escono vanno in
+  `.claude/compiti/` (`search-apps.md`, `plancia-door.md`, `dots.md`).
 
 ## Da chiedergli, quando capita
 
