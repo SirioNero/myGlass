@@ -273,8 +273,9 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
             ) {
                 Say(choice.text, lines = 1, modifier = Modifier.weight(1f))
                 when {
-                    // Whose it is the menu says already: it is the one of that app.
-                    action != null -> AppIcon(action, ACTION, badge = false)
+                    // Whose it is the menu says already: it is the one of that app. Flat, as what is on a pane; and
+                    // moved to have its middle where the signs of the other rows have theirs, which are smaller.
+                    action != null -> AppIcon(action, ACTION, Modifier.offset(x = (ACTION - 20.dp) / 2), badge = false, flat = true)
                     choice.isAction -> Spacer(Modifier.size(ACTION))
                     choice.glyph != null -> GlyphIcon(choice.glyph, theme.soft, size = 20.dp)
                 }

@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.os.UserHandle
 import android.util.LruCache
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,10 +54,11 @@ import kotlinx.coroutines.withContext
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
  * What an app asked to have on the Home is drawn in the same way, with the [badge] of its app on it: it is part of the
- * picture, and nothing more to lay out or to draw.
+ * picture, and nothing more to lay out or to draw. [flat] is for one on a pane, small beside a line of words, as in a
+ * menu: there it has no glass of its own and casts no shadow.
  */
 @Composable
-fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boolean = true) {
+fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boolean = true, flat: Boolean = false) {
     val theme = LocalTheme.current
     val context = LocalContext.current
     val look = theme.look.icons
@@ -64,7 +67,10 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
     var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, side, shape, badge)?.asImageBitmap()) }
     LaunchedEffect(app, look, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, side, shape, badge).asImageBitmap() }
-    val ground = if (look == IconLook.Glass) {
+    val ground = if (flat) {
+        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
+        if (look == IconLook.Glass) Modifier.background(theme.ink.copy(alpha = 0.09f), RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
+    } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it.
         Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f))).graphicsLayer { }
     } else {
