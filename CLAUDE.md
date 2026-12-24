@@ -83,6 +83,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   quando il dito si alza.
 - "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json` e le foto che
   nomina, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni o della Home ci va da solo.
+  `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
+  di ogni cosa: i test lo rileggono intero, anche da una copia.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Android può tenere aperte due `MainActivity`: quella del tasto Home (task `home`) e quella dell'icona (task
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
