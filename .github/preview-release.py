@@ -3573,7 +3573,8 @@ def a_shortcuts_menu(name, app):
 def pin_asked():
     """The address book asks for somebody on the Home. A panel of myGlass comes up over it, with the icon as it would be
     there, the name, and the app it is from. Annulla, Back and a touch outside the panel are a no: the address book is in
-    front again, and nothing is left on the Home, in what Android counts, or in what myGlass keeps."""
+    front again, and nothing is left on the Home, in what Android counts, or in what myGlass keeps. So is the Home button,
+    which leaves the Home in front and nothing of the question behind it."""
     a_person()
     home()
     first = settings().get("home")
@@ -3590,6 +3591,18 @@ def pin_asked():
         left = pins(), counted(), *pin_kept()
         if settings().get("home") != first or any(left):
             raise Wrong(f"after {how} something is left: on the Home {left[0]}, counted by Android {left[1]}, kept by myGlass {left[2]} and the pictures {left[3]}")
+    # The Home button, with the panel up. The question is not answered and does not wait: what was read for it is let
+    # go, which only the check after this can tell, when it asks for the same one again and says yes.
+    asked_for()
+    touch("keyevent", "KEYCODE_HOME")
+    if not on_screen(lambda: front() == APP and find("Cerca") and not find(ADD), 20):
+        raise Wrong(f"the Home button did not take the panel away and leave the Home in front. In front: {front()}. On the screen: {words()}")
+    asking = lambda: re.search(rf"Hist +#\d+: ActivityRecord\{{\S+ u\d+ {re.escape(APP)}/\.PinActivity", adb("shell", "dumpsys", "activity", "activities"))
+    if not until(lambda: not asking(), 15):
+        raise Wrong("the Home button was pressed over the panel, and Android still has the activity that asked")
+    left = pins(), counted(), *pin_kept()
+    if settings().get("home") != first or any(left):
+        raise Wrong(f"after the Home button something is left: on the Home {left[0]}, counted by Android {left[1]}, kept by myGlass {left[2]} and the pictures {left[3]}")
     return f"In the menu of the card it is “{offer}”"
 
 
@@ -4458,7 +4471,7 @@ STEPS = [
     ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
-    ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back and a touch outside leave nothing", pin_asked),
+    ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
     ("pin-added", "with Aggiungi it is on the Home, which shows where when it is back, and Android counts it; a touch opens it", pin_added),
     ("pin-places", "it makes a folder with an app and goes in the dock, as an app does, and opens from there", pin_places),
     ("pin-stays", "it is there, drawn as it was, after a force-stop and after installing the APK over itself", pin_stays),
