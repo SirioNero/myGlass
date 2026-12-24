@@ -26,6 +26,13 @@ fun wordsOf(text: String): String {
     return words.toString()
 }
 
+/** The words that only keep others together, in English and in Italian: nobody looks for them by themselves. */
+private val LITTLE = (
+    "a an and at by for from in of on or the to with " +
+        "ad ai al all alla alle allo con d da dai dal dall dalla dalle de degli dei del dell della delle dello di e ed " +
+        "gli i il l la le lo nel nell nella nelle o per su sul sull sulla sulle tra un una"
+    ).split(' ').toHashSet()
+
 /** What somebody is looking for, as it is compared. Made once for each letter that is typed. */
 class Wanted(val typed: String) {
     val words: List<String> = wordsOf(typed).split(' ').filter { it.isNotEmpty() }
@@ -36,6 +43,15 @@ class Wanted(val typed: String) {
     /** For a name that has it at the start of a word, which is a space there. */
     val starts: List<String> = words.map { " $it" }
     val isEmpty: Boolean get() = whole.isEmpty()
+
+    /**
+     * The same without the little words: who has a "list for groceries" has a "list of groceries" too. The last word
+     * always counts, as it may still be on its way to be another: "de" to "desk".
+     */
+    val telling: Wanted by lazy {
+        val rest = words.filterIndexed { i, word -> i == words.lastIndex || word !in LITTLE }
+        if (rest.size == words.size || rest.all { it in LITTLE }) this else Wanted(rest.joinToString(" "))
+    }
 }
 
 /** How a name was found, from the best. What has the same [rank] is as good: then what is opened more comes first. */
@@ -80,11 +96,12 @@ class Name(text: String) {
         else -> null
     }
 
-    /** As [find], but only by the starts of its words: among thousands of names nothing else can be guessed. */
-    fun starts(wanted: Wanted): Fit? = when {
+    /** As [find], but only by the starts of its words. To be [sure] they have to say something: "The" is in too many names. */
+    fun starts(wanted: Wanted, sure: Boolean = false): Fit? = when {
         wanted.isEmpty || words.isEmpty() -> null
         startsAt(words, 1, wanted.whole) -> if (lettersFrom(words, 1) == wanted.whole.length) Fit.Whole else Fit.Start
-        wanted.starts.all { it in this } || anyWord(words) { startsAt(words, it, wanted.whole) } -> Fit.Word
+        wanted.words.size > 1 && wanted.starts.all { it in this } -> Fit.Word
+        startsIn(words, wanted.whole, sure) || pieces != null && startsIn(pieces, wanted.whole, sure) -> Fit.Word
         else -> null
     }
 
@@ -96,7 +113,7 @@ class Name(text: String) {
 
     /** Whether one of its words is [word], but for one mistake after the first letter. Both have [least] letters. */
     fun nearly(word: String, least: Int): Boolean =
-        word.length >= least && anyWord(words) { wordEnd(words, it) - it >= least && slip(words, it, word) }
+        word.length >= least && anyWord(words) { wordEnd(words, it) - it >= least && slip(words, it, word) && !little(words, it) }
 
     private fun almost(wanted: Wanted): Boolean {
         if (wanted.whole.length >= FORGIVING && anyWord(words) { almostAt(words, it, wanted.whole) }) return true
@@ -120,17 +137,20 @@ class Name(text: String) {
 }
 
 /**
- * Whether one of [words] starts with that of [start], which has a space before it. Of a [whole] word nothing is
- * missing but a last letter, as that of many.
+ * Whether one of [words] starts with that of [start], which has a space before it, and is not a little one. Of a
+ * [whole] word nothing is missing but a last letter, as that of many.
  */
 fun hasWord(words: String, start: String, whole: Boolean): Boolean {
     var at = words.indexOf(start)
-    while (whole && at >= 0 && wordEnd(words, at + 1) > at + start.length + 1) at = words.indexOf(start, at + 1)
+    while (at >= 0 && (whole && wordEnd(words, at + 1) > at + start.length + 1 || little(words, at + 1))) at = words.indexOf(start, at + 1)
     return at >= 0
 }
 
 /** Where the word that starts at [start] ends. */
 private fun wordEnd(words: String, start: Int): Int = words.indexOf(' ', start).let { if (it < 0) words.length else it }
+
+/** Whether the word of [words] that starts at [start] is one of the [LITTLE] ones. */
+private fun little(words: String, start: Int): Boolean = wordEnd(words, start).let { it - start <= 5 && words.substring(start, it) in LITTLE }
 
 private fun lettersFrom(words: String, start: Int): Int = (start until words.length).count { words[it] != ' ' }
 
@@ -143,6 +163,10 @@ private inline fun anyWord(words: String, test: (Int) -> Boolean): Boolean {
     }
     return false
 }
+
+/** Whether [words] go on with [whole] from the start of one of them: to be [sure], of one that says something. */
+private fun startsIn(words: String, whole: String, sure: Boolean): Boolean =
+    anyWord(words) { startsAt(words, it, whole) && !(sure && little(words, it)) }
 
 /** Whether [words] go on with [whole] from [start]. The spaces of the name don't count. */
 private fun startsAt(words: String, start: Int, whole: String, from: Int = 0): Boolean {

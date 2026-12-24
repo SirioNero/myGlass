@@ -18,33 +18,48 @@ private class Hit<T>(val it: T, val rank: Int, val weight: Double, val fit: Fit,
 
 /**
  * Those that [wanted] finds, the best first. Among those found as well as each other, first the ones with more
- * [weight], as an app that is opened more; then shorter names, and then as they were. When nothing else is found a
- * letter may be wrong, if it is a search that is [forgiving].
+ * [weight], as an app that is opened more; then shorter names, and then as they were. When nothing else is found the
+ * little words that were typed don't count, and then a letter may be wrong.
+ *
+ * Among the apps of the phone, which are few and somebody knows them, it can [guess]: by the first letters of more words,
+ * by some in the middle of one, by a start with a mistake. In a longer list something always looks like what was
+ * typed, and nothing at all is better than any of it.
  */
-fun <T> List<Named<T>>.find(wanted: Wanted, forgiving: Boolean = true, weight: (T) -> Double = { 0.0 }): List<T> {
+fun <T> List<Named<T>>.find(wanted: Wanted, guess: Boolean = false, weight: (T) -> Double = { 0.0 }): List<T> {
     if (wanted.isEmpty) return emptyList()
-    var hits = mapNotNull { one -> one.fit(wanted)?.let { (rank, fit) -> Hit(one.it, rank, weight(one.it), fit, one.name.words.length) } }
-    if (hits.isEmpty() && forgiving) {
-        hits = mapNotNull { one ->
-            val fit = one.name.find(wanted, forgiving = true) ?: one.others.firstNotNullOfOrNull { it.find(wanted, forgiving = true) }
-            fit?.let { Hit(one.it, it.rank, weight(one.it), it, one.name.words.length) }
-        }
-    }
-    return hits.sortedWith(compareBy<Hit<T>> { it.rank }.thenByDescending { it.weight }.thenBy { it.fit }.thenBy { it.length }).map { it.it }
+    fun hits(how: (Named<T>) -> Pair<Int, Fit>?) =
+        mapNotNull { one -> how(one)?.let { (rank, fit) -> Hit(one.it, rank, weight(one.it), fit, one.name.words.length) } }
+    val telling = wanted.telling
+    return hits { it.fit(wanted, guess) }
+        .ifEmpty { if (telling === wanted) emptyList() else hits { it.fit(telling, guess) } }
+        .ifEmpty { hits { one -> (Fit.Almost.rank to Fit.Almost).takeIf { if (guess) one.almost(telling) else one.nearly(telling) } } }
+        .sortedWith(compareBy<Hit<T>> { it.rank }.thenByDescending { it.weight }.thenBy { it.fit }.thenBy { it.length })
+        .map { it.it }
 }
 
 /** After its own name, and before a name with a mistake. */
 private const val OTHER = 4
 private const val COMMON = 5
 
-private fun <T> Named<T>.fit(wanted: Wanted): Pair<Int, Fit>? {
-    name.find(wanted)?.let { return it.rank to it }
-    others.firstNotNullOfOrNull { it.find(wanted) }?.let { return OTHER to it }
+private fun <T> Named<T>.fit(wanted: Wanted, guess: Boolean): Pair<Int, Fit>? {
+    fun Name.fit() = if (guess) find(wanted) else starts(wanted, sure = true)
+    name.fit()?.let { return it.rank to it }
+    others.firstNotNullOfOrNull { it.fit() }?.let { return OTHER to it }
     if (inside != null && wanted.words.size > 1) {
         val (here, rest) = wanted.starts.partition { it in name.words }
         if (here.isNotEmpty() && rest.all { it in inside.words }) return OTHER to Fit.Word
     }
     // Of a word that says what it does, its start: but two letters, that are the start of too many, only as in "tv".
     val enough = if (wanted.whole.length < 3) Fit.Whole else Fit.Word
-    return common.mapNotNull { it.find(wanted) }.minOrNull()?.takeIf { it <= enough }?.let { COMMON to it }
+    return common.mapNotNull { it.starts(wanted, sure = true) }.minOrNull()?.takeIf { it <= enough }?.let { COMMON to it }
 }
+
+private fun Named<*>.almost(wanted: Wanted): Boolean = names.any { it.find(wanted, forgiving = true) != null }
+
+private fun Named<*>.nearly(wanted: Wanted): Boolean = nearly(wanted.starts.filter { start -> names.none { start in it } })
+
+/** Whether only one word is [missing] in it, and that is one of its name but for a mistake. */
+internal fun Named<*>.nearly(missing: List<String>): Boolean = missing.size == 1 && names.any { it.nearly(missing[0].trim(), FORGIVING) }
+
+/** From how many letters one of them may be wrong. */
+private const val FORGIVING = 5

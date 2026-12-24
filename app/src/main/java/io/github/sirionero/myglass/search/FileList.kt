@@ -19,7 +19,8 @@ class Filed(val id: Long, val name: String, val folder: Folder, val type: String
 /**
  * The first [most] files that [wanted] finds. This list has the newest first, and so what is found: before the files
  * whose name has every word, then those that need their folder for some ("invoices 2025" is 2025.pdf in Invoices), and
- * last all that is in a folder with that name. [goOn] is called now and then, and stops the search by throwing.
+ * last all that is in a folder with that name. The little words count only while something has them too. [goOn] is
+ * called now and then, and stops the search by throwing.
  */
 fun List<Filed>.find(wanted: Wanted, most: Int, goOn: () -> Unit = {}): List<Filed> {
     if (wanted.whole.length < 2) return emptyList()
@@ -41,7 +42,8 @@ fun List<Filed>.find(wanted: Wanted, most: Int, goOn: () -> Unit = {}): List<Fil
         if (levels[level].size < most) levels[level] += file
         if (levels[0].size == most) break
     }
-    return levels.flatten().take(most)
+    val found = levels.flatten().take(most)
+    return if (found.isEmpty() && wanted.telling !== wanted) find(wanted.telling, most, goOn) else found
 }
 
 private const val LEVELS = 4

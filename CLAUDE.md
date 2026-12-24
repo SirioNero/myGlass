@@ -145,9 +145,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
     quello di `Group`. `SearchSpeedTest` guarda quanto ci mette una lettera.
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
-    inizio di ogni parola, iniziali, accenti, e un errore da quattro lettere, solo se senza errori non si trova niente.
-    Un'app si trova anche col nome inglese e con quello che fa (`AppKind`); una pagina delle Impostazioni con le parole
-    delle due lingue (`PhonePage`), e solo se il telefono ce l'ha.
+    l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
+    (`guess`): iniziali, pezzi di parola, un errore da quattro lettere. In un elenco lungo (pagine, azioni, contatti,
+    app da scaricare) qualcosa somiglia sempre a quello che si scrive, e niente è meglio di un risultato a caso: tutte
+    le parole nella stessa riga, un errore solo in una parola intera da cinque lettere in su, e le parolette ("di",
+    "per", "the") non contano. Un errore si cerca sempre e solo se senza non si trova niente.
+  - Un'app si trova anche col nome inglese e con quello che fa (`AppKind`); una pagina delle Impostazioni con le parole
+    delle due lingue (`PhonePage`), e solo se il telefono ce l'ha. Le pagine di Android si aprono da sole (`alone`):
+    sopra una lasciata aperta lì, Indietro porterebbe a quella e non alla ricerca.
   - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
     `settings.json` e dai backup; dove cercare è in `files/search.json`.
   - File e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei risultati;
@@ -158,9 +163,6 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     nell'APK), fatto da `tools/fdroid/make_list.py` con l'indice di F-Droid. **Si rifà prima di ogni versione**: si
     lancia a mano il workflow **F-Droid list**, si guarda sul ramo `ci/fdroid-list` cosa è cambiato, e si copia da lì in
     `app/src/main/assets/` (`git fetch origin ci/fdroid-list && git show FETCH_HEAD:fdroid.tsv > …`).
-    Tra migliaia di nomi qualcosa somiglia sempre a quello che si scrive, quindi lì (`downloads` in `Listed.kt`) niente
-    iniziali né pezzi di parola, tutte le parole nella stessa app, e un errore solo da cinque lettere: meglio nessuna
-    app che una a caso.
   - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
     ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
     Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.

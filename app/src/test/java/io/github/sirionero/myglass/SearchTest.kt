@@ -48,7 +48,7 @@ class SearchTest {
     private fun app(name: String, english: String? = null, vararg kind: AppKind, kinds: List<AppKind> = kind.toList()) =
         Named(name, name, listOfNotNull(english), kinds.flatMap { it.words })
 
-    private fun find(typed: String, opened: Map<String, Double> = emptyMap()) = apps.find(Wanted(typed)) { opened[it] ?: 0.0 }
+    private fun find(typed: String, opened: Map<String, Double> = emptyMap()) = apps.find(Wanted(typed), guess = true) { opened[it] ?: 0.0 }
     private fun fit(typed: String, name: String) = Name(name).find(Wanted(typed), forgiving = true)
 
     @Test
@@ -101,6 +101,36 @@ class SearchTest {
         // "calc" is one letter away from "cale".
         assertEquals(listOf("Calcolatrice"), find("calc"))
         assertEquals(Fit.Almost, fit("calc", "Calendario"))
+    }
+
+    @Test
+    fun `the little words count only while something has them`() {
+        assertEquals(listOf("Calcolatrice"), find("la calcolatrice"))
+        assertEquals(listOf("Google Maps", "Organic Maps"), find("the maps"))
+        assertEquals(listOf("Perché no?"), find("perche no"))
+        // The last one may be on its way to be another word.
+        assertEquals(listOf("calendario", "de"), Wanted("calendario de").telling.words)
+        assertEquals(listOf("calendario", "scuola"), Wanted("calendario della scuola").telling.words)
+        assertEquals(listOf("di", "la"), Wanted("di la").telling.words)
+        assertTrue(find("calcolatrice di").isEmpty())
+    }
+
+    @Test
+    fun `in a long list nothing is guessed`() {
+        val names = listOf("Anna De Luca", "Cesare Bianchi", "Giovanni Rossi", "Luca Verdi", "Pascale Neri", "Rossana Costa", "Centro delle notifiche", "To Do")
+        val list = names.map { Named(it, it) }
+        fun of(typed: String) = list.find(Wanted(typed))
+        // Not by the middle of a word, nor by first letters, nor by a start that is only alike.
+        for (typed in listOf("cal", "gr", "adl", "casa", "rosa", "roso", "giovana", "note", "del", "de")) assertEquals(typed, emptyList<String>(), of(typed))
+        assertEquals(listOf("Giovanni Rossi"), of("giovani"))
+        assertEquals(listOf("Giovanni Rossi"), of("rosis giovanni"))
+        assertEquals(listOf("Luca Verdi", "Anna De Luca"), of("luca"))
+        assertEquals(listOf("Anna De Luca"), of("de luca"))
+        assertEquals(listOf("Centro delle notifiche"), of("notif"))
+        assertEquals(listOf("Centro delle notifiche"), of("centro notifiche"))
+        assertEquals(listOf("Centro delle notifiche"), of("centro di notifiche"))
+        // A little word is still the start of a name.
+        assertEquals(listOf("To Do"), of("to"))
     }
 
     @Test

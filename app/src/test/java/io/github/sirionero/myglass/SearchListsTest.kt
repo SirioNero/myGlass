@@ -41,6 +41,7 @@ class SearchListsTest {
         file(5, "Bolletta gas 2025.pdf", download),
         file(6, "2024-01.pdf", bills),
         file(7, "Perché.txt", download),
+        file(8, "Lista di Natale.txt", download),
     )
 
     private fun file(id: Long, name: String, folder: Folder) = Filed(id, name, folder, "application/pdf", 1000 - id)
@@ -64,6 +65,14 @@ class SearchListsTest {
         // All the files of a folder, after those with that name.
         assertEquals(listOf(1L), files("camera"))
         assertEquals(listOf(4L, 5L, 2L, 3L, 6L), files("bollett"))
+    }
+
+    @Test
+    fun `the little words between the others are not in the way`() {
+        assertEquals(listOf(5L), files("bolletta del gas"))
+        assertEquals(listOf(8L), files("lista di natale"))
+        assertEquals(listOf(8L), files("lista per natale"))
+        assertTrue(files("bolletta del telefono").isEmpty())
     }
 
     @Test
@@ -204,6 +213,17 @@ class SearchListsTest {
         // A capital inside a name is where another word starts.
         assertEquals(listOf("SimplyTranslate Mobile"), among(apps, "translate"))
         assertTrue(among(apps, "late").isEmpty())
+    }
+
+    @Test
+    fun `the little words are not looked for`() {
+        val apps = listOf("Shopping List: Una lista per la spesa", "Lista della spesa", "Pachli for Mastodon: Per chi scrive", "Forkgram", "Permission Manager")
+            .map { it.split(": ") }
+        assertEquals(listOf("Lista della spesa", "Shopping List"), among(apps, "lista della spesa"))
+        assertEquals(listOf("Lista della spesa", "Shopping List"), among(apps, "la lista di spesa"))
+        assertEquals(listOf("Forkgram"), among(apps, "for"))
+        assertEquals(listOf("Permission Manager"), among(apps, "per"))
+        assertTrue(among(apps, "della").isEmpty())
     }
 
     @Test

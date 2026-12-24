@@ -63,7 +63,8 @@ class SearchPagesTest {
 
     @Test
     fun `nothing is found for what is no page`() {
-        for (typed in listOf("zz", "pizza", "calcolatrice", "")) assertTrue(typed, italian.find(Wanted(typed)).isEmpty())
+        val typed = "zz, pizza, calcolatrice, cal, rosa, casa, note, atac, inps, uber, teams, anna, passi, spese, foto, contatti, word, son, ata, del, mare"
+        for (one in typed.split(", ") + "") assertEquals(one, emptyList<PhonePage>(), italian.find(Wanted(one)))
     }
 
     @Test

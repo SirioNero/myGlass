@@ -53,7 +53,7 @@ class SearchSpeedTest {
         val actions = List(1200) { Named(it, name(random.nextInt(1, 5)), inside = name(2)) }
         val numbers = Numbers(Locale.ITALY)
         val (_, most) = time("300 apps, 1200 actions, sums") { wanted ->
-            listOf(sum(wanted.typed, numbers), turned(wanted.typed, numbers), apps.find(wanted) { it / 300.0 }, actions.find(wanted))
+            listOf(sum(wanted.typed, numbers), turned(wanted.typed, numbers), apps.find(wanted, guess = true) { it / 300.0 }, actions.find(wanted))
         }
         assertTrue("$most", most < 25)
     }

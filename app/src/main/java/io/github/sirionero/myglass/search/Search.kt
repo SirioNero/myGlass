@@ -139,7 +139,7 @@ class Search private constructor(private val context: Context) {
         val longer = wanted.whole.length >= 2
         return buildList {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
-            add(Section(Group.Apps, names.names.find(wanted) { much(it.app) }))
+            add(Section(Group.Apps, names.names.find(wanted, guess = true) { much(it.app) }))
             if (Group.Actions in on && longer) add(Section(Group.Actions, actions.find(wanted) { much(it.app) }.take(MOST)))
             if (Group.Pages in on && longer) add(Section(Group.Pages, pages.find(wanted).take(MOST)))
         }.filter { it.rows.isNotEmpty() }

@@ -32,29 +32,34 @@ fun readListed(lines: Sequence<String>, italian: Boolean, android: Int): List<Na
 
 /**
  * The first [most] apps to download that [wanted] finds, without those that are [here]: by their name, by their kind,
- * and then by what they say of themselves, as "podcast". Those found as well as each other stay as they are in the list.
- *
- * Something in thousands of names always looks like what was typed, so here nothing is guessed as it is for the apps
- * of the phone: nothing at all is better than any app. All the words have to be in the same app, and a mistake is
- * looked for only when they are in none.
+ * and then by what they say of themselves, as "podcast". Those found as well as each other stay as they are in the
+ * list. All the words that say something have to be in the same app, and only when they are in none one of them may
+ * have a mistake.
  */
 fun List<Named<Listed>>.downloads(wanted: Wanted, most: Int, here: (String) -> Boolean): List<Listed> {
     if (wanted.whole.length < 3) return emptyList()
     val found = filter { !here(it.it.id) }.mapNotNull { one -> one.rank(wanted)?.let { it to one.it } }.sortedBy { it.first }
-        .ifEmpty { filter { it.nearly(wanted) && !here(it.it.id) }.map { 0 to it.it } }
+        .ifEmpty { filter { it.nearly(wanted.telling.missing(it)) && !here(it.it.id) }.map { 0 to it.it } }
     return found.take(most).map { it.second }
 }
 
 /** How well [wanted] is found in this app, from 0, or null if it is not. */
 private fun Named<Listed>.rank(wanted: Wanted): Int? {
-    val fit = name.starts(wanted)
-    val other = others.firstNotNullOfOrNull { it.starts(wanted) }
+    val telling = wanted.telling
+    called(wanted)?.let { return it }
+    if (telling !== wanted) called(telling)?.let { return it }
+    return if (telling.missing(this).isEmpty()) 4 else null
+}
+
+/** How well it is found by what the app is called, or by what it is. */
+private fun Named<Listed>.called(wanted: Wanted): Int? {
+    val fit = name.starts(wanted, sure = true)
+    val other = others.firstNotNullOfOrNull { it.starts(wanted, sure = true) }
     return when {
         fit == Fit.Whole || other == Fit.Whole -> 0
         fit != null -> 1
         other != null -> 2
-        common.any { it.starts(wanted) != null } -> 3
-        wanted.missing(this).isEmpty() -> 4
+        common.any { it.starts(wanted, sure = true) != null } -> 3
         else -> null
     }
 }
@@ -67,12 +72,3 @@ private fun Wanted.missing(app: Named<Listed>): List<String> = starts.filterInde
     val whole = i < starts.lastIndex || start.length <= 4
     !hasWord(app.it.words, start, whole) && app.names.none { it.has(start, whole) } && app.common.none { it.has(start, whole) }
 }
-
-/** Whether only one word of [wanted] is not in this app, and it is one of its name but for a mistake. */
-private fun Named<Listed>.nearly(wanted: Wanted): Boolean {
-    val wrong = wanted.missing(this).singleOrNull() ?: return false
-    return names.any { it.nearly(wrong.trim(), FORGIVING) }
-}
-
-/** From how many letters one of them may be wrong. */
-private const val FORGIVING = 5
