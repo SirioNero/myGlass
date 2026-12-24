@@ -410,7 +410,9 @@ Difetti noti:
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
     tranne i fotogrammi in ritardo: con Android 15 Skia dice lì quello che non gli riesce; visto per una foto che non
-    si legge, non per uno shader che la scheda grafica rifiuta); `crash-others.txt`, quello che è caduto e non è myGlass
+    si legge, non per uno shader che la scheda grafica rifiuta. Una quarantina di righe per gruppo sono le due che ogni
+    app dell'emulatore scrive quando parte, `Unknown dataspace 0` e `Failed to initialize 101010-2 format`: non dicono
+    niente); `crash-others.txt`, quello che è caduto e non è myGlass
     (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
     Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
     ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
