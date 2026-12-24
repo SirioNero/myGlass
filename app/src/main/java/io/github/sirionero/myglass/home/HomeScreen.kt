@@ -105,6 +105,7 @@ import io.github.sirionero.myglass.widget.WidgetView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -192,10 +193,15 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             launch { pager.animateScrollToPage(0, animationSpec = Motion.Page) }
         }
     }
-    LaunchedEffect(state.show, home) {
-        val tile = home.tiles.firstOrNull { it.id == state.show } ?: return@LaunchedEffect
-        state.show = null
-        pager.animateScrollToPage(tile.page, animationSpec = Motion.Page)
+    // To the page of what was just added. The pager is only asked: a scroll would have to be waited for, a finger could end
+    // it, and on a page that was not there a moment ago it ends before it begins. What adds a tile covers the Home, which
+    // is on that page by the time it is seen again.
+    val tiles by rememberUpdatedState(home.tiles)
+    LaunchedEffect(pager) {
+        snapshotFlow { state.show?.let { id -> tiles.firstOrNull { it.id == id } } }.filterNotNull().collect {
+            state.show = null
+            pager.requestScrollToPage(it.page)
+        }
     }
     // Near an edge, a carried tile turns the page.
     val wide = constraints.maxWidth.toFloat()

@@ -72,7 +72,12 @@ class Hands(
         state.listed = Menu(at, app, null, false)
     }
 
-    fun addToHome(app: AppEntry) = store.changeHome { it.add(Tile(id = UUID.randomUUID().toString(), app = app.key), from = page()) }
+    /** On the page in view, or on the first one after it that has room: the Home goes there. */
+    fun addToHome(app: AppEntry) {
+        val tile = Tile(id = UUID.randomUUID().toString(), app = app.key)
+        store.changeHome { it.add(tile, from = page()) }
+        state.show = tile.id
+    }
 
     fun remove(tile: Tile, inDock: Boolean) = store.changeHome { if (inDock) it.fromDock(tile.app.orEmpty()) else it.remove(tile.id) }
 

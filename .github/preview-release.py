@@ -611,18 +611,22 @@ def own_entry():
     raise Wrong(f"With Aspetto closed there is not the Home alone. On the screen: {words()}")
 
 
-def own_entry_home():
-    """Held, the icon of myGlass has the menu of every app. Put on the Home from there, it opens Aspetto as it does in
-    the list. It stays on the Home for the steps that follow."""
+def own_menu():
+    """The menu of the icon of myGlass in the list of the apps, where it is held for it."""
     app_list()
-    before = homes()
     own_icon()
     for _ in range(3):
         tap(OWN, ms=900)
         if wait("Informazioni app", within=10):
-            break
-    else:
-        raise Unseen(f"the menu of the icon of myGlass did not open. On the screen: {words()}")
+            return
+    raise Unseen(f"the menu of the icon of myGlass did not open. On the screen: {words()}")
+
+
+def own_entry_home():
+    """Held, the icon of myGlass has the menu of every app. Put on the Home from there, it opens Aspetto as it does in
+    the list. It stays on the Home for the steps that follow."""
+    own_menu()
+    before = homes()
     missing = [choice for choice in ("Aggiungi alla Home", "Informazioni app", "Disinstalla") if not find(choice)]
     if missing:
         raise Wrong(f"the menu of the icon of myGlass has no {', '.join(missing)}")
@@ -631,18 +635,10 @@ def own_entry_home():
     saves(lambda: tap("Aggiungi alla Home"), tiles, "the icon of myGlass on the Home")
     if not wait("Cerca"):
         raise Unseen(f"the Home did not come back from the list of the apps. On the screen: {words()}")
-    # With the first page full it is on the next one, and the Home does not go there by itself.
-    y = centre(find("Cerca"))[1]
-    turn = lambda: touch("swipe", 960, y, 120, y, 1500)
-    for _ in range(tiles(settings())[0].get("page", 0)):
-        turn()
-        time.sleep(2)
-    if not wait("Cerca", OWN, within=10):
-        turn()
-        if not wait("Cerca", OWN, within=10):
-            if not tiles(settings()):
-                raise Wrong("the icon of myGlass was put on the Home, and then taken away")
-            raise Unseen(f"the page of the Home with the icon of myGlass did not come. On the screen: {words()}")
+    if not wait("Cerca", OWN):
+        if not tiles(settings()):
+            raise Wrong("the icon of myGlass was put on the Home, and then taken away")
+        raise Wrong(f"the icon of myGlass is on the Home, and the Home did not go to its page. On the screen: {words()}")
     picture("own-entry-tile")
     opens_look("On the Home", before)
 
@@ -2182,6 +2178,69 @@ def made_widget():
     go(lambda: tap("Fine"), "Cerca", DIAL)
 
 
+def full_page():
+    """The first page of the Home with something in each of its cells, and no other page, as whoever put there all they
+    use has it: what is added then takes a page more, that was not there."""
+    saved = settings()
+    tiles = [tile for tile in saved.get("home", {}).get("tiles", []) if not tile.get("page")]
+    app = next((tile["app"] for tile in tiles if tile.get("app")), None)
+    if not app:
+        raise Unseen("the first page of the Home has no app to fill it with")
+    taken = {(tile.get("col", 0) + i, tile.get("row", 0) + j) for tile in tiles for i in range(tile.get("w", 1)) for j in range(tile.get("h", 1))}
+    tiles += [{"id": f"full-{col}-{row}", "app": app, "col": col, "row": row} for row in range(6) for col in range(4) if (col, row) not in taken]
+    saved["home"]["tiles"] = tiles
+    start_with(saved)
+    home()
+
+
+def tap_moving(text):
+    """Touches the text while the apps move as on a phone. The action that starts the emulator takes their movements away:
+    each is then over in its first frame, and one that something stops right there, which on a phone goes nowhere, arrives
+    here all the same. Only for as long as it takes: a Home that is being changed never rests, and uiautomator finds
+    nothing on it."""
+    pace = "settings {} global animator_duration_scale {}"
+    usual = adb("shell", pace.format("get", "")).strip()
+    adb("shell", pace.format("put", 1))
+    try:
+        time.sleep(2)
+        tap(text)
+        time.sleep(6)
+    finally:
+        adb("shell", pace.format("put", usual) if re.fullmatch(r"[\d.]+", usual) else pace.format("delete", ""))
+
+
+def went_to(name, tile, *beside):
+    """What was just added, which is this [tile] of the Home, is on the page after the full one, and the Home has gone
+    there by itself: its [name] is on the screen with what is [beside] it, and nothing of the first page is."""
+    page = tile.get("page", 0)
+    if page != 1:
+        raise Unseen(f"the first page of the Home was full, and {name} is on page {page + 1}")
+    if not wait(name, *beside):
+        raise Wrong(f"{name} is on the second page of the Home, and the Home did not go there. On the screen: {words()}")
+    if find("Orologio grande"):
+        raise Wrong(f"the Home stopped between its first page and that of {name}")
+
+
+def added_widget():
+    """Whoever adds a widget and doesn't see it thinks that nothing happened."""
+    full_page()
+    edit()
+    go(lambda: tap("Widget"), "Nuovo widget")
+    bring(DIAL)
+    dials = lambda saved: [tile for tile in saved["home"]["tiles"] if ((tile.get("widget") or {}).get("name") or {}).get("it") == DIAL]
+    saves(lambda: tap_moving(DIAL), dials, "the widget")
+    went_to(DIAL, dials(settings())[0], "Fine")
+
+
+def added_icon():
+    """The same with an app, from its menu in the list of all of them."""
+    full_page()
+    own_menu()
+    icons = lambda saved: [tile for tile in saved["home"]["tiles"] if (tile.get("app") or "").startswith(f"{APP}/")]
+    saves(lambda: tap_moving("Aggiungi alla Home"), icons, "the icon of myGlass on the Home")
+    went_to(OWN, icons(settings())[0], "Cerca")
+
+
 def comes_back(end):
     """The same theme and the same widgets after [end]: in the file, and on the screen."""
     def run():
@@ -3321,6 +3380,9 @@ STEPS = [
     ("first-run-home", "until it is closed Aspetto is in every Home that Android opens, and after that in none", first_run_home),
     # Here because there is room for it: it has nothing to do with the first start.
     ("search-themes", "pictures of the results and of that page, light, dark and on white panels", search_themes),
+    # For the same reason; and the full page that they leave is for no other check.
+    ("added-widget", "with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home", added_widget),
+    ("added-icon", "so does an app put on the Home from the list of them", added_icon),
     group("home", OPENED),
     ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
     ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),

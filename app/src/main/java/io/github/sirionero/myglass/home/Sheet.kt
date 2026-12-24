@@ -12,8 +12,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.scrollByOffset
@@ -102,6 +106,9 @@ class Sheet(
     /** Opened to search: the keyboard comes with it. */
     var typing by mutableStateOf(false)
         private set
+
+    /** What scrolls the apps in the list is a finger, which in the end lets go, and not a wheel or a key: see [whoScrolls]. */
+    var finger = true
 
     private var moving: Job? = null
     private var speed = 0f
@@ -209,7 +216,7 @@ class Sheet(
      */
     val scroll = object : NestedScrollConnection {
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-            if (source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
+            if (!finger || source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
             if (!held) {
                 if (open > THERE) return Offset.Zero
                 take()
@@ -221,7 +228,7 @@ class Sheet(
         }
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-            if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+            if (!finger || source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
             if (!held) take()
             drag(available.y)
             return Offset(0f, available.y)
@@ -244,6 +251,26 @@ class Sheet(
         const val THERE = 0.97f
     }
 }
+
+/**
+ * Tells the [sheet] who scrolls what is in here. The wheel of a mouse and the keys of a keyboard scroll it by steps, which
+ * Compose gives to [Sheet.scroll] as if they came from a finger, and nothing lets go after the last one: a list that had
+ * followed what was left of it would stay there. A finger is so until something else is used: its last steps may come after
+ * it was lifted.
+ */
+fun Modifier.whoScrolls(sheet: Sheet): Modifier = this
+    .onPreviewKeyEvent {
+        sheet.finger = false
+        false
+    }
+    .pointerInput(sheet) {
+        awaitPointerEventScope {
+            while (true) {
+                val type = awaitPointerEvent(PointerEventPass.Initial).type
+                if (type == PointerEventType.Press) sheet.finger = true else if (type == PointerEventType.Scroll) sheet.finger = false
+            }
+        }
+    }
 
 /**
  * For a [list] in the [Sheet]: whoever scrolls it without a finger, as a screen reader, Voice Access or a long

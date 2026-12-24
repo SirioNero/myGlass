@@ -43,7 +43,7 @@ fun Stage(
     // The gesture is on a box that never moves and never changes: it measures the finger and not what follows it, and a
     // modifier that changes under a finger would cancel it.
     Box(
-        Modifier.fillMaxSize().pointerInput(sheet) {
+        Modifier.fillMaxSize().whoScrolls(sheet).pointerInput(sheet) {
             verticalDrags(
                 skip = { leave(it) },
                 // The apps in the list scroll by themselves, and tell the sheet what they don't need.
