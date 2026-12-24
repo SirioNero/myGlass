@@ -147,6 +147,16 @@ widget["parts"] = [{"kind": "app", "app": app, "x": 0.1 + at % 2 * 0.45, "y": 0.
 print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
   show --es theme light; shot shape-widget-light 3
   show --es theme paper; shot shape-widget-paper 3
+  # And so have the apps that the search finds, and those opened more, which are over all of them when the list is pulled
+  # down to look for one: here the apps of the dock, as if they had been. It is read when myGlass starts.
+  adb shell "run-as $app sh -c 'mkdir -p no_backup; cat > no_backup/opened.json'" <<< "$(python3 -c '
+import json, sys
+print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at, app in enumerate(json.loads(sys.argv[1])["home"]["dock"])}))' "$before" "$(adb shell date +%s)")"
+  chosen "$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1]) | {"iconShape": "drop"}))' "$before")"
+  show --es theme light; sleep 2
+  pull shape-most 540 900 540 1700 1500
+  adb shell input text "ca"; shot shape-found 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
   chosen "$before"
   # A light theme over a dark picture and a dark one over a bright picture: each over the wallpaper of the other, as a
   # photo. With its slider moved by nothing that is seen the glass covers as the theme says, which is the picture
@@ -162,6 +172,14 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
     unfold "A modo tuo" Trasparenza; shot read-$theme-look 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done 3<<< $'light dark\ndark light'
+  # With letters and display as large as Android makes them, the card that lays the wallpaper is taller than its place: it
+  # scrolls down to its last button, and the one that ends is always in sight.
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark --es screen look; sleep 3
+  reach Regola; shot laid-large 4
+  swipe 540 2100 540 1100 1500; shot laid-large-end 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   chosen '{"photos": {}, "tunings": {}}'
 }
 if [ "$ONLY" = look ]; then
