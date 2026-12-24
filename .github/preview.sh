@@ -187,7 +187,8 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
 if [ "$ONLY" = look ]; then
   looks
   adb logcat -d -b crash > $out/crash.txt
-  adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | tail -300 > $out/log.txt
+  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those.
+  adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | grep -v AppsFilter | tail -300 > $out/log.txt
   adb shell pidof $app > $out/alive.txt
   exit 0
 fi
@@ -344,7 +345,7 @@ for theme in $others; do
 done
 
 adb logcat -d -b crash > $out/crash.txt
-adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | tail -300 > $out/log.txt
+adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | grep -v AppsFilter | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt
 exit 0
