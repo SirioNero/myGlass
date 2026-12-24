@@ -3564,16 +3564,19 @@ def widget_ground():
     else:
         raise Unseen(f"held, {BIG_CLOCK} did not open its menu. On the screen: {words()}")
     go(lambda: tap("Modifica widget"), "Salva", "Aggiungi")
-    # The cards scroll under the widget, in the lower half of the screen: a little at a time, until the choices are high
-    # enough in it for what comes under them to be seen too.
+    # The cards scroll under the widget, in the lower half of the screen, and what is behind it is chosen at their end.
+    # A finger beside the cards, where there is nothing to push or to slide.
+    still = 0
     for _ in range(12):
-        there = find(AUTO)
-        if there and 1280 < centre(there)[1] < 1750:
-            break
-        touch("swipe", 540, 2150, 540, 1800, 1500)
+        before = screen()
+        touch("swipe", 64, 2100, 64, 1650, 1500)
         time.sleep(1)
-    else:
-        raise Unseen(f"{AUTO} did not come under the widget in its editor. On the screen: {words()}")
+        # Not at once: the first one that moves nothing may have been lost.
+        still = still + 1 if screen() == before else 0
+        if still == 2:
+            break
+    if not find(AUTO):
+        raise Unseen(f"{AUTO} is not at the end of the cards of the editor. There: {words()}")
     if not find(AUTO_SAYS):
         raise Wrong(f"under what is behind {BIG_CLOCK} the editor does not say what {AUTO} means, but: {words()}")
     # The widget is drawn 24 dp inside the box that takes the touches, above the cards, which scroll under it.
