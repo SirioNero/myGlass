@@ -30,8 +30,13 @@ carries the theme's colours to the rest of the phone. **No root, no ADB, no netw
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/photo.webp" alt="A photo behind the Amber theme, with round icons" width="30%">
+  <img src="docs/screenshots/look.webp" alt="Choosing the wallpaper, the shape of the icons and the accent colour" width="30%">
+  <img src="docs/screenshots/search.webp" alt="One search finds apps, contacts, files and apps to download" width="30%">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/editor.webp" alt="The widget editor" width="30%">
-  <img src="docs/screenshots/look.webp" alt="The themes" width="30%">
   <img src="docs/screenshots/quick-settings.webp" alt="Android's quick settings in the theme's colours" width="30%">
 </p>
 
