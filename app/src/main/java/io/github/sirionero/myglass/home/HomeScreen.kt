@@ -451,8 +451,8 @@ private fun InHand(carried: Carried, entry: AppEntry?, look: FolderLook?, iconSi
             .graphicsLayer {
                 translationX = carried.at.x
                 translationY = carried.at.y
-                scaleX = 1.07f
-                scaleY = 1.07f
+                scaleX = Motion.HELD
+                scaleY = Motion.HELD
             },
     ) { TileLook(carried.tile, entry, look, size, iconSize, carried.named, state, live) }
 }
@@ -599,11 +599,12 @@ private fun TileLook(
     }
 }
 
-/** A closed folder, without the app that is being carried out of it. Only this is composed again for that. */
+/** A closed folder, without the app that is being carried out of it, and with those that are just coming in. Only this is composed again for them. */
 @Composable
 private fun Folded(id: String, look: FolderLook, size: Dp, state: HomeState, icon: Modifier) {
     val out by remember(id) { derivedStateOf { state.carried?.takeIf { it.from == Origin.In(id) }?.tile?.app } }
-    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, icon)
+    val arrival by remember(id) { derivedStateOf { state.arrival?.takeIf { it.folder == id } } }
+    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, icon, arrival) { if (state.arrival === it) state.arrival = null }
 }
 
 /** The way into search, with the pages of the Home when there is more than one. */

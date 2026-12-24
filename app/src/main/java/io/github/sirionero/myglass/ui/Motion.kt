@@ -81,6 +81,12 @@ object Motion {
     /** How large that slab gets, and how small the icon on it by then: as much less than 1 as the slab is more. */
     const val SLAB = 1.22f
 
+    /** How much larger something is while it is carried. */
+    const val HELD = 1.07f
+
+    /** An app that is let go over a folder gets smaller on its way to its place there. */
+    val Arrive: SpringSpec<Float> = spring(dampingRatio = 0.78f, stiffness = 380f, visibilityThreshold = 0.002f)
+
     /** A folder opens and closes with this one: as quick as the list, and a little livelier, having less of a way to go. */
     val Unfold: SpringSpec<Float> = spring(dampingRatio = 0.82f, stiffness = 360f, visibilityThreshold = 0.0005f)
 

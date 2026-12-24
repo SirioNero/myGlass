@@ -18,22 +18,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -57,8 +62,10 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Theme
+import io.github.sirionero.myglass.ui.springTo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
@@ -115,15 +122,62 @@ fun slabPane(size: Dp, shape: IconShape): Pane = Pane.Icon.copy(radius = size * 
 /**
  * A folder that is closed: a slab of glass in the shape of the icons, with the first of its [apps] on it in small. They are
  * one picture, made away from the main thread: at rest a folder costs one pane and one picture, as an icon of glass does.
+ * Those of an [arrival] go to their places first, and are then [arrived].
  */
 @Composable
-fun FolderIcon(apps: List<AppEntry>, size: Dp, modifier: Modifier = Modifier) {
+fun FolderIcon(apps: List<AppEntry>, size: Dp, modifier: Modifier = Modifier, arrival: Arrival? = null, arrived: (Arrival) -> Unit = {}) {
     val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
-    val art by rememberMinis(apps.take(PEEK), size, shape)
+    val art = rememberMinis(apps.take(PEEK), size, shape)
     // The light draws the glass again, and not what is on it.
     Box(modifier.size(size).glass(slabPane(size, shape)).graphicsLayer { }) {
-        Canvas(Modifier.fillMaxSize()) {
-            art?.let { drawImage(it, dstSize = IntSize(this.size.width.toInt(), this.size.height.toInt()), filterQuality = FilterQuality.Medium) }
+        if (arrival == null) Canvas(Modifier.fillMaxSize()) { minis(art.value) } else Arriving(arrival, apps, size, shape, art, arrived)
+    }
+}
+
+/** All the small icons, as one picture. */
+private fun DrawScope.minis(art: ImageBitmap?, alpha: Float = 1f) {
+    if (art != null) drawImage(art, dstSize = IntSize(size.width.toInt(), size.height.toInt()), alpha = alpha, filterQuality = FilterQuality.Medium)
+}
+
+/** An icon on its way, as large as it was where it comes [from] and then as it is where it goes [to]. */
+private class Coming(val from: Rect, val to: Rect, val icon: ImageBitmap, val ink: ColorFilter?)
+
+/**
+ * The apps of the [arrival] over those that were in the folder before, each on its way from where it was. The picture with
+ * [all] of them comes out from under them when they are nearly there, with the shadows that go with it, and is what stays.
+ */
+@Composable
+private fun Arriving(arrival: Arrival, apps: List<AppEntry>, size: Dp, shape: IconShape, all: State<ImageBitmap?>, arrived: (Arrival) -> Unit) {
+    val theme = LocalTheme.current
+    val context = LocalContext.current
+    val side = with(LocalDensity.current) { size.roundToPx() }
+    val before = remember(arrival) { MinisArt.now(MinisArt.Wanted(apps.filter { it.key !in arrival.from }.take(PEEK), theme.look, shape, side)) }
+    val coming = remember(arrival, apps, theme, shape, side) {
+        apps.mapIndexedNotNull { index, app ->
+            val from = arrival.from[app.key] ?: return@mapIndexedNotNull null
+            // It was on the screen a moment ago: it is there.
+            val icon = Shaped.now(context, app, theme.look.icons, side, shape) ?: return@mapIndexedNotNull null
+            Coming(from, minisOn(shape).square(index), icon.asImageBitmap(), if (theme.look.icons == IconLook.Glass) ColorFilter.tint(theme.iconInk(app.key)) else null)
+        }
+    }
+    val way = remember(arrival) { mutableFloatStateOf(0f) }
+    LaunchedEffect(arrival) {
+        springTo(0f, 1f, Motion.Arrive) { way.floatValue = value }
+        arrived(arrival)
+    }
+    DisposableEffect(arrival) { onDispose { arrived(arrival) } }
+    Canvas(Modifier.fillMaxSize()) {
+        val now = way.floatValue
+        minis(before)
+        minis(all.value, ((now - 0.6f) / 0.4f).coerceIn(0f, 1f))
+        for (one in coming) {
+            val at = between(one.from, one.to, now)
+            val wide = at.width * this.size.width / one.icon.width
+            val high = at.height * this.size.height / one.icon.height
+            withTransform({
+                translate(at.left * this@Canvas.size.width, at.top * this@Canvas.size.height)
+                scale(wide, high, pivot = Offset.Zero)
+            }) { drawImage(one.icon, colorFilter = one.ink) }
         }
     }
 }

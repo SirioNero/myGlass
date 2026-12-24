@@ -157,13 +157,6 @@ private fun Kept(
 
 private class Before(var look: FolderLook? = null, var place: Rect? = null)
 
-/** Where the picture of the tile with this [id] is in the window, when the Home is in its place. */
-private fun Grid.placeOf(id: String, shown: Shown): Rect? {
-    val index = shown.dock.indexOfFirst { it.id == id }
-    if (index >= 0) return picture(shown.dock[index], docked(index, shown.dock.size), named = false)
-    return shown.tiles.firstOrNull { it.id == id }?.let { picture(it, cells(it), shown.names) }
-}
-
 @Composable
 private fun Unfolding(
     id: String,

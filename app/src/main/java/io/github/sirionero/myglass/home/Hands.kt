@@ -56,6 +56,13 @@ class Placed {
 /** What is seen on the Home now, wherever a tile can be put: the pages and the dock, and whether the apps of the pages have their [names] under them. */
 class Shown(val tiles: List<Tile>, val dock: List<Tile>, val names: Boolean)
 
+/** Where the picture of the tile with this [id] is in the window, when the Home is in its place. */
+internal fun Grid.placeOf(id: String, shown: Shown): Rect? {
+    val index = shown.dock.indexOfFirst { it.id == id }
+    if (index >= 0) return picture(shown.dock[index], docked(index, shown.dock.size), named = false)
+    return shown.tiles.firstOrNull { it.id == id }?.let { picture(it, cells(it), shown.names) }
+}
+
 /**
  * What the fingers do on the Home. There is one for all of it, always the same, and what it needs to know it looks up
  * when it is touched: a tile is given the same thing each time it is composed, and isn't composed again for it.
@@ -257,19 +264,26 @@ class Hands(
             val to = unfold.gap
             if (to >= 0) store.changeHome { it.arranged(from.folder, app, to) }
         } else {
-            land(carried.tile, from, landing(carried))
+            land(carried.tile, from, landing(carried), iconBox(Rect(carried.at, carried.size), grid.icon, grid.room.takeIf { carried.named }).scaled(Motion.HELD, carried.centre))
         }
         letGo()
     }
 
-    /** Puts a [tile], that is [from] there, where it goes; of a folder that is made this way says what it is for. */
-    fun land(tile: Tile, from: Origin, to: Landing) {
+    /**
+     * Puts a [tile], that is [from] there and [seen] at that place, where it goes. What goes into a folder does it before
+     * the eyes; and of one that is made this way it is said what it is for.
+     */
+    fun land(tile: Tile, from: Origin, to: Landing, seen: Rect? = grid.placeOf(tile.id, shown)) {
         val old = store.settings.value.home
         val fresh = fresh()
+        val coming = (to as? Landing.Into)?.let { coming(tile, seen, it.id) }
         store.changeHome { it.landed(tile, from, to, fresh) }
-        if (to !is Landing.Into || old.tile(to.id)?.app == null) return
+        if (to !is Landing.Into) return
+        val now = store.settings.value.home
         // In the dock what was an app is another tile now, which has the slab that was under that app.
-        val made = store.settings.value.home.let { if (it.tile(to.id)?.folder != null) to.id else fresh }
+        val made = if (now.tile(to.id)?.folder != null) to.id else fresh
+        if (coming != null && now !== old) state.arrival = Arrival(made, coming)
+        if (old.tile(to.id)?.app == null || now.tile(made)?.folder == null) return
         if (made == fresh) slabs.remove(to.id)?.let {
             slabs[fresh] = it
             it.up(true)
@@ -278,6 +292,17 @@ class Hands(
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val known = kinds ?: learnt()
             store.changeHome { home -> home.kind(made, FolderKind.of(home.tile(made)?.apps.orEmpty().mapNotNull(::app).map(known::get))) }
+        }
+    }
+
+    /** Where the icons are that go to a small place on the slab of the folder [id]: that of [tile], and that of the app which was there on its own. */
+    private fun coming(tile: Tile, seen: Rect?, id: String): Map<String, Rect>? {
+        val slab = grid.placeOf(id, shown) ?: return null
+        val large = slab(id).scale
+        val under = (shown.tiles + shown.dock).firstOrNull { it.id == id }?.app
+        return buildMap {
+            if (tile.app != null && seen != null) put(tile.app, seen.on(slab, large))
+            if (under != null) put(under, slab.scaled(2f - large).on(slab, large))
         }
     }
 

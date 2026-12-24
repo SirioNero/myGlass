@@ -62,6 +62,9 @@ class HomeState {
     /** The folder that the user wants to take away with all that is in it, and where it is from: they are asked first. */
     var leaving by mutableStateOf<Pair<Tile, Origin>?>(null)
     var carried by mutableStateOf<Carried?>(null)
+
+    /** What has just gone into a folder, until it is in its place there. */
+    var arrival by mutableStateOf<Arrival?>(null)
     var screen by mutableStateOf<Screen?>(null)
 
     /** A tile just added: the Home goes to its page. */

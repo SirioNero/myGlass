@@ -105,6 +105,9 @@ private const val MOST_ROWS = 4
 data class Minis(val side: Float, val pitch: Float, private val first: Float) {
     fun middle(index: Int) = Offset(first + index % ABREAST * pitch, first + index / ABREAST * pitch)
 
+    /** The small icon at [index]. Of those that aren't seen there is only a point, under the last one that is. */
+    fun square(index: Int): Rect = Rect(middle(index.coerceAtMost(PEEK - 1)), if (index < PEEK) side / 2 else 0f)
+
     companion object {
         /** What is left of a folder with one app: that app, as large as it is on the Home. */
         val One = Minis(side = 1f, pitch = 1f, first = 0.5f)
@@ -118,6 +121,23 @@ data class Minis(val side: Float, val pitch: Float, private val first: Float) {
         }
     }
 }
+
+/**
+ * What has just come into a closed [folder]: the apps by their keys, and where the icon of each was seen a moment before, in
+ * sides of the folder and from its corner. Each goes from there to its small place.
+ */
+@Immutable
+class Arrival(val folder: String, val from: Map<String, Rect>)
+
+/** This part of the window as an [Arrival] says it, for a folder whose [slab] is drawn [large] times as large for now. */
+internal fun Rect.on(slab: Rect, large: Float): Rect {
+    fun x(at: Float) = (at - slab.center.x) / (slab.width * large) + 0.5f
+    fun y(at: Float) = (at - slab.center.y) / (slab.height * large) + 0.5f
+    return Rect(x(left), y(top), x(right), y(bottom))
+}
+
+/** [by] times as large, around a point. */
+internal fun Rect.scaled(by: Float, around: Offset = center) = Rect(around + (topLeft - around) * by, around + (bottomRight - around) * by)
 
 /** Where everything in an open folder lies, in the pixels of the window. */
 @Immutable

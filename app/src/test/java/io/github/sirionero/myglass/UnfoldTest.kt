@@ -11,8 +11,10 @@ import io.github.sirionero.myglass.home.Opened
 import io.github.sirionero.myglass.home.PEEK
 import io.github.sirionero.myglass.home.Unfold
 import io.github.sirionero.myglass.home.Way
+import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.openedOf
 import io.github.sirionero.myglass.home.placeOf
+import io.github.sirionero.myglass.home.scaled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -213,5 +215,26 @@ class UnfoldTest {
         }
         assertEquals("nothing is lifted", 3, placeOf(3, -1, 2))
         assertEquals("nor is over anything", 3, placeOf(3, 1, -1))
+    }
+
+    @Test
+    fun `what goes into a folder sets off from where it was let go`() {
+        val slab = Rect(Offset(90f, 700f), Size(grid.icon, grid.icon))
+        val carried = Rect(Offset(130f, 655f), Size(grid.icon, grid.icon)).scaled(1.07f)
+        for (large in listOf(1f, 1.22f)) {
+            val on = carried.on(slab, large)
+            // As the closed folder draws it: what is on the slab grows with it, around its middle.
+            val seen = Rect(slab.topLeft + on.topLeft * slab.width, slab.topLeft + on.bottomRight * slab.width).scaled(large, slab.center)
+            assertAt("$large times as large", carried.center, carried.width, seen)
+        }
+    }
+
+    @Test
+    fun `after the ninth an app goes to a point under the last one that is seen`() {
+        val minis = Minis.on(round = false)
+        assertEquals(minis.side, minis.square(PEEK - 1).width, 1e-6f)
+        assertEquals(minis.middle(PEEK - 1), minis.square(PEEK - 1).center)
+        assertEquals(0f, minis.square(PEEK).width, 0f)
+        assertEquals(minis.middle(PEEK - 1), minis.square(PEEK + 3).center)
     }
 }
