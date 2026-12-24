@@ -352,6 +352,25 @@ class HomeShapeTest {
         val spare = home.withPage()
         assertEquals(home, spare.withoutPage(3))
         assertEquals(emptyList<Int>(), spare.takers(3))
+        // Nor what another measure remembers: the measure of before gives the Home of before, as if that page had never been.
+        var wide = HomeLayout().put(widget("wide", 4, 2), 0, 0, 0).put(folder("f", "abc").copy(w = 2, h = 2), 0, 0, 2)
+        repeat(20) { wide = wide.add(app("a$it")) }
+        val tight = wide.reshaped(Shape(3, 4, 4))
+        assertTrue(tight.was.isNotEmpty())
+        assertEquals(tight, tight.withPage().let { it.withoutPage(it.pages - 1) })
+        assertEquals(wide, tight.withPage().let { it.withoutPage(it.pages - 1)!! }.reshaped(Shape()))
+        val six = "abcdef".fold(HomeLayout(shape = Shape(4, 6, 6)).put(app("x"), 0, 0, 0)) { dock, name -> dock.toDock(key("$name"), 9) }
+        assertEquals("what came out of the dock is in it again", six, six.reshaped(Shape(4, 6, 3)).withPage().let { it.withoutPage(it.pages - 1)!! }.reshaped(Shape(4, 6, 6)))
+        // An empty page that was there before, between two others, and is taken away in the other measure: it is the only thing that is missing.
+        val between = wide.put(app("z"), 1, 3, 5).withPage().pageMoved(2, 1)
+        val narrow = between.reshaped(Shape(3, 4, 4))
+        val empty = (0 until narrow.pages).single { page -> narrow.tiles.none { it.page == page } }
+        assertEquals(between.withoutPage(1), narrow.withoutPage(empty)!!.reshaped(Shape()))
+        // With something on it, that is where no measure has put it: from then on the Home is as it is.
+        val fewer = narrow.withoutPage(narrow.pages - 1)!!
+        check(fewer)
+        assertEquals(between.things(), fewer.things())
+        assertEquals(emptyMap<String, Place>(), fewer.was)
         // Where the others have no room for all of it, the page stays.
         repeat(22) { home = home.add(app("p$it"), 0) }
         check(home)

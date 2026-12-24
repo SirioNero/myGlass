@@ -438,11 +438,14 @@ data class HomeLayout(
      * first, and then the others, the nearest first. On the page that takes it each thing is where it was, or as near as
      * there is room, the largest first: on an empty page it is all as it was. Where they have no room for all of it there
      * is nothing to give back, and the page stays: as a new one it would only have changed its turn.
+     *
+     * An empty page that goes takes nothing with it: what a measure had moved is still remembered where it was ([was]).
+     * With something on it, that has gone where no measure put it, and from then on the Home is as it is.
      */
     fun withoutPage(page: Int): HomeLayout? {
         if (page !in 0 until pages || pages < 2) return null
         val (gone, others) = tiles.partition { it.page == page }
-        val left = copy(tiles = others, kept = kept - page, was = emptyMap())
+        val left = copy(tiles = others, kept = kept - page, was = if (gone.isEmpty()) was else emptyMap())
         val order = (left.pages - 1 downTo 0).sortedBy { other -> if (other < page) 2 * (page - other) - 1 else 2 * (other - page) }.filter { it != page }
         val settled = others.toMutableList()
         for (tile in gone.sortedWith(compareByDescending<Tile> { it.w * it.h }.thenBy { it.row }.thenBy { it.col })) {
