@@ -54,6 +54,8 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.readable
+import io.github.sirionero.myglass.widget.Ground
+import io.github.sirionero.myglass.widget.renewed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -92,6 +94,19 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             if (app.guests.hasSettings(guest.id)) {
                 add(Choice(stringResource(R.string.widget_settings), Glyph.Edit) { context.activity()?.let { app.guests.openSettings(it, guest.id) } })
             }
+        }
+        // A widget of myGlass, but one that is all a colour: the glass under it is there, or isn't, as the user wants it.
+        val stand = held?.let { state.stands[it.id] }
+        if (held != null && spec != null && stand != null && spec.base.ground != Ground.Colour) {
+            val there = stand.paned(spec.base)
+            add(
+                Choice(stringResource(if (there) R.string.remove_glass else R.string.add_glass), Glyph.Look) {
+                    app.store.changeHome {
+                        // One that is still as it was published becomes what it is now, when its glass is taken away.
+                        (if (there) it.renewed(app.renewed, held.id) else it).panelled(held.id, held.panel.turned(stand.lost))
+                    }
+                },
+            )
         }
         val from = menu.from
         if (held?.folder != null) {
