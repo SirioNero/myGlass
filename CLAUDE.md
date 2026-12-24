@@ -167,7 +167,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - Ricerca (`search/`; la pagina "Ricerca" è `ui/SearchScreen.kt`): il campo sopra l'elenco delle app trova app, azioni
   dentro le app, pagine delle Impostazioni, conti e misure, contatti, file, app da scaricare, e per il resto apre web e
   negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal
-  telefono solo toccando una riga che apre un'altra app.
+  telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
   - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
     `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
     trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è

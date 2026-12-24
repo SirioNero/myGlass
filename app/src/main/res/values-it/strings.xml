@@ -74,13 +74,13 @@
     <string name="search_refused">Android non lo permette ancora: accendi per chiederlo di nuovo</string>
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Quelle di F-Droid che non hai, da un elenco dentro myGlass</string>
-    <string name="search_web_detail">Il browser si apre solo se tocchi la riga</string>
+    <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>
     <string name="search_stores_detail">Una riga per ogni store del telefono che accetta una ricerca</string>
     <string name="search_store">Apri le app da scaricare in</string>
     <string name="search_browser">Browser</string>
     <string name="search_most_detail">Per metterle prima, myGlass conta quanto spesso le apri. Il conteggio resta su questo telefono, fuori dai backup.</string>
     <string name="search_forget">Dimentica</string>
-    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando tocchi una riga che apre un’altra app.</string>
+    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>

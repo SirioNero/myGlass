@@ -74,13 +74,13 @@
     <string name="search_refused">Android does not allow it yet: turn it on to ask again</string>
     <string name="search_downloads">Apps to download</string>
     <string name="search_downloads_detail">Those of F-Droid that you don’t have, from a list inside myGlass</string>
-    <string name="search_web_detail">Your browser opens only when you tap the row</string>
+    <string name="search_web_detail">Your browser opens only when you choose that result</string>
     <string name="search_stores_detail">A row for each store on the phone that takes a search</string>
     <string name="search_store">Open the apps to download in</string>
     <string name="search_browser">Browser</string>
     <string name="search_most_detail">To put them first, myGlass counts how often you open them. The count stays on this phone, outside backups.</string>
     <string name="search_forget">Forget</string>
-    <string name="search_private">What you type stays here: it is not saved, and leaves only when you tap a row that opens another app.</string>
+    <string name="search_private">What you type stays here: it is not saved, and leaves only when you open a result in another app.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Network and internet</string>
