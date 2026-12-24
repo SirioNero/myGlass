@@ -2954,6 +2954,31 @@ def memory_guest():
     return f"on the graphics card {before:.1f} MB before the widget, and {after:.1f} with it on the screen"
 
 
+def tried_icons(two, one):
+    """A theme whose icons are of glass, tried and left: its icons were drawn, and are kept with those of the theme in
+    use. How many icons myGlass keeps then, and how many once another app has been in front for a while. The names are
+    those of the two lines in memory.txt."""
+    mine = theme_of(settings())
+    name = {"light": "Chiaro", "dark": "Scuro"}.get(mine)
+    if not name:
+        raise Unseen(f"the theme is {mine}, and this was written for the light one and the dark one")
+    look()
+    saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
+    home()
+    look()
+    saves(lambda: tap(name), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
+    home()
+    both = keeps(two)["icons"][0]
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open for the icons. In front: {front()}")
+    time.sleep(10)
+    with_one = keeps(one)["icons"][0]
+    home()
+    leave("com.android.settings")
+    return both, with_one
+
+
 def memory_wallpaper():
     """With myGlass as the wallpaper of the phone: its engine is in the same process, with a surface of its own that is
     as large as the screen. Once as it is set, and once in a process that starts with it, as after the phone is turned on."""
@@ -2986,6 +3011,9 @@ def memory_wallpaper():
     # It is drawn once, and not kept: what was drawn has to be there still.
     light, waking = behind_lock("memory-wallpaper-lock")
     home()
+    # The icons of a theme that was only tried go when the Home leaves the screen. They used to go only when Android
+    # said that nothing of myGlass is to be seen, which it may never say to the wallpaper of the phone.
+    both, one = tried_icons("wallpaper-two", "wallpaper-one")
     # The wallpaper is on the screen behind every app. If it drew on the graphics card, Android would never tell myGlass
     # that nothing of it is to be seen, and all that the Home drew would stay there.
     drawing = weighed["wallpaper-away"]["drawing"]
@@ -2998,10 +3026,14 @@ def memory_wallpaper():
     # six runs. Where the box was before, the minutes of the clock were in it, and it was from 60 to 64 as they changed.
     if light < 15:
         raise Wrong(f"the lock screen is black where the wallpaper of the theme is to be seen ({light:.0f} of 255, and it is 31 with it): see memory-wallpaper-lock.png")
+    if one >= both:
+        raise Wrong(f"with myGlass as the wallpaper it keeps {one} icons with another app in front, and {both} before: those of a theme that was"
+                    f" tried and left, whose icons are drawn in another way, were to go")
     still = "nothing of it draws there then" if drawing else "Android does not say what draws there then"
     return (f"on the graphics card {before:.1f} MB before the wallpaper was myGlass's, {after:.1f} after, {again:.1f} in a process that starts with it,"
             f" and {away:.1f} with another app in front (of {AWAY}; {still}); behind the lock screen it is {light:.0f} of 255 light, and as the"
-            f" screen comes on {', '.join(waking)} (memory-wallpaper-lock-wake-1…3.png, to be looked at)")
+            f" screen comes on {', '.join(waking)} (memory-wallpaper-lock-wake-1…3.png, to be looked at); of {both} icons kept after a theme"
+            f" with other icons was tried, {one} with another app in front")
 
 
 def memory_use():
@@ -3059,26 +3091,8 @@ def memory_away():
     home()
     _, back, _ = weigh("home-again")
     leave("com.android.settings")
-    # A theme whose icons are of glass, tried and left: its icons were drawn, and are kept with those of the theme in
-    # use. With nothing of myGlass on the screen they go.
-    mine = theme_of(settings())
-    name = {"light": "Chiaro", "dark": "Scuro"}.get(mine)
-    if not name:
-        raise Unseen(f"the theme is {mine}, and this was written for the light one and the dark one")
-    look()
-    saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
-    home()
-    look()
-    saves(lambda: tap(name), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
-    home()
-    both = keeps("two-looks")["icons"][0]
-    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
-    if not until(lambda: front() == "com.android.settings", 20):
-        raise Unseen(f"Android's settings did not open the second time. In front: {front()}")
-    time.sleep(10)
-    one = keeps("one-look")["icons"][0]
-    home()
-    leave("com.android.settings")
+    # A theme whose icons are of glass, tried and left: with nothing of myGlass on the screen its icons go.
+    both, one = tried_icons("two-looks", "one-look")
     if away > AWAY:
         raise Wrong(f"with another app in front {away:.1f} MB on the graphics card, and {AWAY} is the most ({before:.1f} on the Home before): see memory-away.txt")
     if one >= both:
