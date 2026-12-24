@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Measure
@@ -93,9 +94,19 @@ class WidgetTest {
     @Test
     fun `somebody else's widget is brought within limits`() {
         val wild = WidgetSpec(w = 99, h = 0, parts = List(500) { Part(PartKind.Text, colour = "x", weight = 5000, photo = "../../secret") }).safe()
-        assertEquals(4 to 1, wild.w to wild.h)
+        assertEquals(6 to 1, wild.w to wild.h)
         assertEquals(WidgetSpec.MAX_PARTS, wild.parts.size)
         assertTrue(wild.parts.all { it.colour == "ink" && it.weight == 900 && it.photo.isEmpty() })
+    }
+
+    @Test
+    fun `a widget can be as large as a page of the largest Home`() {
+        assertEquals(Shape.COLS.last to Shape.ROWS.last, WidgetSpec.WIDEST to WidgetSpec.TALLEST)
+        // One made for six columns by eight rows is not made smaller by being shared, or by a copy of everything.
+        val whole = WidgetSpec(w = 6, h = 8)
+        assertEquals(whole, whole.safe())
+        assertEquals(6 to 8, WidgetSpec(w = 7, h = 9).safe().let { it.w to it.h })
+        assertEquals(1 to 1, WidgetSpec(w = 0, h = -3).safe().let { it.w to it.h })
     }
 
     @Test

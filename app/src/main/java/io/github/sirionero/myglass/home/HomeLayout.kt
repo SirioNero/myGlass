@@ -7,12 +7,11 @@ import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
-const val COLS = 4
-const val ROWS = 6
-const val DOCK = 4
-
 /** The side of a large folder, in cells. */
 private const val LARGE = 2
+
+/** More pages than a Home ever has: see [HomeLayout.reshaped]. */
+private const val APART = 1000
 
 /** An app, a widget or a folder on the Home, and the cells it takes. */
 @Serializable
@@ -56,8 +55,16 @@ data class HomeLayout(
     val dock: List<String> = emptyList(),
     /** The folders of the dock. Those of the pages are in their tiles. */
     val dockFolders: Map<String, Folder> = emptyMap(),
+    /** How many cells a page has, and how many places the dock. Another one is given by [reshaped], which loses nothing. */
+    val shape: Shape = Shape(),
+    /** The pages that stay though nothing is on them: a hand added them, and only a hand takes them away. */
+    val kept: Set<Int> = emptySet(),
+    /** The page that the Home button opens. */
+    val first: Int = 0,
+    /** Where each thing that another measure moved was before, by the id of its tile: see [reshaped]. */
+    val was: Map<String, Place> = emptyMap(),
 ) {
-    val pages: Int get() = (tiles.maxOfOrNull { it.page } ?: 0) + 1
+    val pages: Int get() = maxOf(tiles.maxOfOrNull { it.page } ?: 0, kept.maxOrNull() ?: 0) + 1
 
     /** The dock as tiles, that have no place on a page. An app in it has always the same id. */
     val docked: List<Tile>
@@ -73,16 +80,16 @@ data class HomeLayout(
     fun tile(id: String): Tile? = tiles.firstOrNull { it.id == id } ?: docked.firstOrNull { it.id == id }
 
     private fun free(spot: Spot, w: Int, h: Int, among: List<Tile>): Boolean =
-        spot.col >= 0 && spot.row >= 0 && spot.col + w <= COLS && spot.row + h <= ROWS &&
+        spot.col >= 0 && spot.row >= 0 && spot.col + w <= shape.cols && spot.row + h <= shape.rows &&
             among.none { it.covers(spot.page, spot.col, spot.row, w, h) }
 
     /** The first place there is [from] that one on, as one reads: along the rows, and then the pages after it. */
     private fun firstFree(w: Int, h: Int, from: Spot, among: List<Tile>): Spot {
         var page = from.page
         while (true) {
-            for (row in 0..ROWS - h) for (col in 0..COLS - w) {
+            for (row in 0..shape.rows - h) for (col in 0..shape.cols - w) {
                 val spot = Spot(page, col, row)
-                if (page == from.page && row * COLS + col < from.row * COLS + from.col) continue
+                if (page == from.page && row * shape.cols + col < from.row * shape.cols + from.col) continue
                 if (free(spot, w, h, among)) return spot
             }
             page++
@@ -90,7 +97,7 @@ data class HomeLayout(
     }
 
     private fun nearest(tile: Tile, among: List<Tile>): Spot? {
-        val spots = (0..ROWS - tile.h).flatMap { row -> (0..COLS - tile.w).map { col -> Spot(tile.page, col, row) } }
+        val spots = (0..shape.rows - tile.h).flatMap { row -> (0..shape.cols - tile.w).map { col -> Spot(tile.page, col, row) } }
         return spots.filter { free(it, tile.w, tile.h, among) }
             .minByOrNull { (it.row - tile.row) * (it.row - tile.row) * 2 + (it.col - tile.col) * (it.col - tile.col) }
     }
@@ -100,20 +107,20 @@ data class HomeLayout(
 
     /** The same, [from] a place of a page on. */
     fun add(tile: Tile, from: Spot): HomeLayout {
-        val w = tile.w.coerceIn(1, COLS)
-        val h = tile.h.coerceIn(1, ROWS)
+        val w = tile.w.coerceIn(1, shape.cols)
+        val h = tile.h.coerceIn(1, shape.rows)
         val spot = firstFree(w, h, from, tiles)
         return copy(tiles = tiles + tile.copy(page = spot.page, col = spot.col, row = spot.row, w = w, h = h))
     }
 
     /** Puts a tile where the user drops it; the ones under it move to the closest free cells. */
     fun put(tile: Tile, page: Int, col: Int, row: Int): HomeLayout {
-        val w = tile.w.coerceIn(1, COLS)
-        val h = tile.h.coerceIn(1, ROWS)
+        val w = tile.w.coerceIn(1, shape.cols)
+        val h = tile.h.coerceIn(1, shape.rows)
         val placed = tile.copy(
             page = page.coerceAtLeast(0),
-            col = col.coerceIn(0, COLS - w),
-            row = row.coerceIn(0, ROWS - h),
+            col = col.coerceIn(0, shape.cols - w),
+            row = row.coerceIn(0, shape.rows - h),
             w = w,
             h = h,
         )
@@ -146,7 +153,7 @@ data class HomeLayout(
     /** An app or a folder in the dock, after [at] of the others. Where there is no more room, and for a widget, nothing changes. */
     fun toDock(tile: Tile, at: Int): HomeLayout {
         val rest = docked.filter { it.entry != tile.entry }
-        if (rest.size >= DOCK || tile.app == null && tile.folder == null) return this
+        if (rest.size >= shape.dock || tile.app == null && tile.folder == null) return this
         return docking(rest.toMutableList().apply { add(at.coerceIn(0, rest.size), tile) })
     }
 
@@ -300,12 +307,192 @@ data class HomeLayout(
         return if (kept.size == tiles.size) this else copy(tiles = kept).tidy()
     }
 
-    /** Closes up the pages left empty. */
+    /**
+     * The same Home with another measure, and nothing lost. What still fits stays where it is. What doesn't goes to the
+     * nearest place there is on its page, the largest first, and then to the pages after it; a tile wider or taller than a
+     * page becomes as wide or as tall as one. What the dock has no more place for goes on the pages, from the one that
+     * the Home button opens.
+     *
+     * Each of those is remembered where it was ([was]), and the Home of every measure is made from there: so the measure
+     * of before gives the Home of before, whichever others came in between. What a hand has moved since is where the
+     * hand put it.
+     *
+     * Another page chosen for the Home button since ([opening]) takes nothing from that. What is out of the dock stays by
+     * the page it went to, and goes to the one that the Home opens by then the next time it comes out. A page that a
+     * measure added, and the Home opens, is no more where that measure is no more: then the Home opens the page it was
+     * added after.
+     */
+    fun reshaped(to: Shape): HomeLayout = to.sound().let { if (it == shape) this else sure().remade(it) }
+
+    /** Where a tile would be if no measure had moved it. On a page, that is: one that came out of the dock is where it is. */
+    private fun wish(tile: Tile): Place = was[tile.id]?.takeIf { it.page != DOCKED } ?: tile.place
+
+    /**
+     * This Home, remembering only what is still so. A tile that the last measure moved and that isn't where that put it, a
+     * hand has moved since; and one that has something else where it was has no place to go back to: both are where
+     * they are, as if they had always been there.
+     */
+    private fun sure(): HomeLayout {
+        var home = copy(was = was.filterKeys { id -> tiles.any { it.id == id } })
+        while (home.was.isNotEmpty()) {
+            val again = home.remade(shape)
+            val there = again.tiles.associate { it.id to it.place }
+            val off = home.tiles.filter { it.id in home.was && (there[it.id] != it.place || home.taken(it)) }.map { it.id }
+            // Something else is not as the measure left it, such as the dock: then nothing of it is.
+            if (off.isEmpty()) return if (again.same(home)) home else home.copy(was = emptyMap())
+            home = home.copy(was = home.was - off.toSet())
+        }
+        return home
+    }
+
+    /** Whether something else is, or would be, where [tile] was before a measure moved it. What came out of the dock is put after everything else, each time. */
+    private fun taken(tile: Tile): Boolean {
+        val wish = wish(tile)
+        return wish != tile.place && tiles.any { it.id != tile.id && was[it.id]?.page != DOCKED && it.at(wish(it)).covers(wish.page, wish.col, wish.row, wish.w, wish.h) }
+    }
+
+    /** The same things at the same places. Which page the Home opens is not one of them: choosing another moves nothing. */
+    private fun same(other: HomeLayout): Boolean = dock == other.dock && was == other.was && kept == other.kept &&
+        tiles.associate { it.id to it.place } == other.tiles.associate { it.id to it.place }
+
+    /**
+     * This Home in the measure [to], made from where everything was before any measure moved it. What has no room on its
+     * page any more goes on with a page of its own right after it, and not into the room of the others: so where things go
+     * depends on their page alone, and they come back whatever has become of the rest.
+     */
+    private fun remade(to: Shape): HomeLayout {
+        // The dock as it was: what came out of it is in it again, each in its turn.
+        val line = docked.toMutableList()
+        val turns = mutableMapOf<String, String>()
+        for (tile in tiles.filter { was[it.id]?.page == DOCKED }.sortedBy { was.getValue(it.id).col }) {
+            if (tile.app == null && tile.folder == null || tile.w != 1 || tile.h != 1 || line.any { it.entry == tile.entry }) continue
+            line.add(was.getValue(tile.id).col.coerceIn(0, line.size), tile)
+            turns[tile.entry] = tile.id
+        }
+        val rest = tiles.filter { it.id !in turns.values }
+
+        // The pages as they were, without those that a measure added, and far apart: each has room after it for its own.
+        val apart = (rest.map { wish(it).page } + kept).distinct().sorted().withIndex().associate { (index, page) -> page to index * APART }
+        val wishes = rest.associate { tile -> tile.id to wish(tile).let { it.copy(page = apart.getValue(it.page)) } }
+        // A page that a measure added goes with the one it was added after: the last of those of before that isn't after it.
+        fun own(page: Int): Int? = apart.keys.filter { it <= page }.maxOrNull()
+        // The Home may open one of those: so many pages after its own, and there it is found again, while there are as many.
+        val opens = if (first in kept || tiles.any { it.page == first }) own(first) else null
+        val ahead = first - (opens ?: first)
+        val next = copy(shape = to, tiles = emptyList(), was = emptyMap(), kept = kept.mapTo(mutableSetOf()) { apart.getValue(it) }, first = opens?.let(apart::getValue) ?: 0)
+        val settled = mutableListOf<Tile>()
+        val now = mutableMapOf<String, Place>()
+        fun settle(tile: Tile, place: Place) {
+            now[tile.id] = place
+            settled += tile.at(place)
+        }
+        fun room(place: Place) = place.fits(to) && settled.none { it.covers(place.page, place.col, place.row, place.w, place.h) }
+        // What no measure has moved stays where it is, if it fits; then what one has moved goes back, where there is room again.
+        for (tile in rest) if (wish(tile) == tile.place && room(wishes.getValue(tile.id))) settle(tile, wishes.getValue(tile.id))
+        for (tile in rest) if (tile.id !in now && room(wishes.getValue(tile.id))) settle(tile, wishes.getValue(tile.id))
+        // The rest has no room where it was: as near as can be on its page, the largest first, which have fewer places to go.
+        val loose = rest.filter { it.id !in now }.map { tile ->
+            val wish = wishes.getValue(tile.id)
+            val w = wish.w.coerceIn(1, to.cols)
+            val h = wish.h.coerceIn(1, to.rows)
+            tile to Place(wish.page, wish.col.coerceIn(0, to.cols - w), wish.row.coerceIn(0, to.rows - h), w, h)
+        }.sortedWith(compareByDescending<Pair<Tile, Place>> { it.second.w * it.second.h }.thenBy { it.second.page }.thenBy { it.second.row }.thenBy { it.second.col })
+        val over = mutableListOf<Pair<Tile, Place>>()
+        for ((tile, near) in loose) {
+            val spot = next.nearest(tile.at(near), settled)
+            if (spot != null) settle(tile, near.copy(col = spot.col, row = spot.row)) else over += tile to near
+        }
+        // And then on the page after it, which is new.
+        for ((tile, near) in over) {
+            val spot = next.firstFree(near.w, near.h, Spot(near.page + 1, 0, 0), settled)
+            settle(tile, near.copy(page = spot.page, col = spot.col, row = spot.row))
+        }
+        val memory = mutableMapOf<String, Place>()
+        for (tile in rest) if (wishes.getValue(tile.id) != now.getValue(tile.id)) memory[tile.id] = wishes.getValue(tile.id)
+
+        // What the dock has no more place for: after everything else, from the page that the Home opens on, or from its own.
+        // What is out of the dock already stays by the page that has it: the Home may open another one since.
+        val from = tiles.filter { it.id in turns.values }.minOfOrNull { it.page }?.let(::own)?.let(apart::getValue) ?: next.first
+        val taken = rest.mapTo(mutableSetOf()) { it.id }
+        val out = line.drop(to.dock).mapIndexed { index, tile ->
+            val spot = next.firstFree(1, 1, Spot(from, 0, 0), settled)
+            val id = turns[tile.entry] ?: if (tile.folder != null) tile.id else outOfDock(tile.entry, taken)
+            taken += id
+            memory[id] = Place(DOCKED, to.dock + index)
+            tile.copy(id = id, page = spot.page, col = spot.col, row = spot.row, w = 1, h = 1).also { settled += it }
+        }
+        // The page that the Home opens, where this measure has it; or the last one before it that goes with the same page.
+        val opened = (next.first + ahead downTo next.first).first { page -> page == next.first || settled.any { it.page == page } }
+        return next.copy(tiles = rest.map { it.at(now.getValue(it.id)) } + out, was = memory, first = opened).docking(line.take(to.dock)).tidy()
+    }
+
+    /**
+     * In its measure, whatever its file says: a measure that can be chosen, and in it everything that was off its grid,
+     * beyond the places of its dock or on a page after an empty one, brought in as [reshaped] does. Nothing is lost here either.
+     */
+    fun fitted(): HomeLayout {
+        val real = shape.sound()
+        val used = tiles.map { it.page }.toSet() + kept
+        val right = real == shape && dock.size <= real.dock && tiles.all { it.place.fits(real) } && first in 0 until pages &&
+            (used.isEmpty() || used == (0 until pages).toSet())
+        return if (right) this else copy(was = emptyMap()).remade(real).copy(was = emptyMap())
+    }
+
+    /** One more page after the others, with nothing on it: it stays until a hand takes it away. */
+    fun withPage(): HomeLayout = copy(kept = kept + (0..pages).filter { page -> tiles.none { it.page == page } })
+
+    /** The page [from] among the others, where [to] is now. The Home button opens the same page as before, wherever it is. */
+    fun pageMoved(from: Int, to: Int): HomeLayout {
+        if (from !in 0 until pages || to !in 0 until pages || from == to) return this
+        val order = (0 until pages).toMutableList().apply { add(to, removeAt(from)) }
+        return paged(order.withIndex().associate { (index, page) -> page to index })
+    }
+
+    /**
+     * Without the page [page]. What is on it goes to the other pages: the one before it, or the one after it for the
+     * first, and then the others, the nearest first. On the page that takes it each thing is where it was, or as near as
+     * there is room, the largest first: on an empty page it is all as it was. Where they have no room for all of it there
+     * is nothing to give back, and the page stays: as a new one it would only have changed its turn.
+     *
+     * An empty page that goes takes nothing with it: what a measure had moved is still remembered where it was ([was]).
+     * With something on it, that has gone where no measure put it, and from then on the Home is as it is.
+     */
+    fun withoutPage(page: Int): HomeLayout? {
+        if (page !in 0 until pages || pages < 2) return null
+        val (gone, others) = tiles.partition { it.page == page }
+        val left = copy(tiles = others, kept = kept - page, was = if (gone.isEmpty()) was else emptyMap())
+        val order = (left.pages - 1 downTo 0).sortedBy { other -> if (other < page) 2 * (page - other) - 1 else 2 * (other - page) }.filter { it != page }
+        val settled = others.toMutableList()
+        for (tile in gone.sortedWith(compareByDescending<Tile> { it.w * it.h }.thenBy { it.row }.thenBy { it.col })) {
+            val spot = order.firstNotNullOfOrNull { other -> left.nearest(tile.copy(page = other), settled) } ?: return null
+            settled += tile.copy(page = spot.page, col = spot.col, row = spot.row)
+        }
+        return left.copy(tiles = settled).tidy()
+    }
+
+    /** The pages that take what is on [page] when it is taken away, as they are numbered now; null where [withoutPage] gives nothing. */
+    fun takers(page: Int): List<Int>? {
+        val after = withoutPage(page) ?: return null
+        val gone = tiles.filter { it.page == page }.mapTo(mutableSetOf()) { it.id }
+        return after.tiles.filter { it.id in gone }.map { if (it.page >= page) it.page + 1 else it.page }.distinct().sorted()
+    }
+
+    /** With [page] as the one that the Home button opens. */
+    fun opening(page: Int): HomeLayout = if (page in 0 until pages) copy(first = page) else this
+
+    /** With every page where [now] has it; one that it doesn't name is no more. */
+    private fun paged(now: Map<Int, Int>): HomeLayout = copy(
+        tiles = tiles.map { it.copy(page = now.getValue(it.page)) },
+        kept = kept.mapNotNullTo(mutableSetOf()) { now[it] },
+        first = now[first] ?: 0,
+        was = was.filterValues { it.page == DOCKED || it.page in now }.mapValues { (_, place) -> if (place.page == DOCKED) place else place.copy(page = now.getValue(place.page)) },
+    )
+
+    /** Closes up the pages left empty, but for those that a hand added. */
     private fun tidy(): HomeLayout {
-        val used = tiles.map { it.page }.distinct().sorted()
-        if (used.isEmpty() || used == used.indices.toList()) return this
-        val now = used.withIndex().associate { (index, page) -> page to index }
-        return copy(tiles = tiles.map { it.copy(page = now.getValue(it.page)) })
+        val used = (tiles.map { it.page } + kept).distinct().sorted()
+        if (used == used.indices.toList()) return if (first in 0 until pages) this else copy(first = 0)
+        return paged(used.withIndex().associate { (index, page) -> page to index })
     }
 }
 
@@ -313,3 +500,7 @@ private fun Tile.sized(large: Boolean): Tile = if (large) copy(w = LARGE, h = LA
 
 /** The id of an app in the dock, always the same: what is on the screen for it stays, whatever changes around. On a page it has another. */
 private fun inDock(app: String): String = UUID.nameUUIDFromBytes("dock $app".toByteArray()).toString()
+
+/** The id of an app that the dock had no more place for, on its page: the same each time, as the Home of a measure is, and not one of those [taken]. */
+private fun outOfDock(app: String, taken: Set<String>): String =
+    generateSequence(0) { it + 1 }.map { UUID.nameUUIDFromBytes("out of the dock $it $app".toByteArray()).toString() }.first { it !in taken }

@@ -8,6 +8,9 @@ import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.FolderKind
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.LONGEST_NAME
+import io.github.sirionero.myglass.home.Lettering
+import io.github.sirionero.myglass.home.Place
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Group
@@ -264,7 +267,40 @@ class BackupTest {
         assertEquals(sound.tiles.map { it.page }.toSet(), (0 until sound.pages).toSet())
         val wild = Part(PartKind.Text, x = -4f, w = 90f, weight = 9000, lines = 0, alpha = -1f, thick = 7f, text = "x")
         val tamed = read(written(Settings(home = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 40, h = 0, parts = listOf(wild)))))))).settings.home.tiles.single().widget!!
-        assertEquals(listOf(4, 1, 900, 1, "x"), tamed.parts.single().let { listOf(tamed.w, tamed.h, it.weight, it.lines, it.text) })
+        assertEquals(listOf(WidgetSpec.WIDEST, 1, 900, 1, "x"), tamed.parts.single().let { listOf(tamed.w, tamed.h, it.weight, it.lines, it.text) })
+    }
+
+    @Test
+    fun `a copy made with a measure comes back with that measure`() {
+        fun copied(settings: Settings) = read(written(settings)).settings
+        val home = HomeLayout(
+            listOf(Tile("1", app = "a/b#0", col = 4, row = 6), Tile("2", widget = note, row = 1, w = 4, h = 2), Tile("3", app = "c/c#0", page = 1, col = 2)),
+            listOf("e/f#0", "a/b#0", "c/c#0", "d/d#0", "g/g#0"),
+            shape = Shape(5, 7, 5),
+        ).withPage().opening(1)
+        val chosen = all.copy(home = home, names = true, lettering = Lettering.Large, dockNames = true, iconSize = 1.3f, locked = true)
+        assertEquals(chosen, copied(chosen))
+        // With what another measure moved still remembered: the one of before gives the Home of before there too.
+        val small = home.reshaped(Shape(3, 4, 3))
+        assertEquals(listOf(4, 3), listOf(small.was.size, small.pages))
+        assertEquals(small, copied(all.copy(home = small)).home)
+        assertEquals(home, copied(all.copy(home = small)).home.reshaped(Shape(5, 7, 5)))
+        // A measure that nobody can choose is the nearest that can be, and everything is in it.
+        val odd = copied(all.copy(home = home.copy(shape = Shape(2, 99, 1), kept = setOf(-3, 40), first = 9, was = mapOf("1" to Place(8, 0, 0), "nobody" to Place(0, 0, 0))))).home
+        assertEquals(Shape(3, 8, 3), odd.shape)
+        assertEquals(setOf("1", "2", "3"), odd.tiles.map { it.id }.toSet())
+        for (tile in odd.tiles) {
+            assertTrue("$tile", tile.col >= 0 && tile.row >= 0 && tile.w >= 1 && tile.h >= 1 && tile.col + tile.w <= 3 && tile.row + tile.h <= 8)
+            assertTrue("$tile", odd.tiles.none { it.id != tile.id && it.covers(tile.page, tile.col, tile.row, tile.w, tile.h) })
+        }
+        assertEquals("the two pages with something, and the one that a hand added", listOf(3, setOf(2), 0), listOf(odd.pages, odd.kept, odd.first))
+        assertEquals(listOf("e/f#0", "a/b#0", "c/c#0"), odd.dock)
+        assertEquals(emptyMap<String, Place>(), odd.was)
+        // A version from before the measure reads a copy of the one it knows, when nothing else in it is new. A copy of
+        // another it refuses, as made by a newer version: it would have put everything on four columns and six rows.
+        val known = written(all).entries().getValue("settings.json").decodeToString()
+        for (word in listOf("shape", "kept", "first", "was", "lettering", "dockNames", "iconSize", "locked")) assertFalse(word, "\"$word\":" in known)
+        assertTrue("\"shape\":" in written(chosen).entries().getValue("settings.json").decodeToString())
     }
 
     @Test

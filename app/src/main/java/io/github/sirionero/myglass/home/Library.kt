@@ -112,7 +112,7 @@ private const val ALL_SEEN = 12
  * parts, the field and what is found, without composing them again.
  */
 @Composable
-fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
+fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: Hands) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focuses = LocalFocusManager.current
     val bars = WindowInsets.statusBars
@@ -164,8 +164,8 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
     Box(Modifier.fillMaxSize().underPages(searching)) {
         // What is under the field: all the apps, or what is found for the words that are written in it.
         UnderField(sheet, scrolled = { if (query.text.isBlank()) grid.canScrollBackward else found.canScrollBackward }) {
-            AllApps(searching, apps, grid, iconSize, hands, looking = { looking }, shown = { query.text.isBlank() })
-            if (query.text.isNotBlank()) SearchResults(searching, query.text, apps, found, around()) { ListedApp(it, iconSize, hands) }
+            AllApps(searching, apps, grid, iconSize, cols, hands, looking = { looking }, shown = { query.text.isBlank() })
+            if (query.text.isNotBlank()) SearchResults(searching, query.text, apps, cols, found, around()) { ListedApp(it, iconSize, hands) }
         }
         IconsAhead(apps, iconSize)
         Row(
@@ -268,6 +268,7 @@ private fun AllApps(
     apps: List<AppEntry>,
     grid: LazyGridState,
     iconSize: Dp,
+    cols: Int,
     hands: Hands,
     looking: () -> Boolean,
     shown: () -> Boolean,
@@ -281,7 +282,7 @@ private fun AllApps(
         }
     }
     LazyVerticalGrid(
-        GridCells.Fixed(COLS),
+        GridCells.Fixed(cols),
         Modifier.fillMaxSize().scrollsAlone(grid).layout { measurable, constraints ->
             val all = measurable.measure(constraints)
             layout(all.width, all.height) { if (shown()) all.place(0, 0) }
@@ -292,9 +293,9 @@ private fun AllApps(
         verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
         item(key = "most", span = { GridItemSpan(maxLineSpan) }, contentType = "most") {
-            MostUsed(searching, apps, looking, GAP) { ListedApp(it, iconSize, hands) }
+            MostUsed(searching, apps, cols, looking, GAP) { ListedApp(it, iconSize, hands) }
         }
-        items(if (rows < ALL_SEEN) apps.take(rows * COLS) else apps, key = { it.key }) { ListedApp(it, iconSize, hands) }
+        items(if (rows < ALL_SEEN) apps.take(rows * cols) else apps, key = { it.key }) { ListedApp(it, iconSize, hands) }
     }
 }
 

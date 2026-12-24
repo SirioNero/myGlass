@@ -1,0 +1,221 @@
+package io.github.sirionero.myglass.home
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.apps.IconArt
+import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.STILL_LIGHT
+import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.makeBackdrop
+import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.widget.pane
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
+
+/** The pictures of the apps are asked this large for a small drawing of the Home, whatever size the Home has them in. */
+private val PICTURE = 30.dp
+
+/**
+ * What small drawings of the Home are made on: the [screen] of the Home, a [density] in which a dp of the Home is as
+ * small as it is drawn, and the wallpaper as it lies on the Home, in so many pixels.
+ */
+@Immutable
+class Small(val screen: DpSize, val density: Density, val backdrop: Backdrop?)
+
+/**
+ * For drawings of a Home as large as [screen], each of them this [width] wide. The wallpaper is read once for all of
+ * them, as small as they are and away from the main thread.
+ */
+@Composable
+fun rememberSmall(settings: Settings, screen: DpSize, width: Dp): Small {
+    val app = LocalContext.current.myGlass
+    val density = LocalDensity.current
+    val look = LocalTheme.current.look
+    val measure = remember(width, screen, density) { Density(density.density * (width / screen.width), density.fontScale) }
+    val w = with(density) { width.roundToPx() }
+    val h = (w * (screen.height / screen.width)).roundToInt()
+    val backdrop by produceState<Backdrop?>(null, look.id, look.wallpaper, settings.photos[look.id], w, h) {
+        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), w, h, with(measure) { 15.dp.toPx() }) }
+    }
+    return remember(screen, measure, backdrop) { Small(screen, measure, backdrop) }
+}
+
+/**
+ * One [page] of the Home with its dock, in small: where everything is and how large, in the colours of the theme and
+ * under its glass. It is a drawing, and not a Home composed a second time: the icons are pictures made once, a name is
+ * a line as long as it is, a widget is the pane it lies on. How large the icons are is read while it is drawn: under a
+ * finger that chooses it, nothing is composed again.
+ */
+@Composable
+fun HomeSketch(small: Small, settings: Settings, page: Int, iconSize: () -> Float, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val app = context.myGlass
+    val theme = LocalTheme.current
+    val density = LocalDensity.current
+    val painter = rememberPanePainter()
+    val home = settings.home
+    val installed by app.apps.all.collectAsState()
+    val byKey = remember(installed) { installed.orEmpty().associateBy { it.key } }
+    val look = theme.look.icons
+    val cut = Shaped.shape(context, look)
+    val on = remember(home, page) { home.tiles.filter { it.page == page } }
+    val docked = remember(home, byKey) { home.docked.filter { tile -> tile.folder?.apps?.any { it in byKey } ?: (tile.app in byKey) } }
+    val side = with(density) { PICTURE.roundToPx() }
+    val wanted = remember(on, docked) { (on + docked).flatMap { it.folder?.apps?.take(PEEK) ?: listOfNotNull(it.app) }.distinct() }
+    val arts by produceState(emptyMap<String, ImageBitmap>(), wanted, byKey, look, cut, side) {
+        value = wanted.mapNotNull { key -> byKey[key]?.let { key to Shaped.icon(context, it, look, side, cut).asImageBitmap() } }.toMap()
+    }
+    val bars = with(density) { WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value }
+    val letter = with(density) { Type.Label.fontSize.toDp().value } * settings.lettering.times
+    val dockNames = settings.names && settings.dockNames
+    // The corners of a phone, as small as the rest.
+    val round = with(density) { with(small.density) { (small.screen.width * 0.105f).toPx() }.toDp() }
+    Box(
+        modifier
+            .drawWithContent {
+                drawContent()
+                drawRoundRect(theme.ink.copy(alpha = 0.2f), cornerRadius = CornerRadius(round.toPx()), style = Stroke(1.dp.toPx()))
+            }
+            .clip(Squircle(round)),
+    ) {
+        // In here a dp is one of the Home: what the Home measures is drawn as it is, and comes out small.
+        CompositionLocalProvider(LocalDensity provides small.density) {
+            Canvas(Modifier.size(small.screen)) {
+                val back = small.backdrop ?: return@Canvas
+                drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
+                val fit = fit(small.screen.width.value, small.screen.height.value, bars.first, bars.second, home.shape, iconSize(), letter * NAME_HIGH, dockNames)
+                val icon = fit.icon.dp.toPx()
+                val room = CELL_ROOM.dp.toPx()
+
+                fun glass(pane: Pane, at: Offset, size: Size) = drawIntoCanvas {
+                    painter.draw(it.nativeCanvas, this, back, theme.look.glass, STILL_LIGHT, pane, at, at, size)
+                }
+
+                fun picture(key: String, at: Offset, side: Float) {
+                    val art = arts[key] ?: return
+                    drawImage(
+                        art,
+                        dstOffset = IntOffset(at.x.roundToInt(), at.y.roundToInt()),
+                        dstSize = IntSize(side.roundToInt(), side.roundToInt()),
+                        colorFilter = if (look == IconLook.Glass) ColorFilter.tint(theme.iconInk(key)) else null,
+                        filterQuality = FilterQuality.Medium,
+                    )
+                }
+
+                /** A name: a line as long as it is, and no longer than its cell is wide. */
+                fun name(letters: Int, middle: Float, top: Float, wide: Float, colour: Color) {
+                    val high = letter.dp.toPx()
+                    val long = minOf(letters * high * 0.5f, wide - 6.dp.toPx()).coerceAtLeast(high)
+                    val thick = high * 0.5f
+                    drawRoundRect(colour.copy(alpha = 0.8f), Offset(middle - long / 2, top + (high * NAME_HIGH - thick) / 2), Size(long, thick), CornerRadius(thick / 2))
+                }
+
+                /** What is in a cell, or in so many of them, with its corner [at] this point. */
+                fun thing(tile: Tile, at: Offset, cell: Size, names: Boolean, ink: Color) {
+                    val spec = tile.widget
+                    val folder = tile.folder
+                    val key = tile.app
+                    when {
+                        spec != null || tile.guest != null -> {
+                            val inside = Size(cell.width - room * 2, cell.height - room * 2)
+                            val corner = at + Offset(room, room)
+                            val under = if (spec != null) spec.base.pane(theme) else tile.guest?.let { app.guests.behind[it.id]?.pane }
+                            if (under != null) glass(under, corner, inside)
+                            // What it shows isn't drawn: two lines, where its first words would be.
+                            val colour = if (under != null) theme.ink else theme.onWallpaper
+                            val edge = 14.dp.toPx()
+                            val thick = 7.dp.toPx()
+                            if (inside.width > edge * 3 && inside.height > edge * 2 + thick) {
+                                drawRoundRect(colour.copy(alpha = 0.8f), corner + Offset(edge, edge), Size(minOf(inside.width * 0.5f, 110.dp.toPx()), thick), CornerRadius(thick / 2))
+                                if (inside.height > edge * 2 + thick * 3) {
+                                    drawRoundRect(theme.accent, corner + Offset(edge, edge + thick * 2), Size(minOf(inside.width * 0.3f, 64.dp.toPx()), thick * 0.7f), CornerRadius(thick / 2))
+                                }
+                            }
+                        }
+                        folder != null -> {
+                            val keys = folder.apps.filter { it in byKey }
+                            if (keys.isEmpty()) return
+                            val face = faceOf(tile, DpSize(cell.width.toDp(), cell.height.toDp()), fit.icon.dp, names).let { Size(it.width.toPx(), it.height.toPx()) }
+                            val corner = at + Offset((cell.width - face.width) / 2, if (names) room else (cell.height - face.height) / 2)
+                            val slab = Slab.of(tile.large, IntSize(face.width.roundToInt(), face.height.roundToInt()), keys.size, fit.icon.dp, cut)
+                            glass(slab.pane, corner, face)
+                            for (index in 0 until minOf(keys.size, slab.minis.seen)) {
+                                val square = slab.minis.square(index)
+                                if (square.width > 0f) picture(keys[index], corner + square.topLeft * face.width, square.width * face.width)
+                            }
+                            if (names) name(folder.name?.length ?: 7, at.x + cell.width / 2, corner.y + face.height + NAME_GAP.dp.toPx(), cell.width, ink)
+                        }
+                        key != null -> {
+                            val entry = byKey[key] ?: return
+                            val corner = at + Offset((cell.width - icon) / 2, if (names) room else (cell.height - icon) / 2)
+                            if (look == IconLook.Glass) {
+                                glass(Pane.Icon.copy(radius = (icon * (cut.radius ?: 0.5f)).toDp()), corner, Size(icon, icon))
+                            } else if (key !in arts) {
+                                // Its picture is on its way.
+                                drawRoundRect(ink.copy(alpha = 0.16f), corner, Size(icon, icon), CornerRadius(icon * IconArt.RADIUS))
+                            }
+                            picture(key, corner, icon)
+                            if (names) name(entry.label.length, at.x + cell.width / 2, corner.y + icon + NAME_GAP.dp.toPx(), cell.width, ink)
+                        }
+                    }
+                }
+
+                val cell = Size(fit.cellW.dp.toPx(), fit.cellH.dp.toPx())
+                for (tile in on) {
+                    thing(tile, Offset(PAGE_SIDE.dp.toPx() + cell.width * tile.col, fit.top.dp.toPx() + cell.height * tile.row), Size(cell.width * tile.w, cell.height * tile.h), settings.names, theme.onWallpaper)
+                }
+                // The way into search and the dock, which are on every page.
+                val pill = Size(104.dp.toPx(), 34.dp.toPx())
+                glass(Pane.Pill.copy(radius = 17.dp), Offset((size.width - pill.width) / 2, fit.searchTop.dp.toPx()), pill)
+                glass(Pane.Bar, Offset(12.dp.toPx(), fit.dockTop.dp.toPx()), Size(size.width - 24.dp.toPx(), fit.dockH.dp.toPx()))
+                val wide = fit.dockW.dp.toPx()
+                val left = 18.dp.toPx()
+                val gap = (size.width - left * 2 - docked.size * wide) / (docked.size + 1)
+                docked.forEachIndexed { index, tile ->
+                    thing(tile, Offset(left + gap * (index + 1) + wide * index, fit.dockTop.dp.toPx()), Size(wide, fit.dockH.dp.toPx()), dockNames, theme.ink)
+                }
+            }
+        }
+    }
+}

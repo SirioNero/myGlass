@@ -40,6 +40,9 @@ data class Grid(
     /** The side of an icon, and the room around what is drawn in a cell. */
     val icon: Float,
     val room: Float,
+    /** How many cells there are in a row; and how wide a place of the dock is, which is a cell or less. */
+    val cols: Int,
+    val dockW: Float,
 ) {
     fun size(w: Int, h: Int) = Size(w * cellW, h * cellH)
 }
@@ -53,13 +56,13 @@ class Placed {
     val whole: Rect get() = there?.takeIf { it.isAttached }?.let { Rect(it.positionInWindow(), it.size.toSize()) } ?: Rect.Zero
 }
 
-/** What is seen on the Home now, wherever a tile can be put: the pages and the dock, and whether the apps of the pages have their [names] under them. */
-class Shown(val tiles: List<Tile>, val dock: List<Tile>, val names: Boolean)
+/** What is seen on the Home now, wherever a tile can be put: the pages and the dock, and whether the apps of the pages have their [names] under them, and those of the dock. */
+class Shown(val tiles: List<Tile>, val dock: List<Tile>, val names: Boolean, val dockNames: Boolean = false)
 
 /** Where the picture of the tile with this [id] is in the window, when the Home is in its place. */
 internal fun Grid.placeOf(id: String, shown: Shown): Rect? {
     val index = shown.dock.indexOfFirst { it.id == id }
-    if (index >= 0) return picture(shown.dock[index], docked(index, shown.dock.size), named = false)
+    if (index >= 0) return picture(shown.dock[index], docked(index, shown.dock.size), shown.dockNames)
     return shown.tiles.firstOrNull { it.id == id }?.let { picture(it, cells(it), shown.names) }
 }
 
@@ -81,7 +84,7 @@ class Hands(
     private val store = context.myGlass.store
 
     /** As the Home has measured it. */
-    var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 1f, 0f)
+    var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 1f, 0f, 1, 1f)
     var shown = Shown(emptyList(), emptyList(), true)
 
     /** Where the apps of the open folder lie, and how far they have been scrolled. */
@@ -173,8 +176,8 @@ class Hands(
 
     /** The touches of a [tile], whatever it is by then, that is [from] there. */
     fun on(tile: () -> Tile, from: Origin, bounds: () -> Rect) = object : TileTouch {
-        /** The icons of the dock have no names, and those in a folder always have. */
-        private val named: Boolean get() = from is Origin.In || from == Origin.Page && shown.names
+        /** The icons of the dock have their names only where the user wants them there, and those in a folder always have. */
+        private val named: Boolean get() = from is Origin.In || from == Origin.Page && shown.names || from == Origin.Dock && shown.dockNames
 
         override fun tap(at: Offset) {
             val touched = tile()
@@ -198,6 +201,8 @@ class Hands(
         }
 
         override fun lift(at: Offset) {
+            // On a Home that is locked nothing is picked up: what was held keeps its menu.
+            if (store.settings.value.locked) return
             val box = bounds()
             // The Home has gone away under this finger, and all that was on it: there is nothing to pick up.
             if (box.isEmpty) return
@@ -206,7 +211,9 @@ class Hands(
             state.menu = null
             state.editing = true
             if (tile().app != null) scope.launch { kinds = learnt() }
-            state.carried = Carried(tile(), box.topLeft, if (from == Origin.Dock) grid.size(1, 1) else box.size, from, named, hold = at)
+            // Out of the dock it is as large as a cell of a page, around the picture that the finger took: that stays under it.
+            val cells = if (from == Origin.Dock) grid.lifted(box, named) else box
+            state.carried = Carried(tile(), cells.topLeft, cells.size, from, named, hold = at + (box.topLeft - cells.topLeft))
         }
 
         override fun drag(by: Offset) {
@@ -216,7 +223,8 @@ class Hands(
         }
 
         override fun drop() {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            // On a Home that is locked the finger that moved had nothing in it: nothing is put down, and nothing is felt.
+            if (state.carried != null) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             putDown()
         }
 
@@ -250,7 +258,7 @@ class Hands(
 
     /** Where [carried] would land. */
     private fun landing(carried: Carried): Landing =
-        grid.landing(carried.tile, carried.at, carried.size, shown.names, carried.named, Under(page(), shown.tiles, shown.dock), carried.over)
+        grid.landing(carried.tile, carried.at, carried.size, shown.names, carried.named, Under(page(), shown.tiles, shown.dock, shown.dockNames), carried.over)
 
     private fun over(carried: Carried, id: String?) {
         if (id == near) return

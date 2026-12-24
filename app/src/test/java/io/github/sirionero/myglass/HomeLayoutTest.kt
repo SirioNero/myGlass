@@ -1,9 +1,8 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.follow
-import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.HomeLayout
-import io.github.sirionero.myglass.home.ROWS
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
@@ -12,6 +11,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
+
+/** The measure of the Home when nobody has chosen another. */
+private val COLS = Shape().cols
+private val ROWS = Shape().rows
 
 class HomeLayoutTest {
     private fun app(id: String) = Tile(id = id, app = "app.$id/.Main#0")
