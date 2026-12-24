@@ -75,8 +75,9 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
     i difetti confermati dalla rilettura (`look-revisione.md`). **Partita senza aspettare la risposta dell'utente**, sui
     valori consigliati: Home B, pagine B, e sì all'orologio nuovo al posto del vecchio nei widget mai modificati. Ogni
     risposta diversa cambia un punto solo: è la prima riga di `look-2.md`.
-  - Tre sviluppatori uno dopo l'altro sullo stesso ramo (le pagine; l'orologio e la lastra; i dati, il resto e le foto
-    prima e dopo per l'utente), poi una rilettura a parte. Lo script di `search-top` (cade una volta su tre, voce
+  - Partiti alle 16:50 UTC: tre sviluppatori uno dopo l'altro sullo stesso ramo (le pagine; l'orologio e la lastra; i
+    dati, il resto e le foto prima e dopo per l'utente). Ognuno spinge a ogni voce: a che punto sono lo dice `git log
+    origin/feature/clean-look`. Poi una rilettura a parte, da lanciare quando hanno finito. Lo script di `search-top` (cade una volta su tre, voce
     `prove-documenti/S1`) si corregge su un ramo suo, `fix/search-top`, da `main`.
   - Deciso dal coordinatore, da dire nelle note della versione: un tema importato con la 0.3.0 che non diceva rilievo,
     bordo e ombra prende il foglio sottile, come i temi di serie (`shader/S5`).
