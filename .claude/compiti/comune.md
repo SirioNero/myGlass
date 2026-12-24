@@ -10,9 +10,7 @@ risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo
 - Ogni testo nuovo in `values/` (inglese) e `values-it/` (italiano), accanto a quelli dello stesso argomento.
 - Repository pubblico: niente dati personali (nomi, email, modelli di telefono) in commit, file o log.
 - Codice, commenti e commit in inglese, nello stile di quelli che ci sono. Commit piccoli, uno per modifica logica, che
-  finiscono con queste due righe:
-  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-  Claude-Session: https://claude.ai/code/session_01SncfSqMVNNtWnfrpkCmHxP
+  finiscono con le righe di attribuzione della sessione in corso (te le dà il coordinatore).
 - Mai `[skip ci]` (né varianti) nei messaggi. Niente pull request, tag, Release, unione in `main`, rebase o force-push:
   a unire pensa il coordinatore. Non toccare `versionName`: la cambia solo lui.
 - Altri agenti possono lavorare su altri rami: tocca solo i file che il tuo compito ti assegna. Se serve cambiarne un
@@ -25,9 +23,7 @@ risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo
     `git log -1 --format=%s FETCH_HEAD` nomini il TUO commit prima di leggere. Una corsa nuova ferma quella in corso
     dello stesso ramo: per due insieme servono due rami sullo stesso commit (`<ramo>-try`).
   - Aspetta controllando ogni 30-60 secondi, senza `sleep` lunghi in un comando solo.
-- Prima della verifica finale unisci `origin/main` nel tuo ramo:
-  `git fetch origin main && git merge origin/main -m "Merge main into <ramo>" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-  Claude-Session: https://claude.ai/code/session_01SncfSqMVNNtWnfrpkCmHxP"`.
+- Prima della verifica finale unisci `origin/main` nel tuo ramo, con le stesse righe in fondo al messaggio.
 - L'emulatore disegna circa un fotogramma al secondo, con le animazioni delle app spente: fluidità e movimenti NON si
   giudicano lì. Quello che non hai potuto vedere dillo ("non provato").
 - Un controllo che non passa va capito, non allentato. Le foto si GUARDANO con Read, non basta `checks.txt`.
