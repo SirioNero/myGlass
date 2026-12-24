@@ -99,13 +99,13 @@ import kotlinx.coroutines.withContext
 
 /** The theme, how it is tuned, and how far it reaches on the phone; and over it, while it is laid, the wallpaper. */
 @Composable
-fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
+fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, measures: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
     val laying = remember { MutableTransitionState(false) }
     // The page stays as it was left, with its cards read and Android waiting for the colours: only it isn't drawn while
     // it is covered, nor read aloud.
     val covered = laying.isIdle && laying.currentState
     Box(Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }.then(if (laying.targetState) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(settings, dark, licenses, { laying.targetState = true }, close)
+        LookPage(settings, dark, licenses, measures, { laying.targetState = true }, close)
     }
     AnimatedVisibility(laying, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
         WallpaperEditor(settings, laying.targetState) { laying.targetState = false }
@@ -113,7 +113,7 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, close: (
 }
 
 @Composable
-private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, adjust: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
+private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -294,6 +294,12 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, ad
                     }
                 }
             }
+        }
+    }
+
+    Card {
+        Line(stringResource(R.string.measures), stringResource(R.string.measures_detail)) {
+            Chip(stringResource(R.string.open), false, onClick = measures)
         }
     }
 

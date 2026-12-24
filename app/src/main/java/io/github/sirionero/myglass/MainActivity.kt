@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,9 +49,12 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.LicensesScreen
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
+import io.github.sirionero.myglass.ui.MeasuresScreen
+import io.github.sirionero.myglass.ui.Measuring
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
@@ -76,7 +80,7 @@ class MainActivity : ComponentActivity() {
         preview(intent)
         // Only with widgets of other apps on the Home: Android is asked whether it still has them.
         if (myGlass.store.settings.value.home.tiles.any { it.guest != null }) myGlass.guests.check()
-        setContent { Root(home) { light -> bars(light) } }
+        setContent { AtFullRate({ home.stirs }) { Root(home) { light -> bars(light) } } }
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */
@@ -122,6 +126,7 @@ class MainActivity : ComponentActivity() {
         when (intent.getStringExtra("screen")) {
             "look" -> home.screen = Screen.Look
             "licenses" -> home.screen = Screen.Licenses
+            "measures" -> home.screen = Screen.Measures
             "gallery" -> home.screen = Screen.Gallery
             "editor" -> home.screen = Screen.Editor(myGlass.widgets.first().spoken("it"), null)
             "edit" -> home.editing = true
@@ -175,7 +180,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     }
 
     val seconds = settings.home.tiles.any { it.widget?.needsSeconds() == true } || (home.screen as? Screen.Editor)?.spec?.needsSeconds() == true
-    val live by rememberLive(seconds)
+    val live = rememberLive(seconds)
     val light = rememberLight(settings.tilt)
 
     CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light) {
@@ -186,11 +191,20 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
             contentKey = { it?.let { one -> one::class } },
             label = "screen",
         ) { screen -> Over(screen, home, settings, dark, live) }
+        val window = LocalContext.current.activity()?.window
+        if (home.measuring && window != null) {
+            Measuring(window) {
+                home.measuring = false
+                home.measured = it
+                // What is being made there isn't thrown away for this: the numbers wait where they are looked for.
+                if (home.screen !is Screen.Editor) home.screen = Screen.Measures
+            }
+        }
     }
 }
 
 @Composable
-private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: Live) {
+private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: State<Live>) {
     val context = LocalContext.current
     val app = context.myGlass
     val installed by app.apps.all.collectAsState()
@@ -202,13 +216,20 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         // The cells as the Home has measured them: a widget of another app is told its real size.
         val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, COLS, ROWS)
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }) {
+            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
+            Screen.Measures -> MeasuresScreen(
+                home.measured,
+                record = {
+                    home.measure()
+                    app.store.welcomed()
+                },
+            ) { home.screen = Screen.Look }
             Screen.Gallery -> Gallery(
-                live,
+                live.value,
                 cell.height / cell.width,
                 add = { spec ->
                     val new = tile(spec)
@@ -232,7 +253,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
             ) { home.screen = null }
             is Screen.Editor -> Editor(
                 screen.spec,
-                live,
+                live.value,
                 installed.orEmpty(),
                 cell,
                 save = { spec ->

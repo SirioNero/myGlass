@@ -74,6 +74,7 @@ import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.guest.backing
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.luminance
 import io.github.sirionero.myglass.ui.Card
@@ -255,7 +256,7 @@ private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifi
     val density = LocalDensity.current.density
     val configuration = LocalConfiguration.current
     // What a widget draws depends on these: when one changes, Android is asked for the widget again.
-    val stamp = Objects.hash(configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK, configuration.densityDpi, configuration.fontScale, configuration.locales)
+    val stamp = Objects.hash(configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK, configuration.densityDpi, configuration.fontScale, configuration.locales, Phone.palette(LocalContext.current))
     // There is one view for a widget, and two Homes can be open: it comes to the one that is back on the screen.
     var back by remember { mutableIntStateOf(0) }
     LifecycleStartEffect(id) {

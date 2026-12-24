@@ -48,7 +48,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -193,10 +195,14 @@ private fun DrawScope.outline(theme: Theme, radius: Float, at: Offset) = drawCir
 fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) -> Unit) {
     val theme = LocalTheme.current
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
+    val haptics = LocalHapticFeedback.current
     Line(
         title,
         detail,
-        Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Switch) { change(!on) },
+        Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
+            haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+            change(!on)
+        },
     ) {
         Box(
             Modifier.size(52.dp, 31.dp).drawBehind {

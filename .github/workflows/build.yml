@@ -1,6 +1,7 @@
 name: Build
 
-# Compiles the app and runs its tests on every push. The APK is kept as an artifact.
+# Compiles the app and runs its tests on every push. The APK is kept as an artifact. On main it compiles the release
+# too, R8 included, and leaves in the cache the libraries and the tools of both: every other build begins from there.
 on:
   push:
     branches: ["**", "!ci/**", "!design/**"]
@@ -19,6 +20,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/apk
+        with:
+          variant: ${{ github.ref_name == github.event.repository.default_branch && 'both' || 'debug' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: myGlass-dev-${{ github.run_number }}

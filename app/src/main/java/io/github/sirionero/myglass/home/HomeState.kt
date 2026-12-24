@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.home
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -10,6 +11,7 @@ import androidx.compose.ui.geometry.Size
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.ui.Measured
 import io.github.sirionero.myglass.widget.WidgetSpec
 
 /** What covers the Home. */
@@ -20,6 +22,9 @@ sealed interface Screen {
     /** Opened from [Look], and goes back to it. */
     data object Licenses : Screen
 
+    /** How fluid the Home is, in numbers. Opened from [Look] too, and by itself when it has measured it. */
+    data object Measures : Screen
+
     /** [tile] is the widget being changed, or null for a new one. */
     data class Editor(val spec: WidgetSpec, val tile: String?) : Screen
 }
@@ -27,8 +32,13 @@ sealed interface Screen {
 /** The menu of an app or a widget, beside what was held. */
 data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val inDock: Boolean)
 
-/** A tile in the user's fingers: [at] is its corner on the screen. */
-data class Carried(val tile: Tile, val at: Offset, val size: Size, val fromDock: Boolean) {
+/**
+ * A tile in the user's fingers: [at] is its corner on the screen. It changes at every step of the finger and is read only
+ * where the tile is drawn, so that the Home is composed again when a tile is lifted and dropped, and not in between.
+ */
+@Stable
+class Carried(val tile: Tile, at: Offset, val size: Size, val fromDock: Boolean) {
+    var at by mutableStateOf(at)
     val centre: Offset get() = at + Offset(size.width / 2, size.height / 2)
 }
 
@@ -36,6 +46,9 @@ data class Carried(val tile: Tile, val at: Offset, val size: Size, val fromDock:
 class HomeState {
     var editing by mutableStateOf(false)
     var menu by mutableStateOf<Menu?>(null)
+
+    /** The menu of an app in the list of all of them, which is another one. */
+    var listed by mutableStateOf<Menu?>(null)
     var carried by mutableStateOf<Carried?>(null)
     var screen by mutableStateOf<Screen?>(null)
 
@@ -45,8 +58,15 @@ class HomeState {
     /** Counts the presses of the Home button, which bring everything back to the first page. */
     var homePresses by mutableStateOf(0)
 
+    /** Counts what sets the Home in motion without a finger on it: the Home button, and going back. */
+    var stirs by mutableIntStateOf(0)
+
     /** The tile of the widget of another app whose size is being changed. */
     var sizing by mutableStateOf<String?>(null)
+
+    /** The Home is being measured while it is used, and what was seen of it the last time. */
+    var measuring by mutableStateOf(false)
+    var measured by mutableStateOf<Measured?>(null)
 
     /** The cells of this screen, in dp, once the Home has measured them. */
     var grid: CellGrid? = null
@@ -54,15 +74,28 @@ class HomeState {
     /** The time of the touch that came down on something that scrolls by itself, in the widget of another app. */
     var guestScroll = -1L
 
+    /**
+     * Sends back to the Home, to be measured: the Home as it is used. Most get to that page while they change the Home,
+     * and there the list of the apps doesn't open.
+     */
+    fun measure() {
+        editing = false
+        sizing = null
+        screen = null
+        measuring = true
+    }
+
     /** What covers the Home now. With nothing opened, the themes of the first time until they are closed. */
     fun over(settings: Settings): Screen? = screen ?: Screen.Look.takeIf { settings.welcome }
 
     fun home() {
         editing = false
         menu = null
+        listed = null
         carried = null
         screen = null
         sizing = null
         homePresses++
+        stirs++
     }
 }

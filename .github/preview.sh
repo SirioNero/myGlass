@@ -40,6 +40,19 @@ pull() {
     swipe "${@:2}"; shot "$1" 2.5
   fi
 }
+# A finger that comes down at the first of the points after the name, and stands still at each of the others, with a
+# picture of what it has in its hand there: name-1, name-2... Then it leaves, from where it is. It waits before the first
+# step: of a finger that was somewhere else less than 20 ms ago Android tells the app where it will be by the next frame,
+# up to half a step farther on, and here nothing comes after to say that it stopped.
+carry() {
+  local name=$1 at=${2/,/ } part=0 point; shift 2
+  adb shell input motionevent DOWN $at; sleep 0.2
+  for point in "$@"; do
+    at=${point/,/ } part=$((part + 1))
+    adb shell input motionevent MOVE $at; shot $name-$part 1
+  done
+  adb shell input motionevent UP $at
+}
 
 adb root; sleep 3; adb wait-for-device
 adb shell settings put global window_animation_scale 0
@@ -181,13 +194,35 @@ pull library 540 1500 540 500 1500
 adb shell input keyevent KEYCODE_HOME; shot home-back 2
 pull library-long 540 1900 540 300 2500
 adb shell input keyevent KEYCODE_HOME; sleep 3
-pull library-short 540 1500 540 900 400
+# Quick, and once: a stroke that the phone tells late, all in one event, opens the list like any other.
+swipe 540 1500 540 900 400; shot library-short 2.5
+ui tap "Cerca un’app" "Search apps"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
+adb shell input keyevent KEYCODE_HOME; shot home-back 2
+sleep 1.5
+# What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
+# scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The search
+# comes down in 525. The second stop is where the Home has gone and the list has not come yet.
+carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
+carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
+carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
+# While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
+# from the edge of the screen, where Android's way back is.
+show --es theme dark --es screen edit
+carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
+# Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
+# the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
+show --es theme monokai --es screen measures; shot measures 3
+ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
+swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
+for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
+shot measured 2
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
   exit 0
 fi
-adb shell input text "se"; shot library-typed 1.5
-adb shell input keyevent KEYCODE_HOME; shot home-back 2
 pull search-open 540 900 540 1700 1500; adb shell input text "ca"; shot search 2
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 ui hold Impostazioni Settings; shot menu 1.5
