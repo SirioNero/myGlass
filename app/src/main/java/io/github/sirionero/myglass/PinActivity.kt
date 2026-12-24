@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -182,6 +183,11 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
         value = with(density) { app.read(request, width.toDp().value, height.toDp().value) }
         read = true
     }
+    // What was read is let go whatever way this leaves the screen: an answer, the Home button, another app that asks in
+    // its place. Not when the panel has gone down, which only an answer makes it do.
+    DisposableEffect(Unit) {
+        onDispose { (wanted as? Wanted.Shortcut)?.let { app.apps.pins.done(listOf(it.icon)) } }
+    }
     val up = remember { Animatable(0f) }
     // The user has answered: a second touch, while the panel goes down, answers nothing.
     var answered by remember { mutableStateOf(false) }
@@ -192,7 +198,6 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
     fun down() {
         scope.launch {
             up.animateTo(0f, tween(Motion.OVER))
-            (wanted as? Wanted.Shortcut)?.let { app.apps.pins.done(listOf(it.icon)) }
             done()
         }
     }

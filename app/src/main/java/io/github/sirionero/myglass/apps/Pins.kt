@@ -53,6 +53,7 @@ import java.io.FileNotFoundException
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
 
@@ -125,7 +126,10 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     /** Whether Android and the Home were made to agree since myGlass started: see [settle]. */
     private var settled = false
+
+    /** One for each key, the last that was read: whoever read one lets go of that one alone, by its stamp. See [forget]. */
     private val drafts = ConcurrentHashMap<String, Draft>()
+    private val stamps = AtomicLong()
 
     /** The drafts that the Home has to show: what is in the fingers. */
     private val carried = MutableStateFlow<Map<String, PinRecord>>(emptyMap())
@@ -319,7 +323,8 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     private fun same(kept: File, now: Bitmap): Boolean = runCatching { BitmapFactory.decodeFile(kept.path)?.sameAs(now) }.getOrNull() == true
 
-    private fun stamp(before: PinRecord?): Long = maxOf(System.currentTimeMillis(), (before?.stamp ?: 0) + 1)
+    /** Another one each time, and later than the one [before]: no two drafts have the same, whenever they were read. */
+    private fun stamp(before: PinRecord?): Long = stamps.updateAndGet { maxOf(it + 1, System.currentTimeMillis(), (before?.stamp ?: 0) + 1) }
 
     /**
      * When a shortcut last changed, for what is kept of it once its picture was [asked] for: no time at all when Android
@@ -436,7 +441,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
      * says when it has [done] with them.
      */
     suspend fun drafts(of: List<ShortcutInfo>): List<AppEntry?> {
-        val made = ConcurrentHashMap.newKeySet<String>()
+        val made = ConcurrentHashMap<String, Long>()
         try {
             return withContext(Dispatchers.IO) {
                 of.map { info ->
@@ -450,7 +455,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
                         val flat = asked.getOrNull()
                         val record = PinRecord(label, from, off, changed(info, asked), flat != null, flat?.whole == true, stamp(drafts[key]?.record ?: kept.value?.get(key)), name)
                         drafts[key] = Draft(record, flat)
-                        made += key
+                        made[key] = record.stamp
                         entry(key, record)
                     }.getOrNull()
                 }
@@ -470,21 +475,28 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     }
 
     /**
-     * These drafts are of no use any more. One that went on the Home meanwhile is kept first with the others that are
-     * there, so that the Home never finds it missing between the two.
+     * These drafts are of no use any more to whoever read them. One that went on the Home meanwhile is kept first with
+     * the others that are there, so that the Home never finds it missing between the two.
      */
-    fun done(of: Collection<AppEntry?>) = forget(of.mapNotNullTo(HashSet()) { it?.key })
+    fun done(of: Collection<AppEntry?>) = forget(of.filterNotNull().mapNotNull { app -> app.pin?.let { app.key to it.stamp } }.toMap())
 
-    private fun forget(keys: Set<String>) {
-        if (keys.isEmpty()) return
+    /**
+     * Lets go of some drafts: [theirs] has the key of each and the stamp it had when it was read, and only one that still
+     * has that stamp goes. Under the same key another may have been read since, for somebody else: an app that asks twice
+     * for the same shortcut, when the first question leaves the screen after the second has come. That one is not theirs
+     * to take away, or the yes to the second would find nothing to add.
+     */
+    private fun forget(theirs: Map<String, Long>) {
+        if (theirs.isEmpty()) return
         scope.launch(Dispatchers.IO) {
             lock.withLock {
+                val own = theirs.mapNotNull { (key, stamp) -> drafts[key]?.takeIf { it.record.stamp == stamp }?.let { key to it } }
                 val saved = kept.value ?: read()
                 val onHome = held(store.settings.value.home.apps)
-                val more = keys.filter { it in onHome && it !in saved }.mapNotNull { key -> drafts[key]?.let { key to save(key, it) } }
+                val more = own.filter { (key, _) -> key in onHome && key !in saved }.map { (key, draft) -> key to save(key, draft) }
                 if (more.isNotEmpty()) kept.value = saved + more
-                keys.forEach(drafts::remove)
-                carried.update { it - keys }
+                for ((key, draft) in own) drafts.remove(key, draft)
+                carried.update { held -> held.filterNot { (key, record) -> theirs[key] == record.stamp } }
                 show()
             }
         }
