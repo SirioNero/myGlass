@@ -2719,21 +2719,21 @@ def of_process(info):
 
 # The most that myGlass may have on the graphics card, in megabytes, on the screen of the emulator: 1080 by 2400, where a
 # picture as large as the screen is 9.9. Each is what was found on 24 December 2026, once the largest things were gone,
-# and a fifth more. In eight runs of that day, four on Android 15 and four on 17, a place where nothing moves was the
+# and a fifth more. In twelve runs of that day, seven on Android 15 and five on 17, a place where nothing moves was the
 # same to 1.8 (the page of the measures, from 24.1 to 25.9) and one where a page is half way to 3.4 (from 24.3 to 27.7):
 # a picture as large as the screen, which is what these are here to find, is far from both.
 # On the way through the list of the apps, Aspetto and its pages, and back on the Home: from 25.9 to 28.7 found at the
 # most, 51.3 before.
 TOUR = 34
 # Of that, back on the Home, what something still uses, which is the wallpaper of the Home, the icons and the letters:
-# from 14.0 to 14.5 found, and as much before. A picture as large as the screen that stays is 9.9 more.
+# from 13.9 to 14.5 found, and as much before. A picture as large as the screen that stays is 9.9 more.
 HELD = 17
-# With another app in front, when nothing of myGlass is to be seen: 16.6 or 16.7 found, and from 15.3 to 15.6 with myGlass
-# as the wallpaper of the phone, where it was 51.2 before. While the wallpaper of a theme that was left could stay
-# (memory-theme), it was from 26.5 to 26.7 in five of the eight runs made until then.
+# With another app in front, when nothing of myGlass is to be seen: from 16.5 to 16.7 found, and from 15.3 to 15.6 with
+# myGlass as the wallpaper of the phone, where it was 51.2 before. While the wallpaper of a theme that was left could
+# stay (memory-theme), it was from 26.5 to 26.7 in five of the eight runs made until then.
 AWAY = 20
 # After five rounds of a person on the Home: from 34.3 to 35.1 found, 55.7 before. And what the last four of them add to
-# the first, which is what a day of them goes on adding: from -1.1 to -0.1 found, 2.0 before.
+# the first, which is what a day of them goes on adding: from -1.1 to 0.3 found, 2.0 before.
 USED = 43
 GROWN = 1.5
 
@@ -2884,7 +2884,8 @@ def memory_tour():
         raise Wrong(f"back on the Home {last - spare:.1f} MB on the graphics card are still in use, and {HELD} is the most ({first:.1f} as the Home"
                     f" starts): something that was made on the way is kept. See memory-back.txt, and memory.txt for where it came")
     # The page of the measures is there for a person to see where the memory goes: of the wallpaper it says what the Home
-    # keeps. Opened from Aspetto, it counted with it the wallpapers of all the themes in small, which Aspetto still had.
+    # keeps. Opened from Aspetto, it counted with it the wallpapers of all the themes in small: 18 more pictures, which
+    # were still kept 12 seconds after Aspetto was gone, and no longer once uiautomator had read the screen again.
     told = re.fullmatch(r"\d+ MB, (\d+) immagin\w", says)
     if not told or int(told[1]) != kept["wallpaper"][0]:
         raise Wrong(f"of the wallpaper the page of the measures says \"{says}\", and the Home keeps {kept['wallpaper'][0]} pictures of it,"
