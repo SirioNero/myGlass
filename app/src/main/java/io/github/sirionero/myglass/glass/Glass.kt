@@ -45,7 +45,7 @@ data class Pane(
     /** Null for the theme's. */
     val tint: Color? = null,
     val cover: Float? = null,
-    /** Times the relief of the theme: 0 for a pane with no light on its edge and no lens. */
+    /** Times the relief of the theme: 0 for a flat pane with no lens, and a fainter line on its edge. */
     val relief: Float = 1f,
 ) {
     companion object {

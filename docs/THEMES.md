@@ -64,8 +64,8 @@ its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. 
 (Paper) to 0.30 (Lagoon); the slider of the relief in Look adds up to 1.2 to it, so at its end any theme has
 panes with a deep bevel. The thread of light is 0.7 dp wide: all of `rim` where the edge faces the light, a
 glint at the corner opposite, and around the rest what `outline` says (Amber, black on black, has 0.45 of it;
-Paper, which is flat, 0.50). The shadow is half of `shade` at the outline and is gone at three times
-its softness; with `shade` 0 none is drawn.
+Paper, which is flat, 0.50). The shadow is half of `shade` at the outline of a pane and fades to nothing
+within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn.
 
 Up to 0.3.0 a pane was a cushion, and a theme that said nothing of them had `relief` 0.75, `rim` 0.80 and
 `shade` 0.40: a file that leaves them out has a sheet now. One that says them keeps its numbers, which make a
