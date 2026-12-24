@@ -1,0 +1,74 @@
+package io.github.sirionero.myglass.home
+
+import io.github.sirionero.myglass.search.AppKind
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/** The longest name a folder can have: more would not be seen under an icon, nor over the apps. */
+const val LONGEST_NAME = 40
+
+/** Apps kept together, in the place of one: each of them once, and never less than two. */
+@Serializable
+data class Folder(
+    /** The keys of the apps (see AppEntry.key), in the order they are seen in. */
+    val apps: List<String> = emptyList(),
+    /** What the user calls it. Until they do it is null, and the folder is called after its [kind]. */
+    val name: String? = null,
+    /** What its first two apps have in common; null for nothing that has a name. */
+    val kind: FolderKind? = null,
+) {
+    /** With [app] after the others. One that is there already stays where it is. */
+    fun with(app: String): Folder = if (app in apps) this else copy(apps = apps + app)
+
+    /** With [app], one of its own, in another place: after [to] of the others. */
+    fun moved(app: String, to: Int): Folder {
+        if (app !in apps) return this
+        val rest = apps - app
+        return copy(apps = rest.take(to.coerceIn(0, rest.size)) + app + rest.drop(to.coerceIn(0, rest.size)))
+    }
+
+    /** Under the name that the user writes. With nothing written it is called as it was before they wrote one. */
+    fun named(text: String?): Folder = copy(name = text?.trim()?.take(LONGEST_NAME)?.trim()?.ifEmpty { null })
+}
+
+/**
+ * What the apps of a folder are for, which is what it is called until the user calls it something else: the word for it
+ * is in the language of the phone, whatever that is by then. In this order: of two that fit the first says more.
+ */
+@Serializable
+enum class FolderKind(private vararg val of: AppKind) {
+    @SerialName("games") Games(AppKind.Game),
+    @SerialName("music") Music(AppKind.Audio),
+    @SerialName("video") Video(AppKind.Video),
+    @SerialName("photos") Photos(AppKind.Image, AppKind.Camera),
+    @SerialName("news") News(AppKind.News),
+    @SerialName("maps") Maps(AppKind.Maps),
+    @SerialName("messages") Messages(AppKind.Messages),
+    @SerialName("social") Social(AppKind.Social, AppKind.Messages),
+    @SerialName("people") People(AppKind.Phone, AppKind.Messages, AppKind.Contacts, AppKind.Mail, AppKind.Social),
+    @SerialName("internet") Internet(AppKind.Browser),
+    @SerialName("tools") Tools(AppKind.Clock, AppKind.Calendar, AppKind.Calculator, AppKind.Files, AppKind.Store, AppKind.Weather, AppKind.Accessibility),
+    @SerialName("work") Work(AppKind.Productivity, AppKind.Mail, AppKind.Calendar, AppKind.Files),
+    ;
+
+    companion object {
+        /** The first that fits all the [apps], each given with everything it is for; null when none does. */
+        fun of(apps: List<Set<AppKind>>): FolderKind? =
+            if (apps.isEmpty()) null else entries.firstOrNull { kind -> apps.all { app -> kind.of.any(app::contains) } }
+    }
+}
+
+/**
+ * This folder with only these [apps] in it: left with one it is that app, in the same place, and with none there is
+ * nothing. What is not a folder is as it was.
+ */
+internal fun Tile.holding(apps: List<String>): Tile? {
+    val folder = folder ?: return this
+    val once = apps.distinct()
+    return when {
+        once.isEmpty() -> null
+        once.size == 1 -> copy(app = once.single(), folder = null, w = 1, h = 1)
+        once == folder.apps -> this
+        else -> copy(folder = folder.copy(apps = once))
+    }
+}

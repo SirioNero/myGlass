@@ -1,16 +1,10 @@
 package io.github.sirionero.myglass.search
 
 import android.content.Context
-import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
-import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.net.Uri
 import android.os.Build
 import android.os.Process
-import android.provider.AlarmClock
-import android.provider.MediaStore
 import android.util.Log
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.myGlass
@@ -199,13 +193,10 @@ class Search private constructor(private val context: Context) {
 
     /** The names of the apps, with what each is for. */
     private fun name(list: List<AppEntry>) {
-        val kinds = kinds()
+        val kinds = Kinds.read(context)
         known = Known(
             list,
-            list.map { app ->
-                val of = kinds[app.component.packageName].orEmpty() + listOfNotNull(BY_CATEGORY[app.info.applicationInfo.category])
-                installed(Found.App(app), app.label, english[place(app)], of, told[app.component.packageName])
-            },
+            list.map { app -> installed(Found.App(app), app.label, english[place(app)], kinds[app], told[app.component.packageName]) },
         )
     }
 
@@ -249,39 +240,6 @@ class Search private constructor(private val context: Context) {
 
     private fun place(app: AppEntry) = "${app.component.className} ${app.info.applicationInfo.sourceDir}"
 
-    /** The packages that answer to what every phone has an app for. */
-    private fun kinds(): Map<String, Set<AppKind>> {
-        fun of(category: String) = Intent(Intent.ACTION_MAIN).addCategory(category)
-        fun shows(address: String) = Intent(Intent.ACTION_VIEW, Uri.parse(address))
-        val asks = listOf(
-            AppKind.Phone to Intent(Intent.ACTION_DIAL),
-            AppKind.Messages to Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")),
-            AppKind.Messages to of(Intent.CATEGORY_APP_MESSAGING),
-            AppKind.Contacts to of(Intent.CATEGORY_APP_CONTACTS),
-            AppKind.Mail to of(Intent.CATEGORY_APP_EMAIL),
-            AppKind.Mail to Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")),
-            AppKind.Browser to shows("https://example.org").addCategory(Intent.CATEGORY_BROWSABLE),
-            AppKind.Camera to Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
-            AppKind.Clock to Intent(AlarmClock.ACTION_SHOW_ALARMS),
-            AppKind.Calendar to of(Intent.CATEGORY_APP_CALENDAR),
-            AppKind.Calculator to of(Intent.CATEGORY_APP_CALCULATOR),
-            AppKind.Files to of(Intent.CATEGORY_APP_FILES),
-            AppKind.Store to of(Intent.CATEGORY_APP_MARKET),
-            AppKind.Store to shows("market://details?id=app"),
-            AppKind.Weather to of("android.intent.category.APP_WEATHER"),
-            AppKind.Maps to of(Intent.CATEGORY_APP_MAPS),
-            AppKind.Maps to shows("geo:0,0"),
-            AppKind.Audio to of(Intent.CATEGORY_APP_MUSIC),
-            AppKind.Image to of(Intent.CATEGORY_APP_GALLERY),
-        )
-        val kinds = HashMap<String, MutableSet<AppKind>>()
-        for ((kind, ask) in asks) {
-            val who = runCatching { context.packageManager.queryIntentActivities(ask, PackageManager.ResolveInfoFlags.of(0)) }.getOrDefault(emptyList())
-            for (one in who) kinds.getOrPut(one.activityInfo.packageName) { LinkedHashSet() } += kind
-        }
-        return kinds
-    }
-
     /** The quick actions of every app. Android gives them only to the default Home. */
     private fun everyAction(list: List<AppEntry>): List<Named<Found.Action>> {
         val launcher = context.getSystemService(LauncherApps::class.java)
@@ -302,18 +260,6 @@ class Search private constructor(private val context: Context) {
     companion object {
         /** The most rows that a group gives, when all of them are asked for. */
         const val MOST = 20
-
-        private val BY_CATEGORY = mapOf(
-            ApplicationInfo.CATEGORY_GAME to AppKind.Game,
-            ApplicationInfo.CATEGORY_AUDIO to AppKind.Audio,
-            ApplicationInfo.CATEGORY_VIDEO to AppKind.Video,
-            ApplicationInfo.CATEGORY_IMAGE to AppKind.Image,
-            ApplicationInfo.CATEGORY_SOCIAL to AppKind.Social,
-            ApplicationInfo.CATEGORY_NEWS to AppKind.News,
-            ApplicationInfo.CATEGORY_MAPS to AppKind.Maps,
-            ApplicationInfo.CATEGORY_PRODUCTIVITY to AppKind.Productivity,
-            ApplicationInfo.CATEGORY_ACCESSIBILITY to AppKind.Accessibility,
-        )
 
         @Volatile private var only: Search? = null
 

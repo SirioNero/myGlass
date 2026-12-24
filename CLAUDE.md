@@ -102,6 +102,35 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   apre da una riga con "Apri", come le licenze. Il tema sullo schermo (`LocalTheme`) arriva dopo le impostazioni, con il
   suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
   (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
+- Cartelle (`home/`): una cartella è un `Tile` con `folder`, sulle pagine come nel dock. Le regole sono pure, con test, e
+  stanno in tre punti soli:
+  - `HomeLayout.kt` con `Folder.kt`: tutto quello che ne cambia una. Con un'app sola è quell'app, allo stesso posto, e con
+    nessuna non c'è (`Tile.holding`): vale anche per un'app disinstallata, un cambio di icona, una copia di un altro
+    telefono, un file scritto a mano. Tutte le app di una Home, anche quelle nelle cartelle, le dà `HomeLayout.apps`. Nel
+    dock una cartella è `folder:<id>` tra le chiavi di `dock`, e quello che ha dentro sta in `dockFolders`.
+  - `Landing.kt`: dove va quello che il dito ha in mano. È il solo che dice quando nasce una cartella: un'app entra in quello
+    che ha sotto se i centri delle due icone sono vicini (`Motion.FOLDER_TAKES`, e un po' di più, `FOLDER_KEEPS`, una volta
+    fuori la lastra: un dito che trema non cambia idea); più in là prende quel posto, come ha sempre fatto.
+  - `Unfold.kt`: come si apre e si chiude, e dove sta ogni cosa a ogni punto della strada (`Way`, `Opened`).
+  - Il nome: quello scritto dall'utente è `name`; se no a cosa servono le sue prime due app (`kind`, da
+    `ApplicationInfo.category` e da `AppKind`, in `search/Kinds.kt`), e la parola è nella lingua del telefono di adesso.
+  - Chiusa (`FolderIcon.kt`) è un vetro e un'immagine sola con le prime nove app in piccolo, fatta una volta lontano dal
+    main thread: ferma costa come un'icona di vetro.
+  - Aperta (`OpenFolder.kt`) è composta sopra la Home, che sotto non si ricompone. Tutto il movimento è `Unfold.open`, letto
+    solo dove si disegna: un vetro solo, dalla lastra al pannello, e le icone piccole che diventano quelle grandi. Mentre si
+    chiude i tocchi sono già della Home: il pannello le passa dietro (`zIndex`), e quello che disegna lo mostra un altro
+    nodo, sopra (`Whole`). Il posto da cui esce si calcola dalla griglia (`Grid.placeOf`): dietro una cartella aperta la Home
+    è fuori dallo schermo, e chiedere a lei dove sta darebbe un posto sbagliato.
+  - Un'app portata fuori resta al dito del suo riquadro nel pannello, che per questo rimane composto, chiuso, finché quel dito
+    non si alza (`OpenFolder`).
+  - Grande (`Tile.large`, dal menu "Ingrandisci") prende due celle per due, ed è un riquadro di vetro come quelli dei widget:
+    le prime nove app si aprono con un tocco, e un tocco sul bordo, sul nome o su un posto vuoto apre la cartella. Se le app
+    sono di più ne hanno uno loro solo otto, e nell'ultimo posto ci sono tutte le altre, in ancora più piccolo: lì il tocco
+    la apre. Dove stanno i posti, grande o piccola, chiusa o mentre si apre, lo dice solo `Minis` in `Unfold.kt`. Nel dock è
+    sempre piccola.
+  - Un'app lasciata su una cartella, o su un'altra app, va al suo posto piccolo da dove il dito l'ha lasciata: `Hands.land`
+    scrive la Home e insieme dice da dove viene ogni icona (`HomeState.arrival`, un `Arrival`), e fino all'arrivo la
+    disegna `Arriving` in `FolderIcon.kt`.
 - Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
@@ -248,8 +277,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 
 Il lavoro in corso, coi compiti pronti per gli agenti, è in `.claude/STATO.md`.
 
-Cartelle, numeretti delle notifiche; i widget che un'app chiede di mettere sulla Home da sé
-(`LauncherApps.PinItemRequest`).
+Numeretti delle notifiche; i widget che un'app chiede di mettere sulla Home da sé (`LauncherApps.PinItemRequest`).
 
 Difetti noti:
 - Ripristinando un backup su un telefono nuovo, le icone delle app non ancora reinstallate spariscono dalla Home
@@ -352,11 +380,24 @@ Difetti noti:
       per il motore che li dice da sé è solo una guardia), `host-relaunch` (i colori del telefono cambiano mentre quel
       widget è sullo schermo: la Home resta quella, sulla stessa pagina, e il widget è ancora lui, stesso id, disegnato
       di nuovo coi colori nuovi).
+    - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
+      posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
+      `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
+      chiusa), `folder-fill` (un'altra app ci entra, in fondo), `folder-name` (il nome scritto resta dopo un force-stop),
+      `folder-dock` (nasce anche nel dock pieno, e si apre lì), `folder-out` (un'app portata fuori col dito resta dove la si
+      lascia; un'altra tolta dal suo menu, e quella rimasta sola è di nuovo un'icona al posto della cartella),
+      `folder-menu` (chiede prima di andarsene con quello che ha dentro; separata, ogni app ha la sua cella), `folder-large`
+      (una grande: un tocco su una delle sue icone apre quell'app, uno sull'ultimo posto la cartella; dal menu torna piccola
+      e di nuovo grande, allo stesso posto).
+    - `folders-seen`, che in un gruppo solo con quelli sopra non ci starebbero: `folder-moves` (la pagina Misure registra
+      mentre una si apre e si chiude: la Home sotto non si ricompone e non nasce nessuno shader; poi foto a metà strada, con
+      Android venti volte più lento), `folder-themes` (foto di cartelle chiuse, aperte, mentre nascono e di una grande, sotto
+      Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
-      pagine di Home, ogni scelta diversa da quella di partenza, un widget di un'altra app (se quella versione li
-      conosce: dalla 0.2.0) e lo sfondo di myGlass. Poi la build nuova ci va sopra, come con Obtainium:
-      `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
+      pagine di Home, ogni scelta diversa da quella di partenza, una cartella e un widget di un'altra app (se quella
+      versione li conosce: dalla 0.4.0 e dalla 0.2.0) e lo sfondo di myGlass. Poi la build nuova ci va sopra, come con
+      Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
       pagine le stesse cose sono agli stessi posti: `published-before-*.png` e `published-after-*.png`, da guardare una
       accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
       valori, e niente è finito in `settings.unreadable.json`), `published-wallpaper` (lo sfondo è ancora quello di
@@ -372,9 +413,9 @@ Difetti noti:
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 16
-    minuti: `search` e `look` fino a 11, `phone` e `home` fino a 9 e mezzo, `guests` e `start` fino a 8, `published` 3 (4
-    se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più
-    di 50.
+    minuti: `search` e `look` fino a 11, `phone` e `home` fino a 9 e mezzo, `folders-seen` 9, `guests`, `start` e `folders`
+    fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi
+    controlli ne vorrebbero più di 60.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è

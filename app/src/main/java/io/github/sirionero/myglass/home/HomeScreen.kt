@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
@@ -51,12 +53,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -67,8 +72,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
@@ -85,9 +92,12 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.apps.Named
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Count
@@ -96,6 +106,7 @@ import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.PillButton
+import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
@@ -109,7 +120,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -124,7 +134,7 @@ private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp,
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
 
     fun inPixels(density: Density) = with(density) {
-        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), icon.toPx(), WIDGET_ROOM.toPx())
+        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), DOCK_HEIGHT.toPx(), icon.toPx(), WIDGET_ROOM.toPx())
     }
 }
 
@@ -160,7 +170,16 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val grid = remember(plan, density) { plan.inPixels(density) }
     val cells = remember(plan) { CellGrid(plan.cellW.value, plan.cellH.value, WIDGET_ROOM.value, COLS, ROWS) }
     val pager = rememberPagerState { home.pages + if (state.editing) 1 else 0 }
-    val hands = remember(context, view) { Hands(context, view, haptics, state) { pager.currentPage } }
+    val unfold = remember { Unfold(scope) }
+    val hands = remember(context, view) { Hands(context, view, haptics, state, unfold, scope) { pager.currentPage } }
+    val painter = rememberPanePainter()
+    val looks = remember(home, byKey, language) { looksOf(home, byKey, context.resources) }
+    val shown = remember(home, byKey, looks, settings.names) {
+        fun here(tile: Tile) = if (tile.folder != null) tile.id in looks else tile.app == null || tile.app in byKey
+        Shown(home.tiles.filter(::here), home.docked.filter(::here), settings.names)
+    }
+    // Before what is under it is composed: an open folder asks where it is on the Home.
+    hands.shown = shown
     SideEffect {
         state.grid = cells
         hands.grid = grid
@@ -177,19 +196,28 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val cover = remember { Animatable(if (over) 1f else 0f) }
     LaunchedEffect(over, sheet) {
         cover.animateTo(if (over) 1f else 0f, tween(Motion.OVER))
-        // Nobody sees it go, under there.
-        if (over) sheet.shut()
+        // Nobody sees them go, under there.
+        if (over) {
+            sheet.shut()
+            unfold.shut()
+        }
     }
-    // The list has opened an app, or the screen is off: when the Home is back, it is the Home.
+    // The list or a folder has opened an app, or the screen is off: when the Home is back, it is the Home.
     LifecycleStartEffect(sheet) {
         onStopOrDispose {
             sheet.shut()
+            unfold.shut()
             state.listed = null
+            state.menu = null
+            state.filing = null
         }
     }
+    // What it is asked about has gone meanwhile, and with it the question.
+    LaunchedEffect(looks) { if (state.leaving?.let { it.first.id !in looks } == true) state.leaving = null }
     LaunchedEffect(sheet) {
         snapshotFlow { state.homePresses }.drop(1).collect {
             sheet.close()
+            unfold.close()
             launch { pager.animateScrollToPage(0, animationSpec = Motion.Page) }
         }
     }
@@ -215,6 +243,8 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                 val to = pager.currentPage + edge
                 // Not by this, which ends when the tile is put down: the page would stay half turned.
                 if (to in 0 until pager.pageCount) scope.launch { pager.animateScrollToPage(to, animationSpec = Motion.Page) }.join()
+                // The finger hasn't moved, but there is something else under it.
+                hands.feel()
             }
         }
     }
@@ -226,10 +256,14 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             sizing != null -> state.sizing = null
             state.menu != null -> state.menu = null
             state.listed != null -> state.listed = null
+            state.filing != null -> state.filing = null
+            state.leaving != null -> state.leaving = null
             state.over(settings) != null -> {
                 state.screen = null
                 store.welcomed()
             }
+            unfold.naming -> unfold.naming = false
+            unfold.wanted -> unfold.close()
             sheet.wanted || sheet.out -> sheet.close()
             state.editing -> state.editing = false
             else -> scope.launch { pager.animateScrollToPage(0, animationSpec = Motion.Page) }
@@ -244,48 +278,59 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         ready = true
     }
 
-    Wallpaper { maxOf(cover.value, sheet.open) }
+    Wallpaper { maxOf(cover.value, sheet.open, unfold.open) }
     val edges = WindowInsets.mandatorySystemGestures
-    Stage(
-        sheet,
-        cover = { cover.value },
-        covered = { covered },
-        skip = { down ->
-            // A list in the widget of another app scrolls by itself; a tile is being moved; and a finger that comes from
-            // the very edge is Android's: it takes the touch away a moment later, and the list would only flash.
-            down.uptimeMillis == state.guestScroll || state.editing || state.carried != null ||
-                down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
-        },
-        busy = { state.menu != null || state.editing || state.carried != null },
-        list = { if (ready) Library(apps, sheet, plan.icon, hands) },
-    ) {
-        Pages(home, settings.names, language, byKey, plan, pager, state, hands, live)
-
-        AnimatedVisibility(!state.editing, Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
-            SearchPill(pager, home.pages) { sheet.open(search = true) }
-        }
-
-        Dock(home.dock, language, byKey, plan, state, hands, live)
-
-        AnimatedVisibility(
-            state.editing && state.carried == null,
-            Modifier.offset(y = plan.searchTop - 6.dp).align(Alignment.TopCenter),
-            enter = fadeIn() + slideInVertically { it / 2 },
-            exit = fadeOut() + slideOutVertically { it / 2 },
+    val bars = WindowInsets.systemBars
+    val free = remember(density, constraints, bars.getTop(density), bars.getBottom(density)) {
+        val room = with(density) { MARGIN.toPx() }
+        Rect(0f, bars.getTop(density) + room, constraints.maxWidth.toFloat(), constraints.maxHeight - bars.getBottom(density) - room)
+    }
+    // A folder that is open is over the Home, and behind it as soon as it goes back.
+    Box(Modifier.fillMaxSize()) {
+        Stage(
+            sheet,
+            cover = { maxOf(cover.value, unfold.open) },
+            covered = { covered || unfold.wanted },
+            skip = { down ->
+                // A list in the widget of another app scrolls by itself; a tile is being moved; and a finger that comes from
+                // the very edge is Android's: it takes the touch away a moment later, and the list would only flash.
+                down.uptimeMillis == state.guestScroll || state.editing || state.carried != null ||
+                    down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
+            },
+            busy = { state.menu != null || state.editing || state.carried != null },
+            list = { if (ready) Library(apps, sheet, plan.icon, hands) },
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(stringResource(R.string.widgets), glyph = Glyph.Plus) { state.screen = Screen.Gallery }
-                PillButton(stringResource(R.string.look), glyph = Glyph.Look) { state.screen = Screen.Look }
-                PillButton(stringResource(R.string.done), main = true) { state.editing = false }
+            Pages(home, settings.names, language, byKey, looks, plan, pager, state, hands, painter, live)
+
+            AnimatedVisibility(!state.editing, Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
+                SearchPill(pager, home.pages) { sheet.open(search = true) }
+            }
+
+            Dock(shown.dock, language, byKey, looks, plan, state, hands, painter, live)
+
+            AnimatedVisibility(
+                state.editing && state.carried == null,
+                Modifier.offset(y = plan.searchTop - 6.dp).align(Alignment.TopCenter),
+                enter = fadeIn() + slideInVertically { it / 2 },
+                exit = fadeOut() + slideOutVertically { it / 2 },
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PillButton(stringResource(R.string.widgets), glyph = Glyph.Plus) { state.screen = Screen.Gallery }
+                    PillButton(stringResource(R.string.look), glyph = Glyph.Look) { state.screen = Screen.Look }
+                    PillButton(stringResource(R.string.done), main = true) { state.editing = false }
+                }
             }
         }
+        OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
     }
 
-    state.carried?.let { InHand(it, byKey[it.tile.app], plan.icon, settings.names, live) }
+    state.carried?.let { InHand(it, byKey[it.tile.app], looks[it.tile.id], plan.icon, state, live) }
 
     val screen = IntSize(constraints.maxWidth, constraints.maxHeight).toSize()
-    state.menu?.let { menu -> TileMenu(menu, state, screen) }
+    state.menu?.let { menu -> TileMenu(menu, state, hands, screen) }
     state.listed?.let { menu -> ListedMenu(menu, hands, screen, added = sheet::close) { state.listed = null } }
+    state.filing?.let { menu -> FilingMenu(menu, state, hands, looks, byKey, screen) }
+    state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
     if (sizing != null) GuestSize(sizing, cells, resize = { w, h -> store.changeHome { it.resized(sizing.id, w, h) } }) { state.sizing = null }
     if (guests) GuestsOnScreen()
 }
@@ -315,10 +360,12 @@ private fun Pages(
     names: Boolean,
     language: String,
     byKey: Map<String, AppEntry>,
+    looks: Map<String, FolderLook>,
     plan: Plan,
     pager: PagerState,
     state: HomeState,
     hands: Hands,
+    painter: PanePainter,
     live: State<Live>,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -344,14 +391,16 @@ private fun Pages(
                 if (tile.page != page) continue
                 val entry = byKey[tile.app]
                 if (tile.app != null && entry == null) continue
+                val look = looks[tile.id]
+                if (tile.folder != null && look == null) continue
                 key(tile.id) {
                     if (tile.guest != null) {
                         val hidden by remember(tile.id) { derivedStateOf { state.carried?.tile?.id == tile.id } }
-                        GuestTile(tile, plan.corner(tile).size(plan.size(tile)), plan.size(tile), state, hidden, remove = { hands.remove(tile, false) }) { bounds ->
-                            hands.on({ tile }, false, bounds)
+                        GuestTile(tile, plan.corner(tile).size(plan.size(tile)), plan.size(tile), state, hidden, remove = { hands.remove(tile, Origin.Page) }) { bounds ->
+                            hands.on({ tile }, Origin.Page, bounds)
                         }
                     } else {
-                        TileBox(tile, entry, language, plan.corner(tile), plan.size(tile), plan.icon, names, live, state, hands)
+                        TileBox(tile, entry, look, language, plan.corner(tile), plan.size(tile), plan.icon, names, live, state, hands, painter)
                     }
                 }
             }
@@ -369,8 +418,17 @@ private fun Modifier.turns(pager: PagerState, page: Int) = graphicsLayer {
 }
 
 @Composable
-private fun Dock(dock: List<String>, language: String, byKey: Map<String, AppEntry>, plan: Plan, state: HomeState, hands: Hands, live: State<Live>) {
-    val tiles = remember(dock) { dock.map { Tile(id = UUID.nameUUIDFromBytes(it.toByteArray()).toString(), app = it) } }
+private fun Dock(
+    tiles: List<Tile>,
+    language: String,
+    byKey: Map<String, AppEntry>,
+    looks: Map<String, FolderLook>,
+    plan: Plan,
+    state: HomeState,
+    hands: Hands,
+    painter: PanePainter,
+    live: State<Live>,
+) {
     val size = DpSize(plan.cellW, DOCK_HEIGHT)
     Box(
         Modifier
@@ -384,8 +442,7 @@ private fun Dock(dock: List<String>, language: String, byKey: Map<String, AppEnt
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
             for (tile in tiles) {
-                val entry = byKey[tile.app] ?: continue
-                key(tile.id) { TileBox(tile, entry, language, Modifier, size, plan.icon, names = false, live, state, hands, inDock = true) }
+                key(tile.id) { TileBox(tile, byKey[tile.app], looks[tile.id], language, Modifier, size, plan.icon, names = false, live, state, hands, painter, Origin.Dock) }
             }
         }
     }
@@ -393,18 +450,20 @@ private fun Dock(dock: List<String>, language: String, byKey: Map<String, AppEnt
 
 /** What is being carried, over everything. Only its layer moves with the finger. */
 @Composable
-private fun InHand(carried: Carried, entry: AppEntry?, iconSize: Dp, names: Boolean, live: State<Live>) {
+private fun InHand(carried: Carried, entry: AppEntry?, look: FolderLook?, iconSize: Dp, state: HomeState, live: State<Live>) {
     val size = with(LocalDensity.current) { DpSize(carried.size.width.toDp(), carried.size.height.toDp()) }
+    // Over what it would go into there is the name of that: two of them, one on the other, nobody could read.
+    val name = animateFloatAsState(if (carried.over == null) 1f else 0f, Motion.Leave, label = "name")
     Box(
         Modifier
             .size(size)
             .graphicsLayer {
                 translationX = carried.at.x
                 translationY = carried.at.y
-                scaleX = 1.07f
-                scaleY = 1.07f
+                scaleX = Motion.HELD
+                scaleY = Motion.HELD
             },
-    ) { TileLook(carried.tile, entry, size, iconSize, names && !carried.fromDock, live) }
+    ) { TileLook(carried.tile, entry, look, size, iconSize, carried.named, state, live, seen = remember(name) { { name.value } }) }
 }
 
 /** The menu of an app in the list of all of them. */
@@ -418,11 +477,15 @@ private fun ListedMenu(menu: Menu, hands: Hands, screen: Size, added: () -> Unit
     MenuCard(menu.anchor, listOf(add) + aboutApp(entry), screen, close)
 }
 
-/** A tile that can be touched; while editing it trembles and has a button to take it away. */
+/**
+ * A tile that can be touched; while editing it trembles and has a button to take it away. It is [from] a page, from the
+ * dock, or from the folder that is open, which gives [seen] for the names of its apps.
+ */
 @Composable
-private fun TileBox(
+internal fun TileBox(
     tile: Tile,
     entry: AppEntry?,
+    look: FolderLook?,
     language: String,
     corner: Modifier,
     size: DpSize,
@@ -431,16 +494,21 @@ private fun TileBox(
     live: State<Live>,
     state: HomeState,
     hands: Hands,
-    inDock: Boolean = false,
+    painter: PanePainter,
+    from: Origin = Origin.Page,
+    seen: (() -> Float)? = null,
 ) {
-    Count.tile()
+    val inside = from is Origin.In
+    if (!inside) Count.tile()
     val now by rememberUpdatedState(tile)
     val spot = remember { Placed() }
-    val touch = remember(hands, inDock) { hands.on({ now }, inDock) { spot.bounds } }
+    val touch = remember(hands, from) { hands.on({ now }, from) { if (inside) spot.whole else spot.bounds } }
     val push = rememberPush(if (tile.widget != null) Motion.WIDGET_GIVES else Motion.ICON_GIVES)
-    val label = entry?.label ?: tile.widget?.label(language).orEmpty()
+    val label = look?.said ?: entry?.label ?: tile.widget?.label(language).orEmpty()
     // An icon gives way around its own middle, not around that of its cell, which has the name in it.
-    val middle = if (tile.widget == null && names) (WIDGET_ROOM + iconSize / 2) / size.height else 0.5f
+    val face = faceOf(tile, size, iconSize, names)
+    val middle = if (tile.widget == null && names) (WIDGET_ROOM + face.height / 2) / size.height else 0.5f
+    val wide = face.width / iconSize
     val tremble = if (state.editing) {
         val phase = remember(tile.id) { (tile.id.hashCode() and 0xFF) / 255f }
         rememberInfiniteTransition(label = "edit").animateFloat(
@@ -452,6 +520,14 @@ private fun TileBox(
     } else {
         null
     }
+    // What is under its icon when an app is held over it, or what its icon is by then, if it is a folder.
+    val slab = remember(hands, tile.id) { hands.slab(tile.id) }
+    val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
+    val icon = when {
+        look != null -> Modifier.folded(slab, wide, away)
+        entry != null && !inside -> Modifier.slab(slab, iconSize, painter, away) { iconBox(spot.bounds, hands.grid.icon, hands.grid.room.takeIf { names }).topLeft }
+        else -> Modifier
+    }
     Box(
         corner
             .size(size)
@@ -459,18 +535,22 @@ private fun TileBox(
             .semantics(mergeDescendants = true) {
                 contentDescription = label
                 role = Role.Button
-                onClick { touch.tap(spot.bounds.run { Offset(width / 2, height / 2) }); true }
+                // A large folder opens at its corner, where none of its apps is: they have actions of their own.
+                onClick { touch.tap(if (tile.large) Offset.Zero else spot.bounds.run { Offset(width / 2, height / 2) }); true }
                 onLongClick { touch.hold(Offset.Zero); true }
+                if (look != null && look.opens.isNotEmpty()) {
+                    customActions = look.apps.zip(look.opens) { app, words -> CustomAccessibilityAction(words) { hands.launch(app, null); true } }
+                }
             }
             .pointerInput(touch) {
                 tileGestures({ state.editing }, touch) { at -> push.takeIf { hands.answers(now, at, this.size.toSize()) } }
             }
             .graphicsLayer {
                 val carried = state.carried
-                alpha = if (carried != null && carried.fromDock == inDock && carried.tile.id == tile.id) 0f else 1f
+                alpha = if (carried != null && carried.from == from && carried.tile.id == tile.id) 0f else 1f
                 // A large widget turns less: its corners go as far as an icon's.
                 rotationZ = (tremble?.value ?: 0f) * 1.5f / maxOf(tile.w, tile.h)
-                val given = push.scale
+                val given = asMuch(push.scale, wide)
                 if (given != 1f) {
                     scaleX = given
                     scaleY = given
@@ -478,16 +558,18 @@ private fun TileBox(
                 }
             },
     ) {
-        TileLook(tile, entry, size, iconSize, names, live)
+        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside, seen)
         if (state.editing) {
             val theme = LocalTheme.current
-            val left = if (tile.widget != null) 0.dp else (size.width - iconSize) / 2 - 11.dp
-            val top = if (tile.widget != null) 0.dp else if (names || size.height > size.width) 0.dp else (size.height - iconSize) / 2 - 11.dp
+            val whole = tile.widget != null || tile.large
+            val left = if (whole) 0.dp else (size.width - iconSize) / 2 - 11.dp
+            val top = if (whole) 0.dp else if (names || size.height > size.width) 0.dp else (size.height - iconSize) / 2 - 11.dp
             Box(
                 Modifier
                     .offset(left, top.coerceAtLeast(0.dp))
-                    .press { hands.remove(tile, inDock) }
+                    .press { hands.remove(tile, from) }
                     .semantics { contentDescription = "−" }
+                    .then(if (seen != null) Modifier.graphicsLayer { alpha = seen() } else Modifier)
                     .size(26.dp)
                     .glass(Pane.Pill.copy(radius = 13.dp, bevel = 5.dp, cover = 0.8f, lift = 8.dp, drop = 2.dp)),
                 Alignment.Center,
@@ -496,16 +578,50 @@ private fun TileBox(
     }
 }
 
+/** The icon of a folder, so many times as [wide] as that of an app, grows when an app is held over it; while the folder is open it is [away], up in the panel. */
+private fun Modifier.folded(slab: Push, wide: Float, away: State<Boolean>): Modifier = this
+    .graphicsLayer { alpha = if (away.value) 0f else 1f }
+    .drawWithContent {
+        val large = asMuch(slab.scale, wide)
+        if (large == 1f) drawContent() else scale(large) { this@drawWithContent.drawContent() }
+    }
+
 @Composable
-private fun TileLook(tile: Tile, entry: AppEntry?, size: DpSize, iconSize: Dp, names: Boolean, live: State<Live>) {
+private fun TileLook(
+    tile: Tile,
+    entry: AppEntry?,
+    look: FolderLook?,
+    size: DpSize,
+    iconSize: Dp,
+    names: Boolean,
+    state: HomeState,
+    live: State<Live>,
+    icon: Modifier = Modifier,
+    onGlass: Boolean = false,
+    seen: (() -> Float)? = null,
+) {
     val spec = tile.widget
     when {
         spec != null -> WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM))
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
-        entry != null -> Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
-            AppWithName(entry, iconSize, names, Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp))
+        entry != null || look != null -> Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
+            val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
+            if (look != null) {
+                Named(look.name, names, under, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon) }
+            } else if (entry != null) {
+                AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
+            }
         }
     }
+}
+
+/** A closed folder, without the app that is being carried out of it, and with those that are just coming in. Only this is composed again for them. */
+@Composable
+private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, state: HomeState, icon: Modifier) {
+    val id = tile.id
+    val out by remember(id) { derivedStateOf { state.carried?.takeIf { it.from == Origin.In(id) }?.tile?.app } }
+    val arrival by remember(id) { derivedStateOf { state.arrival?.takeIf { it.folder == id } } }
+    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, arrival) { if (state.arrival === it) state.arrival = null }
 }
 
 /** The way into search, with the pages of the Home when there is more than one. */

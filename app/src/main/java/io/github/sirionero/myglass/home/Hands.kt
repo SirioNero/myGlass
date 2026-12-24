@@ -10,13 +10,24 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.Kinds
+import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.Taps
 import io.github.sirionero.myglass.widget.WidgetSpec
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
-import kotlin.math.roundToInt
 
 /** Where everything on the Home lies, in pixels. */
 data class Grid(
@@ -25,6 +36,7 @@ data class Grid(
     val cellW: Float,
     val cellH: Float,
     val dockTop: Float,
+    val dockH: Float,
     /** The side of an icon, and the room around what is drawn in a cell. */
     val icon: Float,
     val room: Float,
@@ -36,6 +48,19 @@ data class Grid(
 class Placed {
     var there: LayoutCoordinates? = null
     val bounds: Rect get() = there?.takeIf { it.isAttached }?.boundsInWindow() ?: Rect.Zero
+
+    /** Also with the part of it that has scrolled out of sight. */
+    val whole: Rect get() = there?.takeIf { it.isAttached }?.let { Rect(it.positionInWindow(), it.size.toSize()) } ?: Rect.Zero
+}
+
+/** What is seen on the Home now, wherever a tile can be put: the pages and the dock, and whether the apps of the pages have their [names] under them. */
+class Shown(val tiles: List<Tile>, val dock: List<Tile>, val names: Boolean)
+
+/** Where the picture of the tile with this [id] is in the window, when the Home is in its place. */
+internal fun Grid.placeOf(id: String, shown: Shown): Rect? {
+    val index = shown.dock.indexOfFirst { it.id == id }
+    if (index >= 0) return picture(shown.dock[index], docked(index, shown.dock.size), named = false)
+    return shown.tiles.firstOrNull { it.id == id }?.let { picture(it, cells(it), shown.names) }
 }
 
 /**
@@ -48,15 +73,32 @@ class Hands(
     private val view: View,
     private val haptics: HapticFeedback,
     private val state: HomeState,
+    val unfold: Unfold,
+    private val scope: CoroutineScope,
     private val page: () -> Int,
 ) {
     private val apps = context.myGlass.apps
     private val store = context.myGlass.store
 
     /** As the Home has measured it. */
-    var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 0f)
+    var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 1f, 0f)
+    var shown = Shown(emptyList(), emptyList(), true)
+
+    /** Where the apps of the open folder lie, and how far they have been scrolled. */
+    var opened: Opened? = null
+    var scrolled: () -> Float = { 0f }
+
+    /** What each app of the phone is for, asked of Android when an app is picked up: it takes a moment, and a new folder wants to know at once. */
+    private var kinds: Kinds? = null
+
+    /** The slabs of the folders, or of those that would be made, by the ids of their tiles. */
+    private val slabs = HashMap<String, Push>()
+    private var near: String? = null
+    private var waiting: Job? = null
 
     private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key }
+
+    private fun fresh() = UUID.randomUUID().toString()
 
     /** An app opens from its icon, which Android wants to know in this view. */
     fun launch(app: AppEntry, icon: Rect?) = apps.launch(app, icon?.toAndroid(), view, ::showLook)
@@ -69,17 +111,40 @@ class Hands(
     /** The menu of an app held in the list of all of them, beside where it is. */
     fun ask(app: AppEntry, at: Rect) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        state.listed = Menu(at, app, null, false)
+        state.listed = Menu(at, app, null)
     }
 
     /** On the page in view, or on the first one after it that has room: the Home goes there. */
     fun addToHome(app: AppEntry) {
-        val tile = Tile(id = UUID.randomUUID().toString(), app = app.key)
+        val tile = Tile(id = fresh(), app = app.key)
         store.changeHome { it.add(tile, from = page()) }
         state.show = tile.id
     }
 
-    fun remove(tile: Tile, inDock: Boolean) = store.changeHome { if (inDock) it.fromDock(tile.app.orEmpty()) else it.remove(tile.id) }
+    /** Takes a tile away from where it is: an app of a folder goes on the Home, near it. A folder, that has much in it, only when the user has said so. */
+    fun remove(tile: Tile, from: Origin) {
+        when {
+            tile.folder != null -> state.leaving = tile to from
+            from is Origin.In -> store.changeHome { it.takenOut(from.folder, tile.app.orEmpty(), page(), fresh()) }
+            else -> takeAway(tile, from)
+        }
+    }
+
+    fun takeAway(tile: Tile, from: Origin) = store.changeHome { if (from == Origin.Dock) it.fromDock(tile.entry) else it.remove(tile.id) }
+
+    fun split(folder: String) = store.changeHome { it.split(folder, page(), ::fresh) }
+
+    /** What [tile], an app, can go into or make a folder with, for whom doesn't carry it there: every folder, and the other apps in view. */
+    fun company(tile: Tile): List<Tile> {
+        val apps = (shown.tiles.filter { it.page == page() } + shown.dock).filter { it.app != null && it.app != tile.app }
+        return (shown.tiles + shown.dock).filter { it.folder != null } + apps
+    }
+
+    /** Moves an app of a folder one place back or on. */
+    fun shift(folder: String, app: String, by: Int) = store.changeHome { home ->
+        val apps = home.tile(folder)?.folder?.apps.orEmpty()
+        home.arranged(folder, app, apps.indexOf(app) + by)
+    }
 
     /** What a tap [at] this point of a widget that is [size] large would act on. */
     private fun part(spec: WidgetSpec, at: Offset, size: Size): Part? {
@@ -89,36 +154,65 @@ class Hands(
         return spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }
     }
 
-    /** Whether a tap there does anything: only then a tile gives way under the finger. */
-    fun answers(tile: Tile, at: Offset, size: Size): Boolean = tile.widget?.let { part(it, at, size) != null } ?: (tile.app != null)
+    /** The app that a large folder has in its own place [at] this point of its [cells], and where its small icon is. */
+    private fun alone(tile: Tile, at: Offset, cells: Rect, named: Boolean): Pair<AppEntry, Rect>? {
+        if (!tile.large) return null
+        val apps = tile.apps.mapNotNull(::app)
+        val slab = grid.picture(tile, cells, named)
+        val minis = Minis.large(slab.height / slab.width, apps.size)
+        val place = minis.place((cells.topLeft + at - slab.topLeft) / slab.width)?.takeIf { it < minis.alone } ?: return null
+        val icon = minis.square(place)
+        return apps.getOrNull(place)?.let { it to Rect(slab.topLeft + icon.topLeft * slab.width, slab.topLeft + icon.bottomRight * slab.width) }
+    }
 
-    /** The touches of a [tile], whatever it is by then. */
-    fun on(tile: () -> Tile, inDock: Boolean, bounds: () -> Rect) = object : TileTouch {
+    /** Whether a tap there does anything: only then a tile gives way under the finger. */
+    fun answers(tile: Tile, at: Offset, size: Size): Boolean = tile.widget?.let { part(it, at, size) != null } ?: (tile.app != null || tile.folder != null)
+
+    /** What the tile with this id is drawn with when an app is held over it, and while it comes back from that. */
+    fun slab(id: String): Push = slabs.getOrPut(id) { Push(scope, Motion.SLAB) }
+
+    /** The touches of a [tile], whatever it is by then, that is [from] there. */
+    fun on(tile: () -> Tile, from: Origin, bounds: () -> Rect) = object : TileTouch {
+        /** The icons of the dock have no names, and those in a folder always have. */
+        private val named: Boolean get() = from is Origin.In || from == Origin.Page && shown.names
+
         override fun tap(at: Offset) {
             val touched = tile()
             val spec = touched.widget
             when {
+                touched.folder != null -> {
+                    // It opens also while the Home is edited: what is in it can be moved and taken away too.
+                    val one = if (state.editing) null else alone(touched, at, bounds(), named)
+                    if (one == null) unfold.open(touched.id) else launch(one.first, one.second)
+                }
                 state.editing && spec != null -> state.screen = Screen.Editor(spec, touched.id)
                 state.editing -> Unit
                 spec != null -> part(spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
-                else -> app(touched.app)?.let { launch(it, iconBox(bounds(), grid.icon, grid.room.takeIf { store.settings.value.names && !inDock })) }
+                else -> app(touched.app)?.let { launch(it, iconBox(bounds(), grid.icon, grid.room.takeIf { named })) }
             }
         }
 
         override fun hold(at: Offset) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            state.menu = Menu(bounds(), app(tile().app), tile(), inDock)
+            state.menu = Menu(bounds(), app(tile().app), tile(), from)
         }
 
         override fun lift(at: Offset) {
+            val box = bounds()
+            // The Home has gone away under this finger, and all that was on it: there is nothing to pick up.
+            if (box.isEmpty) return
+            // What another finger had stays where it was, and nothing waits for it any more.
+            letGo()
             state.menu = null
             state.editing = true
-            val box = bounds()
-            state.carried = Carried(tile(), box.topLeft, if (inDock) grid.size(1, 1) else box.size, inDock)
+            if (tile().app != null) scope.launch { kinds = learnt() }
+            state.carried = Carried(tile(), box.topLeft, if (from == Origin.Dock) grid.size(1, 1) else box.size, from, named, hold = at)
         }
 
         override fun drag(by: Offset) {
-            state.carried?.let { it.at += by }
+            val carried = state.carried ?: return
+            carried.at += by
+            feel()
         }
 
         override fun drop() {
@@ -126,31 +220,112 @@ class Hands(
             putDown()
         }
 
-        override fun giveUp() {
-            state.carried = null
-        }
+        override fun giveUp() = letGo()
     }
 
-    private fun putDown() {
+    /**
+     * What is in the fingers may be over something else by now: it was moved, or what is under it was. In the open folder
+     * the others make room for it; out of it the folder closes, and from there on it is over the Home, where the slab of a
+     * folder comes out under what it would go into.
+     */
+    fun feel() {
         val carried = state.carried ?: return
-        state.carried = null
-        val key = carried.tile.app
-        if (key != null && carried.centre.y > grid.dockTop) {
-            val at = ((carried.centre.x - grid.left) / grid.cellW).toInt()
-            store.changeHome { old ->
-                val with = old.toDock(key, at)
-                if (key in with.dock) with.remove(carried.tile.id) else old
+        val open = opened
+        if (carried.from is Origin.In && unfold.wanted && open != null) {
+            val before = unfold.gap
+            // The finger, and not the middle of the app: of one in a row that is cut off that can be out of the panel already.
+            if (open.panel.contains(carried.finger)) {
+                unfold.gap = open.place(carried.centre, scrolled())
+                if (before >= 0 && unfold.gap != before) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+            } else {
+                haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                // The others close the hole it leaves, as they are on the folder that they go back to.
+                unfold.gap = open.count - 1
+                unfold.close()
             }
             return
         }
-        val col = ((carried.at.x - grid.left) / grid.cellW).roundToInt()
-        val row = ((carried.at.y - grid.top) / grid.cellH).roundToInt()
-        val to = page()
-        store.changeHome { old ->
-            val from = if (carried.fromDock && key != null) old.fromDock(key) else old
-            from.put(carried.tile, to, col, row)
+        over(carried, (landing(carried) as? Landing.Into)?.id)
+    }
+
+    /** Where [carried] would land. */
+    private fun landing(carried: Carried): Landing =
+        grid.landing(carried.tile, carried.at, carried.size, shown.names, carried.named, Under(page(), shown.tiles, shown.dock), carried.over)
+
+    private fun over(carried: Carried, id: String?) {
+        if (id == near) return
+        near = id
+        waiting?.cancel()
+        carried.over?.let { slab(it).up(false) }
+        carried.over = null
+        if (id != null) waiting = scope.launch {
+            delay(Motion.FOLDER_WAITS)
+            carried.over = id
+            slab(id).down()
+            haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
         }
     }
+
+    /** Nothing is in the fingers any more, and no slab waits for it. */
+    fun letGo() {
+        waiting?.cancel()
+        near?.let { slab(it).up(true) }
+        near = null
+        unfold.gap = -1
+        state.carried = null
+    }
+
+    private fun putDown() {
+        val carried = state.carried ?: return letGo()
+        val from = carried.from
+        val app = carried.tile.app
+        if (from is Origin.In && app != null && unfold.wanted) {
+            val to = unfold.gap
+            if (to >= 0) store.changeHome { it.arranged(from.folder, app, to) }
+        } else {
+            land(carried.tile, from, landing(carried), iconBox(Rect(carried.at, carried.size), grid.icon, grid.room.takeIf { carried.named }).scaled(Motion.HELD, carried.centre))
+        }
+        letGo()
+    }
+
+    /**
+     * Puts a [tile], that is [from] there and [seen] at that place, where it goes. What goes into a folder does it before
+     * the eyes; and of one that is made this way it is said what it is for.
+     */
+    fun land(tile: Tile, from: Origin, to: Landing, seen: Rect? = grid.placeOf(tile.id, shown)) {
+        val old = store.settings.value.home
+        val fresh = fresh()
+        val coming = (to as? Landing.Into)?.let { coming(tile, seen, it.id) }
+        store.changeHome { it.landed(tile, from, to, fresh) }
+        if (to !is Landing.Into) return
+        val now = store.settings.value.home
+        // In the dock what was an app is another tile now, which has the slab that was under that app.
+        val made = if (now.tile(to.id)?.folder != null) to.id else fresh
+        if (coming != null && now !== old) state.arrival = Arrival(made, coming)
+        if (old.tile(to.id)?.app == null || now.tile(made)?.folder == null) return
+        if (made == fresh) slabs.remove(to.id)?.let {
+            slabs[fresh] = it
+            it.up(true)
+        }
+        // Without a wait for what is known: then it has its name from the first time it is seen.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val known = kinds ?: learnt()
+            store.changeHome { home -> home.kind(made, FolderKind.of(home.tile(made)?.apps.orEmpty().mapNotNull(::app).map(known::get))) }
+        }
+    }
+
+    /** Where the icons are that go to a small place on the slab of the folder [id]: that of [tile], and that of the app which was there on its own. */
+    private fun coming(tile: Tile, seen: Rect?, id: String): Map<String, Rect>? {
+        val slab = grid.placeOf(id, shown) ?: return null
+        val large = asMuch(slab(id).scale, slab.width / grid.icon)
+        val under = (shown.tiles + shown.dock).firstOrNull { it.id == id }?.app
+        return buildMap {
+            if (tile.app != null && seen != null) put(tile.app, seen.on(slab, large))
+            if (under != null) put(under, slab.scaled(2f - large).on(slab, large))
+        }
+    }
+
+    private suspend fun learnt(): Kinds = withContext(Dispatchers.IO) { Kinds.read(context) }
 }
 
 private fun Rect.toAndroid() = android.graphics.Rect(left.toInt(), top.toInt(), right.toInt(), bottom.toInt())

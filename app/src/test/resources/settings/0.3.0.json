@@ -1,0 +1,265 @@
+{
+    "theme": "monokai",
+    "follow": true,
+    "day": "mio",
+    "night": "monokai",
+    "tunings": {
+        "monokai": {
+            "clear": 0.7,
+            "frost": 0.3,
+            "relief": 0.8,
+            "accent": "#C3A6FF"
+        },
+        "mio": {
+            "clear": 0.2
+        }
+    },
+    "photos": {
+        "monokai": "7a1d2c44-0b8e-4f6e-8a5d-5b0f4b1f7c22.webp"
+    },
+    "photo": "c0ffee00-1111-4222-8333-444455556666.webp",
+    "lays": {
+        "c0ffee00-1111-4222-8333-444455556666.webp": {
+            "x": 0.3,
+            "y": 0.65,
+            "zoom": 2.5,
+            "blur": 0.4,
+            "dark": 0.2
+        },
+        "mio": {
+            "zoom": 1.5
+        }
+    },
+    "icons": "glass",
+    "iconInk": "palette",
+    "iconShape": "drop",
+    "names": false,
+    "tilt": false,
+    "imported": [
+        {
+            "id": "mio",
+            "name": {
+                "en": "Mine",
+                "it": "Mio"
+            },
+            "dark": false,
+            "wallpaper": "light.webp",
+            "ink": "#101820",
+            "accent": "#C2185B",
+            "palette": [
+                "#C2185B",
+                "#00796B",
+                "#F57C00"
+            ],
+            "system": [
+                "#C2185B",
+                "#00796B"
+            ],
+            "icons": "glass",
+            "iconInk": "accent",
+            "glass": {
+                "tint": "#F4E9FF",
+                "cover": 0.4,
+                "frost": 0.6,
+                "vivid": 1.1,
+                "relief": 0.5,
+                "rim": 0.9,
+                "bend": 0.7,
+                "split": 0.1,
+                "corner": 3.2,
+                "shadow": "#201030",
+                "shade": 0.25
+            }
+        }
+    ],
+    "home": {
+        "tiles": [
+            {
+                "id": "a-widget",
+                "widget": {
+                    "name": {
+                        "it": "Di tutto",
+                        "en": "A bit of everything"
+                    },
+                    "w": 4,
+                    "h": 3,
+                    "base": {
+                        "ground": "colour",
+                        "colour": "#0A3D62",
+                        "clear": 0.4,
+                        "radius": 12.0,
+                        "relief": 1.6
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.05,
+                            "y": 0.04,
+                            "w": 0.6,
+                            "h": 0.2,
+                            "text": "{WEEKDAY} {date}\nÈ quasi Natale 🎄",
+                            "colour": "accent",
+                            "alpha": 0.75,
+                            "weight": 700,
+                            "align": "end",
+                            "lines": 3,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "ring",
+                            "x": 0.7,
+                            "y": 0.05,
+                            "w": 0.25,
+                            "h": 0.33,
+                            "measure": "storage",
+                            "colour": "p2",
+                            "thick": 0.3
+                        },
+                        {
+                            "kind": "bar",
+                            "x": 0.05,
+                            "y": 0.3,
+                            "w": 0.6,
+                            "h": 0.06,
+                            "measure": "year",
+                            "colour": "#FFB347",
+                            "thick": 1.0
+                        },
+                        {
+                            "kind": "dial",
+                            "x": 0.7,
+                            "y": 0.4,
+                            "w": 0.25,
+                            "h": 0.33,
+                            "seconds": true,
+                            "tap": "alarms"
+                        },
+                        {
+                            "kind": "month",
+                            "x": 0.05,
+                            "y": 0.4,
+                            "w": 0.4,
+                            "h": 0.5,
+                            "weight": 300
+                        },
+                        {
+                            "kind": "app",
+                            "x": 0.5,
+                            "y": 0.45,
+                            "w": 0.15,
+                            "h": 0.2,
+                            "app": "org.example.notes/org.example.notes.Main#0"
+                        },
+                        {
+                            "kind": "photo",
+                            "x": 0.5,
+                            "y": 0.7,
+                            "w": 0.2,
+                            "h": 0.25,
+                            "thick": 0.2,
+                            "photo": "3f0c1d6a-8f3e-4a55-9b1c-2d6b7f0a9e11.webp",
+                            "tap": "url:https://example.org/?a=1&b=2"
+                        },
+                        {
+                            "kind": "shape",
+                            "x": 0.75,
+                            "y": 0.8,
+                            "w": 0.1,
+                            "h": 0.1,
+                            "tap": "torch"
+                        },
+                        {
+                            "kind": "pane",
+                            "x": 0.87,
+                            "y": 0.8,
+                            "w": 0.1,
+                            "h": 0.1,
+                            "tap": "app:org.example.maps/org.example.maps.Main#10"
+                        }
+                    ]
+                },
+                "w": 4,
+                "h": 3
+            },
+            {
+                "id": "an-app",
+                "app": "org.example.notes/org.example.notes.Main#0",
+                "row": 3
+            },
+            {
+                "id": "a-bare-one",
+                "widget": {
+                    "name": {
+                        "it": "Senza fondo"
+                    },
+                    "base": {
+                        "ground": "none"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "text": "{time}"
+                        }
+                    ]
+                },
+                "col": 1,
+                "row": 3,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "work",
+                "app": "org.example.mail/org.example.mail.Inbox#10",
+                "page": 1
+            },
+            {
+                "id": "a-guest",
+                "guest": {
+                    "id": 17,
+                    "provider": "org.example.weather/org.example.weather.Now#0"
+                },
+                "page": 1,
+                "row": 1,
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "on-glass",
+                "guest": {
+                    "id": 18,
+                    "provider": "org.example.music/org.example.music.Player#0",
+                    "panel": "on"
+                },
+                "page": 1,
+                "row": 3,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "bare-guest",
+                "guest": {
+                    "id": 19,
+                    "provider": "org.example.notes/org.example.notes.Pinned#10",
+                    "panel": "off"
+                },
+                "page": 1,
+                "col": 1,
+                "w": 2
+            },
+            {
+                "id": "waits",
+                "guest": {
+                    "provider": "org.example.gone/org.example.gone.Old#0"
+                },
+                "page": 1,
+                "col": 3
+            }
+        ],
+        "dock": [
+            "org.example.phone/org.example.phone.Dial#0",
+            "org.example.maps/org.example.maps.Main#0"
+        ]
+    },
+    "ready": true,
+    "faintRead": true
+}

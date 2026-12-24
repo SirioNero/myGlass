@@ -8,7 +8,7 @@ It is a zip:
 | Entry | What it holds |
 | --- | --- |
 | `myglass.json` | What the file is. Always the first entry |
-| `settings.json` | The Home with its icons and widgets, the themes you added, and every choice in Look: the same file myGlass keeps on the phone |
+| `settings.json` | The Home with its icons, folders and widgets, the themes you added, and every choice in Look: the same file myGlass keeps on the phone |
 | `search.json` | What the search looks for, as chosen in its settings. A file without it leaves those as they are |
 | `photos/<name>` | The photos those name: wallpapers, and pictures in widgets |
 
@@ -51,6 +51,8 @@ place of what is here now", and nothing on the phone changes until the answer is
 - An app that isn't there leaves no hole on the Home: neither its icon nor its widget is put back. The question says how
   many there are, to install them first, and the answer that they were left out. An app of a profile that is closed keeps
   its place.
+- A folder comes back with its name and with those of its apps that are there. With only one of them it is that app, in
+  the place of the folder; with none it isn't put back.
 - A widget of another app has an id that Android gave it on the phone it was on, for one user. Where Android doesn't know
   that id the widget keeps its place, with its size, and a tap puts it back.
 - What Android allowed on the other phone is not in the file. Where it doesn't allow files or contacts, the search

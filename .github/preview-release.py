@@ -30,6 +30,7 @@ import time
 import traceback
 import zipfile
 import zlib
+from contextlib import contextmanager
 from pathlib import Path
 
 import ui
@@ -2193,20 +2194,30 @@ def full_page():
     home()
 
 
-def tap_moving(text):
-    """Touches the text while the apps move as on a phone. The action that starts the emulator takes their movements away:
-    each is then over in its first frame, and one that something stops right there, which on a phone goes nowhere, arrives
-    here all the same. Only for as long as it takes: a Home that is being changed never rests, and uiautomator finds
-    nothing on it."""
-    pace = "settings {} global animator_duration_scale {}"
-    usual = adb("shell", pace.format("get", "")).strip()
-    adb("shell", pace.format("put", 1))
+@contextmanager
+def moving(pace):
+    """The apps move meanwhile, this many times slower than on a phone. The action that starts the emulator takes their
+    movements away: each is then over in its first frame. And as long as frames are being drawn, a second each, a finger
+    is seen late: it must be down for longer to count as one that holds."""
+    lines = {"settings {} global animator_duration_scale {}": pace, "settings {} secure long_press_timeout {}": 6000}
+    usual = {line: adb("shell", line.format("get", "")).strip() for line in lines}
+    for line, value in lines.items():
+        adb("shell", line.format("put", value))
     try:
         time.sleep(2)
+        yield
+    finally:
+        for line, value in usual.items():
+            adb("shell", line.format("put", value) if re.fullmatch(r"[\d.]+", value) else line.format("delete", ""))
+
+
+def tap_moving(text):
+    """Touches the text while the apps move as on a phone: a movement that something stops right there goes nowhere on a
+    phone, and here, over in its first frame, it arrives all the same. Only for as long as it takes: a Home that is being
+    changed never rests, and uiautomator finds nothing on it."""
+    with moving(1):
         tap(text)
         time.sleep(6)
-    finally:
-        adb("shell", pace.format("put", usual) if re.fullmatch(r"[\d.]+", usual) else pace.format("delete", ""))
 
 
 def went_to(name, tile, *beside):
@@ -2601,6 +2612,20 @@ def licenses():
     touch("swipe", 540, 1900, 540, 900, 1500)
 
 
+def measured():
+    """What the page of the measures says when it is there again: the frames, how many times the Home was worked out again
+    and its tiles, the panes of glass that were drawn, the shaders that were made."""
+    def number(name):
+        """The one at the height of these words, after them; as a person reads it, with its thousands apart."""
+        box = find(name)
+        said = [n for names, other in screen() if box and len(other) == 4 and other[0] > box[0] and abs(centre(other)[1] - centre(box)[1]) < 15 for n in names]
+        if not said or not re.sub(r"\D", "", said[0]):
+            raise Wrong(f"the page of the measures gives no number for {name}. On the screen: {words()}")
+        return int(re.sub(r"\D", "", said[0]))
+
+    return list(map(number, ("Fotogrammi disegnati", "Home rifatta", "Icone e widget rifatti", "Vetri disegnati", "Shader creati")))
+
+
 def measures():
     """The page of the measures, which a person opens from the end of Aspetto to see how myGlass moves on their phone: the
     Home comes back, to be moved for ten seconds, and then the page is there again by itself with the numbers. At a frame
@@ -2630,16 +2655,8 @@ def measures():
         (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
         touch("keyevent", "KEYCODE_HOME")
 
-    def number(name):
-        """The one at the height of these words, after them; as a person reads it, with its thousands apart."""
-        box = find(name)
-        said = [n for names, other in screen() if box and len(other) == 4 and other[0] > box[0] and abs(centre(other)[1] - centre(box)[1]) < 15 for n in names]
-        if not said or not re.sub(r"\D", "", said[0]):
-            raise Wrong(f"the page of the measures gives no number for {name}. On the screen: {words()}")
-        return int(re.sub(r"\D", "", said[0]))
-
     go(record, "Dieci secondi di Home", fault=Wrong, within=30)
-    frames, homes, tiles, panes, shaders = map(number, ("Fotogrammi disegnati", "Home rifatta", "Icone e widget rifatti", "Vetri disegnati", "Shader creati"))
+    frames, homes, tiles, panes, shaders = measured()
     said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     if told_to_all()[before:]:
         said += f"; Android told every app that something had changed: {' '.join(told_to_all()[before:])}"
@@ -2811,6 +2828,19 @@ def published_used():
         raise NoStart(f"The published version, {name}, could not be got ready: {why}")
 
 
+def published_folder(left):
+    """The last two apps of the first page of the Home that is [left], in a folder on the second, if that version has
+    them."""
+    tiles = left["home"]["tiles"]
+    two = [tile for tile in tiles if tile.get("app") and not tile.get("page")][-2:]
+    folder = {"id": "a-folder", "page": 1, "col": 3, "folder": {"apps": [tile["app"] for tile in two], "name": "Insieme"}}
+    tiles[:] = [tile for tile in tiles if tile not in two] + [folder]
+    start_with(left)
+    saved = lambda: next((one for one in settings()["home"]["tiles"] if one["id"] == folder["id"]), None)
+    if not saves_again() or lost(folder, saved()):
+        raise Unseen(f"it saves one as {saved()}")
+
+
 def published_guest(left):
     """A widget of another app on the second page of the Home that is [left], if that version has them: one of the
     emulator's clock, by the short way of a_guest. Its tile waits for it, and is touched at its place, which is known by
@@ -2877,12 +2907,14 @@ def use_published(name):
         raise Unseen(f"it saves its settings in another way than CHOSEN and MADE are written in this script: {'; '.join(unknown)}")
     if unknown:
         published["notes"].append(f"{name} did not keep, of what it was given: {'; '.join(unknown)}")
-    try:
-        published_guest(left)
-    except (Wrong, Unseen) as error:
-        published["notes"].append(f"{name} was left without a widget of another app: {error}")
-        left["home"]["tiles"] = [tile for tile in left["home"]["tiles"] if not tile.get("guest")]
-        start_with(left)
+    for add, what in (published_folder, "a folder"), (published_guest, "a widget of another app"):
+        without = json.dumps(left)
+        try:
+            add(left)
+        except (Wrong, Unseen) as error:
+            published["notes"].append(f"{name} was left without {what}: {error}")
+            left = json.loads(without)
+            start_with(left)
 
     # Its wallpaper, on both screens. After the restarts: Android takes it away from an app that is stopped by force.
     try:
@@ -3366,6 +3398,422 @@ def search_themes():
         wears(was)
 
 
+# The folders. On the first Home of the emulator the icons are Calendario, Contatti, File and Galleria in a row, and
+# Impostazioni, Orologio, Search and TMoble in the next one.
+
+FILES = "File", "com.android.documentsui"
+GALLERY = "Galleria", "com.android.gallery3d"
+OUT_OF_FOLDER = "Rimuovi dalla cartella"
+
+
+def folders(saved=None):
+    """The folders of the Home, on its pages and in its dock: {the id of the tile: what is saved of it}."""
+    first = (saved or settings()).get("home", {})
+    return {tile["id"]: tile["folder"] for tile in first.get("tiles", []) if tile.get("folder")} | first.get("dockFolders", {})
+
+
+def packages(folder):
+    """The apps in it by their package, in the order that they have there."""
+    return [key.split("/")[0] for key in folder.get("apps", [])]
+
+
+def tile_of(package):
+    """The tile of a page with that app alone, as it is saved, or None."""
+    return next((tile for tile in settings()["home"]["tiles"] if (tile.get("app") or "").startswith(f"{package}/")), None)
+
+
+def cell(tile):
+    return [tile.get(side, 0) for side in ("page", "col", "row")] if tile else None
+
+
+def said(name, count):
+    """What a screen reader says of a folder: it is known by that while it is closed."""
+    return f"Cartella {name}, {count} app"
+
+
+def dp(size):
+    return round(size * int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1]) / 160)
+
+
+def icon_in(box):
+    """The middle of the icon in the [box] of a tile. On a page, and in a folder, it is over its name; in the dock alone."""
+    left, top, right, bottom = box
+    alone = bottom - top < 1.1 * (right - left)
+    return (left + right) // 2, (top + bottom) // 2 if alone else round(top + dp(7) + 0.34 * (right - left))
+
+
+def carry(start, *stops, at=lambda number: None):
+    """A finger that holds what is at the first point until it can be carried, takes it to each of the others, and stands
+    still there while [at] is done with the number of the stop. It leaves from the last. It says three times where it has
+    got to: of one that was somewhere else a moment ago Android tells the app where it will be, a little farther on."""
+    def finger(what, where):
+        touch("motionevent", what, *where)
+        time.sleep(0.2)
+
+    finger("DOWN", start)
+    time.sleep(1.2)
+    for number, stop in enumerate(stops, 1):
+        for where in (tuple((a + b) // 2 for a, b in zip(start, stop)), stop, stop, stop):
+            finger("MOVE", where)
+        time.sleep(1)
+        at(number)
+        start = stop
+    finger("UP", start)
+    time.sleep(1.5)
+
+
+def snap(name, tries=8):
+    """The screen while something keeps uiautomator from finding it at rest, such as a finger that is down on it."""
+    last = None
+    for _ in range(tries):
+        now = adb("exec-out", "screencap", "-p", binary=True)
+        if now == last:
+            break
+        last = now
+        time.sleep(0.6)
+    (OUT / f"{name}.png").write_bytes(last or b"")
+
+
+def used():
+    """The Home as it is used: what was carried around on it leaves it as it is changed."""
+    if find("Fine"):
+        go(on("Fine"), "Cerca")
+    elif not find("Cerca"):
+        home()
+
+
+def open_folder(name, count, *apps):
+    used()
+    go(on(said(name, count)), name, *apps, fault=Wrong)
+    if find(said(name, count)) or find("Cerca"):
+        raise Wrong(f"with the folder open the Home is still there for a screen reader. On the screen: {words()}")
+
+
+def folder_born():
+    """An app carried over another. Over its middle the slab of glass of a folder comes out from under it, and goes back
+    in when the app is carried on. Let go there, the two are a folder, where the second was, called after what they are."""
+    home()
+    there = cell(tile_of(CALENDAR[1]))
+    start, end = icon_in(find(CLOCK[0])), icon_in(find(CALENDAR[0]))
+    # Not on the very middle: nobody does that.
+    end = end[0] + dp(9), end[1] + dp(7)
+    beside = end[0] + dp(48), end[1]
+    carry(start, end, beside, end, at=lambda number: snap(f"folder-born-{number}"))
+    made = folders()
+    if len(made) != 1:
+        raise Wrong(f"an app was let go over the middle of another, and there are {len(made)} folders. On the screen: {words()}")
+    id, folder = next(iter(made.items()))
+    if packages(folder) != [CALENDAR[1], CLOCK[1]]:
+        raise Wrong(f"in the new folder there are {packages(folder)}")
+    now = cell(next((tile for tile in settings()["home"]["tiles"] if tile["id"] == id), None))
+    if now != there:
+        raise Wrong(f"the new folder is at {now}, and the app that was under the other was at {there}")
+    if not until(lambda: folders()[id].get("kind") == "tools"):
+        raise Wrong(f"a calendar and a clock are both tools, and the folder is saved as {folders()[id]}")
+    used()
+    if not wait(said("Strumenti", 2)):
+        raise Wrong(f"the new folder does not say what it is. On the screen: {words()}")
+    left = [name for name in (CALENDAR[0], CLOCK[0]) if find(name)]
+    if left:
+        raise Wrong(f"{' and '.join(left)} went into the folder, and are still on the Home")
+
+
+def folder_open():
+    """Touched, it opens over the Home with its name and its apps. Back closes it, and so do the Home button and a touch
+    outside. An app in it opens as it does from the Home, and back from there the folder is closed."""
+    both = CALENDAR[0], CLOCK[0]
+    open_folder("Strumenti", 2, *both)
+    picture("folder-open-panel")
+    ways = (
+        ("Back", lambda: touch("keyevent", "KEYCODE_BACK")),
+        ("the Home button", lambda: touch("keyevent", "KEYCODE_HOME")),
+        ("a touch outside", lambda: touch("swipe", 540, 400, 540, 400, 60)),
+    )
+    for how, close in ways:
+        close()
+        if not wait("Cerca", said("Strumenti", 2)) or find(CLOCK[0]):
+            raise Wrong(f"{how} did not close the folder. On the screen: {words()}")
+        open_folder("Strumenti", 2, *both)
+    opens("In the folder", "folder-open-app", on(CLOCK[0]), CLOCK[1])
+    if not wait("Cerca", said("Strumenti", 2)) or find(CLOCK[0]):
+        raise Wrong(f"back from the app, the Home is not there with the folder closed. On the screen: {words()}")
+
+
+def folder_fill():
+    """An app carried over a folder goes into it, after the others."""
+    used()
+    carry(icon_in(find(FILES[0])), icon_in(find(said("Strumenti", 2))), at=lambda _: snap("folder-fill-over"))
+    inside = [packages(folder) for folder in folders().values()]
+    if inside != [[CALENDAR[1], CLOCK[1], FILES[1]]]:
+        raise Wrong(f"an app was let go over the folder, and in the folders there are {inside}")
+    used()
+    if not wait(said("Strumenti", 3)):
+        raise Wrong(f"the folder does not say that it has three apps. On the screen: {words()}")
+
+
+def folder_name():
+    """The name of an open folder is touched and written. It is there after the end of the process, with the apps."""
+    open_folder("Strumenti", 3, FILES[0])
+    for _ in range(3):
+        tap("Strumenti")
+        if until(writing, 8):
+            break
+    else:
+        raise Unseen("the name of the folder was touched, and the keyboard did not come")
+    type_in("Ogni giorno")
+    snap("folder-name-written", tries=3)
+    called = lambda saved: any(folder.get("name") == "Ogni giorno" for folder in folders(saved).values())
+    saves(lambda: touch("keyevent", "KEYCODE_ENTER"), called, "the name of the folder")
+    until(lambda: not writing())
+    picture("folder-name-open")
+    restart()
+    home()
+    if not wait(said("Ogni giorno", 3)):
+        raise Wrong(f"after a force-stop there is not the folder with the name that was written. On the screen: {words()}")
+    open_folder("Ogni giorno", 3, CALENDAR[0], CLOCK[0], FILES[0])
+    touch("keyevent", "KEYCODE_BACK")
+
+
+def folder_dock():
+    """In the dock a folder is made as on a page, also with the dock full; and it opens there."""
+    home()
+    camera = docked()[-1]
+    dock = [key.split("/")[0] for key in settings()["home"]["dock"]]
+    if len(dock) != 4:
+        raise Unseen(f"the dock is not full: {dock}")
+    carry(icon_in(find(GALLERY[0])), icon_in(camera), at=lambda _: snap("folder-dock-over"))
+    made = settings()["home"].get("dockFolders", {})
+    if [packages(folder) for folder in made.values()] != [[dock[-1], GALLERY[1]]]:
+        raise Wrong(f"an app was let go over the last of the dock, and the folders of the dock are {made}")
+    if tile_of(GALLERY[1]):
+        raise Wrong(f"{GALLERY[0]} is in the folder, and still on the Home")
+    used()
+    picture("folder-dock-closed")
+    name = said("Foto", 2)
+    if name not in {one for names, box in screen() for one in names if len(box) == 4 and box[1] >= find("Cerca")[3]}:
+        raise Wrong(f"in the dock there is no {name}. On the screen: {words()}")
+    open_folder("Foto", 2, GALLERY[0])
+    picture("folder-dock-open")
+    touch("keyevent", "KEYCODE_BACK")
+
+
+def folder_out():
+    """An app carried out of an open folder is in the fingers on the Home, and stays where it is let go. Another is taken
+    out from its menu: the one that is left alone is an app again, where the folder was."""
+    home()
+    closed_one = find(said("Ogni giorno", 3))
+    there = cell(next(tile for tile in settings()["home"]["tiles"] if tile.get("folder")))
+    wide = closed_one[2] - closed_one[0]
+    open_folder("Ogni giorno", 3, FILES[0])
+    # Two cells to the right of the folder, where it was before. The panel of the open folder comes down to the middle of
+    # that row, and it is the finger that takes an app out of it, not the middle of the app: the finger goes below the
+    # panel first, the folder closes, and the picture is of the app in the hand over the Home.
+    x, y = icon_in(closed_one)
+    carry(icon_in(find(FILES[0])), (x + 2 * wide, y + wide // 2), (x + 2 * wide, y), at=lambda stop: snap("folder-out-carried") if stop == 2 else None)
+    if cell(tile_of(FILES[1])) != [there[0], there[1] + 2, there[2]]:
+        raise Wrong(f"{FILES[0]} was carried out of the folder to two cells beside it, and is at {cell(tile_of(FILES[1]))}; the folder is at {there}")
+    used()
+    if not wait(said("Ogni giorno", 2), FILES[0]):
+        raise Wrong(f"without the app that was carried out there is not the folder with two. On the screen: {words()}")
+    open_folder("Ogni giorno", 2, CLOCK[0])
+    for _ in range(3):
+        tap(CLOCK[0], ms=900)
+        if wait(OUT_OF_FOLDER, within=10):
+            break
+    else:
+        raise Wrong(f"held, an app in the folder has no menu to take it out. On the screen: {words()}")
+    picture("folder-out-menu")
+    saves(lambda: tap(OUT_OF_FOLDER), lambda saved: not any(tile.get("folder") for tile in saved["home"]["tiles"]), "a Home without the folder")
+    if cell(tile_of(CALENDAR[1])) != there or not tile_of(CLOCK[1]):
+        raise Wrong(f"the app that was left alone is at {cell(tile_of(CALENDAR[1]))}, and the folder was at {there}; the other is at {cell(tile_of(CLOCK[1]))}")
+    if not wait("Cerca", CALENDAR[0], CLOCK[0], FILES[0]):
+        raise Wrong(f"on the Home there are not the three apps on their own. On the screen: {words()}")
+
+
+def many_folders():
+    """A Home with a folder of every size: twelve apps under a name, two that are called after what they are, five in the
+    dock; and a large one, in the place of the last widget of the first Home. Written by hand: what makes them was looked
+    at before."""
+    saved = settings()
+    first = saved["home"]
+    apps = [tile["app"] for tile in first["tiles"] if tile.get("app")] + [app for folder in folders(saved).values() for app in folder["apps"]]
+    apps += [key for key in first["dock"] if "/" in key]
+    apps = list(dict.fromkeys(apps))
+    if len(apps) < 11:
+        raise Unseen(f"the Home has only {len(apps)} apps to make folders of: {apps}")
+    of = lambda package: next(app for app in apps if app.startswith(f"{package}/"))
+    widgets = [tile for tile in first["tiles"] if tile.get("widget") and (tile.get("col"), tile.get("row")) != (2, 2)]
+    first["tiles"] = widgets + [
+        {"id": "large", "folder": {"apps": apps, "name": "Grande"}, "col": 2, "row": 2, "w": 2, "h": 2},
+        {"id": "many", "folder": {"apps": apps, "name": "Tutte quante"}, "row": 4},
+        {"id": "two", "folder": {"apps": [of(CLOCK[1]), of(CALENDAR[1])], "kind": "tools"}, "col": 1, "row": 4},
+        {"id": "four", "folder": {"apps": apps[4:8]}, "col": 2, "row": 4},
+        *({"id": f"alone-{at}", "app": app, "col": at, "row": 5} for at, app in enumerate(apps[:4])),
+    ]
+    first["dock"] = [apps[8], "folder:docked", apps[9]]
+    first["dockFolders"] = {"docked": {"apps": apps[2:7], "name": "Nel dock"}}
+    start_with(saved)
+    home()
+    if not wait(said("Tutte quante", len(apps)), said("Strumenti", 2), "Cartella, 4 app", said("Nel dock", 5), said("Grande", len(apps))):
+        raise Wrong(f"the folders that were written in settings.json are not on the Home. On the screen: {words()}")
+    return len(apps)
+
+
+def folder_menu():
+    """Held, a folder has its own menu. Split up, its apps are on the Home, each in a cell of its own. Before it is taken
+    away with all that is in it, it asks."""
+    many_folders()
+    name = said("Strumenti", 2)
+
+    def held_open():
+        for _ in range(3):
+            tap(name, ms=900)
+            if wait("Rinomina", "Separa", "Modifica Home", "Rimuovi dalla Home", within=10):
+                return
+        raise Wrong(f"held, the folder does not open its menu. On the screen: {words()}")
+
+    held_open()
+    picture("folder-menu-open")
+    ask = "Rimuovere “Strumenti” dalla Home?"
+    go(lambda: tap("Rimuovi dalla Home"), ask, "Annulla", "Rimuovi", fault=Wrong)
+    picture("folder-menu-asks")
+    go(lambda: tap("Annulla"), "Cerca", name, fault=Wrong)
+    held_open()
+    before = {tile["id"] for tile in settings()["home"]["tiles"]}
+    saves(lambda: tap("Separa"), lambda saved: "two" not in folders(saved), "a Home with the folder split up")
+    tiles = settings()["home"]["tiles"]
+    now = {tile["id"]: tile for tile in tiles if tile["id"] == "two" or tile["id"] not in before}
+    if sorted(tile["app"].split("/")[0] for tile in now.values() if tile.get("app")) != sorted((CLOCK[1], CALENDAR[1])):
+        raise Wrong(f"split up, the folder left {list(now.values())}")
+    cells = [(tile.get("page", 0), tile.get("col", 0) + i, tile.get("row", 0) + j) for tile in tiles for i in range(tile.get("w", 1)) for j in range(tile.get("h", 1))]
+    if len(cells) != len(set(cells)):
+        raise Wrong(f"two tiles are on the same cell: {tiles}")
+
+
+def place_in(box, place):
+    """The middle of the small icon in that [place], of nine, on a large folder: the [box] is that of its four cells."""
+    left, top, right, bottom = box
+    wide, high = right - left - 2 * dp(7), (bottom - top) / 2 + 0.34 * (right - left)
+    return round(left + dp(7) + wide * (0.5 + 0.29 * (place % 3 - 1))), round(top + dp(7) + high * (0.5 + 0.29 * (place // 3 - 1)))
+
+
+def folder_large():
+    """A large folder has its apps in reach. A touch on one of them opens that app; one on the last place, where all those
+    are that have no other, opens the folder. Its menu makes it as small as an icon, and large again."""
+    count = many_folders()
+    name = said("Grande", count)
+    inside = packages(folders()["large"])
+    if count < 10 or CLOCK[1] not in inside[:8]:
+        raise Unseen(f"the clock has no place of its own in the large folder: {inside}")
+    clock = place_in(find(name), inside.index(CLOCK[1]))
+    opens("In the large folder", "folder-large-app", lambda: touch("swipe", *clock, *clock, 60), CLOCK[1])
+    if not wait("Cerca", name):
+        raise Wrong(f"back from the app, the Home is not there with the folder closed. On the screen: {words()}")
+    last = place_in(find(name), 8)
+    go(lambda: touch("swipe", *last, *last, 60), "Grande", CLOCK[0], CALENDAR[0], fault=Wrong)
+    if find("Cerca"):
+        raise Wrong(f"with the folder open the Home is still there for a screen reader. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_BACK")
+
+    def size(saved):
+        return next((tile.get("w", 1), tile.get("h", 1)) for tile in saved["home"]["tiles"] if tile["id"] == "large")
+
+    for choice, wanted in (("Rimpicciolisci", (1, 1)), ("Ingrandisci", (2, 2))):
+        wait("Cerca", name)
+        for _ in range(3):
+            tap(name, ms=900)
+            if wait(choice, within=10):
+                break
+        else:
+            raise Wrong(f"held, the folder has no {choice} in its menu. On the screen: {words()}")
+        if choice == "Rimpicciolisci":
+            picture("folder-large-menu")
+        saves(lambda: tap(choice), lambda saved: size(saved) == wanted, f"a folder of {wanted} cells")
+    if not wait("Cerca", name) or place_in(find(name), 8) != last:
+        raise Wrong(f"large again, the folder is not where it was: {find(name)}")
+    # Slower than on a phone: what is in the last place goes, and the first of those comes there.
+    with moving(20):
+        touch("swipe", *last, *last, 60)
+        for number in range(1, 7):
+            (OUT / f"folder-large-opens-{number}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    touch("keyevent", "KEYCODE_BACK")
+
+
+def folder_themes():
+    """Pictures of the folders closed, also a large one beside a widget; of one with many apps and of one with two open;
+    and of one that would be made: under a light theme, a dark one, one with white panels and Monokai, and with round
+    icons of glass."""
+    count = many_folders()
+    was = settings()
+    try:
+        for id, more in (("light", {}), ("dark", {}), (PAPER, {}), ("monokai", {}), ("dark", {"icons": "glass", "iconShape": "circle"})):
+            name = f"folder-themes-{id}" + ("-glass" if more else "")
+            start_with(settings() | {"theme": id} | more)
+            home()
+            picture(name)
+            large = find(said("Tutte quante", count))
+            open_folder("Tutte quante", count)
+            picture(f"{name}-many")
+            touch("keyevent", "KEYCODE_BACK")
+            open_folder("Strumenti", 2)
+            picture(f"{name}-two")
+            touch("keyevent", "KEYCODE_BACK")
+            used()
+            # From the row under the folder: the first app of it over the second, and back to where it was. Nothing is made.
+            wide, high = large[2] - large[0], large[3] - large[1]
+            x, y = icon_in(large)
+            here = x, y + high
+            carry(here, (x + wide - dp(10), y + high - dp(8)), here, at=lambda number: number == 1 and snap(f"{name}-born"))
+            used()
+    finally:
+        start_with(was)
+        home()
+
+
+def folder_moves():
+    """A folder on its way. First as the page of the measures records it, opened and closed again: the Home under it, of
+    which nothing changes, is not worked out again, and no shader is made. Then slower than on a phone, for the pictures:
+    opened, sent back halfway, opened again before it has got there."""
+    count = many_folders()
+    at = icon_in(find(said("Tutte quante", count)))
+
+    def record():
+        look()
+        bring("Misure")
+        go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+        # Only from here on: on the way to that page the Home is being changed, and never rests while things move.
+        with moving(3):
+            tap("Registra 10 secondi")
+            time.sleep(2.5)
+            touch("swipe", *at, *at, 60)
+            time.sleep(2.5)
+            (OUT / "folder-moves-measured.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+            touch("keyevent", "KEYCODE_BACK")
+            time.sleep(3)
+
+    go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    frames, homes, tiles, panes, shaders = measured()
+    said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
+    home()
+
+    def burst(name, count):
+        for number in range(1, count + 1):
+            (OUT / f"{name}-{number}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+    with moving(20):
+        touch("swipe", *at, *at, 60)
+        burst("folder-moves-opens", 9)
+        touch("swipe", 540, 400, 540, 400, 60)
+        burst("folder-moves-closes", 4)
+        touch("swipe", *at, *at, 60)
+        burst("folder-moves-again", 4)
+    if homes > 1 or tiles > 1 or shaders:
+        raise Wrong(f"while a folder opened and closed, myGlass did what it should not. {said_so}")
+    if frames < 4 or not panes:
+        raise Unseen(f"the folder was not seen to open while it was measured. {said_so}")
+    return said_so
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -3443,6 +3891,19 @@ STEPS = [
     ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
     # It changes the colours of the phone once more, under the widget, and puts them back.
     ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
+    group("folders", OPENED),
+    ("folder-born", "an app let go over the middle of another makes a folder with it, in its place and with a name", folder_born),
+    ("folder-open", "a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens", folder_open),
+    ("folder-fill", "an app let go over it goes into it, after the others", folder_fill),
+    ("folder-name", "its name is written where it is read, and is there after a force-stop", folder_name),
+    ("folder-dock", "a folder is made in the dock too, and opens there", folder_dock),
+    ("folder-out", "an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app", folder_out),
+    ("folder-menu", "its menu splits it up, and asks before it takes it away with all that is in it", folder_menu),
+    ("folder-large", "a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again", folder_large),
+    # All in one group they would take longer than a group is meant to.
+    group("folders-seen", OPENED),
+    ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
+    ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),

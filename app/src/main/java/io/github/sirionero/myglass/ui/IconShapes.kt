@@ -82,7 +82,7 @@ fun rememberSomeApps(settings: Settings, count: Int): List<AppEntry> {
     return remember(installed, settings.home, count) {
         val all = installed.orEmpty()
         val known = all.associateBy { it.key }
-        val onHome = (settings.home.dock + settings.home.tiles.mapNotNull { it.app }).mapNotNull(known::get)
+        val onHome = settings.home.apps.mapNotNull(known::get)
         (onHome + all).distinctBy { it.key }.take(count)
     }
 }
