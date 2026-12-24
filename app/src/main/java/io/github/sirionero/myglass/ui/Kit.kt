@@ -295,9 +295,12 @@ fun GroupTitle(title: String, modifier: Modifier = Modifier) = Say(title, Type.H
  * A group of a page: what it is about, if that has to be said, and what there is to read and to choose. On a plane it is
  * no more than that, with no pane and no margins of its own: a group is told from the next by its title and by the room
  * over it. Where the wallpaper is under it, it is a [Card].
+ *
+ * @param opens it is the first under the title of a section, which is the one that has the room over it: its own title
+ * stays near that one, or the title of the section would be as far from its groups as from what came before
  */
 @Composable
-fun Block(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun Block(title: String? = null, modifier: Modifier = Modifier, opens: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     if (LocalUnder.current != Under.Plane) {
         Card(modifier) {
             if (title != null) GroupTitle(title)
@@ -306,7 +309,7 @@ fun Block(title: String? = null, modifier: Modifier = Modifier, content: @Compos
         return
     }
     // With the gap of the page a title has 32 dp over it, twice what there is between two groups without one.
-    Column(modifier.fillMaxWidth().padding(top = if (title != null) 16.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth().padding(top = if (title != null && !opens) 16.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (title != null) GroupTitle(title)
         content()
     }
