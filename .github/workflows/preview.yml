@@ -6,7 +6,8 @@ name: Preview
 # letter, a digit, a dot or a hyphen: main has ci/preview-main, design/glass has ci/preview-design-glass.
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
 # are in checks.txt on that branch, and one that failed ends the run red. Those checks are in groups
-# (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names.
+# (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names. One of
+# them, `published`, begins from the version that is published, and puts this one over it, as an update does.
 #
 # Three kinds of job: build compiles the APK, once; an emulator for each group installs that APK, and runs no
 # Gradle; publish puts the results of all of them in one commit, whatever became of them. The APK goes from the
@@ -25,7 +26,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home guests phone). debug: library or themes, only those pictures"
+        description: "release: only these groups of checks, with spaces between (start home guests phone published). debug: library or themes, only those pictures"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
@@ -46,6 +47,7 @@ jobs:
       groups: ${{ steps.groups.outputs.groups }}
       begun: ${{ steps.groups.outputs.begun }}
       sha256: ${{ steps.built.outputs.sha256 }}
+      published: ${{ steps.built.outputs.published }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -74,19 +76,51 @@ jobs:
         with:
           variant: ${{ inputs.variant || 'debug' }}
 
+      # The version that the phones have when this one comes to them: the newest Release with the APK, as
+      # .github/release.sh finds the one before. The build goes on also without it: then published.txt says why, and
+      # with it the group of checks that begins from there.
+      - name: The version that is published
+        if: inputs.variant == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/published"
+          cd "$RUNNER_TEMP/published"
+          newest='[.[] | select(.draft | not) | {tag: .tag_name, at: .published_at, id: (.assets[] | select(.name == "myGlass.apk") | .id)}]
+            | max_by(.at) // empty | "\(.id) \(.tag)"'
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json 2> error.txt; then
+            said="GitHub did not say which Releases there are: $(tail -n 1 error.txt)"
+          elif ! found=$(jq -er "$newest" releases.json); then
+            said="no Release has a myGlass.apk"
+          elif ! gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/${found%% *}" > coming.apk 2> error.txt; then
+            said="myGlass.apk of ${found#* } did not come: $(tail -n 1 error.txt)"
+          else
+            said=${found#* }
+            mv coming.apk myGlass.apk
+          fi
+          echo "$said" | tee published.txt
+
       # Android installs nothing without a signature. This key is made here and goes away with the runner; the
-      # signature is of the same kind as in .github/release.sh.
+      # signature is of the same kind as in .github/release.sh. The published version gets it in place of its own, and
+      # stays as it is for the rest: Android puts one over the other only when the key is the same.
       - name: Sign the release with a throwaway key
         if: inputs.variant == 'release'
         run: |
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
           keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.p12" -storetype PKCS12 -storepass throwaway \
             -alias throwaway -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Throwaway"
-          cd app/build/outputs/apk/release
-          "$tools/zipalign" -f -P 16 4 app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" sign --ks "$RUNNER_TEMP/throwaway.p12" --ks-pass pass:throwaway --min-sdk-version 33 \
-            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
-            --out app-release.apk "$RUNNER_TEMP/aligned.apk"
+          sign() {
+            "$tools/apksigner" sign --ks "$RUNNER_TEMP/throwaway.p12" --ks-pass pass:throwaway --min-sdk-version 33 \
+              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
+              --out "$2" "$1"
+          }
+          "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          sign "$RUNNER_TEMP/aligned.apk" app/build/outputs/apk/release/app-release.apk
+          cd "$RUNNER_TEMP/published"
+          if [ -f myGlass.apk ] && ! sign myGlass.apk published.apk; then
+            rm -f published.apk
+            echo "myGlass.apk of $(cat published.txt) could not be signed again" | tee published.txt
+          fi
 
       # Also when the build failed: its log is then all there is to publish.
       - name: What goes to the emulators and to the results
@@ -105,6 +139,11 @@ jobs:
           if [ "$VARIANT" = release ]; then
             # The map of R8 gives the names back to the traces.
             cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/built/" || true
+            cp "$RUNNER_TEMP/published/published.txt" "$RUNNER_TEMP/built/" || true
+            if [ -f "$RUNNER_TEMP/published/published.apk" ]; then
+              cp "$RUNNER_TEMP/published/published.apk" "$RUNNER_TEMP/built/"
+              echo "published=$(sha256sum < "$RUNNER_TEMP/published/published.apk" | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
+            fi
           fi
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -129,12 +168,15 @@ jobs:
       matrix:
         group: ${{ fromJSON(needs.build.outputs.groups) }}
     steps:
-      - name: When the job began, and where the APK comes
+      - name: When the job began, and where the APKs come
         env:
           VARIANT: ${{ inputs.variant || 'debug' }}
         run: |
-          echo "BEGUN=$(date +%s)" >> "$GITHUB_ENV"
-          echo "APK=$RUNNER_TEMP/built/app-$VARIANT.apk" >> "$GITHUB_ENV"
+          {
+            echo "BEGUN=$(date +%s)"
+            echo "APK=$RUNNER_TEMP/built/app-$VARIANT.apk"
+            echo "PUBLISHED=$RUNNER_TEMP/built/published.apk"
+          } >> "$GITHUB_ENV"
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -154,13 +196,19 @@ jobs:
       - name: The APK is the one that was built
         env:
           SHA256: ${{ needs.build.outputs.sha256 }}
+          PUBLISHED_SHA256: ${{ needs.build.outputs.published }}
         run: |
-          found=$(sha256sum < "$APK" | cut -d' ' -f1)
-          if [ -z "$SHA256" ] || [ "$found" != "$SHA256" ]; then
-            echo "::error::The APK that came has the SHA-256 $found, and the one that was built ${SHA256:-none}."
-            exit 1
-          fi
-          echo "SHA-256 of the APK: $found"
+          same() {
+            local found
+            found=$(sha256sum < "$1" | cut -d' ' -f1)
+            if [ -z "$2" ] || [ "$found" != "$2" ]; then
+              echo "::error::$(basename "$1") came with the SHA-256 $found, and left the build with ${2:-none}."
+              exit 1
+            fi
+            echo "SHA-256 of $(basename "$1"): $found"
+          }
+          same "$APK" "$SHA256"
+          if [ -f "$PUBLISHED" ] || [ -n "$PUBLISHED_SHA256" ]; then same "$PUBLISHED" "$PUBLISHED_SHA256"; fi
 
       - name: Enable KVM
         run: |
