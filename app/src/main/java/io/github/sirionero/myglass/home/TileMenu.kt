@@ -95,7 +95,13 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         }
         val from = menu.from
         if (held?.folder != null) {
+            // A touch on a large one may find an app: this is always the folder.
+            if (held.large) add(Choice(stringResource(R.string.open), Glyph.Folder) { hands.unfold.open(held.id) })
             add(Choice(stringResource(R.string.rename), Glyph.Edit) { hands.unfold.open(held.id, naming = true) })
+            if (from == Origin.Page) {
+                val other = !held.large
+                add(Choice(stringResource(if (other) R.string.folder_larger else R.string.folder_smaller), if (other) Glyph.Larger else Glyph.Smaller) { app.store.changeHome { it.grown(held.id, other) } })
+            }
             add(Choice(stringResource(R.string.folder_split), Glyph.Widget) { hands.split(held.id) })
         }
         if (held?.app != null && from !is Origin.In && hands.company(held).isNotEmpty()) {

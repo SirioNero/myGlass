@@ -72,8 +72,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
@@ -500,7 +502,9 @@ internal fun TileBox(
     val push = rememberPush(if (tile.widget != null) Motion.WIDGET_GIVES else Motion.ICON_GIVES)
     val label = look?.said ?: entry?.label ?: tile.widget?.label(language).orEmpty()
     // An icon gives way around its own middle, not around that of its cell, which has the name in it.
-    val middle = if (tile.widget == null && names) (WIDGET_ROOM + iconSize / 2) / size.height else 0.5f
+    val face = faceOf(tile, size, iconSize, names)
+    val middle = if (tile.widget == null && names) (WIDGET_ROOM + face.height / 2) / size.height else 0.5f
+    val wide = face.width / iconSize
     val tremble = if (state.editing) {
         val phase = remember(tile.id) { (tile.id.hashCode() and 0xFF) / 255f }
         rememberInfiniteTransition(label = "edit").animateFloat(
@@ -516,7 +520,7 @@ internal fun TileBox(
     val slab = remember(hands, tile.id) { hands.slab(tile.id) }
     val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
     val icon = when {
-        look != null -> Modifier.folded(slab, away)
+        look != null -> Modifier.folded(slab, wide, away)
         entry != null && !inside -> Modifier.slab(slab, iconSize, painter, away) { iconBox(spot.bounds, hands.grid.icon, hands.grid.room.takeIf { names }).topLeft }
         else -> Modifier
     }
@@ -527,8 +531,12 @@ internal fun TileBox(
             .semantics(mergeDescendants = true) {
                 contentDescription = label
                 role = Role.Button
-                onClick { touch.tap(spot.bounds.run { Offset(width / 2, height / 2) }); true }
+                // A large folder opens at its corner, where none of its apps is: they have actions of their own.
+                onClick { touch.tap(if (tile.large) Offset.Zero else spot.bounds.run { Offset(width / 2, height / 2) }); true }
                 onLongClick { touch.hold(Offset.Zero); true }
+                if (look != null && look.opens.isNotEmpty()) {
+                    customActions = look.apps.zip(look.opens) { app, words -> CustomAccessibilityAction(words) { hands.launch(app, null); true } }
+                }
             }
             .pointerInput(touch) {
                 tileGestures({ state.editing }, touch) { at -> push.takeIf { hands.answers(now, at, this.size.toSize()) } }
@@ -538,7 +546,7 @@ internal fun TileBox(
                 alpha = if (carried != null && carried.from == from && carried.tile.id == tile.id) 0f else 1f
                 // A large widget turns less: its corners go as far as an icon's.
                 rotationZ = (tremble?.value ?: 0f) * 1.5f / maxOf(tile.w, tile.h)
-                val given = push.scale
+                val given = asMuch(push.scale, wide)
                 if (given != 1f) {
                     scaleX = given
                     scaleY = given
@@ -549,8 +557,9 @@ internal fun TileBox(
         TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside, seen)
         if (state.editing) {
             val theme = LocalTheme.current
-            val left = if (tile.widget != null) 0.dp else (size.width - iconSize) / 2 - 11.dp
-            val top = if (tile.widget != null) 0.dp else if (names || size.height > size.width) 0.dp else (size.height - iconSize) / 2 - 11.dp
+            val whole = tile.widget != null || tile.large
+            val left = if (whole) 0.dp else (size.width - iconSize) / 2 - 11.dp
+            val top = if (whole) 0.dp else if (names || size.height > size.width) 0.dp else (size.height - iconSize) / 2 - 11.dp
             Box(
                 Modifier
                     .offset(left, top.coerceAtLeast(0.dp))
@@ -565,11 +574,11 @@ internal fun TileBox(
     }
 }
 
-/** The icon of a folder grows when an app is held over it; while the folder is open it is [away], up in the panel. */
-private fun Modifier.folded(slab: Push, away: State<Boolean>): Modifier = this
+/** The icon of a folder, so many times as [wide] as that of an app, grows when an app is held over it; while the folder is open it is [away], up in the panel. */
+private fun Modifier.folded(slab: Push, wide: Float, away: State<Boolean>): Modifier = this
     .graphicsLayer { alpha = if (away.value) 0f else 1f }
     .drawWithContent {
-        val large = slab.scale
+        val large = asMuch(slab.scale, wide)
         if (large == 1f) drawContent() else scale(large) { this@drawWithContent.drawContent() }
     }
 
@@ -594,7 +603,7 @@ private fun TileLook(
         entry != null || look != null -> Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
             val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
             if (look != null) {
-                Named(look.name, names, under, glass = true) { Folded(tile.id, look, iconSize, state, icon) }
+                Named(look.name, names, under, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon) }
             } else if (entry != null) {
                 AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
             }
@@ -604,10 +613,11 @@ private fun TileLook(
 
 /** A closed folder, without the app that is being carried out of it, and with those that are just coming in. Only this is composed again for them. */
 @Composable
-private fun Folded(id: String, look: FolderLook, size: Dp, state: HomeState, icon: Modifier) {
+private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, state: HomeState, icon: Modifier) {
+    val id = tile.id
     val out by remember(id) { derivedStateOf { state.carried?.takeIf { it.from == Origin.In(id) }?.tile?.app } }
     val arrival by remember(id) { derivedStateOf { state.arrival?.takeIf { it.folder == id } } }
-    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, icon, arrival) { if (state.arrival === it) state.arrival = null }
+    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, arrival) { if (state.arrival === it) state.arrival = null }
 }
 
 /** The way into search, with the pages of the Home when there is more than one. */

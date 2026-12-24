@@ -154,6 +154,17 @@ class Hands(
         return spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }
     }
 
+    /** The app that a large folder has in its own place [at] this point of its [cells], and where its small icon is. */
+    private fun alone(tile: Tile, at: Offset, cells: Rect, named: Boolean): Pair<AppEntry, Rect>? {
+        if (!tile.large) return null
+        val apps = tile.apps.mapNotNull(::app)
+        val slab = grid.picture(tile, cells, named)
+        val minis = Minis.large(slab.height / slab.width, apps.size)
+        val place = minis.place((cells.topLeft + at - slab.topLeft) / slab.width)?.takeIf { it < minis.alone } ?: return null
+        val icon = minis.square(place)
+        return apps.getOrNull(place)?.let { it to Rect(slab.topLeft + icon.topLeft * slab.width, slab.topLeft + icon.bottomRight * slab.width) }
+    }
+
     /** Whether a tap there does anything: only then a tile gives way under the finger. */
     fun answers(tile: Tile, at: Offset, size: Size): Boolean = tile.widget?.let { part(it, at, size) != null } ?: (tile.app != null || tile.folder != null)
 
@@ -169,8 +180,11 @@ class Hands(
             val touched = tile()
             val spec = touched.widget
             when {
-                // Also while the Home is edited: what is in it can be moved and taken away too.
-                touched.folder != null -> unfold.open(touched.id)
+                touched.folder != null -> {
+                    // It opens also while the Home is edited: what is in it can be moved and taken away too.
+                    val one = if (state.editing) null else alone(touched, at, bounds(), named)
+                    if (one == null) unfold.open(touched.id) else launch(one.first, one.second)
+                }
                 state.editing && spec != null -> state.screen = Screen.Editor(spec, touched.id)
                 state.editing -> Unit
                 spec != null -> part(spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
@@ -298,7 +312,7 @@ class Hands(
     /** Where the icons are that go to a small place on the slab of the folder [id]: that of [tile], and that of the app which was there on its own. */
     private fun coming(tile: Tile, seen: Rect?, id: String): Map<String, Rect>? {
         val slab = grid.placeOf(id, shown) ?: return null
-        val large = slab(id).scale
+        val large = asMuch(slab(id).scale, slab.width / grid.icon)
         val under = (shown.tiles + shown.dock).firstOrNull { it.id == id }?.app
         return buildMap {
             if (tile.app != null && seen != null) put(tile.app, seen.on(slab, large))

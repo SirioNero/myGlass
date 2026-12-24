@@ -28,10 +28,13 @@
     <string name="uninstall">Disinstalla</string>
     <!-- The folders: what is done to one, and what it is called after its apps until it is given a name. -->
     <string name="rename">Rinomina</string>
+    <string name="folder_larger">Ingrandisci</string>
+    <string name="folder_smaller">Rimpicciolisci</string>
     <string name="folder_split">Separa</string>
     <string name="folder_into">Metti in una cartella</string>
     <string name="folder_with">Con %1$s</string>
     <string name="folder_out">Rimuovi dalla cartella</string>
+    <string name="open_app">Apri %1$s</string>
     <string name="folder_before">Sposta prima</string>
     <string name="folder_after">Sposta dopo</string>
     <string name="folder_remove">Rimuovere “%1$s” dalla Home?</string>

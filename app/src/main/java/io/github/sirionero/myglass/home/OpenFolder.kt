@@ -38,7 +38,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -65,9 +67,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.round
+import androidx.compose.ui.unit.toIntSize
 import androidx.compose.ui.zIndex
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
@@ -86,6 +90,7 @@ import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.readable
 import io.github.sirionero.myglass.widget.Live
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.math.roundToInt
 
 /** The top of the glass, where the name of the folder is, and what is left around its apps. */
 private val TITLE = 66.dp
@@ -119,7 +124,8 @@ fun OpenFolder(
     // A finger that has taken an app out of it is still on it, though it has closed: without it the finger would be lost,
     // and the app would stay in the air.
     val id = hands.unfold.folder ?: (out?.from as? Origin.In)?.folder ?: return
-    key(id) { Kept(id, home.tile(id)?.apps.orEmpty(), looks[id], out?.tile?.app, language, grid, free, cell, iconSize, painter, live, state, hands) }
+    val tile = home.tile(id)
+    key(id) { Kept(id, tile?.apps.orEmpty(), looks[id], tile?.large == true, out?.tile?.app, language, grid, free, cell, iconSize, painter, live, state, hands) }
 }
 
 /**
@@ -131,6 +137,7 @@ private fun Kept(
     id: String,
     left: List<String>,
     now: FolderLook?,
+    large: Boolean,
     out: String?,
     language: String,
     grid: Grid,
@@ -152,7 +159,12 @@ private fun Kept(
     LaunchedEffect(now == null) { if (now == null) hands.unfold.close() }
     val look = now ?: before.look?.let { old -> old.copy(apps = old.apps.filter { it.key in left }) } ?: return
     val from = place ?: before.place ?: return
-    Unfolding(id, look, now == null, look.apps.indexOfFirst { it.key == out }, from, language, grid, free, cell, iconSize, painter, live, state, hands)
+    val lifted = look.apps.indexOfFirst { it.key == out }
+    // Closed, it shows its apps without the one that has been carried out of it.
+    val closed = if (lifted >= 0 && !hands.unfold.wanted) look.apps - look.apps[lifted] else look.apps
+    val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
+    val slab = remember(large, from.size, closed.size, iconSize, shape) { Slab.of(large, from.size.rounded(), closed.size, iconSize, shape) }
+    Unfolding(id, look, now == null, slab, closed, lifted, from, language, grid, free, cell, iconSize, painter, live, state, hands)
 }
 
 private class Before(var look: FolderLook? = null, var place: Rect? = null)
@@ -162,6 +174,8 @@ private fun Unfolding(
     id: String,
     look: FolderLook,
     gone: Boolean,
+    slab: Slab,
+    closed: List<AppEntry>,
     lifted: Int,
     from: Rect,
     language: String,
@@ -176,7 +190,6 @@ private fun Unfolding(
 ) {
     val unfold = hands.unfold
     val density = LocalDensity.current
-    val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
     val opened = remember(look.apps.size, grid, free, density) { with(density) { grid.openedOf(look.apps.size, free, TITLE.toPx(), EDGE.toPx()) } }
     // An app more or less can take a row with it: the glass follows.
     val panel = animateRectAsState(opened.panel, Motion.makeRoom(Rect(0.5f, 0.5f, 0.5f, 0.5f)), label = "panel")
@@ -185,14 +198,15 @@ private fun Unfolding(
         hands.opened = opened
         hands.scrolled = { scroll.value.toFloat() }
     }
-    val minis = if (gone) Minis.One else minisOn(shape)
+    val minis = if (gone) Minis.One else slab.minis
     val way = remember(from, minis, opened, grid) { derivedStateOf { Way(from, minis, opened, panel.value, grid.icon, unfold.open) } }
     // Closed, it shows the first of its apps, wherever they had been scrolled to.
     LaunchedEffect(unfold) { snapshotFlow { unfold.wanted }.collectLatest { if (!it) scroll.animateScrollTo(0, Motion.makeRoom(0.5f)) } }
     ScrollsAlong(id, opened, scroll::dispatchRawDelta, state, hands)
     Whole(unfold) {
         Outside(unfold)
-        Panel(from, panel, slabPane(iconSize, shape), gone, painter, unfold)
+        Panel(from, panel, slab.pane, gone, painter, unfold)
+        if (minis.alone < PEEK) Together(closed, minis, from, iconSize, way, unfold)
         Box(
             Modifier
                 .offset { panel.value.topLeft.round() }
@@ -220,7 +234,7 @@ private fun Unfolding(
                     .verticalScroll(scroll),
             ) {
                 Box(Modifier.size(with(density) { view.width.toDp() }, cell.height * opened.rows)) {
-                    look.apps.forEachIndexed { index, app -> key(app.key) { Inside(id, app, index, lifted, look.apps.size, opened, way, language, cell, iconSize, painter, live, state, hands) } }
+                    look.apps.forEachIndexed { index, app -> key(app.key) { Inside(id, app, index, lifted, look.apps.size, minis.alone, opened, way, language, cell, iconSize, painter, live, state, hands) } }
                 }
             }
         }
@@ -277,6 +291,24 @@ private fun Panel(from: Rect, panel: State<Rect>, slab: Pane, gone: Boolean, pai
         val now = between(from, panel.value, open)
         val pane = slab.towards(large, open, glass.cover)
         drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, now.topLeft, now.topLeft, now.size) }
+    }
+}
+
+private fun Size.rounded() = IntSize(width.roundToInt(), height.roundToInt())
+
+/** What a large folder has in its last place, when there are more apps than places: it goes as the first of them comes there. */
+@Composable
+private fun Together(apps: List<AppEntry>, minis: Minis, from: Rect, iconSize: Dp, way: State<Way>, unfold: Unfold) {
+    val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
+    // The same picture that the closed folder has.
+    val art = rememberMinis(apps, minis, from.size.rounded(), iconSize, shape)
+    Canvas(Modifier.fillMaxSize()) {
+        val left = 1f - unfold.open / Motion.TOGETHER
+        val all = art.value
+        if (left <= 0f || left >= 1f || all == null) return@Canvas
+        val its = Rect(minis.middle(minis.alone) * all.width.toFloat(), minis.side * all.width / 2)
+        val now = way.value.seen(minis.alone)
+        drawImage(all, its.topLeft.round(), its.size.toIntSize(), now.topLeft.round(), now.size.toIntSize(), alpha = left, filterQuality = FilterQuality.Medium)
     }
 }
 
@@ -345,7 +377,7 @@ private fun NameField(id: String, look: FolderLook, done: () -> Unit) {
 
 /**
  * One of the apps, [index]th among them. It is a tile as those of the Home are, with the same touches. While one of them
- * is [lifted] the others make room for it.
+ * is [lifted] the others make room for it. On the closed folder the first of them, so many, are each [alone] in its place.
  */
 @Composable
 private fun Inside(
@@ -354,6 +386,7 @@ private fun Inside(
     index: Int,
     lifted: Int,
     count: Int,
+    alone: Int,
     opened: Opened,
     way: State<Way>,
     language: String,
@@ -372,12 +405,12 @@ private fun Inside(
     val before = stringResource(R.string.folder_before)
     val after = stringResource(R.string.folder_after)
     val seen = remember(unfold) { { named(unfold.open) } }
-    val put = remember(corner, way, opened, index, count) {
+    val put = remember(corner, way, opened, index, count, alone) {
         Modifier
             .offset { corner.value }
             .graphicsLayer {
                 // The closed folder has no small icon for this one: it comes from beside the last, and from nothing.
-                alpha = if (index < PEEK) 1f else unfold.open.coerceIn(0f, 1f)
+                alpha = if (place < alone) 1f else unfold.open.coerceIn(0f, 1f)
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .drawWithContent {

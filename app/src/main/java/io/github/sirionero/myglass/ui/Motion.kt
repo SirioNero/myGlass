@@ -93,6 +93,9 @@ object Motion {
     /** How far open a folder is when the names of its apps, which are nowhere on a closed one, begin to be seen. */
     const val NAMES_FROM = 0.45f
 
+    /** How far open a large one is when nothing is left of what was in its last place, for the apps that have none of their own. */
+    const val TOGETHER = 0.4f
+
     /** How fast, in dp a second, the apps of a folder scroll by when one of them is carried to the edge. */
     val Brings = 420.dp
 

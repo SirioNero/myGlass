@@ -9,10 +9,14 @@ import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.Minis
 import io.github.sirionero.myglass.home.Opened
 import io.github.sirionero.myglass.home.PEEK
+import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.Unfold
 import io.github.sirionero.myglass.home.Way
+import io.github.sirionero.myglass.home.asMuch
+import io.github.sirionero.myglass.home.cells
 import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.openedOf
+import io.github.sirionero.myglass.home.picture
 import io.github.sirionero.myglass.home.placeOf
 import io.github.sirionero.myglass.home.scaled
 import kotlinx.coroutines.CoroutineScope
@@ -131,7 +135,7 @@ class UnfoldTest {
             assertEquals(1f, first.x + last.x, 1e-6f)
             assertEquals(1f, first.y + last.y, 1e-6f)
             assertEquals("in the middle", 0.5f, minis.middle(4).x, 1e-6f)
-            assertTrue("they don't touch", minis.pitch > minis.side)
+            assertTrue("they don't touch", minis.pitch.x > minis.side && minis.pitch.y > minis.side)
             // The farthest corner of the first is on the slab, also on one that has no corners.
             val corner = first - Offset(minis.side / 2, minis.side / 2)
             if (round) assertTrue("${(corner - Offset(0.5f, 0.5f)).getDistance()}", (corner - Offset(0.5f, 0.5f)).getDistance() < 0.45f) else assertTrue(corner.x > 0.1f)
@@ -199,6 +203,73 @@ class UnfoldTest {
         }
     }
 
+    /** A large folder over two cells by two, with the names of the apps under them or without. */
+    private fun large(names: Boolean): Rect {
+        val tile = Tile("f", folder = Folder(listOf("a", "b")), col = 1, row = 2, w = 2, h = 2)
+        return grid.picture(tile, grid.cells(tile), names)
+    }
+
+    @Test
+    fun `on a large folder a small icon is a square too, and as far from one side as from the other`() {
+        for (names in listOf(true, false)) {
+            val slab = large(names)
+            val minis = Minis.large(slab.height / slab.width, 9)
+            fun at(index: Int) = minis.square(index).let { Rect(slab.topLeft + it.topLeft * slab.width, slab.topLeft + it.bottomRight * slab.width) }
+            assertEquals("from side to side", at(0).left - slab.left, slab.right - at(8).right, 0.01f)
+            assertEquals("from top to bottom", at(0).top - slab.top, slab.bottom - at(8).bottom, 0.01f)
+            assertEquals("a square", at(4).width, at(4).height, 0.01f)
+            assertEquals("in the middle", 0f, (slab.center - at(4).center).getDistance(), 0.01f)
+            assertTrue("a finger finds one and not the next: ${at(1).left - at(0).left}", at(1).left - at(0).left > slab.width * 0.28f)
+            assertTrue(at(0).right < at(1).left && at(0).bottom < at(3).top && at(0).left > slab.left && at(0).top > slab.top)
+        }
+    }
+
+    @Test
+    fun `a finger on a large folder means the app that is there, and by its edge the folder`() {
+        val slab = large(names = true)
+        val high = slab.height / slab.width
+        val minis = Minis.large(high, 9)
+        for (index in 0 until PEEK) {
+            val its = minis.square(index)
+            for (at in listOf(its.center, its.topLeft, its.bottomRight, its.center + Offset(minis.pitch.x * 0.49f, -minis.pitch.y * 0.49f))) assertEquals("$index at $at", index, minis.place(at))
+        }
+        for (at in listOf(Offset.Zero, Offset(0.5f, 0.01f), Offset(0.99f, high / 2), Offset(0.5f, high * 1.1f))) assertNull("$at", minis.place(at))
+    }
+
+    @Test
+    fun `with more apps than places the last place is for all the others`() {
+        assertEquals(PEEK, Minis.large(1f, PEEK).alone)
+        val more = Minis.large(1f, PEEK + 1)
+        assertEquals(PEEK - 1, more.alone)
+        assertEquals("nine of them are seen there, in smaller still", PEEK - 1 + PEEK, more.seen)
+        assertEquals(more.side, more.square(PEEK - 2).width, 1e-6f)
+        for (index in listOf(PEEK - 1, PEEK, PEEK + 5)) assertEquals("$index", Rect(more.middle(PEEK - 1), 0f), more.square(index))
+        assertEquals("a small folder has none of this", PEEK, Minis.on(round = true).seen)
+    }
+
+    @Test
+    fun `from a large folder each app goes to its place as from a small one`() {
+        val opened = opened(9)
+        for (names in listOf(true, false)) {
+            val from = large(names)
+            val minis = Minis.large(from.height / from.width, 9)
+            for (index in 0 until 9) {
+                assertAt("closed", from.topLeft + minis.middle(index) * from.width, minis.side * from.width, Way(from, minis, opened, opened.panel, grid.icon, 0f).seen(opened, index))
+                val half = Way(from, minis, opened, opened.panel, grid.icon, 0.5f)
+                assertAt("a square halfway", half.seen(opened, index).center, half.seen(opened, index).width, half.seen(opened, index))
+                assertAt("as it is said", half.seen(opened, index).center, half.seen(opened, index).width, half.seen(index))
+                assertAt("open", opened.view.topLeft + opened.corner(index) + opened.middle, grid.icon, Way(from, minis, opened, opened.panel, grid.icon, 1f).seen(opened, index))
+            }
+        }
+    }
+
+    @Test
+    fun `something large grows and gives way by as much as an icon does`() {
+        assertEquals(1.22f, asMuch(1.22f, 1f), 1e-6f)
+        // An icon of 60 that gives way by a tenth is 6 smaller; and so is something three times as wide.
+        assertEquals(6f, 180f - 180f * asMuch(0.9f, 3f), 1e-3f)
+    }
+
     @Test
     fun `with one app left it closes into that app`() {
         val opened = opened(1)
@@ -219,9 +290,8 @@ class UnfoldTest {
 
     @Test
     fun `what goes into a folder sets off from where it was let go`() {
-        val slab = Rect(Offset(90f, 700f), Size(grid.icon, grid.icon))
         val carried = Rect(Offset(130f, 655f), Size(grid.icon, grid.icon)).scaled(1.07f)
-        for (large in listOf(1f, 1.22f)) {
+        for (slab in listOf(Rect(Offset(90f, 700f), Size(grid.icon, grid.icon)), large(names = true), large(names = false))) for (large in listOf(1f, 1.22f)) {
             val on = carried.on(slab, large)
             // As the closed folder draws it: what is on the slab grows with it, around its middle.
             val seen = Rect(slab.topLeft + on.topLeft * slab.width, slab.topLeft + on.bottomRight * slab.width).scaled(large, slab.center)

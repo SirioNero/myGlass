@@ -98,43 +98,66 @@ const val PEEK = 9
 private const val MOST_ROWS = 4
 
 /**
- * Where the small icons of the apps are on a closed folder, of side 1: how large each of them is, how far the middle of
- * one is from that of the next, and how far the [first] is from the two edges that it is near to.
+ * Where the small icons of the apps are on a closed folder, everything in widths of it: how large each of them is, how far
+ * the middle of one is from that of the next, across and down, and where that of the [first] is. So many of them are
+ * [alone] in their place: a large folder with more apps than places has all the others in the last one.
  */
 @Immutable
-data class Minis(val side: Float, val pitch: Float, private val first: Float) {
-    fun middle(index: Int) = Offset(first + index % ABREAST * pitch, first + index / ABREAST * pitch)
+data class Minis(val side: Float, val pitch: Offset, private val first: Offset, val alone: Int = PEEK) {
+    /** How many apps are seen, also those that are together in the last place. */
+    val seen: Int get() = if (alone < PEEK) alone + PEEK else PEEK
 
-    /** The small icon at [index]. Of those that aren't seen there is only a point, under the last one that is. */
-    fun square(index: Int): Rect = Rect(middle(index.coerceAtMost(PEEK - 1)), if (index < PEEK) side / 2 else 0f)
+    fun middle(index: Int) = Offset(first.x + index % ABREAST * pitch.x, first.y + index / ABREAST * pitch.y)
+
+    /** The small icon at [index]. Of those that aren't [alone] there is only a point, in the middle of the last place. */
+    fun square(index: Int): Rect = Rect(middle(index.coerceAtMost(PEEK - 1)), if (index < alone) side / 2 else 0f)
+
+    /** The place that a finger [at] this point means, which goes halfway to the next ones; null by the edge of the folder. */
+    fun place(at: Offset): Int? {
+        val col = floor((at.x - first.x) / pitch.x + 0.5f).toInt()
+        val row = floor((at.y - first.y) / pitch.y + 0.5f).toInt()
+        return if (col in 0 until ABREAST && row in 0 until ABREAST) row * ABREAST + col else null
+    }
 
     companion object {
         /** What is left of a folder with one app: that app, as large as it is on the Home. */
-        val One = Minis(side = 1f, pitch = 1f, first = 0.5f)
+        val One = Minis(side = 1f, pitch = Offset(1f, 1f), first = Offset(0.5f, 0.5f))
 
         /** On a [round] slab they stay farther from the edge: there are no corners for them. */
-        fun on(round: Boolean): Minis {
-            val inset = if (round) 0.21f else 0.16f
-            val gap = if (round) 0.035f else 0.045f
-            val side = (1f - 2 * inset - (ABREAST - 1) * gap) / ABREAST
-            return Minis(side, side + gap, inset + side / 2)
+        fun on(round: Boolean): Minis = if (round) within(1f, 0.21f, 0.035f) else within(1f, 0.16f, 0.045f)
+
+        /** On a large folder with [count] apps in it, so many times as [high] as it is wide. */
+        fun large(high: Float, count: Int): Minis = within(high, 0.095f, 0.055f).copy(alone = alone(count))
+
+        /** Of the [count] apps in a large folder so many, at most, have a place of their own: when there are more, the last place is for all the others. */
+        fun alone(count: Int): Int = if (count > PEEK) PEEK - 1 else PEEK
+
+        /** So far from the edge and from each other, by its shorter side. What the other is longer goes around them and between them alike. */
+        private fun within(high: Float, inset: Float, gap: Float): Minis {
+            val short = minOf(high, 1f)
+            val side = short * (1f - 2 * inset - (ABREAST - 1) * gap) / ABREAST
+            val more = Offset(1f - short, high - short) / (ABREAST + 1f)
+            return Minis(side, Offset(side + short * gap, side + short * gap) + more, Offset(short * inset + side / 2, short * inset + side / 2) + more)
         }
     }
 }
 
 /**
  * What has just come into a closed [folder]: the apps by their keys, and where the icon of each was seen a moment before, in
- * sides of the folder and from its corner. Each goes from there to its small place.
+ * widths of the folder and from its corner. Each goes from there to its small place.
  */
 @Immutable
 class Arrival(val folder: String, val from: Map<String, Rect>)
 
 /** This part of the window as an [Arrival] says it, for a folder whose [slab] is drawn [large] times as large for now. */
 internal fun Rect.on(slab: Rect, large: Float): Rect {
-    fun x(at: Float) = (at - slab.center.x) / (slab.width * large) + 0.5f
-    fun y(at: Float) = (at - slab.center.y) / (slab.height * large) + 0.5f
+    fun x(at: Float) = ((at - slab.center.x) / large + slab.width / 2) / slab.width
+    fun y(at: Float) = ((at - slab.center.y) / large + slab.height / 2) / slab.width
     return Rect(x(left), y(top), x(right), y(bottom))
 }
+
+/** What an icon that is drawn [scale] times as large grows by, or gives way by, as a scale for something [wide] times as wide as an icon. */
+internal fun asMuch(scale: Float, wide: Float): Float = 1f + (scale - 1f) / wide
 
 /** [by] times as large, around a point. */
 internal fun Rect.scaled(by: Float, around: Offset = center) = Rect(around + (topLeft - around) * by, around + (bottomRight - around) * by)
@@ -191,9 +214,9 @@ fun Grid.openedOf(count: Int, free: Rect, title: Float, edge: Float): Opened {
  * and [high] times as large; and in it each icon is drawn [iconWide] and [iconHigh] times as large around its middle,
  * so that it is always a square.
  */
-class Way(from: Rect, minis: Minis, to: Opened, panel: Rect, icon: Float, open: Float) {
-    val wide = between(minis.pitch * from.width / to.cell.width, 1f, open)
-    val high = between(minis.pitch * from.height / to.cell.height, 1f, open)
+class Way(from: Rect, minis: Minis, private val to: Opened, panel: Rect, private val icon: Float, open: Float) {
+    val wide = between(minis.pitch.x * from.width / to.cell.width, 1f, open)
+    val high = between(minis.pitch.y * from.width / to.cell.height, 1f, open)
     val corner: Offset
     val iconWide: Float
     val iconHigh: Float
@@ -206,6 +229,12 @@ class Way(from: Rect, minis: Minis, to: Opened, panel: Rect, icon: Float, open: 
         val side = between(minis.side * from.width / icon, 1f, open)
         iconWide = side / wide
         iconHigh = side / high
+    }
+
+    /** Where the icon of the app at [index] is seen, when none has been scrolled. */
+    fun seen(index: Int): Rect {
+        val middle = to.corner(index) + to.middle
+        return Rect(corner + Offset(middle.x * wide, middle.y * high), icon * iconWide * wide / 2)
     }
 }
 
