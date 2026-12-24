@@ -3511,6 +3511,14 @@ def add_asked():
     return key
 
 
+def the_pin():
+    """The key of the one that the checks before this left on the Home."""
+    held = pins(of=CONTACTS[1])
+    if not held:
+        raise Unseen(f"nothing of the address book is on the Home: the check before this did not leave it there. The Home has {pins()}")
+    return held[0]
+
+
 def to_card(where, touch_it):
     """Touched, it opens the card of that person in the address book, which is closed first: what is seen there is what
     this touch opened."""
@@ -3603,7 +3611,7 @@ def pin_places():
     """It is wherever an app can be. Written by hand beside the apps of the first page, where the gallery was, and with
     room in the dock: carried over an app it makes a folder with it, and opens from there; its menu, which says whose it
     is and nothing about uninstalling, takes it out; carried down, it is the last of the dock, and opens from there."""
-    key = pins(of=CONTACTS[1])[0]
+    key = the_pin()
     saved = settings()
     first = saved["home"]
     gallery = next((tile for tile in first["tiles"] if (tile.get("app") or "").startswith(f"{GALLERY[1]}/")), None)
@@ -3667,7 +3675,7 @@ def pin_places():
 def pin_stays():
     """It is there after a force-stop and after an update, which end the process: on the Home as it was saved, drawn as it
     was, still counted by Android, and it opens. Android is not asked before it is drawn: its picture is kept here."""
-    key = pins(of=CONTACTS[1])[0]
+    key = the_pin()
     home()
     icons, saved = docked(), settings().get("home")
     if len(icons) != 4 or saved.get("dock", [])[-1:] != [key]:
@@ -3694,6 +3702,7 @@ def pin_stays():
 
 def pin_found():
     """The search finds it by its name, among the apps: the address book is not looked into here, and offers to be."""
+    the_pin()
     look_for("calog", PERSON, "Cerca anche nei contatti")
     picture("pin-found-results")
     to_card("In the results of the search", on(PERSON))
@@ -3715,12 +3724,15 @@ def pin_action():
     home()
     held_menu(PHONE_SETTINGS[0], "Informazioni app", "Rimuovi dalla Home", fault=Unseen)
     usual = {"Metti in una cartella", "Modifica Home", "Rimuovi dalla Home", "Informazioni app", "Disinstalla"}
-    rows = menu_rows()
-    actions = [(name, box) for name, box in rows if name not in usual]
-    if not actions:
-        raise Unseen(f"the menu of {PHONE_SETTINGS[0]} has no actions on this emulator: {[name for name, _ in rows]}. Android has: {offered(PHONE_SETTINGS[1])}")
+    actions = lambda: [(name, box) for name, box in menu_rows() if name not in usual]
+    # Their names come a moment after the menu, and their pictures a moment after their names.
+    if not on_screen(actions, 20):
+        if offered(PHONE_SETTINGS[1]):
+            raise Wrong(f"Android has actions of {PHONE_SETTINGS[0]}, {offered(PHONE_SETTINGS[1])}, and its menu has none: {[name for name, _ in menu_rows()]}")
+        raise Unseen(f"{PHONE_SETTINGS[0]} has no actions on this emulator")
+    # Taken when the screen is still: by then they are drawn, and the rows are where they stay.
     picture("pin-action-menu")
-    label, box = actions[0]
+    label, box = actions()[0]
     carry(centre(box), there, at=lambda _: snap("pin-action-carried"))
     tiles = lambda: [tile for tile in settings()["home"]["tiles"] if (tile.get("app") or "").startswith(f"{PHONE_SETTINGS[1]}/shortcut:")]
     if not until(tiles, 10):
@@ -3738,7 +3750,7 @@ def pin_action():
         raise Wrong(f"{label} is on the Home, and myGlass does not keep its name and its picture: {pin_kept()}")
     adb("shell", "am", "force-stop", PHONE_SETTINGS[1])
     opens("On the Home", "pin-action-open", on(label), PHONE_SETTINGS[1])
-    return f"{label}, the first of {len(actions)} actions"
+    return f"{label}, one of the actions of {PHONE_SETTINGS[0]}"
 
 
 def pin_removed():
