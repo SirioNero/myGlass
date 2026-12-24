@@ -18,7 +18,9 @@ import android.provider.MediaStore
 import android.util.Log
 import android.util.LruCache
 import android.view.View
+import android.widget.Toast
 import androidx.compose.runtime.Immutable
+import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.theme.IconLook
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -172,8 +174,9 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         launcher.getShortcuts(query, app.user).orEmpty().sortedBy { it.rank }.take(4)
     }.getOrDefault(emptyList())
 
+    /** Says so if it does not start: its app may be suspended, just gone, or in a profile that is locked. */
     fun start(shortcut: ShortcutInfo) {
-        runCatching { launcher.startShortcut(shortcut, null, null) }
+        runCatching { launcher.startShortcut(shortcut, null, null) }.onFailure(context::sayNotOpened)
     }
 
     /** The icon as the theme wants it, [side] pixels wide: see IconArt. */
@@ -208,6 +211,13 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     /** The apps of the first Home, above its [dock]: see [firstApps]. */
     fun first(dock: List<AppEntry>): List<AppEntry> = firstApps(list.value.orEmpty(), dock, context.packageName) { it.key }
+}
+
+/** For whoever has touched something that Android then did not open. */
+fun Context.sayNotOpened(why: Throwable) {
+    // Not what Android says of it: that may have the words that were typed.
+    Log.w("myGlass", "Nothing opens what was touched: ${why.javaClass.simpleName}")
+    Toast.makeText(this, R.string.find_no_app, Toast.LENGTH_SHORT).show()
 }
 
 /** Those whose name has a word starting with [query] first, then those with it anywhere. Accents don't count. */

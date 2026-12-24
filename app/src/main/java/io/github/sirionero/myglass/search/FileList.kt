@@ -8,8 +8,11 @@ class Folder(val volume: String, val path: String) {
     val name: String get() = path.trimEnd('/').substringAfterLast('/')
 }
 
-/** A file of the phone, as Android's own list of them has it. */
-class Filed(val id: Long, val name: String, val folder: Folder, val type: String, val changed: Long) {
+/**
+ * A file of the phone, as Android's own list of them has it. [media] says whether it is also in that of the pictures, of
+ * the music or of the videos.
+ */
+class Filed(val id: Long, val name: String, val folder: Folder, val type: String, val changed: Long, val media: Int = 0) {
     val words: String = wordsOf(name)
 
     /** An app to install. Android opens it only for apps that may install others, and myGlass is not one: its folder is. */

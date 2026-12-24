@@ -45,7 +45,7 @@ class Files(private val context: Context, scope: CoroutineScope) {
     private fun read(): List<Filed> {
         val columns = arrayOf(
             FileColumns._ID, FileColumns.DISPLAY_NAME, FileColumns.RELATIVE_PATH, FileColumns.MIME_TYPE, FileColumns.DATE_MODIFIED,
-            FileColumns.VOLUME_NAME,
+            FileColumns.VOLUME_NAME, FileColumns.MEDIA_TYPE,
         )
         val folders = HashMap<String, Folder>()
         val types = HashMap<String, String>()
@@ -66,6 +66,7 @@ class Files(private val context: Context, scope: CoroutineScope) {
                 val type = rows.getString(3)
                 list += Filed(
                     rows.getLong(0), name, folders.getOrPut("$volume/$path") { Folder(volume, path) }, types.getOrPut(type) { type }, rows.getLong(4) * 1000,
+                    rows.getInt(6),
                 )
             }
         }
@@ -97,12 +98,15 @@ class Files(private val context: Context, scope: CoroutineScope) {
         return Intent(Intent.ACTION_VIEW).setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR)
     }
 
-    /** Where Android gives a file to another app that asks for one of its kind. */
+    /**
+     * Where Android gives a file to another app: among those of its kind, if it is there. Its type does not say so: a
+     * photo in a folder with .nomedia, as those sent in a chat, is only among the files.
+     */
     private fun uri(file: Filed): Uri = ContentUris.withAppendedId(
-        when {
-            file.type.startsWith("image/") -> MediaStore.Images.Media.getContentUri(file.folder.volume)
-            file.type.startsWith("video/") -> MediaStore.Video.Media.getContentUri(file.folder.volume)
-            file.type.startsWith("audio/") -> MediaStore.Audio.Media.getContentUri(file.folder.volume)
+        when (file.media) {
+            FileColumns.MEDIA_TYPE_IMAGE -> MediaStore.Images.Media.getContentUri(file.folder.volume)
+            FileColumns.MEDIA_TYPE_VIDEO -> MediaStore.Video.Media.getContentUri(file.folder.volume)
+            FileColumns.MEDIA_TYPE_AUDIO -> MediaStore.Audio.Media.getContentUri(file.folder.volume)
             else -> MediaStore.Files.getContentUri(file.folder.volume)
         },
         file.id,

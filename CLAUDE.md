@@ -40,7 +40,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   per punto; lasciato, arriva con una molla che parte alla velocità del dito. L'elenco delle app è uno `Sheet`
   (`home/Sheet.kt`, con test): verso l'alto viene lui, verso il basso la ricerca, e cosa fa tirare giù la Home lo dice
   un punto solo, `Sheet.take()`. La Home finisce di sparire dove l'elenco comincia a vedersi (`HOME_GONE`): due
-  schermate di icone mezze trasparenti, una sull'altra, non si leggono.
+  schermate di icone mezze trasparenti, una sull'altra, non si leggono. Chi scorre senza dito (TalkBack, Voice Access,
+  la schermata lunga di Android) chiede una pagina intera e sposta solo le app (`scrollsAlone`, su ogni elenco dentro lo
+  `Sheet`): quello che avanza in cima Compose lo dà allo `Sheet` come se venisse da un dito, che però non si alza mai.
 - Perché mentre qualcosa si muove myGlass non faccia altro lavoro:
   - Quello che cambia a ogni fotogramma (dito, molla, pagina, ora, luce) si passa come cosa da leggere, un `State` o
     una funzione, e si legge solo dove si piazza e si disegna: né la Home né i riquadri si ricompongono. Lo conta
@@ -122,6 +124,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
   di ogni cosa: i test lo rileggono intero, anche da una copia.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
+- Uno scorrimento che aspetta (`scrollToItem`) un dito già giù lo rifiuta, e l'effetto che lo ha chiesto finisce lì per
+  sempre: dove l'effetto deve restare si chiede e basta (`requestScrollToItem`), o si lancia a parte.
 - Android può tenere aperte due `MainActivity`: quella del tasto Home (task `home`) e quella dell'icona (task
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
   Quello che deve valere per tutte e due sta nelle impostazioni (`welcome` e `ready` in `Settings`), mai in una
@@ -138,6 +142,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   quello che la Home disegna da sé.
 - Limiti di Android senza root: la forma della tendina, delle notifiche, delle Impostazioni e delle altre app
   non si cambia; il passaggio chiaro/scuro di sistema lo fa solo l'utente.
+- Se un aggiornamento arriva mentre myGlass è sullo schermo, Android 17 può riavviarla dall'APK che non c'è più e poi
+  chiedere di nuovo quale Home usare (nell'emulatore una volta su otto, mai con la 15): cade prima del suo codice, che non
+  può farci niente. Con Obtainium davanti c'è Obtainium; per questo la Preview aggiorna con le Impostazioni aperte.
 - Aprendo un'app myGlass chiede ad Android di farla uscire dal rettangolo della sua icona, non dell'intera cella
   (`home/IconBox.kt`, `ActivityOptions.makeClipRevealAnimation` in `Apps.launch`; non dal tasto Vai della ricerca
   né dalle azioni rapide del menu). Android 13, 14 e 15 la fanno entrare intera, da più in basso e mezza
@@ -200,7 +207,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
     `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
     trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
-    quello di `Group`. `SearchSpeedTest` guarda quanto ci mette una lettera.
+    quello di `Group`. Lo è anche per il tasto Vai, che apre il risultato evidenziato: se subito non c'è niente aspetta
+    che abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è
+    sempre. `SearchSpeedTest` guarda quanto ci mette una lettera.
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
     l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
     (`guess`): iniziali, pezzi di parola, un errore da quattro lettere. In un elenco lungo (pagine, azioni, contatti,
@@ -323,10 +332,11 @@ Difetti noti:
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
       campo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
-      contatto e un file che si aprono, e la cartella del file), `search-options` (una fonte spenta e riaccesa dalla
-      pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo
-      schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora quelle due fonti),
-      `search-most` (le quattro app più usate ci sono solo per chi apre l'elenco per cercare).
+      contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
+      `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
+      fonte spenta e riaccesa dalla pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello
+      che hanno trovato è sullo schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora
+      quelle due fonti), `search-most` (le quattro app più usate ci sono solo per chi apre l'elenco per cercare).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato

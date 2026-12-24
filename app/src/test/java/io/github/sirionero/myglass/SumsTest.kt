@@ -66,6 +66,11 @@ class SumsTest {
         }
         // A date looks like one, as in every calculator.
         assertEquals("1,989", sumIn(england, "2024-12-23"))
+        // A mobile number does not, unless somebody says that it is.
+        for (typed in listOf("347-1234567", " 347/123456 ")) assertNull(typed, sum(typed, england))
+        assertEquals("−1,234,220", sumIn(england, "347-1234567="))
+        assertEquals("−11,998", sumIn(england, "347-12345"))
+        assertEquals("−1,234,320", sumIn(england, "247-1234567"))
     }
 
     @Test

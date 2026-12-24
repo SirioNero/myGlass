@@ -154,7 +154,9 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
         snapshotFlow { sheet.out }.collect { out ->
             if (!out) {
                 query = TextFieldValue()
-                grid.scrollToItem(0)
+                // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
+                // scrollToItem, and this effect would end there for good.
+                grid.requestScrollToItem(0)
             }
         }
     }
@@ -193,7 +195,8 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
         }
     }
     KeyboardLeaves(grid.interactionSource)
-    SearchPages(searching, there = { sheet.out })
+    // They leave with the list, and not once it is gone: by then the Home is back, and they would be over it.
+    SearchPages(searching, there = { sheet.wanted })
 }
 
 /** How much there is to see of a list that comes from below, when it is so [open]. */
@@ -279,7 +282,7 @@ private fun AllApps(
     }
     LazyVerticalGrid(
         GridCells.Fixed(COLS),
-        Modifier.fillMaxSize().layout { measurable, constraints ->
+        Modifier.fillMaxSize().scrollsAlone(grid).layout { measurable, constraints ->
             val all = measurable.measure(constraints)
             layout(all.width, all.height) { if (shown()) all.place(0, 0) }
         },
