@@ -51,10 +51,8 @@
     <string name="find_no_app">No app on this phone opens it</string>
     <string name="find_open_in">Open in %1$s</string>
     <string name="find_open_browser">Open in the browser</string>
-    <string name="find_opens_in">They open in %1$s</string>
-    <string name="find_opens_browser">They open in the browser, on f-droid.org</string>
+    <string name="find_opens">Opens %1$s</string>
     <string name="find_on_web">Search “%1$s” on the web</string>
-    <string name="find_on_web_detail">Opens %1$s</string>
     <string name="find_on_web_page">Opens the results of duckduckgo.com in the browser</string>
     <string name="find_in_store">Search “%1$s” in %2$s</string>
     <string name="find_in_store_detail">Opens its search</string>

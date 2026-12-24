@@ -215,8 +215,8 @@ private fun Heading(group: Group, home: Store?, more: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).heightIn(min = 24.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         Title(stringResource(group.title))
         if (group == Group.Downloads) {
-            val where = if (home == null) stringResource(R.string.find_opens_browser) else stringResource(R.string.find_opens_in, home.name)
-            Say(where, Type.Small.copy(shadow = halo(theme.onWallpaper)), theme.onWallpaper.copy(alpha = 0.8f), Modifier.weight(1f), lines = 1)
+            val opens = stringResource(R.string.find_opens, home?.name ?: "f-droid.org")
+            Say(opens, Type.Small.copy(shadow = halo(theme.onWallpaper)), theme.onWallpaper.copy(alpha = 0.8f), Modifier.weight(1f), lines = 1)
         } else {
             Spacer(Modifier.weight(1f))
         }
@@ -315,7 +315,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Web -> {
             val web = search.web
-            val opens = if (web == null || !web.asks) stringResource(R.string.find_on_web_page) else stringResource(R.string.find_on_web_detail, web.name)
+            val opens = if (web == null || !web.asks) stringResource(R.string.find_on_web_page) else stringResource(R.string.find_opens, web.name)
             Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), opens, opens) { MarkTile(Mark.Globe) }
         }
         is Found.InStore -> {
