@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.Held
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.makeBackdrop
@@ -66,6 +67,8 @@ import io.github.sirionero.myglass.widget.rememberLive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.io.FileDescriptor
+import java.io.PrintWriter
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -111,6 +114,16 @@ class MainActivity : ComponentActivity() {
         Thread { myGlass.store.flush() }.start()
         // Once, and away from the first picture: the widgets that Android still keeps for a Home that no longer has them go back.
         myGlass.guests.checkOnce()
+    }
+
+    /**
+     * For `dumpsys activity`, which is how the checks of the Preview ask: the pictures that are kept, by what they are for.
+     * Those that nothing keeps any more are gone first, so that the same Home says the same twice.
+     */
+    override fun dump(prefix: String, fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
+        super.dump(prefix, fd, writer, args)
+        Runtime.getRuntime().gc()
+        writer.println("${prefix}myGlass keeps " + Held.now().entries.joinToString("; ") { (kind, those) -> "${kind.name.lowercase()} ${those.count} of ${those.bytes} bytes" })
     }
 
     private fun bars(light: Boolean) {

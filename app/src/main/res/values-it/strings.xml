@@ -342,6 +342,18 @@
     <string name="measure_unknown">Android non lo dice</string>
     <string name="measure_memory">Memoria in uso</string>
     <string name="measure_memory_value">%1$s MB, %2$s di immagini</string>
+    <string name="measure_wallpaper">Sfondo</string>
+    <string name="measure_icons">Icone</string>
+    <string name="measure_photos">Foto nei widget</string>
+    <plurals name="measure_kept_value">
+        <item quantity="one">%1$s MB, %2$s immagine</item>
+        <item quantity="other">%1$s MB, %2$s immagini</item>
+    </plurals>
+    <string name="measure_rest">Finestre e livelli</string>
+    <plurals name="measure_rest_value">
+        <item quantity="one">%1$s MB, come %2$s schermo intero</item>
+        <item quantity="other">%1$s MB, come %2$s schermi interi</item>
+    </plurals>
     <string name="measure_taken">Dieci secondi di Home</string>
     <string name="measure_still">In questi dieci secondi non si è mosso niente.</string>
     <string name="measure_frames">Fotogrammi disegnati</string>

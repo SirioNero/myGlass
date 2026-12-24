@@ -46,6 +46,7 @@ import androidx.lifecycle.withResumed
 import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.GlassCount
+import io.github.sirionero.myglass.glass.Held
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -92,7 +93,8 @@ private fun PhoneFacts(last: Measured?, locale: Locale) {
             delay(500)
         }
     }
-    val memory by produceState<Memory?>(null, last) { value = withContext(Dispatchers.Default) { memoryOf(context) } }
+    val pixels = display.mode.physicalWidth * display.mode.physicalHeight
+    val memory by produceState<Memory?>(null, last) { value = withContext(Dispatchers.Default) { memoryOf(context, pixels) } }
     Fact(stringResource(R.string.measure_now), hertz(rate.roundToInt()))
     Fact(stringResource(R.string.measure_rates), display.rates.map { it.roundToInt() }.distinct().joinToString(", ", postfix = " Hz"))
     Fact(
@@ -115,6 +117,20 @@ private fun PhoneFacts(last: Measured?, locale: Locale) {
             else -> stringResource(R.string.measure_memory_value, held.all.grouped(locale), held.pictures.grouped(locale))
         },
     )
+    // Where it goes: what myGlass keeps, and the rest of what Android counts.
+    val shares = held?.shares ?: return
+    for ((kind, name) in listOf(Keeps.Wallpaper to R.string.measure_wallpaper, Keeps.Icons to R.string.measure_icons, Keeps.Photos to R.string.measure_photos)) {
+        val those = shares.kept.getValue(kind)
+        // Most Homes have no photo in a widget.
+        if (those.count > 0 || kind != Keeps.Photos) {
+            Fact(stringResource(name), context.resources.getQuantityString(R.plurals.measure_kept_value, those.count, those.mega.grouped(locale), those.count.grouped(locale)))
+        }
+    }
+    val rest = shares.rest
+    val screens = shares.screens
+    if (rest != null && screens != null) {
+        Fact(stringResource(R.string.measure_rest), context.resources.getQuantityString(R.plurals.measure_rest_value, screens, rest.grouped(locale), screens.grouped(locale)))
+    }
 }
 
 @Composable
@@ -150,18 +166,19 @@ private fun hertz(rate: Int) = "$rate Hz"
 
 private fun Int.grouped(locale: Locale): String = NumberFormat.getIntegerInstance(locale).format(this)
 
-/** In MB: [all] that myGlass has, and what of it is [pictures] ready for the screen. */
-private class Memory(val all: Int, val pictures: Int)
+/** In MB: [all] that myGlass has, and what of it is [pictures] ready for the screen; and where that goes. */
+private class Memory(val all: Int, val pictures: Int, val shares: Shares)
 
-/** Reads it all: not something to do on the main thread. */
-private fun memoryOf(context: Context): Memory {
+/** Reads it all, on a screen of so many [pixels]: not something to do on the main thread. */
+private fun memoryOf(context: Context, pixels: Int): Memory {
     fun Debug.MemoryInfo.mega(what: String) = (getMemoryStat("summary.$what")?.toIntOrNull() ?: 0) / 1024
     val own = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }
+    val kept = Held.now()
     val pictures = own.mega("graphics")
-    if (pictures > 0) return Memory(own.mega("total-pss"), pictures)
+    if (pictures > 0) return Memory(own.mega("total-pss"), pictures, sharesOf(kept, pictures, pixels))
     // On most phones an app may not ask what its pictures take, and Android tells it, as it was up to five minutes ago.
     val told = context.getSystemService(ActivityManager::class.java).getProcessMemoryInfo(intArrayOf(Process.myPid())).firstOrNull()?.mega("graphics") ?: 0
-    return Memory(own.mega("total-pss") + told, told)
+    return Memory(own.mega("total-pss") + told, told, sharesOf(kept, told, pixels))
 }
 
 /** The page has to be gone, and the word that says that this has begun must be there already: both are frames too. */

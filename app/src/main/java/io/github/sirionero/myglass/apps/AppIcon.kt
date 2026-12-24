@@ -40,9 +40,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
@@ -191,7 +193,7 @@ object Shaped {
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
             val art = if (look == IconLook.Glass) IconArt.glyph(drawable, side, shape) else IconArt.colour(drawable, side, shape)
-            icons.put(name, art)
+            icons.put(name, art.held(Keeps.Icons))
             // It goes to the graphics memory now, and not in the frame that shows it.
             art.prepareToDraw()
             art

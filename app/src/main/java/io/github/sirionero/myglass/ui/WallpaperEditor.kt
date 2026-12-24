@@ -71,6 +71,7 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.SHARP_ENOUGH
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.halved
+import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.glass.shade
 import io.github.sirionero.myglass.glass.spread
 import io.github.sirionero.myglass.myGlass
@@ -281,7 +282,7 @@ private class Sheet(bitmap: Bitmap) {
         // In the memory of the graphics card, and nowhere else.
         val there = bitmap.copy(Bitmap.Config.HARDWARE, false)
         if (there != null) bitmap.recycle()
-        kept = there ?: bitmap
+        kept = (there ?: bitmap).held(Keeps.Wallpaper)
         image = kept.asImageBitmap()
     }
 

@@ -63,12 +63,14 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.glass.inSight
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.glass.sampleFor
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.DisplayFont
+import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.TextFont
 import io.github.sirionero.myglass.ui.Theme
@@ -198,7 +200,7 @@ private fun rememberPictures(spec: WidgetSpec, look: IconLook, shape: IconShape,
                 if (read[name] == shrink) continue
                 val picture = withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file, BitmapFactory.Options().apply { inSampleSize = shrink }) } ?: continue
                 read[name] = shrink
-                pictures[name] = picture.asImageBitmap()
+                pictures[name] = picture.held(Keeps.Photos).asImageBitmap()
             }
         }
     }

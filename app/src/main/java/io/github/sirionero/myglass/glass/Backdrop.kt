@@ -13,6 +13,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Size
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.theme.luminance
+import io.github.sirionero.myglass.ui.Keeps
 import java.io.InputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -118,7 +119,7 @@ fun makeBackdrop(picture: Picture, width: Int, height: Int, blur: Float): Backdr
     if (lay.dark > 0f) Canvas(sharp).drawColor(Color.argb((shade(lay.dark) * 255).roundToInt(), 0, 0, 0))
     val small = cover(sharp, max(width / SHRINK, 1), max(height / SHRINK, 1))
     soften(small, max((blur / SHRINK * 0.95f).roundToInt(), 1))
-    return Backdrop(sharp, small, width, height)
+    return Backdrop(sharp.held(Keeps.Wallpaper), small.held(Keeps.Wallpaper), width, height)
 }
 
 private fun soften(bitmap: Bitmap, radius: Int) {

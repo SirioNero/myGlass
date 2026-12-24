@@ -21,7 +21,9 @@ import android.view.View
 import android.widget.Toast
 import androidx.compose.runtime.Immutable
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.ui.Keeps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -185,7 +187,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
             val art = if (look == IconLook.Glass) IconArt.glyph(drawable, side) else IconArt.colour(drawable, side)
-            icons.put(name, art)
+            icons.put(name, art.held(Keeps.Icons))
             // It goes to the graphics memory now, and not in the frame that shows it.
             art.prepareToDraw()
             art
