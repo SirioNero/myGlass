@@ -44,7 +44,7 @@ fun <T> List<Named<T>>.find(wanted: Wanted, guess: Boolean = false, weight: (T) 
     if (wanted.isEmpty) return emptyList()
     fun hits(how: (Named<T>) -> Pair<Int, Fit>?) =
         mapNotNull { one -> how(one)?.let { (rank, fit) -> Hit(one.it, rank, weight(one.it), fit, one.name.words.length) } }
-    val telling = wanted.telling
+    val telling = if (guess) wanted.telling.without(ANY_APP) else wanted.telling
     return hits { it.fit(wanted, guess) }
         .ifEmpty { if (telling === wanted) emptyList() else hits { it.fit(telling, guess) } }
         .ifEmpty { hits { one -> (Fit.Almost.rank to Fit.Almost).takeIf { if (guess) one.almost(telling) else one.nearly(telling) } } }
@@ -66,8 +66,16 @@ private fun <T> Named<T>.fit(wanted: Wanted, guess: Boolean): Pair<Int, Fit>? {
     }
     // Of a word that says what it does, its start: but two letters, that are the start of too many, only as in "tv".
     val enough = if (wanted.whole.length < 3) Fit.Whole else Fit.Word
-    return common.mapNotNull { it.starts(wanted, sure = true) }.minOrNull()?.takeIf { it <= enough }?.let { COMMON to it }
+    common.mapNotNull { it.starts(wanted, sure = true) }.minOrNull()?.takeIf { it <= enough }?.let { return COMMON to it }
+    return if (guess && known(wanted)) COMMON to Fit.Inside else null
 }
+
+/**
+ * Whether all the words are in what is known of it, or what they are in English. But one has to be in its name or in what
+ * it does: in what an app says of itself there is a bit of everything.
+ */
+private fun Named<*>.known(wanted: Wanted): Boolean = missing(wanted).isEmpty() &&
+    wanted.missing { word, end -> names.any { it.has(word, end) } || common.any { it.has(word, end) } }.size < wanted.words.size
 
 private fun Named<*>.almost(wanted: Wanted): Boolean = names.any { it.find(wanted, forgiving = true) != null }
 

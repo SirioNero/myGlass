@@ -150,9 +150,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     app da scaricare) qualcosa somiglia sempre a quello che si scrive, e niente è meglio di un risultato a caso: tutte
     le parole nella stessa riga, un errore solo in una parola intera da cinque lettere in su, e le parolette ("di",
     "per", "the") non contano. Un errore si cerca sempre e solo se senza non si trova niente.
-  - Un'app si trova anche col nome inglese e con quello che fa (`AppKind`); una pagina delle Impostazioni con le parole
-    delle due lingue (`PhonePage`), e solo se il telefono ce l'ha. Le pagine di Android si aprono da sole (`alone`):
-    sopra una lasciata aperta lì, Indietro porterebbe a quella e non alla ricerca.
+  - Un'app si trova anche col nome inglese, con quello che fa (`AppKind`) e, se è una di quelle di F-Droid, con quello che
+    ne dice l'elenco (`installed` in `Listed.kt`): "password" trova KeePassDX. Una pagina delle Impostazioni si trova con
+    le parole delle due lingue (`PhonePage`), e solo se il telefono ce l'ha. Le pagine di Android si aprono da sole
+    (`alone`): sopra una lasciata aperta lì, Indietro porterebbe a quella e non alla ricerca.
   - Tre app di F-Droid su quattro si descrivono solo in inglese. `Meanings.kt` ha le parole italiane con cui si cerca
     un'app e cosa vogliono dire: "bici" trova chi dice "bicycle", solo a parola intera. Una parola che manca è una riga lì.
   - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da

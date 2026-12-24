@@ -12,16 +12,18 @@ class Category internal constructor(texts: List<String>) {
 /**
  * Reads the list, in Italian where it can be and [italian] is wanted: first the apps that more people know. An app is
  * found by its name in both languages and by its categories, as "weather". Those that need an Android after [android]
- * are left out.
+ * are left out, and those that are not [wanted].
  */
-fun readListed(lines: Sequence<String>, italian: Boolean, android: Int): List<Named<Listed>> {
+fun readListed(lines: Sequence<String>, italian: Boolean, android: Int, wanted: (String) -> Boolean = { true }): List<Named<Listed>> {
     val rows = lines.iterator()
     if (!rows.hasNext() || !rows.next().startsWith("F-Droid\t")) return emptyList()
     val kinds = ArrayList<Category>()
     while (rows.hasNext()) kinds += Category(rows.next().ifEmpty { break }.split('\t'))
     return buildList(6000) {
         while (rows.hasNext()) {
-            val fields = rows.next().split('\t')
+            val row = rows.next()
+            if (!wanted(row.substringBefore('\t'))) continue
+            val fields = row.split('\t')
             fun field(at: Int) = fields.getOrNull(at).orEmpty()
             val names = listOf(field(1), field(2)).filter { it.isNotEmpty() }
             if (names.isEmpty() || (field(6).toIntOrNull() ?: 0) > android) continue
@@ -80,3 +82,12 @@ private const val BY_KIND = 200
 private const val BY_STARTS = 300
 private const val BY_MEANING = 300
 private const val BY_WORDS = 600
+
+/**
+ * An [app] of the phone, found by its [name], by the one it has in [english], by the [kinds] it is of, and by what F-Droid
+ * says of it if it was [told]: its name there often says what it does, "Etar - OpenSource Calendar".
+ */
+fun <T> installed(app: T, name: String, english: String?, kinds: Collection<AppKind>, told: Named<Listed>?): Named<T> {
+    val common = kinds.flatMap { it.words } + told?.run { names + it.kinds.filter(::claims).flatMap { it.names } }.orEmpty()
+    return Named(app, name, listOfNotNull(english), common.distinct(), about = told?.about.orEmpty())
+}

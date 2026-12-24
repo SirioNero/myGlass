@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.AppKind
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
@@ -10,6 +11,7 @@ import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.downloads
 import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.gather
+import io.github.sirionero.myglass.search.installed
 import io.github.sirionero.myglass.search.meanings
 import io.github.sirionero.myglass.search.named
 import io.github.sirionero.myglass.search.numberIn
@@ -242,6 +244,23 @@ class SearchListsTest {
         val words = meanings.flatMap { it.first }
         for (one in words.map { it.removeSuffix("-") } + meanings.flatMap { it.second }) assertEquals(" $one", wordsOf(one))
         for (one in words) assertEquals(one, 1, words.count { it == one || it.endsWith('-') && one.startsWith(it.dropLast(1)) })
+    }
+
+    @Test
+    fun `an app of the phone is found by what F-Droid says of it`() {
+        val list = listOf("F-Droid\t2026-12-23", "Password & 2FA", "Keyboard", "", "org.keepass\tKeePassDX\tCassaforte KeePassDX\tPassword manager with autofill\t\t0,1")
+        val apps = listOf(
+            installed("KeePassDX", "KeePassDX", null, emptyList(), readListed(list.asSequence(), true, 36).single()),
+            installed("Chess Clock", "Chess Clock", null, emptyList(), null),
+            installed("Meteo", "Meteo", "Weather", listOf(AppKind.Weather), null),
+        )
+        fun of(typed: String) = apps.find(Wanted(typed), guess = true)
+        for (typed in listOf("password", "passwo", "cassaforte", "password manager", "gestore di password", "autofill password")) assertEquals(typed, listOf("KeePassDX"), of(typed))
+        // Not by a kind that it does not say itself to be of, nor by a word that is only somewhere in its line.
+        for (typed in listOf("keyboard", "manager", "gestore", "autofill")) assertEquals(typed, emptyList<String>(), of(typed))
+        // In Italian what has its name in English, and with the words that every app is looked for with.
+        assertEquals(listOf("Chess Clock"), of("scacchi"))
+        for (typed in listOf("app meteo", "meteo gratis", "la migliore app per il meteo")) assertEquals(typed, listOf("Meteo"), of(typed))
     }
 
     @Test

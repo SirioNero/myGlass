@@ -44,10 +44,7 @@ class Search private constructor(private val context: Context) {
     val files = Files(context, scope)
     val people = People(context, scope)
     val stores = Stores(context)
-    private val downloads = Shelf(scope, { Locale.getDefault().language }) {
-        val italian = Locale.getDefault().language == "it"
-        context.assets.open("fdroid.tsv").bufferedReader().useLines { readListed(it, italian, Build.VERSION.SDK_INT) }
-    }
+    private val downloads = Shelf(scope, { Locale.getDefault().language }) { listed() }
 
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
@@ -58,6 +55,9 @@ class Search private constructor(private val context: Context) {
 
     /** The names in English, by where an app is installed, which is another place for every version. */
     private val english = HashMap<String, String?>()
+
+    /** What F-Droid says of those that are installed, by their package. */
+    private var told: Map<String, Named<Listed>> = emptyMap()
     @Volatile private var actions: List<Named<Found.Action>> = emptyList()
     @Volatile private var pages: List<Named<Found.Page>> = emptyList()
     @Volatile private var numbers = Locale.getDefault().let { it to Numbers(it) }
@@ -100,7 +100,7 @@ class Search private constructor(private val context: Context) {
                 // Code that runs for the first time is slow: better here than under the first letter.
                 if (!state.value) repeat(30) { for (typed in listOf("warm up", "3,5 km in mi")) now(typed, list, Group.entries.toSet()) }
                 state.value = true
-                if (now != named) part { inEnglish(list) }.join()
+                if (now != named) part { more(list) }.join()
                 named = now
             } while (apps.all.value !== list)
         }
@@ -203,27 +203,36 @@ class Search private constructor(private val context: Context) {
             list,
             list.map { app ->
                 val of = kinds[app.component.packageName].orEmpty() + listOfNotNull(BY_CATEGORY[app.info.applicationInfo.category])
-                Named(Found.App(app), app.label, listOfNotNull(english[place(app)]), of.flatMap { it.words }.distinct())
+                installed(Found.App(app), app.label, english[place(app)], of, told[app.component.packageName])
             },
         )
     }
 
-    /**
-     * The names that the apps have in English, for who knows them by those. It opens what is in each app: behind all the
-     * rest, as the list may still be moving, and once for each version of an app.
-     */
-    private fun inEnglish(list: List<AppEntry>) {
-        if (Locale.getDefault().language == "en") return
-        val unread = list.filter { place(it) !in english }.ifEmpty { return }
-        val configuration = Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) }
+    /** What takes longer to know of the apps, behind all the rest as the list may still be moving. */
+    private fun more(list: List<AppEntry>) {
         val before = Process.getThreadPriority(Process.myTid())
         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
         try {
-            for (app in unread) english[place(app)] = nameIn(configuration, app)
+            val here = list.mapTo(HashSet()) { it.component.packageName }
+            told = listed { it in here }.associateBy { it.it.id }
+            inEnglish(list)
         } finally {
             Process.setThreadPriority(before)
         }
         name(list)
+    }
+
+    /** The names that the apps have in English, for who knows them by those. It opens what is in each app, once for each of its versions. */
+    private fun inEnglish(list: List<AppEntry>) {
+        if (Locale.getDefault().language == "en") return
+        val configuration = Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) }
+        for (app in list) if (place(app) !in english) english[place(app)] = nameIn(configuration, app)
+    }
+
+    /** The apps of F-Droid that are [wanted], in the language of the phone. */
+    private fun listed(wanted: (String) -> Boolean = { true }): List<Named<Listed>> {
+        val italian = Locale.getDefault().language == "it"
+        return context.assets.open("fdroid.tsv").bufferedReader().useLines { readListed(it, italian, Build.VERSION.SDK_INT, wanted) }
     }
 
     private fun nameIn(configuration: Configuration, app: AppEntry): String? = runCatching {
