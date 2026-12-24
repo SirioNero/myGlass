@@ -182,13 +182,40 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   copre quanto basta per leggere è un grigio a metà: per questo non c'è.
   Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
+- Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
+  fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
+  `HomeState.stands`, e il riquadro in mano resta com'era quando è stato alzato.
+  - `base.ground` può essere `auto`, il vetro solo dove serve (l'orologio grande). Lo decide `bare` in `glass/Cover.kt`
+    (pura, con test): sotto la scatola di ogni parte legge lo sfondo come si vede (`Backdrop.sharp`, un punto ogni 4 px,
+    senza il 2% a ogni capo); una scritta deve staccare 4.5:1, 3:1 se è grande (24 dp, o 19 con peso 700, il corpo che
+    esce da `fit`), 3:1 un anello, una barra, una forma, un quadrante; foto, icone e vetri interni non contano. Le
+    scritte prendono una sola tinta, quella dei nomi delle icone o l'altra delle due; una parte colorata tiene il suo
+    colore dove si legge. Se tutto si legge il widget è nudo; se no arriva la lastra del tema, che copre almeno quanto
+    quella degli altri widget e quanto `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso
+    "Trasparenza". Chi ha la lastra la tiene finché le soglie non sono passate di un decimo.
+  - Sulla lastra arrivata le parti si impaginano 16 dp più dentro per lato: lo dice solo `Base.inset`, per chi disegna
+    (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
+  - Le scritte nell'accento restano nell'accento se arrivano tutte a 4.5:1 su quello che hanno dietro (lo sfondo, o il
+    corpo del vetro contato come in `clearOver`, sulla copia sfocata), in ogni widget della Home; se una non ci arriva
+    sono tutte nel colore del testo.
+  - Dal menu del riquadro la lastra si toglie e si mette (`Tile.panel`, come `Guest.panel`: da sola, sì, no; la scelta
+    uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
+    la tinta che lì si legge.
+  - Nell'editor un `auto` è sempre nudo, nella tinta dei nomi delle icone; nella pagina Widget è sulla sua lastra.
+- I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
+  dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di
+  file (`renewed` in `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata
+  non si tocca. L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di
+  quelle copie. `before/` ne tiene una per nome: se un widget di serie cambia ancora dopo un'altra Release, quella di
+  mezzo va aggiunta lì con un altro nome, e `MyGlass.renewed` deve leggerle tutte.
 - "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json`, le foto che
   nomina e `search.json`, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni, della Home o
   delle scelte della ricerca ci va da solo. Il conto delle app aperte non ci va mai: la pagina "Ricerca" lo promette.
   Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
   da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
-  di ogni cosa: i test lo rileggono intero, anche da una copia.
+  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` è la Home che la Preview fa usare alla
+  versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che diventano quelli di adesso.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Uno scorrimento che aspetta (`scrollToItem`) un dito già giù lo rifiuta, e l'effetto che lo ha chiesto finisce lì per
   sempre: dove l'effetto deve restare si chiede e basta (`requestScrollToItem`), o si lancia a parte. Lo stesso per le
@@ -371,7 +398,12 @@ Difetti noti:
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
       disegnata da 40 dp, ha posto per un dito, e la licenza scelta lo dice a chi si fa leggere lo schermo), `measures` (la pagina
-      Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader).
+      Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
+      `widget-bare` (sullo sfondo di Scuro, con una Home scritta a mano in `settings.json`: l'orologio grande al suo posto
+      non ha lastra e comincia sulla linea della prima colonna di icone; quattro righe più giù ce l'ha, con le parti 16 dp
+      più dentro. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`), `widget-glass`
+      (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette: foto del menu e della
+      Home dopo).
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
@@ -437,7 +469,9 @@ Difetti noti:
       Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
       pagine le stesse cose sono agli stessi posti: `published-before-*.png` e `published-after-*.png`, da guardare una
       accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
-      valori, e niente è finito in `settings.unreadable.json`), `published-wallpaper` (lo sfondo è ancora quello di
+      valori, e niente è finito in `settings.unreadable.json`; i widget di serie mai modificati sono quelli di adesso,
+      ognuno al suo posto, e quello fatto a mano è com'era: quali, lo script lo ricava da `assets/widgets/before/` e da
+      `RENEWS`), `published-wallpaper` (lo sfondo è ancora quello di
       myGlass e la tavolozza del telefono viene dallo stesso colore), `published-new` (la pagina Widget si apre su
       "Dalle tue app").
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
