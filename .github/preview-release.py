@@ -4084,20 +4084,28 @@ def pin_themes():
             raise Wrong(f"{LONG_NAME} was added, and back on the Home it is not in view with all of its name. myGlass keeps {pin_kept()[0]}. On the screen: {words()}")
         picture("pin-themes-long")
 
-    def panel(name, change, back):
+    def panel(name, change, back, lying=False):
         adb("shell", change)
         try:
+            if lying:
+                # The card of a person lets the window behind it show, and lies as that one does. The Home never lies
+                # on its side; the list of the address book does.
+                adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", CONTACTS[1])
+                time.sleep(4)
             asked_for()
             picture(f"pin-themes-{name}-panel")
             if find(NO):
                 tap(NO)
+            taken = (OUT / f"pin-themes-{name}-panel.png").read_bytes()
+            if lying and (len(taken) < 24 or int.from_bytes(taken[16:20], "big") < int.from_bytes(taken[20:24], "big")):
+                raise Unseen("the address book did not lie on its side, and the picture is of the panel upright")
         finally:
             adb("shell", back)
             time.sleep(3)
 
     also("a long name", long_name)
     also("the panel with large letters", lambda: panel("large", "settings put system font_scale 2.0", "settings put system font_scale 1.0"))
-    also("the panel over an app on its side", lambda: panel("side", "settings put system accelerometer_rotation 0; settings put system user_rotation 1", "settings put system user_rotation 0"))
+    also("the panel over an app on its side", lambda: panel("side", "settings put system accelerometer_rotation 0; settings put system user_rotation 1", "settings put system user_rotation 0", lying=True))
     return f"With {len(actions)} actions of {PHONE_SETTINGS[0]}; and {', '.join(seen_too)}"
 
 
