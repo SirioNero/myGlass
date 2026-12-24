@@ -99,12 +99,31 @@ private fun ids(keys: Collection<String>, asked: Set<String>): Map<String, Set<S
  * @param held every key on the Home: the apps among them are not looked at
  * @param pinned the keys of the shortcuts that Android holds for this Home
  * @param asked the profiles Android answered for: of the others nothing is known, and nothing is told
+ * @param spared those that are not on the Home and are not to be let go (see [sparedPins]): told with the others for as
+ * long as Android holds them, and never asked for where it doesn't
  * @return for each app that has something to be told, as [owner] writes it, all the ids of its shortcuts on the Home
  */
-fun toPin(held: Collection<String>, pinned: Collection<String>, asked: Set<String>): Map<String, List<String>> {
-    val mine = ids(held, asked)
+fun toPin(held: Collection<String>, pinned: Collection<String>, asked: Set<String>, spared: Collection<String> = emptyList()): Map<String, List<String>> {
+    val there = pinned.toSet()
+    val mine = ids(held + spared.filter { it in there }, asked)
     val theirs = ids(pinned, asked)
     return (mine.keys + theirs.keys).filter { mine[it].orEmpty() != theirs[it].orEmpty() }.associateWith { mine[it].orEmpty().toList() }
+}
+
+/**
+ * The shortcuts that are kept though the Home doesn't hold them, and that Android is not told to let go of. Nobody takes
+ * one away from the Home while myGlass is not running. One that was [kept] when it last ran, and is not [held] when it
+ * starts, went with a file of the settings that could not be read, or not all of it: with a new Home in place of the one
+ * that was, every site on the old one would be gone from Android for good, where it is only for as long as it is pinned,
+ * and no copy could bring it back. So the [first] time since myGlass started all of those are spared. After that, what
+ * leaves the Home was taken away, and only those that were spared before still are. One is spared until it is on the
+ * Home again, as when a copy that names it is put back, or until Android has it no more (see [lostPins]).
+ *
+ * @param kept those that are kept, and whether each was spared already
+ */
+fun sparedPins(kept: Map<String, Boolean>, held: Collection<String>, first: Boolean): Set<String> {
+    val there = held.toSet()
+    return kept.filterTo(LinkedHashMap()) { (key, spared) -> isPin(key) && key !in there && (first || spared) }.keys
 }
 
 /**

@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.apps.pinLabel
 import io.github.sirionero.myglass.apps.pinName
 import io.github.sirionero.myglass.apps.pinOf
 import io.github.sirionero.myglass.apps.pinOff
+import io.github.sirionero.myglass.apps.sparedPins
 import io.github.sirionero.myglass.apps.toPin
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.HomeLayout
@@ -234,5 +235,74 @@ class PinTest {
         assertEquals("z".repeat(60), pinLabel(endless, null))
         assertEquals("z".repeat(200), pinName(endless, endless))
         assertEquals("z".repeat(200), pinOff(endless))
+    }
+
+    @Test
+    fun `what the Home lost while myGlass was not running is spared, and what a hand took away is not`() {
+        val kept = mapOf(site to false, other to false, person to false)
+        // The settings could not be read and the Home is a new one: Android is not told to forget what was on the old one.
+        assertEquals(setOf(site, other, person), sparedPins(kept, listOf(browser), first = true))
+        assertEquals("only what is missing", setOf(other), sparedPins(kept, listOf(browser, person, site), first = true))
+        assertEquals(emptySet<String>(), sparedPins(kept, listOf(site, other, person), first = true))
+        // While myGlass runs, what leaves the Home was taken away by a hand: that one Android is to let go.
+        assertEquals(emptySet<String>(), sparedPins(kept, listOf(site), first = false))
+        // One that was spared still is, the next time and when myGlass starts again, until it is on the Home.
+        val later = mapOf(site to true, other to false, person to true)
+        assertEquals(setOf(site, person), sparedPins(later, listOf(browser), first = false))
+        assertEquals("put back from a copy", setOf(person), sparedPins(later, listOf(site), first = false))
+        assertEquals(setOf(other, person), sparedPins(later, listOf(site), first = true))
+        // What is no shortcut is nobody's to spare, and nothing kept is nothing spared.
+        assertEquals(emptySet<String>(), sparedPins(mapOf(browser to true, "folder:1" to false), emptyList(), first = true))
+        assertEquals(emptySet<String>(), sparedPins(emptyMap(), listOf(site), first = true))
+    }
+
+    @Test
+    fun `Android is not told to let go of one that is spared, nor asked for one it has no more`() {
+        val asked = setOf("0", "10")
+        // A new Home holds none: told as it is, Android would forget every one, and no copy could bring them back.
+        assertEquals(mapOf("org.web#0" to emptyList<String>(), "org.people#0" to emptyList()), toPin(emptyList(), listOf(site, person), asked))
+        assertEquals(emptyMap<String, List<String>>(), toPin(emptyList(), listOf(site, person), asked, listOf(site, person)))
+        // With another of the same app on the Home, both are told: Android keeps only what it is told.
+        assertEquals(emptyMap<String, List<String>>(), toPin(listOf(other), listOf(site, other), asked, listOf(site)))
+        assertEquals(mapOf("org.web#0" to listOf("site-2", "site-1")), toPin(listOf(other), listOf(site), asked, listOf(site)))
+        assertEquals("the one taken away goes, the spared one stays", mapOf("org.web#0" to listOf("site-1")), toPin(emptyList(), listOf(site, other), asked, listOf(site)))
+        // One that Android has no more is not asked for: it would pin an action of that app, which nobody put on the Home.
+        assertEquals(emptyMap<String, List<String>>(), toPin(emptyList(), emptyList(), asked, listOf(site)))
+        assertEquals(mapOf("org.web#0" to listOf("site-2")), toPin(listOf(other), emptyList(), asked, listOf(site)))
+        // Of a profile that is closed nothing is said, spared or not.
+        assertEquals(emptyMap<String, List<String>>(), toPin(emptyList(), listOf(atWork), setOf("0"), listOf(atWork)))
+        // On the Home again, it is told as the others are.
+        assertEquals(emptyMap<String, List<String>>(), toPin(listOf(site), listOf(site), asked, sparedPins(mapOf(site to true), listOf(site), first = false)))
+    }
+
+    @Test
+    fun `whatever the Home lost, Android still holds what is spared and has no more to hear`() {
+        val ids = listOf("a", "a/b", "x#y", "shortcut:z", "#0", "a#0", "")
+        val all = listOf("org.web", "org.people").flatMap { app -> listOf(0L, 10L).flatMap { profile -> ids.map { pinKey(app, it, profile) } } }
+        var kept = 0
+        repeat(2_000) { seed ->
+            val random = Random(seed)
+            val held = all.filter { random.nextInt(3) == 0 } + browser
+            val pinned = all.filter { random.nextInt(2) == 0 }
+            val saved = all.filter { random.nextInt(2) == 0 }.associateWith { random.nextInt(3) == 0 }
+            val asked = setOf("0", "10").filterTo(HashSet()) { random.nextInt(4) > 0 }
+            val first = random.nextBoolean()
+            val spared = sparedPins(saved, held, first)
+            assertTrue("seed $seed: spared and on the Home", spared.none { it in held })
+            assertEquals("seed $seed", saved.filter { (key, before) -> key !in held && (first || before) }.keys, spared)
+            val told = toPin(held, pinned, asked, spared)
+            assertTrue("seed $seed: told of a profile that did not answer", told.keys.all { it.substringAfterLast('#') in asked })
+            // As Android does: of an app it is told of, it holds those and no other; of the others, what it held.
+            val after = pinned.filter { owner(it) !in told } +
+                told.flatMap { (whose, theirs) -> theirs.map { pinKey(whose.substringBeforeLast('#'), it, whose.substringAfterLast('#').toLong()) } }
+            val still = spared.filter { it in pinned }
+            kept += still.size
+            assertTrue("seed $seed: a spared one is gone from Android", after.containsAll(still))
+            assertTrue("seed $seed: Android was made to hold what it had not, and the Home has not", after.all { it in held || it in pinned })
+            assertEquals("seed $seed: only what a hand took away is gone", pinned.filter { it !in held && it !in spared && it.substringAfterLast('#') in asked }.toSet(), pinned.toSet() - after.toSet())
+            assertEquals("seed $seed", emptyMap<String, List<String>>(), toPin(held, after, asked, spared))
+            assertEquals("seed $seed", emptySet<String>(), lostPins(held, after, asked))
+        }
+        assertTrue("it happened: $kept", kept > 2_000)
     }
 }

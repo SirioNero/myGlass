@@ -68,6 +68,7 @@ import kotlin.math.roundToInt
  * has its own outline, as the icon of an old app
  * @param stamp another one each time the picture is
  * @param name its longer name, where it has another one than the [label] under its icon
+ * @param spared whether it is kept though the Home doesn't hold it, and is seen nowhere: see [sparedPins]
  */
 @Serializable
 data class PinRecord(
@@ -79,6 +80,7 @@ data class PinRecord(
     val whole: Boolean = false,
     val stamp: Long = 0,
     val name: String? = null,
+    val spared: Boolean = false,
 )
 
 /** The picture of a shortcut as Android gave it, before any theme cuts it: see [PinRecord.whole]. */
@@ -102,6 +104,10 @@ class Seat(val page: () -> Int, val grid: () -> CellGrid?)
  * Home still holds. What it no longer has leaves the Home. While it can't be asked they stay where they are, with the
  * name and the picture kept here: in a file of their own, and not with the settings, which a copy takes to other
  * phones where no app has made them. Names and ids never go in the log: they may be those of a person.
+ *
+ * Android is told to let go of one only when it is seen to leave the Home. One that is missing when myGlass starts
+ * went with settings that could not be read: it is spared, kept here and pinned there, and searched for nowhere, so
+ * that a copy can still put it back ([sparedPins]).
  */
 class Pins(private val context: Context, private val apps: Apps, private val scope: CoroutineScope) {
     private val launcher = context.getSystemService(LauncherApps::class.java)
@@ -114,8 +120,11 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     private val lock = Mutex()
     private val again = Channel<Unit>(Channel.CONFLATED)
 
-    /** Those on the Home, as they were last read; null until the file is. */
+    /** Those on the Home, as they were last read, and those that are spared; null until the file is. */
     private val kept = MutableStateFlow<Map<String, PinRecord>?>(null)
+
+    /** Whether Android and the Home were made to agree since myGlass started: see [settle]. */
+    private var settled = false
     private val drafts = ConcurrentHashMap<String, Draft>()
 
     /** The drafts that the Home has to show: what is in the fingers. */
@@ -136,7 +145,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     /** Those on the Home, for who looks for one by its name. */
     val onHome: StateFlow<List<AppEntry>> = combine(kept, apps.all) { saved, _ ->
-        saved.orEmpty().mapNotNull { (key, record) -> entry(key, record) }
+        saved.orEmpty().mapNotNull { (key, record) -> if (record.spared) null else entry(key, record) }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** A Home is in view again, and something went on it while another app was in front: see [arrived]. */
@@ -249,15 +258,18 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     /**
      * Makes Android and the Home agree, and what is kept here follow them. Android is told what the Home holds; what it
      * doesn't have then is gone, with its app or because the app took it away, and leaves the Home; of the others the
-     * name, the picture and whether they open are read again where they changed.
+     * name, the picture and whether they open are read again where they changed. What the Home lost while myGlass was
+     * not running is not let go: see [sparedPins].
      */
     private suspend fun settle() = lock.withLock {
         val saved = kept.value ?: read()
         val held = held(store.settings.value.home.apps)
+        val spared = sparedPins(saved.mapValues { it.value.spared }, held, first = !settled)
+        if (!settled && spared.isNotEmpty()) Log.w(TAG, "${spared.size} of the shortcuts that were on the Home are not there, and are spared")
         var lost = emptySet<String>()
         var told = ask()
         if (told != null) {
-            val wrong = toPin(held, told.pinned.keys, told.asked)
+            val wrong = toPin(held, told.pinned.keys, told.asked, spared)
             var all = true
             for ((whose, ids) in wrong) all = pin(whose, ids) && all
             if (wrong.isNotEmpty()) told = ask()
@@ -271,11 +283,16 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         val now = HashMap<String, PinRecord>()
         for (key in held(store.settings.value.home.apps)) {
             val draft = drafts[key]
-            val before = saved[key] ?: draft?.let { save(key, it) }
+            val before = saved[key]?.copy(spared = false) ?: draft?.let { save(key, it) }
             val info = told?.pinned?.get(key)
             (if (info != null) read(key, info, before) else before)?.let { now[key] = it }
         }
+        // One that Android has no more is nobody's to spare.
+        val gone = told?.let { lostPins(spared, it.pinned.keys, it.asked) }.orEmpty()
+        for (key in spared - gone) if (key !in now) saved[key]?.let { now[key] = it.copy(spared = true) }
         kept.value = now
+        // Only now: if this stopped half way, the next one is still the first.
+        settled = true
         // The pictures of those that are gone.
         val names = now.keys.mapTo(HashSet(), ::name)
         folder.listFiles()?.forEach { if (it.name !in names) it.delete() }
