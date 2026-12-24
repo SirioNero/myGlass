@@ -1,0 +1,10 @@
+ok        folder-born: an app let go over the middle of another makes a folder with it, in its place and with a name
+ok        folder-open: a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens
+ok        folder-fill: an app let go over it goes into it, after the others
+ok        folder-name: its name is written where it is read, and is there after a force-stop
+ok        folder-dock: a folder is made in the dock too, and opens there
+ok        folder-out: an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app
+ok        folder-menu: its menu splits it up, and asks before it takes it away with all that is in it
+ok        folder-large: a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again
+ok        folder-moves: it opens and closes over a Home that is not worked out again for it; and pictures of it on its way. 16 frames: the Home worked out again 0 times and its tiles 0, 22 panes of glass drawn, 0 shaders made
+ok        folder-themes: pictures of folders closed, open and about to be made, light, dark, on white panels and of glass
