@@ -2736,10 +2736,11 @@ AWAY = 20
 # the screen that stays is 44.2 at the least: this is about half way between the two.
 USED = 40
 # What a round leaves behind, which a day of them goes on adding. Of what something still uses, which is all that is
-# there but what is to spare, the fifth round has no more than the first: from -0.1 to 0.1 found, and 2.5 and 2.8 while
-# the shadow of an icon was blurred anew at every size it was drawn in. Of all that is there, the fifth has no more than
-# the second: what is to spare comes and goes by 0.6, which is one texture, and by more after the first round, where it
-# was the highest of the five in eleven runs of fourteen. From -0.6 to 0.6 found, 2.0 before.
+# there but what is to spare, the fifth round has no more than the first: from -0.1 to 0.1 found, and 2.5, 2.8 and 1.6
+# while the shadow of an icon was blurred anew at every size it was drawn in. Of all that is there, the fifth has no
+# more than the second: what is to spare comes and goes by 0.6, which is one texture, and by more after the first
+# round, where it was the highest of the five in eleven runs of fourteen. From -0.6 to 0.6 found; 2.0, 2.0 and 1.1
+# before, the last of which the fifth compared with the first, of 1.5 at most, let through.
 LEFT = 0.5
 GROWN = 1.2
 
@@ -3012,7 +3013,8 @@ def memory_wallpaper():
     light, waking = behind_lock("memory-wallpaper-lock")
     home()
     # The icons of a theme that was only tried go when the Home leaves the screen. They used to go only when Android
-    # said that nothing of myGlass is to be seen, which it may never say to the wallpaper of the phone.
+    # said that nothing of myGlass is to be seen, which it does not say to the wallpaper of the phone: 48 of 48 stayed
+    # here then (Android 15), and 32 of 50 in memory-away, where the wallpaper is not myGlass's.
     both, one = tried_icons("wallpaper-two", "wallpaper-one")
     # The wallpaper is on the screen behind every app. If it drew on the graphics card, Android would never tell myGlass
     # that nothing of it is to be seen, and all that the Home drew would stay there.

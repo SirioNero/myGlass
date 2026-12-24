@@ -53,7 +53,8 @@ class MyGlass : Application() {
 
     /**
      * Lets go of the icons that the Home has no use for as it is: those of a look that the themes in use don't have, left
-     * by one that was tried. A Home that leaves the screen says so too, and not only Android ([onTrimMemory]).
+     * by one that was tried. A Home that leaves the screen says so too, and not only Android ([onTrimMemory]), which
+     * says nothing while myGlass is the wallpaper of the phone as well (seen in the emulator).
      */
     fun spare() {
         if (!::apps.isInitialized) return

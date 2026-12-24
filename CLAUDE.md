@@ -102,9 +102,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`Settings.iconLooks`, lì accanto): quello del tema, e con "Segui il telefono" quelli del tema del giorno e di
     quello della notte, o a ogni sera e a ogni mattina le icone sarebbero da ridisegnare, coi posti vuoti finché non
     arrivano. Lo dice anche Android (`MyGlass.onTrimMemory`, da `TRIM_MEMORY_UI_HIDDEN` in su), ma lui solo non basta:
-    a un'app che è anche lo sfondo del telefono, che è quello che Aspetto propone, può non dirlo mai (letto nei
-    sorgenti di Android 17 di GrapheneOS: lo sfondo è un servizio che Android tiene legato, e chi lo ospita resta sopra
-    lo stato a cui quel messaggio viene mandato; chi lo manda, `AppProfiler`, non è stato letto).
+    a un'app che è anche lo sfondo del telefono, che è quello che Aspetto propone, non lo dice. Visto nell'emulatore con
+    Android 15, col codice di prima: con un'altra app davanti le icone tenute restavano 48 su 48, e scendevano da 50 a
+    32 dove lo sfondo non è di myGlass. Nei sorgenti di Android 17 di GrapheneOS lo sfondo è un servizio che Android
+    tiene legato, e chi lo ospita resta sopra lo stato a cui quel messaggio viene mandato (chi lo manda, `AppProfiler`,
+    non è stato letto).
   - Le icone hanno una forma alla volta, quella scelta (`shapeLeft`, accanto a quelle due, e `Shaped.icon`): scelta
     un'altra, anche quella di partenza, quelle di prima se ne vanno alla prima icona chiesta. La forma scelta e non
     quella tagliata: goccia ed esagono sul vetro sono un cerchio, e con un tema di giorno e uno di notte servono le une
@@ -433,14 +435,16 @@ Difetti noti:
       il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
       notifiche è grande mezzo schermo, e dove lo si guardava prima cambiava la misura con le sue cifre. Tre foto prese
       mentre lo schermo si accende, `memory-wallpaper-lock-wake-1…3.png`, sono solo da guardare: uno sfondo che
-      arrivasse dopo il blocco schermo si vedrebbe lì, con l'orologio sul niente. E anche qui, dove Android può non dire
-      mai che myGlass non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti).
+      arrivasse dopo il blocco schermo si vedrebbe lì, con l'orologio sul niente. E anche qui, dove Android non dice a
+      myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: 48 e
+      30, e senza `onStop` 48 e 48).
     - `memory-long`, che con quelli sopra passerebbe i 12 minuti: `memory-use` (cinque giri di una persona sulla Home:
       l'elenco, le pagine, una cartella, un altro tema; dopo il quinto non più di 40 MB, erano 56. E quello che un giro
       lascia, che un giorno di giri ammucchia: di quello che è ancora in uso, cioè tutto meno il "to spare", non più di
       0,5 MB oltre il primo giro, dove due corse sono uguali entro 0,1; e di tutto non più di 1,2 oltre il secondo,
       perché il "to spare" va e viene di 0,6, una texture, e dopo il primo giro di più. Con l'ombra delle icone sfocata
-      a ogni grandezza erano 2,5 e 2,8 del primo conto e 2,0 del secondo), `memory-away` (con un'altra app
+      a ogni grandezza erano 2,5, 2,8 e 1,6 del primo conto e 2,0, 2,0 e 1,1 del secondo: l'ultima di quelle corse, col
+      confronto di prima, il quinto giro contro il primo e 1,5 al più, passava), `memory-away` (con un'altra app
       davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno: lo
       dice myGlass stessa, riga `myGlass keeps` di `dumpsys activity`), `memory-photo` (una foto di 1600 × 1200 in un
       widget scritto a mano in `settings.json` si vede, ed è tenuta grande quanto si disegna e non intera),
@@ -451,8 +455,11 @@ Difetti noti:
       myGlass non tiene niente, né un'immagine né un MB in più; quello che aveva sulla scheda grafica resta lì "to
       spare"), `memory-follow` ("Segui il telefono" con Chiaro di giorno e Monokai di notte, scritto a mano in
       `settings.json`: Android va scuro e torna chiaro, `cmd uimode night`, e con un'altra app davanti le icone dei due
-      temi ci sono ancora tutte). `memory` dura da 7 a 8 minuti e `memory-long` da 8 a 10. In una corsa con tutti e due
-      `memory.txt` è uno solo: prima le righe di `memory`, poi quelle di `memory-long`.
+      temi ci sono ancora tutte). Gli ultimi due sono stati visti cadere una volta, su un ramo di prova: con uno sfondo
+      tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0, e col codice di prima
+      `memory-follow` 43 icone dove erano 45 (per due sole: quelle tolte ma ancora disegnate restano vive, e la riga
+      `myGlass keeps` conta le immagini vive). `memory` dura da 8 a 10 minuti e `memory-long` da 9 a 11. In una corsa
+      con tutti e due `memory.txt` è uno solo: prima le righe di `memory`, poi quelle di `memory-long`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
