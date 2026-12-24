@@ -2718,16 +2718,19 @@ def of_process(info):
 
 
 # The most that myGlass may have on the graphics card, in megabytes, on the screen of the emulator: 1080 by 2400, where a
-# picture as large as the screen is 9.9. Each is what was found once the largest things were gone, and a fifth more: two
-# runs of the same build differ by half a megabyte at most. Before, in the same order: 51.3, 14.1, 51.2, 55.7 and 3.1.
-# On the way through the list of the apps, Aspetto and its pages, and back on the Home (26.7 at most, found):
-TOUR = 32
-# Of that, back on the Home, what something still uses: the wallpaper of the Home, the icons, the letters (14.1).
-HELD = 19
-# With another app in front, when nothing of myGlass is to be seen (16.5):
+# picture as large as the screen is 9.9. Each is what was found on 24 December 2026, once the largest things were gone,
+# and a fifth more: two runs of the same build differed by half a megabyte at most.
+# On the way through the list of the apps, Aspetto and its pages, and back on the Home: 28.1 found, 51.3 before.
+TOUR = 34
+# Of that, back on the Home, what something still uses, which is the wallpaper of the Home, the icons and the letters:
+# 14.0 found, and as much before. A picture as large as the screen that stays is 9.9 more.
+HELD = 17
+# With another app in front, when nothing of myGlass is to be seen: 16.7 found, and 15.5 with myGlass as the wallpaper of
+# the phone, where it was 51.2 before.
 AWAY = 20
-# After five rounds of a person on the Home (36.4), and what the last four of them may add to the first (0.8):
-USED = 44
+# After five rounds of a person on the Home: 35.4 found, 55.7 before. And what the last four of them add to the first,
+# which is what a day of them goes on adding: nothing found, 2.0 before.
+USED = 43
 GROWN = 1.5
 
 # What was found at each stage that was weighed: the megabytes on the graphics card ("card") and those of them that nothing
@@ -2950,51 +2953,6 @@ def memory_use():
         raise Wrong(f"on the graphics card {last:.1f} MB after five rounds, and {USED} is the most ({first:.1f} before them): memory.txt has what is there, by kind")
     return (f"on the graphics card {first:.1f} MB before, and {last:.1f} after five rounds (of {USED}), {spare:.1f} of them to spare;"
             f" the last four added {grown:.1f} (of {GROWN})")
-
-
-def memory_find():
-    """Each thing that a round of memory_use is made of, four times over and alone, and what is held after it: which of
-    them leaves something behind."""
-    count = many_folders()
-    saved = settings()
-    saved["home"]["tiles"].append(MADE)
-    start_with(saved)
-    home()
-    weigh("find-start")
-    y = centre(find("Cerca"))[1]
-
-    def listed():
-        app_list()
-        home()
-
-    def scrolled():
-        app_list()
-        touch("swipe", 540, 1900, 540, 700, 1500)
-        time.sleep(1)
-        home()
-
-    def turned():
-        go(lambda: touch("swipe", 960, y, 120, y, 1500), MADE["widget"]["name"]["it"])
-        go(lambda: touch("swipe", 120, y, 960, y, 1500), said("Tutte quante", count))
-
-    def folder():
-        open_folder("Tutte quante", count)
-        go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca")
-
-    def looked():
-        look()
-        home()
-
-    def themed():
-        other = ("Chiaro", "light") if theme_of(settings()) != "light" else ("Scuro", "dark")
-        look()
-        saves(lambda: tap(other[0]), lambda saved: theme_of(saved) == other[1], f"the theme {other[1]}")
-        home()
-
-    for name, act in (("list", listed), ("scroll", scrolled), ("pages", turned), ("folder", folder), ("look", looked), ("theme", themed)):
-        for _ in range(4):
-            act()
-        weigh(f"find-{name}")
 
 
 def memory_away():
@@ -4232,8 +4190,6 @@ STEPS = [
     group("memory-long", OPENED),
     ("memory-use", "what five minutes of use leave on the graphics card", memory_use),
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
-    group("memory-find", OPENED),
-    ("memory-each", "which of the things a person does leaves something on the graphics card", memory_find),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
