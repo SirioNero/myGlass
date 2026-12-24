@@ -155,9 +155,12 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     /** A Home is in view again, and something went on it while another app was in front: see [arrived]. */
     val returned: SharedFlow<Unit> get() = returns
 
-    /** The Home that the user last did something on. */
+    /**
+     * The Home that the user last did something on. Until there is one, when Android started myGlass only to ask, the page
+     * in view is the one that the Home opens on.
+     */
     @Volatile
-    var seat = Seat({ 0 }, { null })
+    var seat = Seat({ store.settings.value.home.first }, { null })
 
     init {
         scope.launch(Dispatchers.IO) {
