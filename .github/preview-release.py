@@ -2190,7 +2190,7 @@ def measures():
 
     def opened():
         """There is no time to ask uiautomator what is on the screen: that it is no longer the Home is seen by its colours.
-        The same Home twice is less than one apart, a Home that is being changed 7, and the open list 50."""
+        The same Home twice is less than one apart, a Home that is being changed some 10, and the open list 50."""
         nonlocal moved
         moved = apart(colours(), still)
         return moved > 20
@@ -2199,13 +2199,19 @@ def measures():
         look()
         bring("Misure")
         go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
-        tap("Registra 10 secondi")
-        # It begins when the page has gone. The list is pulled up from where the Home has nothing, beside its search.
-        time.sleep(2)
-        touch("swipe", 150, y, 150, y - 1000, 1500)
-        until(opened, 4)
-        (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
-        touch("keyevent", "KEYCODE_HOME")
+        # The finger comes down while the Home still draws the frames of its return: at one a second it moves too late, and
+        # would be one held still, which is to change the Home. For this swipe that takes five seconds.
+        adb("shell", "settings put secure long_press_timeout 5000")
+        try:
+            tap("Registra 10 secondi")
+            # It begins when the page has gone. The list is pulled up from where the Home has nothing, beside its search.
+            time.sleep(2)
+            touch("swipe", 150, y, 150, y - 1000, 1500)
+            until(opened, 3)
+            (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+            touch("keyevent", "KEYCODE_HOME")
+        finally:
+            adb("shell", "settings delete secure long_press_timeout")
 
     def number(name):
         """The one at the height of these words, after them; as a person reads it, with its thousands apart."""
@@ -2215,13 +2221,7 @@ def measures():
             raise Wrong(f"the page of the measures gives no number for {name}. On the screen: {words()}")
         return int(re.sub(r"\D", "", said[0]))
 
-    # The finger comes down while the Home still draws the frames of its return: at one a second it moves too late, and
-    # would be one held still, which is to change the Home. Meanwhile that takes five seconds.
-    adb("shell", "settings put secure long_press_timeout 5000")
-    try:
-        go(record, "Dieci secondi di Home", fault=Wrong, within=30)
-    finally:
-        adb("shell", "settings delete secure long_press_timeout")
+    go(record, "Dieci secondi di Home", fault=Wrong, within=30)
     frames, homes, tiles, panes, shaders = map(number, ("Fotogrammi disegnati", "Home rifatta", "Icone e widget rifatti", "Vetri disegnati", "Shader creati"))
     said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     if told_to_all()[before:]:
