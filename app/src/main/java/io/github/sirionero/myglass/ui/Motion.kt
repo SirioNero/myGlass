@@ -63,6 +63,14 @@ object Motion {
     /** How small an icon gets under a finger, and a widget, which has more to move. */
     const val ICON_GIVES = 0.9f
     const val WIDGET_GIVES = 0.97f
+
+    /**
+     * How near the middle of an app that is carried has to be to that of another icon, in icons, to go into a folder with
+     * it, and how far it can then go before it doesn't any more. Between two icons there is more than one: whoever brings
+     * an app to the edge of another, to take its place, stays well out of this.
+     */
+    const val FOLDER_TAKES = 0.5f
+    const val FOLDER_KEEPS = 0.65f
 }
 
 /**

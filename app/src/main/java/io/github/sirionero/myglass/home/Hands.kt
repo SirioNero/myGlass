@@ -25,6 +25,7 @@ data class Grid(
     val cellW: Float,
     val cellH: Float,
     val dockTop: Float,
+    val dockH: Float,
     /** The side of an icon, and the room around what is drawn in a cell. */
     val icon: Float,
     val room: Float,
@@ -54,7 +55,7 @@ class Hands(
     private val store = context.myGlass.store
 
     /** As the Home has measured it. */
-    var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 0f)
+    var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 1f, 0f)
 
     private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key }
 

@@ -124,7 +124,7 @@ private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp,
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
 
     fun inPixels(density: Density) = with(density) {
-        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), icon.toPx(), WIDGET_ROOM.toPx())
+        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), DOCK_HEIGHT.toPx(), icon.toPx(), WIDGET_ROOM.toPx())
     }
 }
 
