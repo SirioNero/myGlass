@@ -86,6 +86,9 @@ private const val FEW = 3
 /** What the slow sources found for the words [of]; it is [whole] when all of them have answered. */
 private class Tail(val of: String, val sections: List<Section<Found>>, val whole: Boolean)
 
+/** What the page showed in the frame before: what was [typed], and the group that was [first]. */
+private class Shown(var typed: String, var first: Group?)
+
 /**
  * What is found for [typed], in groups: the apps and what the phone can do at once, in the same frame as the letter,
  * and under them what takes longer. [padding] is the room that the field and the keyboard take; an [app] is drawn, and
@@ -118,14 +121,18 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
         searching.forget()
         onDispose { searching.forget() }
     }
-    val before = remember { arrayOf(typed) }
+    val first = (now.firstOrNull() ?: under.firstOrNull())?.group
+    val before = remember { Shown(typed, first) }
     SideEffect {
-        // Another letter is looked at from the top, in the same frame.
-        if (before[0] != typed) {
-            before[0] = typed
-            list.requestScrollToItem(0)
-            searching.forget()
-        }
+        // Another letter is looked at from the top, in the same frame. And so is a group that comes in over the others while
+        // nobody has moved them: by itself a list keeps in its place what was at the top, and that group would be over it,
+        // behind the field.
+        val letter = before.typed != typed
+        val atTop = list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0
+        if (letter || before.first != first && atTop) list.requestScrollToItem(0)
+        if (letter) searching.forget()
+        before.typed = typed
+        before.first = first
         if (best != null || answered && tail.whole) searching.found(best)
     }
     KeyboardLeaves(list.interactionSource)
