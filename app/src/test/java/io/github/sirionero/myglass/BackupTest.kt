@@ -122,6 +122,20 @@ class BackupTest {
     }
 
     @Test
+    fun `what a published version saved comes back too, after the update or as it was`() {
+        for ((version, old) in published()) {
+            val settings = readSettings(old).settings
+            for (name in settings.pictures) File(phone, name).writeBytes(name.encodeToByteArray())
+            val copy = written(settings)
+            val back = read(copy)
+            assertEquals(version, settings, back.settings)
+            assertEquals(version, 3, back.photos.size)
+            assertEquals(version, settings.pictures, back.photos.toSet())
+            assertEquals(version, settings, read(packed(copy.entries() + ("settings.json" to old.encodeToByteArray()))).settings)
+        }
+    }
+
+    @Test
     fun `an empty Home and nothing chosen is a copy too`() {
         assertEquals(Settings(), read(written(Settings())).settings)
     }

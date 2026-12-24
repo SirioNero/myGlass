@@ -149,6 +149,15 @@ class SettingsTest {
     }
 
     @Test
+    fun `what a published version saved is all there, and is written again as it was`() {
+        for ((version, old) in published()) {
+            val reading = readSettings(old)
+            assertTrue(version, reading.whole)
+            assertEquals(version, GlassJson.parseToJsonElement(old), GlassJson.encodeToJsonElement(Settings.serializer(), reading.settings))
+        }
+    }
+
+    @Test
     fun `a part of an unknown kind doesn't take the rest with it`() {
         val home = swapped("\"kind\": \"ring\"", "\"kind\": \"hologram\"").home
         assertEquals(full.home.tiles.first(), home.tiles.first())
