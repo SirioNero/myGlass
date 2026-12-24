@@ -123,28 +123,24 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-val WIDGET_ROOM = 7.dp
-private val MARGIN = 18.dp
-private val DOCK_HEIGHT = 92.dp
+val WIDGET_ROOM = CELL_ROOM.dp
+private val MARGIN = PAGE_SIDE.dp
 
-/** Where everything on the Home lies. */
+/** How high a name is, of the size of its letters: one line of them. */
+private const val NAME_HIGH = 1.25f
+
+/** Where everything on the Home lies: what [fit] says for its measure, and whether the icons of the dock have their names. */
 @Immutable
-private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp) {
+private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean) {
+    constructor(fit: Fit, cols: Int, dockNames: Boolean) :
+        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames)
+
     fun corner(tile: Tile): Modifier = Modifier.offset(MARGIN + cellW * tile.col, top + cellH * tile.row)
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
 
     fun inPixels(density: Density) = with(density) {
-        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), DOCK_HEIGHT.toPx(), icon.toPx(), WIDGET_ROOM.toPx())
+        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx())
     }
-}
-
-private fun planOf(width: Dp, height: Dp, statusBar: Dp, navigation: Dp): Plan {
-    val dockTop = height - maxOf(navigation - 6.dp, 12.dp) - DOCK_HEIGHT
-    val searchTop = dockTop - 46.dp
-    val top = statusBar + 10.dp
-    val cellW = (width - MARGIN * 2) / COLS
-    val cellH = (searchTop - 6.dp - top) / ROWS
-    return Plan(top, cellW, cellH, minOf(cellW * 0.68f, cellH * 0.66f, 66.dp), searchTop, dockTop)
 }
 
 /**
@@ -166,17 +162,23 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     // Read here for all the tiles: the rest of what Android can change in there is nothing to them.
     val language = LocalConfiguration.current.locales[0].language
 
-    val plan = with(density) { planOf(maxWidth, maxHeight, WindowInsets.statusBars.getTop(this).toDp(), WindowInsets.navigationBars.getBottom(this).toDp()) }
+    val shape = home.shape
+    val dockNames = settings.names && settings.dockNames
+    val plan = with(density) {
+        val name = if (settings.names) Type.Label.fontSize.toDp().value * settings.lettering.times * NAME_HIGH else 0f
+        val bars = WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value
+        Plan(fit(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, settings.iconSize, name, dockNames), shape.cols, dockNames)
+    }
     val grid = remember(plan, density) { plan.inPixels(density) }
-    val cells = remember(plan) { CellGrid(plan.cellW.value, plan.cellH.value, WIDGET_ROOM.value, COLS, ROWS) }
+    val cells = remember(plan, shape) { CellGrid(plan.cellW.value, plan.cellH.value, WIDGET_ROOM.value, shape.cols, shape.rows) }
     val pager = rememberPagerState { home.pages + if (state.editing) 1 else 0 }
     val unfold = remember { Unfold(scope) }
     val hands = remember(context, view) { Hands(context, view, haptics, state, unfold, scope) { pager.currentPage } }
     val painter = rememberPanePainter()
     val looks = remember(home, byKey, language) { looksOf(home, byKey, context.resources) }
-    val shown = remember(home, byKey, looks, settings.names) {
+    val shown = remember(home, byKey, looks, settings.names, dockNames) {
         fun here(tile: Tile) = if (tile.folder != null) tile.id in looks else tile.app == null || tile.app in byKey
-        Shown(home.tiles.filter(::here), home.docked.filter(::here), settings.names)
+        Shown(home.tiles.filter(::here), home.docked.filter(::here), settings.names, dockNames)
     }
     // Before what is under it is composed: an open folder asks where it is on the Home.
     hands.shown = shown
@@ -298,7 +300,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                     down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
             },
             busy = { state.menu != null || state.editing || state.carried != null },
-            list = { if (ready) Library(apps, sheet, plan.icon, hands) },
+            list = { if (ready) Library(apps, sheet, plan.icon, shape.cols, hands) },
         ) {
             Pages(home, settings.names, language, byKey, looks, plan, pager, state, hands, painter, live)
 
@@ -429,20 +431,20 @@ private fun Dock(
     painter: PanePainter,
     live: State<Live>,
 ) {
-    val size = DpSize(plan.cellW, DOCK_HEIGHT)
+    val size = DpSize(plan.dockW, plan.dockH)
     Box(
         Modifier
             .offset(y = plan.dockTop)
             .padding(horizontal = 12.dp)
             .fillMaxWidth()
-            .height(DOCK_HEIGHT)
+            .height(plan.dockH)
             // On its own: what moves around it doesn't draw its pane again.
             .graphicsLayer { }
             .glass(Pane.Bar),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
             for (tile in tiles) {
-                key(tile.id) { TileBox(tile, byKey[tile.app], looks[tile.id], language, Modifier, size, plan.icon, names = false, live, state, hands, painter, Origin.Dock) }
+                key(tile.id) { TileBox(tile, byKey[tile.app], looks[tile.id], language, Modifier, size, plan.icon, plan.dockNames, live, state, hands, painter, Origin.Dock) }
             }
         }
     }
@@ -558,7 +560,8 @@ internal fun TileBox(
                 }
             },
     ) {
-        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside, seen)
+        // The names of the dock are on its glass, as those in a folder are on the glass of that.
+        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen)
         if (state.editing) {
             val theme = LocalTheme.current
             val whole = tile.widget != null || tile.large
@@ -607,7 +610,7 @@ private fun TileLook(
         entry != null || look != null -> Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
             val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
             if (look != null) {
-                Named(look.name, names, under, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon) }
+                Named(look.name, names, under, onGlass, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon) }
             } else if (entry != null) {
                 AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
             }

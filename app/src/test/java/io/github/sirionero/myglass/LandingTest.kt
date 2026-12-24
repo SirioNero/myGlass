@@ -18,7 +18,7 @@ import org.junit.Test
 /** Where an app that is carried goes when it is let go: into a folder, to the place of another, into the dock. */
 class LandingTest {
     /** As on a phone 1080 wide, in pixels. */
-    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f)
+    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f, cols = 4, dockW = 245f)
 
     private fun app(id: String, col: Int = 0, row: Int = 0, page: Int = 0) = Tile(id, app = "app.$id/.Main#0", page = page, col = col, row = row)
     private val held = app("held")

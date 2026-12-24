@@ -1,14 +1,12 @@
 package io.github.sirionero.myglass
 
-import io.github.sirionero.myglass.home.COLS
-import io.github.sirionero.myglass.home.DOCK
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.FolderKind
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.LONGEST_NAME
 import io.github.sirionero.myglass.home.Landing
 import io.github.sirionero.myglass.home.Origin
-import io.github.sirionero.myglass.home.ROWS
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Spot
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.search.AppKind
@@ -18,6 +16,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
+
+/** The measure of the Home when nobody has chosen another. */
+private val COLS = Shape().cols
+private val DOCK = Shape().dock
+private val ROWS = Shape().rows
 
 /** What happens to the folders of the Home, and to the apps in them. */
 class FolderTest {

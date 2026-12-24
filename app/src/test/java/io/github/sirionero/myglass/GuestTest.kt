@@ -13,9 +13,8 @@ import io.github.sirionero.myglass.guest.leftover
 import io.github.sirionero.myglass.guest.lost
 import io.github.sirionero.myglass.guest.providerKey
 import io.github.sirionero.myglass.guest.toneOf
-import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.HomeLayout
-import io.github.sirionero.myglass.home.ROWS
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -29,6 +28,10 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+
+/** The measure of the Home when nobody has chosen another. */
+private val COLS = Shape().cols
+private val ROWS = Shape().rows
 
 class GuestTest {
     /** A phone 411 dp wide: cells of 94 by 110 dp, and 7 dp around what a tile shows. */

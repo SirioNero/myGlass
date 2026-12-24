@@ -27,16 +27,16 @@ sealed interface Landing {
     data class Into(val id: String) : Landing
 }
 
-/** What a tile in the user's fingers can be over: the tiles of the [page] in view, among [tiles], and the [dock]. Only those that are seen. */
-class Under(val page: Int, val tiles: List<Tile>, val dock: List<Tile>)
+/** What a tile in the user's fingers can be over: the tiles of the [page] in view, among [tiles], and the [dock], with or without names. Only those that are seen. */
+class Under(val page: Int, val tiles: List<Tile>, val dock: List<Tile>, val dockNames: Boolean = false)
 
 /** The cells of a [tile], on its page. */
 fun Grid.cells(tile: Tile): Rect = Rect(Offset(left + tile.col * cellW, top + tile.row * cellH), size(tile.w, tile.h))
 
 /** The cell of the one at [index] in a dock with [count] in it: they are spread evenly, over the width of a page. */
 fun Grid.docked(index: Int, count: Int): Rect {
-    val gap = (COLS - count) * cellW / (count + 1)
-    return Rect(Offset(left + gap * (index + 1) + cellW * index, dockTop), Size(cellW, dockH))
+    val gap = (cols * cellW - count * dockW) / (count + 1)
+    return Rect(Offset(left + gap * (index + 1) + dockW * index, dockTop), Size(dockW, dockH))
 }
 
 /** Where the picture of an app or of a folder is in its [cells]: over its name, if it is [named]. That of a large folder goes from the top of the icons beside it to the bottom of those of its last row. */
@@ -65,11 +65,11 @@ fun Grid.landing(tile: Tile, at: Offset, size: Size, names: Boolean, named: Bool
             return (one.id to far).takeIf { far < if (one.id == now) Motion.FOLDER_KEEPS else Motion.FOLDER_TAKES }
         }
         val near = under.tiles.filter { it.page == under.page }.mapNotNull { far(it, cells(it), names) } +
-            under.dock.mapIndexedNotNull { index, one -> far(one, docked(index, under.dock.size), named = false) }
+            under.dock.mapIndexedNotNull { index, one -> far(one, docked(index, under.dock.size), under.dockNames) }
         near.minByOrNull { it.second }?.let { return Landing.Into(it.first) }
     }
     val centre = Rect(at, size).center
-    if ((tile.app != null || tile.folder != null) && centre.y > dockTop) return Landing.InDock(((centre.x - left) / cellW).toInt())
+    if ((tile.app != null || tile.folder != null) && centre.y > dockTop) return Landing.InDock(((centre.x - left) / dockW).toInt())
     return Landing.On(Spot(under.page, ((at.x - left) / cellW).roundToInt(), ((at.y - top) / cellH).roundToInt()))
 }
 

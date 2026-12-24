@@ -1,0 +1,98 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.home.Fit
+import io.github.sirionero.myglass.home.ICON_SIZES
+import io.github.sirionero.myglass.home.Lettering
+import io.github.sirionero.myglass.home.Shape
+import io.github.sirionero.myglass.home.fit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** How large the cells, the icons and the dock of the Home are, for a measure of it and a screen. */
+class FitTest {
+    /** Screens in dp: wide, high, the status bar and the bar of Android under the Home. */
+    private val phone = listOf(412f, 915f, 28f, 24f)
+    private val screens = listOf(phone, listOf(393f, 851f, 24f, 48f), listOf(360f, 800f, 24f, 16f), listOf(600f, 960f, 24f, 0f), listOf(360f, 640f, 24f, 48f))
+
+    /** A name of the usual size, with the letters as large as Android has them at first. */
+    private val name = 15f
+    private val all = Shape.COLS.flatMap { cols -> Shape.ROWS.flatMap { rows -> Shape.DOCK.map { dock -> Shape(cols, rows, dock) } } }
+
+    private fun on(screen: List<Float> = phone, shape: Shape = Shape(), size: Float = 1f, name: Float = this.name, dockNames: Boolean = false) =
+        fit(screen[0], screen[1], screen[2], screen[3], shape, size, name, dockNames)
+
+    @Test
+    fun `without a choice everything is where it always was`() {
+        for (screen in screens.dropLast(1)) for (names in listOf(name, 0f)) {
+            val (width, height, statusBar, navigation) = screen
+            // As the Home worked it out before it had a measure to choose.
+            val dockTop = height - maxOf(navigation - 6f, 12f) - 92f
+            val searchTop = dockTop - 46f
+            val top = statusBar + 10f
+            val cellW = (width - 18f * 2) / 4
+            val cellH = (searchTop - 6f - top) / 6
+            val icon = minOf(cellW * 0.68f, cellH * 0.66f, 66f)
+            assertEquals("$screen", Fit(top, cellW, cellH, icon, searchTop, dockTop, 92f, cellW), on(screen, name = names))
+        }
+        // On a screen so low the name under an icon had no room for all of itself: there the icon leaves it some.
+        val low = on(screens.last())
+        assertTrue("${low.icon}", low.icon < minOf(low.cellW * 0.68f, low.cellH * 0.66f) && low.icon > 40f)
+        assertEquals(low.cellH, 7f + low.icon + 6f + name, 0.01f)
+    }
+
+    @Test
+    fun `the icons are from seven to thirteen tenths of that`() {
+        val usual = on().icon
+        assertEquals(usual * 0.7f, on(size = 0.7f).icon, 0.01f)
+        assertEquals(usual * 0.85f, on(size = 0.85f).icon, 0.01f)
+        assertEquals(usual * 1.3f, on(size = 1.3f).icon, 0.01f)
+        assertEquals("and no more than that", on(size = 1.3f), on(size = 5f))
+        assertEquals(on(size = 0.7f), on(size = 0f))
+        assertEquals(0.7f..1.3f, ICON_SIZES)
+        // The dock is as high as larger icons need, and the pages have that much less.
+        assertEquals(92f, on(size = 0.7f).dockH, 0.01f)
+        assertEquals(usual * 1.3f + 26f, on(size = 1.3f).dockH, 0.01f)
+        assertEquals(on().dockTop - (on(size = 1.3f).dockH - 92f), on(size = 1.3f).dockTop, 0.01f)
+    }
+
+    @Test
+    fun `never so large that two of them touch, or that one is over a name`() {
+        var limited = 0
+        for (screen in screens) for (shape in all) for (size in listOf(0.7f, 1f, 1.3f)) for (letters in Lettering.entries) for (names in 0..2) {
+            val name = if (names == 0) 0f else this.name * letters.times
+            val fit = on(screen, shape, size, name, dockNames = names == 2)
+            val what = "$screen $shape $size $name ${names == 2}: $fit"
+            assertEquals(what, screen[0] - 36f, fit.cellW * shape.cols, 0.01f)
+            assertEquals(what, fit.searchTop - 6f - fit.top, fit.cellH * shape.rows, 0.01f)
+            assertTrue(what, fit.dockW * shape.dock <= fit.cellW * shape.cols + 0.01f && fit.dockW <= fit.cellW)
+            assertTrue(what, fit.icon >= 1f && fit.icon <= fit.cellW - 8f + 0.01f && fit.icon <= fit.dockW - 8f + 0.01f)
+            assertTrue("$what: no more than was asked for", fit.icon <= minOf(fit.cellW * 0.68f, fit.cellH * 0.66f, 66f) * size + 0.01f)
+            // A name under an icon is whole, down to the smallest icon there can be for it.
+            if (name == 0f) assertTrue(what, fit.icon <= fit.cellH - 8f + 0.01f) else assertTrue(what, 7f + fit.icon + 6f + name <= fit.cellH + 0.01f || fit.icon <= 28.01f)
+            // And the dock has room for its icons, with their names if they have them.
+            assertTrue(what, fit.dockH >= 92f && fit.icon + (if (names == 2) 6f + name + 14f else 26f) <= fit.dockH + 0.01f)
+            assertEquals(what, screen[1] - maxOf(screen[3] - 6f, 12f), fit.dockTop + fit.dockH, 0.01f)
+            if (fit.icon < minOf(fit.cellW * 0.68f, fit.cellH * 0.66f, 66f) * size - 0.01f) limited++
+        }
+        assertTrue("$limited", limited > 100)
+    }
+
+    @Test
+    fun `a dock with more places than a page has columns has narrower places, and never wider ones`() {
+        val six = on(shape = Shape(4, 6, 6))
+        assertEquals((412f - 36f) / 6, six.dockW, 0.01f)
+        assertEquals("every icon is as large as those of the dock can be", six.dockW - 8f, six.icon, 0.01f)
+        val three = on(shape = Shape(6, 8, 3))
+        assertEquals(three.cellW, three.dockW, 0.01f)
+        assertEquals(on(shape = Shape(6, 8, 6)), three)
+    }
+
+    @Test
+    fun `with their names the icons of the dock have a higher dock`() {
+        val named = on(dockNames = true)
+        assertEquals(7f + named.icon + 6f + name + 7f, named.dockH, 0.01f)
+        assertTrue(named.dockH > 92f && named.cellH < on().cellH)
+        assertEquals("with no names anywhere there are none in the dock", on(name = 0f), on(name = 0f, dockNames = true))
+    }
+}

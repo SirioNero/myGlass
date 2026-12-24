@@ -40,11 +40,9 @@ import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberLight
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.isGuestAnswer
-import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeScreen
 import io.github.sirionero.myglass.home.HomeState
-import io.github.sirionero.myglass.home.ROWS
 import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
@@ -212,9 +210,10 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
     // Takes the touches that nothing on it wants: they must not reach the Home behind.
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         // About the cells of the Home: enough to draw a widget in its real proportions.
-        val cell = DpSize((maxWidth - 36.dp) / COLS, (maxHeight - 220.dp) / ROWS)
+        val shape = settings.home.shape
+        val cell = DpSize((maxWidth - 36.dp) / shape.cols, (maxHeight - 220.dp) / shape.rows)
         // The cells as the Home has measured them: a widget of another app is told its real size.
-        val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, COLS, ROWS)
+        val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, shape.cols, shape.rows)
         when (screen) {
             Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
