@@ -18,11 +18,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,13 +59,23 @@ fun PageTop(title: String, close: () -> Unit) = Row(
     RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
 }
 
-/** What scrolls fades out at the top instead of being cut; and at the bottom, where it ends before the screen does. */
-fun Modifier.fadeTop(high: Dp, bottom: Dp = 0.dp): Modifier = this
-    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = high.toPx()), blendMode = BlendMode.DstIn)
-        if (bottom > 0.dp) {
-            drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - bottom.toPx()), blendMode = BlendMode.DstIn)
-        }
-    }
+/**
+ * What scrolls fades out at the top instead of being cut; and at the bottom, where it ends before the screen does. Only
+ * the strips where it fades are drawn apart, to be cut with a gradient: all of it drawn apart is a picture as large as
+ * the screen on the graphics card, for as long as the screen is open.
+ */
+fun Modifier.fadeTop(high: Dp, bottom: Dp = 0.dp): Modifier = drawWithContent {
+    val top = high.toPx()
+    val end = size.height - bottom.toPx()
+    clipRect(top = top, bottom = end) { this@drawWithContent.drawContent() }
+    fading(0f, top, listOf(Color.Transparent, Color.Black))
+    if (bottom > 0.dp) fading(end, size.height, listOf(Color.Black, Color.Transparent))
+}
+
+/** The content between [top] and [end], seen as much as the first and the last of [seen] say, from one to the other. */
+private fun ContentDrawScope.fading(top: Float, end: Float, seen: List<Color>) {
+    drawIntoCanvas { it.saveLayer(Rect(0f, top, size.width, end), Paint()) }
+    clipRect(top = top, bottom = end) { this@fading.drawContent() }
+    drawRect(Brush.verticalGradient(seen, top, end), Offset(0f, top), size.copy(height = end - top), blendMode = BlendMode.DstIn)
+    drawIntoCanvas { it.restore() }
+}
