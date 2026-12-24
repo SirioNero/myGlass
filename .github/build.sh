@@ -7,8 +7,8 @@
 # $RUNNER_TEMP/attempt.log.
 #
 # There is more than one attempt when a library doesn't come: Maven Central now and then answers 429, too many requests,
-# and Gradle asks three times in a row and gives up. This begins again after 20 seconds, and after 60 more with the copy
-# of Maven Central that Google keeps. An error of the code or of a test is never tried again.
+# and Gradle asks three times in a row and gives up. This begins again after 20 seconds, and after 60 more, asking first
+# the copy of Maven Central that Google keeps. An error of the code or of a test is never tried again.
 set -euo pipefail
 
 readonly VARIANT=${1:-}
@@ -28,16 +28,18 @@ compile() {
   esac
 }
 
-# From here on Gradle asks the copy for what it would ask Maven Central for. It is not in the build files because
-# F-Droid takes an app only if they have no repositories but the ones it knows.
+# From here on Gradle asks the copy first, and Maven Central only for what the copy doesn't have yet. It is not in the
+# build files because F-Droid takes an app only if they have no repositories but the ones it knows.
 use_copy() {
   cat >"$RUNNER_TEMP/copy.gradle" <<'EOF'
 settingsEvaluated { settings ->
     [settings.pluginManagement, settings.dependencyResolutionManagement].each { management ->
-        management.repositories.withType(MavenArtifactRepository).configureEach { repository ->
-            if (repository.url.host == "repo.maven.apache.org") {
-                repository.url = "https://maven-central.storage-download.googleapis.com/maven2/"
-            }
+        def known = management.repositories
+        def central = known.findIndexOf { it.url.host == "repo.maven.apache.org" }
+        if (central >= 0) {
+            def copy = known.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+            known.remove(copy)
+            known.add(central, copy)
         }
     }
 }
