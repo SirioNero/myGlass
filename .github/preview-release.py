@@ -2817,8 +2817,17 @@ def search_people():
 def search_files():
     """A file, once Android's page was opened from the results and the files allowed there. With the Back button from
     that page the search is as it was left, and finds the file. It opens in the app for its kind, which can read it;
-    held, it shows its folder."""
+    held, it shows its folder. A photo in a folder with .nomedia, as those sent in a chat, opens too: for Android it is a
+    file and no picture, and asked for among the pictures it is not there."""
+    sent, chat = "Scontrino lavatrice.png", "/sdcard/Pictures/Ricevute"
+    adb("shell", f"mkdir -p {chat}; touch {chat}/.nomedia")
+    with tempfile.TemporaryDirectory() as folder:
+        flat_picture(Path(folder) / "picture.png", 640, 480, [(MOST, 60), (REST, 40)])
+        adb("push", str(Path(folder) / "picture.png"), f"{chat}/{sent}")
     some_files()
+    listed = adb("shell", "content query --uri content://media/external/file --projection _display_name:media_type")
+    if f"_display_name={sent}, media_type=0" not in listed:
+        raise Unseen(f"Android has not {sent} as a file and no picture: {re.findall(rf'.*{re.escape(sent)}.*', listed)}")
     look_for("bolle", "Cerca anche nei file")
     switch = lambda **more: views(package="com.android.settings", checkable="true", **more)
     for _ in range(2):
@@ -2845,7 +2854,11 @@ def search_files():
     go(lambda: find(TEXT) and tap(TEXT, ms=900), "Mostra la cartella", "Condividi", fault=Wrong)
     picture("search-files-menu")
     opens("In the menu of the file", "search-files-folder", on("Mostra la cartella"), "com.android.documentsui")
-    return f"The text opened in {viewer}"
+    look_for("scontr", "File", sent)
+    picture("search-files-sent")
+    gallery = who_opens("-a", "android.intent.action.VIEW", "-t", "image/png", "-d", "content://media/external_primary/file/1")
+    opens("In the results", "search-files-sent-open", on(sent), gallery)
+    return f"The text opened in {viewer}, and the photo that Android has only among the files in {gallery}"
 
 
 def looks():
