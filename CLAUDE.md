@@ -92,6 +92,35 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
   dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 350 a 489 dp), e la riga si apre sulla
   scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, i 16 dp di `ui/Page.kt`).
+- Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con una scheda per ogni cosa
+  che si cambia (`Card`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
+  in una scheda chiusa (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messa ("Come il tema"). Una scelta
+  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in una di queste schede; una pagina sua si
+  apre da una riga con "Apri", come le licenze.
+- Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
+  dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
+  disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
+  la prima forma.
+- Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
+  immagine come sta sullo schermo (`lays`, col nome della foto, o con l'id del tema per il suo sfondo): il punto al
+  centro, l'ingrandimento, la sfocatura, lo scurimento (`glass/Lay.kt`, pura, con test). Chi lo mostra chiede
+  `Settings.photo` e `Settings.lay`. `makeBackdrop` lo stende, lo sfoca e lo scurisce una volta, e da quello che ne esce
+  fa la copia piccola (`Backdrop.soft`): così il vetro, il colore dei nomi e il vetro dietro ai widget delle altre app
+  vanno con lo sfondo come si vede. Al blocco schermo e ai colori del telefono arriva la stessa parte della foto, nitida
+  e con la sua luce (`Lay.spot`). In "Regola" (`ui/WallpaperEditor.kt`) lo muove la scheda grafica; la Home si rifà
+  quando il dito si alza.
+- Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
+  scurito, copre di più: quanto basta perché scritte e accento si leggano, e non oltre (`clearOver` in `glass/Cover.kt`,
+  pura, con test; la chiede `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo,
+  `Backdrop.lights`). Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
+  decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
+- "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json`, le foto che
+  nomina e `search.json`, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni, della Home o
+  delle scelte della ricerca ci va da solo. Il conto delle app aperte non ci va mai: la pagina "Ricerca" lo promette.
+  Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
+  da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
+  `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
+  di ogni cosa: i test lo rileggono intero, anche da una copia.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Android può tenere aperte due `MainActivity`: quella del tasto Home (task `home`) e quella dell'icona (task
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
@@ -164,10 +193,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Angoli: la vista del widget è ritagliata con la curva dei riquadri del tema (`Squircle` in `GuestBox`). Un
     widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
     curva e resta coi suoi angoli: così anche nel launcher di serie.
-- Ricerca (`search/`; la pagina "Ricerca" è `ui/SearchScreen.kt`): il campo sopra l'elenco delle app trova app, azioni
-  dentro le app, pagine delle Impostazioni, conti e misure, contatti, file, app da scaricare, e per il resto apre web e
-  negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal
-  telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
+- Ricerca (`search/`; la pagina "Ricerca", dal tasto accanto al campo e da Aspetto, è `ui/SearchScreen.kt`): il campo
+  sopra l'elenco delle app trova app, azioni dentro le app, pagine delle Impostazioni, conti e misure, contatti, file,
+  app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si
+  chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
   - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
     `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
     trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
@@ -185,7 +214,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Tre app di F-Droid su quattro si descrivono solo in inglese. `Meanings.kt` ha le parole italiane con cui si cerca
     un'app e cosa vogliono dire: "bici" trova chi dice "bicycle", solo a parola intera. Una parola che manca è una riga lì.
   - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
-    `settings.json` e dai backup; dove cercare è in `files/search.json`.
+    `settings.json` e dai backup; dove cercare è in `files/search.json`, che va anche in "Tutto in un file".
   - File e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei risultati;
     allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
     ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
@@ -209,7 +238,8 @@ Cartelle, numeretti delle notifiche; i widget che un'app chiede di mettere sulla
 
 Difetti noti:
 - Ripristinando un backup su un telefono nuovo, le icone delle app non ancora reinstallate spariscono dalla Home
-  dopo 2 secondi (`MainActivity.kt`).
+  dopo 2 secondi (`MainActivity.kt`). "Tutto in un file" dice prima quante sono.
+- Una foto tolta dallo sfondo o da un widget resta nella cartella dell'app (`files/photos`).
 - Con due icone dello stesso pacchetto, un cambio di icona può far seguire quella sbagliata (`apps/Follow.kt`).
 - Un'icona aggiunta dall'elenco delle app, se la pagina in vista è piena, finisce nella pagina dopo, e la Home non
   ci va da sola (`addToHome` in `home/Hands.kt`).
@@ -235,8 +265,10 @@ Difetti noti:
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
-    Misure) o `themes` (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa
-    subito, e dice quali ci sono.
+    Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la forma
+    scelta per le icone anche nella ricerca; "Regola" coi caratteri e lo schermo più grandi che ci siano) o `themes`
+    (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
+    sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
     `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
     che non è lettera, cifra, punto o trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`).
@@ -276,6 +308,16 @@ Difetti noti:
       `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app resta chiuso, e di lato
       uno scorrimento che parte sulla lista gira pagina; se non passa, `host-scroll-log.txt` ha quello che Android ha
       scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
+    - `look`, che comincia con un widget di un'altra app sulla Home: `look-shape` (una forma scelta per le icone le
+      taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
+      dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il vetro del tema chiaro
+      è chiaro abbastanza per le sue scritte), `look-search` (la pagina "Ricerca" si apre anche da Aspetto; contatti e
+      file accesi e poi negati ad Android restano spenti, e la pagina dice perché), `look-copy` (tutto in un file, e
+      niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
+      intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
+      quello che Android ha), `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
+      che qui non ci sono, rimessa dalla pagina della prima volta: le icone trovano le loro app, la domanda dice quante ne
+      mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
@@ -311,10 +353,10 @@ Difetti noti:
     ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
-  - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Il 23 dicembre 2026 tutti i gruppi
-    insieme ci hanno messo da 13 a 15 minuti, quanto il più lungo (`phone`, da 8 e mezzo a 10 e mezzo) più l'APK e
-    l'emulatore da preparare; da soli `guests` 10 e mezzo e `published` da 6 a 8 (3 di controlli, 4 se la versione
-    pubblicata conosce i widget delle altre app); gli stessi controlli uno dopo l'altro ne volevano da 24 a 32.
+  - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 16
+    minuti: `search` e `look` fino a 11, `phone` e `home` fino a 9 e mezzo, `guests` 8, `start` 5, `published` 3 (4 se la
+    versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più di 50.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è

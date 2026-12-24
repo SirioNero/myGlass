@@ -17,6 +17,7 @@ the groups run side by side and one can be tried alone:
                                                       under previews, made one
 One of the groups, published, begins from the version of myGlass that is out, and puts this one over it.
 """
+import io
 import json
 import os
 import re
@@ -27,6 +28,7 @@ import sys
 import tempfile
 import time
 import traceback
+import zipfile
 import zlib
 from pathlib import Path
 
@@ -176,6 +178,17 @@ def touch(*args):
     global seen
     seen = None
     adb("shell", "input", *map(str, args))
+
+
+def drag(start, end):
+    """A finger that goes from one point to another and stops where it arrives, as a person's does: what it moves while
+    it is lifted doesn't count, and in a swipe on a slow emulator that is a fifth of the way."""
+    half = tuple((a + b) // 2 for a, b in zip(start, end))
+    for what, where in (("DOWN", start), ("MOVE", half), ("MOVE", end), ("MOVE", end), ("MOVE", end), ("UP", end)):
+        touch("motionevent", what, *where)
+        time.sleep(0.2)
+    # The next one starts from where this one left things, which needs a frame.
+    time.sleep(1.5)
 
 
 def centre(box):
@@ -362,23 +375,24 @@ def install(apk=None):
         raise Wrong(f"Android refused the APK: {(done.stdout + done.stderr).strip()[-300:]}")
 
 
-def restart(end=lambda: adb("shell", "am", "force-stop", APP)):
+def restart(end=lambda: adb("shell", "am", "force-stop", APP), begin=lambda: touch("keyevent", "KEYCODE_HOME")):
     """Ends myGlass, and waits for it to come back: it is the Home."""
     global pid, seen
     old = running()
     end()
-    touch("keyevent", "KEYCODE_HOME")
+    begin()
     back = until(lambda: running() not in ("", old), 30)
     pid, seen = running(), None
     if not back:
         raise Wrong("it did not start again")
 
 
-def start_with(saved):
-    """Settings written by hand, and myGlass started again with them. It is held still while they are written, so that
-    it can't write its own over them. (Not a force-stop: that takes the wallpaper away.)"""
+def start_with(saved, *begin):
+    """Settings written by hand, and myGlass started again with them, with the Home button or as [begin] says. It is held
+    still while they are written, so that it can't write its own over them. (Not a force-stop: that takes the wallpaper
+    away.)"""
     old = running()
-    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {SETTINGS}; kill -9 {old}", input=json.dumps(saved)))
+    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {SETTINGS}; kill -9 {old}", input=json.dumps(saved)), *begin)
 
 
 def home(fault=Unseen):
@@ -667,6 +681,12 @@ def opens(where, name, touch_it, package):
     home()
 
 
+def docked():
+    """The boxes of the icons of the dock, from the left: they show no name, and are known by their place, under the search."""
+    pill = find("Cerca")
+    return sorted((box for names, box in screen() if names and len(box) == 4 and box[1] >= pill[3]), key=lambda box: box[0]) if pill else []
+
+
 def apps_open():
     """Another app opens from each of the three places that have its icon: the dock, the Home, the list of the apps.
     How it comes in is up to Android, and here can only be looked at in the pictures: what is asked is that it
@@ -681,11 +701,8 @@ def apps_open():
         raise Unseen(f"the Home has no dock, or not the clock of the emulator: {dock}, {[tile.get('app') for tile in first.get('tiles', [])]}")
 
     def first_in_dock():
-        """The icons of the dock show no name: they are known by their place, under the search, from the left."""
-        pill = find("Cerca")
-        icons = sorted((box for names, box in screen() if names and len(box) == 4 and box[1] >= pill[3]), key=lambda box: box[0]) if pill else []
-        if icons:
-            touch("swipe", *centre(icons[0]) * 2, 60)
+        for box in docked()[:1]:
+            touch("swipe", *centre(box) * 2, 60)
 
     # Not tap: what is touched may be gone, when the touch before only seemed lost.
     named = lambda label: lambda: find(label) and touch("swipe", *centre(find(label)) * 2, 60)
@@ -1408,6 +1425,9 @@ ACCENT = "#C3A6FF"
 # themes that are put on here, the rest in another.
 PHOTO = "Scegli una foto"
 OPEN_FILE = "Apri un file"
+# Two cards of Aspetto that are closed until they are touched: the themes that come and go in files, and everything the
+# user made and chose, in one.
+EXCHANGE, COPY = "Scambia temi", "Tutto in un file"
 PICTURE = "system-colours.png"
 MOST, REST = "#12A5A0", "#F2C230"
 # How System UI, which builds the palette of the phone from the first colour of the wallpaper, writes the colours it
@@ -1562,6 +1582,72 @@ def flat_picture(file, width, height, bands):
     Path(file).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
+def to_gallery():
+    """The picture put among the photos of the emulator."""
+    with tempfile.TemporaryDirectory() as folder:
+        flat_picture(Path(folder) / PICTURE, 1080, 2400, [(MOST, 70), (REST, 30)])
+        adb("push", str(Path(folder) / PICTURE), f"/sdcard/Pictures/{PICTURE}")
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", f"file:///storage/emulated/0/Pictures/{PICTURE}")
+    if not until(lambda: PICTURE in adb("shell", "content query --uri content://media/external/images/media --projection _display_name"), 30):
+        raise Unseen("the gallery of the emulator did not take the picture")
+
+
+def pick_photo(theme, name):
+    """The picture picked in Android's picker, from Aspetto, as the wallpaper of the theme that is on. The picker is in
+    the picture [name]."""
+    global seen
+    bring(PHOTO)
+    # In Android's picker a picture has no name: it says what it is, and when it was taken.
+    shown = lambda: next((box for names, box in screen() if len(box) == 4 and any(re.search(r"(?i)\btaken\b|^photo\b", name) for name in names)), None)
+    for _ in range(2):
+        if find(PHOTO):
+            tap(PHOTO)
+        if on_screen(lambda: front() != APP and shown(), 30):
+            break
+    else:
+        raise Unseen(f"Android's picker did not show the picture. In front: {front()}. On the screen: {words()}")
+    picture(name)
+    kept = lambda: settings().get("photos", {}).get(theme)
+    for _ in range(2):
+        if shown():
+            touch("swipe", *centre(shown()) * 2, 60)
+        if until(lambda: front() == APP and kept(), 25):
+            break
+        seen = None
+    else:
+        raise Unseen(f"the picture did not come back from Android's picker. In front: {front()}. On the screen: {words()}")
+    seen = None
+
+
+def unfold(title, inside):
+    """Opens a card of Aspetto that is closed until its title is touched, and brings in sight something that is in it."""
+    bring(title)
+    # It opens under the finger, and comes whole into sight by itself.
+    go(lambda: find(inside) or tap(title), inside)
+    bring(inside)
+
+
+def pick_file(button, name):
+    """A file of the downloads, chosen in Android's picker, which a button of Aspetto opens. It is left there to be
+    touched."""
+    tap(button)
+    if not wait(name, within=20):
+        if find(button):
+            tap(button)
+        # Android's picker opens on the recent files: if it is not among them, it is in its folder.
+        wait("Show roots")
+        go(lambda: tap("Show roots"), "Downloads")
+        go(lambda: tap("Downloads"), name)
+
+
+def downloaded(name, content):
+    """A file put among the downloads of the emulator."""
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / name).write_bytes(content)
+        adb("push", str(Path(folder) / name), f"/sdcard/Download/{name}")
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", f"file:///storage/emulated/0/Download/{name}")
+
+
 def whole_card():
     """Aspetto, with the card about the rest of the phone under the title of the page, where all of it is on the
     screen. Wherever the page was left: the card may be above."""
@@ -1578,8 +1664,8 @@ def whole_card():
 
 
 def card_says():
-    """What is written on the card, from its title to the one of the next card."""
-    top, end = find(CARD), find("Vetro")
+    """What is written on the card, from its title to that of the part of the page under it."""
+    top, end = find(CARD), find("Personalizza")
     if not top:
         return []
     return [name for names, box in screen() if len(box) == 4 and top[1] <= box[1] < (end[1] if end else 9999) for name in sorted(names)]
@@ -1792,12 +1878,7 @@ def system_colours():
     # in Android's own picker, opened from Aspetto after another theme was chosen: Android is told nothing meanwhile,
     # or the whole phone would change its colours under the picker, for a theme that is still being made.
     try:
-        with tempfile.TemporaryDirectory() as folder:
-            flat_picture(Path(folder) / PICTURE, 1080, 2400, [(MOST, 70), (REST, 30)])
-            adb("push", str(Path(folder) / PICTURE), f"/sdcard/Pictures/{PICTURE}")
-        adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", f"file:///storage/emulated/0/Pictures/{PICTURE}")
-        if not until(lambda: PICTURE in adb("shell", "content query --uri content://media/external/images/media --projection _display_name"), 30):
-            raise Unseen("the gallery of the emulator did not take the picture")
+        to_gallery()
         heard = len(told())
         whole_card()
         page_top("Monokai")
@@ -1805,7 +1886,7 @@ def system_colours():
         # Android's picker for a file first: it covers the whole screen, and the Home under it is stopped, as it is
         # when the user leaves it. It is left with the Back button, with no file picked.
         stops = stopped()
-        bring(OPEN_FILE)
+        unfold(EXCHANGE, OPEN_FILE)
         for _ in range(2):
             if find(OPEN_FILE):
                 tap(OPEN_FILE)
@@ -1829,27 +1910,8 @@ def system_colours():
             raise Unseen(f"Aspetto was not there after Android's picker for a file. In front: {front()}. On the screen: {words()}")
         held(heard, only(chosen), "the theme was chosen and Android's picker for a file was open")
         under = "which stopped the Home under it" if covered else "under which the Home was not seen to stop"
-        bring(PHOTO)
-        # In Android's picker a picture has no name: it says what it is, and when it was taken.
-        shown = lambda: next((box for names, box in screen() if len(box) == 4 and any(re.search(r"(?i)\btaken\b|^photo\b", name) for name in names)), None)
-        for _ in range(2):
-            if find(PHOTO):
-                tap(PHOTO)
-            if on_screen(lambda: front() != APP and shown(), 30):
-                break
-        else:
-            raise Unseen(f"Android's picker did not show the picture. In front: {front()}. On the screen: {words()}")
-        picture("system-colours-picker")
-        kept = lambda: settings().get("photos", {}).get("monokai")
-        for _ in range(2):
-            if shown():
-                touch("swipe", *centre(shown()) * 2, 60)
-            if until(lambda: front() == APP and kept(), 25):
-                break
-            seen = None
-        else:
-            raise Unseen(f"the picture did not come back from Android's picker. In front: {front()}. On the screen: {words()}")
-        seen = None
+        whole_card()
+        pick_photo("monokai", "system-colours-picker")
         says = reads(ARRIVING, UNSURE, within=15)
         picture("system-colours-photo-chosen")
         record("Monokai with a photo as its wallpaper, Aspetto still open")
@@ -2133,19 +2195,10 @@ def comes_back(end):
 
 
 def import_theme():
-    adb("shell", f"mkdir -p /sdcard/Download; cat > /sdcard/Download/{FILE}", input=json.dumps(THEME))
-    adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d",
-        f"file:///storage/emulated/0/Download/{FILE}")
+    downloaded(FILE, json.dumps(THEME).encode())
     look()
-    bring("Apri un file")
-    tap("Apri un file")
-    if not wait(FILE, within=20):
-        if find("Apri un file"):
-            tap("Apri un file")
-        # Android's picker opens on the recent files: if it is not among them, it is in its folder.
-        wait("Show roots")
-        go(lambda: tap("Show roots"), "Downloads")
-        go(lambda: tap("Downloads"), FILE)
+    unfold(EXCHANGE, OPEN_FILE)
+    pick_file(OPEN_FILE, FILE)
     picture("theme-picker")
     has = lambda saved: theme_of(saved) == THEME["id"] and any(one["id"] == THEME["id"] for one in saved.get("imported", []))
     saves(lambda: tap(FILE), has, "the imported theme")
@@ -2162,9 +2215,303 @@ def delete_theme():
     home()
     picture("theme-imported")
     look()
-    bring("Elimina")
+    unfold(EXCHANGE, "Elimina")
     saves(lambda: tap("Elimina"), lambda saved: theme_of(saved) == "dark" and not saved.get("imported"), "a Home without the theme")
     return note
+
+
+# What can be chosen in Aspetto besides the theme.
+
+# A shape for the icons, round but for one corner: by what is read aloud for it, and by its name in settings.json.
+DROP = "Goccia", "drop"
+# The button that opens the screen where the wallpaper is laid; one that is only there; the switch for the same photo
+# with every theme; what the wallpaper is darkened with.
+ADJUST, UNDO, EVERY, DARKEN = "Regola", "Togli le modifiche", "Con tutti i temi", "Scurimento"
+# In the middle of the bar at the top, where Android writes nothing and the Home shows only its wallpaper.
+BARE = 440, 12, 640, 52
+# Where the bar at the bottom begins: it is 24 dp high.
+BAR = 2400 - 63
+
+
+def pixels(box):
+    """What the screen has in a box now: its rows, four bytes for each point."""
+    raw = adb("exec-out", "screencap", binary=True)
+    if len(raw) < 1000:
+        raise Unseen("the emulator gives no picture")
+    wide, high = struct.unpack("<II", raw[:8])
+    start = len(raw) - wide * high * 4
+    left, top, right, bottom = box
+    return [raw[start + (y * wide + left) * 4:start + (y * wide + right) * 4] for y in range(top, bottom)]
+
+
+def quarters(before, after):
+    """How much of each quarter of a box changed between two [pixels] of it: top left, top right, bottom left, bottom
+    right."""
+    high, wide, changed = len(before), len(before[0]) // 4, [0] * 4
+    for y, (row, other) in enumerate(zip(before, after)):
+        for x in range(wide):
+            if any(abs(row[x * 4 + i] - other[x * 4 + i]) > 24 for i in range(3)):
+                changed[2 * (2 * y >= high) + (2 * x >= wide)] += 1
+    return [many / (wide * high / 4) for many in changed]
+
+
+def look_shape():
+    """Another shape for the icons: they are cut to it at once on the Home, where a drop keeps its top right corner and
+    loses the other three, and still are when myGlass starts again. On the dark theme, whose glass is far from the white
+    that is behind the drawing of an icon."""
+    wears("dark")
+    home()
+    icon = next(iter(docked()), None)
+    if not icon or settings().get("iconShape"):
+        raise Unseen(f"there is no icon in the dock, or the icons have already the shape {settings().get('iconShape')}")
+    was = pixels(icon)
+    look()
+    bring(DROP[0])
+    saves(lambda: tap(DROP[0]), lambda saved: saved.get("iconShape") == DROP[1], f"the shape {DROP[1]}")
+    picture("look-shape-chosen")
+
+    def cut():
+        """Whether the icon has changed at three corners and not at the fourth, and by how much at each."""
+        left, right, *low = quarters(was, pixels(icon))
+        return min(left, *low) > 0.02 and right < min(left, *low) / 2, " ".join(f"{part:.3f}" for part in (left, right, *low))
+
+    home()
+    if not until(lambda: cut()[0], 20):
+        raise Wrong(f"the shape is saved, and the first icon of the dock is not cut to it: its corners changed by {cut()[1]}")
+    restart()
+    home(fault=Wrong)
+    if settings().get("iconShape") != DROP[1] or not until(lambda: cut()[0], 20):
+        raise Wrong(f"after a force-stop the shape is saved as {settings().get('iconShape')}, and the corners of the icon are {cut()[1]} apart from the first shape")
+    return f"the corners of an icon changed by {cut()[1]}, the top right one less than the others"
+
+
+def look_wallpaper():
+    """A photo in place of the wallpaper of the light theme, then behind every theme; laid with a finger and darkened on
+    the screen that is there for it. The Home is darker at once, with another theme too, and when myGlass starts again."""
+    to_gallery()
+    wears("light")
+    look()
+    pick_photo("light", "look-wallpaper-picker")
+    bring(EVERY)
+    saves(lambda: tap(EVERY), lambda saved: saved.get("photo") and saved["photo"] == saved.get("photos", {}).get("light"), "the photo for every theme")
+    home()
+    # The top of the picture is in one colour, which is what the bare wallpaper is to have.
+    colour = [int(MOST[at:at + 2], 16) for at in (1, 3, 5)]
+    top = lambda: list(pixels(BARE)[20][400:403])
+    if not until(lambda: max(abs(a - b) for a, b in zip(top(), colour)) < 16, 20):
+        raise Wrong(f"the photo is saved, and at its top the Home has the colour {top()} and not {colour}")
+    bright = lights(BARE)[0]
+
+    look()
+    bring(ADJUST)
+    go(lambda: tap(ADJUST), DARKEN, UNDO)
+    laid = lambda saved: saved.get("lays", {}).get(saved["photo"], {})
+
+    def slide(title, part):
+        """A finger takes the knob of a slider to a part of its way. The sliders are out of sight while a finger moves the
+        photo, and come back once it is lifted: they are waited for."""
+        boxes = next(filter(None, (views(content_desc=title) for _ in range(6))), None)
+        if not boxes:
+            raise Unseen(f"the slider {title} is not on the screen, but: {words()}")
+        left, top, right, bottom = min(boxes, key=lambda box: box[3] - box[1])
+        y, at = (top + bottom) // 2, lambda part: round(left + 37 + (right - left - 74) * part)
+        drag((at(0), y), (at(part), y))
+
+    saves(lambda: slide("Ingrandimento", 1 / 3), lambda saved: 1.6 < laid(saved).get("zoom", 1) < 2.4, "the photo twice as large")
+    # The picture goes with the finger, up and to the left: what comes to the middle is what was below it and to its right.
+    saves(lambda: drag((800, 1000), (500, 600)), lambda saved: laid(saved).get("x", 0.5) > 0.55 and laid(saved).get("y", 0.5) > 0.55, "where the photo was moved to")
+    saves(lambda: slide(DARKEN, 0.75), lambda saved: 0.65 < laid(saved).get("dark", 0) < 0.85, "the photo darkened")
+    picture("look-wallpaper-laid")
+    lay = laid(settings())
+    go(lambda: tap("Fine", near="Sfondo"), "Aspetto", "Chiudi")
+    home()
+    # At the end of its way the slider leaves a fifth of the light, as `shade` of the app says.
+    dimmed = lambda: abs(lights(BARE)[0] - bright * (1 - 0.8 * lay["dark"])) < 0.05
+    if not until(dimmed, 20):
+        raise Wrong(f"the photo is saved as {lay}, and the wallpaper of the Home went from {bright:.2f} to {lights(BARE)[0]:.2f}")
+    picture("look-wallpaper-home")
+    # Glass that lets through as much of a dark photo as of the wallpaper of that theme is too dark for its dark writing
+    # (0.52 over this one): it covers more by itself. Seen where nothing is on it, between the first two icons of the dock.
+    icons = [centre(box) for box in docked()[:2]]
+    if len(icons) < 2:
+        raise Unseen(f"the dock doesn't have two icons, but: {words()}")
+    middle, high = (icons[0][0] + icons[1][0]) // 2, icons[0][1]
+    glass = lights((middle - 28, high - 40, middle + 28, high + 40))[0]
+    if glass < 0.64:
+        raise Wrong(f"what is on the glass can't be read over that photo: the glass of the dock is as light as {glass:.2f}, and not 0.64 or more")
+    # With another theme, and in another process: the photo is behind it too, laid as it was.
+    wears("monokai")
+    if not until(dimmed, 20) or laid(settings()) != lay:
+        raise Wrong(f"with another theme the photo is laid as {laid(settings())}, it was {lay}, and the wallpaper is {lights(BARE)[0]:.2f}")
+    return f"laid as {lay}: the wallpaper went from {bright:.2f} to {lights(BARE)[0]:.2f}, with another theme too, and the glass of a light one over it is {glass:.2f}"
+
+
+def look_search():
+    """The page that says where to search, from Aspetto. Contacts and files are turned on, and Android, which is asked
+    each time, is told no: they stay off, and the page says why. The web is turned off. All that was wanted is saved."""
+    if looks():
+        raise Unseen(f"where to search was already chosen: {looks()}")
+    look()
+    bring("Ricerca")
+    go(lambda: find("Cosa trova") or tap("Apri", near="Ricerca"), "Cosa trova", fault=Wrong)
+    no = lambda: views(resource_id="com.android.permissioncontroller:id/permission_deny_button")
+    page = lambda: views(package="com.android.settings", checkable="true")
+    answers = ("Contatti", no, lambda: touch("swipe", *centre(no()[0]) * 2, 60)), ("File", page, lambda: touch("keyevent", "KEYCODE_BACK"))
+    for done, (place, asked, answer) in enumerate(answers, 1):
+        bring(place)
+        for _ in range(2):
+            tap(place)
+            if until(asked, 20):
+                break
+        else:
+            raise Wrong(f"{place} was turned on, and Android did not ask. In front: {front()}. On the screen: {words()}")
+        answer()
+        if not on_screen(lambda: refused() == done, 25):
+            raise Wrong(f"Android was told no for {place}, and the page says so {refused()} times, not {done}. On the screen: {words()}")
+    picture("look-search-refused")
+    bring("Sul web")
+    for _ in range(2):
+        tap("Sul web")
+        if until(lambda: looks() == {"People": True, "Files": True, "Web": False}, 8):
+            break
+    else:
+        raise Wrong(f"contacts and files were turned on and the web off, and what is saved is {looks()}")
+    # Closed, there is Aspetto again, where it was left.
+    go(lambda: find("Cosa trova") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
+
+
+def look_copy():
+    """Everything out to a file and back in from it. In between it is another myGlass: another theme, no photo, a Home
+    without most of its things, nothing chosen for the search. What comes back is all as it was, the photo too, and the
+    widget of another app is the one Android has. A file cut short changes nothing. The contacts and the files that the
+    copy looks in are not allowed here, as on another phone: Android is not asked by itself, and their page says so."""
+    need_guest()
+    home()
+    before, places, folder = settings(), looks(), SETTINGS.rpartition("/")[0] + "/photos"
+    photo = before.get("photo")
+    if not photo or before.get("iconShape") != DROP[1] or not places:
+        raise Unseen(f"there is no photo, no shape or no place to search to take along: {photo}, {before.get('iconShape')}, {places}")
+    look()
+    unfold(COPY, "Esporta")
+    # Android asks where to keep it, and under which name.
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    picture("look-copy-where")
+    copies = lambda: adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    if not wait("Il file è salvato.", within=20) or len(copies()) != 1:
+        raise Wrong(f"the card does not say that the file is saved, or it is not there: {copies()}. On the screen: {words()}")
+    file = copies()[0]
+    copy = subprocess.run(["adb", "exec-out", "cat", file], capture_output=True, timeout=60).stdout
+    (OUT / "look-copy.zip").write_bytes(copy)
+    with zipfile.ZipFile(io.BytesIO(copy)) as inside:
+        has = {name: inside.read(name) for name in inside.namelist()}
+    saved, searched = (json.loads(has.get(name, "null")) for name in ("settings.json", "search.json"))
+    # And nothing else: how often each app is opened is promised to stay on the phone.
+    if saved != before or not searched or searched.get("groups") != places or set(has) != {"myglass.json", "search.json", "settings.json", f"photos/{photo}"}:
+        raise Wrong(f"the file has {list(has)}, its settings are {'the same' if saved == before else 'others'}, and it searches as in {searched}: see look-copy.zip")
+
+    # Another myGlass: only the widget of another app is still on its Home, and the photo is gone from its folder.
+    other = {"ready": True, "theme": "paper", "home": {"tiles": guests(before)}}
+    adb("shell", f"rm {folder}/* {LOOKS}; cat > {SETTINGS}", input=json.dumps(other))
+    restart()
+    home()
+
+    def bring_in(name):
+        look()
+        unfold(COPY, "Importa")
+        pick_file("Importa", name)
+        go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
+
+    downloaded("rovinata.zip", copy[:len(copy) * 2 // 3])
+    bring_in("rovinata.zip")
+    if not on_screen(lambda: any(name.startswith("Questa non è una copia") for names, _ in screen() for name in names), 20):
+        raise Wrong(f"a file cut short is not refused. On the screen: {words()}")
+    picture("look-copy-refused")
+    if theme_of(settings()) != "paper" or len(settings()["home"]["tiles"]) != len(guests(before)) or looks():
+        raise Wrong(f"a file cut short was refused, and it changed what there is: {settings()}, {looks()}")
+    home()
+    bring_in(file.rpartition("/")[2])
+    if not wait("Annulla", "Sostituisci", within=20) or not any(name.startswith("Copia del ") for names, _ in screen() for name in names):
+        raise Wrong(f"before it changes everything it does not ask. On the screen: {words()}")
+    # Where the card was there was no room for the question: the page moves by itself, until it is above Android's bar.
+    if not on_screen(lambda: (find("Sostituisci") or [2400])[-1] < BAR):
+        raise Wrong(f"the button that says yes is under the bar of Android, at {find('Sostituisci')}")
+    picture("look-copy-asks")
+    saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == before, "all that there was")
+    if not wait("Fatto: è tutto come nella copia.", within=20):
+        raise Wrong(f"it is all back, and the card does not say so. On the screen: {words()}")
+    if adb("shell", "ls", folder).split() != [photo]:
+        raise Wrong(f"the photo {photo} is not back: in its folder there is {adb('shell', 'ls', folder).split()}")
+    if looks() != places:
+        raise Wrong(f"it is all back, but it searches in {looks()}, and not in {places}")
+    home()
+    if not wait("Orologio grande", "Batteria", "Oggi", within=20):
+        raise Wrong(f"the first page has not its widgets back. On the screen: {words()}")
+    picture("look-copy-home")
+    guest_page(fault=Wrong)
+    drawn("After the copy was put back")
+    app_list()
+    go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
+    if not on_screen(lambda: refused() == 2):
+        raise Wrong(f"files and contacts are on in the copy and not allowed here, and the page of the search says so {refused()} times. On the screen: {words()}")
+    return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
+
+
+def look_moved():
+    """The same copy as another user of the phone would have made it, whose apps have another number, and with two apps on
+    its Home that are not here, one with its icon and one with its widget. It is put back from the page that is there by
+    itself the first time. Before, it says how many are missing. After, every icon is that of the app that is here,
+    nothing is left of those two, the widget of the other app waits to be touched, and the page is still there to say so."""
+    need_guest()
+    try:
+        with zipfile.ZipFile(OUT / "look-copy.zip") as inside:
+            has = {name: inside.read(name) for name in inside.namelist()}
+    except OSError:
+        raise Unseen("there is no copy to change: look-copy made none")
+    cover, was, there = (json.loads(text) for text in (has["myglass.json"], has["settings.json"], has["settings.json"].replace(b'#0"', b'#10"')))
+    if cover.get("profile") != "0" or there == was:
+        raise Wrong(f"the copy does not say which user made it, or has no app: {cover}")
+    there["home"]["tiles"] += [
+        {"id": "gone", "app": "org.example.gone/.Main#10", "page": 8},
+        {"id": "gone-too", "guest": {"id": 987656, "provider": "org.example.too/.Widget#10"}, "page": 8, "row": 1, "w": 2, "h": 2},
+    ]
+    has |= {"myglass.json": json.dumps(cover | {"profile": "10"}).encode(), "settings.json": json.dumps(there).encode()}
+    file, name = io.BytesIO(), "altrove.zip"
+    with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as out:
+        for entry, content in has.items():
+            out.writestr(entry, content)
+    downloaded(name, file.getvalue())
+
+    # Not with the Home button, which closes the page of the first time.
+    start_with({}, launch)
+    themes("Started as on a new phone")
+    unfold(COPY, "Importa")
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
+    says = lambda start, end="": on_screen(lambda: any(one.startswith(start) and one.endswith(end) for names, _ in screen() for one in names), 20)
+    if not says("App della copia che qui non ci sono: 2.") or not find("Sostituisci"):
+        raise Wrong(f"two apps of the copy are not here, and the question does not say so. On the screen: {words()}")
+    picture("look-moved-asks")
+    # As it was, but for the id of the widget, which Android gave for another user, and for the page that is still open.
+    wanted = was | {"welcome": True}
+    for tile in guests(wanted):
+        tile["guest"].pop("id", None)
+    saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == wanted, "the Home of the copy with the apps that are here")
+    if not says("Fatto, ma senza le app che qui non ci sono.", "per rimetterli.") or not find("Chiudi"):
+        raise Wrong(f"the page does not say how it went, or is no longer there. On the screen: {words()}")
+    picture("look-moved-says")
+    go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
+    if not wait("Orologio grande", "Batteria", "Oggi", within=20):
+        raise Wrong(f"the first page has not its widgets back. On the screen: {words()}")
+    guest_page(PUT_BACK, fault=Wrong)
+    picture("look-moved-waits")
+    if kept():
+        raise Wrong(f"Android keeps for myGlass {kept()}, and no tile has a widget")
+    return f"{len(was['home'].get('dock', []))} icons of the dock and {len(was['home']['tiles'])} tiles are as they were, and two were left out"
 
 
 def licenses():
@@ -2244,17 +2591,6 @@ def thin_part():
     dpi = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
     room = 24 * dpi / 160
     at = lambda x, y: (round(left + room + x * (right - left - 2 * room)), round(top + room + y * (bottom - top - 2 * room)))
-
-    def drag(start, end):
-        # The finger stops where it arrives, as a person's does: what it moves while it is lifted doesn't count, and in
-        # a swipe on a slow emulator that is a fifth of the way.
-        half = tuple((a + b) // 2 for a, b in zip(start, end))
-        for what, where in (("DOWN", start), ("MOVE", half), ("MOVE", end), ("MOVE", end), ("MOVE", end), ("UP", end)):
-            touch("motionevent", what, *where)
-            time.sleep(0.2)
-        # The next one starts from where this one left the part, which needs a frame.
-        time.sleep(1.5)
-
     # The dial goes from 0.08 to 0.92 both ways. The first touch chooses it; its corner is what stretches it.
     go(lambda: touch("swipe", *at(0.5, 0.5) * 2, 60), "Lancetta dei secondi")
     drag(at(0.92, 0.92), at(0.02, 0.92))
@@ -2280,9 +2616,15 @@ def thin_part():
 CHOSEN = {
     "theme": "monokai", "follow": True, "day": "monokai", "night": "light",
     "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
-    "icons": "glass", "iconInk": "palette", "names": False, "tilt": False, "imported": [THEME],
-    # For the theme that is not on: only the name of the photo is looked for, and there is no such file.
-    "photos": {"light": "a-photo.webp"},
+    "icons": "glass", "iconInk": "palette", "iconShape": "drop", "names": False, "tilt": False, "imported": [THEME],
+    # Only the names of the photos are looked for, and there are no such files: the wallpaper of the theme that is on is
+    # seen in place of the one behind every theme, and lies as that one would.
+    "photos": {"light": "a-photo.webp"}, "photo": "one-for-all.webp",
+    "lays": {
+        "one-for-all.webp": {"x": 0.4, "y": 0.6, "zoom": 1.5, "blur": 0.2, "dark": 0.3},
+        "monokai": {"x": 0.7, "y": 0.2, "zoom": 2.5, "blur": 0.6, "dark": 0.1},
+    },
+    "faintRead": True,
 }
 # Of what is given, what must have been kept: without it there is nothing to find again after the update.
 NEEDED = "theme", "tunings", "home"
@@ -2476,11 +2818,14 @@ def use_published(name):
         service = re.search(rf"{re.escape(APP)}/[\w.]+", adb("shell", "cmd package query-services --brief -a android.service.wallpaper.WallpaperService"))
         if not service:
             raise Unseen("Android finds no wallpaper in it")
+        old = palette()
         set_wallpaper(lambda: adb("shell", "am", "start", "-W", "-a", "android.service.wallpaper.CHANGE_LIVE_WALLPAPER", "--ecn",
                                   "android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", service[0]), "published-before")
         accent = "ff" + ACCENT[1:].lower()
         if not until(lambda: system_ui()[0] == accent, 40):
             screen_off(lambda: system_ui()[0] == accent)
+        # System UI says the colour as soon as it begins to build from it: the palette comes a moment later.
+        until(lambda: palette() != old, 20)
         published.update(seed=system_ui()[0], palette=palette())
     except Unseen as unseen:
         published["no wallpaper"] = f"the wallpaper of {name} was not set: {unseen}"
@@ -2850,6 +3195,11 @@ def looks():
         return {}
 
 
+def refused():
+    """How many places the page of the search says that Android does not allow."""
+    return sum("Android non lo permette ancora: accendi per chiederlo di nuovo" in names for names, _ in screen())
+
+
 def search_options():
     """The page that says where to look, from the button beside the field: the web turned off there is not in the results
     any more, and is there again once it is turned on."""
@@ -2882,7 +3232,6 @@ def search_taken_back():
     look_for("caled", CALENDAR[0], *offers)
     picture("search-taken-back-found")
     go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
-    refused = lambda: sum("Android non lo permette ancora: accendi per chiederlo di nuovo" in names for names, _ in screen())
     if not on_screen(lambda: refused() == 2, 15):
         raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
 
@@ -2979,6 +3328,12 @@ STEPS = [
     ("host-scroll", "a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns", host_scroll),
     # After the ones above: it leaves other apps open, which they have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
+    group("look", OPENED, A_GUEST),
+    ("look-shape", "a shape chosen for the icons is that of the icons of the Home, also after a force-stop", look_shape),
+    ("look-wallpaper", "a photo is behind every theme, moved and darkened as it was laid in Aspetto", look_wallpaper),
+    ("look-search", "the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so", look_search),
+    ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself", look_copy),
+    ("look-moved", "the copy of another user of the phone finds the apps that are here, and says which are not", look_moved),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
     ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),

@@ -1,0 +1,293 @@
+package io.github.sirionero.myglass.ui
+
+import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.apps.AppWithName
+import io.github.sirionero.myglass.glass.Lay
+import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.SHARP_ENOUGH
+import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.halved
+import io.github.sirionero.myglass.glass.shade
+import io.github.sirionero.myglass.glass.spread
+import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.system.GlassWallpaper
+import io.github.sirionero.myglass.system.Phone
+import io.github.sirionero.myglass.system.Place
+import io.github.sirionero.myglass.theme.luminance
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
+
+/**
+ * The wallpaper as it is behind the Home, and what can be there: the theme's, or a photo, for one theme or for all.
+ *
+ * @param change changes what is kept for [theme]
+ */
+@Composable
+fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Settings) -> Unit, adjust: () -> Unit) = Card {
+    val app = LocalContext.current.myGlass
+    val scope = rememberCoroutineScope()
+    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> change { it.picked(theme, name) } } }
+    }
+    val photo = settings.photo(theme)
+    Say(stringResource(R.string.wallpaper), Type.Head)
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        WallpaperNow(adjust)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip(stringResource(R.string.choose_photo), photo != null, glyph = Glyph.Photo) {
+                photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+            Chip(stringResource(R.string.theme_wallpaper), photo == null) { change { it.unpicked(theme) } }
+            Chip(stringResource(R.string.adjust), false, glyph = Glyph.Edit, onClick = adjust)
+        }
+    }
+    if (photo != null) {
+        SwitchLine(stringResource(R.string.every_theme), stringResource(R.string.every_theme_detail), settings.shared != null) { on -> change { it.share(theme, on) } }
+    }
+}
+
+/** The wallpaper of the Home, as small as a card: the very picture that is behind it. */
+@Composable
+private fun WallpaperNow(touch: () -> Unit) {
+    val backdrop = LocalBackdrop.current ?: return
+    val theme = LocalTheme.current
+    val wide = with(LocalDensity.current) { 76.dp.roundToPx() }
+    val image by produceState(backdrop.sharp.asImageBitmap(), backdrop, wide) {
+        value = withContext(Dispatchers.Default) { halved(backdrop.sharp, wide) }.asImageBitmap()
+    }
+    val shape = remember { Squircle(16.dp) }
+    Canvas(
+        // Its button says what it does: read aloud, there is only that one.
+        Modifier.width(76.dp).aspectRatio(backdrop.width / backdrop.height.toFloat()).clearAndSetSemantics { }.press(onClick = touch).clip(shape),
+    ) {
+        drawImage(image, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
+        drawOutline(shape.createOutline(size, layoutDirection, this), theme.ink.copy(alpha = 0.22f), style = Stroke(1.5.dp.toPx()))
+    }
+}
+
+/**
+ * The wallpaper as large as the Home, to lay it with the fingers and to see at once what blurring and darkening do to
+ * it, and to the names on it. The picture is read once, when this opens, and moved, blurred and darkened by the
+ * graphics card; what the Home is made of again changes when the finger is lifted.
+ *
+ * @param open it is there to be used, and not on its way out
+ */
+@Composable
+fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
+    val app = LocalContext.current.myGlass
+    val now = LocalTheme.current
+    val id = now.look.id
+    val photo = settings.photo(id)
+    var lay by remember(id, photo) { mutableStateOf(settings.lay(id)) }
+    var held by remember { mutableStateOf(false) }
+    var moving by remember { mutableStateOf(false) }
+
+    fun keep() = app.store.change { old -> old.changed(id, app.themes(old)) { if (it.photo(id) == photo) it.laid(id, lay) else it } }
+
+    fun leave() {
+        keep()
+        done()
+    }
+    BackHandler(open, ::leave)
+    LaunchedEffect(lay, held) { if (!held) keep() }
+
+    BoxWithConstraints(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                try {
+                    held = true
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Final)
+                    } while (event.changes.any { it.pressed })
+                } finally {
+                    held = false
+                    moving = false
+                }
+            }
+        },
+    ) {
+        val wide = constraints.maxWidth
+        val high = constraints.maxHeight
+        val screen = Size(wide.toFloat(), high.toFloat())
+        val sheet by produceState<Sheet?>(null, id, photo, wide, high) {
+            value = withContext(Dispatchers.Default) { runCatching { Sheet(app.wallpaper(now.look, app.store.settings.value).whole(wide, high)) }.getOrNull() }
+        }
+        val backdrop = LocalBackdrop.current
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(id, photo, screen) {
+                    detectTransformGestures { at, pan, by, _ ->
+                        val picture = sheet?.size ?: return@detectTransformGestures
+                        moving = true
+                        lay = lay.moved(picture, screen, at, pan, by)
+                    }
+                }
+                .graphicsLayer {
+                    // Android counts a blur by its radius, and makes it spread by a little more than half of that.
+                    val radius = (spread(lay.blur, size.width) - 0.5f) / 0.57735f
+                    renderEffect = if (sheet != null && radius > 0f) BlurEffect(radius, radius, TileMode.Clamp) else null
+                    clip = true
+                },
+        ) {
+            val picture = sheet
+            if (picture != null) {
+                laid(picture, lay.part(picture.size, screen))
+                drawRect(Color.Black, alpha = shade(lay.dark))
+            } else if (backdrop != null) {
+                // Until it is read, the one of the Home, which is the same: it is only not to be moved yet.
+                drawImage(backdrop.sharp.asImageBitmap(), dstSize = IntSize(wide, high))
+            }
+        }
+
+        // The names are in the colour the Home will have them in, without waiting for the finger to be lifted.
+        val light by remember(id, photo, screen) {
+            derivedStateOf { sheet?.let { Theme(now.look, it.light(lay.part(it.size, screen)) * (1f - shade(lay.dark))).wallpaperIsLight } }
+        }
+        val plain = photo == null && lay == Lay()
+        val theme = remember(now, light, plain) { light.takeUnless { plain }?.let { Theme(now.look, if (it) 1f else 0f) } ?: now }
+        val apps = rememberSomeApps(settings, 4)
+        val names = settings.names
+        CompositionLocalProvider(LocalTheme provides theme) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Say(stringResource(R.string.wallpaper), Type.Title, theme.onWallpaper, Modifier.weight(1f), lines = 1)
+                    PillButton(stringResource(R.string.done), main = true, onClick = ::leave)
+                }
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                        for (one in apps) AppWithName(one, 58.dp, names, Modifier.weight(1f))
+                    }
+                    val there by animateFloatAsState(if (moving) 0f else 1f, tween(180), label = "there")
+                    Card(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .graphicsLayer { alpha = there }
+                            // What it leaves empty is not the picture under it.
+                            .pointerInput(Unit) { detectTapGestures { } },
+                    ) {
+                        // With letters as large as Android makes them it can be taller than what there is under the title.
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
+                            Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
+                                val picture = sheet?.size
+                                lay = if (picture == null) lay.copy(zoom = zoom) else lay.moved(picture, screen, screen.center, Offset.Zero, zoom / lay.zoom)
+                            }
+                            Slider(stringResource(R.string.blur), lay.blur) { lay = lay.copy(blur = if (it < SHARP_ENOUGH) 0f else it) }
+                            Slider(stringResource(R.string.darken), lay.dark) { lay = lay.copy(dark = if (it < SHARP_ENOUGH) 0f else it) }
+                            // Of the lock screen only while myGlass's wallpaper is there: asked again when it starts or goes.
+                            val given by GlassWallpaper.colours.collectAsState()
+                            val locked = remember(given) { Phone.wallpaperPlace(app).let { it == Place.Both || it == Place.Lock } }
+                            Say(stringResource(if (locked) R.string.darken_detail_lock else R.string.darken_detail), Type.Small, theme.soft)
+                            Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A whole picture, ready to be moved about under the fingers, and how light it is here and there. */
+private class Sheet(bitmap: Bitmap) {
+    val size = Size(bitmap.width.toFloat(), bitmap.height.toFloat())
+    private val across = 40
+    private val down = (across * bitmap.height / bitmap.width).coerceIn(1, 400)
+    private val lights = FloatArray(across * down)
+    val image: ImageBitmap
+
+    init {
+        val small = Bitmap.createScaledBitmap(bitmap, across, down, true)
+        for (i in lights.indices) lights[i] = luminance(small.getPixel(i % across, i / across))
+        // In the memory of the graphics card, and nowhere else.
+        val there = bitmap.copy(Bitmap.Config.HARDWARE, false)
+        if (there != null) bitmap.recycle()
+        image = (there ?: bitmap).asImageBitmap()
+    }
+
+    /** How light a part of it is, from 0 to 1. */
+    fun light(part: Rect): Float {
+        val columns = (part.left / size.width * across).toInt().coerceIn(0, across - 1)..(part.right / size.width * across).toInt().coerceIn(0, across - 1)
+        val rows = (part.top / size.height * down).toInt().coerceIn(0, down - 1)..(part.bottom / size.height * down).toInt().coerceIn(0, down - 1)
+        var sum = 0f
+        for (y in rows) for (x in columns) sum += lights[y * across + x]
+        return sum / (columns.count() * rows.count())
+    }
+}
+
+/** Draws a part of a picture over all there is to draw on. */
+private fun DrawScope.laid(sheet: Sheet, part: Rect) = withTransform({
+    scale(size.width / part.width, size.height / part.height, Offset.Zero)
+    translate(-part.left, -part.top)
+}) { drawImage(sheet.image) }

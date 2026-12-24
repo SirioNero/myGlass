@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
@@ -94,7 +96,8 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val light = LocalLight.current
     val painter = rememberPanePainter()
     val measurer = rememberTextMeasurer(cacheSize = 48)
-    val pictures = rememberPictures(spec, theme.look.icons)
+    val shape = Shaped.shape(LocalContext.current, theme.look.icons)
+    val pictures = rememberPictures(spec, theme.look.icons, shape)
     val place = remember { Place() }
     val pane = spec.base.pane(theme)
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
@@ -110,7 +113,7 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
             }
             val now = place.live ?: return@Canvas
             for (part in spec.parts) {
-                drawPart(part, now, theme, measurer, pictures, painter, backdrop, place.light, place.origin)
+                drawPart(part, now, theme, measurer, pictures, shape, painter, backdrop, place.light, place.origin)
             }
         }
     }
@@ -153,10 +156,10 @@ private class Place {
 
 /** The icons and photos a widget shows, read once. */
 @Composable
-private fun rememberPictures(spec: WidgetSpec, look: IconLook): Map<String, ImageBitmap> {
+private fun rememberPictures(spec: WidgetSpec, look: IconLook, shape: IconShape): Map<String, ImageBitmap> {
     val app = LocalContext.current.myGlass
     val installed by app.apps.all.collectAsState()
-    val pictures = remember(look) { mutableStateMapOf<String, ImageBitmap>() }
+    val pictures = remember(look, shape) { mutableStateMapOf<String, ImageBitmap>() }
     val side = with(LocalDensity.current) { 72.dp.roundToPx() }
     val wanted = spec.parts.mapNotNull {
         when (it.kind) {
@@ -165,12 +168,12 @@ private fun rememberPictures(spec: WidgetSpec, look: IconLook): Map<String, Imag
             else -> null
         }.takeUnless { name -> name.isNullOrEmpty() }
     }.distinct()
-    LaunchedEffect(wanted, look, installed) {
+    LaunchedEffect(wanted, look, shape, installed) {
         for (name in wanted) {
             if (name in pictures) continue
             val entry = installed?.firstOrNull { it.key == name }
             val picture = when {
-                entry != null -> app.apps.icon(entry, look, side)
+                entry != null -> Shaped.icon(app, entry, look, side, shape)
                 name.contains('/') -> null
                 else -> withContext(Dispatchers.IO) { BitmapFactory.decodeFile(app.photo(name).path) }
             }
@@ -186,6 +189,7 @@ private fun DrawScope.drawPart(
     theme: Theme,
     measurer: TextMeasurer,
     pictures: Map<String, ImageBitmap>,
+    shape: IconShape,
     painter: PanePainter,
     backdrop: Backdrop?,
     light: Offset,
@@ -242,7 +246,7 @@ private fun DrawScope.drawPart(
             val picture = pictures[part.app]
             if (theme.look.icons == IconLook.Glass) {
                 if (backdrop != null) {
-                    val pane = Pane.Icon.copy(radius = (side * 17f / 60f).toDp())
+                    val pane = Pane.Icon.copy(radius = (side * (shape.radius ?: 0.5f)).toDp())
                     drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, theme.look.glass, light, pane, square.topLeft, origin + square.topLeft, square.size) }
                 }
                 if (picture != null) drawPicture(picture, square, ColorFilter.tint(theme.iconInk(part.app)))

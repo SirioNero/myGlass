@@ -3,10 +3,10 @@ package io.github.sirionero.myglass
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import io.github.sirionero.myglass.apps.Apps
+import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -47,13 +47,14 @@ class MyGlass : Application() {
     private fun json(folder: String): List<String> = assets.list(folder).orEmpty().filter { it.endsWith(".json") }.sorted()
         .map { name -> assets.open("$folder/$name").bufferedReader().use { it.readText() } }
 
-    /** The theme's wallpaper, or the user's picture in its place. */
-    fun wallpaper(theme: GlassTheme, settings: Settings): Bitmap {
-        settings.photos[theme.id]?.let { name -> BitmapFactory.decodeFile(photo(name).path)?.let { return it } }
+    /** The theme's wallpaper, or the user's picture in its place, and how it lies. Nothing is read yet but the names. */
+    fun wallpaper(theme: GlassTheme, settings: Settings): Picture {
         val name = theme.wallpaper.substringAfterLast('/')
         val known = assets.list("wallpapers").orEmpty()
         val file = if (name in known) name else if (theme.dark) "dark.webp" else "light.webp"
-        return assets.open("wallpapers/$file").use { BitmapFactory.decodeStream(it) }
+        val own = Picture(settings.lay(theme.id)) { assets.open("wallpapers/$file") }
+        val photo = settings.photo(theme.id) ?: return own
+        return Picture(own.lay, own) { photo(photo).inputStream() }
     }
 
     fun photo(name: String): File = File(File(filesDir, "photos"), name.substringAfterLast('/'))

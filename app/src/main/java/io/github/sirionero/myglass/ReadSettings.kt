@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
@@ -25,11 +26,12 @@ class Reading(val settings: Settings, val whole: Boolean)
  * a theme, a setting. Fails when the text isn't JSON at all.
  */
 fun readSettings(text: String): Reading {
-    runCatching { GlassJson.decodeFromString(Settings.serializer(), text) }.onSuccess { return Reading(it, true) }
+    runCatching { GlassJson.decodeFromString(Settings.serializer(), text) }.onSuccess { return Reading(it.sound(), true) }
     val root = GlassJson.parseToJsonElement(text) as? JsonObject ?: throw IllegalArgumentException("Not an object")
     val good = root
         .change("tunings") { it.entries(Tuning.serializer()) }
         .change("photos") { it.entries(String.serializer()) }
+        .change("lays") { it.entries(Lay.serializer()) }
         .change("imported") { it.entries(GlassTheme.serializer()) }
         .change("home") { home ->
             home.change("tiles", ::tiles).change("dock") { it.entries(String.serializer()) }.fields(HomeLayout.serializer())
@@ -37,8 +39,11 @@ fun readSettings(text: String): Reading {
         .fields(Settings.serializer()).jsonObject
     // The first Home must not take the place of this one; but if this one is lost, a first one is better than none.
     val ready = root["ready"].let { it != null && it != JsonPrimitive(false) } && ("home" in good || "home" !in root)
-    return Reading(GlassJson.decodeFromJsonElement(Settings.serializer(), good).copy(ready = ready), false)
+    return Reading(GlassJson.decodeFromJsonElement(Settings.serializer(), good).sound().copy(ready = ready), false)
 }
+
+/** As a file says, but for what no hand can do with the wallpapers: from there the numbers would be lost, and nothing saved any more. */
+fun Settings.sound(): Settings = copy(lays = lays.mapValues { (_, lay) -> lay.sound() })
 
 private fun tiles(tiles: JsonElement): JsonElement {
     if (tiles !is JsonArray) return tiles
