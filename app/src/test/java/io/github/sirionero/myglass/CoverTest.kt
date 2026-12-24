@@ -6,6 +6,7 @@ import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
@@ -20,6 +21,7 @@ import java.io.File
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 class CoverTest {
     private val themes = File("src/main/assets/themes").listFiles().orEmpty()
@@ -70,6 +72,13 @@ class CoverTest {
     private fun GlassTheme.canBeRead(over: ClosedFloatingPointRange<Float>) =
         listOf(over.start, over.endInclusive).all { stands(ink, it) >= 4.4 && stands(accent, it) >= 2.0 }
 
+    /** The colour of that glass, as it is written in a theme. */
+    private fun GlassTheme.colourOver(behind: Float): String =
+        channels(glass.tint).joinToString("", "#") { "%02X".format(((behind + (it - behind) * glass.cover) * 255).roundToInt()) }
+
+    /** How many levels apart two colours are, where they are most. */
+    private fun apart(one: String, other: String) = channels(one).zip(channels(other)).maxOf { (a, b) -> kotlin.math.abs(a - b) * 255 }
+
     @Test
     fun `a theme with the wallpaper it was drawn with is as it was drawn`() {
         assertTrue(themes.size >= drawnWith.size)
@@ -82,59 +91,92 @@ class CoverTest {
     }
 
     @Test
-    fun `over a dark photo the glass of a light theme covers until it is a light glass again, and no more`() {
+    fun `over a dark photo the glass of a light theme is a sheet of its colour`() {
         val picture = 0.08f..0.35f
         for (id in listOf("light", "dune", "sunrise", "paper")) {
             val drawn = theme(id)
             val seen = photo(id).readable(drawn, picture)
             assertFalse("$id can be read as it was drawn", drawn.canBeRead(picture))
-            assertTrue("$id covers by ${seen.glass.cover}", seen.glass.cover in 0.75f..0.82f)
+            assertEquals(id, GlassLook.PLANE, seen.glass.cover, 0.0001f)
             assertTrue("$id can't be read", seen.canBeRead(picture))
-            // It could be read with less, and there it was the grey of milk in water: now it is four fifths as bright as its colour.
-            assertTrue("$id keeps ${seen.keeps(picture.start)}", seen.keeps(picture.start) >= 0.79)
-            val less = drawn.tuned(Tuning(clear = drawn.clearOver(picture) + 0.04f))
-            assertTrue("$id would be light with less: ${less.glass.cover}", less.keeps(picture.start) < 0.8)
+            // With as much as it takes to be read on it was the grey of milk in water: now it is its colour, all but a breath.
+            assertTrue("$id keeps ${seen.keeps(picture.start)}", seen.keeps(picture.start) >= 0.9)
+            // Only that changes.
             assertEquals(id, drawn.copy(glass = drawn.glass.copy(cover = seen.glass.cover, rim = seen.glass.rim)), seen)
+            assertEquals(id, drawn.glass.rim, seen.glass.rim, 0.0001f)
         }
+        assertEquals("#ECECEC", photo("light").readable(theme("light"), picture).colourOver(picture.start))
     }
 
     @Test
-    fun `the less dark a photo is, the less a light glass has to make up`() {
+    fun `over a bright photo the glass of a dark theme is a sheet of its colour`() {
+        val picture = 0.7f..0.95f
+        for (id in listOf("dark", "lagoon", "monokai", "velvet", "amber")) {
+            val drawn = theme(id)
+            val seen = photo(id).readable(drawn, picture)
+            assertFalse("$id can be read as it was drawn", drawn.canBeRead(picture))
+            assertEquals(id, GlassLook.PLANE, seen.glass.cover, 0.0001f)
+            assertTrue("$id can't be read: ${seen.stands(seen.ink, picture.endInclusive)} ${seen.stands(seen.accent, picture.endInclusive)}", seen.canBeRead(picture))
+            assertEquals(id, drawn.copy(glass = drawn.glass.copy(cover = seen.glass.cover, rim = seen.glass.rim)), seen)
+            assertEquals(id, drawn.glass.rim, seen.glass.rim, 0.0001f)
+        }
+        val sheet = photo("dark").readable(theme("dark"), picture).colourOver(picture.endInclusive)
+        assertTrue(sheet, apart("#495564", sheet) <= 3)
+    }
+
+    @Test
+    fun `it is the glass that was drawn or a sheet, with nothing in between`() {
+        for (drawn in themes) for (picture in pictures) {
+            val seen = photo(drawn.id).readable(drawn, picture)
+            if (seen !== drawn) assertEquals("${drawn.id} over $picture", GlassLook.PLANE, seen.glass.cover, 0.0001f)
+        }
+        // A glass that hides more than a sheet does is left to.
+        val thick = theme("light").let { it.copy(glass = it.glass.copy(cover = 0.97f)) }
+        assertEquals(0.97f, photo("light").readable(thick, 0f..0.1f).glass.cover, 0.0001f)
+    }
+
+    @Test
+    fun `the less dark a photo is, the less it takes for a light glass to stay glass`() {
         for (id in listOf("light", "dune", "sunrise", "paper")) {
             val drawn = theme(id)
-            val covers = (5..60 step 5).map { photo(id).readable(drawn, it / 100f..0.9f).glass.cover }
+            val covers = (5..90 step 5).map { photo(id).readable(drawn, it / 100f..0.95f).glass.cover }
+            // A sheet over the dark ones, glass from one of them on, and never a sheet again.
             for ((darker, lighter) in covers.zipWithNext()) assertTrue("$id: $covers", lighter <= darker + 0.0001f)
-            // Over one that is dark all of it stays light, and over one that isn't dark it has only to be read.
-            for (start in listOf(0.05f, 0.12f, 0.2f)) assertTrue("$id over $start", photo(id).readable(drawn, start..0.9f).keeps(start) >= 0.79)
+            assertEquals("$id: $covers", GlassLook.PLANE, covers.first(), 0.0001f)
+            assertEquals("$id: $covers", drawn.glass.cover, covers.last(), 0.0001f)
+            // Over one that isn't dark it has only to be read.
             val read = drawn.copy(glass = drawn.glass.copy(tint = "#FFFFFF"), ink = "#000000", accent = "#000000")
             assertSame(id, read, photo(id).readable(read, 0.5f..0.9f))
         }
     }
 
     @Test
-    fun `over a bright photo so does the glass of a dark theme`() {
-        for (id in listOf("dark", "lagoon", "monokai")) check(id, 0.7f..0.95f, 0.6f..0.75f)
-        // Nothing makes it darker than black does.
-        assertEquals(theme("amber").glass.cover, photo("amber").readable(theme("amber"), 0.7f..0.95f).glass.cover, 0.04f)
+    fun `and the less bright, the less it takes for a dark one`() {
+        for (id in listOf("dark", "lagoon", "monokai", "velvet", "amber")) {
+            val drawn = theme(id)
+            val covers = (95 downTo 5 step 5).map { photo(id).readable(drawn, 0.02f..it / 100f).glass.cover }
+            for ((brighter, darker) in covers.zipWithNext()) assertTrue("$id: $covers", darker <= brighter + 0.0001f)
+            assertEquals("$id: $covers", GlassLook.PLANE, covers.first(), 0.0001f)
+            assertEquals("$id: $covers", drawn.glass.cover, covers.last(), 0.0001f)
+            val read = drawn.copy(glass = drawn.glass.copy(tint = "#000000"), ink = "#FFFFFF", accent = "#FFFFFF")
+            assertSame(id, read, photo(id).readable(read, 0.1f..0.5f))
+        }
     }
 
-    private fun check(id: String, picture: ClosedFloatingPointRange<Float>, cover: ClosedFloatingPointRange<Float>) {
-        val drawn = theme(id)
-        val seen = photo(id).readable(drawn, picture)
-        assertFalse("$id can be read as it was drawn", drawn.canBeRead(picture))
-        assertTrue("$id covers by ${seen.glass.cover}", seen.glass.cover in cover)
-        assertTrue("$id can't be read: ${seen.stands(seen.ink, picture.start)} ${seen.stands(seen.accent, picture.start)}", seen.canBeRead(picture))
-        val less = drawn.tuned(Tuning(clear = drawn.clearOver(picture) + 0.04f))
-        assertFalse("$id could be read with less: ${less.glass.cover}", less.canBeRead(picture))
-        // Only that changes.
-        assertEquals(id, drawn.copy(glass = drawn.glass.copy(cover = seen.glass.cover, rim = seen.glass.rim)), seen)
-        assertEquals(id, drawn.glass.rim, seen.glass.rim, 0.0001f)
+    @Test
+    fun `a photo lighter than a light glass asks nothing of it, nor one darker than a dark glass`() {
+        // Dune has the colour of sand: a sheet of paper, a wall, the snow are lighter than its glass.
+        assertSame(theme("dune"), photo("dune").readable(theme("dune"), 0.93f..0.99f))
+        // A grey one with black words on it, under any light photo.
+        val grey = theme("light").let { it.copy(glass = it.glass.copy(tint = "#A0A0A0"), ink = "#000000", accent = "#000000") }
+        for (picture in listOf(0.687f..0.953f, 0.7f..1f, 0.95f..1f)) assertSame("$picture", grey, photo("light").readable(grey, picture))
+        for (id in listOf("dark", "lagoon", "monokai", "velvet")) assertSame(id, theme(id), photo(id).readable(theme(id), 0f..0.05f))
     }
 
     @Test
     fun `a wallpaper of myGlass made darker is like a photo`() {
         val dimmed = Settings(lays = mapOf("light" to Lay(dark = 0.9f)))
-        assertTrue(dimmed.readable(theme("light"), 0.2f..0.27f).glass.cover > 0.5f)
+        assertEquals(GlassLook.PLANE, dimmed.readable(theme("light"), 0.2f..0.27f).glass.cover, 0.0001f)
     }
 
     @Test
@@ -148,7 +190,7 @@ class CoverTest {
         // The others say nothing of how much the glass covers.
         val frosted = photo("light").copy(tunings = mapOf("light" to Tuning(frost = 0.8f, relief = 0.2f)))
         val look = drawn.tuned(frosted.tunings.getValue("light"))
-        assertTrue(frosted.readable(look, 0.05f..0.2f).glass.cover > 0.5f)
+        assertEquals(GlassLook.PLANE, frosted.readable(look, 0.05f..0.2f).glass.cover, 0.0001f)
         assertEquals(look.glass.frost, frosted.readable(look, 0.05f..0.2f).glass.frost, 0.0001f)
     }
 
@@ -177,15 +219,16 @@ class CoverTest {
     }
 
     @Test
-    fun `a colour that can't be read on the glass alone doesn't make it cover all`() {
-        val picture = 0.08f..0.35f
+    fun `a colour that can't be read on the glass alone doesn't make it a sheet`() {
         val drawn = theme("light")
-        // Pale yellow on white glass: what it takes is what the text takes.
+        // Pale yellow on white glass, over a photo like the wallpaper of that theme: it asks what the text asks, and stays glass.
         val pale = drawn.copy(accent = "#FFF3A0")
-        assertEquals(drawn.copy(accent = drawn.ink).clearOver(picture), pale.clearOver(picture), 0.0001f)
+        assertFalse(pale.stands(pale.accent, drawnWith.getValue("light").start) >= 2.0)
+        assertSame(pale, photo("light").readable(pale, drawnWith.getValue("light")))
+        assertEquals(drawn.copy(accent = drawn.ink).clearOver(0.08f..0.35f), pale.clearOver(0.08f..0.35f), 0.0001f)
         // Nor does a theme somebody made whose text is like its glass: there is nothing that covering it would do.
         val blank = pale.copy(ink = "#F4F4F4")
-        assertSame(blank, photo("light").readable(blank, picture))
+        assertSame(blank, photo("light").readable(blank, 0.08f..0.35f))
     }
 
     @Test

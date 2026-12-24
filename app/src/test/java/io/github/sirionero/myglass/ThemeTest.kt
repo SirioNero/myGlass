@@ -60,7 +60,7 @@ class ThemeTest {
     @Test
     fun `sliders at the ends go from opaque to clear`() {
         for (theme in themes) {
-            assertTrue(theme.tuned(Tuning(clear = 0f)).glass.cover > 0.8f)
+            assertEquals(maxOf(GlassLook.PLANE, theme.glass.cover), theme.tuned(Tuning(clear = 0f)).glass.cover, 0.0001f)
             assertEquals(0f, theme.tuned(Tuning(clear = 1f)).glass.cover, 0.0001f)
             assertEquals(0f, theme.tuned(Tuning(relief = 0f)).glass.relief, 0.0001f)
         }

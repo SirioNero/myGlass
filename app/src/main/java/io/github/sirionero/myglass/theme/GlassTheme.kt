@@ -64,7 +64,9 @@ data class GlassLook(
 
         /**
          * How much the tint covers where the glass is no pane but a plane, with all but a hint of the wallpaper hidden
-         * under it: the ground of a page, which is there to be read and chosen on. No slider moves it.
+         * under it: the ground of a page, which is there to be read and chosen on, and no slider moves it. A pane is
+         * the same sheet where the slider of the transparency ends, and over a photo that leaves it no glass to be
+         * (`clearOver`).
          */
         const val PLANE = 0.92f
     }
@@ -128,7 +130,7 @@ fun GlassTheme.tuned(by: Tuning): GlassTheme {
     return copy(
         accent = by.accent?.takeIf { hexToArgb(it) != null } ?: accent,
         glass = glass.copy(
-            cover = around(by.clear, maxOf(0.86f, glass.cover), glass.cover, 0f),
+            cover = around(by.clear, maxOf(GlassLook.PLANE, glass.cover), glass.cover, 0f),
             frost = around(by.frost, 0f, glass.frost, 1f),
             relief = around(by.relief, 0f, glass.relief, glass.relief + DEEPER),
             rim = around(by.relief, glass.rim * 0.35f, glass.rim, minOf(glass.rim * 1.5f, 1f)),

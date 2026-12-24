@@ -204,7 +204,7 @@
     <string name="ground_colour">Colour</string>
     <string name="ground_none">None</string>
     <string name="transparency">Transparency</string>
-    <string name="transparency_wallpaper">With this wallpaper the glass covers more by itself, so that what is on it can be read. Move the slider to decide yourself.</string>
+    <string name="transparency_wallpaper">With this wallpaper the glass becomes an almost solid sheet by itself, so that what is on it can be read. Move the slider to decide yourself.</string>
     <string name="corners">Corners</string>
     <string name="relief">Relief</string>
     <string name="text_hint">Write here</string>

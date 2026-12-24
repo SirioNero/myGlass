@@ -173,10 +173,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   e con la sua luce (`Lay.spot`). In "Regola" (`ui/WallpaperEditor.kt`) lo muove la scheda grafica; la Home si rifà
   quando il dito si alza.
 - Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
-  scurito, copre di più: quanto basta perché scritte e accento si leggano, e non oltre (`clearOver` in `glass/Cover.kt`,
-  pura, con test; la chiede `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo,
-  `Backdrop.lights`). Un vetro scuro è allora il più chiaro su cui si legge; uno chiaro, con le scritte scure, sopra una
-  foto scura si leggerebbe già quando è ancora un grigio, e copre finché ha quattro quinti della luce del suo colore.
+  scurito, è una cosa o l'altra, senza passi in mezzo (`clearOver` in `glass/Cover.kt`, pura, con test; la chiede
+  `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo, `Backdrop.lights`). Resta
+  il vetro del file finché, dove la foto è più lontana dal suo colore, scritte (4.5:1) e accento (2.1:1) si leggono e il
+  riquadro è ancora del suo colore: uno chiaro, con le scritte scure, ha quattro quinti della luce del suo colore dove
+  la foto è più scura, uno scuro lo stesso allo specchio. Se no è un foglio: il colore del vetro al 92%
+  (`GlassLook.PLANE`, lo stesso del piano delle pagine), che è anche dove finisce il cursore "Trasparenza". Un vetro che
+  copre quanto basta per leggere è un grigio a metà: per questo non c'è.
   Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
 - "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json`, le foto che

@@ -72,13 +72,17 @@ Up to 0.3.0 a pane was a cushion, and a theme that said nothing of them had `rel
 finer line and a lighter shadow than they did, and the same bevel from a `relief` of 0.75 up.
 
 A theme is drawn for its own wallpaper, and over that one its panes are exactly as its file says. Over a photo
-of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass:
-there the panes cover more than `cover`, as much as it takes for `ink` and `accent` to be read and no more. A
-dark glass is then the lightest that can be read on. A light one, with dark text, could be read on while it is
-still a grey over a dark photo: there it covers until it has four fifths of the brightness of its `tint` where
-the photo is darkest (a photo counts as dark from a brightness of 0.2 down, and less and less up to 0.5). Not
-if the user moved the transparency slider: then the panes are as they left them. The rule is `clearOver` in
-`glass/Cover.kt`; it counts on `ink` and `accent` standing out from `tint`, which is what covers.
+of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass.
+There a pane is one of two things, with nothing in between. It stays the glass of the file as long as, where the
+photo is farthest from its colour, `ink` stands out from it by 4.5 to 1, `accent` by 2.1, and it is still of its
+own colour: a light glass, with dark text, has four fifths of the brightness of its `tint` where the photo is
+darkest (a photo counts as dark from a brightness of 0.2 down, and less and less up to 0.5, from where the glass
+has only to be no darker than the photo); a dark glass the same in a mirror, where the photo is brightest. Else
+it is a sheet: `tint` covers 0.92 of what is behind it, as it does under the pages, and as it does where the
+transparency slider ends. Glass that covered as much as it just took to be read on was a grey halfway, neither
+glass nor its colour. Not if the user moved the transparency slider: then the panes are as they left them. The
+rule is `clearOver` in `glass/Cover.kt`; it counts on `ink` and `accent` standing out from `tint`, which is what
+covers.
 
 ## The built-in themes
 

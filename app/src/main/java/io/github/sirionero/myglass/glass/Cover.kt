@@ -3,7 +3,6 @@ package io.github.sirionero.myglass.glass
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.hexToArgb
-import io.github.sirionero.myglass.theme.tuned
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -18,8 +17,8 @@ private const val ACCENT = 2.1f
 private const val KEPT = 0.6f
 
 /**
- * A light glass, with dark text on it, stays a light one over a dark picture: where the picture is darkest it has this
- * much of the brightness of its own colour. A white one can be read on long before, and there it is a grey: milk in
+ * A light glass, with dark text on it, is still a light one over a dark picture if, where the picture is darkest, it
+ * has this much of the brightness of its own colour. It can be read on long before, and there it is a grey: milk in
  * water.
  */
 private const val LIGHT = 0.8f
@@ -27,38 +26,48 @@ private const val LIGHT = 0.8f
 /** A picture is a dark one from here down, */
 private const val DARK = 0.2f
 
-/** and not at all from here up: over one in between the glass has that much less to make up. */
+/** and not at all from here up: over one in between the glass has that much less to keep. */
 private const val MIDDLE = 0.5f
 
 /**
- * Where the slider of the transparency ([Tuning.clear]) has to be for what is on the glass of this theme to be read over
- * a picture that goes from so dark to so bright ([lights]). In the middle, the theme as it was drawn, if that is enough;
- * else as far toward a glass that covers more as it takes, and no further: its end is always enough. A dark glass is
- * then the lightest that can be read on, which over a bright picture is far from black; a light one is [LIGHT] too.
+ * Where the slider of the transparency ([Tuning.clear]) is for the glass of this theme over a picture that goes from so
+ * dark to so bright ([lights]): one of two places, and none between them. In the middle, the theme as it was drawn, as
+ * long as its glass is glass of its own colour there, with words that can be read on it, where the picture is farthest
+ * from that colour. Else at its end, where a pane is a sheet that hides all but a hint of the picture
+ * ([io.github.sirionero.myglass.theme.GlassLook.PLANE]): glass that covers as much as it just takes to be read on is a
+ * grey halfway, neither glass nor its colour.
  */
 fun GlassTheme.clearOver(picture: ClosedFloatingPointRange<Float>): Float {
     val tint = brightness(hexToArgb(glass.tint) ?: 0)
-    fun reads(colour: String, enough: Float, cover: Float): Boolean {
+
+    /** How bright a pane is, as the theme was drawn, with this behind it. */
+    fun pane(behind: Float) = behind + (tint - behind) * glass.cover
+    fun reads(colour: String, enough: Float): Boolean {
         val writing = brightness(hexToArgb(colour) ?: 0)
         // Where it is lost first: a dark one where the picture is dark, a light one where it is bright.
         val behind = if (writing < tint) picture.start else picture.endInclusive
-        return contrast(behind + (tint - behind) * cover, writing) >= min(enough, contrast(tint, writing) * KEPT)
+        return contrast(pane(behind), writing) >= min(enough, contrast(tint, writing) * KEPT)
     }
-    val darkest = picture.start
     val text = brightness(hexToArgb(ink) ?: 0)
-    // A light glass is one with dark text, that is read on it as such: pale text on a pale glass asks for nothing.
-    val least = if (tint > text && contrast(tint, text) >= TEXT) {
-        darkest + (tint * LIGHT - darkest) * ((MIDDLE - darkest) / (MIDDLE - DARK)).coerceIn(0f, 1f)
-    } else {
-        0f
+    val own = when {
+        // Pale text on a pale glass, or dark on dark: there is no light glass to keep, nor a dark one.
+        contrast(tint, text) < TEXT -> true
+        // A light glass is one with dark text, that is read on it as such: seen where the picture is darkest.
+        tint > text -> pane(picture.start) >= least(tint, picture.start)
+        // A dark one is the same thing in a mirror: seen where the picture is brightest.
+        else -> 1f - pane(picture.endInclusive) >= least(1f - tint, 1f - picture.endInclusive)
     }
-    for (step in 50 downTo 1) {
-        val clear = step / 100f
-        val cover = tuned(Tuning(clear = clear)).glass.cover
-        if (reads(ink, TEXT, cover) && reads(accent, ACCENT, cover) && darkest + (tint - darkest) * cover >= least) return clear
-    }
-    return 0f
+    return if (own && reads(ink, TEXT) && reads(accent, ACCENT)) Tuning().clear else 0f
 }
+
+/**
+ * How bright a light glass of this colour is at least, where the picture behind it is [darkest], to be still a light
+ * glass: [LIGHT] of its colour over a dark picture, less and less up to one that isn't dark at all, which asks only
+ * that it is no darker for the glass. And never more than its colour: over a picture lighter than the glass, which
+ * can only be as light as it is, that would be asked in vain.
+ */
+private fun least(tint: Float, darkest: Float): Float =
+    min(tint, darkest + (tint * LIGHT - darkest) * ((MIDDLE - darkest) / (MIDDLE - DARK)).coerceIn(0f, 1f))
 
 /** From how dark to how bright a picture is ([brightness]), but for a tenth of it at each end: a lamp or a shadow isn't the picture. */
 fun lights(pixels: IntArray): ClosedFloatingPointRange<Float> {
