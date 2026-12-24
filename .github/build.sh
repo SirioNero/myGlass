@@ -2,6 +2,7 @@
 # Compiles and tests the app. The action in .github/actions/apk runs it with its variant:
 #   debug    the app of every day, and the tests
 #   release  the one that goes out, without a signature, and the tests
+#   both     all of that: what Build does on main
 # What Gradle writes is in build.log, with a line for each attempt; that of the last one is also in
 # $RUNNER_TEMP/attempt.log.
 #
@@ -21,6 +22,9 @@ compile() {
   case $VARIANT in
     debug) gradle :app:assembleDebug :app:testDebugUnitTest ;;
     release) gradle :app:assembleRelease :app:testDebugUnitTest ;;
+    # The cache that main leaves has only what this run used. So the release is compiled anew each time, for its tools
+    # to be there; and what comes out of it stays out of the cache: an APK that goes out is compiled where it is made.
+    both) gradle :app:assembleDebug :app:testDebugUnitTest && gradle :app:assembleRelease --no-build-cache ;;
   esac
 }
 
@@ -106,8 +110,8 @@ say() { echo "=== $*" | tee -a build.log; }
 annotate() { echo "::$1 title=The network::${2//'%'/%25}"; }
 
 case $VARIANT in
-  debug | release) ;;
-  *) echo "Usage: build.sh debug|release" >&2 && exit 1 ;;
+  debug | release | both) ;;
+  *) echo "Usage: build.sh debug|release|both" >&2 && exit 1 ;;
 esac
 chmod +x gradlew
 # The runner sets XDG_CONFIG_HOME, and there the Android plugin would make its debug key, out of the cache.

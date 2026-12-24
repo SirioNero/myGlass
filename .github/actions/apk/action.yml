@@ -3,7 +3,7 @@ description: Compiles and tests the app. The same steps for Build, Preview and R
 
 inputs:
   variant:
-    description: "debug, or release: the one that goes out, without a signature"
+    description: "debug; release: the one that goes out, without a signature; both: what Build does on main"
     default: debug
 
 runs:
@@ -14,15 +14,16 @@ runs:
         distribution: temurin
         java-version: "21"
 
-    # A release leaves nothing in the cache; a debug build only on main, which is what the action does by itself.
+    # Only Build on main writes the cache, with what a release needs too, and everybody begins from there. A release
+    # leaves nothing in it, and neither does a Preview of main: the next Previews would take that before this.
     - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
       with:
-        cache-read-only: ${{ inputs.variant != 'debug' || github.ref_name != github.event.repository.default_branch }}
+        cache-read-only: ${{ inputs.variant != 'both' }}
 
     # A build only installs over the last one if the same key signed both: the debug key is kept from one run to
     # the next. In a public repository whoever opens a pull request can read this cache, so take that key as known
     # to everybody: it signs the .dev package and nothing else, and .github/release.sh refuses it.
-    - if: inputs.variant == 'debug'
+    - if: inputs.variant != 'release'
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ~/.android/debug.keystore
