@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
@@ -80,6 +81,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -119,8 +121,55 @@ fun Modifier.press(label: String? = null, role: Role = Role.Button, enabled: Boo
         .clickable(source, indication = null, enabled = enabled, onClickLabel = label, role = role, onClick = onClick)
 }
 
-/** How high whatever is pushed is: a capsule, a choice, a round button. */
+/** How high whatever is pushed is drawn: a capsule, a choice, a round button. */
 val ButtonHeight = 40.dp
+
+/** How wide and how high it is for a finger, at the least: more than it is drawn. */
+private val Finger = 48.dp
+
+/** What the two halves of [finger] say to each other while they are measured, one right after the other each time. */
+private class FingerRoom {
+    private var offered = Constraints()
+    private var wide = 0
+    private var high = 0
+
+    /** Takes what there is room for, and says how large the drawing is: around it, nothing knows of the finger. */
+    val outside = Modifier.layout { measurable, constraints ->
+        val least = Finger.roundToPx()
+        offered = constraints
+        val all = measurable.measure(constraints.copy(maxWidth = maxOf(constraints.maxWidth, least), maxHeight = maxOf(constraints.maxHeight, least)))
+        // What the other half has just found.
+        val more = wide
+        val higher = high
+        layout(all.width - more, all.height - higher) { all.place(-(more / 2), -(higher / 2)) }
+    }
+
+    /** Is as large as a finger needs, with the drawing as large as it would be anyway in the middle of it. */
+    val inside = Modifier.layout { measurable, _ ->
+        val least = Finger.roundToPx()
+        val drawn = measurable.measure(offered)
+        val more = maxOf(least - drawn.width, 0)
+        val higher = maxOf(least - drawn.height, 0)
+        wide = more
+        high = higher
+        layout(drawn.width + more, drawn.height + higher) { drawn.place(more / 2, higher / 2) }
+    }
+}
+
+/**
+ * Room for a finger around something that is drawn smaller than a finger needs. [touched], which is what takes the
+ * touches and says what this is, is 48 dp wide and high at the least; what comes after it in the chain is drawn as large
+ * as it was, in the middle of that room; and who lays this out is told the size of the drawing. So nothing moves, here
+ * or around it, and a touch a little off the drawing is still its own, also where something under it takes touches too.
+ *
+ * Compose does part of this by itself: it gives a touch near something small to it, but only where nothing else is
+ * touched there, which is not so on a card that swallows touches, or on the Home.
+ */
+@Composable
+fun Modifier.finger(touched: Modifier): Modifier {
+    val room = remember { FingerRoom() }
+    return this then room.outside then touched then room.inside
+}
 
 /** How high a row is, at the least, which is what a finger asks for: one with a button in it is as high as one with a switch, or with nothing. */
 val RowHeight = 48.dp
@@ -161,8 +210,7 @@ fun RoundButton(glyph: Glyph, label: String, modifier: Modifier = Modifier, size
     val theme = LocalTheme.current
     Box(
         modifier
-            .press(onClick = onClick)
-            .semantics { contentDescription = label }
+            .finger(Modifier.press(onClick = onClick).semantics { contentDescription = label })
             .size(size)
             .quiet(size / 2),
         Alignment.Center,
@@ -176,7 +224,7 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
     val ink = if (main) theme.onAccent else theme.ink
     Row(
         modifier
-            .press(onClick = onClick)
+            .finger(Modifier.press(onClick = onClick))
             .height(ButtonHeight)
             .then(if (main) Modifier.clip(CircleShape).background(theme.accent) else Modifier.quiet())
             .padding(horizontal = 18.dp),
@@ -198,7 +246,7 @@ fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Gl
     val ink = if (chosen) theme.onAccent else theme.ink
     Row(
         modifier
-            .press(onClick = onClick)
+            .finger(Modifier.press(onClick = onClick))
             .defaultMinSize(minHeight = ButtonHeight)
             .clip(CircleShape)
             .background(if (chosen) theme.accent else theme.ink.copy(alpha = QUIET))
@@ -444,34 +492,38 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(36.dp)
-                .semantics {
-                    contentDescription = title
-                    progressBarRangeInfo = ProgressBarRangeInfo(value, from..to)
-                    setProgress { send(it.coerceIn(from, to)); true }
-                }
-                .pointerInput(from, to, middle) {
-                    val knob = SliderKnob.toPx()
-                    fun at(x: Float): Float {
-                        var part = ((x - knob) / (size.width - 2 * knob)).coerceIn(0f, 1f)
-                        if (middle && kotlin.math.abs(part - 0.5f) < 0.025f) part = 0.5f
-                        return from + (to - from) * part
-                    }
-                    awaitEachGesture {
-                        val down = awaitFirstDown()
-                        // A vertical movement is the page scrolling, not the slider.
-                        val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-                        if (drag != null) {
-                            send(at(drag.position.x))
-                            horizontalDrag(drag.id) {
-                                it.consume()
-                                send(at(it.position.x))
-                            }
-                        } else if (currentEvent.changes.all { !it.pressed && !it.isConsumed }) {
-                            send(at(down.position.x))
+                // Drawn 36 dp high, and taken by a finger over 48: only where the finger is from side to side counts.
+                .finger(
+                    Modifier
+                        .semantics {
+                            contentDescription = title
+                            progressBarRangeInfo = ProgressBarRangeInfo(value, from..to)
+                            setProgress { send(it.coerceIn(from, to)); true }
                         }
-                    }
-                }
+                        .pointerInput(from, to, middle) {
+                            val knob = SliderKnob.toPx()
+                            fun at(x: Float): Float {
+                                var part = ((x - knob) / (size.width - 2 * knob)).coerceIn(0f, 1f)
+                                if (middle && kotlin.math.abs(part - 0.5f) < 0.025f) part = 0.5f
+                                return from + (to - from) * part
+                            }
+                            awaitEachGesture {
+                                val down = awaitFirstDown()
+                                // A vertical movement is the page scrolling, not the slider.
+                                val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                                if (drag != null) {
+                                    send(at(drag.position.x))
+                                    horizontalDrag(drag.id) {
+                                        it.consume()
+                                        send(at(it.position.x))
+                                    }
+                                } else if (currentEvent.changes.all { !it.pressed && !it.isConsumed }) {
+                                    send(at(down.position.x))
+                                }
+                            }
+                        }
+                )
+                .height(36.dp)
                 .drawBehind {
                     val knob = SliderKnob.toPx()
                     val y = size.height / 2
@@ -490,14 +542,14 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
 @Composable
 fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) = Line(title, style = Named) {
     val theme = LocalTheme.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // The number is no wider than what the room for a finger leaves it, on both sides: as much as there was, in all.
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((Finger - ButtonHeight) / 2)) {
         for (step in listOf(-1, 1)) {
-            if (step == 1) Say("$value", Type.Head, modifier = Modifier.width(38.dp), align = TextAlign.Center)
+            if (step == 1) Say("$value", Type.Head, modifier = Modifier.width(38.dp - (Finger - ButtonHeight)), align = TextAlign.Center)
             val can = value + step in range
             Box(
                 Modifier
-                    .press(enabled = can) { change(value + step) }
-                    .semantics { contentDescription = "$title ${if (step < 0) "−" else "+"}" }
+                    .finger(Modifier.press(enabled = can) { change(value + step) }.semantics { contentDescription = "$title ${if (step < 0) "−" else "+"}" })
                     .size(ButtonHeight)
                     .clip(CircleShape)
                     .background(theme.ink.copy(alpha = QUIET)),
