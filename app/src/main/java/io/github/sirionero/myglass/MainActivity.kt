@@ -152,7 +152,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
         } else {
             withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
         }
-        shown = Triple(Theme(look, if (photo != null) backdrop.light else null), backdrop, photo)
+        shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null), backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
     SideEffect { bars(theme.wallpaperIsLight) }
