@@ -178,7 +178,7 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         Canvas(
             Modifier
                 .fillMaxSize()
-                .pointerInput(id, photo) {
+                .pointerInput(id, photo, screen) {
                     detectTransformGestures { at, pan, by, _ ->
                         val picture = sheet?.size ?: return@detectTransformGestures
                         moving = true
