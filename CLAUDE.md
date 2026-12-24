@@ -152,9 +152,9 @@ Difetti noti:
 
 - Gradle 9.3.1 (wrapper), AGP 9.1.1, Kotlin 2.4.0, compileSdk/targetSdk 37, minSdk 33, Java 21.
 - La sessione cloud di Claude non raggiunge il Maven di Google: si compila con GitHub Actions.
-  - **Build** a ogni push (non su `ci/**` né su `design/**`). Su `main` compila anche la release, R8 compreso (ci mette
-    da 2 minuti e mezzo a 3, invece di 1), ed è la sola corsa che scrive la cache di Gradle: le altre la leggono, e lì
-    trovano tutto quello che serve anche a una release.
+  - **Build** a ogni push (non su `ci/**` né su `design/**`). Su `main` compila anche la release, R8 compreso (circa 2
+    minuti in più), ed è la sola corsa che scrive la cache di Gradle: le altre la leggono, e lì trovano tutto quello che
+    serve anche a una release.
   - Se una libreria non arriva (429, 5xx, tempo scaduto, connessione chiusa) `.github/build.sh` riprova dopo 20 secondi e
     dopo altri 60, l'ultima volta chiedendo prima alla copia di Maven Central di Google: sta lì e non in
     `settings.gradle.kts` perché F-Droid accetta solo i repository che conosce. Un errore del codice o di un test è
