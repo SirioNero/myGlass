@@ -5,6 +5,9 @@ import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.FolderKind
 import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.Lettering
+import io.github.sirionero.myglass.home.Place
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -144,6 +147,10 @@ class SettingsTest {
         icons = IconLook.Glass,
         iconShape = IconShape.Drop,
         names = false,
+        lettering = Lettering.Large,
+        dockNames = true,
+        iconSize = 1.2f,
+        locked = true,
         tilt = false,
         imported = listOf(theme("mine"), theme("other")),
         home = HomeLayout()
@@ -151,7 +158,11 @@ class SettingsTest {
             .add(Tile(id = "w", w = 2, h = 2, widget = WidgetSpec(parts = listOf(Part(PartKind.Ring), Part(PartKind.Text, text = "{time}")))))
             .add(Tile(id = "f", folder = Folder(listOf("org.c/.Main#0", "org.d/.Main#0", "org.e/.Main#0"), "Mine", FolderKind.Games)))
             .toDock("org.b/.Main#0", 0)
-            .toDock(Tile(id = "d", folder = Folder(listOf("org.f/.Main#0", "org.g/.Main#0"))), 1),
+            .toDock(Tile(id = "d", folder = Folder(listOf("org.f/.Main#0", "org.g/.Main#0"))), 1)
+            // In another measure, which has moved the folder; with a page added by hand, that the Home button opens.
+            .reshaped(Shape(3, 7, 5))
+            .withPage()
+            .opening(1),
         ready = true,
         welcome = true,
         faintRead = true,
@@ -231,11 +242,30 @@ class SettingsTest {
     }
 
     @Test
+    fun `the Home is in its measure, whatever the file says of it`() {
+        assertEquals(Shape(3, 7, 5), full.home.shape)
+        assertEquals(mapOf("f" to Place(0, 3, 0)), full.home.was)
+        assertEquals(listOf(setOf(1), 1, 2), listOf(full.home.kept, full.home.first, full.home.pages))
+        // A measure that can't be read is the one the Home always had: everything is still on its pages.
+        val lost = swapped("\"cols\": 3", "\"cols\": \"three\"").home
+        assertEquals(Shape(), lost.shape)
+        assertEquals(full.home.copy(shape = Shape()), lost)
+        // One that can't be chosen is the nearest that can, with everything in it.
+        val odd = readSettings(text.replaceFirst("\"cols\": 3", "\"cols\": 1").replaceFirst("\"rows\": 7", "\"rows\": 2").replaceFirst("\"dock\": 5", "\"dock\": 99")).settings.home
+        assertEquals(Shape(3, 4, 6), odd.shape)
+        assertEquals(full.home.tiles to full.home.dock, odd.tiles to odd.dock)
+        // And so are the icons: from seven to thirteen tenths.
+        assertEquals(1.3f, readSettings(text.replaceFirst("\"iconSize\": 1.2", "\"iconSize\": 12")).settings.iconSize)
+        assertEquals(0.7f, readSettings(text.replaceFirst("\"iconSize\": 1.2", "\"iconSize\": -1")).settings.iconSize)
+        assertEquals("a size of names that a newer version has", Lettering.Usual, readSettings(text.replaceFirst("\"large\"", "\"huge\"")).settings.lettering)
+    }
+
+    @Test
     fun `whichever setting can't be read, the others stay`() {
         val root = GlassJson.parseToJsonElement(text).jsonObject
         val bad = JsonPrimitive("?")
-        // A word in place of one of these is still a word: a theme that isn't there, a look or a shape that is the first one.
-        for (name in root.keys - setOf("theme", "day", "night", "photo", "icons", "iconShape")) {
+        // A word in place of one of these is still a word: a theme that isn't there, a look, a shape or a size of names that is the first one.
+        for (name in root.keys - setOf("theme", "day", "night", "photo", "icons", "iconShape", "lettering")) {
             val reading = readSettings(JsonObject(root + (name to bad)).toString())
             assertFalse(name, reading.whole)
             val expected = GlassJson.decodeFromJsonElement(Settings.serializer(), JsonObject(root - name))

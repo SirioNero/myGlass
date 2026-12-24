@@ -407,7 +407,8 @@ def home(fault=Unseen):
 
 
 def edit():
-    """The Home while it is changed, with its three buttons: held where there is nothing, beside the search."""
+    """The Home while it is changed, with its buttons: held where there is nothing, beside the search. Two of them are
+    only a sign, and are known by what they say to who can't see them."""
     if find("Fine") and find("Widget"):
         return
     if not find("Cerca"):
@@ -2211,6 +2212,21 @@ def moving(pace):
             adb("shell", line.format("put", value) if re.fullmatch(r"[\d.]+", value) else line.format("delete", ""))
 
 
+@contextmanager
+def no_hold():
+    """Meanwhile a finger that stays down doesn't count as one that holds. At a frame a second a finger that moves is seen
+    late, and passes for one held still: on a page of the Home that begins to change it, and all its tiles are worked
+    out for that, which is not what is looked at."""
+    line = "settings {} secure long_press_timeout {}"
+    usual = adb("shell", line.format("get", "")).strip()
+    adb("shell", line.format("put", 6000))
+    try:
+        time.sleep(2)
+        yield
+    finally:
+        adb("shell", line.format("put", usual) if re.fullmatch(r"[\d.]+", usual) else line.format("delete", ""))
+
+
 def tap_moving(text):
     """Touches the text while the apps move as on a phone: a movement that something stops right there goes nowhere on a
     phone, and here, over in its first frame, it arrives all the same. Only for as long as it takes: a Home that is being
@@ -2596,6 +2612,633 @@ def look_moved():
     return f"{len(was['home'].get('dock', []))} icons of the dock and {len(was['home']['tiles'])} tiles are as they were, and two were left out"
 
 
+# The measure of the Home: its grid, its dock, how large its icons and their names are, and the lock. The first Home of
+# the emulator has its first page full, three widgets over two rows of icons, and four apps in the dock.
+
+GRID = "Griglia"
+NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
+LOCK = "Blocca la Home"
+LOCKED = "Sblocca la Home"
+SIZE = "Grandezza delle icone: {}%"
+# Under where the size of the icons is chosen, when that ends at what the places of the dock have room for.
+DOCK_ENDS = "Più grandi non stanno nel dock: i suoi posti sono più stretti delle colonne."
+# Under the pages: what a touch does on a page that the Home button doesn't open, and what the same button says on the one it opens.
+OPEN_HERE = "Apri la Home qui"
+OPENS_HERE = "La Home si apre qui"
+REMOVE_PAGE = "Rimuovi la pagina"
+
+
+def shape_of(saved=None):
+    """The measure of the Home that is saved. What is still as at first is not in the file."""
+    shape = (saved or settings()).get("home", {}).get("shape", {})
+    return {"cols": shape.get("cols", 4), "rows": shape.get("rows", 6), "dock": shape.get("dock", 4)}
+
+
+def on_home(saved):
+    """Everything that a Home has, wherever it has it: the apps of its pages, of its dock and of the folders of both, and
+    its widgets by the ids of their tiles."""
+    first = saved.get("home", {})
+    apps = [tile["app"] for tile in first.get("tiles", []) if tile.get("app")] + [entry for entry in first.get("dock", []) if not entry.startswith("folder:")]
+    apps += [app for folder in folders(saved).values() for app in folder.get("apps", [])]
+    return sorted(apps), sorted(tile["id"] for tile in first.get("tiles", []) if tile.get("widget") or tile.get("guest"))
+
+
+def out_of_place(saved):
+    """What a Home has where it can't be, in its measure: off its grid, one thing over another, more in the dock than
+    there are places."""
+    shape, first, taken, wrong = shape_of(saved), saved.get("home", {}), {}, []
+    for tile in first.get("tiles", []):
+        col, row, w, h = tile.get("col", 0), tile.get("row", 0), tile.get("w", 1), tile.get("h", 1)
+        if min(col, row) < 0 or col + w > shape["cols"] or row + h > shape["rows"]:
+            wrong.append(f"{tile['id']} is off the grid, {w} by {h} at {col},{row}")
+        for place in ((tile.get("page", 0), col + i, row + j) for i in range(w) for j in range(h)):
+            if place in taken:
+                wrong.append(f"{tile['id']} is over {taken[place]} at {place}")
+            taken[place] = tile["id"]
+    if len(first.get("dock", [])) > shape["dock"]:
+        wrong.append(f"the dock has {len(first['dock'])} things in {shape['dock']} places")
+    return wrong
+
+
+def grid_card():
+    """The card of the grid in Aspetto, open. From the top of the page, wherever that was left: it only scrolls down."""
+    if find("Colonne +") and find("Posti nel dock +"):
+        return
+    home()
+    look()
+    unfold(GRID, "Colonne +")
+
+
+def measure(**wanted):
+    """Brings the numbers of the card of the grid to these, a touch at a time as a person does, each saved before the
+    next. A touch that only seemed lost counts twice: then it is taken back."""
+    grid_card()
+    for name, key in NUMBERS.items():
+        for _ in range(10):
+            was = shape_of()[key]
+            if key not in wanted or was == wanted[key]:
+                break
+            step = f"{name} {'+' if wanted[key] > was else '−'}"
+            bring(step)
+            saves(lambda: tap(step), lambda saved: shape_of(saved)[key] != was, step)
+        else:
+            raise Wrong(f"{name} did not get to {wanted[key]}: it is {shape_of()[key]}")
+
+
+def shape_grid():
+    """Another measure for the Home, chosen in Aspetto. A larger one moves nothing. In a smaller one everything is still
+    there, on the grid and with nothing over anything else; the widget of another app is the one Android has, and is
+    drawn as large as its cells are now; its page, which was in front and is one page further, still is. The measure of
+    before is the Home of before, as it was saved."""
+    need_guest()
+    home()
+    first = settings()
+    if list(shape_of(first).values()) != [4, 6, 4] or first.get("locked"):
+        raise Unseen(f"the Home has another measure already, or is locked: {shape_of(first)}")
+    guest_page()
+    was = find(guest["label"])
+    measure(cols=5, rows=7, dock=5)
+    picture("shape-card-5x7")
+    larger = settings()["home"]
+    if larger.get("tiles") != first["home"].get("tiles") or larger.get("dock") != first["home"].get("dock") or larger.get("was"):
+        raise Wrong(f"five columns, seven rows and five places in the dock have room for everything, and something moved: {larger.get('was')}")
+    home()
+    picture("shape-home-5x7")
+    # From the page of the widget, not from the first one: what has no more room on the first is on a page after it,
+    # and that of the widget is the third.
+    guest_page()
+    look()
+    unfold(GRID, "Posti nel dock +")
+    measure(cols=3, rows=4, dock=3)
+    picture("shape-card-3x4")
+    small = settings()
+    wrong = out_of_place(small)
+    if wrong or on_home(small) != on_home(first):
+        raise Wrong(f"with three columns, four rows and three places in the dock {'; '.join(wrong) or 'something is lost'}: there were {on_home(first)}, and there are {on_home(small)}")
+    pages = max(tile.get("page", 0) for tile in small["home"]["tiles"]) + 1
+    if guest_tile(small).get("page") != 2:
+        raise Unseen(f"with three columns the widget of another app is not on the third page, which this is about: {guest_tile(small)}")
+    go(lambda: tap("Chiudi"), "Fine", fault=Wrong)
+    go(on("Fine"), "Cerca")
+    if not wait(guest["label"], within=10):
+        raise Wrong(f"the page of the widget was in front when three columns were chosen, and now that it is the third the Home is on another. On the screen: {words()}")
+    drawn("In a Home of three columns")
+    now = find(guest["label"])
+    picture("shape-guest-3x4")
+    if not now or now[2] - now[0] <= was[2] - was[0]:
+        raise Wrong(f"three cells of three are wider than three of four, and the tile of the widget went from {was} to {now}")
+    beyond = [box for box in views(package=CLOCK[1]) if box[0] < now[0] or box[1] < now[1] or box[2] > now[2] or box[3] > now[3]]
+    if beyond:
+        raise Wrong(f"the widget draws outside its tile, which is at {now}: {beyond}")
+    home()
+    picture("shape-home-3x4")
+    measure(cols=4, rows=6, dock=4)
+    back = settings()
+    if back.get("home") != first.get("home"):
+        (OUT / "shape-grid-first.json").write_text(json.dumps(first.get("home"), indent=1))
+        (OUT / "shape-grid-back.json").write_text(json.dumps(back.get("home"), indent=1))
+        raise Wrong("the measure of before is not the Home of before: see shape-grid-first.json and shape-grid-back.json")
+    home()
+    picture("shape-home-back")
+    guest_page(fault=Wrong)
+    drawn("Back in the Home of four columns")
+    return f"in 3 by 4 with 3 in the dock the Home has {pages} pages and all its {len(on_home(first)[0])} apps and {len(on_home(first)[1])} widgets; the tile of the widget of another app went from {was} to {now}; back at 4 by 6 it is saved as it was"
+
+
+def shape_dock():
+    """A dock of six, and then of three places: the three that have no place any more go on the Home, in the dock the
+    first three stay, and with six places again the dock is the one it was."""
+    home()
+    first = settings()
+    line = first["home"].get("dock", [])
+    more = [tile for tile in first["home"]["tiles"] if tile.get("app") and not tile.get("page")][-2:]
+    if len(line) != 4 or len(more) != 2 or list(shape_of(first).values()) != [4, 6, 4]:
+        raise Unseen(f"the Home is not the first one: its dock has {len(line)} things, and its measure is {shape_of(first)}")
+    six = json.loads(json.dumps(first))
+    six["home"]["tiles"] = [tile for tile in first["home"]["tiles"] if tile not in more]
+    six["home"]["dock"] = line + [tile["app"] for tile in more]
+    six["home"]["shape"] = {"dock": 6}
+    start_with(six)
+    home()
+    if len(docked()) != 6:
+        raise Wrong(f"six apps are saved in a dock of six places, and under the search there are {len(docked())} things: {docked()}")
+    picture("shape-dock-6")
+    # Six places are narrower than four columns, and every icon of the Home is as large as one of the dock can be: where
+    # the size is chosen, the choice ends there, and says why. The size that was chosen before is still saved.
+    def size_said():
+        """What the card says where the size of the icons is chosen, with what is under that in sight."""
+        grid_card()
+        bring("Grandezza dei nomi")
+        said = icon_slider()[1]
+        if said is None:
+            raise Unseen(f"the card of the grid doesn't say how large the icons are. On the screen: {words()}")
+        return said
+
+    said = size_said()
+    picture("shape-dock-6-card")
+    if said >= 100 or not find(DOCK_ENDS) or settings().get("iconSize", 1) != 1:
+        raise Wrong(f"with six places in the dock and four columns the icons can't be as large as at first: where their size is chosen it says {said}%, {'and why' if find(DOCK_ENDS) else 'and not why'}, and {settings().get('iconSize', 1)} is saved")
+    measure(dock=3)
+    if size_said() != 100 or find(DOCK_ENDS):
+        raise Wrong(f"with three places in the dock nothing is in the way of the icons, and where their size is chosen it says {icon_slider()[1]}%. On the screen: {words()}")
+    three = settings()
+    apps = [tile.get("app") for tile in three["home"]["tiles"]]
+    out = [app for app in six["home"]["dock"][3:] if app not in apps]
+    if three["home"].get("dock") != six["home"]["dock"][:3] or out or out_of_place(three) or on_home(three) != on_home(six):
+        raise Wrong(f"with three places the dock has {three['home'].get('dock')}; not on a page: {out}; {'; '.join(out_of_place(three))}")
+    home()
+    if len(docked()) != 3:
+        raise Wrong(f"three apps are saved in the dock, and under the search there are {len(docked())} things")
+    picture("shape-dock-3")
+    measure(dock=6)
+    again = settings()
+    if again.get("home") != six.get("home"):
+        (OUT / "shape-dock-six.json").write_text(json.dumps(six.get("home"), indent=1))
+        (OUT / "shape-dock-again.json").write_text(json.dumps(again.get("home"), indent=1))
+        raise Wrong("with six places again the Home is not the one it was: see shape-dock-six.json and shape-dock-again.json")
+    home()
+    picture("shape-dock-6-again")
+    start_with(first)
+    home()
+    return f"of six in the dock, three places keep the first three and the Home has the others; six places have them all back, in their order; with six the size of the icons ends at {said}%, and says why"
+
+
+def shape_lock():
+    """The lock, turned on in the card of the grid. A long touch where there is nothing doesn't begin to change the
+    Home: it says that it is locked. After a force-stop it still is: the menu of an icon has nothing that would change
+    the Home, and says the same, and an icon that a finger carries away stays where it was. The line that says so
+    unlocks."""
+    home()
+    before = settings()
+    grid_card()
+    bring(LOCK)
+    saves(lambda: tap(LOCK), lambda saved: saved.get("locked") is True, "the lock")
+    picture("shape-lock-card")
+    home()
+    y = centre(find("Cerca"))[1]
+    go(lambda: touch("swipe", 150, y, 150, y, 1200), LOCKED, fault=Wrong)
+    if find("Fine") or find("Modifica Home"):
+        raise Wrong(f"held where there is nothing, a locked Home can be changed. On the screen: {words()}")
+    picture("shape-lock-held")
+    go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca", CALENDAR[0])
+    # A locked Home is locked when myGlass starts again: what follows is asked of the one that came back.
+    restart()
+    home(fault=Wrong)
+    if settings().get("locked") is not True or not wait("Cerca", CALENDAR[0]):
+        raise Wrong(f"after a force-stop the lock is saved as {settings().get('locked')}, and on the screen there is: {words()}")
+    for _ in range(2):
+        touch("swipe", *icon_in(find(CALENDAR[0])) * 2, 900)
+        if wait("Informazioni app", LOCKED, within=10):
+            break
+    else:
+        raise Wrong(f"held, an icon of a locked Home has not its menu with the line that says so. On the screen: {words()}")
+    changing = [text for text in ("Modifica Home", "Rimuovi dalla Home", "Metti in una cartella") if find(text)]
+    if changing:
+        raise Wrong(f"the menu of an icon of a locked Home has {' and '.join(changing)}")
+    picture("shape-lock-menu")
+    go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca", CALENDAR[0])
+    start = icon_in(find(CALENDAR[0]))
+    carry(start, (start[0] + dp(110), start[1] - dp(260)))
+    snap("shape-lock-carried")
+    if find(LOCKED):
+        touch("keyevent", "KEYCODE_BACK")
+    if not wait("Cerca", CALENDAR[0]) or find("Fine") or settings().get("home") != before.get("home"):
+        raise Wrong(f"an icon was carried away on a locked Home, and the Home changed, or can be changed now. On the screen: {words()}")
+    unlock()
+    edit()
+    go(on("Fine"), "Cerca")
+    return "locked, also after a force-stop, the Home keeps its icons where they are, and their menu says why; its own line unlocks it"
+
+
+def unlock():
+    """A locked Home, held where there is nothing, has a menu with the line that unlocks it."""
+    y = centre(find("Cerca"))[1]
+    go(lambda: touch("swipe", 150, y, 150, y, 1200), LOCKED, fault=Wrong)
+    saves(lambda: find(LOCKED) and tap(LOCKED), lambda saved: not saved.get("locked"), "the Home unlocked")
+
+
+def shape_pages():
+    """The pages of the Home all together, from the Home while it is changed. One is added, and stays though it is
+    empty; moved among the others with the button, and then by a finger that holds another and carries it; the Home
+    button opens the one that is chosen. A page with something on it asks before it goes and says where that goes:
+    nothing is lost, and on the empty page that takes it everything is where it was. An empty one goes at once. With
+    more pages than the card shows, the one just added is whole in sight, and so is what adds another."""
+    need_guest()
+    home()
+    first = settings()
+    total = lambda saved=None: max([tile.get("page", 0) for tile in (saved or settings())["home"]["tiles"]] + (saved or settings())["home"].get("kept", [])) + 1
+    empty = lambda saved=None: (saved or settings())["home"].get("kept", [])
+    opens = lambda saved=None: (saved or settings())["home"].get("first", 0)
+    its = lambda saved=None: guest_tile(saved).get("page", 0)
+    if total(first) != 2 or empty(first) or its(first) != 1:
+        raise Unseen(f"the Home has not its first page and that of the widget of another app, and no other: {total(first)} pages, {empty(first)} empty")
+    edit()
+    go(lambda: tap("Pagine e griglia"), "Pagine", "Pagina 1", "Pagina 2", "Aggiungi una pagina")
+    picture("shape-pages-all")
+    try:
+        saves(lambda: tap("Aggiungi una pagina"), lambda saved: empty(saved) == [2], "the page added after the others")
+        go(lambda: tap("Pagina 3"), "Sposta prima", REMOVE_PAGE)
+        saves(lambda: tap("Sposta prima"), lambda saved: empty(saved) == [1] and its(saved) == 2, "the new page before the last one")
+        # On a page that the Home button doesn't open the button says what it does; once it has done it, that it is so.
+        saves(lambda: tap(OPEN_HERE), lambda saved: opens(saved) == 1, "the page that the Home button opens")
+        if not wait(OPENS_HERE) or find(OPEN_HERE):
+            raise Wrong(f"the Home button opens the page that is chosen, and its button does not say {OPENS_HERE}. On the screen: {words()}")
+        picture("shape-pages-moved")
+        # Held and carried to the place of the next one: the first page is the second, and the Home still opens the empty one.
+        start = centre(find("Pagina 1"))
+        carry(start, (start[0] + dp(96), start[1]), at=lambda number: snap("shape-pages-carried"))
+        if not until(lambda: empty() == [0] and opens() == 0 and its() == 2 and all(tile.get("page") == 1 for tile in settings()["home"]["tiles"] if tile.get("app"))):
+            raise Wrong(f"the first page was carried to the place of the second: the empty one is {empty()}, the Home opens {opens()}, and the apps are on {sorted({tile.get('page', 0) for tile in settings()['home']['tiles'] if tile.get('app')})}")
+        go(lambda: tap("Pagina 2"), REMOVE_PAGE)
+        go(lambda: tap(REMOVE_PAGE), "Rimuovere la pagina 2?", "Annulla", "Rimuovi", fault=Wrong)
+        if not find("Quello che c’è va nella pagina 1."):
+            raise Wrong(f"a page with something on it is asked about, and it is not said where that goes. On the screen: {words()}")
+        picture("shape-pages-asks")
+        saves(lambda: find("Rimuovi") and tap("Rimuovi"), lambda saved: total(saved) == 2, "the page taken away")
+        after = settings()
+        if out_of_place(after) or on_home(after) != on_home(first) or its(after) != 1:
+            raise Wrong(f"a page was taken away with what was on it: {'; '.join(out_of_place(after)) or 'something is lost, or the other page is not the second'}. There were {on_home(first)}, there are {on_home(after)}")
+        # The page that took it was empty: everything is where it was, on a page that is the first again.
+        places = lambda saved: sorted((tile["id"], *(tile.get(key, least) for key, least in (("page", 0), ("col", 0), ("row", 0), ("w", 1), ("h", 1)))) for tile in saved["home"]["tiles"])
+        if places(after) != places(first):
+            raise Wrong(f"an empty page took what the other had, and not where it was: {[now for now in places(after) if now not in places(first)]}")
+        # Five pages are more than the card shows at a time. Each new one is the one chosen, whole in sight after
+        # those that are, and what adds another has not gone anywhere.
+        wide = lambda number: (lambda box: box[2] - box[0] if box else 0)(find(f"Pagina {number}"))
+        for number in (3, 4, 5):
+            saves(lambda: tap("Aggiungi una pagina"), lambda saved: total(saved) == number, f"the page {number} added")
+            if not on_screen(lambda: wide(number) and wide(number) == wide(number - 1) and find("Aggiungi una pagina") and find(REMOVE_PAGE)):
+                picture("shape-pages-many")
+                raise Wrong(f"the page {number} was added, and it is not whole in sight with what adds another: it is {wide(number)} wide, the one before it {wide(number - 1)}. On the screen: {words()}")
+        picture("shape-pages-many")
+        # The last one is the one chosen, and each that goes leaves the one before it chosen: empty, they go at once.
+        for number in (4, 3, 2):
+            saves(lambda: tap(REMOVE_PAGE), lambda saved: total(saved) == number, "an empty page taken away at once")
+            if find("Annulla"):
+                raise Wrong(f"an empty page is asked about before it goes. On the screen: {words()}")
+        go(lambda: tap("Pagina 2"), OPEN_HERE)
+        saves(lambda: tap(OPEN_HERE), lambda saved: opens(saved) == 1, "the page of the widget as the one that the Home button opens")
+        picture("shape-pages-chosen")
+        go(lambda: tap("Chiudi"), "Fine", fault=Wrong)
+        go(on("Fine"), "Cerca")
+        touch("keyevent", "KEYCODE_HOME")
+        if not wait(guest["label"], "Cerca"):
+            raise Wrong(f"the Home button opens the second page, and the widget that is on it is not on the screen: {words()}")
+        picture("shape-pages-home")
+    finally:
+        start_with(first)
+        home()
+    return "a page added, moved by its button and by a finger, taken away with what was on it and empty; the fifth is in sight with what adds another; the Home button opens the one chosen"
+
+
+def icon_slider():
+    """Where the size of the icons is chosen in the card of the grid: its box, and how many per cent it says."""
+    for names, box in reversed(screen()):
+        said = next((re.fullmatch(SIZE.format(r"(\d+)"), name) for name in names if re.fullmatch(SIZE.format(r"(\d+)"), name)), None)
+        if said and len(box) == 4:
+            return box, int(said[1])
+    return None, None
+
+
+def shape_restart():
+    """A measure, larger icons, larger names and the names in the dock, chosen in Aspetto: after a force-stop they are
+    saved as they were, and the icons are where they were on the screen. The size of the icons is chosen twice, one
+    touch after the other with the card left open: the Home has the second one too."""
+    measure(cols=5, rows=7, dock=5)
+    bring("Grandi")
+    saves(lambda: tap("Grandi"), lambda saved: saved.get("lettering") == "large", "the larger names")
+    bring("Nomi anche nel dock")
+    saves(lambda: tap("Nomi anche nel dock"), lambda saved: saved.get("dockNames") is True, "the names in the dock")
+    box, per_cent = icon_slider()
+    if not box:
+        raise Unseen(f"the card of the grid has nothing to choose the size of the icons with. On the screen: {words()}")
+    # A touch near its beginning, and then one near its end: each time the size goes there, and the Home has it as the
+    # finger is lifted. Five places in the dock are not more than the columns: nothing ends the choice before its end.
+    for part, right, what in ((1, lambda size: size < 0.95, "the smaller icons"), (9, lambda size: size > 1.1, "the larger icons, chosen after the smaller ones")):
+        at = box[0] + (box[2] - box[0]) * part // 10, (box[1] + box[3]) // 2
+        saves(lambda: touch("swipe", *at, *at, 60), lambda saved: right(saved.get("iconSize", 1)), what)
+        if not on_screen(lambda: right((icon_slider()[1] or 100) / 100)):
+            raise Wrong(f"the icons are saved {settings().get('iconSize')} times as large, and the card says {icon_slider()[1]}%")
+    grid_card()
+    picture("shape-card-chosen")
+    home()
+    chosen, places = settings(), [find(name) for name in (CALENDAR[0], "Impostazioni")]
+    if not all(places) or len(docked()) < 4:
+        raise Unseen(f"the icons of the first Home are not on the screen. On the screen: {words()}")
+    picture("shape-chosen")
+    restart()
+    home(fault=Wrong)
+    now = [find(name) for name in (CALENDAR[0], "Impostazioni")]
+    if settings() != chosen or now != places:
+        raise Wrong(f"after a force-stop the measure is {shape_of()}, the icons {settings().get('iconSize')} times as large, and two of them went from {places} to {now}")
+    return f"5 by 7 with 5 in the dock, icons at {round(chosen.get('iconSize', 1) * 100)}%, large names, in the dock too: saved and on the screen as before the force-stop"
+
+
+def outer(found):
+    """Of these boxes, those that are in no other of them: an icon that shows its name is two, the name in the icon."""
+    inside = lambda box, other: box != other and other[0] <= box[0] and other[1] <= box[1] and other[2] >= box[2] and other[3] >= box[3]
+    return [box for box in found if not any(inside(box, other) for other in found)]
+
+
+def seen_home(first, cols, rows, dock):
+    """A Home of this measure with its first page full: the first widget of the Home across its top, and under it an
+    icon in every cell, of the apps that the Home has; a second page, to turn to, with a row of them; the dock full. A
+    widget of another app keeps a page of its own, or Android would take it back."""
+    tiles = first["home"]["tiles"]
+    apps = [tile["app"] for tile in tiles if tile.get("app")]
+    widget = next(tile for tile in tiles if tile.get("widget"))
+    top = {**widget, "page": 0, "col": 0, "row": 0, "w": min(widget.get("w", 1), cols), "h": 2}
+    icons = [{"id": f"seen-{col}-{row}", "app": apps[(col + row * cols) % len(apps)], "col": col, "row": row} for row in range(2, rows) for col in range(cols)]
+    more = [{"id": f"seen-more-{col}", "app": apps[col % len(apps)], "page": 1, "col": col} for col in range(cols)]
+    others = [{**tile, "page": 2, "col": 0, "row": 0} for tile in guests(first)]
+    line = list(dict.fromkeys(first["home"].get("dock", []) + apps))[:dock]
+    return {"tiles": [top] + icons + more + others, "dock": line, "shape": {"cols": cols, "rows": rows, "dock": dock}}
+
+
+# The measures that are looked at, each under a theme with the icons as pictures or of glass, at their largest or at
+# their smallest, with the names in one of their sizes, and in the dock or not.
+SEEN = (
+    (3, 4, 3, "light", "colour", 1.3, "large", False),
+    (3, 4, 3, "dark", "glass", 0.7, "small", True),
+    (3, 4, 3, PAPER, "glass", 1.3, "usual", True),
+    (5, 7, 5, "light", "glass", 0.7, "usual", False),
+    (5, 7, 5, "dark", "colour", 1.3, "large", True),
+    (5, 7, 5, PAPER, "colour", 0.7, "small", False),
+    (6, 8, 6, "light", "colour", 1.3, "large", True),
+    (6, 8, 6, "dark", "glass", 1.3, "usual", False),
+    (6, 8, 6, PAPER, "glass", 0.7, "small", False),
+    # And one with the size that nobody chose, which is what whoever only asks for more columns gets.
+    (6, 8, 6, "light", "colour", 1.0, "usual", False),
+)
+
+
+def shape_seen():
+    """Pictures of a full Home in the smallest measure, in one in between and in the largest, under a light theme, a dark
+    one and the one with white panels, with the icons as pictures and of glass, at their largest and at their smallest;
+    and of the card of the grid, where the same Home is drawn in small. What is counted is only that every cell and
+    every place of the dock has its icon on the screen: whether they look right is for whoever looks at the pictures."""
+    home()
+    first = settings()
+    if not [tile for tile in first.get("home", {}).get("tiles", []) if tile.get("app")]:
+        raise Unseen("the Home has no app to fill a page with")
+    said = []
+    try:
+        for cols, rows, dock, id, icons, size, letters, named in SEEN:
+            name = f"shape-seen-{cols}x{rows}-{id}-{icons}-{round(size * 100)}"
+            start_with(first | {"theme": id, "icons": icons, "iconSize": size, "lettering": letters, "names": True, "dockNames": named, "home": seen_home(first, cols, rows, dock)})
+            home()
+            pill = find("Cerca")
+            here = outer([box for names, box in screen() if names and len(box) == 4 and box[3] <= pill[1]])
+            below = outer(docked())
+            picture(name)
+            if len(here) != cols * (rows - 2) + 1 or len(below) != dock:
+                raise Wrong(f"{name}: a page of {cols} by {rows} is full under a widget of two rows, and over the search there are {len(here)} things; in a dock of {dock} there are {len(below)}")
+            said.append(f"{cols}x{rows}")
+            # The same Home drawn in small, once under each theme.
+            if (cols, id) in ((3, "light"), (5, "dark"), (6, PAPER)):
+                grid_card()
+                picture(f"{name}-card")
+    finally:
+        start_with(first)
+        home()
+    return f"{len(said)} pictures: {' '.join(sorted(set(said)))}"
+
+
+def looks_apps(first):
+    """The apps that the first Home has, on its pages and in its dock, each once."""
+    return list(dict.fromkeys([tile["app"] for tile in first["home"]["tiles"] if tile.get("app")] + [key for key in first["home"].get("dock", []) if "/" in key]))
+
+
+def looks_home(first):
+    """The first Home with five pages, more than the row of them shows at a time: on the second a small folder and a large
+    one, to see them drawn in small; the others empty, and kept."""
+    tiles = first["home"]["tiles"]
+    apps = looks_apps(first)
+    more = [
+        {"id": "looks-small", "page": 1, "folder": {"apps": apps[:2]}},
+        {"id": "looks-large", "page": 1, "col": 1, "w": 2, "h": 2, "folder": {"apps": apps[2:7], "name": "Insieme"}},
+    ]
+    return first["home"] | {"tiles": [tile for tile in tiles if not tile.get("page")] + more, "kept": [2, 3, 4]}
+
+
+def shape_looks():
+    """Pictures of what the measure of the Home added to it, for whoever looks at them: the Home while it is changed, with
+    its bar of four buttons; the pages all together, five of them, with a folder and a large one drawn in small, and the
+    choices under them; the menu of a locked Home. Under a light theme and under the one with white panels; and then
+    with the letters of the phone twice as large, where a word that is cut is one that can't be read. What is counted is
+    only that everything can be reached there."""
+    home()
+    first = settings()
+    if len(looks_apps(first)) < 7:
+        raise Unseen(f"the Home has not seven apps to make two folders of: {looks_apps(first)}")
+    larger = "settings put system font_scale {}"
+
+    def pictures(name):
+        """From a locked Home: its menu, and then, unlocked from there, the bar, the pages and what is under them; locked
+        again from that page, for the next."""
+        home()
+        y = centre(find("Cerca"))[1]
+        go(lambda: touch("swipe", 150, y, 150, y, 1200), LOCKED, fault=Wrong)
+        picture(f"shape-looks-locked-{name}")
+        saves(lambda: find(LOCKED) and tap(LOCKED), lambda saved: not saved.get("locked"), "the Home unlocked")
+        edit()
+        picture(f"shape-looks-edit-{name}")
+        go(lambda: tap("Pagine e griglia"), "Pagine", "Pagina 1", fault=Wrong)
+        picture(f"shape-looks-pages-{name}")
+        bring(LOCK)
+        picture(f"shape-looks-grid-{name}")
+        saves(lambda: tap(LOCK), lambda saved: saved.get("locked") is True, "the lock, from the page of the pages")
+
+    try:
+        for name, id, letters in (("light", "light", None), (PAPER, PAPER, None), ("letters-200", PAPER, 2.0)):
+            if letters:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            # Started again each time, also for the letters: Android makes the Home anew for them, and a page that was open
+            # then opens the next time where it had been scrolled to, with its top out of sight.
+            start_with(first | {"theme": id, "locked": True, "home": looks_home(first)})
+            pictures(name)
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return "the locked menu, the bar of the Home being changed, five pages and the choices under them: light, on white panels, and with letters twice as large"
+
+
+def shape_editor():
+    """A widget of myGlass, in its editor, can be as wide as a page of the Home is. With six columns it gets to six, where
+    it used to stop at four, and its tile is as wide as the page; with three it is offered no fourth, which it could not
+    have, and one less is one less than the three it has."""
+    home()
+    first = settings()
+    wider, narrower = "Larghezza +", "Larghezza −"
+    can = lambda button: bool(views(content_desc=button, enabled="true"))
+
+    def edited(cols, rows, dock):
+        """The editor of the widget across the top of a Home of this measure, with its width in sight; and its name."""
+        start_with(first | {"home": seen_home(first, cols, rows, dock)})
+        home()
+        tile = next(tile for tile in settings()["home"]["tiles"] if tile.get("widget"))
+        name = tile["widget"].get("name", {}).get("it")
+        if not name or not wait(name):
+            raise Unseen(f"the widget across the top of the Home has no name to find it by, or is not there: {tile['widget'].get('name')}. On the screen: {words()}")
+        go(lambda: tap(name, ms=900), "Modifica widget")
+        go(lambda: tap("Modifica widget"), "Salva", fault=Wrong)
+        bring(wider)
+        return tile["id"], name
+
+    def saved_as(id):
+        """How wide its tile is, and how wide the widget says it is: two cells are what it has when it says nothing."""
+        tile = next((tile for tile in settings()["home"]["tiles"] if tile["id"] == id), {})
+        return tile.get("w", 1), tile.get("widget", {}).get("w", 2)
+
+    try:
+        id, name = edited(6, 8, 6)
+        was = saved_as(id)
+        if was[0] >= 6 or not can(wider):
+            raise Wrong(f"with six columns a widget {was[0]} cells wide can't be made wider in its editor. On the screen: {words()}")
+        # One cell at a touch, for as long as there is one more to have: never more than the page has.
+        for _ in range(6):
+            if not can(wider):
+                break
+            tap(wider)
+            time.sleep(1)
+        else:
+            raise Wrong(f"a widget that began {was[0]} cells wide is offered one more cell after six touches. On the screen: {words()}")
+        picture("shape-editor-6")
+        saves(lambda: tap("Salva"), lambda _: saved_as(id) == (6, 6), "the widget as wide as the page")
+        home()
+        box = find(name)
+        picture("shape-editor-6-home")
+        if not box or box[2] - box[0] < dp(340):
+            raise Wrong(f"the widget is saved six cells wide in a Home of six columns, and on the screen it is at {box}")
+        id, name = edited(3, 4, 3)
+        if can(wider) or not can(narrower):
+            raise Wrong(f"with three columns a widget that fills them is offered a fourth cell, or can't be made narrower. On the screen: {words()}")
+        picture("shape-editor-3")
+        tap(narrower)
+        time.sleep(1)
+        saves(lambda: tap("Salva"), lambda _: saved_as(id) == (2, 2), "the widget one cell narrower than the three it had")
+    finally:
+        start_with(first)
+        home()
+    return f"at six columns from {was[0]} cells to 6, and no further; at three, from three to two, and never a fourth"
+
+
+def shape_panes():
+    """How much glass is drawn while the list of the apps opens and while a page turns, with icons of glass on a full page
+    of four columns by six rows and on one of six by eight. The numbers are for whoever reads them: with twice the icons
+    there is twice the glass to draw, and what must not be is a Home worked out again for it, or a shader made."""
+    home()
+    first = settings()
+    x, y = centre(find("Cerca"))
+    said = []
+
+    def recorded(move, after=lambda: None):
+        """Ten seconds of Home with this movement in them, in the numbers of the page that comes back by itself."""
+        def record():
+            look()
+            bring("Misure")
+            go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+            # For as long as the finger moves, one that is seen late is not one that holds: see no_hold.
+            with no_hold():
+                tap("Registra 10 secondi")
+                time.sleep(2)
+                move()
+                time.sleep(1)
+            after()
+
+        go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+        return measured()
+
+    def turned():
+        """A page turned under a finger, and nothing else: the numbers of it. While it is measured a finger that is seen
+        late can't pass for one held still, which would begin to change the Home (no_hold). The Home is still looked at
+        afterwards, as it was left: what was measured of another movement is measured again, and said."""
+        for _ in range(3):
+            home()
+            numbers = recorded(lambda: touch("swipe", 960, y, 120, y, 1500))
+            # Out of the two pages that are over the Home, one touch each, and not one more.
+            for _ in range(4):
+                if on_screen(lambda: find("Cerca") or find("Fine"), 6):
+                    break
+                if find("Chiudi"):
+                    tap("Chiudi")
+            else:
+                raise Wrong(f"the Home is not under the page of the measures and Aspetto. On the screen: {words()}")
+            if find("Fine"):
+                again.append(f"the finger passed for one held still, and the Home began to be changed, its tiles worked out {numbers[2]} times")
+                go(on("Fine"), "Cerca")
+            elif any(re.fullmatch(r"2/\d+", name) for names, _ in screen() for name in names):
+                return numbers
+            else:
+                again.append(f"the page did not turn, the tiles of the Home worked out {numbers[2]} times")
+        raise Unseen(f"three times the finger that turns the page did something else, and it is not a page turning that was measured: {'; '.join(again)}. So far: {'; '.join(said)}")
+
+    try:
+        for cols, rows, dock in ((4, 6, 4), (6, 8, 6)):
+            start_with(first | {"theme": "dark", "icons": "glass", "home": seen_home(first, cols, rows, dock)})
+            home()
+            # The list goes up from the search, where a finger held still does nothing, and away with the Home button.
+            opens = lambda: recorded(lambda: touch("swipe", x, y, x, y - 1000, 1500), lambda: touch("keyevent", "KEYCODE_HOME"))
+            for what, numbers in (("the list opens", opens), ("a page turns", turned)):
+                again = []
+                frames, homes, tiles, panes, shaders = numbers()
+                said.append(f"{cols}x{rows}, {what}: {panes} panes in {frames} frames, {panes // max(frames, 1)} a frame")
+                if again:
+                    said[-1] += f" (measured again, because {' and then '.join(again)})"
+                if homes > 1 or tiles > 1 or shaders:
+                    raise Wrong(f"{cols}x{rows}, while {what} the Home was worked out again {homes} times and its tiles {tiles}, and {shaders} shaders were made")
+                if frames < 4 or not panes:
+                    raise Unseen(f"{cols}x{rows}, while {what} there were {frames} frames and {panes} panes: nothing was seen to move")
+                home()
+    finally:
+        start_with(first)
+        home()
+    return "; ".join(said)
+
+
 def licenses():
     look()
     bring("Licenze")
@@ -2705,6 +3348,8 @@ CHOSEN = {
     "theme": "monokai", "follow": True, "day": "monokai", "night": "light",
     "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
     "icons": "glass", "iconInk": "palette", "iconShape": "drop", "names": False, "tilt": False, "imported": [THEME],
+    # The lock too: until the last check nothing here changes the Home with a finger, and that one unlocks it first.
+    "lettering": "large", "dockNames": True, "iconSize": 1.2, "locked": True,
     # Only the names of the photos are looked for, and there are no such files: the wallpaper of the theme that is on is
     # seen in place of the one behind every theme, and lies as that one would.
     "photos": {"light": "a-photo.webp"}, "photo": "one-for-all.webp",
@@ -2721,6 +3366,11 @@ MADE = {"id": "a-made-one", "page": 1, "w": 2, "h": 2, "widget": {
     "name": {"it": "Fatto a mano", "en": "Made by hand"},
     "parts": [{"kind": "text", "text": "Prova"}, {"kind": "ring", "y": 0.45, "h": 0.45, "colour": "accent"}],
 }}
+# The measure of its Home, another than that of a new phone, with room for all that is put on it here; an empty page that
+# is kept after the two it has; and the second as the one that the Home button opens. They are in the Home, which is
+# needed: but a version that doesn't know them leaves them out like any choice it doesn't know, and its Home is whole.
+MEASURE = {"cols": 5, "rows": 7, "dock": 5}
+PAGES = {"kept": [2], "first": 1}
 
 
 def lost(was, now, place=""):
@@ -2792,18 +3442,21 @@ def names(saved, page):
 
 
 def to_page(saved, page):
-    """Brings a page of the Home on the screen, from the first one that the Home button opens. Whether it is there is
-    known by its widgets. A swipe turns to the next one, over the dock and under the tiles, where it holds nothing."""
+    """Brings a page of the Home on the screen, from the one that the Home button opens: the first, or in a version that
+    has that choice the one that was chosen. Which one is there is known by its widgets. A swipe turns to the next one, or
+    to the one before, over the dock and under the tiles, where it holds nothing."""
     pages = {one: names(saved, one) for one in {tile.get("page", 0) for tile in saved["home"]["tiles"]}}
     others = set().union(*(some for one, some in pages.items() if one != page)) - pages[page]
+    shown = lambda: next((one for one, some in sorted(pages.items()) if some and all(map(find, some))), None)
     for _ in range(3):
         touch("keyevent", "KEYCODE_HOME")
-        on_screen(lambda: all(map(find, pages[0])), 20)
-        for _ in range(page):
+        on_screen(lambda: shown() is not None, 20)
+        opens = shown() or 0
+        for _ in range(abs(page - opens)):
             boxes = [box for _, box in things()]
             low = max((centre(box)[1] for box in boxes), default=2230)
             y = min((box[1] for box in boxes if low - centre(box)[1] < 60), default=2112) - 80
-            touch("swipe", 960, y, 120, y, 1500)
+            touch("swipe", *((960, y, 120, y) if page > opens else (120, y, 960, y)), 1500)
             time.sleep(2)
         if on_screen(lambda: all(map(find, pages[page])) and not any(map(find, others)), 10):
             return True
@@ -2896,14 +3549,17 @@ def use_published(name):
     widget["page"] = icon["page"] = 1
     tiles.append(MADE)
     left["home"]["dock"].reverse()
+    left["home"]["shape"] = MEASURE
+    left["home"].update(PAGES)
     start_with(left)
-    if not on_screen(lambda: all(map(find, names(left, 0))), 30):
+    # On its first page, or on the second where that version opens the one that was chosen.
+    if not on_screen(lambda: any(all(map(find, names(left, page))) for page in (0, 1)), 30):
         raise Unseen(f"its Home did not come back with what was chosen. On the screen: {words()}")
     # What is compared after the update is what this version writes by itself.
     if not saves_again():
         raise Unseen("it did not write its settings when the Home was left")
     unknown = lost(left, settings())
-    if any(one.startswith(NEEDED) for one in unknown):
+    if any(one.startswith(NEEDED) and not one.startswith(("home.shape ", *(f"home.{key} " for key in PAGES))) for one in unknown):
         raise Unseen(f"it saves its settings in another way than CHOSEN and MADE are written in this script: {'; '.join(unknown)}")
     if unknown:
         published["notes"].append(f"{name} did not keep, of what it was given: {'; '.join(unknown)}")
@@ -3041,8 +3697,14 @@ def published_wallpaper():
 
 def published_new():
     """Something that this version opens for the first time on that phone: the page of the widgets, on those of the
-    other apps. It is left open, for the picture."""
+    other apps. It is left open, for the picture. A Home that the published version left locked is still locked after
+    the update, and is unlocked first, from its own menu: the page of the widgets is reached by changing the Home."""
+    was = settings().get("locked")
+    if was:
+        home()
+        unlock()
     to_offers()
+    return "the Home was still locked, and its menu unlocked it" if was else None
 
 
 # The search, in the field over the list of the apps. What it remembers beside settings.json: where it looks, and how
@@ -4579,8 +5241,25 @@ STEPS = [
     ("look-shape", "a shape chosen for the icons is that of the icons of the Home, also after a force-stop", look_shape),
     ("look-wallpaper", "a photo is behind every theme, moved and darkened as it was laid in Aspetto", look_wallpaper),
     ("look-search", "the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so", look_search),
+    # Before the copy, which then has a Home of another measure in it, and gives that back.
+    ("look-grid", "five columns chosen in the card of the grid, for the copy that follows to take along", lambda: measure(cols=5)),
     ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself", look_copy),
     ("look-moved", "the copy of another user of the phone finds the apps that are here, and says which are not", look_moved),
+    group("shape", OPENED, A_GUEST),
+    ("shape-grid", "another grid chosen in Aspetto loses nothing and has nothing off it; the widget of another app is still Android's; the grid of before is the Home of before", shape_grid),
+    ("shape-dock", "a dock of six, and of three: what has no place goes on the Home, and comes back in its order", shape_dock),
+    ("shape-lock", "locked, the Home is not changed by a finger, also after a force-stop: nothing is carried away, the menus say why, and unlock", shape_lock),
+    # In groups of their own: together with the others they would take longer than a group is meant to.
+    group("shape-pages", OPENED, A_GUEST),
+    ("shape-pages", "the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens", shape_pages),
+    ("shape-restart", "grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen", shape_restart),
+    group("shape-seen", OPENED),
+    ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
+    ("shape-looks", "pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large", shape_looks),
+    # In a group of its own: with the pictures above it took longer than a group is meant to.
+    group("shape-panes", OPENED),
+    ("shape-editor", "in its editor a widget of myGlass gets as wide as a page of six columns, and no wider than one of three", shape_editor),
+    ("shape-panes", "with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again", shape_panes),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
     ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),

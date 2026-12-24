@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.ICON_SIZES
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -27,7 +28,7 @@ class Reading(val settings: Settings, val whole: Boolean)
  * a theme, a setting. Fails when the text isn't JSON at all.
  */
 fun readSettings(text: String): Reading {
-    runCatching { GlassJson.decodeFromString(Settings.serializer(), text) }.onSuccess { return Reading(it.sound(), true) }
+    runCatching { GlassJson.decodeFromString(Settings.serializer(), text) }.onSuccess { return Reading(it.sound().drawn(), true) }
     val root = GlassJson.parseToJsonElement(text) as? JsonObject ?: throw IllegalArgumentException("Not an object")
     val good = root
         .change("tunings") { it.entries(Tuning.serializer()) }
@@ -43,14 +44,22 @@ fun readSettings(text: String): Reading {
         .fields(Settings.serializer()).jsonObject
     // The first Home must not take the place of this one; but if this one is lost, a first one is better than none.
     val ready = root["ready"].let { it != null && it != JsonPrimitive(false) } && ("home" in good || "home" !in root)
-    return Reading(GlassJson.decodeFromJsonElement(Settings.serializer(), good).sound().copy(ready = ready), false)
+    return Reading(GlassJson.decodeFromJsonElement(Settings.serializer(), good).sound().drawn().copy(ready = ready), false)
 }
+
+/** With a Home that is all in its measure, whatever was written by hand or left unread: see [HomeLayout.fitted]. A copy puts more in order, by itself. */
+private fun Settings.drawn(): Settings = home.fitted().let { if (it === home) this else copy(home = it) }
 
 /**
  * As a file says, but for what no hand can do. With the wallpapers: from there the numbers would be lost, and nothing saved
- * any more. With the folders: one without apps holds a place where nothing is seen.
+ * any more. With the folders: one without apps holds a place where nothing is seen. With the size of the icons: only as
+ * large as they can be chosen.
  */
-fun Settings.sound(): Settings = copy(lays = lays.mapValues { (_, lay) -> lay.sound() }, home = home.folded())
+fun Settings.sound(): Settings = copy(
+    lays = lays.mapValues { (_, lay) -> lay.sound() },
+    home = home.folded(),
+    iconSize = if (iconSize.isNaN()) 1f else iconSize.coerceIn(ICON_SIZES),
+)
 
 private fun tiles(tiles: JsonElement): JsonElement {
     if (tiles !is JsonArray) return tiles

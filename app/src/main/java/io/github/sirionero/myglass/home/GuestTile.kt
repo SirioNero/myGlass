@@ -311,7 +311,7 @@ fun GuestSize(tile: Tile, grid: CellGrid, resize: (Int, Int) -> Unit, close: () 
     val wants = guests.live[guest.id]?.let(guests::wants) ?: return
     val widths = wants.widths(tile.w, grid)
     val heights = wants.heights(tile.h, grid)
-    val high = tile.row + tile.h / 2f < ROWS / 2f
+    val high = tile.row + tile.h / 2f < grid.rows / 2f
     Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { close() } }.statusBarsPadding().navigationBarsPadding().padding(16.dp)) {
         Card(Modifier.align(if (high) Alignment.BottomCenter else Alignment.TopCenter).pointerInput(Unit) { detectTapGestures { } }) {
             Say(guests.label(guest), Type.Head, lines = 1)

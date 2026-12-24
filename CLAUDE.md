@@ -195,6 +195,53 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
   la prima forma.
+- La misura della Home (`home/Shape.kt`: colonne da 3 a 6, righe da 4 a 8, posti nel dock da 3 a 6) è un dato della Home,
+  `HomeLayout.shape`, salvato con lei: un file che non la dice è la Home di sempre, 4×6 con 4 nel dock. Chi la usa la
+  riceve (`CellGrid`, `Grid`, le colonne dell'elenco e della ricerca): non c'è una costante da leggere. Le regole sono
+  pure, in `home/`, coi loro test.
+  - `HomeLayout.reshaped`: un'altra misura non perde niente. Quello che ci sta resta dov'è; il resto va il più vicino
+    possibile nella sua pagina, poi in una pagina sua subito dopo, mai nei buchi delle altre; un widget più largo o più
+    alto della griglia diventa largo o alto quanto lei; quello che non ha più posto nel dock va sulla pagina che la Home
+    apre. Di ognuno si ricorda dov'era (`was`), e la Home di ogni misura si rifà da lì: la misura di prima ridà la Home di
+    prima, qualunque altra ci sia stata in mezzo (`HomeShapeTest` prova tutte le coppie di misure, e catene a caso).
+    Quello che una mano ha spostato dopo resta dove la mano l'ha messo, e così ciò che trova il suo posto preso (`sure`).
+    Scegliere un'altra pagina per il tasto Home non sposta niente e non fa dimenticare niente: quello che dal dock è già
+    uscito resta accanto alla pagina che ce l'ha (`own`), e la pagina scelta si ritrova tanti passi dopo la sua.
+  - `fitted`, che `readSettings` chiama sempre: una Home scritta fuori dalla sua misura, o con una misura che non si può
+    scegliere, ci rientra senza perdere niente. "Tutto in un file" ridà la Home con la sua misura. La 0.3.0 una copia con
+    una misura, o un'altra scelta nuova, la rifiuta come fatta da una versione più nuova e non cambia niente: legge
+    `settings.json` senza campi che non conosce (`Strict` in `Backup.kt`).
+  - Le pagine: `withPage` (una pagina vuota aggiunta a mano resta finché non la si toglie, `kept`), `pageMoved`,
+    `withoutPage` (quello che ha va nelle altre, la più vicina prima, ognuno dov'era o lì accanto: in una pagina vuota
+    resta tutto com'era; se non c'è posto la pagina resta) con `takers` (dove va, per dirlo prima), `opening` (`first`: la
+    pagina che aprono il tasto Home e Indietro). Togliere una pagina vuota non fa dimenticare dov'era ogni cosa nelle
+    altre misure: non ha spostato niente.
+  - `fit` (`home/Fit.kt`): dove sta tutto su uno schermo, per una misura. Le icone vanno dal 70 al 130% di quello che
+    sceglierebbe myGlass, uguali nelle pagine e nel dock, e non si toccano né coprono un nome (`FitTest`): in un dock con
+    più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi. Fin dove la
+    grandezza scelta le cambia ancora lo dice `largest`: il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
+    quattro colonne, prima del 100%), e sotto c'è scritto perché; la grandezza scelta prima resta salvata, e torna con
+    una griglia che la lascia fare.
+  - I nomi hanno tre grandezze (`Lettering`): attorno a un'icona col suo nome la densità ha un `fontScale` suo
+    (`LocalLettering`, `lettered` in `home/HomeScreen.kt`), così niente altro cambia misura.
+  - Si sceglie in Aspetto, scheda "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
+    apre "Pagine e griglia" (`ui/PagesCard.kt`: le pagine tutte insieme, piccole; una si sposta tenendola premuta, o coi
+    tasti sotto, dove c'è anche quello che ne aggiunge una). La barra di "Modifica Home" ha quattro tasti, e i due di
+    mezzo (Aspetto, Pagine e griglia) sono solo un segno, col nome per chi non vede: con le scritte sta in uno schermo
+    stretto solo finché i caratteri sono piccoli. La riga delle pagine arriva ai bordi della sua scheda, dove sfuma, e
+    tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura, con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
+    in cui un dp è un dp della Home; lo sfondo letto piccolo una volta, i vetri del tema, le icone già pronte. Non è una
+    seconda Home composta. La grandezza delle icone segue il dito solo nel disegno: la Home la riceve quando si alza.
+    La pagina disegnata è quella che era davanti, e la Home ci resta anche se un'altra misura, o un altro ordine delle
+    pagine, l'ha portata più in là (`Front.turn`, `HomeState.turn`).
+  - Lasciato sopra il dock, un riquadro prende il posto più vicino tra quelli che il dock ha con lui dentro (`place` in
+    `home/Landing.kt`): le icone di un dock non pieno stanno larghe, e non dove si contano i posti. Presa dal dock,
+    un'icona resta sotto il dito: in mano ha la cella di una pagina, messa attorno al disegno che aveva lì (`lifted`).
+  - Il blocco (`Settings.locked`): `Hands.lift` non prende in mano niente, un tocco lungo sullo sfondo non apre la
+    modifica, e il menu di un riquadro (`TileMenu`) resta senza le voci che cambierebbero la Home; l'ultima riga dice
+    cosa fa, "Sblocca la Home", ed è così che si capisce perché le altre non ci sono.
+  - Un widget di myGlass può essere largo e alto quanto una pagina della Home: l'editor riceve la misura (`page`), e un
+    file di widget può dire fino a quella della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`).
 - Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
   immagine come sta sullo schermo (`lays`, col nome della foto, o con l'id del tema per il suo sfondo): il punto al
   centro, l'ingrandimento, la sfocatura, lo scurimento (`glass/Lay.kt`, pura, con test). Chi lo mostra chiede
@@ -420,13 +467,36 @@ Difetti noti:
       taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
       dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il vetro del tema chiaro
       è chiaro abbastanza per le sue scritte), `look-search` (la pagina "Ricerca" si apre anche da Aspetto; contatti e
-      file accesi e poi negati ad Android restano spenti, e la pagina dice perché), `look-copy` (tutto in un file, e
+      file accesi e poi negati ad Android restano spenti, e la pagina dice perché), `look-grid` (cinque colonne scelte
+      nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e
       niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
       intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
       quello che Android ha), `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
       che qui non ci sono, rimessa dalla pagina della prima volta: le icone trovano le loro app, la domanda dice quante ne
       mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata, anche quando il tema della
       copia è arrivato).
+    - `shape`, la misura della Home, che comincia con un widget di un'altra app: `shape-grid` (un'altra griglia scelta
+      in Aspetto: una più grande non sposta niente; in 3×4 con 3 nel dock c'è ancora tutto, dentro la griglia e senza
+      niente sopra altro, e il widget dell'altra app è quello di Android, largo quanto le sue celle; la griglia di prima
+      è la Home di prima, com'era salvata), `shape-dock` (un dock da sei e poi da tre posti: chi non ha posto va sulla
+      Home, e torna al suo posto; con sei posti la grandezza delle icone si sceglie fino a meno del 100%, e la scheda
+      dice perché), `shape-lock` (bloccata, la Home non entra in modifica, e dopo un force-stop lo è
+      ancora: un'icona portata via resta dov'era, e i menu hanno la riga che la sblocca).
+    - `shape-pages`, anche lui con un widget di un'altra app: `shape-pages` (le pagine tutte insieme: una aggiunta,
+      spostata col tasto e col dito, tolta con quello che ha, che nella pagina vuota che lo prende resta dov'era, e tolta
+      da vuota; quella che apre il tasto Home; e con cinque pagine quella appena aggiunta è in vista, intera),
+      `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
+      sullo schermo).
+    - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
+      icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, e il suo disegno in Aspetto), `shape-looks` (la Home in
+      modifica con la sua barra, cinque pagine insieme con una cartella piccola e una grande, le scelte sotto e il menu
+      di una Home bloccata: sotto Chiaro, sotto Carta e coi caratteri del telefono al 200%).
+    - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-editor` (nel suo editor un widget di
+      myGlass arriva a sei celle di larghezza in una Home di sei colonne, e non oltre; in una di tre non gliene viene
+      offerta una quarta), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
+      mentre l'elenco si apre e una pagina gira: la Home non si ricompone e non nasce nessuno shader; i numeri sono nella
+      riga del controllo. Il dito che gira pagina parte sullo sfondo, dove uno fermo comincia a modificare la Home: mentre
+      si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
@@ -495,8 +565,9 @@ Difetti noti:
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
-      pagine di Home, ogni scelta diversa da quella di partenza, una cartella e un widget di un'altra app (se quella
-      versione li conosce: dalla 0.4.0 e dalla 0.2.0) e lo sfondo di myGlass. Poi la build nuova ci va sopra, come con
+      pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
+      un'altra app (se quella versione li conosce: la misura e la cartella dalla 0.4.0, il widget dalla 0.2.0) e lo
+      sfondo di myGlass. Poi la build nuova ci va sopra, come con
       Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
       pagine le stesse cose sono agli stessi posti: `published-before-*.png` e `published-after-*.png`, da guardare una
       accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
@@ -512,10 +583,11 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 16
-    minuti: `search` e `look` fino a 11, `phone` e `home` fino a 9 e mezzo, `folders-seen` 9, `guests`, `start` e `folders`
-    fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi
-    controlli ne vorrebbero più di 60.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 17
+    minuti: `look` fino a 11 e mezzo, `search` fino a 11, `shape`, `phone` e `home` fino a 9 e mezzo, `folders-seen` e
+    `shape-seen` fino a 9, `guests`, `start`, `folders` e `shape-panes` fino a 8, `shape-pages` 5, `published` 3 (4 se
+    la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più
+    di 90.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -529,7 +601,10 @@ Difetti noti:
     partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
     riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda. Se una versione
     sposta o rinomina di proposito qualcosa in `settings.json`, `published-settings` è `FAIL` finché lo script non sa
-    dov'è finito.
+    dov'è finito. La misura della Home è nella Home che lo script le dà (`MEASURE`), con una pagina vuota tenuta e la
+    seconda pagina come quella del tasto Home (`PAGES`), e una versione che non le conosce le lascia come una scelta che
+    non conosce. C'è anche il blocco: l'ultimo controllo del gruppo, il solo che modifica la Home col dito, prima la
+    sblocca dal suo menu.
   - **Quando esce una Release** la versione da cui comincia `published` cambia da sola: si lancia quel gruppo su
     `main` (`only`: `published`) e si legge la riga di `published-home`, che dice da quale versione a quale e cosa la
     versione pubblicata non ha tenuto di quello che le è stato dato. Delle schermate della versione pubblicata lo script

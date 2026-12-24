@@ -2,12 +2,11 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.apps.owner
-import io.github.sirionero.myglass.home.COLS
-import io.github.sirionero.myglass.home.DOCK
+import io.github.sirionero.myglass.home.DOCKED
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.HomeLayout
-import io.github.sirionero.myglass.home.ROWS
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.place
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.widget.WidgetSpec
@@ -156,20 +155,32 @@ private fun settings(text: String, newer: Boolean): Settings {
     return settings.copy(home = settings.home.sound(), imported = settings.imported.filter { it.problem() == null })
 }
 
-/** A Home that can be drawn, whatever its file says: every tile in the grid, over no other, no page empty, and no id twice. */
+/**
+ * A Home that can be drawn, whatever its file says: in a measure that there is, with every tile in the grid of that, over
+ * no other, no page empty but those that a hand added, and no id twice.
+ */
 private fun HomeLayout.sound(): HomeLayout {
-    val pages = tiles.map { it.page }.distinct().sorted()
-    val kept = mutableListOf<Tile>()
+    val shape = this.shape.sound()
+    val pages = (tiles.map { it.page } + kept.filter { it >= 0 }).distinct().sorted()
+    val good = mutableListOf<Tile>()
     val loose = mutableListOf<Tile>()
     for (tile in tiles.distinctBy { it.id }) {
         val one = tile.copy(page = pages.indexOf(tile.page), widget = tile.widget?.sound(), folder = tile.folder?.sound())
-        val inside = one.w >= 1 && one.h >= 1 && one.col >= 0 && one.row >= 0 && one.col <= COLS - one.w && one.row <= ROWS - one.h
-        if (inside && kept.none { it.covers(one.page, one.col, one.row, one.w, one.h) }) kept += one else loose += one
+        if (one.place.fits(shape) && good.none { it.covers(one.page, one.col, one.row, one.w, one.h) }) good += one else loose += one
     }
-    val pagesDone = loose.fold(HomeLayout(kept)) { home, tile -> home.add(tile) }
-    return docked.distinctBy { it.entry }.take(DOCK).fold(pagesDone) { home, tile ->
+    val empty = HomeLayout(
+        good,
+        shape = shape,
+        kept = kept.mapNotNullTo(mutableSetOf()) { page -> pages.indexOf(page).takeIf { it >= 0 } },
+        first = pages.indexOf(first).coerceAtLeast(0),
+        // Where the things that a measure moved were before: of those that are here, and on a page that is.
+        was = was.filter { (id, place) -> good.any { it.id == id } && (place.page == DOCKED || place.page in pages) }
+            .mapValues { (_, place) -> if (place.page == DOCKED) place else place.copy(page = pages.indexOf(place.page)) },
+    )
+    val pagesDone = loose.fold(empty) { home, tile -> home.add(tile) }
+    return docked.distinctBy { it.entry }.take(shape.dock).fold(pagesDone) { home, tile ->
         val one = tile.copy(id = if (home.tiles.any { it.id == tile.id }) "dock ${tile.id}" else tile.id, folder = tile.folder?.sound())
-        home.toDock(one, DOCK)
+        home.toDock(one, shape.dock)
     }
 }
 

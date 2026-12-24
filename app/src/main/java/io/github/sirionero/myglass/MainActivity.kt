@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import io.github.sirionero.myglass.apps.isPin
@@ -41,20 +42,21 @@ import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberLight
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.isGuestAnswer
-import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeScreen
 import io.github.sirionero.myglass.home.HomeState
-import io.github.sirionero.myglass.home.ROWS
+import io.github.sirionero.myglass.home.LocalLettering
 import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.ui.AtFullRate
+import io.github.sirionero.myglass.ui.Front
 import io.github.sirionero.myglass.ui.LicensesScreen
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
 import io.github.sirionero.myglass.ui.MeasuresScreen
+import io.github.sirionero.myglass.ui.ShapeScreen
 import io.github.sirionero.myglass.ui.Measuring
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Editor
@@ -185,7 +187,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val live = rememberLive(seconds)
     val light = rememberLight(settings.tilt)
 
-    CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light) {
+    CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light, LocalLettering provides settings.lettering.times) {
         HomeScreen(settings, home, apps, live)
         AnimatedContent(
             home.over(settings),
@@ -214,14 +216,18 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
     // Takes the touches that nothing on it wants: they must not reach the Home behind.
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         // About the cells of the Home: enough to draw a widget in its real proportions.
-        val cell = DpSize((maxWidth - 36.dp) / COLS, (maxHeight - 220.dp) / ROWS)
+        val shape = settings.home.shape
+        val cell = DpSize((maxWidth - 36.dp) / shape.cols, (maxHeight - 220.dp) / shape.rows)
         // The cells as the Home has measured them: a widget of another app is told its real size.
-        val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, COLS, ROWS)
+        val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, shape.cols, shape.rows)
+        // The page that was in front when the measure of the Home is chosen, wherever it is afterwards.
+        val turn = remember(home) { { page: Int -> home.turn = page } }
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
+            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, turn)) { home.screen = null }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,
@@ -258,6 +264,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 live.value,
                 installed.orEmpty(),
                 cell,
+                IntSize(shape.cols, shape.rows),
                 save = { spec ->
                     val new = tile(spec)
                     app.store.changeHome { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
