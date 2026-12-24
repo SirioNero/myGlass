@@ -99,12 +99,32 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   della release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
   nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
-  dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 350 a 489 dp), e la riga si apre sulla
-  scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, i 16 dp di `ui/Page.kt`).
-- Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con una scheda per ogni cosa
-  che si cambia (`Card`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
-  in una scheda chiusa (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messa ("Come il tema"). Una scelta
-  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in una di queste schede; una pagina sua si
+  dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 355 a 494 dp), e la riga si apre sulla
+  scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
+  `ui/Page.kt`).
+- Le pagine che si leggono (Aspetto, Ricerca, Misure, Licenze) non hanno vetri: stanno su un piano, il colore del vetro
+  del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato. Lo disegna chi ospita la pagina (`Plane` in
+  `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si dissolve soltanto, e
+  tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono il fondo, i
+  gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore dei titoli
+  (`Theme.on`) e le barre di Android (`Planes`: sopra un piano, chiare o scure lo dice il colore del vetro e non lo
+  sfondo). La pagina Widget e l'editor sono ancora sullo sfondo.
+  - Cosa c'è sotto quello che si disegna ha tre stati (`Under`, in `LocalUnder`, `ui/Kit.kt`): lo sfondo, un piano, un
+    vetro. Un tasto quieto è di vetro solo sullo sfondo. Lo dicono `Page` e `Card`; un vetro fatto con `.glass()` che
+    ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
+    chi lo chiama.
+  - Un gruppo di una pagina è un `Block`: su un piano il titolo (`GroupTitle`, un'intestazione per TalkBack) e lo
+    spazio, sullo sfondo la `Card` di sempre. Le righe di una lista sola stanno in `Rows`, con un `Hairline` tra due.
+  - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
+    si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro). Un'immagine e nessuno shader; non si
+    tocca, e TalkBack non la legge.
+  - Quello che si preme è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i tocchi è più grande del
+    disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un tasto piccolo un tocco
+    vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+- Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
+  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
+  in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"). Una scelta
+  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in uno di questi gruppi; una pagina sua si
   apre da una riga con "Apri", come le licenze. Il tema sullo schermo (`LocalTheme`) arriva dopo le impostazioni, con il
   suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
   (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
