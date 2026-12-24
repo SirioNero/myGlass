@@ -223,7 +223,8 @@ class Hands(
         }
 
         override fun drop() {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            // On a Home that is locked the finger that moved had nothing in it: nothing is put down, and nothing is felt.
+            if (state.carried != null) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             putDown()
         }
 
