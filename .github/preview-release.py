@@ -2186,8 +2186,7 @@ def measures():
     a second they say nothing of how fluid it is. But what a movement makes myGlass do is the same as on a phone, and
     that is looked at here: the list of the apps goes up and away, and the Home under it is not worked out again."""
     home()
-    x, y = centre(find("Cerca"))
-    still, before, moved = colours(), len(told_to_all()), 0
+    y, still, before, moved = centre(find("Cerca"))[1], colours(), len(told_to_all()), 0
 
     def opened():
         """There is no time to ask uiautomator what is on the screen: that it is no longer the Home is seen by its colours.
@@ -2201,10 +2200,9 @@ def measures():
         bring("Misure")
         go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
         tap("Registra 10 secondi")
-        # It begins when the page has gone. The list is pulled up from the search: a swipe that begins late is a finger held
-        # down, and anywhere else that is to change the Home.
+        # It begins when the page has gone. The list is pulled up from where the Home has nothing, beside its search.
         time.sleep(2)
-        touch("swipe", x, y, x, y - 1000, 1500)
+        touch("swipe", 150, y, 150, y - 1000, 1500)
         until(opened, 4)
         (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
         touch("keyevent", "KEYCODE_HOME")
@@ -2217,7 +2215,13 @@ def measures():
             raise Wrong(f"the page of the measures gives no number for {name}. On the screen: {words()}")
         return int(re.sub(r"\D", "", said[0]))
 
-    go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    # The finger comes down while the Home still draws the frames of its return: at one a second it moves too late, and
+    # would be one held still, which is to change the Home. Meanwhile that takes five seconds.
+    adb("shell", "settings put secure long_press_timeout 5000")
+    try:
+        go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    finally:
+        adb("shell", "settings delete secure long_press_timeout")
     frames, homes, tiles, panes, shaders = map(number, ("Fotogrammi disegnati", "Home rifatta", "Icone e widget rifatti", "Vetri disegnati", "Shader creati"))
     said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     if told_to_all()[before:]:
