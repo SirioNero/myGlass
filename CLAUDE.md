@@ -33,8 +33,32 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   (`glass/Glazier.kt`), quello che un pannello dice e non cambia si calcola una volta (`Cut`) e a ogni disegno
   passano solo la posizione, e la luce se si è mossa (`Slots`). Un pannello fuori dallo schermo non si ridisegna
   e non segue la luce (`Sight.kt`). La luce insegue il telefono a ogni fotogramma e chiede fotogrammi solo mentre
-  è in viaggio (`Chase.kt`). `GlassCount` conta pannelli disegnati e shader compilati, solo nel debug (li scrive
-  nel log quando myGlass lascia lo schermo).
+  è in viaggio (`Chase.kt`). `GlassCount` conta pannelli disegnati e shader compilati: nel debug sempre (li scrive
+  nel log quando myGlass lascia lo schermo), nella release solo mentre la pagina Misure registra.
+- Movimenti: distanze, soglie e molle stanno tutte in `ui/Motion.kt`. Quello che un dito ha in mano va con lui punto
+  per punto; lasciato, arriva con una molla che parte alla velocità del dito. L'elenco delle app è uno `Sheet`
+  (`home/Sheet.kt`, con test): verso l'alto viene lui, verso il basso la ricerca, e cosa fa tirare giù la Home lo dice
+  un punto solo, `Sheet.take()`. La Home finisce di sparire dove l'elenco comincia a vedersi (`HOME_GONE`): due
+  schermate di icone mezze trasparenti, una sull'altra, non si leggono.
+- Perché mentre qualcosa si muove myGlass non faccia altro lavoro:
+  - Quello che cambia a ogni fotogramma (dito, molla, pagina, ora, luce) si passa come cosa da leggere, un `State` o
+    una funzione, e si legge solo dove si piazza e si disegna: né la Home né i riquadri si ricompongono. Lo conta
+    `Count` (`ui/Measures.kt`), e se succede mentre l'elenco si muove il controllo `measures` della Preview è `FAIL`.
+  - Un riquadro non legge `LocalConfiguration`: Android la cambia sotto tutte le app (colori del telefono, barra di
+    navigazione), e si ricomporrebbero tutti. La legge la Home, e passa la lingua.
+  - Uno stato letto mentre si disegna fa ridisegnare tutto il suo livello: quello che sta sopra un vetro ha un livello
+    suo (`graphicsLayer { }`), così la luce ridisegna il vetro e non le scritte.
+  - Un livello che si sposta o cambia misura lo dice a ogni vetro che ha dentro, e tutti si ridisegnano: per questo la
+    Home che si allontana e le icone dell'elenco si muovono nel disegno (`scale`, `translate`) e non col livello.
+  - L'elenco è composto una volta, quando la Home è ferma; da chiuso è fuori dallo schermo.
+- Frequenza dello schermo (`ui/Rates.kt`, con test): myGlass chiede la più alta mentre un dito tocca e per il secondo
+  dopo; il resto del tempo niente, e una Home ferma non disegna. Dove lo schermo ha solo frequenze fisse Android
+  accetta un numero e non "alta", e lo lascia cadere nei fotogrammi in cui qualcosa cambia posizione, perché Compose
+  lì chiede già "alta" da sé: per le pagine e gli elenchi che scorrono resta la spinta che Android dà a ogni tocco
+  (letto nei sorgenti di Compose 1.11 e di Android 17, non visto su un telefono).
+- La pagina Misure, in fondo ad Aspetto (`ui/MeasuresScreen.kt`; i conti in `ui/Measures.kt`, puri, con test), è per chi
+  non può guardare il telefono da un computer: registra dieci secondi di Home e dice quanti fotogrammi sono arrivati
+  tardi, a che ritmo, e quanto lavoro ha fatto myGlass. I contatori contano solo mentre registra.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
@@ -50,11 +74,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   nell'emulatore con la 17; prima sempre): dopo un aggiornamento di myGlass o un riavvio del telefono ha quelli di
   prima e non chiede, quindi ogni motore dice i suoi da sé quando parte. Li scrive su disco ogni volta che il
   servizio dello sfondo si collega, non quando cambiano.
-  Quando la tavolozza cambia Android rifà `MainActivity` (`wm_relaunch_resume_activity … 80000000` nel
-  log dell'emulatore) e Aspetto si chiude: per questo i colori si dicono ad Android quando l'utente lascia Aspetto,
-  non a ogni prova (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un file, è ancora
-  Aspetto: `Phone.asked`). Android 15 li prende subito solo per uno sfondo appena impostato, poi quando lo schermo
-  si spegne (visto nell'emulatore); lo sfondo invece cambia subito.
+  Quando la tavolozza cambia Android non rifà la Home, e quello che c'è aperto resta aperto: `MainActivity` dice di
+  prendersi i colori da sé (`assetsPaths` in `configChanges`; vale anche per la barra di navigazione, non per la
+  grandezza dei caratteri). I colori si dicono ad Android quando l'utente lascia Aspetto, non a ogni prova, o tutto il
+  telefono cambierebbe a ogni tema toccato (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un
+  file, è ancora Aspetto: `Phone.asked`). Android 15 li prende subito solo per uno sfondo appena impostato, poi quando lo
+  schermo si spegne (visto nell'emulatore); lo sfondo invece cambia subito.
 - La scheda "Su tutto il telefono" di Aspetto legge lo stato dal telefono (`system/Phone.kt`, regole pure in
   `system/Reach.kt`) e non dice mai quello che non ha letto: dov'è lo sfondo; se i colori sono arrivati, stimato
   dalla tinta di `system_accent1_500`; da dove Android prende i colori, da `theme_customization_overlay_packages`
@@ -118,15 +143,18 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     questo chi lo ha lo tiene più a lungo (`STILL_BARE`), se no andrebbe e verrebbe. Dal menu del riquadro si mette o si
     toglie; nei dati (`Guest.panel`) le scelte sono tre, e quella uguale a ciò che la Home fa da sola torna `Auto`, così
     una scelta fatta con un tema non resta d'intralcio con un altro.
-  - Quando Android rifà `MainActivity` senza chiudere il processo (colori del telefono, vedi sopra) la vista di un
-    widget si rifà per l'activity nuova (`Guests.show`: un altro `owner`, o un altro `stamp`); l'id resta quello, e
-    Android non chiede niente.
+  - La vista di un widget si rifà quando Android rifà `MainActivity` senza chiudere il processo (`Guests.show`: un altro
+    `owner`), e nella stessa Home quando cambia quello da cui il widget prende l'aspetto: i colori del telefono, chiaro o
+    scuro, la lingua (un altro `stamp`). L'id resta quello, e Android non chiede niente.
   - Tocchi (`guestGestures` in `home/Gestures.kt`): la vista di Android sta dentro un nodo di Compose che guarda
     passare i tocchi prima di lei. Un tocco è del widget. Tenuto premuto è del riquadro, come per ogni riquadro
     (menu, trascinamento), e il widget riceve un annullamento: non vede mai un tocco lungo. Uno scorrimento di lato
     lo prende il pager. Uno verso l'alto apre l'elenco delle app, tranne quando parte su qualcosa che dentro il widget
     scorre: `GuestView` lo dice alla Home con l'ora del tocco (`HomeState.guestScroll`) e `verticalDrags` lo lascia
     stare. Mentre la Home è in modifica il widget non riceve tocchi.
+  - `verticalDrags` guarda ogni tocco sulla Home prima del pager e dei riquadri, e se lo tiene appena va più in su o in
+    giù che di lato: un colpo veloce Android può raccontarlo tutto in una volta, e il pager lo prenderebbe per sé per
+    pochi punti di lato.
   - Misura: dal menu del riquadro ("Ridimensiona"), o toccandolo in modifica, una scheda con più e meno, una cella
     alla volta e dentro i limiti che il widget dichiara (`Wants`). A ogni cambio il widget sa quanto è grande
     (`OPTION_APPWIDGET_SIZES`).
@@ -146,7 +174,7 @@ Difetti noti:
   dopo 2 secondi (`MainActivity.kt`).
 - Con due icone dello stesso pacchetto, un cambio di icona può far seguire quella sbagliata (`apps/Follow.kt`).
 - Un'icona aggiunta dall'elenco delle app, se la pagina in vista è piena, finisce nella pagina dopo, e la Home non
-  ci va da sola (`addToHome` in `home/HomeScreen.kt`).
+  ci va da sola (`addToHome` in `home/Hands.kt`).
 
 ## Build
 
@@ -162,8 +190,9 @@ Difetti noti:
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
-    `library` (l'elenco delle app) o `themes` (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non
-    c'è ferma la corsa subito, e dice quali ci sono.
+    `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
+    Misure) o `themes` (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa
+    subito, e dice quali ci sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
     `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
     che non è lettera, cifra, punto o trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`).
@@ -183,10 +212,11 @@ Difetti noti:
     niente dell'app). Dopo ogni controllo una foto, e si guarda che myGlass sia ancora lo stesso processo, senza crash
     né blocchi. I controlli, per gruppo (`STEPS`), ognuno su un emulatore suo dove myGlass è appena installata:
     - `start`: `install`, `first-run`, `first-run-home` (Aspetto della prima volta c'è in ogni Home che Android apre,
-      finché non lo si chiude).
+      finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home).
     - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
-      `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses`.
+      `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses`, `measures` (la pagina
+      Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader).
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
@@ -202,12 +232,13 @@ Difetti noti:
       uno scorrimento che parte sulla lista gira pagina; se non passa, `host-scroll-log.txt` ha quello che Android ha
       scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
-      dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; ogni
-      volta che la tavolozza cambia Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
+      dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
+      nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
       con un altro tema già scritto in `settings.json`, come dopo un aggiornamento: Android riceve i colori di quel
       tema, e riletti come all'avvio del telefono cominciano ancora dallo stesso; con Android 15, che li chiede sempre,
-      per il motore che li dice da sé è solo una guardia), `host-relaunch` (dopo tutto questo quel widget è ancora
-      lui: stesso id, con quello che mostra; non cambia niente, guarda soltanto).
+      per il motore che li dice da sé è solo una guardia), `host-relaunch` (i colori del telefono cambiano mentre quel
+      widget è sullo schermo: la Home resta quella, sulla stessa pagina, e il widget è ancora lui, stesso id, disegnato
+      di nuovo coi colori nuovi).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un widget di un'altra app (se quella versione li
@@ -272,7 +303,7 @@ Difetti noti:
     dicono cosa si vede su un telefono di oggi. Dei widget delle altre app l'emulatore ha solo quelli delle app di
     Android: quelli di tutti i giorni (meteo, musica, note) si provano sul telefono.
 - Il debug (`.dev`) si apre su una schermata precisa con
-  `am start -n …/.MainActivity --es theme monokai --es screen look|gallery|editor|edit`.
+  `am start -n …/.MainActivity --es theme monokai --es screen look|licenses|measures|gallery|editor|edit`.
 - Versione: solo `versionName` in `app/build.gradle.kts`, X.Y.Z con Y e Z fino a 99; `versionCode` si ricava da lei
   (1.2.3 = 10203).
 - **Release** sui tag `v*` (tag = "v" + `versionName`): controlla versione e chiave, compila la release senza firma,
