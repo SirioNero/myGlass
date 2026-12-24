@@ -3181,7 +3181,8 @@ def memory_second():
     if not ended:
         # Then they are two Homes, each with its own: only numbers.
         return f"Android did not end the first Home ({left}): {said}"
-    if two[0] > one[0]:
+    # The two are of the same theme on the same screen: as many pictures, and as large.
+    if two[0] > one[0] or two[1] > one[1] * 1.05:
         raise Wrong(f"the Home that Android ended left its wallpaper behind: {said}")
     return said
 
