@@ -5,7 +5,7 @@
     <string name="done">Done</string>
     <string name="search">Search</string>
     <string name="search_apps">Search apps</string>
-    <string name="no_apps">No app with this name</string>
+    <string name="search_all">Search apps and more</string>
     <string name="close">Close</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>

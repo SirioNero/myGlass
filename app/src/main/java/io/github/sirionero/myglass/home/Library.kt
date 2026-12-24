@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
@@ -17,10 +18,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -53,6 +56,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -65,6 +69,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
@@ -73,14 +78,20 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
-import io.github.sirionero.myglass.apps.matching
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.KeyboardLeaves
+import io.github.sirionero.myglass.search.MostUsed
+import io.github.sirionero.myglass.search.NotLearned
+import io.github.sirionero.myglass.search.SearchButton
+import io.github.sirionero.myglass.search.SearchPages
+import io.github.sirionero.myglass.search.SearchResults
+import io.github.sirionero.myglass.search.Searching
+import io.github.sirionero.myglass.search.rememberSearching
+import io.github.sirionero.myglass.search.underPages
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
-import io.github.sirionero.myglass.ui.Say
-import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.rememberPush
 import kotlinx.coroutines.flow.drop
 
@@ -89,13 +100,16 @@ private val APPS_TOP = 92.dp
 private val FADE_TOP = 58.dp
 private val FADE = 26.dp
 
+/** Between a row of apps and the next. */
+private val GAP = 20.dp
+
 /** More rows than any phone shows at once. */
 private const val ALL_SEEN = 12
 
 /**
- * Every app of the phone, in alphabetical order, and the field to look for one. It is there all the time, out of the
- * window when it is closed, where nothing of it is drawn, touched or lit; and [sheet] moves its two parts, the field and
- * what is found, without composing them again.
+ * Every app of the phone, in alphabetical order, and the field to look for one, or for anything else. It is there all
+ * the time, out of the window when it is closed, where nothing of it is drawn, touched or lit; and [sheet] moves its two
+ * parts, the field and what is found, without composing them again.
  */
 @Composable
 fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
@@ -103,10 +117,29 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
     val focuses = LocalFocusManager.current
     val bars = WindowInsets.statusBars
     var query by remember { mutableStateOf(TextFieldValue()) }
-    val shown = remember(apps, query.text) { apps.matching(query.text) }
+    // The list was pulled down, to look for an app: until it is away those opened more are over all of them.
+    var looking by remember { mutableStateOf(false) }
     val grid = rememberLazyGridState()
+    val found = rememberLazyListState()
     val focus = remember { FocusRequester() }
-    LaunchedEffect(query.text) { grid.scrollToItem(0) }
+    val searching = rememberSearching(
+        apps,
+        active = { sheet.out },
+        typed = { query.text },
+        again = { typed, type ->
+            query = TextFieldValue(typed, TextRange(typed.length))
+            sheet.open(search = type)
+        },
+    ) { hands.launch(it, null) }
+    LaunchedEffect(sheet) {
+        // Until it is let go a finger that turns back may bring it from the other side. Then it is open to search, or
+        // is not, and stays so as long as some of it is there: on its way out nothing in it is laid out again.
+        var search = false
+        snapshotFlow { Triple(sheet.out, sheet.from == From.Above, sheet.typing) }.collect { (out, above, typing) ->
+            search = out && (search || typing)
+            looking = out && (search || above)
+        }
+    }
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
         // The keyboard leaves with the list, or when a finger takes hold of it.
@@ -126,29 +159,41 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
         }
     }
 
-    // What is under the field: all the apps, or those that answer to what is written in it.
-    UnderField(sheet, scrolled = { grid.canScrollBackward }) { AllApps(shown, grid, iconSize, hands) }
-    IconsAhead(apps, iconSize)
-    Field(
-        query,
-        stringResource(R.string.search_apps),
-        Modifier
-            .fieldComes(sheet) { bars.getTop(this) }
-            // Closed, it can't be written in, whoever asks.
-            .focusProperties { canFocus = sheet.wanted }
-            .statusBarsPadding()
-            .padding(start = 18.dp, end = 18.dp, top = 12.dp)
-            .focusRequester(focus),
-        glyph = Glyph.Search,
-        keyboard = KeyboardOptions(imeAction = ImeAction.Go),
-        actions = KeyboardActions(onGo = {
-            shown.firstOrNull()?.let {
-                keyboard?.hide()
-                hands.launch(it, null)
+    Box(Modifier.fillMaxSize().underPages(searching)) {
+        // What is under the field: all the apps, or what is found for the words that are written in it.
+        UnderField(sheet, scrolled = { if (query.text.isBlank()) grid.canScrollBackward else found.canScrollBackward }) {
+            AllApps(searching, apps, grid, iconSize, hands, looking = { looking }, shown = { query.text.isBlank() })
+            if (query.text.isNotBlank()) SearchResults(searching, query.text, apps, found, around()) { ListedApp(it, iconSize, hands) }
+        }
+        IconsAhead(apps, iconSize)
+        Row(
+            Modifier.fieldComes(sheet) { bars.getTop(this) }.statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 12.dp),
+            Arrangement.spacedBy(10.dp),
+            Alignment.CenterVertically,
+        ) {
+            NotLearned {
+                Field(
+                    query,
+                    stringResource(R.string.search_all),
+                    Modifier
+                        .weight(1f)
+                        // Closed, it can't be written in, whoever asks.
+                        .focusProperties { canFocus = sheet.wanted }
+                        .focusRequester(focus),
+                    glyph = Glyph.Search,
+                    keyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Go),
+                    actions = KeyboardActions(onGo = {
+                        keyboard?.hide()
+                        if (query.text.isNotBlank()) searching.go()
+                    }),
+                    onGlass = true,
+                ) { query = it }
             }
-        }),
-        onGlass = true,
-    ) { query = it }
+            SearchButton(searching)
+        }
+    }
+    KeyboardLeaves(grid.interactionSource)
+    SearchPages(searching, there = { sheet.out })
 }
 
 /** How much there is to see of a list that comes from below, when it is so [open]. */
@@ -204,11 +249,26 @@ private fun UnderField(sheet: Sheet, scrolled: () -> Boolean, content: @Composab
     )
 }
 
+/** Where the keyboard is going, and not where it is at each frame of its way: the rows are laid out once for it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AllApps(apps: List<AppEntry>, grid: LazyGridState, iconSize: Dp, hands: Hands) {
-    // Where the keyboard is going, and not where it is at each frame of its way: the rows are laid out once for it.
-    val around = WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(18.dp, APPS_TOP, 18.dp, 28.dp)).asPaddingValues()
+private fun around(top: Dp = APPS_TOP) =
+    WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(18.dp, top, 18.dp, 28.dp)).asPaddingValues()
+
+/**
+ * All the apps, and over them, for whom is [looking] for one, a row of those opened more. While what was found is in
+ * their place they are not [shown]: they stay as they are, ready for when the field is empty again.
+ */
+@Composable
+private fun AllApps(
+    searching: Searching,
+    apps: List<AppEntry>,
+    grid: LazyGridState,
+    iconSize: Dp,
+    hands: Hands,
+    looking: () -> Boolean,
+    shown: () -> Boolean,
+) {
     // The first time a row more at each frame: all together they would take the time of several.
     var rows by remember { mutableIntStateOf(0) }
     LaunchedEffect(apps.isEmpty()) {
@@ -219,17 +279,19 @@ private fun AllApps(apps: List<AppEntry>, grid: LazyGridState, iconSize: Dp, han
     }
     LazyVerticalGrid(
         GridCells.Fixed(COLS),
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().layout { measurable, constraints ->
+            val all = measurable.measure(constraints)
+            layout(all.width, all.height) { if (shown()) all.place(0, 0) }
+        },
         state = grid,
-        contentPadding = around,
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        // The first row is always there, with a gap under it also when it has no height.
+        contentPadding = around(APPS_TOP - GAP),
+        verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
-        items(if (rows < ALL_SEEN) apps.take(rows * COLS) else apps, key = { it.key }) { ListedApp(it, iconSize, hands) }
-    }
-    if (apps.isEmpty()) {
-        Box(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 120.dp), Alignment.Center) {
-            Say(stringResource(R.string.no_apps), Type.Body, LocalTheme.current.onWallpaper)
+        item(key = "most", span = { GridItemSpan(maxLineSpan) }, contentType = "most") {
+            MostUsed(searching, apps, looking, GAP) { ListedApp(it, iconSize, hands) }
         }
+        items(if (rows < ALL_SEEN) apps.take(rows * COLS) else apps, key = { it.key }) { ListedApp(it, iconSize, hands) }
     }
 }
 

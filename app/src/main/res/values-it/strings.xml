@@ -5,7 +5,7 @@
     <string name="done">Fine</string>
     <string name="search">Cerca</string>
     <string name="search_apps">Cerca un’app</string>
-    <string name="no_apps">Nessuna app con questo nome</string>
+    <string name="search_all">Cerca app e altro</string>
     <string name="close">Chiudi</string>
     <string name="cancel">Annulla</string>
     <string name="save">Salva</string>
