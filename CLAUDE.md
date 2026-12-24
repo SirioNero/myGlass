@@ -298,7 +298,9 @@ Difetti noti:
     né blocchi. I controlli, per gruppo (`STEPS`), ognuno su un emulatore suo dove myGlass è appena installata:
     - `start`: `install`, `first-run`, `first-run-home` (Aspetto della prima volta c'è in ogni Home che Android apre,
       finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home), `search-themes` (foto dei
-      risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto).
+      risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
+      `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
+      pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo).
     - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses`, `measures` (la pagina
@@ -402,6 +404,11 @@ Difetti noti:
     ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
     `[...]` (`keep_log`). Il widget del suo Calendario cade da solo appena ha un evento da mostrare, in qualsiasi
     Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve a provare niente.
+  - Nell'emulatore le animazioni delle app sono spente (lo fa da sé l'azione che lo avvia): un movimento di Compose è
+    già finito al suo primo fotogramma. Uno che lì si interrompe, e su un telefono non porta da nessuna parte, nella
+    Preview arriva lo stesso: così `widget-ready` passava anche quando la Home non andava alla pagina del widget. Un
+    controllo a cui questo importa le riaccende per il tempo di un tocco (`tap_moving`), e non di più: mentre la Home in
+    modifica trema `uiautomator` non trova niente.
   - L'emulatore ha 4 core e 6 GB, tutto quello che ha il runner: con la metà le app di Android si bloccano e le loro
     finestre coprono le nostre. Disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o
     più, e una foto si scatta quando due di fila sono uguali. Uno scorrimento che arriva in ritardo può passare per un
