@@ -173,8 +173,8 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
                                 val one = held
                                 if (one != null && one.page == page) {
                                     translationX = one.by
-                                    scaleX = 1.04f
-                                    scaleY = 1.04f
+                                    scaleX = Motion.PAGE_HELD
+                                    scaleY = Motion.PAGE_HELD
                                 }
                             }
                             .semantics(mergeDescendants = true) {
