@@ -57,6 +57,7 @@ import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.Glazier
 import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Cells
@@ -273,6 +274,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
                     .graphicsLayer { translationY = (1f - up.value) * (size.height + 80.dp.toPx()) }
                     .semantics { paneTitle = title }
                     .pointerInput(Unit) { detectTapGestures { } },
+                Pane.Card.copy(radius = 28.dp, cover = maxOf(theme.look.glass.cover, SHEET)),
             ) {
                 Say(title, Type.Head)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -312,3 +314,10 @@ private val ICON = 60.dp
  * A no is answered at once: it changes nothing.
  */
 private const val SEEN = 500L
+
+/**
+ * How much of what is behind it the glass of the panel covers, at least. What the glass lets through is the wallpaper
+ * of the Home, and over another app that is not what is there: where a wallpaper has a strong colour, a card as those
+ * of the other pages showed it as a stain, pink on the white of one theme and purple on the dark of another.
+ */
+private const val SHEET = 0.97f
