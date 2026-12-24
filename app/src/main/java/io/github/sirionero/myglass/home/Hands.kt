@@ -248,19 +248,24 @@ class Hands(
     }
 
     /**
-     * The touches of an action in the menu of its app, read as the icon [entry]. A tap [start]s it. Held and then moved it
-     * is in the fingers as an icon of the Home is, to be put down on a page, in the dock or in a folder. The menu it came
-     * out of, a row of which is where the finger is, is [hidden] and not closed: what is under a finger stays where it is
-     * until the finger leaves, or the touch ends there.
+     * The touches of an action in the menu of its app, read as the icon that [read] gives, or not yet. A tap [start]s it.
+     * Held and then moved it is in the fingers as an icon of the Home is, to be put down on a page, in the dock or in a
+     * folder. The menu it came out of, a row of which is where the finger is, is [hidden] and not closed: what is under a
+     * finger stays where it is until the finger leaves, or the touch ends there.
      */
-    fun action(entry: AppEntry, bounds: () -> Rect, start: () -> Unit, hidden: () -> Unit) = object : TileTouch {
+    fun action(read: () -> AppEntry?, bounds: () -> Rect, start: () -> Unit, hidden: () -> Unit) = object : TileTouch {
+        /** Whether this touch took it: not one that has no picture yet, in the first moment of its menu. */
+        private var taken = false
+
         override fun tap(at: Offset) = start()
 
         override fun hold(at: Offset) = haptics.performHapticFeedback(HapticFeedbackType.LongPress)
 
         override fun lift(at: Offset) {
             val row = bounds()
-            if (row.isEmpty) return
+            val entry = read()
+            taken = entry != null && !row.isEmpty
+            if (entry == null || row.isEmpty) return
             letGo()
             apps.pins.lift(entry)
             hidden()
@@ -281,12 +286,14 @@ class Hands(
         }
 
         override fun drop() {
+            if (!taken) return
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             putDown()
             state.menu = null
         }
 
         override fun giveUp() {
+            if (!taken) return
             letGo()
             state.menu = null
         }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -73,10 +75,10 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
- * Something to do, in a menu. An [action] of an app has its own icon in place of a [glyph]: the action as it would be on
- * the Home, where it can be carried from here.
+ * Something to do, in a menu. What [isAction] of an app has its own icon in place of a [glyph]: the [action] as it would
+ * be on the Home, where it can be carried from here. Its name is there first, and its picture a moment later.
  */
-class Choice(val text: String, val glyph: Glyph?, val action: AppEntry? = null, val run: () -> Unit)
+class Choice(val text: String, val glyph: Glyph?, val isAction: Boolean = false, val action: AppEntry? = null, val run: () -> Unit)
 
 @Composable
 fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
@@ -105,7 +107,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         }
     }
     val choices = buildList {
-        for ((one, icon) in shortcuts) add(Choice((one.shortLabel ?: one.id).toString(), null, icon) { app.apps.start(one) })
+        for ((one, icon) in shortcuts) add(Choice((one.shortLabel ?: one.id).toString(), null, true, icon) { app.apps.start(one) })
         if (spec != null) add(Choice(stringResource(R.string.edit_widget), Glyph.Edit) { state.screen = Screen.Editor(spec, menu.tile.id) })
         // A widget of another app: what it lets the Home do with it.
         val held = menu.tile
@@ -262,7 +264,8 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .then(if (action != null && hands != null) Modifier.carried(action, hands, start, close) { away = true } else Modifier.press(onClick = start))
+                    // The same from its first frame to its last: a row that changed when its picture comes would lose the touch that is on it.
+                    .then(if (choice.isAction && hands != null) Modifier.carried(action, hands, start, close) { away = true } else Modifier.press(onClick = start))
                     .height(48.dp)
                     .padding(horizontal = 18.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -272,6 +275,7 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
                 when {
                     // Whose it is the menu says already: it is the one of that app.
                     action != null -> AppIcon(action, ACTION, badge = false)
+                    choice.isAction -> Spacer(Modifier.size(ACTION))
                     choice.glyph != null -> GlyphIcon(choice.glyph, theme.soft, size = 20.dp)
                 }
             }
@@ -284,18 +288,20 @@ private val ACTION = 28.dp
 private const val ROW_GIVES = 0.94f
 
 /**
- * A row of a menu that is an [action] of an app. A tap [start]s it, as it does for the other rows; held and then moved it
- * goes into the fingers, to be put on the Home, and the menu goes [away]. For whom doesn't touch the screen that way,
- * the row says that there is a second thing to do with it, which puts it on the Home.
+ * A row of a menu that is an [action] of an app, which is null until it is read as an icon. A tap [start]s it, as it
+ * does for the other rows; held and then moved it goes into the fingers, to be put on the Home, and the menu goes
+ * [away]. For whom doesn't touch the screen that way, the row says that there is a second thing to do with it, which puts
+ * it on the Home.
  */
 @Composable
-private fun Modifier.carried(action: AppEntry, hands: Hands, start: () -> Unit, close: () -> Unit, away: () -> Unit): Modifier {
+private fun Modifier.carried(action: AppEntry?, hands: Hands, start: () -> Unit, close: () -> Unit, away: () -> Unit): Modifier {
     val spot = remember { Placed() }
     val push = rememberPush(ROW_GIVES)
+    val icon by rememberUpdatedState(action)
     val starts by rememberUpdatedState(start)
     val closes by rememberUpdatedState(close)
     val leaves by rememberUpdatedState(away)
-    val touch = remember(action.key, hands) { hands.action(action, { spot.bounds }, { starts() }) { leaves() } }
+    val touch = remember(hands) { hands.action({ icon }, { spot.bounds }, { starts() }) { leaves() } }
     val add = stringResource(R.string.add_home)
     return this
         .onPlaced { spot.there = it }
@@ -311,11 +317,12 @@ private fun Modifier.carried(action: AppEntry, hands: Hands, start: () -> Unit, 
             }
             customActions = listOf(
                 CustomAccessibilityAction(add) {
-                    hands.addAction(action)
+                    val read = icon ?: return@CustomAccessibilityAction false
+                    hands.addAction(read)
                     closes()
                     true
                 },
             )
         }
-        .pointerInput(action.key, hands) { tileGestures({ false }, touch) { push } }
+        .pointerInput(hands) { tileGestures({ false }, touch) { push } }
 }
