@@ -353,10 +353,10 @@ Difetti noti:
     ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
-  - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Il 23 dicembre 2026 tutti i gruppi
-    insieme ci hanno messo da 13 a 15 minuti, quanto il più lungo (`phone`, da 8 e mezzo a 10 e mezzo) più l'APK e
-    l'emulatore da preparare; da soli `guests` 10 e mezzo, `look` 11 e `published` da 6 a 8 (3 di controlli, 4 se la
-    versione pubblicata conosce i widget delle altre app); gli stessi controlli uno dopo l'altro ne volevano da 24 a 32.
+  - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 16
+    minuti: `search` e `look` fino a 11, `phone` e `home` fino a 9 e mezzo, `guests` 8, `start` 5, `published` 3 (4 se la
+    versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più di 50.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
