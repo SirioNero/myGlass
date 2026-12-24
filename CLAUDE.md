@@ -99,7 +99,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   che si cambia (`Card`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
   in una scheda chiusa (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messa ("Come il tema"). Una scelta
   nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in una di queste schede; una pagina sua si
-  apre da una riga con "Apri", come le licenze.
+  apre da una riga con "Apri", come le licenze. Il tema sullo schermo (`LocalTheme`) arriva dopo le impostazioni, con il
+  suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
+  (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
 - Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
@@ -328,7 +330,8 @@ Difetti noti:
       intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
       quello che Android ha), `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
       che qui non ci sono, rimessa dalla pagina della prima volta: le icone trovano le loro app, la domanda dice quante ne
-      mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata).
+      mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata, anche quando il tema della
+      copia è arrivato).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),

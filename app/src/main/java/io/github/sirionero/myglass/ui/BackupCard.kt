@@ -18,7 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -45,8 +47,10 @@ import io.github.sirionero.myglass.writeWhole
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.text.DateFormat
 import java.time.Instant
@@ -55,9 +59,10 @@ import java.util.Date
 
 /** Everything the user made and chose: out to one file, and back in from one, after asking. */
 @Composable
-fun BackupFold() {
+fun BackupFold(dark: Boolean) {
     val app = LocalContext.current.myGlass
     val theme = LocalTheme.current
+    val onScreen by rememberUpdatedState(theme.look)
     val scope = rememberCoroutineScope()
     // What came of the last thing done here, and a copy that was read and waits for a yes.
     var said by remember { mutableStateOf<List<Int>?>(null) }
@@ -101,7 +106,15 @@ fun BackupFold() {
                 }
                 Chip(stringResource(R.string.replace), true) {
                     copy = null
-                    scope.launch { said = app.putBack(read) }
+                    scope.launch {
+                        val how = app.putBack(read)
+                        // The theme of the copy comes on screen later, with its wallpaper, and adds rows to the cards above
+                        // this one: said before, the answer would be pushed out of sight. In the end it is said anyway.
+                        withTimeoutOrNull(10_000) {
+                            snapshotFlow { onScreen }.first { look -> app.store.settings.value.let { it.shows(look, app.themes(it), dark) } }
+                        }
+                        said = how
+                    }
                 }
             }
         }
