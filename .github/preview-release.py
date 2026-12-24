@@ -2825,6 +2825,19 @@ def published_used():
         raise NoStart(f"The published version, {name}, could not be got ready: {why}")
 
 
+def published_folder(left):
+    """The last two apps of the first page of the Home that is [left], in a folder on the second, if that version has
+    them."""
+    tiles = left["home"]["tiles"]
+    two = [tile for tile in tiles if tile.get("app") and not tile.get("page")][-2:]
+    folder = {"id": "a-folder", "page": 1, "col": 3, "folder": {"apps": [tile["app"] for tile in two], "name": "Insieme"}}
+    tiles[:] = [tile for tile in tiles if tile not in two] + [folder]
+    start_with(left)
+    saved = lambda: next((one for one in settings()["home"]["tiles"] if one["id"] == folder["id"]), None)
+    if not saves_again() or lost(folder, saved()):
+        raise Unseen(f"it saves one as {saved()}")
+
+
 def published_guest(left):
     """A widget of another app on the second page of the Home that is [left], if that version has them: one of the
     emulator's clock, by the short way of a_guest. Its tile waits for it, and is touched at its place, which is known by
@@ -2891,12 +2904,14 @@ def use_published(name):
         raise Unseen(f"it saves its settings in another way than CHOSEN and MADE are written in this script: {'; '.join(unknown)}")
     if unknown:
         published["notes"].append(f"{name} did not keep, of what it was given: {'; '.join(unknown)}")
-    try:
-        published_guest(left)
-    except (Wrong, Unseen) as error:
-        published["notes"].append(f"{name} was left without a widget of another app: {error}")
-        left["home"]["tiles"] = [tile for tile in left["home"]["tiles"] if not tile.get("guest")]
-        start_with(left)
+    for add, what in (published_folder, "a folder"), (published_guest, "a widget of another app"):
+        without = json.dumps(left)
+        try:
+            add(left)
+        except (Wrong, Unseen) as error:
+            published["notes"].append(f"{name} was left without {what}: {error}")
+            left = json.loads(without)
+            start_with(left)
 
     # Its wallpaper, on both screens. After the restarts: Android takes it away from an app that is stopped by force.
     try:
