@@ -443,7 +443,9 @@ Difetti noti:
     - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
       una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde). Un widget nell'emulatore non lo chiede
-      nessuna app: quella strada si prova su un telefono.
+      nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
+      che fa Contatti) e un widget chiesto da un'app si provano su un telefono. I tre gruppi durano 5 minuti l'uno
+      (24 dicembre 2026, anche con Android 17).
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
       `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
