@@ -117,6 +117,8 @@ class MainActivity : ComponentActivity() {
         Thread { myGlass.store.flush() }.start()
         // Once, and away from the first picture: the widgets that Android still keeps for a Home that no longer has them go back.
         myGlass.guests.checkOnce()
+        // What this Home has no use for as it is goes now.
+        myGlass.spare()
     }
 
     /**
