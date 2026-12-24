@@ -263,7 +263,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
                         is Wanted.Shortcut -> {
                             AppIcon(what.icon, ICON)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Say(what.icon.label, lines = 2)
+                                Say(what.icon.pin?.name ?: what.icon.label, lines = 2)
                                 Say(stringResource(R.string.pin_from, what.icon.pin?.from.orEmpty()), Type.Small, theme.soft)
                             }
                         }

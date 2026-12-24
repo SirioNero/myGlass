@@ -30,6 +30,24 @@ fun pinOf(key: String): Pin? {
     return Pin(key.substringBefore('/'), key.substring(from, hash), key.substring(hash + 1).toLongOrNull() ?: return null)
 }
 
+/**
+ * The name under the icon of a shortcut, of the two that its app gives it. The [short] one is meant for there. But an app
+ * may have made it by cutting the [long] one at so many letters, as the address book does with the name of a person, and
+ * then it is the long one: the Home cuts a name itself, where it has no more room for it and only there.
+ */
+fun pinLabel(short: CharSequence?, long: CharSequence?): String? {
+    val brief = short?.toString()?.trim()?.ifEmpty { null }
+    val whole = long?.toString()?.trim()?.ifEmpty { null }
+    if (brief == null || whole == null) return brief ?: whole
+    val begun = brief.trimEnd('…', '.').trimEnd()
+    val cut = begun.isNotEmpty() && begun.length < brief.length && whole.length > begun.length && whole.startsWith(begun)
+    return if (cut) whole else brief
+}
+
+/** Its name where there is room for all of it, as in the question about it: the long one, when its app gave it one. */
+fun pinName(short: CharSequence?, long: CharSequence?): String? =
+    long?.toString()?.trim()?.ifEmpty { null } ?: short?.toString()?.trim()?.ifEmpty { null }
+
 /** The profile a key is in, as it is written there. */
 private fun profile(key: String): String = key.substringAfterLast('#', "")
 

@@ -76,8 +76,9 @@ class AppEntry private constructor(
  * @param off why it doesn't open, when its app has turned it off, in the words of the app, which may be none; null
  * while it opens
  * @param stamp another one each time its picture changes
+ * @param name its name where there is room for all of it: the one under the icon may be a shorter one
  */
-data class Pinned(val id: String, val from: String, val off: String?, val stamp: Long)
+data class Pinned(val id: String, val from: String, val off: String?, val stamp: Long, val name: String)
 
 class Apps(private val context: Context, private val scope: CoroutineScope) {
     private val launcher = context.getSystemService(LauncherApps::class.java)

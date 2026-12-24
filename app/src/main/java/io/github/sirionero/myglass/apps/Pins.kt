@@ -67,6 +67,7 @@ import kotlin.math.roundToInt
  * @param whole whether that picture is on all the 108 units of an adaptive icon, to be cut to any shape; one that isn't
  * has its own outline, as the icon of an old app
  * @param stamp another one each time the picture is
+ * @param name its longer name, where it has another one than the [label] under its icon
  */
 @Serializable
 data class PinRecord(
@@ -77,6 +78,7 @@ data class PinRecord(
     val drawn: Boolean = false,
     val whole: Boolean = false,
     val stamp: Long = 0,
+    val name: String? = null,
 )
 
 /** The picture of a shortcut as Android gave it, before any theme cuts it: see [PinRecord.whole]. */
@@ -202,7 +204,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     private fun entry(key: String, record: PinRecord): AppEntry? {
         val pin = pinOf(key) ?: return null
         val user = user(pin.profile) ?: return null
-        return AppEntry(key, pin.packageName, user, record.label, Pinned(pin.id, record.from, record.off, record.stamp), apps.edition(pin.packageName))
+        return AppEntry(key, pin.packageName, user, record.label, Pinned(pin.id, record.from, record.off, record.stamp, record.name ?: record.label), apps.edition(pin.packageName))
     }
 
     /** The icon of the app that a shortcut comes from, among those of the phone: the one that opens it, if it says which. */
@@ -282,10 +284,11 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     /** What Android says of a shortcut now, with the picture read again only when it says that something changed. */
     private fun read(key: String, info: ShortcutInfo, before: PinRecord?): PinRecord {
         val from = appName(info.`package`, info.userHandle)
-        val label = (info.shortLabel ?: info.longLabel)?.toString()?.trim()?.ifEmpty { null } ?: before?.label ?: from
+        val label = pinLabel(info.shortLabel, info.longLabel) ?: before?.label ?: from
+        val name = pinName(info.shortLabel, info.longLabel)?.takeIf { it != label }
         val off = if (info.isEnabled) null else info.disabledMessage?.toString()?.trim().orEmpty()
-        if (before == null) return save(key, Draft(PinRecord(label, from, off, info.lastChangedTimestamp, stamp = stamp(null)), flat(info)))
-        val still = before.copy(label = label, from = from, off = off, changed = info.lastChangedTimestamp)
+        if (before == null) return save(key, Draft(PinRecord(label, from, off, info.lastChangedTimestamp, stamp = stamp(null), name = name), flat(info)))
+        val still = before.copy(label = label, from = from, off = off, changed = info.lastChangedTimestamp, name = name)
         if (before.changed == still.changed && (!still.drawn || picture(key).exists())) return still
         val flat = flat(info)
         // The same picture as before is the same icon: what has drawn it has nothing to do again.
@@ -402,10 +405,11 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
                     runCatching {
                         val key = key(info)
                         val from = appName(info.`package`, info.userHandle)
-                        val label = (info.shortLabel ?: info.longLabel)?.toString()?.trim()?.ifEmpty { null } ?: from
+                        val label = pinLabel(info.shortLabel, info.longLabel) ?: from
+                        val name = pinName(info.shortLabel, info.longLabel)?.takeIf { it != label }
                         val off = if (info.isEnabled) null else info.disabledMessage?.toString()?.trim().orEmpty()
                         val flat = flat(info)
-                        val record = PinRecord(label, from, off, info.lastChangedTimestamp, flat != null, flat?.whole == true, stamp(drafts[key]?.record ?: kept.value?.get(key)))
+                        val record = PinRecord(label, from, off, info.lastChangedTimestamp, flat != null, flat?.whole == true, stamp(drafts[key]?.record ?: kept.value?.get(key)), name)
                         drafts[key] = Draft(record, flat)
                         made += key
                         entry(key, record)

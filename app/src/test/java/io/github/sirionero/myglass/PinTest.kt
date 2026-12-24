@@ -7,6 +7,8 @@ import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.apps.lostPins
 import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.apps.pinKey
+import io.github.sirionero.myglass.apps.pinLabel
+import io.github.sirionero.myglass.apps.pinName
 import io.github.sirionero.myglass.apps.pinOf
 import io.github.sirionero.myglass.apps.toPin
 import io.github.sirionero.myglass.home.Folder
@@ -149,5 +151,26 @@ class PinTest {
         assertEquals(setOf(person, atWork), lostPins(held, listOf(site), setOf("0", "10")))
         assertEquals("an app is never lost this way", emptySet<String>(), lostPins(listOf(browser), emptyList(), setOf("0")))
         assertEquals("what Android has more is not on the Home to be lost", emptySet<String>(), lostPins(listOf(site), listOf(site, other), setOf("0")))
+    }
+
+    @Test
+    fun `under its icon is the short name, unless that is only the long one cut short`() {
+        // An app's own short name for it is the one for a small place.
+        assertEquals("Wiki", pinLabel("Wiki", "Wiki, the free encyclopedia"))
+        assertEquals("Wiki, the free encyclopedia", pinName("Wiki", "Wiki, the free encyclopedia"))
+        // The address book cuts the name of a person at twelve letters: the Home has room for more, and cuts where it hasn't.
+        assertEquals("Calogero Prova", pinLabel("Calogero Pr…", "Calogero Prova"))
+        assertEquals("Maria Rossi", pinLabel("Maria R.", "Maria Rossi"))
+        assertEquals("Anna Bianchi", pinLabel("Anna...", "Anna Bianchi"))
+        // Dots at the end are not always a cut.
+        assertEquals("Chat…", pinLabel("Chat…", "Talk to the team"))
+        assertEquals("…", pinLabel("…", "More"))
+        assertEquals("the same, with nothing after what was cut", "Rai…", pinLabel("Rai…", "Rai"))
+        // One alone is the name everywhere; spaces around it are nobody's, and a name of spaces is none.
+        assertEquals("Note", pinLabel(" Note ", null))
+        assertEquals("Note", pinName("Note", "  "))
+        assertEquals("A long one alone", pinLabel(null, "A long one alone"))
+        assertNull(pinLabel(" ", ""))
+        assertNull(pinName(null, null))
     }
 }
