@@ -67,8 +67,8 @@ import io.github.sirionero.myglass.guest.Offer
 import io.github.sirionero.myglass.guest.Preview
 import io.github.sirionero.myglass.guest.isGuestAnswer
 import io.github.sirionero.myglass.home.HomeLayout
-import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.home.roughly
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
@@ -137,18 +137,13 @@ private sealed interface Wanted {
     class Widget(val offer: Offer, val cells: Cells, val grid: CellGrid, val like: RemoteViews?) : Wanted
 }
 
-/**
- * The cells of a Home that has not been measured since myGlass started, when Android started it only to ask: about what
- * they are on a screen of [width] by [height] dp, with four of them side by side and six one over the other. They say
- * how many cells a widget takes; where it goes, and how large it is there, is for the Home to say when it is seen.
- */
-private fun roughly(width: Float, height: Float): CellGrid = CellGrid((width - 36f) / 4, (height - 200f) / 6, WIDGET_ROOM.value, 4, 6)
-
 private suspend fun MyGlass.read(request: LauncherApps.PinItemRequest, width: Float, height: Float): Wanted? = try {
     when (request.requestType) {
         LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT -> request.shortcutInfo?.let { apps.pins.drafts(listOf(it)).firstOrNull() }?.let(Wanted::Shortcut)
         LauncherApps.PinItemRequest.REQUEST_TYPE_APPWIDGET -> request.getAppWidgetProviderInfo(this)?.let { guests.offer(it) }?.let { offer ->
-            val grid = apps.pins.seat.grid() ?: roughly(width, height)
+            // A Home that has not been measured since myGlass started, when Android started it only to ask: about the
+            // cells that its measure has on this screen, to say how many a widget takes.
+            val grid = apps.pins.seat.grid() ?: store.settings.value.home.shape.roughly(width, height)
             // What this very one will look like, if the app says so: a conversation, where its widget is one for each.
             val like = runCatching { request.extras?.getParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, RemoteViews::class.java) }.getOrNull()
             Wanted.Widget(offer, guests.wants(offer.info).first(grid), grid, like)

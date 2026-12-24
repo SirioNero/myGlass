@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.home
 
+import io.github.sirionero.myglass.guest.CellGrid
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
@@ -67,6 +68,18 @@ fun fit(width: Float, height: Float, statusBar: Float, navigation: Float, shape:
     val icon = minOf(chosen * times, widest, high.coerceAtLeast(minOf(chosen * times, SMALLEST)))
     return Fit(top, cellW, cellH, icon.coerceAtLeast(1f), searchTop, dockTop, dockH, dockW)
 }
+
+/** The bars of Android, as high as they usually are: for a Home that is measured before it is seen. */
+private const val USUAL_STATUS = 28f
+private const val USUAL_NAVIGATION = 24f
+
+/**
+ * The cells of a Home of this measure that has not been on this screen yet, [width] by [height] dp: what [fit] gives
+ * between the bars of Android as high as they usually are. They say how many cells something takes there, as what an
+ * app asks to have on a Home that Android started only to ask; where it is, and how large, the Home says when it is seen.
+ */
+fun Shape.roughly(width: Float, height: Float): CellGrid =
+    fit(width, height, USUAL_STATUS, USUAL_NAVIGATION, this).let { CellGrid(it.cellW, it.cellH, CELL_ROOM, cols, rows) }
 
 /** Up to where the size of the icons can be chosen for a Home, and whether it is the [dock] that ends it there: see [largest]. */
 data class Largest(val size: Float, val dock: Boolean)
