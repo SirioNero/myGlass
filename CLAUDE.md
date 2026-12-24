@@ -174,7 +174,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
     `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
     trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
-    quello di `Group`. `SearchSpeedTest` guarda quanto ci mette una lettera.
+    quello di `Group`. Lo è anche per il tasto Vai, che apre il risultato evidenziato: se subito non c'è niente aspetta
+    che abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è
+    sempre. `SearchSpeedTest` guarda quanto ci mette una lettera.
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
     l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
     (`guess`): iniziali, pezzi di parola, un errore da quattro lettere. In un elenco lungo (pagine, azioni, contatti,

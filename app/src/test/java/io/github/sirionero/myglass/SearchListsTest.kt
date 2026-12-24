@@ -4,12 +4,14 @@ import io.github.sirionero.myglass.search.AppKind
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
+import io.github.sirionero.myglass.search.Go
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.downloads
 import io.github.sirionero.myglass.search.find
+import io.github.sirionero.myglass.search.firstOf
 import io.github.sirionero.myglass.search.gather
 import io.github.sirionero.myglass.search.installed
 import io.github.sirionero.myglass.search.meanings
@@ -359,6 +361,58 @@ class SearchListsTest {
             patience = 150,
         ) { shown += it.said() }
         assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
+    }
+
+    @Test
+    fun `the best is the first by the order of the groups, and not the first that came`() {
+        val later = listOf(section(Group.Web, "w"), section(Group.Files, "f", "g"), section(Group.People, "p"))
+        assertEquals("a", firstOf(listOf(section(Group.Apps, "a", "b"), section(Group.Pages, "c")), later, all = false))
+        assertNull(firstOf(emptyList(), later, all = false))
+        assertEquals("p", firstOf(emptyList(), later, all = true))
+        assertNull(firstOf(emptyList<Section<String>>(), emptyList(), all = true))
+    }
+
+    @Test
+    fun `Go waits to know what is best, unless something else happens`() {
+        var typed = ""
+        val opened = ArrayList<String>()
+        val go = Go({ typed }) { it: String -> opened += it }
+        fun after(then: () -> Unit): List<String> {
+            opened.clear()
+            typed = "an"
+            go.forget()
+            go.found(typed, null, known = false)
+            go.press()
+            then()
+            repeat(2) { go.found(typed, "$typed: person", known = true) }
+            return opened.toList()
+        }
+        assertEquals(listOf("an: person"), after { })
+        assertEquals("another letter", emptyList<String>(), after { typed = "ann" })
+        assertEquals("a row was touched", emptyList<String>(), after { go.stop() })
+        assertEquals("nothing was found", emptyList<String>(), after { go.found(typed, null, known = true) })
+        go.press()
+        assertEquals("at once", listOf("an: person"), opened)
+    }
+
+    @Test
+    fun `Go right after a letter is for the words with that letter`() {
+        var typed = "ma"
+        val opened = ArrayList<String>()
+        val go = Go({ typed }) { it: String -> opened += it }
+        go.press()
+        go.found("ma", "Maps", known = true)
+        assertEquals("before there was anything on the screen", listOf("Maps"), opened)
+        typed = "mai"
+        go.press()
+        assertEquals("what is still there was found for less", listOf("Maps"), opened)
+        go.found("mai", "Mail", known = true)
+        assertEquals(listOf("Maps", "Mail"), opened)
+        typed = "mail"
+        go.press()
+        typed = "mailb"
+        go.found("mailb", "Mailbox", known = true)
+        assertEquals("and one more letter came first", listOf("Maps", "Mail"), opened)
     }
 
     @Test

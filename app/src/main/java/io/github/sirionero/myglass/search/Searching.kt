@@ -28,9 +28,14 @@ import io.github.sirionero.myglass.myGlass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
-/** The search of one Home: what a touch does, what "Go" on the keyboard opens, and what came over the list. */
+/** The search of one Home: what a touch does, what "Go" on the keyboard opens for what is [typed], and what came over the list. */
 @Stable
-class Searching internal constructor(private val context: Context, internal val sources: Sources, private val open: (AppEntry) -> Unit) {
+class Searching internal constructor(
+    private val context: Context,
+    internal val sources: Sources,
+    typed: () -> String,
+    private val open: (AppEntry) -> Unit,
+) {
     internal val search = context.search
 
     /** What is held, and where it is in the window. */
@@ -41,8 +46,8 @@ class Searching internal constructor(private val context: Context, internal val 
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
-    private var best: Found? = null
-    private var hurry = false
+    /** Whoever has opened something over the results in the meantime is busy with that. */
+    internal val onGo = Go<Found>(typed) { if (!options && held == null) run(it) }
 
     /** The words that were typed, and whether the page that says where to look was open, when a page of Android came. */
     private var before: Pair<String, Boolean>? = null
@@ -51,8 +56,10 @@ class Searching internal constructor(private val context: Context, internal val 
         before = typed to options
     }
 
+    /** The Home button was pressed, here or on that page: nothing is to come back, and nothing to open by itself. */
     internal fun stay() {
         before = null
+        onGo.stop()
     }
 
     /** The screen is back: if that was for a permission, so is the search, as it was left. */
@@ -64,31 +71,12 @@ class Searching internal constructor(private val context: Context, internal val 
         options = page
     }
 
-    /**
-     * Opens the best of what was found, as "Go" on the keyboard does. If nothing was found yet and something still may
-     * be, it is opened when it comes: a moment later.
-     */
-    fun go() {
-        val found = best
-        if (found == null) hurry = true else run(found)
-    }
-
-    /** What "Go" opens now; null when nothing was found. */
-    internal fun found(one: Found?) {
-        best = one
-        val now = hurry
-        hurry = false
-        if (one != null && now) run(one)
-    }
-
-    /** Another letter, or none: what "Go" opens is not known yet. */
-    internal fun forget() {
-        best = null
-        hurry = false
-    }
+    /** Opens the best of what was found. As long as something better may still come, that is a moment later. */
+    fun go() = onGo.press()
 
     /** What touching a row does. */
     internal fun run(found: Found) {
+        onGo.stop()
         when (found) {
             is Found.Sum -> copy(found.copied)
             is Found.App -> open(found.app)
@@ -112,6 +100,7 @@ class Searching internal constructor(private val context: Context, internal val 
     }
 
     internal fun start(intent: Intent) {
+        onGo.stop()
         runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure {
             // Not what Android says of it, which has the words that were typed.
             Log.w("myGlass", "Nothing opens what was found: ${it.javaClass.simpleName}")
@@ -140,7 +129,7 @@ fun rememberSearching(
     val words by rememberUpdatedState(typed)
     val opens by rememberUpdatedState(open)
     val reopens by rememberUpdatedState(again)
-    val searching = remember(context, sources) { Searching(context, sources) { opens(it) } }
+    val searching = remember(context, sources) { Searching(context, sources, { words() }) { opens(it) } }
     LaunchedEffect(searching) {
         snapshotFlow { list.takeIf { active() } }.collectLatest { now ->
             if (now != null) {
@@ -157,7 +146,6 @@ fun rememberSearching(
     }
     DisposableEffect(searching) {
         sources.leaving = { searching.left(words()) }
-        // The Home button from there is for the Home.
         val home = Consumer<Intent> { searching.stay() }
         val activity = context.activity() as? OnNewIntentProvider
         activity?.addOnNewIntentListener(home)

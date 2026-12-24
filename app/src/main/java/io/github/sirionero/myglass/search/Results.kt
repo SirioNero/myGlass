@@ -83,7 +83,7 @@ private const val PATIENCE = 150L
 /** How many rows of a group are there before somebody asks for the others. */
 private const val FEW = 3
 
-/** What the slow sources found for the words [of]; it is [whole] when all of them have answered. */
+/** What the slow sources found for the words [of]; it is [whole] when all of them have answered, and [Search.ready] was true. */
 private class Tail(val of: String, val sections: List<Section<Found>>, val whole: Boolean)
 
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
@@ -109,17 +109,16 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
         gather(search.slow(typed, on), last, PATIENCE) { tail = Tail(typed, it, false) }
-        tail = Tail(typed, tail.sections, true)
+        tail = Tail(typed, tail.sections, ready)
     }
     // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
     val under = remember(tail, last) { tail.sections.map { old -> last.firstOrNull { it.group == old.group } ?: old } }
     val answered = tail.of == typed
-    val best = now.firstOrNull()?.rows?.first() ?: if (answered) under.firstOrNull()?.rows?.first() else null
+    val best = firstOf(now, under, all = answered && tail.whole)
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
-        searching.forget()
-        onDispose { searching.forget() }
+        onDispose { searching.onGo.forget() }
     }
     val first = (now.firstOrNull() ?: under.firstOrNull())?.group
     val before = remember { Shown(typed, first) }
@@ -130,10 +129,9 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
         val letter = before.typed != typed
         val atTop = list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0
         if (letter || before.first != first && atTop) list.requestScrollToItem(0)
-        if (letter) searching.forget()
         before.typed = typed
         before.first = first
-        if (best != null || answered && tail.whole) searching.found(best)
+        searching.onGo.found(typed, best, known = best != null || answered && tail.whole)
     }
     KeyboardLeaves(list.interactionSource)
 
