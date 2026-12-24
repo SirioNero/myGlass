@@ -294,8 +294,9 @@ Difetti noti:
   - L'emulatore ha 4 core e 6 GB, tutto quello che ha il runner: con la metà le app di Android si bloccano e le loro
     finestre coprono le nostre. Disegna circa un fotogramma al secondo: gli scorrimenti di prova durano 1500 ms o
     più, e una foto si scatta quando due di fila sono uguali. Uno scorrimento che arriva in ritardo può passare per un
-    dito fermo e spostare un riquadro: nel debug una pressione lunga vale due secondi (`long_press_timeout`), e
-    `ui.py hold` ne tiene quattro.
+    dito fermo e spostare un riquadro, o mettere la Home in modifica: nel debug una pressione lunga vale due secondi
+    (`long_press_timeout`), e `ui.py hold` ne tiene quattro; nella release resta quella di Android, tranne che per lo
+    scorrimento di `measures` (cinque secondi).
   - Dalla 0.1.0 myGlass gira su un telefono vero. L'emulatore non giudica la fluidità né le animazioni: quelle, la
     luce che segue il telefono e la torcia si giudicano lì. Di un'app che si apre restano le foto
     `apps-open-*-1…5`, scattate con Android dieci volte più lento (`transition_animation_scale`): solo da guardare.
