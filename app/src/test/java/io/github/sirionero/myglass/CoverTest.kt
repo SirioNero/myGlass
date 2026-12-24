@@ -7,6 +7,7 @@ import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
+import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
@@ -116,6 +117,19 @@ class CoverTest {
         val look = drawn.tuned(frosted.tunings.getValue("light"))
         assertTrue(frosted.readable(look, 0.05f..0.2f).glass.cover > 0.5f)
         assertEquals(look.glass.frost, frosted.readable(look, 0.05f..0.2f).glass.frost, 0.0001f)
+    }
+
+    @Test
+    fun `the theme on screen is known whatever its glass covers, and is taken for no other`() {
+        for (one in themes) for (picture in listOf(0.05f..0.2f, 0.8f..0.95f)) {
+            val settings = photo(one.id).copy(theme = one.id, tunings = mapOf(one.id to Tuning(relief = 0.9f)))
+            val onScreen = settings.readable(settings.current(themes, dark = true), picture)
+            assertTrue(one.id, settings.shows(onScreen, themes, dark = true))
+            for (next in themes - one) assertFalse("${one.id} for ${next.id}", settings.copy(theme = next.id).shows(onScreen, themes, dark = true))
+            // The same theme with other icons is another too.
+            val icons = IconLook.entries.first { it != one.icons }
+            assertFalse(one.id, settings.copy(icons = icons).shows(onScreen, themes, dark = true))
+        }
     }
 
     @Test
