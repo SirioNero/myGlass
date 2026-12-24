@@ -3059,12 +3059,69 @@ ON_WEB = f"Cerca “{NOTHING}” sul web"
 MOST_OPENED = "Più usate"
 
 
+# Trial only, not for main: the apps to download made late on purpose, to see what search-top does then. For each time
+# that letters are typed, in order, whether they are.
+LATE = []
+# On the phone, around the last letter: the threads on which myGlass goes through its long lists can only be on one
+# processor, which four loops that are worth far more than them keep for themselves. The main thread goes on as ever on
+# the other three, and stops waiting after its 150 ms. Five seconds later the loops end, and the list is gone through.
+HELD = """pid=$(pidof {app})
+{before}
+held=0
+for task in /proc/$pid/task/*; do
+  case "$(cat $task/comm 2> /dev/null)" in
+    DefaultDispatch*) taskset -p 1 ${{task##*/}} > /dev/null && held=$((held + 1));;
+  esac
+done
+hogs=""
+for n in 1 2 3 4; do
+  taskset 1 nice -n -20 sh -c 'while [ ${{SECONDS:-0}} -lt 20 ]; do :; done' &
+  hogs="$hogs $!"
+done
+{last}
+sleep 5
+kill $hogs
+free=0
+for task in /proc/$pid/task/*; do
+  case "$(cat $task/comm 2> /dev/null)" in
+    DefaultDispatch*) taskset -p f ${{task##*/}} > /dev/null && free=$((free + 1));;
+  esac
+done
+echo "process $pid: $held threads held on one processor with the loops$hogs, $free let go"
+"""
+
+
 def type_in(text):
     """A letter for each command: all those of one command have the time of the first, and as the emulator takes some
     two seconds for each, Android throws away the last ones, which are more than ten seconds old."""
     global seen
     seen = None
-    adb("shell", "; ".join(f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text))
+    letters = [f"input text {shlex.quote(letter.replace(' ', '%s'))}" for letter in text]
+    if LATE and LATE.pop(0):
+        said = adb("shell", HELD.format(app=APP, before="; ".join(letters[:-1]) or ":", last=letters[-1]))
+        print(f"Trial: {text!r} typed with the apps to download held back. {' '.join(said.split())}", flush=True)
+        return
+    adb("shell", "; ".join(letters))
+
+
+def trial(name, *late):
+    """Trial only: search-top with the apps to download made late these times, and each of its pictures kept."""
+    def run():
+        taken, real = [], picture
+
+        def numbered(what):
+            taken.append(what)
+            real(f"{name}-{len(taken)}-{what.removeprefix('search-top-')}")
+
+        LATE[:] = late
+        globals()["picture"] = numbered
+        try:
+            return search_top()
+        finally:
+            globals()["picture"] = real
+            print(f"Trial {name}: asked to be late {list(late)}, of which not used {LATE}; pictures {taken}", flush=True)
+            LATE.clear()
+    return run
 
 
 def writing():
@@ -3904,18 +3961,15 @@ STEPS = [
     ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself", look_copy),
     ("look-moved", "the copy of another user of the phone finds the apps that are here, and says which are not", look_moved),
     group("search", OPENED),
-    ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
-    ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),
-    ("search-sum", "a sum has its result, and a touch copies it", search_sum),
-    ("search-web", "what nothing on the phone is called is looked for on the web, in the browser", search_web),
+    # Trial only: the check as it is, three times, and then with the apps to download made late.
     ("search-downloads", "an app of F-Droid that is not here is found, and opens on its page", search_downloads),
-    # Before the contacts and the files are allowed: the rows that offer them make the page longer than the room for it.
     ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
-    ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
-    ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
-    ("search-options", "the page beside the field turns a source off and on, and the results follow", search_options),
-    ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
-    ("search-most", "the apps opened more are over the list for whom pulls it down, and not for whom pulls it up", search_most),
+    ("top-as-it-is-2", "Trial: as it is, once more", trial("top-as-it-is-2")),
+    ("top-as-it-is-3", "Trial: as it is, a third time", trial("top-as-it-is-3")),
+    ("top-late-rest", "Trial: late the first time that the letters are typed, it is typed again", trial("top-late-rest", True)),
+    ("top-late-typed", "Trial: late when the last letter is typed again with the keyboard there, it is typed again", trial("top-late-typed", False, True)),
+    ("top-late-always", "Trial: late three times in three, it is not seen", trial("top-late-always", True, True, True)),
+    ("top-late-mixed", "Trial: late with the keyboard twice and then at rest, it is not seen", trial("top-late-mixed", False, True, False, True, True)),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
@@ -4029,6 +4083,15 @@ def keep_log(name, more=""):
 
 def keep_logs():
     (OUT / "crash.txt").touch()
+    # Trial only: what the whole log is made of, by who wrote it, and what it has about shaders. No sets in the patterns,
+    # and so no -i: see keep_log.
+    whole = "/data/local/tmp/whole.txt"
+    try:
+        adb("shell", f"logcat -d -b main,system,crash > {whole}")
+        (OUT / "logcat-tags.txt").write_text(adb("shell", f"wc -l < {whole}; tr -s ' ' < {whole} | cut -d ' ' -f 5,6 | sort | uniq -c | sort -rn | head -n 200"))
+        (OUT / "logcat-shaders.txt").write_text(adb("shell", f"grep -E ' skia *:|Shader|shader|SkSL|sksl|HWUI|hwui|OpenGLRenderer|GLES|Vulkan|vulkan' {whole} | grep -v AppsFilter | head -n 600"))
+    except subprocess.TimeoutExpired:
+        print("Trial: the whole log took too long to go through", flush=True)
     keep_log("log.txt")
     # What crashed and is not myGlass, an app or a tool of the emulator: it may be why a step was not seen.
     (OUT / "crash-others.txt").write_text(adb("shell", "logcat", "-d", "-b", "crash"))
