@@ -13,7 +13,6 @@ import io.github.sirionero.myglass.home.docked
 import io.github.sirionero.myglass.home.landing
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Where an app that is carried goes when it is let go: into a folder, to the place of another, into the dock. */
@@ -95,7 +94,11 @@ class LandingTest {
             val cells = (0 until count).map { grid.docked(it, count) }
             val gaps = (listOf(Rect(0f, 0f, 50f, 0f)) + cells).zip(cells + Rect(50f + width, 0f, 0f, 0f)) { one, next -> next.left - one.right }
             for (gap in gaps) assertEquals("$count: $gaps", (width - count * grid.cellW) / (count + 1), gap, 0.01f)
-            assertTrue(cells.all { it.top == grid.dockTop && it.height == grid.dockH && it.width == grid.cellW })
+            for (cell in cells) {
+                assertEquals(grid.dockTop, cell.top, 0.01f)
+                assertEquals(grid.dockH, cell.height, 0.01f)
+                assertEquals(grid.cellW, cell.width, 0.01f)
+            }
         }
     }
 
