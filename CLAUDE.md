@@ -82,6 +82,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   vanno con lo sfondo come si vede. Al blocco schermo e ai colori del telefono arriva la stessa parte della foto, nitida
   e con la sua luce (`Lay.spot`). In "Regola" (`ui/WallpaperEditor.kt`) lo muove la scheda grafica; la Home si rifà
   quando il dito si alza.
+- Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
+  scurito, copre di più: quanto basta perché scritte e accento si leggano, e non oltre (`clearOver` in `glass/Cover.kt`,
+  pura, con test; la chiede `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo,
+  `Backdrop.lights`). Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
+  decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
 - "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json` e le foto che
   nomina, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni o della Home ci va da solo.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
