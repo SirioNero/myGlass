@@ -471,8 +471,10 @@ Difetti noti:
     - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
       una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde; poi la Home con le icone a colori
-      tonde, a goccia e a esagono, dove il distintivo sporge da un bordo che non c'è, e il pannello coi caratteri più
-      grandi che Android ha, se la rubrica ci arriva). Un widget nell'emulatore non lo chiede
+      tonde, a goccia e a esagono, dove il distintivo sporge da un bordo che non c'è; un contatto col nome più lungo che
+      la rubrica lascia passare, che taglia a 30 lettere, nel pannello e sotto l'icona; il pannello coi caratteri più
+      grandi che Android ha, e sopra la rubrica in orizzontale: queste ultime solo se la rubrica ci arriva, e la riga del
+      controllo dice quali ci sono). Un widget nell'emulatore non lo chiede
       nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
       che fa Contatti) e un widget chiesto da un'app si provano su un telefono. I tre gruppi durano 5 minuti l'uno
       (24 dicembre 2026, anche con Android 17).

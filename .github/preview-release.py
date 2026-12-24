@@ -3209,13 +3209,13 @@ def search_top():
         raise Wrong(f"with the keyboard there, the apps to download are not under the field: {far():.0f} apart from where they are without it")
 
 
-def a_person():
+def a_person(name=None):
     """Somebody in the address book, with a number."""
     adb("shell", f"content insert --uri {PEOPLE}/raw_contacts --bind account_type:n: --bind account_name:n:")
     ids = re.findall(r"_id=(\d+)", adb("shell", f"content query --uri {PEOPLE}/raw_contacts --projection _id"))
     if not ids:
         raise Unseen("the address book of the emulator took nobody")
-    for kind, value in (("name", PERSON), ("phone_v2", NUMBER)):
+    for kind, value in (("name", name or PERSON), ("phone_v2", NUMBER)):
         adb("shell", f"content insert --uri {PEOPLE}/data --bind raw_contact_id:i:{ids[-1]} --bind mimetype:s:vnd.android.cursor.item/{kind} --bind data1:s:{shlex.quote(value)}")
 
 
@@ -3418,6 +3418,9 @@ def of_app(name, app):
 
 
 HIM = of_app(PERSON, CONTACTS[0])
+# A name with more letters than there is room for under an icon, and fewer than the thirty at which the address book
+# cuts the names it gives to its shortcuts.
+LONG_NAME = "Mariangela Bartolomei Prova"
 
 
 def pins(saved=None, of=""):
@@ -3469,25 +3472,25 @@ def pin_kept():
     return records, adb("shell", f"ls {KEPT} 2> /dev/null").split()
 
 
-def card():
+def card(who=PERSON):
     """The card of that person in the address book, over whatever is there."""
     global seen
-    found = re.search(rf"_id=(\d+), display_name={re.escape(PERSON)}", adb("shell", f"content query --uri {PEOPLE}/contacts --projection _id:display_name"))
+    found = re.search(rf"_id=(\d+), display_name={re.escape(who)}", adb("shell", f"content query --uri {PEOPLE}/contacts --projection _id:display_name"))
     if not found:
         raise Unseen("the address book of the emulator does not have the person that was put there")
     for _ in range(2):
         adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-t", "vnd.android.cursor.item/contact", "-d", f"{PEOPLE}/contacts/{found[1]}")
         seen = None
-        if on_screen(lambda: find(PERSON) and find("More options"), 25):
+        if on_screen(lambda: find(who) and find("More options"), 25):
             return
-    raise Unseen(f"the card of {PERSON} did not open with its menu. In front: {front()}. On the screen: {words()}")
+    raise Unseen(f"the card of {who} did not open with its menu. In front: {front()}. On the screen: {words()}")
 
 
-def asked_for():
+def asked_for(who=PERSON):
     """The card of that person, and in its menu what asks the Home for a place: the panel of myGlass comes up over the
     address book. An app offers this only when Android finds who answers for the Home: without it, that is what went
     wrong."""
-    card()
+    card(who)
     offer = None
     for _ in range(2):
         if find("More options"):
@@ -3503,7 +3506,7 @@ def asked_for():
     for _ in range(2):
         if find(offer):
             tap(offer)
-        if wait(*PANEL, PERSON, within=20):
+        if wait(*PANEL, who, within=20):
             return offer
     raise Wrong(f"{offer} did not bring the panel of myGlass over the address book. In front: {front()}. On the screen: {words()}")
 
@@ -4006,8 +4009,9 @@ def pin_themes():
     written by hand, in the dock, in a folder with an app, and on the page if there is a third. The Home, the menu of the
     app with its actions, and the panel over the app that asks: under a light theme, a dark one, one with white panels
     and Monokai, and with icons of glass, square and round. Then the Home with icons that are pictures in the shapes
-    that are not square, where the small icon of the app hangs over an edge that is not there; and the panel with the
-    largest letters that Android has."""
+    that are not square, where the small icon of the app hangs over an edge that is not there; somebody with a long
+    name, in the panel and under the icon; and the panel with the largest letters that Android has, and over the
+    address book lying on its side."""
     a_person()
     home()
     contact = add_asked()
@@ -4053,18 +4057,48 @@ def pin_themes():
         if not wait("Cerca", HIM, within=20):
             raise Wrong(f"with icons cut as a {shape} {PERSON} is not on the Home. On the screen: {words()}")
         picture(f"pin-themes-light-{shape}")
-    # Only to be looked at: if the address book can't be brought to ask with letters this large, there is no picture.
-    larger, large = "settings put system font_scale {}", "and the panel with large letters"
-    adb("shell", larger.format(2.0))
-    try:
-        asked_for()
-        picture("pin-themes-large-panel")
-        go(lambda: find(NO) and tap(NO), PERSON, "More options")
-    except Unseen as missed:
-        large = f"without the panel with large letters ({missed})"
-    finally:
-        adb("shell", larger.format(1.0))
-    return f"With {len(actions)} actions of {PHONE_SETTINGS[0]}, {large}"
+    # What follows is only to be looked at: where the address book can't be brought to ask, there is no picture.
+    seen_too = []
+
+    def also(what, look):
+        try:
+            look()
+            seen_too.append(what)
+        except Unseen as missed:
+            seen_too.append(f"without {what} ({missed})")
+
+    def long_name():
+        # Under the theme and with the icons that a new phone has. The page is full: it is on the next one, where the
+        # Home is when it is back.
+        start_with(saved | {"theme": "light"})
+        home()
+        a_person(LONG_NAME)
+        asked_for(LONG_NAME)
+        picture("pin-themes-long-panel")
+        saves(lambda: find(ADD) and tap(ADD), lambda now: len(pins(now, CONTACTS[1])) == 2, "the one with a long name that the address book asked to have on the Home")
+        # As pin-added goes back to the Home, which shows where it is.
+        with moving(1):
+            touch("keyevent", "KEYCODE_HOME")
+            time.sleep(6)
+        if not wait("Cerca", of_app(LONG_NAME, CONTACTS[0]), within=25):
+            raise Wrong(f"{LONG_NAME} was added, and back on the Home it is not in view with all of its name. myGlass keeps {pin_kept()[0]}. On the screen: {words()}")
+        picture("pin-themes-long")
+
+    def panel(name, change, back):
+        adb("shell", change)
+        try:
+            asked_for()
+            picture(f"pin-themes-{name}-panel")
+            if find(NO):
+                tap(NO)
+        finally:
+            adb("shell", back)
+            time.sleep(3)
+
+    also("a long name", long_name)
+    also("the panel with large letters", lambda: panel("large", "settings put system font_scale 2.0", "settings put system font_scale 1.0"))
+    also("the panel over an app on its side", lambda: panel("side", "settings put system accelerometer_rotation 0; settings put system user_rotation 1", "settings put system user_rotation 0"))
+    return f"With {len(actions)} actions of {PHONE_SETTINGS[0]}; and {', '.join(seen_too)}"
 
 
 # The folders. On the first Home of the emulator the icons are Calendario, Contatti, File and Galleria in a row, and
@@ -4574,7 +4608,7 @@ STEPS = [
     ("pin-copy", "everything in a file, put back where Android has none of them: an action of an app is back and pinned, one that only its app can make leaves no hole, and the page says how many did not come", pin_copy),
     ("pin-spared", "those whose tiles can't be read when myGlass starts are not forgotten: Android still counts them, myGlass keeps them aside, and a copy puts back also the one that only its app can make", pin_spared),
     group("pins-seen", OPENED),
-    ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, and of the panel with large letters", pin_themes),
+    ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, of a long name, and of the panel with large letters and on its side", pin_themes),
     group("folders", OPENED),
     ("folder-born", "an app let go over the middle of another makes a folder with it, in its place and with a name", folder_born),
     ("folder-open", "a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens", folder_open),
