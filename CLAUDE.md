@@ -114,7 +114,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
     chi lo chiama.
   - Un gruppo di una pagina è un `Block`: su un piano il titolo (`GroupTitle`, un'intestazione per TalkBack) e lo
-    spazio, sullo sfondo la `Card` di sempre. Le righe di una lista sola stanno in `Rows`, con un `Hairline` tra due.
+    spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
+    sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
+    righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
+    sotto quello che dice.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
     si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro). Un'immagine e nessuno shader; non si
     tocca, e TalkBack non la legge.
