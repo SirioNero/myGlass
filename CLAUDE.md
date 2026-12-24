@@ -65,13 +65,18 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   tardi, a che ritmo, e quanto lavoro ha fatto myGlass. I contatori contano solo mentre registra. Sotto "Memoria in uso"
   dice dove va quella delle immagini: quante ne tiene myGlass e quanti MB, per lo sfondo, le icone e le foto nei widget
   (le conta `Held`, `glass/Held.kt`: chi tiene un'immagine la segna con `held(Keeps.…)`, e segnarla non la trattiene), e
-  "Finestre e livelli", che è il resto di quello che conta Android, detto anche in schermi interi.
+  "Finestre e livelli", che è il resto di quello che conta Android, detto anche in schermi interi. Le conta quando è
+  rimasta sola sopra la Home (`alone`, che `Root` sa da quante schermate ha composte): aperta da Aspetto lo ha ancora
+  sotto finché non se n'è andato, con gli sfondi in piccolo di tutti i temi, e contati allora erano 20 immagini di
+  sfondo dove la Home ne tiene 2. Aspettare un tempo fisso non basta: nell'emulatore, a un fotogramma al secondo, dopo
+  600 ms erano ancora 20.
 - Memoria delle immagini: quella che la pagina Misure chiama "di immagini" (`summary.graphics`: finestre, livelli e
   quello che sta sulla scheda grafica). Un'immagine grande quanto lo schermo sono 4 byte a pixel: 9,9 MB nell'emulatore,
   16 su un telefono da 4 milioni di pixel. Sulla scheda grafica Android lascia a un'app 48 byte per ogni pixel dello
   schermo (`Max resource usage` in `dumpsys gfxinfo`: 124 MB nell'emulatore, quasi 200 su quel telefono), e fin lì non
   toglie niente per fare posto: toglie quello che nessuno usa da 10 secondi, ma solo mentre l'app disegna, e il resto
-  quando dell'app non si vede più niente (visto nell'emulatore, con Android 15). Quindi:
+  quando dell'app non si vede più niente (visto nell'emulatore, con Android 15; con la 17 i numeri sono gli stessi a
+  ogni tappa). Quindi:
   - Lo sfondo del telefono (`GlassWallpaper`) si disegna una volta sola e senza scheda grafica (`lockCanvas`, non
     `lockHardwareCanvas`), e non tiene l'immagine: la tiene la sua superficie, e Android dice quando va rifatta
     (`onSurfaceRedrawNeeded`). Uno sfondo è in vista dietro ogni app: se disegna sulla scheda grafica, per Android
@@ -89,10 +94,19 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     quella che serve a una schermata sola se ne va con lei (`Sheet.free` in "Regola": tutta la foto, sulla scheda
     grafica). Quando di myGlass non si vede più niente (`MyGlass.onTrimMemory`) se ne vanno le icone del tipo che il tema
     in uso non ha, rimaste da un tema provato.
-  - Lasciati così: lo sfondo del tema di prima resta finché non passa il garbage collector (riciclato a mano farebbe
-    cadere chi lo sta ancora disegnando); le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo (5 MB
-    nell'emulatore, finché Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di
-    Android.
+  - Lo sfondo della Home (`Backdrop`) è di chi lo ha fatto, `Root`: quando un altro prende il suo posto, o quella Home
+    se ne va, gli dice di lasciare le sue immagini (`Backdrop.free`: al loro posto un pixel solo; e `Glazier.forget`).
+    Non basta che nessuno lo disegni più. Quello che esce di vista nelle pagine della Home e nell'elenco delle app, chi
+    le impagina lo mette da parte com'è per usarlo di nuovo (fino a 7 per tipo), e com'è ha ancora lo sfondo di allora
+    (`LocalBackdrop`, `GlassElement`), per tutto il tempo che vuole. Nell'emulatore era la pagina che la Home ha solo
+    mentre la si cambia: con un tema scelto dopo gli sfondi tenuti erano due, 10 MB in più (16 su quel telefono), finché
+    la Home non veniva cambiata ancora. Le immagini non si riciclano (`recycle`), che farebbe cadere chi ne sta
+    disegnando una: se ne vanno quando non le ha più nessuno.
+  - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
+    quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
+    visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.
+  - Lasciati così: le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo (5 MB nell'emulatore, finché
+    Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
@@ -372,21 +386,32 @@ Difetti noti:
       superfici ha: una riga per tappa in `memory.txt`, e tutto quello che è stato detto in `memory-<tappa>.txt`.
       Nell'emulatore la scheda grafica non c'è, e `dumpsys meminfo` alla voce Graphics dà 0. I tetti sono scritti sopra
       quei controlli (`TOUR`, `HELD`, `AWAY`, `USED`, `GROWN`), in MB per lo schermo dell'emulatore: quello che si è
-      trovato il 24 dicembre 2026 e un quinto in più; due corse dello stesso codice differivano di mezzo MB.
+      trovato il 24 dicembre 2026 e un quinto in più. In otto corse di quel giorno, quattro con Android 15 e quattro con
+      la 17, una tappa in cui niente si muove cambia di meno di 2 MB, e una presa con una pagina a metà strada di meno
+      di 4: un'immagine grande quanto lo schermo, che è quello che i tetti devono trovare, sono 9,9.
       `memory-tour` (la Home appena partita, l'elenco delle app, Aspetto, "Regola", la pagina Misure e di nuovo la Home;
       poi ancora Aspetto con le animazioni accese, quando una pagina è a metà strada, con tre foto del passaggio da
       guardare, `memory-look-moving-1…3.png` e `memory-back-moving-1…3.png`: mai più di 34 MB, erano 51, e tornati sulla
-      Home non più di 17 ancora in uso), `memory-folder` e `memory-guest` (con le cartelle, una aperta, e con un widget
-      di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con un'altra app
-      davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro il blocco
-      schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`).
+      Home non più di 17 ancora in uso. In "Regola" l'immagine sotto le dita sta solo sulla scheda grafica: Android 17
+      la conta con le altre, e lì sono 34 MB, Android 15 la dà a parte, e sono 24; il controllo la toglie dal conto e la
+      guarda da sola, mai più grande dello schermo. E della pagina Misure legge la riga dello sfondo, che deve dire le
+      immagini che la Home tiene: `memory-measures.png`), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
+      e con un widget di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con
+      un'altra app davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro
+      il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
+      notifiche è grande mezzo schermo, e dove lo si guardava prima cambiava la misura con le sue cifre).
     - `memory-long`, che con quelli sopra passerebbe i 12 minuti: `memory-use` (cinque giri di una persona sulla Home:
       l'elenco, le pagine, una cartella, un altro tema; dopo il quinto non più di 43 MB, erano 56, e non più di 1,5 oltre
       il primo, perché quello che un giro lascia un giorno di giri lo ammucchia), `memory-away` (con un'altra app
       davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno: lo
       dice myGlass stessa, riga `myGlass keeps` di `dumpsys activity`), `memory-photo` (una foto di 1600 × 1200 in un
-      widget scritto a mano in `settings.json` si vede, ed è tenuta grande quanto si disegna e non intera). `memory` dura
-      7 minuti e `memory-long` altrettanto.
+      widget scritto a mano in `settings.json` si vede, ed è tenuta grande quanto si disegna e non intera),
+      `memory-theme` (un altro tema scelto in Aspetto, aperto dall'icona di myGlass con la Home com'è: dello sfondo del
+      tema lasciato non resta niente, e `myGlass keeps` dice ancora 2 immagini di sfondo. Senza `Backdrop.free` erano 4,
+      e `memory-away`, che viene dopo un giro con un altro tema, trovava 26,5 MB e non 16,6 in cinque delle otto corse
+      fatte fin lì), `memory-second` (la Home dell'icona, poi il tasto Home: Android finisce la prima, e del suo sfondo
+      myGlass non tiene niente; quello che aveva sulla scheda grafica resta lì "to spare"). `memory` dura da 7 a 8
+      minuti e `memory-long` da 8 a 10.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
