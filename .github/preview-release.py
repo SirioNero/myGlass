@@ -2197,15 +2197,18 @@ def full_page():
 @contextmanager
 def moving(pace):
     """The apps move meanwhile, this many times slower than on a phone. The action that starts the emulator takes their
-    movements away: each is then over in its first frame."""
-    line = "settings {} global animator_duration_scale {}"
-    usual = adb("shell", line.format("get", "")).strip()
-    adb("shell", line.format("put", pace))
+    movements away: each is then over in its first frame. And as long as frames are being drawn, a second each, a finger
+    is seen late: it must be down for longer to count as one that holds."""
+    lines = {"settings {} global animator_duration_scale {}": pace, "settings {} secure long_press_timeout {}": 6000}
+    usual = {line: adb("shell", line.format("get", "")).strip() for line in lines}
+    for line, value in lines.items():
+        adb("shell", line.format("put", value))
     try:
         time.sleep(2)
         yield
     finally:
-        adb("shell", line.format("put", usual) if re.fullmatch(r"[\d.]+", usual) else line.format("delete", ""))
+        for line, value in usual.items():
+            adb("shell", line.format("put", value) if re.fullmatch(r"[\d.]+", value) else line.format("delete", ""))
 
 
 def tap_moving(text):
@@ -3890,6 +3893,8 @@ STEPS = [
     ("folder-out", "an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app", folder_out),
     ("folder-menu", "its menu splits it up, and asks before it takes it away with all that is in it", folder_menu),
     ("folder-large", "a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again", folder_large),
+    # All in one group they would take longer than a group is meant to.
+    group("folders-seen", OPENED),
     ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
     ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
