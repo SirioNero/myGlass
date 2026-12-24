@@ -363,6 +363,28 @@ class SheetTest {
     }
 
     @Test
+    fun `a wheel or a key, which never let go, scroll the apps and nothing else`() = with(open()) {
+        sheet.finger = false
+        assertEquals("what is left of a step at the top is of nobody", 0f, left(50f), 0f)
+        assertFalse(sheet.held)
+        assertEquals(1f, sheet.open, 0f)
+        sheet.close()
+        repeat(6) { frame() }
+        val there = sheet.open
+        assertTrue("$there", there > 0.1f && there < 0.9f)
+        assertEquals("nor do they stop a list that moves", 0f, scroll(50f), 0f)
+        assertFalse(sheet.held)
+        settle()
+        assertEquals(0f, sheet.open, 0f)
+        // And a finger is always a finger.
+        sheet.open(false)
+        settle()
+        sheet.finger = true
+        assertEquals(50f, left(50f), 0f)
+        assertTrue(sheet.held)
+    }
+
+    @Test
     fun `a search all but in its place is pulled away downwards, as the list is`() = with(Bench()) {
         sheet.open(true)
         repeat(60) { if (sheet.open < 0.98f) frame() }
