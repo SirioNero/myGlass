@@ -3090,12 +3090,14 @@ def shape_looks():
         saves(lambda: tap(LOCK), lambda saved: saved.get("locked") is True, "the lock, from the page of the pages")
 
     try:
-        for id in ("light", PAPER):
+        for name, id, letters in (("light", "light", None), (PAPER, PAPER, None), ("letters-200", PAPER, 2.0)):
+            if letters:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            # Started again each time, also for the letters: Android makes the Home anew for them, and a page that was open
+            # then opens the next time where it had been scrolled to, with its top out of sight.
             start_with(first | {"theme": id, "locked": True, "home": looks_home(first)})
-            pictures(id)
-        adb("shell", larger.format(2.0))
-        time.sleep(3)
-        pictures("letters-200")
+            pictures(name)
     finally:
         adb("shell", larger.format(1.0))
         time.sleep(3)
