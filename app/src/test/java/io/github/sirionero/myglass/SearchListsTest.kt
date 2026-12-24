@@ -305,6 +305,9 @@ class SearchListsTest {
             "meteo" to "org.breezyweather", "musica" to "org.oxycblt.auxio", "podcast" to "de.danoeh.antennapod", "tastiera" to "helium314.keyboard",
             "password" to "com.kunzisoft.keepass.libre", "email" to "com.fsck.k9", "pdf reader" to "com.foobnix.pro.pdf.reader",
             "video player" to "org.videolan.vlc", "mappe" to "app.organicmaps", "galleria" to "org.fossify.gallery",
+            // In Italian, what says only in English what it is.
+            "bici" to "app.organicmaps", "contapassi" to "org.secuso.privacyfriendlyactivitytracker", "tradurre" to "com.bnyro.translate",
+            "autenticatore" to "com.beemdevelopment.aegis", "leggere pdf" to "com.foobnix.pro.pdf.reader",
         )
         val far = known.filter { (typed, id) -> apps.downloads(Wanted(typed), 5) { false }.none { it.id == id } }
         // F-Droid changes every day: one or two may be gone, but if they are more it is the order that is wrong.
