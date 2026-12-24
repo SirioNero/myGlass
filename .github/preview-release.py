@@ -2782,6 +2782,11 @@ def keeps(where):
     return kept
 
 
+# Where the lock screen shows nothing but the wallpaper of the phone: under its clock, which with no notification is as
+# large as half the screen, and over its padlock.
+UNDER_CLOCK = 100, 1660, 980, 1960
+
+
 def behind_lock(name):
     """How light the lock screen is where it shows nothing but the wallpaper of the phone, from 0 to 255, and a picture
     of it."""
@@ -2793,7 +2798,7 @@ def behind_lock(name):
         adb("shell", "input keyevent KEYCODE_WAKEUP")
         time.sleep(6)
         (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
-        some = [row[at:at + 3] for row in pixels((200, 1400, 880, 1800))[::4] for at in range(0, 680 * 4, 16)]
+        some = [row[at:at + 3] for row in pixels(UNDER_CLOCK)[::4] for at in range(0, (UNDER_CLOCK[2] - UNDER_CLOCK[0]) * 4, 16)]
     finally:
         adb("shell", "locksettings set-disabled true; wm dismiss-keyguard")
         seen = None
@@ -2930,8 +2935,10 @@ def memory_wallpaper():
                     f" did not stop, and {away:.1f} MB stay there: see memory-wallpaper-away.txt")
     if away > AWAY:
         raise Wrong(f"with another app in front, and myGlass as the wallpaper, {away:.1f} MB on the graphics card: {AWAY} is the most. See memory-wallpaper-away.txt")
-    if light < 60:
-        raise Wrong(f"the lock screen is dark where the wallpaper of the light theme is to be seen ({light:.0f} of 255): see memory-wallpaper-lock.png")
+    # The wallpaper of the dark theme, which is the one a Home begins with, is 31 there, on Android 15 and on 17: the same in
+    # six runs. Where the box was before, the minutes of the clock were in it, and it was from 60 to 64 as they changed.
+    if light < 15:
+        raise Wrong(f"the lock screen is black where the wallpaper of the theme is to be seen ({light:.0f} of 255, and it is 31 with it): see memory-wallpaper-lock.png")
     still = "nothing of it draws there then" if drawing else "Android does not say what draws there then"
     return (f"on the graphics card {before:.1f} MB before the wallpaper was myGlass's, {after:.1f} after, {again:.1f} in a process that starts with it,"
             f" and {away:.1f} with another app in front (of {AWAY}; {still}); behind the lock screen it is {light:.0f} of 255 light")
