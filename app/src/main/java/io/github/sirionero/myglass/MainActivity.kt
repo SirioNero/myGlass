@@ -6,13 +6,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -56,6 +56,7 @@ import io.github.sirionero.myglass.ui.LookScreen
 import io.github.sirionero.myglass.ui.MeasuresScreen
 import io.github.sirionero.myglass.ui.Measuring
 import io.github.sirionero.myglass.ui.Theme
+import io.github.sirionero.myglass.ui.fades
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
@@ -187,10 +188,11 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
         HomeScreen(settings, home, apps, live)
         AnimatedContent(
             home.over(settings),
-            transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 }) togetherWith fadeOut(tween(160)) },
+            // How it fades is said where it is drawn ([fades]): here only that it comes from a little lower.
+            transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None },
             contentKey = { it?.let { one -> one::class } },
             label = "screen",
-        ) { screen -> Over(screen, home, settings, dark, live) }
+        ) { screen -> Box(fades()) { Over(screen, home, settings, dark, live) } }
         val window = LocalContext.current.activity()?.window
         if (home.measuring && window != null) {
             Measuring(window) {

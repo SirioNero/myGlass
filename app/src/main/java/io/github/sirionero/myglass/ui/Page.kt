@@ -1,5 +1,10 @@
 package io.github.sirionero.myglass.ui
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -23,10 +28,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,6 +64,24 @@ fun PageTop(title: String, close: () -> Unit) = Row(
 ) {
     Say(title, Type.Title, LocalTheme.current.onWallpaper, Modifier.weight(1f), lines = 1)
     RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
+}
+
+/**
+ * How a screen of ours comes over what is under it, and goes, in so many milliseconds: each thing on it is drawn paler,
+ * as the Home is behind it. Faded as one, a screen on its way is first a picture of all of it on the graphics card, as
+ * large as the screen, and two of them when one screen goes as another comes; and the first frame of the way is the one
+ * that makes them.
+ */
+@OptIn(ExperimentalAnimationApi::class)
+@Composable
+fun AnimatedVisibilityScope.fades(coming: Int = Motion.OVER, going: Int = 160): Modifier {
+    val seen = transition.animateFloat({ tween(if (targetState == EnterExitState.Visible) coming else going) }, "seen") {
+        if (it == EnterExitState.Visible) 1f else 0f
+    }
+    return Modifier.graphicsLayer {
+        alpha = seen.value
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+    }
 }
 
 /**
