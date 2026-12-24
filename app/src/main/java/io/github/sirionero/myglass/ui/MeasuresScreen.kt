@@ -173,6 +173,8 @@ private class Memory(val all: Int, val pictures: Int, val shares: Shares)
 private fun memoryOf(context: Context, pixels: Int): Memory {
     fun Debug.MemoryInfo.mega(what: String) = (getMemoryStat("summary.$what")?.toIntOrNull() ?: 0) / 1024
     val own = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }
+    // What nobody has any more is not kept: without this the themes that Aspetto showed a moment ago would still count.
+    Runtime.getRuntime().gc()
     val kept = Held.now()
     val pictures = own.mega("graphics")
     if (pictures > 0) return Memory(own.mega("total-pss"), pictures, sharesOf(kept, pictures, pixels))
