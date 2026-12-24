@@ -2833,21 +2833,10 @@ def memory_tour():
     weigh("adjust")
     go(lambda: tap("Fine", near="Sfondo"), "Aspetto", "Chiudi")
     bring("Misure")
-    # A probe, on this branch only: who has the wallpapers of the cards of Aspetto once Aspetto is gone. What myGlass keeps
-    # is asked before anything reads the screen again, and after: uiautomator reads it as who reads it aloud does.
-    global seen
-    tap("Apri", near="Misure")
-    time.sleep(12)
-    unread = keeps("measures-unread")["wallpaper"]
-    seen = None
-    screen()
-    read = keeps("measures-read")["wallpaper"]
-    probe = f"; the probe: {unread[0]} pictures of wallpapers kept 12 s after the page came with nothing reading the screen, {read[0]} once uiautomator had read it"
-    if not wait("Registra 10 secondi", "Memoria in uso"):
-        raise Unseen(f"the page of the measures did not come, but: {words()}")
+    go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
     # Where the memory goes, as the page says it: it counts a moment after it has come, when Aspetto is gone from under it.
     wait("Sfondo", "Icone")
-    says = beside("Sfondo") + probe
+    says = beside("Sfondo")
     picture("memory-measures")
     # Where the person was who read the memory there.
     weigh("measures")
@@ -2896,7 +2885,7 @@ def memory_tour():
                     f" starts): something that was made on the way is kept. See memory-back.txt, and memory.txt for where it came")
     # The page of the measures is there for a person to see where the memory goes: of the wallpaper it says what the Home
     # keeps. Opened from Aspetto, it counted with it the wallpapers of all the themes in small, which Aspetto still had.
-    told = re.fullmatch(r"\d+ MB, (\d+) immagin\w", says.split(";")[0])
+    told = re.fullmatch(r"\d+ MB, (\d+) immagin\w", says)
     if not told or int(told[1]) != kept["wallpaper"][0]:
         raise Wrong(f"of the wallpaper the page of the measures says \"{says}\", and the Home keeps {kept['wallpaper'][0]} pictures of it,"
                     f" {kept['wallpaper'][1]:.1f} MB: see memory-measures.png")
