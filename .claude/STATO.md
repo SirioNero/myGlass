@@ -78,6 +78,11 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
     sotto un velo scuro e sfocato, il cursore è già nel campo, sotto ci sono poche proposte e poi i risultati in un
     riquadro solo; si chiude con la X, con Esc o toccando il velo, e la barra torna nella pillola (220 ms ad aprire, 200
     a chiudere). In myGlass: il tasto "Cerca" è la pillola.
+  - Viste le foto prima/dopo del vetro nuovo (Home chiara e scura, Aspetto, Misure): **"Ci sono troppi vetri anche dove
+    non servono"**. Il vetro va tenuto dove serve e tolto dove non serve: la regola, la mappa schermata per schermata e
+    cosa prende il posto di un vetro tolto li sta scrivendo un Workflow (tre direttori artistici, un giudice, due
+    scettici); ne esce il capitolo "Dove sta il vetro" di `.claude/compiti/estetica.md`. Vale per ogni lavoro
+    sull'aspetto da qui in poi: mai una pagina fatta di schede di vetro una sotto l'altra.
   - "Le scorciatoie dal browser non si vedono": con la 0.3.0 "Aggiungi a schermata Home" di un browser non mette niente
     sulla Home. È il compito `pins.md` (`feature/pins`), in corso: va controllato che un sito aggiunto da un browser
     arrivi davvero sulla Home, e detto all'utente quando c'è.
