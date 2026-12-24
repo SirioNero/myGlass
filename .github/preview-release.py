@@ -2530,7 +2530,8 @@ def look_moved():
     """The same copy as another user of the phone would have made it, whose apps have another number, and with two apps on
     its Home that are not here, one with its icon and one with its widget. It is put back from the page that is there by
     itself the first time. Before, it says how many are missing. After, every icon is that of the app that is here,
-    nothing is left of those two, the widget of the other app waits to be touched, and the page is still there to say so."""
+    nothing is left of those two, the widget of the other app waits to be touched, and the page is still there to say so,
+    also once the theme of the copy has come."""
     need_guest()
     try:
         with zipfile.ZipFile(OUT / "look-copy.zip") as inside:
@@ -2557,8 +2558,9 @@ def look_moved():
     unfold(COPY, "Importa")
     pick_file("Importa", name)
     go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
-    says = lambda start, end="": on_screen(lambda: any(one.startswith(start) and one.endswith(end) for names, _ in screen() for one in names), 20)
-    if not says("App della copia che qui non ci sono: 2.") or not find("Sostituisci"):
+    # All of it above Android's bar: what goes on under it is not read.
+    says = lambda start, end="": any(one.startswith(start) and one.endswith(end) and len(box) == 4 and box[3] < BAR for names, box in screen() for one in names)
+    if not on_screen(lambda: says("App della copia che qui non ci sono: 2."), 20) or not find("Sostituisci"):
         raise Wrong(f"two apps of the copy are not here, and the question does not say so. On the screen: {words()}")
     picture("look-moved-asks")
     # As it was, but for the id of the widget, which Android gave for another user, and for the page that is still open.
@@ -2566,9 +2568,13 @@ def look_moved():
     for tile in guests(wanted):
         tile["guest"].pop("id", None)
     saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == wanted, "the Home of the copy with the apps that are here")
-    if not says("Fatto, ma senza le app che qui non ci sono.", "per rimetterli.") or not find("Chiudi"):
-        raise Wrong(f"the page does not say how it went, or is no longer there. On the screen: {words()}")
+    answer = "Fatto, ma senza le app che qui non ci sono.", "per rimetterli."
+    on_screen(lambda: says(*answer), 20)
+    # What counts is what can be read when nothing moves any more: the theme of the copy comes after its settings, with its
+    # wallpaper, and the rows it adds to the page have pushed off the screen an answer that was there already.
     picture("look-moved-says")
+    if not says(*answer) or not find("Chiudi"):
+        raise Wrong(f"in the end the page does not say how it went, or is no longer there. On the screen: {words()}")
     go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
     if not wait("Orologio grande", "Batteria", "Oggi", within=20):
         raise Wrong(f"the first page has not its widgets back. On the screen: {words()}")

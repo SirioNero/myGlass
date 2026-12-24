@@ -278,7 +278,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
         }
     }
 
-    BackupFold()
+    BackupFold(dark)
 
     Fold(stringResource(R.string.exchange)) {
         Say(stringResource(R.string.exchange_detail), Type.Small, theme.soft)

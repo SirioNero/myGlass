@@ -61,7 +61,8 @@ private const val FOLDING = 240
  * A card with its title, how things are [now], and the rest only when it is touched: for what is chosen once, or never,
  * so that the page stays short. It opens under the finger, and comes whole into sight.
  *
- * @param news a question or an answer that has come into it: it is longer now, and comes whole into sight again
+ * @param news a question or an answer that has come into it: it is longer now, and comes whole into sight again. Once:
+ *   what else makes the page longer above it, as another theme can, has to be there already
  */
 @Composable
 fun Fold(title: String, now: String? = null, news: Any? = null, content: @Composable ColumnScope.() -> Unit) {
