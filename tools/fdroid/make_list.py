@@ -37,6 +37,8 @@ PATIENCE = 120
 FIRST, TARGET = 33, 24
 # Phones of today run nothing else.
 PHONES = {"arm64-v8a"}
+# What an app that is looked after has in the index, any of the names of each.
+LINKS = ("webSite",), ("changelog",), ("donate", "liberapay", "openCollective")
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 
 
@@ -97,12 +99,15 @@ def runs(version):
 
 
 def known(app, now):
-    """How well known an app may be. Nobody counts downloads there; but an app that many people use is translated by
-    them into many languages. One that has not changed for three years counts for less."""
-    about = app["metadata"]
+    """How well known an app may be. The index does not say how many people download it; but the apps of many people
+    have been there for years, and have a page where volunteers translate them, a site, a changelog and a way to give
+    them money. In how many languages they are says less: a machine makes those too. One that has not changed for three
+    years counts for a quarter."""
+    about, year = app["metadata"], 365 * 24 * 3600 * 1000
     languages = set().union(*(about.get(text) or {} for text in ("name", "summary", "description")))
-    old = now - about.get("lastUpdated", 0) > 3 * 365 * 24 * 3600 * 1000
-    return len(languages) // 4 if old else len(languages)
+    points = min((now - about.get("added", now)) / year, 5) + min(len(languages), 40) / 10
+    points += 5 * bool(about.get("translation")) + 2 * sum(any(about.get(link) for link in links) for links in LINKS)
+    return points / 4 if now - about.get("lastUpdated", 0) > 3 * year else points
 
 
 def main():
