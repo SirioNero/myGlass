@@ -1,0 +1,79 @@
+package io.github.sirionero.myglass.ui
+
+import androidx.compose.animation.core.AnimationScope
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.animateTo
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.unit.dp
+
+/**
+ * How things move, in one place: the ways, the thresholds and the springs of all that answers a finger. What a finger
+ * holds goes with it, pixel by pixel; let go, it arrives with a spring that starts at the speed the finger had.
+ *
+ * Every spring says for itself how near is there: by Compose's own measure, a hundredth, the list of the apps would
+ * jump its last three dp.
+ */
+object Motion {
+    /** The way of a finger from the list of the apps closed to the list open. The list goes as far as the finger. */
+    val ListWay = 320.dp
+
+    /** The same for the search, which comes down from above: well before the end of it the field is in its place. */
+    val SearchWay = 200.dp
+
+    /** A finger that leaves faster than this, in dp a second, has decided, wherever it had got to. */
+    val Flick = 1000.dp
+
+    /** The list, let go or sent for: quick to set off, soft to arrive. It opens and closes with this one. */
+    val Settle: SpringSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 320f, visibilityThreshold = 0.0005f)
+
+    /**
+     * How open the list is when nothing of the Home is left to see, which is where the list begins to show, and when it
+     * is all there. A finger can stop anywhere, and two screens of icons half seen, one over the other, are neither:
+     * between the two there is the wallpaper alone, for the time of a step.
+     */
+    const val HOME_GONE = 0.25f
+    const val LIST_THERE = 0.5f
+
+    /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */
+    const val FIELD_THERE = 0.6f
+
+    /** How much smaller the Home is by then, as something farther away. */
+    const val HOME_BACK = 0.06f
+
+    /** How long a page of ours takes to come over the Home, and the Home to go back behind it. */
+    const val OVER = 220
+
+    /** A page of the Home turns when a finger has taken it a third of the way, or throws it. */
+    const val PAGE_TURNS = 0.33f
+    val Page: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 550f, visibilityThreshold = 0.5f)
+
+    /** A page on its way out is a little smaller and paler, the more the farther it is. */
+    const val PAGE_BACK = 0.04f
+    const val PAGE_PALE = 0.4f
+
+    /** What is pushed gives way at once, and comes back with a small bounce. */
+    val Give: SpringSpec<Float> = spring(dampingRatio = 0.8f, stiffness = 1200f, visibilityThreshold = 0.001f)
+    val Bounce: SpringSpec<Float> = spring(dampingRatio = 0.55f, stiffness = 700f, visibilityThreshold = 0.001f)
+
+    /** The same, when the finger was only passing, to scroll or to turn the page: no bounce to look at. */
+    val Leave: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 900f, visibilityThreshold = 0.001f)
+
+    /** How small an icon gets under a finger, and a widget, which has more to move. */
+    const val ICON_GIVES = 0.9f
+    const val WIDGET_GIVES = 0.97f
+}
+
+/**
+ * Takes a value from [from] to [to] with a [spring] that sets off at [speed] a second, from this very moment. The
+ * animations of Compose start with the next frame, and what a finger has just let go would stand still for one.
+ */
+suspend fun springTo(
+    from: Float,
+    to: Float,
+    spring: SpringSpec<Float>,
+    speed: Float = 0f,
+    now: Long = System.nanoTime(),
+    each: AnimationScope<Float, AnimationVector1D>.() -> Unit,
+) = AnimationState(from, speed, lastFrameTimeNanos = now).animateTo(to, spring, sequentialAnimation = true, block = each)

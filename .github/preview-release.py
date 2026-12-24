@@ -315,6 +315,23 @@ def first_time(apk=None):
     adb("shell", f"cmd role add-role-holder android.app.role.HOME {APP} 0")
 
 
+def made():
+    """How many times Android made a MainActivity, a new one or the one there was again. Its tag is chosen by logcat
+    itself, with no grep."""
+    return adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
+
+
+def told_to_all():
+    """What Android told every app that has changed, each time that it did, as a number of its log: -2147483648 is what
+    apps draw with, the colours and the bars; 1073741824 is how large the letters are."""
+    return re.findall(r"configuration_changed: (-?\d+)", adb("shell", "logcat -d -b events -s configuration_changed"))
+
+
+def repainted():
+    """How many times Android did."""
+    return len(told_to_all())
+
+
 def launch():
     """What the icon of myGlass does in another launcher, or the button that opens it once installed."""
     global pid, seen
@@ -441,8 +458,8 @@ def first_run():
 
 def first_run_home():
     """Before Aspetto is closed: the Home button, which opens another MainActivity than the icon did; larger letters,
-    and what Android puts over every app, for which it makes the activity again; and the end of the process. Aspetto
-    must be there each time, until it is closed in one of them."""
+    for which Android makes the activity again; what it puts over every app, for which it does not have to; and the end
+    of the process. Aspetto must be there each time, until it is closed in one of them."""
     global pid
     adb("uninstall", APP)
     first_time()
@@ -455,20 +472,23 @@ def first_run_home():
     picture("first-run-home-second")
     both, first = homes(), settings().get("home")
 
-    made = lambda: adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
     # An overlay on Android's own resources, as for the other navigation bar, is also how it takes the colours of a
     # new wallpaper: it does that by itself a few seconds after it starts, and when the user chooses one from Aspetto.
+    # The Home takes it as it is: made again, it would lose what the user is doing in it.
     larger, bar = "settings put system font_scale {}", "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.{}"
-    for what, there, back in (("the letters", larger.format(1.15), larger.format(1.0)), ("the navigation bar", bar.format("threebutton"), bar.format("gestural"))):
+    for what, there, back, sign in (("the letters", larger.format(1.15), larger.format(1.0), made), ("the navigation bar", bar.format("threebutton"), bar.format("gestural"), repainted)):
+        homes_made = made()
         try:
             for change in (there, back):
-                before = made()
+                before = sign()
                 adb("shell", change)
-                if not until(lambda: made() > before, 20):
-                    raise Unseen(f"Android did not make the Home again for {what}")
+                if not until(lambda: sign() > before, 20):
+                    raise Unseen(f"nothing that Android writes says that it changed {what}")
         finally:
             adb("shell", back)
-        themes(f"After Android made the Home again for {what}")
+        themes(f"After Android changed {what}")
+        if sign is repainted and made() != homes_made:
+            raise Wrong(f"Android made the Home again for {what}")
 
     old, pid = running(), ""
     adb("shell", "am", "force-stop", APP)
@@ -837,16 +857,12 @@ def drawn(when):
         raise Wrong(f"{when}, the tile has the widget {guest['id']} of {guest['provider']}, and Android keeps for myGlass {now}")
     if set(now) - {guest["id"]}:
         raise Wrong(f"{when}, Android keeps for myGlass widgets that no tile has: {now}")
-    # For host-relaunch: when it was last seen so, and in which process.
-    guest["since"] = clock(), running()
 
 
-def remade(since):
-    """What Android wrote each time it made the Home anew without ending myGlass, as it does when the look of the phone
-    changes, after [since], a time of the emulator. Its tags are chosen by logcat itself, with no grep; a line begins
-    with its time, written as clock() writes it."""
-    said = adb("shell", "logcat -d -b events -v threadtime -s wm_relaunch_resume_activity wm_relaunch_activity")
-    return [line.strip() for line in said.splitlines() if f"{APP}/" in line and line[:len(since)] > since]
+def drawn_views():
+    """The views that the widget of the clock writes in, as Android lists those of the Home: each has a number of its
+    own, and another one is another view. myGlass itself draws its words without any view."""
+    return set(re.findall(r"android\.widget\.Text\w+\{(\w+)", adb("shell", "dumpsys", "activity", f"{APP}/{APP}.MainActivity")))
 
 
 def wears(id):
@@ -1332,35 +1348,39 @@ def host_scroll():
 
 
 def host_relaunch():
-    """When the look of the phone changes, as with the colours that the step before this one gives it, Android makes
-    the Home anew, in the same process. The widget of another app is then still the one it was, with what it shows:
-    the same id, no other tile, and Android asked nothing, which it does only for an id that is new."""
+    """The colours of the phone change while the page with the widget of another app is on the screen, and nothing is
+    touched. The Home is the one it was, on the page it was on: Android does not make it anew, as it does for an app
+    that does not say it takes them by itself. The widget is the one it was: the same id in the same tile, and what it
+    shows. Its views are others: what was in the old ones was drawn with the colours of before. That is read in the
+    list of the views, because this clock is white whatever the colours are."""
     need_guest()
-    if "since" not in guest:
-        raise Unseen("the widget of another app was never seen on the Home with what it shows")
-    since, process = guest["since"]
-    again = remade(since)
-    if not again:
-        raise Unseen(f"Android did not make the Home anew since the widget was last seen on it, at {since}")
-    if running() != process:
-        raise Unseen(f"myGlass is not the process it was when the widget was last seen: {process} then, {running()} now")
-    one = guest_tile()
-    if guests(settings()) != [one]:
-        raise Wrong(f"the Home had the widget {guest['id']} in the tile {guest['tile']}, and now it has {guests(settings())}")
-    for last in (False, False, True):
-        try:
-            guest_page(fault=Wrong)
-            drawn(f"After Android made the Home anew {len(again)} times")
-        except Wrong:
-            # Android may do it once more while this looks, and the Home is then on its first page: looked at again.
-            if last or remade(since) == again:
-                raise
-        if remade(since) == again:
-            break
-        again = remade(since)
-    # What changed each time, as Android writes it: 80000000 is the colours of the phone.
-    what = sorted({match[1] for match in (re.search(r",(\w+)\]$", line) for line in again) if match})
-    return f"Android made the Home anew {len(again)} times ({', '.join(what)}), and the widget {guest['id']} is the one it was, with what it shows"
+    guest_page()
+    drawn("Before the colours of the phone change")
+    one, old = guest_tile(), set()
+    if not until(lambda: old.update(drawn_views()) or old, 20):
+        raise Unseen("Android lists no view of the widget among those of the Home")
+
+    def again():
+        """While the old ones go away there may be none."""
+        views = drawn_views()
+        return views and not views & old
+
+    before, was, colour = made(), style(), palette()
+    try:
+        picks(styled(color_source="preset", system_palette=PICKED, accent_color=PICKED))
+        new, now = until(again, 30), palette()
+        if made() != before:
+            raise Wrong(f"Android made the Home anew for the colours of the phone, from {colour} to {now}")
+        if not on_screen(lambda: find("Cerca") and find(guest["label"])):
+            raise Wrong(f"the colours of the phone changed, and the Home is no longer on the page of the widget. On the screen: {words()}")
+        drawn("After the colours of the phone changed")
+        if guests(settings()) != [one]:
+            raise Wrong(f"the Home had the widget {guest['id']} in the tile {guest['tile']}, and now it has {guests(settings())}")
+        if not new:
+            raise Wrong("the widget still shows what was drawn with the colours of before")
+    finally:
+        restyle(was)
+    return f"from {colour} to {now} the Home stayed on the page it was on, and the widget {guest['id']} is the one it was, drawn again"
 
 
 # The colours of the rest of the phone. What the card of Aspetto about them says:
@@ -1412,6 +1432,28 @@ def system_ui():
 def palette():
     """The main colour of the palette of the phone, as every app finds it."""
     return adb("shell", "cmd overlay lookup android android:color/system_accent1_500").strip()
+
+
+def style():
+    """What the user picked on Android's own screen for the wallpaper and the colours, as Android keeps it."""
+    return adb("shell", f"settings get secure {STYLE}").strip()
+
+
+def styled(**values):
+    """The same, written as that screen writes it."""
+    return json.dumps({STYLE_KEY + name: value for name, value in values.items()}, separators=(",", ":"))
+
+
+def restyle(setting):
+    adb("shell", f"settings put secure {STYLE} '{setting}'" if setting.startswith("{") else f"settings delete secure {STYLE}")
+
+
+def picks(setting):
+    """Writes the setting, and waits for the palette of the phone to be another."""
+    before = palette()
+    restyle(setting)
+    if not until(lambda: palette() not in ("", before), 40):
+        raise Unseen(f"Android's setting was written, and the palette of the phone stayed as it was. System UI: {'; '.join(system_ui()[2])}")
 
 
 def quick_settings(name):
@@ -1547,7 +1589,8 @@ def system_colours():
     read on the screen, and photographed in the three themes.
 
     Android 15 builds the palette at once only for a wallpaper that was just set; after that, when the screen goes
-    off. Each time it does, it makes the Home again, and Aspetto is closed.
+    off. Each time it does the Home takes the new colours as it is: Android never makes it again, which would close
+    Aspetto.
 
     At the end, what the card says of what is picked on Android's own screen for the colours. That screen is not the
     same on every Android, and nothing is picked on it by touching: what it writes in Android's setting when a
@@ -1557,7 +1600,7 @@ def system_colours():
     accent, most = "ff" + ACCENT[1:].lower(), "ff" + MOST[1:].lower()
     # The accent chosen by hand comes first, and the theme's own colours after it.
     chosen = given(accent, *dark)
-    made = lambda: adb("shell", "logcat -d -b events -s wm_on_create_called").count(f"{APP}.MainActivity")
+    homes_made = made()
     stopped = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
     said = lambda events: "; ".join(" ".join(colours) for colours, _ in events) or "nothing"
     only = lambda wanted: lambda colours: colours == wanted
@@ -1567,13 +1610,13 @@ def system_colours():
 
     def record(stage):
         """All there is to read at this point, for who reads the results: the card, and Android's side."""
-        setting = adb("shell", f"settings get secure {STYLE}").strip()
-        palette = " ".join(adb("shell", f"cmd overlay lookup android android:color/{name}").strip() for name in ("system_accent1_500", "system_neutral2_500"))
+        greys = adb("shell", "cmd overlay lookup android android:color/system_neutral2_500").strip()
         with (OUT / "system-colours.txt").open("a") as file:
             file.write(f"{stage}\n  the card: {' | '.join(card_says()) or 'not on the screen'}\n"
                        f"  colours from a wallpaper since the card was first read: {said(told()[start:])}\n"
-                       f"  System UI: {'; '.join(system_ui()[2]) or 'says nothing'}\n  Android's setting: {setting}\n"
-                       f"  system_accent1_500 and system_neutral2_500: {palette}\n")
+                       f"  System UI: {'; '.join(system_ui()[2]) or 'says nothing'}\n  Android's setting: {style()}\n"
+                       f"  system_accent1_500 and system_neutral2_500: {palette()} {greys}\n"
+                       f"  a Home made since the check began: {made() - homes_made}\n")
 
     def gets(fit, since, within=40):
         """Android gets colours that fit from the wallpaper: its log says so, or else System UI has them."""
@@ -1604,8 +1647,8 @@ def system_colours():
         return "when the screen went off"
 
     def reads(*texts, within=25):
-        """Waits for the card to say one of these texts, and gives the one it says. Android makes the Home again when
-        its palette changes, and Aspetto is gone with the old one: then it is opened again."""
+        """Waits for the card to say one of these texts, and gives the one it says. Wherever the page was left, and
+        with Aspetto opened if it was closed."""
         unseen = None
         for _ in range(3):
             try:
@@ -1638,6 +1681,12 @@ def system_colours():
                 return
         raise Unseen(f"Aspetto did not close. On the screen: {words()}")
 
+    def stayed(when):
+        """What the card says of the new colours is read in the app: it has them, and Android did not make the Home
+        again to give them to it."""
+        if made() != homes_made:
+            raise Wrong(f"Android made the Home again {when}: what was open in it is lost")
+
     def held(since, has, what):
         """Android was told nothing while the colours were still being chosen: it has what it had."""
         early = told()[since:]
@@ -1657,7 +1706,6 @@ def system_colours():
     picture("system-colours-before")
     record("Before: another wallpaper, the light theme")
 
-    before = made()
     set_wallpaper(lambda: find("Imposta") and find(WALLPAPER) and tap("Imposta", near=WALLPAPER), "system-colours")
 
     # What the wallpaper gave for the theme, and what Android made of it.
@@ -1669,7 +1717,9 @@ def system_colours():
         raise Unseen(f"this Android does not say what colours it gets from a wallpaper. System UI: {'; '.join(system_ui()[2]) or 'nothing'}")
     logged = any(colours == light for colours, _ in told()[start:])
     how = built(only(light[0]), " ".join(light), True)
-    until(lambda: made() > before, 20)
+    # Aspetto, from where the wallpaper was set, is still open under Android's new colours.
+    if not on_screen(lambda: find("Aspetto") and find("Chiudi")):
+        raise Wrong(f"Android took the colours of the light theme, and Aspetto is no longer open. On the screen: {words()}")
     says = reads(ALMOST_STOCK)
     lines = card_says()
     picture("system-colours-light")
@@ -1678,6 +1728,7 @@ def system_colours():
         raise Wrong(f"Android has myGlass's wallpaper on the Home and on the lock screen, and the card says: {' | '.join(lines)}")
     if not says:
         raise Wrong(f"Android builds its palette from the light theme's {light[0]}, and the card says: {' | '.join(lines)}")
+    stayed("for the colours of the light theme")
     # That row is there only when the app could read what Android holds about its colours.
     reading = "the app reads Android's setting" if FAINT in lines else "the app does not read Android's setting, or the setting names no source"
 
@@ -1702,7 +1753,6 @@ def system_colours():
     held(heard, only(light), "the theme and the accent were still being chosen")
 
     # Aspetto closed: now Android gets them, once, with the accent first.
-    before = made()
     close()
     if not gets(only(chosen), heard):
         record("Aspetto closed, and Android has not the colours with the accent")
@@ -1717,12 +1767,12 @@ def system_colours():
     if any(colours != chosen for colours, _ in got):
         raise Wrong(f"with the accent {ACCENT} on the dark theme, Android got {said(got)} from the wallpaper, and not only {' '.join(chosen)}")
     how_accent = built(only(accent), " ".join(chosen), any(took for _, took in got))
-    until(lambda: made() > before, 20)
     says = reads(IN_USE)
     picture("system-colours-accent")
     record(f"Aspetto closed: Android built from the accent {how_accent}")
     if not says:
         raise Wrong(f"Android builds its palette from the accent {accent}, and the card says: {' | '.join(card_says())}")
+    stayed("for the accent")
 
     # Outside myGlass: the quick settings, in the colour chosen.
     home()
@@ -1737,7 +1787,7 @@ def system_colours():
 
     # A photo as the wallpaper of a theme whose accent nobody chose: the colour most of it is comes first. It is picked
     # in Android's own picker, opened from Aspetto after another theme was chosen: Android is told nothing meanwhile,
-    # or it would start the Home again under the picker, and what is picked there would be lost.
+    # or the whole phone would change its colours under the picker, for a theme that is still being made.
     try:
         with tempfile.TemporaryDirectory() as folder:
             flat_picture(Path(folder) / PICTURE, 1080, 2400, [(MOST, 70), (REST, 30)])
@@ -1803,7 +1853,6 @@ def system_colours():
         if not says:
             raise Wrong(f"Android builds from the accent, Monokai with a photo is chosen, and the card says: {' | '.join(card_says())}")
         held(heard, only(chosen), "the theme and the photo were still being chosen, Android's picker open in between")
-        before = made()
         close()
         if not gets(of_photo, heard):
             record("Aspetto closed, and Android has not the colours of the photo")
@@ -1818,12 +1867,12 @@ def system_colours():
             raise Wrong(f"with a photo that is {MOST} for the most part as the wallpaper of Monokai, Android got {said(got)} from the wallpaper")
         gave = " ".join(got[-1][0] if got else system_ui()[1])
         how_photo = built(lambda colour: alike(colour, most), gave, any(took for _, took in got))
-        until(lambda: made() > before, 20)
         says = reads(IN_USE)
         picture("system-colours-photo")
         record(f"Aspetto closed: Android built from the photo {how_photo}")
         if not says:
             raise Wrong(f"Android builds its palette from the photo's {gave.split()[0]}, and the card says: {' | '.join(card_says())}")
+        stayed("for the colours of the photo")
         home()
         adb("shell", "cmd statusbar expand-settings")
         time.sleep(3)
@@ -1841,32 +1890,22 @@ def system_colours():
     # What the user picks on Android's own screen for the wallpaper and the colours is written in a setting, which the
     # card reads. The setting is written here as that screen writes it, and System UI builds the palette anew from it,
     # as it does then.
-    was = adb("shell", f"settings get secure {STYLE}").strip()
-    written = lambda **values: json.dumps({STYLE_KEY + name: value for name, value in values.items()}, separators=(",", ":"))
-
-    def put(setting):
-        adb("shell", f"settings put secure {STYLE} '{setting}'" if setting.startswith("{") else f"settings delete secure {STYLE}")
-
-    def choose(setting):
-        """Writes the setting, and waits for the palette of the phone to be another."""
-        before = palette()
-        put(setting)
-        if not until(lambda: palette() not in ("", before), 40):
-            raise Unseen(f"Android's setting was written, and the palette of the phone stayed as it was. System UI: {'; '.join(system_ui()[2])}")
-
+    was = style()
     part = "what is picked on Android's own screen"
     try:
-        # A more vivid variant of the colours of the wallpaper: they are in use as before, and no longer faint.
-        choose(written(color_source="home_wallpaper", color_both="1", theme_style="VIBRANT"))
-        says = reads(IN_USE)
+        # A more vivid variant of the colours of the wallpaper, taken while the card is on the screen: it says so where
+        # it stands, and nothing is touched. They are in use as before, and no longer faint.
+        whole_card()
+        picks(styled(color_source="home_wallpaper", color_both="1", theme_style="VIBRANT"))
+        says = on_screen(lambda: find(IN_USE) and not find(FAINT), 25)
         picture("system-colours-vivid")
         record("A more vivid variant written in Android's setting")
-        if not says or find(FAINT):
-            raise Wrong(f"Android builds a more vivid palette from the wallpaper, and the card says: {' | '.join(card_says())}")
+        if not says:
+            raise Wrong(f"Android builds a more vivid palette from the wallpaper, and the card says: {' | '.join(card_says()) or f'nothing, but there is {words()}'}")
         # Another colour than the wallpaper's: Android keeps it whatever the wallpaper gives, and the card says where
         # to change that.
         home()
-        choose(written(color_source="preset", system_palette=PICKED, accent_color=PICKED))
+        picks(styled(color_source="preset", system_palette=PICKED, accent_color=PICKED))
         says = reads(OTHER)
         picture("system-colours-other")
         record("Another colour than the wallpaper's written in Android's setting")
@@ -1874,11 +1913,12 @@ def system_colours():
             raise Wrong(f"another colour than the wallpaper's is picked in Android's setting, and the card says: {' | '.join(card_says())}")
         # As it was: the colours of the wallpaper again, in the way Android starts with.
         home()
-        choose(was)
+        picks(was)
         says = reads(IN_USE)
         record("Android's setting as it was")
         if not says or not find(FAINT):
             raise Wrong(f"Android's setting is as it was, with the colours of the wallpaper, and the card says: {' | '.join(card_says())}")
+        stayed("for what was written in its setting")
         proven = (f"{proven}; with a more vivid variant written in Android's setting, as its own screen for the colours writes it, the card no "
                   "longer says that the colours are faint; with another colour picked there it says so")
         # The button of the card leads to Android's screen for wallpaper and colours: at once where that is the app
@@ -1905,9 +1945,9 @@ def system_colours():
         touch("keyevent", "KEYCODE_HOME")
         raise Unseen(f"{proven}. But {part}: {error}")
     finally:
-        if adb("shell", f"settings get secure {STYLE}").strip() != was:
-            put(was)
-    return f"{proven}; and the button of the card {leads}"
+        if style() != was:
+            restyle(was)
+    return f"{proven}; the button of the card {leads}; and Android, that took other colours six times, never made the Home again"
 
 
 # The theme that myGlass finds saved when it starts again: its colours are far from those the check before leaves, and as
@@ -1959,8 +1999,8 @@ def system_colours_restart():
     them again in the order of its maps. Whatever the wallpaper gave must still begin with the same colour then; and
     what Android wrote must be in the order that this counts on.
 
-    For host-relaunch, the widget of another app is seen on the Home of the new process before the screen goes off and
-    on, which is when Android takes the new colours and makes the Home anew."""
+    The widget of another app is looked at on the Home of the new process. Then the screen goes off and on, which is
+    when Android takes the new colours: it does not make the Home anew for them."""
     old, saved, began = running(), settings(), time.monotonic()
     if not old or f"mWallpaperComponent=ComponentInfo{{{APP}/" not in adb("shell", "dumpsys", "wallpaper"):
         raise Unseen("myGlass is not the wallpaper: system-colours did not get to set it")
@@ -1985,6 +2025,7 @@ def system_colours_restart():
         notes.append(f"the widget of another app was not seen after that ({unseen})")
     except Wrong as wrong:
         faults.append(str(wrong))
+    homes_made = made()
     if until(lambda: wanted in since(), 20):
         notes.append(f"Android got {' '.join(wanted)} within {time.monotonic() - started:.0f} s of the start")
 
@@ -1998,10 +2039,10 @@ def system_colours_restart():
         faults.append(f"Android has {' '.join(has)} from the wallpaper, and builds its palette from {built}")
     else:
         notes.append(f"it builds its palette from {built}")
-        if "since" in guest:
-            until(lambda: remade(guest["since"][0]), 20)
         # Outside myGlass: the quick settings, in the colour of the theme.
         quick_settings("system-colours-restart-quick")
+        if made() != homes_made:
+            faults.append("Android made the Home again for the colours it took")
 
     # When the phone starts, what the wallpaper gave must begin with the same colour.
     for colours in dict.fromkeys(map(tuple, [had, has or had] + since())):
@@ -2137,6 +2178,57 @@ def licenses():
         picture(f"licenses-{label}")
     # For the last picture, a text that is not at its beginning.
     touch("swipe", 540, 1900, 540, 900, 1500)
+
+
+def measures():
+    """The page of the measures, which a person opens from the end of Aspetto to see how myGlass moves on their phone: the
+    Home comes back, to be moved for ten seconds, and then the page is there again by itself with the numbers. At a frame
+    a second they say nothing of how fluid it is. But what a movement makes myGlass do is the same as on a phone, and
+    that is looked at here: the list of the apps goes up and away, and the Home under it is not worked out again."""
+    home()
+    x, y = centre(find("Cerca"))
+    still, before, moved = colours(), len(told_to_all()), 0
+
+    def opened():
+        """There is no time to ask uiautomator what is on the screen: that it is no longer the Home is seen by its colours.
+        The same Home twice is less than one apart, a Home that is being changed some 10, and the open list 50."""
+        nonlocal moved
+        moved = apart(colours(), still)
+        return moved > 20
+
+    def record():
+        look()
+        bring("Misure")
+        go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+        tap("Registra 10 secondi")
+        # It begins when the page has gone. The list is pulled up from the search: there a finger that is told of late, and
+        # passes for one held still, does nothing.
+        time.sleep(2)
+        touch("swipe", x, y, x, y - 1000, 1500)
+        until(opened, 3)
+        (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        touch("keyevent", "KEYCODE_HOME")
+
+    def number(name):
+        """The one at the height of these words, after them; as a person reads it, with its thousands apart."""
+        box = find(name)
+        said = [n for names, other in screen() if box and len(other) == 4 and other[0] > box[0] and abs(centre(other)[1] - centre(box)[1]) < 15 for n in names]
+        if not said or not re.sub(r"\D", "", said[0]):
+            raise Wrong(f"the page of the measures gives no number for {name}. On the screen: {words()}")
+        return int(re.sub(r"\D", "", said[0]))
+
+    go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    frames, homes, tiles, panes, shaders = map(number, ("Fotogrammi disegnati", "Home rifatta", "Icone e widget rifatti", "Vetri disegnati", "Shader creati"))
+    said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
+    if told_to_all()[before:]:
+        said += f"; Android told every app that something had changed: {' '.join(told_to_all()[before:])}"
+    # Once may be for something else that changed meanwhile. A Home that follows the list is worked out at every frame, and
+    # one that comes back to be changed, and not to be used, has all its tiles worked out as soon as it is let go.
+    if homes > 1 or tiles > 1 or shaders:
+        raise Wrong(f"while the list of the apps moved, myGlass did what it should not. {said}")
+    if frames < 4 or not panes or moved < 20:
+        raise Unseen(f"the list was not seen to open while it was measured: the screen was {moved:.0f} apart from the Home. {said}")
+    return said
 
 
 def thin_part():
@@ -2535,6 +2627,7 @@ STEPS = [
     ("theme-import", "a theme opened from a file, and put on", import_theme),
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
+    ("measures", "the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it", measures),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
@@ -2552,8 +2645,8 @@ STEPS = [
     ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
     # myGlass is still the wallpaper, and its process is killed once: the theme that is on after this is another.
     ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
-    # After those, which make Android do it: it only looks.
-    ("host-relaunch", "the widget of another app is the one it was after Android made the Home anew for the colours of the phone", host_relaunch),
+    # It changes the colours of the phone once more, under the widget, and puts them back.
+    ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),

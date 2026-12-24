@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -29,7 +31,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
@@ -51,7 +56,9 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
+import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.glass.inSight
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
@@ -77,21 +84,70 @@ fun Base.pane(theme: Theme): Pane? = when (ground) {
 
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable
-fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier) {
+fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier) = WidgetView(spec, rememberUpdatedState(live), modifier)
+
+/** The same for one that stays, on the Home: what it shows is read while it is drawn, and a minute that passes composes nothing. */
+@Composable
+fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier) {
     val theme = LocalTheme.current
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
     val painter = rememberPanePainter()
     val measurer = rememberTextMeasurer(cacheSize = 48)
     val pictures = rememberPictures(spec, theme.look.icons)
-    var origin by remember { mutableStateOf(Offset.Zero) }
+    val place = remember { Place() }
     val pane = spec.base.pane(theme)
-    Box(modifier.onGloballyPositioned { origin = it.positionInWindow() }.then(if (pane != null) Modifier.glass(pane) else Modifier)) {
+    // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
+    val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
+    // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
+    Box(modifier.onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize()) {
+            // Out of sight, on another page or behind the list of the apps, it keeps what it showed: it reads nothing
+            // that changes, and is not drawn again.
+            if (place.shows() || place.live == null) {
+                place.live = live.value
+                if (panes) place.light = light.value
+            }
+            val now = place.live ?: return@Canvas
             for (part in spec.parts) {
-                drawPart(part, live, theme, measurer, pictures, painter, backdrop, light.value, origin)
+                drawPart(part, now, theme, measurer, pictures, painter, backdrop, place.light, place.origin)
             }
         }
+    }
+}
+
+/** Where a widget is, and what it showed when it was last in sight. */
+private class Place {
+    var live: Live? = null
+    var light = STILL_LIGHT
+    var origin = Offset.Zero
+        private set
+
+    // Until it is told, it is: of the two mistakes, only a widget that is seen and not drawn again would show.
+    private var seen = true
+
+    /** Counts the times that what was drawn is no longer right. */
+    private var stale by mutableIntStateOf(0)
+
+    /** To ask while drawing: the widget is drawn again when it comes back into sight, or when its panes have moved. */
+    fun shows(): Boolean = stale >= 0 && seen
+
+    fun told(coordinates: LayoutCoordinates, panes: Boolean) {
+        val window = coordinates.findRootCoordinates().size
+        val right = coordinates.size.width.toFloat()
+        val bottom = coordinates.size.height.toFloat()
+        val now = inSight(
+            coordinates.localToRoot(Offset.Zero),
+            coordinates.localToRoot(Offset(right, 0f)),
+            coordinates.localToRoot(Offset(right, bottom)),
+            coordinates.localToRoot(Offset(0f, bottom)),
+            window.width.toFloat(),
+            window.height.toFloat(),
+        )
+        val at = coordinates.positionInWindow()
+        if (now && (!seen || (panes && at != origin))) stale++
+        origin = at
+        seen = now
     }
 }
 
