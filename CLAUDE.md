@@ -67,9 +67,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   (le conta `Held`, `glass/Held.kt`: chi tiene un'immagine la segna con `held(Keeps.…)`, e segnarla non la trattiene), e
   "Finestre e livelli", che è il resto di quello che conta Android, detto anche in schermi interi. Le conta quando è
   rimasta sola sopra la Home (`alone`, che `Root` sa da quante schermate ha composte): aperta da Aspetto lo ha ancora
-  sotto finché non se n'è andato, con gli sfondi in piccolo di tutti i temi, e contati allora erano 20 immagini di
-  sfondo dove la Home ne tiene 2. Aspettare un tempo fisso non basta: nell'emulatore, a un fotogramma al secondo, dopo
-  600 ms erano ancora 20.
+  sotto finché non se n'è andato, con gli sfondi in piccolo di tutti i temi, che le sue schede lasciano andandosene
+  (`Backdrop.free`, vedi sotto). Prima diceva 20 immagini di sfondo dove la Home ne tiene 2.
 - Memoria delle immagini: quella che la pagina Misure chiama "di immagini" (`summary.graphics`: finestre, livelli e
   quello che sta sulla scheda grafica). Un'immagine grande quanto lo schermo sono 4 byte a pixel: 9,9 MB nell'emulatore,
   16 su un telefono da 4 milioni di pixel. Sulla scheda grafica Android lascia a un'app 48 byte per ogni pixel dello
@@ -96,12 +95,19 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     in uso non ha, rimaste da un tema provato.
   - Lo sfondo della Home (`Backdrop`) è di chi lo ha fatto, `Root`: quando un altro prende il suo posto, o quella Home
     se ne va, gli dice di lasciare le sue immagini (`Backdrop.free`: al loro posto un pixel solo; e `Glazier.forget`).
-    Non basta che nessuno lo disegni più. Quello che esce di vista nelle pagine della Home e nell'elenco delle app, chi
-    le impagina lo mette da parte com'è per usarlo di nuovo (fino a 7 per tipo), e com'è ha ancora lo sfondo di allora
-    (`LocalBackdrop`, `GlassElement`), per tutto il tempo che vuole. Nell'emulatore era la pagina che la Home ha solo
-    mentre la si cambia: con un tema scelto dopo gli sfondi tenuti erano due, 10 MB in più (16 su quel telefono), finché
-    la Home non veniva cambiata ancora. Le immagini non si riciclano (`recycle`), che farebbe cadere chi ne sta
-    disegnando una: se ne vanno quando non le ha più nessuno.
+    Lo stesso fa ogni scheda di tema in Aspetto col suo sfondo in piccolo. Non basta che nessuno li disegni più: quello
+    che è stato tolto dallo schermo resta in mano ad altri com'era, con lo sfondo di allora (`GlassElement`, o la
+    funzione che lo disegna), per tutto il tempo che vogliono. Visti nell'emulatore:
+    - Quello che esce di vista nelle pagine della Home e nell'elenco delle app, chi le impagina lo mette da parte per
+      usarlo di nuovo (fino a 7 per tipo). Era la pagina che la Home ha solo mentre la si cambia: con un tema scelto
+      dopo gli sfondi tenuti erano due, 10 MB in più (16 su quel telefono), finché la Home non veniva cambiata ancora.
+    - Quello che Compose tiene di una schermata per chi la legge (un servizio di accessibilità, `uiautomator`) è
+      com'era all'ultima lettura, con tutto quello che da allora se n'è andato: 12 secondi dopo aver lasciato Aspetto
+      gli sfondi delle sue nove schede c'erano ancora tutti (18 immagini, 5 MB), e alla lettura dopo non più. Il perché
+      non è letto nei sorgenti di Compose.
+
+    Le immagini non si riciclano (`recycle`), che farebbe cadere chi ne sta disegnando una: se ne vanno quando non le
+    ha più nessuno.
   - Due `MainActivity` hanno ognuna il suo sfondo, ma insieme durano mezzo secondo: appena quella del tasto Home copre
     quella dell'icona, Android finisce la prima (`recent-task-trimmed` nel log: il suo task non è tra le app recenti;
     visto nell'emulatore con Android 15 e 17), e il suo sfondo se ne va con lei.
@@ -386,7 +392,7 @@ Difetti noti:
       superfici ha: una riga per tappa in `memory.txt`, e tutto quello che è stato detto in `memory-<tappa>.txt`.
       Nell'emulatore la scheda grafica non c'è, e `dumpsys meminfo` alla voce Graphics dà 0. I tetti sono scritti sopra
       quei controlli (`TOUR`, `HELD`, `AWAY`, `USED`, `GROWN`), in MB per lo schermo dell'emulatore: quello che si è
-      trovato il 24 dicembre 2026 e un quinto in più. In otto corse di quel giorno, quattro con Android 15 e quattro con
+      trovato il 24 dicembre 2026 e un quinto in più. In dodici corse di quel giorno, sette con Android 15 e cinque con
       la 17, una tappa in cui niente si muove cambia di meno di 2 MB, e una presa con una pagina a metà strada di meno
       di 4: un'immagine grande quanto lo schermo, che è quello che i tetti devono trovare, sono 9,9.
       `memory-tour` (la Home appena partita, l'elenco delle app, Aspetto, "Regola", la pagina Misure e di nuovo la Home;

@@ -460,6 +460,13 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
     val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], w) {
         value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(measure) { 6.dp.toPx() }) }
     }
+    // And no longer: when another is read in its place, or the card goes, it lets its pictures go ([Backdrop.free]). With
+    // Aspetto gone the wallpapers of all its cards were still kept, until something read the screen again: what is kept
+    // of a screen for who reads it, an accessibility service or uiautomator, is as it was read last.
+    DisposableEffect(backdrop) {
+        val read = backdrop
+        onDispose { read?.free() }
+    }
     val glass = remember(theme, backdrop, settings.photos[theme.id], settings.tunings[theme.id]) {
         (backdrop?.let { settings.readable(theme, it.lights) } ?: theme).glass
     }
