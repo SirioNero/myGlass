@@ -123,6 +123,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     è fuori dallo schermo, e chiedere a lei dove sta darebbe un posto sbagliato.
   - Un'app portata fuori resta al dito del suo riquadro nel pannello, che per questo rimane composto, chiuso, finché quel dito
     non si alza (`OpenFolder`).
+  - Grande (`Tile.large`, dal menu "Ingrandisci") prende due celle per due, ed è un riquadro di vetro come quelli dei widget:
+    le prime nove app si aprono con un tocco, e un tocco sul bordo, sul nome o su un posto vuoto apre la cartella. Se le app
+    sono di più ne hanno uno loro solo otto, e nell'ultimo posto ci sono tutte le altre, in ancora più piccolo: lì il tocco
+    la apre. Dove stanno i posti, grande o piccola, chiusa o mentre si apre, lo dice solo `Minis` in `Unfold.kt`. Nel dock è
+    sempre piccola.
   - Un'app lasciata su una cartella, o su un'altra app, va al suo posto piccolo da dove il dito l'ha lasciata: `Hands.land`
     scrive la Home e insieme dice da dove viene ogni icona (`HomeState.arrival`, un `Arrival`), e fino all'arrivo la
     disegna `Arriving` in `FolderIcon.kt`.
@@ -379,10 +384,13 @@ Difetti noti:
       `folder-fill` (un'altra app ci entra, in fondo), `folder-name` (il nome scritto resta dopo un force-stop),
       `folder-dock` (nasce anche nel dock pieno, e si apre lì), `folder-out` (un'app portata fuori col dito resta dove la si
       lascia; un'altra tolta dal suo menu, e quella rimasta sola è di nuovo un'icona al posto della cartella),
-      `folder-menu` (chiede prima di andarsene con quello che ha dentro; separata, ogni app ha la sua cella), `folder-moves`
-      (la pagina Misure registra mentre una si apre e si chiude: la Home sotto non si ricompone e non nasce nessuno shader;
-      poi foto a metà strada, con Android venti volte più lento), `folder-themes` (foto di cartelle chiuse, aperte e mentre
-      nascono, sotto Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde).
+      `folder-menu` (chiede prima di andarsene con quello che ha dentro; separata, ogni app ha la sua cella), `folder-large`
+      (una grande: un tocco su una delle sue icone apre quell'app, uno sull'ultimo posto la cartella; dal menu torna piccola
+      e di nuovo grande, allo stesso posto).
+    - `folders-seen`, che in un gruppo solo con quelli sopra non ci starebbero: `folder-moves` (la pagina Misure registra
+      mentre una si apre e si chiude: la Home sotto non si ricompone e non nasce nessuno shader; poi foto a metà strada, con
+      Android venti volte più lento), `folder-themes` (foto di cartelle chiuse, aperte, mentre nascono e di una grande, sotto
+      Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, una cartella e un widget di un'altra app (se quella
@@ -403,9 +411,9 @@ Difetti noti:
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 16
-    minuti: `search` e `look` fino a 11, `folders` 10, `phone` e `home` fino a 9 e mezzo, `guests` e `start` fino a 8,
-    `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più
-    di 50.
+    minuti: `search` e `look` fino a 11, `phone` e `home` fino a 9 e mezzo, `folders-seen` 9, `guests`, `start` e `folders`
+    fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi
+    controlli ne vorrebbero più di 60.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
