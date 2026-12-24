@@ -3070,23 +3070,28 @@ def memory_theme():
 def memory_second():
     """With two Homes. Android keeps one MainActivity for the Home button and another for the icon of myGlass in another
     launcher, or for the button that opens it once it is installed: each has all that a Home has. Only numbers."""
-    home()
+    # The icon first, in a process that starts with it, and then the Home button, as after an update that ends with the
+    # button that opens myGlass: with the Home there already, Android brings that one to the front for the icon too. And
+    # with another app in front meanwhile, or Android starts the Home again by itself as soon as its process ends.
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open. In front: {front()}")
+    restart(begin=launch)
+    if not wait("Cerca"):
+        raise Unseen(f"the Home that the icon opens is not on the screen, but: {words()}")
     one = keeps("one-home")["wallpaper"]
     _, alone, _ = weigh("one-home")
-    launch()
+    home()
     if not until(lambda: len(homes()) == 2, 20):
-        raise Unseen(f"the icon of myGlass opened no second MainActivity. {say_homes()}")
-    if not wait("Cerca"):
-        raise Unseen(f"the second Home is not on the screen, but: {words()}")
+        raise Unseen(f"the Home button opened no second MainActivity. {say_homes()}")
     two = keeps("two-homes")["wallpaper"]
     _, both, _ = weigh("two-homes")
-    home()
-    _, behind, _ = weigh("second-behind")
     # One again, for what comes after.
     restart()
     home()
-    return (f"with one Home {one[0]} pictures of wallpapers, {one[1]:.1f} MB, and {alone:.1f} MB on the graphics card; with a second one, opened"
-            f" from the icon as another launcher does, {two[0]} of {two[1]:.1f} MB and {both:.1f}; and {behind:.1f} with the second behind the first")
+    leave("com.android.settings")
+    return (f"with the Home that the icon opens, as in another launcher, {one[0]} pictures of wallpapers, {one[1]:.1f} MB, and {alone:.1f} MB on the"
+            f" graphics card; with the one of the Home button in front of it, {two[0]} of {two[1]:.1f} MB, and {both:.1f}")
 
 
 # A widget of the user's own with a photo over most of it, as its editor saves one: the name of a file among the photos
@@ -4338,7 +4343,7 @@ STEPS = [
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
     ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
     ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
-    ("memory-second", "and with a second Home, opened from the icon as another launcher does", memory_second),
+    ("memory-second", "and with two Homes, the one of the icon and the one of the Home button", memory_second),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
