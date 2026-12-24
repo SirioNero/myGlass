@@ -188,12 +188,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     `settings.json` e dai backup; dove cercare è in `files/search.json`.
   - File e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei risultati;
     allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
-    ricerca è com'era. Senza permesso la fonte non c'è, e basta. Un APK apre la sua cartella: installarlo vorrebbe un
-    altro permesso.
+    ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
+    senza. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.
   - Le app da scaricare sono in `assets/fdroid.tsv` (tutte quelle di F-Droid, 5140 il 23 dicembre 2026, 251 KB
     nell'APK), fatto da `tools/fdroid/make_list.py` con l'indice di F-Droid. **Si rifà prima di ogni versione**: si
     lancia a mano il workflow **F-Droid list**, si guarda sul ramo `ci/fdroid-list` cosa è cambiato, e si copia da lì in
-    `app/src/main/assets/` (`git fetch origin ci/fdroid-list && git show FETCH_HEAD:fdroid.tsv > …`).
+    `app/src/main/assets/` (`git fetch origin ci/fdroid-list && git show FETCH_HEAD:fdroid.tsv > …`). Se manca o è
+    rovinato non ci sono app da scaricare, o ce ne sono meno, e il resto si trova come sempre.
     L'ordine dell'elenco è quanto un'app è conosciuta, per quello che l'indice lascia capire (`known`: gli anni, una
     pagina per i traduttori, un sito…; i download lì non ci sono). La ricerca parte da quel posto, e chi è trovato peggio
     scende (`down` in `Listed.kt`): un'app che conoscono tutti passa davanti a una parola nel nome di un'altra.
@@ -281,7 +282,9 @@ Difetti noti:
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
       campo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
       contatto e un file che si aprono, e la cartella del file), `search-options` (una fonte spenta e riaccesa dalla
-      pagina "Ricerca"), `search-most` (le quattro app più usate ci sono solo per chi apre l'elenco per cercare).
+      pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo
+      schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora quelle due fonti),
+      `search-most` (le quattro app più usate ci sono solo per chi apre l'elenco per cercare).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato

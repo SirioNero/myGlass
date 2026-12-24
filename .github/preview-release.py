@@ -2871,6 +2871,22 @@ def search_options():
             raise Wrong(f"with the web turned {'on' if wanted else 'off'}, on the screen there is: {words()}")
 
 
+def search_taken_back():
+    """Android takes back the files and the contacts while some are on the screen: it ends the app for that, and as the
+    Home myGlass is there again at once. The rest is found as ever, the results offer to look there too, and the page of
+    the search says that Android does not allow it."""
+    look_for("cal", PERSON, TEXT)
+    for line in (f"appops set --uid {APP} MANAGE_EXTERNAL_STORAGE deny", f"pm revoke {APP} android.permission.READ_CONTACTS"):
+        restart(lambda: adb("shell", line))
+    offers = "Cerca anche nei contatti", "Cerca anche nei file"
+    look_for("caled", CALENDAR[0], *offers)
+    picture("search-taken-back-found")
+    go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
+    refused = lambda: sum("Android non lo permette ancora: accendi per chiederlo di nuovo" in names for names, _ in screen())
+    if not on_screen(lambda: refused() == 2, 15):
+        raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
+
+
 def search_most():
     """The four apps opened more are over all of them for whom opens the list to look for one, and for nobody else."""
     first = settings().get("home", {})
@@ -2974,6 +2990,7 @@ STEPS = [
     ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
     ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
     ("search-options", "the page beside the field turns a source off and on, and the results follow", search_options),
+    ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the apps opened more are over the list for whom pulls it down, and not for whom pulls it up", search_most),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
