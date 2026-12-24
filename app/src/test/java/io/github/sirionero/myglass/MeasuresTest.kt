@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.home.HomeState
+import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.ui.Count
 import io.github.sirionero.myglass.ui.Frame
 import io.github.sirionero.myglass.ui.Movement
@@ -8,6 +10,9 @@ import io.github.sirionero.myglass.ui.Work
 import io.github.sirionero.myglass.ui.movementOf
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
@@ -112,6 +117,18 @@ class MeasuresTest {
         Count.home()
         repeat(3) { Count.tile() }
         assertEquals(before.first + 1 to before.second + 3, Count.homes to Count.tiles)
+    }
+
+    @Test
+    fun `the Home that is measured is the one that is used, not the one that is changed`() {
+        val home = HomeState().apply {
+            editing = true
+            screen = Screen.Measures
+        }
+        home.measure()
+        assertTrue(home.measuring)
+        assertFalse(home.editing)
+        assertNull(home.over(Settings()))
     }
 
     @Test

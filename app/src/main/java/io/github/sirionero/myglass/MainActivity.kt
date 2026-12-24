@@ -224,8 +224,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
             Screen.Measures -> MeasuresScreen(
                 home.measured,
                 record = {
-                    home.measuring = true
-                    home.screen = null
+                    home.measure()
                     app.store.welcomed()
                 },
             ) { home.screen = Screen.Look }

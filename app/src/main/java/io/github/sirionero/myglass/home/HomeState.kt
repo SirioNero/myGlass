@@ -74,6 +74,17 @@ class HomeState {
     /** The time of the touch that came down on something that scrolls by itself, in the widget of another app. */
     var guestScroll = -1L
 
+    /**
+     * Sends back to the Home, to be measured: the Home as it is used. Most get to that page while they change the Home,
+     * and there the list of the apps doesn't open.
+     */
+    fun measure() {
+        editing = false
+        sizing = null
+        screen = null
+        measuring = true
+    }
+
     /** What covers the Home now. With nothing opened, the themes of the first time until they are closed. */
     fun over(settings: Settings): Screen? = screen ?: Screen.Look.takeIf { settings.welcome }
 
