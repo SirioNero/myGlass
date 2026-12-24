@@ -3622,7 +3622,8 @@ def folder_out():
 
 def many_folders():
     """A Home with a folder of every size: twelve apps under a name, two that are called after what they are, five in the
-    dock. Written by hand: what makes them was looked at before."""
+    dock; and a large one, in the place of the last widget of the first Home. Written by hand: what makes them was looked
+    at before."""
     saved = settings()
     first = saved["home"]
     apps = [tile["app"] for tile in first["tiles"] if tile.get("app")] + [app for folder in folders(saved).values() for app in folder["apps"]]
@@ -3631,7 +3632,9 @@ def many_folders():
     if len(apps) < 11:
         raise Unseen(f"the Home has only {len(apps)} apps to make folders of: {apps}")
     of = lambda package: next(app for app in apps if app.startswith(f"{package}/"))
-    first["tiles"] = [tile for tile in first["tiles"] if tile.get("widget")] + [
+    widgets = [tile for tile in first["tiles"] if tile.get("widget") and (tile.get("col"), tile.get("row")) != (2, 2)]
+    first["tiles"] = widgets + [
+        {"id": "large", "folder": {"apps": apps, "name": "Grande"}, "col": 2, "row": 2, "w": 2, "h": 2},
         {"id": "many", "folder": {"apps": apps, "name": "Tutte quante"}, "row": 4},
         {"id": "two", "folder": {"apps": [of(CLOCK[1]), of(CALENDAR[1])], "kind": "tools"}, "col": 1, "row": 4},
         {"id": "four", "folder": {"apps": apps[4:8]}, "col": 2, "row": 4},
@@ -3641,7 +3644,7 @@ def many_folders():
     first["dockFolders"] = {"docked": {"apps": apps[2:7], "name": "Nel dock"}}
     start_with(saved)
     home()
-    if not wait(said("Tutte quante", len(apps)), said("Strumenti", 2), "Cartella, 4 app", said("Nel dock", 5)):
+    if not wait(said("Tutte quante", len(apps)), said("Strumenti", 2), "Cartella, 4 app", said("Nel dock", 5), said("Grande", len(apps))):
         raise Wrong(f"the folders that were written in settings.json are not on the Home. On the screen: {words()}")
     return len(apps)
 
@@ -3677,9 +3680,59 @@ def folder_menu():
         raise Wrong(f"two tiles are on the same cell: {tiles}")
 
 
+def place_in(box, place):
+    """The middle of the small icon in that [place], of nine, on a large folder: the [box] is that of its four cells."""
+    left, top, right, bottom = box
+    wide, high = right - left - 2 * dp(7), (bottom - top) / 2 + 0.34 * (right - left)
+    return round(left + dp(7) + wide * (0.5 + 0.29 * (place % 3 - 1))), round(top + dp(7) + high * (0.5 + 0.29 * (place // 3 - 1)))
+
+
+def folder_large():
+    """A large folder has its apps in reach. A touch on one of them opens that app; one on the last place, where all those
+    are that have no other, opens the folder. Its menu makes it as small as an icon, and large again."""
+    count = many_folders()
+    name = said("Grande", count)
+    inside = packages(folders()["large"])
+    if count < 10 or CLOCK[1] not in inside[:8]:
+        raise Unseen(f"the clock has no place of its own in the large folder: {inside}")
+    clock = place_in(find(name), inside.index(CLOCK[1]))
+    opens("In the large folder", "folder-large-app", lambda: touch("swipe", *clock, *clock, 60), CLOCK[1])
+    if not wait("Cerca", name):
+        raise Wrong(f"back from the app, the Home is not there with the folder closed. On the screen: {words()}")
+    last = place_in(find(name), 8)
+    go(lambda: touch("swipe", *last, *last, 60), "Grande", CLOCK[0], CALENDAR[0], fault=Wrong)
+    if find("Cerca"):
+        raise Wrong(f"with the folder open the Home is still there for a screen reader. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_BACK")
+
+    def size(saved):
+        return next((tile.get("w", 1), tile.get("h", 1)) for tile in saved["home"]["tiles"] if tile["id"] == "large")
+
+    for choice, wanted in (("Rimpicciolisci", (1, 1)), ("Ingrandisci", (2, 2))):
+        wait("Cerca", name)
+        for _ in range(3):
+            tap(name, ms=900)
+            if wait(choice, within=10):
+                break
+        else:
+            raise Wrong(f"held, the folder has no {choice} in its menu. On the screen: {words()}")
+        if choice == "Rimpicciolisci":
+            picture("folder-large-menu")
+        saves(lambda: tap(choice), lambda saved: size(saved) == wanted, f"a folder of {wanted} cells")
+    if not wait("Cerca", name) or place_in(find(name), 8) != last:
+        raise Wrong(f"large again, the folder is not where it was: {find(name)}")
+    # Slower than on a phone: what is in the last place goes, and the first of those comes there.
+    with moving(20):
+        touch("swipe", *last, *last, 60)
+        for number in range(1, 7):
+            (OUT / f"folder-large-opens-{number}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    touch("keyevent", "KEYCODE_BACK")
+
+
 def folder_themes():
-    """Pictures of the folders closed, of a large one and of a small one open, and of one that would be made, under a
-    light theme, a dark one, one with white panels and Monokai; and with round icons of glass."""
+    """Pictures of the folders closed, also a large one beside a widget; of one with many apps and of one with two open;
+    and of one that would be made: under a light theme, a dark one, one with white panels and Monokai, and with round
+    icons of glass."""
     count = many_folders()
     was = settings()
     try:
@@ -3836,6 +3889,7 @@ STEPS = [
     ("folder-dock", "a folder is made in the dock too, and opens there", folder_dock),
     ("folder-out", "an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app", folder_out),
     ("folder-menu", "its menu splits it up, and asks before it takes it away with all that is in it", folder_menu),
+    ("folder-large", "a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again", folder_large),
     ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
     ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
