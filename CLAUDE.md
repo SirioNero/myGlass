@@ -244,7 +244,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
   - Le scritte nell'accento restano nell'accento se arrivano tutte a 4.5:1 su quello che hanno dietro (lo sfondo, o il
     corpo del vetro contato come in `clearOver`, sulla copia sfocata), in ogni widget della Home; se una non ci arriva
-    sono tutte nel colore del testo.
+    sono tutte nel colore del testo. Nella prima Home lo sono nei temi chiari e in Velluto, dove l'orologio ha la sua
+    lastra e la data lì sopra arriva a 4.3:1 (misurato anche sulla foto `home-velvet.png`).
   - Dal menu del riquadro la lastra si toglie e si mette (`Tile.panel`, come `Guest.panel`: da sola, sì, no; la scelta
     uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
     la tinta che lì si legge.
@@ -563,10 +564,10 @@ Difetti noti:
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 17
-    minuti: `look` fino a 11 e mezzo, `search` fino a 11, `shape`, `phone` e `home` fino a 9 e mezzo, `folders-seen` e
-    `shape-seen` fino a 9, `guests`, `start`, `folders` e `shape-panes` fino a 8, `shape-pages` 5, `published` 3 (4 se
-    la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più
-    di 90.
+    minuti: `look` fino a 11 e mezzo, `search` fino a 11, `home` fino a 10, `shape` e `phone` fino a 9 e mezzo,
+    `folders-seen` e `shape-seen` fino a 9, `guests`, `start`, `folders` e `shape-panes` fino a 8, `shape-pages` 5,
+    `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli
+    ne vorrebbero più di 90.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
