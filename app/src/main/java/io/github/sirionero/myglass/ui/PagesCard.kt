@@ -195,7 +195,12 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
                             if (page == at) drawRoundRect(theme.accent, cornerRadius = CornerRadius(PAGE.toPx() * 0.105f), style = Stroke(2.5.dp.toPx()))
                         },
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // Not while it is carried: its number would be over that of the page it is over.
+                    Row(
+                        Modifier.graphicsLayer { alpha = if (held?.page == page) 0f else 1f },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         if (page == home.first) GlyphIcon(Glyph.Home, theme.accent, size = 15.dp, width = 2.2f)
                         Say("${page + 1}", Type.Small, if (page == at) theme.ink else theme.soft)
                     }
