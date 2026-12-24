@@ -222,14 +222,14 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
         // The glass is cut with one rounding for its four corners: it can't be a drop, or have six sides.
         if (theme.look.icons == IconLook.Glass && settings.iconShape.radius == null) Say(stringResource(R.string.icon_shape_glass), Type.Small, theme.soft)
         Chips {
-            Chip(stringResource(R.string.icons_colour), settings.icons == IconLook.Colour) { store.change { it.copy(icons = IconLook.Colour) } }
-            Chip(stringResource(R.string.icons_glass), settings.icons == IconLook.Glass) { store.change { it.copy(icons = IconLook.Glass) } }
-            Chip(stringResource(R.string.as_theme), settings.icons == null && settings.iconInk == null) { store.change { it.copy(icons = null, iconInk = null) } }
+            Chip(stringResource(R.string.icons_colour), settings.icons == IconLook.Colour, choice = true) { store.change { it.copy(icons = IconLook.Colour) } }
+            Chip(stringResource(R.string.icons_glass), settings.icons == IconLook.Glass, choice = true) { store.change { it.copy(icons = IconLook.Glass) } }
+            Chip(stringResource(R.string.as_theme), settings.icons == null && settings.iconInk == null, choice = true) { store.change { it.copy(icons = null, iconInk = null) } }
         }
         if (theme.look.icons == IconLook.Glass) {
             Chips {
                 for ((ink, name) in listOf(IconInk.Ink to R.string.ink_plain, IconInk.Accent to R.string.accent, IconInk.Palette to R.string.ink_palette)) {
-                    Chip(stringResource(name), theme.look.iconInk == ink) { store.change { it.copy(iconInk = ink) } }
+                    Chip(stringResource(name), theme.look.iconInk == ink, choice = true) { store.change { it.copy(iconInk = ink) } }
                 }
             }
         }
