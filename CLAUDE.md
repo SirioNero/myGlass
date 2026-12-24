@@ -478,7 +478,7 @@ Difetti noti:
       nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
       che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
-      la Home. `pins` dura 4 minuti e mezzo, `pins-actions` 7, `pins-seen` da 6 a 7 (24 dicembre 2026, anche con
+      la Home. `pins` dura 4 minuti e mezzo, `pins-actions` 7, `pins-seen` poco più di 7 (24 dicembre 2026, anche con
       Android 17).
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
