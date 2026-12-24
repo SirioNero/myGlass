@@ -21,6 +21,7 @@ import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.SettingsStore
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.home.LARGEST_ICON
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
@@ -139,8 +140,8 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     /** The tile of what went on the Home while another app was in front, until a Home is back to show where it is. */
     private val waiting = AtomicReference<String?>(null)
 
-    /** The side, in pixels, of what is seen of a picture that is kept: enough for an icon of the Home. */
-    private val seen = (72 * context.resources.displayMetrics.density).roundToInt().coerceIn(144, 320)
+    /** The side, in pixels, of what is seen of a picture that is kept: enough for an icon of the Home, as large as one can be chosen. */
+    private val seen = (LARGEST_ICON * context.resources.displayMetrics.density).roundToInt().coerceIn(144, 320)
 
     private val shown = MutableStateFlow<Map<String, AppEntry>>(emptyMap())
 

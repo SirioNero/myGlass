@@ -21,6 +21,9 @@ const val PAGE_SIDE = 18f
 private const val DOCK_HIGH = 92f
 private const val LARGEST = 66f
 
+/** The largest icon that a Home ever has, whatever its measure, its screen and the size chosen for them: who keeps a picture to draw icons from keeps it as large. */
+val LARGEST_ICON = LARGEST * ICON_SIZES.endInclusive
+
 /** What a cell leaves around what is drawn in it, what there is between an icon and its name, and the least between two icons. */
 const val CELL_ROOM = 7f
 const val NAME_GAP = 6f

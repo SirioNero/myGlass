@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.home.Fit
 import io.github.sirionero.myglass.home.ICON_SIZES
+import io.github.sirionero.myglass.home.LARGEST_ICON
 import io.github.sirionero.myglass.home.Largest
 import io.github.sirionero.myglass.home.Lettering
 import io.github.sirionero.myglass.home.Shape
@@ -132,6 +133,20 @@ class FitTest {
         assertEquals(7f + named.icon + 6f + name + 7f, named.dockH, 0.01f)
         assertTrue(named.dockH > 92f && named.cellH < on().cellH)
         assertEquals("with no names anywhere there are none in the dock", on(name = 0f), on(name = 0f, dockNames = true))
+    }
+
+    @Test
+    fun `no icon is larger than the largest there is`() {
+        // What is kept to draw an icon from, as the picture of a site or of a contact, is kept that large: 66 dp and three tenths more.
+        assertEquals(85.8f, LARGEST_ICON, 0.001f)
+        val wide = listOf(listOf(900f, 1400f, 24f, 0f), listOf(1280f, 800f, 24f, 0f))
+        var most = 0f
+        for (screen in screens + wide) for (shape in all) for (size in listOf(0.7f, 1f, 1.3f, 5f)) for (names in listOf(0f, name)) {
+            val icon = on(screen, shape, size, names, names > 0f).icon
+            assertTrue("$screen $shape $size: $icon", icon <= LARGEST_ICON + 0.001f)
+            most = maxOf(most, icon)
+        }
+        assertEquals("and some are that large", LARGEST_ICON, most, 0.001f)
     }
 
     @Test
