@@ -3015,6 +3015,51 @@ def memory_away():
             f" of {both} icons kept after a theme with other icons was tried, {one} with another app in front")
 
 
+def memory_theme():
+    """The wallpaper of a theme that was left, which is as large as the screen. What goes out of sight in the pages of the
+    Home and in the list of the apps is put aside as it is, to be used again, by what lays them out; and as it is, it
+    still has the wallpaper there was then. The page that the Home has only while it is changed is put aside when that
+    ends: a theme chosen after that, with the Home as it is, found it there with the wallpaper of the theme before."""
+    names = {"light": "Chiaro", "dark": "Scuro"}
+    mine = theme_of(settings())
+    if mine not in names:
+        raise Unseen(f"the theme is {mine}, and this was written for the light one and the dark one")
+    other = "dark" if mine == "light" else "light"
+    edit()
+    home()
+    looked = colours()
+    before = keeps("one-theme")["wallpaper"]
+    # Aspetto from the icon of myGlass among the apps, and not from the Home that is being changed.
+    app_list()
+    own_icon()
+    try:
+        opens_look("In the list of the apps", homes())
+    except Wrong as wrong:
+        # It is own-entry that says whether the icon does what it should: here it is the way to Aspetto.
+        raise Unseen(str(wrong))
+    saves(lambda: tap(names[other]), lambda saved: theme_of(saved) == other, f"the theme {other}")
+    home()
+    if not until(lambda: apart(colours(), looked) > 30, 20):
+        raise Unseen("the theme is saved, but the Home has the colours of the one before")
+    after = keeps("theme-left")["wallpaper"]
+    left = ""
+    if after[0] > before[0]:
+        # Changed again, the Home makes that page anew, with the wallpaper there is now: if it was the one, nothing is left.
+        edit()
+        home()
+        then = keeps("theme-changed")["wallpaper"]
+        left = (f"myGlass keeps {after[0]} pictures of wallpapers, {after[1]:.1f} MB, after another theme was chosen, and {before[0]} before,"
+                f" {before[1]:.1f} MB: that of the theme that was left is still there. Once the Home was changed again, {then[0]} of {then[1]:.1f} MB")
+    # The theme there was, for what comes after.
+    look()
+    saves(lambda: tap(names[mine]), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
+    home()
+    if left:
+        raise Wrong(left)
+    return (f"{before[0]} pictures of wallpapers kept, {before[1]:.1f} MB, with one theme, and {after[0]} of {after[1]:.1f} MB after another one"
+            f" was chosen with the Home as it is")
+
+
 # A widget of the user's own with a photo over most of it, as its editor saves one: the name of a file among the photos
 # of myGlass. On the second page, where the widget of memory_use leaves it room.
 SNAP = "a-snap.png"
@@ -4263,6 +4308,7 @@ STEPS = [
     ("memory-use", "what five minutes of use leave on the graphics card", memory_use),
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
     ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
+    ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
