@@ -20,9 +20,16 @@ internal interface Sink<in B> {
 }
 
 /** The uniforms of shaders/glass.agsl that take one number, in the order a [Cut] keeps them after its size. */
-private val NAMES = arrayOf("radius", "corner", "bevel", "bend", "split", "frost", "vivid", "relief", "rim", "line", "shadowSize", "shadowDrop")
-private const val SHADOW_SIZE = 12
-private const val SHADOW_DROP = 13
+private val NAMES = arrayOf("radius", "corner", "bevel", "bend", "split", "frost", "vivid", "relief", "rim", "outline", "line", "shadowSize", "shadowDrop")
+private const val SHADOW_SIZE = 13
+private const val SHADOW_DROP = 14
+
+/** What a sheet with no relief at all has of the bevel of its pane: the edge where it bends what is behind it. */
+private const val THIN = 0.3f
+
+/** How wide the thread of light on the edge is: a pixel or two on a phone, and never less than what a screen can draw. */
+private val LINE = 0.7.dp
+private const val LINE_LEAST = 1.25f
 
 /**
  * A pane as the shader wants it: its size, its shape, its finish and its colours, in pixels and in numbers.
@@ -33,8 +40,8 @@ internal class Cut(private val numbers: FloatArray, val tint: Int, val shadow: I
     val width: Float get() = numbers[0]
     val height: Float get() = numbers[1]
 
-    /** How far the shadow reaches out of the pane. */
-    val margin: Float = numbers[SHADOW_SIZE] * 1.3f + numbers[SHADOW_DROP]
+    /** How far the shadow reaches out of the pane. With none, the pixel where the outline of the pane fades out. */
+    val margin: Float = if (numbers[SHADOW_SIZE] > 0f) numbers[SHADOW_SIZE] * 1.3f + numbers[SHADOW_DROP] else 1f
 
     private val hash = numbers.fold(31 * tint + shadow) { sum, number -> 31 * sum + number.toRawBits() }
 
@@ -60,11 +67,19 @@ internal class Cut(private val numbers: FloatArray, val tint: Int, val shadow: I
     override fun hashCode(): Int = hash
 }
 
-/** The cut of [pane] in the glass of [look], [width] by [height] pixels on a screen of this [density]. */
+/**
+ * The cut of [pane] in the glass of [look], [width] by [height] pixels on a screen of this [density].
+ *
+ * A pane says how wide its bevel is at the most, and the relief says how much of it there is: a thin sheet bends what
+ * is behind it along a narrow edge, a deep pane along the whole bevel, lit on one side and shaded on the other.
+ */
 internal fun cutOf(density: Density, look: GlassLook, pane: Pane, width: Float, height: Float): Cut = with(density) {
     val half = minOf(width, height) / 2f
     val radius = paneRadius(pane.radius.toPx(), half)
     val tint = pane.tint?.toArgb() ?: hexToArgb(look.tint) ?: 0
+    val depth = look.relief * pane.relief
+    val edge = THIN + (1f - THIN) * (depth / GlassLook.DEEP).coerceIn(0f, 1f)
+    val shadow = Color(hexToArgb(look.shadow) ?: 0).copy(alpha = look.shade.coerceIn(0f, 1f)).toArgb()
     Cut(
         floatArrayOf(
             width,
@@ -72,19 +87,21 @@ internal fun cutOf(density: Density, look: GlassLook, pane: Pane, width: Float, 
             radius,
             // A capsule needs round ends: the longer curve only fits where there is a straight side.
             if (radius > half * 0.92f) 2f else look.corner,
-            pane.bevel.toPx().coerceAtMost(half * 0.9f),
-            pane.bend.toPx().coerceAtMost(half * 1.4f) * look.bend * pane.relief.coerceAtMost(1f),
+            (pane.bevel.toPx() * edge).coerceAtMost(half * 0.9f),
+            (pane.bend.toPx() * edge).coerceAtMost(half * 1.4f) * look.bend * pane.relief.coerceAtMost(1f),
             look.split,
             look.frost,
             look.vivid,
-            look.relief * pane.relief,
+            depth,
             look.rim * (0.35f + 0.65f * pane.relief).coerceAtMost(1.2f),
-            1.1.dp.toPx(),
-            pane.lift.toPx(),
+            look.outline.coerceIn(0f, 1f),
+            LINE.toPx().coerceAtLeast(LINE_LEAST),
+            // A shadow that can't be seen isn't drawn: the pane is drawn in its own rectangle, and the shader skips it.
+            if (shadow ushr 24 != 0) pane.lift.toPx() else 0f,
             pane.drop.toPx(),
         ),
         tint = Color(tint).copy(alpha = (pane.cover ?: look.cover).coerceIn(0f, 1f)).toArgb(),
-        shadow = Color(hexToArgb(look.shadow) ?: 0).copy(alpha = look.shade.coerceIn(0f, 1f)).toArgb(),
+        shadow = shadow,
     )
 }
 

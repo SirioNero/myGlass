@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.argbToHex
@@ -62,6 +63,21 @@ class ThemeTest {
             assertTrue(theme.tuned(Tuning(clear = 0f)).glass.cover > 0.8f)
             assertEquals(0f, theme.tuned(Tuning(clear = 1f)).glass.cover, 0.0001f)
             assertEquals(0f, theme.tuned(Tuning(relief = 0f)).glass.relief, 0.0001f)
+        }
+    }
+
+    @Test
+    fun `the slider of the relief makes a deep pane of any of them, step by step`() {
+        for (theme in themes) {
+            val steps = (0..10).map { theme.tuned(Tuning(relief = it / 10f)).glass }
+            assertTrue(theme.id, steps.last().relief >= GlassLook.DEEP)
+            for ((less, more) in steps.zipWithNext()) {
+                assertTrue(theme.id, less.relief <= more.relief && less.rim <= more.rim && less.bend <= more.bend)
+            }
+            // A flat sheet, which all of them are more or less, is told from the next step up.
+            assertTrue(theme.id, steps[6].relief - steps[5].relief > 0.2f)
+            // How much of the thread of light there is all around is the theme's, wherever the slider is.
+            for (step in steps) assertEquals(theme.id, theme.glass.outline, step.outline, 0f)
         }
     }
 }

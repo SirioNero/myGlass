@@ -18,42 +18,45 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** What a pane tells its shader is what it always told it, but worked out once and said once. */
+/** What a pane tells its shader: each number of shaders/glass.agsl, worked out once and said once. */
 class CutTest {
     private val phone = Density(2.75f)
     private val glass = GlassLook()
     private val night = GlassLook(
-        tint = "#101418", cover = 0.42f, frost = 0.6f, vivid = 1.1f, relief = 0.9f, rim = 1.3f,
+        tint = "#101418", cover = 0.42f, frost = 0.6f, vivid = 1.1f, relief = 0.9f, rim = 1.3f, outline = 0.3f,
         bend = 0.7f, split = 0.12f, corner = 3.4f, shadow = "#000814", shade = 0.65f,
     )
 
-    /** What the painter told its shader at every draw before there were cuts, line for line. */
-    private fun before(density: Density, look: GlassLook, pane: Pane, width: Float, height: Float): Told = with(density) {
+    /** What a painter with no cuts would tell its shader at every draw, line for line. */
+    private fun plainly(density: Density, look: GlassLook, pane: Pane, width: Float, height: Float): Told = with(density) {
         val shader = Told()
         val half = minOf(width, height) / 2f
         val radius = paneRadius(pane.radius.toPx(), half)
+        // How much of the bevel of the pane there is: three tenths for a flat sheet, all of it from a relief of 0.75.
+        val edge = 0.3f + 0.7f * (look.relief * pane.relief / 0.75f).coerceIn(0f, 1f)
         shader.two("size", width, height)
         shader.one("radius", radius)
         shader.one("corner", if (radius > half * 0.92f) 2f else look.corner)
-        shader.one("bevel", pane.bevel.toPx().coerceAtMost(half * 0.9f))
-        shader.one("bend", pane.bend.toPx().coerceAtMost(half * 1.4f) * look.bend * pane.relief.coerceAtMost(1f))
+        shader.one("bevel", (pane.bevel.toPx() * edge).coerceAtMost(half * 0.9f))
+        shader.one("bend", (pane.bend.toPx() * edge).coerceAtMost(half * 1.4f) * look.bend * pane.relief.coerceAtMost(1f))
         shader.one("split", look.split)
         shader.one("frost", look.frost)
         shader.one("vivid", look.vivid)
         shader.one("relief", look.relief * pane.relief)
         shader.one("rim", look.rim * (0.35f + 0.65f * pane.relief).coerceAtMost(1.2f))
-        shader.one("line", 1.1.dp.toPx())
-        val lift = pane.lift.toPx()
-        shader.one("shadowSize", lift)
+        shader.one("outline", look.outline.coerceIn(0f, 1f))
+        shader.one("line", 0.7.dp.toPx().coerceAtLeast(1.25f))
+        val shade = look.shade.coerceIn(0f, 1f)
+        shader.one("shadowSize", if (shade < 0.5f / 255f) 0f else pane.lift.toPx())
         shader.one("shadowDrop", pane.drop.toPx())
         val tint = pane.tint?.toArgb() ?: hexToArgb(look.tint) ?: 0
         shader.colour("tint", Color(tint).copy(alpha = (pane.cover ?: look.cover).coerceIn(0f, 1f)).toArgb())
-        shader.colour("shadow", Color(hexToArgb(look.shadow) ?: 0).copy(alpha = look.shade.coerceIn(0f, 1f)).toArgb())
+        shader.colour("shadow", Color(hexToArgb(look.shadow) ?: 0).copy(alpha = shade).toArgb())
         shader
     }
 
     @Test
-    fun `a cut tells the shader what a pane told it at every draw, to the last bit`() {
+    fun `a cut tells the shader what a pane would tell it at every draw, to the last bit`() {
         val panes = listOf(
             Pane.Card,
             Pane.Bar,
@@ -65,18 +68,59 @@ class CutTest {
             Pane.Icon.copy(radius = 500.dp),
         )
         val sizes = listOf(300f to 200f, 173f to 173f, 96f to 34f, 12f to 400f, 1f to 1f, 1080f to 2400f)
-        for (density in listOf(Density(1f), phone, Density(3.5f))) for (look in listOf(glass, night)) for (pane in panes) for ((width, height) in sizes) {
+        val looks = listOf(glass, night, glass.copy(relief = 0f), glass.copy(relief = 0.4f, outline = 1.7f), night.copy(relief = 2.1f))
+        for (density in listOf(Density(1f), phone, Density(3.5f))) for (look in looks) for (pane in panes) for ((width, height) in sizes) {
             val what = "$pane in $look, $width by $height at ${density.density}"
             val cut = cutOf(density, look, pane, width, height)
             val told = Told().also { cut.send(it, null) }
-            assertEquals(what, before(density, look, pane, width, height).holds, told.holds)
+            assertEquals(what, plainly(density, look, pane, width, height).holds, told.holds)
             assertEquals("each thing once: $what", told.holds.size, told.calls.size)
             assertEquals(what, width, cut.width, 0f)
             assertEquals(what, height, cut.height, 0f)
-            // The rectangle the pane is drawn in, shadow and all, is the one it was.
+            // The rectangle the pane is drawn in has its shadow in it, all of it.
             val margin = with(density) { pane.lift.toPx() * 1.3f + pane.drop.toPx() }
             assertEquals(what, margin.toRawBits(), cut.margin.toRawBits())
         }
+    }
+
+    @Test
+    fun `a sheet has a narrow edge, and the relief widens it up to the bevel of its pane`() {
+        fun edge(relief: Float, pane: Pane = Pane.Card): Pair<Float, Float> {
+            val told = Told().also { cutOf(Density(1f), glass.copy(relief = relief), pane, 600f, 400f).send(it, null) }.holds
+            return Float.fromBits(told.getValue("bevel").single()) to Float.fromBits(told.getValue("bend").single())
+        }
+        // A card has a bevel of 20 and bends by 30: flat, it keeps three tenths of them.
+        assertEquals(6f, edge(0f).first, 0.001f)
+        assertEquals(9f, edge(0f).second, 0.001f)
+        assertEquals(20f, edge(GlassLook.DEEP).first, 0.001f)
+        assertEquals(30f, edge(GlassLook.DEEP).second, 0.001f)
+        // Never wider than the pane says, however far the slider goes.
+        assertEquals(edge(GlassLook.DEEP), edge(1.95f))
+        val reliefs = listOf(0f, 0.06f, 0.12f, 0.3f, 0.5f, 0.74f)
+        for ((less, more) in reliefs.zipWithNext()) {
+            assertTrue("$less then $more", edge(less).first < edge(more).first && edge(less).second < edge(more).second)
+        }
+        // The sheets of myGlass keep under half of it, where a pane was all bevel before.
+        assertTrue(edge(GlassLook().relief).first < 20f * 0.45f)
+        // A pane that asks for less relief than the others has a narrower edge with the same glass.
+        assertTrue(edge(0.3f, Pane.Card.copy(relief = 0.4f)).first < edge(0.3f).first)
+    }
+
+    @Test
+    fun `a glass with no shadow draws none, and nothing around the pane`() {
+        for (look in listOf(glass.copy(shade = 0f), night.copy(shade = -1f), glass.copy(shade = 0.001f))) {
+            for (pane in listOf(Pane.Card, Pane.Bar, Pane.Icon, Pane.Pill)) {
+                val cut = cutOf(phone, look, pane, 300f, 200f)
+                val told = Told().also { cut.send(it, null) }.holds
+                assertEquals(listOf(0f.toRawBits()), told["shadowSize"])
+                assertEquals(0, told.getValue("shadow").single() ushr 24)
+                // The pixel in which the outline of the pane fades out.
+                assertEquals(1f, cut.margin, 0f)
+            }
+        }
+        // The faintest shadow a screen can show is still one.
+        val faint = cutOf(phone, glass.copy(shade = 0.004f), Pane.Card, 300f, 200f)
+        assertEquals(26f * 2.75f * 1.3f + 8f * 2.75f, faint.margin, 0.001f)
     }
 
     @Test
@@ -86,17 +130,21 @@ class CutTest {
         assertEquals(listOf(300f.toRawBits(), 200f.toRawBits()), card["size"])
         assertEquals(90f, number("radius"), 0.001f)
         assertEquals(2.6f, number("corner"), 0.001f)
-        assertEquals(60f, number("bevel"), 0.001f)
-        assertEquals(90f, number("bend"), 0.001f)
-        assertEquals(0.75f, number("relief"), 0.001f)
-        assertEquals(0.8f, number("rim"), 0.001f)
-        assertEquals(3.3f, number("line"), 0.001f)
+        // A thin sheet: of the 60 pixels of the bevel of a card, and of the 90 it bends by, it has four tenths.
+        assertEquals(24.72f, number("bevel"), 0.001f)
+        assertEquals(37.08f, number("bend"), 0.001f)
+        assertEquals(0.12f, number("relief"), 0.001f)
+        assertEquals(0.7f, number("rim"), 0.001f)
+        assertEquals(0.08f, number("outline"), 0.001f)
+        assertEquals(2.1f, number("line"), 0.001f)
         assertEquals(78f, number("shadowSize"), 0.001f)
         assertEquals(24f, number("shadowDrop"), 0.001f)
-        // White that covers three tenths, and a shadow of four tenths of black.
+        // White that covers three tenths, and a shadow of a seventh of black.
         assertEquals(listOf(0x4DFFFFFF), card["tint"])
-        assertEquals(listOf(0x66000000), card["shadow"])
+        assertEquals(listOf(0x24000000), card["shadow"])
         assertEquals(125.4f, cutOf(Density(3f), glass, Pane.Card, 300f, 200f).margin, 0.001f)
+        // On a screen with few pixels the thread of light is still one that can be drawn.
+        assertEquals(1.25f, Float.fromBits(Told().also { cutOf(Density(1f), glass, Pane.Card, 300f, 200f).send(it, null) }.holds.getValue("line").single()), 0f)
 
         // As round as it is high: the ends of a capsule are half circles, whatever curve the theme has.
         val capsule = Told().also { cutOf(Density(1f), night, Pane.Pill.copy(radius = 17.dp), 100f, 34f).send(it, null) }.holds
@@ -112,7 +160,7 @@ class CutTest {
     fun `after another cut only what differs is told`() {
         val card = cutOf(phone, glass, Pane.Card, 300f, 200f)
         val shader = Told().also { card.send(it, null) }
-        assertEquals(15, shader.since().size)
+        assertEquals(16, shader.since().size)
 
         val taller = cutOf(phone, glass, Pane.Card, 300f, 260f)
         taller.send(shader, card)
@@ -123,10 +171,10 @@ class CutTest {
         assertEquals(listOf("size", "radius", "bevel", "bend", "shadowSize", "shadowDrop"), shader.since())
         assertEquals("as if it had been told everything", Told().also { icon.send(it, null) }.holds, shader.holds)
 
-        // Another theme changes the glass and not the pane.
+        // Another theme changes the glass and not the pane: of the pane, only how much of its bevel that glass has.
         val atNight = cutOf(phone, night, Pane.Icon, 173f, 173f)
         atNight.send(shader, icon)
-        assertEquals(listOf("corner", "bend", "split", "frost", "vivid", "relief", "rim", "tint", "shadow"), shader.since())
+        assertEquals(listOf("corner", "bevel", "bend", "split", "frost", "vivid", "relief", "rim", "outline", "tint", "shadow"), shader.since())
         assertEquals(Told().also { atNight.send(it, null) }.holds, shader.holds)
     }
 

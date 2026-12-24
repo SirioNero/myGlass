@@ -54,8 +54,8 @@ class SlotsTest {
         assertEquals(listOf(true), shelf.asked)
         assertSame(shelf.made.single(), shader)
         assertSame(wall, shader.backdrop)
-        // The backdrop, the fifteen things of a cut, where it is and where the light is.
-        assertEquals(18, shader.calls.size)
+        // The backdrop, the sixteen things of a cut, where it is and where the light is.
+        assertEquals(19, shader.calls.size)
         assertEquals("behind", shader.calls.first())
         assertEquals(listOf("origin", "light"), shader.calls.takeLast(2))
         assertEquals(whole(icon, 40f, 300f, -0.55f, -0.835f), shader.holds)
@@ -94,9 +94,9 @@ class SlotsTest {
             slots.ready(wall, icon, 40f + 200f * (i % 5), 300f + 240f * (i / 5) - 16f * frame, -0.55f, -0.835f)
         }
         assertEquals(1, shelf.made.size)
-        // Eighteen calls for the first, one for each of the other eighty-nine draws.
-        assertEquals(18 + 89, shelf.made.single().calls.size)
-        assertEquals(89, shelf.made.single().calls.drop(18).count { it == "origin" })
+        // Nineteen calls for the first, one for each of the other eighty-nine draws.
+        assertEquals(19 + 89, shelf.made.single().calls.size)
+        assertEquals(89, shelf.made.single().calls.drop(19).count { it == "origin" })
     }
 
     @Test

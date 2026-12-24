@@ -30,7 +30,10 @@ enum class IconInk {
     @SerialName("palette") Palette,
 }
 
-/** How the panes are made. Every value but the colours goes from 0 to about 1. */
+/**
+ * How the panes are made. Every value but the colours goes from 0 to about 1. With none of them said a pane is a thin
+ * sheet: the same all over, a thread of light on its edge, a wide and faint shadow.
+ */
 @Serializable
 data class GlassLook(
     val tint: String = "#FFFFFF",
@@ -40,19 +43,26 @@ data class GlassLook(
     val frost: Float = 0.88f,
     /** Saturation of what shows through; 1 leaves it as it is. */
     val vivid: Float = 1.35f,
-    /** Light and shade on the bevel. */
-    val relief: Float = 0.75f,
-    /** The bright line along the edge. */
-    val rim: Float = 0.8f,
-    /** How much the bevel bends what is behind it. */
+    /** How deep the edge is: its width, and the light and shade on it. 0 = a flat sheet, [DEEP] and more = a bevel. */
+    val relief: Float = 0.12f,
+    /** The thread of light along the edge, on the side the light comes from. */
+    val rim: Float = 0.7f,
+    /** How much of that thread there is all around, on the sides away from the light too. */
+    val outline: Float = 0.08f,
+    /** How much the edge bends what is behind it. */
     val bend: Float = 1f,
-    /** How much the bevel separates the colours. */
+    /** How much the edge separates the colours. */
     val split: Float = 0.05f,
     /** 2 = circular corners; higher = the curve starts earlier. */
     val corner: Float = 2.6f,
     val shadow: String = "#000000",
-    val shade: Float = 0.4f,
-)
+    val shade: Float = 0.14f,
+) {
+    companion object {
+        /** A relief this deep has the whole bevel of its pane; the themes of myGlass, which are sheets, have much less. */
+        const val DEEP = 0.75f
+    }
+}
 
 /** A theme is one JSON file in assets/themes, or one the user shares: see docs/THEMES.md. */
 @Serializable
@@ -104,6 +114,9 @@ private fun around(value: Float, low: Float, middle: Float, high: Float): Float 
     return if (v <= 0.5f) low + (middle - low) * (v / 0.5f) else middle + (high - middle) * ((v - 0.5f) / 0.5f)
 }
 
+/** What the slider of the relief adds at its end to the relief of a theme: a sheet becomes a pane with a deep bevel. */
+private const val DEEPER = 1.2f
+
 fun GlassTheme.tuned(by: Tuning): GlassTheme {
     if (by.isNeutral) return this
     return copy(
@@ -111,7 +124,7 @@ fun GlassTheme.tuned(by: Tuning): GlassTheme {
         glass = glass.copy(
             cover = around(by.clear, maxOf(0.86f, glass.cover), glass.cover, 0f),
             frost = around(by.frost, 0f, glass.frost, 1f),
-            relief = around(by.relief, 0f, glass.relief, glass.relief * 1.9f),
+            relief = around(by.relief, 0f, glass.relief, glass.relief + DEEPER),
             rim = around(by.relief, glass.rim * 0.35f, glass.rim, minOf(glass.rim * 1.5f, 1f)),
             bend = around(by.relief, 0f, glass.bend, glass.bend * 1.6f),
         ),
