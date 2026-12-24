@@ -68,6 +68,7 @@ import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.home.COLS
+import io.github.sirionero.myglass.home.scrollsAlone
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -135,7 +136,7 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, lis
     }
     KeyboardLeaves(list.interactionSource)
 
-    LazyColumn(Modifier.fillMaxSize(), list, padding, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().scrollsAlone(list), list, padding, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         for (section in now + under) item(key = section.group, contentType = if (section.group == Group.Apps) 1 else 2) {
             val slow = section.group > Group.Pages
             Column(if (slow) Modifier.animateItem(tween(160), null, null) else Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {

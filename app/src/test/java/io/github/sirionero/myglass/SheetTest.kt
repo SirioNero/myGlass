@@ -1,8 +1,11 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.unit.Velocity
 import io.github.sirionero.myglass.home.From
 import io.github.sirionero.myglass.home.Pulled
@@ -10,9 +13,11 @@ import io.github.sirionero.myglass.home.Sheet
 import io.github.sirionero.myglass.home.dragged
 import io.github.sirionero.myglass.home.eased
 import io.github.sirionero.myglass.home.opens
+import io.github.sirionero.myglass.home.scrollsAlone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -146,6 +151,9 @@ class SheetTest {
         fun scroll(by: Float) = sheet.scroll.onPreScroll(Offset(0f, by), NestedScrollSource.UserInput).y
 
         fun left(by: Float) = sheet.scroll.onPostScroll(Offset.Zero, Offset(0f, by), NestedScrollSource.UserInput).y
+
+        /** What Android finds to scroll [apps] with, when there is no finger. */
+        fun asked(apps: ScrollableState) = SemanticsConfiguration().apply { scrollsAlone(apps, scope) }
     }
 
     private fun open() = Bench().also {
@@ -337,6 +345,21 @@ class SheetTest {
         settle()
         assertEquals(1f, sheet.open, 0f)
         assertEquals(0, ticks)
+    }
+
+    @Test
+    fun `a page asked for without a finger scrolls the apps as far as they go, and nothing else`() = with(open()) {
+        var at = 300f
+        val apps = ScrollableState { by -> (at + by).coerceIn(0f, 900f).let { to -> (to - at).also { at = to } } }
+        val asked = asked(apps)
+        assertTrue(asked[SemanticsActions.ScrollBy].action!!(0f, -800f))
+        assertTrue("it takes its time", settle() > 10)
+        assertEquals(0f, at, 0f)
+        // For a long screenshot at once: it has to know how much there was.
+        val got = runBlocking { listOf(700f, 700f, -2000f).map { asked[SemanticsActions.ScrollByOffset](Offset(0f, it)).y } }
+        assertEquals(listOf(700f, 200f, -900f), got)
+        assertEquals(1f, sheet.open, 0f)
+        assertFalse(sheet.held)
     }
 
     @Test

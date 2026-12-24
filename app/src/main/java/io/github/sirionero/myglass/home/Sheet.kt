@@ -1,13 +1,23 @@
 package io.github.sirionero.myglass.home
 
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.scrollBy
+import androidx.compose.ui.semantics.scrollByOffset
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Velocity
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.springTo
@@ -233,4 +243,20 @@ class Sheet(
         /** So near its place that a finger on the apps wants the apps. */
         const val THERE = 0.97f
     }
+}
+
+/**
+ * For a [list] in the [Sheet]: whoever scrolls it without a finger, as a screen reader, Voice Access or a long
+ * screenshot, scrolls only that. They always ask for a whole page, and Compose gives what is left of it at the top to
+ * [Sheet.scroll] as if it came from a finger, one that is never lifted: the sheet would stay down there, half away or all.
+ */
+@Composable
+fun Modifier.scrollsAlone(list: ScrollableState): Modifier {
+    val scope = rememberCoroutineScope()
+    return semantics { scrollsAlone(list, scope) }
+}
+
+internal fun SemanticsPropertyReceiver.scrollsAlone(list: ScrollableState, scope: CoroutineScope) {
+    scrollBy { _, by -> scope.launch { list.animateScrollBy(by) }; true }
+    scrollByOffset { Offset(0f, list.scrollBy(it.y)) }
 }

@@ -280,7 +280,7 @@ private fun AllApps(
     }
     LazyVerticalGrid(
         GridCells.Fixed(COLS),
-        Modifier.fillMaxSize().layout { measurable, constraints ->
+        Modifier.fillMaxSize().scrollsAlone(grid).layout { measurable, constraints ->
             val all = measurable.measure(constraints)
             layout(all.width, all.height) { if (shown()) all.place(0, 0) }
         },

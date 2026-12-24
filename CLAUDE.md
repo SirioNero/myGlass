@@ -40,7 +40,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   per punto; lasciato, arriva con una molla che parte alla velocità del dito. L'elenco delle app è uno `Sheet`
   (`home/Sheet.kt`, con test): verso l'alto viene lui, verso il basso la ricerca, e cosa fa tirare giù la Home lo dice
   un punto solo, `Sheet.take()`. La Home finisce di sparire dove l'elenco comincia a vedersi (`HOME_GONE`): due
-  schermate di icone mezze trasparenti, una sull'altra, non si leggono.
+  schermate di icone mezze trasparenti, una sull'altra, non si leggono. Chi scorre senza dito (TalkBack, Voice Access,
+  la schermata lunga di Android) chiede una pagina intera e sposta solo le app (`scrollsAlone`, su ogni elenco dentro lo
+  `Sheet`): quello che avanza in cima Compose lo dà allo `Sheet` come se venisse da un dito, che però non si alza mai.
 - Perché mentre qualcosa si muove myGlass non faccia altro lavoro:
   - Quello che cambia a ogni fotogramma (dito, molla, pagina, ora, luce) si passa come cosa da leggere, un `State` o
     una funzione, e si legge solo dove si piazza e si disegna: né la Home né i riquadri si ricompongono. Lo conta
