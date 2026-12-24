@@ -86,6 +86,19 @@ fun writeBackup(to: OutputStream, settings: Settings, search: Choices, version: 
 }
 
 /**
+ * Makes a file with [write], and puts it where [open] says once there is all of it [aside]: what is there already, a copy
+ * of another day, is not lost to one that can't be made.
+ */
+fun writeWhole(aside: File, open: () -> OutputStream, write: (OutputStream) -> Unit) {
+    try {
+        aside.outputStream().use(write)
+        open().use { to -> aside.inputStream().use { it.copyTo(to) } }
+    } finally {
+        aside.delete()
+    }
+}
+
+/**
  * Reads a file written by [writeBackup] all the way to its end, with its photos into [folder], which is emptied first.
  *
  * @param version the version of this myGlass

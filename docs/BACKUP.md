@@ -27,6 +27,9 @@ It is a zip:
 How often each app is opened, which the search counts to put first those opened more, is not in the file: as the page of
 the search says, it stays on the phone.
 
+The file is made whole in myGlass's own folder, and only then written where you say. Over a copy of another day, that
+one is not touched before; and when the writing itself fails, only a file that was made for it is deleted.
+
 ## Reading it back
 
 All of it, or nothing: the whole file is read and checked in a folder of its own before the question "It takes the

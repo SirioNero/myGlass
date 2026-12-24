@@ -1,7 +1,9 @@
 package io.github.sirionero.myglass.ui
 
+import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +34,7 @@ import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.unpack
 import io.github.sirionero.myglass.writeBackup
+import io.github.sirionero.myglass.writeWhole
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -102,18 +105,29 @@ private const val ZIP = "application/zip"
 /** What the search looks for, once it was read and after all that was asked of it: it takes one change at a time. */
 private suspend fun Search.chosen(): Choices = CompletableDeferred<Choices>().also { now -> choices.change { it.also(now::complete) } }.await()
 
-/** False when the file couldn't be written, or not all of it: then it isn't left there, where it would look like a good one. */
+/**
+ * False when the file couldn't be written, or not all of it. Then the one that Android made for it isn't left there,
+ * where it would look like a good one: but never is one deleted that had something in it, a copy of another day.
+ */
 private suspend fun MyGlass.saveAll(to: Uri): Boolean = withContext(Dispatchers.IO) {
+    val new = size(to) == 0L
     runCatching {
+        val settings = store.settings.value
+        val looked = search.chosen()
         // Also over a longer file, of which nothing must be left at the end.
-        checkNotNull(contentResolver.openOutputStream(to, "wt")).use {
-            writeBackup(it, store.settings.value, search.chosen(), BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, Instant.now(), ::photo)
+        writeWhole(File(cacheDir, "copy.zip"), { checkNotNull(contentResolver.openOutputStream(to, "wt")) }) {
+            writeBackup(it, settings, looked, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, Instant.now(), ::photo)
         }
     }.onFailure {
         Log.w("myGlass", "The copy can't be saved", it)
-        runCatching { DocumentsContract.deleteDocument(contentResolver, to) }
+        if (new) runCatching { DocumentsContract.deleteDocument(contentResolver, to) }
     }.isSuccess
 }
+
+/** How much there is in a file, or null when whoever keeps it doesn't say. */
+private fun Context.size(file: Uri): Long? = runCatching {
+    contentResolver.query(file, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null }
+}.getOrNull()
 
 private suspend fun MyGlass.readAll(from: Uri): Result<Backup> = withContext(Dispatchers.IO) {
     runCatching {

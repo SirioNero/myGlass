@@ -28,6 +28,8 @@ import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
 import java.time.Instant
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -267,6 +269,28 @@ class BackupTest {
         assertEquals(2, copy.missing(emptySet()))
         assertEquals(1, copy.missing(setOf("a/b#0")))
         assertEquals("the same app with another icon is there", 0, copy.missing(setOf("a/new#0", "e/f#0")))
+    }
+
+    @Test
+    fun `a copy of another day is lost only to one that is whole`() {
+        val aside = File(folder.root, "aside.zip")
+        val old = File(folder.root, "old.zip").apply { writeText("a copy that is longer than the new one") }
+        var opened = false
+        fun save(write: (OutputStream) -> Unit) = runCatching {
+            writeWhole(aside, { opened = true; old.outputStream() }, write)
+        }
+        assertTrue(save { it.write(1); throw IOException("no room") }.isFailure)
+        assertEquals(false to "a copy that is longer than the new one", opened to old.readText())
+        assertFalse(aside.exists())
+        assertTrue(save { it.write(written()) }.isSuccess)
+        assertEquals(all, read(old.readBytes()).settings)
+        assertFalse(aside.exists())
+    }
+
+    @Test
+    fun `a wallpaper that no hand can lay like that is laid as near as can be`() {
+        val far = written().with("settings.json") { it.replace("\"zoom\": 3.0", "\"zoom\": 0.0").replace("\"x\": 0.2", "\"x\": -7") }
+        assertEquals(all.copy(lays = mapOf("b.webp" to Lay(0f, 0.7f, 1f, 0.4f, 0.6f))), read(far).settings)
     }
 
     @Test
