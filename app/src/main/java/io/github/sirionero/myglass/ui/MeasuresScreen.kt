@@ -29,6 +29,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,6 +50,7 @@ import io.github.sirionero.myglass.glass.GlassCount
 import io.github.sirionero.myglass.glass.Held
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
@@ -61,17 +63,18 @@ data class Measured(val theme: String, val movement: Movement, val work: Work)
 
 /**
  * How fluid myGlass is on this phone, for who can't look at it from a computer: one card with all the numbers, to take a
- * picture of. [record] sends back to the Home, to be moved while [Measuring] looks; [last] is what it saw.
+ * picture of. [record] sends back to the Home, to be moved while [Measuring] looks; [last] is what it saw. [alone] says
+ * whether the screen that this one came over is gone.
  */
 @Composable
-fun MeasuresScreen(last: Measured?, record: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.measures), close) {
+fun MeasuresScreen(last: Measured?, alone: () -> Boolean, record: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.measures), close) {
     BackHandler(onBack = close)
     val theme = LocalTheme.current
     val locale = LocalConfiguration.current.locales[0]
     Card {
         Say(last?.theme ?: theme.look.label(locale.language), Type.Head)
         Say("myGlass ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE}", Type.Small, theme.soft)
-        PhoneFacts(last, locale)
+        PhoneFacts(last, locale, alone)
         if (last != null) MovementFacts(last, locale)
     }
     Card {
@@ -81,9 +84,9 @@ fun MeasuresScreen(last: Measured?, record: () -> Unit, close: () -> Unit) = Pag
     }
 }
 
-/** The screen as it is now, what it can do, and the memory myGlass has. */
+/** The screen as it is now, what it can do, and the memory myGlass has once this page is [alone] over the Home. */
 @Composable
-private fun PhoneFacts(last: Measured?, locale: Locale) {
+private fun PhoneFacts(last: Measured?, locale: Locale, alone: () -> Boolean) {
     val context = LocalContext.current
     val display = context.display ?: return
     // It slows down by itself when nothing moves, and speeds up under a finger.
@@ -95,9 +98,9 @@ private fun PhoneFacts(last: Measured?, locale: Locale) {
     }
     val pixels = display.mode.physicalWidth * display.mode.physicalHeight
     val memory by produceState<Memory?>(null, last) {
-        // Once the screen that this one came over is gone: Aspetto is still there under it for a moment, with the wallpaper
-        // of every theme in small, and those would be counted with the one of the Home.
-        delay(AWAY)
+        // Once the screen that this one came over is gone, however long it takes: Aspetto is still there under it while
+        // it goes, with the wallpaper of every theme in small, and those would be counted with the one of the Home.
+        snapshotFlow(alone).first { it }
         value = withContext(Dispatchers.Default) { memoryOf(context, pixels) }
     }
     Fact(stringResource(R.string.measure_now), hertz(rate.roundToInt()))

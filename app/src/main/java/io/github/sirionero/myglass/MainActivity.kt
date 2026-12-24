@@ -19,10 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -201,6 +203,8 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val live = rememberLive(seconds)
     val light = rememberLight(settings.tilt)
 
+    // How many screens there are over the Home: two while one comes and the one before goes.
+    val covering = remember { mutableIntStateOf(0) }
     CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light) {
         HomeScreen(settings, home, apps, live)
         AnimatedContent(
@@ -209,7 +213,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
             transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None },
             contentKey = { it?.let { one -> one::class } },
             label = "screen",
-        ) { screen -> Box(fades()) { Over(screen, home, settings, dark, live) } }
+        ) { screen -> Box(fades()) { Over(screen, home, settings, dark, live, covering) } }
         val window = LocalContext.current.activity()?.window
         if (home.measuring && window != null) {
             Measuring(window) {
@@ -223,11 +227,15 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
 }
 
 @Composable
-private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: State<Live>) {
+private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: State<Live>, covering: MutableIntState) {
     val context = LocalContext.current
     val app = context.myGlass
     val installed by app.apps.all.collectAsState()
     if (screen == null) return
+    DisposableEffect(Unit) {
+        covering.intValue++
+        onDispose { covering.intValue-- }
+    }
     // Takes the touches that nothing on it wants: they must not reach the Home behind.
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         // About the cells of the Home: enough to draw a widget in its real proportions.
@@ -242,6 +250,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,
+                alone = { covering.intValue <= 1 },
                 record = {
                     home.measure()
                     app.store.welcomed()
