@@ -3583,7 +3583,8 @@ def widget_ground():
     left, top, right, bottom = find("widget")
     room = dp(24)
     scene = left + room, top + room, right - room, bottom - room
-    picture("widget-ground")
+    # A name of its own: the picture taken after this check, of the Home, has the name of the check.
+    picture("widget-ground-editor")
     bare = edge_of(scene)
     if bare >= 0.02:
         raise Wrong(f"in its editor {BIG_CLOCK}, with glass only if needed, is drawn on a pane: its edge is {bare:.3f} sharp")

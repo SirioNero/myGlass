@@ -452,7 +452,8 @@ Difetti noti:
       più dentro. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`), `widget-glass`
       (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette: foto del menu e della
       Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se serve» tra gli sfondi, con sotto cosa vuol
-      dire, ed è disegnato senza lastra; con «Vetro» la lastra c'è, e ci sono colore e trasparenza da scegliere).
+      dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con «Vetro» la lastra c'è, e ci sono colore e
+      trasparenza da scegliere).
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
