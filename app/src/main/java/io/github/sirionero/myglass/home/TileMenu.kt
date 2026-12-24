@@ -91,6 +91,8 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         if (entry == null) return@produceState
         val all = withContext(Dispatchers.IO) { app.apps.shortcuts(entry) }
         if (all.isEmpty()) return@produceState
+        // By their names at once, as the menu has always had them: their pictures take a moment more to read.
+        value = all.map { it to null }
         val icons = app.apps.pins.drafts(all)
         try {
             value = all.zip(icons)
