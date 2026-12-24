@@ -38,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -48,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntSize
@@ -66,6 +67,7 @@ import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.SHARP_ENOUGH
 import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.shade
 import io.github.sirionero.myglass.glass.spread
 import io.github.sirionero.myglass.myGlass
@@ -110,13 +112,17 @@ fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Sett
 private fun WallpaperNow(touch: () -> Unit) {
     val backdrop = LocalBackdrop.current ?: return
     val theme = LocalTheme.current
-    val image = remember(backdrop) { backdrop.sharp.asImageBitmap() }
+    val wide = with(LocalDensity.current) { 76.dp.roundToPx() }
+    val image by produceState(backdrop.sharp.asImageBitmap(), backdrop, wide) {
+        value = withContext(Dispatchers.Default) { halved(backdrop.sharp, wide) }.asImageBitmap()
+    }
+    val shape = remember { Squircle(16.dp) }
     Canvas(
         // Its button says what it does: read aloud, there is only that one.
-        Modifier.width(76.dp).aspectRatio(backdrop.width / backdrop.height.toFloat()).clearAndSetSemantics { }.press(onClick = touch).clip(Squircle(16.dp)),
+        Modifier.width(76.dp).aspectRatio(backdrop.width / backdrop.height.toFloat()).clearAndSetSemantics { }.press(onClick = touch).clip(shape),
     ) {
         drawImage(image, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
-        drawRoundRect(theme.ink.copy(alpha = 0.22f), cornerRadius = CornerRadius(16.dp.toPx()), style = Stroke(1.5.dp.toPx()))
+        drawOutline(shape.createOutline(size, layoutDirection, this), theme.ink.copy(alpha = 0.22f), style = Stroke(1.5.dp.toPx()))
     }
 }
 

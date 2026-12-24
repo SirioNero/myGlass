@@ -129,6 +129,13 @@ fun sampleFor(pictureWidth: Int, pictureHeight: Int, width: Int, height: Int): I
     return sample
 }
 
+/** A picture halved as long as it is still [width] pixels wide or more: drawn much smaller than it is, a thin line comes out broken. */
+fun halved(picture: Bitmap, width: Int): Bitmap {
+    var out = picture
+    while (out.width / 2 >= width.coerceAtLeast(1) && out.height >= 2) out = Bitmap.createScaledBitmap(out, out.width / 2, out.height / 2, true)
+    return out
+}
+
 /** Scales a picture to fill a size, cutting what sticks out on the longer side. */
 private fun cover(picture: Bitmap, width: Int, height: Int): Bitmap {
     val out = createBitmap(width, height)
