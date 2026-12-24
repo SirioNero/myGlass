@@ -158,7 +158,7 @@ private fun OfferRow(offer: Offer, grid: CellGrid, add: (Cells) -> Unit) {
  * colour that is seen on those panels.
  */
 @Composable
-private fun Preview(offer: Offer, cells: Cells, grid: CellGrid) {
+internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid) {
     val theme = LocalTheme.current
     val corner = theme.look.glass.corner
     var failed by remember(offer.key) { mutableStateOf(offer.info.previewLayout == 0) }

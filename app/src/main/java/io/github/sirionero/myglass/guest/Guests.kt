@@ -57,8 +57,8 @@ class Offer(val info: AppWidgetProviderInfo, val key: String, val label: String,
 /** What there is behind a widget on the Home: its [pane], if it has one, and whether it would be [lost] without. */
 class Behind(val lost: Boolean, val pane: Pane?)
 
-/** A widget on its way to the Home: Android may ask the user about it first, and then the widget itself. */
-private class Adding(val id: Int, val key: String, val cells: Cells, val tile: String?, val done: (String?) -> Unit)
+/** A widget on its way to the Home, [from] that page on: Android may ask the user about it first, and then the widget itself. */
+private class Adding(val id: Int, val key: String, val cells: Cells, val tile: String?, val from: Int, val done: (String?) -> Unit)
 
 /**
  * The widgets of other apps: Android keeps them, by an id, and here is the one place that talks to it about them.
@@ -321,6 +321,12 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
     suspend fun offers(): List<Offer> =
         providers().orEmpty().filter { it.info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_HIDE_FROM_PICKER == 0 }
 
+    /**
+     * The widget that an app asks to have on the Home, as Android itself tells of it: what came with the question is only
+     * used to find it. Also one that its app keeps out of the list of those to choose from. Null when no app offers it.
+     */
+    suspend fun offer(asked: AppWidgetProviderInfo): Offer? = providers()?.firstOrNull { it.info.provider == asked.provider && it.info.profile == asked.profile }
+
     /** Null when Android didn't say. */
     private suspend fun providers(): List<Offer>? = withContext(Dispatchers.Default) {
         if (!able) return@withContext emptyList()
@@ -368,9 +374,10 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
      * Puts a widget on the Home, with [cells] of [grid], or back in the [tile] that waits for it. Android asks the
      * user whether the Home may show the widgets of other apps, the first time; then the widget may ask what to show.
      * [done] is told the tile that has it in the end, or null: then its id went back to Android and the Home is as it
-     * was.
+     * was. A new one goes in the first place it fits [from] that page on: the one in view, for a widget that an app asked
+     * to have on the Home.
      */
-    fun add(activity: Activity, offer: Offer, cells: Cells, grid: CellGrid, tile: String?, done: (String?) -> Unit) {
+    fun add(activity: Activity, offer: Offer, cells: Cells, grid: CellGrid, tile: String?, from: Int = 0, done: (String?) -> Unit) {
         if (!able) return done(null)
         adding?.let(::giveUp)
         val id = try {
@@ -381,7 +388,7 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
         }
         if (id <= 0) return done(null)
         waiting += id
-        val now = Adding(id, offer.key, cells, tile, done)
+        val now = Adding(id, offer.key, cells, tile, from, done)
         adding = now
         val options = options(SizeF(grid.width(cells.w).roundToInt().toFloat(), grid.height(cells.h).roundToInt().toFloat()))
         val bound = try {
@@ -464,7 +471,7 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
         live[now.id] = info
         val tile = now.tile ?: UUID.randomUUID().toString()
         store.changeHome { home ->
-            if (now.tile == null) home.add(Tile(id = tile, guest = Guest(now.id, now.key), w = now.cells.w, h = now.cells.h)) else home.rebound(tile, now.id)
+            if (now.tile == null) home.add(Tile(id = tile, guest = Guest(now.id, now.key), w = now.cells.w, h = now.cells.h), now.from) else home.rebound(tile, now.id)
         }
         waiting -= now.id
         // The tile that waited for it may have gone meanwhile.
