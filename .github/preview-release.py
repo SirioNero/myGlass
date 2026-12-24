@@ -2438,14 +2438,15 @@ def look_wallpaper():
         raise Wrong(f"the photo is saved as {lay}, and the wallpaper of the Home went from {bright:.2f} to {lights(BARE)[0]:.2f}")
     picture("look-wallpaper-home")
     # Glass that lets through as much of a dark photo as of the wallpaper of that theme is too dark for its dark writing
-    # (0.52 over this one): it covers more by itself. Seen where nothing is on it, between the first two icons of the dock.
+    # (0.52 over this one), and one that covers as much as it just takes is a grey (0.77): there it is a sheet by itself,
+    # white that hides 0.92 of whatever is behind. Seen where nothing is on it, between the first two icons of the dock.
     icons = [centre(box) for box in docked()[:2]]
     if len(icons) < 2:
         raise Unseen(f"the dock doesn't have two icons, but: {words()}")
     middle, high = (icons[0][0] + icons[1][0]) // 2, icons[0][1]
     glass = lights((middle - 28, high - 40, middle + 28, high + 40))[0]
-    if glass < 0.64:
-        raise Wrong(f"what is on the glass can't be read over that photo: the glass of the dock is as light as {glass:.2f}, and not 0.64 or more")
+    if glass < 0.9:
+        raise Wrong(f"over that photo the glass of a light theme is to be a sheet of its colour: the dock is as light as {glass:.2f}, and not 0.9 or more")
     # With another theme, and in another process: the photo is behind it too, laid as it was.
     wears("monokai")
     if not until(dimmed, 20) or laid(settings()) != lay:
