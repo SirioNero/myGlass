@@ -39,6 +39,8 @@ FIRST, TARGET = 33, 24
 PHONES = {"arm64-v8a"}
 # What an app that is looked after has in the index, any of the names of each.
 LINKS = ("webSite",), ("changelog",), ("donate", "liberapay", "openCollective")
+# An app beside another, for who wants to try what comes next.
+TRIAL = re.compile(r"\.(alpha|beta|debug|dev|nightly)")
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 
 
@@ -98,15 +100,16 @@ def runs(version):
     return last >= FIRST and sdk.get("targetSdkVersion", 1) >= TARGET and (not native or bool(PHONES & set(native)))
 
 
-def known(app, now):
+def known(package, app, now):
     """How well known an app may be. The index does not say how many people download it; but the apps of many people
     have been there for years, and have a page where volunteers translate them, a site, a changelog and a way to give
-    them money. In how many languages they are says less: a machine makes those too. One that has not changed for three
-    years counts for a quarter."""
+    them money. In how many languages they are says less: a machine makes those too. One that is only for trying what
+    comes next goes after the app itself, and one that has not changed for three years counts for a quarter."""
     about, year = app["metadata"], 365 * 24 * 3600 * 1000
     languages = set().union(*(about.get(text) or {} for text in ("name", "summary", "description")))
     points = min((now - about.get("added", now)) / year, 5) + min(len(languages), 40) / 10
     points += 5 * bool(about.get("translation")) + 2 * sum(any(about.get(link) for link in links) for links in LINKS)
+    points -= bool(TRIAL.fullmatch(package, package.rfind(".")))
     return points / 4 if now - about.get("lastUpdated", 0) > 3 * year else points
 
 
@@ -118,7 +121,7 @@ def main():
     names = {id: said((of or {}).get("name") or {"en-US": id}, 40) for id, of in data["repo"].get("categories", {}).items()}
     order = {id: at for at, id in enumerate(sorted(names))}
     apps, left = [], dict.fromkeys(("no name", "not for these phones", "not safe for work"), 0)
-    for package, app in sorted(data["packages"].items(), key=lambda one: (-known(one[1], data["repo"]["timestamp"]), one[0])):
+    for package, app in sorted(data["packages"].items(), key=lambda one: (-known(*one, data["repo"]["timestamp"]), one[0])):
         about = app.get("metadata") or {}
         name, name_it = said(about.get("name"), 50)
         good = [version for version in (app.get("versions") or {}).values() if runs(version)]
