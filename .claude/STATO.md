@@ -54,6 +54,21 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
 
 ## In corso
 
+- **Ripartiti il 24 dicembre verso le 14:30 UTC** (quattro Workflow; se la sessione finisce prima dei resoconti, si guarda
+  sui rami e in `.claude/compiti/`, e gli appunti che ogni agente tiene mentre lavora):
+  1. `feature/home-shape` e `feature/pins`: tre revisori ognuno (dati e compito, movimento o sicurezza, quello che si vede),
+     uno scettico, poi uno sviluppatore che corregge e rifà Build e Preview. `perf/memory`: prima uno sviluppatore lo
+     finisce, poi due revisori, scettico, correzioni. Poi il coordinatore rilegge i diff e unisce.
+  2. La mappa di dove sta il vetro, rifatta; l'ultimo passo scrive `.claude/compiti/estetica.md` definitivo e il compito
+     della seconda passata sul vetro, `.claude/compiti/look-2.md` (li salva il coordinatore dopo averli letti).
+  3. Il focus: un giudice sceglie tra le tre proposte, due critici, la versione definitiva: `.claude/compiti/focus.md`.
+  4. I tre scettici che mancavano alla rilettura del vetro nuovo: poi `look-revisione.md` si rifà coi loro verdetti.
+  Plancia e Xonos non sono ancora partiti: dopo questi.
+- **Mandati all'utente tre fogli di prova** (disegni lasciati dai direttori che si erano fermati, non l'app): la Home scura
+  e chiara in tre versioni (A com'è adesso; B vetro solo sotto i widget piccoli; C nessun vetro sotto i widget; dock e
+  "Cerca" di vetro in tutte) e la pagina Aspetto (A schede di vetro; B senza schede). Chiesto quale preferisce: la
+  risposta decide la seconda passata (`look-2.md` ha in cima "Se l'utente sceglie altro").
+
 - **Estetica di tutta l'app** (chiesto dall'utente il 24 dicembre: "attiva anche un subagente che guarda l'estetica di
   tutta l'app"): c'è un ruolo nuovo, `.claude/agents/estetica.md`. Cinque critici hanno guardato ogni schermata in ogni
   tema (foto di debug di `main` a 87bf355, prima del vetro nuovo) e il direttore artistico ne ha fatto un sistema e una
