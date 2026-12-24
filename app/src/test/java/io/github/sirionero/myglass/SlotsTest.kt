@@ -205,6 +205,27 @@ class SlotsTest {
     }
 
     @Test
+    fun `a backdrop that goes for good is let go at once, and no other`() {
+        val shelf = Shelf()
+        val slots = Slots<Wall, Told>(4, shelf::more)
+        slots.ready(wall, icon, 1f, 2f, -0.55f, -0.835f)
+        slots.ready(wall, card, 3f, 4f, -0.55f, -0.835f)
+        shelf.made.forEach { it.since() }
+        // One that the shaders had before, or never: they keep the one they look through, and hear nothing.
+        slots.forget(Wall("night"))
+        assertTrue(shelf.made.all { it.backdrop === wall && it.since().isEmpty() })
+        // The one they have: no pane has to be drawn first for them to let it go.
+        slots.forget(wall)
+        assertTrue(shelf.made.all { it.backdrop == null })
+        assertEquals(listOf(listOf("behind"), listOf("behind")), shelf.made.map { it.since() })
+        // The next pane says its own, to all of them, and nothing else.
+        val night = Wall("night")
+        slots.ready(night, icon, 1f, 2f, -0.55f, -0.835f)
+        assertTrue(shelf.made.all { it.backdrop === night })
+        assertEquals(listOf(listOf("behind"), listOf("behind")), shelf.made.map { it.since() })
+    }
+
+    @Test
     fun `whatever is drawn, in whatever order, each shader holds what its pane would have told it`() {
         val random = Random(20261223)
         val cuts = listOf(

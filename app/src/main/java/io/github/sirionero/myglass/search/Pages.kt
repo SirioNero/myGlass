@@ -3,10 +3,9 @@ package io.github.sirionero.myglass.search
 import android.view.inputmethod.EditorInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -43,6 +42,7 @@ import io.github.sirionero.myglass.home.MenuCard
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.SearchScreen
+import io.github.sirionero.myglass.ui.fades
 import io.github.sirionero.myglass.ui.press
 
 /** Around the field: the keyboard is asked not to learn what is typed in it, and what is typed stays nowhere. */
@@ -95,9 +95,9 @@ fun Modifier.underPages(searching: Searching): Modifier {
 fun SearchPages(searching: Searching, there: () -> Boolean) {
     AnimatedVisibility(
         searching.options && there(),
-        enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 },
-        exit = fadeOut(tween(160)),
-    ) { Box(Modifier.fillMaxSize().keepsDrags()) { SearchScreen(searching.sources) { searching.options = false } } }
+        enter = slideInVertically(tween(260)) { it / 14 },
+        exit = ExitTransition.None,
+    ) { Box(fades().fillMaxSize().keepsDrags()) { SearchScreen(searching.sources) { searching.options = false } } }
     val held = searching.held
     if (held != null && there()) {
         BackHandler { searching.held = null }
