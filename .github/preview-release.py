@@ -2997,6 +2997,60 @@ def memory_away():
             f" of {both} icons kept after a theme with other icons was tried, {one} with another app in front")
 
 
+# A widget of the user's own with a photo over most of it, as its editor saves one: the name of a file among the photos
+# of myGlass. On the second page, where the widget of memory_use leaves it room.
+SNAP = "a-snap.png"
+WITH_PHOTO = {"id": "a-photo-one", "page": 1, "col": 2, "row": 2, "w": 2, "h": 2, "widget": {
+    "name": {"it": "Con una foto", "en": "With a photo"},
+    "parts": [{"kind": "photo", "photo": SNAP, "x": 0.1, "y": 0.1, "w": 0.8, "h": 0.8, "thick": 0.2}],
+}}
+
+
+def memory_photo():
+    """A photo in a widget. Its file is as large as myGlass keeps the photos chosen for one, 1600 pixels: what a widget as
+    large as the page would need. It is read as large as it is drawn in this one, and it is seen there."""
+    before = settings()
+    folder = os.path.dirname(SETTINGS)
+    with tempfile.TemporaryDirectory() as made:
+        flat_picture(Path(made) / SNAP, 1600, 1200, [(MOST, 50), (REST, 50)])
+        adb("shell", f"mkdir -p {folder}/photos; cat > {folder}/photos/{SNAP}; chown -R $(stat -c %U:%G {folder}) {folder}/photos;"
+            f" chcon -R $(stat -c %C {folder}) {folder}/photos", input=(Path(made) / SNAP).read_bytes(), binary=True)
+    saved = settings()
+    saved["home"]["tiles"].append(WITH_PHOTO)
+    start_with(saved)
+    home()
+    name = WITH_PHOTO["widget"]["name"]["it"]
+    y = centre(find("Cerca"))[1]
+    go(lambda: touch("swipe", 960, y, 120, y, 1500), name)
+    left, top, right, bottom = find(name)
+    wide, high = right - left, bottom - top
+    if wide < 300 or high < 300:
+        raise Unseen(f"the widget with the photo is {wide} by {high} pixels on the screen, and it was written as two cells by two")
+    # The upper half of the picture is in one colour and the lower in another, and so is the middle of the widget.
+    colours = [[int(colour[at:at + 2], 16) for at in (1, 3, 5)] for colour in (MOST, REST)]
+    spot = lambda part: list(pixels((left + wide // 2, top + int(high * part), left + wide // 2 + 1, top + int(high * part) + 1))[0][:3])
+    seen_there = lambda: all(max(abs(a - b) for a, b in zip(spot(part), colour)) < 16 for part, colour in zip((0.3, 0.7), colours))
+    there = until(seen_there, 20)
+    upper, lower = spot(0.3), spot(0.7)
+    picture("memory-photo-widget")
+    many, size = keeps("photo").get("photos", (0, 0.0))
+    # The Home as it was found, for what comes after.
+    adb("shell", f"rm {folder}/photos/{SNAP}")
+    start_with(before)
+    home()
+    if not there:
+        raise Wrong(f"the photo of the widget is not seen on the Home: its upper half is {upper} and not {colours[0]}, or the lower"
+                    f" {lower} and not {colours[1]}. See memory-photo-widget.png")
+    # Read at half its size or less, a picture is never twice as wide or as high as its place: four times its pixels.
+    most = 4 * wide * high * 4 / 1048576
+    if not many:
+        raise Wrong("the photo is seen in the widget, and myGlass does not count it among the pictures it keeps")
+    if size > most:
+        raise Wrong(f"the photo is kept as {size:.1f} MB in {many} pictures, for a widget of {wide} by {high} pixels: {most:.1f} MB is four"
+                    f" times all of the widget. Its file is 1600 by 1200, which whole is 7.3 MB")
+    return f"a photo of 1600 by 1200 pixels, 7.3 MB whole, is kept as {size:.1f} MB for a widget of {wide} by {high} (of {most:.1f} at most), and is seen in it"
+
+
 def thin_part():
     """A part as thin as it can be, taken to the edge of its widget and pulled there: this used to crash."""
     second_page()
@@ -4190,6 +4244,7 @@ STEPS = [
     group("memory-long", OPENED),
     ("memory-use", "what five minutes of use leave on the graphics card", memory_use),
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
+    ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
