@@ -29,17 +29,23 @@ sealed interface Screen {
     data class Editor(val spec: WidgetSpec, val tile: String?) : Screen
 }
 
-/** The menu of an app or a widget, beside what was held. */
-data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val inDock: Boolean)
+/** The menu of an app, a widget or a folder, beside what was held, and where that is [from]. */
+data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page)
 
 /**
  * A tile in the user's fingers: [at] is its corner on the screen. It changes at every step of the finger and is read only
  * where the tile is drawn, so that the Home is composed again when a tile is lifted and dropped, and not in between.
+ *
+ * @param from where it was taken
+ * @param named whether it has its name under its icon
  */
 @Stable
-class Carried(val tile: Tile, at: Offset, val size: Size, val fromDock: Boolean) {
+class Carried(val tile: Tile, at: Offset, val size: Size, val from: Origin, val named: Boolean) {
     var at by mutableStateOf(at)
     val centre: Offset get() = at + Offset(size.width / 2, size.height / 2)
+
+    /** What it goes into if it is let go, by its id, once the slab of that folder is out. */
+    var over: String? = null
 }
 
 @Stable
@@ -49,6 +55,12 @@ class HomeState {
 
     /** The menu of an app in the list of all of them, which is another one. */
     var listed by mutableStateOf<Menu?>(null)
+
+    /** Where the app of that menu can go: the folders there are, and the apps it can make one with. */
+    var filing by mutableStateOf<Menu?>(null)
+
+    /** The folder that the user wants to take away with all that is in it, and where it is from: they are asked first. */
+    var leaving by mutableStateOf<Pair<Tile, Origin>?>(null)
     var carried by mutableStateOf<Carried?>(null)
     var screen by mutableStateOf<Screen?>(null)
 
@@ -92,6 +104,8 @@ class HomeState {
         editing = false
         menu = null
         listed = null
+        filing = null
+        leaving = null
         carried = null
         screen = null
         sizing = null

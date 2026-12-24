@@ -13,9 +13,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,10 +45,13 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
+import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.readable
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +61,7 @@ import kotlin.math.roundToInt
 class Choice(val text: String, val glyph: Glyph?, val run: () -> Unit)
 
 @Composable
-fun TileMenu(menu: Menu, state: HomeState, screen: Size) {
+fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val context = LocalContext.current
     val app = context.myGlass
     val entry = menu.app
@@ -85,18 +93,64 @@ fun TileMenu(menu: Menu, state: HomeState, screen: Size) {
                 add(Choice(stringResource(R.string.widget_settings), Glyph.Edit) { context.activity()?.let { app.guests.openSettings(it, guest.id) } })
             }
         }
+        val from = menu.from
+        if (held?.folder != null) {
+            add(Choice(stringResource(R.string.rename), Glyph.Edit) { hands.unfold.open(held.id, naming = true) })
+            add(Choice(stringResource(R.string.folder_split), Glyph.Widget) { hands.split(held.id) })
+        }
+        if (held?.app != null && from !is Origin.In && hands.company(held).isNotEmpty()) {
+            add(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu })
+        }
         add(Choice(stringResource(R.string.edit_home), Glyph.Home) { state.editing = true })
-        val tile = menu.tile
-        if (tile != null) {
-            add(
-                Choice(stringResource(if (menu.inDock) R.string.remove_dock else R.string.remove_home), Glyph.Minus) {
-                    app.store.changeHome { if (menu.inDock) it.fromDock(tile.app.orEmpty()) else it.remove(tile.id) }
-                },
-            )
+        if (held != null) {
+            val away = when (from) {
+                Origin.Page -> R.string.remove_home
+                Origin.Dock -> R.string.remove_dock
+                is Origin.In -> R.string.folder_out
+            }
+            add(Choice(stringResource(away), Glyph.Minus) { hands.remove(held, from) })
         }
         if (entry != null) addAll(aboutApp(entry))
     }
     MenuCard(menu.anchor, choices, screen) { state.menu = null }
+}
+
+/** Where an app can be put, for whom doesn't carry it there: into one of the folders, or in a new one with another app that is in view. */
+@Composable
+fun FilingMenu(menu: Menu, state: HomeState, hands: Hands, looks: Map<String, FolderLook>, here: Map<String, AppEntry>, screen: Size) {
+    val tile = menu.tile ?: return
+    val choices = hands.company(tile).mapNotNull { one ->
+        val text = looks[one.id]?.name ?: here[one.app]?.let { stringResource(R.string.folder_with, it.label) } ?: return@mapNotNull null
+        Choice(text, if (one.folder != null) Glyph.Folder else Glyph.Plus) { hands.land(tile, menu.from, Landing.Into(one.id)) }
+    }
+    MenuCard(menu.anchor, choices, screen) { state.filing = null }
+}
+
+/** Before a folder leaves the Home with all that is in it. */
+@Composable
+fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
+    val theme = LocalTheme.current
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = if (theme.look.dark) 0.34f else 0.14f))
+            .pointerInput(Unit) { detectTapGestures { close() } }
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(16.dp),
+    ) {
+        Card(Modifier.align(Alignment.BottomCenter).pointerInput(Unit) { detectTapGestures { } }) {
+            Say(stringResource(R.string.folder_remove, look.name), Type.Head)
+            Say(stringResource(R.string.folder_remove_detail), Type.Small, theme.soft)
+            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PillButton(stringResource(R.string.cancel), onClick = close)
+                PillButton(stringResource(R.string.remove), main = true) {
+                    close()
+                    leave()
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -109,7 +163,7 @@ fun aboutApp(entry: AppEntry): List<Choice> {
     }
 }
 
-/** The menu grows out of what was held, on the side where there is room. */
+/** The menu grows out of what was held, on the side where there is room. One that is longer than the screen scrolls. */
 @Composable
 fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) {
     val theme = LocalTheme.current
@@ -117,8 +171,8 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
     val open = remember { Animatable(0f) }
     LaunchedEffect(Unit) { open.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f)) }
     val width = with(density) { 250.dp.toPx() }
-    val height = with(density) { (choices.size * 48 + 12).dp.toPx() }
     val gap = with(density) { 10.dp.toPx() }
+    val height = with(density) { (choices.size * 48 + 12).dp.toPx() }.coerceAtMost(screen.height - gap * 9)
     val below = anchor.bottom + gap + height < screen.height - gap * 4
     val x = (anchor.center.x - width / 2).coerceIn(gap * 1.4f, (screen.width - width - gap * 1.4f).coerceAtLeast(gap * 1.4f))
     val y = if (below) anchor.bottom + gap else (anchor.top - gap - height).coerceAtLeast(gap * 4)
@@ -141,7 +195,9 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
                 transformOrigin = TransformOrigin(((anchor.center.x - x) / width).coerceIn(0f, 1f), if (below) 0f else 1f)
             }
             .glass(readable(Pane.Card.copy(radius = 24.dp, bevel = 14.dp)))
-            .padding(vertical = 6.dp),
+            .heightIn(max = with(density) { height.toDp() })
+            .padding(vertical = 6.dp)
+            .verticalScroll(rememberScrollState()),
     ) {
         for (choice in choices) {
             Row(
