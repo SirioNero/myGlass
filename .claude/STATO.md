@@ -60,8 +60,14 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
      uno scettico, poi uno sviluppatore che corregge e rifà Build e Preview (alle 16:30 UTC erano alle correzioni).
      `perf/memory`: prima uno sviluppatore lo finisce, poi due revisori, scettico, correzioni. Poi il coordinatore rilegge
      i diff e unisce: prima home-shape, poi pins, poi la 0.4.0.
-  2. Il focus: un giudice ha scelto tra le tre proposte, due critici l'hanno attaccata, manca la versione definitiva:
-     `.claude/compiti/focus.md`. Il ramo `feature/focus` parte dopo che home-shape e pins sono in `main`.
+  2. Il focus: **il compito è pronto**, `.claude/compiti/focus.md` (24 dicembre, 17:00 UTC). Scelta: lo `Sheet` che c'è
+     con un sì/no in più (`focus`), un vetro solo che viaggia dal tasto "Cerca" al campo, un riquadro solo per i
+     risultati, "Più usate" sul velo; 31 obiezioni di due critici, tutte chiuse nel testo. Due tappe sullo stesso ramo
+     `feature/focus`: prima il focus fermo (si consegna da sola), poi il viaggio del tasto. Parte dopo che home-shape e
+     pins sono in `main`; meglio dopo la seconda passata sul vetro (V4 vuole E4). Niente compilato né visto su un
+     telefono. Tre domande per l'utente, nessuna blocca: tornando da un risultato aperto, la Home (come oggi) o la
+     ricerca com'era; dietro la ricerca le icone nascoste (così parte) o intraviste sfocate; il campo in cima all'elenco
+     delle app com'è oggi (così parte) o in focus anche lì.
   Plancia e Xonos non sono ancora partiti: dopo questi.
 - **Meno vetri** (dopo "Ci sono troppi vetri anche dove non servono"): **il progetto è arrivato il 24 dicembre alle 16:30
   UTC** (tre direttori artistici, un giudice, due scettici con 26 obiezioni, la versione definitiva).
