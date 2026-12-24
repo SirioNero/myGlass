@@ -9,6 +9,7 @@ It is a zip:
 | --- | --- |
 | `myglass.json` | What the file is. Always the first entry |
 | `settings.json` | The Home with its icons and widgets, the themes you added, and every choice in Look: the same file myGlass keeps on the phone |
+| `search.json` | What the search looks for, as chosen in its settings. A file without it leaves those as they are |
 | `photos/<name>` | The photos those name: wallpapers, and pictures in widgets |
 
 ```json
@@ -23,6 +24,9 @@ It is a zip:
 
 `version` and `name` are those of the myGlass that wrote it, `made` is when, and `photos` says which ones there must be.
 
+How often each app is opened, which the search counts to put first those opened more, is not in the file: as the page of
+the search says, it stays on the phone.
+
 ## Reading it back
 
 All of it, or nothing: the whole file is read and checked in a folder of its own before the question "It takes the
@@ -30,13 +34,16 @@ place of what is here now", and nothing on the phone changes until the answer is
 
 - A file with something missing, damaged, or not made by myGlass is refused.
 - `format` goes up when a version that knows the old one would read the new one wrong: such a file is refused, and
-  myGlass says that a newer version made it. So is a file of a newer version with something in `settings.json` that
-  this one doesn't know: it would be lost without a word. In the file of an older version, something that is no longer
-  used is left out.
+  myGlass says that a newer version made it. So is a file of a newer version with something in `settings.json` or
+  `search.json` that this one doesn't know: it would be lost without a word. In the file of an older version, something
+  that is no longer used is left out.
 - A tile outside the grid, or over another one, goes to the first free place.
 - A widget of another app has an id that Android gave it on the phone it was on. Where Android doesn't know that id the
   widget keeps its place, with its size, and a tap puts it back.
 - An app that isn't on the phone has no place on the Home: the question says how many there are, to install them first.
+- What Android allowed on the other phone is not in the file. Where it doesn't allow files or contacts, the search
+  doesn't look in them even if the file says so: their switches are off, the page of the search says why, and Android is
+  asked only when somebody turns them on.
 
-A field added to the settings, or to the Home, needs nothing here: it goes with the file. What must not go with it, or
-means something else on another phone, does: see `Backup.kt` and its test.
+A field added to the settings, to the Home or to what the search looks for needs nothing here: it goes with the file.
+What must not go with it, or means something else on another phone, does: see `Backup.kt` and its test.

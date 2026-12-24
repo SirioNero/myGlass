@@ -5,8 +5,10 @@ import io.github.sirionero.myglass.home.DOCK
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.ROWS
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.widget.WidgetSpec
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
@@ -34,8 +36,12 @@ private data class Cover(
     val photos: List<String> = emptyList(),
 )
 
-/** A copy that was read whole. Its photos are in [folder]: nothing that is in use was touched. */
-class Backup(val settings: Settings, val photos: List<String>, val made: Instant, val folder: File)
+/**
+ * A copy that was read whole. Its photos are in [folder]: nothing that is in use was touched.
+ *
+ * @param search what the search looks for; null in a file that says nothing of it
+ */
+class Backup(val settings: Settings, val search: Choices?, val photos: List<String>, val made: Instant, val folder: File)
 
 /** A file that is no copy of myGlass's, or not all of one; or one that only a [newer] myGlass can read. */
 class NoBackup(val newer: Boolean, cause: Throwable? = null) : Exception(cause)
@@ -44,6 +50,7 @@ class NoBackup(val newer: Boolean, cause: Throwable? = null) : Exception(cause)
 private const val FORMAT = 1
 private const val COVER = "myglass.json"
 private const val SETTINGS = "settings.json"
+private const val SEARCH = "search.json"
 private const val PHOTOS = "photos/"
 
 /** The names of the photos are made by myGlass: nothing in them leads to another folder. */
@@ -58,8 +65,11 @@ private const val LONGEST_TEXT = 10_000
 /** Unlike the settings of this phone, that are read as far as they can be, a copy is read whole or not at all. */
 private val Strict = Json
 
-/** Writes the settings and the photos they name: those that are there, and [photo] says where. */
-fun writeBackup(to: OutputStream, settings: Settings, version: Int, name: String, made: Instant, photo: (String) -> File) {
+/**
+ * Writes the choices and the photos they name: those that are there, and [photo] says where. How often each app is
+ * opened stays out: the page of the search promises that it never leaves the phone.
+ */
+fun writeBackup(to: OutputStream, settings: Settings, search: Choices, version: Int, name: String, made: Instant, photo: (String) -> File) {
     val photos = settings.pictures.filter { PLAIN.matches(it) && photo(it).isFile }
     ZipOutputStream(to.buffered()).use { zip ->
         fun put(entry: String, write: () -> Unit) {
@@ -68,6 +78,8 @@ fun writeBackup(to: OutputStream, settings: Settings, version: Int, name: String
             zip.closeEntry()
         }
         put(COVER) { zip.write(GlassJson.encodeToString(Cover.serializer(), Cover(FORMAT, version, name, made.toString(), photos)).encodeToByteArray()) }
+        // Before the settings, without which there is no copy: of half a file nothing is taken for the whole.
+        put(SEARCH) { zip.write(GlassJson.encodeToString(Choices.serializer(), search).encodeToByteArray()) }
         put(SETTINGS) { zip.write(GlassJson.encodeToString(Settings.serializer(), settings).encodeToByteArray()) }
         for (one in photos) put(PHOTOS + one) { photo(one).inputStream().use { it.copyTo(zip) } }
     }
@@ -88,32 +100,39 @@ fun readBackup(from: InputStream, folder: File, version: Int): Backup = try {
         if (cover.format > FORMAT) throw NoBackup(newer = true)
         if (!cover.photos.all(PLAIN::matches)) throw NoBackup(newer = false)
         var settings: Settings? = null
+        var search: Choices? = null
+        val newer = cover.version > version
         val missing = cover.photos.toMutableSet()
         // What else there is, a computer that packed the file again put it there.
         while (true) {
             val name = zip.nextEntry?.name ?: break
             val photo = name.removePrefix(PHOTOS)
             if (name == SETTINGS) {
-                settings = settings(zip.text(), newer = cover.version > version)
+                settings = settings(zip.text(), newer)
+            } else if (name == SEARCH) {
+                search = whole(zip.text(), Choices.serializer(), newer) { GlassJson.decodeFromString(Choices.serializer(), it) }
             } else if (photo != name && missing.remove(photo)) {
                 File(folder, photo).outputStream().use { zip.copy(it, MOST_PHOTO) }
             }
         }
         if (settings == null || missing.isNotEmpty()) throw NoBackup(newer = false)
         // A day that can be written, too: it is shown to whoever is asked.
-        Backup(settings, cover.photos, Instant.parse(cover.made).apply { toEpochMilli() }, folder)
+        Backup(settings, search, cover.photos, Instant.parse(cover.made).apply { toEpochMilli() }, folder)
     }
 } catch (e: Exception) {
     folder.deleteRecursively()
     throw e as? NoBackup ?: NoBackup(newer = false, e)
 }
 
+/** Reads what there is in a text and nothing less; [older] reads it when that isn't all known. */
+private fun <T> whole(text: String, how: KSerializer<T>, newer: Boolean, older: (String) -> T?): T = runCatching { Strict.decodeFromString(how, text) }.getOrElse {
+    // Something this version doesn't know. A newer one put it there; in the file of an older one it is no longer used.
+    if (newer && runCatching { Strict.parseToJsonElement(text) }.isSuccess) throw NoBackup(newer = true)
+    older(text) ?: throw NoBackup(newer = false)
+}
+
 private fun settings(text: String, newer: Boolean): Settings {
-    val settings = runCatching { Strict.decodeFromString(Settings.serializer(), text) }.getOrElse {
-        // Something this version doesn't know. A newer one put it there; in the file of an older one it is no longer used.
-        if (newer && runCatching { Strict.parseToJsonElement(text) }.isSuccess) throw NoBackup(newer = true)
-        readSettings(text).takeIf { it.whole }?.settings ?: throw NoBackup(newer = false)
-    }
+    val settings = whole(text, Settings.serializer(), newer) { old -> readSettings(old).takeIf { it.whole }?.settings }
     if (settings.home.tiles.size > MOST_TILES) throw NoBackup(newer = false)
     return settings.copy(home = settings.home.sound(), imported = settings.imported.filter { it.problem() == null })
 }

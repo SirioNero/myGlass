@@ -6,6 +6,8 @@ import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
@@ -64,13 +66,15 @@ class BackupTest {
         ready = true,
     )
 
+    private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid").with(Group.Files, true).with(Group.Web, false)
+
     @Before
     fun photos() {
         for ((at, name) in listOf("a.webp", "b.webp", "c.webp", "other.webp").withIndex()) File(phone, name).writeBytes(Random(at).nextBytes(40_000 + at))
     }
 
     private fun written(settings: Settings = all, version: Int = 300): ByteArray =
-        ByteArrayOutputStream().also { writeBackup(it, settings, version, "0.3.0", made) { name -> File(phone, name) } }.toByteArray()
+        ByteArrayOutputStream().also { writeBackup(it, settings, looks, version, "0.3.0", made) { name -> File(phone, name) } }.toByteArray()
 
     private fun read(file: ByteArray, version: Int = 300): Backup = readBackup(ByteArrayInputStream(file), waiting, version)
 
@@ -106,10 +110,16 @@ class BackupTest {
     fun `everything comes back as it was`() {
         val copy = read(written())
         assertEquals(all, copy.settings)
+        assertEquals(looks, copy.search)
         assertEquals(made, copy.made)
         assertEquals(setOf("a.webp", "b.webp", "c.webp"), copy.photos.toSet())
         for (name in copy.photos) assertArrayEquals(name, File(phone, name).readBytes(), File(waiting, name).readBytes())
         assertEquals("nothing that isn't used", 3, waiting.list()?.size)
+    }
+
+    @Test
+    fun `nothing else is in the file, such as how often each app is opened`() {
+        assertEquals(setOf("myglass.json", "search.json", "settings.json", "photos/a.webp", "photos/b.webp", "photos/c.webp"), written().entries().keys)
     }
 
     @Test
@@ -141,6 +151,13 @@ class BackupTest {
     }
 
     @Test
+    fun `a file that says nothing of the search is a copy all the same`() {
+        val copy = read(packed(written().entries() - "search.json"))
+        assertEquals(all, copy.settings)
+        assertEquals(null, copy.search)
+    }
+
+    @Test
     fun `a photo that is lost here is left out, and the rest is saved`() {
         File(phone, "a.webp").delete()
         val copy = read(written())
@@ -155,6 +172,8 @@ class BackupTest {
         val contents = file.indexOf(byteArrayOf(0x50, 0x4B, 1, 2))
         for (length in (0 until contents step 997) + (contents - 1)) assertRefused("the first $length bytes", file.copyOf(length))
         assertEquals(all, read(file.copyOf(contents)).settings)
+        val small = written(Settings())
+        for (length in 0 until small.indexOf(byteArrayOf(0x50, 0x4B, 1, 2))) assertRefused("the first $length bytes, with no photos", small.copyOf(length))
     }
 
     @Test
@@ -173,6 +192,7 @@ class BackupTest {
             }
             if (copy != null) {
                 assertEquals(all, copy.settings)
+                assertEquals(looks, copy.search)
                 for (name in copy.photos) assertArrayEquals(File(phone, name).readBytes(), File(waiting, name).readBytes())
             }
         }
@@ -189,7 +209,7 @@ class BackupTest {
         assertRefused("no settings", packed(written().entries() - "settings.json"))
         assertRefused("no cover", packed(written().entries() - "myglass.json"))
         assertRefused("a photo missing", packed(written().entries() - "photos/b.webp"))
-        assertRefused("settings that are a list", packed(written().entries() + ("settings.json" to "[]".encodeToByteArray())))
+        for (name in listOf("settings.json", "search.json")) assertRefused("$name that is a list", packed(written().entries() + (name to "[]".encodeToByteArray())))
         assertRefused("a number that isn't one", written().with("settings.json") { it.replace("\"clear\": 0.2", "\"clear\": \"a lot\"") })
         for (day in listOf("yesterday", "+999999999-12-31T00:00:00Z")) assertRefused(day, written().with("myglass.json") { it.replace("$made", day) })
     }
@@ -202,8 +222,11 @@ class BackupTest {
         assertRefused("a Home with something new on it", written(version = 400).with("settings.json", folders), newer = true)
         val round = { text: String -> text.replace("\"drop\"", "\"star\"") }
         assertRefused("a shape that isn't known", written(version = 400).with("settings.json", round), newer = true)
+        val more = { text: String -> text.replace("\"quiet\"", "\"places\": [\"notes\"],\n\"quiet\"") }
+        assertRefused("a search that looks in more places", written(version = 400).with("search.json", more), newer = true)
         // In the file of an older version it is something that is no longer used: the rest is all there.
         assertEquals(all, read(written(version = 200).with("settings.json", folders)).settings)
+        assertEquals(looks, read(written(version = 200).with("search.json", more)).search)
         assertRefused("half of the settings, whoever wrote them", written(version = 400).with("settings.json") { it.take(300) })
     }
 

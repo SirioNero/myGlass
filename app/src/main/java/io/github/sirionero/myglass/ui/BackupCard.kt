@@ -27,8 +27,12 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.missing
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.readBackup
+import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.Search
+import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.unpack
 import io.github.sirionero.myglass.writeBackup
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -95,12 +99,15 @@ fun BackupFold() {
 
 private const val ZIP = "application/zip"
 
+/** What the search looks for, once it was read and after all that was asked of it: it takes one change at a time. */
+private suspend fun Search.chosen(): Choices = CompletableDeferred<Choices>().also { now -> choices.change { it.also(now::complete) } }.await()
+
 /** False when the file couldn't be written, or not all of it: then it isn't left there, where it would look like a good one. */
 private suspend fun MyGlass.saveAll(to: Uri): Boolean = withContext(Dispatchers.IO) {
     runCatching {
         // Also over a longer file, of which nothing must be left at the end.
         checkNotNull(contentResolver.openOutputStream(to, "wt")).use {
-            writeBackup(it, store.settings.value, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, Instant.now(), ::photo)
+            writeBackup(it, store.settings.value, search.chosen(), BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, Instant.now(), ::photo)
         }
     }.onFailure {
         Log.w("myGlass", "The copy can't be saved", it)
@@ -123,6 +130,11 @@ private suspend fun MyGlass.putBack(copy: Backup): Boolean = withContext(NonCanc
     // The icons are those the apps have now, here: a copy may come from another phone, or from another year.
     val home = copy.settings.home.let { home -> apps.all.value?.let { now -> home.following(now.map { it.key }.toSet()) } ?: home }
     store.change { copy.settings.copy(home = home, ready = true, welcome = false) }
+    copy.search?.let { new ->
+        search.choices.change { new }
+        // When this one is answered, that one is saved.
+        search.chosen()
+    }
     withContext(Dispatchers.IO) { store.flush() }
     // Android may not have the widgets of other apps that the copy names, or has them for a Home that is gone.
     withContext(Dispatchers.Main) { guests.check() }

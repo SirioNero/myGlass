@@ -278,7 +278,7 @@
     <string name="undo_changes">Undo the changes</string>
     <string name="more">More</string>
     <string name="backup">Everything in one file</string>
-    <string name="backup_detail">Your Home, your themes and widgets, the photos and what you chose here: one file to keep, or to take to another phone.</string>
+    <string name="backup_detail">Your Home, your themes and widgets, the photos, what you chose here and for the search: one file to keep, or to take to another phone.</string>
     <string name="export_all">Export</string>
     <string name="import_all">Import</string>
     <string name="backup_of">Copy of %1$s</string>

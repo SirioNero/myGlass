@@ -114,8 +114,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   pura, con test; la chiede `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo,
   `Backdrop.lights`). Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
-- "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json` e le foto che
-  nomina, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni o della Home ci va da solo.
+- "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json`, le foto che
+  nomina e `search.json`, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni, della Home o
+  delle scelte della ricerca ci va da solo. Il conto delle app aperte non ci va mai: la pagina "Ricerca" lo promette.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
   di ogni cosa: i test lo rileggono intero, anche da una copia.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
@@ -190,10 +191,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Angoli: la vista del widget è ritagliata con la curva dei riquadri del tema (`Squircle` in `GuestBox`). Un
     widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
     curva e resta coi suoi angoli: così anche nel launcher di serie.
-- Ricerca (`search/`; la pagina "Ricerca" è `ui/SearchScreen.kt`): il campo sopra l'elenco delle app trova app, azioni
-  dentro le app, pagine delle Impostazioni, conti e misure, contatti, file, app da scaricare, e per il resto apre web e
-  negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal
-  telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
+- Ricerca (`search/`; la pagina "Ricerca", dal tasto accanto al campo e da Aspetto, è `ui/SearchScreen.kt`): il campo
+  sopra l'elenco delle app trova app, azioni dentro le app, pagine delle Impostazioni, conti e misure, contatti, file,
+  app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si
+  chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
   - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
     `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
     trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
@@ -211,7 +212,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Tre app di F-Droid su quattro si descrivono solo in inglese. `Meanings.kt` ha le parole italiane con cui si cerca
     un'app e cosa vogliono dire: "bici" trova chi dice "bicycle", solo a parola intera. Una parola che manca è una riga lì.
   - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
-    `settings.json` e dai backup; dove cercare è in `files/search.json`.
+    `settings.json` e dai backup; dove cercare è in `files/search.json`, che va anche in "Tutto in un file".
   - File e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei risultati;
     allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
     ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
