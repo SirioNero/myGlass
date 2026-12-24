@@ -31,10 +31,10 @@ class SearchSpeedTest {
     private val typed = listOf("whatsapp", "calcolatrice", "mari foto", "12*7", "3,5 km in miglia", "zzzzzz", "impostazioni wifi")
         .flatMap { text -> text.indices.map { text.take(it + 1) } }
 
-    /** The middle one of the times of every letter, and the longest, in milliseconds. */
-    private fun time(what: String, search: (Wanted) -> Any?): Pair<Double, Double> {
-        repeat(30) { for (text in typed) search(Wanted(text)) }
-        val times = typed.map { text ->
+    /** The middle one of the times of every letter, or of these [texts], and the longest, in milliseconds. */
+    private fun time(what: String, texts: List<String> = typed, search: (Wanted) -> Any?): Pair<Double, Double> {
+        repeat(30) { for (text in texts) search(Wanted(text)) }
+        val times = texts.map { text ->
             // The best of a few: the rest of the machine is not what is measured.
             List(5) {
                 val start = System.nanoTime()
@@ -42,7 +42,7 @@ class SearchSpeedTest {
                 (System.nanoTime() - start) / 1e6
             }.min()
         }.sorted()
-        println("search: $what, one letter: %.2f ms, at most %.2f ms".format(Locale.ROOT, times[times.size / 2], times.last()))
+        println("search: $what: %.2f ms, at most %.2f ms".format(Locale.ROOT, times[times.size / 2], times.last()))
         return times[times.size / 2] to times.last()
     }
 
@@ -52,17 +52,20 @@ class SearchSpeedTest {
         val apps = List(300) { Named(it, name(random.nextInt(1, 4)), listOf(name(2)), kinds[it % kinds.size].words, about = name(10)) }
         val actions = List(1200) { Named(it, name(random.nextInt(1, 5)), inside = name(2)) }
         val numbers = Numbers(Locale.ITALY)
-        val (_, most) = time("300 apps, 1200 actions, sums") { wanted ->
+        val now = { wanted: Wanted ->
             listOf(sum(wanted.typed, numbers), turned(wanted.typed, numbers), apps.find(wanted, guess = true) { it / 300.0 }, actions.find(wanted))
         }
+        val (_, most) = time("300 apps, 1200 actions, sums, one letter", search = now)
         assertTrue("$most", most < 25)
+        val (_, pasted) = time("the same, 5000 words pasted", listOf(name(5000)), now)
+        assertTrue("$pasted", pasted < 25)
     }
 
     @Test
     fun `twenty thousand files are looked through between a letter and the next`() {
         val folders = List(400) { Folder("external_primary", name(3).replace(' ', '/') + "/") }
         val files = List(20_000) { Filed(it.toLong(), "${name(random.nextInt(1, 4))} ${random.nextInt(9999)}.jpg", folders[random.nextInt(folders.size)], "image/jpeg", 0) }
-        val (_, most) = time("20000 files") { wanted -> files.find(wanted, 20) }
+        val (_, most) = time("20000 files, one letter") { wanted -> files.find(wanted, 20) }
         assertTrue("$most", most < 100)
     }
 
@@ -73,7 +76,7 @@ class SearchSpeedTest {
         val start = System.nanoTime()
         val list = readListed(lines.asSequence(), true, 36)
         println("search: ${list.size} apps to download read in %.0f ms".format(Locale.ROOT, (System.nanoTime() - start) / 1e6))
-        val (_, most) = time("${list.size} apps to download") { wanted -> list.downloads(wanted, 20) { false } }
+        val (_, most) = time("${list.size} apps to download, one letter") { wanted -> list.downloads(wanted, 20) { false } }
         assertTrue("$most", most < 100)
     }
 }

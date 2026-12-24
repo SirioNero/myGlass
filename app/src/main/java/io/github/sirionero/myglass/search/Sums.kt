@@ -5,10 +5,14 @@ import java.math.BigDecimal.ONE
 import java.math.BigDecimal.ZERO
 import java.math.MathContext
 
+/** A mobile number as it is written in Italy, "347-1234567": who types it wants to call, and not to subtract. */
+private val mobile = Regex("""3\d\d[-/]\d{6,7}""")
+
 /** What comes of "12*7", "15% of 80", "(3+4)^2" or "√2"; null for what is not a sum. A number by itself is not one. */
 fun sum(typed: String, numbers: Numbers): BigDecimal? {
     // Most of what is typed is a name: it is not even looked at.
     if (typed.length > 80 || typed.none { it in '0'..'9' || it == 'π' }) return null
+    if (mobile.matches(typed.trim())) return null
     val signs = signsOf(typed, numbers) ?: return null
     // What is still being typed counts up to there: "12*7+" is 84.
     val said = signs.dropLastWhile { it is Sign.Do && it.sign in "+-*/^(√" }

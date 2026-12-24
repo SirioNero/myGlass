@@ -23,6 +23,9 @@ fun List<Named<Person>>.people(wanted: Wanted, most: Int): List<Person> {
     return (find(wanted) + called).distinctBy { it.id }.take(most)
 }
 
+/** "24/12/2026" or "2026-12-24", also with its last digit still to come: as long as a number to call, and none. */
+private val date = Regex("""(\d\d?[-/.]){2}(19|20)\d\d?|(19|20)\d\d([-/.]\d\d?){2}""")
+
 /**
  * What was typed, if it can be called: three digits or more, as "112", and the signs that people write in a number only
  * where it is long enough not to be a sum or an amount.
@@ -32,5 +35,5 @@ fun numberIn(typed: String): String? {
     val digits = text.count { it in '0'..'9' }
     if (digits !in 3..17 || !text.all { it in '0'..'9' || it in " +-()/.*#" }) return null
     if (text.lastIndexOf('+') > 0 || (text[0] != '*' && text[0] != '#' && text.any { it in "*#" })) return null
-    return text.takeIf { digits >= 7 || text.none { it in "-()/." } }
+    return text.takeIf { if (digits >= 7) !date.matches(text) else text.none { it in "-()/." } }
 }

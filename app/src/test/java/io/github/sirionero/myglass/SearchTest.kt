@@ -71,6 +71,16 @@ class SearchTest {
     }
 
     @Test
+    fun `a text that was pasted is looked for by its beginning`() {
+        val text = "Il testo che qualcuno ha copiato da una pagina, parola per parola. ".repeat(500)
+        val wanted = Wanted(text)
+        assertEquals(text, wanted.typed)
+        assertEquals(Wanted(text.take(200)).words, wanted.words)
+        assertEquals(Fit.Start, Name(text.take(300)).find(wanted))
+        assertTrue(find(text).isEmpty())
+    }
+
+    @Test
     fun `the first letters of more words find a name`() {
         assertEquals(listOf("Gmail", "Google Maps"), find("gm"))
         assertEquals(listOf("Google Maps"), find("gmap"))
