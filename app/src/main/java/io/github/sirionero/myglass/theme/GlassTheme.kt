@@ -61,6 +61,12 @@ data class GlassLook(
     companion object {
         /** A relief this deep has the whole bevel of its pane; the themes of myGlass, which are sheets, have much less. */
         const val DEEP = 0.75f
+
+        /**
+         * How much the tint covers where the glass is no pane but a plane, with all but a hint of the wallpaper hidden
+         * under it: the ground of a page, which is there to be read and chosen on. No slider moves it.
+         */
+        const val PLANE = 0.92f
     }
 }
 

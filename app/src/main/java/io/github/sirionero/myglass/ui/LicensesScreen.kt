@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -36,21 +37,23 @@ private enum class License(val label: String, val covers: Int) {
     Libraries("Apache-2.0", R.string.license_libraries),
 }
 
-/** Where the source is, and the licenses that must travel with the app. */
+/** Where the source is, and the licenses that must travel with the app. A page like the others, but for what scrolls in it. */
 @Composable
-fun LicensesScreen(close: () -> Unit) = Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-    BackHandler(onBack = close)
-    val context = LocalContext.current
-    var license by remember { mutableStateOf(License.App) }
-    PageTop(stringResource(R.string.licenses), close)
-    Card(Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)) {
-        Line(stringResource(R.string.source_code), SOURCE) {
-            Chip(stringResource(R.string.open), false) { Taps.run(context, "url:$SOURCE", emptyList()) { } }
+fun LicensesScreen(close: () -> Unit) = CompositionLocalProvider(LocalUnder provides PageGround) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        BackHandler(onBack = close)
+        val context = LocalContext.current
+        var license by remember { mutableStateOf(License.App) }
+        PageTop(stringResource(R.string.licenses), close)
+        Block(modifier = Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)) {
+            Line(stringResource(R.string.source_code), SOURCE) {
+                Chip(stringResource(R.string.open), false) { Taps.run(context, "url:$SOURCE", emptyList()) { } }
+            }
+            Chips { for (one in License.entries) Chip(one.label, one == license) { license = one } }
+            Say(stringResource(license.covers), Type.Small, LocalTheme.current.soft)
+            // Another text starts from its top.
+            key(license) { LicenseText(license.label, Modifier.weight(1f)) }
         }
-        Chips { for (one in License.entries) Chip(one.label, one == license) { license = one } }
-        Say(stringResource(license.covers), Type.Small, LocalTheme.current.soft)
-        // Another text starts from its top.
-        key(license) { LicenseText(license.label, Modifier.weight(1f)) }
     }
 }
 

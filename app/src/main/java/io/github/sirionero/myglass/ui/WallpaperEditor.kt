@@ -89,14 +89,13 @@ import kotlin.math.roundToInt
  * @param change changes what is kept for [theme]
  */
 @Composable
-fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Settings) -> Unit, adjust: () -> Unit) = Card {
+fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Settings) -> Unit, adjust: () -> Unit) = Block(stringResource(R.string.wallpaper)) {
     val app = LocalContext.current.myGlass
     val scope = rememberCoroutineScope()
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> change { it.picked(theme, name) } } }
     }
     val photo = settings.photo(theme)
-    Say(stringResource(R.string.wallpaper), Type.Head)
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         WallpaperNow(adjust)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

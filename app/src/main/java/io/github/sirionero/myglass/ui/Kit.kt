@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -112,13 +113,24 @@ val RowHeight = 44.dp
 /** What the ink covers of a pane where something on it can be pushed, or written in: flat, and no more than a hint. */
 private const val QUIET = 0.09f
 
-/** Whether what is here lies on a pane, as in a [Card], and not on the wallpaper: there a button is no pane of its own. */
-val LocalOnPane = staticCompositionLocalOf { false }
+/** What there is under what is drawn here: it says what a button, a choice or a group of a page is made of. */
+enum class Under {
+    /** The wallpaper, as on the Home and over the list of the apps: what could not be read by itself has a pane of glass. */
+    Wallpaper,
 
-/** What a button that isn't the thing to do here lies on: a sheet of glass on the wallpaper, a hint of ink on a pane. */
+    /** The ground of a page, all of one colour ([Plane]): everything is flat on it, and a pane would melt into it. */
+    Plane,
+
+    /** A pane of glass, as in a [Card]: never another one on it. Who makes a pane with glass() and puts a button on it says so. */
+    Glass,
+}
+
+val LocalUnder = staticCompositionLocalOf { Under.Wallpaper }
+
+/** What a button that isn't the thing to do here lies on: a sheet of glass on the wallpaper, a hint of ink on a plane or on a pane. */
 @Composable
 private fun Modifier.quiet(radius: Dp = ButtonHeight / 2): Modifier =
-    if (LocalOnPane.current) clip(CircleShape).background(LocalTheme.current.ink.copy(alpha = QUIET)) else glass(Pane.Pill.copy(radius = radius))
+    if (LocalUnder.current == Under.Wallpaper) glass(Pane.Pill.copy(radius = radius)) else clip(CircleShape).background(LocalTheme.current.ink.copy(alpha = QUIET))
 
 @Composable
 fun RoundButton(glyph: Glyph, label: String, modifier: Modifier = Modifier, size: Dp = ButtonHeight, colour: Color? = null, onClick: () -> Unit) {
@@ -188,13 +200,38 @@ fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Flow
 
 @Composable
 fun Card(modifier: Modifier = Modifier, pane: Pane = readable(Pane.Card.copy(radius = 28.dp)), content: @Composable ColumnScope.() -> Unit) =
-    CompositionLocalProvider(LocalOnPane provides true) {
+    CompositionLocalProvider(LocalUnder provides Under.Glass) {
         Column(
             modifier.fillMaxWidth().glass(pane).padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
     }
+
+/** What a group is about: the same wherever one begins, and a heading for who has the page read aloud. */
+@Composable
+fun GroupTitle(title: String, modifier: Modifier = Modifier) = Say(title, Type.Head, modifier = modifier.semantics { heading() })
+
+/**
+ * A group of a page: what it is about, if that has to be said, and what there is to read and to choose. On a plane it is
+ * no more than that, with no pane and no margins of its own: a group is told from the next by its title and by the room
+ * over it. Where the wallpaper is under it, it is a [Card].
+ */
+@Composable
+fun Block(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    if (LocalUnder.current != Under.Plane) {
+        Card(modifier) {
+            if (title != null) GroupTitle(title)
+            content()
+        }
+        return
+    }
+    // With the gap of the page a title has 32 dp over it, twice what there is between two groups without one.
+    Column(modifier.fillMaxWidth().padding(top = if (title != null) 16.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (title != null) GroupTitle(title)
+        content()
+    }
+}
 
 /** A pane to read long texts on: strong colours behind it stay a hint. */
 @Composable

@@ -38,14 +38,14 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
     val stores by search.stores.all.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { search.warm() }
     Page(stringResource(R.string.search_options), close) {
-        Card {
+        Block {
             Line(stringResource(R.string.search_finds), stringResource(R.string.search_finds_detail))
             for ((group, title, detail) in switches) {
                 val said = if (sources.refused(group)) R.string.search_refused else detail
                 SwitchLine(stringResource(title), stringResource(said), group in sources.on) { sources.turn(group, it) }
             }
         }
-        if (Group.Downloads in sources.on) Card {
+        if (Group.Downloads in sources.on) Block {
             Say(stringResource(R.string.search_store))
             Chips {
                 val home = search.stores.home(sources.choices.store)
@@ -55,7 +55,7 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
         }
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
-        Card {
+        Block {
             Line(stringResource(R.string.find_most), stringResource(R.string.search_most_detail)) {
                 if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
             }

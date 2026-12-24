@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -33,6 +34,18 @@ class Theme(val look: GlassTheme, wallpaperLight: Float? = null) {
         else -> Color(0xFFF6F8FA)
     }
     val wallpaperIsLight = onWallpaper.red < 0.5f
+
+    /** The ground of a page: the colour of the glass, with all but a hint of the blurred wallpaper hidden under it. */
+    val plane = colour(look.glass.tint).copy(alpha = GlassLook.PLANE)
+
+    /** Whether that ground is a light one: then what Android draws over it, in its bars, is dark. */
+    val planeIsLight = luminance(hexToArgb(look.glass.tint) ?: 0) > 0.5f
+
+    /** What is written right on the ground, and not on a button: the ink, but on the wallpaper a photo may need the other colour. */
+    fun on(under: Under): Color = if (under == Under.Wallpaper) onWallpaper else ink
+
+    /** The same for what says less: as much lighter as [soft] is. */
+    fun softOn(under: Under): Color = on(under).copy(alpha = soft.alpha)
 
     /** "ink", "accent", "p1" or "#RRGGBB", as themes and widgets write them. */
     fun named(name: String): Color = when {

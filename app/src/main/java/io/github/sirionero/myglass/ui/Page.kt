@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -28,21 +29,27 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 
-/** A full screen over the Home: a title, a way out, and cards that scroll. */
+/**
+ * A full screen over the Home: a title, a way out, and groups that scroll. What is [under] it is for who hosts it to draw
+ * ([Plane]); here it is only told to all there is on the page.
+ */
 @Composable
-fun Page(title: String, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-    PageTop(title, close)
-    Column(
-        Modifier
-            .weight(1f)
-            .fadeTop(18.dp)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .padding(top = 18.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        content = content,
-    )
-}
+fun Page(title: String, close: () -> Unit, under: Under = PageGround, content: @Composable ColumnScope.() -> Unit) =
+    CompositionLocalProvider(LocalUnder provides under) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+            PageTop(title, close)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fadeTop(18.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 18.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                content = content,
+            )
+        }
+    }
 
 /** The title of a screen, and the way out of it. */
 @Composable
