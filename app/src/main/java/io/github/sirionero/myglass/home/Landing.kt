@@ -39,9 +39,12 @@ fun Grid.docked(index: Int, count: Int): Rect {
     return Rect(Offset(left + gap * (index + 1) + cellW * index, dockTop), Size(cellW, dockH))
 }
 
-/** Where the picture of an app or of a folder is in its [cells]: over its name, if it is [named], and larger only for a folder that has more than one. */
-fun Grid.picture(tile: Tile, cells: Rect, named: Boolean): Rect =
-    if (tile.w == 1 && tile.h == 1) iconBox(cells, icon, room.takeIf { named }) else cells.deflate(room)
+/** Where the picture of an app or of a folder is in its [cells]: over its name, if it is [named]. That of a large folder goes from the top of the icons beside it to the bottom of those of its last row. */
+fun Grid.picture(tile: Tile, cells: Rect, named: Boolean): Rect = when {
+    !tile.large -> iconBox(cells, icon, room.takeIf { named })
+    named -> Rect(cells.left + room, cells.top + room, cells.right - room, cells.bottom - cellH + room + icon)
+    else -> cells.deflate(room)
+}
 
 /**
  * Where a [tile] would land if it was let go now, with the corner of its cells [at] this point. This is the one place that

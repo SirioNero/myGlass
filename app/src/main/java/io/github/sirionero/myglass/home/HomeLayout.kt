@@ -11,6 +11,9 @@ const val COLS = 4
 const val ROWS = 6
 const val DOCK = 4
 
+/** The side of a large folder, in cells. */
+private const val LARGE = 2
+
 /** An app, a widget or a folder on the Home, and the cells it takes. */
 @Serializable
 data class Tile(
@@ -35,6 +38,9 @@ data class Tile(
 
     /** What an app or a folder is called in the dock, as it is saved: see [HomeLayout.dock]. */
     val entry: String get() = app ?: (FOLDER + id)
+
+    /** A folder over four cells, where its first apps open with a touch. */
+    val large: Boolean get() = folder != null && w >= LARGE && h >= LARGE
 }
 
 /** What the dock calls a folder: this, and its id. The key of an app has a slash in it, and no colon before that. */
@@ -173,8 +179,14 @@ data class HomeLayout(
     fun without(gone: (String) -> Boolean): HomeLayout =
         each { tile -> if (tile.app != null && gone(tile.app)) null else tile.holding(tile.folder?.apps.orEmpty().filterNot(gone)) }.tidy()
 
-    /** With every folder as a folder is, whatever its file says: one with less than two apps is that app, or isn't there. */
-    fun folded(): HomeLayout = each { it.holding(it.folder?.apps.orEmpty()) }
+    /**
+     * With every folder as a folder is, whatever its file says: one with less than two apps is that app, or isn't there, and
+     * one that is larger than an icon is as large as a large one.
+     */
+    fun folded(): HomeLayout = each { it.holding(it.folder?.apps.orEmpty())?.run { if (folder == null) this else sized(large) } }
+
+    /** The folder [id] large, or as small as an icon, where it is on its page: what it comes to cover makes room. */
+    fun grown(id: String, large: Boolean): HomeLayout = tiles.firstOrNull { it.id == id && it.folder != null }?.sized(large)?.let { resized(id, it.w, it.h) } ?: this
 
     /**
      * With [app] in the folder [id], after the others; or where that tile is another app, in a new folder with it and in its
@@ -296,6 +308,8 @@ data class HomeLayout(
         return copy(tiles = tiles.map { it.copy(page = now.getValue(it.page)) })
     }
 }
+
+private fun Tile.sized(large: Boolean): Tile = if (large) copy(w = LARGE, h = LARGE) else copy(w = 1, h = 1)
 
 /** The id of an app in the dock, always the same: what is on the screen for it stays, whatever changes around. On a page it has another. */
 private fun inDock(app: String): String = UUID.nameUUIDFromBytes("dock $app".toByteArray()).toString()

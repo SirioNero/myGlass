@@ -43,6 +43,7 @@ class FolderTest {
         val all = home.tiles + home.docked
         assertEquals("one id each", all.size, all.map { it.id }.toSet().size)
         for (tile in all) tile.folder?.apps?.let { assertTrue("$tile", it.size >= 2 && it.toSet().size == it.size) }
+        for (tile in home.docked) assertEquals("in the dock everything is as small as an icon", 1 to 1, tile.w to tile.h)
         assertEquals("nothing in the dock that isn't seen", home.dock.size, home.docked.size)
         assertEquals("nor kept for nothing", home.docked.count { it.folder != null }, home.dockFolders.size)
         assertTrue(home.dock.size <= DOCK)
@@ -218,6 +219,45 @@ class FolderTest {
     }
 
     @Test
+    fun `a folder can be large, and what it comes to cover makes room`() {
+        fun HomeLayout.cells(id: String) = tile(id)!!.run { Spot(page, col, row) to (w to h) }
+        val large = home.grown("f", true)
+        check(large)
+        assertEquals(Spot(0, 1, 1) to (2 to 2), large.cells("f"))
+        assertTrue(large.tile("f")!!.large && !home.tile("f")!!.large)
+        assertEquals("and small again it is as it was", home, large.grown("f", false))
+        // By the last cell of a page there is room for it on the other side.
+        val end = HomeLayout().add(app("a")).put(folder("f", "xyz"), 0, 3, 5).grown("f", true)
+        check(end)
+        assertEquals(Spot(0, 2, 4) to (2 to 2), end.cells("f"))
+        // Among others: they go near, and on a full page to the next one.
+        var full = HomeLayout().put(folder("f", "xyz"), 0, 0, 0)
+        repeat(COLS * ROWS - 1) { full = full.add(app("$it")) }
+        val pushed = full.grown("f", true)
+        check(pushed)
+        assertEquals(Spot(0, 0, 0) to (2 to 2), pushed.cells("f"))
+        assertEquals("three of them", 3, pushed.tiles.count { it.page == 1 })
+        assertEquals(full.apps.sorted(), pushed.apps.sorted())
+        assertEquals("an app stays an app", home, home.grown("a", true))
+        // What goes into it doesn't change it; in the dock it is as the others there.
+        val more = large.landed(app("a"), Origin.Page, Landing.Into("f"), "new")
+        assertEquals(large.cells("f"), more.cells("f"))
+        val dock = large.landed(large.tile("f")!!, Origin.Page, Landing.InDock(0), "new")
+        check(dock)
+        assertEquals(dock, dock.grown("f", true))
+        val back = dock.landed(dock.docked[0], Origin.Dock, Landing.On(Spot(0, 1, 1)), "new")
+        assertEquals(home.cells("f"), back.cells("f"))
+    }
+
+    @Test
+    fun `a folder has one of its two sizes, whatever is in the file`() {
+        fun sound(tile: Tile) = HomeLayout(tiles = listOf(tile)).folded().tiles.single().run { w to h }
+        for ((w, h) in listOf(1 to 1, 2 to 1, 1 to 3, 0 to 0)) assertEquals("$w $h", 1 to 1, sound(folder("f", "xyz").copy(w = w, h = h)))
+        for ((w, h) in listOf(2 to 2, 4 to 3)) assertEquals("$w $h", 2 to 2, sound(folder("f", "xyz").copy(w = w, h = h)))
+        assertEquals("a widget is as large as it is", 4 to 1, sound(Tile("w", widget = WidgetSpec(w = 4, h = 1), w = 4, h = 1)))
+    }
+
+    @Test
     fun `the apps of a folder change places in it`() {
         fun order(app: String, to: Int) = home.arranged("f", key(app), to).apps("f")
         assertEquals(keys("yxz"), order("x", 1))
@@ -278,7 +318,7 @@ class FolderTest {
                 0 -> folders.randomOrNull(chance)?.let { home = home.split(it.id, page, ::fresh) }
                 1 -> folders.randomOrNull(chance)?.let { home = home.takenOut(it.id, it.apps.random(chance), page, fresh()) }
                 2 -> folders.randomOrNull(chance)?.let { home = home.arranged(it.id, it.apps.random(chance), chance.nextInt(5)) }
-                3 -> folders.randomOrNull(chance)?.takeIf { one -> home.tiles.any { it.id == one.id } }?.let { home = home.resized(it.id, 1 + chance.nextInt(2), 1 + chance.nextInt(2)) }
+                3 -> folders.randomOrNull(chance)?.takeIf { one -> home.tiles.any { it.id == one.id } }?.let { home = home.grown(it.id, chance.nextBoolean()) }
                 else -> {
                     val held = here.random(chance)
                     val within = held.folder != null && chance.nextBoolean()
