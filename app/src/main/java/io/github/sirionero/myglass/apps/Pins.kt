@@ -286,7 +286,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         val from = appName(info.`package`, info.userHandle)
         val label = pinLabel(info.shortLabel, info.longLabel) ?: before?.label ?: from
         val name = pinName(info.shortLabel, info.longLabel)?.takeIf { it != label }
-        val off = if (info.isEnabled) null else info.disabledMessage?.toString()?.trim().orEmpty()
+        val off = if (info.isEnabled) null else pinOff(info.disabledMessage)
         if (before == null) return save(key, Draft(PinRecord(label, from, off, info.lastChangedTimestamp, stamp = stamp(null), name = name), flat(info)))
         val still = before.copy(label = label, from = from, off = off, changed = info.lastChangedTimestamp, name = name)
         if (before.changed == still.changed && (!still.drawn || picture(key).exists())) return still
@@ -407,7 +407,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
                         val from = appName(info.`package`, info.userHandle)
                         val label = pinLabel(info.shortLabel, info.longLabel) ?: from
                         val name = pinName(info.shortLabel, info.longLabel)?.takeIf { it != label }
-                        val off = if (info.isEnabled) null else info.disabledMessage?.toString()?.trim().orEmpty()
+                        val off = if (info.isEnabled) null else pinOff(info.disabledMessage)
                         val flat = flat(info)
                         val record = PinRecord(label, from, off, info.lastChangedTimestamp, flat != null, flat?.whole == true, stamp(drafts[key]?.record ?: kept.value?.get(key)), name)
                         drafts[key] = Draft(record, flat)

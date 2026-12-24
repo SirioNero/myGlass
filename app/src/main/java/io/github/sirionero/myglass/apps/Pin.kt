@@ -31,22 +31,56 @@ fun pinOf(key: String): Pin? {
 }
 
 /**
+ * How long the name under an icon can be, and a name or a message where there is room for more. Android sets no limit to
+ * what an app says of a shortcut it asks to have on the Home, and an app can send a book: it would be laid out, kept and
+ * looked through at every letter of a search.
+ */
+private const val LABEL = 60
+private const val TELLING = 200
+
+/** No longer than [most] signs, and never with half of one that takes two places, as most emoji do. */
+private fun String.atMost(most: Int): String {
+    if (length <= most) return this
+    return substring(0, if (this[most - 1].isHighSurrogate()) most - 1 else most).trimEnd()
+}
+
+/**
+ * What an app says of one of its shortcuts, as it is kept and shown: on one line, with a space where it had a new line, a
+ * tab or another sign that is no letter of any writing, without the spaces around it, and no longer than [most]. Null
+ * when nothing is left of it.
+ */
+private fun said(text: CharSequence?, most: Int): String? {
+    text ?: return null
+    val line = StringBuilder(minOf(text.length, most + 1))
+    for (sign in text) {
+        val one = if (sign.isISOControl() || sign == '\u2028' || sign == '\u2029') ' ' else sign
+        // Not the spaces it begins with, however many: they are not what is counted.
+        if (line.isEmpty() && one.isWhitespace()) continue
+        line.append(one)
+        if (line.length > most) break
+    }
+    return line.toString().atMost(most).trimEnd().ifEmpty { null }
+}
+
+/**
  * The name under the icon of a shortcut, of the two that its app gives it. The [short] one is meant for there. But an app
  * may have made it by cutting the [long] one at so many letters, as the address book does with the name of a person, and
  * then it is the long one: the Home cuts a name itself, where it has no more room for it and only there.
  */
 fun pinLabel(short: CharSequence?, long: CharSequence?): String? {
-    val brief = short?.toString()?.trim()?.ifEmpty { null }
-    val whole = long?.toString()?.trim()?.ifEmpty { null }
-    if (brief == null || whole == null) return brief ?: whole
+    val brief = said(short, LABEL)
+    val whole = said(long, TELLING)
+    if (brief == null || whole == null) return (brief ?: whole)?.atMost(LABEL)
     val begun = brief.trimEnd('…', '.').trimEnd()
     val cut = begun.isNotEmpty() && begun.length < brief.length && whole.length > begun.length && whole.startsWith(begun)
-    return if (cut) whole else brief
+    return if (cut) whole.atMost(LABEL) else brief
 }
 
 /** Its name where there is room for all of it, as in the question about it: the long one, when its app gave it one. */
-fun pinName(short: CharSequence?, long: CharSequence?): String? =
-    long?.toString()?.trim()?.ifEmpty { null } ?: short?.toString()?.trim()?.ifEmpty { null }
+fun pinName(short: CharSequence?, long: CharSequence?): String? = said(long, TELLING) ?: said(short, TELLING)
+
+/** Why a shortcut that its app has turned off doesn't open, in the words of the app, which may be none. */
+fun pinOff(message: CharSequence?): String = said(message, TELLING).orEmpty()
 
 /** The profile a key is in, as it is written there. */
 private fun profile(key: String): String = key.substringAfterLast('#', "")

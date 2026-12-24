@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.apps.pinLabel
 import io.github.sirionero.myglass.apps.pinName
 import io.github.sirionero.myglass.apps.pinOf
+import io.github.sirionero.myglass.apps.pinOff
 import io.github.sirionero.myglass.apps.toPin
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.HomeLayout
@@ -193,5 +194,45 @@ class PinTest {
         assertEquals("A long one alone", pinLabel(null, "A long one alone"))
         assertNull(pinLabel(" ", ""))
         assertNull(pinName(null, null))
+    }
+
+    @Test
+    fun `what an app says of it is one line, and no longer than there is room for`() {
+        // Android sets no limit to a name, and an app can send a book.
+        assertEquals("a".repeat(60), pinLabel("a".repeat(500), null))
+        assertEquals("b".repeat(60), pinLabel(null, "b".repeat(5_000)))
+        assertEquals("c".repeat(200), pinName("short", "c".repeat(5_000)))
+        assertEquals("d".repeat(200), pinName("d".repeat(5_000), null))
+        assertEquals("e".repeat(200), pinOff("e".repeat(5_000)))
+        // The long one that a short one was cut from is the name under the icon, as far as there is room.
+        assertEquals("Mario " + "f".repeat(54), pinLabel("Mario fff…", "Mario " + "f".repeat(400)))
+        assertEquals("what is not too long is all there", "g".repeat(60), pinLabel("g".repeat(60), "h".repeat(200)))
+        assertEquals("h".repeat(200), pinName("g".repeat(60), "h".repeat(200)))
+        // Cut at a space, it doesn't end with one.
+        assertEquals("i".repeat(59), pinLabel("i".repeat(59) + " and more", null))
+        // New lines, tabs and what is no letter at all are spaces: one line, wherever it is shown.
+        assertEquals("Line one line two", pinLabel("Line one\nline two", null))
+        assertEquals("A B C D E", pinLabel("\tA\u0000B\u2028C\u2029D\u0085E\r\n", null))
+        assertEquals("Why not: gone", pinOff("\nWhy not:\ngone\n"))
+        assertEquals("Wiki, the free encyclopedia", pinName("Wiki", "Wiki,\nthe free encyclopedia"))
+        assertNull("nothing but new lines is no name", pinLabel("\n\n", "\u0000"))
+        assertNull(pinName("\r\n", null))
+        assertEquals("no words of its app", "", pinOff(null))
+        assertEquals("", pinOff(" \n "))
+        // A sign that takes two places, as most emoji do, is there whole or not at all.
+        val face = "\uD83D\uDE00"
+        assertEquals("j".repeat(58) + face, pinLabel("j".repeat(58) + face + "more", null))
+        assertEquals("j".repeat(59), pinLabel("j".repeat(59) + face + "more", null))
+        assertEquals("k".repeat(199), pinName(null, "k".repeat(199) + face + face))
+        assertEquals(face.repeat(30), pinLabel(face.repeat(40), null))
+        // And it is not read to its end to know how it begins.
+        val endless = object : CharSequence {
+            override val length = Int.MAX_VALUE
+            override fun get(index: Int): Char = if (index < 1_000) 'z' else throw AssertionError("read as far as $index")
+            override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = throw AssertionError("copied")
+        }
+        assertEquals("z".repeat(60), pinLabel(endless, null))
+        assertEquals("z".repeat(200), pinName(endless, endless))
+        assertEquals("z".repeat(200), pinOff(endless))
     }
 }
