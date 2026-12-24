@@ -189,7 +189,13 @@ Difetti noti:
 
 - Gradle 9.3.1 (wrapper), AGP 9.1.1, Kotlin 2.4.0, compileSdk/targetSdk 37, minSdk 33, Java 21.
 - La sessione cloud di Claude non raggiunge il Maven di Google: si compila con GitHub Actions.
-  - **Build** a ogni push (non su `ci/**` né su `design/**`).
+  - **Build** a ogni push (non su `ci/**` né su `design/**`). Su `main` compila anche la release, R8 compreso (circa 2
+    minuti in più), ed è la sola corsa che scrive la cache di Gradle: le altre la leggono, e lì trovano tutto quello che
+    serve anche a una release.
+  - Se una libreria non arriva (429, 5xx, tempo scaduto, connessione chiusa) `.github/build.sh` riprova dopo 20 secondi e
+    dopo altri 60, l'ultima volta chiedendo prima alla copia di Maven Central di Google: sta lì e non in
+    `settings.gradle.kts` perché F-Droid accetta solo i repository che conosce. Un errore del codice o di un test è
+    rosso subito. `build.log` ha una riga (`===`) per ogni tentativo.
   - **Preview** su `design/**` o a mano: emulatore, una foto di ogni schermata in ogni tema, tutto insieme all'APK
     sul ramo dei risultati di quel ramo (`git fetch origin ci/preview-main`). Lo script è `.github/preview.sh`. Prima
     di ogni foto l'orologio dell'emulatore torna alle 09:41 (in `log.txt` le ore vanno quindi avanti e indietro) e la
@@ -288,7 +294,9 @@ Difetti noti:
     sia lei a riscriverlo, riconosce i riquadri dai nomi; lo sfondo lo imposta dalla schermata di Android. Se il gruppo è
     `not seen` il motivo dice dove si è fermato, prima dell'aggiornamento: se la versione pubblicata salva in un altro
     modo si correggono `CHOSEN` e `MADE`. È `not seen` anche su un ramo più vecchio della versione pubblicata (Android
-    non torna indietro): ci si unisce `main`.
+    non torna indietro): ci si unisce `main`. Quella corsa su `main` lascia l'APK pubblicato nella cache di Actions, dove
+    lo trovano tutti i rami: GitHub conta ogni download, e così le prove non ne aggiungono (la cache scade dopo 7 giorni
+    senza corse).
   - Quando i controlli stavano tutti in un emulatore solo, dei widget delle altre app si è tolto per il tempo: il
     force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
     Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
