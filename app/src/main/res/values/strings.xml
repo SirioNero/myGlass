@@ -21,7 +21,7 @@
     <string name="remove_glass">Remove the glass</string>
     <string name="widget_settings">Widget settings</string>
     <string name="edit_home">Edit Home</string>
-    <string name="home_locked">Home locked · Unlock</string>
+    <string name="home_locked">Unlock the Home</string>
     <string name="remove_home">Remove from Home</string>
     <string name="remove_dock">Remove from the dock</string>
     <string name="add_home">Add to Home</string>

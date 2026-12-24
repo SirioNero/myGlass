@@ -2602,7 +2602,7 @@ def look_moved():
 GRID = "Griglia"
 NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
 LOCK = "Blocca la Home"
-LOCKED = "Home bloccata · Sblocca"
+LOCKED = "Sblocca la Home"
 SIZE = "Grandezza delle icone: {}%"
 # Under the pages: what a touch does on a page that the Home button doesn't open, and what the same button says on the one it opens.
 OPEN_HERE = "Apri la Home qui"

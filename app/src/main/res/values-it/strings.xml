@@ -21,7 +21,7 @@
     <string name="remove_glass">Togli il vetro</string>
     <string name="widget_settings">Impostazioni del widget</string>
     <string name="edit_home">Modifica Home</string>
-    <string name="home_locked">Home bloccata · Sblocca</string>
+    <string name="home_locked">Sblocca la Home</string>
     <string name="remove_home">Rimuovi dalla Home</string>
     <string name="remove_dock">Rimuovi dal dock</string>
     <string name="add_home">Aggiungi alla Home</string>

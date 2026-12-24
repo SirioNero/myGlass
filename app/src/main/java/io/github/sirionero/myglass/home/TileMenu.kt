@@ -69,7 +69,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val shortcuts by produceState<List<ShortcutInfo>>(emptyList(), entry) {
         value = if (entry == null) emptyList() else withContext(Dispatchers.IO) { app.apps.shortcuts(entry) }
     }
-    // On a Home that is locked the menu keeps what doesn't change it, and its last line says why the rest isn't there.
+    // On a Home that is locked the menu keeps what doesn't change it, and has a line that unlocks: it is why the rest isn't there.
     val locked = app.store.settings.value.locked
     val choices = buildList {
         fun change(choice: Choice) {
@@ -113,7 +113,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             change(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu })
         }
         change(Choice(stringResource(R.string.edit_home), Glyph.Home) { state.editing = true })
-        if (locked) add(Choice(stringResource(R.string.home_locked), Glyph.Home) { app.store.change { it.copy(locked = false) } })
+        if (locked) add(Choice(stringResource(R.string.home_locked), Glyph.Unlock) { app.store.change { it.copy(locked = false) } })
         if (held != null) {
             val away = when (from) {
                 Origin.Page -> R.string.remove_home
