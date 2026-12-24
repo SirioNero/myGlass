@@ -145,6 +145,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     apre. Di ognuno si ricorda dov'era (`was`), e la Home di ogni misura si rifà da lì: la misura di prima ridà la Home di
     prima, qualunque altra ci sia stata in mezzo (`HomeShapeTest` prova tutte le coppie di misure, e catene a caso).
     Quello che una mano ha spostato dopo resta dove la mano l'ha messo, e così ciò che trova il suo posto preso (`sure`).
+    Scegliere un'altra pagina per il tasto Home non sposta niente e non fa dimenticare niente: quello che dal dock è già
+    uscito resta accanto alla pagina che ce l'ha (`own`), e la pagina scelta si ritrova tanti passi dopo la sua.
   - `fitted`, che `readSettings` chiama sempre: una Home scritta fuori dalla sua misura, o con una misura che non si può
     scegliere, ci rientra senza perdere niente. "Tutto in un file" ridà la Home con la sua misura. La 0.3.0 una copia con
     una misura, o un'altra scelta nuova, la rifiuta come fatta da una versione più nuova e non cambia niente: legge
@@ -152,24 +154,34 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Le pagine: `withPage` (una pagina vuota aggiunta a mano resta finché non la si toglie, `kept`), `pageMoved`,
     `withoutPage` (quello che ha va nelle altre, la più vicina prima, ognuno dov'era o lì accanto: in una pagina vuota
     resta tutto com'era; se non c'è posto la pagina resta) con `takers` (dove va, per dirlo prima), `opening` (`first`: la
-    pagina che aprono il tasto Home e Indietro).
+    pagina che aprono il tasto Home e Indietro). Togliere una pagina vuota non fa dimenticare dov'era ogni cosa nelle
+    altre misure: non ha spostato niente.
   - `fit` (`home/Fit.kt`): dove sta tutto su uno schermo, per una misura. Le icone vanno dal 70 al 130% di quello che
     sceglierebbe myGlass, uguali nelle pagine e nel dock, e non si toccano né coprono un nome (`FitTest`): in un dock con
-    più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi.
+    più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi. Fin dove la
+    grandezza scelta le cambia ancora lo dice `largest`: il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
+    quattro colonne, prima del 100%), e sotto c'è scritto perché; la grandezza scelta prima resta salvata, e torna con
+    una griglia che la lascia fare.
   - I nomi hanno tre grandezze (`Lettering`): attorno a un'icona col suo nome la densità ha un `fontScale` suo
     (`LocalLettering`, `lettered` in `home/HomeScreen.kt`), così niente altro cambia misura.
   - Si sceglie in Aspetto, scheda "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
     apre "Pagine e griglia" (`ui/PagesCard.kt`: le pagine tutte insieme, piccole; una si sposta tenendola premuta, o coi
-    tasti sotto). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
+    tasti sotto, dove c'è anche quello che ne aggiunge una). La barra di "Modifica Home" ha quattro tasti, e i due di
+    mezzo (Aspetto, Pagine e griglia) sono solo un segno, col nome per chi non vede: con le scritte sta in uno schermo
+    stretto solo finché i caratteri sono piccoli. La riga delle pagine arriva ai bordi della sua scheda, dove sfuma, e
+    tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura, con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
     in cui un dp è un dp della Home; lo sfondo letto piccolo una volta, i vetri del tema, le icone già pronte. Non è una
     seconda Home composta. La grandezza delle icone segue il dito solo nel disegno: la Home la riceve quando si alza.
     La pagina disegnata è quella che era davanti, e la Home ci resta anche se un'altra misura, o un altro ordine delle
     pagine, l'ha portata più in là (`Front.turn`, `HomeState.turn`).
   - Lasciato sopra il dock, un riquadro prende il posto più vicino tra quelli che il dock ha con lui dentro (`place` in
-    `home/Landing.kt`): le icone di un dock non pieno stanno larghe, e non dove si contano i posti.
+    `home/Landing.kt`): le icone di un dock non pieno stanno larghe, e non dove si contano i posti. Presa dal dock,
+    un'icona resta sotto il dito: in mano ha la cella di una pagina, messa attorno al disegno che aveva lì (`lifted`).
   - Il blocco (`Settings.locked`): `Hands.lift` non prende in mano niente, un tocco lungo sullo sfondo non apre la
     modifica, e il menu di un riquadro (`TileMenu`) resta senza le voci che cambierebbero la Home; l'ultima riga dice
-    perché, e sblocca.
+    cosa fa, "Sblocca la Home", ed è così che si capisce perché le altre non ci sono.
+  - Un widget di myGlass può essere largo e alto quanto una pagina della Home: l'editor riceve la misura (`page`), e un
+    file di widget può dire fino a quella della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`).
 - Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
   immagine come sta sullo schermo (`lays`, col nome della foto, o con l'id del tema per il suo sfondo): il punto al
   centro, l'ingrandimento, la sfocatura, lo scurimento (`glass/Lay.kt`, pura, con test). Chi lo mostra chiede
@@ -402,17 +414,24 @@ Difetti noti:
       in Aspetto: una più grande non sposta niente; in 3×4 con 3 nel dock c'è ancora tutto, dentro la griglia e senza
       niente sopra altro, e il widget dell'altra app è quello di Android, largo quanto le sue celle; la griglia di prima
       è la Home di prima, com'era salvata), `shape-dock` (un dock da sei e poi da tre posti: chi non ha posto va sulla
-      Home, e torna al suo posto), `shape-lock` (bloccata, la Home non entra in modifica, e dopo un force-stop lo è
-      ancora: un'icona portata via resta dov'era, i menu dicono perché e sbloccano).
+      Home, e torna al suo posto; con sei posti la grandezza delle icone si sceglie fino a meno del 100%, e la scheda
+      dice perché), `shape-lock` (bloccata, la Home non entra in modifica, e dopo un force-stop lo è
+      ancora: un'icona portata via resta dov'era, e i menu hanno la riga che la sblocca).
     - `shape-pages`, anche lui con un widget di un'altra app: `shape-pages` (le pagine tutte insieme: una aggiunta,
       spostata col tasto e col dito, tolta con quello che ha, che nella pagina vuota che lo prende resta dov'era, e tolta
-      da vuota; e quella che apre il tasto Home), `shape-restart` (griglia, grandezza delle icone e dei nomi dopo un
-      force-stop, salvate e sullo schermo).
+      da vuota; quella che apre il tasto Home; e con cinque pagine quella appena aggiunta è in vista, intera),
+      `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
+      sullo schermo).
     - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
-      icone colorate e di vetro al 130 e al 70%, e il suo disegno in Aspetto), `shape-panes` (con le icone di vetro su
-      una pagina piena 4×6 e 6×8, quanti vetri si disegnano mentre l'elenco si apre e una pagina gira: la Home non si
-      ricompone e non nasce nessuno shader; i numeri sono nella riga del controllo. Il dito che gira pagina parte sullo
-      sfondo, dove uno fermo comincia a modificare la Home: se l'emulatore lo prende per fermo, si misura di nuovo).
+      icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, e il suo disegno in Aspetto), `shape-looks` (la Home in
+      modifica con la sua barra, cinque pagine insieme con una cartella piccola e una grande, le scelte sotto e il menu
+      di una Home bloccata: sotto Chiaro, sotto Carta e coi caratteri del telefono al 200%).
+    - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-editor` (nel suo editor un widget di
+      myGlass arriva a sei celle di larghezza in una Home di sei colonne, e non oltre; in una di tre non gliene viene
+      offerta una quarta), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
+      mentre l'elenco si apre e una pagina gira: la Home non si ricompone e non nasce nessuno shader; i numeri sono nella
+      riga del controllo. Il dito che gira pagina parte sullo sfondo, dove uno fermo comincia a modificare la Home: mentre
+      si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
@@ -481,8 +500,10 @@ Difetti noti:
     partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
     riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda. Se una versione
     sposta o rinomina di proposito qualcosa in `settings.json`, `published-settings` è `FAIL` finché lo script non sa
-    dov'è finito. La misura della Home è nella Home che lo script le dà (`MEASURE`), e una versione che non la conosce
-    la lascia come una scelta che non conosce. Il blocco della Home no: i controlli dopo l'aggiornamento la modificano.
+    dov'è finito. La misura della Home è nella Home che lo script le dà (`MEASURE`), con una pagina vuota tenuta e la
+    seconda pagina come quella del tasto Home (`PAGES`), e una versione che non le conosce le lascia come una scelta che
+    non conosce. C'è anche il blocco: l'ultimo controllo del gruppo, il solo che modifica la Home col dito, prima la
+    sblocca dal suo menu.
   - **Quando esce una Release** la versione da cui comincia `published` cambia da sola: si lancia quel gruppo su
     `main` (`only`: `published`) e si legge la riga di `published-home`, che dice da quale versione a quale e cosa la
     versione pubblicata non ha tenuto di quello che le è stato dato. Delle schermate della versione pubblicata lo script
