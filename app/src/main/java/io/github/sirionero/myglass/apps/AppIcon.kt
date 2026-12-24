@@ -53,8 +53,7 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
     val theme = LocalTheme.current
     val context = LocalContext.current
     val look = theme.look.icons
-    // Read as a state: the icons on the screen are drawn again when another shape is chosen.
-    val shape = context.myGlass.store.iconShape.let { if (look == IconLook.Glass) it.onGlass else it }
+    val shape = Shaped.shape(context, look)
     val side = with(LocalDensity.current) { size.roundToPx() }
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
     var art by remember(app, look, side, shape) { mutableStateOf(Shaped.now(context, app, look, side, shape)?.asImageBitmap()) }
@@ -123,16 +122,24 @@ fun AppWithName(app: AppEntry, size: Dp, names: Boolean, modifier: Modifier = Mo
 }
 
 /**
- * The icons cut to a shape other than the first. Apps draws and keeps the icons by app, look and size, and knows the
- * first shape only: the others are drawn and kept here in the same way, and forgotten when their app changes.
+ * The icons in the shape the user chose, for whoever draws one or gets it ready. Apps draws and keeps the icons by app,
+ * look and size, and knows the first shape only: the others are drawn and kept here in the same way, and forgotten when
+ * their app changes.
  */
-private object Shaped {
-    private val icons = LruCache<String, Bitmap>(300)
+object Shaped {
+    /** By their size and not by their number: a phone with fine pixels has icons of 200 KB. An eighth of what an app may have. */
+    private val icons = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8 / 1024).toInt()) {
+        override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount / 1024 + 1
+    }
     private var kept: IconShape? = null
     private var watching = false
 
     private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape) = "${app.key}|$look|$side|$shape"
 
+    /** The shape of the icons in a look: read while something is composed, it is composed again when another is chosen. */
+    fun shape(context: Context, look: IconLook): IconShape = context.myGlass.store.iconShape.let { if (look == IconLook.Glass) it.onGlass else it }
+
+    /** An icon that is ready, or null. */
     fun now(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape): Bitmap? =
         if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, side) else icons.get(name(app, look, side, shape))
 
@@ -147,7 +154,10 @@ private object Shaped {
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
             val art = if (look == IconLook.Glass) IconArt.glyph(drawable, side, shape) else IconArt.colour(drawable, side, shape)
-            art.also { icons.put(name, it) }
+            icons.put(name, art)
+            // It goes to the graphics memory now, and not in the frame that shows it.
+            art.prepareToDraw()
+            art
         }
     }
 
