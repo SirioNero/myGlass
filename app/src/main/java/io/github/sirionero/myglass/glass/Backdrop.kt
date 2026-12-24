@@ -12,6 +12,7 @@ import android.graphics.Shader
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Size
 import androidx.core.graphics.createBitmap
+import io.github.sirionero.myglass.theme.luminance
 import java.io.InputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -38,7 +39,16 @@ class Backdrop(
     val softShader: Shader = soft.over()
 
     /** Average brightness, 0 to 1: tells what colour the names of the apps can be read in. */
-    val light: Float = average(soft)
+    val light: Float
+
+    /** From how dark to how bright it is: tells how much the glass has to cover for what is on it to be read ([clearOver]). */
+    val lights: ClosedFloatingPointRange<Float>
+
+    init {
+        val some = some(soft)
+        light = (some.sumOf { luminance(it).toDouble() } / some.size).toFloat()
+        lights = lights(some)
+    }
 
     private fun Bitmap.over(): Shader = BitmapShader(this, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).also {
         it.filterMode = BitmapShader.FILTER_MODE_LINEAR
@@ -152,13 +162,10 @@ fun coverRect(picture: Bitmap, width: Int, height: Int): Rect {
     return Rect(left, top, left + w, top + h)
 }
 
-private fun average(bitmap: Bitmap): Float {
+/** One pixel in four each way: as many as it takes to say how light a picture is. */
+private fun some(bitmap: Bitmap): IntArray {
     val step = 4
-    var sum = 0.0
-    var count = 0
-    for (y in 0 until bitmap.height step step) for (x in 0 until bitmap.width step step) {
-        sum += io.github.sirionero.myglass.theme.luminance(bitmap.getPixel(x, y))
-        count++
-    }
-    return if (count == 0) 0f else (sum / count).toFloat()
+    val across = (bitmap.width + step - 1) / step
+    val down = (bitmap.height + step - 1) / step
+    return IntArray(across * down) { bitmap.getPixel(it % across * step, it / across * step) }
 }

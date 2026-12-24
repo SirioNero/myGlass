@@ -57,6 +57,12 @@ too. The rule is `systemColours` in `theme/SystemColours.kt`.
 `tint` and `shadow` are colours. `corner` is the shape of the corners: 2 is a circle, 2.6 the default,
 higher starts the curve earlier.
 
+A theme is drawn for its own wallpaper, and over that one its panes are exactly as its file says. Over a photo
+of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass:
+there the panes cover more than `cover`, as much as it takes for `ink` and `accent` to be read and no more. Not
+if the user moved the transparency slider: then the panes are as they left them. The rule is `clearOver` in
+`glass/Cover.kt`; it counts on `ink` and `accent` standing out from `tint`, which is what covers.
+
 ## The built-in themes
 
 | File | Name | What it is |

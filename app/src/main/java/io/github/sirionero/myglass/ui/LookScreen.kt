@@ -72,9 +72,11 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
@@ -232,8 +234,19 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, ad
 
     // The three sliders that follow the theme, and nothing of the accent, which has its own card.
     val plainGlass = tuning.copy(accent = null).isNeutral
+    // Where the first of them is by itself: over a photo the glass may cover more than the theme says ([Settings.readable]).
+    val backdrop = LocalBackdrop.current?.takeIf { settings.photos[id] != null }
+    val untouched = remember(themes, id, tuning.accent, backdrop) {
+        val plain = (themes.firstOrNull { it.id == id } ?: theme.look).tuned(Tuning(accent = tuning.accent))
+        backdrop?.let { plain.clearOver(it.lights) } ?: Tuning().clear
+    }
     Fold(stringResource(R.string.glass), stringResource(if (plainGlass) R.string.as_theme else R.string.your_way)) {
-        Slider(stringResource(R.string.transparency), tuning.clear, middle = true) { v -> tune { it.copy(clear = v) } }
+        val byItself = tuning.clear == Tuning().clear
+        Slider(stringResource(R.string.transparency), if (byItself) untouched else tuning.clear, middle = true) { v ->
+            // Right in the middle it would be by itself again, and jump away from the finger: a hair from there it stays.
+            tune { it.copy(clear = if (v == Tuning().clear && untouched != v) v + 0.001f else v) }
+        }
+        if (byItself && untouched != tuning.clear) Say(stringResource(R.string.transparency_wallpaper), Type.Small, theme.soft)
         Slider(stringResource(R.string.frost), tuning.frost, middle = true) { v -> tune { it.copy(frost = v) } }
         Slider(stringResource(R.string.relief), tuning.relief, middle = true) { v -> tune { it.copy(relief = v) } }
         if (!plainGlass) Chips { Chip(stringResource(R.string.reset), false, glyph = Glyph.Undo) { tune { Tuning(accent = it.accent) } } }
@@ -263,7 +276,9 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, ad
         val pick = rememberFilePicker(::take)
         Chips {
             Chip(stringResource(R.string.share), false, glyph = Glyph.Share) {
-                Exchange.share(context, "myGlass ${theme.look.label(language)}", GlassJson.encodeToString(GlassTheme.serializer(), theme.look))
+                // As the user tuned it, and not as it is over the photo they have.
+                val tuned = settings.current(themes, dark)
+                Exchange.share(context, "myGlass ${tuned.label(language)}", GlassJson.encodeToString(GlassTheme.serializer(), tuned))
             }
             Chip(stringResource(R.string.paste), false, glyph = Glyph.Paste) { take(Exchange.clipboard(context)) }
             Chip(stringResource(R.string.open_file), false, glyph = Glyph.Down) { pick() }
@@ -419,6 +434,9 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
     val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], w) {
         value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(measure) { 6.dp.toPx() }) }
     }
+    val glass = remember(theme, backdrop, settings.photos[theme.id], settings.tunings[theme.id]) {
+        (backdrop?.let { settings.readable(theme, it.lights) } ?: theme).glass
+    }
     Column(
         Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {
             contentDescription = name
@@ -445,7 +463,7 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
                     fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float) = drawIntoCanvas {
                         val at = Offset(x.dp.toPx(), y.dp.toPx())
                         val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp)
-                        painter.draw(it.nativeCanvas, this, back, theme.glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
+                        painter.draw(it.nativeCanvas, this, back, glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
                     }
                     pane(10f, 22f, 92f, 44f, 12f)
                     drawRoundRect(colours.ink, Offset(20.dp.toPx(), 33.dp.toPx()), Size(44.dp.toPx(), 12.dp.toPx()), CornerRadius(4.dp.toPx()))

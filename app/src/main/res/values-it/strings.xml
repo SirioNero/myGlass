@@ -58,6 +58,7 @@
     <string name="ground_colour">Colore</string>
     <string name="ground_none">Nessuno</string>
     <string name="transparency">Trasparenza</string>
+    <string name="transparency_wallpaper">Con questo sfondo il vetro copre di più da solo, così le scritte si leggono. Muovi il cursore per decidere tu.</string>
     <string name="corners">Angoli</string>
     <string name="relief">Rilievo</string>
     <string name="text_hint">Scrivi qui</string>
