@@ -247,7 +247,7 @@ def finger_room(*names):
     return ", ".join(f"{name} {box[2] - box[0]} by {box[3] - box[1]} px" for name, box in boxes.items())
 
 
-def told(text):
+def read_aloud(text):
     """What a switch or a choice with this text in it says of itself to who has the screen read aloud, as uiautomator
     has it: "on", "off", or None if it says nothing. The state is on the thing that is touched, around the text."""
     box = find(text)
@@ -2478,15 +2478,15 @@ def look_search():
     picture("look-search-refused")
     bring("Sul web")
     # A switch says whether it is on to who has the screen read aloud: this one is, before it is touched.
-    before = told("Sul web")
+    before = read_aloud("Sul web")
     for _ in range(2):
         tap("Sul web")
         if until(lambda: looks() == {"People": True, "Files": True, "Web": False}, 8):
             break
     else:
         raise Wrong(f"contacts and files were turned on and the web off, and what is saved is {looks()}")
-    if (before, told("Sul web")) != ("on", "off"):
-        raise Wrong(f"the web was on and is off, and its switch said {before} and now says {told('Sul web')}")
+    if (before, read_aloud("Sul web")) != ("on", "off"):
+        raise Wrong(f"the web was on and is off, and its switch said {before} and now says {read_aloud('Sul web')}")
     # Closed, there is Aspetto again, where it was left.
     go(lambda: find("Cosa trova") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
 
@@ -2646,7 +2646,7 @@ def licenses():
     # The way out is drawn 40 dp wide and has room for a finger; and who has the screen read aloud is told which licence
     # is the one chosen, which is the last one touched.
     room = finger_room("Chiudi")
-    said = {label: told(label) for label in ("AGPL-3.0", "OFL-1.1", "Apache-2.0")}
+    said = {label: read_aloud(label) for label in ("AGPL-3.0", "OFL-1.1", "Apache-2.0")}
     if said["AGPL-3.0"] != "on" or "on" in (said["OFL-1.1"], said["Apache-2.0"]):
         raise Wrong(f"AGPL-3.0 is the licence chosen, and what the three say of themselves is {said}")
     # For the last picture, a text that is not at its beginning.
