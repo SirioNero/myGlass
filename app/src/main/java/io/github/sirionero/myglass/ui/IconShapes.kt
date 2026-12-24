@@ -47,7 +47,13 @@ private val IconShape.label: Int
         IconShape.Hexagon -> R.string.shape_hexagon
     }
 
-/** The shapes an icon can be cut to, each drawn as it is: the one in use is filled with the accent. */
+/** How wide a shape to choose is drawn: what it was in the 48 dp that a finger has for it. */
+private val ShapeDrawn = 48.dp * 0.86f
+
+/**
+ * The shapes an icon can be cut to, each drawn as it is: the one in use is filled with the accent. The first begins and
+ * the last ends where all there is around them does, and a finger has more than that for each ([finger]).
+ */
 @Composable
 fun ShapeChoices(chosen: IconShape, pick: (IconShape) -> Unit) {
     val theme = LocalTheme.current
@@ -57,16 +63,15 @@ fun ShapeChoices(chosen: IconShape, pick: (IconShape) -> Unit) {
             val on = shape == chosen
             Box(
                 Modifier
-                    .press(role = Role.RadioButton) { pick(shape) }
-                    .semantics {
-                        contentDescription = name
-                        selected = on
-                    }
-                    .size(48.dp)
+                    .finger(
+                        Modifier.press(role = Role.RadioButton) { pick(shape) }.semantics {
+                            contentDescription = name
+                            selected = on
+                        },
+                    )
+                    .size(ShapeDrawn)
                     .drawBehind {
-                        val side = size.minDimension * 0.86f
-                        val edge = (size.minDimension - side) / 2
-                        val outline = shape.outline(side, Offset(edge, edge))
+                        val outline = shape.outline(size.minDimension)
                         drawPath(outline, if (on) theme.accent else theme.ink.copy(alpha = 0.10f))
                         if (!on) drawPath(outline, theme.ink.copy(alpha = 0.34f), style = Stroke(1.2.dp.toPx()))
                     },
