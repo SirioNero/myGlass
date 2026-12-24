@@ -99,10 +99,10 @@ fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Sett
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         WallpaperNow(adjust)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(stringResource(R.string.choose_photo), photo != null, glyph = Glyph.Photo) {
+            Chip(stringResource(R.string.choose_photo), photo != null, glyph = Glyph.Photo, choice = true) {
                 photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
-            Chip(stringResource(R.string.theme_wallpaper), photo == null) { change { it.unpicked(theme) } }
+            Chip(stringResource(R.string.theme_wallpaper), photo == null, choice = true) { change { it.unpicked(theme) } }
             Chip(stringResource(R.string.adjust), false, glyph = Glyph.Edit, onClick = adjust)
         }
     }

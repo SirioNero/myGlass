@@ -49,7 +49,7 @@ fun LicensesScreen(close: () -> Unit) = CompositionLocalProvider(LocalUnder prov
             Line(stringResource(R.string.source_code), SOURCE) {
                 Chip(stringResource(R.string.open), false) { Taps.run(context, "url:$SOURCE", emptyList()) { } }
             }
-            Chips { for (one in License.entries) Chip(one.label, one == license) { license = one } }
+            Chips { for (one in License.entries) Chip(one.label, one == license, choice = true) { license = one } }
             Say(stringResource(license.covers), Type.Small, LocalTheme.current.soft)
             // Another text starts from its top.
             key(license) { LicenseText(license.label, Modifier.weight(1f)) }

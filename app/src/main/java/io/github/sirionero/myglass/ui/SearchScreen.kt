@@ -52,8 +52,8 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
             Say(stringResource(R.string.search_store))
             Chips {
                 val home = search.stores.home(sources.choices.store)
-                for (store in stores) if (store.pages) Chip(store.name, store.id == home?.id) { search.choices.change { it.copy(store = store.id) } }
-                Chip(stringResource(R.string.search_browser), home == null) { search.choices.change { it.copy(store = "") } }
+                for (store in stores) if (store.pages) Chip(store.name, store.id == home?.id, choice = true) { search.choices.change { it.copy(store = store.id) } }
+                Chip(stringResource(R.string.search_browser), home == null, choice = true) { search.choices.change { it.copy(store = "") } }
             }
         }
         val opened = context.myGlass.apps.opened

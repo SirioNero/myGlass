@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -73,6 +74,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -239,14 +241,19 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
     }
 }
 
-/** A choice among a few, on a card. */
+/**
+ * A choice among a few, or something small to do.
+ *
+ * @param choice it is one of a few choices, and [chosen] is whether it is the one made: who has the screen read aloud is
+ *   told. Not for something to do that is only coloured as [chosen]: of that, "selected" would be a wrong thing to hear
+ */
 @Composable
-fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Glyph? = null, onClick: () -> Unit) {
+fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Glyph? = null, choice: Boolean = false, onClick: () -> Unit) {
     val theme = LocalTheme.current
     val ink = if (chosen) theme.onAccent else theme.ink
     Row(
         modifier
-            .finger(Modifier.press(onClick = onClick))
+            .finger(Modifier.press(onClick = onClick).then(if (choice) Modifier.semantics { selected = chosen } else Modifier))
             .defaultMinSize(minHeight = ButtonHeight)
             .clip(CircleShape)
             .background(if (chosen) theme.accent else theme.ink.copy(alpha = QUIET))
@@ -463,9 +470,10 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
     Line(
         title,
         detail,
-        Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
+        // With its state: a switch that Android knows only as a switch is never said to be on.
+        Modifier.toggleable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Switch) {
             haptics.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
-            change(!on)
+            change(it)
         },
     ) {
         Box(
@@ -612,7 +620,10 @@ fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit) {
             Box(
                 Modifier
                     .press { pick(name) }
-                    .semantics { contentDescription = name }
+                    .semantics {
+                        contentDescription = name
+                        selected = name == chosen
+                    }
                     .size(40.dp)
                     .drawBehind {
                         drawCircle(colour, size.minDimension * 0.36f)
