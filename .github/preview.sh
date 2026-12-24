@@ -41,10 +41,12 @@ pull() {
   fi
 }
 # A finger that comes down at the first of the points after the name, and stands still at each of the others, with a
-# picture of what it has in its hand there: name-1, name-2... Then it leaves, from where it is.
+# picture of what it has in its hand there: name-1, name-2... Then it leaves, from where it is. It waits before the first
+# step: of a finger that was somewhere else less than 20 ms ago Android tells the app where it will be by the next frame,
+# up to half a step farther on, and here nothing comes after to say that it stopped.
 carry() {
   local name=$1 at=${2/,/ } part=0 point; shift 2
-  adb shell input motionevent DOWN $at
+  adb shell input motionevent DOWN $at; sleep 0.2
   for point in "$@"; do
     at=${point/,/ } part=$((part + 1))
     adb shell input motionevent MOVE $at; shot $name-$part 1
