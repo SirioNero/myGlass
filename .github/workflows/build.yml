@@ -12,27 +12,17 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/apk
-        with:
-          variant: both
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: myGlass-dev-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-
-  # A release from what `build` left in the cache, without the network.
+  # From what `build` left in the cache the last time, without the network.
   offline:
-    needs: build
+    name: offline, ${{ matrix.what }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ["assembleDebug :app:testDebugUnitTest", "assembleRelease :app:testDebugUnitTest"]
+    env:
+      WHAT: ${{ matrix.what }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -46,30 +36,5 @@ jobs:
           cache-read-only: true
       - run: |
           chmod +x gradlew
-          du -sh ~/.gradle ~/.gradle/caches/* ~/.gradle/wrapper | sort -h
-          ./gradlew :app:assembleRelease :app:testDebugUnitTest --offline --stacktrace
-
-  # The action as it is, on a machine that doesn't reach Maven Central: with the cache that there is, and without any.
-  blocked:
-    name: blocked, ${{ matrix.cache }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - cache: with the cache
-            prefix: ""
-          - cache: without a cache
-            prefix: "none-"
-    env:
-      GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX: ${{ matrix.prefix }}
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          persist-credentials: false
-      - run: echo "127.0.0.1 repo.maven.apache.org" | sudo tee -a /etc/hosts
-      - uses: ./.github/actions/apk
-        with:
-          variant: release
-      - run: grep "^===" build.log; ls -l app/build/outputs/apk/release
+          read -ra tasks <<< ":app:$WHAT"
+          ./gradlew "${tasks[@]}" --offline --no-build-cache --continue --stacktrace
