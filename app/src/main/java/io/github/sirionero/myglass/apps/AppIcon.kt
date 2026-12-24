@@ -170,8 +170,6 @@ object Shaped {
         override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount / 1024 + 1
     }
     private var kept: IconShape? = null
-    @Volatile
-    private var worn: IconLook? = null
     private var watching = false
 
     private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape) = "${app.key}|$look|$side|$shape"
@@ -186,7 +184,6 @@ object Shaped {
     /** Called on the main thread; the drawing is done away from it. */
     suspend fun icon(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape): Bitmap {
         if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side)
-        worn = look
         watch(context)
         // One shape at a time: those of the shape before are of no use to anybody.
         if (shape != kept) icons.evictAll()
@@ -202,9 +199,9 @@ object Shaped {
         }
     }
 
-    /** As Apps does for the icons it keeps: off the screen, those of a look that is not the one in use go. */
-    fun spare() {
-        ofOtherLooks(icons.snapshot().keys, worn ?: return, after = 2).forEach { icons.remove(it) }
+    /** As Apps does for the icons it keeps: off the screen, those of a look that is none of [those] in use go. */
+    fun spare(those: Set<IconLook>) {
+        ofOtherLooks(icons.snapshot().keys, those).forEach { icons.remove(it) }
     }
 
     /** As Apps does for the icons it keeps: an app that changes takes its own with it. */

@@ -8,6 +8,7 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import io.github.sirionero.myglass.apps.Apps
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.apps.iconLooks
 import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.theme.GlassJson
@@ -47,10 +48,18 @@ class MyGlass : Application() {
     /** With nothing of myGlass on the screen: what may never be asked for again, and is soon made again if it is, goes. */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && ::apps.isInitialized) {
-            apps.spare()
-            Shaped.spare()
-        }
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) spare()
+    }
+
+    /**
+     * Lets go of the icons that the Home has no use for as it is: those of a look that the themes in use don't have, left
+     * by one that was tried. A Home that leaves the screen says so too, and not only Android ([onTrimMemory]).
+     */
+    fun spare() {
+        if (!::apps.isInitialized) return
+        val looks = store.settings.value.let { it.iconLooks(themes(it)) }
+        apps.spare(looks)
+        Shaped.spare(looks)
     }
 
     fun themes(settings: Settings): List<GlassTheme> = builtIn + settings.imported.filter { one -> builtIn.none { it.id == one.id } }

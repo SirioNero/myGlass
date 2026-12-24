@@ -21,7 +21,9 @@ import android.view.View
 import android.widget.Toast
 import androidx.compose.runtime.Immutable
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.Keeps
 import kotlinx.coroutines.CoroutineScope
@@ -183,7 +185,6 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     /** The icon as the theme wants it, [side] pixels wide: see IconArt. */
     suspend fun icon(app: AppEntry, look: IconLook, side: Int): Bitmap {
-        worn = look
         val name = "${app.key}|$look|$side"
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
@@ -197,16 +198,12 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     fun iconNow(app: AppEntry, look: IconLook, side: Int): Bitmap? = icons.get("${app.key}|$look|$side")
 
-    /** The look of the icon asked for last, which is the one the Home has. */
-    @Volatile
-    private var worn: IconLook? = null
-
     /**
-     * With nothing of myGlass on the screen, the icons of a look that is not the one in use go: a theme that was only
-     * tried may never be put on again, and they are drawn again if it is.
+     * With nothing of myGlass on the screen, the icons of a look that is none of [those], which are the ones in use, go:
+     * a theme that was only tried may never be put on again, and they are drawn again if it is.
      */
-    fun spare() {
-        ofOtherLooks(icons.snapshot().keys, worn ?: return, after = 1).forEach { icons.remove(it) }
+    fun spare(those: Set<IconLook>) {
+        ofOtherLooks(icons.snapshot().keys, those).forEach { icons.remove(it) }
     }
 
     /** Phone, messages, browser and camera, for the first dock. */
@@ -228,14 +225,24 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     fun first(dock: List<AppEntry>): List<AppEntry> = firstApps(list.value.orEmpty(), dock, context.packageName) { it.key }
 }
 
-/** For whoever has touched something that Android then did not open. */
 /**
- * Of the icons that are kept, by their [names], those of a look that is not this one. In a name the look comes before the
- * size, with so many parts [after] it.
+ * Of the icons that are kept, by their [names], those of none of these [looks]. A name says its look between two bars,
+ * wherever in it: what the icon is of comes before, in one part or in more, and after it the size, the shape, and what
+ * else there is to say of that icon.
  */
-fun ofOtherLooks(names: Collection<String>, look: IconLook, after: Int): List<String> =
-    names.filter { name -> name.split('|').let { parts -> parts.getOrNull(parts.size - after - 1) } != look.toString() }
+fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> {
+    val said = looks.map { it.toString() }
+    return names.filter { name -> name.split('|').none { it in said } }
+}
 
+/**
+ * The looks that the icons have without anybody choosing again: that of the theme in use, or, where one theme is for the
+ * day and another for the night, of both. The phone goes from one to the other by itself, and a Home that comes back
+ * as it does is not to wait for its icons.
+ */
+fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
+
+/** For whoever has touched something that Android then did not open. */
 fun Context.sayNotOpened(why: Throwable) {
     // Not what Android says of it: that may have the words that were typed.
     Log.w("myGlass", "Nothing opens what was touched: ${why.javaClass.simpleName}")
