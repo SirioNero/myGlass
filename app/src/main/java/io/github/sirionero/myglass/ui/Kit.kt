@@ -200,14 +200,23 @@ fun Card(modifier: Modifier = Modifier, pane: Pane = readable(Pane.Card.copy(rad
 @Composable
 fun readable(pane: Pane): Pane = pane.copy(cover = maxOf(LocalTheme.current.look.glass.cover, 0.66f))
 
+/** What a slider or a plus and minus is about: small beside what it sets, and as dark as any text, to be found. */
+private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)
+
 @Composable
-fun Line(title: String, detail: String? = null, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) = Row(
+fun Line(
+    title: String,
+    detail: String? = null,
+    modifier: Modifier = Modifier,
+    style: TextStyle = Type.Body,
+    trailing: @Composable RowScope.() -> Unit = {},
+) = Row(
     modifier.fillMaxWidth().defaultMinSize(minHeight = RowHeight),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Say(title)
+        Say(title, style)
         if (detail != null) Say(detail, Type.Small, LocalTheme.current.soft)
     }
     trailing()
@@ -272,7 +281,7 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
     val send by rememberUpdatedState(change)
     val head = rememberKnob(SliderKnob * 0.84f)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Say(title, Type.Small, theme.soft)
+        Say(title, Named)
         Box(
             Modifier
                 .fillMaxWidth()
@@ -320,7 +329,7 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
 }
 
 @Composable
-fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) = Line(title) {
+fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) = Line(title, style = Named) {
     val theme = LocalTheme.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         for (step in listOf(-1, 1)) {

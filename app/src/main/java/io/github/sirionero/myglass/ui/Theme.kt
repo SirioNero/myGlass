@@ -19,7 +19,7 @@ import kotlin.math.abs
 @Immutable
 class Theme(val look: GlassTheme, wallpaperLight: Float? = null) {
     val ink = colour(look.ink)
-    val soft = ink.copy(alpha = 0.66f)
+    val soft = ink.copy(alpha = 0.74f)
     val accent = colour(look.accent)
     val palette = look.palette.map(::colour).ifEmpty { listOf(accent) }
 
@@ -71,7 +71,10 @@ val DisplayFont = FontFamily(
 
 object Type {
     val Title = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = (-0.4).sp)
-    val Head = TextStyle(fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+
+    /** The title of a part of a page: a real step between the title of the page and that of a group. */
+    val Section = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, letterSpacing = (-0.3).sp)
+    val Head = TextStyle(fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
     val Body = TextStyle(fontFamily = TextFont, fontWeight = FontWeight.Normal, fontSize = 16.sp)
     val Small = TextStyle(fontFamily = TextFont, fontWeight = FontWeight.Normal, fontSize = 13.5.sp, lineHeight = 18.sp)
     val Label = TextStyle(fontFamily = TextFont, fontWeight = FontWeight.Medium, fontSize = 12.sp)

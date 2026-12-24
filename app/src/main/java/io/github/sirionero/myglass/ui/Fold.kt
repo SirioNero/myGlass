@@ -49,10 +49,10 @@ import kotlinx.coroutines.launch
 @Composable
 fun Section(title: String) = Say(
     title,
-    Type.Head,
+    Type.Section,
     LocalTheme.current.onWallpaper,
-    // Over the text of the card under it, which is that far in.
-    Modifier.padding(start = 18.dp, top = 12.dp).semantics { heading() },
+    // Over the text of the card under it, which is that far in; and with the gap of the page, 32 dp from what is over it.
+    Modifier.padding(start = 18.dp, top = 16.dp).semantics { heading() },
 )
 
 /** How long a card takes to open and to close, in milliseconds. */

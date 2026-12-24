@@ -64,9 +64,10 @@ Tuoi in più: `apps/AppIcon.kt`, `apps/IconArt.kt`, `apps/CutOut.kt`; il disegno
 7. **La Home**: nomi piccoli e leggeri, che si leggono su ogni sfondo senza un'ombra pesante; dock una lastra sola, bassa,
    con le icone e basta; "Cerca" una capsula sottile; distanze uguali tra le cose, e dai bordi.
 8. **Aspetto, Ricerca, Widget, i menu, la cartella aperta**: elenchi puliti. Righe con un filo tra l'una e l'altra,
-   titoletti piccoli, scelte in un controllo a segmenti o in capsule piatte; meno pannelli dentro pannelli. Le stesse cose
-   negli stessi posti: cambia l'aspetto, non dove si tocca (i controlli della Preview cercano i testi sullo schermo: i
-   testi restano).
+   titoli a gradini (la pagina 30 sp, una sezione 22, un gruppo 16: un titoletto piccolo scritto sullo sfondo non si
+   leggeva, e senza gradini la pagina non si scorre con l'occhio; `Type` in `ui/Theme.kt`), scelte in un controllo a
+   segmenti o in capsule piatte; meno pannelli dentro pannelli. Le stesse cose negli stessi posti: cambia l'aspetto, non
+   dove si tocca (i controlli della Preview cercano i testi sullo schermo: i testi restano).
 9. Rifai le foto del README (`docs/screenshots/`) da quelle della Preview.
 
 ## Quello che non deve cambiare
