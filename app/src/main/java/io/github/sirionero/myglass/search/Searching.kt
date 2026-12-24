@@ -4,8 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.util.Log
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -21,8 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.OnNewIntentProvider
 import androidx.core.util.Consumer
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.sayNotOpened
 import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.myGlass
 import kotlinx.coroutines.delay
@@ -101,11 +99,7 @@ class Searching internal constructor(
 
     internal fun start(intent: Intent) {
         onGo.stop()
-        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure {
-            // Not what Android says of it, which has the words that were typed.
-            Log.w("myGlass", "Nothing opens what was found: ${it.javaClass.simpleName}")
-            Toast.makeText(context, R.string.find_no_app, Toast.LENGTH_SHORT).show()
-        }
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure(context::sayNotOpened)
     }
 }
 
