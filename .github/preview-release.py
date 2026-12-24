@@ -356,7 +356,13 @@ def say_homes():
 
 
 def install(apk=None):
-    """The APK, or another one, over the one that is there, if there is one."""
+    """The APK, or another one, over the one that is there, if there is one. Then another app is opened first, as when an
+    update comes from a store: with the Home on the screen Android 17 may start it again from the APK that is going away.
+    It ends there, before any code of myGlass, and Android asks again which Home to use."""
+    if adb("shell", "pm", "path", APP).strip():
+        adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+        if not until(lambda: front() == "com.android.settings", 20):
+            raise Unseen(f"Android's settings did not open before the update. In front: {front()}")
     done = subprocess.run(["adb", "install", "-r", apk or APK], capture_output=True, text=True, timeout=120)
     if "Success" not in done.stdout:
         raise Wrong(f"Android refused the APK: {(done.stdout + done.stderr).strip()[-300:]}")
