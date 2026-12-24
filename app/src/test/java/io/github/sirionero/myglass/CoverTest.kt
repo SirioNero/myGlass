@@ -1,9 +1,15 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.glass.Lay
+import io.github.sirionero.myglass.glass.Mark
+import io.github.sirionero.myglass.glass.ON_DARK
+import io.github.sirionero.myglass.glass.ON_LIGHT
+import io.github.sirionero.myglass.glass.accentReads
+import io.github.sirionero.myglass.glass.bare
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.contrast
+import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
@@ -250,5 +256,185 @@ class CoverTest {
         assertEquals(21f, contrast(0f, 1f), 0.01f)
         assertEquals(1f, contrast(0.4f, 0.4f), 0.001f)
         assertEquals(contrast(0.2f, 0.7f), contrast(0.7f, 0.2f), 0.001f)
+    }
+
+    /** A grey that stands out this much from a darker one, as the rule counts it. */
+    private fun lighterBy(times: Float, than: Float) = ((than.pow(2.2f) + 0.05f) * times - 0.05f).pow(1 / 2.2f)
+
+    private fun grey(light: Float) = (light * 255).roundToInt().let { 0xFF shl 24 or (it shl 16) or (it shl 8) or it }
+
+    private fun argb(hex: String) = hexToArgb(hex)!!
+
+    /** The big clock as the first Home has it, with the wallpaper so dark and so bright under its date and under its digits. */
+    private fun clock(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) = listOf(
+        Mark(Mark.Kind.Writing, date, argb(theme(of).accent), accent = true, body = 15.2f, weight = 600),
+        Mark(Mark.Kind.Writing, digits, body = 121.5f, weight = 300),
+    )
+
+    @Test
+    fun `small writing has to stand out more than large writing and signs`() {
+        val black = 0f..0f
+        for ((by, small, rest) in listOf(Triple(4.6f, true, true), Triple(4.4f, false, true), Triple(3.1f, false, true), Triple(2.9f, false, false))) {
+            val ink = grey(lighterBy(by, 0f))
+            // In that grey, and not in the other colour, which is read on black whatever it is asked.
+            fun reads(mark: Mark) = bare(listOf(mark), ink).let { it.reads && it.ink == ink }
+            assertEquals("$by", small, reads(Mark(Mark.Kind.Writing, black, body = 15f, weight = 600)))
+            assertEquals("$by", small, reads(Mark(Mark.Kind.Writing, black, body = 23.9f, weight = 600)))
+            assertEquals("$by", small, reads(Mark(Mark.Kind.Writing, black, body = 18.9f, weight = 700)))
+            assertEquals("$by", rest, reads(Mark(Mark.Kind.Writing, black, body = 24f, weight = 300)))
+            assertEquals("$by", rest, reads(Mark(Mark.Kind.Writing, black, body = 19f, weight = 700)))
+            assertEquals("$by", rest, reads(Mark(Mark.Kind.Sign, black)))
+        }
+    }
+
+    @Test
+    fun `the text takes the colour of the names of the apps where it is read, and the other one only where that isn't`() {
+        val writing = { under: ClosedFloatingPointRange<Float> -> listOf(Mark(Mark.Kind.Writing, under, body = 15f)) }
+        // Read in both: in a grey, even one that isn't either of the two.
+        val names = grey(0.95f)
+        assertEquals(names, bare(writing(0f..0.1f), names).ink)
+        assertTrue(bare(writing(0f..0.1f), names).reads)
+        // Light names over something light: the dark one.
+        assertEquals(ON_LIGHT, bare(writing(0.85f..0.95f), names).ink)
+        assertTrue(bare(writing(0.85f..0.95f), names).reads)
+        assertEquals(ON_DARK, bare(writing(0f..0.1f), ON_LIGHT).ink)
+        // Read in neither: the one that comes nearer, and a pane.
+        val neither = bare(writing(0.2f..0.9f), ON_LIGHT)
+        assertFalse(neither.reads)
+        assertEquals(ON_LIGHT, neither.ink)
+        assertEquals(ON_DARK, bare(writing(0.1f..0.6f), ON_LIGHT).ink)
+        // And one colour for all of it: two parts that each ask for another one can't both be read.
+        val two = bare(writing(0f..0.1f) + writing(0.9f..1f), ON_DARK)
+        assertFalse(two.reads)
+        assertEquals(ON_DARK, two.ink)
+    }
+
+    @Test
+    fun `a part with a colour of its own keeps it where it is read, and takes that of the text where it isn't`() {
+        val orange = argb("#FF9A5C")
+        val ring = { under: ClosedFloatingPointRange<Float> -> bare(listOf(Mark(Mark.Kind.Sign, under, orange)), ON_DARK) }
+        assertEquals(listOf(true), ring(0f..0.2f).kept)
+        assertTrue(ring(0f..0.2f).reads)
+        // Lost on a wallpaper of its colour, where white is read: it is drawn in white, and needs no pane.
+        assertEquals(listOf(false), ring(0.4f..0.6f).kept)
+        assertTrue(ring(0.4f..0.5f).reads)
+        assertEquals(ON_DARK, ring(0.4f..0.5f).ink)
+        // Read as it is where the text of the widget wouldn't be: it stays, and that is enough.
+        val light = bare(listOf(Mark(Mark.Kind.Sign, 0.95f..1f, orange)), ON_DARK)
+        assertEquals(ON_LIGHT, light.ink)
+        // The colour of the text has no colour of its own to keep.
+        assertEquals(listOf(false), bare(listOf(Mark(Mark.Kind.Writing, 0f..0.1f)), ON_DARK).kept)
+    }
+
+    @Test
+    fun `writing in the accent is to be read in the colour of the text too, which it may have to take`() {
+        // A date in a dark colour over a light patch, and digits in the colour of the text over a dark one.
+        fun date(accent: Boolean) = Mark(Mark.Kind.Writing, 0.9f..0.95f, ON_LIGHT, accent = accent, body = 15f)
+        val digits = Mark(Mark.Kind.Writing, 0f..0.1f, body = 15f)
+        // A colour like any other stays where it is read, and the text is white.
+        val own = bare(listOf(date(accent = false), digits), ON_DARK)
+        assertTrue(own.reads)
+        assertEquals(ON_DARK, own.ink)
+        assertEquals(listOf(true, false), own.kept)
+        // The accent may be turned white by another widget, and white isn't read there.
+        assertFalse(bare(listOf(date(accent = true), digits), ON_DARK).reads)
+    }
+
+    @Test
+    fun `what is drawn fainter is read less`() {
+        val white = bare(listOf(Mark(Mark.Kind.Writing, 0.3f..0.3f, body = 15f)), ON_DARK)
+        val faint = bare(listOf(Mark(Mark.Kind.Writing, 0.3f..0.3f, alpha = 0.5f, body = 15f)), ON_DARK)
+        assertTrue(white.reads)
+        assertFalse(faint.reads)
+    }
+
+    @Test
+    fun `photos, icons and inner glass ask for nothing, and what nobody can tell asks for the pane`() {
+        val over = 0.4f..0.6f
+        assertTrue(bare(emptyList(), ON_DARK).reads)
+        assertTrue(bare(listOf(Mark(Mark.Kind.Aside, over)), ON_DARK).reads)
+        assertFalse(bare(listOf(Mark(Mark.Kind.Unknown, 0f..0f)), ON_DARK).reads)
+        assertFalse(bare(listOf(Mark(Mark.Kind.Writing, 0f..0f, body = 15f), Mark(Mark.Kind.Unknown, 0f..0f)), ON_DARK).reads)
+    }
+
+    @Test
+    fun `a widget that has its pane keeps it until what it needs is passed by a tenth`() {
+        fun reads(by: Float, had: Boolean, kind: Mark.Kind = Mark.Kind.Writing) =
+            grey(lighterBy(by, 0.1f)).let { ink -> bare(listOf(Mark(kind, 0.1f..0.1f, body = 15f)), ink, had).let { it.reads && it.ink == ink } }
+        assertTrue(reads(4.6f, had = false))
+        assertFalse(reads(4.6f, had = true))
+        assertFalse(reads(4.9f, had = true))
+        assertTrue(reads(5.1f, had = true))
+        assertTrue(reads(3.1f, had = false, Mark.Kind.Sign))
+        assertFalse(reads(3.25f, had = true, Mark.Kind.Sign))
+        assertTrue(reads(3.4f, had = true, Mark.Kind.Sign))
+    }
+
+    /**
+     * The wallpapers of two themes under the big clock, as [lights] reads them with a fiftieth left out on a screen of
+     * 1080 by 2400, where the first Home puts it and some rows further down: there Scuro has its bright band, and Laguna
+     * its light water.
+     */
+    @Test
+    fun `the big clock is bare on the wallpapers it was drawn for, and has its pane further down`() {
+        fun reads(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) =
+            bare(clock(of, date, digits), argb(theme(of).ink)).let { it.reads && it.ink == argb(theme(of).ink) && it.kept[0] }
+        assertTrue(reads("dark", 0.023f..0.173f, 0.047f..0.184f))
+        assertTrue(reads("lagoon", 0.048f..0.051f, 0.038f..0.267f))
+        assertTrue(reads("monokai", 0.096f..0.293f, 0.101f..0.280f))
+        // Four rows down for Scuro, three for Laguna.
+        assertFalse(bare(clock("dark", 0.080f..0.524f, 0.106f..0.502f), argb(theme("dark").ink)).reads)
+        assertFalse(bare(clock("lagoon", 0.408f..0.458f, 0.289f..0.668f), argb(theme("lagoon").ink)).reads)
+        // Velluto has a light streak right under the date.
+        assertFalse(bare(clock("velvet", 0.247f..0.958f, 0.252f..0.490f), argb(theme("velvet").ink)).reads)
+        // On a light wallpaper the digits are read, and the date in the colour of the text: the blue alone isn't enough.
+        val light = bare(clock("light", 0.860f..0.971f, 0.839f..0.961f), argb(theme("light").ink))
+        assertTrue(light.reads)
+        assertEquals(listOf(false, false), light.kept)
+    }
+
+    @Test
+    fun `under one part a fiftieth of the wallpaper is left out at each end, and not a tenth`() {
+        val pixels = IntArray(100) { grey(it / 100f) }
+        assertEquals(brightness(grey(0.10f)), lights(pixels).start, 0.001f)
+        assertEquals(brightness(grey(0.89f)), lights(pixels).endInclusive, 0.001f)
+        assertEquals(brightness(grey(0.02f)), lights(pixels, 50).start, 0.001f)
+        assertEquals(brightness(grey(0.97f)), lights(pixels, 50).endInclusive, 0.001f)
+        // A star in a night sky is one point in a thousand: it isn't what the writing lies on.
+        val night = IntArray(1000) { if (it == 500) grey(1f) else grey(0.05f) }
+        assertEquals(lights(night, 50).start, lights(night, 50).endInclusive, 0f)
+    }
+
+    @Test
+    fun `writing in the accent stays in the accent where it stands out as small text has to`() {
+        val orange = argb("#FF9A5C")
+        fun label(under: ClosedFloatingPointRange<Float>, soft: ClosedFloatingPointRange<Float> = under, body: Float = 15f) =
+            listOf(Mark(Mark.Kind.Writing, under, orange, accent = true, body = body, soft = soft))
+        // On the wallpaper alone.
+        assertTrue(accentReads(label(0f..0.2f), 0f, null))
+        assertFalse(accentReads(label(0f..0.5f), 0f, null))
+        // Large or small, it is 4.5 to 1: it is the same on all the Home.
+        val by = contrast(brightness(orange), 0.3f)
+        assertTrue("$by", by > 3f && by < 4.5f)
+        assertFalse(accentReads(label(0.3f..0.3f, body = 60f), 0f, null))
+        // On a pane what counts is the pane, with the blurred wallpaper showing through as much as it lets it.
+        val dark = 0.15f
+        assertTrue(accentReads(label(0f..1f, soft = 0f..0.3f), dark, 0.3f))
+        assertFalse(accentReads(label(0f..0.1f, soft = 0f..0.8f), dark, 0.3f))
+        assertTrue(accentReads(label(0f..0.1f, soft = 0f..0.8f), dark, 0.92f))
+        // Blue on a white glass is not: whatever is behind.
+        val blue = listOf(Mark(Mark.Kind.Writing, 0.9f..0.9f, argb("#1F7AE0"), accent = true, body = 15f))
+        assertFalse(accentReads(blue, 1f, 0.3f))
+        // A ring in the accent is not writing, and the text of the widget is not in the accent.
+        assertTrue(accentReads(listOf(Mark(Mark.Kind.Sign, 0.5f..0.5f, orange, accent = true), Mark(Mark.Kind.Writing, 0.5f..0.5f, body = 15f)), 0f, null))
+    }
+
+    @Test
+    fun `the pane that comes under a widget is the glass of the theme, or a sheet where that would not be read`() {
+        for (theme in themes) {
+            assertEquals(theme.id, theme.glass.cover, theme.coverOver(drawnWith.getValue(theme.id)), 0f)
+        }
+        assertEquals(GlassLook.PLANE, theme("dark").coverOver(0.7f..0.95f), 0f)
+        assertEquals(GlassLook.PLANE, theme("light").coverOver(0.08f..0.35f), 0f)
     }
 }
