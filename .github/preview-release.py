@@ -4078,8 +4078,12 @@ def keep_log(name, more=""):
     # set of letters, like [EF], to try on it: the C library of Android 15 reads the byte as a negative number, and
     # looks it up far beyond the table of the set (regexec, in mstep: crash-others.txt had it, with the byte in its
     # registers). It does so for every set of the pattern, wherever it is: hence none, also in [more].
+    # HWUI is the tag of what draws for an app, and with Android 15 of what Skia says through it when it can't do
+    # something: a picture that it can't read was seen so, among the lines of myGlass and with none of the other words
+    # in it, and a shader that the graphics card refuses should be too. Not its I: the frames that came late, some two
+    # hundred in a group of checks.
     end = f"{name} ends here, {time.monotonic():.0f}"
-    wanted = rf"{re.escape(APP)}| E AndroidRuntime| F AndroidRuntime| myGlass *:|RuntimeShader| am_anr *:|{end}{more}"
+    wanted = rf"{re.escape(APP)}| E AndroidRuntime| F AndroidRuntime| myGlass *:| D HWUI *:| W HWUI *:| E HWUI *:|RuntimeShader| am_anr *:|{end}{more}"
     adb("shell", f"log -t preview '{end}'")
     log = ""
     for _ in range(4):
