@@ -4322,9 +4322,10 @@ STEPS = [
     ("shape-grid", "another grid chosen in Aspetto loses nothing and has nothing off it; the widget of another app is still Android's; the grid of before is the Home of before", shape_grid),
     ("shape-dock", "a dock of six, and of three: what has no place goes on the Home, and comes back in its order", shape_dock),
     ("shape-lock", "locked, the Home is not changed by a finger: nothing is carried away, the menus say why, and unlock", shape_lock),
-    ("shape-restart", "grid, size of the icons and of the names are there after a force-stop, saved and on the screen", shape_restart),
+    # In groups of their own: together with the others they would take longer than a group is meant to.
+    group("shape-pages", OPENED, A_GUEST),
     ("shape-pages", "the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens", shape_pages),
-    # In a group of their own: together with the others they would take longer than a group is meant to.
+    ("shape-restart", "grid, size of the icons and of the names are there after a force-stop, saved and on the screen", shape_restart),
     group("shape-seen", OPENED),
     ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
     ("shape-panes", "with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again", shape_panes),

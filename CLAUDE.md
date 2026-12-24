@@ -403,13 +403,16 @@ Difetti noti:
       niente sopra altro, e il widget dell'altra app è quello di Android, largo quanto le sue celle; la griglia di prima
       è la Home di prima, com'era salvata), `shape-dock` (un dock da sei e poi da tre posti: chi non ha posto va sulla
       Home, e torna al suo posto), `shape-lock` (bloccata, la Home non entra in modifica, un'icona portata via resta
-      dov'era, i menu dicono perché e sbloccano), `shape-restart` (griglia, grandezza delle icone e dei nomi dopo un
-      force-stop, salvate e sullo schermo), `shape-pages` (le pagine tutte insieme: una aggiunta, spostata col tasto e
-      col dito, tolta con quello che ha e da vuota, e quella che apre il tasto Home).
+      dov'era, i menu dicono perché e sbloccano).
+    - `shape-pages`, anche lui con un widget di un'altra app: `shape-pages` (le pagine tutte insieme: una aggiunta,
+      spostata col tasto e col dito, tolta con quello che ha, che nella pagina vuota che lo prende resta dov'era, e tolta
+      da vuota; e quella che apre il tasto Home), `shape-restart` (griglia, grandezza delle icone e dei nomi dopo un
+      force-stop, salvate e sullo schermo).
     - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
       icone colorate e di vetro al 130 e al 70%, e il suo disegno in Aspetto), `shape-panes` (con le icone di vetro su
       una pagina piena 4×6 e 6×8, quanti vetri si disegnano mentre l'elenco si apre e una pagina gira: la Home non si
-      ricompone e non nasce nessuno shader; i numeri sono nella riga del controllo).
+      ricompone e non nasce nessuno shader; i numeri sono nella riga del controllo. Il dito che gira pagina parte sullo
+      sfondo, dove uno fermo comincia a modificare la Home: se l'emulatore lo prende per fermo, si misura di nuovo).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
@@ -460,10 +463,10 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 16
-    minuti: `search` e `look` fino a 11, `phone` e `home` fino a 9 e mezzo, `folders-seen` 9, `guests`, `start` e `folders`
-    fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi
-    controlli ne vorrebbero più di 60.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 17
+    minuti: `look`, `shape` e `shape-seen` fino a 11 e mezzo, `search` fino a 11, `phone` e `home` fino a 9 e mezzo,
+    `folders-seen` 9, `guests`, `start` e `folders` fino a 8, `shape-pages` 6, `published` 3 (4 se la versione pubblicata
+    conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più di 80.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
