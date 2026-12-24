@@ -126,6 +126,9 @@ fun rememberIconSize(settings: Settings): MutableFloatState = remember(settings.
 @Composable
 private fun IconSize(size: MutableFloatState, settle: (Float) -> Unit) {
     val done by rememberUpdatedState(settle)
+    // Once a size is saved there is another [size] for the next one, and the block below is still the first that began:
+    // it would read the one of before, which is what is saved already, and the second finger would change nothing.
+    val at by rememberUpdatedState(size)
     var held by remember { mutableStateOf(false) }
     Box(
         Modifier.pointerInput(Unit) {
@@ -137,7 +140,7 @@ private fun IconSize(size: MutableFloatState, settle: (Float) -> Unit) {
                     val event = awaitPointerEvent(PointerEventPass.Final)
                 } while (event.changes.any { it.pressed })
                 held = false
-                done(size.floatValue)
+                done(at.floatValue)
             }
         },
     ) {
