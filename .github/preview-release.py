@@ -2803,15 +2803,36 @@ def keeps(where):
 UNDER_CLOCK = 100, 1660, 980, 1960
 
 
+def packed(raw):
+    """A picture of the screen as screencap gives it without packing it, which is the quickest to take, as a PNG."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    wide, high = struct.unpack("<II", raw[:8])
+    start = len(raw) - wide * high * 4
+    rows = b"".join(b"\0" + raw[start + y * wide * 4:start + (y + 1) * wide * 4] for y in range(high))
+    head = struct.pack(">IIBBBBB", wide, high, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
 def behind_lock(name):
     """How light the lock screen is where it shows nothing but the wallpaper of the phone, from 0 to 255, and a picture
-    of it."""
+    of it. And the same as the screen comes on, in three pictures taken one after the other, [name]-wake-1 to 3, each with
+    how many seconds it came after: a wallpaper that is drawn after the lock screen would be seen there, with the clock
+    over nothing. Those are to be looked at, and nothing is asked of them: the emulator draws a frame a second, and in
+    the first the screen may still be off."""
     global seen
     adb("shell", "locksettings set-disabled false")
+    early = []
     try:
         touch("keyevent", "KEYCODE_SLEEP")
         time.sleep(6)
         adb("shell", "input keyevent KEYCODE_WAKEUP")
+        woke = time.monotonic()
+        for _ in range(3):
+            raw = adb("exec-out", "screencap", binary=True)
+            early.append((time.monotonic() - woke, raw))
+            time.sleep(0.5)
         time.sleep(6)
         (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
         some = [row[at:at + 3] for row in pixels(UNDER_CLOCK)[::4] for at in range(0, (UNDER_CLOCK[2] - UNDER_CLOCK[0]) * 4, 16)]
@@ -2819,7 +2840,18 @@ def behind_lock(name):
         adb("shell", "locksettings set-disabled true; wm dismiss-keyguard")
         seen = None
         time.sleep(3)
-    return sum(sum(point) for point in some) / (3 * len(some))
+    waking = []
+    left, top, right, bottom = UNDER_CLOCK
+    for step, (after, raw) in enumerate(early, 1):
+        if len(raw) < 1000:
+            waking.append(f"no picture after {after:.1f} s")
+            continue
+        (OUT / f"{name}-wake-{step}.png").write_bytes(packed(raw))
+        wide, high = struct.unpack("<II", raw[:8])
+        start = len(raw) - wide * high * 4
+        points = [start + (y * wide + x) * 4 for y in range(top, bottom, 4) for x in range(left, right, 4)]
+        waking.append(f"{sum(raw[at] + raw[at + 1] + raw[at + 2] for at in points) / (3 * len(points)):.0f} after {after:.1f} s")
+    return sum(sum(point) for point in some) / (3 * len(some)), waking
 
 
 def memory_tour():
@@ -2952,7 +2984,7 @@ def memory_wallpaper():
     home()
     leave("com.android.settings")
     # It is drawn once, and not kept: what was drawn has to be there still.
-    light = behind_lock("memory-wallpaper-lock")
+    light, waking = behind_lock("memory-wallpaper-lock")
     home()
     # The wallpaper is on the screen behind every app. If it drew on the graphics card, Android would never tell myGlass
     # that nothing of it is to be seen, and all that the Home drew would stay there.
@@ -2968,7 +3000,8 @@ def memory_wallpaper():
         raise Wrong(f"the lock screen is black where the wallpaper of the theme is to be seen ({light:.0f} of 255, and it is 31 with it): see memory-wallpaper-lock.png")
     still = "nothing of it draws there then" if drawing else "Android does not say what draws there then"
     return (f"on the graphics card {before:.1f} MB before the wallpaper was myGlass's, {after:.1f} after, {again:.1f} in a process that starts with it,"
-            f" and {away:.1f} with another app in front (of {AWAY}; {still}); behind the lock screen it is {light:.0f} of 255 light")
+            f" and {away:.1f} with another app in front (of {AWAY}; {still}); behind the lock screen it is {light:.0f} of 255 light, and as the"
+            f" screen comes on {', '.join(waking)} (memory-wallpaper-lock-wake-1…3.png, to be looked at)")
 
 
 def memory_use():
