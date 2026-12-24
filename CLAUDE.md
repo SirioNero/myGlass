@@ -150,8 +150,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     una misura, o un'altra scelta nuova, la rifiuta come fatta da una versione più nuova e non cambia niente: legge
     `settings.json` senza campi che non conosce (`Strict` in `Backup.kt`).
   - Le pagine: `withPage` (una pagina vuota aggiunta a mano resta finché non la si toglie, `kept`), `pageMoved`,
-    `withoutPage` (quello che ha va nei primi posti delle altre, la più vicina prima; se non c'è posto la pagina resta) con
-    `takers` (dove va, per dirlo prima), `opening` (`first`: la pagina che aprono il tasto Home e Indietro).
+    `withoutPage` (quello che ha va nelle altre, la più vicina prima, ognuno dov'era o lì accanto: in una pagina vuota
+    resta tutto com'era; se non c'è posto la pagina resta) con `takers` (dove va, per dirlo prima), `opening` (`first`: la
+    pagina che aprono il tasto Home e Indietro).
   - `fit` (`home/Fit.kt`): dove sta tutto su uno schermo, per una misura. Le icone vanno dal 70 al 130% di quello che
     sceglierebbe myGlass, uguali nelle pagine e nel dock, e non si toccano né coprono un nome (`FitTest`): in un dock con
     più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi.

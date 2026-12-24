@@ -2809,8 +2809,8 @@ def shape_lock():
 def shape_pages():
     """The pages of the Home all together, from the Home while it is changed. One is added, and stays though it is
     empty; moved among the others with the button, and then by a finger that holds another and carries it; the Home
-    button opens the one that is chosen. A page with something on it asks before it goes and says where that goes, and
-    nothing is lost; an empty one goes at once."""
+    button opens the one that is chosen. A page with something on it asks before it goes and says where that goes:
+    nothing is lost, and on the empty page that takes it everything is where it was. An empty one goes at once."""
     need_guest()
     home()
     first = settings()
@@ -2822,7 +2822,7 @@ def shape_pages():
         raise Unseen(f"the Home has not its first page and that of the widget of another app, and no other: {total(first)} pages, {empty(first)} empty")
     edit()
     go(lambda: tap("Pagine e griglia"), "Pagine", "Pagina 1", "Pagina 2", "Aggiungi una pagina")
-    picture("shape-pages")
+    picture("shape-pages-all")
     try:
         saves(lambda: tap("Aggiungi una pagina"), lambda saved: empty(saved) == [2], "the page added after the others")
         go(lambda: tap("Pagina 3"), "Sposta prima", "Togli la pagina")
@@ -2843,6 +2843,10 @@ def shape_pages():
         after = settings()
         if out_of_place(after) or on_home(after) != on_home(first) or its(after) != 1:
             raise Wrong(f"a page was taken away with what was on it: {'; '.join(out_of_place(after)) or 'something is lost, or the other page is not the second'}. There were {on_home(first)}, there are {on_home(after)}")
+        # The page that took it was empty: everything is where it was, on a page that is the first again.
+        places = lambda saved: sorted((tile["id"], *(tile.get(key, least) for key, least in (("page", 0), ("col", 0), ("row", 0), ("w", 1), ("h", 1)))) for tile in saved["home"]["tiles"])
+        if places(after) != places(first):
+            raise Wrong(f"an empty page took what the other had, and not where it was: {[now for now in places(after) if now not in places(first)]}")
         saves(lambda: tap("Aggiungi una pagina"), lambda saved: total(saved) == 3, "another page added")
         go(lambda: tap("Pagina 3"), "Togli la pagina")
         saves(lambda: tap("Togli la pagina"), lambda saved: total(saved) == 2, "an empty page taken away at once")
@@ -2900,7 +2904,6 @@ def shape_restart():
     now = [find(name) for name in (CALENDAR[0], "Impostazioni")]
     if settings() != chosen or now != places:
         raise Wrong(f"after a force-stop the measure is {shape_of()}, the icons {settings().get('iconSize')} times as large, and two of them went from {places} to {now}")
-    picture("shape-restart")
     return f"5 by 7 with 5 in the dock, icons at {round(chosen.get('iconSize', 1) * 100)}%, large names, in the dock too: saved and on the screen as before the force-stop"
 
 
