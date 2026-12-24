@@ -167,9 +167,10 @@ private suspend fun MyGlass.here(): Here = withContext(Dispatchers.Default) {
 }
 
 private suspend fun MyGlass.readAll(from: Uri): Result<Backup> = withContext(Dispatchers.IO) {
+    // Of what went wrong the log has the kind alone: its own words come with a piece of the file, where there are names.
     runCatching {
         checkNotNull(contentResolver.openInputStream(from)).use { readBackup(it, File(cacheDir, "copy"), BuildConfig.VERSION_CODE) }
-    }.onFailure { Log.w("myGlass", "The copy can't be read", it) }
+    }.onFailure { Log.w("myGlass", "The copy can't be read: ${it.javaClass.simpleName}") }
 }
 
 /**
