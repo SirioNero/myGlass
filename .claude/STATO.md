@@ -30,6 +30,12 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
 
 ## In corso
 
+- **Estetica di tutta l'app** (chiesto dall'utente il 24 dicembre: "attiva anche un subagente che guarda l'estetica di
+  tutta l'app"): c'è un ruolo nuovo, `.claude/agents/estetica.md`, e un Workflow lanciato il 24 dicembre che guarda ogni
+  schermata in ogni tema (foto di debug di `main` sul ramo `design/audit`, risultati su `ci/preview-design-audit`) con
+  cinque lenti, e ne fa un sistema e una lista: il risultato va salvato in `.claude/compiti/estetica.md`, e dato a chi fa
+  l'aspetto (parte 2, e una ripassata della parte 1) e a ogni ramo che cambia quello che si vede.
+
 - Prima ondata: lanciata il 24 dicembre verso le 09:50 UTC con lo strumento Workflow (quattro sviluppatori, poi revisore e
   correzioni per `home-shape`, `pins` e `memory`). Se la sessione è finita prima del resoconto: guardare i quattro rami su
   origin, le loro Build e le loro Preview (`ci/preview-<ramo>`), e ripartire da lì.
@@ -72,9 +78,14 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
 - La regola di oggi: quello che si scrive non esce da myGlass. Passarlo a un'altra app a ogni lettera la rompe: una fonte
   che sta in un'altra app si accende a mano, una per una, e la pagina "Ricerca" lo dice.
 - L'app ufficiale di Home Assistant non dà niente da cercare: solo widget, scorciatoie e scorciatoie fissate (`pins.md`).
-- **Chiesto all'utente il 24 dicembre, senza risposta ancora**: (a) la libreria `androidx.media` per cercare nelle app di
-  musica; (b) se si può lavorare anche nel repository di Plancia; (c) per i messaggi, il permesso degli SMS (`READ_SMS`) e
-  l'accesso alle notifiche (darebbe anche i pallini): il testo delle chat (Signal, WhatsApp) Android non lo dà a nessuno.
+- **L'utente ha risposto "Sì a tutto" il 24 dicembre**: (a) sì alla libreria `androidx.media` per cercare nelle app di
+  musica; (b) sì a lavorare anche nel repository di Plancia (`SirioNero/Home-Assistant-on-Gearslip`); (c) sì al permesso
+  degli SMS (`READ_SMS`) e all'accesso alle notifiche (messaggi arrivati di recente, e i pallini sulle icone), tutti e due
+  facoltativi e spenti finché non li accende; (d) "modalità focus" vuol dire: tastiera subito aperta, e sullo schermo solo
+  il campo e i risultati. Cosa sia Mylab non l'ha detto. Per Xonos non è stato chiesto di cambiarla: se serve, chiedere.
+- Il progetto (cosa permette Android 17, il patto tra myGlass e le app che danno risultati, i compiti per myGlass e per
+  Plancia) lo sta scrivendo un secondo Workflow, lanciato il 24 dicembre: i compiti che ne escono vanno in
+  `.claude/compiti/` (`search-apps.md`, `plancia-door.md`, `dots.md`).
 
 ## Da chiedergli, quando capita
 
