@@ -2,9 +2,11 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.home.Fit
 import io.github.sirionero.myglass.home.ICON_SIZES
+import io.github.sirionero.myglass.home.Largest
 import io.github.sirionero.myglass.home.Lettering
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.fit
+import io.github.sirionero.myglass.home.largest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -86,6 +88,39 @@ class FitTest {
         val three = on(shape = Shape(6, 8, 3))
         assertEquals(three.cellW, three.dockW, 0.01f)
         assertEquals(on(shape = Shape(6, 8, 6)), three)
+    }
+
+    @Test
+    fun `the size of the icons is chosen up to where it still changes them`() {
+        fun most(shape: Shape, screen: List<Float> = phone, name: Float = this.name, dockNames: Boolean = false) = largest(screen[0], screen[1], screen[2], screen[3], shape, name, dockNames)
+        // As it always was, and wherever nothing is in the way: all of it.
+        assertEquals(Largest(1.3f, false), most(Shape()))
+        assertEquals(Largest(1.3f, false), most(Shape(3, 4, 3)))
+        // More places in the dock than columns on a page: its places are narrower, and every icon is as large as those.
+        assertEquals(Largest(0.86f, true), most(Shape(4, 6, 6)))
+        assertEquals(Largest(1.06f, true), most(Shape(4, 6, 5)))
+        assertEquals(Largest(0.83f, true), most(Shape(3, 4, 6)))
+        assertEquals(on(shape = Shape(4, 6, 6), size = 1.3f).icon, on(shape = Shape(4, 6, 6), size = 0.86f).icon, 0.001f)
+        assertTrue(on(shape = Shape(4, 6, 6), size = 0.85f).icon < on(shape = Shape(4, 6, 6), size = 0.86f).icon)
+        // Many columns: two icons would touch on the page itself, a little before the end.
+        assertEquals(Largest(1.29f, false), most(Shape(6, 8, 6)))
+        // Whatever the screen, the measure and the names: nothing is larger beyond it, and a step before it something is smaller.
+        var dock = 0
+        var grid = 0
+        val sizes = (70..130).map { it / 100f }
+        for (screen in screens) for (shape in all) for (letters in Lettering.entries) for (names in 0..2) {
+            val name = if (names == 0) 0f else this.name * letters.times
+            val found = most(shape, screen, name, names == 2)
+            val what = "$screen $shape $name ${names == 2}: $found"
+            val icons = sizes.associateWith { on(screen, shape, it, name, names == 2).icon }
+            assertTrue(what, found.size in sizes)
+            assertEquals(what, icons.values.max(), icons.getValue(found.size), 0.01f)
+            for (size in sizes) if (size < found.size) assertTrue("$what at $size", icons.getValue(size) < icons.getValue(found.size) - 0.01f)
+            val fit = on(screen, shape, found.size, name, names == 2)
+            assertEquals(what, found.dock, shape.dock > shape.cols && fit.icon > fit.dockW - 8.02f)
+            if (found.size < 1.3f) if (found.dock) dock++ else grid++
+        }
+        assertTrue("$dock $grid", dock > 100 && grid > 100)
     }
 
     @Test

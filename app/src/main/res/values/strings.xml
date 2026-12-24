@@ -309,6 +309,8 @@
     <string name="grid_dock">Places in the dock</string>
     <string name="grid_moved">What no longer fits on its page is on the one after it. With the grid of before, everything goes back where it was.</string>
     <string name="icon_size">Icon size: %1$d%%</string>
+    <string name="icon_size_dock">Larger ones don’t fit in the dock: its places are narrower than the columns.</string>
+    <string name="icon_size_most">With this grid the icons can’t be larger than this.</string>
     <string name="names_size">Size of the names</string>
     <string name="names_small">Small</string>
     <string name="names_usual">Normal</string>

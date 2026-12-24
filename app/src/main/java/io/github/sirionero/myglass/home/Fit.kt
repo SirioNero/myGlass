@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.home
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.math.roundToInt
 
 /** How large the icons can be made: so much of what myGlass would choose for them. */
 val ICON_SIZES = 0.7f..1.3f
@@ -65,4 +66,21 @@ fun fit(width: Float, height: Float, statusBar: Float, navigation: Float, shape:
     val high = if (under > 0f) cellH - CELL_ROOM - under else cellH - BETWEEN
     val icon = minOf(chosen * times, widest, high.coerceAtLeast(minOf(chosen * times, SMALLEST)))
     return Fit(top, cellW, cellH, icon.coerceAtLeast(1f), searchTop, dockTop, dockH, dockW)
+}
+
+/** Up to where the size of the icons can be chosen for a Home, and whether it is the [dock] that ends it there: see [largest]. */
+data class Largest(val size: Float, val dock: Boolean)
+
+/**
+ * The size from which the icons of this Home are as large as they can be, in hundredths as it is chosen: a larger one
+ * changes nothing of them, and who chooses has nothing to choose beyond it. It is [ICON_SIZES]'s end where nothing is in
+ * the way. Where something is, two of them would touch on a page, or one would have no room left over its name; or the
+ * dock has more places than a page has columns, and they are narrower than the icons could be on the pages.
+ */
+fun largest(width: Float, height: Float, statusBar: Float, navigation: Float, shape: Shape, name: Float = 0f, dockNames: Boolean = false): Largest {
+    val sizes = ((ICON_SIZES.start * 100).roundToInt()..(ICON_SIZES.endInclusive * 100).roundToInt()).map { it / 100f }
+    val fits = sizes.map { fit(width, height, statusBar, navigation, shape, it, name, dockNames) }
+    val most = fits.maxOf { it.icon }
+    val first = fits.indexOfFirst { it.icon >= most - 0.01f }
+    return Largest(sizes[first], fits[first].dockW < fits[first].cellW && fits[first].icon > fits[first].dockW - BETWEEN - 0.02f)
 }

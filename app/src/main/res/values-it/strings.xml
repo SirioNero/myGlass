@@ -311,6 +311,8 @@
     <string name="grid_dock">Posti nel dock</string>
     <string name="grid_moved">Quello che non sta più nella sua pagina è in quella dopo. Con la griglia di prima torna tutto dov’era.</string>
     <string name="icon_size">Grandezza delle icone: %1$d%%</string>
+    <string name="icon_size_dock">Più grandi non stanno nel dock: i suoi posti sono più stretti delle colonne.</string>
+    <string name="icon_size_most">Con questa griglia le icone non possono essere più grandi di così.</string>
     <string name="names_size">Grandezza dei nomi</string>
     <string name="names_small">Piccoli</string>
     <string name="names_usual">Normali</string>
