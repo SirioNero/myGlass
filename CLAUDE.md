@@ -458,7 +458,7 @@ Difetti noti:
       temi ci sono ancora tutte). Gli ultimi due sono stati visti cadere una volta, su un ramo di prova: con uno sfondo
       tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0, e col codice di prima
       `memory-follow` 43 icone dove erano 45 (per due sole: quelle tolte ma ancora disegnate restano vive, e la riga
-      `myGlass keeps` conta le immagini vive). `memory` dura da 8 a 10 minuti e `memory-long` da 9 a 11. In una corsa
+      `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 10. In una corsa
       con tutti e due `memory.txt` è uno solo: prima le righe di `memory`, poi quelle di `memory-long`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
