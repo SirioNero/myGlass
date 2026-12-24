@@ -656,13 +656,18 @@ Difetti noti:
     force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
     Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
     prima di `system-colours`; ora il posto per rimetterli c'è.
-  - Tre cose dell'emulatore (Android 15) da sapere. Quello che si scrive in un campo si manda una lettera per comando
+  - Quattro cose dell'emulatore (Android 15). Quello che si scrive in un campo si manda una lettera per comando
     (`type_in`): quelle di un solo `input text` hanno tutte l'ora della prima, e Android butta quelle vecchie di 10
     secondi. E col cursore che lampeggia lo schermo non è mai fermo per `uiautomator`: prima di leggerlo un dito muove
     l'elenco, e la tastiera se ne va (`begin_to_scroll`). Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
     ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
-    `[...]` (`keep_log`). Il widget del suo Calendario cade da solo appena ha un evento da mostrare, in qualsiasi
-    Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve a provare niente.
+    `[...]` (`keep_log`). La finestra della tastiera resta al suo posto da due a quattro secondi dopo che non si vede
+    più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
+    (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
+    pagina in più della Home in modifica così non girava, con queste novità tre corse su cinque: ora quel dito viene
+    prima che la ricerca scenda (`preview.sh`). Il widget del suo Calendario cade da solo appena ha un evento da
+    mostrare, in qualsiasi Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve
+    a provare niente.
   - Nell'emulatore le animazioni delle app sono spente (lo fa da sé l'azione che lo avvia): un movimento di Compose è
     già finito al suo primo fotogramma. Uno che lì si interrompe, e su un telefono non porta da nessuna parte, nella
     Preview arriva lo stesso: così `widget-ready` passava anche quando la Home non andava alla pagina del widget. Un

@@ -241,12 +241,16 @@ sleep 1.5
 # comes down in 525. The second stop is where the Home has gone and the list has not come yet.
 carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
 carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
-carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
-adb shell input keyevent KEYCODE_HOME; sleep 1.5
 # While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
-# from the edge of the screen, where Android's way back is.
+# from the edge of the screen, where Android's way back is. And before the search is pulled down, not after it: this
+# finger is where the keyboard of the search was, and here Android takes the window of the keyboard away from two to
+# four seconds after it stops drawing it. A finger that comes down there meanwhile is the keyboard's: myGlass never
+# hears of it, the page stays where it is, and only Android's log says why ("Touched window was removed: ...
+# InputMethod").
 show --es theme dark --es screen edit
 carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 3
+carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
 # the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
