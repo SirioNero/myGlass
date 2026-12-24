@@ -94,7 +94,12 @@ private fun PhoneFacts(last: Measured?, locale: Locale) {
         }
     }
     val pixels = display.mode.physicalWidth * display.mode.physicalHeight
-    val memory by produceState<Memory?>(null, last) { value = withContext(Dispatchers.Default) { memoryOf(context, pixels) } }
+    val memory by produceState<Memory?>(null, last) {
+        // Once the screen that this one came over is gone: Aspetto is still there under it for a moment, with the wallpaper
+        // of every theme in small, and those would be counted with the one of the Home.
+        delay(AWAY)
+        value = withContext(Dispatchers.Default) { memoryOf(context, pixels) }
+    }
     Fact(stringResource(R.string.measure_now), hertz(rate.roundToInt()))
     Fact(stringResource(R.string.measure_rates), display.rates.map { it.roundToInt() }.distinct().joinToString(", ", postfix = " Hz"))
     Fact(
