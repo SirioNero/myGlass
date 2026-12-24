@@ -250,8 +250,6 @@ Difetti noti:
   dopo 2 secondi (`MainActivity.kt`). "Tutto in un file" dice prima quante sono.
 - Una foto tolta dallo sfondo o da un widget resta nella cartella dell'app (`files/photos`).
 - Con due icone dello stesso pacchetto, un cambio di icona può far seguire quella sbagliata (`apps/Follow.kt`).
-- Un'icona aggiunta dall'elenco delle app, se la pagina in vista è piena, finisce nella pagina dopo, e la Home non
-  ci va da sola (`addToHome` in `home/Hands.kt`).
 
 ## Build
 

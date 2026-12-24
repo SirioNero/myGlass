@@ -635,18 +635,10 @@ def own_entry_home():
     saves(lambda: tap("Aggiungi alla Home"), tiles, "the icon of myGlass on the Home")
     if not wait("Cerca"):
         raise Unseen(f"the Home did not come back from the list of the apps. On the screen: {words()}")
-    # With the first page full it is on the next one, and the Home does not go there by itself.
-    y = centre(find("Cerca"))[1]
-    turn = lambda: touch("swipe", 960, y, 120, y, 1500)
-    for _ in range(tiles(settings())[0].get("page", 0)):
-        turn()
-        time.sleep(2)
-    if not wait("Cerca", OWN, within=10):
-        turn()
-        if not wait("Cerca", OWN, within=10):
-            if not tiles(settings()):
-                raise Wrong("the icon of myGlass was put on the Home, and then taken away")
-            raise Unseen(f"the page of the Home with the icon of myGlass did not come. On the screen: {words()}")
+    if not wait("Cerca", OWN):
+        if not tiles(settings()):
+            raise Wrong("the icon of myGlass was put on the Home, and then taken away")
+        raise Wrong(f"the icon of myGlass is on the Home, and the Home did not go to its page. On the screen: {words()}")
     picture("own-entry-tile")
     opens_look("On the Home", before)
 
