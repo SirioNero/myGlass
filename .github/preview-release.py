@@ -375,23 +375,24 @@ def install(apk=None):
         raise Wrong(f"Android refused the APK: {(done.stdout + done.stderr).strip()[-300:]}")
 
 
-def restart(end=lambda: adb("shell", "am", "force-stop", APP)):
+def restart(end=lambda: adb("shell", "am", "force-stop", APP), begin=lambda: touch("keyevent", "KEYCODE_HOME")):
     """Ends myGlass, and waits for it to come back: it is the Home."""
     global pid, seen
     old = running()
     end()
-    touch("keyevent", "KEYCODE_HOME")
+    begin()
     back = until(lambda: running() not in ("", old), 30)
     pid, seen = running(), None
     if not back:
         raise Wrong("it did not start again")
 
 
-def start_with(saved):
-    """Settings written by hand, and myGlass started again with them. It is held still while they are written, so that
-    it can't write its own over them. (Not a force-stop: that takes the wallpaper away.)"""
+def start_with(saved, *begin):
+    """Settings written by hand, and myGlass started again with them, with the Home button or as [begin] says. It is held
+    still while they are written, so that it can't write its own over them. (Not a force-stop: that takes the wallpaper
+    away.)"""
     old = running()
-    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {SETTINGS}; kill -9 {old}", input=json.dumps(saved)))
+    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {SETTINGS}; kill -9 {old}", input=json.dumps(saved)), *begin)
 
 
 def home(fault=Unseen):
@@ -2466,14 +2467,13 @@ def look_moved():
     itself the first time. Before, it says how many are missing. After, every icon is that of the app that is here,
     nothing is left of those two, the widget of the other app waits to be touched, and the page is still there to say so."""
     need_guest()
-    before = settings()
     try:
         with zipfile.ZipFile(OUT / "look-copy.zip") as inside:
             has = {name: inside.read(name) for name in inside.namelist()}
     except OSError:
         raise Unseen("there is no copy to change: look-copy made none")
-    cover, there = json.loads(has["myglass.json"]), json.loads(re.sub(r'#0"', '#10"', has["settings.json"].decode()))
-    if cover.get("profile") != "0" or there == json.loads(has["settings.json"]):
+    cover, was, there = (json.loads(text) for text in (has["myglass.json"], has["settings.json"], has["settings.json"].replace(b'#0"', b'#10"')))
+    if cover.get("profile") != "0" or there == was:
         raise Wrong(f"the copy does not say which user made it, or has no app: {cover}")
     there["home"]["tiles"] += [
         {"id": "gone", "app": "org.example.gone/.Main#10", "page": 8},
@@ -2486,7 +2486,8 @@ def look_moved():
             out.writestr(entry, content)
     downloaded(name, file.getvalue())
 
-    start_with({"ready": True, "welcome": True, "theme": PAPER})
+    # Not with the Home button, which closes the page of the first time.
+    start_with({}, launch)
     themes("Started as on a new phone")
     unfold(COPY, "Importa")
     pick_file("Importa", name)
@@ -2496,7 +2497,7 @@ def look_moved():
         raise Wrong(f"two apps of the copy are not here, and the question does not say so. On the screen: {words()}")
     picture("look-moved-asks")
     # As it was, but for the id of the widget, which Android gave for another user, and for the page that is still open.
-    wanted = json.loads(json.dumps(before)) | {"welcome": True}
+    wanted = was | {"welcome": True}
     for tile in guests(wanted):
         tile["guest"].pop("id", None)
     saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == wanted, "the Home of the copy with the apps that are here")
@@ -2510,7 +2511,7 @@ def look_moved():
     picture("look-moved-waits")
     if kept():
         raise Wrong(f"Android keeps for myGlass {kept()}, and no tile has a widget")
-    return f"{len(before['home'].get('dock', []))} icons of the dock and {len(before['home']['tiles'])} tiles found their apps, two left out"
+    return f"{len(was['home'].get('dock', []))} icons of the dock and {len(was['home']['tiles'])} tiles are as they were, and two were left out"
 
 
 def licenses():
