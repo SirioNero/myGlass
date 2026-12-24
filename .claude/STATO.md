@@ -54,35 +54,36 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
 
 ## In corso
 
-- **Ripartiti il 24 dicembre verso le 14:30 UTC** (quattro Workflow; se la sessione finisce prima dei resoconti, si guarda
-  sui rami e in `.claude/compiti/`, e gli appunti che ogni agente tiene mentre lavora):
+- **Ripartiti il 24 dicembre verso le 14:30 UTC** (se la sessione finisce prima dei resoconti, si guarda sui rami e in
+  `.claude/compiti/`, e gli appunti che ogni agente tiene mentre lavora):
   1. `feature/home-shape` e `feature/pins`: tre revisori ognuno (dati e compito, movimento o sicurezza, quello che si vede),
-     uno scettico, poi uno sviluppatore che corregge e rifà Build e Preview. `perf/memory`: prima uno sviluppatore lo
-     finisce, poi due revisori, scettico, correzioni. Poi il coordinatore rilegge i diff e unisce.
-  2. La mappa di dove sta il vetro, rifatta; l'ultimo passo scrive `.claude/compiti/estetica.md` definitivo e il compito
-     della seconda passata sul vetro, `.claude/compiti/look-2.md` (li salva il coordinatore dopo averli letti).
-  3. Il focus: un giudice sceglie tra le tre proposte, due critici, la versione definitiva: `.claude/compiti/focus.md`.
-  4. I tre scettici che mancavano alla rilettura del vetro nuovo: poi `look-revisione.md` si rifà coi loro verdetti.
+     uno scettico, poi uno sviluppatore che corregge e rifà Build e Preview (alle 16:30 UTC erano alle correzioni).
+     `perf/memory`: prima uno sviluppatore lo finisce, poi due revisori, scettico, correzioni. Poi il coordinatore rilegge
+     i diff e unisce: prima home-shape, poi pins, poi la 0.4.0.
+  2. Il focus: un giudice ha scelto tra le tre proposte, due critici l'hanno attaccata, manca la versione definitiva:
+     `.claude/compiti/focus.md`. Il ramo `feature/focus` parte dopo che home-shape e pins sono in `main`.
   Plancia e Xonos non sono ancora partiti: dopo questi.
-- **Mandati all'utente tre fogli di prova** (disegni lasciati dai direttori che si erano fermati, non l'app): la Home scura
-  e chiara in tre versioni (A com'è adesso; B vetro solo sotto i widget piccoli; C nessun vetro sotto i widget; dock e
-  "Cerca" di vetro in tutte) e la pagina Aspetto (A schede di vetro; B senza schede). Chiesto quale preferisce: la
-  risposta decide la seconda passata (`look-2.md` ha in cima "Se l'utente sceglie altro").
-
-- **Estetica di tutta l'app** (chiesto dall'utente il 24 dicembre: "attiva anche un subagente che guarda l'estetica di
-  tutta l'app"): c'è un ruolo nuovo, `.claude/agents/estetica.md`. Cinque critici hanno guardato ogni schermata in ogni
-  tema (foto di debug di `main` a 87bf355, prima del vetro nuovo) e il direttore artistico ne ha fatto un sistema e una
-  lista di 37 voci: è in `.claude/compiti/estetica.md`, **in bozza**. Uno scettico l'ha controllata sulle regole (15 voci
-  confermate, 25 da correggere: i suoi verdetti sono in fondo al file); il controllo sulle foto e la versione definitiva
-  mancano. La definitiva va scritta dopo la mappa del vetro, perché "troppi vetri" cambia molte voci.
-- **Dove sta il vetro** (dopo "Ci sono troppi vetri anche dove non servono"): tre direttori artistici, un giudice, due
-  scettici. Il primo tentativo si è fermato senza lasciare niente. La lettura del coordinatore, detta all'utente: le
-  pagine perdono le schede di vetro una sull'altra; il vetro resta su quello che galleggia (dock, "Cerca", menu,
-  cartelle). Chiesto all'utente, senza risposta: sulla Home, il vetro sotto orologio, batteria e data si tiene o si toglie?
-- **Il vetro nuovo**, seconda passata: vedi sopra. Da chiedere all'utente: se l'orologio nuovo (la data sopra, nel colore
-  del tema) deve prendere da solo il posto di quello vecchio a chi ha già la Home (oggi no: il riquadro tiene una copia
-  del widget). `search-top` nello script cade una volta su tre (divisione per zero quando "Da scaricare" arriva sotto
-  "Sul web"): è nella rilettura, voce `prove-documenti/S1`.
+- **Meno vetri** (dopo "Ci sono troppi vetri anche dove non servono"): **il progetto è arrivato il 24 dicembre alle 16:30
+  UTC** (tre direttori artistici, un giudice, due scettici con 26 obiezioni, la versione definitiva).
+  - `.claude/compiti/estetica.md` è **definitivo**: l'idea, il capitolo 2 "Dove sta il vetro" (la regola, la mappa, il
+    piano, quanti vetri prima e dopo, le tre domande), il sistema, la lista E1–E37 e V1–V15, tema per tema.
+  - La regola: il vetro sta solo dove dietro si vede lo sfondo, e solo sotto quello che da solo non si leggerebbe. Una
+    pagina (Aspetto, Misure, Ricerca, Licenze) non ha vetri: è un piano del colore del vetro del tema al 92%, con titoli,
+    righe e spazio. Aspetto passa da 12 vetri a 0; la Home da 5 a 4 (l'orologio grande sta da solo sullo sfondo, e la
+    lastra gli torna da sola dove non si leggerebbe), dal 51% al 30% dello schermo.
+  - `.claude/compiti/look-2.md` è il compito della **seconda passata** su `feature/clean-look` (da 9e48b8c), con dentro
+    i difetti confermati dalla rilettura (`look-revisione.md`). **Partita senza aspettare la risposta dell'utente**, sui
+    valori consigliati: Home B, pagine B, e sì all'orologio nuovo al posto del vecchio nei widget mai modificati. Ogni
+    risposta diversa cambia un punto solo: è la prima riga di `look-2.md`.
+  - Tre sviluppatori uno dopo l'altro sullo stesso ramo (le pagine; l'orologio e la lastra; i dati, il resto e le foto
+    prima e dopo per l'utente), poi una rilettura a parte. Lo script di `search-top` (cade una volta su tre, voce
+    `prove-documenti/S1`) si corregge su un ramo suo, `fix/search-top`, da `main`.
+  - Deciso dal coordinatore, da dire nelle note della versione: un tema importato con la 0.3.0 che non diceva rilievo,
+    bordo e ombra prende il foglio sottile, come i temi di serie (`shader/S5`).
+- **Le tre domande all'utente, senza risposta** (fatte il 24 dicembre coi tre fogli di prova: disegni, non l'app):
+  Home A com'è adesso, B vetro solo sotto i widget piccoli, C nessun vetro sotto i widget; pagine A con le schede di
+  vetro, B senza; e se l'aggiornamento deve mettere l'orologio nuovo al posto del vecchio a chi ha già la Home, solo nei
+  widget mai modificati. Consigliato: B, B, sì.
 - Rami d'appoggio rimasti su origin (il coordinatore non può cancellarli): `feature/folders-try`,
   `feature/clean-look-try`, `feature/clean-look-before`, `feature/pins-try`, `perf/memory-try`, `design/audit`.
 
