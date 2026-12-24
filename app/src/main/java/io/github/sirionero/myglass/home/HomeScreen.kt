@@ -229,8 +229,15 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             launch { pager.animateScrollToPage(first, animationSpec = Motion.Page) }
         }
     }
-    // Who draws the Home in small, to choose its measure, draws the page that was in front.
+    // Who draws the Home in small, to choose its measure, draws the page that was in front; and asks for the page that it
+    // is afterwards. Only asked, as below: the Home is covered, and the page may have just come.
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { state.page = it } }
+    LaunchedEffect(pager) {
+        snapshotFlow { state.turn }.filterNotNull().collect {
+            state.turn = null
+            pager.requestScrollToPage(it)
+        }
+    }
     // Locked from where it was being changed: it isn't any more.
     LaunchedEffect(settings.locked) { if (settings.locked) state.editing = false }
     // To the page of what was just added. The pager is only asked: a scroll would have to be waited for, a finger could end

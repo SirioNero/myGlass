@@ -217,12 +217,14 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val cell = DpSize((maxWidth - 36.dp) / shape.cols, (maxHeight - 220.dp) / shape.rows)
         // The cells as the Home has measured them: a widget of another app is told its real size.
         val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, shape.cols, shape.rows)
+        // The page that was in front when the measure of the Home is chosen, wherever it is afterwards.
+        val turn = remember(home) { { page: Int -> home.turn = page } }
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
-            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page)) { home.screen = null }
+            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, turn)) { home.screen = null }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,

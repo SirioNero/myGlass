@@ -31,10 +31,3 @@ data class Place(val page: Int, val col: Int, val row: Int = 0, val w: Int = 1, 
 val Tile.place: Place get() = Place(page, col, row, w, h)
 
 fun Tile.at(place: Place): Tile = copy(page = place.page, col = place.col, row = place.row, w = place.w, h = place.h)
-
-/**
- * What another measure of the Home did to a tile that had no room where it was: it took it [from] there [to] here. While
- * it still is here, it goes back there as soon as a measure lets it: see [HomeLayout.reshaped].
- */
-@Serializable
-data class Moved(val from: Place, val to: Place)

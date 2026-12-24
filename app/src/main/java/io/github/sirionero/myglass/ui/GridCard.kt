@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -49,9 +50,12 @@ import io.github.sirionero.myglass.home.rememberSmall
 import io.github.sirionero.myglass.myGlass
 import kotlin.math.roundToInt
 
-/** Where the Home is seen from while its measure is chosen: how large its [screen] is, and which [page] was in front. */
+/**
+ * Where the Home is seen from while its measure is chosen: how large its [screen] is, and which [page] was in front.
+ * [turn] asks it for another page: that one, when what was on it is on another.
+ */
 @Immutable
-data class Front(val screen: DpSize, val page: Int)
+data class Front(val screen: DpSize, val page: Int, val turn: (Int) -> Unit = {})
 
 /** How wide the Home is drawn where its measure is chosen. */
 private val SKETCH = 132.dp
@@ -76,17 +80,18 @@ fun ColumnScope.GridChoices(settings: Settings, front: Front, size: MutableFloat
     val home = settings.home
     val shape = home.shape
 
+    // The page that was in front, wherever another measure has taken it, or another order of the pages: the first that has
+    // something of what was on it. What had no more room there is on the page after it. The Home is on that page when it
+    // is seen again.
+    val there = remember { home.tiles.filter { it.page == front.page }.map { it.id }.toSet() }
+    val moved = remember(home) { home.tiles.filter { it.id in there }.minOfOrNull { it.page } }
+    LaunchedEffect(moved) { if (moved != null && moved != front.page) front.turn(moved) }
+
     // Not where the pages are all drawn already, over these choices.
     if (drawn) {
         val small = rememberSmall(settings, front.screen, SKETCH)
-        // The page that was in front, wherever another measure has taken it: where most of what was on it is now.
-        val there = remember { home.tiles.filter { it.page == front.page }.map { it.id }.toSet() }
-        val page = remember(home) {
-            val now = home.tiles.filter { it.id in there }.groupingBy { it.page }.eachCount()
-            now.entries.minWithOrNull(compareBy<Map.Entry<Int, Int>>({ -it.value }, { it.key }))?.key ?: front.page.coerceIn(0, home.pages - 1)
-        }
         val said = stringResource(R.string.grid_seen, shape.cols, shape.rows, shape.dock)
-        HomeSketch(small, settings, page, { size.floatValue }, Modifier.align(Alignment.CenterHorizontally).clearAndSetSemantics { contentDescription = said })
+        HomeSketch(small, settings, moved ?: front.page.coerceIn(0, home.pages - 1), { size.floatValue }, Modifier.align(Alignment.CenterHorizontally).clearAndSetSemantics { contentDescription = said })
     }
 
     Count(stringResource(R.string.grid_columns), shape.cols, Shape.COLS) { n -> store.changeHome { it.reshaped(it.shape.copy(cols = n)) } }
