@@ -45,7 +45,7 @@ class Carried(val tile: Tile, at: Offset, val size: Size, val from: Origin, val 
     val centre: Offset get() = at + Offset(size.width / 2, size.height / 2)
 
     /** What it goes into if it is let go, by its id, once the slab of that folder is out. */
-    var over: String? = null
+    var over by mutableStateOf<String?>(null)
 }
 
 @Stable

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -445,6 +446,8 @@ private fun Dock(
 @Composable
 private fun InHand(carried: Carried, entry: AppEntry?, look: FolderLook?, iconSize: Dp, state: HomeState, live: State<Live>) {
     val size = with(LocalDensity.current) { DpSize(carried.size.width.toDp(), carried.size.height.toDp()) }
+    // Over what it would go into there is the name of that: two of them, one on the other, nobody could read.
+    val name = animateFloatAsState(if (carried.over == null) 1f else 0f, Motion.Leave, label = "name")
     Box(
         Modifier
             .size(size)
@@ -454,7 +457,7 @@ private fun InHand(carried: Carried, entry: AppEntry?, look: FolderLook?, iconSi
                 scaleX = Motion.HELD
                 scaleY = Motion.HELD
             },
-    ) { TileLook(carried.tile, entry, look, size, iconSize, carried.named, state, live) }
+    ) { TileLook(carried.tile, entry, look, size, iconSize, carried.named, state, live, seen = remember(name) { { name.value } }) }
 }
 
 /** The menu of an app in the list of all of them. */
