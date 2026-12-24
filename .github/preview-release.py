@@ -4400,6 +4400,101 @@ def pin_found():
     home()
 
 
+def pin_measure():
+    """What an app asks to have on a Home of another measure, with its pages counted another way. Written by hand: six
+    columns and eight rows, five things in a dock of six places, a second page with something in every cell, which is the
+    one that the Home button opens, and after it a page that a hand added, with nothing on it. Nothing is kept of what the
+    checks before this put on the Home, as on another phone. With Aggiungi it is in the first cell of the empty page,
+    which is the first place free from the page in view on, and nothing else has moved. Back with the Home button, which
+    goes to the second page, the Home is on the third. The drawing of the Home in the card of the grid has it, alone on
+    its page. Carried down between two of the dock it is the sixth thing there, and opens from there; carried from the
+    dock over the middle of an app of the full page it makes a folder with it, in the place of that app."""
+    home()
+    saved = settings()
+    first = saved["home"]
+    mine = [tile for tile in first["tiles"] if not tile.get("page") and "/shortcut:" not in (tile.get("app") or "") and not tile.get("folder")]
+    apps = [tile["app"] for tile in mine if tile.get("app")]
+    calendar = next((key for key in apps if key.startswith(f"{CALENDAR[1]}/")), None)
+    others = [key for key in apps if key != calendar]
+    line = [key for key in first.get("dock", []) if "/shortcut:" not in key and not key.startswith("folder:")]
+    if not calendar or len(others) < 4 or len(line) < 3 or not find("Orologio grande"):
+        raise Unseen(f"the Home is not the first one, with its calendar, four more apps and three in the dock: {apps}, {line}")
+    # Two apps of the page go in the dock too, and the others fill the second page: the calendar is there once, in its last row.
+    line, others = line[:3] + others[-2:], others[:-2]
+    full = [{"id": f"wide-{col}-{row}", "app": calendar if (col, row) == (2, 7) else others[(col + row * 6) % len(others)], "page": 1, "col": col, "row": row} for row in range(8) for col in range(6)]
+    wide = {"tiles": mine + full, "dock": line, "shape": {"cols": 6, "rows": 8, "dock": 6}, "kept": [2], "first": 1}
+    old = running()
+    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {SETTINGS}; rm -rf {KEPT}.json {KEPT}; kill -9 {old}", input=json.dumps(saved | {"home": wide})))
+    home()
+    if not until(lambda: not counted(), 40) or not until(lambda: not pin_kept()[0], 20):
+        raise Unseen(f"the Home has none of them any more, and Android counts {counted()}, and myGlass keeps {pin_kept()}")
+    if not wait("Cerca", CALENDAR[0]) or find("Orologio grande") or len(docked()) != 5:
+        raise Unseen(f"the Home did not open on its second page, the full one, over a dock of five. On the screen: {words()}")
+    places = lambda tiles: sorted((tile["id"], tile.get("app"), *cell(tile), tile.get("w", 1), tile.get("h", 1)) for tile in tiles)
+    rest = lambda now: (places(tile for tile in now["tiles"] if "/shortcut:" not in (tile.get("app") or "")), now.get("dock"), now.get("first", 0))
+    before = settings()
+    if shape_of(before) != wide["shape"] or rest(before["home"]) != (places(wide["tiles"]), line, 1) or out_of_place(before):
+        raise Unseen(f"the Home that was written by hand is not the one that myGlass has: {shape_of(before)}, {'; '.join(out_of_place(before))}")
+
+    key = add_asked()
+    now = settings()
+    tile = next((tile for tile in now["home"]["tiles"] if tile.get("app") == key), None)
+    if cell(tile) != [2, 0, 0]:
+        raise Wrong(f"the page in view was full, and the one after it empty: it is not in the first cell of that one, but at {cell(tile)}")
+    if rest(now["home"]) != rest(before["home"]) or shape_of(now) != wide["shape"] or out_of_place(now):
+        raise Wrong(f"with it the rest of the Home changed: {'; '.join(out_of_place(now)) or [one for one in rest(now['home'])[0] if one not in rest(before['home'])[0]]}; the dock is {now['home'].get('dock')}")
+    with moving(1):
+        touch("keyevent", "KEYCODE_HOME")
+        time.sleep(6)
+    if not wait("Cerca", HIM, within=20):
+        raise Wrong(f"it is on the third page of the Home, and back from the app that asked it is not in view, or not as {HIM}. On the screen: {words()}")
+    if find(CALENDAR[0]):
+        raise Wrong(f"the Home stopped between the page that its button opens and that of {PERSON}")
+    picture("pin-measure-home")
+    # The same Home drawn in small, where its measure is chosen: the page that was in front, with what is on it.
+    look()
+    unfold(GRID, "Colonne +")
+    picture("pin-measure-card")
+    go(lambda: tap("Chiudi"), "Fine", fault=Wrong)
+    go(on("Fine"), "Cerca", HIM)
+
+    # Between the second and the third of the five that the dock has: far from the middle of both, or it would go in a
+    # folder with one. Of the six places that the dock has with it, the nearest is the third.
+    below = docked()
+    if len(below) != 5:
+        raise Unseen(f"under the search there are not the five of the dock, but {len(below)}")
+    carry(icon_in(find(HIM)), ((centre(below[1])[0] + centre(below[2])[0]) // 2, centre(below[1])[1]), at=lambda _: snap("pin-measure-down"))
+    now = settings()["home"]
+    if now.get("dock") != line[:2] + [key] + line[2:] or key in [tile.get("app") for tile in now["tiles"]] or folders():
+        raise Wrong(f"it was let go between the second and the third of a dock of six places with five things in it: the dock is {now.get('dock')}, the folders {folders()}")
+    used()
+    if len(docked()) != 6:
+        raise Wrong(f"it is the sixth of the dock, and the dock shows {len(docked())} icons. On the screen: {words()}")
+    picture("pin-measure-dock")
+    to_card("In a dock of six", lambda: [touch("swipe", *centre(box) * 2, 60) for box in docked()[2:3]])
+    # The Home button opens the full page. From the dock to the calendar, in the last row: not on its very middle.
+    home()
+    if not wait("Cerca", HIM, CALENDAR[0]):
+        raise Unseen(f"the Home is not on its second page, with the calendar over the dock. On the screen: {words()}")
+    end = icon_in(find(CALENDAR[0]))
+    # In a place of the dock an icon is in the middle, and six places are higher than they are wide.
+    carry(centre(find(HIM)), (end[0] + dp(6), end[1] + dp(5)), at=lambda _: snap("pin-measure-over"))
+    now, made = settings(), folders()
+    there = next((tile for tile in now["home"]["tiles"] if tile.get("folder")), None)
+    if len(made) != 1 or not there or there["folder"].get("apps") != [calendar, key] or cell(there) != [1, 2, 7]:
+        raise Wrong(f"it was let go over the middle of the calendar, in the last row of the full page, and the folders are {made}, at {cell(there)}")
+    if now["home"].get("dock") != line or out_of_place(now):
+        raise Wrong(f"it left the dock for a folder, and the dock is {now['home'].get('dock')}; {'; '.join(out_of_place(now))}")
+    used()
+    closed = lambda: next((name for names, _ in screen() for name in names if re.fullmatch(r"Cartella.*, 2 app", name)), None)
+    if not on_screen(closed, 15):
+        raise Wrong(f"the folder that it made with an app is not on the Home. On the screen: {words()}")
+    go(lambda: closed() and tap(closed()), HIM, CALENDAR[0], fault=Wrong)
+    picture("pin-measure-folder")
+    home()
+    return "6 by 8 with five in a dock of six, opening on a full second page: on the third page, in the drawing of the Home, third of six in the dock and opened from there, then in a folder on the full page"
+
+
 def pin_action():
     """The actions of an app are in its menu, each with its icon. One that is held there and then moved is in the fingers
     as an icon of the Home is: let go where the gallery was, taken away by hand to make room, it is there with its name,
@@ -4524,6 +4619,26 @@ def pin_app_gone():
         raise Wrong(f"its app is gone, and {PERSON} is still seen on the Home")
 
 
+def pin_grid():
+    """Another measure for a Home with something of theirs on it, chosen in the card of the grid as a person does. Five
+    columns have room for everything: nothing moves, what an app put there is where it was, and Android counts what it
+    counted. The copy of the check after this takes that measure along with them, and gives both back."""
+    home()
+    first = settings()
+    held = set(counted())
+    if not pins(first) or list(shape_of(first).values()) != [4, 6, 4]:
+        raise Unseen(f"the Home has none of them, or has another measure already: {pins(first)}, {shape_of(first)}")
+    measure(cols=5)
+    now = settings()["home"]
+    if now.get("tiles") != first["home"].get("tiles") or now.get("dock") != first["home"].get("dock") or now.get("was"):
+        raise Wrong(f"five columns have room for everything, and something moved: {now.get('was')}")
+    home()
+    if set(counted()) != held:
+        raise Wrong(f"the Home has the same things in another measure, and Android counted {sorted(held)} and counts {counted()}")
+    picture("pin-grid-home")
+    return f"5 by 6, with {len(pins(first))} of them where it was"
+
+
 def pin_copy():
     """Everything out to a file with two of them on the Home: somebody of the address book, whom nobody can put there
     again for the address book, and an action of an app, which Android gives to any Home that asks. Then a Home with
@@ -4557,6 +4672,8 @@ def pin_copy():
     # settings that can't be read: that is pin-spared.
     bare = json.loads(json.dumps(before))
     bare["home"]["tiles"] = [tile for tile in bare["home"]["tiles"] if tile.get("app") not in (contact, *actions)]
+    # Nor the measure that the check before this chose, if it did: the copy brings that back too, with what it has in it.
+    bare["home"].pop("shape", None)
     if pins(bare):
         raise Unseen(f"they are not all in tiles of their own, to take them away by hand: {pins(before)}")
     old = running()
@@ -4595,7 +4712,8 @@ def pin_copy():
     if not wait("Cerca", of_app(label, PHONE_SETTINGS[0]), within=20) or find(HIM) or find(PERSON):
         raise Wrong(f"the Home does not show {label} without {PERSON}. On the screen: {words()}")
     picture("pin-copy-home")
-    return f"{name}: {label} came back, and one of {CONTACTS[0]} is to be put back from there"
+    measured = shape_of()
+    return f"{name}: {label} came back, in a Home of {measured['cols']} by {measured['rows']} as the copy has it, and one of {CONTACTS[0]} is to be put back from there"
 
 
 def pin_spared():
@@ -4664,6 +4782,79 @@ def pin_spared():
     picture("pin-spared-back")
     to_card("Back with the copy", on(HIM))
     return f"{HIM} and {named}, with {name}"
+
+
+def pin_locked():
+    """A Home that is locked, and what the apps put on it. The lock is against a finger that moves something or takes it
+    away by mistake; what is asked for and answered with a yes is no mistake. With Aggiungi in the panel somebody of the
+    address book is on the locked Home, in a place that was free, and nothing else has moved: the Home is still locked,
+    and is not being changed. Held, it has the menu of a locked Home: whose it is and the line that unlocks, and nothing
+    that would change the Home. The actions of an app are still in its menu there. One that is held and moved is not in
+    the fingers: nothing goes on the Home, and the menu stays; a touch starts it, as it does anywhere. The line that says
+    so unlocks."""
+    home()
+    if pins(of=CONTACTS[1]):
+        # Asked for again here: the one that the checks before this left goes first, from its menu, as a hand takes it away.
+        held_menu(HIM, "Rimuovi dalla Home", fault=Unseen)
+        saves(lambda: find("Rimuovi dalla Home") and tap("Rimuovi dalla Home"), lambda saved: not pins(saved, CONTACTS[1]), "a Home without what the address book had put there")
+        if not until(lambda: not counted(CONTACTS[1]), 30):
+            raise Unseen(f"it was taken away from the Home, and Android still counts it: {counted()}")
+    first = settings()
+    if first.get("locked") or not wait("Cerca", PHONE_SETTINGS[0]):
+        raise Unseen(f"the Home is locked already, or {PHONE_SETTINGS[0]} is not on its first page. On the screen: {words()}")
+    start_with(first | {"locked": True})
+    home()
+    before = settings()
+    if before.get("locked") is not True:
+        raise Unseen("the lock that was written by hand is not the one that myGlass has")
+    key = add_asked()
+    now = settings()
+    tile = next((tile for tile in now["home"]["tiles"] if tile.get("app") == key), None)
+    if not tile or [one for one in now["home"]["tiles"] if one is not tile] != before["home"]["tiles"] or now["home"].get("dock") != before["home"].get("dock"):
+        raise Wrong(f"asked for on a locked Home and answered with a yes, it is not in a tile of its own, or the rest of the Home changed: {tile}")
+    if now.get("locked") is not True:
+        raise Wrong(f"what was added with a yes unlocked the Home: the lock is saved as {now.get('locked')}")
+    with moving(1):
+        touch("keyevent", "KEYCODE_HOME")
+        time.sleep(6)
+    if not wait("Cerca", HIM, within=20) or find("Fine"):
+        raise Wrong(f"it is on page {tile.get('page', 0) + 1} of a locked Home, and back from the app that asked it is not in view, or the Home is being changed. On the screen: {words()}")
+    picture("pin-locked-home")
+    changing = lambda: [text for text in ("Modifica Home", "Rimuovi dalla Home", "Metti in una cartella") if find(text)]
+    held_menu(HIM, LOCKED, f"Info su {CONTACTS[0]}")
+    if changing():
+        raise Wrong(f"the menu of a shortcut on a locked Home has {' and '.join(changing())}")
+    go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca", HIM)
+
+    held_menu(PHONE_SETTINGS[0], "Informazioni app", LOCKED)
+    usual = {"Informazioni app", "Disinstalla", LOCKED}
+    actions = lambda: [(name, box) for name, box in menu_rows() if name not in usual]
+    if not on_screen(actions, 20):
+        if actions_of(PHONE_SETTINGS[1]):
+            raise Wrong(f"Android has actions of {PHONE_SETTINGS[0]}, {actions_of(PHONE_SETTINGS[1])}, and on a locked Home its menu has none: {[name for name, _ in menu_rows()]}")
+        raise Unseen(f"{PHONE_SETTINGS[0]} has no actions on this emulator")
+    if changing():
+        raise Wrong(f"the menu of an app on a locked Home has {' and '.join(changing())}")
+    picture("pin-locked-menu")
+    label, box = actions()[0]
+    start = centre(box)
+    carry(start, (start[0] + dp(70), start[1] - dp(170)), at=lambda _: snap("pin-locked-carried"))
+    if settings() != now:
+        raise Wrong(f"{label} was held in the menu of a locked Home and moved, and something changed: the Home has {pins()}, and its lock is {settings().get('locked')}")
+    if not wait(LOCKED, label, within=10) or find("Fine"):
+        raise Wrong(f"{label} was held in the menu of a locked Home and moved: the menu is not there any more, or the Home is being changed. On the screen: {words()}")
+    adb("shell", "am", "force-stop", PHONE_SETTINGS[1])
+    for _ in range(3):
+        on(label)()
+        if until(lambda: front() == PHONE_SETTINGS[1], 15):
+            break
+    else:
+        raise Wrong(f"a touch on {label}, in the menu of a locked Home, did not open {PHONE_SETTINGS[0]}. In front: {front()}. On the screen: {words()}")
+    home()
+    if settings() != now:
+        raise Wrong(f"{label} was started from the menu of a locked Home, and something changed: the Home has {pins()}")
+    unlock()
+    return f"{PERSON} added to a locked Home with a yes, on page {tile.get('page', 0) + 1}; {label} of {PHONE_SETTINGS[0]} not carried out of its menu, and started by a touch"
 
 
 def pin_themes():
@@ -5288,12 +5479,17 @@ STEPS = [
     ("pin-places", "it makes a folder with an app and goes in the dock, as an app does, and opens from there", pin_places),
     ("pin-stays", "it is there, drawn as it was, after a force-stop and after installing the APK over itself", pin_stays),
     ("pin-found", "the search finds it by its name, and opens it", pin_found),
+    # The two that follow are what the measure of the Home and its lock do to them. This one keeps nothing of the checks above.
+    ("pin-measure", "asked for on a Home of six columns that opens on a full second page, it is on the page after it, and in the drawing of the Home; sixth in a dock of six, and in a folder there", pin_measure),
     group("pins-actions", OPENED),
     ("pin-action", "an action of an app, held in its menu, is carried to the Home, and opens from there", pin_action),
     ("pin-removed", "Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted", pin_removed),
     ("pin-app-gone", "taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself", pin_app_gone),
+    # Before the copy, which then has a Home of another measure in it, and gives that back with them.
+    ("pin-grid", "five columns chosen in the card of the grid move nothing of theirs, and Android counts the same; for the copy that follows to take along", pin_grid),
     ("pin-copy", "everything in a file, put back where Android has none of them: an action of an app is back and pinned, one that only its app can make leaves no hole, and the page says how many did not come", pin_copy),
     ("pin-spared", "those whose tiles can't be read when myGlass starts are not forgotten: Android still counts them, myGlass keeps them aside, and a copy puts back also the one that only its app can make", pin_spared),
+    ("pin-locked", "on a locked Home what an app asks for is added with a yes, and nothing else changes; an action held in its menu is not carried, and a touch starts it", pin_locked),
     group("pins-seen", OPENED),
     ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, of a long name, and of the panel with large letters and on its side", pin_themes),
     group("folders", OPENED),

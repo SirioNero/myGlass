@@ -167,8 +167,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un'app chiede (`PinActivity`, che apre Android: non è esportata, e nessuna app può chiedere al posto di un'altra): una
     finestra trasparente sopra l'app, col pannello di vetro del tema e dentro lo sfondo della Home, perché quello che c'è
     dietro una finestra nessuna app lo può leggere. Con "Aggiungi" va nel primo posto libero dalla pagina che la Home ha
-    davanti (`Seat`), e la Home la mostra quando torna in vista (`Pins.arrive`, `back`, `arrived`): un fotogramma dopo il
-    tasto Home, che la manda alla prima pagina. Se l'utente se ne va la domanda finisce lì (`onStop`).
+    davanti (`Seat`; se Android ha avviato myGlass solo per chiedere e una Home non c'è ancora, dalla pagina che apre il
+    tasto Home, `first`), e la Home la mostra quando torna in vista (`Pins.arrive`, `back`, `arrived`): un fotogramma dopo
+    il tasto Home, che la manda alla pagina che apre. Non c'è un numero massimo di pagine: se quella davanti è piena va
+    nella prima dopo che ha posto, anche una vuota aggiunta a mano, o in una nuova. Vale anche per una Home bloccata (vedi
+    il blocco, più sotto). Se l'utente se ne va la domanda finisce lì (`onStop`).
     Lì sotto lo sfondo della Home non c'è, e dove ha un colore forte nel pannello era una macchia: il suo vetro copre
     quasi tutto (`SHEET`). La finestra segue l'app che chiede, anche quando è in orizzontale: il pannello non è mai più
     largo di 420 dp (`WIDE`). "Aggiungi" vale solo mezzo secondo dopo il primo fotogramma del pannello (`SEEN`): un'app
@@ -178,7 +181,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     seconda dalla prima.
   - Un widget chiesto da un'app passa da `Guests.add` senza aprire le sue impostazioni, come nel launcher di Android
     (`PinWidgetFlowHandler`): l'app sa già cosa deve mostrare, e lo dice al widget quando riceve il suo id. Nel pannello
-    c'è l'anteprima che l'app manda con la domanda, se la manda (`EXTRA_APPWIDGET_PREVIEW`).
+    c'è l'anteprima che l'app manda con la domanda, se la manda (`EXTRA_APPWIDGET_PREVIEW`). Quante celle prende si conta
+    sulle celle che la Home ha misurato (`Seat.grid`) o, se non c'è ancora una Home, su quelle che la sua misura ha su
+    questo schermo (`Shape.roughly` in `home/Fit.kt`, con test): mai su una griglia 4×6 data per buona.
+  - Il disegno tenuto in `pins` è grande quanto l'icona più grande che una Home possa avere (`LARGEST_ICON` in
+    `home/Fit.kt`: 66 dp per il 130% che si può scegliere), e la Home in piccolo di "Griglia" (`HomeSketch`) le disegna
+    come le altre icone (`iconsByKey`).
   - Le azioni nel menu di un'app (`TileMenu`) hanno la loro icona, che arriva un momento dopo il nome: la riga è la
     stessa dal primo fotogramma, o perderebbe il tocco che ha sopra. Un tocco le avvia; tenute e mosse vanno in mano
     (`Hands.action`, `Origin.Menu`), e il menu resta composto, invisibile, finché il dito non si alza. Finché non sono
@@ -205,6 +213,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     apre. Di ognuno si ricorda dov'era (`was`), e la Home di ogni misura si rifà da lì: la misura di prima ridà la Home di
     prima, qualunque altra ci sia stata in mezzo (`HomeShapeTest` prova tutte le coppie di misure, e catene a caso).
     Quello che una mano ha spostato dopo resta dove la mano l'ha messo, e così ciò che trova il suo posto preso (`sure`).
+    Chi esce dal dock ha un id fatto dal suo posto lì e dalla sua app; uno già uscito può avere ormai quell'id per
+    un'altra app (una cartella fatta sopra di lui, rimasta poi con quella sola): chi esce accanto ne prende un altro
+    (`remade`), perché due riquadri con lo stesso id se ne vanno insieme quando se ne toglie uno.
     Scegliere un'altra pagina per il tasto Home non sposta niente e non fa dimenticare niente: quello che dal dock è già
     uscito resta accanto alla pagina che ce l'ha (`own`), e la pagina scelta si ritrova tanti passi dopo la sua.
   - `fitted`, che `readSettings` chiama sempre: una Home scritta fuori dalla sua misura, o con una misura che non si può
@@ -529,20 +540,32 @@ Difetti noti:
       contatto), `pin-places` (scritta a mano accanto alle app: portata su un'app fa una cartella e si apre da lì; il suo
       menu dice di che app è, non la disinstalla, e la toglie dalla cartella; portata giù è l'ultima del dock, e si apre da
       lì), `pin-stays` (dopo un force-stop e dopo un aggiornamento c'è, disegnata com'era, e Android la conta ancora),
-      `pin-found` (la ricerca la trova per nome, senza cercare nei contatti, e la apre).
+      `pin-found` (la ricerca la trova per nome, senza cercare nei contatti, e la apre), `pin-measure` (una Home scritta
+      a mano, 6×8 con cinque cose in un dock da sei, che si apre sulla seconda pagina, piena, e dopo ha una pagina vuota
+      aggiunta a mano; niente di quello che c'era prima, nemmeno `pins.json`: chiesta dalla rubrica va nella prima cella
+      della pagina vuota e non sposta niente, e tornando col tasto Home la Home è lì; c'è nel disegno della Home in
+      "Griglia", `pin-measure-card.png`; portata giù tra due del dock è la sesta, e si apre da lì; dal dock su un'app
+      della pagina piena fa una cartella al posto di quella).
     - `pins-actions`: `pin-action` (le azioni di Impostazioni nel suo menu, con le loro icone; una tenuta e mossa va in
       mano, e lasciata dove c'era la galleria è lì col suo nome, Android la conta, un tocco la apre), `pin-removed`
       (scritte a mano come le porta una copia: una seconda azione della stessa app, che Android fissa quando gli si chiede,
       e una che nessuna app ha, che se ne va da sola; tolta la prima dal suo menu, Android conta solo la seconda),
       `pin-app-gone` (quella chiesta dalla rubrica, tolta dal menu, non è più nemmeno di Android; rimessa, e spenta la
-      rubrica, che per Android è come disinstallarla, lascia la Home da sola), `pin-copy` (tutto in un file con un
-      contatto e un'azione sulla Home, rimesso su una Home che non li ha, dove Android non ne tiene nessuno, come su un
-      altro telefono, e per questo senza `pins.json`: la domanda dice che una non arriva, contata a parte dalle app;
-      l'azione torna al suo posto e Android la fissa di nuovo, il contatto non lascia buchi, e la risposta dice quante
+      rubrica, che per Android è come disinstallarla, lascia la Home da sola), `pin-grid` (cinque colonne scelte nella
+      scheda "Griglia" con un'azione sulla Home: niente si sposta e Android conta le stesse; la copia che segue le porta
+      con sé), `pin-copy` (tutto in un file con un
+      contatto e un'azione sulla Home, rimesso su una Home che non li ha e ha la misura di sempre, dove Android non ne
+      tiene nessuno, come su un altro telefono, e per questo senza `pins.json`: la domanda dice che una non arriva,
+      contata a parte dalle app; l'azione torna al suo posto, nella misura della copia, e Android la fissa di nuovo, il
+      contatto non lascia buchi, e la risposta dice quante
       non sono arrivate e da dove si rimettono, non che è tutto come nella copia), `pin-spared` (il contatto chiesto di
       nuovo, e i riquadri delle due scritti in `settings.json` in modo che non si leggano: myGlass parte senza, Android
       le conta ancora tutte e due, `pins.json` le tiene da parte coi loro disegni, e la copia di prima, a cui stavolta non
-      manca niente, le rimette al loro posto: anche il contatto, che nessuno potrebbe rifare, e che si apre).
+      manca niente, le rimette al loro posto: anche il contatto, che nessuno potrebbe rifare, e che si apre),
+      `pin-locked` (la Home bloccata, scritto a mano: il contatto chiesto dalla rubrica si aggiunge con "Aggiungi", in un
+      posto libero, e il resto non cambia; la Home resta bloccata e non entra in modifica; il suo menu ha "Sblocca la
+      Home" e niente che la cambi; un'azione di Impostazioni tenuta e mossa nel menu non va in mano, il menu resta, e un
+      tocco la avvia; la riga del menu sblocca).
     - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
       una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde; poi la Home con le icone a colori
