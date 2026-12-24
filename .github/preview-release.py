@@ -2837,11 +2837,17 @@ def shape_lock():
         touch("keyevent", "KEYCODE_BACK")
     if not wait("Cerca", CALENDAR[0]) or find("Fine") or settings().get("home") != before.get("home"):
         raise Wrong(f"an icon was carried away on a locked Home, and the Home changed, or can be changed now. On the screen: {words()}")
-    go(lambda: touch("swipe", 150, y, 150, y, 1200), LOCKED, fault=Wrong)
-    saves(lambda: find(LOCKED) and tap(LOCKED), lambda saved: not saved.get("locked"), "the Home unlocked")
+    unlock()
     edit()
     go(on("Fine"), "Cerca")
     return "locked, also after a force-stop, the Home keeps its icons where they are, and their menu says why; its own line unlocks it"
+
+
+def unlock():
+    """A locked Home, held where there is nothing, has a menu with the line that unlocks it."""
+    y = centre(find("Cerca"))[1]
+    go(lambda: touch("swipe", 150, y, 150, y, 1200), LOCKED, fault=Wrong)
+    saves(lambda: find(LOCKED) and tap(LOCKED), lambda saved: not saved.get("locked"), "the Home unlocked")
 
 
 def shape_pages():
@@ -3211,8 +3217,8 @@ CHOSEN = {
     "theme": "monokai", "follow": True, "day": "monokai", "night": "light",
     "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
     "icons": "glass", "iconInk": "palette", "iconShape": "drop", "names": False, "tilt": False, "imported": [THEME],
-    # Not the lock: the checks that follow the update change the Home.
-    "lettering": "large", "dockNames": True, "iconSize": 1.2,
+    # The lock too: until the last check nothing here changes the Home with a finger, and that one unlocks it first.
+    "lettering": "large", "dockNames": True, "iconSize": 1.2, "locked": True,
     # Only the names of the photos are looked for, and there are no such files: the wallpaper of the theme that is on is
     # seen in place of the one behind every theme, and lies as that one would.
     "photos": {"light": "a-photo.webp"}, "photo": "one-for-all.webp",
@@ -3229,9 +3235,11 @@ MADE = {"id": "a-made-one", "page": 1, "w": 2, "h": 2, "widget": {
     "name": {"it": "Fatto a mano", "en": "Made by hand"},
     "parts": [{"kind": "text", "text": "Prova"}, {"kind": "ring", "y": 0.45, "h": 0.45, "colour": "accent"}],
 }}
-# The measure of its Home, another than that of a new phone, with room for all that is put on it here. It is in the Home,
-# which is needed: but a version that doesn't know it leaves it out like any choice it doesn't know, and its Home is whole.
+# The measure of its Home, another than that of a new phone, with room for all that is put on it here; an empty page that
+# is kept after the two it has; and the second as the one that the Home button opens. They are in the Home, which is
+# needed: but a version that doesn't know them leaves them out like any choice it doesn't know, and its Home is whole.
 MEASURE = {"cols": 5, "rows": 7, "dock": 5}
+PAGES = {"kept": [2], "first": 1}
 
 
 def lost(was, now, place=""):
@@ -3303,18 +3311,21 @@ def names(saved, page):
 
 
 def to_page(saved, page):
-    """Brings a page of the Home on the screen, from the first one that the Home button opens. Whether it is there is
-    known by its widgets. A swipe turns to the next one, over the dock and under the tiles, where it holds nothing."""
+    """Brings a page of the Home on the screen, from the one that the Home button opens: the first, or in a version that
+    has that choice the one that was chosen. Which one is there is known by its widgets. A swipe turns to the next one, or
+    to the one before, over the dock and under the tiles, where it holds nothing."""
     pages = {one: names(saved, one) for one in {tile.get("page", 0) for tile in saved["home"]["tiles"]}}
     others = set().union(*(some for one, some in pages.items() if one != page)) - pages[page]
+    shown = lambda: next((one for one, some in sorted(pages.items()) if some and all(map(find, some))), None)
     for _ in range(3):
         touch("keyevent", "KEYCODE_HOME")
-        on_screen(lambda: all(map(find, pages[0])), 20)
-        for _ in range(page):
+        on_screen(lambda: shown() is not None, 20)
+        opens = shown() or 0
+        for _ in range(abs(page - opens)):
             boxes = [box for _, box in things()]
             low = max((centre(box)[1] for box in boxes), default=2230)
             y = min((box[1] for box in boxes if low - centre(box)[1] < 60), default=2112) - 80
-            touch("swipe", 960, y, 120, y, 1500)
+            touch("swipe", *((960, y, 120, y) if page > opens else (120, y, 960, y)), 1500)
             time.sleep(2)
         if on_screen(lambda: all(map(find, pages[page])) and not any(map(find, others)), 10):
             return True
@@ -3408,14 +3419,16 @@ def use_published(name):
     tiles.append(MADE)
     left["home"]["dock"].reverse()
     left["home"]["shape"] = MEASURE
+    left["home"].update(PAGES)
     start_with(left)
-    if not on_screen(lambda: all(map(find, names(left, 0))), 30):
+    # On its first page, or on the second where that version opens the one that was chosen.
+    if not on_screen(lambda: any(all(map(find, names(left, page))) for page in (0, 1)), 30):
         raise Unseen(f"its Home did not come back with what was chosen. On the screen: {words()}")
     # What is compared after the update is what this version writes by itself.
     if not saves_again():
         raise Unseen("it did not write its settings when the Home was left")
     unknown = lost(left, settings())
-    if any(one.startswith(NEEDED) and not one.startswith("home.shape ") for one in unknown):
+    if any(one.startswith(NEEDED) and not one.startswith(("home.shape ", *(f"home.{key} " for key in PAGES))) for one in unknown):
         raise Unseen(f"it saves its settings in another way than CHOSEN and MADE are written in this script: {'; '.join(unknown)}")
     if unknown:
         published["notes"].append(f"{name} did not keep, of what it was given: {'; '.join(unknown)}")
@@ -3553,8 +3566,14 @@ def published_wallpaper():
 
 def published_new():
     """Something that this version opens for the first time on that phone: the page of the widgets, on those of the
-    other apps. It is left open, for the picture."""
+    other apps. It is left open, for the picture. A Home that the published version left locked is still locked after
+    the update, and is unlocked first, from its own menu: the page of the widgets is reached by changing the Home."""
+    was = settings().get("locked")
+    if was:
+        home()
+        unlock()
     to_offers()
+    return "the Home was still locked, and its menu unlocked it" if was else None
 
 
 # The search, in the field over the list of the apps. What it remembers beside settings.json: where it looks, and how
