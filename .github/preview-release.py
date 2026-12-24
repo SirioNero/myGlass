@@ -3186,6 +3186,48 @@ def memory_second():
     return said
 
 
+def memory_follow():
+    """With one theme for the day and another for the night, whose icons are drawn in another way. The phone goes from one
+    to the other by itself: the icons of both stay while another app is in front, and a Home that comes back as the night
+    falls does not wait for them."""
+    before = settings()
+    if "yes" in adb("shell", "cmd uimode night"):
+        raise Unseen("the phone is dark already, and this begins by day")
+    start_with({**before, "follow": True, "day": "light", "night": "monokai"})
+    home()
+    try:
+        looked = colours()
+        # The icons are drawn one after the other, those of the list of the apps too: all of them, before they are counted.
+        time.sleep(8)
+        day = keeps("day")["icons"][0]
+        adb("shell", "cmd uimode night yes")
+        if not until(lambda: apart(colours(), looked) > 30, 30):
+            raise Unseen("Android went dark, and the Home did not put on the theme of the night")
+        time.sleep(8)
+        adb("shell", "cmd uimode night no")
+        if not until(lambda: apart(colours(), looked) < 10, 30):
+            raise Unseen("Android went light again, and the Home did not put the theme of the day back")
+        both = keeps("day-and-night")["icons"][0]
+        adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+        if not until(lambda: front() == "com.android.settings", 20):
+            raise Unseen(f"Android's settings did not open. In front: {front()}")
+        time.sleep(10)
+        away = keeps("day-night-away")["icons"][0]
+    finally:
+        adb("shell", "cmd uimode night no")
+    home()
+    leave("com.android.settings")
+    # The Home as it was found, for what comes after.
+    start_with(before)
+    home()
+    if both <= day:
+        raise Unseen(f"myGlass keeps {both} icons after a night, and {day} before it: those of the theme of the night were not drawn")
+    if away < both:
+        raise Wrong(f"with a theme for the day and another for the night myGlass keeps {away} icons with another app in front, and {both} before:"
+                    f" those of the theme that is not on were let go, and are to be drawn again each time the phone goes dark or light")
+    return f"{day} icons kept by day, {both} after a night and a day, and {away} with another app in front"
+
+
 # A widget of the user's own with a photo over most of it, as its editor saves one: the name of a file among the photos
 # of myGlass. On the second page, where the widget of memory_use leaves it room.
 SNAP = "a-snap.png"
@@ -4436,6 +4478,7 @@ STEPS = [
     ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
     ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
     ("memory-second", "nor that of the Home of the icon, which Android ends when the Home button opens another", memory_second),
+    ("memory-follow", "with a theme for the day and another for the night, the icons of both stay while another app is in front", memory_follow),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
