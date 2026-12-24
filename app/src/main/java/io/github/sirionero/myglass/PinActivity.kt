@@ -38,6 +38,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -74,6 +75,7 @@ import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.Type
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -191,6 +193,8 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
     val up = remember { Animatable(0f) }
     // The user has answered: a second touch, while the panel goes down, answers nothing.
     var answered by remember { mutableStateOf(false) }
+    // The panel has been there long enough for a yes to be one: see [SEEN].
+    var seen by remember { mutableStateOf(false) }
     // Android's own question about a widget is over this one, or the widget's: this is not seen under them, nor after.
     var behind by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (answered) behind = true }
@@ -209,7 +213,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
     }
 
     fun add(what: Wanted) {
-        if (answered) return
+        if (answered || !seen) return
         answered = true
         when (what) {
             is Wanted.Shortcut -> scope.launch {
@@ -243,6 +247,12 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
     val (theme, backdrop) = glass ?: return@BoxWithConstraints
     val what = wanted ?: return@BoxWithConstraints
     LaunchedEffect(Unit) { up.animateTo(1f, Motion.Settle) }
+    LaunchedEffect(Unit) {
+        // From the frame that first draws it, not from when it was read.
+        withFrameNanos { }
+        delay(SEEN)
+        seen = true
+    }
     BackHandler { leave() }
     CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop) {
         val title = stringResource(R.string.add_home)
@@ -295,3 +305,10 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
 
 /** An icon as it is on the Home. */
 private val ICON = 60.dp
+
+/**
+ * For so many milliseconds from when the panel is first drawn, "Aggiungi" answers nothing. An app chooses the moment it
+ * asks: it can be the one in which a finger is coming down, on something of that app, where the button is about to be.
+ * A no is answered at once: it changes nothing.
+ */
+private const val SEEN = 500L
