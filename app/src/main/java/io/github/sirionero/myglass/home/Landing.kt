@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import io.github.sirionero.myglass.ui.Motion
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Where the tile in the user's fingers was taken from. */
@@ -69,9 +70,15 @@ fun Grid.landing(tile: Tile, at: Offset, size: Size, names: Boolean, named: Bool
         near.minByOrNull { it.second }?.let { return Landing.Into(it.first) }
     }
     val centre = Rect(at, size).center
-    if ((tile.app != null || tile.folder != null) && centre.y > dockTop) return Landing.InDock(((centre.x - left) / dockW).toInt())
+    if ((tile.app != null || tile.folder != null) && centre.y > dockTop) return Landing.InDock(place(centre.x, under.dock.count { it.entry != tile.entry }))
     return Landing.On(Spot(under.page, ((at.x - left) / cellW).roundToInt(), ((at.y - top) / cellH).roundToInt()))
 }
+
+/**
+ * After how many of the [others] in the dock a tile is, let go with its middle at [x]: the nearest of the places that the
+ * dock has with one more in it. A dock that isn't full has its icons apart, and not where its places are counted from.
+ */
+private fun Grid.place(x: Float, others: Int): Int = (0..others).minBy { abs(docked(it, others + 1).center.x - x) }
 
 /** Of an icon the middle alone is left, without half an icon around; of something larger, all that an icon can be in the middle of. */
 private fun Offset.distanceTo(rect: Rect): Float =
