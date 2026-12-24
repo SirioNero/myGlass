@@ -231,9 +231,10 @@ Difetti noti:
       scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
     - `look`, che comincia con un widget di un'altra app sulla Home: `look-shape` (una forma scelta per le icone le
       taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
-      dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"), `look-copy` (tutto in un file; poi un
-      altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello intero riporta tutto
-      com'era, e il widget dell'altra app è ancora quello che Android ha).
+      dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il vetro del tema chiaro
+      è chiaro abbastanza per le sue scritte), `look-copy` (tutto in un file; poi un altro tema, un'altra Home e la foto
+      cancellata: un file a metà non cambia niente, quello intero riporta tutto com'era, e il widget dell'altra app è
+      ancora quello che Android ha).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; ogni
       volta che la tavolozza cambia Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
@@ -261,8 +262,8 @@ Difetti noti:
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Il 23 dicembre 2026 tutti i gruppi
     insieme ci hanno messo da 13 a 15 minuti, quanto il più lungo (`phone`, da 8 e mezzo a 10 e mezzo) più l'APK e
-    l'emulatore da preparare; da soli `guests` 10 e mezzo e `published` da 6 a 8 (3 di controlli, 4 se la versione
-    pubblicata conosce i widget delle altre app); gli stessi controlli uno dopo l'altro ne volevano da 24 a 32.
+    l'emulatore da preparare; da soli `guests` 10 e mezzo, `look` 11 e `published` da 6 a 8 (3 di controlli, 4 se la
+    versione pubblicata conosce i widget delle altre app); gli stessi controlli uno dopo l'altro ne volevano da 24 a 32.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
