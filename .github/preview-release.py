@@ -2732,10 +2732,16 @@ HELD = 17
 # myGlass as the wallpaper of the phone, where it was 51.2 before. While the wallpaper of a theme that was left could
 # stay (memory-theme), it was from 26.5 to 26.7 in five of the eight runs made until then.
 AWAY = 20
-# After five rounds of a person on the Home: from 34.3 to 35.1 found, 55.7 before. And what the last four of them add to
-# the first, which is what a day of them goes on adding: from -1.1 to 0.3 found, 2.0 before.
-USED = 43
-GROWN = 1.5
+# After five rounds of a person on the Home: from 34.3 to 35.1 found in fourteen runs, 55.7 before. A picture as large as
+# the screen that stays is 44.2 at the least: this is about half way between the two.
+USED = 40
+# What a round leaves behind, which a day of them goes on adding. Of what something still uses, which is all that is
+# there but what is to spare, the fifth round has no more than the first: from -0.1 to 0.1 found, and 2.5 and 2.8 while
+# the shadow of an icon was blurred anew at every size it was drawn in. Of all that is there, the fifth has no more than
+# the second: what is to spare comes and goes by 0.6, which is one texture, and by more after the first round, where it
+# was the highest of the five in eleven runs of fourteen. From -0.6 to 0.6 found, 2.0 before.
+LEFT = 0.5
+GROWN = 1.2
 
 # What was found at each stage that was weighed: the megabytes on the graphics card ("card") and those of them that nothing
 # uses ("spare"), what is there by kind ("found", as on_card gives it), the buffers ("surfaces", as surfaces gives them),
@@ -2990,15 +2996,21 @@ def memory_use():
         saves(lambda: tap(other[0]), lambda saved: theme_of(saved) == other[1], f"the theme {other[1]}")
         home()
         _, last, spare = weigh(f"use-{lap}")
-    # The first round makes what the others find made. What a round after it adds, a day of them adds too.
-    grown = last - weighed["use-1"]["card"]
+    # The first round makes what the others find made. What a round after it adds, a day of them adds too: looked for in
+    # what something still uses, where two runs are the same to 0.1, and in all that is there.
+    in_use = lambda stage: weighed[stage]["card"] - weighed[stage]["spare"]
+    left = in_use("use-5") - in_use("use-1")
+    grown = last - weighed["use-2"]["card"]
+    if left > LEFT:
+        raise Wrong(f"each round leaves something on the graphics card that is still in use: {left:.1f} MB more after the fifth than after the"
+                    f" first ({in_use('use-5'):.1f}), and {LEFT} is the most. memory.txt has what is there after each, by kind")
     if grown > GROWN:
-        raise Wrong(f"each round leaves something on the graphics card: {grown:.1f} MB more after the fifth than after the first ({last:.1f}),"
+        raise Wrong(f"each round leaves something on the graphics card: {grown:.1f} MB more after the fifth than after the second ({last:.1f}),"
                     f" and {GROWN} is the most. memory.txt has what is there after each, by kind")
     if last > USED:
         raise Wrong(f"on the graphics card {last:.1f} MB after five rounds, and {USED} is the most ({first:.1f} before them): memory.txt has what is there, by kind")
     return (f"on the graphics card {first:.1f} MB before, and {last:.1f} after five rounds (of {USED}), {spare:.1f} of them to spare;"
-            f" the last four added {grown:.1f} (of {GROWN})")
+            f" of what is in use the last four added {left:.1f} (of {LEFT}), and of all that is there the last three {grown:.1f} (of {GROWN})")
 
 
 def memory_away():
