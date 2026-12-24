@@ -2818,11 +2818,14 @@ def use_published(name):
         service = re.search(rf"{re.escape(APP)}/[\w.]+", adb("shell", "cmd package query-services --brief -a android.service.wallpaper.WallpaperService"))
         if not service:
             raise Unseen("Android finds no wallpaper in it")
+        old = palette()
         set_wallpaper(lambda: adb("shell", "am", "start", "-W", "-a", "android.service.wallpaper.CHANGE_LIVE_WALLPAPER", "--ecn",
                                   "android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", service[0]), "published-before")
         accent = "ff" + ACCENT[1:].lower()
         if not until(lambda: system_ui()[0] == accent, 40):
             screen_off(lambda: system_ui()[0] == accent)
+        # System UI says the colour as soon as it begins to build from it: the palette comes a moment later.
+        until(lambda: palette() != old, 20)
         published.update(seed=system_ui()[0], palette=palette())
     except Unseen as unseen:
         published["no wallpaper"] = f"the wallpaper of {name} was not set: {unseen}"
