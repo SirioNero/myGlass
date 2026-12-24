@@ -18,11 +18,14 @@ It is a zip:
     "version": 300,
     "name": "0.3.0",
     "made": "2026-12-24T17:30:00Z",
+    "profile": "0",
     "photos": ["4f7c2a1e-….webp"]
 }
 ```
 
 `version` and `name` are those of the myGlass that wrote it, `made` is when, and `photos` says which ones there must be.
+`profile` is the number that phone has for the user it was made by: every app in `settings.json` is written with the one
+of its own, `package/class#0`.
 
 How often each app is opened, which the search counts to put first those opened more, is not in the file: as the page of
 the search says, it stays on the phone.
@@ -40,10 +43,16 @@ place of what is here now", and nothing on the phone changes until the answer is
   myGlass says that a newer version made it. So is a file of a newer version with something in `settings.json` or
   `search.json` that this one doesn't know: it would be lost without a word. In the file of an older version, something
   that is no longer used is left out.
-- A tile outside the grid, or over another one, goes to the first free place.
-- A widget of another app has an id that Android gave it on the phone it was on. Where Android doesn't know that id the
-  widget keeps its place, with its size, and a tap puts it back.
-- An app that isn't on the phone has no place on the Home: the question says how many there are, to install them first.
+- A tile outside the grid, or over another one, goes to the first free place. How a wallpaper lies is brought back to
+  what a hand can do with it.
+- The apps of the user who made the copy are looked for among those of the user who puts it back, whatever number each of
+  them has: another phone, or another user of the same one. So are those of a profile that isn't there. The apps of a
+  profile that is there too, such as a work profile, stay in it.
+- An app that isn't there leaves no hole on the Home: neither its icon nor its widget is put back. The question says how
+  many there are, to install them first, and the answer that they were left out. An app of a profile that is closed keeps
+  its place.
+- A widget of another app has an id that Android gave it on the phone it was on, for one user. Where Android doesn't know
+  that id the widget keeps its place, with its size, and a tap puts it back.
 - What Android allowed on the other phone is not in the file. Where it doesn't allow files or contacts, the search
   doesn't look in them even if the file says so: their switches are off, the page of the search says why, and Android is
   asked only when somebody turns them on.

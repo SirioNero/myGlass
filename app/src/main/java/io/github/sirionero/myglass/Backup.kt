@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.DOCK
 import io.github.sirionero.myglass.home.HomeLayout
@@ -33,6 +34,8 @@ private data class Cover(
     val version: Int,
     val name: String = "",
     val made: String,
+    /** The number that Android has for the profile it was made in: the keys of the apps end with it. */
+    val profile: String = "",
     val photos: List<String> = emptyList(),
 )
 
@@ -40,8 +43,9 @@ private data class Cover(
  * A copy that was read whole. Its photos are in [folder]: nothing that is in use was touched.
  *
  * @param search what the search looks for; null in a file that says nothing of it
+ * @param profile the number of the profile it was made in, there; empty when the file doesn't say
  */
-class Backup(val settings: Settings, val search: Choices?, val photos: List<String>, val made: Instant, val folder: File)
+class Backup(val settings: Settings, val search: Choices?, val photos: List<String>, val made: Instant, val profile: String, val folder: File)
 
 /** A file that is no copy of myGlass's, or not all of one; or one that only a [newer] myGlass can read. */
 class NoBackup(val newer: Boolean, cause: Throwable? = null) : Exception(cause)
@@ -69,7 +73,7 @@ private val Strict = Json
  * Writes the choices and the photos they name: those that are there, and [photo] says where. How often each app is
  * opened stays out: the page of the search promises that it never leaves the phone.
  */
-fun writeBackup(to: OutputStream, settings: Settings, search: Choices, version: Int, name: String, made: Instant, photo: (String) -> File) {
+fun writeBackup(to: OutputStream, settings: Settings, search: Choices, version: Int, name: String, made: Instant, profile: String, photo: (String) -> File) {
     val photos = settings.pictures.filter { PLAIN.matches(it) && photo(it).isFile }
     ZipOutputStream(to.buffered()).use { zip ->
         fun put(entry: String, write: () -> Unit) {
@@ -77,7 +81,7 @@ fun writeBackup(to: OutputStream, settings: Settings, search: Choices, version: 
             write()
             zip.closeEntry()
         }
-        put(COVER) { zip.write(GlassJson.encodeToString(Cover.serializer(), Cover(FORMAT, version, name, made.toString(), photos)).encodeToByteArray()) }
+        put(COVER) { zip.write(GlassJson.encodeToString(Cover.serializer(), Cover(FORMAT, version, name, made.toString(), profile, photos)).encodeToByteArray()) }
         // Before the settings, without which there is no copy: of half a file nothing is taken for the whole.
         put(SEARCH) { zip.write(GlassJson.encodeToString(Choices.serializer(), search).encodeToByteArray()) }
         put(SETTINGS) { zip.write(GlassJson.encodeToString(Settings.serializer(), settings).encodeToByteArray()) }
@@ -130,7 +134,7 @@ fun readBackup(from: InputStream, folder: File, version: Int): Backup = try {
         }
         if (settings == null || missing.isNotEmpty()) throw NoBackup(newer = false)
         // A day that can be written, too: it is shown to whoever is asked.
-        Backup(settings, search, cover.photos, Instant.parse(cover.made).apply { toEpochMilli() }, folder)
+        Backup(settings, search, cover.photos, Instant.parse(cover.made).apply { toEpochMilli() }, cover.profile, folder)
     }
 } catch (e: Exception) {
     folder.deleteRecursively()
@@ -183,9 +187,61 @@ private fun InputStream.copy(to: OutputStream, most: Long) {
     }
 }
 
-/** How many apps with an icon on its Home aren't [there]: myGlass keeps no place for them. */
-fun Backup.missing(there: Set<String>): Int =
-    settings.home.following(there).let { home -> home.tiles.mapNotNull { it.app } + home.dock }.distinct().count { it !in there }
+/**
+ * What there is for a Home where a copy is put back: the icons of the [apps], and the [widgets] that they offer, by their
+ * keys ("package/class#profile"); the numbers of the [profiles], also of one that is closed, and which of them is myGlass's
+ * [own].
+ */
+class Here(val own: String, val profiles: Set<String>, val apps: Set<String>, val widgets: Set<String>) {
+    private val owners = (apps + widgets).mapTo(HashSet(), ::owner)
+
+    // One that has nothing at all is closed: what it has will be seen when it opens, and keeps its place.
+    private val withApps = apps.mapTo(HashSet(), ::profileOf)
+    private val withWidgets = widgets.mapTo(HashSet(), ::profileOf)
+
+    fun lacksIcon(key: String): Boolean = key !in apps && profileOf(key) in withApps
+
+    /** Whether the app of a widget isn't here. One that offers it no longer is: there is nothing to install. */
+    fun lacksAppOf(widget: String): Boolean = owner(widget) !in owners && profileOf(widget) in withWidgets
+}
+
+private fun profileOf(key: String): String = key.substringAfterLast('#', "")
+
+/**
+ * The Home of a copy with the apps found [here]. Another user of the phone, as another phone, has another number for its
+ * profile: the apps of the profile that the copy was made in are looked for in the one that myGlass runs in here, and so
+ * are those of a profile that isn't here. The id of a widget is good only where Android gave it: there it waits to be put
+ * back.
+ */
+private fun Backup.brought(here: Here): HomeLayout {
+    fun at(key: String): String {
+        val old = profileOf(key)
+        // Of no app, as most parts of a widget; or of another profile, that is here too.
+        return if (old.isEmpty() || old != profile && old in here.profiles) key else key.removeSuffix(old) + here.own
+    }
+    val home = settings.home
+    val tiles = home.tiles.map { tile ->
+        val guest = tile.guest?.let { old -> at(old.provider).let { if (it == old.provider) old else old.copy(id = 0, provider = it) } }
+        tile.copy(app = tile.app?.let(::at), widget = tile.widget?.withApps(::at), guest = guest)
+    }
+    return HomeLayout(tiles, home.dock.map(::at).distinct()).following(here.apps)
+}
+
+/** The Home to put back: without the icons of the apps that aren't [here], which would hold their places and not be seen. */
+fun Backup.home(here: Here): HomeLayout = brought(here).without(here::lacksIcon)
+
+/** How many of the apps with an icon or a widget on its Home aren't [here]. */
+fun Backup.missing(here: Here): Int = brought(here).let { home ->
+    val icons = (home.tiles.mapNotNull { it.app } + home.dock).filter(here::lacksIcon)
+    val widgets = home.tiles.mapNotNull { it.guest?.provider }.filter(here::lacksAppOf)
+    (icons + widgets).map(::owner).distinct().size
+}
+
+/**
+ * The settings of a copy, in place of the ones there are [now]. On a new phone the page they are put back from is open
+ * because it is the first time: it stays, and says how it went.
+ */
+fun Backup.over(now: Settings, here: Here): Settings = settings.copy(home = home(here), ready = true, welcome = now.welcome)
 
 /**
  * Puts the photos of a copy where [photo] says, with the ones in use: all of them or, when one can't be, none. One that

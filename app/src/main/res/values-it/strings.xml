@@ -283,11 +283,13 @@
     <string name="import_all">Importa</string>
     <string name="backup_of">Copia del %1$s</string>
     <string name="backup_replaces">Sostituisce quello che c’è adesso: Home, temi, widget, foto e scelte.</string>
-    <string name="backup_missing">App della copia che non sono su questo telefono: %1$d. Per ritrovare le icone al loro posto, installale prima.</string>
+    <string name="backup_missing">App della copia che qui non ci sono: %1$d. Per ritrovare le icone e i widget al loro posto, installale prima.</string>
     <string name="replace">Sostituisci</string>
     <string name="backup_saved">Il file è salvato.</string>
     <string name="backup_not_saved">Il file non è stato salvato. Riprova, o scegli un altro posto.</string>
     <string name="backup_back">Fatto: è tutto come nella copia.</string>
+    <string name="backup_back_without">Fatto, ma senza le app che qui non ci sono. Per averle al loro posto, installale e importa di nuovo la copia.</string>
+    <string name="backup_widgets">I widget delle altre app aspettano al loro posto: toccali uno per uno per rimetterli.</string>
     <string name="backup_unreadable">Questa non è una copia di myGlass, o è rovinata, o non c’è posto per le sue foto. Non è cambiato niente.</string>
     <string name="backup_newer">Questa copia l’ha fatta una versione più nuova di myGlass: aggiornalo qui e riprova. Non è cambiato niente.</string>
     <string name="exchange">Scambia temi</string>

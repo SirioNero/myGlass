@@ -117,6 +117,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json`, le foto che
   nomina e `search.json`, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni, della Home o
   delle scelte della ricerca ci va da solo. Il conto delle app aperte non ci va mai: la pagina "Ricerca" lo promette.
+  Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
+  da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
   di ogni cosa: i test lo rileggono intero, anche da una copia.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.

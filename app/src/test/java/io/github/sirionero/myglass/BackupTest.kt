@@ -75,8 +75,8 @@ class BackupTest {
         for ((at, name) in listOf("a.webp", "b.webp", "c.webp", "other.webp").withIndex()) File(phone, name).writeBytes(Random(at).nextBytes(40_000 + at))
     }
 
-    private fun written(settings: Settings = all, version: Int = 300): ByteArray =
-        ByteArrayOutputStream().also { writeBackup(it, settings, looks, version, "0.3.0", made) { name -> File(phone, name) } }.toByteArray()
+    private fun written(settings: Settings = all, version: Int = 300, profile: String = "0"): ByteArray =
+        ByteArrayOutputStream().also { writeBackup(it, settings, looks, version, "0.3.0", made, profile) { name -> File(phone, name) } }.toByteArray()
 
     private fun read(file: ByteArray, version: Int = 300): Backup = readBackup(ByteArrayInputStream(file), waiting, version)
 
@@ -114,6 +114,7 @@ class BackupTest {
         assertEquals(all, copy.settings)
         assertEquals(looks, copy.search)
         assertEquals(made, copy.made)
+        assertEquals("0", copy.profile)
         assertEquals(setOf("a.webp", "b.webp", "c.webp"), copy.photos.toSet())
         for (name in copy.photos) assertArrayEquals(name, File(phone, name).readBytes(), File(waiting, name).readBytes())
         assertEquals("nothing that isn't used", 3, waiting.list()?.size)
@@ -263,12 +264,98 @@ class BackupTest {
         assertEquals(listOf(4, 1, 900, 1, "x"), tamed.parts.single().let { listOf(tamed.w, tamed.h, it.weight, it.lines, it.text) })
     }
 
+    private fun here(vararg apps: String, widgets: Set<String> = setOf("c/d#0"), own: String = "0", profiles: Set<String> = setOf(own)) =
+        Here(own, profiles, apps.toSet(), widgets)
+
     @Test
-    fun `it says how many of its apps are not on this phone`() {
+    fun `it says how many of its apps are not here, with an icon or a widget`() {
         val copy = read(written())
-        assertEquals(2, copy.missing(emptySet()))
-        assertEquals(1, copy.missing(setOf("a/b#0")))
-        assertEquals("the same app with another icon is there", 0, copy.missing(setOf("a/new#0", "e/f#0")))
+        assertEquals(0, copy.missing(here("a/b#0", "e/f#0")))
+        assertEquals(1, copy.missing(here("a/b#0")))
+        assertEquals("a widget is lost as an icon is", 2, copy.missing(here("a/b#0", widgets = setOf("x/y#0"))))
+        assertEquals("the same app with another icon is there", 0, copy.missing(here("a/new#0", "e/f#0")))
+        assertEquals("an app that no longer has that widget can't be installed", 0, copy.missing(here("a/b#0", "e/f#0", "c/c#0", widgets = setOf("x/y#0"))))
+        assertEquals("not yet known", 0, copy.missing(here(widgets = emptySet())))
+        val both = HomeLayout(listOf(Tile("1", app = "a/b#0"), Tile("2", guest = Guest(3, "a/w#0"), row = 1)), listOf("a/b#0"))
+        assertEquals("one app", 1, read(written(Settings(home = both))).missing(here("x/y#0", widgets = setOf("x/w#0"))))
+    }
+
+    @Test
+    fun `with everything here the Home is put back as it was`() {
+        val home = read(written()).home(here("a/b#0", "e/f#0", "x/y#0"))
+        assertEquals(all.home, home)
+        assertEquals("before the apps are known", all.home, read(written()).home(here(widgets = emptySet())))
+    }
+
+    @Test
+    fun `another user of the phone finds their own apps`() {
+        fun moved(from: String, to: String): HomeLayout = all.home.let { home ->
+            val part = note.parts.last()
+            HomeLayout(
+                home.tiles.map { tile ->
+                    tile.copy(
+                        app = tile.app?.replace("#0", from),
+                        widget = tile.widget?.copy(parts = note.parts.dropLast(1) + part.copy(app = part.app.replace("#0", from), tap = "app:a/b$from")),
+                        guest = tile.guest?.copy(id = if (from == to) 17 else 0, provider = "c/d$from"),
+                    )
+                },
+                home.dock.map { it.replace("#0", from) },
+            )
+        }
+        val main = all.copy(home = moved("#0", "#0"))
+        val second = here("a/b#10", "e/f#10", widgets = setOf("c/d#10"), own = "10")
+        val there = read(written(main))
+        // As it was, and what Android has to give again waits to be touched.
+        assertEquals(moved("#10", "#0"), there.home(second))
+        assertEquals(0, there.missing(second))
+        // And back, also where another profile has by chance the number of the one the copy was made in.
+        val back = read(written(all.copy(home = moved("#10", "#10")), profile = "10"))
+        for (profiles in listOf(setOf("0"), setOf("0", "10"))) {
+            val first = here("a/b#0", "e/f#0", "other/one#10", profiles = profiles)
+            assertEquals("$profiles", moved("#0", "#10"), back.home(first))
+            assertEquals("$profiles", 0, back.missing(first))
+        }
+    }
+
+    @Test
+    fun `the apps of another profile stay in it, or come here when it isn't there`() {
+        val home = HomeLayout(listOf(Tile("1", app = "a/b#0"), Tile("2", app = "work/w#11", row = 1), Tile("3", guest = Guest(4, "work/x#11"), row = 2)), listOf("work/w#11"))
+        val copy = read(written(Settings(home = home)))
+        val work = here("a/b#0", "work/w#11", widgets = setOf("work/x#11"), profiles = setOf("0", "11"))
+        assertEquals(home, copy.home(work))
+        assertEquals("closed, it has nothing: it isn't gone", home, copy.home(here("a/b#0", profiles = setOf("0", "11"))))
+        assertEquals(0, copy.missing(here("a/b#0", profiles = setOf("0", "11"))))
+        val alone = copy.home(here("a/b#0", "work/w#0"))
+        assertEquals(listOf("a/b#0", "work/w#0", null), alone.tiles.map { it.app })
+        assertEquals(Guest(0, "work/x#0"), alone.tiles.last().guest)
+        assertEquals(listOf("work/w#0"), alone.dock)
+        // A file that doesn't say which was its own has the numbers alone to go by.
+        val silent = read(written(Settings(home = home), profile = ""))
+        assertEquals(home, silent.home(work))
+        assertEquals(alone, silent.home(here("a/b#0", "work/w#0")))
+    }
+
+    @Test
+    fun `an app that isn't here leaves its place to the others`() {
+        val home = read(written()).home(here("e/f#0"))
+        assertEquals(listOf("2", "3"), home.tiles.map { it.id })
+        assertEquals(listOf("e/f#0"), home.dock)
+        // On a page full of them there is room again, and one that had nothing else is gone.
+        val gone = (0 until 24).map { Tile("$it", app = "gone/g$it#0", col = it % 4, row = it / 4) }
+        val last = Tile("last", app = "e/f#0", page = 1, col = 2, row = 3)
+        assertEquals(HomeLayout(listOf(last.copy(page = 0))), read(written(Settings(home = HomeLayout(gone + last)))).home(here("e/f#0")))
+        val here = gone[5].copy(app = "e/f#0")
+        val roomy = read(written(Settings(home = HomeLayout(gone - gone[5] + here)))).home(here("e/f#0"))
+        assertEquals(HomeLayout(listOf(here, Tile("new", app = "x/y#0"))), roomy.add(Tile("new", app = "x/y#0")))
+    }
+
+    @Test
+    fun `the page it is put back from stays as it is, open or closed`() {
+        val here = here("a/b#0", "e/f#0")
+        for (first in listOf(true, false)) {
+            val copy = read(written(all.copy(ready = first, welcome = !first)))
+            assertEquals(all.copy(welcome = first), copy.over(Settings(ready = true, welcome = first), here))
+        }
     }
 
     @Test
