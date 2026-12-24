@@ -89,11 +89,12 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 # Aspetto below its themes, and the Home as it is made there, in a light theme, in a dark one and in one with a colour of
 # its own. What was chosen is written by hand, laid over what is saved: the app is held still meanwhile, or it would
 # write its own over it, and starts again. ONLY=look stops here.
+settings=/data/user/0/$app/files/settings.json
 chosen() {
-  local saved file=/data/user/0/$app/files/settings.json
-  saved=$(adb shell cat $file)
+  local saved
+  saved=$(adb shell cat $settings)
   saved=$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1]) | json.loads(sys.argv[2])))' "$saved" "$1")
-  [ -n "$saved" ] && adb shell "pid=\$(pidof $app); kill -STOP \$pid; cat > $file; kill -9 \$pid" <<< "$saved"
+  [ -n "$saved" ] && adb shell "pid=\$(pidof $app); kill -STOP \$pid; cat > $settings; kill -9 \$pid" <<< "$saved"
   sleep 2
 }
 # Scrolls the page down to a text, away from the edge, and touches it.
@@ -135,6 +136,18 @@ CHOSEN
   unfold "Scambia temi" Condividi; shot look-exchange 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme light; shot shape-light 3
+  # The icons in a widget have the same shape: for two pictures the first widget of the Home has the apps of the dock in it.
+  local before
+  before=$(adb shell cat $settings)
+  chosen "$(python3 -c '
+import json, sys
+home = json.loads(sys.argv[1])["home"]
+widget = next(tile["widget"] for tile in home["tiles"] if tile.get("widget"))
+widget["parts"] = [{"kind": "app", "app": app, "x": 0.1 + at % 2 * 0.45, "y": 0.1 + at // 2 * 0.45, "w": 0.35, "h": 0.35} for at, app in enumerate(home["dock"])]
+print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
+  show --es theme light; shot shape-widget-light 3
+  show --es theme paper; shot shape-widget-paper 3
+  chosen "$before"
   # A light theme over a dark picture and a dark one over a bright picture: each over the wallpaper of the other, as a
   # photo. With its slider moved by nothing that is seen the glass covers as the theme says, which is the picture
   # before; by itself, as much as it takes to read. The frost makes the card say that it was changed (see above).
