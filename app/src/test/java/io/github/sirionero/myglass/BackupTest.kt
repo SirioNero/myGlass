@@ -413,8 +413,9 @@ class BackupTest {
         assertEquals(listOf("a/b#10", moved), copy.home(second).dock)
         assertEquals(3, copy.pinsLost(second))
         // Before the apps are known nothing is lost.
-        assertEquals(home, copy.home(here(widgets = emptySet())))
-        assertEquals(0, copy.pinsLost(here(widgets = emptySet())))
+        val early = here(widgets = emptySet(), profiles = setOf("0", "11"))
+        assertEquals(home, copy.home(early))
+        assertEquals(0, copy.pinsLost(early))
     }
 
     @Test
