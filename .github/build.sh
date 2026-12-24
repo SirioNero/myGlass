@@ -71,12 +71,17 @@ missed_plugin() {
   if ./gradlew help --debug "${copy[@]}" >"$log" 2>&1; then
     echo "a plugin of Gradle, which came when it was asked for again"
   else
-    sed -nE "/^Caused by: .*Could not GET '/ {
-      s/^[^']*'([^']*)'\. */\1: /
-      s/: $//
-      p
-      q
-    }" "$log" | grep .
+    awk '
+      /^Caused by: .*Could not GET / && !file { file = why = $0; next }
+      # Under the first one there are its causes, each with the lines of its trace: the last of them says why.
+      file && /^Caused by: / { why = $0; next }
+      file && !/^\t/ { exit }
+      END {
+        if (!file) exit 1
+        gsub(/^[^\047]*\047|\047.*/, "", file)
+        sub(/^Caused by: [^ ]*: (Could not GET \047[^\047]*\047\. *)?/, "", why)
+        print file ": " why
+      }' "$log"
   fi
 }
 
