@@ -2700,9 +2700,9 @@ def on_card(gfx):
 def surfaces(gfx):
     """The buffers that Android gave the process to draw into, as the same library lists them: {whose they are: (how many,
     megabytes)}. Each window has some as large as itself, and so has the wallpaper of the phone; a picture that is kept
-    on the graphics card only is one too. Four bytes for each of their pixels."""
+    on the graphics card only is one too. Four bytes for each of their pixels. Android 17 writes their rows further in."""
     found = {}
-    for wide, high, whose in re.findall(r"^0x\w+ \|[^|]*\| *(\d+) \([^)]*\) x *(\d+) \|[^|]*\|[^|]*\|[^|]*\| (.+?) *$", gfx, re.M):
+    for wide, high, whose in re.findall(r"^ *0x\w+ \|[^|]*\| *(\d+) \([^)]*\) x *(\d+) \|[^|]*\|[^|]*\|[^|]*\| (.+?) *$", gfx, re.M):
         whose = re.sub(r"#\d+\(BLAST Consumer\)\d+| pid \[\d+\]", "", whose)
         many, size = found.get(whose, (0, 0.0))
         found[whose] = many + 1, size + int(wide) * int(high) * 4 / 1048576
@@ -2841,15 +2841,33 @@ def memory_tour():
         weigh(stage)
     home()
     kept = keeps("tour")
-    most = max(("list", "list-closed", "look", "adjust", "measures", "back", "look-moving", "back-moving"), key=lambda stage: weighed[stage]["card"])
-    if weighed[most]["card"] > TOUR:
-        raise Wrong(f"on the graphics card {weighed[most]['card']:.1f} MB at \"{most}\", and {TOUR} is the most for a round of the Home, the list of the"
+    way = {stage: weighed[stage]["card"] for stage in ("list", "list-closed", "look", "adjust", "measures", "back", "look-moving", "back-moving")}
+    # Where the wallpaper is laid, the picture under the fingers is on the graphics card and nowhere else. Android 17 counts
+    # it with what the library keeps there, and Android 15 as one more picture of no size: 43 of them on both, 27.6 MB on
+    # one and 17.7 on the other, with 17.3 in Aspetto before. So that a number says the same on both, it is taken out of
+    # where it was counted, and looked at by itself.
+    buffers = weighed["adjust"]["surfaces"]
+    if not buffers:
+        raise Unseen("Android does not list the buffers of myGlass as it did, and the picture that is laid is one of them: see memory-adjust.txt")
+    laid = sum(size for whose, (_, size) in buffers.items() if whose.startswith("AHardwareBuffer"))
+    windows, of_windows = buffers.get("VRI[MainActivity]", (0, 0.0))
+    pictures = lambda stage: weighed[stage]["found"].get(("Image", "Texture"), (0.0, 0))[0]
+    if pictures("adjust") - pictures("look") > laid / 2:
+        way["adjust"] -= laid
+    most = max(way, key=way.get)
+    if way[most] > TOUR:
+        raise Wrong(f"on the graphics card {way[most]:.1f} MB at \"{most}\", and {TOUR} is the most for a round of the Home, the list of the"
                     f" apps and Aspetto ({first:.1f} as the Home starts): memory.txt has what is there at each place, by kind")
+    # The wallpaper of a theme has the shape of this screen: laid, it is kept as large as the screen and no larger.
+    if windows and laid > of_windows / windows * 1.02:
+        raise Wrong(f"the picture that is laid is {laid:.1f} MB on the graphics card, and the screen is {of_windows / windows:.1f}: the wallpaper"
+                    f" of a theme, which has the shape of the screen, is kept larger than it is drawn. See memory-adjust.txt")
     if last - spare > HELD:
         raise Wrong(f"back on the Home {last - spare:.1f} MB on the graphics card are still in use, and {HELD} is the most ({first:.1f} as the Home"
                     f" starts): something that was made on the way is kept. See memory-back.txt, and memory.txt for where it came")
-    return (f"on the graphics card {first:.1f} MB as the Home starts, {weighed[most]['card']:.1f} at most on the way (at \"{most}\", of {TOUR}), and {last:.1f}"
-            f" back from the list and from Aspetto, {spare:.1f} of them to spare; it keeps {sum(size for _, size in kept.values()):.1f} MB of pictures")
+    return (f"on the graphics card {first:.1f} MB as the Home starts, {way[most]:.1f} at most on the way (at \"{most}\", of {TOUR}), and {last:.1f}"
+            f" back from the list and from Aspetto, {spare:.1f} of them to spare; where the wallpaper is laid {way['adjust']:.1f}, and {laid:.1f}"
+            f" more of the picture under the fingers, which is only there; it keeps {sum(size for _, size in kept.values()):.1f} MB of pictures")
 
 
 def memory_folder():
