@@ -3184,15 +3184,24 @@ def in_sight(box):
     return [raw[start + (y * wide + x) * 4 + i] for y in range(top, bottom, 10) for x in range(left, right, 10) for i in range(3)]
 
 
-def search_top():
-    """A group that comes in over the others is in sight, with the keyboard there: with the last letter of "pdf" come the
-    apps to download, when the row of the web is there already. The caret blinks, and only a picture can be had: these
-    apps must be where they are without the keyboard, read from the screen at rest. In a list that keeps its place they
-    are behind the field."""
+def came_late():
+    """On a screen at rest, whether the apps to download are under the row of the web. They are when they answered after
+    the search had stopped waiting for them: what comes then goes under what is there, so that nothing moves under a
+    finger. That is how the app means it, and then nothing came in over the others."""
+    apps, web = find("Da scaricare"), find("Sul web")
+    return bool(apps and web and apps[1] > web[1])
+
+
+def top_typed():
+    """What search-top looks at, once. False if there was nothing to look at, as the apps to download came late one of
+    the two times that their letters were typed."""
     look_for("pdf", "Da scaricare", "Sul web")
+    if came_late():
+        return False
+    field = find("pdf")
     box = 40, find("Da scaricare")[1], 1040, find("Sul web")[1]
     rest = in_sight(box)
-    touch("swipe", *centre(find("pdf")) * 2, 60)
+    touch("swipe", *centre(field) * 2, 60)
     if not until(writing, 15):
         raise Unseen("the field was touched, and the keyboard did not come back")
     touch("keyevent", "KEYCODE_MOVE_END")
@@ -3205,8 +3214,32 @@ def search_top():
     picture("search-top-typed")
     if not writing():
         raise Unseen("the keyboard left by itself")
-    if not same:
-        raise Wrong(f"with the keyboard there, the apps to download are not under the field: {far():.0f} apart from where they are without it")
+    if same:
+        return True
+    # Behind the field, which is the fault this is here for; or under the row of the web, late this time. Only the
+    # screen at rest says which, and it is the fault unless that row is read over them there.
+    away = far()
+    begin_to_scroll(field)
+    wait("Da scaricare", "Sul web", within=20)
+    if not came_late():
+        raise Wrong(f"with the keyboard there, the apps to download are not under the field: {away:.0f} apart from where they are without it")
+    return False
+
+
+def search_top():
+    """A group that comes in over the others is in sight, with the keyboard there: with the last letter of "pdf" come the
+    apps to download, when the row of the web is there already. The caret blinks, and only a picture can be had: these
+    apps must be where they are without the keyboard, read from the screen at rest. In a list that keeps its place they
+    are behind the field.
+    They come in over that row only when they answer within the 150 ms that the search waits for them (PATIENCE in
+    Results.kt), and now and then the emulator takes longer: their letters are typed again, three times at most."""
+    tries = 3
+    for late in range(tries):
+        if top_typed():
+            return f"Typed {late + 1} times: before the last one the apps to download answered late, and were under the row of the web (search-top-late.png)" if late else None
+        print(f"search-top, time {late + 1}: the apps to download answered late, and are under the row of the web", flush=True)
+        picture("search-top-late")
+    raise Unseen(f"{tries} times in {tries} the apps to download answered late, and were under the row of the web: nothing came in over the others (search-top-late.png)")
 
 
 def a_person():
