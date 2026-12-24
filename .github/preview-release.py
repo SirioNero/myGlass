@@ -407,7 +407,8 @@ def home(fault=Unseen):
 
 
 def edit():
-    """The Home while it is changed, with its three buttons: held where there is nothing, beside the search."""
+    """The Home while it is changed, with its buttons: held where there is nothing, beside the search. Two of them are
+    only a sign, and are known by what they say to who can't see them."""
     if find("Fine") and find("Widget"):
         return
     if not find("Cerca"):
@@ -3000,6 +3001,8 @@ SEEN = (
     (6, 8, 6, "light", "colour", 1.3, "large", True),
     (6, 8, 6, "dark", "glass", 1.3, "usual", False),
     (6, 8, 6, PAPER, "glass", 0.7, "small", False),
+    # And one with the size that nobody chose, which is what whoever only asks for more columns gets.
+    (6, 8, 6, "light", "colour", 1.0, "usual", False),
 )
 
 
@@ -3033,6 +3036,121 @@ def shape_seen():
         start_with(first)
         home()
     return f"{len(said)} pictures: {' '.join(sorted(set(said)))}"
+
+
+def looks_home(first):
+    """The first Home with five pages, more than the row of them shows at a time: on the second a small folder and a large
+    one, to see them drawn in small; the others empty, and kept."""
+    tiles = first["home"]["tiles"]
+    apps = [tile["app"] for tile in tiles if tile.get("app")]
+    more = [
+        {"id": "looks-small", "page": 1, "folder": {"apps": apps[:2]}},
+        {"id": "looks-large", "page": 1, "col": 1, "w": 2, "h": 2, "folder": {"apps": apps[2:7], "name": "Insieme"}},
+    ]
+    return first["home"] | {"tiles": [tile for tile in tiles if not tile.get("page")] + more, "kept": [2, 3, 4]}
+
+
+def shape_looks():
+    """Pictures of what the measure of the Home added to it, for whoever looks at them: the Home while it is changed, with
+    its bar of four buttons; the pages all together, five of them, with a folder and a large one drawn in small, and the
+    choices under them; the menu of a locked Home. Under a light theme and under the one with white panels; and then
+    with the letters of the phone twice as large, where a word that is cut is one that can't be read. What is counted is
+    only that everything can be reached there."""
+    home()
+    first = settings()
+    if len([tile for tile in first.get("home", {}).get("tiles", []) if tile.get("app")]) < 7:
+        raise Unseen("the Home has not seven apps to make two folders of")
+    larger = "settings put system font_scale {}"
+
+    def pictures(name):
+        """From a locked Home: its menu, and then, unlocked from there, the bar, the pages and what is under them; locked
+        again from that page, for the next."""
+        home()
+        y = centre(find("Cerca"))[1]
+        go(lambda: touch("swipe", 150, y, 150, y, 1200), LOCKED, fault=Wrong)
+        picture(f"shape-looks-locked-{name}")
+        saves(lambda: find(LOCKED) and tap(LOCKED), lambda saved: not saved.get("locked"), "the Home unlocked")
+        edit()
+        picture(f"shape-looks-edit-{name}")
+        go(lambda: tap("Pagine e griglia"), "Pagine", "Pagina 1", fault=Wrong)
+        picture(f"shape-looks-pages-{name}")
+        bring(LOCK)
+        picture(f"shape-looks-grid-{name}")
+        saves(lambda: tap(LOCK), lambda saved: saved.get("locked") is True, "the lock, from the page of the pages")
+
+    try:
+        for id in ("light", PAPER):
+            start_with(first | {"theme": id, "locked": True, "home": looks_home(first)})
+            pictures(id)
+        adb("shell", larger.format(2.0))
+        time.sleep(3)
+        pictures("letters-200")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    return "the locked menu, the bar of the Home being changed, five pages and the choices under them: light, on white panels, and with letters twice as large"
+
+
+def shape_editor():
+    """A widget of myGlass, in its editor, can be as wide as a page of the Home is. With six columns it gets to six, where
+    it used to stop at four, and its tile is as wide as the page; with three it is offered no fourth, which it could not
+    have, and one less is one less than the three it has."""
+    home()
+    first = settings()
+    wider, narrower = "Larghezza +", "Larghezza −"
+    can = lambda button: bool(views(content_desc=button, enabled="true"))
+
+    def edited(cols, rows, dock):
+        """The editor of the widget across the top of a Home of this measure, with its width in sight; and its name."""
+        start_with(first | {"home": seen_home(first, cols, rows, dock)})
+        home()
+        tile = next(tile for tile in settings()["home"]["tiles"] if tile.get("widget"))
+        name = tile["widget"].get("name", {}).get("it")
+        if not name or not wait(name):
+            raise Unseen(f"the widget across the top of the Home has no name to find it by, or is not there: {tile['widget'].get('name')}. On the screen: {words()}")
+        go(lambda: tap(name, ms=900), "Modifica widget")
+        go(lambda: tap("Modifica widget"), "Salva", fault=Wrong)
+        bring(wider)
+        return tile["id"], name
+
+    def saved_as(id):
+        """How wide its tile is, and how wide the widget says it is: two cells are what it has when it says nothing."""
+        tile = next((tile for tile in settings()["home"]["tiles"] if tile["id"] == id), {})
+        return tile.get("w", 1), tile.get("widget", {}).get("w", 2)
+
+    try:
+        id, name = edited(6, 8, 6)
+        was = saved_as(id)
+        if was[0] >= 6 or not can(wider):
+            raise Wrong(f"with six columns a widget {was[0]} cells wide can't be made wider in its editor. On the screen: {words()}")
+        # One cell at a touch, for as long as there is one more to have: never more than the page has.
+        for _ in range(6):
+            if not can(wider):
+                break
+            tap(wider)
+            time.sleep(1)
+        else:
+            raise Wrong(f"a widget that began {was[0]} cells wide is offered one more cell after six touches. On the screen: {words()}")
+        picture("shape-editor-6")
+        saves(lambda: tap("Salva"), lambda _: saved_as(id) == (6, 6), "the widget as wide as the page")
+        home()
+        box = find(name)
+        picture("shape-editor-6-home")
+        if not box or box[2] - box[0] < dp(340):
+            raise Wrong(f"the widget is saved six cells wide in a Home of six columns, and on the screen it is at {box}")
+        id, name = edited(3, 4, 3)
+        if can(wider) or not can(narrower):
+            raise Wrong(f"with three columns a widget that fills them is offered a fourth cell, or can't be made narrower. On the screen: {words()}")
+        picture("shape-editor-3")
+        tap(narrower)
+        time.sleep(1)
+        saves(lambda: tap("Salva"), lambda _: saved_as(id) == (2, 2), "the widget one cell narrower than the three it had")
+    finally:
+        start_with(first)
+        home()
+    return f"at six columns from {was[0]} cells to 6, and no further; at three, from three to two, and never a fourth"
 
 
 def shape_panes():
@@ -4413,8 +4531,10 @@ STEPS = [
     ("shape-restart", "grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen", shape_restart),
     group("shape-seen", OPENED),
     ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
+    ("shape-looks", "pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large", shape_looks),
     # In a group of its own: with the pictures above it took longer than a group is meant to.
     group("shape-panes", OPENED),
+    ("shape-editor", "in its editor a widget of myGlass gets as wide as a page of six columns, and no wider than one of three", shape_editor),
     ("shape-panes", "with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again", shape_panes),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
