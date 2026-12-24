@@ -89,7 +89,10 @@ reach() {
   for try in 1 2 3 4 5; do ui tap "$1" && return; swipe 540 1700 540 1000 1500; sleep 1; done
 }
 # Opens a card that is closed until it is touched, and has something in it: a touch on a page that still moves only stops it.
-unfold() { reach "$1"; sleep 2; ui has "$2" || ui tap "$1"; }
+unfold() {
+  local try
+  for try in 1 2 3; do reach "$1"; sleep 2; ui has "$2" && return; done
+}
 looks() {
   local theme
   python3 .github/photo.py > photo.png
