@@ -1,13 +1,16 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Scritto il 24 dicembre 2026, quando `main` era la 0.3.0 pubblicata (739ec45) e niente di quello che segue era unito.
+Scritto il 24 dicembre 2026, quando `main` era la 0.3.0 pubblicata (739ec45) e niente di quello che segue era unito in `main`.
 Aggiornare o cancellare questo file quando non è più vero.
 
 ## Da dove si riparte
 
-1. **Cartelle** (`feature/folders`, b329cae): finite. Build verde; Preview della release 62 su 62 con Android 15, gruppi
-   `folders folders-seen` 10 su 10 con Android 17, nessun crash. Il coordinatore ha riletto tutto il diff e guardato le foto.
-   Manca: correggere quello che dice la revisione (sotto), rifare Build e Preview, unire in `main`.
+1. **Cartelle** (`feature/folders`, af0cd3e, con `main` dentro): finite, e con le correzioni della revisione (sotto). I 420 test
+   passano. Prima delle correzioni la Preview della release era a posto (Android 15: 62 su 62; Android 17, gruppi `folders
+   folders-seen`: 10 su 10; nessun crash). Sul codice corretto sono partite il 24 dicembre, e l'esito va letto: Build 51552690931,
+   Preview 51552714802 (Android 15, tutti i gruppi; risultati su `ci/preview-feature-folders`) e 51552718540 (Android 17, i due
+   gruppi delle cartelle; `ci/preview-feature-folders-try`). Se `checks.txt` è tutto `ok` e `crash.txt` è vuoto, si unisce in
+   `main`; quello che resta della revisione può venire dopo, nei rami che toccano gli stessi file.
 2. **Scorciatoie, siti e web app sulla Home** (`feature/pins`): non cominciato. Compito pronto: `.claude/compiti/pins.md`.
 3. **Forma della Home a scelta**, griglia, icone, pagine, blocco (`feature/home-shape`): non cominciato. Compito pronto:
    `.claude/compiti/home-shape.md`.
@@ -19,16 +22,34 @@ il suo compito. L'utente ha pochi token: un agente alla volta se possibile, e ni
 
 ## Revisione delle cartelle
 
-Verificato dal coordinatore: regole pure provate a tappeto (240.000 mosse a caso, `.claude/compiti/FuzzFolders.kt`: niente si
-perde, niente si copre, riletto dal file è uguale); un riquadro che esce dallo schermo con un dito sopra viene lasciato, non resta
-in aria. Da valutare, piccoli:
-- Doppio tocco veloce su una cartella chiusa: il secondo tocco può richiuderla o aprire un'app, perché mentre si apre i tocchi
-  sono già del pannello, coi riquadri al posto finale (`OpenFolder.kt`, `Outside` e `Inside`). Basta non ascoltare un secondo
-  tocco nello stesso punto entro il tempo di un doppio tocco.
+Fatta da un revisore indipendente su b329cae, con l'app intera sulla JVM (Robolectric, dita simulate). Percorsi in `home/`.
+
+**Corretto** (efcb1b6; il coordinatore ha riletto le correzioni; la Preview non ha ancora detto la sua):
+- myGlass cadeva: cartella grande sotto un dito mentre la Home se ne va (`Hands.lift`).
+- Doppio tocco su una cartella: il secondo apriva un'app non scelta o la richiudeva (`Whole` in `OpenFolder.kt`).
+- Un tocco che Android si riprende valeva come lasciare, e nascevano cartelle non volute (`tileGestures`).
+- Lastra ingrandita per sempre se un secondo dito prende un'altra app (`Hands.lift`).
+- App dell'ultima riga, vista a metà, che usciva dalla cartella appena mossa; menu che restava aperto dopo lo schermo spento;
+  Indietro a vuoto quando la cartella sparisce sotto la domanda "Rimuovere…?".
+
+**Resta da fare**, in ordine di importanza:
+- `Gestures.kt`, `guestGestures`: la stessa correzione di `tileGestures` (`isConsumed` letto prima di `consume()`, poi `giveUp()`).
+- `FolderIcon.kt`, `rememberMinis`: una guardia per misure non positive, in più della correzione della caduta.
+- `Hands.kt:128` e `:135`: a pagina piena "Rimuovi dalla cartella" e "Separa" mandano le app in un'altra pagina senza andarci né
+  dirlo; `addToHome` ci va.
+- `OpenFolder.kt`, `Folder.kt:31`: un nome incollato di oltre 40 caratteri è ignorato in silenzio; con un a capo se ne vede una riga.
 - `HomeLayout.arranged` e `Hands.shift`: il posto è contato tra le app visibili, ma `folder.apps` può averne di nascoste (profilo
   chiuso): spostando in fondo può finire un posto prima.
+- Preview: `folder-moves` non controlla che la cartella si sia aperta mentre misurava, `folder-out` che si chiuda con l'app in
+  mano, `folder-themes` di aver rimesso l'app al suo posto. Mancano: doppio tocco, gesto annullato, secondo dito, cartella che
+  scorre, app portata fuori da una cartella del dock.
 
-Del revisore indipendente (`revisione`, su b329cae): il suo elenco va scritto qui; se manca, si rifà una revisione breve.
+**Solo sospetti**, non verificati: un nome scritto si perde se il processo viene chiuso prima della conferma; nelle lingue da
+destra a sinistra la cartella si aprirebbe dal lato opposto.
+
+**Già provato, da non rifare**: regole pure a tappeto (240.000 mosse a caso, `.claude/compiti/FuzzFolders.kt`: niente si perde,
+niente si copre, riletto dal file è uguale); un riquadro che esce dallo schermo con un dito sopra viene lasciato, non resta in
+aria; file rovinati, copie, disinstallazioni con la cartella aperta, due `MainActivity`, caratteri al 200%, cambio di tema.
 
 ## Cosa ha deciso l'utente
 
@@ -63,6 +84,5 @@ Del revisore indipendente (`revisione`, su b329cae): il suo elenco va scritto qu
 
 - Preview: `whole_card()` può passare oltre il punto cercato e `system-colours` resta "not seen" (emulatore, non l'app).
 - `release.sh` scarica due volte l'APK precedente. `apps/Apps.kt`: il nome in cache non ha `edition`.
-- Cartella che sparisce con la domanda "Rimuovere…?" aperta: un Indietro va a vuoto.
 - Idee: app nascoste, colonne e indice delle lettere nell'elenco; altri widget di myGlass (`assets/widgets` ne ha 9);
   "Disinstalla" trascinando; ordine delle app da scaricare.
