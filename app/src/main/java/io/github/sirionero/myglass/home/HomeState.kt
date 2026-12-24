@@ -12,6 +12,7 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.ui.Measured
+import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.WidgetSpec
 
 /** What covers the Home. */
@@ -64,6 +65,12 @@ class HomeState {
     /** The folder that the user wants to take away with all that is in it, and where it is from: they are asked first. */
     var leaving by mutableStateOf<Pair<Tile, Origin>?>(null)
     var carried by mutableStateOf<Carried?>(null)
+
+    /**
+     * How each widget of myGlass stands where it is, by the id of its tile: whether it has a pane under it, and the
+     * colours that are read there ([Stands]). Whole, and another one only when something in it is different.
+     */
+    var stands by mutableStateOf<Map<String, Stand>>(emptyMap())
 
     /** What has just gone into a folder, until it is in its place there. */
     var arrival by mutableStateOf<Arrival?>(null)

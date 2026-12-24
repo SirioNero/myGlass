@@ -112,6 +112,7 @@ import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
 import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.WidgetView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -184,6 +185,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         state.grid = cells
         hands.grid = grid
     }
+    Stands(home, grid, state, live)
     val sheet = remember(density) {
         with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx()) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
     }
@@ -602,7 +604,7 @@ private fun TileLook(
 ) {
     val spec = tile.widget
     when {
-        spec != null -> WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM))
+        spec != null -> WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM), state.stands[tile.id] ?: Stand.before(spec.base, tile.panel))
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
             val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
