@@ -72,9 +72,14 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
 - La regola di oggi: quello che si scrive non esce da myGlass. Passarlo a un'altra app a ogni lettera la rompe: una fonte
   che sta in un'altra app si accende a mano, una per una, e la pagina "Ricerca" lo dice.
 - L'app ufficiale di Home Assistant non dà niente da cercare: solo widget, scorciatoie e scorciatoie fissate (`pins.md`).
-- **Chiesto all'utente il 24 dicembre, senza risposta ancora**: (a) la libreria `androidx.media` per cercare nelle app di
-  musica; (b) se si può lavorare anche nel repository di Plancia; (c) per i messaggi, il permesso degli SMS (`READ_SMS`) e
-  l'accesso alle notifiche (darebbe anche i pallini): il testo delle chat (Signal, WhatsApp) Android non lo dà a nessuno.
+- **L'utente ha risposto "Sì a tutto" il 24 dicembre**: (a) sì alla libreria `androidx.media` per cercare nelle app di
+  musica; (b) sì a lavorare anche nel repository di Plancia (`SirioNero/Home-Assistant-on-Gearslip`); (c) sì al permesso
+  degli SMS (`READ_SMS`) e all'accesso alle notifiche (messaggi arrivati di recente, e i pallini sulle icone), tutti e due
+  facoltativi e spenti finché non li accende; (d) "modalità focus" vuol dire: tastiera subito aperta, e sullo schermo solo
+  il campo e i risultati. Cosa sia Mylab non l'ha detto. Per Xonos non è stato chiesto di cambiarla: se serve, chiedere.
+- Il progetto (cosa permette Android 17, il patto tra myGlass e le app che danno risultati, i compiti per myGlass e per
+  Plancia) lo sta scrivendo un secondo Workflow, lanciato il 24 dicembre: i compiti che ne escono vanno in
+  `.claude/compiti/` (`search-apps.md`, `plancia-door.md`, `dots.md`).
 
 ## Da chiedergli, quando capita
 
