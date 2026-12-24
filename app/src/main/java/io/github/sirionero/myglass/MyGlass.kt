@@ -6,7 +6,6 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import io.github.sirionero.myglass.apps.Apps
-import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.theme.GlassJson
@@ -53,9 +52,9 @@ class MyGlass : Application() {
         val name = theme.wallpaper.substringAfterLast('/')
         val known = assets.list("wallpapers").orEmpty()
         val file = if (name in known) name else if (theme.dark) "dark.webp" else "light.webp"
-        val own = Picture(settings.lays[theme.id] ?: Lay()) { assets.open("wallpapers/$file") }
+        val own = Picture(settings.lay(theme.id)) { assets.open("wallpapers/$file") }
         val photo = settings.photo(theme.id) ?: return own
-        return Picture(settings.lays[photo] ?: Lay(), own) { photo(photo).inputStream() }
+        return Picture(own.lay, own) { photo(photo).inputStream() }
     }
 
     fun photo(name: String): File = File(File(filesDir, "photos"), name.substringAfterLast('/'))
