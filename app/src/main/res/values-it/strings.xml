@@ -333,9 +333,10 @@
     <string name="backup_saved">Il file è salvato.</string>
     <string name="backup_not_saved">Il file non è stato salvato. Riprova, o scegli un altro posto.</string>
     <string name="backup_back">Fatto: è tutto come nella copia.</string>
+    <string name="backup_done">Fatto.</string>
     <string name="backup_back_without">Fatto, ma senza le app che qui non ci sono. Per averle al loro posto, installale e importa di nuovo la copia.</string>
     <string name="backup_widgets">I widget delle altre app aspettano al loro posto: toccali uno per uno per rimetterli.</string>
-    <string name="backup_pins_again">I siti e i contatti che un’app aveva messo sulla Home si rimettono dalla loro app.</string>
+    <string name="backup_pins_again">Siti, contatti e altre scorciatoie che non sono arrivati con la copia: %1$d. Si rimettono dalla loro app.</string>
     <string name="backup_unreadable">Questa non è una copia di myGlass, o è rovinata, o non c’è posto per le sue foto. Non è cambiato niente.</string>
     <string name="backup_newer">Questa copia l’ha fatta una versione più nuova di myGlass: aggiornalo qui e riprova. Non è cambiato niente.</string>
     <string name="exchange">Scambia temi</string>

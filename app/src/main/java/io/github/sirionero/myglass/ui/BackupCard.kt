@@ -58,6 +58,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.Date
 
+/** A sentence of what is said here of the last thing done: its words, and the number in them where they have one. */
+private class Said(val words: Int, val count: Int? = null)
+
 /** Everything the user made and chose: out to one file, and back in from one, after asking. */
 @Composable
 fun BackupFold(dark: Boolean) {
@@ -66,7 +69,7 @@ fun BackupFold(dark: Boolean) {
     val onScreen by rememberUpdatedState(theme.look)
     val scope = rememberCoroutineScope()
     // What came of the last thing done here, and a copy that was read and waits for a yes.
-    var said by remember { mutableStateOf<List<Int>?>(null) }
+    var said by remember { mutableStateOf<List<Said>?>(null) }
     var copy by remember { mutableStateOf<Backup?>(null) }
     // How many of its apps aren't here, known before anything is asked, and again when one is installed meanwhile.
     val installed by app.apps.all.collectAsState()
@@ -75,11 +78,11 @@ fun BackupFold(dark: Boolean) {
     val pins by produceState(0, copy, installed) { value = copy?.pinsLost(app.here()) ?: 0 }
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP)) { uri ->
-        if (uri != null) scope.launch { said = listOf(if (app.saveAll(uri)) R.string.backup_saved else R.string.backup_not_saved) }
+        if (uri != null) scope.launch { said = listOf(Said(if (app.saveAll(uri)) R.string.backup_saved else R.string.backup_not_saved)) }
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
-            app.readAll(uri).onSuccess { copy = it }.onFailure { said = listOf(if ((it as? NoBackup)?.newer == true) R.string.backup_newer else R.string.backup_unreadable) }
+            app.readAll(uri).onSuccess { copy = it }.onFailure { said = listOf(Said(if ((it as? NoBackup)?.newer == true) R.string.backup_newer else R.string.backup_unreadable)) }
         }
     }
 
@@ -122,7 +125,10 @@ fun BackupFold(dark: Boolean) {
                 }
             }
         }
-        said?.let { all -> Say(all.map { stringResource(it) }.joinToString(" "), Type.Small, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        said?.let { all ->
+            val words = all.map { if (it.count != null) stringResource(it.words, it.count) else stringResource(it.words) }
+            Say(words.joinToString(" "), Type.Small, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
     }
 }
 
@@ -177,8 +183,8 @@ private suspend fun MyGlass.readAll(from: Uri): Result<Backup> = withContext(Dis
  * Makes everything as it is in a copy, whatever the user does meanwhile, and gives what is to be said of it. When its
  * photos can't be kept, nothing has changed.
  */
-private suspend fun MyGlass.putBack(copy: Backup): List<Int> = withContext(NonCancellable) {
-    if (!withContext(Dispatchers.IO) { copy.unpack(::photo) }) return@withContext listOf(R.string.backup_unreadable)
+private suspend fun MyGlass.putBack(copy: Backup): List<Said> = withContext(NonCancellable) {
+    if (!withContext(Dispatchers.IO) { copy.unpack(::photo) }) return@withContext listOf(Said(R.string.backup_unreadable))
     val here = here()
     store.change { now -> copy.over(now, here) }
     copy.search?.let { new ->
@@ -190,9 +196,15 @@ private suspend fun MyGlass.putBack(copy: Backup): List<Int> = withContext(NonCa
     // Android may not have the widgets of other apps that the copy names, or has them for a Home that is gone.
     withContext(Dispatchers.Main) { guests.check() }
     val waiting = store.settings.value.home.tiles.any { it.guest?.bound == false && it.guest.provider in here.widgets }
+    val unbrought = copy.pinsLost(here)
     listOfNotNull(
-        if (copy.missing(here) == 0) R.string.backup_back else R.string.backup_back_without,
-        R.string.backup_widgets.takeIf { waiting },
-        R.string.backup_pins_again.takeIf { copy.pinsLost(here) > 0 },
+        when {
+            copy.missing(here) > 0 -> Said(R.string.backup_back_without)
+            // Not all of it, when the next thing said is what of it didn't come.
+            unbrought > 0 -> Said(R.string.backup_done)
+            else -> Said(R.string.backup_back)
+        },
+        Said(R.string.backup_widgets).takeIf { waiting },
+        Said(R.string.backup_pins_again, unbrought).takeIf { unbrought > 0 },
     )
 }
