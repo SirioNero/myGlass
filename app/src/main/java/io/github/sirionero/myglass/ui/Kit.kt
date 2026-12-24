@@ -410,7 +410,11 @@ fun Line(
     style: TextStyle = Type.Body,
     trailing: @Composable RowScope.() -> Unit = {},
 ) = Row(
-    modifier.fillMaxWidth().defaultMinSize(minHeight = if (detail != null) TallRowHeight else RowHeight),
+    modifier
+        .fillMaxWidth()
+        .defaultMinSize(minHeight = if (detail != null) TallRowHeight else RowHeight)
+        // Inside that height: a row that says no more than two lines is as high as it was.
+        .padding(vertical = if (LocalTouching.current) 8.dp else 0.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
@@ -421,16 +425,20 @@ fun Line(
     trailing()
 }
 
+/** Whether the rows written here touch, with only a line between two: then one that says much keeps some room over and under it. */
+private val LocalTouching = staticCompositionLocalOf { false }
+
 /**
  * The rows of one list, one under the other. On a plane they touch, and who writes them puts a [Hairline] between two;
  * in a card they are as far apart as all there is in it, with nothing between.
  */
 @Composable
-fun Rows(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
-    modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(if (LocalUnder.current == Under.Plane) 0.dp else 12.dp),
-    content = content,
-)
+fun Rows(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val touching = LocalUnder.current == Under.Plane
+    CompositionLocalProvider(LocalTouching provides touching) {
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (touching) 0.dp else 12.dp), content = content)
+    }
+}
 
 /** The line between two rows of the same list, and nowhere else: as wide as they are, from one margin of the page to the other. */
 @Composable
