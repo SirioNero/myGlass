@@ -18,6 +18,7 @@ import android.provider.MediaStore
 import android.util.Log
 import android.util.LruCache
 import android.view.View
+import androidx.compose.runtime.Immutable
 import io.github.sirionero.myglass.theme.IconLook
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,23 +28,43 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.Collator
+import java.util.concurrent.ConcurrentHashMap
 
-/** One icon of the phone. The same app in the work profile is another one. */
-class AppEntry(val info: LauncherActivityInfo, serial: Long, val label: String) {
+/**
+ * One icon of the phone. The same app in the work profile is another one.
+ *
+ * Read again as it was, it is the same: what shows it is not made again. [edition] is how many times its package has
+ * changed, since an update can bring another icon and nothing else that is seen here.
+ */
+@Immutable
+class AppEntry(val info: LauncherActivityInfo, serial: Long, val label: String, private val edition: Int) {
     val component: ComponentName = info.componentName
     val user: UserHandle = info.user
 
     /** "package/class#profile": how the Home and the widgets remember it. */
     val key: String = "${component.flattenToString()}#$serial"
+
+    override fun equals(other: Any?) = other is AppEntry && key == other.key && label == other.label && edition == other.edition
+
+    override fun hashCode() = key.hashCode()
 }
 
-class Apps(private val context: Context, scope: CoroutineScope) {
+class Apps(private val context: Context, private val scope: CoroutineScope) {
     private val launcher = context.getSystemService(LauncherApps::class.java)
     private val users = context.getSystemService(UserManager::class.java)
     private val profile by lazy { users.getSerialNumberForUser(Process.myUserHandle()) }
     private val list = MutableStateFlow<List<AppEntry>?>(null)
-    private val icons = LruCache<String, Bitmap>(400)
+
+    /** By their size and not by their number: a phone with fine pixels has icons of 200 KB. An eighth of what an app may have. */
+    private val icons = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8 / 1024).toInt()) {
+        override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount / 1024 + 1
+    }
     private val reload = Channel<Unit>(Channel.CONFLATED)
+    private val editions = ConcurrentHashMap<String, Int>()
+
+    /** What [profiles] said when the apps were read, or null if something could not be read. */
+    @Volatile
+    private var known: Any? = null
 
     /** In alphabetical order; null until they are read the first time. */
     val all: StateFlow<List<AppEntry>?> get() = list
@@ -62,22 +83,38 @@ class Apps(private val context: Context, scope: CoroutineScope) {
     }
 
     private fun changed(vararg packages: String) {
+        packages.forEach { editions.merge(it, 1, Int::plus) }
         icons.snapshot().keys.filter { key -> packages.any { key.startsWith("$it/") } }.forEach(icons::remove)
         reload.trySend(Unit)
     }
 
-    /** Profiles can be locked or unlocked without any app changing. */
+    /**
+     * Profiles can be locked or unlocked without any app changing. Asked each time the Home is back, while the app that
+     * was open still goes away: the names of all the apps are not read again only to find them as they were.
+     */
     fun refresh() {
-        reload.trySend(Unit)
+        scope.launch(Dispatchers.IO) { if (known == null || profiles() != known) reload.trySend(Unit) }
     }
+
+    /** All that the list depends on, besides the apps: the profiles, which are open, and the language of the names. */
+    private fun profiles(): Any? = runCatching {
+        Pair(
+            launcher.profiles.map { user -> Triple(user, users.isUserUnlocked(user), users.isQuietModeEnabled(user)) },
+            context.resources.configuration.locales,
+        )
+    }.getOrNull()
 
     private fun read(): List<AppEntry> {
         val order = Collator.getInstance()
-        return launcher.profiles.flatMap { user ->
+        val now = profiles()
+        var whole = true
+        val all = launcher.profiles.flatMap { user ->
             val serial = users.getSerialNumberForUser(user)
-            runCatching { launcher.getActivityList(null, user) }.getOrDefault(emptyList())
-                .map { AppEntry(it, serial, it.label.toString()) }
+            runCatching { launcher.getActivityList(null, user) }.onFailure { whole = false }.getOrDefault(emptyList())
+                .map { AppEntry(it, serial, it.label.toString(), editions[it.componentName.packageName] ?: 0) }
         }.sortedWith { a, b -> order.compare(a.label, b.label) }
+        known = now.takeIf { whole }
+        return all
     }
 
     /**
@@ -145,7 +182,10 @@ class Apps(private val context: Context, scope: CoroutineScope) {
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
             val art = if (look == IconLook.Glass) IconArt.glyph(drawable, side) else IconArt.colour(drawable, side)
-            art.also { icons.put(name, it) }
+            icons.put(name, art)
+            // It goes to the graphics memory now, and not in the frame that shows it.
+            art.prepareToDraw()
+            art
         }
     }
 
