@@ -177,7 +177,14 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val high = constraints.maxHeight
         val screen = Size(wide.toFloat(), high.toFloat())
         val sheet by produceState<Sheet?>(null, id, photo, wide, high) {
-            value = withContext(Dispatchers.Default) { runCatching { Sheet(app.wallpaper(now.look, app.store.settings.value).whole(wide, high)) }.getOrNull() }
+            val made = withContext(Dispatchers.Default) { runCatching { Sheet(app.wallpaper(now.look, app.store.settings.value).whole(wide, high)) }.getOrNull() }
+            value = made
+            // It goes with this screen, or with the picture it was of, and not when the garbage collector finds it: a
+            // photo can be three times the screen there. Nothing draws it from here on.
+            awaitDispose {
+                if (value === made) value = null
+                made?.free()
+            }
         }
         val backdrop = LocalBackdrop.current
         Canvas(
@@ -265,6 +272,7 @@ private class Sheet(bitmap: Bitmap) {
     private val across = 40
     private val down = (across * bitmap.height / bitmap.width).coerceIn(1, 400)
     private val lights = FloatArray(across * down)
+    private val kept: Bitmap
     val image: ImageBitmap
 
     init {
@@ -273,8 +281,12 @@ private class Sheet(bitmap: Bitmap) {
         // In the memory of the graphics card, and nowhere else.
         val there = bitmap.copy(Bitmap.Config.HARDWARE, false)
         if (there != null) bitmap.recycle()
-        image = (there ?: bitmap).asImageBitmap()
+        kept = there ?: bitmap
+        image = kept.asImageBitmap()
     }
+
+    /** Lets the picture go. What was drawn with it stays as it is; it can't be drawn again. */
+    fun free() = kept.recycle()
 
     /** How light a part of it is, from 0 to 1. */
     fun light(part: Rect): Float {
