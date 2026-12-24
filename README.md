@@ -14,12 +14,16 @@ Glass themes for GrapheneOS: clean lines, relief, transparency. A Home, a widget
 carries the theme's colours to the rest of the phone. **No root, no ADB, no network permission.**
 
 - **Nine themes**: Light, Dark, Monokai, Amber, Dune, Lagoon, Paper, Sunrise and Velvet. Transparency, frost,
-  relief, accent colour, icons and wallpaper can be changed, and a theme can be sent to somebody as a small text file.
+  relief, accent colour, the look and the shape of the icons can be changed, with a photo of yours behind it all if you
+  like. A theme can be sent to somebody as a small text file.
 - **Real glass**: every pane bends and blurs what is under it, and takes the light from where you hold the phone.
 - **Your own widgets**: text, rings, bars, clocks, a calendar, apps, photos and shapes, dragged and stretched
   with a finger. Nine ready-made ones to start from.
 - **The widgets of your apps** too, next to them on the Home, in the size you give them.
+- **One search for everything**: apps, pages of Android's settings, actions inside your apps, sums and measures, the
+  apps of F-Droid you don't have yet and, if you allow it, your files and contacts. What you type is not saved.
 - **The whole phone**: lock screen, quick settings, Settings and apps with dynamic colours follow the theme.
+- **Everything in one file**: the Home, your widgets, themes, photos and choices, to keep or to take to another phone.
 
 <p align="center">
   <img src="docs/screenshots/themes.webp" alt="Six of the nine themes: Amber, Dune, Lagoon, Paper, Sunrise and Velvet" width="92%">
@@ -47,8 +51,15 @@ keeps it up to date.
 3. Open myGlass, and in **Look > On the whole phone** set it as the default Home and as the wallpaper (choose
    *Home and lock screen*). Hold an empty place on the Home to edit it.
 
+If Android ever asks which Home to use after an update, choose myGlass and *Always*.
+
 Without Obtainium, download `myGlass.apk` from the [Releases](https://github.com/SirioNero/myGlass/releases): you
 will have to look for new versions yourself.
+
+### Permissions
+
+myGlass has no access to the network. Two permissions are there only for the search, and stay off until you turn them on
+from its settings: *all files access*, to find files by their name, and *contacts*. Everything else works without them.
 
 ### What Android does not allow
 
@@ -58,17 +69,19 @@ screen goes off, and only you can switch the phone between light and dark mode.
 
 ### Status
 
-An early version: every one is tried on an emulator with Android 15, and then used on a real phone with GrapheneOS.
-Not here yet: folders, notification badges. Made with the help of Claude.
+An early version: every one is tried on emulators with Android 15 and 17, and then used on a real phone with
+GrapheneOS. Not here yet: folders, notification badges. Made with the help of Claude.
 
 ### Make it yours
 
 [Making a theme](docs/THEMES.md) · [Making a widget](docs/WIDGETS.md). Both are data files: no code needed.
+[What is in the file with everything](docs/BACKUP.md).
 
 ### License
 
 Copyright (C) 2026 SirioNero. myGlass is free software under the [AGPL-3.0](LICENSE). The Inter typeface comes
-under the [SIL Open Font License 1.1](licenses/Inter-OFL.txt).
+under the [SIL Open Font License 1.1](licenses/Inter-OFL.txt). The list of the apps to download is made from
+[F-Droid's index](licenses/F-Droid-list.txt), which is under the AGPL-3.0 too.
 
 ## Italiano
 
@@ -76,12 +89,17 @@ Temi di vetro per GrapheneOS: linee pulite, rilievi, trasparenze. Una schermata 
 uno sfondo che porta i colori del tema nel resto del telefono. **Niente root, niente ADB, nessun accesso alla rete.**
 
 - **Nove temi**: Chiaro, Scuro, Monokai, Ambra, Duna, Laguna, Carta, Alba e Velluto. Trasparenza, sfocatura,
-  rilievo, colore, icone e sfondo si cambiano, e un tema si manda a qualcuno come un piccolo file di testo.
+  rilievo, colore, aspetto e forma delle icone si cambiano, e dietro puoi mettere una tua foto. Un tema si manda a
+  qualcuno come un piccolo file di testo.
 - **Vetro vero**: ogni pannello piega e sfoca quello che ha sotto, e prende la luce da come tieni il telefono.
 - **I tuoi widget**: testi, anelli, barre, orologi, calendario, app, foto e forme, da trascinare e allargare con
   un dito. Nove già pronti da cui partire.
 - **Anche i widget delle tue app**, accanto ai tuoi sulla Home, grandi quanto vuoi.
+- **Una ricerca sola per tutto**: app, pagine delle Impostazioni, azioni dentro le app, conti e misure, le app di
+  F-Droid che non hai ancora e, se lo permetti, i tuoi file e i tuoi contatti. Quello che scrivi non viene salvato.
 - **Tutto il telefono**: blocco schermo, impostazioni rapide, Impostazioni e app con colori dinamici seguono il tema.
+- **Tutto in un file**: la Home, i tuoi widget, i temi, le foto e le scelte, da conservare o da portare su un altro
+  telefono.
 
 ### Installazione
 
@@ -99,8 +117,16 @@ aggiornata.
 3. Apri myGlass e in **Aspetto > Su tutto il telefono** impostala come Home predefinita e come sfondo (scegli
    *Home e blocco schermo*). Per modificare la Home tieni premuto un punto vuoto.
 
+Se dopo un aggiornamento Android ti chiede quale Home usare, scegli myGlass e *Sempre*.
+
 Senza Obtainium, scarica `myGlass.apk` dalle [Release](https://github.com/SirioNero/myGlass/releases): le versioni
 nuove dovrai cercarle tu.
+
+### Permessi
+
+myGlass non ha accesso alla rete. Due permessi servono solo alla ricerca, e restano spenti finché non li accendi tu dalle
+sue impostazioni: *accesso a tutti i file*, per trovare i file dal nome, e *contatti*. Senza, tutto il resto funziona
+uguale.
 
 ### Cosa Android non permette
 
@@ -110,15 +136,16 @@ schermo, e il passaggio tra modalità chiara e scura lo puoi fare solo tu.
 
 ### A che punto è
 
-Una delle prime versioni: ognuna si prova su un telefono virtuale con Android 15, poi si usa su un telefono vero con
+Una delle prime versioni: ognuna si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con
 GrapheneOS. Mancano ancora le cartelle e i numeretti delle notifiche. Fatto con l'aiuto di Claude.
 
 ### Fallo tuo
 
-[Creare un tema](docs/THEMES.md) · [Creare un widget](docs/WIDGETS.md) (guide in inglese). Sono file di dati: non
-serve scrivere codice.
+[Creare un tema](docs/THEMES.md) · [Creare un widget](docs/WIDGETS.md): sono file di dati, non serve scrivere codice.
+[Cosa c'è nel file con tutto](docs/BACKUP.md). Le guide sono in inglese.
 
 ### Licenza
 
 Copyright (C) 2026 SirioNero. myGlass è software libero con licenza [AGPL-3.0](LICENSE). Il carattere Inter è
-sotto la [SIL Open Font License 1.1](licenses/Inter-OFL.txt).
+sotto la [SIL Open Font License 1.1](licenses/Inter-OFL.txt). L'elenco delle app da scaricare viene
+dall'[indice di F-Droid](licenses/F-Droid-list.txt), anche lui sotto AGPL-3.0.
