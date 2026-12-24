@@ -2415,9 +2415,15 @@ def thin_part():
 CHOSEN = {
     "theme": "monokai", "follow": True, "day": "monokai", "night": "light",
     "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
-    "icons": "glass", "iconInk": "palette", "names": False, "tilt": False, "imported": [THEME],
-    # For the theme that is not on: only the name of the photo is looked for, and there is no such file.
-    "photos": {"light": "a-photo.webp"},
+    "icons": "glass", "iconInk": "palette", "iconShape": "drop", "names": False, "tilt": False, "imported": [THEME],
+    # Only the names of the photos are looked for, and there are no such files: the wallpaper of the theme that is on is
+    # seen in place of the one behind every theme, and lies as that one would.
+    "photos": {"light": "a-photo.webp"}, "photo": "one-for-all.webp",
+    "lays": {
+        "one-for-all.webp": {"x": 0.4, "y": 0.6, "zoom": 1.5, "blur": 0.2, "dark": 0.3},
+        "monokai": {"x": 0.7, "y": 0.2, "zoom": 2.5, "blur": 0.6, "dark": 0.1},
+    },
+    "faintRead": True,
 }
 # Of what is given, what must have been kept: without it there is nothing to find again after the update.
 NEEDED = "theme", "tunings", "home"
