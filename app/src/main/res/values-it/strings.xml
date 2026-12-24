@@ -26,6 +26,40 @@
     <string name="add_home">Aggiungi alla Home</string>
     <string name="app_info">Informazioni app</string>
     <string name="uninstall">Disinstalla</string>
+    <!-- The folders: what is done to one, and what it is called after its apps until it is given a name. -->
+    <string name="rename">Rinomina</string>
+    <string name="folder_split">Separa</string>
+    <string name="folder_into">Metti in una cartella</string>
+    <string name="folder_with">Con %1$s</string>
+    <string name="folder_out">Rimuovi dalla cartella</string>
+    <string name="folder_before">Sposta prima</string>
+    <string name="folder_after">Sposta dopo</string>
+    <string name="folder_remove">Rimuovere “%1$s” dalla Home?</string>
+    <string name="folder_remove_detail">Le app che contiene se ne vanno dalla Home con lei, e restano sul telefono.</string>
+    <string name="remove">Rimuovi</string>
+    <plurals name="folder_said">
+        <item quantity="one">Cartella %1$s, %2$d app</item>
+        <item quantity="many">Cartella %1$s, %2$d app</item>
+        <item quantity="other">Cartella %1$s, %2$d app</item>
+    </plurals>
+    <plurals name="folder_plain">
+        <item quantity="one">Cartella, %1$d app</item>
+        <item quantity="many">Cartella, %1$d app</item>
+        <item quantity="other">Cartella, %1$d app</item>
+    </plurals>
+    <string name="folder">Cartella</string>
+    <string name="folder_games">Giochi</string>
+    <string name="folder_music">Musica</string>
+    <string name="folder_video">Video</string>
+    <string name="folder_photos">Foto</string>
+    <string name="folder_news">Notizie</string>
+    <string name="folder_maps">Mappe</string>
+    <string name="folder_messages">Messaggi</string>
+    <string name="folder_social">Social</string>
+    <string name="folder_people">Persone</string>
+    <string name="folder_internet">Internet</string>
+    <string name="folder_tools">Strumenti</string>
+    <string name="folder_work">Lavoro</string>
     <!-- The search: what it finds, then its page, then the pages of Android's settings, called as Android calls them. -->
     <string name="find_sums">Risultato</string>
     <string name="find_apps">App</string>

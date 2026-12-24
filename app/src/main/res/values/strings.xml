@@ -26,6 +26,38 @@
     <string name="add_home">Add to Home</string>
     <string name="app_info">App info</string>
     <string name="uninstall">Uninstall</string>
+    <!-- The folders: what is done to one, and what it is called after its apps until it is given a name. -->
+    <string name="rename">Rename</string>
+    <string name="folder_split">Split it up</string>
+    <string name="folder_into">Put in a folder</string>
+    <string name="folder_with">With %1$s</string>
+    <string name="folder_out">Remove from the folder</string>
+    <string name="folder_before">Move before</string>
+    <string name="folder_after">Move after</string>
+    <string name="folder_remove">Remove “%1$s” from the Home?</string>
+    <string name="folder_remove_detail">Its apps leave the Home with it, and stay on the phone.</string>
+    <string name="remove">Remove</string>
+    <plurals name="folder_said">
+        <item quantity="one">Folder %1$s, %2$d app</item>
+        <item quantity="other">Folder %1$s, %2$d apps</item>
+    </plurals>
+    <plurals name="folder_plain">
+        <item quantity="one">Folder, %1$d app</item>
+        <item quantity="other">Folder, %1$d apps</item>
+    </plurals>
+    <string name="folder">Folder</string>
+    <string name="folder_games">Games</string>
+    <string name="folder_music">Music</string>
+    <string name="folder_video">Video</string>
+    <string name="folder_photos">Photos</string>
+    <string name="folder_news">News</string>
+    <string name="folder_maps">Maps</string>
+    <string name="folder_messages">Messages</string>
+    <string name="folder_social">Social</string>
+    <string name="folder_people">People</string>
+    <string name="folder_internet">Internet</string>
+    <string name="folder_tools">Tools</string>
+    <string name="folder_work">Work</string>
     <!-- The search: what it finds, then its page, then the pages of Android's settings, called as Android calls them. -->
     <string name="find_sums">Result</string>
     <string name="find_apps">Apps</string>
