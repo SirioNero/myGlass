@@ -3519,12 +3519,17 @@ def folder_born():
 
 
 def folder_open():
-    """Touched, it opens over the Home with its name and its apps. Back closes it, and so does a touch outside. An app
-    in it opens as it does from the Home, and back from there the folder is closed."""
+    """Touched, it opens over the Home with its name and its apps. Back closes it, and so do the Home button and a touch
+    outside. An app in it opens as it does from the Home, and back from there the folder is closed."""
     both = CALENDAR[0], CLOCK[0]
     open_folder("Strumenti", 2, *both)
     picture("folder-open-panel")
-    for how, close in (("Back", lambda: touch("keyevent", "KEYCODE_BACK")), ("a touch outside", lambda: touch("swipe", 540, 400, 540, 400, 60))):
+    ways = (
+        ("Back", lambda: touch("keyevent", "KEYCODE_BACK")),
+        ("the Home button", lambda: touch("keyevent", "KEYCODE_HOME")),
+        ("a touch outside", lambda: touch("swipe", 540, 400, 540, 400, 60)),
+    )
+    for how, close in ways:
         close()
         if not wait("Cerca", said("Strumenti", 2)) or find(CLOCK[0]):
             raise Wrong(f"{how} did not close the folder. On the screen: {words()}")
@@ -3886,7 +3891,7 @@ STEPS = [
     ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
     group("folders", OPENED),
     ("folder-born", "an app let go over the middle of another makes a folder with it, in its place and with a name", folder_born),
-    ("folder-open", "a touch opens it, Back and a touch outside close it, and an app in it opens", folder_open),
+    ("folder-open", "a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens", folder_open),
     ("folder-fill", "an app let go over it goes into it, after the others", folder_fill),
     ("folder-name", "its name is written where it is read, and is there after a force-stop", folder_name),
     ("folder-dock", "a folder is made in the dock too, and opens there", folder_dock),
