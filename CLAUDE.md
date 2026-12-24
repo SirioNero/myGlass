@@ -275,6 +275,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 
 ## Prossimi passi
 
+Il lavoro in corso, coi compiti pronti per gli agenti, è in `.claude/STATO.md`.
+
 Numeretti delle notifiche; i widget che un'app chiede di mettere sulla Home da sé (`LauncherApps.PinItemRequest`).
 
 Difetti noti:
