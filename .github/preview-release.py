@@ -2719,17 +2719,21 @@ def of_process(info):
 
 # The most that myGlass may have on the graphics card, in megabytes, on the screen of the emulator: 1080 by 2400, where a
 # picture as large as the screen is 9.9. Each is what was found on 24 December 2026, once the largest things were gone,
-# and a fifth more: two runs of the same build differed by half a megabyte at most.
-# On the way through the list of the apps, Aspetto and its pages, and back on the Home: 28.1 found, 51.3 before.
+# and a fifth more. In eight runs of that day, four on Android 15 and four on 17, a place where nothing moves was the
+# same to 1.8 (the page of the measures, from 24.1 to 25.9) and one where a page is half way to 3.4 (from 24.3 to 27.7):
+# a picture as large as the screen, which is what these are here to find, is far from both.
+# On the way through the list of the apps, Aspetto and its pages, and back on the Home: from 25.9 to 28.7 found at the
+# most, 51.3 before.
 TOUR = 34
 # Of that, back on the Home, what something still uses, which is the wallpaper of the Home, the icons and the letters:
-# 14.0 found, and as much before. A picture as large as the screen that stays is 9.9 more.
+# from 14.0 to 14.5 found, and as much before. A picture as large as the screen that stays is 9.9 more.
 HELD = 17
-# With another app in front, when nothing of myGlass is to be seen: 16.7 found, and 15.5 with myGlass as the wallpaper of
-# the phone, where it was 51.2 before.
+# With another app in front, when nothing of myGlass is to be seen: 16.6 or 16.7 found, and from 15.3 to 15.6 with myGlass
+# as the wallpaper of the phone, where it was 51.2 before. While the wallpaper of a theme that was left could stay
+# (memory-theme), it was from 26.5 to 26.7 in five of the eight runs made until then.
 AWAY = 20
-# After five rounds of a person on the Home: 35.4 found, 55.7 before. And what the last four of them add to the first,
-# which is what a day of them goes on adding: nothing found, 2.0 before.
+# After five rounds of a person on the Home: from 34.3 to 35.1 found, 55.7 before. And what the last four of them add to
+# the first, which is what a day of them goes on adding: from -1.1 to -0.1 found, 2.0 before.
 USED = 43
 GROWN = 1.5
 
