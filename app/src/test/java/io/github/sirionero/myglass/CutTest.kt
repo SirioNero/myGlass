@@ -40,8 +40,8 @@ class CutTest {
         shader.one("bevel", (pane.bevel.toPx() * edge).coerceAtMost(half * 0.9f))
         shader.one("bend", (pane.bend.toPx() * edge).coerceAtMost(half * 1.4f) * look.bend * pane.relief.coerceAtMost(1f))
         shader.one("split", look.split)
-        shader.one("frost", look.frost)
-        shader.one("vivid", look.vivid)
+        shader.one("frost", pane.frost ?: look.frost)
+        shader.one("vivid", pane.vivid ?: look.vivid)
         shader.one("relief", look.relief * pane.relief)
         shader.one("rim", look.rim * (0.35f + 0.65f * pane.relief).coerceAtMost(1.2f))
         shader.one("outline", look.outline.coerceIn(0f, 1f))
@@ -66,6 +66,9 @@ class CutTest {
             Pane.Card.copy(radius = 24.dp, bevel = 14.dp, relief = 0.4f),
             Pane.Card.copy(relief = 1.6f, cover = 1.4f),
             Pane.Icon.copy(radius = 500.dp),
+            Pane.Card.copy(radius = 28.dp).toRead(0.3f),
+            Pane.Pill.copy(frost = 0.2f),
+            Pane.Bar.copy(vivid = 0.8f),
         )
         val sizes = listOf(300f to 200f, 173f to 173f, 96f to 34f, 12f to 400f, 1f to 1f, 1080f to 2400f)
         val looks = listOf(glass, night, glass.copy(relief = 0f), glass.copy(relief = 0.4f, outline = 1.7f), night.copy(relief = 2.1f))
@@ -81,6 +84,31 @@ class CutTest {
             val margin = with(density) { pane.lift.toPx() * 1.3f + pane.drop.toPx() }
             assertEquals(what, margin.toRawBits(), cut.margin.toRawBits())
         }
+    }
+
+    @Test
+    fun `a pane to read on blurs all that is behind it and pushes none of its colours, whatever the theme`() {
+        fun numbers(look: GlassLook, pane: Pane) = Told().also { cutOf(phone, look, pane, 300f, 200f).send(it, null) }.holds
+        fun one(told: Map<String, List<Int>>, name: String) = Float.fromBits(told.getValue(name).single())
+        for (look in listOf(glass, night)) {
+            val read = numbers(look, Pane.Card.toRead(look.cover))
+            assertEquals(1f, one(read, "frost"), 0f)
+            assertEquals(1f, one(read, "vivid"), 0f)
+            // Every other pane has the glass of its theme, as it always had.
+            val plain = numbers(look, Pane.Card)
+            assertEquals(look.frost, one(plain, "frost"), 0f)
+            assertEquals(look.vivid, one(plain, "vivid"), 0f)
+        }
+        // It covers 78% at the least, and as much as the theme does if that is more: a slider moved to opaque stays so.
+        assertEquals(Pane.READ, Pane.Card.toRead(0.3f).cover!!, 0f)
+        assertEquals(0.78f, Pane.READ, 0f)
+        assertEquals(0.9f, Pane.Card.toRead(0.9f).cover!!, 0f)
+        // The rest of the pane is as it was.
+        assertEquals(Pane.Card.copy(radius = 24.dp, bevel = 14.dp), Pane.Card.copy(radius = 24.dp, bevel = 14.dp).toRead(0.5f).copy(cover = null, frost = null, vivid = null))
+        // And it is another cut: one made with the frost of the theme is not drawn in its place.
+        val card = cutOf(phone, glass, Pane.Card, 300f, 200f)
+        assertNotEquals(card, cutOf(phone, glass, Pane.Card.copy(frost = 1f), 300f, 200f))
+        assertNotEquals(card, cutOf(phone, glass, Pane.Card.copy(vivid = 1f), 300f, 200f))
     }
 
     @Test

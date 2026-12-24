@@ -84,6 +84,7 @@ import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
@@ -301,7 +302,7 @@ private fun Panel(from: Rect, panel: State<Rect>, slab: Pane, gone: Boolean, pai
         if (!unfold.away) return@Canvas
         val open = unfold.open
         val now = between(from, panel.value, open)
-        val pane = slab.towards(large, open, glass.cover)
+        val pane = slab.towards(large, open, glass)
         drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, now.topLeft, now.topLeft, now.size) }
     }
 }
@@ -324,14 +325,19 @@ private fun Together(apps: List<AppEntry>, minis: Minis, from: Rect, iconSize: D
     }
 }
 
-/** This pane on its way to become the [other], whose glass covers more than that of the theme, [cover]. */
-private fun Pane.towards(other: Pane, part: Float, cover: Float) = Pane(
+/**
+ * This pane on its way to become the [other], whose glass covers more than that of the theme, [glass], blurs all that is
+ * behind it and pushes none of its colours.
+ */
+private fun Pane.towards(other: Pane, part: Float, glass: GlassLook) = Pane(
     radius = lerp(radius, other.radius, part),
     bevel = lerp(bevel, other.bevel, part),
     bend = lerp(bend, other.bend, part),
     lift = lerp(lift, other.lift, part),
     drop = lerp(drop, other.drop, part),
-    cover = between(this.cover ?: cover, other.cover ?: cover, part.coerceAtMost(1f)),
+    cover = between(this.cover ?: glass.cover, other.cover ?: glass.cover, part.coerceAtMost(1f)),
+    frost = between(this.frost ?: glass.frost, other.frost ?: glass.frost, part.coerceAtMost(1f)),
+    vivid = between(this.vivid ?: glass.vivid, other.vivid ?: glass.vivid, part.coerceAtMost(1f)),
 )
 
 /** What isn't on a closed folder comes and goes with the glass it is on, and is seen from halfway on. */

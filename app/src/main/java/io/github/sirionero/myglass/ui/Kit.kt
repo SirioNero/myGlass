@@ -392,9 +392,9 @@ fun GlassNow() {
     Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card)) }
 }
 
-/** A pane to read long texts on: strong colours behind it stay a hint. */
+/** A pane to read long texts on: strong colours behind it stay a hint ([Pane.toRead]). */
 @Composable
-fun readable(pane: Pane): Pane = pane.copy(cover = maxOf(LocalTheme.current.look.glass.cover, 0.66f))
+fun readable(pane: Pane): Pane = pane.toRead(LocalTheme.current.look.glass.cover)
 
 /** What a slider or a plus and minus is about: small beside what it sets, and as dark as any text, to be found. */
 private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)
