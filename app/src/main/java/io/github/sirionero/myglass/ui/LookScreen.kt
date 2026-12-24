@@ -262,6 +262,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
         backdrop?.let { plain.clearOver(it.lights) } ?: Tuning().clear
     }
     Fold(stringResource(R.string.glass), stringResource(if (plainGlass) R.string.as_theme else R.string.your_way)) {
+        GlassNow()
         val byItself = tuning.clear == Tuning().clear
         Slider(stringResource(R.string.transparency), if (byItself) untouched else tuning.clear, middle = true) { v ->
             // Right in the middle it would be by itself again, and jump away from the finger: a hair from there it stays.
