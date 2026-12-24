@@ -303,16 +303,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
             Chip(stringResource(R.string.paste), false, glyph = Glyph.Paste) { take(Exchange.clipboard(context)) }
             Chip(stringResource(R.string.open_file), false, glyph = Glyph.Down) { pick() }
             if (settings.imported.any { it.id == id }) {
-                Chip(stringResource(R.string.delete), false, glyph = Glyph.Trash) {
-                    store.change { old ->
-                        old.copy(
-                            imported = old.imported.filter { it.id != id },
-                            theme = if (old.theme == id) "dark" else old.theme,
-                            day = if (old.day == id) "light" else old.day,
-                            night = if (old.night == id) "dark" else old.night,
-                        )
-                    }
-                }
+                Chip(stringResource(R.string.delete), false, glyph = Glyph.Trash) { store.change { it.deleted(id) } }
             }
         }
     }

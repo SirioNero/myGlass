@@ -124,6 +124,17 @@ data class Settings(
         else -> copy(shared = null, photoOf = photoOf + (theme to shared)).after(this)
     }
 
+    /** Without a theme the user had added, nor anything that was kept for it. Where it was on, one of myGlass's is. */
+    fun deleted(id: String): Settings = copy(
+        theme = if (theme == id) "dark" else theme,
+        day = if (day == id) "light" else day,
+        night = if (night == id) "dark" else night,
+        imported = imported.filter { it.id != id },
+        tunings = tunings - id,
+        photoOf = photoOf - id,
+        lays = lays - id,
+    ).after(this)
+
     /** The wallpaper of a theme lies like this from now on, wherever the same picture is. */
     fun laid(theme: String, lay: Lay): Settings {
         val of = photo(theme) ?: theme

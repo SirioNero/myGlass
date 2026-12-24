@@ -38,6 +38,28 @@ class SettingsTest {
     }
 
     @Test
+    fun `a theme that is deleted takes along its photo and all that was kept for it`() {
+        val kept = Settings(tunings = mapOf("dark" to Tuning(frost = 1f)), photoOf = mapOf("dark" to "a"), lays = mapOf("a" to Lay(zoom = 2f)), imported = listOf(theme("other")))
+        val with = kept.copy(
+            theme = "mine", day = "mine", night = "mine", follow = true,
+            tunings = kept.tunings + ("mine" to Tuning(clear = 1f)),
+            photoOf = kept.photoOf + ("mine" to "b"),
+            lays = kept.lays + ("b" to Lay(blur = 1f)) + ("mine" to Lay(dark = 1f)),
+            imported = kept.imported + theme("mine"),
+        )
+        val without = with.deleted("mine")
+        assertEquals(kept.copy(theme = "dark", day = "light", night = "dark", follow = true), without)
+        assertEquals("nothing of it goes into a copy", setOf("a"), without.pictures)
+        // A photo that is behind another theme too, or behind all, stays there as it lies.
+        val same = with.copy(photoOf = kept.photoOf + ("mine" to "a"), lays = kept.lays)
+        assertEquals(kept.photoOf to kept.lays, same.deleted("mine").let { it.photoOf to it.lays })
+        val all = with.copy(shared = "b").deleted("mine")
+        assertEquals("b" to Lay(blur = 1f), all.photo("dark") to all.lay("dark"))
+        // One that is not on leaves the choices as they are.
+        assertEquals(with.copy(imported = listOf(theme("mine"))), with.deleted("other"))
+    }
+
+    @Test
     fun `a theme that is not there any more gives way to another one`() {
         val settings = Settings(theme = "mine", follow = true, day = "gone", night = "dark")
         assertEquals("light", settings.current(builtIn, dark = false).id)
