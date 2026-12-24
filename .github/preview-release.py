@@ -3986,7 +3986,9 @@ def pin_themes():
     """Pictures of what the apps put on the Home: somebody of the address book beside the apps, and the actions of an app
     written by hand, in the dock, in a folder with an app, and on the page if there is a third. The Home, the menu of the
     app with its actions, and the panel over the app that asks: under a light theme, a dark one, one with white panels
-    and Monokai, and with icons of glass, square and round."""
+    and Monokai, and with icons of glass, square and round. Then the Home with icons that are pictures in the shapes
+    that are not square, where the small icon of the app hangs over an edge that is not there; and the panel with the
+    largest letters that Android has."""
     a_person()
     home()
     contact = add_asked()
@@ -4018,14 +4020,32 @@ def pin_themes():
         if not wait("Cerca", HIM, within=20):
             raise Wrong(f"under {id} {PERSON} is not on the Home. On the screen: {words()}")
         picture(name)
-        if number in (1, 4):
+        # Not under the theme with white panels: its icons are of glass, as those of Monokai.
+        if number != 2:
             held_menu(PHONE_SETTINGS[0], "Informazioni app", fault=Unseen)
             picture(f"{name}-menu")
             touch("keyevent", "KEYCODE_BACK")
         asked_for()
         picture(f"{name}-panel")
         go(lambda: find(NO) and tap(NO), PERSON, "More options")
-    return f"With {len(actions)} actions of {PHONE_SETTINGS[0]}"
+    for shape in ("circle", "drop", "hexagon"):
+        start_with(saved | {"theme": "light", "icons": "colour", "iconShape": shape})
+        home()
+        if not wait("Cerca", HIM, within=20):
+            raise Wrong(f"with icons cut as a {shape} {PERSON} is not on the Home. On the screen: {words()}")
+        picture(f"pin-themes-light-{shape}")
+    # Only to be looked at: if the address book can't be brought to ask with letters this large, there is no picture.
+    larger, large = "settings put system font_scale {}", "and the panel with large letters"
+    adb("shell", larger.format(2.0))
+    try:
+        asked_for()
+        picture("pin-themes-large-panel")
+        go(lambda: find(NO) and tap(NO), PERSON, "More options")
+    except Unseen as missed:
+        large = f"without the panel with large letters ({missed})"
+    finally:
+        adb("shell", larger.format(1.0))
+    return f"With {len(actions)} actions of {PHONE_SETTINGS[0]}, {large}"
 
 
 # The folders. On the first Home of the emulator the icons are Calendario, Contatti, File and Galleria in a row, and
@@ -4535,7 +4555,7 @@ STEPS = [
     ("pin-copy", "everything in a file, put back where Android has none of them: an action of an app is back and pinned, one that only its app can make leaves no hole, and the page says how many did not come", pin_copy),
     ("pin-spared", "one whose tile can't be read when myGlass starts is not forgotten: Android still counts it, myGlass keeps it aside, and a copy puts it back", pin_spared),
     group("pins-seen", OPENED),
-    ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass", pin_themes),
+    ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, and of the panel with large letters", pin_themes),
     group("folders", OPENED),
     ("folder-born", "an app let go over the middle of another makes a folder with it, in its place and with a name", folder_born),
     ("folder-open", "a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens", folder_open),
