@@ -171,6 +171,7 @@ private suspend fun MyGlass.putBack(copy: Backup): List<Int> = withContext(NonCa
     withContext(Dispatchers.IO) { store.flush() }
     // Android may not have the widgets of other apps that the copy names, or has them for a Home that is gone.
     withContext(Dispatchers.Main) { guests.check() }
+    Log.i("myGlass", "trial: the copy is put back, the settings say ${store.settings.value.theme}")
     val waiting = store.settings.value.home.tiles.any { it.guest?.bound == false && it.guest.provider in here.widgets }
     listOfNotNull(if (copy.missing(here) == 0) R.string.backup_back else R.string.backup_back_without, R.string.backup_widgets.takeIf { waiting })
 }

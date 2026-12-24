@@ -33,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -69,6 +71,7 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
     val scope = rememberCoroutineScope()
     val sight = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
+    val place = remember { intArrayOf(0) }
     var open by rememberSaveable(title) { mutableStateOf(false) }
     val turned by animateFloatAsState(if (open) 180f else 0f, tween(FOLDING), label = "fold")
     // The page goes on under Android's bar, where what there is to touch can't be touched.
@@ -88,9 +91,17 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
         if (news == null) return@LaunchedEffect
         // In the next frame the card is as long as it has become.
         withFrameNanos { }
+        android.util.Log.i("myGlass", "trial: $title has news, and is at ${place[0]}, ${size.height} high")
         show()
+        android.util.Log.i("myGlass", "trial: $title was brought into sight")
     }
-    Card(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
+    Card(
+        Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight).onGloballyPositioned {
+            val y = it.positionInRoot().y.toInt()
+            if (news != null && y != place[0]) android.util.Log.i("myGlass", "trial: $title is at $y, ${it.size.height} high")
+            place[0] = y
+        },
+    ) {
         // One column in the column of the card: closed, there is no gap for what isn't there.
         Column {
             Row(
