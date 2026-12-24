@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
+import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
@@ -34,7 +35,10 @@ fun readSettings(text: String): Reading {
         .change("lays") { it.entries(Lay.serializer()) }
         .change("imported") { it.entries(GlassTheme.serializer()) }
         .change("home") { home ->
-            home.change("tiles", ::tiles).change("dock") { it.entries(String.serializer()) }.fields(HomeLayout.serializer())
+            home.change("tiles", ::tiles)
+                .change("dock") { it.entries(String.serializer()) }
+                .change("dockFolders") { all -> if (all is JsonObject) JsonObject(all.mapValues { (_, one) -> folder(one) }).entries(Folder.serializer()) else all }
+                .fields(HomeLayout.serializer())
         }
         .fields(Settings.serializer()).jsonObject
     // The first Home must not take the place of this one; but if this one is lost, a first one is better than none.
@@ -42,8 +46,11 @@ fun readSettings(text: String): Reading {
     return Reading(GlassJson.decodeFromJsonElement(Settings.serializer(), good).sound().copy(ready = ready), false)
 }
 
-/** As a file says, but for what no hand can do with the wallpapers: from there the numbers would be lost, and nothing saved any more. */
-fun Settings.sound(): Settings = copy(lays = lays.mapValues { (_, lay) -> lay.sound() })
+/**
+ * As a file says, but for what no hand can do. With the wallpapers: from there the numbers would be lost, and nothing saved
+ * any more. With the folders: one without apps holds a place where nothing is seen.
+ */
+fun Settings.sound(): Settings = copy(lays = lays.mapValues { (_, lay) -> lay.sound() }, home = home.folded())
 
 private fun tiles(tiles: JsonElement): JsonElement {
     if (tiles !is JsonArray) return tiles
@@ -52,8 +59,11 @@ private fun tiles(tiles: JsonElement): JsonElement {
         tile.change("widget") { widget -> widget.change("parts") { it.entries(Part.serializer()) }.fields(WidgetSpec.serializer()) }
             // Without an id that can be read, a widget of another app keeps its place and can be put back.
             .change("guest") { guest -> if (guest !is JsonObject || reads(guest, Guest.serializer())) guest else JsonObject(guest - "id") }
+            .change("folder", ::folder)
     }).entries(Tile.serializer())
 }
+
+private fun folder(folder: JsonElement): JsonElement = folder.change("apps") { it.entries(String.serializer()) }.fields(Folder.serializer())
 
 private fun reads(json: JsonElement, how: KSerializer<*>): Boolean = runCatching { GlassJson.decodeFromJsonElement(how, json) }.isSuccess
 

@@ -2,6 +2,8 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Lay
+import io.github.sirionero.myglass.home.Folder
+import io.github.sirionero.myglass.home.FolderKind
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
@@ -147,7 +149,9 @@ class SettingsTest {
         home = HomeLayout()
             .add(Tile(id = "a", app = "org.a/.Main#0"))
             .add(Tile(id = "w", w = 2, h = 2, widget = WidgetSpec(parts = listOf(Part(PartKind.Ring), Part(PartKind.Text, text = "{time}")))))
-            .toDock("org.b/.Main#0", 0),
+            .add(Tile(id = "f", folder = Folder(listOf("org.c/.Main#0", "org.d/.Main#0", "org.e/.Main#0"), "Mine", FolderKind.Games)))
+            .toDock("org.b/.Main#0", 0)
+            .toDock(Tile(id = "d", folder = Folder(listOf("org.f/.Main#0", "org.g/.Main#0"))), 1),
         ready = true,
         welcome = true,
         faintRead = true,
@@ -204,7 +208,26 @@ class SettingsTest {
         assertEquals(full.copy(tunings = full.tunings - "dark"), swapped("\"clear\": 0.2", "\"clear\": {}"))
         assertEquals(full.copy(lays = full.lays - "a.webp"), swapped("\"zoom\": 2.0", "\"zoom\": \"near\""))
         assertEquals(full.copy(home = full.home.remove("a")), swapped("\"id\": \"a\"", "\"id\": []"))
-        assertEquals(full.copy(home = full.home.copy(dock = emptyList())), swapped("\"org.b/.Main#0\"", "{}"))
+        assertEquals(full.copy(home = full.home.fromDock("org.b/.Main#0")), swapped("\"org.b/.Main#0\"", "{}"))
+    }
+
+    @Test
+    fun `of a folder that can't be read whole, what can be stays`() {
+        val folder = full.home.tile("f")!!.folder!!
+        fun folder(old: String, new: String) = swapped(old, new).home.tile("f")?.folder
+        assertEquals(folder.copy(apps = folder.apps - "org.d/.Main#0"), folder("\"org.d/.Main#0\"", "{}"))
+        assertEquals(folder.copy(name = null), folder("\"name\": \"Mine\"", "\"name\": []"))
+        assertEquals("what a newer version calls it", folder.copy(kind = null), readSettings(text.replaceFirst("\"games\"", "\"spaceships\"")).settings.home.tile("f")?.folder)
+        assertEquals(full.home, swapped("\"faintRead\": true", "\"faintRead\": 7").home)
+        assertEquals("one in the dock", full.home.fromDock("folder:d"), swapped("\"d\": {", "\"d\": 7, \"e\": {").home)
+    }
+
+    @Test
+    fun `a folder with less than two apps isn't one, whatever the file says`() {
+        val one = """{"ready": true, "home": {"tiles": [{"id": "f", "folder": {"apps": ["a/a#0"]}, "col": 2, "w": 2, "h": 2}, {"id": "g", "folder": {}, "row": 3}],
+            "dock": ["folder:h", "b/b#0", "folder:i"], "dockFolders": {"h": {"apps": ["c/c#0", "c/c#0"]}}}}"""
+        val home = readSettings(one).settings.home
+        assertEquals(HomeLayout(listOf(Tile(id = "f", app = "a/a#0", col = 2)), listOf("c/c#0", "b/b#0")), home)
     }
 
     @Test

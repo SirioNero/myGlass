@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.home.DOCK
+import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.ROWS
 import io.github.sirionero.myglass.home.Tile
@@ -149,23 +150,30 @@ private fun <T> whole(text: String, how: KSerializer<T>, newer: Boolean, older: 
 }
 
 private fun settings(text: String, newer: Boolean): Settings {
-    val settings = whole(text, Settings.serializer(), newer) { old -> readSettings(old).takeIf { it.whole }?.settings }
-    if (settings.home.tiles.size > MOST_TILES) throw NoBackup(newer = false)
-    return settings.sound().copy(home = settings.home.sound(), imported = settings.imported.filter { it.problem() == null })
+    val settings = whole(text, Settings.serializer(), newer) { old -> readSettings(old).takeIf { it.whole }?.settings }.sound()
+    if (settings.home.tiles.size > MOST_TILES || settings.home.apps.size > MOST_TILES) throw NoBackup(newer = false)
+    return settings.copy(home = settings.home.sound(), imported = settings.imported.filter { it.problem() == null })
 }
 
-/** A Home that can be drawn, whatever its file says: every tile in the grid, over no other, and no page empty. */
+/** A Home that can be drawn, whatever its file says: every tile in the grid, over no other, no page empty, and no id twice. */
 private fun HomeLayout.sound(): HomeLayout {
     val pages = tiles.map { it.page }.distinct().sorted()
     val kept = mutableListOf<Tile>()
     val loose = mutableListOf<Tile>()
     for (tile in tiles.distinctBy { it.id }) {
-        val one = tile.copy(page = pages.indexOf(tile.page), widget = tile.widget?.sound())
+        val one = tile.copy(page = pages.indexOf(tile.page), widget = tile.widget?.sound(), folder = tile.folder?.sound())
         val inside = one.w >= 1 && one.h >= 1 && one.col >= 0 && one.row >= 0 && one.col <= COLS - one.w && one.row <= ROWS - one.h
         if (inside && kept.none { it.covers(one.page, one.col, one.row, one.w, one.h) }) kept += one else loose += one
     }
-    return loose.fold(HomeLayout(kept, dock.distinct().take(DOCK))) { home, tile -> home.add(tile) }
+    val pagesDone = loose.fold(HomeLayout(kept)) { home, tile -> home.add(tile) }
+    return docked.distinctBy { it.entry }.take(DOCK).fold(pagesDone) { home, tile ->
+        val one = tile.copy(id = if (home.tiles.any { it.id == tile.id }) "dock ${tile.id}" else tile.id, folder = tile.folder?.sound())
+        home.toDock(one, DOCK)
+    }
 }
+
+/** With a name as long as one that can be written. */
+private fun Folder.sound(): Folder = named(name)
 
 /** As a widget somebody else sent, but with the user's words, however many, and with its photos: they came with it. */
 private fun WidgetSpec.sound(): WidgetSpec = safe().let { safe ->
@@ -219,12 +227,11 @@ private fun Backup.brought(here: Here): HomeLayout {
         // Of no app, as most parts of a widget; or of another profile, that is here too.
         return if (old.isEmpty() || old != profile && old in here.profiles) key else key.removeSuffix(old) + here.own
     }
-    val home = settings.home
+    val home = settings.home.keyed(::at)
     val tiles = home.tiles.map { tile ->
-        val guest = tile.guest?.let { old -> at(old.provider).let { if (it == old.provider) old else old.copy(id = 0, provider = it) } }
-        tile.copy(app = tile.app?.let(::at), widget = tile.widget?.withApps(::at), guest = guest)
+        tile.copy(guest = tile.guest?.let { old -> at(old.provider).let { if (it == old.provider) old else old.copy(id = 0, provider = it) } })
     }
-    return HomeLayout(tiles, home.dock.map(::at).distinct()).following(here.apps)
+    return home.copy(tiles = tiles).following(here.apps)
 }
 
 /** The Home to put back: without the icons of the apps that aren't [here], which would hold their places and not be seen. */
@@ -232,7 +239,7 @@ fun Backup.home(here: Here): HomeLayout = brought(here).without(here::lacksIcon)
 
 /** How many of the apps with an icon or a widget on its Home aren't [here]. */
 fun Backup.missing(here: Here): Int = brought(here).let { home ->
-    val icons = (home.tiles.mapNotNull { it.app } + home.dock).filter(here::lacksIcon)
+    val icons = home.apps.filter(here::lacksIcon)
     val widgets = home.tiles.mapNotNull { it.guest?.provider }.filter(here::lacksAppOf)
     (icons + widgets).map(::owner).distinct().size
 }

@@ -4,7 +4,10 @@ import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Panel
+import io.github.sirionero.myglass.home.Folder
+import io.github.sirionero.myglass.home.FolderKind
 import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.LONGEST_NAME
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Group
@@ -264,6 +267,27 @@ class BackupTest {
         assertEquals(listOf(4, 1, 900, 1, "x"), tamed.parts.single().let { listOf(tamed.w, tamed.h, it.weight, it.lines, it.text) })
     }
 
+    @Test
+    fun `a folder that can't be is put in order too`() {
+        val odd = HomeLayout(
+            listOf(
+                Tile("1", folder = Folder(listOf("a/a#0", "a/a#0", "b/b#0"), "n".repeat(900))),
+                Tile("2", folder = Folder(listOf("c/c#0")), row = 1, w = 2, h = 2),
+                Tile("3", folder = Folder(), row = 3),
+            ),
+            listOf("folder:1", "folder:4", "folder:5", "d/d#0"),
+            mapOf("1" to Folder(listOf("x/x#0", "y/y#0")), "4" to Folder(listOf("e/e#0")), "nowhere" to Folder(listOf("f/f#0", "g/g#0"))),
+        )
+        val sound = HomeLayout(
+            listOf(Tile("1", folder = Folder(listOf("a/a#0", "b/b#0"), "n".repeat(LONGEST_NAME))), Tile("2", app = "c/c#0", row = 1)),
+            listOf("folder:dock 1", "e/e#0", "d/d#0"),
+            mapOf("dock 1" to Folder(listOf("x/x#0", "y/y#0"))),
+        )
+        assertEquals(sound, read(written(Settings(home = odd, ready = true))).settings.home)
+        val crowd = HomeLayout(listOf(Tile("1", folder = Folder((0..5000).map { "a/a$it#0" }))))
+        assertRefused("a folder with more apps than anybody has", written(Settings(home = crowd)))
+    }
+
     private fun here(vararg apps: String, widgets: Set<String> = setOf("c/d#0"), own: String = "0", profiles: Set<String> = setOf(own)) =
         Here(own, profiles, apps.toSet(), widgets)
 
@@ -315,6 +339,29 @@ class BackupTest {
             assertEquals("$profiles", moved("#0", "#10"), back.home(first))
             assertEquals("$profiles", 0, back.missing(first))
         }
+    }
+
+    @Test
+    fun `a folder comes back with its name and with the apps that are here`() {
+        val games = Folder(listOf("g/one#0", "g/two#0", "work/w#11"), "Giochi di casa", FolderKind.Games)
+        val few = Folder(listOf("gone/a#0", "g/two#0"), "Pochi")
+        val none = Folder(listOf("gone/a#0", "lost/b#0"))
+        val home = HomeLayout(dock = listOf("a/b#0"))
+            .add(Tile("1", folder = games)).add(Tile("2", folder = few)).add(Tile("3", folder = none)).add(Tile("4", app = "a/b#0"))
+            .toDock(Tile("5", folder = few), 0).toDock(Tile("6", folder = games), 2)
+        val copy = read(written(Settings(home = home)))
+        assertEquals(home, copy.settings.home)
+        assertEquals(0, copy.missing(here("g/one#0", "g/two#0", "work/w#0", "a/b#0", "gone/a#0", "lost/b#0")))
+        // Another user, on a phone without two of the apps.
+        val second = here("g/one#10", "g/two#10", "work/w#10", "a/b#10", own = "10")
+        val there = games.copy(apps = listOf("g/one#10", "g/two#10", "work/w#10"))
+        val back = HomeLayout(
+            listOf(Tile("1", folder = there), Tile("2", app = "g/two#10", col = 1), Tile("4", app = "a/b#10", col = 3)),
+            listOf("g/two#10", "a/b#10", "folder:6"),
+            mapOf("6" to there),
+        )
+        assertEquals(back, copy.home(second))
+        assertEquals("only those in a folder", 2, copy.missing(second))
     }
 
     @Test
