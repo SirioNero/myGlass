@@ -1,6 +1,6 @@
 # Regole comuni (leggi prima del tuo compito)
 
-Repository: SirioNero/myGlass, PUBBLICO, clone in /home/user/myglass (tu lavori nel TUO worktree, mai in quella cartella).
+Repository: SirioNero/myGlass, PUBBLICO, clone in /home/user/myGlass (tu lavori nel TUO worktree, mai in quella cartella).
 Leggi `CLAUDE.md` e il file del tuo ruolo in `.claude/agents/` e seguili. Dove si parla di minuti di Actions da
 risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo, ma prova quello che serve.
 
@@ -38,8 +38,8 @@ prima versione: "un passo indietro" rispetto al launcher di serie; "deve essere 
 di prestazioni e design". Priorità: fluidità e movimenti, poi le cose che si possono cambiare e quelle che il launcher di
 serie ha e myGlass no. La 0.3.0 (elenco che segue il dito, widget delle altre app, ricerca globale, foto e forme) è
 pubblicata dal 24 dicembre 2026, dal ramo `release/v0.3.0`: non toccarlo. `main` è la 0.4.0 che cresce. Le cartelle (`home/Folder.kt`, `Unfold.kt`,
-`FolderIcon.kt`, `OpenFolder.kt`, `Landing.kt`, `Hands.kt`; in `CLAUDE.md` la voce "Cartelle") sono finite sul ramo
-`feature/folders`, e stanno per entrare in `main`: il tuo compito dice da dove partire.
+`FolderIcon.kt`, `OpenFolder.kt`, `Landing.kt`, `Hands.kt`; in `CLAUDE.md` la voce "Cartelle") sono in `main` dal 24
+dicembre: il tuo compito dice da dove partire.
 
 Cose imparate con le cartelle, da non riscoprire:
 - Un nodo che un dito tiene non deve uscire dalla composizione: Compose gli manda un annullamento, che per `tileGestures` è
