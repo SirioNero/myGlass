@@ -333,10 +333,12 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
             ) {
+                // Words only on what adds and on the way out: with four of them written out, the last one was cut on a
+                // screen less than 387 dp wide, and with letters at 130% on any.
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PillButton(stringResource(R.string.widgets), glyph = Glyph.Plus) { state.screen = Screen.Gallery }
-                    PillButton(stringResource(R.string.look), glyph = Glyph.Look) { state.screen = Screen.Look }
-                    RoundButton(Glyph.Copy, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
+                    RoundButton(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
+                    RoundButton(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
                     PillButton(stringResource(R.string.done), main = true) { state.editing = false }
                 }
             }
