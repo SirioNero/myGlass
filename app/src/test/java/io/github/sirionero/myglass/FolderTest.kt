@@ -32,6 +32,8 @@ class FolderTest {
     private fun HomeLayout.apps(id: String): List<String>? = tile(id)?.folder?.apps
     private fun HomeLayout.at(app: String): Spot? = tiles.firstOrNull { it.app == key(app) }?.let { Spot(it.page, it.col, it.row) }
 
+    private fun HomeLayout.places(names: String): List<Spot?> = names.map { at(it.toString()) }
+
     private fun check(home: HomeLayout) {
         for (tile in home.tiles) {
             assertTrue("$tile is off the page", tile.col >= 0 && tile.row >= 0 && tile.col + tile.w <= COLS && tile.row + tile.h <= ROWS)
@@ -198,20 +200,20 @@ class FolderTest {
         var next = 0
         val apart = home.split("f", 0) { "new${next++}" }
         check(apart)
-        assertEquals(listOf(Spot(0, 1, 1), Spot(0, 2, 1), Spot(0, 3, 1)), listOf("x", "y", "z").map(apart::at))
+        assertEquals(listOf(Spot(0, 1, 1), Spot(0, 2, 1), Spot(0, 3, 1)), apart.places("xyz"))
         assertEquals(6, apart.tiles.size)
         val large = home.resized("f", 2, 2).split("f", 0) { "new${next++}" }
         check(large)
-        assertEquals("the place it leaves is free too", listOf(Spot(0, 1, 1), Spot(0, 2, 1), Spot(0, 3, 1)), listOf("x", "y", "z").map(large::at))
+        assertEquals("the place it leaves is free too", listOf(Spot(0, 1, 1), Spot(0, 2, 1), Spot(0, 3, 1)), large.places("xyz"))
         // Not before it, where there would be room, and on the page after when it is full.
         val end = HomeLayout().add(app("a")).put(folder("f", "xyz"), 0, 3, 5).split("f", 0) { "new${next++}" }
         check(end)
-        assertEquals(listOf(Spot(0, 3, 5), Spot(1, 0, 0), Spot(1, 1, 0)), listOf("x", "y", "z").map(end::at))
+        assertEquals(listOf(Spot(0, 3, 5), Spot(1, 0, 0), Spot(1, 1, 0)), end.places("xyz"))
         // In the dock there is room for one, and the others go where the user is.
         val dock = HomeLayout(dock = keys("pqr")).toDock(folder("d", "xyz"), 1).add(app("a")).split("d", 0) { "new${next++}" }
         check(dock)
         assertEquals(keys("pxqr"), dock.dock)
-        assertEquals(listOf(Spot(0, 1, 0), Spot(0, 2, 0)), listOf("y", "z").map(dock::at))
+        assertEquals(listOf(Spot(0, 1, 0), Spot(0, 2, 0)), dock.places("yz"))
         assertEquals("an app is no folder", home, home.split("a", 0) { "new" })
     }
 
