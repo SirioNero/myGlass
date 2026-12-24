@@ -80,23 +80,59 @@ jobs:
       # .github/release.sh finds the one before. The build goes on also without it: then published.txt says why, and
       # with it the group of checks that begins from there.
       - name: The version that is published
-        if: inputs.variant == 'release'
+        id: newest
+        if: inputs.variant == 'release' && contains(fromJSON(steps.groups.outputs.groups), 'published')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/published"
           cd "$RUNNER_TEMP/published"
-          newest='[.[] | select(.draft | not) | {tag: .tag_name, at: .published_at, id: (.assets[] | select(.name == "myGlass.apk") | .id)}]
-            | max_by(.at) // empty | "\(.id) \(.tag)"'
+          newest='[.[] | select(.draft | not) | {tag: .tag_name, at: .published_at} + (.assets[] | select(.name == "myGlass.apk") | {id, digest})]
+            | max_by(.at) // empty | "id=\(.id)\ntag=\(.tag)\ndigest=\(.digest // "")"'
           if ! gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json 2> error.txt; then
-            said="GitHub did not say which Releases there are: $(tail -n 1 error.txt)"
+            echo "GitHub did not say which Releases there are: $(tail -n 1 error.txt)" | tee published.txt
           elif ! found=$(jq -er "$newest" releases.json); then
-            said="no Release has a myGlass.apk"
-          elif ! gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/${found%% *}" > coming.apk 2> error.txt; then
-            said="myGlass.apk of ${found#* } did not come: $(tail -n 1 error.txt)"
+            echo "no Release has a myGlass.apk" | tee published.txt
           else
-            said=${found#* }
+            echo "$found" | tee -a "$GITHUB_OUTPUT"
+          fi
+
+      # GitHub counts every download of that APK, and the count is there to say how many people took it, not how many runs.
+      # So it is kept in the cache, under the id that GitHub gave to that file and gives to no other. What a run of main
+      # leaves there is for every branch; what a branch leaves, for that branch alone.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.newest.outputs.id
+        with:
+          path: ${{ runner.temp }}/published/myGlass.apk
+          key: published-${{ steps.newest.outputs.id }}
+
+      - name: Its APK, from the cache or from the Release
+        if: steps.newest.outputs.id
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.newest.outputs.id }}
+          TAG: ${{ steps.newest.outputs.tag }}
+          DIGEST: ${{ steps.newest.outputs.digest }}
+        run: |
+          cd "$RUNNER_TEMP/published"
+          right() { [ -z "$DIGEST" ] || echo "${DIGEST#sha256:}  $1" | sha256sum --check --status; }
+          if [ -z "$DIGEST" ]; then
+            echo "::warning title=published::GitHub gives no SHA-256 for myGlass.apk of $TAG: it is used without knowing if it is the right one."
+          fi
+          if [ -f myGlass.apk ] && ! right myGlass.apk; then
+            echo "::warning title=published::The myGlass.apk of $TAG that was in the cache is not the right one: it is downloaded again."
+            rm myGlass.apk
+          fi
+          said=$TAG
+          if [ -f myGlass.apk ]; then
+            echo "myGlass.apk of $TAG comes from the cache."
+          elif ! gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ID" > coming.apk 2> error.txt; then
+            said="myGlass.apk of $TAG did not come: $(tail -n 1 error.txt)"
+          elif ! right coming.apk; then
+            said="myGlass.apk of $TAG came, but it is not the one that GitHub gives the SHA-256 of"
+          else
             mv coming.apk myGlass.apk
+            echo "myGlass.apk of $TAG was downloaded: one more in the count."
           fi
           echo "$said" | tee published.txt
 
@@ -105,6 +141,8 @@ jobs:
       # stays as it is for the rest: Android puts one over the other only when the key is the same.
       - name: Sign the release with a throwaway key
         if: inputs.variant == 'release'
+        env:
+          TAG: ${{ steps.newest.outputs.tag }}
         run: |
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' ! -name '*-*' | sort -V | tail -n 1)
           keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.p12" -storetype PKCS12 -storepass throwaway \
@@ -116,10 +154,10 @@ jobs:
           }
           "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           sign "$RUNNER_TEMP/aligned.apk" app/build/outputs/apk/release/app-release.apk
-          cd "$RUNNER_TEMP/published"
-          if [ -f myGlass.apk ] && ! sign myGlass.apk published.apk; then
-            rm -f published.apk
-            echo "myGlass.apk of $(cat published.txt) could not be signed again" | tee published.txt
+          published="$RUNNER_TEMP/published"
+          if [ -f "$published/myGlass.apk" ] && ! sign "$published/myGlass.apk" "$published/published.apk"; then
+            rm -f "$published/published.apk"
+            echo "myGlass.apk of $TAG could not be signed again" | tee "$published/published.txt"
           fi
 
       # Also when the build failed: its log is then all there is to publish.
@@ -139,7 +177,7 @@ jobs:
           if [ "$VARIANT" = release ]; then
             # The map of R8 gives the names back to the traces.
             cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/built/" || true
-            cp "$RUNNER_TEMP/published/published.txt" "$RUNNER_TEMP/built/" || true
+            if [ -f "$RUNNER_TEMP/published/published.txt" ]; then cp "$RUNNER_TEMP/published/published.txt" "$RUNNER_TEMP/built/"; fi
             if [ -f "$RUNNER_TEMP/published/published.apk" ]; then
               cp "$RUNNER_TEMP/published/published.apk" "$RUNNER_TEMP/built/"
               echo "published=$(sha256sum < "$RUNNER_TEMP/published/published.apk" | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
