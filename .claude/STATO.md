@@ -30,6 +30,12 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
 
 ## In corso
 
+- **Estetica di tutta l'app** (chiesto dall'utente il 24 dicembre: "attiva anche un subagente che guarda l'estetica di
+  tutta l'app"): c'è un ruolo nuovo, `.claude/agents/estetica.md`, e un Workflow lanciato il 24 dicembre che guarda ogni
+  schermata in ogni tema (foto di debug di `main` sul ramo `design/audit`, risultati su `ci/preview-design-audit`) con
+  cinque lenti, e ne fa un sistema e una lista: il risultato va salvato in `.claude/compiti/estetica.md`, e dato a chi fa
+  l'aspetto (parte 2, e una ripassata della parte 1) e a ogni ramo che cambia quello che si vede.
+
 - Prima ondata: lanciata il 24 dicembre verso le 09:50 UTC con lo strumento Workflow (quattro sviluppatori, poi revisore e
   correzioni per `home-shape`, `pins` e `memory`). Se la sessione è finita prima del resoconto: guardare i quattro rami su
   origin, le loro Build e le loro Preview (`ci/preview-<ramo>`), e ripartire da lì.
