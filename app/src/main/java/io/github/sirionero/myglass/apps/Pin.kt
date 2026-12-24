@@ -1,0 +1,66 @@
+package io.github.sirionero.myglass.apps
+
+/** What the key of a shortcut has where that of an app has its class. No class has a colon in its name. */
+private const val MARK = "shortcut:"
+
+/**
+ * The key of what an app asked to have on the Home, or of one of its actions carried there: a site, a conversation, a
+ * contact. Android calls it a pinned shortcut. On the Home it is wherever an app can be, in a tile, in the dock, in a
+ * folder, and so it is written as an app is, with the id its app gave it where an app has its class:
+ * "package/shortcut:id#profile". An id can have anything in it: the package ends at the first slash and the profile comes
+ * after the last hash, as in the key of an app (see AppEntry.key), and who reads only those two reads them right.
+ */
+fun pinKey(packageName: String, id: String, profile: Long): String = "$packageName/$MARK$id#$profile"
+
+/** Whether the key of something on the Home is that of a shortcut, and not of an app. */
+fun isPin(key: String): Boolean {
+    val slash = key.indexOf('/')
+    return slash > 0 && key.startsWith(MARK, slash + 1)
+}
+
+/** A shortcut, as its key says it: whose it is, the id that app gave it, and the number Android has for its profile. */
+data class Pin(val packageName: String, val id: String, val profile: Long)
+
+/** What the key of a shortcut says; nothing for the key of an app, or for one that is not whole. */
+fun pinOf(key: String): Pin? {
+    if (!isPin(key)) return null
+    val hash = key.lastIndexOf('#')
+    val from = key.indexOf('/') + 1 + MARK.length
+    if (hash < from) return null
+    return Pin(key.substringBefore('/'), key.substring(from, hash), key.substring(hash + 1).toLongOrNull() ?: return null)
+}
+
+/** The profile a key is in, as it is written there. */
+private fun profile(key: String): String = key.substringAfterLast('#', "")
+
+/** The ids of the shortcuts among [keys], by whose they are (see [owner]): only those of the profiles in [asked]. */
+private fun ids(keys: Collection<String>, asked: Set<String>): Map<String, Set<String>> = buildMap<String, MutableSet<String>> {
+    for (key in keys) pinOf(key)?.takeIf { profile(key) in asked }?.let { getOrPut(owner(key)) { LinkedHashSet() } += it.id }
+}
+
+/**
+ * What to tell Android of the shortcuts on the Home, when it has said which ones it holds for it. Android doesn't add to
+ * what it knows: every time it is told all those of an app that the Home has, and it lets go of the others, for good when
+ * they were only there because they were pinned. So an app whose shortcuts are the same on the two sides isn't in the
+ * answer; one whose last shortcut has left the Home is, with none.
+ *
+ * @param held every key on the Home: the apps among them are not looked at
+ * @param pinned the keys of the shortcuts that Android holds for this Home
+ * @param asked the profiles Android answered for: of the others nothing is known, and nothing is told
+ * @return for each app that has something to be told, as [owner] writes it, all the ids of its shortcuts on the Home
+ */
+fun toPin(held: Collection<String>, pinned: Collection<String>, asked: Set<String>): Map<String, List<String>> {
+    val mine = ids(held, asked)
+    val theirs = ids(pinned, asked)
+    return (mine.keys + theirs.keys).filter { mine[it].orEmpty() != theirs[it].orEmpty() }.associateWith { mine[it].orEmpty().toList() }
+}
+
+/**
+ * The shortcuts on the Home that Android doesn't hold, once it has been told of them: their app has taken them away, or
+ * is gone itself, or they came in a copy from another phone, where they were made. Those of a profile that is closed
+ * stay: Android says nothing of them until it is open again.
+ */
+fun lostPins(held: Collection<String>, pinned: Collection<String>, asked: Set<String>): Set<String> {
+    val there = pinned.toSet()
+    return held.filterTo(LinkedHashSet()) { isPin(it) && it !in there && profile(it) in asked }
+}

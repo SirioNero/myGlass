@@ -1,0 +1,126 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.apps.Pin
+import io.github.sirionero.myglass.apps.follow
+import io.github.sirionero.myglass.apps.isIconOf
+import io.github.sirionero.myglass.apps.isPin
+import io.github.sirionero.myglass.apps.lostPins
+import io.github.sirionero.myglass.apps.owner
+import io.github.sirionero.myglass.apps.pinKey
+import io.github.sirionero.myglass.apps.pinOf
+import io.github.sirionero.myglass.apps.toPin
+import io.github.sirionero.myglass.home.Folder
+import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.Landing
+import io.github.sirionero.myglass.home.Origin
+import io.github.sirionero.myglass.home.Spot
+import io.github.sirionero.myglass.home.Tile
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** What an app asked to have on the Home: how it is written, where it can be, and what Android is told of it. */
+class PinTest {
+    private val browser = "org.web/org.web.Main#0"
+    private val site = pinKey("org.web", "site-1", 0)
+    private val other = pinKey("org.web", "site-2", 0)
+    private val person = pinKey("org.people", "contact/7#home", 0)
+    private val atWork = pinKey("org.web", "site-1", 10)
+
+    @Test
+    fun `it is written as an app is, and read back whatever its id has in it`() {
+        assertEquals("org.web/shortcut:site-1#0", site)
+        assertEquals(Pin("org.web", "site-1", 0), pinOf(site))
+        // Slashes, hashes, the mark itself, nothing at all: an id is what its app made it.
+        for (id in listOf("contact/7#home", "a#1", "#", "/", "shortcut:x", "", "https://example.org/a?b=1#c", "with space", "è/ü#ñ")) {
+            for (profile in listOf(0L, 10L, 110L)) {
+                val key = pinKey("org.people", id, profile)
+                assertTrue(key, isPin(key))
+                assertEquals(key, Pin("org.people", id, profile), pinOf(key))
+                // Who knows nothing of shortcuts reads the app and the profile as it does for an icon.
+                assertEquals(key, "org.people#$profile", owner(key))
+                assertEquals(key, "org.people", key.substringBefore('/'))
+                assertEquals(key, "$profile", key.substringAfterLast('#'))
+                assertTrue(key, isIconOf(key, "org.people", profile))
+            }
+        }
+    }
+
+    @Test
+    fun `an app, a folder and what is not a key are not one`() {
+        for (key in listOf(browser, "org.web/.shortcut:x#0", "org.web/org.web.shortcut:x#0", "folder:1234", "shortcut:x#0", "/shortcut:x#0", "", "org.web", "org.web/")) {
+            assertFalse(key, isPin(key))
+            assertNull(key, pinOf(key))
+        }
+        // One with half a key is told for what it is, and read by nobody.
+        assertTrue(isPin("org.web/shortcut:x"))
+        assertNull(pinOf("org.web/shortcut:x"))
+        assertNull(pinOf("org.web/shortcut:x#work"))
+    }
+
+    @Test
+    fun `it is never followed to an icon of its app`() {
+        // An app that changed its icon is followed to the new one. Its shortcuts are still themselves.
+        val there = listOf("org.web/org.web.New#0", "org.people/.Main#0")
+        assertEquals(mapOf(browser to "org.web/org.web.New#0"), follow(listOf(browser, site, person), there))
+        val layout = HomeLayout(dock = listOf(browser, site))
+            .add(Tile(id = "s", app = site))
+            .add(Tile(id = "f", folder = Folder(listOf(person, browser, other))))
+        val now = layout.following(there)
+        assertEquals(listOf("org.web/org.web.New#0", site), now.dock)
+        assertEquals(site, now.tile("s")?.app)
+        assertEquals(listOf(person, "org.web/org.web.New#0", other), now.tile("f")?.folder?.apps)
+        // Their app uninstalled: nothing else takes their place either.
+        assertEquals(emptyMap<String, String>(), follow(listOf(site, person), listOf("org.other/.Main#0")))
+        assertEquals(layout.copy(dock = listOf(browser, site)), layout.following(listOf(browser)))
+    }
+
+    @Test
+    fun `it stands wherever an app does, and leaves like one`() {
+        val home = HomeLayout().add(Tile(id = "a", app = browser)).add(Tile(id = "s", app = site)).add(Tile(id = "p", app = person))
+        val folder = home.landed(home.tile("s")!!, Origin.Page, Landing.Into("p"), "new")
+        assertEquals(listOf(person, site), folder.tile("p")?.folder?.apps)
+        val dock = folder.landed(Tile(id = "x", app = site), Origin.In("p"), Landing.InDock(0), "new")
+        assertEquals(listOf(site), dock.dock)
+        assertEquals("the folder is the one that is left", person, dock.tile("p")?.app)
+        assertEquals(listOf(site, browser, person), dock.apps)
+        // Gone from Android: out of the dock, the pages and the folders, and what was beside them stays.
+        val gone = folder.toDock(other, 0).without { it == site || it == other }
+        assertEquals(listOf(browser, person), gone.apps)
+        assertEquals(emptyList<String>(), gone.dock)
+        assertEquals(home.tile("a"), gone.tile("a"))
+    }
+
+    @Test
+    fun `Android is told all those of an app, and only when it has them wrong`() {
+        val asked = setOf("0", "10")
+        assertEquals("nothing to say", emptyMap<String, List<String>>(), toPin(listOf(browser, site, person), listOf(person, site), asked))
+        assertEquals("apps are not shortcuts", emptyMap<String, List<String>>(), toPin(listOf(browser), emptyList(), asked))
+        // One more on the Home, an action carried there: every one of that app is told, and no other app.
+        assertEquals(mapOf("org.web#0" to listOf(site, other).map { pinOf(it)!!.id }), toPin(listOf(site, person, other), listOf(site, person), asked))
+        // The last icon of one has left the Home: the others are told again, or Android would keep it for good.
+        assertEquals(mapOf("org.web#0" to listOf("site-2")), toPin(listOf(other, person), listOf(site, other, person), asked))
+        assertEquals(mapOf("org.web#0" to emptyList<String>()), toPin(listOf(person), listOf(site, person), asked))
+        // The same one twice on the Home is one for Android.
+        assertEquals(emptyMap<String, List<String>>(), toPin(listOf(site, site), listOf(site), asked))
+        assertEquals(mapOf("org.web#0" to listOf("site-1")), toPin(listOf(site, site), emptyList(), asked))
+        // In another profile it is another app's.
+        assertEquals(mapOf("org.web#10" to listOf("site-1")), toPin(listOf(site, atWork), listOf(site), asked))
+    }
+
+    @Test
+    fun `of a profile that did not answer nothing is told and nothing is lost`() {
+        val held = listOf(browser, site, atWork, person)
+        assertEquals(emptyMap<String, List<String>>(), toPin(held, emptyList(), emptySet()))
+        assertEquals(emptySet<String>(), lostPins(held, emptyList(), emptySet()))
+        // The work profile is closed: its shortcut stays, and Android isn't told to forget it.
+        assertEquals(mapOf("org.people#0" to listOf("contact/7#home")), toPin(held, listOf(site), setOf("0")))
+        assertEquals(setOf(person), lostPins(held, listOf(site), setOf("0")))
+        // Open again, without it.
+        assertEquals(setOf(person, atWork), lostPins(held, listOf(site), setOf("0", "10")))
+        assertEquals("an app is never lost this way", emptySet<String>(), lostPins(listOf(browser), emptyList(), setOf("0")))
+        assertEquals("what Android has more is not on the Home to be lost", emptySet<String>(), lostPins(listOf(site), listOf(site, other), setOf("0")))
+    }
+}
