@@ -2460,6 +2460,59 @@ def look_copy():
     return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
 
 
+def look_moved():
+    """The same copy as another user of the phone would have made it, whose apps have another number, and with two apps on
+    its Home that are not here, one with its icon and one with its widget. It is put back from the page that is there by
+    itself the first time. Before, it says how many are missing. After, every icon is that of the app that is here,
+    nothing is left of those two, the widget of the other app waits to be touched, and the page is still there to say so."""
+    need_guest()
+    before = settings()
+    try:
+        with zipfile.ZipFile(OUT / "look-copy.zip") as inside:
+            has = {name: inside.read(name) for name in inside.namelist()}
+    except OSError:
+        raise Unseen("there is no copy to change: look-copy made none")
+    cover, there = json.loads(has["myglass.json"]), json.loads(re.sub(r'#0"', '#10"', has["settings.json"].decode()))
+    if cover.get("profile") != "0" or there == json.loads(has["settings.json"]):
+        raise Wrong(f"the copy does not say which user made it, or has no app: {cover}")
+    there["home"]["tiles"] += [
+        {"id": "gone", "app": "org.example.gone/.Main#10", "page": 8},
+        {"id": "gone-too", "guest": {"id": 987656, "provider": "org.example.too/.Widget#10"}, "page": 8, "row": 1, "w": 2, "h": 2},
+    ]
+    has |= {"myglass.json": json.dumps(cover | {"profile": "10"}).encode(), "settings.json": json.dumps(there).encode()}
+    file, name = io.BytesIO(), "altrove.zip"
+    with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as out:
+        for entry, content in has.items():
+            out.writestr(entry, content)
+    downloaded(name, file.getvalue())
+
+    start_with({"ready": True, "welcome": True, "theme": PAPER})
+    themes("Started as on a new phone")
+    unfold(COPY, "Importa")
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Aspetto", "Chiudi", within=25)
+    says = lambda start, end="": on_screen(lambda: any(one.startswith(start) and one.endswith(end) for names, _ in screen() for one in names), 20)
+    if not says("App della copia che qui non ci sono: 2.") or not find("Sostituisci"):
+        raise Wrong(f"two apps of the copy are not here, and the question does not say so. On the screen: {words()}")
+    picture("look-moved-asks")
+    # As it was, but for the id of the widget, which Android gave for another user, and for the page that is still open.
+    wanted = json.loads(json.dumps(before)) | {"welcome": True}
+    for tile in guests(wanted):
+        tile["guest"].pop("id", None)
+    saves(lambda: find("Sostituisci") and tap("Sostituisci"), lambda saved: saved == wanted, "the Home of the copy with the apps that are here")
+    if not says("Fatto, ma senza le app che qui non ci sono.", "per rimetterli.") or not find("Chiudi"):
+        raise Wrong(f"the page does not say how it went, or is no longer there. On the screen: {words()}")
+    picture("look-moved-says")
+    go(lambda: tap("Chiudi"), "Cerca", fault=Wrong)
+    if not wait("Orologio grande", "Batteria", "Oggi", within=20):
+        raise Wrong(f"the first page has not its widgets back. On the screen: {words()}")
+    guest_page(PUT_BACK, fault=Wrong)
+    picture("look-moved-waits")
+    if kept():
+        raise Wrong(f"Android keeps for myGlass {kept()}, and no tile has a widget")
+    return f"{len(before['home'].get('dock', []))} icons of the dock and {len(before['home']['tiles'])} tiles found their apps, two left out"
+
+
 def licenses():
     look()
     bring("Licenze")
@@ -3276,6 +3329,7 @@ STEPS = [
     ("look-wallpaper", "a photo is behind every theme, moved and darkened as it was laid in Aspetto", look_wallpaper),
     ("look-search", "the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so", look_search),
     ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself", look_copy),
+    ("look-moved", "the copy of another user of the phone finds the apps that are here, and says which are not", look_moved),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
     ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),

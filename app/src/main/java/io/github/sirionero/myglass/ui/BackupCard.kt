@@ -62,6 +62,9 @@ fun BackupFold() {
     // What came of the last thing done here, and a copy that was read and waits for a yes.
     var said by remember { mutableStateOf<List<Int>?>(null) }
     var copy by remember { mutableStateOf<Backup?>(null) }
+    // How many of its apps aren't here, known before anything is asked, and again when one is installed meanwhile.
+    val installed by app.apps.all.collectAsState()
+    val missing by produceState<Int?>(null, copy, installed) { value = copy?.missing(app.here()) }
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP)) { uri ->
         if (uri != null) scope.launch { said = listOf(if (app.saveAll(uri)) R.string.backup_saved else R.string.backup_not_saved) }
@@ -72,10 +75,11 @@ fun BackupFold() {
         }
     }
 
-    Fold(stringResource(R.string.backup), news = copy ?: said) {
+    Fold(stringResource(R.string.backup), news = copy.takeIf { missing != null } ?: said) {
         Say(stringResource(R.string.backup_detail), Type.Small, theme.soft)
         val read = copy
-        if (read == null) {
+        val lost = missing
+        if (read == null || lost == null) {
             Chips {
                 Chip(stringResource(R.string.export_all), false, glyph = Glyph.Share) {
                     said = null
@@ -89,9 +93,7 @@ fun BackupFold() {
         } else {
             val made = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, LocalConfiguration.current.locales[0]).format(Date.from(read.made))
             Line(stringResource(R.string.backup_of, made), stringResource(R.string.backup_replaces))
-            val installed by app.apps.all.collectAsState()
-            val missing by produceState(0, read, installed) { value = read.missing(app.here()) }
-            if (missing > 0) Say(stringResource(R.string.backup_missing, missing), Type.Small, theme.soft)
+            if (lost > 0) Say(stringResource(R.string.backup_missing, lost), Type.Small, theme.soft)
             Chips {
                 Chip(stringResource(R.string.cancel), false) {
                     copy = null

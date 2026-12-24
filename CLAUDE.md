@@ -310,9 +310,13 @@ Difetti noti:
     - `look`, che comincia con un widget di un'altra app sulla Home: `look-shape` (una forma scelta per le icone le
       taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
       dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il vetro del tema chiaro
-      è chiaro abbastanza per le sue scritte), `look-copy` (tutto in un file; poi un altro tema, un'altra Home e la foto
-      cancellata: un file a metà non cambia niente, quello intero riporta tutto com'era, e il widget dell'altra app è
-      ancora quello che Android ha).
+      è chiaro abbastanza per le sue scritte), `look-search` (la pagina "Ricerca" si apre anche da Aspetto; contatti e
+      file accesi e poi negati ad Android restano spenti, e la pagina dice perché), `look-copy` (tutto in un file, e
+      niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
+      intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
+      quello che Android ha), `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
+      che qui non ci sono, rimessa dalla pagina della prima volta: le icone trovano le loro app, la domanda dice quante ne
+      mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
