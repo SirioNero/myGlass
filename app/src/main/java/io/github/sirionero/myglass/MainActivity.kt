@@ -54,6 +54,7 @@ import io.github.sirionero.myglass.ui.LicensesScreen
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
 import io.github.sirionero.myglass.ui.MeasuresScreen
+import io.github.sirionero.myglass.ui.ShapeScreen
 import io.github.sirionero.myglass.ui.Measuring
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Editor
@@ -221,6 +222,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 home.screen = null
                 app.store.welcomed()
             }
+            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page)) { home.screen = null }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,

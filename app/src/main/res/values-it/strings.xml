@@ -318,6 +318,21 @@
     <string name="names_dock">Nomi anche nel dock</string>
     <string name="locked">Blocca la Home</string>
     <string name="locked_detail">Niente si sposta o si toglie per sbaglio.</string>
+    <!-- The pages of the Home, all together. -->
+    <string name="pages_and_grid">Pagine e griglia</string>
+    <string name="pages">Pagine</string>
+    <string name="pages_hint">Tieni premuta una pagina e trascinala per spostarla tra le altre.</string>
+    <string name="page_n">Pagina %1$d</string>
+    <string name="page_home">Si apre col tasto Home</string>
+    <string name="page_open_here">La Home si apre qui</string>
+    <string name="page_earlier">Sposta prima</string>
+    <string name="page_later">Sposta dopo</string>
+    <string name="page_add">Aggiungi una pagina</string>
+    <string name="page_remove">Togli la pagina</string>
+    <string name="page_remove_ask">Togliere la pagina %1$d?</string>
+    <string name="page_goes_one">Quello che c’è va nella pagina %1$s.</string>
+    <string name="page_goes_many">Quello che c’è va nelle pagine %1$s.</string>
+    <string name="page_no_room">Le altre pagine non hanno posto per quello che c’è in questa: prima sposta o togli qualcosa.</string>
     <string name="wallpaper">Sfondo</string>
     <string name="theme_wallpaper">Quello del tema</string>
     <string name="every_theme">Con tutti i temi</string>

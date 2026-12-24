@@ -108,6 +108,7 @@ import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.PillButton
+import io.github.sirionero.myglass.ui.RoundButton
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
@@ -328,6 +329,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PillButton(stringResource(R.string.widgets), glyph = Glyph.Plus) { state.screen = Screen.Gallery }
                     PillButton(stringResource(R.string.look), glyph = Glyph.Look) { state.screen = Screen.Look }
+                    RoundButton(Glyph.Copy, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
                     PillButton(stringResource(R.string.done), main = true) { state.editing = false }
                 }
             }

@@ -19,6 +19,9 @@ sealed interface Screen {
     data object Look : Screen
     data object Gallery : Screen
 
+    /** The pages of the Home all together, and its measure: opened from the Home while it is changed. */
+    data object Pages : Screen
+
     /** Opened from [Look], and goes back to it. */
     data object Licenses : Screen
 

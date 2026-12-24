@@ -2795,6 +2795,63 @@ def shape_lock():
     return "locked, the Home keeps its icons where they are, and their menu says why; its own line unlocks it"
 
 
+def shape_pages():
+    """The pages of the Home all together, from the Home while it is changed. One is added, and stays though it is
+    empty; moved among the others with the button, and then by a finger that holds another and carries it; the Home
+    button opens the one that is chosen. A page with something on it asks before it goes and says where that goes, and
+    nothing is lost; an empty one goes at once."""
+    need_guest()
+    home()
+    first = settings()
+    total = lambda saved=None: max([tile.get("page", 0) for tile in (saved or settings())["home"]["tiles"]] + (saved or settings())["home"].get("kept", [])) + 1
+    empty = lambda saved=None: (saved or settings())["home"].get("kept", [])
+    opens = lambda saved=None: (saved or settings())["home"].get("first", 0)
+    its = lambda saved=None: guest_tile(saved).get("page", 0)
+    if total(first) != 2 or empty(first) or its(first) != 1:
+        raise Unseen(f"the Home has not its first page and that of the widget of another app, and no other: {total(first)} pages, {empty(first)} empty")
+    edit()
+    go(lambda: tap("Pagine e griglia"), "Pagine", "Pagina 1", "Pagina 2", "Aggiungi una pagina")
+    picture("shape-pages")
+    try:
+        saves(lambda: tap("Aggiungi una pagina"), lambda saved: empty(saved) == [2], "the page added after the others")
+        go(lambda: tap("Pagina 3"), "Sposta prima", "Togli la pagina")
+        saves(lambda: tap("Sposta prima"), lambda saved: empty(saved) == [1] and its(saved) == 2, "the new page before the last one")
+        saves(lambda: tap("La Home si apre qui"), lambda saved: opens(saved) == 1, "the page that the Home button opens")
+        picture("shape-pages-moved")
+        # Held and carried to the place of the next one: the first page is the second, and the Home still opens the empty one.
+        start = centre(find("Pagina 1"))
+        carry(start, (start[0] + dp(96), start[1]), at=lambda number: snap("shape-pages-carried"))
+        if not until(lambda: empty() == [0] and opens() == 0 and its() == 2 and all(tile.get("page") == 1 for tile in settings()["home"]["tiles"] if tile.get("app"))):
+            raise Wrong(f"the first page was carried to the place of the second: the empty one is {empty()}, the Home opens {opens()}, and the apps are on {sorted({tile.get('page', 0) for tile in settings()['home']['tiles'] if tile.get('app')})}")
+        go(lambda: tap("Pagina 2"), "Togli la pagina")
+        go(lambda: tap("Togli la pagina"), "Togliere la pagina 2?", "Annulla", "Rimuovi", fault=Wrong)
+        if not find("Quello che c’è va nella pagina 1."):
+            raise Wrong(f"a page with something on it is asked about, and it is not said where that goes. On the screen: {words()}")
+        picture("shape-pages-asks")
+        saves(lambda: find("Rimuovi") and tap("Rimuovi"), lambda saved: total(saved) == 2, "the page taken away")
+        after = settings()
+        if out_of_place(after) or on_home(after) != on_home(first) or its(after) != 1:
+            raise Wrong(f"a page was taken away with what was on it: {'; '.join(out_of_place(after)) or 'something is lost, or the other page is not the second'}. There were {on_home(first)}, there are {on_home(after)}")
+        saves(lambda: tap("Aggiungi una pagina"), lambda saved: total(saved) == 3, "another page added")
+        go(lambda: tap("Pagina 3"), "Togli la pagina")
+        saves(lambda: tap("Togli la pagina"), lambda saved: total(saved) == 2, "an empty page taken away at once")
+        if find("Annulla"):
+            raise Wrong(f"an empty page is asked about before it goes. On the screen: {words()}")
+        go(lambda: tap("Pagina 2"), "La Home si apre qui")
+        saves(lambda: tap("La Home si apre qui"), lambda saved: opens(saved) == 1, "the page of the widget as the one that the Home button opens")
+        picture("shape-pages-chosen")
+        go(lambda: tap("Chiudi"), "Fine", fault=Wrong)
+        go(on("Fine"), "Cerca")
+        touch("keyevent", "KEYCODE_HOME")
+        if not wait(guest["label"], "Cerca"):
+            raise Wrong(f"the Home button opens the second page, and the widget that is on it is not on the screen: {words()}")
+        picture("shape-pages-home")
+    finally:
+        start_with(first)
+        home()
+    return "a page added, moved by its button and by a finger, taken away with what was on it and empty; the Home button opens the one chosen"
+
+
 def icon_slider():
     """Where the size of the icons is chosen in the card of the grid: its box, and how many per cent it says."""
     for names, box in reversed(screen()):
@@ -4219,6 +4276,7 @@ STEPS = [
     ("shape-dock", "a dock of six, and of three: what has no place goes on the Home, and comes back in its order", shape_dock),
     ("shape-lock", "locked, the Home is not changed by a finger: nothing is carried away, the menus say why, and unlock", shape_lock),
     ("shape-restart", "grid, size of the icons and of the names are there after a force-stop, saved and on the screen", shape_restart),
+    ("shape-pages", "the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens", shape_pages),
     # In a group of their own: together with the others they would take longer than a group is meant to.
     group("shape-seen", OPENED),
     ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),

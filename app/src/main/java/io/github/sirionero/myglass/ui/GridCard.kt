@@ -70,22 +70,24 @@ fun GridFold(settings: Settings, front: Front) {
  * is lifted.
  */
 @Composable
-fun ColumnScope.GridChoices(settings: Settings, front: Front) {
+fun ColumnScope.GridChoices(settings: Settings, front: Front, size: MutableFloatState = rememberIconSize(settings), drawn: Boolean = true) {
     val store = LocalContext.current.myGlass.store
     val theme = LocalTheme.current
     val home = settings.home
     val shape = home.shape
-    val size = remember(settings.iconSize) { mutableFloatStateOf(settings.iconSize) }
 
-    val small = rememberSmall(settings, front.screen, SKETCH)
-    // The page that was in front, wherever another measure has taken it: where most of what was on it is now.
-    val there = remember { home.tiles.filter { it.page == front.page }.map { it.id }.toSet() }
-    val page = remember(home) {
-        val now = home.tiles.filter { it.id in there }.groupingBy { it.page }.eachCount()
-        now.entries.minWithOrNull(compareBy<Map.Entry<Int, Int>>({ -it.value }, { it.key }))?.key ?: front.page.coerceIn(0, home.pages - 1)
+    // Not where the pages are all drawn already, over these choices.
+    if (drawn) {
+        val small = rememberSmall(settings, front.screen, SKETCH)
+        // The page that was in front, wherever another measure has taken it: where most of what was on it is now.
+        val there = remember { home.tiles.filter { it.page == front.page }.map { it.id }.toSet() }
+        val page = remember(home) {
+            val now = home.tiles.filter { it.id in there }.groupingBy { it.page }.eachCount()
+            now.entries.minWithOrNull(compareBy<Map.Entry<Int, Int>>({ -it.value }, { it.key }))?.key ?: front.page.coerceIn(0, home.pages - 1)
+        }
+        val said = stringResource(R.string.grid_seen, shape.cols, shape.rows, shape.dock)
+        HomeSketch(small, settings, page, { size.floatValue }, Modifier.align(Alignment.CenterHorizontally).clearAndSetSemantics { contentDescription = said })
     }
-    val said = stringResource(R.string.grid_seen, shape.cols, shape.rows, shape.dock)
-    HomeSketch(small, settings, page, { size.floatValue }, Modifier.align(Alignment.CenterHorizontally).clearAndSetSemantics { contentDescription = said })
 
     Count(stringResource(R.string.grid_columns), shape.cols, Shape.COLS) { n -> store.changeHome { it.reshaped(it.shape.copy(cols = n)) } }
     Count(stringResource(R.string.grid_rows), shape.rows, Shape.ROWS) { n -> store.changeHome { it.reshaped(it.shape.copy(rows = n)) } }
@@ -107,6 +109,10 @@ fun ColumnScope.GridChoices(settings: Settings, front: Front) {
     }
     Toggle(stringResource(R.string.locked), stringResource(R.string.locked_detail), settings.locked) { on -> store.change { it.copy(locked = on) } }
 }
+
+/** The size of the icons where a finger has it: who draws the Home in small follows it, and the Home has it when the finger is lifted. */
+@Composable
+fun rememberIconSize(settings: Settings): MutableFloatState = remember(settings.iconSize) { mutableFloatStateOf(settings.iconSize) }
 
 /**
  * How large the icons are, from 70 to 130%. [size] is where the finger has it; [settle] is called when the finger is
