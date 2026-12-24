@@ -206,12 +206,16 @@ fun aboutApp(entry: AppEntry): List<Choice> {
     }
 }
 
+/** A menu from which nothing is carried away. */
+@Composable
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, close)
+
 /**
  * The menu grows out of what was held, on the side where there is room. One that is longer than the screen scrolls. With
  * the [hands] of the Home, the actions in it can be carried there.
  */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands? = null, close: () -> Unit) {
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, close: () -> Unit) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
     val open = remember { Animatable(0f) }
