@@ -2767,6 +2767,12 @@ def weigh(stage):
     return found, card, spare
 
 
+def beside(name):
+    """What is written after these words, at their height, as on the page of the measures: nothing if it is not there."""
+    box = find(name)
+    return next((n for names, other in screen() if box and len(other) == 4 and other[0] > box[0] and abs(centre(other)[1] - centre(box)[1]) < 15 for n in names), "")
+
+
 def keeps(where):
     """What myGlass says that it keeps, by what it is for: {the kind: (how many pictures, megabytes)}, and a line in
     memory.txt. It is asked through its activity, which sends the garbage collector round first: what comes after is
@@ -2824,6 +2830,9 @@ def memory_tour():
     go(lambda: tap("Fine", near="Sfondo"), "Aspetto", "Chiudi")
     bring("Misure")
     go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+    # Where the memory goes, as the page says it: it counts a moment after it has come, when Aspetto is gone from under it.
+    wait("Sfondo", "Icone")
+    says = beside("Sfondo")
     picture("memory-measures")
     # Where the person was who read the memory there.
     weigh("measures")
@@ -2870,9 +2879,16 @@ def memory_tour():
     if last - spare > HELD:
         raise Wrong(f"back on the Home {last - spare:.1f} MB on the graphics card are still in use, and {HELD} is the most ({first:.1f} as the Home"
                     f" starts): something that was made on the way is kept. See memory-back.txt, and memory.txt for where it came")
+    # The page of the measures is there for a person to see where the memory goes: of the wallpaper it says what the Home
+    # keeps. Opened from Aspetto, it counted with it the wallpapers of all the themes in small, which Aspetto still had.
+    told = re.fullmatch(r"\d+ MB, (\d+) immagin\w", says)
+    if not told or int(told[1]) != kept["wallpaper"][0]:
+        raise Wrong(f"of the wallpaper the page of the measures says \"{says}\", and the Home keeps {kept['wallpaper'][0]} pictures of it,"
+                    f" {kept['wallpaper'][1]:.1f} MB: see memory-measures.png")
     return (f"on the graphics card {first:.1f} MB as the Home starts, {way[most]:.1f} at most on the way (at \"{most}\", of {TOUR}), and {last:.1f}"
             f" back from the list and from Aspetto, {spare:.1f} of them to spare; where the wallpaper is laid {way['adjust']:.1f}, and {laid:.1f}"
-            f" more of the picture under the fingers, which is only there; it keeps {sum(size for _, size in kept.values()):.1f} MB of pictures")
+            f" more of the picture under the fingers, which is only there; it keeps {sum(size for _, size in kept.values()):.1f} MB of pictures,"
+            f" and its page of the measures says \"{says}\" of the wallpaper")
 
 
 def memory_folder():
