@@ -2666,7 +2666,8 @@ def measure(**wanted):
 def shape_grid():
     """Another measure for the Home, chosen in Aspetto. A larger one moves nothing. In a smaller one everything is still
     there, on the grid and with nothing over anything else; the widget of another app is the one Android has, and is
-    drawn as large as its cells are now. The measure of before is the Home of before, as it was saved."""
+    drawn as large as its cells are now; its page, which was in front and is one page further, still is. The measure of
+    before is the Home of before, as it was saved."""
     need_guest()
     home()
     first = settings()
@@ -2681,6 +2682,11 @@ def shape_grid():
         raise Wrong(f"five columns, seven rows and five places in the dock have room for everything, and something moved: {larger.get('was')}")
     home()
     picture("shape-home-5x7")
+    # From the page of the widget, not from the first one: what has no more room on the first is on a page after it,
+    # and that of the widget is the third.
+    guest_page()
+    look()
+    unfold(GRID, "Posti nel dock +")
     measure(cols=3, rows=4, dock=3)
     picture("shape-card-3x4")
     small = settings()
@@ -2688,9 +2694,12 @@ def shape_grid():
     if wrong or on_home(small) != on_home(first):
         raise Wrong(f"with three columns, four rows and three places in the dock {'; '.join(wrong) or 'something is lost'}: there were {on_home(first)}, and there are {on_home(small)}")
     pages = max(tile.get("page", 0) for tile in small["home"]["tiles"]) + 1
-    home()
-    picture("shape-home-3x4")
-    guest_page(fault=Wrong)
+    if guest_tile(small).get("page") != 2:
+        raise Unseen(f"with three columns the widget of another app is not on the third page, which this is about: {guest_tile(small)}")
+    go(lambda: tap("Chiudi"), "Fine", fault=Wrong)
+    go(on("Fine"), "Cerca")
+    if not wait(guest["label"], within=10):
+        raise Wrong(f"the page of the widget was in front when three columns were chosen, and now that it is the third the Home is on another. On the screen: {words()}")
     drawn("In a Home of three columns")
     now = find(guest["label"])
     picture("shape-guest-3x4")
@@ -2699,6 +2708,8 @@ def shape_grid():
     beyond = [box for box in views(package=CLOCK[1]) if box[0] < now[0] or box[1] < now[1] or box[2] > now[2] or box[3] > now[3]]
     if beyond:
         raise Wrong(f"the widget draws outside its tile, which is at {now}: {beyond}")
+    home()
+    picture("shape-home-3x4")
     measure(cols=4, rows=6, dock=4)
     back = settings()
     if back.get("home") != first.get("home"):
@@ -2893,6 +2904,12 @@ def shape_restart():
     return f"5 by 7 with 5 in the dock, icons at {round(chosen.get('iconSize', 1) * 100)}%, large names, in the dock too: saved and on the screen as before the force-stop"
 
 
+def outer(found):
+    """Of these boxes, those that are in no other of them: an icon that shows its name is two, the name in the icon."""
+    inside = lambda box, other: box != other and other[0] <= box[0] and other[1] <= box[1] and other[2] >= box[2] and other[3] >= box[3]
+    return [box for box in found if not any(inside(box, other) for other in found)]
+
+
 def seen_home(first, cols, rows, dock):
     """A Home of this measure with its first page full: the first widget of the Home across its top, and under it an
     icon in every cell, of the apps that the Home has; a second page, to turn to, with a row of them; the dock full. A
@@ -2939,10 +2956,11 @@ def shape_seen():
             start_with(first | {"theme": id, "icons": icons, "iconSize": size, "lettering": letters, "names": True, "dockNames": named, "home": seen_home(first, cols, rows, dock)})
             home()
             pill = find("Cerca")
-            here = [box for names, box in screen() if names and len(box) == 4 and box[3] <= pill[1]]
-            if len(here) < cols * (rows - 2) + 1 or len(docked()) != dock:
-                raise Wrong(f"{name}: a page of {cols} by {rows} is full under a widget of two rows, and over the search there are {len(here)} things; in a dock of {dock} there are {len(docked())}")
+            here = outer([box for names, box in screen() if names and len(box) == 4 and box[3] <= pill[1]])
+            below = outer(docked())
             picture(name)
+            if len(here) != cols * (rows - 2) + 1 or len(below) != dock:
+                raise Wrong(f"{name}: a page of {cols} by {rows} is full under a widget of two rows, and over the search there are {len(here)} things; in a dock of {dock} there are {len(below)}")
             said.append(f"{cols}x{rows}")
             # The same Home drawn in small, once under each theme.
             if (cols, id) in ((3, "light"), (5, "dark"), (6, PAPER)):
