@@ -1,11 +1,13 @@
 package io.github.sirionero.myglass
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import io.github.sirionero.myglass.apps.Apps
+import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.theme.GlassJson
@@ -40,6 +42,15 @@ class MyGlass : Application() {
         super.onCreate()
         store = SettingsStore(this, scope)
         apps = Apps(this, scope)
+    }
+
+    /** With nothing of myGlass on the screen: what may never be asked for again, and is soon made again if it is, goes. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && ::apps.isInitialized) {
+            apps.spare()
+            Shaped.spare()
+        }
     }
 
     fun themes(settings: Settings): List<GlassTheme> = builtIn + settings.imported.filter { one -> builtIn.none { it.id == one.id } }
