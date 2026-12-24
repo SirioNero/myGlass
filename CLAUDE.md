@@ -402,8 +402,8 @@ Difetti noti:
       in Aspetto: una più grande non sposta niente; in 3×4 con 3 nel dock c'è ancora tutto, dentro la griglia e senza
       niente sopra altro, e il widget dell'altra app è quello di Android, largo quanto le sue celle; la griglia di prima
       è la Home di prima, com'era salvata), `shape-dock` (un dock da sei e poi da tre posti: chi non ha posto va sulla
-      Home, e torna al suo posto), `shape-lock` (bloccata, la Home non entra in modifica, un'icona portata via resta
-      dov'era, i menu dicono perché e sbloccano).
+      Home, e torna al suo posto), `shape-lock` (bloccata, la Home non entra in modifica, e dopo un force-stop lo è
+      ancora: un'icona portata via resta dov'era, i menu dicono perché e sbloccano).
     - `shape-pages`, anche lui con un widget di un'altra app: `shape-pages` (le pagine tutte insieme: una aggiunta,
       spostata col tasto e col dito, tolta con quello che ha, che nella pagina vuota che lo prende resta dov'era, e tolta
       da vuota; e quella che apre il tasto Home), `shape-restart` (griglia, grandezza delle icone e dei nomi dopo un

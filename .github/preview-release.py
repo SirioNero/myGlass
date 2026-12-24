@@ -2766,8 +2766,9 @@ def shape_dock():
 
 def shape_lock():
     """The lock, turned on in the card of the grid. A long touch where there is nothing doesn't begin to change the
-    Home: it says that it is locked. The menu of an icon has nothing that would change the Home, and says the same. An
-    icon that a finger carries away stays where it was. The line that says so unlocks."""
+    Home: it says that it is locked. After a force-stop it still is: the menu of an icon has nothing that would change
+    the Home, and says the same, and an icon that a finger carries away stays where it was. The line that says so
+    unlocks."""
     home()
     before = settings()
     grid_card()
@@ -2781,6 +2782,11 @@ def shape_lock():
         raise Wrong(f"held where there is nothing, a locked Home can be changed. On the screen: {words()}")
     picture("shape-lock-held")
     go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca", CALENDAR[0])
+    # A locked Home is locked when myGlass starts again: what follows is asked of the one that came back.
+    restart()
+    home(fault=Wrong)
+    if settings().get("locked") is not True or not wait("Cerca", CALENDAR[0]):
+        raise Wrong(f"after a force-stop the lock is saved as {settings().get('locked')}, and on the screen there is: {words()}")
     for _ in range(2):
         touch("swipe", *icon_in(find(CALENDAR[0])) * 2, 900)
         if wait("Informazioni app", LOCKED, within=10):
@@ -2803,7 +2809,7 @@ def shape_lock():
     saves(lambda: find(LOCKED) and tap(LOCKED), lambda saved: not saved.get("locked"), "the Home unlocked")
     edit()
     go(on("Fine"), "Cerca")
-    return "locked, the Home keeps its icons where they are, and their menu says why; its own line unlocks it"
+    return "locked, also after a force-stop, the Home keeps its icons where they are, and their menu says why; its own line unlocks it"
 
 
 def shape_pages():
@@ -4328,7 +4334,7 @@ STEPS = [
     group("shape", OPENED, A_GUEST),
     ("shape-grid", "another grid chosen in Aspetto loses nothing and has nothing off it; the widget of another app is still Android's; the grid of before is the Home of before", shape_grid),
     ("shape-dock", "a dock of six, and of three: what has no place goes on the Home, and comes back in its order", shape_dock),
-    ("shape-lock", "locked, the Home is not changed by a finger: nothing is carried away, the menus say why, and unlock", shape_lock),
+    ("shape-lock", "locked, the Home is not changed by a finger, also after a force-stop: nothing is carried away, the menus say why, and unlock", shape_lock),
     # In groups of their own: together with the others they would take longer than a group is meant to.
     group("shape-pages", OPENED, A_GUEST),
     ("shape-pages", "the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens", shape_pages),
