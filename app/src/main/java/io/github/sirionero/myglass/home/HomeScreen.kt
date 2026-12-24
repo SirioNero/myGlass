@@ -591,7 +591,7 @@ private fun TileLook(
         entry != null || look != null -> Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
             val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
             if (look != null) {
-                Named(look.name, names, under) { Folded(tile.id, look, iconSize, state, icon) }
+                Named(look.name, names, under, glass = true) { Folded(tile.id, look, iconSize, state, icon) }
             } else if (entry != null) {
                 AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
             }

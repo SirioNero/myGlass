@@ -118,23 +118,32 @@ fun AppWithName(
 
 /**
  * A [picture] with its [name] under it, as an app and a folder are on the Home. [seen] says how much of the name there is
- * to see, from 0 to 1, where it comes and goes: it is read only as the name is drawn.
+ * to see, from 0 to 1, where it comes and goes: it is read only as the name is drawn. The picture is [glass] where the
+ * icons are, and a folder always.
  */
 @Composable
-fun Named(name: String, names: Boolean, modifier: Modifier = Modifier, onGlass: Boolean = false, seen: (() -> Float)? = null, picture: @Composable () -> Unit) {
+fun Named(
+    name: String,
+    names: Boolean,
+    modifier: Modifier = Modifier,
+    onGlass: Boolean = false,
+    seen: (() -> Float)? = null,
+    glass: Boolean = LocalTheme.current.look.icons == IconLook.Glass,
+    picture: @Composable () -> Unit,
+) {
     val theme = LocalTheme.current
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         picture()
         if (names) {
             val colour = if (onGlass) theme.ink else theme.onWallpaper
             val halo = if (colour.red > 0.5f) Color.Black.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.55f)
-            // The name is not drawn again with the glass of its icon either: it has a shadow to blur.
+            // The name is not drawn again with the glass over it either: it has a shadow to blur.
             val apart = when {
                 seen != null -> Modifier.graphicsLayer {
                     alpha = seen()
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
-                theme.look.icons == IconLook.Glass -> Modifier.graphicsLayer { }
+                glass -> Modifier.graphicsLayer { }
                 else -> Modifier
             }
             Say(
