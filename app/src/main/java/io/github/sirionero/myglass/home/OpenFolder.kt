@@ -415,7 +415,7 @@ private fun Inside(
             }
             .drawWithContent {
                 val now = way.value
-                scale(now.iconWide, now.iconHigh, pivot = opened.middle) { this@drawWithContent.drawContent() }
+                translate(top = now.lower) { scale(now.iconWide, now.iconHigh, pivot = opened.middle) { this@drawWithContent.drawContent() } }
             }
             .semantics {
                 customActions = buildList {

@@ -218,11 +218,17 @@ fun Grid.openedOf(count: Int, free: Rect, title: Float, edge: Float): Opened {
  * [from] of the folder, and open where it is in the panel; and each goes from there to there along a line. The one
  * movement that all of them make together is this: what is in the view of the apps is drawn from [corner] on, [wide]
  * and [high] times as large; and in it each icon is drawn [iconWide] and [iconHigh] times as large around its middle,
- * so that it is always a square.
+ * so that it is always a square, and by [lower] under its place.
  */
 class Way(from: Rect, minis: Minis, private val to: Opened, panel: Rect, private val icon: Float, open: Float) {
     val wide = between(minis.pitch.x * from.width / to.cell.width, 1f, open)
     val high = between(minis.pitch.y * from.width / to.cell.height, 1f, open)
+
+    /**
+     * Open, an icon is near the top of its cell, and has its name under it. Closed it is in the middle, and nearly as high
+     * as the cell: with its middle where it is when it is open it would come out of the view, which cuts off what does.
+     */
+    val lower = between(to.cell.height / 2 - to.middle.y, 0f, open)
     val corner: Offset
     val iconWide: Float
     val iconHigh: Float
@@ -231,7 +237,7 @@ class Way(from: Rect, minis: Minis, private val to: Opened, panel: Rect, private
         val small = from.topLeft + minis.middle(0) * from.width
         val large = panel.topLeft + Offset(to.edge, to.title) + to.middle
         val middle = Offset(between(small.x, large.x, open), between(small.y, large.y, open))
-        corner = middle - Offset(to.middle.x * wide, to.middle.y * high)
+        corner = middle - Offset(to.middle.x * wide, (to.middle.y + lower) * high)
         val side = between(minis.side * from.width / icon, 1f, open)
         iconWide = side / wide
         iconHigh = side / high
@@ -240,7 +246,7 @@ class Way(from: Rect, minis: Minis, private val to: Opened, panel: Rect, private
     /** Where the icon of the app at [index] is seen, when none has been scrolled. */
     fun seen(index: Int): Rect {
         val middle = to.corner(index) + to.middle
-        return Rect(corner + Offset(middle.x * wide, middle.y * high), icon * iconWide * wide / 2)
+        return Rect(corner + Offset(middle.x * wide, (middle.y + lower) * high), icon * iconWide * wide / 2)
     }
 }
 

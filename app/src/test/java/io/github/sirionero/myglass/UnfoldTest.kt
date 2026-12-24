@@ -205,7 +205,7 @@ class UnfoldTest {
     /** Where the middle of the app at [index] is seen, and how large. */
     private fun Way.seen(opened: Opened, index: Int): Rect {
         val middle = opened.corner(index) + opened.middle
-        val at = corner + Offset(middle.x * wide, middle.y * high)
+        val at = corner + Offset(middle.x * wide, (middle.y + lower) * high)
         val size = Offset(grid.icon * iconWide * wide / 2, grid.icon * iconHigh * high / 2)
         return Rect(at - size, at + size)
     }
@@ -288,6 +288,22 @@ class UnfoldTest {
                 assertAt("as it is said", half.seen(opened, index).center, half.seen(opened, index).width, half.seen(index))
                 assertAt("open", opened.view.topLeft + opened.corner(index) + opened.middle, grid.icon, Way(from, minis, opened, opened.panel, grid.icon, 1f).seen(opened, index))
             }
+        }
+    }
+
+    @Test
+    fun `nothing of an icon is ever outside of the view of the apps, which would cut it off`() {
+        val icon = Rect(Offset(90f, 700f), Size(grid.icon, grid.icon))
+        val folders = listOf(Minis.on(round = false), Minis.on(round = true), Minis.One).map { icon to it } +
+            listOf(true, false).map(::large).map { it to Minis.large(it.height / it.width, 9) }
+        for (count in listOf(1, 9)) for ((from, minis) in folders) for (step in 0..100) {
+            val opened = opened(count)
+            val way = Way(from, minis, opened, opened.panel, grid.icon, step / 100f)
+            val half = grid.icon * way.iconHigh / 2
+            val top = opened.middle.y + way.lower - half
+            val bottom = opened.corner(count - 1).y + opened.middle.y + way.lower + half
+            assertTrue("$count from $from, at $step: $top", top > -0.01f)
+            assertTrue("$count from $from, at $step: $bottom of ${opened.view.height}", bottom < opened.view.height + 0.01f)
         }
     }
 
