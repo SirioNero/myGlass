@@ -2345,16 +2345,51 @@ def look_wallpaper():
     return f"laid as {lay}: the wallpaper went from {bright:.2f} to {lights(BARE)[0]:.2f}, with another theme too, and the glass of a light one over it is {glass:.2f}"
 
 
+def look_search():
+    """The page that says where to search, from Aspetto. Contacts and files are turned on, and Android, which is asked
+    each time, is told no: they stay off, and the page says why. The web is turned off. All that was wanted is saved."""
+    if looks():
+        raise Unseen(f"where to search was already chosen: {looks()}")
+    look()
+    bring("Ricerca")
+    go(lambda: find("Cosa trova") or tap("Apri", near="Ricerca"), "Cosa trova", fault=Wrong)
+    no = lambda: views(resource_id="com.android.permissioncontroller:id/permission_deny_button")
+    page = lambda: views(package="com.android.settings", checkable="true")
+    answers = ("Contatti", no, lambda: touch("swipe", *centre(no()[0]) * 2, 60)), ("File", page, lambda: touch("keyevent", "KEYCODE_BACK"))
+    for done, (place, asked, answer) in enumerate(answers, 1):
+        bring(place)
+        for _ in range(2):
+            tap(place)
+            if until(asked, 20):
+                break
+        else:
+            raise Wrong(f"{place} was turned on, and Android did not ask. In front: {front()}. On the screen: {words()}")
+        answer()
+        if not on_screen(lambda: refused() == done, 25):
+            raise Wrong(f"Android was told no for {place}, and the page says so {refused()} times, not {done}. On the screen: {words()}")
+    picture("look-search-refused")
+    bring("Sul web")
+    for _ in range(2):
+        tap("Sul web")
+        if until(lambda: looks() == {"People": True, "Files": True, "Web": False}, 8):
+            break
+    else:
+        raise Wrong(f"contacts and files were turned on and the web off, and what is saved is {looks()}")
+    # Closed, there is Aspetto again, where it was left.
+    go(lambda: find("Cosa trova") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
+
+
 def look_copy():
     """Everything out to a file and back in from it. In between it is another myGlass: another theme, no photo, a Home
-    without most of its things. What comes back is all as it was, the photo too, and the widget of another app is the one
-    Android has. A file cut short changes nothing."""
+    without most of its things, nothing chosen for the search. What comes back is all as it was, the photo too, and the
+    widget of another app is the one Android has. A file cut short changes nothing. The contacts and the files that the
+    copy looks in are not allowed here, as on another phone: Android is not asked by itself, and their page says so."""
     need_guest()
     home()
-    before, folder = settings(), SETTINGS.rpartition("/")[0] + "/photos"
+    before, places, folder = settings(), looks(), SETTINGS.rpartition("/")[0] + "/photos"
     photo = before.get("photo")
-    if not photo or before.get("iconShape") != DROP[1]:
-        raise Unseen(f"there is no photo or no shape to take along: {photo}, {before.get('iconShape')}")
+    if not photo or before.get("iconShape") != DROP[1] or not places:
+        raise Unseen(f"there is no photo, no shape or no place to search to take along: {photo}, {before.get('iconShape')}, {places}")
     look()
     unfold(COPY, "Esporta")
     # Android asks where to keep it, and under which name.
@@ -2372,13 +2407,15 @@ def look_copy():
     copy = subprocess.run(["adb", "exec-out", "cat", file], capture_output=True, timeout=60).stdout
     (OUT / "look-copy.zip").write_bytes(copy)
     with zipfile.ZipFile(io.BytesIO(copy)) as inside:
-        names, saved = inside.namelist(), json.loads(inside.read("settings.json"))
-    if saved != before or f"photos/{photo}" not in names:
-        raise Wrong(f"the file has {names}, and its settings are {'the same' if saved == before else 'others'}: see look-copy.zip")
+        has = {name: inside.read(name) for name in inside.namelist()}
+    saved, searched = (json.loads(has.get(name, "null")) for name in ("settings.json", "search.json"))
+    # And nothing else: how often each app is opened is promised to stay on the phone.
+    if saved != before or not searched or searched.get("groups") != places or set(has) != {"myglass.json", "search.json", "settings.json", f"photos/{photo}"}:
+        raise Wrong(f"the file has {list(has)}, its settings are {'the same' if saved == before else 'others'}, and it searches as in {searched}: see look-copy.zip")
 
     # Another myGlass: only the widget of another app is still on its Home, and the photo is gone from its folder.
     other = {"ready": True, "theme": "paper", "home": {"tiles": guests(before)}}
-    adb("shell", f"rm {folder}/*; cat > {SETTINGS}", input=json.dumps(other))
+    adb("shell", f"rm {folder}/* {LOOKS}; cat > {SETTINGS}", input=json.dumps(other))
     restart()
     home()
 
@@ -2393,8 +2430,8 @@ def look_copy():
     if not on_screen(lambda: any(name.startswith("Questa non è una copia") for names, _ in screen() for name in names), 20):
         raise Wrong(f"a file cut short is not refused. On the screen: {words()}")
     picture("look-copy-refused")
-    if theme_of(settings()) != "paper" or len(settings()["home"]["tiles"]) != len(guests(before)):
-        raise Wrong(f"a file cut short was refused, and it changed what there is: {settings()}")
+    if theme_of(settings()) != "paper" or len(settings()["home"]["tiles"]) != len(guests(before)) or looks():
+        raise Wrong(f"a file cut short was refused, and it changed what there is: {settings()}, {looks()}")
     home()
     bring_in(file.rpartition("/")[2])
     if not wait("Annulla", "Sostituisci", within=20) or not any(name.startswith("Copia del ") for names, _ in screen() for name in names):
@@ -2408,13 +2445,19 @@ def look_copy():
         raise Wrong(f"it is all back, and the card does not say so. On the screen: {words()}")
     if adb("shell", "ls", folder).split() != [photo]:
         raise Wrong(f"the photo {photo} is not back: in its folder there is {adb('shell', 'ls', folder).split()}")
+    if looks() != places:
+        raise Wrong(f"it is all back, but it searches in {looks()}, and not in {places}")
     home()
     if not wait("Orologio grande", "Batteria", "Oggi", within=20):
         raise Wrong(f"the first page has not its widgets back. On the screen: {words()}")
     picture("look-copy-home")
     guest_page(fault=Wrong)
     drawn("After the copy was put back")
-    return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(names)}"
+    app_list()
+    go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
+    if not on_screen(lambda: refused() == 2):
+        raise Wrong(f"files and contacts are on in the copy and not allowed here, and the page of the search says so {refused()} times. On the screen: {words()}")
+    return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
 
 
 def licenses():
@@ -3095,6 +3138,11 @@ def looks():
         return {}
 
 
+def refused():
+    """How many places the page of the search says that Android does not allow."""
+    return sum("Android non lo permette ancora: accendi per chiederlo di nuovo" in names for names, _ in screen())
+
+
 def search_options():
     """The page that says where to look, from the button beside the field: the web turned off there is not in the results
     any more, and is there again once it is turned on."""
@@ -3127,7 +3175,6 @@ def search_taken_back():
     look_for("caled", CALENDAR[0], *offers)
     picture("search-taken-back-found")
     go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
-    refused = lambda: sum("Android non lo permette ancora: accendi per chiederlo di nuovo" in names for names, _ in screen())
     if not on_screen(lambda: refused() == 2, 15):
         raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
 
@@ -3227,7 +3274,8 @@ STEPS = [
     group("look", OPENED, A_GUEST),
     ("look-shape", "a shape chosen for the icons is that of the icons of the Home, also after a force-stop", look_shape),
     ("look-wallpaper", "a photo is behind every theme, moved and darkened as it was laid in Aspetto", look_wallpaper),
-    ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing", look_copy),
+    ("look-search", "the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so", look_search),
+    ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself", look_copy),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
     ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),
