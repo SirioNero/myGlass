@@ -580,7 +580,7 @@ Difetti noti:
       che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
       la Home. `pins` dura fino a 8 minuti e mezzo, `pins-actions` fino a 9 con Android 15 e 10 e mezzo con Android 17,
-      dove di posto gliene resta per un minuto e mezzo, `pins-seen` poco più di 7 (24 dicembre 2026; `pins` e
+      dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 8 (24 dicembre 2026; `pins` e
       `pins-seen` anche con Android 17).
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
@@ -619,9 +619,9 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti e sedici i gruppi, 24
-    minuti: c'erano altre corse, e dieci gruppi hanno aspettato una macchina, fino a 9 minuti (senza attese il conto
-    qui sopra dà 17 o 18, non visti). `search` fino a 12, `look` fino a 11 e mezzo, `shape`, `phone` e `home` fino a 9
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti e sedici i gruppi, 19
+    minuti e mezzo; 24 quando c'erano altre corse, e dieci gruppi hanno aspettato una macchina, fino a 9 minuti.
+    `search` fino a 12, `look` fino a 11 e mezzo, `shape`, `phone` e `home` fino a 9
     e mezzo, `folders-seen`, `shape-seen` e `pins-actions` fino a 9, `pins` fino a 8 e mezzo, `guests`, `start`,
     `folders`, `shape-panes` e `pins-seen` fino a 8, `shape-pages` 5, `published` 3 (4 se la versione pubblicata
     conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore.
@@ -664,7 +664,7 @@ Difetti noti:
     `[...]` (`keep_log`). La finestra della tastiera resta al suo posto da due a quattro secondi dopo che non si vede
     più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
     (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
-    pagina in più della Home in modifica così non girava, con queste novità tre corse su cinque: ora quel dito viene
+    pagina in più della Home in modifica così non girava, tre corse su cinque il 24 dicembre 2026: ora quel dito viene
     prima che la ricerca scenda (`preview.sh`). Il widget del suo Calendario cade da solo appena ha un evento da
     mostrare, in qualsiasi Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve
     a provare niente.
