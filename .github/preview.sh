@@ -188,7 +188,9 @@ if [ "$ONLY" = look ]; then
   looks
   adb logcat -d -b crash > $out/crash.txt
   # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those.
-  adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | grep -v AppsFilter | tail -300 > $out/log.txt
+  # HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
+  # the frames that came late).
+  adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
   adb shell pidof $app > $out/alive.txt
   exit 0
 fi
@@ -345,7 +347,7 @@ for theme in $others; do
 done
 
 adb logcat -d -b crash > $out/crash.txt
-adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | grep -v AppsFilter | tail -300 > $out/log.txt
+adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt
 exit 0
