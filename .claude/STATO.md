@@ -79,7 +79,15 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
      - Poi il coordinatore unisce in `main` home-shape, poi pins, e fa preparare la 0.4.0 (`versionName`, README alle
        righe che dicono che le cartelle mancano, elenco di F-Droid rifatto, una corsa intera su `main`, la prova della
        Release a mano, il link per l'utente; dopo la pubblicazione `check-release.sh` e `only=published` su `main`).
-     - `perf/memory` è alla rilettura: entra nella 0.4.0 solo se è verde in tempo, se no nella versione dopo.
+     - `perf/memory` ha finito anche lui (19:40 UTC): è a c59a466, con `main` dentro. Build 51655672643 (440 test);
+       corsa intera 51651974606 su c203a32 (dopo c'è una riga di CLAUDE.md), 72 ok; `memory` e `memory-long` con
+       Android 17 sul gemello, 10 ok. Delle 12 voci della rilettura 10 corrette. **I 582 MB di immagini visti sul
+       telefono dell'utente non sono né spiegati né riprodotti nell'emulatore**: lo dirà solo una foto della pagina
+       Misure fatta sul telefono con la versione nuova. Un revisore sta rileggendo le sue correzioni.
+       Deciso dal coordinatore: **la 0.4.0 esce senza** (cartelle, forma della Home, scorciatoie: quello che l'utente
+       ha chiesto, già provato insieme); `perf/memory` entra in `main` dopo che `release/v0.4.0` è tagliato, unendo
+       prima `main` e rifacendo Build e Preview, ed esce con la versione dopo. Cambia chi tiene le immagini: se al
+       ritorno sulla Home le icone tardano si vede solo su un telefono.
   Plancia e Xonos non sono ancora partiti: dopo questi.
 - **Meno vetri** (dopo "Ci sono troppi vetri anche dove non servono"): **il progetto è arrivato il 24 dicembre alle 16:30
   UTC** (tre direttori artistici, un giudice, due scettici con 26 obiezioni, la versione definitiva).
