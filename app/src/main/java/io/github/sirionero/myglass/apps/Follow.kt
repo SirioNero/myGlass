@@ -1,7 +1,7 @@
 package io.github.sirionero.myglass.apps
 
 /** Whose icon a key is ("package/class#profile"), whatever screen it opens. */
-private fun owner(key: String): String = key.substringBefore('/') + "#" + key.substringAfterLast('#')
+fun owner(key: String): String = key.substringBefore('/') + "#" + key.substringAfterLast('#')
 
 /**
  * Where the icons in [keys] are now, among [there], all those of the phone. An icon that is still there is itself.

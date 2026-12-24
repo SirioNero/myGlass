@@ -78,7 +78,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
-import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MostUsed
 import io.github.sirionero.myglass.search.NotLearned
@@ -359,8 +359,9 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands) {
 /** Reads the icons one after the other before they are looked for: a list that is scrolled for the first time has them all. */
 @Composable
 private fun IconsAhead(apps: List<AppEntry>, iconSize: Dp) {
-    val from = LocalContext.current.myGlass.apps
+    val context = LocalContext.current
     val look = LocalTheme.current.look.icons
+    val shape = Shaped.shape(context, look)
     val side = with(LocalDensity.current) { iconSize.roundToPx() }
-    LaunchedEffect(apps, look, side) { for (app in apps) from.icon(app, look, side) }
+    LaunchedEffect(apps, look, side, shape) { for (app in apps) Shaped.icon(context, app, look, side, shape) }
 }

@@ -3,6 +3,12 @@ package io.github.sirionero.myglass
 import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.glass.Lay
+import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -19,6 +25,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.io.FileOutputStream
@@ -32,11 +39,19 @@ data class Settings(
     val day: String = "light",
     val night: String = "dark",
     val tunings: Map<String, Tuning> = emptyMap(),
-    /** The user's picture for a theme: a file in the app's folder. */
-    val photos: Map<String, String> = emptyMap(),
+    /** The user's picture for a theme: a file in the app's folder. What is shown is for [photo] to say. */
+    @SerialName("photos")
+    val photoOf: Map<String, String> = emptyMap(),
+    /** One picture behind every theme, while there is one: theirs come back when it goes. */
+    @SerialName("photo")
+    val shared: String? = null,
+    /** How the wallpapers lie: a picture of the user's by its file, a theme's own by the theme. Not in it: as it comes. */
+    val lays: Map<String, Lay> = emptyMap(),
     /** Null for the theme's. */
     val icons: IconLook? = null,
     val iconInk: IconInk? = null,
+    /** The outline every icon is cut to, whatever the theme. */
+    val iconShape: IconShape = IconShape.Squircle,
     val names: Boolean = true,
     val tilt: Boolean = true,
     /** Themes the user imported. */
@@ -46,6 +61,8 @@ data class Settings(
     val ready: Boolean = false,
     /** Whether the themes, which the first time open by themselves, are still to be closed. */
     val welcome: Boolean = false,
+    /** Whether the advice on the phone's faint colours was read: it isn't given again. */
+    val faintRead: Boolean = false,
 ) {
     /**
      * With the first Home, that [first] makes, and the themes to show. Once only, whoever asks: Android can have two
@@ -64,6 +81,74 @@ data class Settings(
     }
 
     /**
+     * A theme with the user's changes on it, as it is seen over the wallpaper it has now, which goes from so dark to so
+     * bright: over one it wasn't drawn for, a photo or its own made darker, its glass covers as much as it takes to read
+     * what is on it. Not where the user moved the slider of the transparency: there it is as they want it.
+     */
+    fun readable(look: GlassTheme, lights: ClosedFloatingPointRange<Float>): GlassTheme {
+        val touched = (tunings[look.id] ?: Tuning()).clear != Tuning().clear
+        return if (touched || photos[look.id] == null) look else look.tuned(Tuning(clear = look.clearOver(lights)))
+    }
+
+    /** The user's picture behind a theme: a file in the app's folder, or null for the theme's own wallpaper. */
+    fun photo(theme: String): String? = shared ?: photoOf[theme]
+
+    /** How the wallpaper of a theme lies, the user's picture or its own. */
+    fun lay(theme: String): Lay = lays[photo(theme) ?: theme] ?: Lay()
+
+    /**
+     * What the user made of the wallpaper of a theme, `photos["dark"]`: null when it is the theme's own as it comes. It is
+     * another text whenever another picture is seen, or the same one is seen otherwise: who draws it makes it again then.
+     */
+    val photos: Seen get() = Seen(this)
+
+    class Seen(private val settings: Settings) {
+        operator fun get(theme: String): String? {
+            val photo = settings.photo(theme)
+            val lay = settings.lay(theme)
+            return if (photo == null && lay == Lay()) null else "$photo $lay"
+        }
+    }
+
+    /** A picture the user picked with [theme] on: in place of the one behind every theme if there is one, or of that theme's. */
+    fun picked(theme: String, photo: String): Settings =
+        (if (shared != null) copy(shared = photo) else copy(photoOf = photoOf + (theme to photo))).after(this)
+
+    /** The theme's own wallpaper again. A picture that was behind every theme is gone from the others too. */
+    fun unpicked(theme: String): Settings = copy(shared = null, photoOf = photoOf - theme).after(this)
+
+    /** The picture behind [theme] put behind every other too, or left to it alone. */
+    fun share(theme: String, on: Boolean): Settings = when {
+        on -> copy(shared = photo(theme))
+        shared == null -> this
+        else -> copy(shared = null, photoOf = photoOf + (theme to shared)).after(this)
+    }
+
+    /** Without a theme the user had added, nor anything that was kept for it. Where it was on, one of myGlass's is. */
+    fun deleted(id: String): Settings = copy(
+        theme = if (theme == id) "dark" else theme,
+        day = if (day == id) "light" else day,
+        night = if (night == id) "dark" else night,
+        imported = imported.filter { it.id != id },
+        tunings = tunings - id,
+        photoOf = photoOf - id,
+        lays = lays - id,
+    ).after(this)
+
+    /** The wallpaper of a theme lies like this from now on, wherever the same picture is. */
+    fun laid(theme: String, lay: Lay): Settings {
+        val of = photo(theme) ?: theme
+        return copy(lays = if (lay == Lay()) lays - of else lays + (of to lay))
+    }
+
+    /** The files of the user's pictures: those behind the themes, or that can be again, and those in the widgets. */
+    val pictures: Set<String>
+        get() = (photoOf.values + shared + home.tiles.flatMap { it.widget?.parts.orEmpty() }.map { it.photo }).filterNotNull().filter { it.isNotEmpty() }.toSet()
+
+    /** Without how the pictures lay that [old] had and nothing has any more. */
+    private fun after(old: Settings): Settings = copy(lays = lays - (old.pictures - pictures))
+
+    /**
      * A change to what is kept for one theme: its sliders, its photo. A theme just deleted stays on screen until
      * the next one is ready, and nothing more is kept for it.
      */
@@ -76,12 +161,22 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
     private val state = MutableStateFlow(read())
     val settings: StateFlow<Settings> get() = state
 
+    /**
+     * The shape of the icons, for whoever draws one: read where an icon is drawn, it draws that icon again when
+     * another shape is chosen, and at no other change of the settings.
+     */
+    var iconShape by mutableStateOf(state.value.iconShape)
+        private set
+
     init {
         @OptIn(FlowPreview::class)
         scope.launch(Dispatchers.IO) { state.drop(1).debounce(250).collect { flush() } }
     }
 
-    fun change(how: (Settings) -> Settings) = state.update(how)
+    fun change(how: (Settings) -> Settings) {
+        state.update(how)
+        iconShape = state.value.iconShape
+    }
 
     fun changeHome(how: (HomeLayout) -> HomeLayout) = change { it.copy(home = how(it.home)) }
 

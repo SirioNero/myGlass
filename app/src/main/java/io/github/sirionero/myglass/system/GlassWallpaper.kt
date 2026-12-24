@@ -10,8 +10,10 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.toAndroidRectF
 import io.github.sirionero.myglass.Settings
-import io.github.sirionero.myglass.glass.cover
+import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.coverRect
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -45,8 +47,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * When any of these changes, all of it follows without asking again: the picture at once, the colours when
  * Android takes new ones from a wallpaper that changes by itself, which is at once on some systems and when the
- * screen is locked on others. Android starts every app's screens again when it does, this one's too: so it is
- * told when the user has finished choosing, and not at every colour they try ([choosing]).
+ * screen is locked on others. The whole phone changes when it does, and the open screens of most apps are made
+ * again; the Home is not, it takes the new colours as it is. So Android is told when the user has finished
+ * choosing, and not at every colour they try ([choosing]).
  *
  * It is still while nothing changes, so it uses no battery.
  */
@@ -55,7 +58,7 @@ class GlassWallpaper : WallpaperService() {
     private val dark = MutableStateFlow(false)
 
     /** The colours of the last photo looked at: finding them takes reading the picture. */
-    private var found: Pair<String, List<Int>>? = null
+    private var found: Pair<Photo, List<Int>>? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -83,8 +86,11 @@ class GlassWallpaper : WallpaperService() {
 
     override fun onCreateEngine(): Engine = GlassEngine()
 
+    /** A photo of the user's, and how it lies: the colours are of the part of it that is seen. */
+    private data class Photo(val name: String, val lay: Lay)
+
     /** What the colours depend on, and nothing else: moving a slider must not work them out again. */
-    private data class Source(val accent: Int?, val photo: String?, val theme: List<Int>, val dark: Boolean)
+    private data class Source(val accent: Int?, val photo: Photo?, val theme: List<Int>, val dark: Boolean)
 
     private fun source(settings: Settings, dark: Boolean): Source {
         val themes = myGlass.themes(settings)
@@ -92,23 +98,25 @@ class GlassWallpaper : WallpaperService() {
         val plain = themes.firstOrNull { it.id == now.id } ?: now
         // The user's own accent is one that isn't the theme's: the theme's stands for the colours it names for Android.
         val accent = hexToArgb(now.accent)?.takeIf { it != hexToArgb(plain.accent) }
-        return Source(accent, settings.photos[now.id], now.system.ifEmpty { listOf(plain.accent) }.mapNotNull(::hexToArgb), now.dark)
+        val photo = settings.photo(now.id)?.let { Photo(it, settings.lay(now.id).spot) }
+        return Source(accent, photo, now.system.ifEmpty { listOf(plain.accent) }.mapNotNull(::hexToArgb), now.dark)
     }
 
     /**
      * The colours Android itself would find in a photo, the most present first, in the part of it that is on screen.
      * None when the file can't be read: then the theme's own wallpaper is shown, and its colours are given.
      */
-    private fun coloursIn(photo: String): List<Int> {
-        found?.let { (name, colours) -> if (name == photo) return colours }
+    private fun coloursIn(photo: Photo): List<Int> {
+        found?.let { (last, colours) -> if (last == photo) return colours }
         val colours = runCatching {
-            val file = myGlass.photo(photo).path
+            val file = myGlass.photo(photo.name).path
             val whole = BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { BitmapFactory.decodeFile(file, it) }
             var shrink = 1
             while (maxOf(whole.outWidth, whole.outHeight) / (shrink * 2) >= ENOUGH) shrink *= 2
             val small = BitmapFactory.decodeFile(file, BitmapFactory.Options().apply { inSampleSize = shrink }) ?: return@runCatching emptyList()
-            val seen = coverRect(small, resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels)
-            val part = Bitmap.createBitmap(small, seen.left, seen.top, seen.width(), seen.height())
+            val screen = Size(resources.displayMetrics.widthPixels.toFloat(), resources.displayMetrics.heightPixels.toFloat())
+            val seen = Rect().also { photo.lay.part(Size(small.width.toFloat(), small.height.toFloat()), screen).toAndroidRectF().round(it) }
+            val part = Bitmap.createBitmap(small, seen.left, seen.top, seen.width().coerceAtLeast(1), seen.height().coerceAtLeast(1))
             val there = WallpaperColors.fromBitmap(part)
             if (part !== small) part.recycle()
             small.recycle()
@@ -119,22 +127,19 @@ class GlassWallpaper : WallpaperService() {
     }
 
     /** What the picture depends on, and nothing else: moving an icon or a slider must not read it again. */
-    private data class Shown(val photo: String?, val wallpaper: String, val dark: Boolean, val width: Int, val height: Int)
+    private data class Shown(val photo: String?, val wallpaper: String, val lay: Lay, val dark: Boolean, val width: Int, val height: Int)
 
     private fun shown(settings: Settings, dark: Boolean, size: Pair<Int, Int>?): Shown? {
         val (width, height) = size ?: return null
         val theme = settings.current(myGlass.themes(settings), dark)
-        return Shown(settings.photos[theme.id], theme.wallpaper, theme.dark, width, height)
+        // Behind the lock screen it lies as it does on the Home, but sharp and with all its light: there are no names there.
+        return Shown(settings.photo(theme.id), theme.wallpaper, settings.lay(theme.id).spot, theme.dark, width, height)
     }
 
-    /**
-     * The wallpaper as large as the surface it is drawn on, and no larger: a photo is kept as the user chose it,
-     * which can be twice the pixels of the screen.
-     */
+    /** The wallpaper as large as the surface it is drawn on, and no larger: a photo can have twice the pixels of the screen. */
     private fun fitted(width: Int, height: Int): Bitmap? = runCatching {
         val settings = myGlass.store.settings.value
-        val whole = myGlass.wallpaper(settings.current(myGlass.themes(settings), dark.value), settings)
-        if (whole.width == width && whole.height == height) whole else cover(whole, width, height).also { whole.recycle() }
+        myGlass.wallpaper(settings.current(myGlass.themes(settings), dark.value), settings).on(width, height)
     }.getOrNull()
 
     private inner class GlassEngine : Engine() {

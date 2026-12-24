@@ -13,17 +13,121 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.glass.squirclePoints
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+
+/**
+ * The outline the icons are cut to: the user's choice, the same in every theme. All of them drawn here, from numbers.
+ *
+ * @param radius its rounding as a part of its side, for the pane of glass under an icon; null where the glass, which
+ * is cut with one rounding for its four corners, can't have this shape
+ */
+@Serializable
+enum class IconShape(val radius: Float?) {
+    /** The first one, and the one icons have until another is chosen: the curve of the panes of glass. */
+    @SerialName("squircle") Squircle(IconArt.RADIUS),
+    @SerialName("circle") Circle(0.5f),
+    @SerialName("square") Square(0.18f),
+
+    /** A circle that keeps one corner, at the top right. */
+    @SerialName("drop") Drop(null),
+
+    /** Six sides, a little less wide than it is high, with every corner softened. */
+    @SerialName("hexagon") Hexagon(null);
+
+    /** The shape of the glass under an icon: this one, or a circle where the glass can't be cut like this. */
+    val onGlass: IconShape get() = if (radius == null) Circle else this
+
+    /** The points of the outline on an icon [side] wide, [inset] inside its edge all round: x, y, x, y, ... */
+    fun points(side: Float, inset: Float = 0f): FloatArray {
+        val inner = side - 2 * inset
+        val points = when (this) {
+            Squircle, Square -> squirclePoints(inner, inner, side * radius!! - inset, 2.6f)
+            Circle -> squirclePoints(inner, inner, inner / 2f, 2f, steps = 16)
+            Drop -> rounded(inner, floatArrayOf(0.5f, 0.5f, 0.5f, 0.16f))
+            Hexagon -> FloatArray(HEXAGON.size) { HEXAGON[it] * inner }
+        }
+        return FloatArray(points.size) { points[it] + inset }
+    }
+}
+
+/** A square with a rounding of its own at each corner, as parts of its side: bottom right, bottom left, top left, top right. */
+private fun rounded(size: Float, radii: FloatArray, steps: Int = 14): FloatArray {
+    val points = FloatArray(4 * (steps + 1) * 2)
+    var i = 0
+    for (quarter in 0 until 4) {
+        val r = radii[quarter] * size
+        val cx = if (quarter == 0 || quarter == 3) size - r else r
+        val cy = if (quarter < 2) size - r else r
+        for (step in 0..steps) {
+            val a = (quarter + step / steps.toFloat()) * PI.toFloat() / 2f
+            points[i++] = cx + r * cos(a)
+            points[i++] = cy + r * sin(a)
+        }
+    }
+    return points
+}
+
+/**
+ * The corners of the hexagon in a square of side 1, from the top one and clockwise. As wide as the square it would
+ * look squashed, and as narrow as one with six equal sides it would look small beside the other shapes.
+ */
+private val SIX = floatArrayOf(0.5f, 0f, 0.96f, 0.25f, 0.96f, 0.75f, 0.5f, 1f, 0.04f, 0.75f, 0.04f, 0.25f)
+
+/**
+ * The outline of the hexagon in a square of side 1. Softened, its top and its bottom corners end a little inside the
+ * square: it is stretched back to the edges, as much at the bottom as at the top.
+ */
+private val HEXAGON: FloatArray = softened(SIX, 0.11f).let { soft ->
+    var top = 1f
+    for (i in 1 until soft.size step 2) top = minOf(top, soft[i])
+    FloatArray(soft.size) { if (it % 2 == 1) (soft[it] - top) / (1f - 2 * top) else soft[it] }
+}
+
+/**
+ * A polygon in a square of side 1 with its corners softened: each side is left [cut] before its corner, and the next
+ * one is taken as far after it, along a curve that bends towards the corner.
+ */
+private fun softened(corners: FloatArray, cut: Float, steps: Int = 6): FloatArray {
+    val count = corners.size / 2
+    val points = FloatArray(count * (steps + 1) * 2)
+    var i = 0
+    for (corner in 0 until count) {
+        val x = corners[2 * corner]
+        val y = corners[2 * corner + 1]
+        // The point of a side that is [cut] away from this corner, towards the corner at its other end.
+        fun towards(other: Int): Pair<Float, Float> {
+            val dx = corners[2 * other] - x
+            val dy = corners[2 * other + 1] - y
+            val far = hypot(dx, dy)
+            return x + dx / far * cut to y + dy / far * cut
+        }
+        val (fromX, fromY) = towards((corner + count - 1) % count)
+        val (toX, toY) = towards((corner + 1) % count)
+        for (step in 0..steps) {
+            val t = step / steps.toFloat()
+            val u = 1f - t
+            points[i++] = u * u * fromX + 2 * u * t * x + t * t * toX
+            points[i++] = u * u * fromY + 2 * u * t * y + t * t * toY
+        }
+    }
+    return points
+}
 
 /** Redraws the icons of the apps so that they belong to the theme. */
 object IconArt {
     /** Android's adaptive icons are drawn on 108 units, of which the middle 72 are seen. */
     private const val BLEED = 108f / 72f
 
-    /** The icon's own colours, in the shape of the glass and with its lit edge. */
-    fun colour(icon: Drawable, side: Int): Bitmap {
+    /** The icon's own colours, cut to [cut] and with the lit edge of the glass. */
+    fun colour(icon: Drawable, side: Int, cut: IconShape = IconShape.Squircle): Bitmap {
         val out = createBitmap(side, side)
         val canvas = Canvas(out)
-        val shape = outline(side.toFloat())
+        val shape = outline(cut, side.toFloat())
         if (icon is AdaptiveIconDrawable) {
             draw(icon.background, canvas, side, BLEED)
             draw(icon.foreground, canvas, side, BLEED)
@@ -50,11 +154,11 @@ object IconArt {
         return out
     }
 
-    /** Only the drawing, in white on nothing: the glass colours it. */
-    fun glyph(icon: Drawable, side: Int): Bitmap {
+    /** Only the drawing, in white on nothing: the glass colours it. [cut] is the shape of that glass. */
+    fun glyph(icon: Drawable, side: Int, cut: IconShape = IconShape.Squircle): Bitmap {
         val out = drawing(icon, side)
         // Some drawings go on past the edge, as a landscape does: they end where the glass takes the light.
-        mask(Canvas(out), side, outline(side.toFloat(), side * RIM))
+        mask(Canvas(out), side, outline(cut, side.toFloat(), side * RIM))
         return out
     }
 
@@ -88,15 +192,11 @@ object IconArt {
         what.draw(canvas)
     }
 
-    /** The points of the icon's shape, [inset] inside its edge all round: x, y, x, y, ... */
-    fun outlinePoints(side: Float, inset: Float): FloatArray {
-        val inner = side - 2 * inset
-        val points = squirclePoints(inner, inner, side * RADIUS - inset, 2.6f)
-        return FloatArray(points.size) { points[it] + inset }
-    }
+    /** The points of the first shape of the icons, [inset] inside its edge all round: x, y, x, y, ... */
+    fun outlinePoints(side: Float, inset: Float): FloatArray = IconShape.Squircle.points(side, inset)
 
-    private fun outline(side: Float, inset: Float = 0f): Path {
-        val points = outlinePoints(side, inset)
+    private fun outline(cut: IconShape, side: Float, inset: Float = 0f): Path {
+        val points = cut.points(side, inset)
         return Path().apply {
             moveTo(points[0], points[1])
             for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
@@ -120,7 +220,7 @@ object IconArt {
         return bitmap
     }
 
-    /** Rounding of an icon, as a part of its side. */
+    /** Rounding of an icon of the first shape, as a part of its side. */
     const val RADIUS = 17f / 60f
 
     /** What a drawing leaves free along the edge of its glass, as a part of the side. More would cut old square icons. */

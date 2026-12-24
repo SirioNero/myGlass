@@ -1,0 +1,176 @@
+package io.github.sirionero.myglass.ui
+
+import android.content.Context
+import android.content.pm.LauncherApps
+import android.net.Uri
+import android.os.Process
+import android.os.UserHandle
+import android.os.UserManager
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import io.github.sirionero.myglass.Backup
+import io.github.sirionero.myglass.BuildConfig
+import io.github.sirionero.myglass.Here
+import io.github.sirionero.myglass.MyGlass
+import io.github.sirionero.myglass.NoBackup
+import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.missing
+import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.over
+import io.github.sirionero.myglass.readBackup
+import io.github.sirionero.myglass.search.Choices
+import io.github.sirionero.myglass.search.Search
+import io.github.sirionero.myglass.search.search
+import io.github.sirionero.myglass.unpack
+import io.github.sirionero.myglass.writeBackup
+import io.github.sirionero.myglass.writeWhole
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.text.DateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.util.Date
+
+/** Everything the user made and chose: out to one file, and back in from one, after asking. */
+@Composable
+fun BackupFold() {
+    val app = LocalContext.current.myGlass
+    val theme = LocalTheme.current
+    val scope = rememberCoroutineScope()
+    // What came of the last thing done here, and a copy that was read and waits for a yes.
+    var said by remember { mutableStateOf<List<Int>?>(null) }
+    var copy by remember { mutableStateOf<Backup?>(null) }
+    // How many of its apps aren't here, known before anything is asked, and again when one is installed meanwhile.
+    val installed by app.apps.all.collectAsState()
+    val missing by produceState<Int?>(null, copy, installed) { value = copy?.missing(app.here()) }
+
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP)) { uri ->
+        if (uri != null) scope.launch { said = listOf(if (app.saveAll(uri)) R.string.backup_saved else R.string.backup_not_saved) }
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            app.readAll(uri).onSuccess { copy = it }.onFailure { said = listOf(if ((it as? NoBackup)?.newer == true) R.string.backup_newer else R.string.backup_unreadable) }
+        }
+    }
+
+    Fold(stringResource(R.string.backup), news = copy.takeIf { missing != null } ?: said) {
+        Say(stringResource(R.string.backup_detail), Type.Small, theme.soft)
+        val read = copy
+        val lost = missing
+        if (read == null || lost == null) {
+            Chips {
+                Chip(stringResource(R.string.export_all), false, glyph = Glyph.Share) {
+                    said = null
+                    runCatching { save.launch("myGlass-${LocalDate.now()}.zip") }
+                }
+                Chip(stringResource(R.string.import_all), false, glyph = Glyph.Down) {
+                    said = null
+                    runCatching { open.launch(arrayOf(ZIP, "application/x-zip-compressed", "application/octet-stream")) }
+                }
+            }
+        } else {
+            val made = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, LocalConfiguration.current.locales[0]).format(Date.from(read.made))
+            Line(stringResource(R.string.backup_of, made), stringResource(R.string.backup_replaces))
+            if (lost > 0) Say(stringResource(R.string.backup_missing, lost), Type.Small, theme.soft)
+            Chips {
+                Chip(stringResource(R.string.cancel), false) {
+                    copy = null
+                    scope.launch(Dispatchers.IO) { read.folder.deleteRecursively() }
+                }
+                Chip(stringResource(R.string.replace), true) {
+                    copy = null
+                    scope.launch { said = app.putBack(read) }
+                }
+            }
+        }
+        said?.let { all -> Say(all.map { stringResource(it) }.joinToString(" "), Type.Small, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+    }
+}
+
+private const val ZIP = "application/zip"
+
+/** What the search looks for, once it was read and after all that was asked of it: it takes one change at a time. */
+private suspend fun Search.chosen(): Choices = CompletableDeferred<Choices>().also { now -> choices.change { it.also(now::complete) } }.await()
+
+/**
+ * False when the file couldn't be written, or not all of it. Then the one that Android made for it isn't left there,
+ * where it would look like a good one: but never is one deleted that had something in it, a copy of another day.
+ */
+private suspend fun MyGlass.saveAll(to: Uri): Boolean = withContext(Dispatchers.IO) {
+    val new = size(to) == 0L
+    runCatching {
+        val settings = store.settings.value
+        val looked = search.chosen()
+        // Also over a longer file, of which nothing must be left at the end.
+        writeWhole(File(cacheDir, "copy.zip"), { checkNotNull(contentResolver.openOutputStream(to, "wt")) }) {
+            writeBackup(it, settings, looked, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, Instant.now(), number(Process.myUserHandle()), ::photo)
+        }
+    }.onFailure {
+        Log.w("myGlass", "The copy can't be saved", it)
+        if (new) runCatching { DocumentsContract.deleteDocument(contentResolver, to) }
+    }.isSuccess
+}
+
+/** How much there is in a file, or null when whoever keeps it doesn't say. */
+private fun Context.size(file: Uri): Long? = runCatching {
+    contentResolver.query(file, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null }
+}.getOrNull()
+
+/** The number of a profile, as the keys of the apps have it. */
+private fun Context.number(profile: UserHandle): String = getSystemService(UserManager::class.java).getSerialNumberForUser(profile).toString()
+
+/** What there is for the Home of a copy now, on this phone and for this user of it. */
+private suspend fun MyGlass.here(): Here = withContext(Dispatchers.Default) {
+    val own = number(Process.myUserHandle())
+    // The closed ones too, such as a work profile that is paused.
+    val profiles = runCatching { getSystemService(LauncherApps::class.java).profiles.map(::number) }.getOrDefault(emptyList())
+    Here(own, profiles.toSet() + own, apps.all.value.orEmpty().mapTo(HashSet()) { it.key }, guests.offers().mapTo(HashSet()) { it.key })
+}
+
+private suspend fun MyGlass.readAll(from: Uri): Result<Backup> = withContext(Dispatchers.IO) {
+    runCatching {
+        checkNotNull(contentResolver.openInputStream(from)).use { readBackup(it, File(cacheDir, "copy"), BuildConfig.VERSION_CODE) }
+    }.onFailure { Log.w("myGlass", "The copy can't be read", it) }
+}
+
+/**
+ * Makes everything as it is in a copy, whatever the user does meanwhile, and gives what is to be said of it. When its
+ * photos can't be kept, nothing has changed.
+ */
+private suspend fun MyGlass.putBack(copy: Backup): List<Int> = withContext(NonCancellable) {
+    if (!withContext(Dispatchers.IO) { copy.unpack(::photo) }) return@withContext listOf(R.string.backup_unreadable)
+    val here = here()
+    store.change { now -> copy.over(now, here) }
+    copy.search?.let { new ->
+        search.choices.change { new }
+        // When this one is answered, that one is saved.
+        search.chosen()
+    }
+    withContext(Dispatchers.IO) { store.flush() }
+    // Android may not have the widgets of other apps that the copy names, or has them for a Home that is gone.
+    withContext(Dispatchers.Main) { guests.check() }
+    val waiting = store.settings.value.home.tiles.any { it.guest?.bound == false && it.guest.provider in here.widgets }
+    listOfNotNull(if (copy.missing(here) == 0) R.string.backup_back else R.string.backup_back_without, R.string.backup_widgets.takeIf { waiting })
+}
