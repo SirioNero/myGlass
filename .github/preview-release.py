@@ -3135,14 +3135,14 @@ def skia_says():
     time.sleep(5)
     picture("skia-says")
     mine = running()
-    said = written(since, r" skia *:|decoder|BitmapFactory")
+    said = written(since, r" skia *:| HWUI *:|decoder|BitmapFactory")
     (OUT / "logcat-skia.txt").write_text(said)
     start_with(saved)
     home()
-    lines = [line for line in said.splitlines() if re.search(r" skia *:", line)]
+    lines = [line for line in said.splitlines() if "decoder" in line]
     if not lines:
-        raise Unseen(f"nothing with the tag skia after a picture that can't be read, in {len(said.splitlines())} lines about decoders")
-    return f"{len(lines)} lines with the tag skia, {sum(f' {mine} ' in line for line in lines)} of them written by myGlass ({mine}). The first: {' '.join(lines[0].split())[:200]}"
+        raise Unseen(f"nothing about a decoder after a picture that can't be read, in {len(said.splitlines())} lines")
+    return f"{len(lines)} lines about a decoder, {sum(f' {mine} ' in line for line in lines)} of them written by myGlass ({mine}). The first: {' '.join(lines[0].split())[:200]}"
 
 
 def writing():
@@ -3985,8 +3985,7 @@ STEPS = [
     # Trial only: the check as it is, three times, and then with the apps to download made late.
     ("search-downloads", "an app of F-Droid that is not here is found, and opens on its page", search_downloads),
     ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
-    ("top-late-rest", "Trial: late the first time that the letters are typed, it is typed again", trial("top-late-rest", True)),
-    ("top-late-always", "Trial: late three times in three, it is not seen", trial("top-late-always", True, True, True)),
+    ("top-late-typed", "Trial: late when the last letter is typed again with the keyboard there, it is typed again", trial("top-late-typed", False, True)),
     ("skia-says", "Trial: what Skia writes of a picture that can't be read, and with which tag", skia_says),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
@@ -4116,7 +4115,8 @@ def keep_logs():
     except subprocess.TimeoutExpired:
         print("Trial: the whole log took too long to go through", flush=True)
     keep_log("log.txt")
-    print(f"Trial: log.txt has {sum(' skia ' in line for line in (OUT / 'log.txt').read_text().splitlines())} lines with the tag skia", flush=True)
+    kept = (OUT / "log.txt").read_text().splitlines()
+    print(f"Trial: log.txt has {len(kept)} lines, {sum(' HWUI ' in line for line in kept)} with the tag HWUI, {sum('Davey!' in line for line in kept)} about a late frame, {sum('image decoder' in line for line in kept)} about a picture that can't be read", flush=True)
     # What crashed and is not myGlass, an app or a tool of the emulator: it may be why a step was not seen.
     (OUT / "crash-others.txt").write_text(adb("shell", "logcat", "-d", "-b", "crash"))
     (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
