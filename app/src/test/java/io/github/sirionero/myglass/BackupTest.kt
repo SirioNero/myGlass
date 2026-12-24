@@ -455,6 +455,48 @@ class BackupTest {
     }
 
     @Test
+    fun `a copy with a measure and with shortcuts comes back with both`() {
+        val site = pinKey("a", "site", 0)
+        val person = pinKey("gone", "contact/7#home", 0)
+        val action = pinKey("a", "new", 0)
+        // Six columns and eight rows, and a dock of six with two of them in it. A folder with two of them, at the edge of a
+        // page that four columns don't have; a page that a hand added; the Home opens on the second, and is locked.
+        val home = HomeLayout(dock = listOf("a/b#0", site, "c/c#0", person, "e/f#0", action), shape = Shape(6, 8, 6))
+            .put(Tile("1", app = "a/b#0"), 0, 0, 0).put(Tile("2", app = person), 0, 5, 7)
+            .put(Tile("3", folder = Folder(listOf(site, "c/c#0", person))), 1, 5, 0).put(Tile("4", app = action), 1, 0, 7)
+            .withPage().opening(1)
+        val chosen = all.copy(home = home, locked = true)
+        val copy = read(written(chosen))
+        assertEquals(chosen, copy.settings)
+        // On the phone it was made on Android has them all, and the Home is the one of the copy.
+        val same = here("a/b#0", "c/c#0", "e/f#0", pins = setOf(site, person, action))
+        assertEquals(home, copy.home(same))
+        assertEquals(chosen, copy.over(all, same))
+        assertEquals(0, copy.pinsLost(same))
+        // On another one Android gives the action of an app again, and the other two are counted. They leave no hole in the
+        // dock, the folder is the app that is left in it, in its place; and the measure, the page that a hand added, the
+        // one that the Home opens and the lock are those of the copy. Nothing else has moved.
+        val other = here("a/b#0", "c/c#0", "e/f#0", pins = setOf(action))
+        val back = copy.home(other)
+        assertEquals(2, copy.pinsLost(other))
+        assertEquals(listOf("a/b#0", "c/c#0", "e/f#0", action), back.dock)
+        assertEquals(listOf(Tile("1", app = "a/b#0"), Tile("3", app = "c/c#0", page = 1, col = 5), Tile("4", app = action, page = 1, row = 7)), back.tiles)
+        assertEquals(listOf(Shape(6, 8, 6), setOf(2), 1, 3), listOf(back.shape, back.kept, back.first, back.pages))
+        assertTrue(copy.over(all, other).locked)
+        // Made in a smaller measure, which had put three of the dock on the pages: those two are lost, and no more. The dock
+        // is not the one that the measure left, with a place free in it: what came out of it stays where it is, as what
+        // a hand has moved does, also when the dock has six places again. All of it is on the grid.
+        val small = read(written(all.copy(home = home.reshaped(Shape(3, 4, 3))))).home(other)
+        assertEquals(back.apps.sorted(), small.apps.sorted())
+        assertEquals(listOf(Shape(3, 4, 3), listOf("a/b#0", "c/c#0")), listOf(small.shape, small.dock))
+        val again = small.reshaped(Shape(6, 8, 6))
+        assertEquals(back.apps.sorted(), again.apps.sorted())
+        assertEquals(small.dock, again.dock)
+        assertTrue(small.tiles.all { it.col in 0..2 && it.row in 0..3 } && again.tiles.all { it.col in 0..5 && it.row in 0..7 })
+        for (some in listOf(small, again)) assertEquals(some.tiles.size, some.tiles.map { Triple(it.page, it.col, it.row) }.toSet().size)
+    }
+
+    @Test
     fun `an app that isn't here leaves its place to the others`() {
         val home = read(written()).home(here("e/f#0"))
         assertEquals(listOf("2", "3"), home.tiles.map { it.id })

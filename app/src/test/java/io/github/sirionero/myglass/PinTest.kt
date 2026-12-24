@@ -17,8 +17,11 @@ import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Landing
 import io.github.sirionero.myglass.home.Origin
+import io.github.sirionero.myglass.home.Place
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Spot
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.place
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -123,6 +126,48 @@ class PinTest {
         assertEquals(full, full.landed(Tile(id = "hand", app = other), Origin.Menu, Landing.InDock(0), "new"))
         assertEquals(home, home.landed(Tile(id = "hand"), Origin.Menu, Landing.On(Spot(0, 0, 0)), "new"))
         assertEquals(home, home.landed(carried, Origin.Menu, Landing.Into("gone"), "new"))
+    }
+
+    @Test
+    fun `on a Home of another measure it has the places that an app has there`() {
+        // Six columns, eight rows, and five things in a dock of six places. The Home opens on its second page, which has no
+        // cell left; the third one a hand added, and nothing is on it.
+        val wide = Shape(6, 8, 6)
+        val full = (0 until 48).fold(HomeLayout(shape = wide).add(Tile(id = "a", app = browser))) { home, at -> home.add(Tile(id = "full$at", app = "app.$at/.Main#0"), 1) }
+        val home = (0 until 5).fold(full) { home, at -> home.toDock("dock.$at/.Main#0", at) }.withPage().opening(1)
+        assertEquals(listOf(3, setOf(2), 1), listOf(home.pages, home.kept, home.first))
+        // What an app asks for goes in the first free place from the page in view on: that page is full, and the one after
+        // it is the empty one. Nothing else is touched.
+        val asked = home.add(Tile(id = "s", app = site), from = home.first)
+        assertEquals(Tile(id = "s", app = site, page = 2), asked.tile("s"))
+        assertEquals(home, asked.copy(tiles = asked.tiles - asked.tile("s")!!))
+        // An action out of a menu takes the sixth place of the dock. A seventh thing has none, and nothing changes.
+        val carried = Tile(id = "hand", app = other)
+        val docked = asked.landed(carried, Origin.Menu, Landing.InDock(9), "new")
+        assertEquals(listOf(6, other), listOf(docked.dock.size, docked.dock.last()))
+        assertEquals(docked, docked.landed(Tile(id = "hand", app = person), Origin.Menu, Landing.InDock(0), "more"))
+        // Let go on the last cell of the full page: what was there makes room on the page after it, and all is on the grid.
+        val put = asked.landed(carried, Origin.Menu, Landing.On(Spot(1, 5, 7)), "new")
+        assertEquals(Tile(id = "new", app = other, page = 1, col = 5, row = 7), put.tile("new"))
+        assertEquals(Place(2, 1, 0), put.tile("full47")?.place)
+        assertTrue(put.tiles.all { it.place.fits(wide) })
+        // In a folder with an app, as on any Home.
+        val folder = docked.landed(docked.tile("s")!!, Origin.Page, Landing.Into("a"), "new")
+        assertEquals(listOf(browser, site), folder.tile("a")?.folder?.apps)
+        assertEquals("the page that a hand added stays, empty again", listOf(3, setOf(2)), listOf(folder.pages, folder.kept))
+        // A smaller measure loses none of them: the three that the dock has no place for are on the pages, the action too, and
+        // the folder is whole. The measure of before is the Home of before.
+        val small = folder.reshaped(Shape(3, 4, 3))
+        assertEquals(folder.apps.sorted(), small.apps.sorted())
+        assertEquals(3, small.dock.size)
+        assertTrue(other in small.tiles.mapNotNull { it.app } && small.tiles.all { it.place.fits(small.shape) })
+        assertEquals(listOf(browser, site), small.tile("a")?.folder?.apps)
+        assertEquals(folder, small.reshaped(wide))
+        // Android has the site no more: the folder is the app alone, and the rest comes back to the measure of before as it was.
+        val lost = small.without { it == site }
+        assertEquals(browser, lost.tile("a")?.app)
+        assertEquals(folder.without { it == site }.apps.sorted(), lost.reshaped(wide).apps.sorted())
+        assertEquals(listOf(6, other), lost.reshaped(wide).dock.let { listOf(it.size, it.last()) })
     }
 
     @Test
