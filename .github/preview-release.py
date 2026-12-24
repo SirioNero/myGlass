@@ -3411,6 +3411,15 @@ PANEL = "Aggiungi alla Home", NO, ADD, f"Da {CONTACTS[0]}"
 KEPT = f"/data/user/0/{APP}/files/pins"
 
 
+def of_app(name, app):
+    """What a shortcut on the Home is for who can't see it, and for uiautomator: its name, and the app it is from. Its
+    tile is known by that, on a page, in a folder and in the dock; its name alone is only the words under its icon."""
+    return f"{name}, {app}"
+
+
+HIM = of_app(PERSON, CONTACTS[0])
+
+
 def pins(saved=None, of=""):
     """The keys of those on the Home, wherever an app can be there: on a page, in a folder, in the dock. With [of], only
     those of that app, by its package."""
@@ -3601,12 +3610,12 @@ def pin_added():
     with moving(1):
         touch("keyevent", "KEYCODE_HOME")
         time.sleep(6)
-    if not wait("Cerca", PERSON, within=20):
-        raise Wrong(f"it is on page {tile.get('page', 0) + 1} of the Home, and back from the app that asked it is not in view. On the screen: {words()}")
+    if not wait("Cerca", HIM, within=20):
+        raise Wrong(f"it is on page {tile.get('page', 0) + 1} of the Home, and back from the app that asked it is not in view, or not as {HIM}. On the screen: {words()}")
     if tile.get("page") and find("Orologio grande"):
         raise Wrong(f"the Home stopped between its first page and that of {PERSON}")
     picture("pin-added-home")
-    to_card("On the Home", on(PERSON))
+    to_card("On the Home", on(HIM))
     home()
     return f"On page {tile.get('page', 0) + 1} of the Home"
 
@@ -3625,11 +3634,11 @@ def pin_places():
     first["dock"] = first["dock"][:3]
     start_with(saved)
     home()
-    if not wait("Cerca", PERSON, FILES[0], within=20):
+    if not wait("Cerca", HIM, FILES[0], within=20):
         raise Wrong(f"started again with it beside the apps of the first page, it is not there. On the screen: {words()}")
     picture("pin-places-page")
     end = icon_in(find(FILES[0]))
-    carry(icon_in(find(PERSON)), (end[0] + dp(9), end[1] + dp(7)), at=lambda _: snap("pin-places-over"))
+    carry(icon_in(find(HIM)), (end[0] + dp(9), end[1] + dp(7)), at=lambda _: snap("pin-places-over"))
     made = list(folders().values())
     if len(made) != 1 or packages(made[0]) != [FILES[1], CONTACTS[1]] or key not in made[0]["apps"]:
         raise Wrong(f"it was let go over the middle of an app, and the folders are {made}")
@@ -3643,24 +3652,24 @@ def pin_places():
         if closed():
             tap(closed())
 
-    go(open_it, PERSON, FILES[0], fault=Wrong)
+    go(open_it, HIM, FILES[0], fault=Wrong)
     picture("pin-places-folder")
-    to_card("In the folder", on(PERSON))
+    to_card("In the folder", on(HIM))
     home()
-    go(open_it, PERSON, FILES[0], fault=Wrong)
-    held_menu(PERSON, OUT_OF_FOLDER)
+    go(open_it, HIM, FILES[0], fault=Wrong)
+    held_menu(HIM, OUT_OF_FOLDER)
     a_shortcuts_menu(PERSON, CONTACTS[0])
     picture("pin-places-menu")
     alone = lambda saved: not folders(saved) and key in [tile.get("app") for tile in saved["home"]["tiles"]]
     saves(lambda: find(OUT_OF_FOLDER) and tap(OUT_OF_FOLDER), alone, "a Home with the shortcut out of the folder")
     used()
-    if not wait("Cerca", PERSON, FILES[0]):
+    if not wait("Cerca", HIM, FILES[0]):
         raise Wrong(f"out of the folder, it is not on the Home beside the app that was with it. On the screen: {words()}")
     dock = docked()
     if len(dock) != 3:
         raise Unseen(f"in the dock there are not three icons, but {len(dock)}")
     # After the last of them, and not so near the edge that the page would turn.
-    carry(icon_in(find(PERSON)), (min(dock[-1][2] + dp(8), 990), centre(dock[-1])[1]), at=lambda _: snap("pin-places-down"))
+    carry(icon_in(find(HIM)), (min(dock[-1][2] + dp(8), 990), centre(dock[-1])[1]), at=lambda _: snap("pin-places-down"))
     if settings()["home"].get("dock") != first["dock"] + [key] or key in [tile.get("app") for tile in settings()["home"]["tiles"]]:
         raise Wrong(f"it was let go at the end of the dock, and the dock is {settings()['home'].get('dock')}")
     used()
@@ -3745,15 +3754,16 @@ def pin_action():
     if cell(tile) != cell(gallery):
         raise Wrong(f"{label} was let go at {cell(gallery)}, and it is at {cell(tile)}")
     used()
-    if not wait("Cerca", label) or find("Informazioni app"):
-        raise Wrong(f"{label} is not on the Home with its name, or the menu it came from is still there. On the screen: {words()}")
+    named = of_app(label, PHONE_SETTINGS[0])
+    if not wait("Cerca", named) or find("Informazioni app"):
+        raise Wrong(f"{label} is not on the Home as {named}, or the menu it came from is still there. On the screen: {words()}")
     picture("pin-action-home")
     if not until(lambda: pin_id(tile["app"]) in counted(PHONE_SETTINGS[1]), 20):
         raise Wrong(f"{label} is on the Home, and Android does not count it as pinned by myGlass, but: {counted()}")
     if not until(lambda: tile["app"] in pin_kept()[0], 20):
         raise Wrong(f"{label} is on the Home, and myGlass does not keep its name and its picture: {pin_kept()}")
     adb("shell", "am", "force-stop", PHONE_SETTINGS[1])
-    opens("On the Home", "pin-action-open", on(label), PHONE_SETTINGS[1])
+    opens("On the Home", "pin-action-open", on(named), PHONE_SETTINGS[1])
     return f"{label}, one of the actions of {PHONE_SETTINGS[0]}"
 
 
@@ -3784,10 +3794,11 @@ def pin_removed():
     if not until(lambda: {first, second} <= set(pin_kept()[0]), 20):
         raise Wrong(f"myGlass does not keep the names of both: {pin_kept()}")
     names = [pin_kept()[0][key].get("label") for key in (first, second)]
-    if not wait("Cerca", *names, within=20):
-        raise Wrong(f"{' and '.join(names)} are not both on the Home. On the screen: {words()}")
+    shown = [of_app(name, PHONE_SETTINGS[0]) for name in names]
+    if not wait("Cerca", *shown, within=20):
+        raise Wrong(f"{' and '.join(shown)} are not both on the Home. On the screen: {words()}")
     picture("pin-removed-two")
-    held_menu(names[0], "Rimuovi dalla Home")
+    held_menu(shown[0], "Rimuovi dalla Home")
     about = a_shortcuts_menu(names[0], PHONE_SETTINGS[0])
     picture("pin-removed-menu")
     adb("shell", "am", "force-stop", PHONE_SETTINGS[1])
@@ -3795,14 +3806,14 @@ def pin_removed():
     if not until(lambda: front() == PHONE_SETTINGS[1], 25):
         raise Wrong(f"{about} did not open Android's page about that app. In front: {front()}")
     home()
-    held_menu(names[0], "Rimuovi dalla Home")
+    held_menu(shown[0], "Rimuovi dalla Home")
     saves(lambda: find("Rimuovi dalla Home") and tap("Rimuovi dalla Home"), lambda saved: first not in pins(saved), "a Home without the action that was taken away")
     if not until(lambda: counted(PHONE_SETTINGS[1]) == {pin_id(second)}, 30):
         raise Wrong(f"of two of an app one was taken away from the Home, and Android counts: {counted()}")
     if not until(lambda: set(pin_kept()[0]) == {second} and len(pin_kept()[1]) == 1, 20):
         raise Wrong(f"myGlass still keeps something of the one that was taken away: {pin_kept()}")
-    if not wait("Cerca", names[1]) or find(names[0]):
-        raise Wrong(f"the Home does not show {names[1]} alone. On the screen: {words()}")
+    if not wait("Cerca", shown[1]) or find(shown[0]):
+        raise Wrong(f"the Home does not show {shown[1]} alone. On the screen: {words()}")
     return f"{names[0]} taken away, {names[1]} left"
 
 
@@ -3813,7 +3824,7 @@ def pin_app_gone():
     home()
     key = add_asked()
     home()
-    held_menu(PERSON, "Rimuovi dalla Home")
+    held_menu(HIM, "Rimuovi dalla Home")
     a_shortcuts_menu(PERSON, CONTACTS[0])
     saves(lambda: find("Rimuovi dalla Home") and tap("Rimuovi dalla Home"), lambda saved: not pins(saved, CONTACTS[1]), "a Home without what the address book had put there")
     if not until(lambda: not counted(CONTACTS[1]), 30):
@@ -3831,7 +3842,7 @@ def pin_app_gone():
     if not until(lambda: not any(key.startswith(f"{CONTACTS[1]}/") for key in pin_kept()[0]), 20):
         raise Wrong(f"its app is gone, and myGlass still keeps it: {pin_kept()}")
     home()
-    if find(PERSON):
+    if find(HIM) or find(PERSON):
         raise Wrong(f"its app is gone, and {PERSON} is still seen on the Home")
 
 
@@ -3900,7 +3911,7 @@ def pin_copy():
         raise Wrong(f"myGlass does not keep the name and the picture of what came back, and of that alone: {pin_kept()}")
     home()
     label = pin_kept()[0][actions[0]].get("label")
-    if not wait("Cerca", label, within=20) or find(PERSON):
+    if not wait("Cerca", of_app(label, PHONE_SETTINGS[0]), within=20) or find(HIM) or find(PERSON):
         raise Wrong(f"the Home does not show {label} without {PERSON}. On the screen: {words()}")
     picture("pin-copy-home")
     return f"{name}: {label} came back, and one of {CONTACTS[0]} is to be put back from there"
@@ -3939,7 +3950,7 @@ def pin_themes():
         home()
         if not until(lambda: all(key in pin_kept()[0] for key in actions), 40):
             raise Wrong(f"the actions written on the Home are not kept by myGlass: {list(pin_kept()[0])}, of {actions}")
-        if not wait("Cerca", PERSON, within=20):
+        if not wait("Cerca", HIM, within=20):
             raise Wrong(f"under {id} {PERSON} is not on the Home. On the screen: {words()}")
         picture(name)
         if number in (1, 4):
