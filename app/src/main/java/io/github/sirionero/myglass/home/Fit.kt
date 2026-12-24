@@ -24,6 +24,9 @@ const val CELL_ROOM = 7f
 const val NAME_GAP = 6f
 private const val BETWEEN = 8f
 
+/** How high a name is, of the size of its letters: one line of them. */
+const val NAME_HIGH = 1.25f
+
 /** An icon is not made smaller than this for its name: on a screen so low it is the name that has less room, as it always had. */
 private const val SMALLEST = 28f
 

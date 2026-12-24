@@ -201,6 +201,8 @@ class Hands(
         }
 
         override fun lift(at: Offset) {
+            // On a Home that is locked nothing is picked up: what was held keeps its menu.
+            if (store.settings.value.locked) return
             val box = bounds()
             // The Home has gone away under this finger, and all that was on it: there is nothing to pick up.
             if (box.isEmpty) return

@@ -21,6 +21,7 @@
     <string name="remove_glass">Remove the glass</string>
     <string name="widget_settings">Widget settings</string>
     <string name="edit_home">Edit Home</string>
+    <string name="home_locked">Home locked · Unlock</string>
     <string name="remove_home">Remove from Home</string>
     <string name="remove_dock">Remove from the dock</string>
     <string name="add_home">Add to Home</string>
@@ -299,6 +300,22 @@
     <string name="shape_drop">Drop</string>
     <string name="shape_hexagon">Hexagon</string>
     <string name="names">App names</string>
+    <!-- The measure of the Home: its grid, its dock, how large icons and names are, and the lock. -->
+    <string name="grid">Grid</string>
+    <string name="grid_now">%1$d × %2$d</string>
+    <string name="grid_seen">The Home with %1$d columns, %2$d rows and %3$d places in the dock</string>
+    <string name="grid_columns">Columns</string>
+    <string name="grid_rows">Rows</string>
+    <string name="grid_dock">Places in the dock</string>
+    <string name="grid_moved">What no longer fits on its page is on the one after it. With the grid of before, everything goes back where it was.</string>
+    <string name="icon_size">Icon size: %1$d%%</string>
+    <string name="names_size">Size of the names</string>
+    <string name="names_small">Small</string>
+    <string name="names_usual">Normal</string>
+    <string name="names_large">Large</string>
+    <string name="names_dock">Names in the dock too</string>
+    <string name="locked">Lock the Home</string>
+    <string name="locked_detail">Nothing gets moved or removed by mistake.</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="theme_wallpaper">The theme’s</string>
     <string name="every_theme">With every theme</string>

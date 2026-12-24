@@ -38,6 +38,7 @@ import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -51,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -126,8 +128,8 @@ import kotlin.math.roundToInt
 val WIDGET_ROOM = CELL_ROOM.dp
 private val MARGIN = PAGE_SIDE.dp
 
-/** How high a name is, of the size of its letters: one line of them. */
-private const val NAME_HIGH = 1.25f
+/** How large the names under the icons are written, of what they would be: on the Home, in its dock, in an open folder. */
+val LocalLettering = staticCompositionLocalOf { 1f }
 
 /** Where everything on the Home lies: what [fit] says for its measure, and whether the icons of the dock have their names. */
 @Immutable
@@ -165,13 +167,16 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val shape = home.shape
     val dockNames = settings.names && settings.dockNames
     val plan = with(density) {
-        val name = if (settings.names) Type.Label.fontSize.toDp().value * settings.lettering.times * NAME_HIGH else 0f
+        // The names have their room also where the Home doesn't show them: in an open folder they are always there.
+        val name = Type.Label.fontSize.toDp().value * settings.lettering.times * NAME_HIGH
         val bars = WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value
         Plan(fit(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, settings.iconSize, name, dockNames), shape.cols, dockNames)
     }
     val grid = remember(plan, density) { plan.inPixels(density) }
     val cells = remember(plan, shape) { CellGrid(plan.cellW.value, plan.cellH.value, WIDGET_ROOM.value, shape.cols, shape.rows) }
-    val pager = rememberPagerState { home.pages + if (state.editing) 1 else 0 }
+    val pager = rememberPagerState(home.first) { home.pages + if (state.editing) 1 else 0 }
+    // The page that the Home button opens, and Back when there is nothing else to go back from.
+    val first by rememberUpdatedState(home.first)
     val unfold = remember { Unfold(scope) }
     val hands = remember(context, view) { Hands(context, view, haptics, state, unfold, scope) { pager.currentPage } }
     val painter = rememberPanePainter()
@@ -220,9 +225,13 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         snapshotFlow { state.homePresses }.drop(1).collect {
             sheet.close()
             unfold.close()
-            launch { pager.animateScrollToPage(0, animationSpec = Motion.Page) }
+            launch { pager.animateScrollToPage(first, animationSpec = Motion.Page) }
         }
     }
+    // Who draws the Home in small, to choose its measure, draws the page that was in front.
+    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { state.page = it } }
+    // Locked from where it was being changed: it isn't any more.
+    LaunchedEffect(settings.locked) { if (settings.locked) state.editing = false }
     // To the page of what was just added. The pager is only asked: a scroll would have to be waited for, a finger could end
     // it, and on a page that was not there a moment ago it ends before it begins. What adds a tile covers the Home, which
     // is on that page by the time it is seen again.
@@ -268,7 +277,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             unfold.wanted -> unfold.close()
             sheet.wanted || sheet.out -> sheet.close()
             state.editing -> state.editing = false
-            else -> scope.launch { pager.animateScrollToPage(0, animationSpec = Motion.Page) }
+            else -> scope.launch { pager.animateScrollToPage(first, animationSpec = Motion.Page) }
         }
     }
 
@@ -371,6 +380,7 @@ private fun Pages(
     live: State<Live>,
 ) {
     val haptics = LocalHapticFeedback.current
+    val store = LocalContext.current.myGlass.store
     HorizontalPager(
         pager,
         Modifier
@@ -379,7 +389,8 @@ private fun Pages(
                 detectTapGestures(
                     onLongPress = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        state.editing = true
+                        // A Home that is locked isn't changed: a menu says so, and has the way out of it.
+                        if (store.settings.value.locked) state.menu = Menu(Rect(it, Size.Zero), null, null) else state.editing = true
                     },
                 )
             },
@@ -607,15 +618,25 @@ private fun TileLook(
     when {
         spec != null -> WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM))
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
-        entry != null || look != null -> Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
-            val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
-            if (look != null) {
-                Named(look.name, names, under, onGlass, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon) }
-            } else if (entry != null) {
-                AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
+        entry != null || look != null -> CompositionLocalProvider(LocalDensity provides lettered()) {
+            Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
+                val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
+                if (look != null) {
+                    Named(look.name, names, under, onGlass, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon) }
+                } else if (entry != null) {
+                    AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
+                }
             }
         }
     }
+}
+
+/** Where the names are written as large as the user wants them: the letters alone, and nothing else that is measured. */
+@Composable
+private fun lettered(): Density {
+    val density = LocalDensity.current
+    val times = LocalLettering.current
+    return if (times == 1f) density else remember(density, times) { Density(density.density, density.fontScale * times) }
 }
 
 /** A closed folder, without the app that is being carried out of it, and with those that are just coming in. Only this is composed again for them. */

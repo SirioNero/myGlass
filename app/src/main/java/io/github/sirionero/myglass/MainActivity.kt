@@ -43,11 +43,13 @@ import io.github.sirionero.myglass.guest.isGuestAnswer
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeScreen
 import io.github.sirionero.myglass.home.HomeState
+import io.github.sirionero.myglass.home.LocalLettering
 import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.ui.AtFullRate
+import io.github.sirionero.myglass.ui.Front
 import io.github.sirionero.myglass.ui.LicensesScreen
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
@@ -181,7 +183,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val live = rememberLive(seconds)
     val light = rememberLight(settings.tilt)
 
-    CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light) {
+    CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light, LocalLettering provides settings.lettering.times) {
         HomeScreen(settings, home, apps, live)
         AnimatedContent(
             home.over(settings),
@@ -215,7 +217,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         // The cells as the Home has measured them: a widget of another app is told its real size.
         val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, shape.cols, shape.rows)
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }

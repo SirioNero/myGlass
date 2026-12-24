@@ -72,6 +72,9 @@ class HomeState {
     /** A tile just added: the Home goes to its page. */
     var show by mutableStateOf<String?>(null)
 
+    /** The page that is in front: who draws the Home in small, to choose its measure, draws that one. */
+    var page by mutableIntStateOf(0)
+
     /** Counts the presses of the Home button, which bring everything back to the first page. */
     var homePresses by mutableStateOf(0)
 
