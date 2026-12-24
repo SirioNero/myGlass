@@ -208,7 +208,8 @@ data class HomeLayout(
 
     /**
      * What the user has in their fingers, put where they leave it. It comes [from] where it was taken: out of a folder,
-     * [tile] is the app that was in it. Where there is no room for it, or it isn't there any more, nothing changes at all.
+     * [tile] is the app that was in it, and out of a menu what was nowhere yet. Where there is no room for it, or it isn't
+     * there any more, nothing changes at all.
      * [fresh] is the id of what is new, if anything: a folder in the dock, or a tile on a page for an app that had none.
      */
     fun landed(tile: Tile, from: Origin, to: Landing, fresh: String): HomeLayout {
@@ -218,11 +219,13 @@ data class HomeLayout(
             Origin.Page -> tiles.firstOrNull { it.id == tile.id }
             Origin.Dock -> docked.firstOrNull { it.entry == tile.entry }
             is Origin.In -> tile.takeIf { it.app != null && it.app in this.tile(from.folder)?.folder?.apps.orEmpty() }
+            Origin.Menu -> tile.takeIf { it.app != null }
         } ?: return this
         val left = when (from) {
             Origin.Page -> copy(tiles = tiles - held)
             Origin.Dock -> fromDock(held.entry)
             is Origin.In -> outOf(from.folder, held.app.orEmpty())
+            Origin.Menu -> this
         }
         return when (to) {
             is Landing.On -> left.put(if (from == Origin.Page || held.folder != null) held else held.copy(id = fresh), to.spot.page, to.spot.col, to.spot.row)

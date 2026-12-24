@@ -94,6 +94,33 @@ class PinTest {
     }
 
     @Test
+    fun `an action out of a menu lands where it is put, and was nowhere before`() {
+        val home = HomeLayout(dock = listOf(browser)).add(Tile(id = "a", app = browser)).add(Tile(id = "f", folder = Folder(listOf(person, browser))))
+        val carried = Tile(id = "hand", app = site)
+        val page = home.landed(carried, Origin.Menu, Landing.On(Spot(0, 2, 3)), "new")
+        assertEquals(Tile(id = "new", app = site, col = 2, row = 3), page.tile("new"))
+        assertEquals(home.tiles, page.tiles - page.tile("new")!!)
+        val pushed = home.landed(carried, Origin.Menu, Landing.On(Spot(0, 0, 0)), "new")
+        assertEquals("what was there makes room", Spot(0, 0, 0), pushed.tile("new")!!.let { Spot(it.page, it.col, it.row) })
+        assertEquals(home.tiles.size + 1, pushed.tiles.size)
+        assertEquals(listOf(person, browser, site), home.landed(carried, Origin.Menu, Landing.Into("f"), "new").tile("f")?.folder?.apps)
+        assertEquals("with the app it is put on", listOf(browser, site), home.landed(carried, Origin.Menu, Landing.Into("a"), "new").tile("a")?.folder?.apps)
+        // The same one put down twice is on the Home twice; in the dock and in a folder it is there once.
+        val twice = page.landed(carried, Origin.Menu, Landing.On(Spot(0, 3, 3)), "more")
+        assertEquals(listOf(site, site), twice.tiles.mapNotNull { it.app }.filter(::isPin))
+        val docked = home.landed(carried, Origin.Menu, Landing.InDock(0), "new")
+        assertEquals(listOf(site, browser), docked.dock)
+        assertEquals("moved, and not twice", listOf(browser, site), docked.landed(carried, Origin.Menu, Landing.InDock(1), "more").dock)
+        val inside = home.landed(carried, Origin.Menu, Landing.Into("f"), "new")
+        assertEquals(inside, inside.landed(carried, Origin.Menu, Landing.Into("f"), "more"))
+        // Where there is no room, or nothing to carry, nothing changes.
+        val full = (1..3).fold(docked) { dock, i -> dock.toDock("app.$i/.Main#0", 9) }
+        assertEquals(full, full.landed(Tile(id = "hand", app = other), Origin.Menu, Landing.InDock(0), "new"))
+        assertEquals(home, home.landed(Tile(id = "hand"), Origin.Menu, Landing.On(Spot(0, 0, 0)), "new"))
+        assertEquals(home, home.landed(carried, Origin.Menu, Landing.Into("gone"), "new"))
+    }
+
+    @Test
     fun `Android is told all those of an app, and only when it has them wrong`() {
         val asked = setOf("0", "10")
         assertEquals("nothing to say", emptyMap<String, List<String>>(), toPin(listOf(browser, site, person), listOf(person, site), asked))

@@ -113,6 +113,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
                 Origin.Page -> R.string.remove_home
                 Origin.Dock -> R.string.remove_dock
                 is Origin.In -> R.string.folder_out
+                Origin.Menu -> R.string.remove_home
             }
             add(Choice(stringResource(away), Glyph.Minus) { hands.remove(held, from) })
         }
