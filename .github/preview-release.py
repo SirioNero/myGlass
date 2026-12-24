@@ -3542,10 +3542,14 @@ def held_menu(name, *rows, fault=Wrong):
 
 
 def menu_rows():
-    """The rows of the menu that is open, from the top, by what they say: each is as wide as the one about the app."""
+    """The rows of the menu that is open, from the top, by what they say. What uiautomator has of a row is its words: they
+    start where those of the row about the app start and are as tall, and end where its picture starts, which for an
+    action is larger than for the others."""
     about = next((box for names, box in screen() if len(box) == 4 and any(name.startswith("Informazioni") for name in names)), None)
-    rows = [(name, box) for names, box in screen() for name in names if about and len(box) == 4 and abs(box[0] - about[0]) < 5 and abs(box[2] - about[2]) < 5]
-    return sorted(rows, key=lambda row: row[1][1])
+    if not about:
+        return []
+    like = lambda box: len(box) == 4 and abs(box[0] - about[0]) < 5 and abs((box[3] - box[1]) - (about[3] - about[1])) < 5 and box[2] < about[2] + 5
+    return sorted(((name, box) for names, box in screen() for name in names if like(box)), key=lambda row: row[1][1])
 
 
 def a_shortcuts_menu(name, app):
@@ -3832,10 +3836,10 @@ def pin_app_gone():
 
 
 def pin_themes():
-    """Pictures of what the apps put on the Home: somebody of the address book beside the apps, and three actions of an
-    app written by hand, on the page, in the dock and in a folder. The Home, the menu of the app with its actions, and
-    the panel over the app that asks: under a light theme, a dark one, one with white panels and Monokai, and with icons
-    of glass, square and round."""
+    """Pictures of what the apps put on the Home: somebody of the address book beside the apps, and the actions of an app
+    written by hand, in the dock, in a folder with an app, and on the page if there is a third. The Home, the menu of the
+    app with its actions, and the panel over the app that asks: under a light theme, a dark one, one with white panels
+    and Monokai, and with icons of glass, square and round."""
     a_person()
     home()
     contact = add_asked()
@@ -3851,12 +3855,12 @@ def pin_themes():
     apps[GALLERY[1]]["app"] = contact
     for at, action in enumerate(actions):
         if at == 0:
-            spare[0]["app"] = action
-        elif at == 1:
             first["dock"][2] = action
-        else:
+        elif at == 1:
             clock = apps[CLOCK[1]]
             clock["folder"] = {"apps": [clock.pop("app"), action], "name": "Insieme"}
+        else:
+            spare[0]["app"] = action
     looks = (("light", {}), ("dark", {}), (PAPER, {}), ("monokai", {}), ("light", {"icons": "glass"}), ("dark", {"icons": "glass", "iconShape": "circle"}))
     for number, (id, more) in enumerate(looks):
         name = f"pin-themes-{id}" + ("-glass" if more else "")
