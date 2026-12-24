@@ -102,6 +102,10 @@ internal object Glazier {
         override fun behind(backdrop: Backdrop?) {
             shader.setInputShader("sharp", backdrop?.sharpShader ?: nothing)
             shader.setInputShader("soft", backdrop?.softShader ?: nothing)
+            // The paint keeps the native shader it drew with last, and that one the wallpaper there was then, until it
+            // draws again: one that no pane takes would keep it for good. Given its shader anew, it lets go at once.
+            paint.shader = null
+            paint.shader = shader
         }
     }
 
