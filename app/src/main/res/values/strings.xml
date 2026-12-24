@@ -311,7 +311,7 @@
     <string name="icon_size">Icon size: %1$d%%</string>
     <string name="icon_size_dock">Larger ones don’t fit in the dock: its places are narrower than the columns.</string>
     <string name="icon_size_most">With this grid the icons can’t be larger than this.</string>
-    <string name="names_size">Size of the names</string>
+    <string name="names_size">Name size</string>
     <string name="names_small">Small</string>
     <string name="names_usual">Normal</string>
     <string name="names_large">Large</string>
@@ -325,6 +325,7 @@
     <string name="page_n">Page %1$d</string>
     <string name="page_home">The Home button opens it</string>
     <string name="page_open_here">Home opens here</string>
+    <string name="page_open_this">Open Home here</string>
     <string name="page_earlier">Move earlier</string>
     <string name="page_later">Move later</string>
     <string name="page_add">Add a page</string>

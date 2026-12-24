@@ -2604,6 +2604,10 @@ NUMBERS = {"Colonne": "cols", "Righe": "rows", "Posti nel dock": "dock"}
 LOCK = "Blocca la Home"
 LOCKED = "Home bloccata · Sblocca"
 SIZE = "Grandezza delle icone: {}%"
+# Under the pages: what a touch does on a page that the Home button doesn't open, and what the same button says on the one it opens.
+OPEN_HERE = "Apri la Home qui"
+OPENS_HERE = "La Home si apre qui"
+REMOVE_PAGE = "Rimuovi la pagina"
 
 
 def shape_of(saved=None):
@@ -2816,7 +2820,8 @@ def shape_pages():
     """The pages of the Home all together, from the Home while it is changed. One is added, and stays though it is
     empty; moved among the others with the button, and then by a finger that holds another and carries it; the Home
     button opens the one that is chosen. A page with something on it asks before it goes and says where that goes:
-    nothing is lost, and on the empty page that takes it everything is where it was. An empty one goes at once."""
+    nothing is lost, and on the empty page that takes it everything is where it was. An empty one goes at once. With
+    more pages than the card shows, the one just added is whole in sight, and so is what adds another."""
     need_guest()
     home()
     first = settings()
@@ -2831,17 +2836,20 @@ def shape_pages():
     picture("shape-pages-all")
     try:
         saves(lambda: tap("Aggiungi una pagina"), lambda saved: empty(saved) == [2], "the page added after the others")
-        go(lambda: tap("Pagina 3"), "Sposta prima", "Togli la pagina")
+        go(lambda: tap("Pagina 3"), "Sposta prima", REMOVE_PAGE)
         saves(lambda: tap("Sposta prima"), lambda saved: empty(saved) == [1] and its(saved) == 2, "the new page before the last one")
-        saves(lambda: tap("La Home si apre qui"), lambda saved: opens(saved) == 1, "the page that the Home button opens")
+        # On a page that the Home button doesn't open the button says what it does; once it has done it, that it is so.
+        saves(lambda: tap(OPEN_HERE), lambda saved: opens(saved) == 1, "the page that the Home button opens")
+        if not wait(OPENS_HERE) or find(OPEN_HERE):
+            raise Wrong(f"the Home button opens the page that is chosen, and its button does not say {OPENS_HERE}. On the screen: {words()}")
         picture("shape-pages-moved")
         # Held and carried to the place of the next one: the first page is the second, and the Home still opens the empty one.
         start = centre(find("Pagina 1"))
         carry(start, (start[0] + dp(96), start[1]), at=lambda number: snap("shape-pages-carried"))
         if not until(lambda: empty() == [0] and opens() == 0 and its() == 2 and all(tile.get("page") == 1 for tile in settings()["home"]["tiles"] if tile.get("app"))):
             raise Wrong(f"the first page was carried to the place of the second: the empty one is {empty()}, the Home opens {opens()}, and the apps are on {sorted({tile.get('page', 0) for tile in settings()['home']['tiles'] if tile.get('app')})}")
-        go(lambda: tap("Pagina 2"), "Togli la pagina")
-        go(lambda: tap("Togli la pagina"), "Togliere la pagina 2?", "Annulla", "Rimuovi", fault=Wrong)
+        go(lambda: tap("Pagina 2"), REMOVE_PAGE)
+        go(lambda: tap(REMOVE_PAGE), "Rimuovere la pagina 2?", "Annulla", "Rimuovi", fault=Wrong)
         if not find("Quello che c’è va nella pagina 1."):
             raise Wrong(f"a page with something on it is asked about, and it is not said where that goes. On the screen: {words()}")
         picture("shape-pages-asks")
@@ -2853,13 +2861,22 @@ def shape_pages():
         places = lambda saved: sorted((tile["id"], *(tile.get(key, least) for key, least in (("page", 0), ("col", 0), ("row", 0), ("w", 1), ("h", 1)))) for tile in saved["home"]["tiles"])
         if places(after) != places(first):
             raise Wrong(f"an empty page took what the other had, and not where it was: {[now for now in places(after) if now not in places(first)]}")
-        saves(lambda: tap("Aggiungi una pagina"), lambda saved: total(saved) == 3, "another page added")
-        go(lambda: tap("Pagina 3"), "Togli la pagina")
-        saves(lambda: tap("Togli la pagina"), lambda saved: total(saved) == 2, "an empty page taken away at once")
-        if find("Annulla"):
-            raise Wrong(f"an empty page is asked about before it goes. On the screen: {words()}")
-        go(lambda: tap("Pagina 2"), "La Home si apre qui")
-        saves(lambda: tap("La Home si apre qui"), lambda saved: opens(saved) == 1, "the page of the widget as the one that the Home button opens")
+        # Five pages are more than the card shows at a time. Each new one is the one chosen, whole in sight after
+        # those that are, and what adds another has not gone anywhere.
+        wide = lambda number: (lambda box: box[2] - box[0] if box else 0)(find(f"Pagina {number}"))
+        for number in (3, 4, 5):
+            saves(lambda: tap("Aggiungi una pagina"), lambda saved: total(saved) == number, f"the page {number} added")
+            if not on_screen(lambda: wide(number) and wide(number) == wide(number - 1) and find("Aggiungi una pagina") and find(REMOVE_PAGE)):
+                picture("shape-pages-many")
+                raise Wrong(f"the page {number} was added, and it is not whole in sight with what adds another: it is {wide(number)} wide, the one before it {wide(number - 1)}. On the screen: {words()}")
+        picture("shape-pages-many")
+        # The last one is the one chosen, and each that goes leaves the one before it chosen: empty, they go at once.
+        for number in (4, 3, 2):
+            saves(lambda: tap(REMOVE_PAGE), lambda saved: total(saved) == number, "an empty page taken away at once")
+            if find("Annulla"):
+                raise Wrong(f"an empty page is asked about before it goes. On the screen: {words()}")
+        go(lambda: tap("Pagina 2"), OPEN_HERE)
+        saves(lambda: tap(OPEN_HERE), lambda saved: opens(saved) == 1, "the page of the widget as the one that the Home button opens")
         picture("shape-pages-chosen")
         go(lambda: tap("Chiudi"), "Fine", fault=Wrong)
         go(on("Fine"), "Cerca")
@@ -2870,7 +2887,7 @@ def shape_pages():
     finally:
         start_with(first)
         home()
-    return "a page added, moved by its button and by a finger, taken away with what was on it and empty; the Home button opens the one chosen"
+    return "a page added, moved by its button and by a finger, taken away with what was on it and empty; the fifth is in sight with what adds another; the Home button opens the one chosen"
 
 
 def icon_slider():

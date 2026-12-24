@@ -327,11 +327,12 @@
     <string name="page_n">Pagina %1$d</string>
     <string name="page_home">Si apre col tasto Home</string>
     <string name="page_open_here">La Home si apre qui</string>
+    <string name="page_open_this">Apri la Home qui</string>
     <string name="page_earlier">Sposta prima</string>
     <string name="page_later">Sposta dopo</string>
     <string name="page_add">Aggiungi una pagina</string>
-    <string name="page_remove">Togli la pagina</string>
-    <string name="page_remove_ask">Togliere la pagina %1$d?</string>
+    <string name="page_remove">Rimuovi la pagina</string>
+    <string name="page_remove_ask">Rimuovere la pagina %1$d?</string>
     <string name="page_goes_one">Quello che c’è va nella pagina %1$s.</string>
     <string name="page_goes_many">Quello che c’è va nelle pagine %1$s.</string>
     <string name="page_no_room">Le altre pagine non hanno posto per quello che c’è in questa: prima sposta o togli qualcosa.</string>
