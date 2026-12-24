@@ -304,10 +304,14 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         val label = pinLabel(info.shortLabel, info.longLabel) ?: before?.label ?: from
         val name = pinName(info.shortLabel, info.longLabel)?.takeIf { it != label }
         val off = if (info.isEnabled) null else pinOff(info.disabledMessage)
-        if (before == null) return save(key, Draft(PinRecord(label, from, off, info.lastChangedTimestamp, stamp = stamp(null), name = name), flat(info)))
+        if (before == null) {
+            val asked = flat(info)
+            return save(key, Draft(PinRecord(label, from, off, changed(info, asked), stamp = stamp(null), name = name), asked.getOrNull()))
+        }
         val still = before.copy(label = label, from = from, off = off, changed = info.lastChangedTimestamp, name = name)
         if (before.changed == still.changed && (!still.drawn || picture(key).exists())) return still
-        val flat = flat(info)
+        // Android could not be asked now: the picture of before stays, with its time, and it is asked for again.
+        val flat = flat(info).getOrElse { return still.copy(changed = before.changed) }
         // The same picture as before is the same icon: what has drawn it has nothing to do again.
         if (still.drawn && flat != null && still.whole == flat.whole && same(picture(key), flat.bitmap)) return still
         return save(key, Draft(still.copy(stamp = stamp(before)), flat))
@@ -316,6 +320,12 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     private fun same(kept: File, now: Bitmap): Boolean = runCatching { BitmapFactory.decodeFile(kept.path)?.sameAs(now) }.getOrNull() == true
 
     private fun stamp(before: PinRecord?): Long = maxOf(System.currentTimeMillis(), (before?.stamp ?: 0) + 1)
+
+    /**
+     * When a shortcut last changed, for what is kept of it once its picture was [asked] for: no time at all when Android
+     * could not be asked, so that the next look finds it changed and asks again.
+     */
+    private fun changed(info: ShortcutInfo, asked: Result<Flat?>): Long = if (asked.isSuccess) info.lastChangedTimestamp else 0
 
     /** Keeps the picture of a draft with those of the Home, and gives what is to be kept of it. */
     private fun save(key: String, draft: Draft): PinRecord {
@@ -339,23 +349,34 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(12).joinToString("") { "%02x".format(it) } + ".webp"
 
     /**
-     * The picture that Android has for a shortcut, as it is before a theme draws it. It takes a moment, and it is asked
-     * of Android: away from the main thread.
+     * The picture that Android has for a shortcut, as it is before a theme draws it; null when it has none of its own,
+     * or one that can't be drawn. A failure when Android could not be asked at all, as for a profile that closed a
+     * moment ago or a Home that is no longer the one of the phone: that is not a shortcut without a picture, and whoever
+     * asked keeps what there was and asks again. It takes a moment, and it is asked of Android: away from the main thread.
      */
-    private fun flat(info: ShortcutInfo): Flat? = runCatching {
+    private fun flat(info: ShortcutInfo): Result<Flat?> {
         val density = maxOf(context.resources.displayMetrics.densityDpi, DisplayMetrics.DENSITY_XXHIGH)
-        val drawable = launcher.getShortcutIconDrawable(info, density) ?: return null
-        val adaptive = drawable as? AdaptiveIconDrawable
-        val side = if (adaptive != null) (seen * BLEED).roundToInt() else seen
-        val out = createBitmap(side, side)
-        val canvas = Canvas(out)
-        for (layer in if (adaptive != null) listOf(adaptive.background, adaptive.foreground) else listOf(drawable)) {
-            val one = software(layer) ?: continue
-            one.setBounds(0, 0, side, side)
-            one.draw(canvas)
-        }
-        Flat(out, adaptive != null)
-    }.onFailure { Log.w(TAG, "A shortcut of ${info.`package`} has no picture: ${it.javaClass.simpleName}") }.getOrNull()
+        val drawable = try {
+            launcher.getShortcutIconDrawable(info, density)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "The picture of a shortcut of ${info.`package`} could not be asked for: ${e.javaClass.simpleName}")
+            return Result.failure(e)
+        } ?: return Result.success(null)
+        return Result.success(
+            runCatching {
+                val adaptive = drawable as? AdaptiveIconDrawable
+                val side = if (adaptive != null) (seen * BLEED).roundToInt() else seen
+                val out = createBitmap(side, side)
+                val canvas = Canvas(out)
+                for (layer in if (adaptive != null) listOf(adaptive.background, adaptive.foreground) else listOf(drawable)) {
+                    val one = software(layer) ?: continue
+                    one.setBounds(0, 0, side, side)
+                    one.draw(canvas)
+                }
+                Flat(out, adaptive != null)
+            }.onFailure { Log.w(TAG, "A shortcut of ${info.`package`} has no picture: ${it.javaClass.simpleName}") }.getOrNull(),
+        )
+    }
 
     /** A picture that lives in the graphics memory can't be drawn on one that doesn't: a copy of it can. */
     private fun software(layer: Drawable?): Drawable? {
@@ -425,8 +446,9 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
                         val label = pinLabel(info.shortLabel, info.longLabel) ?: from
                         val name = pinName(info.shortLabel, info.longLabel)?.takeIf { it != label }
                         val off = if (info.isEnabled) null else pinOff(info.disabledMessage)
-                        val flat = flat(info)
-                        val record = PinRecord(label, from, off, info.lastChangedTimestamp, flat != null, flat?.whole == true, stamp(drafts[key]?.record ?: kept.value?.get(key)), name)
+                        val asked = flat(info)
+                        val flat = asked.getOrNull()
+                        val record = PinRecord(label, from, off, changed(info, asked), flat != null, flat?.whole == true, stamp(drafts[key]?.record ?: kept.value?.get(key)), name)
                         drafts[key] = Draft(record, flat)
                         made += key
                         entry(key, record)
