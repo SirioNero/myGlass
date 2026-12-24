@@ -154,7 +154,9 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
         snapshotFlow { sheet.out }.collect { out ->
             if (!out) {
                 query = TextFieldValue()
-                grid.scrollToItem(0)
+                // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
+                // scrollToItem, and this effect would end there for good.
+                grid.requestScrollToItem(0)
             }
         }
     }
