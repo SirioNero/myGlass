@@ -267,7 +267,7 @@ class BackupTest {
         assertEquals(sound.tiles.map { it.page }.toSet(), (0 until sound.pages).toSet())
         val wild = Part(PartKind.Text, x = -4f, w = 90f, weight = 9000, lines = 0, alpha = -1f, thick = 7f, text = "x")
         val tamed = read(written(Settings(home = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 40, h = 0, parts = listOf(wild)))))))).settings.home.tiles.single().widget!!
-        assertEquals(listOf(4, 1, 900, 1, "x"), tamed.parts.single().let { listOf(tamed.w, tamed.h, it.weight, it.lines, it.text) })
+        assertEquals(listOf(WidgetSpec.WIDEST, 1, 900, 1, "x"), tamed.parts.single().let { listOf(tamed.w, tamed.h, it.weight, it.lines, it.text) })
     }
 
     @Test

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import io.github.sirionero.myglass.glass.Backdrop
@@ -261,6 +262,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 live.value,
                 installed.orEmpty(),
                 cell,
+                IntSize(shape.cols, shape.rows),
                 save = { spec ->
                     val new = tile(spec)
                     app.store.changeHome { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
