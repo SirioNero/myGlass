@@ -48,6 +48,16 @@ fun Grid.picture(tile: Tile, cells: Rect, named: Boolean): Rect = when {
 }
 
 /**
+ * The cells of what a finger takes out of the dock, from its [place] there: in the fingers it is as large as a cell of a
+ * page, which a place of the dock is not, and its picture is where it was. With its name under it that is as far from
+ * the top as it was; alone, in the middle of both.
+ */
+fun Grid.lifted(place: Rect, named: Boolean): Rect {
+    val cell = size(1, 1)
+    return Rect(Offset(place.center.x - cell.width / 2, if (named) place.top else place.center.y - cell.height / 2), cell)
+}
+
+/**
  * Where a [tile] would land if it was let go now, with the corner of its cells [at] this point. This is the one place that
  * says when a folder is made: an app goes into what it is over when the middle of its icon is near that of the other, by
  * less than [Motion.FOLDER_TAKES] of an icon. Farther out it takes that place, and what is there moves away, as it always

@@ -211,7 +211,9 @@ class Hands(
             state.menu = null
             state.editing = true
             if (tile().app != null) scope.launch { kinds = learnt() }
-            state.carried = Carried(tile(), box.topLeft, if (from == Origin.Dock) grid.size(1, 1) else box.size, from, named, hold = at)
+            // Out of the dock it is as large as a cell of a page, around the picture that the finger took: that stays under it.
+            val cells = if (from == Origin.Dock) grid.lifted(box, named) else box
+            state.carried = Carried(tile(), cells.topLeft, cells.size, from, named, hold = at + (box.topLeft - cells.topLeft))
         }
 
         override fun drag(by: Offset) {

@@ -11,6 +11,8 @@ import io.github.sirionero.myglass.home.Under
 import io.github.sirionero.myglass.home.cells
 import io.github.sirionero.myglass.home.docked
 import io.github.sirionero.myglass.home.landing
+import io.github.sirionero.myglass.home.lifted
+import io.github.sirionero.myglass.home.picture
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -126,6 +128,25 @@ class LandingTest {
         val three = listOf(five[0], own, five[1])
         val places = (0 until 3).map { narrow.docked(it, 3).center.x }
         for (place in 0 until 3) assertEquals(Landing.InDock(place), at(places[place], three, own))
+    }
+
+    @Test
+    fun `taken out of the dock, an icon is still where it was`() {
+        // What is carried is as large as a cell of a page: wider than a place of this dock, and higher.
+        val narrow = grid.copy(cellW = 980f / 3, cellH = 405f, cols = 3, dockW = 980f / 6, icon = 140f)
+        for (home in listOf(grid, narrow, narrow.copy(cellH = 200f))) for (named in listOf(false, true)) for (index in 0 until 6) {
+            val place = home.docked(index, 6)
+            val cells = home.lifted(place, named)
+            val what = "$home $named $index"
+            assertEquals(what, home.cellW, cells.width, 0.01f)
+            assertEquals(what, home.cellH, cells.height, 0.01f)
+            val (was, now) = home.picture(held, place, named) to home.picture(held, cells, named)
+            for ((one, other) in listOf(was.left to now.left, was.top to now.top, was.right to now.right, was.bottom to now.bottom)) assertEquals(what, one, other, 0.01f)
+        }
+        // Under the corner of its place, as it was before, the icon went down with half of what a cell is higher than the dock.
+        val place = narrow.docked(0, 6)
+        assertEquals((405f - 240f) / 2, narrow.picture(held, Rect(place.topLeft, narrow.size(1, 1)), false).top - narrow.picture(held, place, false).top, 0.01f)
+        assertEquals((980f / 3 - 980f / 6) / 2, narrow.picture(held, Rect(place.topLeft, narrow.size(1, 1)), true).left - narrow.picture(held, place, true).left, 0.01f)
     }
 
     @Test
