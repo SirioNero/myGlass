@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
@@ -174,6 +175,9 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
         shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null), backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
+    // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
+    // for long by what is no longer on the screen ([Backdrop.free]).
+    DisposableEffect(backdrop) { onDispose { backdrop.free() } }
     SideEffect { bars(theme.wallpaperIsLight) }
 
     val apps = installed.orEmpty()
