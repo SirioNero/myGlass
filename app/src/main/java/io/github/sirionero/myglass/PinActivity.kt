@@ -9,6 +9,7 @@ import android.util.Log
 import android.widget.RemoteViews
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -86,7 +87,9 @@ class PinActivity : ComponentActivity() {
     private var waiting = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // Over an app that is darkened, whatever it is and whatever the phone is set to: the bars have light signs.
+        val clear = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(clear, clear)
         super.onCreate(savedInstanceState)
         // The panel comes up and goes down by itself: the window has nothing to move.
         if (Build.VERSION.SDK_INT >= 34) {
