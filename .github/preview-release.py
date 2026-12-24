@@ -2211,6 +2211,21 @@ def moving(pace):
             adb("shell", line.format("put", value) if re.fullmatch(r"[\d.]+", value) else line.format("delete", ""))
 
 
+@contextmanager
+def no_hold():
+    """Meanwhile a finger that stays down doesn't count as one that holds. At a frame a second a finger that moves is seen
+    late, and passes for one held still: on a page of the Home that begins to change it, and all its tiles are worked
+    out for that, which is not what is looked at."""
+    line = "settings {} secure long_press_timeout {}"
+    usual = adb("shell", line.format("get", "")).strip()
+    adb("shell", line.format("put", 6000))
+    try:
+        time.sleep(2)
+        yield
+    finally:
+        adb("shell", line.format("put", usual) if re.fullmatch(r"[\d.]+", usual) else line.format("delete", ""))
+
+
 def tap_moving(text):
     """Touches the text while the apps move as on a phone: a movement that something stops right there goes nowhere on a
     phone, and here, over in its first frame, it arrives all the same. Only for as long as it takes: a Home that is being
@@ -3013,20 +3028,21 @@ def shape_panes():
             look()
             bring("Misure")
             go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
-            tap("Registra 10 secondi")
-            time.sleep(2)
-            move()
-            time.sleep(1)
+            # For as long as the finger moves, one that is seen late is not one that holds: see no_hold.
+            with no_hold():
+                tap("Registra 10 secondi")
+                time.sleep(2)
+                move()
+                time.sleep(1)
             after()
 
         go(record, "Dieci secondi di Home", fault=Wrong, within=30)
         return measured()
 
     def turned():
-        """A page turned under a finger, and nothing else: the numbers of it. At a frame a second a finger that is told of
-        late passes for one held still, which begins to change the Home, and all its tiles are worked out for that: the
-        Home is looked at afterwards, as it was left, and what was measured of another movement is measured again, and
-        said."""
+        """A page turned under a finger, and nothing else: the numbers of it. While it is measured a finger that is seen
+        late can't pass for one held still, which would begin to change the Home (no_hold). The Home is still looked at
+        afterwards, as it was left: what was measured of another movement is measured again, and said."""
         for _ in range(3):
             home()
             numbers = recorded(lambda: touch("swipe", 960, y, 120, y, 1500))
@@ -4362,6 +4378,8 @@ STEPS = [
     ("shape-restart", "grid, size of the icons and of the names are there after a force-stop, saved and on the screen", shape_restart),
     group("shape-seen", OPENED),
     ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
+    # In a group of its own: with the pictures above it took longer than a group is meant to.
+    group("shape-panes", OPENED),
     ("shape-panes", "with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again", shape_panes),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
