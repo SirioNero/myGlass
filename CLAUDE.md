@@ -239,7 +239,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     un'icona resta sotto il dito: in mano ha la cella di una pagina, messa attorno al disegno che aveva lì (`lifted`).
   - Il blocco (`Settings.locked`): `Hands.lift` non prende in mano niente, un tocco lungo sullo sfondo non apre la
     modifica, e il menu di un riquadro (`TileMenu`) resta senza le voci che cambierebbero la Home; l'ultima riga dice
-    cosa fa, "Sblocca la Home", ed è così che si capisce perché le altre non ci sono.
+    cosa fa, "Sblocca la Home", ed è così che si capisce perché le altre non ci sono. Le azioni di un'app in quel menu
+    ci sono ancora, e un tocco le avvia; tenute e mosse non vanno in mano (`Hands.action`): lasciate sulla Home
+    sposterebbero quello che hanno sotto, o ne farebbero una cartella. Il blocco ferma le dita, non i sì: quello che si
+    aggiunge chiedendolo va nel primo posto libero e non sposta niente, e si aggiunge anche a una Home bloccata
+    ("Aggiungi alla Home" dall'elenco delle app e, per TalkBack, da un'azione; "Aggiungi" nel pannello di quello che
+    chiede un'app, `PinActivity`).
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home: l'editor riceve la misura (`page`), e un
     file di widget può dire fino a quella della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`).
 - Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni

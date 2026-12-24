@@ -267,11 +267,16 @@ class Hands(
 
         override fun tap(at: Offset) = start()
 
-        override fun hold(at: Offset) = haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        override fun hold(at: Offset) {
+            // Nothing says that it can be carried where it can't.
+            if (!store.settings.value.locked) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
 
         override fun lift(at: Offset) {
             val row = bounds()
-            val entry = read()
+            // On a Home that is locked nothing is carried onto it either, as nothing is picked up there: put down, it would
+            // move what is under it, or make a folder of it. The menu stays, with the line that unlocks.
+            val entry = read().takeUnless { store.settings.value.locked }
             taken = entry != null && !row.isEmpty
             if (entry == null || row.isEmpty) return
             letGo()
