@@ -95,7 +95,14 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
   musica; (b) sì a lavorare anche nel repository di Plancia (`SirioNero/Home-Assistant-on-Gearslip`); (c) sì al permesso
   degli SMS (`READ_SMS`) e all'accesso alle notifiche (messaggi arrivati di recente, e i pallini sulle icone), tutti e due
   facoltativi e spenti finché non li accende; (d) "modalità focus" vuol dire: tastiera subito aperta, e sullo schermo solo
-  il campo e i risultati. Per Xonos non è stato chiesto di cambiarla: se serve, chiedere.
+  il campo e i risultati.
+- **Xonos si può cambiare** (l'utente, 24 dicembre: "Ok" a "posso fare una piccola modifica anche a Xonos, perché
+  riconosca myGlass?"). Oggi Xonos prende per un'auto qualunque app le chieda la musica: segna un "viaggio in auto" nel
+  diario degli ascolti e tiene acceso il suo server. Solo quella modifica: per altro in Xonos, chiedere.
+- Dove sono le altre app, per la sessione: Plancia è `SirioNero/Home-Assistant-on-Gearslip` (clone con scrittura in
+  `/home/user/home-assistant-on-gearslip`; non ha un CLAUDE.md); Xonos è `SirioNero/MusicAssistantServer-on_Android`
+  (prima si chiamava `Music-Assistant-on-Gearslip`; clone con scrittura in `/home/user/musicassistantserver-on_android`;
+  ha un CLAUDE.md lungo, con regole sue: chi ci lavora lo legge per primo). myCar (`SirioNero/MyCar`) si legge soltanto.
 - Il progetto (cosa permette Android 17, il patto tra myGlass e le app che danno risultati, i compiti per myGlass e per
   Plancia) lo sta scrivendo un secondo Workflow, lanciato il 24 dicembre: i compiti che ne escono vanno in
   `.claude/compiti/` (`search-apps.md`, `plancia-door.md`, `dots.md`).
