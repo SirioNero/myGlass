@@ -112,6 +112,8 @@ class PinActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        // What was added is saved at once, as when a Home leaves the screen: myGlass may be stopped any time after this.
+        Thread { myGlass.store.flush() }.start()
         // The user went elsewhere: the question doesn't come back later, out of nowhere.
         if (!waiting && !isChangingConfigurations) finish()
     }
