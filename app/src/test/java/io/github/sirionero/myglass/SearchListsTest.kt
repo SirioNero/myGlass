@@ -216,6 +216,21 @@ class SearchListsTest {
     }
 
     @Test
+    fun `an app that many people know passes a word in the name of another`() {
+        // How far they are from the top of the list, where the apps that more people know are.
+        val apps = mapOf(
+            0 to "Vault\t\tPasswords and passkeys\t\t0,1", 10 to "Morse\t\tA keyboard of dots\tUna tastiera di punti", 50 to "Heli\t\tKeyboard with swipes\t\t0",
+            90 to "Tastiera antica", 1000 to "Tastiera ignota", 1900 to "Tastiera",
+        )
+        val list = listOf("F-Droid\t2026-12-23", "Keyboard & IME\tTastiera e metodi di inserimento", "Password & 2FA", "") +
+            List(2000) { "app.n$it\t" + (apps[it] ?: "Another") }
+        assertEquals(
+            listOf("Tastiera", "Tastiera antica", "Heli", "Vault", "Morse", "Tastiera ignota"),
+            readListed(list.asSequence(), true, 37).downloads(Wanted("tastiera"), 10) { false }.map { it.name },
+        )
+    }
+
+    @Test
     fun `the little words are not looked for`() {
         val apps = listOf("Shopping List: Una lista per la spesa", "Lista della spesa", "Pachli for Mastodon: Per chi scrive", "Forkgram", "Permission Manager")
             .map { it.split(": ") }
@@ -233,7 +248,19 @@ class SearchListsTest {
         assertEquals(apps.size, apps.map { it.id }.toSet().size)
         assertTrue(apps.none { it.id.isBlank() || it.name.isBlank() })
         assertTrue(apps.count { it.about.isNotEmpty() } > apps.size * 0.9)
-        assertTrue(apps.any { it.id == "org.fdroid.basic" || it.id == "org.fdroid.fdroid" || it.id == "de.danoeh.antennapod" })
+    }
+
+    @Test
+    fun `the apps that people know are among the first of the list in the app`() {
+        val apps = readListed(File("src/main/assets/fdroid.tsv").readLines().asSequence(), true, 37)
+        val known = listOf(
+            "meteo" to "org.breezyweather", "musica" to "org.oxycblt.auxio", "podcast" to "de.danoeh.antennapod", "tastiera" to "helium314.keyboard",
+            "password" to "com.kunzisoft.keepass.libre", "email" to "com.fsck.k9", "pdf reader" to "com.foobnix.pro.pdf.reader",
+            "video player" to "org.videolan.vlc", "mappe" to "app.organicmaps", "galleria" to "org.fossify.gallery",
+        )
+        val far = known.filter { (typed, id) -> apps.downloads(Wanted(typed), 5) { false }.none { it.id == id } }
+        // F-Droid changes every day: one or two may be gone, but if they are more it is the order that is wrong.
+        assertTrue("$far", far.size <= 2)
     }
 
     private fun section(group: Group, vararg rows: String) = Section(group, rows.toList())
