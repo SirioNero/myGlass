@@ -143,9 +143,20 @@ class SearchListsTest {
         val english = readListed(list.asSequence(), false, 37).map { it.it }
         assertEquals(listOf("Breezy Weather", "AntennaPod", "Old Sky", "New Sky", "RadioDroid"), english.map { it.name })
         assertEquals("Forecasts for every day", english[0].about)
+    }
+
+    @Test
+    fun `a list that is broken costs only what is broken`() {
+        fun names(rows: List<String>) = readListed(rows.asSequence(), true, 36).map { it.it.name }
         // Something else in its place is no list.
-        assertTrue(readListed(sequenceOf("<html>", "a\tb"), true, 36).isEmpty())
-        assertTrue(readListed(emptySequence(), true, 36).isEmpty())
+        for (other in listOf(emptyList(), listOf(""), listOf("<html>", "a\tb"), listOf("\uFFFD\uFFFD\tb"))) assertTrue("$other", names(other).isEmpty())
+        // Where it ends too soon, what comes before is there.
+        val whole = listOf("Breezy Weather", "AntennaPod", "Cielo vecchio", "RadioDroid")
+        assertEquals(listOf(0, 0, 0, 0, 0, 1, 2, 3, 3, 4, 4), (0..list.size).map { names(list.take(it)).size })
+        for (letters in 0..list[4].length) assertTrue(names(list.take(4) + list[4].take(letters)).size <= 1)
+        // Rows that say nothing, a kind that is not there, an Android that is no number.
+        val rows = listOf("", "\t\t\t", "org.a\tOne\t\t\t\t9,x,,-1", "org.b\tTwo\t\t\t\t0\tnew", "\uFFFD\uFFFD")
+        assertEquals(listOf("One", "Two") + whole, names(list.take(4) + rows + list.drop(4)))
     }
 
     @Test

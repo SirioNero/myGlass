@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.util.Locale
 
 /**
@@ -229,10 +230,15 @@ class Search private constructor(private val context: Context) {
         for (app in list) if (place(app) !in english) english[place(app)] = nameIn(configuration, app)
     }
 
-    /** The apps of F-Droid that are [wanted], in the language of the phone. */
+    /** The apps of F-Droid that are [wanted], in the language of the phone. Without the list there are none, and the rest is found as ever. */
     private fun listed(wanted: (String) -> Boolean = { true }): List<Named<Listed>> {
         val italian = Locale.getDefault().language == "it"
-        return context.assets.open("fdroid.tsv").bufferedReader().useLines { readListed(it, italian, Build.VERSION.SDK_INT, wanted) }
+        return try {
+            context.assets.open("fdroid.tsv").bufferedReader().useLines { readListed(it, italian, Build.VERSION.SDK_INT, wanted) }
+        } catch (e: IOException) {
+            Log.w("myGlass", "The list of the apps to download can't be read", e)
+            emptyList()
+        }
     }
 
     private fun nameIn(configuration: Configuration, app: AppEntry): String? = runCatching {
