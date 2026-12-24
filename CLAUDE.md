@@ -27,7 +27,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - `guest/` i widget delle altre app (`Guest.kt` è Kotlin puro, con test: celle, limiti, cosa ridare ad Android).
 - `search/` la ricerca (vedi sotto).
 - Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
-  pixel dietro un'app; così un pannello costa solo qualche lettura di texture. In AGSL `pow` di un numero
+  pixel dietro un'app; così un pannello costa solo qualche lettura di texture. Un pannello è una lastra sottile:
+  il corpo uguale da un lato all'altro, e solo lungo il bordo una lente stretta e un filo di luce di 0,7 dp, pieno
+  dove il bordo guarda la luce (`rim`) e tutto intorno quanto dice `outline`; l'ombra è larga e leggera, e un vetro
+  che non ne ha (`shade` 0) si disegna nel suo rettangolo. `relief` dice quanta parte dello smusso del pannello
+  c'è: tre decimi a 0, tutto da 0,75 (`GlassLook.DEEP`, `cutOf` in `glass/Cut.kt`); i temi di myGlass stanno tra 0
+  e 0,30, e il cursore Rilievo ne aggiunge fino a 1,2: in fondo c'è di nuovo un rilievo. Un bottone su un pannello
+  non è un vetro suo (`LocalOnPane` in `ui/Kit.kt`, lo dice `Card`). In AGSL `pow` di un numero
   negativo non è definito, e `cast` è una parola riservata. Un `RuntimeShader` ricompila il testo ogni volta che
   se ne crea uno, e ogni cosa che gli si dice (numero, colore, sfondo) butta via il suo shader nativo, rifatto al
   disegno dopo: per questo tutti i pannelli si disegnano con 8 shader compilati all'avvio su un thread a parte
@@ -146,7 +152,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
   scurito, copre di più: quanto basta perché scritte e accento si leggano, e non oltre (`clearOver` in `glass/Cover.kt`,
   pura, con test; la chiede `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo,
-  `Backdrop.lights`). Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
+  `Backdrop.lights`). Un vetro scuro è allora il più chiaro su cui si legge; uno chiaro, con le scritte scure, sopra una
+  foto scura si leggerebbe già quando è ancora un grigio, e copre finché ha quattro quinti della luce del suo colore.
+  Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
 - "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json`, le foto che
   nomina e `search.json`, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni, della Home o

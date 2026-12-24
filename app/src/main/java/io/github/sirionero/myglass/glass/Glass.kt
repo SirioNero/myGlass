@@ -35,7 +35,9 @@ import io.github.sirionero.myglass.ui.LocalTheme
 @Immutable
 data class Pane(
     val radius: Dp = 30.dp,
+    /** How wide its edge is in a glass with a deep relief: a thin sheet has three tenths of it ([cutOf]). */
     val bevel: Dp = 20.dp,
+    /** How far that edge moves what is behind it, at the outline; less in a thin sheet, as the edge is narrower. */
     val bend: Dp = 30.dp,
     /** How high it floats, which is how far its shadow spreads. */
     val lift: Dp = 26.dp,
@@ -43,6 +45,7 @@ data class Pane(
     /** Null for the theme's. */
     val tint: Color? = null,
     val cover: Float? = null,
+    /** Times the relief of the theme: 0 for a pane with no light on its edge and no lens. */
     val relief: Float = 1f,
 ) {
     companion object {

@@ -40,3 +40,10 @@ and map addresses only).
 **Placeholders**: `{time}` `{hour}` `{minute}` `{second}` `{weekday}` `{day}` `{month}` `{year}` `{date}` `{week}`
 `{battery}` `{alarm}` `{storage}` `{until:12-25}` (days to a date, every year) or `{until:2027-06-01}` (once).
 `{WEEKDAY}` gives capitals, `{weekday:3}` and `{month:3}` the short name.
+
+The ready-made ones keep to a few things, so that they look like one family on a Home: the curve of every other
+pane (`radius` 30, which is what a base has when it says none; less only for a widget of one cell); three
+weights, 300 for large numbers, 500 for texts, 600 for what is said in the accent; where there is a title, a
+small line in capitals at the top, in the accent; and about a tenth of a small widget free on every side. A
+`relief` of 1 is the theme's: on a theme whose panes are thin sheets, which those of myGlass are, more of it
+adds little.
