@@ -290,11 +290,11 @@ Difetti noti:
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
       campo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
-      contatto e un file che si aprono, e la cartella del file; si apre anche una foto in una cartella con `.nomedia`,
-      come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una fonte spenta
-      e riaccesa dalla pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello che hanno
-      trovato è sullo schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora quelle due
-      fonti), `search-most` (le quattro app più usate ci sono solo per chi apre l'elenco per cercare).
+      contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
+      `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
+      fonte spenta e riaccesa dalla pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello
+      che hanno trovato è sullo schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora
+      quelle due fonti), `search-most` (le quattro app più usate ci sono solo per chi apre l'elenco per cercare).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato

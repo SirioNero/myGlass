@@ -2818,7 +2818,8 @@ def search_files():
     """A file, once Android's page was opened from the results and the files allowed there. With the Back button from
     that page the search is as it was left, and finds the file. It opens in the app for its kind, which can read it;
     held, it shows its folder. A photo in a folder with .nomedia, as those sent in a chat, opens too: for Android it is a
-    file and no picture, and asked for among the pictures it is not there."""
+    file and no picture, and asked for among the pictures it is not there. That one with Go on the keyboard, which has to
+    wait for the files, and not to take the row of the web, that is there before them."""
     sent, chat = "Scontrino lavatrice.png", "/sdcard/Pictures/Ricevute"
     adb("shell", f"mkdir -p {chat}; touch {chat}/.nomedia")
     with tempfile.TemporaryDirectory() as folder:
@@ -2854,10 +2855,10 @@ def search_files():
     go(lambda: find(TEXT) and tap(TEXT, ms=900), "Mostra la cartella", "Condividi", fault=Wrong)
     picture("search-files-menu")
     opens("In the menu of the file", "search-files-folder", on("Mostra la cartella"), "com.android.documentsui")
-    look_for("scontr", "File", sent)
+    look_for("scontr", "File", sent, read=False)
     picture("search-files-sent")
     gallery = who_opens("-a", "android.intent.action.VIEW", "-t", "image/png", "-d", "content://media/external_primary/file/1")
-    opens("In the results", "search-files-sent-open", on(sent), gallery)
+    opens("With Go on the keyboard", "search-files-sent-open", lambda: touch("keyevent", "KEYCODE_ENTER"), gallery)
     return f"The text opened in {viewer}, and the photo that Android has only among the files in {gallery}"
 
 
