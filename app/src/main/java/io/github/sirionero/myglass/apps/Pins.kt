@@ -206,7 +206,8 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     /** The tile of what arrived, for the Home that is in view: one alone is told, and once. */
     fun arrived(): String? = waiting.getAndSet(null)
 
-    private fun hosts(): Boolean = runCatching { launcher.hasShortcutHostPermission() }.getOrDefault(false)
+    /** Whether Android answers about shortcuts now: it does only to the Home that the phone uses. */
+    fun hosts(): Boolean = runCatching { launcher.hasShortcutHostPermission() }.getOrDefault(false)
 
     private fun user(profile: Long): UserHandle? = profiles[profile] ?: runCatching { users.getUserForSerialNumber(profile) }.getOrNull()?.also { profiles[profile] = it }
 
