@@ -2186,7 +2186,8 @@ def measures():
     a second they say nothing of how fluid it is. But what a movement makes myGlass do is the same as on a phone, and
     that is looked at here: the list of the apps goes up and away, and the Home under it is not worked out again."""
     home()
-    y, still, before, moved = centre(find("Cerca"))[1], colours(), len(told_to_all()), 0
+    x, y = centre(find("Cerca"))
+    still, before, moved = colours(), len(told_to_all()), 0
 
     def opened():
         """There is no time to ask uiautomator what is on the screen: that it is no longer the Home is seen by its colours.
@@ -2199,19 +2200,14 @@ def measures():
         look()
         bring("Misure")
         go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
-        # The finger comes down while the Home still draws the frames of its return: at one a second it moves too late, and
-        # would be one held still, which is to change the Home. For this swipe that takes five seconds.
-        adb("shell", "settings put secure long_press_timeout 5000")
-        try:
-            tap("Registra 10 secondi")
-            # It begins when the page has gone. The list is pulled up from where the Home has nothing, beside its search.
-            time.sleep(2)
-            touch("swipe", 150, y, 150, y - 1000, 1500)
-            until(opened, 3)
-            (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
-            touch("keyevent", "KEYCODE_HOME")
-        finally:
-            adb("shell", "settings delete secure long_press_timeout")
+        tap("Registra 10 secondi")
+        # It begins when the page has gone. The list is pulled up from the search: there a finger that is told of late, and
+        # passes for one held still, does nothing.
+        time.sleep(2)
+        touch("swipe", x, y, x, y - 1000, 1500)
+        until(opened, 3)
+        (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        touch("keyevent", "KEYCODE_HOME")
 
     def number(name):
         """The one at the height of these words, after them; as a person reads it, with its thousands apart."""
@@ -2226,11 +2222,12 @@ def measures():
     said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     if told_to_all()[before:]:
         said += f"; Android told every app that something had changed: {' '.join(told_to_all()[before:])}"
-    if frames < 4 or not panes or moved < 20:
-        raise Unseen(f"the list was not seen to open while it was measured: the screen was {moved:.0f} apart from the Home. {said}")
-    # Once may be for something else that changed meanwhile. A Home that follows the list is worked out at every frame.
+    # Once may be for something else that changed meanwhile. A Home that follows the list is worked out at every frame, and
+    # one that comes back to be changed, and not to be used, has all its tiles worked out as soon as it is let go.
     if homes > 1 or tiles > 1 or shaders:
         raise Wrong(f"while the list of the apps moved, myGlass did what it should not. {said}")
+    if frames < 4 or not panes or moved < 20:
+        raise Unseen(f"the list was not seen to open while it was measured: the screen was {moved:.0f} apart from the Home. {said}")
     return said
 
 
