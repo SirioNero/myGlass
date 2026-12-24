@@ -5,11 +5,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +52,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -97,23 +101,33 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The theme, how it is tuned, and how far it reaches on the phone; and over it, while it is laid, the wallpaper. */
+/**
+ * The theme, how it is tuned, and how far it reaches on the phone; and over it, while they are open, the wallpaper to lay
+ * and the choices of the search.
+ */
 @Composable
 fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, measures: () -> Unit, close: () -> Unit) = Box(Modifier.fillMaxSize()) {
     val laying = remember { MutableTransitionState(false) }
+    var searching by rememberSaveable { mutableStateOf(false) }
     // The page stays as it was left, with its cards read and Android waiting for the colours: only it isn't drawn while
     // it is covered, nor read aloud.
     val covered = laying.isIdle && laying.currentState
-    Box(Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }.then(if (laying.targetState) Modifier.clearAndSetSemantics { } else Modifier)) {
-        LookPage(settings, dark, licenses, measures, { laying.targetState = true }, close)
+    // The page of the search is on the wallpaper as this one is: one goes as the other comes.
+    val here by animateFloatAsState(if (searching) 0f else 1f, tween(if (searching) 160 else 220), label = "here")
+    Box(Modifier.graphicsLayer { alpha = if (covered) 0f else here }.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
+        LookPage(settings, dark, licenses, measures, { laying.targetState = true }, { searching = true }, close)
     }
     AnimatedVisibility(laying, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
         WallpaperEditor(settings, laying.targetState) { laying.targetState = false }
     }
+    AnimatedVisibility(searching, enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 }, exit = fadeOut(tween(160))) {
+        // What nothing on it wants must not reach the page under it.
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) { SearchScreen { searching = false } }
+    }
 }
 
 @Composable
-private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
+private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, measures: () -> Unit, adjust: () -> Unit, search: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.look), close) {
     val context = LocalContext.current
     val app = context.myGlass
     val store = app.store
@@ -254,6 +268,12 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
     }
 
     Section(stringResource(R.string.more))
+
+    Card {
+        Line(stringResource(R.string.search_options), stringResource(R.string.search_options_detail)) {
+            Chip(stringResource(R.string.open), false, onClick = search)
+        }
+    }
 
     BackupFold()
 

@@ -63,6 +63,7 @@
     <string name="find_also_people_detail">Prima te lo chiede Android</string>
     <string name="find_no_offer">Non proporlo più</string>
     <string name="search_options">Ricerca</string>
+    <string name="search_options_detail">App, file, persone, app da scaricare, web: scegli cosa trova</string>
     <string name="search_finds">Cosa trova</string>
     <string name="search_finds_detail">Le app del telefono sempre, anche con una lettera sbagliata o per quello che fanno. Il resto se vuoi.</string>
     <string name="search_actions_detail">Quello che le app offrono di fare subito: una chat, una nuova scheda</string>
