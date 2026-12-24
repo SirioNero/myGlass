@@ -4659,6 +4659,9 @@ def asked(names):
 
 # What every group leaves under the same name: in the results these stay in the folder of their group.
 APART = "checks.txt", "crash.txt", "timings.txt", "log.txt", "crash-others.txt", "settings.json", "appwidget.txt", "anr.txt"
+# What more than one group adds lines to: in the results it is one file, with the lines of each group after those of the
+# groups before it.
+JOINED = ("memory.txt",)
 
 
 def together(out, names):
@@ -4682,8 +4685,14 @@ def together(out, names):
         if (folder / "timings.txt").exists():
             times.append((folder / "timings.txt").read_text())
         for file in sorted(folder.iterdir()) if folder.is_dir() else []:
-            if file.is_file() and file.name not in APART and not (out / file.name).exists():
+            if not file.is_file() or file.name in APART:
+                continue
+            if not (out / file.name).exists():
                 file.rename(out / file.name)
+            elif file.name in JOINED:
+                with (out / file.name).open("a") as joined:
+                    joined.write(file.read_text())
+                file.unlink()
     if not lines:
         return False
     (out / "checks.txt").write_text("".join(line + "\n" for line in lines))
