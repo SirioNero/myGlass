@@ -2669,6 +2669,176 @@ def measures():
     return said
 
 
+# The memory. Two say what myGlass holds: Android, of the whole process (dumpsys meminfo), and the library that draws
+# for it, of what it keeps on the graphics card (dumpsys gfxinfo): the pictures that were drawn, each as large as it
+# is, and the layers that something is drawn into before it gets to the screen. The emulator has no graphics card, and
+# for Android what is on one there is not memory of the process: the second is the one that counts here, and it counts
+# pixels as a phone does, four bytes each.
+
+def megabytes(amount, unit):
+    return float(amount) * {"bytes": 1 / 1048576, "KB": 1 / 1024, "MB": 1.0, "GB": 1024.0}[unit]
+
+
+def on_card(gfx):
+    """What the library says that it keeps on the graphics card, in megabytes: {(of which kind, what): (how much, how many
+    of them)}; all of it; and how much of that nothing is using, and goes when room is needed. Image is a picture that was
+    drawn, and stays for as long as the app keeps the picture; Scratch is what was made to draw into."""
+    caches, _, total = gfx.partition("GPU Caches:")[2].partition("Total GPU memory usage:")
+    found, kind = {}, ""
+    for line in caches.splitlines():
+        item = re.fullmatch(r"\s+(.+?): ([\d.]+) (bytes|KB|MB|GB) \((\d+) entr\w+\)\s*", line)
+        if item:
+            found[kind, item[1]] = megabytes(item[2], item[3]), int(item[4])
+        elif line.strip().endswith(":"):
+            kind = line.strip()[:-1]
+    all_of_it = re.search(r"(\d+) bytes, [\d.]+ \w+ \(([\d.]+) (bytes|KB|MB|GB) is purgeable\)", total)
+    if not all_of_it:
+        return found, None, None
+    return found, int(all_of_it[1]) / 1048576, megabytes(all_of_it[2], all_of_it[3])
+
+
+def of_process(info):
+    """What Android says of the process, in megabytes: the rows of its table by their name, and the lines of its summary
+    with their colon. And how many things of a kind there are, as it counts them."""
+    rows = {name: int(size) / 1024 for name, size in re.findall(r"^ *([A-Za-z.][A-Za-z. ]*?) +(\d+)(?: +\d+)+ *$", info, re.M)}
+    rows.update((name + ":", int(size) / 1024) for name, size in re.findall(r"(Java Heap|Native Heap|Graphics|TOTAL PSS): +(\d+)", info))
+    return rows, {name: int(count) for name, count in re.findall(r"(Views|ViewRootImpl|Activities|AppContexts): +(\d+)", info)}
+
+
+def weigh(stage):
+    """What myGlass holds at this point, once it has drawn what it is to draw: a line in memory.txt, and all that was
+    said in a file with the name of the stage. Gives back what is on the graphics card, as on_card does."""
+    time.sleep(5)
+    info, gfx = adb("shell", "dumpsys", "meminfo", APP), adb("shell", "dumpsys", "gfxinfo", APP)
+    # Not its long rows of numbers about each frame.
+    said = "\n".join(line for line in gfx[gfx.find("Pipeline="):].splitlines() if len(line) < 200)
+    (OUT / f"memory-{stage}.txt").write_text(f"{info}\n{said}\n")
+    rows, counts = of_process(info)
+    found, card, spare = on_card(gfx)
+    if card is None:
+        raise Unseen(f"Android does not say what myGlass has on the graphics card: see memory-{stage}.txt")
+    kinds = "; ".join(f"{kind} {what} {size:.1f} ({many})" for (kind, what), (size, many) in sorted(found.items(), key=lambda one: -one[1][0]))
+    line = (f"{stage:<16}card {card:6.1f} MB, {spare:5.1f} of them to spare: {kinds or 'nothing'}"
+            f" | process {rows.get('TOTAL PSS:', 0):4.0f} MB: native {rows.get('Native Heap', 0):.0f}, Java {rows.get('Dalvik Heap', 0):.0f},"
+            f" graphics {rows.get('Graphics:', 0):.0f}, devices {rows.get('Gfx dev', 0) + rows.get('Other dev', 0):.0f}"
+            f" | {counts.get('Views', 0)} views in {counts.get('ViewRootImpl', 0)} windows, {counts.get('Activities', 0)} activities")
+    print(line, flush=True)
+    with (OUT / "memory.txt").open("a") as file:
+        file.write(line + "\n")
+    return found, card, spare
+
+
+def memory_tour():
+    """The Home as it starts, and then where a person goes from it: the list of the apps, Aspetto with its row of themes,
+    the screen where the wallpaper is laid, the page of the measures, and the Home again."""
+    restart()
+    home()
+    _, first, _ = weigh("start")
+    app_list()
+    weigh("list")
+    home()
+    weigh("list-closed")
+    look()
+    weigh("look")
+    bring(ADJUST)
+    go(lambda: tap(ADJUST), DARKEN, UNDO)
+    weigh("adjust")
+    go(lambda: tap("Fine", near="Sfondo"), "Aspetto", "Chiudi")
+    bring("Misure")
+    go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+    picture("memory-measures")
+    # Where the person was who read the memory there.
+    weigh("measures")
+    home()
+    _, last, spare = weigh("back")
+    return f"on the graphics card {first:.1f} MB as the Home starts, and {last:.1f} back from the list and from Aspetto, {spare:.1f} of them to spare"
+
+
+def memory_folder():
+    """With folders on the Home, and with one of them open."""
+    count = many_folders()
+    _, closed, _ = weigh("folders")
+    open_folder("Tutte quante", count)
+    _, opened, _ = weigh("folder-open")
+    go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca")
+    weigh("folder-closed")
+    return f"on the graphics card {closed:.1f} MB with the folders on the Home, and {opened:.1f} with one of {count} apps open"
+
+
+def memory_guest():
+    """With a widget of another app, which Android draws in views of its own."""
+    home()
+    _, before, _ = weigh("no-guest")
+    a_guest()
+    _, after, _ = weigh("guest")
+    return f"on the graphics card {before:.1f} MB before the widget, and {after:.1f} with it on the screen"
+
+
+def memory_wallpaper():
+    """With myGlass as the wallpaper of the phone: its engine is in the same process, with a surface of its own that is
+    as large as the screen. Once as it is set, and once in a process that starts with it, as after the phone is turned on."""
+    service = re.search(rf"{re.escape(APP)}/[\w.]+", adb("shell", "cmd package query-services --brief -a android.service.wallpaper.WallpaperService"))
+    if not service:
+        raise Unseen("Android finds no wallpaper in myGlass")
+    home()
+    _, before, _ = weigh("no-wallpaper")
+    set_wallpaper(lambda: adb("shell", "am", "start", "-W", "-a", "android.service.wallpaper.CHANGE_LIVE_WALLPAPER", "--ecn",
+                              "android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", service[0]), "memory-wallpaper")
+    home()
+    _, after, _ = weigh("wallpaper")
+    # Not a force-stop, which takes the wallpaper away.
+    start_with(settings())
+    home()
+    _, again, _ = weigh("wallpaper-start")
+    if not is_wallpaper("memory-wallpaper.txt"):
+        raise Unseen("the wallpaper is no longer myGlass's after its process was ended: see memory-wallpaper.txt")
+    return f"on the graphics card {before:.1f} MB before the wallpaper was myGlass's, {after:.1f} after, and {again:.1f} in a process that starts with it"
+
+
+def memory_use():
+    """Five minutes of a person on the Home: the list of the apps pulled up and scrolled, the pages turned, a folder opened,
+    another theme put on in Aspetto. After each round what is held is weighed: what a round leaves behind adds up."""
+    count = many_folders()
+    # A second page, with a widget on it that has a name.
+    saved = settings()
+    saved["home"]["tiles"].append(MADE)
+    start_with(saved)
+    home()
+    _, first, _ = weigh("use-0")
+    last = spare = 0
+    for lap in range(1, 6):
+        app_list()
+        touch("swipe", 540, 1900, 540, 700, 1500)
+        home()
+        y = centre(find("Cerca"))[1]
+        go(lambda: touch("swipe", 960, y, 120, y, 1500), MADE["widget"]["name"]["it"])
+        go(lambda: touch("swipe", 120, y, 960, y, 1500), said("Tutte quante", count))
+        open_folder("Tutte quante", count)
+        go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca")
+        other = ("Chiaro", "light") if theme_of(settings()) != "light" else ("Scuro", "dark")
+        look()
+        saves(lambda: tap(other[0]), lambda saved: theme_of(saved) == other[1], f"the theme {other[1]}")
+        home()
+        _, last, spare = weigh(f"use-{lap}")
+    return f"on the graphics card {first:.1f} MB before, and {last:.1f} after five rounds, {spare:.1f} of them to spare"
+
+
+def memory_away():
+    """With another app in front for a while, and then with the Home back: what is not on the screen, and is made again
+    in a moment, is not to be held meanwhile."""
+    home()
+    _, before, _ = weigh("home")
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open. In front: {front()}")
+    time.sleep(20)
+    _, away, _ = weigh("away")
+    home()
+    _, back, _ = weigh("home-again")
+    leave("com.android.settings")
+    return f"on the graphics card {before:.1f} MB on the Home, {away:.1f} with another app in front, and {back:.1f} on the Home again"
+
+
 def thin_part():
     """A part as thin as it can be, taken to the edge of its widget and pulled there: this used to crash."""
     second_page()
@@ -3853,6 +4023,15 @@ STEPS = [
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
     ("measures", "the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it", measures),
+    group("memory", OPENED),
+    ("memory-tour", "what myGlass holds on the graphics card as the Home starts, and back from the list of the apps and from Aspetto", memory_tour),
+    ("memory-folder", "and with folders on the Home, one of them open", memory_folder),
+    ("memory-guest", "and with a widget of another app on the Home", memory_guest),
+    ("memory-wallpaper", "and when it is the wallpaper of the phone too", memory_wallpaper),
+    # Five minutes, which no other group has room for.
+    group("memory-long", OPENED),
+    ("memory-use", "what five minutes of use leave on the graphics card", memory_use),
+    ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),

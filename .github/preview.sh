@@ -29,6 +29,15 @@ shot() {
   echo "shot $1 after $try"
 }
 show() { adb shell am start -W -n $main "$@" > /dev/null; }
+# What myGlass holds at this point, in memory.txt: what Android says of the process, and what the library that draws for
+# it says that it keeps on the graphics card.
+weigh() {
+  {
+    echo "=== $1"
+    adb shell dumpsys meminfo $app | grep -E "Native Heap|Dalvik Heap|Gfx dev|Other dev|EGL mtrack|GL mtrack|Graphics:|TOTAL PSS|Views:|Activities:"
+    adb shell dumpsys gfxinfo $app | sed -n '/^Pipeline=/,/^Total GPU memory usage/p; /^Total GPU memory usage/{n;p}'
+  } >> $out/memory.txt
+}
 swipe() { adb shell input swipe "$@"; }
 # The list of the apps over the Home, and its picture: its name, then the swipe that opens it. The emulator has lost a
 # swipe now and then: said in the log, and tried once more. The search of the Home says that the list is not over it:
@@ -195,6 +204,7 @@ for theme in light dark monokai; do
   show --es theme $theme
   shot home-$theme 4
 done
+weigh "the Home, after three themes"
 
 # The themes after the first three: the Home, the list of apps and Look of each, and no more, so that one added
 # tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
@@ -216,6 +226,7 @@ if [ ${#row[@]} -gt 0 ]; then
   shot look-row-chosen 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
 fi
+weigh "after the Home, the list of the apps and Aspetto of every other theme"
 if [ "$ONLY" = themes ]; then
   adb logcat -d -b crash > $out/crash.txt
   adb shell pidof $app > $out/alive.txt
@@ -239,6 +250,7 @@ carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pul
 carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
 carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
+weigh "after the list of the apps and the search, opened and closed"
 # While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
 # from the edge of the screen, where Android's way back is.
 show --es theme dark --es screen edit
@@ -251,6 +263,7 @@ ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
 swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
 for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
 shot measured 2
+weigh "on the page of the measures"
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
