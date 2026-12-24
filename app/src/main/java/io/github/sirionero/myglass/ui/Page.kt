@@ -41,10 +41,10 @@ fun Page(title: String, close: () -> Unit, under: Under = PageGround, content: @
             Column(
                 Modifier
                     .weight(1f)
-                    .fadeTop(18.dp)
+                    .fadeTop(24.dp)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = pageSide(under))
-                    .padding(top = 18.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp),
+                    .padding(top = 24.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 28.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 content = content,
             )
