@@ -49,6 +49,10 @@ class Unfold(private val scope: CoroutineScope, private val clock: () -> Long = 
     /** The place, among the others, for the app that is carried around in it; less than zero while none is. */
     var gap by mutableIntStateOf(-1)
 
+    /** When it was asked to open, in the time of the touches. */
+    var asked = 0L
+        private set
+
     private var moving: Job? = null
     private var speed = 0f
 
@@ -57,6 +61,7 @@ class Unfold(private val scope: CoroutineScope, private val clock: () -> Long = 
         if (folder != id) shut()
         folder = id
         this.naming = naming
+        asked = clock() / 1_000_000
         go(true)
     }
 

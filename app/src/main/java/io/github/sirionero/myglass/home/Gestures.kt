@@ -71,8 +71,10 @@ suspend fun PointerInputScope.tileGestures(editing: () -> Boolean, touch: TileTo
             return@awaitEachGesture
         }
         if (change.changedToUpIgnoreConsumed()) {
+            // Taken before it gets here: Android took the touch away, nobody let go.
+            val lost = change.isConsumed
             change.consume()
-            if (lifted) touch.drop() else if (atOnce) touch.tap(change.position)
+            if (lifted) { if (lost) touch.giveUp() else touch.drop() } else if (atOnce) touch.tap(change.position)
             return@awaitEachGesture
         }
         val step = change.positionChangeIgnoreConsumed()

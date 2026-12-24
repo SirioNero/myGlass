@@ -208,8 +208,12 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             sheet.shut()
             unfold.shut()
             state.listed = null
+            state.menu = null
+            state.filing = null
         }
     }
+    // What it is asked about has gone meanwhile, and with it the question.
+    LaunchedEffect(looks) { if (state.leaving?.let { it.first.id !in looks } == true) state.leaving = null }
     LaunchedEffect(sheet) {
         snapshotFlow { state.homePresses }.drop(1).collect {
             sheet.close()

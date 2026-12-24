@@ -38,11 +38,13 @@ data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from:
  *
  * @param from where it was taken
  * @param named whether it has its name under its icon
+ * @param hold where the finger is on it, from its corner
  */
 @Stable
-class Carried(val tile: Tile, at: Offset, val size: Size, val from: Origin, val named: Boolean) {
+class Carried(val tile: Tile, at: Offset, val size: Size, val from: Origin, val named: Boolean, private val hold: Offset) {
     var at by mutableStateOf(at)
     val centre: Offset get() = at + Offset(size.width / 2, size.height / 2)
+    val finger: Offset get() = at + hold
 
     /** What it goes into if it is let go, by its id, once the slab of that folder is out. */
     var over by mutableStateOf<String?>(null)

@@ -91,6 +91,9 @@ import io.github.sirionero.myglass.ui.readable
 import io.github.sirionero.myglass.widget.Live
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
+import androidx.compose.ui.input.pointer.changedToDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.runtime.rememberUpdatedState
 
 /** The top of the glass, where the name of the folder is, and what is left around its apps. */
 private val TITLE = 66.dp
@@ -203,7 +206,7 @@ private fun Unfolding(
     // Closed, it shows the first of its apps, wherever they had been scrolled to.
     LaunchedEffect(unfold) { snapshotFlow { unfold.wanted }.collectLatest { if (!it) scroll.animateScrollTo(0, Motion.makeRoom(0.5f)) } }
     ScrollsAlong(id, opened, scroll::dispatchRawDelta, state, hands)
-    Whole(unfold) {
+    Whole(unfold, from) {
         Outside(unfold)
         Panel(from, panel, slab.pane, gone, painter, unfold)
         if (minis.alone < PEEK) Together(closed, minis, from, iconSize, way, unfold)
@@ -247,11 +250,20 @@ private fun Unfolding(
  * which is always on top and takes no touch.
  */
 @Composable
-private fun Whole(unfold: Unfold, content: @Composable BoxScope.() -> Unit) {
+private fun Whole(unfold: Unfold, from: Rect, content: @Composable BoxScope.() -> Unit) {
     val drawn = rememberGraphicsLayer()
+    val there by rememberUpdatedState(from.inflate(from.minDimension / 2))
     Box(
         Modifier
             .fillMaxSize()
+            // Who touches a folder twice means the folder both times, and not what has come where it was.
+            .pointerInput(unfold) {
+                awaitPointerEventScope {
+                    while (true) for (one in awaitPointerEvent(PointerEventPass.Initial).changes) {
+                        if (one.changedToDown() && one.uptimeMillis - unfold.asked < viewConfiguration.doubleTapTimeoutMillis && one.position in there) one.consume()
+                    }
+                }
+            }
             .layout { measurable, constraints ->
                 val all = measurable.measure(constraints)
                 layout(all.width, all.height) { all.place(0, 0, if (unfold.wanted) 1f else -1f) }

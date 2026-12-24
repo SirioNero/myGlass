@@ -198,11 +198,15 @@ class Hands(
         }
 
         override fun lift(at: Offset) {
+            val box = bounds()
+            // The Home has gone away under this finger, and all that was on it: there is nothing to pick up.
+            if (box.isEmpty) return
+            // What another finger had stays where it was, and nothing waits for it any more.
+            letGo()
             state.menu = null
             state.editing = true
-            val box = bounds()
             if (tile().app != null) scope.launch { kinds = learnt() }
-            state.carried = Carried(tile(), box.topLeft, if (from == Origin.Dock) grid.size(1, 1) else box.size, from, named)
+            state.carried = Carried(tile(), box.topLeft, if (from == Origin.Dock) grid.size(1, 1) else box.size, from, named, hold = at)
         }
 
         override fun drag(by: Offset) {
@@ -229,7 +233,8 @@ class Hands(
         val open = opened
         if (carried.from is Origin.In && unfold.wanted && open != null) {
             val before = unfold.gap
-            if (open.panel.contains(carried.centre)) {
+            // The finger, and not the middle of the app: of one in a row that is cut off that can be out of the panel already.
+            if (open.panel.contains(carried.finger)) {
                 unfold.gap = open.place(carried.centre, scrolled())
                 if (before >= 0 && unfold.gap != before) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
             } else {
