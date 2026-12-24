@@ -18,3 +18,9 @@ fun iconsByKey(apps: List<AppEntry>): Map<String, AppEntry> {
     val pins by LocalContext.current.myGlass.apps.pins.entries.collectAsState()
     return remember(apps, pins) { if (pins.isEmpty()) apps.associateBy { it.key } else apps.associateBy { it.key } + pins }
 }
+
+/**
+ * What a screen reader says of an icon of the Home. Of a shortcut also the app it is from, which for the eyes is the
+ * small icon at its corner: a site and an app can have the same name.
+ */
+val AppEntry.said: String get() = pin?.from?.takeIf { it.isNotEmpty() && it != label }?.let { "$label, $it" } ?: label

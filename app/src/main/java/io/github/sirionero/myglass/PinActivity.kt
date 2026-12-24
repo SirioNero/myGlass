@@ -47,6 +47,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -272,7 +273,14 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
                     .align(Alignment.BottomCenter)
                     // From under the edge of the screen, with all of itself.
                     .graphicsLayer { translationY = (1f - up.value) * (size.height + 80.dp.toPx()) }
-                    .semantics { paneTitle = title }
+                    .semantics {
+                        paneTitle = title
+                        // The way out for who can't touch outside it: a screen reader has a gesture for this.
+                        dismiss {
+                            leave()
+                            true
+                        }
+                    }
                     .pointerInput(Unit) { detectTapGestures { } },
                 Pane.Card.copy(radius = 28.dp, cover = maxOf(theme.look.glass.cover, SHEET)),
             ) {

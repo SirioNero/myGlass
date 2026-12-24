@@ -504,7 +504,7 @@ internal fun TileBox(
     val spot = remember { Placed() }
     val touch = remember(hands, from) { hands.on({ now }, from) { if (inside) spot.whole else spot.bounds } }
     val push = rememberPush(if (tile.widget != null) Motion.WIDGET_GIVES else Motion.ICON_GIVES)
-    val label = look?.said ?: entry?.label ?: tile.widget?.label(language).orEmpty()
+    val label = look?.said ?: entry?.said ?: tile.widget?.label(language).orEmpty()
     // An icon gives way around its own middle, not around that of its cell, which has the name in it.
     val face = faceOf(tile, size, iconSize, names)
     val middle = if (tile.widget == null && names) (WIDGET_ROOM + face.height / 2) / size.height else 0.5f
