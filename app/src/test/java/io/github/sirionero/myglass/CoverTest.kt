@@ -47,14 +47,24 @@ class CoverTest {
         "velvet" to 0.150f..0.379f,
     )
 
-    /** What WCAG says of a colour on the glass of a theme with a grey behind it, mixed as the shader does. */
+    private fun linear(v: Double) = if (v <= 0.04045) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+    private fun channels(hex: String) = hexToArgb(hex)!!.let { argb -> listOf(16, 8, 0).map { (argb shr it and 0xFF) / 255.0 } }
+    private fun luminance(c: List<Double>) = 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2])
+
+    /** The light that the glass of a theme gives with a grey behind it, mixed as the shader does. */
+    private fun GlassTheme.lightOver(behind: Float): Double = luminance(channels(glass.tint).map { behind + (it - behind) * glass.cover })
+
+    /** What WCAG says of a colour on the glass of a theme with a grey behind it. */
     private fun GlassTheme.stands(colour: String, behind: Float): Double {
-        fun linear(v: Double) = if (v <= 0.04045) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
-        fun channels(hex: String) = hexToArgb(hex)!!.let { argb -> listOf(16, 8, 0).map { (argb shr it and 0xFF) / 255.0 } }
-        fun luminance(c: List<Double>) = 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2])
-        val pane = luminance(channels(glass.tint).map { behind + (it - behind) * glass.cover })
+        val pane = lightOver(behind)
         val writing = luminance(channels(colour))
         return (max(pane, writing) + 0.05) / (min(pane, writing) + 0.05)
+    }
+
+    /** How bright that glass is, as the grey that gives as much light, for each 1 of what its colour alone would be. */
+    private fun GlassTheme.keeps(behind: Float): Double {
+        fun grey(light: Double) = if (light <= 0.0031308) light * 12.92 else 1.055 * light.pow(1 / 2.4) - 0.055
+        return grey(lightOver(behind)) / grey(luminance(channels(glass.tint)))
     }
 
     private fun GlassTheme.canBeRead(over: ClosedFloatingPointRange<Float>) =
@@ -72,10 +82,33 @@ class CoverTest {
     }
 
     @Test
-    fun `over a dark photo the glass of a light theme covers as much as it takes to read, and no more`() {
-        for (id in listOf("light", "dune", "sunrise")) check(id, 0.08f..0.35f, 0.5f..0.7f)
-        // Its glass nearly hides what is behind it already.
-        assertEquals(theme("paper").glass.cover, photo("paper").readable(theme("paper"), 0.08f..0.35f).glass.cover, 0.04f)
+    fun `over a dark photo the glass of a light theme covers until it is a light glass again, and no more`() {
+        val picture = 0.08f..0.35f
+        for (id in listOf("light", "dune", "sunrise", "paper")) {
+            val drawn = theme(id)
+            val seen = photo(id).readable(drawn, picture)
+            assertFalse("$id can be read as it was drawn", drawn.canBeRead(picture))
+            assertTrue("$id covers by ${seen.glass.cover}", seen.glass.cover in 0.75f..0.82f)
+            assertTrue("$id can't be read", seen.canBeRead(picture))
+            // It could be read with less, and there it was the grey of milk in water: now it is four fifths as bright as its colour.
+            assertTrue("$id keeps ${seen.keeps(picture.start)}", seen.keeps(picture.start) >= 0.79)
+            val less = drawn.tuned(Tuning(clear = drawn.clearOver(picture) + 0.04f))
+            assertTrue("$id would be light with less: ${less.glass.cover}", less.keeps(picture.start) < 0.8)
+            assertEquals(id, drawn.copy(glass = drawn.glass.copy(cover = seen.glass.cover, rim = seen.glass.rim)), seen)
+        }
+    }
+
+    @Test
+    fun `the less dark a photo is, the less a light glass has to make up`() {
+        for (id in listOf("light", "dune", "sunrise", "paper")) {
+            val drawn = theme(id)
+            val covers = (5..60 step 5).map { photo(id).readable(drawn, it / 100f..0.9f).glass.cover }
+            for ((darker, lighter) in covers.zipWithNext()) assertTrue("$id: $covers", lighter <= darker + 0.0001f)
+            // Over one that is dark all of it stays light, and over one that isn't dark it has only to be read.
+            for (start in listOf(0.05f, 0.12f, 0.2f)) assertTrue("$id over $start", photo(id).readable(drawn, start..0.9f).keeps(start) >= 0.79)
+            val read = drawn.copy(glass = drawn.glass.copy(tint = "#FFFFFF"), ink = "#000000", accent = "#000000")
+            assertSame(id, read, photo(id).readable(read, 0.5f..0.9f))
+        }
     }
 
     @Test

@@ -18,9 +18,23 @@ private const val ACCENT = 2.1f
 private const val KEPT = 0.6f
 
 /**
+ * A light glass, with dark text on it, stays a light one over a dark picture: where the picture is darkest it has this
+ * much of the brightness of its own colour. A white one can be read on long before, and there it is a grey: milk in
+ * water.
+ */
+private const val LIGHT = 0.8f
+
+/** A picture is a dark one from here down, */
+private const val DARK = 0.2f
+
+/** and not at all from here up: over one in between the glass has that much less to make up. */
+private const val MIDDLE = 0.5f
+
+/**
  * Where the slider of the transparency ([Tuning.clear]) has to be for what is on the glass of this theme to be read over
  * a picture that goes from so dark to so bright ([lights]). In the middle, the theme as it was drawn, if that is enough;
- * else as far toward a glass that covers more as it takes, and no further: its end is always enough.
+ * else as far toward a glass that covers more as it takes, and no further: its end is always enough. A dark glass is
+ * then the lightest that can be read on, which over a bright picture is far from black; a light one is [LIGHT] too.
  */
 fun GlassTheme.clearOver(picture: ClosedFloatingPointRange<Float>): Float {
     val tint = brightness(hexToArgb(glass.tint) ?: 0)
@@ -30,10 +44,18 @@ fun GlassTheme.clearOver(picture: ClosedFloatingPointRange<Float>): Float {
         val behind = if (writing < tint) picture.start else picture.endInclusive
         return contrast(behind + (tint - behind) * cover, writing) >= min(enough, contrast(tint, writing) * KEPT)
     }
+    val darkest = picture.start
+    val text = brightness(hexToArgb(ink) ?: 0)
+    // A light glass is one with dark text, that is read on it as such: pale text on a pale glass asks for nothing.
+    val least = if (tint > text && contrast(tint, text) >= TEXT) {
+        darkest + (tint * LIGHT - darkest) * ((MIDDLE - darkest) / (MIDDLE - DARK)).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
     for (step in 50 downTo 1) {
         val clear = step / 100f
         val cover = tuned(Tuning(clear = clear)).glass.cover
-        if (reads(ink, TEXT, cover) && reads(accent, ACCENT, cover)) return clear
+        if (reads(ink, TEXT, cover) && reads(accent, ACCENT, cover) && darkest + (tint - darkest) * cover >= least) return clear
     }
     return 0f
 }
