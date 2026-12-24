@@ -29,6 +29,12 @@ class Unfold(private val scope: CoroutineScope, private val clock: () -> Long = 
     var folder by mutableStateOf<String?>(null)
         private set
 
+    /**
+     * Whether it is seen here, and not on the Home, which hides it from when it is touched to when it is closed. In the
+     * first frame of that and in the last it isn't [open] at all, and is seen all the same: as it is when it is closed.
+     */
+    val away: Boolean get() = folder != null
+
     /** From 0, closed, to 1; a little over it for a moment when it arrives. */
     var open by mutableFloatStateOf(0f)
         private set

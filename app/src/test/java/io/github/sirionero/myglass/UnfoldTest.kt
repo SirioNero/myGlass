@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.home.openedOf
 import io.github.sirionero.myglass.home.picture
 import io.github.sirionero.myglass.home.placeOf
 import io.github.sirionero.myglass.home.scaled
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -26,6 +27,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.coroutines.CoroutineContext
 import kotlin.math.abs
 
 /** A folder opens from its place on the Home and goes back there, and can be sent back at any moment. */
@@ -77,6 +79,32 @@ class UnfoldTest {
         assertNull(unfold.folder)
         assertEquals(-1, unfold.gap)
         assertFalse("and it asks for no more frames", frames.hasAwaiters)
+    }
+
+    @Test
+    fun `it is seen until the Home has it back`() {
+        // As on the main thread of a phone: what waited for a frame goes on once that frame has been drawn.
+        val then = ArrayDeque<Runnable>()
+        val later = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) = then.addLast(block)
+        }
+        val unfold = Unfold(CoroutineScope(later + frames)) { time }
+        fun drawn(): Float {
+            while (then.isNotEmpty()) then.removeFirst().run()
+            time += 8_000_000
+            frames.sendFrame(time)
+            return unfold.open
+        }
+        assertFalse(unfold.away)
+        unfold.open("a")
+        assertTrue("before the first frame", unfold.away)
+        repeat(120) { drawn() }
+        unfold.close()
+        val last = generateSequence { drawn() }.take(200).indexOfFirst { it == 0f }
+        assertTrue("it arrives: $last", last > 0)
+        assertTrue("in its place, in the frame in which it gets there", unfold.away)
+        drawn()
+        assertFalse("and then it is the Home's again", unfold.away)
     }
 
     @Test

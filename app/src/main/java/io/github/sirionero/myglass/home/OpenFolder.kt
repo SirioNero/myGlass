@@ -226,7 +226,7 @@ private fun Unfolding(
                     // On its own: the light draws the glass again, and not the apps on it.
                     .graphicsLayer { }
                     .drawWithContent {
-                        if (unfold.open <= 0f) return@drawWithContent
+                        if (!unfold.away) return@drawWithContent
                         val now = way.value
                         val at = now.corner - panel.value.topLeft - Offset(opened.edge, opened.title)
                         translate(at.x, at.y) { scale(now.wide, now.high, pivot = Offset.Zero) { this@drawWithContent.drawContent() } }
@@ -286,8 +286,8 @@ private fun Panel(from: Rect, panel: State<Rect>, slab: Pane, gone: Boolean, pai
             compositingStrategy = CompositingStrategy.ModulateAlpha
         },
     ) {
+        if (!unfold.away) return@Canvas
         val open = unfold.open
-        if (open <= 0f) return@Canvas
         val now = between(from, panel.value, open)
         val pane = slab.towards(large, open, glass.cover)
         drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, now.topLeft, now.topLeft, now.size) }
@@ -305,7 +305,7 @@ private fun Together(apps: List<AppEntry>, minis: Minis, from: Rect, iconSize: D
     Canvas(Modifier.fillMaxSize()) {
         val left = 1f - unfold.open / Motion.TOGETHER
         val all = art.value
-        if (left <= 0f || left >= 1f || all == null) return@Canvas
+        if (!unfold.away || left <= 0f || all == null) return@Canvas
         val its = Rect(minis.middle(minis.alone) * all.width.toFloat(), minis.side * all.width / 2)
         val now = way.value.seen(minis.alone)
         drawImage(all, its.topLeft.round(), its.size.toIntSize(), now.topLeft.round(), now.size.toIntSize(), alpha = left, filterQuality = FilterQuality.Medium)
