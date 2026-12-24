@@ -22,6 +22,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 /** What an app asked to have on the Home: how it is written, where it can be, and what Android is told of it. */
 class PinTest {
@@ -151,6 +152,26 @@ class PinTest {
         assertEquals(setOf(person, atWork), lostPins(held, listOf(site), setOf("0", "10")))
         assertEquals("an app is never lost this way", emptySet<String>(), lostPins(listOf(browser), emptyList(), setOf("0")))
         assertEquals("what Android has more is not on the Home to be lost", emptySet<String>(), lostPins(listOf(site), listOf(site, other), setOf("0")))
+    }
+
+    @Test
+    fun `told once, Android has no more to hear and the Home nothing to lose`() {
+        // Ids with every sign that a key is read by, the same ones in two apps and in two profiles.
+        val ids = listOf("a", "a/b", "x#y", "shortcut:z", "#0", "a#0", "")
+        val all = listOf("org.web", "org.people").flatMap { app -> listOf(0L, 10L).flatMap { profile -> ids.map { pinKey(app, it, profile) } } }
+        repeat(2_000) { seed ->
+            val random = Random(seed)
+            val held = all.filter { random.nextInt(3) == 0 } + browser
+            val pinned = all.filter { random.nextInt(3) == 0 }
+            val asked = setOf("0", "10").filterTo(HashSet()) { random.nextInt(4) > 0 }
+            val told = toPin(held, pinned, asked)
+            assertTrue("seed $seed: told of a profile that did not answer", told.keys.all { it.substringAfterLast('#') in asked })
+            // As Android does: of an app it is told of, it holds those and no other; of the others, what it held.
+            val after = pinned.filter { owner(it) !in told } +
+                told.flatMap { (whose, theirs) -> theirs.map { pinKey(whose.substringBeforeLast('#'), it, whose.substringAfterLast('#').toLong()) } }
+            assertEquals("seed $seed", emptyMap<String, List<String>>(), toPin(held, after, asked))
+            assertEquals("seed $seed", emptySet<String>(), lostPins(held, after, asked))
+        }
     }
 
     @Test
