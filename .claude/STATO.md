@@ -41,6 +41,16 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
   critici). Quello che fa myLab è scritto, per chi progetta, nella scratchpad della sessione
   (`search-design/mylab-focus.md`); se la sessione è finita, è riassunto sopra, in "Cosa ha deciso l'utente".
 
+- **Il vetro nuovo** (`feature/clean-look`, parte 1): consegnato il 24 dicembre al commit 9e48b8c, Build verde, Preview di
+  debug verde, release 62 ok sul ramo gemello `feature/clean-look-try` (dopo aver rilanciato `search`: `search-top` cade
+  una volta su tre per una divisione per zero nello script, da correggere). Fogli prima/dopo mandati all'utente (Home
+  chiara e scura, Aspetto, Misure): si aspetta cosa ne dice. Lo sta rileggendo un Workflow (cinque revisori, ognuno con
+  uno scettico); poi una seconda passata dello sviluppatore con quello che trovano loro e con le voci `look-1` della
+  lista dell'estetica, Build, Preview, e si unisce. Da chiedere all'utente: se l'orologio nuovo (la data sopra, nel
+  colore del tema) deve prendere da solo il posto di quello vecchio a chi ha già la Home (oggi no: il riquadro tiene
+  una copia del widget). Rami d'appoggio rimasti su origin: `feature/clean-look-try`, `feature/clean-look-before`,
+  `design/audit`.
+
 - Prima ondata: lanciata il 24 dicembre verso le 09:50 UTC con lo strumento Workflow (quattro sviluppatori, poi revisore e
   correzioni per `home-shape`, `pins` e `memory`). Se la sessione è finita prima del resoconto: guardare i quattro rami su
   origin, le loro Build e le loro Preview (`ci/preview-<ramo>`), e ripartire da lì.
