@@ -19,6 +19,9 @@ internal fun PackageManager.oneFor(ask: Intent): ResolveInfo? =
     resolveActivity(ask, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
         ?.takeIf { it.activityInfo.exported && it.activityInfo.permission == null && it.activityInfo.packageName != "android" }
 
+/** For a page of Android's settings, that opens by itself: over one left open there, Back would go to that and not here. */
+internal fun Intent.alone(): Intent = addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
 /** The pages of the settings that this phone has. They are found by their names in both languages, and by what else they are called. */
 internal fun Context.phonePages(): List<Named<Found.Page>> {
     val both = listOf(Locale.ENGLISH, Locale.ITALIAN).map { createConfigurationContext(Configuration(resources.configuration).apply { setLocale(it) }) }

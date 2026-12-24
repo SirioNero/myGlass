@@ -78,7 +78,7 @@ class Sources internal constructor(private val context: Context, private val sea
 
     private fun page(action: String) {
         val app = Uri.fromParts("package", context.packageName, null)
-        runCatching { context.startActivity(Intent(action, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onSuccess { leaving() }
+        runCatching { context.startActivity(Intent(action, app).alone()) }.onSuccess { leaving() }
     }
 }
 

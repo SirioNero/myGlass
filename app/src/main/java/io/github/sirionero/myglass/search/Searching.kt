@@ -93,7 +93,7 @@ class Searching internal constructor(private val context: Context, internal val 
             is Found.Sum -> copy(found.copied)
             is Found.App -> open(found.app)
             is Found.Action -> context.myGlass.apps.start(found.shortcut)
-            is Found.Page -> start(Intent(found.page.action))
+            is Found.Page -> start(Intent(found.page.action).alone())
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
             is Found.Document -> start(if (found.file.isApp) search.files.folder(found.file) else search.files.open(found.file))
