@@ -32,17 +32,12 @@ runs:
       shell: bash
       env:
         VARIANT: ${{ inputs.variant }}
-      run: |
-        set -o pipefail
-        # The runner sets XDG_CONFIG_HOME, and there the Android plugin would make its debug key, out of the cache.
-        export ANDROID_USER_HOME="$HOME/.android"
-        chmod +x gradlew
-        ./gradlew ":app:assemble${VARIANT^}" :app:testDebugUnitTest --stacktrace 2>&1 | tee build.log
+      run: bash .github/build.sh "$VARIANT"
 
-    # The errors as an annotation, which can be read without downloading the log.
+    # The errors of the last attempt as an annotation, which can be read without downloading the log.
     - name: Errors
       if: failure()
       shell: bash
       run: |
-        errors=$(grep -E "^e: |error:|FAILED|What went wrong|AssertionError" -A2 build.log | grep -v "^\s*at " | head -n 90 | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g') || true
+        errors=$(grep -E "^e: |error:|FAILED|What went wrong|AssertionError" -A2 "$RUNNER_TEMP/attempt.log" | grep -v "^\s*at " | head -n 90 | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g') || true
         if [ -n "$errors" ]; then echo "::error title=Build failed::$errors"; fi
