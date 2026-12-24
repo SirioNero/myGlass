@@ -80,6 +80,7 @@ import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.system.Place
 import io.github.sirionero.myglass.theme.luminance
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -178,11 +179,15 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val high = constraints.maxHeight
         val screen = Size(wide.toFloat(), high.toFloat())
         val sheet by produceState<Sheet?>(null, id, photo, wide, high) {
-            val made = withContext(Dispatchers.Default) { runCatching { Sheet(app.wallpaper(now.look, app.store.settings.value).whole(wide, high)) }.getOrNull() }
-            value = made
-            // It goes with this screen, or with the picture it was of, and not when the garbage collector finds it: a
-            // photo can be three times the screen there. Nothing draws it from here on.
-            awaitDispose {
+            var made: Sheet? = null
+            try {
+                // Left where the end of this finds it: read for a screen that was closed meanwhile, it is given to nobody.
+                withContext(Dispatchers.Default) { made = runCatching { Sheet(app.wallpaper(now.look, app.store.settings.value).whole(wide, high)) }.getOrNull() }
+                value = made
+                awaitCancellation()
+            } finally {
+                // It goes with this screen, or with the picture it was of, and not when the garbage collector finds it: a
+                // photo can be three times the screen there. Nothing draws it from here on.
                 if (value === made) value = null
                 made?.free()
             }

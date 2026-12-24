@@ -21,7 +21,6 @@ import io.github.sirionero.myglass.theme.systemColours
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -207,11 +206,13 @@ class GlassWallpaper : WallpaperService() {
             drawing?.cancel()
             making = now
             drawing = scope.launch {
-                // Read to the end even when another one is wanted by then: left there it would wait for the garbage
-                // collector, as large as the screen.
-                val picture = withContext(Dispatchers.IO + NonCancellable) { fitted(now.width, now.height) }
+                var picture: Bitmap? = null
                 try {
-                    if (isActive) owed = picture == null || !draw(surfaceHolder, picture)
+                    // Left where the end of this finds it, and not given back: what is read for one that was told to
+                    // stop meanwhile is given to nobody, and would wait for the garbage collector, as large as the screen.
+                    withContext(Dispatchers.IO) { picture = fitted(now.width, now.height) }
+                    val read = picture
+                    if (isActive) owed = read == null || !draw(surfaceHolder, read)
                 } finally {
                     picture?.recycle()
                 }
