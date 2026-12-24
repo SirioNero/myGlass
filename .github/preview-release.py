@@ -3180,6 +3180,9 @@ MADE = {"id": "a-made-one", "page": 1, "w": 2, "h": 2, "widget": {
     "name": {"it": "Fatto a mano", "en": "Made by hand"},
     "parts": [{"kind": "text", "text": "Prova"}, {"kind": "ring", "y": 0.45, "h": 0.45, "colour": "accent"}],
 }}
+# The measure of its Home, another than that of a new phone, with room for all that is put on it here. It is in the Home,
+# which is needed: but a version that doesn't know it leaves it out like any choice it doesn't know, and its Home is whole.
+MEASURE = {"cols": 5, "rows": 7, "dock": 5}
 
 
 def lost(was, now, place=""):
@@ -3355,6 +3358,7 @@ def use_published(name):
     widget["page"] = icon["page"] = 1
     tiles.append(MADE)
     left["home"]["dock"].reverse()
+    left["home"]["shape"] = MEASURE
     start_with(left)
     if not on_screen(lambda: all(map(find, names(left, 0))), 30):
         raise Unseen(f"its Home did not come back with what was chosen. On the screen: {words()}")
@@ -3362,7 +3366,7 @@ def use_published(name):
     if not saves_again():
         raise Unseen("it did not write its settings when the Home was left")
     unknown = lost(left, settings())
-    if any(one.startswith(NEEDED) for one in unknown):
+    if any(one.startswith(NEEDED) and not one.startswith("home.shape ") for one in unknown):
         raise Unseen(f"it saves its settings in another way than CHOSEN and MADE are written in this script: {'; '.join(unknown)}")
     if unknown:
         published["notes"].append(f"{name} did not keep, of what it was given: {'; '.join(unknown)}")

@@ -446,8 +446,9 @@ Difetti noti:
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
-      pagine di Home, ogni scelta diversa da quella di partenza, una cartella e un widget di un'altra app (se quella
-      versione li conosce: dalla 0.4.0 e dalla 0.2.0) e lo sfondo di myGlass. Poi la build nuova ci va sopra, come con
+      pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
+      un'altra app (se quella versione li conosce: la misura e la cartella dalla 0.4.0, il widget dalla 0.2.0) e lo
+      sfondo di myGlass. Poi la build nuova ci va sopra, come con
       Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
       pagine le stesse cose sono agli stessi posti: `published-before-*.png` e `published-after-*.png`, da guardare una
       accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
@@ -480,7 +481,8 @@ Difetti noti:
     partenza, insieme alla novità che la porta: la versione pubblicata non la conosce ancora e la lascia (lo dice la
     riga di `published-home`), dalla Release dopo l'aggiornamento non la può perdere senza che si veda. Se una versione
     sposta o rinomina di proposito qualcosa in `settings.json`, `published-settings` è `FAIL` finché lo script non sa
-    dov'è finito.
+    dov'è finito. La misura della Home è nella Home che lo script le dà (`MEASURE`), e una versione che non la conosce
+    la lascia come una scelta che non conosce. Il blocco della Home no: i controlli dopo l'aggiornamento la modificano.
   - **Quando esce una Release** la versione da cui comincia `published` cambia da sola: si lancia quel gruppo su
     `main` (`only`: `published`) e si legge la riga di `published-home`, che dice da quale versione a quale e cosa la
     versione pubblicata non ha tenuto di quello che le è stato dato. Delle schermate della versione pubblicata lo script
