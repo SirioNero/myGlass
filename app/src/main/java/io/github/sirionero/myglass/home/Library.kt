@@ -193,7 +193,8 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, hands: Hands) = Bo
         }
     }
     KeyboardLeaves(grid.interactionSource)
-    SearchPages(searching, there = { sheet.out })
+    // They leave with the list, and not once it is gone: by then the Home is back, and they would be over it.
+    SearchPages(searching, there = { sheet.wanted })
 }
 
 /** How much there is to see of a list that comes from below, when it is so [open]. */
