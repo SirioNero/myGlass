@@ -29,6 +29,8 @@ data class Tile(
     val row: Int = 0,
     val w: Int = 1,
     val h: Int = 1,
+    /** Whether a widget of myGlass has a pane under it: what the Home does by itself, or what the user chose from its menu. */
+    val panel: Panel = Panel.Auto,
 ) {
     fun covers(page: Int, col: Int, row: Int, w: Int, h: Int): Boolean =
         page == this.page && col < this.col + this.w && this.col < col + w && row < this.row + this.h && this.row < row + h
@@ -284,9 +286,17 @@ data class HomeLayout(
     fun rebound(tile: String, id: Int): HomeLayout =
         copy(tiles = tiles.map { if (it.id == tile && it.guest != null) it.copy(guest = it.guest.copy(id = id)) else it })
 
-    /** Whether a widget of another app has a pane of glass behind it: what the user chose for it in its menu. */
-    fun panelled(tile: String, panel: Panel): HomeLayout =
-        copy(tiles = tiles.map { if (it.id == tile && it.guest != null) it.copy(guest = it.guest.copy(panel = panel)) else it })
+    /** Whether a widget, of another app or of myGlass, has a pane of glass behind it: what the user chose for it in its menu. */
+    fun panelled(tile: String, panel: Panel): HomeLayout = copy(
+        tiles = tiles.map {
+            when {
+                it.id != tile -> it
+                it.guest != null -> it.copy(guest = it.guest.copy(panel = panel))
+                it.widget != null -> it.copy(panel = panel)
+                else -> it
+            }
+        },
+    )
 
     /** Another size for a tile, where it is: what it comes to cover makes room. */
     fun resized(id: String, w: Int, h: Int): HomeLayout {

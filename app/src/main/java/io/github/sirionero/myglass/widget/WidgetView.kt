@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -48,6 +50,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -79,18 +82,29 @@ import kotlin.math.sin
 
 /** The pane a widget lies on, or null when its parts lie on the wallpaper. */
 fun Base.pane(theme: Theme): Pane? = when (ground) {
-    Ground.None -> null
+    Ground.None, Ground.Auto -> null
     Ground.Glass -> Pane.Card.copy(radius = radius.dp, tint = colour?.let(theme::named), cover = clear?.let { 1f - it }, relief = relief)
     Ground.Colour -> Pane.Card.copy(radius = radius.dp, tint = theme.named(colour ?: "accent"), cover = 1f - (clear ?: 0.08f), relief = relief)
 }
 
+/** The same where it stands like this on the Home: on the pane of the theme that came under it, or without the glass that was taken away. */
+fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
+    stand.came -> Pane.Card.copy(radius = radius.dp, cover = stand.cover, relief = relief)
+    stand.bare -> null
+    else -> pane(theme)
+}
+
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable
-fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier) = WidgetView(spec, rememberUpdatedState(live), modifier)
+fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stand: Stand = Stand()) =
+    WidgetView(spec, rememberUpdatedState(live), modifier, stand)
 
-/** The same for one that stays, on the Home: what it shows is read while it is drawn, and a minute that passes composes nothing. */
+/**
+ * The same for one that stays, on the Home: what it shows is read while it is drawn, and a minute that passes composes
+ * nothing. The Home says how it stands there: what it has under it, and the colours that are read.
+ */
 @Composable
-fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier) {
+fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand()) {
     val theme = LocalTheme.current
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
@@ -99,12 +113,13 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val shape = Shaped.shape(LocalContext.current, theme.look.icons)
     val pictures = rememberPictures(spec, theme.look.icons, shape)
     val place = remember { Place() }
-    val pane = spec.base.pane(theme)
+    val pane = spec.base.pane(theme, stand)
+    val inset = spec.base.inset(stand.came).dp
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
     Box(modifier.onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane).graphicsLayer { } else Modifier)) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().padding(inset)) {
             // Out of sight, on another page or behind the list of the apps, it keeps what it showed: it reads nothing
             // that changes, and is not drawn again.
             if (place.shows() || place.live == null) {
@@ -112,8 +127,16 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
                 if (panes) place.light = light.value
             }
             val now = place.live ?: return@Canvas
-            for (part in spec.parts) {
-                drawPart(part, now, theme, measurer, pictures, shape, painter, backdrop, place.light, place.origin)
+            val origin = place.origin + Offset(inset.toPx(), inset.toPx())
+            spec.parts.forEachIndexed { at, part ->
+                val given = stand.colours.getOrNull(at)
+                val told = when {
+                    given != null -> Color(given)
+                    // Right on the wallpaper it is written like the names of the apps, until the Home says what is read there.
+                    pane == null && part.colour == "ink" -> theme.onWallpaper
+                    else -> Color.Unspecified
+                }
+                drawPart(part, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, told)
             }
         }
     }
@@ -194,10 +217,11 @@ private fun DrawScope.drawPart(
     backdrop: Backdrop?,
     light: Offset,
     origin: Offset,
+    told: Color,
 ) {
     val at = Offset(part.x * size.width, part.y * size.height)
     val box = Size(part.w * size.width, part.h * size.height)
-    val named = theme.named(part.colour)
+    val named = told.takeOrElse { theme.named(part.colour) }
     val colour = named.copy(alpha = named.alpha * part.alpha)
     // Round things stay round whatever the box.
     val side = box.minDimension
@@ -291,8 +315,8 @@ private fun DrawScope.drawCovering(picture: ImageBitmap, at: Offset, box: Size, 
     )
 }
 
-/** Lays a text out as large as its box lets it be. */
-private fun TextMeasurer.fit(scope: DrawScope, text: String, part: Part, box: Size): TextLayoutResult = with(scope) {
+/** Lays a text out as large as its box lets it be. For whoever draws it, and for whoever has to say how large it comes out. */
+internal fun TextMeasurer.fit(scope: Density, text: String, part: Part, box: Size): TextLayoutResult = with(scope) {
     val one = part.lines == 1
     val wide = if (one) Constraints() else Constraints(maxWidth = box.width.toInt().coerceAtLeast(1))
     fun lay(px: Float) = measure(

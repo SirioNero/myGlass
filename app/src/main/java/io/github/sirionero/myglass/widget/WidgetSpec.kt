@@ -93,6 +93,9 @@ enum class Ground {
     @SerialName("glass") Glass,
     @SerialName("colour") Colour,
     @SerialName("none") None,
+
+    /** Nothing, where what is on it can be read on the wallpaper; where it can't, the glass of the theme. A version that doesn't know it reads glass. */
+    @SerialName("auto") Auto,
 }
 
 /** What the parts lie on. Null values follow the theme. */
