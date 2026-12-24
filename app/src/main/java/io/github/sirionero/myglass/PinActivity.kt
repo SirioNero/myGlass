@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -271,6 +272,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
             Card(
                 Modifier
                     .align(Alignment.BottomCenter)
+                    .widthIn(max = WIDE)
                     // From under the edge of the screen, with all of itself.
                     .graphicsLayer { translationY = (1f - up.value) * (size.height + 80.dp.toPx()) }
                     .semantics {
@@ -315,6 +317,12 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
 
 /** An icon as it is on the Home. */
 private val ICON = 60.dp
+
+/**
+ * The panel is never wider than this. The window follows the app that asked: over one that lies on its side, or on a
+ * wide screen, a panel from edge to edge would be a band, with its buttons far from what they are about.
+ */
+private val WIDE = 420.dp
 
 /**
  * For so many milliseconds from when the panel is first drawn, "Aggiungi" answers nothing. An app chooses the moment it

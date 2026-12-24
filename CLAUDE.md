@@ -170,7 +170,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     davanti (`Seat`), e la Home la mostra quando torna in vista (`Pins.arrive`, `back`, `arrived`): un fotogramma dopo il
     tasto Home, che la manda alla prima pagina. Se l'utente se ne va la domanda finisce lì (`onStop`).
     Lì sotto lo sfondo della Home non c'è, e dove ha un colore forte nel pannello era una macchia: il suo vetro copre
-    quasi tutto (`SHEET`). "Aggiungi" vale solo mezzo secondo dopo il primo fotogramma del pannello (`SEEN`): un'app
+    quasi tutto (`SHEET`). La finestra segue l'app che chiede, anche quando è in orizzontale: il pannello non è mai più
+    largo di 420 dp (`WIDE`). "Aggiungi" vale solo mezzo secondo dopo il primo fotogramma del pannello (`SEEN`): un'app
     sceglie lei quando chiedere, e un dito già in arrivo su qualcosa di suo cadrebbe sul sì. Quello che è stato letto
     per la domanda è una bozza, e si lascia in qualunque modo il pannello se ne vada; ognuno lascia solo la sua,
     riconosciuta dal timbro (`Pins.forget`), o un'app che chiede due volte la stessa cosa si vedrebbe togliere la
