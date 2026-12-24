@@ -2186,20 +2186,26 @@ def measures():
     a second they say nothing of how fluid it is. But what a movement makes myGlass do is the same as on a phone, and
     that is looked at here: the list of the apps goes up and away, and the Home under it is not worked out again."""
     home()
-    y, still, before, moved = centre(find("Cerca"))[1], colours(), len(told_to_all()), 0
+    x, y = centre(find("Cerca"))
+    still, before, moved = colours(), len(told_to_all()), 0
+
+    def opened():
+        """There is no time to ask uiautomator what is on the screen: that it is no longer the Home is seen by its colours.
+        The same Home twice is less than one apart, a Home that is being changed 7, and the open list 50."""
+        nonlocal moved
+        moved = apart(colours(), still)
+        return moved > 20
 
     def record():
-        nonlocal moved
         look()
         bring("Misure")
         go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
         tap("Registra 10 secondi")
-        # It begins when the page has gone. The list is pulled up from where the Home has nothing, beside its search.
+        # It begins when the page has gone. The list is pulled up from the search: a swipe that begins late is a finger held
+        # down, and anywhere else that is to change the Home.
         time.sleep(2)
-        touch("swipe", 150, y, 150, y - 1000, 1500)
-        time.sleep(1.5)
-        # There is no time to ask uiautomator what is on the screen: that it is no longer the Home is seen by its colours.
-        moved = apart(colours(), still)
+        touch("swipe", x, y, x, y - 1000, 1500)
+        until(opened, 4)
         (OUT / "measures-list.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
         touch("keyevent", "KEYCODE_HOME")
 
@@ -2216,7 +2222,6 @@ def measures():
     said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     if told_to_all()[before:]:
         said += f"; Android told every app that something had changed: {' '.join(told_to_all()[before:])}"
-    # The same Home twice is less than one apart, and the open list is 50 from it.
     if frames < 4 or not panes or moved < 20:
         raise Unseen(f"the list was not seen to open while it was measured: the screen was {moved:.0f} apart from the Home. {said}")
     # Once may be for something else that changed meanwhile. A Home that follows the list is worked out at every frame.
