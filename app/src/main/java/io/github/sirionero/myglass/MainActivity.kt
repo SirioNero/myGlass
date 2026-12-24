@@ -155,9 +155,16 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
         val backdrop = if (same) {
             old.second
         } else {
-            withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
+            withContext(Dispatchers.Default) {
+                val from = android.os.SystemClock.elapsedRealtime()
+                makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }).also {
+                    android.util.Log.i("myGlass", "trial: the wallpaper of ${look.id} took ${android.os.SystemClock.elapsedRealtime() - from} ms")
+                    if (old != null) delay(4_000)
+                }
+            }
         }
         shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null), backdrop, photo)
+        android.util.Log.i("myGlass", "trial: the theme on screen becomes ${look.id}, icons ${look.icons}")
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
     SideEffect { bars(theme.wallpaperIsLight) }
