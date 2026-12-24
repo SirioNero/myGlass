@@ -53,6 +53,13 @@ place of what is here now", and nothing on the phone changes until the answer is
   its place.
 - A folder comes back with its name and with those of its apps that are there. With only one of them it is that app, in
   the place of the folder; with none it isn't put back.
+- What an app put on the Home, a site, a contact, a conversation, is written there as an app is, with `shortcut:` and
+  the id its app gave it where an app has its class: `package/shortcut:id#0`. Nothing else of it is in the file: its name
+  and its picture are Android's, kept on the phone beside `settings.json`. Where Android has it, on the same phone, or
+  where its app offers it as one of its own actions, it comes back in its place. Elsewhere nobody can make it again for
+  its app: it leaves no hole, the question counts those apart from the apps, and the answer says that they are put back
+  from their apps. A version before 0.4.0 that reads such a file takes each for an app: where that app is there its icon
+  takes that place, where it isn't nothing is put there, and the rest of the Home is as the file has it.
 - A widget of another app has an id that Android gave it on the phone it was on, for one user. Where Android doesn't know
   that id the widget keeps its place, with its size, and a tap puts it back.
 - What Android allowed on the other phone is not in the file. Where it doesn't allow files or contacts, the search
