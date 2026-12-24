@@ -3002,7 +3002,8 @@ def shape_panes():
     def turned():
         """A page turned under a finger, and nothing else: the numbers of it. At a frame a second a finger that is told of
         late passes for one held still, which begins to change the Home, and all its tiles are worked out for that: the
-        Home is looked at afterwards, as it was left, and what was measured of another movement is measured again."""
+        Home is looked at afterwards, as it was left, and what was measured of another movement is measured again, and
+        said."""
         for _ in range(3):
             home()
             numbers = recorded(lambda: touch("swipe", 960, y, 120, y, 1500))
@@ -3015,10 +3016,13 @@ def shape_panes():
             else:
                 raise Wrong(f"the Home is not under the page of the measures and Aspetto. On the screen: {words()}")
             if find("Fine"):
+                again.append(f"the finger passed for one held still, and the Home began to be changed, its tiles worked out {numbers[2]} times")
                 go(on("Fine"), "Cerca")
             elif any(re.fullmatch(r"2/\d+", name) for names, _ in screen() for name in names):
                 return numbers
-        raise Unseen(f"three times the finger that turns the page did something else: it is not this that was measured. So far: {'; '.join(said)}")
+            else:
+                again.append(f"the page did not turn, the tiles of the Home worked out {numbers[2]} times")
+        raise Unseen(f"three times the finger that turns the page did something else, and it is not a page turning that was measured: {'; '.join(again)}. So far: {'; '.join(said)}")
 
     try:
         for cols, rows, dock in ((4, 6, 4), (6, 8, 6)):
@@ -3027,8 +3031,11 @@ def shape_panes():
             # The list goes up from the search, where a finger held still does nothing, and away with the Home button.
             opens = lambda: recorded(lambda: touch("swipe", x, y, x, y - 1000, 1500), lambda: touch("keyevent", "KEYCODE_HOME"))
             for what, numbers in (("the list opens", opens), ("a page turns", turned)):
+                again = []
                 frames, homes, tiles, panes, shaders = numbers()
                 said.append(f"{cols}x{rows}, {what}: {panes} panes in {frames} frames, {panes // max(frames, 1)} a frame")
+                if again:
+                    said[-1] += f" (measured again, because {' and then '.join(again)})"
                 if homes > 1 or tiles > 1 or shaders:
                     raise Wrong(f"{cols}x{rows}, while {what} the Home was worked out again {homes} times and its tiles {tiles}, and {shaders} shaders were made")
                 if frames < 4 or not panes:

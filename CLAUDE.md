@@ -464,9 +464,9 @@ Difetti noti:
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 17
-    minuti: `look`, `shape` e `shape-seen` fino a 11 e mezzo, `search` fino a 11, `phone` e `home` fino a 9 e mezzo,
-    `folders-seen` 9, `guests`, `start` e `folders` fino a 8, `shape-pages` 6, `published` 3 (4 se la versione pubblicata
-    conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più di 80.
+    minuti: `look` fino a 11 e mezzo, `search` e `shape-seen` fino a 11, `phone` e `home` fino a 9 e mezzo,
+    `folders-seen` e `shape` 9, `guests`, `start` e `folders` fino a 8, `shape-pages` 5, `published` 3 (4 se la versione
+    pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più di 80.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
