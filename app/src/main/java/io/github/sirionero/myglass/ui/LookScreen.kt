@@ -328,7 +328,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
     }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Say("myGlass ${BuildConfig.VERSION_NAME}", Type.Small, theme.onWallpaper.copy(alpha = 0.7f))
+        Say("myGlass ${BuildConfig.VERSION_NAME}", Type.Small, theme.softOn(LocalUnder.current))
     }
 }
 
@@ -430,10 +430,10 @@ private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.
     }
 
 /** What the page leaves empty at its sides (Page.kt): the row of the themes goes through it. */
-private val PageSide = 16.dp
+private val PageSide = pageSide(PageGround)
 
-/** Before the first card and after the last: it leaves them where the cards under the row begin and end. */
-private val RowEdge = PageSide + 3.dp
+/** Before the first card and after the last: on the line of the page, or where the cards under the row begin and end. */
+private val RowEdge = if (PageGround == Under.Plane) PageSide else PageSide + 3.dp
 private val RowGap = 14.dp
 
 /** The widest a card of a theme gets, and the width it is drawn for. */
@@ -515,6 +515,6 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
                 }
             }
         }
-        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.onWallpaper, lines = 1)
+        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.on(LocalUnder.current), lines = 1)
     }
 }
