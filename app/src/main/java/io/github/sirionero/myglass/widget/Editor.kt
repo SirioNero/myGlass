@@ -247,11 +247,14 @@ private fun Stage(
     var middle by remember { mutableStateOf(false to false) }
     // Kept away from the edges, so a small widget has room for the finger around it.
     val around = 24.dp
+    // Here a widget is shown with nothing that its file doesn't give it: on no pane that came, which would lay its parts further in.
+    val shown = Stand()
+    val inset = spec.base.inset(shown.came).dp * scale
     Box(
         Modifier
             .requiredSize(w * scale + around * 2, h * scale + around * 2)
-            .pointerInput(w, h, scale) {
-                val border = around.toPx()
+            .pointerInput(w, h, scale, inset) {
+                val border = (around + inset).toPx()
                 val across = size.width - border * 2
                 val down = size.height - border * 2
                 val grab = 30.dp.toPx()
@@ -311,9 +314,9 @@ private fun Stage(
         WidgetView(spec, live, Modifier.requiredSize(w, h).graphicsLayer {
             scaleX = scale
             scaleY = scale
-        })
+        }, shown)
         Canvas(Modifier.fillMaxSize()) {
-            val border = with(density) { around.toPx() }
+            val border = with(density) { (around + inset).toPx() }
             val across = size.width - border * 2
             val down = size.height - border * 2
             val thin = 1.dp.toPx()
@@ -363,15 +366,19 @@ private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) =
     Stepper(stringResource(R.string.height), spec.h, 1..6) { change("h", spec.copy(h = it)) }
     Say(stringResource(R.string.background), Type.Small, theme.soft)
     Chips {
-        for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none)) {
+        for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none, Ground.Auto to R.string.ground_auto)) {
             Chip(stringResource(name), base.ground == one) { ground("", base.copy(ground = one, clear = null)) }
         }
     }
+    if (base.ground == Ground.Auto) Say(stringResource(R.string.ground_auto_detail), Type.Small, theme.soft)
     if (base.ground != Ground.None) {
-        val names = listOf("accent") + theme.palette.indices.map { "p${it + 1}" }
-        Swatches(listOf("theme") + names, base.colour ?: "theme") { ground("colour", base.copy(colour = it.takeIf { name -> name != "theme" })) }
-        val clear = base.clear ?: if (base.ground == Ground.Glass) 1f - theme.look.glass.cover else 0.08f
-        Slider(stringResource(R.string.transparency), clear) { ground("clear", base.copy(clear = it)) }
+        // The glass that comes where it is needed is that of the theme: only its corners and its relief are the widget's.
+        if (base.ground != Ground.Auto) {
+            val names = listOf("accent") + theme.palette.indices.map { "p${it + 1}" }
+            Swatches(listOf("theme") + names, base.colour ?: "theme") { ground("colour", base.copy(colour = it.takeIf { name -> name != "theme" })) }
+            val clear = base.clear ?: if (base.ground == Ground.Glass) 1f - theme.look.glass.cover else 0.08f
+            Slider(stringResource(R.string.transparency), clear) { ground("clear", base.copy(clear = it)) }
+        }
         Slider(stringResource(R.string.corners), base.radius, 0f, 60f) { ground("radius", base.copy(radius = it)) }
         Slider(stringResource(R.string.relief), base.relief, 0f, 2f, middle = true) { ground("relief", base.copy(relief = it)) }
     }

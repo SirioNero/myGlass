@@ -2,8 +2,9 @@
     "name": {"en": "Big clock", "it": "Orologio grande"},
     "w": 4,
     "h": 2,
+    "base": {"ground": "auto"},
     "parts": [
-        {"kind": "text", "x": 0.065, "y": 0.145, "w": 0.87, "h": 0.085, "text": "{WEEKDAY} {DATE}", "weight": 600, "colour": "accent", "tap": "calendar"},
-        {"kind": "text", "x": 0.055, "y": 0.255, "w": 0.89, "h": 0.68, "text": "{time}", "weight": 300, "tap": "alarms"}
+        {"kind": "text", "x": 0.022, "y": 0.145, "w": 0.87, "h": 0.085, "text": "{WEEKDAY} {DATE}", "weight": 600, "colour": "accent", "tap": "calendar"},
+        {"kind": "text", "x": 0.008, "y": 0.255, "w": 0.89, "h": 0.68, "text": "{time}", "weight": 300, "tap": "alarms"}
     ]
 }

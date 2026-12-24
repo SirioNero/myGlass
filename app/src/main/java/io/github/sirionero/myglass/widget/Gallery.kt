@@ -101,7 +101,7 @@ fun Gallery(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    Box(Modifier.size(cell * spec.w, cell * cellRatio * spec.h).padding(6.dp)) { WidgetView(spec, live, Modifier.matchParentSize()) }
+                    Box(Modifier.size(cell * spec.w, cell * cellRatio * spec.h).padding(6.dp)) { WidgetView(spec, live, Modifier.matchParentSize(), Stand.shown(spec.base)) }
                     Say(label, Type.Label, LocalTheme.current.onWallpaper, lines = 1, align = TextAlign.Center)
                 }
             }

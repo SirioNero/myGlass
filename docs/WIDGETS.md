@@ -19,7 +19,10 @@ its box, so a widget keeps its look at any size.
 }
 ```
 
-**Base**: `ground` (`glass`, `colour`, `none`), `colour`, `clear` (0 opaque, 1 clear), `radius` in dp, `relief`.
+**Base**: `ground` (`glass`, `colour`, `none`, `auto`), `colour`, `clear` (0 opaque, 1 clear), `radius` in dp, `relief`.
+With `auto` the widget lies right on the wallpaper where all of it can be read there, and has the glass of the theme
+under it where it can't: then its parts are laid out 16 dp further in on every side, and of the base only `radius`
+and `relief` count. A version that doesn't know `auto` reads `glass`.
 
 **Parts**
 
@@ -44,5 +47,8 @@ and map addresses only).
 The ready-made ones keep to a few things, so that they look like one family on a Home: the curve of every other
 pane (`radius` 30, which is what a base has when it says none; less only for a widget of one cell); three
 weights, 300 for a number as large as its widget, 600 for titles and small numbers, 500 for the rest; a title,
-where there is one, in the accent; and about a tenth of a small widget free on every side. `relief` is times
+where there is one, in the accent, and nothing made fainter with `alpha`; and about a tenth of a small widget free
+on every side. On a Home what is written in the accent stays in the accent only if it stands out 4.5 to 1 from what
+it lies on, its glass or the wallpaper, in every widget there: if one doesn't, all of them are in the colour of the
+text. `relief` is times
 the theme's: 0 is a flat pane with no lens, 1 the pane of the theme, more a deeper edge.
