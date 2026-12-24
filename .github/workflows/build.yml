@@ -1,40 +1,43 @@
 name: Build
 
-# Compiles the app and runs its tests on every push. The APK is kept as an artifact. On main it compiles the release
-# too, R8 included, and leaves in the cache the libraries and the tools of both: every other build begins from there.
+# Only a try, never for main.
 on:
   push:
     branches: ["**", "!ci/**", "!design/**"]
-  pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  # From what `build` left in the cache the last time, without the network.
-  offline:
-    name: offline, ${{ matrix.what }}
+  # The action as it is, on a machine that doesn't reach Maven Central and has no cache.
+  blocked:
+    name: blocked, ${{ matrix.copy }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        what: ["assembleDebug :app:testDebugUnitTest", "assembleRelease :app:testDebugUnitTest"]
+        copy: ["the copy has it all", "the copy has nothing and Maven Central comes back"]
     env:
-      WHAT: ${{ matrix.what }}
+      GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX: "none-"
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      - run: echo "127.0.0.1 repo.maven.apache.org" | sudo tee -a /etc/hosts
+      - if: matrix.copy != 'the copy has it all'
+        run: |
+          sed -i 's#googleapis.com/maven2/#googleapis.com/maven2-none/#' .github/build.sh
+          grep -n "maven2-none" .github/build.sh
+          cat > "$RUNNER_TEMP/back.sh" <<'EOF'
+          until grep -qs "^=== Attempt 2 of 3 did not get" "$GITHUB_WORKSPACE/build.log"; do sleep 2; done
+          sudo sed -i "/repo.maven.apache.org/d" /etc/hosts
+          EOF
+          nohup bash "$RUNNER_TEMP/back.sh" >/dev/null 2>&1 &
+      - uses: ./.github/actions/apk
         with:
-          distribution: temurin
-          java-version: "21"
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
-        with:
-          cache-read-only: true
+          variant: release
       - run: |
-          chmod +x gradlew
-          read -ra tasks <<< ":app:$WHAT"
-          ./gradlew "${tasks[@]}" --offline --no-build-cache --continue --stacktrace
+          grep "^===" build.log; ls -l app/build/outputs/apk/release; grep -c maven /etc/hosts || true
+          # Which repositories the libraries came from: one folder for each, in the metadata that Gradle keeps.
+          grep -aoE "https://[a-z.-]*(googleapis.com|apache.org|google.com|gradle.org)/[a-zA-Z0-9-]*" -r ~/.gradle/caches/modules-2/resources-2.1 2>/dev/null | cut -d: -f2- | sort | uniq -c || true
