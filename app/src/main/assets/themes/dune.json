@@ -10,7 +10,7 @@
     "icons": "colour",
     "glass": {
         "tint": "#FFE7C4", "cover": 0.22, "frost": 0.80, "vivid": 1.30,
-        "relief": 1.15, "rim": 1.0, "bend": 1.4, "split": 0.06, "corner": 2.6,
-        "shadow": "#7A3E1E", "shade": 0.34
+        "relief": 0.22, "rim": 0.90, "outline": 0.10, "bend": 1.4, "split": 0.06, "corner": 2.6,
+        "shadow": "#7A3E1E", "shade": 0.16
     }
 }

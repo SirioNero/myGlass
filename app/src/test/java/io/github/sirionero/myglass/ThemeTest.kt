@@ -67,6 +67,14 @@ class ThemeTest {
     }
 
     @Test
+    fun `the themes of myGlass are sheets of glass, and so is one that says nothing of its glass`() {
+        for (glass in themes.map { it.glass } + GlassLook()) {
+            assertTrue("$glass", glass.relief < GlassLook.DEEP / 2)
+            assertTrue("$glass", glass.outline in 0f..1f)
+        }
+    }
+
+    @Test
     fun `the slider of the relief makes a deep pane of any of them, step by step`() {
         for (theme in themes) {
             val steps = (0..10).map { theme.tuned(Tuning(relief = it / 10f)).glass }
