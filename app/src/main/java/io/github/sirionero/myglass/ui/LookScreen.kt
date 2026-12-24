@@ -112,6 +112,12 @@ fun LookScreen(settings: Settings, dark: Boolean, licenses: () -> Unit, measures
     // The page stays as it was left, with its cards read and Android waiting for the colours: only it isn't drawn while
     // it is covered, nor read aloud.
     val covered = laying.isIdle && laying.currentState
+    // Nor is its plane drawn under what covers it: there the whole wallpaper is looked at.
+    val planes = LocalPlanes.current
+    DisposableEffect(covered) {
+        planes.bare = covered
+        onDispose { planes.bare = false }
+    }
     // Nor does it follow what is done to the wallpaper over it: with one photo for all, every card would read it again
     // each time a finger is lifted. It sees how the wallpaper lies when it is there again.
     val page = remember(settings.takeUnless { laying.targetState }) { settings }
@@ -198,7 +204,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
         }
     }
 
-    Card {
+    Block {
         SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
         if (settings.follow) PillButton(stringResource(R.string.open_display), glyph = Glyph.Look) { Phone.openDisplay(context) }
     }
@@ -209,8 +215,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
 
     WallpaperCard(settings, id, ::changeThis, adjust)
 
-    Card {
-        Say(stringResource(R.string.icons), Type.Head)
+    Block(stringResource(R.string.icons)) {
         IconsNow(settings)
         Say(stringResource(R.string.icon_shape), Type.Small, theme.soft)
         ShapeChoices(settings.iconShape) { shape -> store.change { it.copy(iconShape = shape) } }
@@ -231,8 +236,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
         SwitchLine(stringResource(R.string.names), null, settings.names) { on -> store.change { it.copy(names = on) } }
     }
 
-    Card {
-        Say(stringResource(R.string.accent), Type.Head)
+    Block(stringResource(R.string.accent)) {
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
         val plain = themes.firstOrNull { it.id == id } ?: theme.look
         Swatches((listOf(plain.accent) + plain.palette + listOfNotNull(tuning.accent)).distinct(), tuning.accent ?: plain.accent) { hex ->
@@ -272,7 +276,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
 
     Section(stringResource(R.string.more))
 
-    Card {
+    Block {
         Line(stringResource(R.string.search_options), stringResource(R.string.search_options_detail)) {
             Chip(stringResource(R.string.open), false, onClick = search)
         }
@@ -311,13 +315,13 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
         }
     }
 
-    Card {
+    Block {
         Line(stringResource(R.string.measures), stringResource(R.string.measures_detail)) {
             Chip(stringResource(R.string.open), false, onClick = measures)
         }
     }
 
-    Card {
+    Block {
         Line(stringResource(R.string.licenses), stringResource(R.string.licenses_detail)) {
             Chip(stringResource(R.string.open), false, onClick = licenses)
         }
@@ -336,7 +340,7 @@ private fun LookPage(settings: Settings, dark: Boolean, licenses: () -> Unit, me
  * @param phoneDark the phone is in dark mode, which is not the theme's to choose
  */
 @Composable
-fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) = Card {
+fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) = Block(stringResource(R.string.whole_phone)) {
     val context = LocalContext.current
     val theme = LocalTheme.current
     var looked by remember { mutableIntStateOf(0) }
@@ -376,7 +380,6 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
     val askWallpaper: () -> Unit = { runCatching { ask.launch(Phone.askWallpaper(context)) } }
     val openStyle: () -> Unit = { Phone.openStyle(context) }
 
-    Say(stringResource(R.string.whole_phone), Type.Head)
     Say(stringResource(R.string.whole_phone_detail), Type.Small, theme.soft)
     Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
         runCatching { ask.launch(Phone.askHome(context)) }

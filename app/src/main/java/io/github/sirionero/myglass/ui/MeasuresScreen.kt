@@ -67,13 +67,13 @@ fun MeasuresScreen(last: Measured?, record: () -> Unit, close: () -> Unit) = Pag
     BackHandler(onBack = close)
     val theme = LocalTheme.current
     val locale = LocalConfiguration.current.locales[0]
-    Card {
+    Block {
         Say(last?.theme ?: theme.look.label(locale.language), Type.Head)
         Say("myGlass ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE}", Type.Small, theme.soft)
         PhoneFacts(last, locale)
         if (last != null) MovementFacts(last, locale)
     }
-    Card {
+    Block {
         Say(stringResource(R.string.measure_how), Type.Small)
         Chips { PillButton(stringResource(R.string.measure_record), main = true, onClick = record) }
         Say(stringResource(R.string.measure_words), Type.Small, theme.soft)

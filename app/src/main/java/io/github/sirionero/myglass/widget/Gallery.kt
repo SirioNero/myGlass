@@ -34,7 +34,7 @@ import io.github.sirionero.myglass.guest.Offer
 import io.github.sirionero.myglass.guest.Offers
 import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.myGlass
-import io.github.sirionero.myglass.ui.Card
+import io.github.sirionero.myglass.ui.Block
 import io.github.sirionero.myglass.ui.Chip
 import io.github.sirionero.myglass.ui.Chips
 import io.github.sirionero.myglass.ui.Exchange
@@ -44,6 +44,7 @@ import io.github.sirionero.myglass.ui.Page
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.Under
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberFilePicker
 
@@ -61,7 +62,7 @@ fun Gallery(
     grid: CellGrid,
     guest: (Offer, Cells) -> Unit,
     close: () -> Unit,
-) = Page(stringResource(R.string.widgets), close) {
+) = Page(stringResource(R.string.widgets), close, Under.Wallpaper) {
     val context = LocalContext.current
     val language = LocalConfiguration.current.locales[0].language
     val wrong = stringResource(R.string.not_a_widget)
@@ -81,8 +82,7 @@ fun Gallery(
         Offers(grid, guest)
         return@Page
     }
-    Card {
-        Say(stringResource(R.string.make_your_own), Type.Head)
+    Block(stringResource(R.string.make_your_own)) {
         Say(stringResource(R.string.make_your_own_detail), Type.Small, LocalTheme.current.soft)
         PillButton(stringResource(R.string.create_widget), Modifier.fillMaxWidth(), Glyph.Plus, main = true) { create(blankWidget()) }
         Chips {

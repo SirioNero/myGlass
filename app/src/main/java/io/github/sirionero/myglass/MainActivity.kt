@@ -51,10 +51,13 @@ import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.LicensesScreen
+import io.github.sirionero.myglass.ui.LocalPlanes
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
 import io.github.sirionero.myglass.ui.MeasuresScreen
 import io.github.sirionero.myglass.ui.Measuring
+import io.github.sirionero.myglass.ui.Plane
+import io.github.sirionero.myglass.ui.Planes
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
@@ -80,7 +83,7 @@ class MainActivity : ComponentActivity() {
         preview(intent)
         // Only with widgets of other apps on the Home: Android is asked whether it still has them.
         if (myGlass.store.settings.value.home.tiles.any { it.guest != null }) myGlass.guests.check()
-        setContent { AtFullRate({ home.stirs }) { Root(home) { light -> bars(light) } } }
+        setContent { AtFullRate({ home.stirs }) { Root(home) { top, bottom -> bars(top, bottom) } } }
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */
@@ -112,10 +115,11 @@ class MainActivity : ComponentActivity() {
         myGlass.guests.checkOnce()
     }
 
-    private fun bars(light: Boolean) {
+    /** What Android draws in its two bars is dark where what is under it, at the [top] or at the [bottom] of the screen, is light. */
+    private fun bars(top: Boolean, bottom: Boolean) {
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = light
-            isAppearanceLightNavigationBars = light
+            isAppearanceLightStatusBars = top
+            isAppearanceLightNavigationBars = bottom
         }
     }
 
@@ -136,7 +140,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val app = LocalContext.current.myGlass
     val settings by app.store.settings.collectAsState()
     val installed by app.apps.all.collectAsState()
@@ -160,7 +164,10 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
         shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null), backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
-    SideEffect { bars(theme.wallpaperIsLight) }
+    // Under Android's bars there is the wallpaper, or the plane of a page, which is of the colour of the glass.
+    val planes = remember { Planes() }
+    val pale = if (planes.seen) theme.planeIsLight else theme.wallpaperIsLight
+    SideEffect { bars(pale, pale) }
 
     val apps = installed.orEmpty()
     val locale = LocalConfiguration.current.locales[0]
@@ -183,8 +190,10 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val live = rememberLive(seconds)
     val light = rememberLight(settings.tilt)
 
-    CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light) {
+    CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light, LocalPlanes provides planes) {
         HomeScreen(settings, home, apps, live)
+        // The ground of the pages that are read: it doesn't slide with them, and stays as it is from one to the next.
+        Plane(home.over(settings).onPlane)
         AnimatedContent(
             home.over(settings),
             transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 }) togetherWith fadeOut(tween(160)) },
@@ -266,6 +275,9 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         }
     }
 }
+
+/** Whether a page lies on a plane: those that are read and chosen on. The widgets and their editor are still on the wallpaper. */
+private val Screen?.onPlane: Boolean get() = this == Screen.Look || this == Screen.Licenses || this == Screen.Measures
 
 private fun tile(spec: WidgetSpec) = Tile(id = UUID.randomUUID().toString(), widget = spec, w = spec.w, h = spec.h)
 
