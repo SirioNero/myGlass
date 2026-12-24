@@ -3109,10 +3109,11 @@ def memory_second():
     if not wait("Cerca"):
         raise Wrong(f"the Home of the Home button is not on the screen, but: {words()}")
     two = keeps("button-home")["wallpaper"]
-    _, second, _ = weigh("button-home")
+    # What the first had there is still on the graphics card, with nobody to use it: Android takes it away when it likes.
+    _, second, spare = weigh("button-home")
     leave("com.android.settings")
     said = (f"with the Home that the icon opens {one[0]} pictures of wallpapers, {one[1]:.1f} MB, and {first:.1f} MB on the graphics card;"
-            f" with the one of the Home button in its place {two[0]} of {two[1]:.1f} MB, and {second:.1f}")
+            f" with the one of the Home button in its place {two[0]} of {two[1]:.1f} MB, and {second:.1f}, {spare:.1f} of them to spare")
     if not ended:
         # Then they are two Homes, each with its own: only numbers.
         return f"Android did not end the first Home ({left}): {said}"
