@@ -137,7 +137,8 @@ class Search private constructor(private val context: Context) {
         val longer = wanted.whole.length >= 2
         // The shortcuts of the Home are icons there, and are found among the icons: each has the badge of its app.
         val home = apps.pins.onHome.value
-        val shortcuts = pinned.takeIf { it.of === home } ?: Known(home, home.map { Named(Found.App(it), it.label, listOfNotNull(it.pin?.name), inside = it.pin?.from) }).also { pinned = it }
+        val shortcuts = pinned.takeIf { it.of === home }
+            ?: Known(home, home.map { Named(Found.App(it), it.label, listOfNotNull(it.pin?.name?.takeIf { long -> long != it.label }), inside = it.pin?.from) }).also { pinned = it }
         return buildList {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
             add(Section(Group.Apps, (if (home.isEmpty()) names.names else names.names + shortcuts.names).find(wanted, guess = true) { much(it.app) }))
