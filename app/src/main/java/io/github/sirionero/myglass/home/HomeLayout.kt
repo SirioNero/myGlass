@@ -316,6 +316,11 @@ data class HomeLayout(
      * Each of those is remembered where it was ([was]), and the Home of every measure is made from there: so the measure
      * of before gives the Home of before, whichever others came in between. What a hand has moved since is where the
      * hand put it.
+     *
+     * Another page chosen for the Home button since ([opening]) takes nothing from that. What is out of the dock stays by
+     * the page it went to, and goes to the one that the Home opens by then the next time it comes out. A page that a
+     * measure added, and the Home opens, is no more where that measure is no more: then the Home opens the page it was
+     * added after.
      */
     fun reshaped(to: Shape): HomeLayout = to.sound().let { if (it == shape) this else sure().remade(it) }
 
@@ -346,7 +351,8 @@ data class HomeLayout(
         return wish != tile.place && tiles.any { it.id != tile.id && was[it.id]?.page != DOCKED && it.at(wish(it)).covers(wish.page, wish.col, wish.row, wish.w, wish.h) }
     }
 
-    private fun same(other: HomeLayout): Boolean = dock == other.dock && was == other.was && kept == other.kept && first == other.first &&
+    /** The same things at the same places. Which page the Home opens is not one of them: choosing another moves nothing. */
+    private fun same(other: HomeLayout): Boolean = dock == other.dock && was == other.was && kept == other.kept &&
         tiles.associate { it.id to it.place } == other.tiles.associate { it.id to it.place }
 
     /**
@@ -368,7 +374,12 @@ data class HomeLayout(
         // The pages as they were, without those that a measure added, and far apart: each has room after it for its own.
         val apart = (rest.map { wish(it).page } + kept).distinct().sorted().withIndex().associate { (index, page) -> page to index * APART }
         val wishes = rest.associate { tile -> tile.id to wish(tile).let { it.copy(page = apart.getValue(it.page)) } }
-        val next = copy(shape = to, tiles = emptyList(), was = emptyMap(), kept = kept.mapTo(mutableSetOf()) { apart.getValue(it) }, first = apart[first] ?: 0)
+        // A page that a measure added goes with the one it was added after: the last of those of before that isn't after it.
+        fun own(page: Int): Int? = apart.keys.filter { it <= page }.maxOrNull()
+        // The Home may open one of those: so many pages after its own, and there it is found again, while there are as many.
+        val opens = if (first in kept || tiles.any { it.page == first }) own(first) else null
+        val ahead = first - (opens ?: first)
+        val next = copy(shape = to, tiles = emptyList(), was = emptyMap(), kept = kept.mapTo(mutableSetOf()) { apart.getValue(it) }, first = opens?.let(apart::getValue) ?: 0)
         val settled = mutableListOf<Tile>()
         val now = mutableMapOf<String, Place>()
         fun settle(tile: Tile, place: Place) {
@@ -399,16 +410,20 @@ data class HomeLayout(
         val memory = mutableMapOf<String, Place>()
         for (tile in rest) if (wishes.getValue(tile.id) != now.getValue(tile.id)) memory[tile.id] = wishes.getValue(tile.id)
 
-        // What the dock has no more place for: on the page that the Home opens on, after everything else.
+        // What the dock has no more place for: after everything else, from the page that the Home opens on, or from its own.
+        // What is out of the dock already stays by the page that has it: the Home may open another one since.
+        val from = tiles.filter { it.id in turns.values }.minOfOrNull { it.page }?.let(::own)?.let(apart::getValue) ?: next.first
         val taken = rest.mapTo(mutableSetOf()) { it.id }
         val out = line.drop(to.dock).mapIndexed { index, tile ->
-            val spot = next.firstFree(1, 1, Spot(next.first, 0, 0), settled)
+            val spot = next.firstFree(1, 1, Spot(from, 0, 0), settled)
             val id = turns[tile.entry] ?: if (tile.folder != null) tile.id else outOfDock(tile.entry, taken)
             taken += id
             memory[id] = Place(DOCKED, to.dock + index)
             tile.copy(id = id, page = spot.page, col = spot.col, row = spot.row, w = 1, h = 1).also { settled += it }
         }
-        return next.copy(tiles = rest.map { it.at(now.getValue(it.id)) } + out, was = memory).docking(line.take(to.dock)).tidy()
+        // The page that the Home opens, where this measure has it; or the last one before it that goes with the same page.
+        val opened = (next.first + ahead downTo next.first).first { page -> page == next.first || settled.any { it.page == page } }
+        return next.copy(tiles = rest.map { it.at(now.getValue(it.id)) } + out, was = memory, first = opened).docking(line.take(to.dock)).tidy()
     }
 
     /**
