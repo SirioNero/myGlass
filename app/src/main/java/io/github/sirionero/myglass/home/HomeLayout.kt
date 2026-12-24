@@ -434,8 +434,9 @@ data class HomeLayout(
     }
 
     /**
-     * Without the page [page]. What is on it goes to the first places there are on the other pages: the one before it, or
-     * the one after it for the first, and then the others, the nearest first. Where they have no room for all of it there
+     * Without the page [page]. What is on it goes to the other pages: the one before it, or the one after it for the
+     * first, and then the others, the nearest first. On the page that takes it each thing is where it was, or as near as
+     * there is room, the largest first: on an empty page it is all as it was. Where they have no room for all of it there
      * is nothing to give back, and the page stays: as a new one it would only have changed its turn.
      */
     fun withoutPage(page: Int): HomeLayout? {
@@ -444,8 +445,8 @@ data class HomeLayout(
         val left = copy(tiles = others, kept = kept - page, was = emptyMap())
         val order = (left.pages - 1 downTo 0).sortedBy { other -> if (other < page) 2 * (page - other) - 1 else 2 * (other - page) }.filter { it != page }
         val settled = others.toMutableList()
-        for (tile in gone.sortedWith(compareBy<Tile> { it.row }.thenBy { it.col })) {
-            val spot = order.firstNotNullOfOrNull { other -> left.firstOn(other, tile.w, tile.h, settled) } ?: return null
+        for (tile in gone.sortedWith(compareByDescending<Tile> { it.w * it.h }.thenBy { it.row }.thenBy { it.col })) {
+            val spot = order.firstNotNullOfOrNull { other -> left.nearest(tile.copy(page = other), settled) } ?: return null
             settled += tile.copy(page = spot.page, col = spot.col, row = spot.row)
         }
         return left.copy(tiles = settled).tidy()
@@ -460,11 +461,6 @@ data class HomeLayout(
 
     /** With [page] as the one that the Home button opens. */
     fun opening(page: Int): HomeLayout = if (page in 0 until pages) copy(first = page) else this
-
-    private fun firstOn(page: Int, w: Int, h: Int, among: List<Tile>): Spot? {
-        for (row in 0..shape.rows - h) for (col in 0..shape.cols - w) Spot(page, col, row).let { if (free(it, w, h, among)) return it }
-        return null
-    }
 
     /** With every page where [now] has it; one that it doesn't name is no more. */
     private fun paged(now: Map<Int, Int>): HomeLayout = copy(

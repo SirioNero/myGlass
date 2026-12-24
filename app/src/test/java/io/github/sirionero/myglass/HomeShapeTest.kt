@@ -333,11 +333,15 @@ class HomeShapeTest {
     @Test
     fun `a page taken away leaves what it had to the others, or stays`() {
         var home = HomeLayout().put(app("a"), 0, 0, 0).put(app("b"), 1, 3, 5).put(widget("w", 2, 2), 1, 0, 0).put(app("c"), 2, 0, 0).opening(2)
-        // To the page before it, in the first places that there are.
+        // To the page before it, each thing where it was, or as near as there is room.
         val without = home.withoutPage(1)!!
         check(without)
         assertEquals(home.things(), without.things())
-        assertEquals(mapOf("a" to Place(0, 0, 0), "w" to Place(0, 1, 0, 2, 2), "b" to Place(0, 3, 0), "c" to Place(1, 0, 0)), without.places())
+        assertEquals(mapOf("a" to Place(0, 0, 0), "w" to Place(0, 1, 0, 2, 2), "b" to Place(0, 3, 5), "c" to Place(1, 0, 0)), without.places())
+        // On an empty page it is all as it was: the page is the same one, a place earlier.
+        val moved = home.withPage().pageMoved(3, 1)
+        assertEquals(listOf(1), moved.takers(2))
+        assertEquals(home.places(), moved.withoutPage(2)!!.places())
         assertEquals(listOf(0), home.takers(1))
         assertEquals("the page that opens is the same one", 1, without.first)
         // The first one, to the one after it; and then the Home opens on the first that is left.
