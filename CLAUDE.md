@@ -265,9 +265,10 @@ Difetti noti:
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
-    Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`) o
-    `themes` (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice
-    quali ci sono.
+    Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la forma
+    scelta per le icone anche nella ricerca; "Regola" coi caratteri e lo schermo più grandi che ci siano) o `themes`
+    (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
+    sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
     `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
     che non è lettera, cifra, punto o trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`).

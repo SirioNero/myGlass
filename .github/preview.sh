@@ -108,7 +108,7 @@ unfold() {
   for try in 1 2 3; do reach "$1"; sleep 2; ui has "$2" && return; done
 }
 looks() {
-  local theme
+  local theme try
   python3 .github/photo.py > photo.png
   adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
   adb shell "run-as $app sh -c 'cd files/photos; cp one.png two.png'"
@@ -176,8 +176,10 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
   # scrolls down to its last button, and the one that ends is always in sight.
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
   show --es theme dark --es screen look; sleep 3
+  # The page is much longer, too: the card of the wallpaper is some screens down.
+  for try in $(seq 8); do ui has Regola > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
   reach Regola; shot laid-large 4
-  swipe 540 2100 540 1100 1500; shot laid-large-end 2
+  swipe 540 2100 540 900 1500; swipe 540 2100 540 900 1500; shot laid-large-end 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   chosen '{"photos": {}, "tunings": {}}'
