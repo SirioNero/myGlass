@@ -37,6 +37,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.missing
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.over
+import io.github.sirionero.myglass.pinsLost
 import io.github.sirionero.myglass.readBackup
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Search
@@ -70,6 +71,8 @@ fun BackupFold(dark: Boolean) {
     // How many of its apps aren't here, known before anything is asked, and again when one is installed meanwhile.
     val installed by app.apps.all.collectAsState()
     val missing by produceState<Int?>(null, copy, installed) { value = copy?.missing(app.here()) }
+    // And of what an app had put on its Home, a site or a contact, that only that app can make again.
+    val pins by produceState(0, copy, installed) { value = copy?.pinsLost(app.here()) ?: 0 }
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP)) { uri ->
         if (uri != null) scope.launch { said = listOf(if (app.saveAll(uri)) R.string.backup_saved else R.string.backup_not_saved) }
@@ -99,6 +102,7 @@ fun BackupFold(dark: Boolean) {
             val made = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, LocalConfiguration.current.locales[0]).format(Date.from(read.made))
             Line(stringResource(R.string.backup_of, made), stringResource(R.string.backup_replaces))
             if (lost > 0) Say(stringResource(R.string.backup_missing, lost), Type.Small, theme.soft)
+            if (pins > 0) Say(stringResource(R.string.backup_pins, pins), Type.Small, theme.soft)
             Chips {
                 Chip(stringResource(R.string.cancel), false) {
                     copy = null
@@ -159,7 +163,7 @@ private suspend fun MyGlass.here(): Here = withContext(Dispatchers.Default) {
     val own = number(Process.myUserHandle())
     // The closed ones too, such as a work profile that is paused.
     val profiles = runCatching { getSystemService(LauncherApps::class.java).profiles.map(::number) }.getOrDefault(emptyList())
-    Here(own, profiles.toSet() + own, apps.all.value.orEmpty().mapTo(HashSet()) { it.key }, guests.offers().mapTo(HashSet()) { it.key })
+    Here(own, profiles.toSet() + own, apps.all.value.orEmpty().mapTo(HashSet()) { it.key }, guests.offers().mapTo(HashSet()) { it.key }, apps.pins.here())
 }
 
 private suspend fun MyGlass.readAll(from: Uri): Result<Backup> = withContext(Dispatchers.IO) {
@@ -185,5 +189,9 @@ private suspend fun MyGlass.putBack(copy: Backup): List<Int> = withContext(NonCa
     // Android may not have the widgets of other apps that the copy names, or has them for a Home that is gone.
     withContext(Dispatchers.Main) { guests.check() }
     val waiting = store.settings.value.home.tiles.any { it.guest?.bound == false && it.guest.provider in here.widgets }
-    listOfNotNull(if (copy.missing(here) == 0) R.string.backup_back else R.string.backup_back_without, R.string.backup_widgets.takeIf { waiting })
+    listOfNotNull(
+        if (copy.missing(here) == 0) R.string.backup_back else R.string.backup_back_without,
+        R.string.backup_widgets.takeIf { waiting },
+        R.string.backup_pins_again.takeIf { copy.pinsLost(here) > 0 },
+    )
 }

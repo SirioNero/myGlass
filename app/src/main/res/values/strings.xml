@@ -326,12 +326,14 @@
     <string name="backup_of">Copy of %1$s</string>
     <string name="backup_replaces">It takes the place of what is here now: Home, themes, widgets, photos and choices.</string>
     <string name="backup_missing">Apps of the copy that aren’t here: %1$d. To find their icons and widgets in their places, install them first.</string>
+    <string name="backup_pins">Sites, contacts and other shortcuts that an app had put on the Home, and that aren’t on this phone: %1$d. They don’t come with the copy: add them again from their app.</string>
     <string name="replace">Replace</string>
     <string name="backup_saved">The file is saved.</string>
     <string name="backup_not_saved">The file wasn’t saved. Try again, or choose another place.</string>
     <string name="backup_back">Done: everything is as in the copy.</string>
     <string name="backup_back_without">Done, but without the apps that aren’t here. To have them in their places, install them and import the copy again.</string>
     <string name="backup_widgets">The widgets of other apps wait in their places: tap each one to put it back.</string>
+    <string name="backup_pins_again">The sites and contacts that an app had put on the Home are added again from their app.</string>
     <string name="backup_unreadable">This isn’t a copy of myGlass, or it is damaged, or there is no room for its photos. Nothing has changed.</string>
     <string name="backup_newer">This copy was made by a newer version of myGlass: update it here and try again. Nothing has changed.</string>
     <string name="exchange">Swap themes</string>
