@@ -3124,6 +3124,27 @@ def trial(name, *late):
     return run
 
 
+def skia_says():
+    """Trial only: with which tag Skia writes into the log when it can't do something. A file that is not a picture is
+    the photo behind every theme, and myGlass starts with it: it must show the wallpaper of the theme instead."""
+    photos = f"/data/user/0/{APP}/files/photos"
+    saved, since = settings(), clock()
+    print("Trial: " + " | ".join(adb("shell", f"mkdir -p {photos}; echo this is not a picture > {photos}/not-a-picture.webp; chown -R $(stat -c %u:%g /data/user/0/{APP}/files) {photos}; chmod 755 {photos}; chmod 644 {photos}/not-a-picture.webp; restorecon -R {photos}; ls -lZ {photos}").splitlines()), flush=True)
+    start_with({**saved, "photo": "not-a-picture.webp"})
+    home()
+    time.sleep(5)
+    picture("skia-says")
+    mine = running()
+    said = written(since, r" skia *:|decoder|BitmapFactory")
+    (OUT / "logcat-skia.txt").write_text(said)
+    start_with(saved)
+    home()
+    lines = [line for line in said.splitlines() if re.search(r" skia *:", line)]
+    if not lines:
+        raise Unseen(f"nothing with the tag skia after a picture that can't be read, in {len(said.splitlines())} lines about decoders")
+    return f"{len(lines)} lines with the tag skia, {sum(f' {mine} ' in line for line in lines)} of them written by myGlass ({mine}). The first: {' '.join(lines[0].split())[:200]}"
+
+
 def writing():
     """The keyboard is there: Android says it of itself, with no need of a screen at rest."""
     return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
@@ -3964,12 +3985,9 @@ STEPS = [
     # Trial only: the check as it is, three times, and then with the apps to download made late.
     ("search-downloads", "an app of F-Droid that is not here is found, and opens on its page", search_downloads),
     ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
-    ("top-as-it-is-2", "Trial: as it is, once more", trial("top-as-it-is-2")),
-    ("top-as-it-is-3", "Trial: as it is, a third time", trial("top-as-it-is-3")),
     ("top-late-rest", "Trial: late the first time that the letters are typed, it is typed again", trial("top-late-rest", True)),
-    ("top-late-typed", "Trial: late when the last letter is typed again with the keyboard there, it is typed again", trial("top-late-typed", False, True)),
     ("top-late-always", "Trial: late three times in three, it is not seen", trial("top-late-always", True, True, True)),
-    ("top-late-mixed", "Trial: late with the keyboard twice and then at rest, it is not seen", trial("top-late-mixed", False, True, False, True, True)),
+    ("skia-says", "Trial: what Skia writes of a picture that can't be read, and with which tag", skia_says),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
@@ -4090,9 +4108,11 @@ def keep_logs():
         adb("shell", f"logcat -d -b main,system,crash > {whole}")
         (OUT / "logcat-tags.txt").write_text(adb("shell", f"wc -l < {whole}; tr -s ' ' < {whole} | cut -d ' ' -f 5,6 | sort | uniq -c | sort -rn | head -n 200"))
         (OUT / "logcat-shaders.txt").write_text(adb("shell", f"grep -E ' skia *:|Shader|shader|SkSL|sksl|HWUI|hwui|OpenGLRenderer|GLES|Vulkan|vulkan' {whole} | grep -v AppsFilter | head -n 600"))
+        (OUT / "logcat-skia-all.txt").write_text(adb("shell", f"grep -E ' skia *:' {whole} | head -n 300"))
     except subprocess.TimeoutExpired:
         print("Trial: the whole log took too long to go through", flush=True)
     keep_log("log.txt")
+    print(f"Trial: log.txt has {sum(' skia ' in line for line in (OUT / 'log.txt').read_text().splitlines())} lines with the tag skia", flush=True)
     # What crashed and is not myGlass, an app or a tool of the emulator: it may be why a step was not seen.
     (OUT / "crash-others.txt").write_text(adb("shell", "logcat", "-d", "-b", "crash"))
     (OUT / "settings.json").write_text(adb("shell", "cat", SETTINGS))
