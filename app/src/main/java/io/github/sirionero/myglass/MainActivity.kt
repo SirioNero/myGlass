@@ -62,9 +62,11 @@ import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.RENEWS
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.needsSeconds
 import io.github.sirionero.myglass.widget.rememberLive
+import io.github.sirionero.myglass.widget.renewed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -174,6 +176,10 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     LaunchedEffect(installed != null) {
         // The first thing to see: the themes, and how to give the phone to them.
         if (installed != null) app.store.change { it.begun { firstHome(app, locale.language) } }
+    }
+    // A Home made with a version before this one: the ready-made widgets that nobody changed become what they are now.
+    LaunchedEffect(settings.home) {
+        if (RENEWS) app.store.changeHome { it.renewed(app.renewed) }
     }
     // An app that goes away leaves its place; a locked profile's apps come back, so they keep theirs.
     LaunchedEffect(installed) {

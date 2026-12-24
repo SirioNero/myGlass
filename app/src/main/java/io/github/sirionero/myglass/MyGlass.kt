@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
+import io.github.sirionero.myglass.widget.Renewed
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +33,14 @@ class MyGlass : Application() {
 
     /** The ready-made widgets in assets/widgets, in the order of their file names. */
     val widgets: List<WidgetSpec> by lazy { json("widgets").map { GlassJson.decodeFromString<WidgetSpec>(it) } }
+
+    /** The ready-made widgets that are no longer as they were published: each as it was, in assets/widgets/before, and as its file is now. */
+    val renewed: List<Renewed> by lazy {
+        fun read(path: String) = GlassJson.decodeFromString<WidgetSpec>(assets.open(path).bufferedReader().use { it.readText() })
+        assets.list("widgets/before").orEmpty().filter { it.endsWith(".json") }.sorted().mapNotNull { name ->
+            runCatching { Renewed(read("widgets/before/$name"), read("widgets/$name")) }.getOrNull()
+        }
+    }
 
     /** The widgets of other apps. Made on the main thread, and only when something asks for them. */
     val guests: Guests by lazy { Guests(this, store, scope) }
