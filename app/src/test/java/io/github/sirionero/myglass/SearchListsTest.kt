@@ -115,12 +115,14 @@ class SearchListsTest {
     }
 
     @Test
-    fun `a number can be called, a sum or a year with a minus cannot`() {
+    fun `a number can be called, a sum, a date or a year with a minus cannot`() {
         assertEquals("112", numberIn("112"))
         assertEquals("+39 333 1234567", numberIn(" +39 333 1234567 "))
         assertEquals("(02) 765-4321", numberIn("(02) 765-4321"))
         assertEquals("*100#", numberIn("*100#"))
+        for (typed in listOf("347-1234567", "347/123456", "333-123-4567", "06.12.34.56.78", "20-12-201234")) assertEquals(typed, numberIn(typed))
         for (typed in listOf("12", "12*7", "100-20", "3.5 km", "anna 333", "1234567+1", "+", "")) assertNull(typed, numberIn(typed))
+        for (typed in listOf("24/12/2026", "24/12/202", "1.12.1999", "24-12-2026", "2026-12-24", "2026/12/1")) assertNull(typed, numberIn(typed))
     }
 
     private val list = listOf(
