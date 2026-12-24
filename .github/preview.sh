@@ -248,6 +248,42 @@ adb shell input keyevent KEYCODE_HOME; sleep 1.5
 show --es theme dark --es screen edit
 carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
+# DIAG, on the twin branch only and to be taken away again: the same finger nine times, to see where it goes when the
+# page does not turn. After the search pulled open and the Home button, as above; the same with three seconds more
+# before the finger; and without the search before. What has the touch is asked of Android while the finger is down.
+turn() {
+  local name=$1 wait=$2 search=$3 t0 t1 t2 t3
+  if [ "$search" = 1 ]; then
+    adb shell input motionevent DOWN 540 900; sleep 0.2
+    adb shell input motionevent MOVE 540 1000; sleep 1
+    adb shell input motionevent MOVE 540 1200; sleep 1
+    adb shell input motionevent UP 540 1200; sleep 5
+    adb exec-out screencap -p > $out/turn-$name-search.png
+  fi
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  t0=$(date +%s%3N)
+  show --es theme dark --es screen edit
+  t1=$(date +%s%3N)
+  sleep $wait
+  adb shell input motionevent DOWN 985 2026; t2=$(date +%s%3N); sleep 0.2
+  adb shell input motionevent MOVE 700 2026; t3=$(date +%s%3N)
+  {
+    echo "start asked at 0, answered at $((t1 - t0)) ms, finger down by $((t2 - t0)) ms, moved by $((t3 - t0)) ms"
+    echo "--- touch"
+    adb shell dumpsys input | grep -i -B2 -A16 "TouchState" | head -70
+    echo "--- keyboard"
+    adb shell dumpsys input_method | grep -E "mInputShown|mImeWindowVis|mShowRequested" | head -6
+    echo "--- windows"
+    adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|mInputMethodWindow|imeLayeringTarget|imeInputTarget|imeControlTarget" | head -8
+    echo "--- log"
+    adb logcat -d -t 400 | grep -i -E "InputDispatcher|Dropping|touch event|ImeTracker|START u0|BLASTSync|ShortcutService" | tail -30
+  } > $out/turn-$name.txt 2>&1
+  adb shell input motionevent MOVE 400 2026; sleep 2
+  adb exec-out screencap -p > $out/turn-$name.png
+  adb shell input motionevent UP 400 2026; sleep 2
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+}
+for i in 1 2 3; do turn search-$i 0 1; turn plain-$i 0 0; turn waited-$i 3 1; done
 # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
 # the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
 show --es theme monokai --es screen measures; shot measures 3
