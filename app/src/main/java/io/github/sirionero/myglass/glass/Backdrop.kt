@@ -57,8 +57,11 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
      * Lets its pictures go, one of which is as large as the screen: said on the main thread by who made it, once another
      * wallpaper is in its place. Not all that was given this one gives it back then. What goes out of sight in the list
      * of the apps and in the pages of the Home is put aside as it is, to be used again, by what lays them out, and it
-     * hears of nothing until then: it would keep the wallpaper of a theme that was left for as long as it waits. The
-     * pictures are not recycled, which would bring down whoever is drawing one: they go when nobody has them.
+     * hears of nothing until then: it would keep the wallpaper of a theme that was left for as long as it waits. And what
+     * is kept of a screen for who reads it, an accessibility service or uiautomator, is as it was when it was read last,
+     * with all that has gone since: the cards of Aspetto still had their wallpapers 12 seconds after it was closed, and
+     * no longer once the screen was read again (seen in the emulator). The pictures are not recycled, which would bring
+     * down whoever is drawing one: they go when nobody has them.
      */
     fun free() {
         sharp = nothing
