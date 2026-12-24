@@ -53,6 +53,7 @@ import java.io.FileNotFoundException
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
 
 /**
@@ -118,7 +119,10 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     /** The drafts that the Home has to show: what is in the fingers. */
     private val carried = MutableStateFlow<Map<String, PinRecord>>(emptyMap())
     private val profiles = ConcurrentHashMap<Long, UserHandle>()
-    private val arrivals = MutableSharedFlow<String>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val returns = MutableSharedFlow<Unit>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** The tile of what went on the Home while another app was in front, until a Home is back to show where it is. */
+    private val waiting = AtomicReference<String?>(null)
 
     /** The side, in pixels, of what is seen of a picture that is kept: enough for an icon of the Home. */
     private val seen = (72 * context.resources.displayMetrics.density).roundToInt().coerceIn(144, 320)
@@ -133,8 +137,8 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         saved.orEmpty().mapNotNull { (key, record) -> entry(key, record) }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    /** The tiles of those that went on the Home while another app was in front: the Home shows where, when it is back. */
-    val arrived: SharedFlow<String> get() = arrivals
+    /** A Home is in view again, and something went on it while another app was in front: see [arrived]. */
+    val returned: SharedFlow<Unit> get() = returns
 
     /** The Home that the user last did something on. */
     @Volatile
@@ -172,12 +176,20 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     }
 
     /** Something went on the Home, in this tile, while another app was in front: also a widget that an app asked for. */
-    fun arrive(tile: String) {
-        arrivals.tryEmit(tile)
+    fun arrive(tile: String) = waiting.set(tile)
+
+    /**
+     * A Home is back in view: another one may have been the default meanwhile, or this one is again. And it hears now of
+     * what arrived while it was away, not before: the Home button, which brings it back, sends it to its first page, and
+     * it is from there that it goes to the page of what is new.
+     */
+    fun back() {
+        refresh()
+        if (waiting.get() != null) returns.tryEmit(Unit)
     }
 
-    /** A Home has heard of it, and goes there. */
-    fun shown() = arrivals.resetReplayCache()
+    /** The tile of what arrived, for the Home that is in view: one alone is told, and once. */
+    fun arrived(): String? = waiting.getAndSet(null)
 
     private fun hosts(): Boolean = runCatching { launcher.hasShortcutHostPermission() }.getOrDefault(false)
 

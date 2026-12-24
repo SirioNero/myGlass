@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.home
 import android.content.Context
 import android.view.View
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -103,11 +104,13 @@ class Hands(
     init {
         apps.pins.seat = seat
         // What an app has put on the Home, with a yes of the user, while it was in front: the Home is on its page when they
-        // come back, as for an app added from the list.
+        // come back, as for an app added from the list. A frame after it is back: the Home button, that brought it, has
+        // set it on its way to the first page by then, and what is asked last is where it stays. A Home that is not in
+        // view has no frames: by the time it does, the one that was there has gone to that page, and nothing is left to say.
         scope.launch {
-            apps.pins.arrived.collect {
-                state.show = it
-                apps.pins.shown()
+            apps.pins.returned.collect {
+                withFrameNanos { }
+                apps.pins.arrived()?.let { state.show = it }
             }
         }
     }

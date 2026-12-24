@@ -133,8 +133,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
      */
     fun refresh() {
         scope.launch(Dispatchers.IO) { if (known == null || profiles() != known) reload.trySend(Unit) }
-        // And another Home may have been the default one meanwhile, or this one is again.
-        pins.refresh()
+        pins.back()
     }
 
     /** All that the list depends on, besides the apps: the profiles, which are open, and the language of the names. */
