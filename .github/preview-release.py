@@ -66,6 +66,8 @@ GUESTS = "Dalle tue app"
 PUT_BACK = "Tocca per rimetterlo"
 # In the menu of a tile with one of them, what the pane of glass behind it is taken away with, and put there with.
 NO_GLASS, GLASS = "Togli il vetro", "Metti un vetro dietro"
+# The fourth choice for what is behind a widget of myGlass, in its editor, and what is written under it.
+AUTO, AUTO_SAYS = "Solo se serve", "Il vetro arriva solo dove lo sfondo non lascia leggere."
 # The theme of myGlass whose panels are white and let nothing through: the list of those widgets is looked at there.
 PAPER = "paper"
 # What the field over the list of the apps says while nothing is written in it.
@@ -3409,10 +3411,15 @@ def widget_box(name):
 
 
 def rim(name):
-    """How sharp the edge of a widget is: the largest step of light between two points side by side, across where its
-    pane would end on the left and on the right, halfway down. A pane has a lit edge and a shadow, some 0.1 and never
-    less than 0.03 in any theme; a wallpaper of myGlass with nothing on it changes by less than 0.01."""
-    left, top, right, bottom = widget_box(name)
+    """How sharp the edge of a widget of the Home is."""
+    return edge_of(widget_box(name))
+
+
+def edge_of(box):
+    """How sharp the edge of a widget drawn there is: the largest step of light between two points side by side, across
+    where its pane would end on the left and on the right, halfway down. A pane has a lit edge and a shadow, some 0.1 and
+    never less than 0.03 in any theme; a wallpaper of myGlass with nothing on it changes by less than 0.01."""
+    left, top, right, bottom = box
     rows = top + (bottom - top) * 35 // 100, top + (bottom - top) * 65 // 100
     sharp = []
     # More outside than inside: what a widget with no pane writes may begin a few points from its edge.
@@ -3537,6 +3544,60 @@ def widget_glass():
     if not until(lambda: rim(BATTERY) >= 0.03, 20):
         raise Wrong(f"after {GLASS} the edge of {BATTERY} is only {rim(BATTERY):.3f} sharp")
     return f"with its glass the edge of {BATTERY} is {was:.3f} sharp; without, also after a force-stop, {NO_GLASS} leaves none and its number is read"
+
+
+def widget_ground():
+    """In its editor the big clock has the fourth choice for what is behind it, glass only if needed, with what that means
+    written under it, and is drawn there with nothing behind it. With glass of its own the same clock is on a pane, and
+    the editor has its colour and its transparency to choose; back to the fourth choice, it is saved as it was."""
+    saved = settings()
+    if theme_of(saved) != "dark" or not any(tile.get("id") == LOWER for tile in saved.get("home", {}).get("tiles", [])):
+        raise Unseen("the Home is not the one that widget-bare leaves")
+    ground = lambda now: next((tile["widget"].get("base", {}).get("ground", "glass") for tile in now["home"]["tiles"]
+                               if (tile.get("widget") or {}).get("name", {}).get("it") == BIG_CLOCK), None)
+    home()
+    for _ in range(3):
+        touch("swipe", *centre(find(BIG_CLOCK)) * 2, 900)
+        if wait("Modifica widget", within=12):
+            break
+        home()
+    else:
+        raise Unseen(f"held, {BIG_CLOCK} did not open its menu. On the screen: {words()}")
+    go(lambda: tap("Modifica widget"), "Salva", "Aggiungi")
+    # The cards scroll under the widget, in the lower half of the screen: a little at a time, until the choices are high
+    # enough in it for what comes under them to be seen too.
+    for _ in range(12):
+        there = find(AUTO)
+        if there and 1280 < centre(there)[1] < 1750:
+            break
+        touch("swipe", 540, 2150, 540, 1800, 1500)
+        time.sleep(1)
+    else:
+        raise Unseen(f"{AUTO} did not come under the widget in its editor. On the screen: {words()}")
+    if not find(AUTO_SAYS):
+        raise Wrong(f"under what is behind {BIG_CLOCK} the editor does not say what {AUTO} means, but: {words()}")
+    # The widget is drawn 24 dp inside the box that takes the touches, above the cards, which scroll under it.
+    left, top, right, bottom = find("widget")
+    room = dp(24)
+    scene = left + room, top + room, right - room, bottom - room
+    picture("widget-ground")
+    bare = edge_of(scene)
+    if bare >= 0.02:
+        raise Wrong(f"in its editor {BIG_CLOCK}, with glass only if needed, is drawn on a pane: its edge is {bare:.3f} sharp")
+    # Glass of its own has a colour and a transparency to choose, which the glass that comes by itself has not.
+    go(lambda: tap("Vetro", near=AUTO), "Trasparenza", fault=Wrong)
+    if find(AUTO_SAYS):
+        raise Wrong(f"with glass of its own the editor of {BIG_CLOCK} still says what {AUTO} means")
+    if not until(lambda: edge_of(scene) >= 0.03, 15):
+        raise Wrong(f"with glass of its own {BIG_CLOCK} is drawn on no pane in its editor: its edge is {edge_of(scene):.3f} sharp")
+    own = edge_of(scene)
+    go(lambda: tap(AUTO), AUTO_SAYS, fault=Wrong)
+    if find("Trasparenza") or not until(lambda: edge_of(scene) < 0.02, 15):
+        raise Wrong(f"back to {AUTO}, the editor of {BIG_CLOCK} draws it with an edge {edge_of(scene):.3f} sharp, and says: {words()}")
+    go(lambda: tap("Salva"), "Cerca", fault=Wrong)
+    if not until(lambda: ground(settings()) == "auto", 10):
+        raise Wrong(f"saved from its editor, {BIG_CLOCK} has {ground(settings())} behind it and not glass only if needed")
+    return f"in its editor its edge is {bare:.3f} sharp with {AUTO}, and {own:.3f} with glass of its own"
 
 
 # The version that is published, and this one put over it as an update is.
@@ -4790,6 +4851,7 @@ STEPS = [
     # After the ones above: they leave a Home of their own, under Scuro.
     ("widget-bare", "the big clock lies right on the wallpaper where it is read, and has the pane of the theme where it isn't", widget_bare),
     ("widget-glass", "the glass of a widget of myGlass is taken away and put back from its menu", widget_glass),
+    ("widget-ground", "in its editor the big clock has glass only if needed as a choice, and is drawn with none there", widget_ground),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
