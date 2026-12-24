@@ -162,7 +162,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val home = settings.home
-    val byKey = remember(apps) { apps.associateBy { it.key } }
+    val byKey = iconsByKey(apps)
     // Read here for all the tiles: the rest of what Android can change in there is nothing to them.
     val language = LocalConfiguration.current.locales[0].language
 

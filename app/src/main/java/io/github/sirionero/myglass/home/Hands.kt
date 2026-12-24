@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.Seat
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Kinds
 import io.github.sirionero.myglass.ui.Motion
@@ -96,12 +97,32 @@ class Hands(
     private var near: String? = null
     private var waiting: Job? = null
 
-    private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key }
+    /** Where this Home is, for what is put on it while another app is in front. */
+    private val seat = Seat({ page() }, { state.grid })
+
+    init {
+        apps.pins.seat = seat
+        // What an app has put on the Home, with a yes of the user, while it was in front: the Home is on its page when they
+        // come back, as for an app added from the list.
+        scope.launch {
+            apps.pins.arrived.collect {
+                state.show = it
+                apps.pins.shown()
+            }
+        }
+    }
+
+    /** An app, or what an app put on the Home, which is an icon as they are. */
+    private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key } ?: apps.pins.entries.value[key]
 
     private fun fresh() = UUID.randomUUID().toString()
 
     /** An app opens from its icon, which Android wants to know in this view. */
-    fun launch(app: AppEntry, icon: Rect?) = apps.launch(app, icon?.toAndroid(), view, ::showLook)
+    fun launch(app: AppEntry, icon: Rect?) {
+        // Of two Homes, the one that was last used.
+        apps.pins.seat = seat
+        apps.launch(app, icon?.toAndroid(), view, ::showLook)
+    }
 
     /** What the icon of myGlass itself does, wherever it is touched: the themes, here, over what is there. */
     private fun showLook() {

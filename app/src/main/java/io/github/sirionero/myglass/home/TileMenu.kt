@@ -160,10 +160,13 @@ fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
     }
 }
 
+/** What there is to know of an app, and to do with it. Of a shortcut, the app it comes from: that one is not uninstalled from here. */
 @Composable
 fun aboutApp(entry: AppEntry): List<Choice> {
     val apps = LocalContext.current.myGlass.apps
-    val own = entry.info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM == 0
+    val pin = entry.pin
+    if (pin != null) return listOf(Choice(stringResource(R.string.pin_app_info, pin.from), Glyph.Info) { apps.details(entry) })
+    val own = entry.info?.applicationInfo?.let { it.flags and ApplicationInfo.FLAG_SYSTEM == 0 } == true
     return buildList {
         add(Choice(stringResource(R.string.app_info), Glyph.Info) { apps.details(entry) })
         if (own) add(Choice(stringResource(R.string.uninstall), Glyph.Trash) { apps.uninstall(entry) })

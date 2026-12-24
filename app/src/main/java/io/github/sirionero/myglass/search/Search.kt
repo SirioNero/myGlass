@@ -233,12 +233,12 @@ class Search private constructor(private val context: Context) {
     }
 
     private fun nameIn(configuration: Configuration, app: AppEntry): String? = runCatching {
-        val info = app.info.activityInfo
+        val info = app.info?.activityInfo ?: return null
         val id = if (info.labelRes != 0) info.labelRes else info.applicationInfo.labelRes
         if (id == 0) null else context.packageManager.getResourcesForApplication(info.applicationInfo, configuration).getString(id)
     }.getOrNull()?.takeIf { it != app.label }
 
-    private fun place(app: AppEntry) = "${app.component.className} ${app.info.applicationInfo.sourceDir}"
+    private fun place(app: AppEntry) = "${app.component.className} ${app.info?.applicationInfo?.sourceDir}"
 
     /** The quick actions of every app. Android gives them only to the default Home. */
     private fun everyAction(list: List<AppEntry>): List<Named<Found.Action>> {

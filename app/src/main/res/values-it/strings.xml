@@ -26,6 +26,13 @@
     <string name="add_home">Aggiungi alla Home</string>
     <string name="app_info">Informazioni app</string>
     <string name="uninstall">Disinstalla</string>
+    <!-- What an app asks to have on the Home, a site or a contact, and the actions of an app carried there from its menu. -->
+    <string name="pin_from">Da %1$s</string>
+    <string name="pin_widget">Widget, %1$d × %2$d</string>
+    <string name="pin_app_info">Informazioni su %1$s</string>
+    <string name="pin_off">%1$s l’ha disattivata.</string>
+    <string name="pin_needs_home">Si apre quando myGlass è la Home del telefono.</string>
+    <string name="pin_gone">L’app non la offre più: non è stato aggiunto niente.</string>
     <!-- The folders: what is done to one, and what it is called after its apps until it is given a name. -->
     <string name="rename">Rinomina</string>
     <string name="folder_larger">Ingrandisci</string>
