@@ -29,12 +29,11 @@ object Motion {
     val Settle: SpringSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 320f, visibilityThreshold = 0.0005f)
 
     /**
-     * How open the list is when nothing of the Home is left to see, when the list begins to show and when it is all
-     * there. The Home goes first, and the list begins just before it has gone: two screens of icons half seen, one over
-     * the other, are neither, and a finger can stop anywhere.
+     * How open the list is when nothing of the Home is left to see, which is where the list begins to show, and when it
+     * is all there. A finger can stop anywhere, and two screens of icons half seen, one over the other, are neither:
+     * between the two there is the wallpaper alone, for the time of a step.
      */
-    const val HOME_GONE = 0.26f
-    const val LIST_COMES = 0.24f
+    const val HOME_GONE = 0.25f
     const val LIST_THERE = 0.5f
 
     /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */
