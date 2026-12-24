@@ -1,0 +1,6 @@
+ok        pin-asked: an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing. In the menu of the card it is “Create shortcut”
+ok        pin-added: with Aggiungi it is on the Home, which shows where when it is back, and Android counts it; a touch opens it. On page 2 of the Home
+ok        pin-places: it makes a folder with an app and goes in the dock, as an app does, and opens from there
+ok        pin-stays: it is there, drawn as it was, after a force-stop and after installing the APK over itself
+ok        pin-found: the search finds it by its name, and opens it
+ok        pin-measure: asked for on a Home of six columns that opens on a full second page, it is on the page after it, and in the drawing of the Home; sixth in a dock of six, and in a folder there. 6 by 8 with five in a dock of six, opening on a full second page: on the third page, in the drawing of the Home, third of six in the dock and opened from there, then in a folder on the full page

@@ -1,0 +1,86 @@
+ok        install: the release installs. versionCode=300, versionName=0.3.0
+ok        first-run: a clean install opens Aspetto with the three themes, then the Home with its widgets
+ok        first-run-home: until it is closed Aspetto is in every Home that Android opens, and after that in none. From the icon it was in task 11 (standard), with the Home button in 12 (home)
+ok        search-themes: pictures of the results and of that page, light, dark and on white panels
+ok        added-widget: with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home
+ok        added-icon: so does an app put on the Home from the list of them
+ok        own-entry: myGlass is among the apps, and its icon there opens Aspetto in the Home that is open
+ok        own-entry-home: its icon has the menu of every app, and put on the Home it opens Aspetto from there too
+ok        theme-light: Chiaro, saved and on the Home
+ok        theme-dark: Scuro, saved and on the Home
+ok        theme-monokai: Monokai, saved and on the Home
+ok        widget-ready: a ready-made widget from the gallery to the Home
+ok        widget-made: a widget made in the editor, saved on the Home
+ok        restart: theme and widgets are there after a force-stop
+ok        update: theme and widgets are there after installing the APK over itself
+ok        widget-edge: a thin part at the edge of a widget, stretched there in the editor. the part ended at {'x': 0.98, 'y': 0.078, 'w': 0.02, 'h': 0.531}
+ok        theme-import: a theme opened from a file, and put on
+ok        theme-delete: the imported theme deleted while it is on
+ok        licenses: the licenses at the end of Aspetto open and can be read
+ok        measures: the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it. 10 frames: the Home worked out again 0 times and its tiles 0, 16 panes of glass drawn, 0 shaders made
+ok        host-add: a widget of another app from the page of the widgets to the Home, through Android's question. Orologio digitale, 3 × 2: widget 3 of com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider#0, added under the theme paper. Android asked, and will not ask again
+ok        host-glass: drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back. with the pane the tile is 0.71 darker than the wallpaper; without it, also after a force-stop, as light
+ok        host-restart: it is there, with what it shows, after installing the APK over itself
+ok        host-resize: its menu gives it another size, within what the widget allows. Altezza −: from 2 to 1 cells, and on the screen from [47, 162, 786, 766] to [47, 162, 786, 464]
+ok        host-hold: held, it has the menu of every tile; taken away, its id goes back to Android. Android no longer keeps the widget 3
+ok        host-gone: a widget that Android no longer has waits in its tile, and a touch puts it back; one of no app goes away. put back as the widget 4; Android did not ask again
+ok        host-touch: a swipe that begins on the widget turns the page or opens the list of the apps; a tap is the widget's
+ok        host-scroll: a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns. Messaggi, 3 × 2: the list went from ['Prova11', 'Prova12'] to ['Prova09', 'Prova10', 'Prova11'], and a swipe to the side on it turned the page
+ok        apps-open: another app opens from the dock, from the Home and from the list of the apps. From the dock com.android.dialer, from the Home com.android.deskclock, from the list com.android.calendar
+ok        look-shape: a shape chosen for the icons is that of the icons of the Home, also after a force-stop. the corners of an icon changed by 0.085 0.015 0.085 0.085, the top right one less than the others
+ok        look-wallpaper: a photo is behind every theme, moved and darkened as it was laid in Aspetto. laid as {'x': 0.638868, 'y': 0.5833209, 'zoom': 2.0003018, 'dark': 0.74984914}: the wallpaper went from 0.52 to 0.21, with another theme too, and the glass of a light one over it is 0.74
+ok        look-search: the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so
+ok        look-grid: five columns chosen in the card of the grid, for the copy that follows to take along
+ok        look-copy: everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself. myGlass-2026-12-24.zip, 2 KB: myglass.json, search.json, settings.json, photos/9a4aa155-7aca-49cb-bdca-dd310212f0d4.webp
+ok        look-moved: the copy of another user of the phone finds the apps that are here, and says which are not. 4 icons of the dock and 12 tiles are as they were, and two were left out
+ok        shape-grid: another grid chosen in Aspetto loses nothing and has nothing off it; the widget of another app is still Android's; the grid of before is the Home of before. in 3 by 4 with 3 in the dock the Home has 3 pages and all its 12 apps and 4 widgets; the tile of the widget of another app went from [47, 1371, 786, 1975] to [47, 1069, 1032, 1975]; back at 4 by 6 it is saved as it was
+ok        shape-dock: a dock of six, and of three: what has no place goes on the Home, and comes back in its order. of six in the dock, three places keep the first three and the Home has the others; six places have them all back, in their order; with six the size of the icons ends at 86%, and says why
+ok        shape-lock: locked, the Home is not changed by a finger, also after a force-stop: nothing is carried away, the menus say why, and unlock. locked, also after a force-stop, the Home keeps its icons where they are, and their menu says why; its own line unlocks it
+ok        shape-pages: the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens. a page added, moved by its button and by a finger, taken away with what was on it and empty; the fifth is in sight with what adds another; the Home button opens the one chosen
+ok        shape-restart: grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen. 5 by 7 with 5 in the dock, icons at 126%, large names, in the dock too: saved and on the screen as before the force-stop
+ok        shape-seen: pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto. 10 pictures: 3x4 5x7 6x8
+ok        shape-looks: pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large. the locked menu, the bar of the Home being changed, five pages and the choices under them: light, on white panels, and with letters twice as large
+ok        shape-editor: in its editor a widget of myGlass gets as wide as a page of six columns, and no wider than one of three. at six columns from 4 cells to 6, and no further; at three, from three to two, and never a fourth
+ok        shape-panes: with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again. 4x6, the list opens: 45 panes in 12 frames, 3 a frame; 4x6, a page turns: 78 panes in 9 frames, 8 a frame; 6x8, the list opens: 65 panes in 12 frames, 5 a frame; 6x8, a page turns: 188 panes in 12 frames, 15 a frame
+ok        search-typo: an app is found with a wrong letter, and opens with Go on the keyboard
+ok        search-page: a page of Android's settings is found by what it is about, and opens
+ok        search-sum: a sum has its result, and a touch copies it
+ok        search-web: what nothing on the phone is called is looked for on the web, in the browser
+ok        search-downloads: an app of F-Droid that is not here is found, and opens on its page
+ok        search-top: what comes in later over the others is in sight under the field, with the keyboard there
+ok        search-people: somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone
+ok        search-files: a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder. The text opened in com.android.htmlviewer, and the photo that Android has only among the files in com.android.gallery3d
+ok        search-options: the page beside the field turns a source off and on, and the results follow
+ok        search-taken-back: Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too
+ok        search-most: the apps opened more are over the list for whom pulls it down, and not for whom pulls it up
+ok        system-colours: the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them. For the light theme Android got ff1f7ae0 fffe9171 ff66aee9 and built its palette from the first at once; with #C3A6FF chosen on the dark theme it got ffc3a6ff ffff8a50 ff20618c, only once Aspetto was closed, and built from it when the screen went off; the app reads Android's setting; with a photo that is #12A5A0 for the most part as the wallpaper of Monokai it got ff13a5a1 fff0c42e ffa6e22d, and built from it when the screen went off; nothing while Android's pickers were open, the one for a file, which stopped the Home under it, and the one for a photo; with a more vivid variant written in Android's setting, as its own screen for the colours writes it, the card no longer says that the colours are faint; with another colour picked there it says so; the button of the card opens com.android.wallpaper; and Android, that took other colours six times, never made the Home again
+ok        system-colours-restart: killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again. Android got ffe046aa ff8d6bd7 fffdb367 within 18 s of the start; it builds its palette from ffe046aa; of the colours it had before, ff13a5a1 fff0c42e ffa6e22d, it wrote ff13a5a1 ffa6e22d fff0c42e, which read again begin with ff13a5a1
+ok        host-relaunch: the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again. from #ffa36386 to #ffad6258 the Home stayed on the page it was on, and the widget 3 is the one it was, drawn again
+ok        pin-asked: an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing. In the menu of the card it is “Create shortcut”
+ok        pin-added: with Aggiungi it is on the Home, which shows where when it is back, and Android counts it; a touch opens it. On page 2 of the Home
+ok        pin-places: it makes a folder with an app and goes in the dock, as an app does, and opens from there
+ok        pin-stays: it is there, drawn as it was, after a force-stop and after installing the APK over itself
+ok        pin-found: the search finds it by its name, and opens it
+ok        pin-measure: asked for on a Home of six columns that opens on a full second page, it is on the page after it, and in the drawing of the Home; sixth in a dock of six, and in a folder there. 6 by 8 with five in a dock of six, opening on a full second page: on the third page, in the drawing of the Home, third of six in the dock and opened from there, then in a folder on the full page
+ok        pin-action: an action of an app, held in its menu, is carried to the Home, and opens from there. Wi‑Fi, one of the actions of Impostazioni
+ok        pin-removed: Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted. Wi‑Fi taken away, Battery left
+ok        pin-app-gone: taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself
+ok        pin-grid: five columns chosen in the card of the grid move nothing of theirs, and Android counts the same; for the copy that follows to take along. 5 by 6, with 1 of them where it was
+ok        pin-copy: everything in a file, put back where Android has none of them: an action of an app is back and pinned, one that only its app can make leaves no hole, and the page says how many did not come. myGlass-2026-12-24.zip: Battery came back, in a Home of 5 by 6 as the copy has it, and one of Contatti is to be put back from there
+ok        pin-spared: those whose tiles can't be read when myGlass starts are not forgotten: Android still counts them, myGlass keeps them aside, and a copy puts back also the one that only its app can make. Calogero Prova, Contatti and Battery, Impostazioni, with myGlass-2026-12-24.zip
+ok        pin-locked: on a locked Home what an app asks for is added with a yes, and nothing else changes; an action held in its menu is not carried, and a touch starts it. Calogero Prova added to a locked Home with a yes, on page 1; Wi‑Fi of Impostazioni not carried out of its menu, and started by a touch
+ok        pin-themes: pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, of a long name, and of the panel with large letters and on its side. With 2 actions of Impostazioni; and a long name, the panel with large letters, the panel over an app on its side
+ok        folder-born: an app let go over the middle of another makes a folder with it, in its place and with a name
+ok        folder-open: a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens
+ok        folder-fill: an app let go over it goes into it, after the others
+ok        folder-name: its name is written where it is read, and is there after a force-stop
+ok        folder-dock: a folder is made in the dock too, and opens there
+ok        folder-out: an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app
+ok        folder-menu: its menu splits it up, and asks before it takes it away with all that is in it
+ok        folder-large: a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again
+ok        folder-moves: it opens and closes over a Home that is not worked out again for it; and pictures of it on its way. 21 frames: the Home worked out again 0 times and its tiles 0, 27 panes of glass drawn, 0 shaders made
+ok        folder-themes: pictures of folders closed, open and about to be made, light, dark, on white panels and of glass
+ok        published-home: this version put over the published one opens on the same Home, with nothing of the first time. From v0.3.0 (versionCode=300, versionName=0.3.0) to versionCode=300, versionName=0.3.0; page 1 has its 13 things where they were and looks 0.7 apart; page 2 has its 9 things where they were and looks 0.2 apart; the widget of another app shows what it did; v0.3.0 did not keep, of what it was given: home.shape was {"cols": 5, "rows": 7, "dock": 5} and is nothing; home.kept was [2] and is nothing; home.first was 1 and is nothing; lettering was "large" and is nothing; dockNames was true and is nothing; iconSize was 1.2 and is nothing; locked was true and is nothing; v0.3.0 was left without a folder: it saves one as {'id': 'a-folder', 'page': 1, 'col': 3}
+ok        published-settings: all that the published version had saved is there with the same values once this one has written it again. day, faintRead, follow, home, iconInk, iconShape, icons, imported, lays, names, night, photo, photos, ready, theme, tilt, tunings: as they were
+ok        published-wallpaper: the wallpaper is still myGlass's, and the palette of the phone is built from the same colour. Android has ffc3a6ff ffa6e22b fff92674, and builds from ffc3a6ff as before
+ok        published-new: the page of the widgets opens there, on those of the other apps

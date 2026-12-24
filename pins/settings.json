@@ -1,0 +1,499 @@
+{
+    "home": {
+        "tiles": [
+            {
+                "id": "a738d52f-ade0-4fec-b6b4-8b07e4e349cb",
+                "widget": {
+                    "name": {
+                        "en": "Big clock",
+                        "it": "Orologio grande"
+                    },
+                    "w": 4,
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.055,
+                            "y": 0.07,
+                            "w": 0.7,
+                            "h": 0.6,
+                            "text": "{time}",
+                            "weight": 300,
+                            "tap": "alarms"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.065,
+                            "y": 0.71,
+                            "h": 0.14,
+                            "text": "{weekday} {date}",
+                            "alpha": 0.78,
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "d0db6ed5-afaf-4631-961b-cbac264b0c08",
+                "widget": {
+                    "name": {
+                        "en": "Battery",
+                        "it": "Batteria"
+                    },
+                    "parts": [
+                        {
+                            "kind": "ring",
+                            "x": 0.17,
+                            "y": 0.17,
+                            "w": 0.66,
+                            "h": 0.66,
+                            "colour": "accent"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.27,
+                            "y": 0.41,
+                            "w": 0.46,
+                            "h": 0.18,
+                            "text": "{battery}",
+                            "weight": 600,
+                            "align": "centre"
+                        }
+                    ]
+                },
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "04ef1791-b28a-45ec-b067-78df801d823b",
+                "widget": {
+                    "name": {
+                        "en": "Today",
+                        "it": "Oggi"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.11,
+                            "w": 0.78,
+                            "h": 0.1,
+                            "text": "{WEEKDAY}",
+                            "colour": "accent",
+                            "weight": 700,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "y": 0.2,
+                            "w": 0.78,
+                            "h": 0.42,
+                            "text": "{day}",
+                            "weight": 400,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.11,
+                            "y": 0.7,
+                            "w": 0.78,
+                            "h": 0.17,
+                            "text": "{month} {year}",
+                            "alpha": 0.75,
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "col": 2,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "9ecf346e-a2e8-4fed-be5e-eb3c00d9e060",
+                "app": "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                "row": 4
+            },
+            {
+                "id": "02162309-c44b-405e-8392-03db79f90077",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "col": 1,
+                "row": 4
+            },
+            {
+                "id": "2e41cdb9-3baa-42f0-9cdd-ba8d5f8a7ffc",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "col": 2,
+                "row": 4
+            },
+            {
+                "id": "56ac0b7a-ae8e-4326-ad24-3e21eb214cdf",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "row": 5
+            },
+            {
+                "id": "f4e093eb-dd80-4522-a65d-06cf46e2bef4",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "col": 1,
+                "row": 5
+            },
+            {
+                "id": "e67f579c-a3e9-4da3-8761-8b1ab3ed4e7f",
+                "app": "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+                "col": 2,
+                "row": 5
+            },
+            {
+                "id": "bea17200-bc7c-42ac-9b29-717a3bbf8674",
+                "app": "com.android.stk/com.android.stk.StkMain#0",
+                "col": 3,
+                "row": 5
+            },
+            {
+                "id": "wide-0-0",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1
+            },
+            {
+                "id": "wide-1-0",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 1
+            },
+            {
+                "id": "wide-2-0",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "col": 2
+            },
+            {
+                "id": "wide-3-0",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 3
+            },
+            {
+                "id": "wide-4-0",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "col": 4
+            },
+            {
+                "id": "wide-5-0",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 5
+            },
+            {
+                "id": "wide-0-1",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "row": 1
+            },
+            {
+                "id": "wide-1-1",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 1,
+                "row": 1
+            },
+            {
+                "id": "wide-2-1",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "col": 2,
+                "row": 1
+            },
+            {
+                "id": "wide-3-1",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 3,
+                "row": 1
+            },
+            {
+                "id": "wide-4-1",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "col": 4,
+                "row": 1
+            },
+            {
+                "id": "wide-5-1",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 5,
+                "row": 1
+            },
+            {
+                "id": "wide-0-2",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "row": 2
+            },
+            {
+                "id": "wide-1-2",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 1,
+                "row": 2
+            },
+            {
+                "id": "wide-2-2",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "col": 2,
+                "row": 2
+            },
+            {
+                "id": "wide-3-2",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 3,
+                "row": 2
+            },
+            {
+                "id": "wide-4-2",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "col": 4,
+                "row": 2
+            },
+            {
+                "id": "wide-5-2",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 5,
+                "row": 2
+            },
+            {
+                "id": "wide-0-3",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "row": 3
+            },
+            {
+                "id": "wide-1-3",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 1,
+                "row": 3
+            },
+            {
+                "id": "wide-2-3",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "col": 2,
+                "row": 3
+            },
+            {
+                "id": "wide-3-3",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 3,
+                "row": 3
+            },
+            {
+                "id": "wide-4-3",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "col": 4,
+                "row": 3
+            },
+            {
+                "id": "wide-5-3",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 5,
+                "row": 3
+            },
+            {
+                "id": "wide-0-4",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "row": 4
+            },
+            {
+                "id": "wide-1-4",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 1,
+                "row": 4
+            },
+            {
+                "id": "wide-2-4",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "col": 2,
+                "row": 4
+            },
+            {
+                "id": "wide-3-4",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 3,
+                "row": 4
+            },
+            {
+                "id": "wide-4-4",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "col": 4,
+                "row": 4
+            },
+            {
+                "id": "wide-5-4",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 5,
+                "row": 4
+            },
+            {
+                "id": "wide-0-5",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "row": 5
+            },
+            {
+                "id": "wide-1-5",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 1,
+                "row": 5
+            },
+            {
+                "id": "wide-2-5",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "col": 2,
+                "row": 5
+            },
+            {
+                "id": "wide-3-5",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 3,
+                "row": 5
+            },
+            {
+                "id": "wide-4-5",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "col": 4,
+                "row": 5
+            },
+            {
+                "id": "wide-5-5",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 5,
+                "row": 5
+            },
+            {
+                "id": "wide-0-6",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "row": 6
+            },
+            {
+                "id": "wide-1-6",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 1,
+                "row": 6
+            },
+            {
+                "id": "wide-2-6",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "col": 2,
+                "row": 6
+            },
+            {
+                "id": "wide-3-6",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 3,
+                "row": 6
+            },
+            {
+                "id": "wide-4-6",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "page": 1,
+                "col": 4,
+                "row": 6
+            },
+            {
+                "id": "wide-5-6",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 5,
+                "row": 6
+            },
+            {
+                "id": "wide-0-7",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "row": 7
+            },
+            {
+                "id": "wide-1-7",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 1,
+                "row": 7
+            },
+            {
+                "id": "wide-2-7",
+                "folder": {
+                    "apps": [
+                        "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                        "com.android.contacts/shortcut:0r1-2E2A404636324C46484C46542A#0"
+                    ]
+                },
+                "page": 1,
+                "col": 2,
+                "row": 7
+            },
+            {
+                "id": "wide-3-7",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "page": 1,
+                "col": 3,
+                "row": 7
+            },
+            {
+                "id": "wide-4-7",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "page": 1,
+                "col": 4,
+                "row": 7
+            },
+            {
+                "id": "wide-5-7",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "page": 1,
+                "col": 5,
+                "row": 7
+            }
+        ],
+        "dock": [
+            "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+            "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+            "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0",
+            "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+            "com.android.stk/com.android.stk.StkMain#0"
+        ],
+        "shape": {
+            "cols": 6,
+            "rows": 8,
+            "dock": 6
+        },
+        "kept": [
+            2
+        ],
+        "first": 1
+    },
+    "ready": true
+}

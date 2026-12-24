@@ -1,0 +1,182 @@
+{
+    "home": {
+        "tiles": [
+            {
+                "id": "658e57a9-ffdf-4ef1-b572-e9cbf7485218",
+                "widget": {
+                    "name": {
+                        "en": "Big clock",
+                        "it": "Orologio grande"
+                    },
+                    "w": 4,
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.055,
+                            "y": 0.07,
+                            "w": 0.7,
+                            "h": 0.6,
+                            "text": "{time}",
+                            "weight": 300,
+                            "tap": "alarms"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.065,
+                            "y": 0.71,
+                            "h": 0.14,
+                            "text": "{weekday} {date}",
+                            "alpha": 0.78,
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "7aa0c208-6724-463a-80dc-7e6be65f4c0b",
+                "widget": {
+                    "name": {
+                        "en": "Battery",
+                        "it": "Batteria"
+                    },
+                    "parts": [
+                        {
+                            "kind": "ring",
+                            "x": 0.17,
+                            "y": 0.17,
+                            "w": 0.66,
+                            "h": 0.66,
+                            "colour": "accent"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.27,
+                            "y": 0.41,
+                            "w": 0.46,
+                            "h": 0.18,
+                            "text": "{battery}",
+                            "weight": 600,
+                            "align": "centre"
+                        }
+                    ]
+                },
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "many",
+                "folder": {
+                    "apps": [
+                        "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                        "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                        "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                        "com.android.settings/com.android.settings.Settings#0",
+                        "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+                        "com.android.stk/com.android.stk.StkMain#0",
+                        "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                        "com.android.camera2/com.android.camera.CameraLauncher#0",
+                        "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+                        "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+                        "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+                        "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0"
+                    ],
+                    "name": "Tutte quante"
+                },
+                "row": 4
+            },
+            {
+                "id": "two",
+                "folder": {
+                    "apps": [
+                        "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                        "com.android.calendar/com.android.calendar.AllInOneActivity#0"
+                    ],
+                    "kind": "tools"
+                },
+                "col": 1,
+                "row": 4
+            },
+            {
+                "id": "four",
+                "folder": {
+                    "apps": [
+                        "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+                        "com.android.stk/com.android.stk.StkMain#0",
+                        "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                        "com.android.camera2/com.android.camera.CameraLauncher#0"
+                    ]
+                },
+                "col": 2,
+                "row": 4
+            },
+            {
+                "id": "alone-0",
+                "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                "row": 5
+            },
+            {
+                "id": "alone-1",
+                "app": "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                "col": 1,
+                "row": 5
+            },
+            {
+                "id": "alone-2",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "col": 2,
+                "row": 5
+            },
+            {
+                "id": "alone-3",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "col": 3,
+                "row": 5
+            },
+            {
+                "id": "large",
+                "folder": {
+                    "apps": [
+                        "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                        "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                        "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                        "com.android.settings/com.android.settings.Settings#0",
+                        "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+                        "com.android.stk/com.android.stk.StkMain#0",
+                        "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                        "com.android.camera2/com.android.camera.CameraLauncher#0",
+                        "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+                        "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+                        "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+                        "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0"
+                    ],
+                    "name": "Grande"
+                },
+                "col": 2,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            }
+        ],
+        "dock": [
+            "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+            "folder:docked",
+            "com.android.dialer/com.android.dialer.main.impl.MainActivity#0"
+        ],
+        "dockFolders": {
+            "docked": {
+                "apps": [
+                    "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                    "com.android.settings/com.android.settings.Settings#0",
+                    "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+                    "com.android.stk/com.android.stk.StkMain#0",
+                    "com.android.documentsui/com.android.documentsui.LauncherActivity#0"
+                ],
+                "name": "Nel dock"
+            }
+        }
+    },
+    "ready": true
+}
