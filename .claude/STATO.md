@@ -9,53 +9,67 @@ L'utente il 24 dicembre ha detto di lavorare "in ultracode": più agenti insieme
 un revisore indipendente prima di entrare in `main`. A ogni agente si danno `.claude/compiti/comune.md` e il suo compito; le
 righe di attribuzione dei commit sono quelle della sessione del coordinatore.
 
+**Il 24 dicembre, nel primo pomeriggio, tutti gli agenti si sono fermati insieme** ("You've hit your weekly limit · resets
+Dec 27, 3pm (UTC)": il limite settimanale dell'abbonamento dell'utente). Verso le 13:30 UTC rispondevano di nuovo. Quello che
+avevano fatto era sui rami, o è stato salvato in `.claude/compiti/`; perso solo il progetto "meno vetri" (tre agenti a metà).
+Se succede ancora: i rami restano, un Workflow si riprende con `resumeFromRunId`, e all'utente si dice che il lavoro è fermo
+e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi appunti in un file mentre lavora.
+
 1. **Cartelle**: in `main` (unite il 24 dicembre da `feature/folders`, f749654). Preview della release: Android 15 tutti i
    gruppi `ok`, Android 17 il gruppo `folders` `ok`, nessun crash. Quello che resta della revisione è nel compito `resize.md`.
-2. **Prima ondata, quattro rami insieme**, ognuno costruito, riletto e corretto (vedi "In corso"):
-   - `feature/home-shape`: forma della Home a scelta, `.claude/compiti/home-shape.md`;
-   - `feature/pins`: scorciatoie, siti e web app sulla Home, `.claude/compiti/pins.md`;
-   - `feature/clean-look`: l'aspetto pulito, **parte 1** (vetro, temi, controlli), `.claude/compiti/look.md`. I fogli
-     prima/dopo vanno mandati all'utente (SendUserFile), che decide;
-   - `perf/memory`: la memoria (582 MB di immagini sul telefono dell'utente), `.claude/compiti/memory.md`.
-   Poi il coordinatore rilegge i diff e unisce uno alla volta; chi viene dopo unisce `main` nel suo ramo e rifà Build e il
-   suo gruppo di controlli. Alla fine una Preview intera su `main`.
+2. **Prima ondata**, quattro rami. A che punto è ognuno (24 dicembre, 13:30 UTC):
+   - `feature/home-shape` (56e20fd), forma della Home a scelta, `.claude/compiti/home-shape.md`: costruito. Build verde;
+     Preview della release coi suoi gruppi più `published` e `look`: 16 ok, 0 FAIL, 1 `not seen` (`shape-panes`: tre volte il
+     dito dell'emulatore è passato per un dito fermo; va reso stabile). Lo sviluppatore si è fermato prima del resoconto.
+     **Manca**: la rilettura di un revisore, le correzioni, la rilettura del diff del coordinatore, l'unione.
+   - `feature/pins` (f827044), scorciatoie, siti e web app sulla Home, `.claude/compiti/pins.md`: costruito. Build verde;
+     Preview della release intera 72 ok, 0 FAIL; i suoi gruppi anche sul gemello `feature/pins-try`. Nel manifest una sola
+     activity nuova, `PinActivity`, non esportata; nessun permesso. **Manca**: come sopra. È la risposta a "le scorciatoie
+     dal browser non si vedono": quando è in `main` dirlo all'utente, che lo prova sul telefono con Vanadium (nell'emulatore
+     chi chiede è un'app di Android).
+   - `perf/memory` (76c21be), la memoria, `.claude/compiti/memory.md`: **a metà**. Build verde; Preview intera 68 ok e 1 FAIL
+     (`memory-away`: 26,5 MB sulla scheda grafica con un'altra app davanti, e il massimo che si è dato è 20); sul gemello
+     anche `memory-tour` (34,1 contro 34). Va finito, poi riletto.
+   - `feature/clean-look` (9e48b8c), l'aspetto pulito, **parte 1**, `.claude/compiti/look.md`: consegnato e riletto (34 voci,
+     nessuna che blocca: `.claude/compiti/look-revisione.md`). **Non si unisce così**: l'utente, viste le foto, ha detto "Ci
+     sono troppi vetri anche dove non servono". Serve una seconda passata con: le voci confermate della rilettura, la lista
+     dell'estetica (`.claude/compiti/estetica.md`, ancora bozza) e la mappa di dove sta il vetro (da fare: capitolo "Dove sta
+     il vetro"). Poi foto prima/dopo all'utente, che decide.
+   Ordine di unione: `home-shape`, `pins`, poi `memory` e `clean-look` quando sono pronti. Il coordinatore rilegge il diff e
+   unisce uno alla volta; chi viene dopo unisce `main` nel suo ramo e rifà Build e il suo gruppo di controlli. Alla fine una
+   Preview intera su `main`.
 3. **Seconda ondata**, quando la prima è in `main`:
    - `feature/resize`: misura dei widget col dito, e il resto della revisione delle cartelle, `.claude/compiti/resize.md`;
    - `feature/clean-look` **parte 2** (icone, Home, pagine);
-   - `feature/focus`: la ricerca "in modalità focus", come in myLab; il compito lo sta scrivendo un Workflow
+   - `feature/focus`: la ricerca "in modalità focus", come in myLab. Tre proposte sono in
+     `.claude/compiti/focus-proposte.md`, quello che fa myLab in `focus-mylab.md`; manca chi sceglie e scrive il compito
      (`.claude/compiti/focus.md`). È un ramo suo perché tocca i movimenti della Home, e va riletto come quelli;
    - la ricerca dentro le altre app: il progetto c'è (sotto, "Ricerca dentro le app: il progetto"). In myGlass sono
      cinque compiti in fila, in `.claude/compiti/search-apps.md`, e cominciano dopo il focus; fuori da myGlass ci sono
-     Plancia e Xonos, che non aspettano niente.
+     Plancia e Xonos, che non aspettano niente (non ancora cominciati).
 4. **La versione**: `versionName`, README (righe 78 e 145 dicono ancora che le cartelle mancano), elenco di F-Droid rifatto
    (workflow **F-Droid list**), prova della Release a mano, link per l'utente (vedi "Rilasci"). L'utente aveva chiesto la
-   0.4.0 dopo cartelle, forma della Home e scorciatoie: si può pubblicare dopo la prima ondata, senza aspettare la seconda.
+   0.4.0 dopo cartelle, forma della Home e scorciatoie: si pubblica quando `home-shape` e `pins` sono in `main`, senza
+   aspettare il resto.
 
 ## In corso
 
 - **Estetica di tutta l'app** (chiesto dall'utente il 24 dicembre: "attiva anche un subagente che guarda l'estetica di
-  tutta l'app"): c'è un ruolo nuovo, `.claude/agents/estetica.md`, e un Workflow lanciato il 24 dicembre che guarda ogni
-  schermata in ogni tema (foto di debug di `main` sul ramo `design/audit`, risultati su `ci/preview-design-audit`) con
-  cinque lenti, e ne fa un sistema e una lista: il risultato va salvato in `.claude/compiti/estetica.md`, e dato a chi fa
-  l'aspetto (parte 2, e una ripassata della parte 1) e a ogni ramo che cambia quello che si vede.
-
-- **Il focus della ricerca**: Workflow lanciato il 24 dicembre verso le 11:50 UTC (tre progettisti, un giudice, due
-  critici). Quello che fa myLab è scritto, per chi progetta, nella scratchpad della sessione
-  (`search-design/mylab-focus.md`); se la sessione è finita, è riassunto sopra, in "Cosa ha deciso l'utente".
-
-- **Il vetro nuovo** (`feature/clean-look`, parte 1): consegnato il 24 dicembre al commit 9e48b8c, Build verde, Preview di
-  debug verde, release 62 ok sul ramo gemello `feature/clean-look-try` (dopo aver rilanciato `search`: `search-top` cade
-  una volta su tre per una divisione per zero nello script, da correggere). Fogli prima/dopo mandati all'utente (Home
-  chiara e scura, Aspetto, Misure): si aspetta cosa ne dice. Lo sta rileggendo un Workflow (cinque revisori, ognuno con
-  uno scettico); poi una seconda passata dello sviluppatore con quello che trovano loro e con le voci `look-1` della
-  lista dell'estetica, Build, Preview, e si unisce. Da chiedere all'utente: se l'orologio nuovo (la data sopra, nel
-  colore del tema) deve prendere da solo il posto di quello vecchio a chi ha già la Home (oggi no: il riquadro tiene
-  una copia del widget). Rami d'appoggio rimasti su origin: `feature/clean-look-try`, `feature/clean-look-before`,
-  `design/audit`.
-
-- Prima ondata: lanciata il 24 dicembre verso le 09:50 UTC con lo strumento Workflow (quattro sviluppatori, poi revisore e
-  correzioni per `home-shape`, `pins` e `memory`). Se la sessione è finita prima del resoconto: guardare i quattro rami su
-  origin, le loro Build e le loro Preview (`ci/preview-<ramo>`), e ripartire da lì.
+  tutta l'app"): c'è un ruolo nuovo, `.claude/agents/estetica.md`. Cinque critici hanno guardato ogni schermata in ogni
+  tema (foto di debug di `main` a 87bf355, prima del vetro nuovo) e il direttore artistico ne ha fatto un sistema e una
+  lista di 37 voci: è in `.claude/compiti/estetica.md`, **in bozza**. Uno scettico l'ha controllata sulle regole (15 voci
+  confermate, 25 da correggere: i suoi verdetti sono in fondo al file); il controllo sulle foto e la versione definitiva
+  mancano. La definitiva va scritta dopo la mappa del vetro, perché "troppi vetri" cambia molte voci.
+- **Dove sta il vetro** (dopo "Ci sono troppi vetri anche dove non servono"): tre direttori artistici, un giudice, due
+  scettici. Il primo tentativo si è fermato senza lasciare niente. La lettura del coordinatore, detta all'utente: le
+  pagine perdono le schede di vetro una sull'altra; il vetro resta su quello che galleggia (dock, "Cerca", menu,
+  cartelle). Chiesto all'utente, senza risposta: sulla Home, il vetro sotto orologio, batteria e data si tiene o si toglie?
+- **Il vetro nuovo**, seconda passata: vedi sopra. Da chiedere all'utente: se l'orologio nuovo (la data sopra, nel colore
+  del tema) deve prendere da solo il posto di quello vecchio a chi ha già la Home (oggi no: il riquadro tiene una copia
+  del widget). `search-top` nello script cade una volta su tre (divisione per zero quando "Da scaricare" arriva sotto
+  "Sul web"): è nella rilettura, voce `prove-documenti/S1`.
+- Rami d'appoggio rimasti su origin (il coordinatore non può cancellarli): `feature/folders-try`,
+  `feature/clean-look-try`, `feature/clean-look-before`, `feature/pins-try`, `perf/memory-try`, `design/audit`.
 
 ## Cosa ha deciso l'utente
 
@@ -73,13 +87,13 @@ righe di attribuzione dei commit sono quelle della sessione del coordinatore.
   - "myGlass deve avere una perfetta integrazione con app tipo Plancia (nello stesso account GitHub), Home Assistant, app
     musicali, in modo che se cerco qualcosa la trova, trova la musica, file, contatti. È possibile anche messaggi?"
     (ricerca dentro le app, sotto).
-  - "Quando attivo la ricerca questa deve essere in modalità focus (tipo come avviene con la ricerca di Mylab)". myLab
-    ("Crest") è un'altra sua applicazione, pagine web del suo lavoro: repository privato `mrcriticita-source/myLab`
-    (la sessione lo può leggere; **sola lettura, niente da copiare, dentro ci sono regole e dati del suo lavoro**). Lì la
-    barra di ricerca a riposo è una pillola piccola; toccata si allarga e va in mezzo, in alto, il resto della pagina va
-    sotto un velo scuro e sfocato, il cursore è già nel campo, sotto ci sono poche proposte e poi i risultati in un
-    riquadro solo; si chiude con la X, con Esc o toccando il velo, e la barra torna nella pillola (220 ms ad aprire, 200
-    a chiudere). In myGlass: il tasto "Cerca" è la pillola.
+  - "Quando attivo la ricerca questa deve essere in modalità focus (tipo come avviene con la ricerca di Mylab)". myLab è
+    un'altra sua applicazione, privata (pagine web): quello che conta è come si comporta lì la ricerca, scritto in
+    `.claude/compiti/focus-mylab.md`. Il tasto piccolo si allarga e va in alto, il resto va sotto un velo scuro e
+    sfocato, il cursore è già nel campo, sotto ci sono poche proposte e poi i risultati in un riquadro solo; si chiude
+    con la X, con Indietro o toccando il velo, e la barra torna nel tasto (220 ms ad aprire, 200 a chiudere). In myGlass
+    il tasto "Cerca" è la pillola. **Di quell'applicazione in questo repository, che è pubblico, non si scrive altro: né
+    dove sta, né di cosa si occupa.**
   - Viste le foto prima/dopo del vetro nuovo (Home chiara e scura, Aspetto, Misure): **"Ci sono troppi vetri anche dove
     non servono"**. Il vetro va tenuto dove serve e tolto dove non serve: la regola, la mappa schermata per schermata e
     cosa prende il posto di un vetro tolto li sta scrivendo un Workflow (tre direttori artistici, un giudice, due
