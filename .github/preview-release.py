@@ -2717,6 +2717,12 @@ def of_process(info):
     return rows, {name: int(count) for name, count in re.findall(r"(Views|ViewRootImpl|Activities|AppContexts): +(\d+)", info)}
 
 
+# What was found at each stage that was weighed: the megabytes on the graphics card ("card") and those of them that nothing
+# uses ("spare"), what is there by kind ("found", as on_card gives it), the buffers ("surfaces", as surfaces gives them),
+# and how many things draw on the graphics card for myGlass, with how many of them stopped ("drawing").
+weighed = {}
+
+
 def weigh(stage):
     """What myGlass holds at this point, once it has drawn what it is to draw: a line in memory.txt, and all that was
     said in a file with the name of the stage. Gives back what is on the graphics card, as on_card does."""
@@ -2740,7 +2746,43 @@ def weigh(stage):
     print(line, flush=True)
     with (OUT / "memory.txt").open("a") as file:
         file.write(line + "\n")
+    drawing = re.search(r"Contexts: (\d+) \(stopped = (\d+)\)", gfx)
+    weighed[stage] = {"card": card, "spare": spare, "found": found, "surfaces": buffers, "drawing": (int(drawing[1]), int(drawing[2])) if drawing else None}
     return found, card, spare
+
+
+def keeps(where):
+    """What myGlass says that it keeps, by what it is for: {the kind: (how many pictures, megabytes)}, and a line in
+    memory.txt. It is asked through its activity, which sends the garbage collector round first: what comes after is
+    lighter than it would be for a person, so this is asked last."""
+    said = re.search(r"myGlass keeps (.+)", adb("shell", "dumpsys", "activity", APP))
+    if not said:
+        raise Unseen("myGlass does not say what pictures it keeps")
+    kept = {kind: (int(many), int(size) / 1048576) for kind, many, size in re.findall(r"(\w+) (\d+) of (\d+) bytes", said[1])}
+    line = f"{where:<16}keeps " + "; ".join(f"{kind} {many} of {size:.1f} MB" for kind, (many, size) in kept.items())
+    print(line, flush=True)
+    with (OUT / "memory.txt").open("a") as file:
+        file.write(line + "\n")
+    return kept
+
+
+def behind_lock(name):
+    """How light the lock screen is where it shows nothing but the wallpaper of the phone, from 0 to 255, and a picture
+    of it."""
+    global seen
+    adb("shell", "locksettings set-disabled false")
+    try:
+        touch("keyevent", "KEYCODE_SLEEP")
+        time.sleep(6)
+        adb("shell", "input keyevent KEYCODE_WAKEUP")
+        time.sleep(6)
+        (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        some = [row[at:at + 3] for row in pixels((200, 1400, 880, 1800))[::4] for at in range(0, 680 * 4, 16)]
+    finally:
+        adb("shell", "locksettings set-disabled true; wm dismiss-keyguard")
+        seen = None
+        time.sleep(3)
+    return sum(sum(point) for point in some) / (3 * len(some))
 
 
 def memory_tour():
@@ -2772,14 +2814,19 @@ def memory_tour():
     edit()
     for text, stage in (("Aspetto", "look-moving"), ("Chiudi", "back-moving")):
         at = centre(find(text))
-        with moving(10):
+        with moving(30):
             touch("swipe", *at * 2, 60)
-            time.sleep(8)
+            # Three pictures of the way, to be looked at: the page is half there in them, over the Home or what is left of it.
+            for step in "123":
+                (OUT / f"memory-{stage}-{step}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+            time.sleep(10)
         if text == "Aspetto" and not wait("Aspetto", "Chiudi"):
             raise Unseen(f"Aspetto did not open while things moved. On the screen: {words()}")
         weigh(stage)
     home()
-    return f"on the graphics card {first:.1f} MB as the Home starts, and {last:.1f} back from the list and from Aspetto, {spare:.1f} of them to spare"
+    kept = keeps("tour")
+    return (f"on the graphics card {first:.1f} MB as the Home starts, and {last:.1f} back from the list and from Aspetto, {spare:.1f} of them to spare;"
+            f" it keeps {sum(size for _, size in kept.values()):.1f} MB of pictures")
 
 
 def memory_folder():
@@ -2831,8 +2878,13 @@ def memory_wallpaper():
     _, away, _ = weigh("wallpaper-away")
     home()
     leave("com.android.settings")
+    # It is drawn once, and not kept: what was drawn has to be there still.
+    light = behind_lock("memory-wallpaper-lock")
+    home()
+    if light < 60:
+        raise Wrong(f"the lock screen is dark where the wallpaper of the light theme is to be seen ({light:.0f} of 255): see memory-wallpaper-lock.png")
     return (f"on the graphics card {before:.1f} MB before the wallpaper was myGlass's, {after:.1f} after, {again:.1f} in a process that starts with it,"
-            f" and {away:.1f} with another app in front")
+            f" and {away:.1f} with another app in front; behind the lock screen it is {light:.0f} of 255 light")
 
 
 def memory_use():
