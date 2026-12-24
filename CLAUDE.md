@@ -436,7 +436,10 @@ Difetti noti:
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
-      campo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
+      campo; le app da scaricare arrivano sopra "Sul web" solo se rispondono entro l'attesa della ricerca, e
+      nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
+      riscrive le lettere, tre volte al massimo, e dopo è `not seen`: `search-top-late.png` è la foto di quando è
+      successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
       contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
       `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
       fonte spenta e riaccesa dalla pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello
@@ -476,7 +479,11 @@ Difetti noti:
       "Dalle tue app").
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
-    `log.txt`, quello che Android ha scritto di myGlass; `crash-others.txt`, quello che è caduto e non è myGlass
+    `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
+    tranne i fotogrammi in ritardo: con Android 15 Skia dice lì quello che non gli riesce; visto per una foto che non
+    si legge, non per uno shader che la scheda grafica rifiuta. Una quarantina di righe per gruppo sono le due che ogni
+    app dell'emulatore scrive quando parte, `Unknown dataspace 0` e `Failed to initialize 101010-2 format`: non dicono
+    niente); `crash-others.txt`, quello che è caduto e non è myGlass
     (un'app o uno strumento dell'emulatore: può essere il motivo di un `not seen`); `appwidget.txt`, quello che
     Android dice dei widget (`dumpsys appwidget`): quali offre ogni app, quali tiene per myGlass. `log-first-run.txt`
     ha ogni activity che parte, finisce o viene rifatta al primo avvio, e perché. Se va storto qualcosa prima dei
