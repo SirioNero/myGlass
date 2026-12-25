@@ -42,10 +42,9 @@ import io.github.sirionero.myglass.ui.Under
 import io.github.sirionero.myglass.ui.fadingOut
 import io.github.sirionero.myglass.ui.readable
 
-/** The pane that what is found lies on: how round it is, how far from its outline its rows are, and what is over the first. */
+/** The pane that what is found lies on: how round it is, and how far from its outline its rows are. */
 internal val ROUND = 24.dp
 internal val EDGE = 6.dp
-internal val OVER = 10.dp
 
 /** How far it is from the apps over it, or from the field where there are none. */
 private val UNDER_APPS = 12.dp
@@ -63,8 +62,8 @@ internal fun Modifier.readAhead(by: Int): Modifier = semantics {
 /** Of a pane that has more rows than there is room for: how high it is at the least, also where the keyboard then hides some of it. */
 private val LEAST = 120.dp
 
-/** How high at the most a strip is where rows that go on fade out: they are not cut in the middle of a word. */
-private val FADE = 28.dp
+/** How high at the most a strip is where rows that go on fade out: most of a row, or its words would seem cut in the middle. */
+private val FADE = 44.dp
 
 /**
  * Where what is found lies on the screen, in pixels from its top: the apps, and under them the pane with all the rest. It
@@ -104,10 +103,12 @@ class Extent {
     /**
      * The rows go down to [rows] pixels under the top of the pane, and [gone] pixels of them are over it. At an end where some
      * are out of it they fade, along [most] pixels, or as many as are out there: once they are all in, nothing is left of that.
+     * And along no more than a third of the pane, or of a low one there would be little left that is all there.
      */
     internal fun fades(gone: Int, rows: Int, most: Int) {
-        over = gone.coerceIn(0, most)
-        under = (rows - high).coerceIn(0, most)
+        val strip = minOf(most, high / 3)
+        over = gone.coerceIn(0, strip)
+        under = (rows - high).coerceIn(0, strip)
     }
 
     /** A row that has gone out of the pane is not seen there, and is there all the same for a touch that comes at [y]. */
@@ -160,7 +161,7 @@ internal fun AppsOverPane(
 /** The room around the rows, in a list as large as the screen: what is [around] their pane, and the margins of that. */
 private class Room(private val around: PaddingValues, private val extent: Extent, private val density: Density) : PaddingValues {
     override fun calculateLeftPadding(layoutDirection: LayoutDirection) = around.calculateLeftPadding(layoutDirection) + EDGE
-    override fun calculateTopPadding() = with(density) { extent.top.toDp() } + OVER
+    override fun calculateTopPadding() = with(density) { extent.top.toDp() } + EDGE
     override fun calculateRightPadding(layoutDirection: LayoutDirection) = around.calculateRightPadding(layoutDirection) + EDGE
     override fun calculateBottomPadding() = around.calculateBottomPadding() + EDGE
 }
@@ -200,7 +201,7 @@ private fun Modifier.onPane(list: LazyListState, extent: Extent, around: Padding
         Snapshot.withoutReadObservation {
             val seen = list.layoutInfo.visibleItemsInfo
             val last = seen.lastOrNull()
-            val ends = if (last == null) 0 else OVER.roundToPx() + last.offset + last.size + EDGE.roundToPx()
+            val ends = if (last == null) 0 else last.offset + last.size + 2 * EDGE.roundToPx()
             extent.holds(
                 rows = ends,
                 more = list.canScrollForward || list.canScrollBackward,

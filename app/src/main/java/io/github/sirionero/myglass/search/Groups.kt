@@ -21,6 +21,17 @@ class Section<out T>(val group: Group, val rows: List<T>)
 fun <T> List<Section<T>>.then(arrived: List<Section<T>>): List<Section<T>> =
     this + arrived.filter { one -> one.rows.isNotEmpty() && none { it.group == one.group } }.sortedBy { it.group }
 
+/** How many rows of a group are there before somebody asks for the others. */
+private const val FEW = 3
+
+/**
+ * How many rows [of] a group are there before somebody asks for the others, with these groups on the screen from the top down.
+ * What the phone has comes before what could be installed: under something that it has found itself, an app or a page or a
+ * file, there is one app to download, and there are three only where nothing like that is. A group that came in late, under
+ * them, doesn't count: with fewer rows here it would move, maybe under a finger.
+ */
+fun List<Group>.few(of: Group): Int = if (of == Group.Downloads && takeWhile { it != of }.any { it < of }) 1 else FEW
+
 /**
  * What the slow sources have found until now. The [first] of it was shown all together, with the rows that are always
  * there; the rest came [late], when that was on the screen already.

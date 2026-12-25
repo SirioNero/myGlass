@@ -5,10 +5,12 @@
     "wallpaper": "monokai.webp",
     "ink": "#F8F8F2",
     "accent": "#A6E22E",
+    "plane": "#1B1C17",
     "palette": ["#66D9EF", "#A6E22E", "#E6DB74", "#FD971F", "#F92672", "#AE81FF"],
     "system": ["#A6E22E", "#F92672", "#66D9EF"],
     "icons": "glass",
     "iconInk": "palette",
+    "plate": "#42433A",
     "glass": {
         "tint": "#3A3B33", "cover": 0.42, "frost": 0.86, "vivid": 1.30,
         "relief": 0.12, "rim": 0.50, "outline": 0.12, "bend": 1.0, "split": 0.05, "corner": 2.6,

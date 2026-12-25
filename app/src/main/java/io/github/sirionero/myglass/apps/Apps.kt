@@ -9,6 +9,7 @@ import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
@@ -26,6 +27,9 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Plates
+import io.github.sirionero.myglass.theme.iconPlates
+import io.github.sirionero.myglass.theme.turnedPlates
 import io.github.sirionero.myglass.ui.Keeps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -230,37 +234,46 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
      * The icon as the theme wants it, [side] pixels wide: see IconArt. That of a shortcut has the [badge] of its app,
      * but where the app is said beside it.
      */
-    suspend fun icon(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap =
-        icons.icon(name(app, look, side, badge)) { draw(app, look, side, IconShape.Squircle, badge) }
+    suspend fun icon(app: AppEntry, look: IconLook, plates: Plates, side: Int, badge: Boolean = true): Bitmap =
+        icons.icon(name(app, look, plates, side, badge)) { draw(app, look, plates, side, IconShape.Squircle, badge) }
 
-    fun iconNow(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap? = icons.get(name(app, look, side, badge))
+    fun iconNow(app: AppEntry, look: IconLook, plates: Plates, side: Int, badge: Boolean = true): Bitmap? = icons.now(name(app, look, plates, side, badge))
 
-    private fun name(app: AppEntry, look: IconLook, side: Int, badge: Boolean) = "${app.art}|$look|$side${if (badge) "" else "|bare"}"
+    private fun name(app: AppEntry, look: IconLook, plates: Plates, side: Int, badge: Boolean) = IconName(app.art, plates, "$look|$side${if (badge) "" else "|bare"}")
 
     /** Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. */
-    internal fun draw(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean): Bitmap {
-        if (app.pin != null) return pins.draw(app, look, side, shape, badge)
-        return IconArt.of(drawable(app), look, side, shape)
+    internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
+        if (app.pin != null) return pins.draw(app, look, plates, side, shape, badge)
+        return IconArt.of(drawable(app, side), look, side, shape, plates)
     }
 
-    /** The picture that Android has for the icon of an app. */
-    internal fun drawable(app: AppEntry): Drawable = app.info?.getIcon(0) ?: context.packageManager.defaultActivityIcon
+    /**
+     * The picture that Android has for the icon of an app, for one that is drawn [side] pixels wide. At the density of the phone an
+     * old icon is smaller than it is drawn, and came out blurred: it is asked for as fine as it takes, see [densityFor], and an app
+     * that has none like that gives the nearest it has. Most are in layers, and an old one, which only shows once it is read, is
+     * asked for again. Nothing of this is kept: it takes a moment, away from the main thread, once for each icon that is drawn.
+     */
+    internal fun drawable(app: AppEntry, side: Int): Drawable {
+        val icon = app.info?.getIcon(IconArt.density(side, layers = true))
+        if (icon is AdaptiveIconDrawable) return icon
+        return app.info?.getIcon(IconArt.density(side, layers = false)) ?: context.packageManager.defaultActivityIcon
+    }
 
     /**
      * With nothing of myGlass on the screen, the icons that the Home doesn't have as it is now go: of a look that is none
-     * of [looks], which are the ones in use, or of another size, or of a picture that a shortcut has no more. A theme or a
-     * size that was only tried may never be chosen again, and they are drawn again if it is.
+     * of [looks], which are the ones in use, or on none of these [plates], or of another size, or of a picture that a
+     * shortcut has no more. A theme or a size that was only tried may never be chosen again, and they are drawn again if it is.
      */
-    fun spare(looks: Set<IconLook>) {
-        unused(icons.snapshot().keys, looks).forEach { icons.remove(it) }
+    fun spare(looks: Set<IconLook>, plates: Set<Plates>) {
+        unused(icons.snapshot().keys, looks, plates).forEach { icons.remove(it) }
     }
 
     /**
      * Those that go of the icons with these [names], here and where [Shaped] keeps them. The names are read before the
      * shortcuts are asked about: one that is drawn meanwhile for a menu is in none of the two, or in both.
      */
-    internal fun unused(names: Set<String>, looks: Set<IconLook>): Set<String> =
-        (ofOtherLooks(names, looks) + ofOtherSides(names, sides.now) + ofOldPins(names, pins.arts())).toSet()
+    internal fun unused(names: Set<String>, looks: Set<IconLook>, plates: Set<Plates>): Set<String> =
+        (ofOtherLooks(names, looks) + ofOtherPlates(names, plates) + ofOtherSides(names, sides.now) + ofOldPins(names, pins.arts())).toSet()
 
     /** Phone, messages, browser and camera, for the first dock. */
     fun everyday(): List<AppEntry> {
@@ -282,12 +295,32 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 }
 
 /**
+ * The name that an icon is kept with: of what it is, [art], and how it is [drawn], which is its look, its size and what else
+ * there is to say of that. Only one with something in it that lies on a plate of the theme says so too, between the two: on
+ * another it is another picture, while the rest stay from theme to theme. One on the usual plate says no more than that, and
+ * is the same in all the themes that have it; one on the other says both of these [plates]. Which of the three names an icon
+ * has is known once it is drawn.
+ */
+class IconName(private val art: String, private val plates: Plates, private val drawn: String) {
+    fun of(plated: Plated): String = when (plated) {
+        Plated.No -> "$art|$drawn"
+        Plated.Usual -> "$art|${plates.first}|$drawn"
+        Plated.Other -> "$art|$plates|$drawn"
+    }
+}
+
+/** The icon that is kept with this [name], or null. */
+internal fun LruCache<String, Bitmap>.now(name: IconName): Bitmap? = Plated.entries.firstNotNullOfOrNull { get(name.of(it)) }
+
+/**
  * The icon that is kept with this [name], or that it is kept with once it is drawn, away from the main thread. The Home and
  * the list of the apps ask for the same ones in the same moment: of two that were drawn one is kept, and is for both.
  */
-internal suspend fun LruCache<String, Bitmap>.icon(name: String, draw: () -> Bitmap): Bitmap = get(name) ?: withContext(Dispatchers.Default) {
-    val drawn = get(name) ?: draw()
-    val art = synchronized(this@icon) { get(name) ?: drawn.also { put(name, it.held(Keeps.Icons)) } }
+internal suspend fun LruCache<String, Bitmap>.icon(name: IconName, draw: () -> Drawn): Bitmap = now(name) ?: withContext(Dispatchers.Default) {
+    val art = now(name) ?: draw().let { drawn ->
+        val under = name.of(drawn.plated)
+        synchronized(this@icon) { get(under) ?: drawn.art.also { put(under, it.held(Keeps.Icons)) } }
+    }
     // It goes to the graphics memory now, and not in the frame that shows it.
     art.prepareToDraw()
     art
@@ -309,6 +342,23 @@ fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> 
  * as it does is not to wait for its icons.
  */
 fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
+
+/** The plates that the old icons have in the same themes: the own ones of each, and those it has where the Home is turned. */
+fun Settings.iconPlates(themes: List<GlassTheme>): Set<Plates> =
+    listOf(current(themes, dark = false), current(themes, dark = true)).flatMap { listOf(it.iconPlates, it.turnedPlates) }.toSet()
+
+/**
+ * Of the icons that are kept, by their [names], those on plates that are none of these: the old ones, and the shortcuts with
+ * something old in them. The others say no plates. Those are said in one place only, right before the look: what an icon is
+ * of may have anything in it, but ends with the number of a profile or of a picture.
+ */
+fun ofOtherPlates(names: Collection<String>, plates: Set<Plates>): List<String> {
+    val said = plates.flatMap { listOf(it.first, it.toString()) }
+    return names.filter { name ->
+        val on = name.removeSuffix("|bare").split('|').dropLast(ending(name).size).lastOrNull().orEmpty()
+        on.startsWith(Plates.SAID) && on !in said
+    }
+}
 
 /**
  * What the name of an icon says after what the icon is of, which may have anything in it: its look, its side in pixels

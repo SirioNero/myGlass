@@ -55,6 +55,31 @@ class TouchTest {
     }
 
     @Test
+    fun `while the Home is changed a finger that goes nowhere may have meant a button there, from where it came down`() {
+        for (meant in listOf(true, false)) {
+            val asked = mutableListOf<Offset>()
+            val asks = object : TileTouch by touch {
+                override fun press(at: Offset) = meant.also { asked += at }
+            }
+            fun told(editing: Boolean, how: Fingers.() -> Unit) = listOf<suspend PointerInputScope.() -> Unit>(
+                { tileGestures({ editing }, asks) { null } },
+                { guestGestures({ editing }, { true }, { heard += "let go" }, asks) },
+            ).map {
+                heard.clear()
+                asked.clear()
+                Fingers(it).how()
+                heard.toList() to asked.toList()
+            }
+            for (told in told(editing = true) { down(500f, 500f); move(0f, 5f); up() }) {
+                assertEquals("it is one thing or the other", (if (meant) emptyList() else listOf("tap")) to listOf(Offset(500f, 500f)), told)
+            }
+            for (told in told(editing = true) { down(500f, 500f); move(0f, 30f); up() }) assertEquals("one that goes on takes the tile", listOf("lift", "drag", "drop") to emptyList<Offset>(), told)
+            for (told in told(editing = true) { down(500f, 500f); cancel() }) assertEquals("and one that Android takes away is nothing", emptyList<String>() to emptyList<Offset>(), told)
+            for (told in told(editing = false) { down(500f, 500f); up() }) assertEquals("there is no button on a Home that is only used", listOf("tap") to emptyList<Offset>(), told)
+        }
+    }
+
+    @Test
     fun `in its frame a widget of another app hears nothing, and its tile is as ever`() {
         fun told(framed: Boolean, how: Fingers.() -> Unit): Pair<Boolean, List<String>> {
             heard.clear()

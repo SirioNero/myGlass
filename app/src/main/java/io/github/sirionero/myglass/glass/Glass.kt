@@ -54,10 +54,10 @@ data class Pane(
 ) {
     /**
      * This pane to read on, as a menu, a question or the cards of a page are, in a glass that covers so much by itself: it
-     * covers [READ] at the least, all that is behind it is blurred and none of its colours is pushed. The strong colours of
-     * a wallpaper stay a hint behind the text, and never a band across it.
+     * covers [READ] at the least, or as much as is said, all that is behind it is blurred and none of its colours is pushed.
+     * The strong colours of a wallpaper stay a hint behind the text, and never a band across it.
      */
-    fun toRead(cover: Float): Pane = copy(cover = maxOf(cover, READ), frost = 1f, vivid = 1f)
+    fun toRead(cover: Float, least: Float = READ): Pane = copy(cover = maxOf(cover, least), frost = 1f, vivid = 1f)
 
     companion object {
         /** How much a pane to read on covers, at the least. */
@@ -105,10 +105,10 @@ fun rememberPanePainter(): PanePainter {
     return remember { PanePainter(context) }
 }
 
-/** Makes what it is applied to a pane of glass over the wallpaper. */
+/** Makes what it is applied to a pane of glass over the wallpaper: of this [look], or of the glass of the theme it is in. */
 @Composable
-fun Modifier.glass(pane: Pane = Pane.Card): Modifier =
-    this then GlassElement(pane, LocalTheme.current.look.glass, LocalBackdrop.current, LocalLight.current)
+fun Modifier.glass(pane: Pane = Pane.Card, look: GlassLook = LocalTheme.current.look.glass): Modifier =
+    this then GlassElement(pane, look, LocalBackdrop.current, LocalLight.current)
 
 private data class GlassElement(
     private val pane: Pane,

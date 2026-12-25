@@ -69,6 +69,18 @@ data class GlassLook(
          * (`clearOver`).
          */
         const val PLANE = 0.92f
+
+        /**
+         * How much the ink covers of a plane, or of a pane, where there is something on it that can be pushed or written
+         * in, or an icon that has glass elsewhere: flat, and no more than a hint.
+         */
+        const val QUIET = 0.09f
+
+        /**
+         * How much of the shadow of a pane there is under a small one, which is what an icon or a closed folder has, and
+         * under an icon that is a picture: they lie near the wallpaper, and many side by side.
+         */
+        const val SMALL = 0.5f
     }
 }
 
@@ -87,6 +99,8 @@ data class GlassTheme(
     /** Text and drawings. */
     val ink: String,
     val accent: String,
+    /** What the pages lie on, for a theme whose night is darker than its glass. Without it, the colour of the glass ([page]). */
+    val plane: String? = null,
     /** Colours for the drawings of glass icons and for widgets (p1, p2, ...). */
     val palette: List<String> = emptyList(),
     /** Up to three colours Android builds the palette of the whole phone from, unless the user chose their own ([systemColours]). */
@@ -94,15 +108,17 @@ data class GlassTheme(
     val icons: IconLook = IconLook.Colour,
     /** What glass icons are drawn with. */
     val iconInk: IconInk = IconInk.Ink,
+    /** What the old icons lie on, which are pictures with an outline of their own. Null for a colour that goes with the glass ([iconPlates]). */
+    @SerialName("plate") val iconPlate: String? = null,
     val glass: GlassLook = GlassLook(),
 ) {
     fun label(language: String): String = name[language] ?: name["en"] ?: name.values.firstOrNull() ?: id
 
     /**
-     * The colour of what is there to be read on, with all but a hint of the wallpaper hidden: a page, a menu, a question.
-     * It is that of the glass, which the text is read on. But a glass that lets nearly everything through can be of any
-     * colour, white under white text too, as that of a dark theme that doesn't say: then it is nearly black or white,
-     * the one of the two that the text stands out from.
+     * The colour of what is there to be read on, with all but a hint of the wallpaper hidden: a menu, a question, a page
+     * whose theme gives it no colour of its own ([page]). It is that of the glass, which the text is read on. But a glass
+     * that lets nearly everything through can be of any colour, white under white text too, as that of a dark theme that
+     * doesn't say: then it is nearly black or white, the one of the two that the text stands out from.
      */
     val sheet: Int
         get() {
@@ -110,11 +126,28 @@ data class GlassTheme(
             return hexToArgb(glass.tint)?.takeIf { contrast(text, it) >= READ } ?: writingOn(text)
         }
 
+    /** The colour of the plane that the pages lie on: the theme's own for it, if the text is read there, else that of the [sheet]. */
+    val page: Int get() = plane?.let(::hexToArgb)?.takeIf { contrast(hexToArgb(ink) ?: 0, it) >= READ } ?: sheet
+
+    /**
+     * The colour of what comes over a page or over the Home, is read there and goes: a menu, a question, an open folder, what
+     * is found. Half way from the [page] to the [sheet]: over a night the glass of a dark theme, with nothing of the wallpaper
+     * in it, is a slab of slate. Where those two are one, as in every light theme, it is that one.
+     */
+    val floating: Int
+        get() {
+            val page = page
+            val sheet = sheet
+            fun half(shift: Int) = ((page shr shift and 0xFF) + (sheet shr shift and 0xFF)) / 2 shl shift
+            val between = (0xFF shl 24) or half(16) or half(8) or half(0)
+            return between.takeIf { contrast(hexToArgb(ink) ?: 0, it) >= READ } ?: sheet
+        }
+
     /** Null when it can be used, otherwise what is wrong with it. */
     fun problem(): String? = when {
         id.isBlank() -> "id is empty"
         name.isEmpty() -> "name is empty"
-        else -> (listOf(ink, accent, glass.tint, glass.shadow) + palette + system)
+        else -> (listOfNotNull(ink, accent, plane, iconPlate, glass.tint, glass.shadow) + palette + system)
             .firstOrNull { hexToArgb(it) == null }
             ?.let { "$it is not a colour" }
     }

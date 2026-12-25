@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
@@ -153,6 +154,26 @@ class BackupTest {
             assertEquals(version, if (version.endsWith("-home")) 2 else 3, back.photos.size)
             assertEquals(version, settings.pictures, back.photos.toSet())
             assertEquals(version, settings, read(packed(copy.entries() + ("settings.json" to old.encodeToByteArray()))).settings)
+        }
+    }
+
+    @Test
+    fun `a copy that a published version made is put back whole`() {
+        for ((version, file) in copies()) {
+            val copy = read(file, BuildConfig.VERSION_CODE)
+            val saved = readSettings(published().getValue(version)).settings
+            assertEquals(version, saved, copy.settings)
+            assertEquals(version, looks, copy.search)
+            assertEquals(version, made to "0", copy.made to copy.profile)
+            // On a phone that has all of it: the apps of the two profiles, the widgets, and what the apps had put on the Home.
+            val (pins, apps) = saved.home.apps.partition(::isPin)
+            val same = here(*apps.toTypedArray(), widgets = saved.home.tiles.mapNotNull { it.guest?.provider }.toSet(), profiles = setOf("0", "10"), pins = pins.toSet())
+            assertEquals(version, 0 to 0, copy.missing(same) to copy.pinsLost(same))
+            assertEquals(version, saved.copy(welcome = false), copy.over(Settings(ready = true), same))
+            assertEquals(version, saved.pictures, copy.photos.toSet())
+            assertTrue(version, copy.unpack { File(phone, it) })
+            // saved.sh gives a photo its name for all its bytes.
+            for (name in copy.photos) assertEquals(version, name, File(phone, name).readText())
         }
     }
 

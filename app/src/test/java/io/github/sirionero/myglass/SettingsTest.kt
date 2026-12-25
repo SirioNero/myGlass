@@ -17,6 +17,9 @@ import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -206,6 +209,29 @@ class SettingsTest {
         }
     }
 
+    /** Writes what is as it was at the start too, which a file leaves out. */
+    private val everything = Json(GlassJson) { encodeDefaults = true }
+
+    /** Where what is there [now] isn't what there [was], of all that there was: what is new is not one of those. */
+    private fun other(was: JsonElement, now: JsonElement?, at: String = ""): List<String> = when {
+        was is JsonObject && now is JsonObject -> was.flatMap { (name, one) -> other(one, now[name], "$at $name") }
+        was is JsonArray && now is JsonArray && was.size == now.size -> was.indices.flatMap { other(was[it], now[it], "$at $it") }
+        was == now -> emptyList()
+        else -> listOf("$at: $was, $now".trim())
+    }
+
+    /** A file leaves out what is as it was at the start. Where a version starts from something else, an update changes what nobody touched. */
+    @Test
+    fun `what a published version left out is still what it was, but for the glass of an imported theme`() {
+        val sheet = listOf("imported 0 glass relief: 0.75, 0.12", "imported 0 glass rim: 0.8, 0.7", "imported 0 glass shade: 0.4, 0.14")
+        for ((version, both) in unsaid()) {
+            val reading = readSettings(both.getValue("said").toString())
+            assertTrue(version, reading.whole)
+            val now = everything.encodeToJsonElement(Settings.serializer(), reading.settings)
+            assertEquals(version, if (version == "0.4.0") sheet else emptyList(), other(both.getValue("read"), now))
+        }
+    }
+
     /**
      * What a version saves, or shares, leaves out the numbers that are the same as its own defaults: up to 0.4.0 those
      * of a cushion, 0.75 of relief, 0.80 of rim and 0.40 of shade.
@@ -213,14 +239,16 @@ class SettingsTest {
     @Test
     fun `a theme imported with the published version has the thin sheet where that version wrote no number`() {
         fun glass(saved: String, id: String) = readSettings(saved).settings.imported.single { it.id == id }.glass
-        assertEquals("its file said nothing of its glass", GlassLook(), glass(published().getValue("0.3.0-home"), "prova"))
+        for (version in listOf("0.3.0", "0.4.0")) {
+            assertEquals("$version: its file said nothing of its glass", GlassLook(), glass(published().getValue("$version-home"), "prova"))
+            val own = glass(published().getValue(version), "mio")
+            assertEquals("$version: and others are kept", listOf(0.5f, 0.9f, 0.25f), listOf(own.relief, own.rim, own.shade))
+        }
         val cushion = """{"ready": true, "imported": [{"id": "old", "name": {"en": "Old"}, "dark": false, "wallpaper": "light.webp",
             "ink": "#101820", "accent": "#C2185B", "glass": {"tint": "#F4E9FF", "cover": 0.4}}]}"""
         val now = glass(cushion, "old")
         assertEquals("its file said those of a cushion", GlassLook(tint = "#F4E9FF", cover = 0.4f), now)
         assertEquals(listOf(0.12f, 0.7f, 0.14f), listOf(now.relief, now.rim, now.shade))
-        val own = glass(published().getValue("0.3.0"), "mio")
-        assertEquals("and others are kept", listOf(0.5f, 0.9f, 0.25f), listOf(own.relief, own.rim, own.shade))
         // The same cushion imported now is written down, and comes back.
         val again = Settings(ready = true, imported = listOf(theme("again").copy(glass = GlassLook(relief = 0.75f, rim = 0.8f, shade = 0.4f))))
         assertEquals(again, readSettings(GlassJson.encodeToString(Settings.serializer(), again)).settings)

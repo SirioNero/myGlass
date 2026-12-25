@@ -91,12 +91,21 @@ data class Settings(
     /**
      * A theme with the user's changes on it, as it is seen over the wallpaper it has now, which goes from so dark to so
      * bright: over one it wasn't drawn for, a photo or its own made darker, its glass covers as much as it takes to read
-     * what is on it. Not where the user moved the slider of the transparency: there it is as they want it.
+     * what is on it. Not where the user moved the slider of the transparency: there it is as they want it. And its shadow is
+     * black there: one of the blue that a light theme casts on its light wallpaper would be a glow on a dark photo.
      */
     fun readable(look: GlassTheme, lights: ClosedFloatingPointRange<Float>): GlassTheme {
-        val touched = (tunings[look.id] ?: Tuning()).clear != Tuning().clear
-        return if (touched || photos[look.id] == null) look else look.tuned(Tuning(clear = look.clearOver(lights)))
+        if (photos[look.id] == null) return look
+        val there = look.copy(glass = look.glass.copy(shadow = "#000000"))
+        val touched = clear(look.id) != Tuning().clear
+        return if (touched) there else there.tuned(Tuning(clear = there.clearOver(lights)))
     }
+
+    /** Where the user has the slider of the transparency for a theme: in the middle, until it is moved. */
+    fun clear(theme: String): Float = (tunings[theme] ?: Tuning()).clear
+
+    /** The same for the slider of the blur. */
+    fun frost(theme: String): Float = (tunings[theme] ?: Tuning()).frost
 
     /**
      * Whether the theme on screen, with a glass that covers more to be [readable] or as it is, is the one to show now.

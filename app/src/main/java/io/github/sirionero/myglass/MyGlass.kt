@@ -9,6 +9,7 @@ import android.net.Uri
 import io.github.sirionero.myglass.apps.Apps
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.apps.iconLooks
+import io.github.sirionero.myglass.apps.iconPlates
 import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.home.spareMinis
@@ -62,16 +63,19 @@ class MyGlass : Application() {
     }
 
     /**
-     * Lets go of the icons that the Home has no use for as it is: those of a look that the themes in use don't have, left
-     * by one that was tried; those of a size that was tried, or that only another screen of myGlass has; those of the
-     * shortcuts that were in a menu. A Home that leaves the screen says so too, and not only Android ([onTrimMemory]),
-     * which says nothing while myGlass is the wallpaper of the phone as well (seen in the emulator).
+     * Lets go of the icons that the Home has no use for as it is: those of a look, or on a plate, that the themes in use
+     * don't have, left by one that was tried; those of a size that was tried, or that only another screen of myGlass has;
+     * those of the shortcuts that were in a menu. A Home that leaves the screen says so too, and not only Android
+     * ([onTrimMemory]), which says nothing while myGlass is the wallpaper of the phone as well (seen in the emulator).
      */
     fun spare() {
         if (!::apps.isInitialized) return
-        val looks = store.settings.value.let { it.iconLooks(themes(it)) }
-        apps.spare(looks)
-        Shaped.spare(apps, looks)
+        val settings = store.settings.value
+        val themes = themes(settings)
+        val looks = settings.iconLooks(themes)
+        val plates = settings.iconPlates(themes)
+        apps.spare(looks, plates)
+        Shaped.spare(apps, looks, plates)
         spareMinis(looks, apps.sides.now)
     }
 

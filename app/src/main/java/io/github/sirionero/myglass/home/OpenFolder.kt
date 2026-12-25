@@ -91,6 +91,7 @@ import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.OnHome
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
@@ -132,7 +133,9 @@ fun OpenFolder(
     // and the app would stay in the air.
     val id = hands.unfold.folder ?: (out?.from as? Origin.In)?.folder ?: return
     val tile = home.tile(id)
-    key(id) { Kept(id, tile?.apps.orEmpty(), looks[id], tile?.large == true, out?.tile?.app, language, grid, free, cell, iconSize, painter, live, state, hands) }
+    val docked = home.docked.any { it.id == id }
+    // It is the glass that lies on the Home, larger: with the ink of the Home on it, as on the closed folder.
+    key(id) { OnHome { Kept(id, tile?.apps.orEmpty(), looks[id], tile?.large == true, docked, out?.tile?.app, language, grid, free, cell, iconSize, painter, live, state, hands) } }
 }
 
 /**
@@ -145,6 +148,7 @@ private fun Kept(
     left: List<String>,
     now: FolderLook?,
     large: Boolean,
+    docked: Boolean,
     out: String?,
     language: String,
     grid: Grid,
@@ -170,7 +174,7 @@ private fun Kept(
     // Closed, it shows its apps without the one that has been carried out of it.
     val closed = if (lifted >= 0 && !hands.unfold.wanted) look.apps - look.apps[lifted] else look.apps
     val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
-    val slab = remember(large, from.size, closed.size, iconSize, shape) { Slab.of(large, from.size.rounded(), closed.size, iconSize, shape) }
+    val slab = remember(large, docked, from.size, closed.size, iconSize, shape) { Slab.of(large, from.size.rounded(), closed.size, iconSize, shape, docked) }
     Unfolding(id, look, now == null, slab, closed, lifted, from, language, grid, free, cell, iconSize, painter, live, state, hands)
 }
 
@@ -212,7 +216,7 @@ private fun Unfolding(
     ScrollsAlong(id, opened, scroll::dispatchRawDelta, state, hands)
     Whole(unfold, from) {
         Outside(unfold)
-        Panel(from, panel, slab.pane, gone, painter, unfold)
+        Panel(from, panel, slab, gone, painter, unfold)
         if (minis.alone < PEEK) Together(closed, minis, from, iconSize, way, unfold)
         Box(
             Modifier
@@ -222,7 +226,8 @@ private fun Unfolding(
                     paneTitle = look.name
                     dismiss { unfold.close(); true }
                 }
-                .pointerInput(Unit) { detectTapGestures { } },
+                // What is on the glass and on no app is for nothing, but for a button beside it.
+                .pointerInput(hands) { detectTapGestures { hands.press(panel.value.topLeft + it) } },
         ) {
             FolderName(id, look, unfold, Modifier.follows(from, panel, unfold))
             val view = opened.view
@@ -287,12 +292,15 @@ private fun Outside(unfold: Unfold) {
 }
 
 /**
- * The glass, from the [slab] of the closed folder to the panel of the open one: one pane at each step of the way. When the
- * folder is [gone] nothing of it is left at the end.
+ * The glass, from the [slab] of the closed folder to the panel of the open one: one pane at each step of the way. From the
+ * dock, where that slab is a flat tile, it begins as the glass that the tile lies on, and the tile goes as it opens. When
+ * the folder is [gone] nothing of it is left at the end.
  */
 @Composable
-private fun Panel(from: Rect, panel: State<Rect>, slab: Pane, gone: Boolean, painter: PanePainter, unfold: Unfold) {
-    val glass = LocalTheme.current.look.glass
+private fun Panel(from: Rect, panel: State<Rect>, slab: Slab, gone: Boolean, painter: PanePainter, unfold: Unfold) {
+    val theme = LocalTheme.current
+    val glass = theme.look.glass
+    val shade = slab.glass(theme).shade
     val backdrop = LocalBackdrop.current ?: return
     val light = LocalLight.current
     val large = readable(Pane.Card.copy(radius = 34.dp))
@@ -305,8 +313,11 @@ private fun Panel(from: Rect, panel: State<Rect>, slab: Pane, gone: Boolean, pai
         if (!unfold.away) return@Canvas
         val open = unfold.open
         val now = between(from, panel.value, open)
-        val pane = slab.towards(large, open, glass)
-        drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, now.topLeft, now.topLeft, now.size) }
+        val pane = slab.opens.towards(large, open, glass)
+        // The shadow of what is as small as an icon is lighter: it becomes that of a pane on the way.
+        val its = if (shade == glass.shade || open >= 1f) glass else glass.copy(shade = between(shade, glass.shade, open.coerceAtLeast(0f)))
+        drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, its, light.value, pane, now.topLeft, now.topLeft, now.size) }
+        if (slab.flat && open < 1f) drawFolderTile(theme, now.topLeft, now.size, pane.radius.toPx(), seen = (1f - open).coerceAtMost(1f))
     }
 }
 
@@ -338,6 +349,7 @@ private fun Pane.towards(other: Pane, part: Float, glass: GlassLook) = Pane(
     bend = lerp(bend, other.bend, part),
     lift = lerp(lift, other.lift, part),
     drop = lerp(drop, other.drop, part),
+    relief = between(relief, other.relief, part.coerceIn(0f, 1f)),
     tint = other.tint?.let { to ->
         val from = this.tint ?: Color(hexToArgb(glass.tint) ?: 0)
         // Nearly always the same: not when the text of the theme isn't read on the colour of its glass.
@@ -429,7 +441,7 @@ private fun Inside(
 ) {
     val unfold = hands.unfold
     val from = remember(id) { Origin.In(id) }
-    val tile = remember(id, app.key) { Tile(id = "$id/${app.key}", app = app.key) }
+    val tile = remember(id, app.key) { inside(id, app.key) }
     val place by remember(index, lifted) { derivedStateOf { placeOf(index, lifted, unfold.gap) } }
     val corner = animateIntOffsetAsState(opened.corner(place).round(), Motion.makeRoom(IntOffset(1, 1)), label = "place")
     val before = stringResource(R.string.folder_before)

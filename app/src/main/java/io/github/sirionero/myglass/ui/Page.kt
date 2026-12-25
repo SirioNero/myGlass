@@ -45,9 +45,9 @@ import io.github.sirionero.myglass.R
  * ([Plane]); here it is only told to all there is on the page.
  */
 @Composable
-fun Page(title: String, close: () -> Unit, under: Under = PageGround, content: @Composable ColumnScope.() -> Unit) =
+fun Page(title: String, close: () -> Unit, modifier: Modifier = Modifier, under: Under = PageGround, content: @Composable ColumnScope.() -> Unit) =
     CompositionLocalProvider(LocalUnder provides under) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+        Column(modifier.fillMaxSize().statusBarsPadding().imePadding()) {
             PageTop(title, close)
             Column(
                 Modifier

@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -23,31 +26,43 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.IconArt
+import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.apps.plainText
 import io.github.sirionero.myglass.apps.rank
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.Block
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
+import io.github.sirionero.myglass.ui.Hairline
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.Rows
 import io.github.sirionero.myglass.ui.Say
+import io.github.sirionero.myglass.ui.TallRowHeight
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
+import io.github.sirionero.myglass.ui.squircle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -62,7 +77,7 @@ private const val WIDE = 148f
 private const val HIGH = 100f
 private const val EDGE = 8f
 
-/** How much of the colour of the writing a stage is made of: enough for a white picture to be read on a white panel. */
+/** How much of the colour of the writing a stage is made of: enough for a white picture to be read on a white page. */
 private const val STAGE = 0.7f
 
 /** A picture is looked at in this many points, across and down, to know its tone. */
@@ -109,24 +124,30 @@ private fun OfferList(offers: List<Offer>, grid: CellGrid, add: (Offer, Cells) -
     val few = remember(shown) { shown.values.sumOf { it.size } <= FEW }
     if (groups.size > MANY) Field(wanted, stringResource(R.string.search_widgets), glyph = Glyph.Search) { wanted = it }
     if (shown.isEmpty()) Say(stringResource(R.string.no_widgets), Type.Small, theme.soft)
-    for ((group, list) in shown) {
-        key(group) {
-            val first = list.first()
-            val unfolded = few || group in open
-            val entry = remember(installed, group) {
-                installed.orEmpty().firstOrNull { "${it.component.packageName}#${it.key.substringAfterLast('#')}" == group }
+    Rows {
+        for ((group, list) in shown) {
+            key(group) {
+                val first = list.first()
+                val unfolded = few || group in open
+                val entry = remember(installed, group) {
+                    installed.orEmpty().firstOrNull { "${it.component.packageName}#${it.key.substringAfterLast('#')}" == group }
+                }
+                if (group != shown.keys.first()) Hairline()
+                Row(
+                    Modifier.fillMaxWidth().press { open = if (group in open) open - group else open + group }.defaultMinSize(minHeight = TallRowHeight),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (entry != null) AppIcon(entry, 36.dp) else UnlistedIcon(first, 36.dp)
+                    Say(first.app, lines = 1, modifier = Modifier.weight(1f))
+                    Say("${list.size}", Type.Small, theme.soft)
+                    // It ends where the lines of the page do, and not the square it is drawn in.
+                    GlyphIcon(Glyph.Fold, theme.soft, Modifier.offset(x = 5.dp).graphicsLayer { rotationZ = if (unfolded) 180f else 0f }, size = 18.dp)
+                }
+                if (unfolded) Column(Modifier.padding(top = 4.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for (offer in list) key(offer.key) { OfferRow(offer, grid) { add(offer, it) } }
+                }
             }
-            Row(
-                Modifier.fillMaxWidth().press { open = if (group in open) open - group else open + group },
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (entry != null) AppIcon(entry, 36.dp) else Drawn(rememberIcon(first), Modifier.size(36.dp))
-                Say(first.app, lines = 1, modifier = Modifier.weight(1f))
-                Say("${list.size}", Type.Small, theme.soft)
-                GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = if (unfolded) 180f else 0f }, size = 18.dp)
-            }
-            if (unfolded) for (offer in list) key(offer.key) { OfferRow(offer, grid) { add(offer, it) } }
         }
     }
 }
@@ -154,9 +175,9 @@ private fun OfferRow(offer: Offer, grid: CellGrid, add: (Cells) -> Unit) {
  * The widget as it says it looks: laid out as large as it will be on the Home, and made smaller to fit. Where the
  * app gives no such thing, or it can't be shown, the picture it gives, or its icon.
  *
- * A widget made to lie on a wallpaper is drawn in white with nothing behind it, and on the panel of a light theme it
+ * A widget made to lie on a wallpaper is drawn in white with nothing behind it, and on the page of a light theme it
  * would not be seen: a picture that would be lost there lies on a stage of the colour of the writing, which is the
- * colour that is seen on those panels.
+ * colour that is seen on those pages.
  *
  * @param like what the app sent with its question, when it is the app that asks to have this widget on the Home
  */
@@ -242,13 +263,23 @@ private fun toneDrawn(draw: (android.graphics.Canvas) -> Unit): Tone? = try {
     null
 }
 
+/** The icon of an app that is in no list of the apps, as a part of Android itself: in the look and the shape of those of the other rows. */
 @Composable
-private fun rememberIcon(offer: Offer): Drawable? {
+private fun UnlistedIcon(offer: Offer, size: Dp) {
     val context = LocalContext.current
-    val icon by produceState<Drawable?>(null, offer.group) {
-        value = withContext(Dispatchers.IO) { runCatching { offer.info.loadIcon(context, context.resources.displayMetrics.densityDpi) }.getOrNull() }
+    val theme = LocalTheme.current
+    val look = theme.look.icons
+    val glass = look == IconLook.Glass
+    val plates = theme.iconPlates
+    val shape = Shaped.shape(context, look)
+    val side = with(LocalDensity.current) { size.roundToPx() }
+    val icon by produceState<ImageBitmap?>(null, offer.group, look, plates, side, shape) {
+        val density = context.resources.displayMetrics.densityDpi
+        value = withContext(Dispatchers.IO) { runCatching { offer.info.loadIcon(context, density)?.let { IconArt.of(it, look, side, shape, plates).art.asImageBitmap() } }.getOrNull() }
     }
-    return icon
+    Canvas(Modifier.size(size).then(if (glass) Modifier.background(theme.tile, squircle(size * (shape.radius ?: 0.5f))) else Modifier)) {
+        icon?.let { drawImage(it, colorFilter = if (glass) ColorFilter.tint(theme.icons.iconInk(offer.group)) else null) }
+    }
 }
 
 /** A picture of another app, whole and in its proportions. */

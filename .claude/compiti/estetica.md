@@ -49,7 +49,7 @@ Oggi `LocalOnPane` (`ui/Kit.kt:116`) è un sì o no, dato solo da `Card` (`:191`
 |---|---|---|---|---|---|
 | lo sfondo | Home, elenco delle app, dentro una finestra; una pagina non ancora passata al piano | di vetro solo quelli che la mappa nomina | di vetro | una `Card` di vetro, come oggi | sta qui e solo qui: la sua lastra è vetro, `auto` segue V2 |
 | un piano | le pagine | piatti, `ink` 9% | piatte: il segno su `ink` 9% | titolo e spazio, nessun riquadro | mai: nelle pagine sta in una finestra |
-| un vetro | menu, domanda, scheda della misura, scheda di «Regola», cartella aperta e grande, dock, riquadro dei risultati, la lastra di un widget | piatti, `ink` 9% | piatte (E12) | non c'è | mai |
+| un vetro | menu, domanda, scheda della misura, scheda di «Regola», cartella aperta e grande, dock, riquadro dei risultati, la lastra di un widget | piatti, `ink` 9% | piatte (E12), `ink` 6% dove il vetro è chiaro | non c'è | mai |
 
 Una finestra rimette «lo sfondo» per quello che ha dentro. `WidgetView` dà «un vetro» alle sue parti solo quando ha la lastra.
 
@@ -148,7 +148,7 @@ Contati nel codice (`glass(`, le 24 chiamate di `Card`, `Fold`) e sulle foto; le
 
 | Parte | Numeri | Dove sta |
 |---|---|---|
-| Filo di luce | largo 0.7 dp (mai meno di 1.25 px); tutto intorno `outline` 0.10–0.15, e 0.45–0.50 in Ambra (senza ombra) e in Carta (ombra 0.16); dal lato della luce `rim` 0.4–1.0 | `glass.agsl`, `Cut.kt`, file del tema |
+| Filo di luce | largo 0.7 dp (mai meno di 1.25 px); tutto intorno `outline` 0.10–0.15, e 0.45–0.50 in Ambra (senza ombra) e in Carta (ombra 0.16), e mai meno di 0.30 sul velo di una Home girata scura: su una foto quasi nera il velo ha la luce della foto, e una cartella chiusa si riconosce solo dal filo; dal lato della luce `rim` 0.4–1.0 | `glass.agsl`, `Cut.kt`, file del tema, `Cover.kt` (`veiled`) |
 | Corpo | piatto: `relief` del tema 0–0.30 (sette temi su nove a 0.14 o meno; Duna 0.22, Laguna 0.30). Il bordo che piega la luce è `bevel × (0.3 + 0.7 × relief / 0.75)`: 6–8 dp su una scheda, 3–4 su un'icona | `Cut.kt`, `GlassTheme.kt` (`DEEP`) |
 | Ombra | `shade` 0.12–0.16 nei temi chiari, 0.28–0.34 negli scuri, 0 in Ambra; metà della forza al bordo, finita entro 30 dp. Scheda `lift` 26 / `drop` 8; icona e capsula 12 / 4 | `glass.agsl`, `Glass.kt` |
 | Lente | `bend` del tema, moltiplicato per il rilievo: su un foglio quasi non c'è. `split` 0 in Ambra, Carta e Velluto; 0.05–0.06 negli altri; 0.10 Alba, 0.12 Laguna | file del tema |
@@ -209,7 +209,7 @@ Tutte le altezze sono minime: crescono coi caratteri.
 |---|---|
 | Misura | `minOf(cellW × 0.68, cellH × 0.66, 66 dp)`: 64 dp su uno schermo largo 411; la forma è quella scelta in Aspetto |
 | A colori | un filo di luce solo (2.4% del lato, alfa 96); ombra `shade × 0.35`, sfocata 10 dp, 3 dp più giù; la placca delle icone vecchie è del colore del tema (E10) |
-| Di vetro | sullo sfondo un vetro `Pane.Icon` (bordo 3–4 dp, `lift` 12, `drop` 4); su un vetro o su un piano una tessera piatta `ink` 9% (E12); il disegno di un'icona vecchia al 64% del lato, in due livelli (E11) |
+| Di vetro | sullo sfondo un vetro `Pane.Icon` (bordo 3–4 dp, `lift` 12, `drop` 4); su un vetro o su un piano una tessera piatta `ink` 9%, 6% nei temi chiari (E12); il disegno di un'icona vecchia al 64% del lato, in due livelli (E11) |
 | Nome | `Label` 12 Medium, una riga, a 6 dp dall'icona; l'alone in E30 |
 | Cartella chiusa | un vetro e nove mini, senza placchette (E26) |
 | Meno, in modifica | disco piatto di 22 dp, area di tocco 48 (V9) |
@@ -467,14 +467,74 @@ Le 25 correzioni dello scettico della lista sono tutte dentro le voci; le 15 con
 
 Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami della 0.5.0, e che non la ferma. In ordine.
 
-1. **I segni accanto a una parola non crescono coi caratteri** (A3 di `feature/clean-icons`, 25 dicembre). Al 200% il lucchetto di
-   «Sblocca la Home», il cestino, la casa e il più sono la metà delle maiuscole che hanno accanto. Una misura sola in
-   `ui/Glyphs.kt`: lato e tratto per `fontScale.coerceIn(1f, 1.5f)`; la usano `SIGN` e `ACTION` in `home/TileMenu.kt`, `PillGlyph`
-   e il segno da 17 dp in `ui/Kit.kt` (conta anche nella larghezza), la lente di «Cerca» in `home/HomeScreen.kt`, la casa sotto le
-   pagine in `ui/PagesCard.kt`. I segni da soli in un cerchio restano così. Si riguardano `shape-looks`, `edit-large.png`,
-   `laid-large.png`.
-2. **Galleria di vetro è troppo grande** (A6): riempie la lastra fino al bordo, e la montagna è tagliata dalla curva. In `drawing()` di
-   `apps/IconArt.kt`: se dopo `cutOut` il disegno supera 0,80 del lato, il fondo dell'icona fa parte della figura; si disegna la
-   sagoma al 30%, larga 0,66 e al centro, e sopra il disegno intero nella stessa misura, tagliato da lei.
-3. **Briciole nelle icone vecchie di vetro** (A4): nel Calendario restano trattini di 1-2 px. In `cutOut()` una mediana 3×3 prima del
-   conto dei dettagli. La rampa 0,30 / 0,20 non si abbassa.
+1. **Scuro sopra una foto scura ha due lastre piene** (D1 di `feature/clean-pages`, 25 dicembre): Batteria e Oggi vanno da `#414957` a
+   `#464B55`, coperte al 92%, mentre dock e «Cerca» sono vetro, e Chiaro sulla stessa foto ha un velo al 35%. In `widget/Stand.kt`
+   (`stands`) e `glass/Cover.kt` (`veilOver`): un velo del colore della pagina (`page`, `#12161C`) con le scritte dei nomi, coperto il
+   meno che basta, da 30% a passi di 5. Qui 35-40%: bianco da 5,0 a 7,4:1, anello `#FF9A5C` a 3,8, scritte all'86% a 4,6. Il compito è
+   `look-5.md`, punto 1.
+2. Fatto nella 0.5.0 (2ebf74bf): i segni accanto a una parola crescono coi caratteri.
+3. Fatto nella 0.5.0 (06075b18): la Galleria di vetro è un quadretto col suo fondo, grande come gli altri disegni.
+4. Fatto nella 0.5.0 (6123b00e, 2edd355d): niente briciole nelle icone vecchie di vetro.
+5. **Le schede dei temi non hanno i widget di mezzo** (D6 c; ora e data vere ci sono): Monokai promette due vetri dove la Home ne ha
+   quattro. In `ThemeCard` di `ui/LookScreen.kt`: un anello di 26 dp e un numero tra y 58 e 86, le icone a y 98 e 125, e la lastra dove
+   `stands` la mette (`clockOn` chiede già di Oggi, per il colore della data). `look-5.md`, punto 2.
+   **E la data, che è quella della Home in sette schede su nove** (D6 b; foto `look-light.png`, `look-lagoon.png`, `home-*.png` su
+   fc7dd1ea): Laguna la ha nell'accento, e la Home no; Monokai anche, su una scheda larga 266 px, mentre su una più larga
+   (`look-large.png`) è bianca com'è lì. Due cause, in `clockOn`. Il giorno di Oggi si legge in (63,79)-(84,83), e sulla Home cade
+   in (60,72)-(82,75). E dove non si legge la regola gli mette sotto una lastra, e su quella l'accento della scheda di Monokai passa:
+   chiesto senza niente sotto (`Ground.None`) sta a 1,6 contro 4,5, a ogni larghezza. Con tutti e due i rimedi resta Laguna, dove
+   la cresta chiara dell'onda in piccolo si perde: 3,5 sulla Home, tra 4,5 e 4,9 sulla scheda. Contati sugli sfondi, non provati.
+6. **La cornice della parte scelta nell'editor non è quella della Home** (D9): filo di 1,8 dp con un alone di 3,4 al 25% di nero, che
+   tocca le lettere, e pallino bianco di 8,6. In `widget/Editor.kt` (`Stage`): 4 dp più fuori per lato, filo 1,5 dp senza alone, punto
+   come `drawDot` di `home/SizeFrame.kt` (accento 5 dp, bordo `theme.sheet` 2 dp); dove l'accento si perde, il colore dei nomi all'85%
+   (`accentLines`). La presa segue il punto. `look-5.md`, punto 3.
+7. **"Sfondo" in Aspetto è alto 343 dp per dire poco** (D13): due righe a metà altezza accanto a una miniatura di 76×169 dp, e i due tasti
+   sotto. In `WallpaperCard` di `ui/WallpaperEditor.kt`: il testo in alto accanto alla miniatura e sotto di lui i due tasti uno
+   sull'altro (40 dp, 8 tra i due); coi caratteri grandi, dove non ci stanno, sotto come ora. Circa 56 dp in meno. `look-5.md`, punto 4.
+8. **Un «Annulla» dopo il meno** (revisione di `feature/clean-edit`, 25 dicembre). Il meno toglie con un tocco solo, e solo per una
+   cartella chiede: chi sbaglia riquadro deve cercare di nuovo l'app nell'elenco, e di un widget ha perso le scelte. In
+   `home/HomeState.kt` e nella barra di "Modifica Home": per qualche secondo dopo c'è «Annulla», che rimette la Home di prima. Il
+   widget di un'altra app torna ad Android (`leftover` in `guest/Guest.kt`) solo quando «Annulla» se ne va.
+9. **Una frase per TalkBack dopo «Togli»** (la stessa revisione): il riquadro se ne va e nel codice niente lo dice. "Tolto: nome", detto
+   come la misura di un widget dopo ogni cambio (`says` in `home/SizeFrame.kt`).
+
+Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dicembre, su Android 15 e 17: "niente che blocchi la
+0.5.0"). I nomi sono quelli delle foto della Preview.
+
+10. **Due tinte sulla stessa Home sopra una foto a mezza luce**: orologio bianco su una lastra scura, Batteria e Oggi scritti in
+    scuro, nomi delle app bianchi (`laid-home-light.png`, `laid-home-amber.png`). Va con il punto 1.
+11. **L'icona tenuta resta accesa sotto il suo menu**: ora si scurisce come tutte, e non si capisce di chi è il menu. Un buco
+    nell'ombra di `MenuCard`, con la forma dell'icona, nello stesso rettangolo da cui si calcola il posto del menu (`seen`).
+12. **Caratteri al 200%**: i nomi sotto le icone si tagliano dopo quattro o cinque lettere (`edit-seen-letters-200.png`): un tetto di
+    1,3 per i nomi. In «Regola» sopra il pannello spunta una fetta di quattro icone (`laid-large.png`, 87–997 × 407–447): quando il
+    pannello le copre non vanno disegnate.
+13. **Cartella aperta**: 39 dp sotto i nomi, 26 sopra il titolo, 29 ai lati (`published-photo-folder.png`). Tutti a 28 (E26).
+14. **Cursori** (`Slider` in `ui/Kit.kt`): il binario comincia 7 dp più dentro delle scritte, 31 contro 24. Largo quanto loro, col
+    centro del pomello a 12 dp dai capi.
+15. **L'arco per ridimensionare nei temi chiari** è il segno più pesante della Home in modifica: 4 dp quasi neri
+    (`resize-seen-light-one.png`). Provare 3 dp all'85%, senza ridurre quello che prende il dito.
+16. **La cornice sull'orologio grande**: il punto di sinistra sta a circa 3 px dalla prima cifra
+    (`resize-seen-light-on-a-dark-photo-wide.png`, vicino a 60, 463).
+17. **«Pagine e griglia»**: la riga che lascia sola a capo la parola «altre.» (`shape-looks-pages-light.png`) va accorciata.
+18. **Le voci già rimandate**: tutte le domande al centro (E24), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei
+    nomi (E30).
+19. **Il menu può cambiare lato** quando arrivano le azioni di un'app, che sono righe in più: in una Home 4×6 succede alla quarta riga.
+    Era già così. In `home/TileMenu.kt` il lato si decide una volta, contando anche le righe che stanno arrivando.
+
+E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps`, non ancora in `main`):
+
+20. **Un widget con l'intestazione su niente** (Agenda Todo sotto Chiaro): la data e i suoi tasti sono bianchi sullo sfondo chiaro, il
+    resto ha un fondo suo, e la Home crede che si legga tutto. Il tono si guarda a fasce di 40 dp: conta una fascia coperta meno del
+    40% e fatta di linee (contorni oltre 0,3 di quello che copre). Provato sulle foto di otto widget: cambia solo quello.
+    `Tone` in `guest/Guest.kt`.
+21. **La lastra dietro un widget di una cella** sembra una botte: alta e con gli angoli da 32 dp su 80 di larghezza. Raggio al massimo 22
+    dp (`paneBehind` in `home/GuestTile.kt`).
+22. **Il distintivo su un'icona del suo stesso colore** sembra un pezzo che manca: il filo sotto (`IconArt.badged`) è scuro anche dove
+    l'icona è scura. Bianco al 40% dove intorno è scuro, com'è ora dove è chiaro. E quello di un'azione copre il suo disegno
+    («Queue» di AntennaPod).
+23. **Nella pagina «Dalle tue app»**: l'icona di un'app che non è nell'elenco ha la forma di Android e non quella scelta
+    (`guest/Offers.kt`), e le anteprime che sono un'immagine hanno gli spigoli vivi, mentre sulla Home il widget li avrà tondi.
+24. **Sotto Chiaro qualche icona vecchia sta su una placca scura senza bisogno** (6 o 7 su 207: AudioMeter, DSC Auto Rename, Simple
+    Accounting…): si leggerebbe anche sulla bianca. In `Plates.under` (`theme/Plates.kt`) deve staccarsi il 25% del disegno, un numero nato
+    per la placca scura (l'orologio di Android ne ha 0,31): sulla chiara basta il 6%, `val enough = if (light) 0.06 else 0.25`. Restano
+    sulla scura quelle bianche su niente. Provato sulle icone, non nell'app; i test di `PlatesTest` restano veri.

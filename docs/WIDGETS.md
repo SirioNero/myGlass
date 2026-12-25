@@ -44,9 +44,14 @@ as each other, side by side on the same rows, have the pane together, also when 
 parts are laid out 16 dp further in on every side, and of the base only `radius` and `relief` count: so draw them right
 up to the box. It is the glass of the theme; but over a dark photo under a light theme, or the reverse, what is written
 right on the photo is in the other colour, and there the pane is a veil of the colour of the text of the theme with that
-same writing on it, as long as the colours that have to stay as they are, those of the rings, are read on it. From the
-menu of a widget on the Home the pane can be put or taken away all the same. A version that doesn't know `auto` reads
-`glass`.
+same writing on it, as long as the colours that have to stay as they are, those of the rings, are read on it. It is the
+veil that the dock and the folders are on such a Home, and there a base that says `glass`, and neither `colour` nor
+`clear`, is it too. From the menu of a widget on the Home the pane can be put or taken away all the same. A version that
+doesn't know `auto` reads `glass`.
+
+Glass is never on glass. In a widget that has a pane under it, its own or the one that came, a part that is a `pane`, and an
+`app` whose icon the theme draws on glass, are flat tiles, with a hint of the colour of the text. Right on the wallpaper
+they are glass.
 
 With `none` what has a colour of its own keeps it, read or not, and only `ink` is in the colour that is read there. And
 whatever the ground, a part that lies on a `shape`, a `photo` or a `pane` of the same widget has the colour its file
@@ -86,7 +91,8 @@ The ready-made ones keep to a few things, so that they look like one family on a
 - the weights: 300 for a number as large as its widget, 400 for the one in a ring, 600 for titles and small numbers, 500
   for the rest;
 - a title, where there is one, in the accent and `h` 0.08 in a widget two cells high, and nothing made fainter with
-  `alpha`. On a Home what is written in the accent stays in the accent only if it stands out 4.5 to 1 from what it lies
+  `alpha`. The date over the big clock is no title, and larger (`h` 0.10): it is the other half of what that widget says.
+  On a Home what is written in the accent stays in the accent only if it stands out 4.5 to 1 from what it lies
   on, its glass or the wallpaper, in every widget there: if one doesn't, all of them are in the colour of the text. A
   widget with a ground of its own colour is left out of that, both ways;
 - what is written begins 8 dp in, in line with the icons under it: `x` 0.046 in a widget two cells wide, 0.022 in one of

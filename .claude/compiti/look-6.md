@@ -1,0 +1,92 @@
+# Compito: le cose piccole che si toccano ogni giorno
+
+Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` e `.claude/compiti/estetica.md`, capitoli 1, 2
+e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto a ogni voce.
+
+- Ramo `feature/small-things`, gemello `feature/small-things-try`, da `origin/main` (il codice della 0.5.0).
+- L'utente: «L'aspetto non è ancora pulito come l'iPhone, lo vorrei più simile»; «deve essere qualcosa di super migliorativo al
+  livello di prestazioni e design». Usa Chiaro sopra una foto scura, i gesti, Android 17, 120 Hz.
+- Una voce, un commit, che si toglie da solo. Nell'ordine scritto: se il tempo finisce, resta fuori l'ultima.
+- Tuoi: `home/TileMenu.kt`, `home/Beside.kt`, `home/HomeState.kt`, `home/Hands.kt`, la barra di "Modifica Home" in
+  `home/HomeScreen.kt`, `home/OpenFolder.kt` e `home/Unfold.kt` (i margini), l'arco in `home/SizeFrame.kt`, `home/GuestTile.kt`,
+  `guest/*`, `ui/Kit.kt` (il cursore), `ui/Fold.kt`, `WholePhoneCard` in `ui/LookScreen.kt`, `ui/PagesCard.kt`, `ui/BackupCard.kt`,
+  `apps/IconArt.kt`, `apps/Ground.kt`, `apps/AppIcon.kt`, `theme/Plates.kt`, i testi, i test, gli script, `CLAUDE.md`.
+- Non tuoi: `search/*`, `home/Stage.kt`, `home/Library.kt` (li ha `feature/focus-next`); `glass/Cover.kt`, `widget/Stand.kt`,
+  `home/Stands.kt`, `ui/Theme.kt` oltre alla voce 10, la scheda di un tema e "Sfondo" in Aspetto, `widget/Editor.kt` (li ha
+  `feature/dark-veil`); lo shader.
+
+## Cosa fare
+
+1. **«Annulla» mentre si modifica la Home** (punto 8). Il meno toglie con un tocco solo, e chi sbaglia deve ritrovare l'app nell'elenco,
+   o ha perso le scelte di un widget. Nella barra di "Modifica Home" un segno, una freccia che torna (disegno nostro, in
+   `ui/Glyphs.kt`), rimette la Home com'era prima dell'ultima cosa fatta; di nuovo, quella prima. Vale per tutto quello che fa una
+   mano lì: togliere, spostare, una cartella nata, separata o portata via, la misura di un widget.
+   - Il segno c'è appena si entra in modifica, spento finché non c'è niente da disfare: gli altri tasti non si spostano sotto un
+     dito. Con lui le parole nella barra stanno ancora con la regola di adesso (`pillWide`): su 360 dp e coi caratteri al 200%.
+   - La regola è pura, con test (`home/Undo.kt`): le Home di prima, al più venti, solo in memoria. Si butta tutto quando la modifica
+     finisce, quando la Home lascia lo schermo, e quando la Home cambia per mano di altri (una copia rimessa, un'app che se ne va,
+     quello che un'app chiede di aggiungere): una Home vecchia non deve mai portare via quello che è arrivato dopo.
+   - **Il widget di un'altra app** torna ad Android (`leftover`, `Guests.tidy`) solo quando nessun passo lo tiene più: rimesso, è lo
+     stesso, con le sue scelte. Se myGlass finisce nel mezzo, all'avvio dopo gli id che nessuno usa tornano indietro come oggi.
+   - **Una scorciatoia** (`Pins`): Android smette di tenerla quando la Home non l'ha più, e un sito tolto non lo rimette nessuno. Quindi
+     anche lei va detta ad Android solo quando i passi se ne vanno (`toPin`, `lostPins`, `settle`). È il caso da provare per primo.
+   - La domanda prima di togliere una cartella resta. Fuori dalla modifica (il menu di un'icona) non cambia niente.
+   - TalkBack: "Annulla l'ultima modifica". E **dopo «Togli»** (punto 9) una frase, "Tolto: nome", detta come la misura di un widget dopo
+     ogni cambio (`says` in `home/SizeFrame.kt`).
+2. **Il menu di un'icona dice di chi è** (punto 11). Quello che si tiene resta com'è, e tutto il resto si scurisce: un buco nell'ombra di
+   `MenuCard`, con la forma dell'icona (`Shaped`) o la curva del riquadro, nel posto da cui si calcola dove sta il menu (`seen`). Un
+   disegno solo, che si fa meno e più scuro mentre si disegna come adesso (`ModulateAlpha`): nessuna immagine grande quanto lo
+   schermo. Anche nella cartella aperta e nel dock. Per un widget nudo guarda se un rettangolo acceso è bello: se no, lì niente buco.
+   - **Il lato si decide una volta** (punto 19): quando arrivano le azioni di un'app, che sono righe in più, il menu oggi può saltare
+     sopra l'icona. Si contano anche quelle che stanno arrivando (Android dice quante sono prima dei disegni).
+   - **Un filo tra le azioni dell'app e le voci di myGlass** (E24), `Hairline`, solo se ci sono tutte e due.
+3. **La cartella aperta ha i margini uguali** (punto 13): 28 dp sopra il titolo, sotto i nomi e ai lati; oggi 26, 39 e 29.
+4. **I cursori sono larghi quanto le scritte** (punto 14): il binario comincia dove comincia il titolo, il centro del pomello arriva a
+   12 dp dai capi. Dove va un dito e cosa succede non cambia di un punto oltre quello.
+5. **La cornice sull'orologio grande** (punto 16): il punto di sinistra sta a 3 px dalla prima cifra. La cornice sta fuori dal suo
+   widget quanto serve, uguale per tutti, e non esce dallo schermo né copre il vicino. **L'arco nei temi chiari** (punto 15): 3 dp
+   all'85% e non 4 dp quasi neri; quello che prende il dito resta com'è.
+6. **«Su tutto il telefono» si chiude quando è a posto** (E6). In Aspetto è un gruppo che si apre (`Fold`), e accanto al titolo dice com'è
+   messo: «A posto», «1 cosa da fare», «2 cose da fare» (`plurals`, due lingue; il conto è una regola pura in `system/Reach.kt`, con
+   test). Aperto da solo finché c'è qualcosa da fare, e non si chiude da solo sotto gli occhi di chi l'ha appena finita. L'effetto di
+   `GlassWallpaper.choosing` va nella pagina: chiuso il gruppo, i colori devono partire lo stesso. `system-colours` nella Preview lo
+   apre con un tocco dove è chiuso.
+7. **Caratteri molto grandi** (punto 12): i nomi sotto le icone crescono fino a 1,3 volte, o si tagliano dopo quattro lettere: tutto il
+   resto va fino al 200%. In «Regola» le icone che il pannello copre non si disegnano: oggi ne spunta una fetta.
+   E «Pagine e griglia» non lascia una parola sola a capo (punto 17: «…per spostarla tra le altre.»).
+8. **I widget delle altre app**:
+   - uno con l'intestazione su niente (punto 20, Agenda Todo sotto Chiaro: la data e i tasti sono bianchi sul chiaro). La regola è
+     scritta lì, provata su otto widget: `Tone` a fasce di 40 dp;
+   - la lastra dietro uno di una cella ha il raggio al massimo di 22 dp (punto 21);
+   - «Dalle tue app» (punto 23): le anteprime che sono un'immagine hanno gli angoli dei riquadri, e l'icona di un'app ha la forma
+     scelta anche se quell'app non è nell'elenco.
+9. **Le icone**: il filo sotto un distintivo si vede anche su un'icona scura (punto 22); sotto un tema chiaro una vecchia va sulla placca
+   scura solo se sulla bianca non si legge (punto 24). E quello che hanno trovato i due che hanno riletto le icone vere: se c'è, è in
+   fondo a questo file.
+10. **L'alone dei nomi, in un punto solo** (E30, `Theme.halo`): in dp e non in px, sotto un testo chiaro nero 55% di 2,7 dp, sotto uno
+    scuro bianco 30% di 1,5 dp. Oggi è scritto due volte (`apps/AppIcon.kt` e la ricerca): la ricerca non la tocchi, dillo nel
+    resoconto.
+
+## Regole
+
+- Movimenti: niente di nuovo si ricompone mentre un dito si muove; `measures`, `folder-moves`, `edit-panes` e `resize-moves` uguali o
+  meglio. Gli shader restano 8, una sfumatura ha al più tre colori.
+- Un'impostazione nuova qui non c'è: niente di tutto questo si sceglie.
+- Niente permessi, dipendenze, richieste di rete.
+
+## Prove
+
+- Test puri: `Undo` (mosse a caso avanti e indietro, `FuzzFolders.kt` è un inizio: dopo ogni «Annulla» la Home è quella di prima, e
+  niente si perde), il conto delle cose da fare, il tono a fasce, le placche, il lato del menu.
+- Release: gruppi `home folders folders-seen resize resize-seen guests pins look shape-seen`, Android 15; `resize pins guests` anche con la
+  17. Controlli nuovi, nel gruppo che ha posto (`timings.txt`): `edit-undo` (un'app tolta, un widget di un'altra app tolto e un
+  contatto tolto tornano tutti e tre com'erano, e Android li tiene ancora: `dumpsys appwidget`, `dumpsys shortcut`; usciti dalla
+  modifica senza rimetterli, Android non li tiene più).
+- Debug: `look`, `library`.
+- Fogli prima e dopo per ogni voce, sotto Chiaro sopra la foto scura e sotto Chiaro.
+
+## Consegna
+
+Ramo e commit, corse coi numeri, i fogli, cosa non è stato provato, e due righe per ogni voce scritte per l'utente (nel resoconto: le
+novità della versione le scrive il coordinatore). `CLAUDE.md` aggiornato, e in `estetica.md`, capitolo 9, le voci fatte segnate come
+fatte col loro commit.

@@ -17,6 +17,8 @@ import android.util.AtomicFile
 import android.util.DisplayMetrics
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.SettingsStore
@@ -27,6 +29,7 @@ import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.ui.Keeps
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -87,8 +90,11 @@ data class PinRecord(
     val spared: Boolean = false,
 )
 
-/** The picture of a shortcut as Android gave it, before any theme cuts it: see [PinRecord.whole]. */
-private class Flat(val bitmap: Bitmap, val whole: Boolean)
+/**
+ * The picture of a shortcut as Android gave it, before any theme cuts it: see [PinRecord.whole]. [mono] is its drawing alone,
+ * where it has one for Android to colour: for the menu of its app, and not kept with the picture.
+ */
+private class Flat(val bitmap: Bitmap, val whole: Boolean, val mono: Drawable? = null)
 
 /** A shortcut that is not on the Home, or not yet: in the menu of its app, in the fingers, or asked for and waiting for a yes. */
 private class Draft(val record: PinRecord, val flat: Flat?)
@@ -399,7 +405,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
                     one.setBounds(0, 0, side, side)
                     one.draw(canvas)
                 }
-                Flat(out, adaptive != null)
+                Flat(out, adaptive != null, software(adaptive?.monochrome))
             }.onFailure { Log.w(TAG, "A shortcut of ${info.`package`} has no picture: ${it.javaClass.simpleName}") }.getOrNull(),
         )
     }
@@ -427,12 +433,14 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
      * Draws a shortcut as the theme draws an icon, cut to [shape], with the icon of its app as a [badge]. One without a
      * picture of its own is the icon of its app, and that is enough to say whose it is.
      */
-    internal fun draw(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean): Bitmap {
-        val mark = appOf(app.component.packageName, app.user)?.let(apps::drawable)
-            ?: runCatching { launcher.getApplicationInfo(app.component.packageName, 0, app.user)?.loadIcon(context.packageManager) }.getOrNull()
+    internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
         val own = drawable(app.key)
-        var art = IconArt.of(own ?: mark ?: context.packageManager.defaultActivityIcon, look, side, shape)
-        if (badge && own != null && mark != null) art = IconArt.badged(art, mark, look, shape)
+        // The icon of its app is small on it, or all there is.
+        val wide = if (own == null) side else IconArt.badgeSide(side, look, shape)
+        val mark = appOf(app.component.packageName, app.user)?.let { apps.drawable(it, wide) }
+            ?: runCatching { launcher.getApplicationInfo(app.component.packageName, 0, app.user)?.loadIcon(context.packageManager) }.getOrNull()
+        var art = IconArt.of(own ?: mark ?: context.packageManager.defaultActivityIcon, look, side, shape, plates)
+        if (badge && own != null && mark != null) art = IconArt.badged(art, mark, look, shape, plates)
         if (app.pin?.off != null) art = IconArt.faded(art, look)
         return art
     }
@@ -487,6 +495,19 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
             // Whoever asked went away meanwhile, and will never say that it has done with them.
             forget(made)
             throw gone
+        }
+    }
+
+    /**
+     * One of the drafts as a sign, to be beside those of a menu: its drawing alone, white, and as large as they look, [times] as
+     * large as they are said ([io.github.sirionero.myglass.ui.besideWords]). Null for one that is a picture, and for one that has
+     * none of its own.
+     */
+    suspend fun sign(app: AppEntry, times: Float): ImageBitmap? {
+        val mono = (drafts[app.key]?.flat ?: return null).mono
+        val long = (SIGN * times * context.resources.displayMetrics.density).roundToInt()
+        return withContext(Dispatchers.Default) {
+            runCatching { drawable(app.key)?.let { IconArt.sign(it, mono, long) } }.getOrNull()?.held(Keeps.Icons)?.asImageBitmap()
         }
     }
 
@@ -587,6 +608,9 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     private companion object {
         const val TAG = "myGlass"
+
+        /** How long the sign of an action is in a menu, in dp: the other signs there, of 20 dp, are drawn as large as this. */
+        const val SIGN = 15
 
         /** Android's adaptive icons are drawn on 108 units, of which the middle 72 are seen. */
         const val BLEED = 108f / 72f

@@ -454,3 +454,11 @@ coordinatore: aveva 21 macchine in coda davanti alle ultime prove della 0.5.0, c
 servono a chi sta lavorando (`search`, `start`), uno per volta; la corsa intera si fa dopo, sul codice unito a quello della 0.5.0,
 che va comunque rifatta.
 
+
+**Dal coordinatore, 25 dicembre, 21:05 UTC: per chi corregge la parte 1.** La 0.5.0 è finita, il suo codice è in `main` (9c42f599), e la
+corsa intera ora si può fare. La ricerca a fuoco la sta unendo a `main` un'altra squadra, in **`feature/focus-next`** (come, è scritto in
+fondo a `focus.md`): **non unire `main` da solo**, o risolvi una seconda volta gli stessi otto conflitti, e in un altro modo. Finite le
+correzioni guarda se quel ramo è già in `main` (`git merge-base --is-ancestor origin/feature/focus-next origin/main`): se sì unisci
+`main`; se no unisci `origin/feature/focus-next` al suo ultimo commit con la Build verde, e di nuovo alla fine se si è mosso. La prova
+d'unione in `scratchpad/sources/joint/` (note del 20:30) dice che di tuo in più c'è una riga sola, in `preview-release.py`. Le prove
+finali una volta sola, su quel codice.

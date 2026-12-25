@@ -33,6 +33,7 @@ import io.github.sirionero.myglass.home.Choice
 import io.github.sirionero.myglass.home.MenuCard
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
+import io.github.sirionero.myglass.ui.OverHome
 import io.github.sirionero.myglass.ui.Plane
 import io.github.sirionero.myglass.ui.SearchScreen
 import io.github.sirionero.myglass.ui.fades
@@ -75,7 +76,7 @@ fun Modifier.underPages(searching: Searching): Modifier {
 
 /** What comes over the list, as long as the list is [there]: the page that says where to look, and the menu of what is held. */
 @Composable
-fun SearchPages(searching: Searching, there: () -> Boolean) {
+fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
     // The ground of that page, which is one to read: it fades as the page does, and doesn't slide with it.
     Plane(searching.options && there(), coming = 220, going = 160)
     AnimatedVisibility(

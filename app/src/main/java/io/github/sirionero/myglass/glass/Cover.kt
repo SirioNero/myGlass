@@ -2,12 +2,15 @@ package io.github.sirionero.myglass.glass
 
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.Tuning
+import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
+import io.github.sirionero.myglass.theme.turnedPlates
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /** How much the text of a theme has to stand out from its glass, as WCAG counts it: from 1, not at all, to 21, black on white. */
 private const val TEXT = 4.5f
@@ -75,10 +78,13 @@ private fun least(tint: Float, darkest: Float): Float =
  * From how dark to how bright a picture is ([brightness]), but for a tenth of it at each end: a lamp or a shadow isn't the
  * picture. Under one thing that is to be read on it less is left [out], one point in so many: there every point counts.
  */
-fun lights(pixels: IntArray, out: Int = 10): ClosedFloatingPointRange<Float> {
-    val sorted = FloatArray(pixels.size) { brightness(pixels[it]) }.apply { sort() }
-    val gone = sorted.size / out
-    return sorted[gone]..sorted[sorted.size - 1 - gone]
+fun lights(pixels: IntArray, out: Int = 10): ClosedFloatingPointRange<Float> = lightsOf(FloatArray(pixels.size) { brightness(pixels[it]) }, out)
+
+/** The same for points that are known by how bright they are, and are put in order here. */
+fun lightsOf(points: FloatArray, out: Int = 10): ClosedFloatingPointRange<Float> {
+    points.sort()
+    val gone = points.size / out
+    return points[gone]..points[points.size - 1 - gone]
 }
 
 /** What a picture has in it is about this root of the light it gives. */
@@ -224,8 +230,10 @@ fun written(marks: List<Mark>, ink: Int): Bare {
     return Bare(least(marks, ink) >= 1f, ink, kept)
 }
 
-/** How much a pane that is [inked] covers, in hundredths: from a veil to one that hides nearly all, and not more. */
-private val INKED = 45..85 step 5
+/** How much a pane that is [inked] covers, in hundredths: from a veil to one that hides nearly all, and not more, in these steps. */
+private const val INKED = 45
+private const val MOST_INKED = 85
+private const val INKED_BY = 5
 
 /** What is on it is read by this much more than it has to: half a photo shows through a veil, and nobody drew the two together. */
 private const val SPARE = 1.1f
@@ -236,10 +244,107 @@ private const val SPARE = 1.1f
  * dark photo has its widgets written in white, and its own white glass would be the brightest thing of the Home, with
  * their colours turned around: a veil of dark is enough there. Null when a colour that has to stay as it is, as those
  * of three rings, isn't read on it however much it covers: those were drawn for the glass of the theme.
+ *
+ * @param from how much it covers at the least: on a Home that is turned as much as all that is glass there ([veilOver])
  */
-fun inked(marks: List<Mark>, ink: Int, tint: Float, smaller: Float = 1f): Float? {
+fun inked(marks: List<Mark>, ink: Int, tint: Float, smaller: Float = 1f, from: Float = INKED / 100f): Float? {
     fun reads(cover: Float) = least(marks.map { it.on(tint, cover, smaller) }, ink)
-    return INKED.map { it / 100f }.firstOrNull { reads(it) >= SPARE } ?: (INKED.last / 100f).takeIf { reads(it) >= 1f }
+    val first = (from * 100).roundToInt()
+    val covers = (first..max(first, MOST_INKED) step INKED_BY).map { it / 100f }
+    return covers.firstOrNull { reads(it) >= SPARE } ?: covers.last().takeIf { reads(it) >= 1f }
+}
+
+/** The veil of a turned Home may be thinner than one that only a widget has, in hundredths: there are several on it, and thick ones are as many dark plates. */
+private const val THINNEST = 30
+
+/** What says less is written on that veil with so much of its colour: as pale as it is on the glass of a theme, it would ask for a thicker one. */
+const val PALER = 0.86f
+
+/**
+ * Of a wallpaper that is behind a turned Home so little is left out at each end, one point in so many ([lights]): a lamp in a
+ * dark photo, a candle or the moon, isn't the photo, but it may be right behind the word «Cerca». With a tenth of it left out
+ * the veil didn't know of a lamp as large as the dock, and white was written on it.
+ */
+const val GLEAM = 100
+
+/**
+ * How much covers the one veil of a Home that is turned: where the [names] of the apps are read on the wallpaper of now
+ * in a colour of the other side than the [text] of the theme, in white over a dark photo with a light theme, or in dark
+ * over a light one with a dark theme. The glass of the theme would be the brightest thing on that Home, or the darkest,
+ * with its own colours turned around. So all that lies there, the dock and the way into search, the folders, the field
+ * over the apps and what is found, is of the colour of the text with the writing of the names on it, as the pane that
+ * comes under a widget is ([inked]): one veil for all, which covers as little as it takes to read small writing on it,
+ * the [PALER] too, on the darkest and on the brightest of that [picture]. That is of all but a hundredth of it at each end
+ * ([GLEAM]): right on a light as small as that a word is still read less well than it should.
+ *
+ * Null where nothing is turned, and where no veil could be read on: there it is all of the glass of the theme.
+ */
+fun veilOver(picture: ClosedFloatingPointRange<Float>, names: Int, text: Int): Float? {
+    if (isLight(names) == isLight(text)) return null
+    return inked(listOf(Mark(Mark.Kind.Writing, picture, alpha = PALER)), names, brightness(text), from = THINNEST / 100f)
+}
+
+/** How dark it gets behind the search alone, for what is there to stand out: over a wallpaper that is written on in white, */
+private const val BEHIND = 0.34f
+
+/** over a light one, which with more than this would only be grey, */
+private const val BEHIND_BY_DAY = 0.08f
+
+/** and under a veil that covers as much as this, or more. */
+private const val BEHIND_THICK = 0.12f
+private const val THICK = 0.4f
+
+/**
+ * How dark it gets behind the search alone, once it is open. The wallpaper says it and not the theme, which can have a photo
+ * of the other kind behind it: whether it is a [light] one. And so does the [veil] that the search lies on where the Home is
+ * turned, by how much of the photo it covers ([veilOver]); null where that is glass of the theme. A thin one is over a photo
+ * that is nearly black, and is seen on it because the photo gets darker than it. A thick one, over a dusk or a street by
+ * night, is darker than most of the photo: with all that black behind it as well the two would be one tone, and nothing be
+ * seen of the search but its thread of light. Nothing between the two: a fifth of black is too little for a thin one, and too
+ * much for a thick one.
+ */
+fun darkBehind(light: Boolean, veil: Float?): Float = when {
+    light -> BEHIND_BY_DAY
+    veil == null || veil < THICK -> BEHIND
+    else -> BEHIND_THICK
+}
+
+/** How much shadow there is at the most on a turned Home that is light. */
+private const val BY_DAY = 0.08f
+
+/**
+ * How much of the thread of light there is at the least all around the veil of a turned Home that is dark: over a photo that
+ * is nearly black that veil is as dark as the photo, and a closed folder is told from it by this line alone.
+ */
+private const val LINED = 0.30f
+
+/**
+ * This theme as what lies on a turned Home is drawn with, where its veil covers this much ([veilOver]): the glass is of the
+ * colour of the text, and the text of that of the [names]. Its accent stays if a sign in it is seen there, wherever on that
+ * [picture], and else is of the colour of the names too. Its shadow is that of any theme over a picture that isn't its own;
+ * over a light one it is as faint as a light theme has it: that of a dark theme is for a night, and by day the shadows would
+ * be what is seen first. And over a dark one its line is seen all around ([LINED]).
+ *
+ * All that shows through is blurred: a theme lets a little of its own wallpaper through as it is, which has no lines, and of a
+ * photo the edge of a roof or a branch would run under the names of the dock.
+ */
+fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cover: Float): GlassTheme {
+    val veil = hexToArgb(ink) ?: 0
+    val sign = Mark(Mark.Kind.Sign, picture, hexToArgb(accent) ?: 0, stays = true).on(brightness(veil), cover)
+    val light = isLight(names)
+    return copy(
+        dark = light,
+        ink = argbToHex(names),
+        accent = if (least(listOf(sign), names) >= 1f) accent else argbToHex(names),
+        iconPlate = argbToHex(turnedPlates.usual),
+        glass = glass.copy(
+            tint = argbToHex(veil),
+            cover = cover,
+            frost = 1f,
+            outline = if (light) maxOf(glass.outline, LINED) else glass.outline,
+            shade = if (light) glass.shade else minOf(glass.shade, BY_DAY),
+        ),
+    )
 }
 
 /**

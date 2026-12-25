@@ -100,6 +100,18 @@ class GuestTest {
     }
 
     @Test
+    fun `one that can be as low as anyone likes goes down to a cell`() {
+        // As a player that says so, with 0 dp, which Guests.wants tells from nothing said by making it 1: it was held at two cells.
+        val player = Wants(180f, 100f, resize = 3, minResizeW = 180f, minResizeH = 1f)
+        assertEquals(Cells(3, 2), player.first(grid))
+        assertEquals(1..ROWS, player.heights(2, grid))
+        assertEquals("its width stays as it says", 3..COLS, player.widths(3, grid))
+        assertEquals("nothing said", 2..ROWS, player.copy(minResizeH = 0f).heights(2, grid))
+        // One cell is then a size that it can ask to begin with too.
+        assertEquals(Cells(4, 1), player.copy(cellsW = 4, cellsH = 1).first(grid))
+    }
+
+    @Test
     fun `a limit on the wrong side of its first size is not a limit`() {
         val odd = Wants(110f, 40f, resize = 3, minResizeW = 300f, maxResizeH = 10f)
         assertEquals(2..COLS, odd.widths(2, grid))
@@ -428,6 +440,20 @@ class GuestTest {
         }
         assertEquals("white lines on a dark theme", theme, backing(whiteLines, 0.2f, 0.2f, 0.97f, 0.3f))
         assertEquals("black lines on a light one", theme, backing(blackLines, 0.9f, 1f, 0.1f, 0.3f))
+    }
+
+    @Test
+    fun `on a turned Home a pane put by hand is the veil that all that is glass there is`() {
+        // A light theme over a dark photo: its own glass has become a sheet, and its veil is dark.
+        fun pane(lines: Tone?, ground: Float = 0.2f) = backing(lines, ground, glass = 1f, ink = 0.1f, thin = 0.92f, veil = 0.35f)
+        val veil = Backing(inked = true, cover = 0.35f)
+        assertEquals(veil, pane(whiteLines))
+        assertEquals("a widget with a ground of its own", veil, pane(toneOf(picture(90, 0xFFFFFFFF.toInt()))))
+        assertEquals("one that can't be looked at", veil, pane(null))
+        // Black lines are lost there, and only the glass of the theme shows them.
+        assertEquals(Backing(inked = false, cover = 0.92f), pane(blackLines))
+        // Under one that is lost the veil covers as much as it always did there.
+        assertEquals(backing(whiteLines, 0.9f, 1f, 0.1f, thin = 0.3f), pane(whiteLines, ground = 0.9f))
     }
 
     @Test

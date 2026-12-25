@@ -1,0 +1,188 @@
+package io.github.sirionero.myglass.apps
+
+import kotlin.math.abs
+import kotlin.math.hypot
+
+/**
+ * What an icon has along a frame a little inside its edge, which is where a ground of its own is seen.
+ *
+ * @param colour what there is most of, all of it opaque
+ * @param covered how much of the frame has anything at all, from 0 to 1
+ * @param even how much of that is this colour, or so near it that nobody tells the two apart
+ */
+internal class Ground(val colour: Int, val covered: Float, val even: Float)
+
+/** The ground of an icon of [side] by [side] ARGB [pixels]; null when there is nothing along its frame. */
+internal fun groundOf(pixels: IntArray, side: Int): Ground? {
+    val frame = frameOf(pixels, side)
+    val seen = frame.filter { it ushr 24 >= SEEN }
+    if (seen.isEmpty()) return null
+    val colour = commonest(seen)
+    return Ground(colour, seen.size / frame.size.toFloat(), seen.count { apart(it, colour) <= SAME } / seen.size.toFloat())
+}
+
+/** Whether an icon has a ground of its own: along most of its frame, a disc leaves the corners free, and of one colour. */
+internal val Ground.own: Boolean get() = covered >= 0.60f && even >= 0.90f
+
+/**
+ * An old icon that is a tile already, or a disc: on a plate it would be a tile on a tile. Its [colour] goes on to the edge of
+ * any shape in place of the plate, and [pixels] is what lies there: the icon without the edge that the tile had, nor its shadow.
+ */
+internal class OwnTile(val colour: Int, val pixels: IntArray)
+
+/** The colour of an icon of [side] by [side] ARGB [pixels] that is a tile or a disc of one; null for one that isn't. */
+internal fun ownColour(pixels: IntArray, side: Int): Int? = groundOf(pixels, side)?.takeIf { it.own && noHoles(pixels, side) }?.colour
+
+/** The icon of [side] by [side] ARGB [pixels] as an [OwnTile] of this [colour]; null for one that has none. */
+internal fun ownTile(pixels: IntArray, side: Int, colour: Int? = ownColour(pixels, side)): OwnTile? {
+    colour ?: return null
+    // What is all there, and at a little distance from what isn't: 2 points for an icon of 168.
+    val whole = IntArray(pixels.size) { ((pixels[it] ushr 24) - WHOLE).coerceAtLeast(0) * 255 / (255 - WHOLE) }
+    val by = (side * 2 + 167) / 168
+    val inside = leastAround(leastAround(whole, side, 1, by), side, side, by)
+    return OwnTile(colour, IntArray(pixels.size) { (inside[it] shl 24) or (pixels[it] and 0xFFFFFF) })
+}
+
+/**
+ * An old icon that is a tile already, and of more than one colour along its edge: it shades, or has a frame, or is a picture. No
+ * colour of it can go on in place of a plate, and on one it would be a tile on a tile: it is made as large as the shape it is cut
+ * to. It is from [left] and [top] to [right] and [bottom], in parts of the side of the icon and without its shadow, and
+ * [colour] is what there is most of along its edge.
+ */
+internal class FullTile(val left: Float, val top: Float, val right: Float, val bottom: Float, val colour: Int)
+
+/**
+ * The icon of [side] by [side] ARGB [pixels] as a [FullTile]; null for one that isn't. A tile is square, or nearly, takes most of
+ * the icon, and all of it is there along its sides and in it. Its corners can be round, but not so much that what is around them
+ * would be seen in those of the shape: a disc has nothing there, and a figure, a sheet and a letter have an outline of their own.
+ */
+internal fun fullTile(pixels: IntArray, side: Int): FullTile? {
+    fun whole(x: Int, y: Int) = pixels[y * side + x] ushr 24 >= WHOLE
+    // Of a drawing that goes a little past its tile some points lie outside: a row has as many as this, or it is none of the tile.
+    val some = side / 32
+    val rows = (0 until side).filter { y -> (0 until side).count { whole(it, y) } >= some }
+    val columns = (0 until side).filter { x -> (0 until side).count { whole(x, it) } >= some }
+    if (rows.isEmpty() || columns.isEmpty()) return null
+    val left = columns.first()
+    val top = rows.first()
+    val right = columns.last()
+    val bottom = rows.last()
+    val wide = right - left + 1
+    val high = bottom - top + 1
+    if (minOf(wide, high) < side * 0.72f || abs(wide - high) > side * 0.06f) return null
+    val tenth = wide / 10
+    for (x in listOf(left + tenth, right - tenth)) for (y in listOf(top + tenth, bottom - tenth)) if (!whole(x, y)) return null
+    // Along each side, a little in from it, and as far from the corners as they can be round.
+    val edge = ArrayList<Int>()
+    val thin = maxOf(wide * 3 / 100, 1)
+    val round = wide / 4
+    for (x in left + round..right - round) {
+        edge += pixels[(top + thin) * side + x]
+        edge += pixels[(bottom - thin) * side + x]
+    }
+    for (y in top + round..bottom - round) {
+        edge += pixels[y * side + left + thin]
+        edge += pixels[y * side + right - thin]
+    }
+    if (edge.count { it ushr 24 >= WHOLE } < edge.size * 0.995f) return null
+    // And with no hole in it, which a frame has.
+    var missing = 0
+    for (y in top + thin..bottom - thin) for (x in left + thin..right - thin) {
+        val corner = (x < left + round || x > right - round) && (y < top + round || y > bottom - round)
+        if (!corner && pixels[y * side + x] ushr 24 < SEEN) missing++
+    }
+    if (missing > wide * high * 0.01f) return null
+    fun part(at: Int) = at / side.toFloat()
+    return FullTile(part(left), part(top), part(right + 1), part(bottom + 1), commonest(edge))
+}
+
+/**
+ * The [pixels] of a square of [side] by [side] with a tile in the middle of it, from [left] and [top] to [right] and [bottom], and the
+ * tile gone on to the edges of the square. Past each side of it, and past the line and the shadow that it has there, every point is
+ * as the nearest one in it: one that shades goes on shading. Where a drawing comes to that side it would be drawn out in stripes:
+ * there what is past it stays as it was.
+ */
+internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int, bottom: Int): IntArray {
+    val thin = (right - left) * 3 / 100 + 1
+    val wide = left + thin until right - thin
+    val high = top + thin until bottom - thin
+    /** Whether nothing begins or ends along a side, but for its corners, which can be round: a shade takes longer for that. */
+    fun even(along: IntRange, at: (Int) -> Int): Boolean {
+        val round = (along.last - along.first) * 15 / 100
+        val near = (along.last - along.first) / 32 + 1
+        return (along.first + round..along.last - round - near).all { apart(pixels[at(it)], pixels[at(it + near)]) <= SAME }
+    }
+    val fromLeft = if (even(high) { it * side + wide.first }) wide.first else 0
+    val toRight = if (even(high) { it * side + wide.last }) wide.last else side - 1
+    val fromTop = if (even(wide) { high.first * side + it }) high.first else 0
+    val toBottom = if (even(wide) { high.last * side + it }) high.last else side - 1
+    return IntArray(pixels.size) { pixels[(it / side).coerceIn(fromTop, toBottom) * side + (it % side).coerceIn(fromLeft, toRight)] }
+}
+
+/**
+ * Whether nothing is missing of the disc that touches the four lines of the frame from inside. A ring, the frame of a photo and
+ * a disc that its drawing is cut out of have all of their frame in one colour too: as a tile they would be that colour, with
+ * nothing on it. What has another outline is no tile, and lies on a plate.
+ */
+internal fun noHoles(pixels: IntArray, side: Int): Boolean {
+    val middle = (side - 1) / 2f
+    var all = 0
+    var there = 0
+    for (y in 0 until side) for (x in 0 until side) {
+        if (hypot(x - middle, y - middle) > middle - side / 8) continue
+        all++
+        if (pixels[y * side + x] ushr 24 >= SEEN) there++
+    }
+    return there >= all * 0.995f
+}
+
+/** Each of the [values] of a square made as small as the least of those that are so far, [by], along its rows, or its columns when a [step] is a row. */
+private fun leastAround(values: IntArray, side: Int, step: Int, by: Int) = IntArray(values.size) { at ->
+    val place = at / step % side
+    var least = values[at]
+    for (other in maxOf(-by, -place)..minOf(by, side - 1 - place)) least = minOf(least, values[at + other * step])
+    least
+}
+
+/** The points along four lines, each an eighth of the side inside one edge. */
+internal fun frameOf(pixels: IntArray, side: Int): List<Int> {
+    val inset = side / 8
+    val frame = ArrayList<Int>()
+    for (i in inset until side - inset) {
+        frame += pixels[inset * side + i]
+        frame += pixels[(side - 1 - inset) * side + i]
+        frame += pixels[i * side + inset]
+        frame += pixels[i * side + side - 1 - inset]
+    }
+    return frame
+}
+
+/** The colour there is most of, taking close ones as the same. */
+internal fun most(colours: List<Int>): Int = colours.groupingBy { it and ALIKE }.eachCount().maxByOrNull { it.value }?.key ?: 0
+
+/** The colour there is most of, as it is and not as it was counted: the middle of those that were taken as the same. */
+internal fun commonest(colours: List<Int>): Int {
+    val most = most(colours)
+    val same = colours.filter { it and ALIKE == most }
+    if (same.isEmpty()) return most
+    fun middle(shift: Int) = (same.sumOf { it ushr shift and 0xFF } + same.size / 2) / same.size
+    return 0xFF000000.toInt() or (middle(16) shl 16) or (middle(8) shl 8) or middle(0)
+}
+
+/** How far two colours are from each other, from 0 to 255, where they are farthest. */
+internal fun apart(a: Int, b: Int): Int = maxOf(
+    abs((a shr 16 and 0xFF) - (b shr 16 and 0xFF)),
+    abs((a shr 8 and 0xFF) - (b shr 8 and 0xFF)),
+    abs((a and 0xFF) - (b and 0xFF)),
+)
+
+/** From this opacity on a point of an icon is there. */
+internal const val SEEN = 0x80
+
+/** From this opacity on it is all there, and no shadow. */
+private const val WHOLE = 230
+
+/** So near, two colours are the same one. */
+internal const val SAME = 24
+
+private const val ALIKE = 0xFFF0F0F0.toInt()

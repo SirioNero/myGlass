@@ -14,6 +14,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -73,12 +74,9 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.luminance
-import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
-import io.github.sirionero.myglass.ui.press
 import java.util.Objects
 import kotlin.math.ceil
 
@@ -177,6 +175,7 @@ fun GuestTile(
                     { guests.letGo(id) },
                     object : TileTouch {
                         override fun tap(at: Offset) = now.tap(at)
+                        override fun press(at: Offset) = now.press(at)
                         override fun hold(at: Offset) = now.hold(at)
                         override fun lift(at: Offset) = now.lift(at)
                         override fun drag(by: Offset) = now.drag(by)
@@ -189,7 +188,8 @@ fun GuestTile(
             val inside = Modifier.size(size).padding(WIDGET_ROOM)
             if (there) {
                 val pane = paneBehind(guest, guests, place)
-                if (pane != null) Box(inside.glass(pane))
+                if (pane != null) Box(inside.glass(pane, theme.under(pane.tint != null)))
+                Spacer(inside.graphicsLayer { }.thread(tile.round, state.editing && !framed && pane == null))
                 val told = if (framed) frame.told?.takeIf { it.w != tile.w || it.h != tile.h } else null
                 GuestBox(guest.id, guests, state, inside, if (pane != null) PANE_EDGE else 0.dp, told)
             } else {
@@ -200,16 +200,7 @@ fun GuestTile(
             }
         }
         if (arc != null && !framed) Arc(tile.round, arc)
-        if (state.editing && !framed) {
-            Box(
-                Modifier
-                    .press(onClick = remove)
-                    .semantics { contentDescription = "−" }
-                    .size(26.dp)
-                    .glass(Pane.Pill.copy(radius = 13.dp, bevel = 5.dp, cover = 0.8f, lift = 8.dp, drop = 2.dp)),
-                Alignment.Center,
-            ) { GlyphIcon(Glyph.Minus, theme.ink, size = 16.dp, width = 2.6f) }
-        }
+        if (state.editing && !framed) MinusButton(label, remove = remove)
     }
 }
 
@@ -227,14 +218,14 @@ tailrec fun Context.activity(): Activity? = when (this) {
  */
 @Composable
 private fun paneBehind(guest: Guest, guests: Guests, place: Rect): Pane? {
-    val theme = LocalTheme.current
+    val theme = LocalTheme.current.own
     val glass = theme.look.glass
     val backdrop = LocalBackdrop.current ?: return null
     val ground = remember(backdrop, place) { backdrop.lightUnder(place) }
     val tone = guests.tones[guest.id]
     val lost = tone?.lostOver(ground, has = guests.behind[guest.id]?.pane != null) == true
     val pane = if (guest.panel.shows(lost)) {
-        val made = backing(tone, ground, luminance(hexToArgb(glass.tint) ?: 0), luminance(theme.ink.toArgb()), glass.cover)
+        val made = backing(tone, ground, luminance(hexToArgb(glass.tint) ?: 0), luminance(theme.ink.toArgb()), glass.cover, theme.veils)
         Pane.Card.copy(tint = if (made.inked) theme.ink else null, cover = made.cover)
     } else {
         null
@@ -316,7 +307,7 @@ fun GuestLook(guest: Guest, modifier: Modifier) {
         Box(modifier.glass(Pane.Card))
     } else {
         val edge = if (pane != null) PANE_EDGE else 0.dp
-        val behind = if (pane != null) Modifier.glass(pane).padding(edge) else Modifier
+        val behind = if (pane != null) Modifier.glass(pane, LocalTheme.current.under(pane.tint != null)).padding(edge) else Modifier.thread(Pane.Card.radius, true)
         Box(modifier.then(behind).clip(remember(corner) { Squircle(Pane.Card.radius - edge, corner) }).drawBehind { drawIntoCanvas { it.nativeCanvas.drawPicture(picture) } })
     }
 }
