@@ -61,18 +61,25 @@ def bar():
 def cutout():
     """The cutout of this phone, and with it how high its status bar is: under a low one every Home has other cells. The
     emulator tells Android by itself as soon as it has started, and it is lost if `adb root` closes adb just then. Said
-    here, the bar may look for the cutout before there is one, and stay low with its clock cut: told of its own half
-    again, it looks again. If that is of no use it has neither, and is low but whole."""
+    here, the bar may look for the cutout before there is one, and stay low with its clock cut. It looks again when it is
+    told of its own half again, and with Android 17 only when something of Android itself changes: here the gestures at
+    the bottom, which every run wants. If that is of no use it has neither, and is low but whole."""
     phone, system = (f"com.android.{part}.emulation.pixel_7" for part in ("internal", "systemui"))
+    again = (system, "com.android.internal.systemui.navbar.gestural")
     adb("shell", f"cmd overlay enable-exclusive --category {phone}")
-    for times in range(1, 7):
+    for times in range(1, 5):
         time.sleep(1)
-        adb("shell", f"cmd overlay enable-exclusive --category {system}")
+        for one in again:
+            adb("shell", f"cmd overlay enable-exclusive --category {one}")
         time.sleep(1)
-        high = bar()
+        high, end = bar(), time.monotonic() + 3
+        while 0 < high < BAR and time.monotonic() < end:
+            time.sleep(0.5)
+            high = bar()
         if high >= BAR or not high:
             break
-        adb("shell", f"cmd overlay disable {system}")
+        for one in again:
+            adb("shell", f"cmd overlay disable {one}")
     print(f"The status bar is {high or '?'} px high, asked {times} times", flush=True)
 
 
