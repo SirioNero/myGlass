@@ -7,18 +7,19 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imeAnimationTarget
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -94,6 +95,7 @@ import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.rememberPush
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 
 /** From the bottom of the status bar: where the apps begin, and the strip where they fade out under the field. */
 private val APPS_TOP = 92.dp
@@ -155,9 +157,11 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     }
 
     Box(Modifier.fillMaxSize().underPages(searching)) {
-        // What is under the field: all the apps, or what is found for the words that are written in it.
+        // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
+        // that are written in it.
         UnderField(sheet, scrolled = { if (query.text.isBlank()) grid.canScrollBackward else found.canScrollBackward }) {
-            AllApps(searching, apps, grid, iconSize, cols, hands, looking = { sheet.focus }, shown = { query.text.isBlank() })
+            AllApps(sheet, apps, grid, iconSize, cols, hands) { !sheet.focus && query.text.isBlank() }
+            MostUsed(searching, apps, cols, looking = { sheet.focus }, Modifier.padding(below()).seen { sheet.focus && query.text.isBlank() }) { ListedApp(it, iconSize, hands) }
             if (query.text.isNotBlank()) SearchResults(searching, query.text, apps, cols, found, around()) { ListedApp(it, iconSize, hands) }
         }
         IconsAhead(apps, iconSize)
@@ -248,46 +252,43 @@ private fun UnderField(sheet: Sheet, scrolled: () -> Boolean, content: @Composab
 /** Where the keyboard is going, and not where it is at each frame of its way: the rows are laid out once for it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun around(top: Dp = APPS_TOP) =
-    WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(18.dp, top, 18.dp, 28.dp)).asPaddingValues()
+private fun around() =
+    WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(18.dp, APPS_TOP, 18.dp, 28.dp)).asPaddingValues()
+
+/** Under the field, where all the apps begin too: for what doesn't scroll, and which the keyboard leaves as it is. */
+@Composable
+private fun below() =
+    WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal).add(WindowInsets(18.dp, APPS_TOP, 18.dp, 0.dp)).asPaddingValues()
+
+/** Composed and measured all the time, and only [now] and then to be seen, touched or read: nothing is made for it to come. */
+private fun Modifier.seen(now: () -> Boolean): Modifier = layout { measurable, constraints ->
+    val all = measurable.measure(constraints)
+    layout(all.width, all.height) { if (now()) all.place(0, 0) }
+}
 
 /**
- * All the apps, and over them, for whom is [looking] for one, a row of those opened more. While what was found is in
- * their place they are not [shown]: they stay as they are, ready for when the field is empty again.
+ * All the apps. While something else is in their place they are not [shown]: they stay as they are, ready for when the
+ * field is empty again.
  */
 @Composable
-private fun AllApps(
-    searching: Searching,
-    apps: List<AppEntry>,
-    grid: LazyGridState,
-    iconSize: Dp,
-    cols: Int,
-    hands: Hands,
-    looking: () -> Boolean,
-    shown: () -> Boolean,
-) {
-    // The first time a row more at each frame: all together they would take the time of several.
+private fun AllApps(sheet: Sheet, apps: List<AppEntry>, grid: LazyGridState, iconSize: Dp, cols: Int, hands: Hands, shown: () -> Boolean) {
+    // The first time a row more at each frame: all together they would take the time of several. For whom has opened the
+    // search alone, which shows none of them, they wait.
     var rows by remember { mutableIntStateOf(0) }
     LaunchedEffect(apps.isEmpty()) {
         while (apps.isNotEmpty() && rows < ALL_SEEN) {
+            snapshotFlow { sheet.focus }.first { !it }
             rows++
             withFrameNanos { }
         }
     }
     LazyVerticalGrid(
         GridCells.Fixed(cols),
-        Modifier.fillMaxSize().scrollsAlone(grid).layout { measurable, constraints ->
-            val all = measurable.measure(constraints)
-            layout(all.width, all.height) { if (shown()) all.place(0, 0) }
-        },
+        Modifier.fillMaxSize().scrollsAlone(grid).seen(shown),
         state = grid,
-        // The first row is always there, with a gap under it also when it has no height.
-        contentPadding = around(APPS_TOP - GAP),
+        contentPadding = around(),
         verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
-        item(key = "most", span = { GridItemSpan(maxLineSpan) }, contentType = "most") {
-            MostUsed(searching, apps, cols, looking, GAP) { ListedApp(it, iconSize, hands) }
-        }
         items(if (rows < ALL_SEEN) apps.take(rows * cols) else apps, key = { it.key }) { ListedApp(it, iconSize, hands) }
     }
 }

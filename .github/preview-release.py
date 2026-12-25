@@ -5327,15 +5327,33 @@ def opened_more(count):
     restart()
 
 
-def search_most():
-    """The four apps opened more are over all of them for whom opens the list to look for one, and for nobody else."""
-    opened_more(4)
+def under(text):
+    """What is under these words on the screen, by its names, from the left and row after row."""
+    title = find(text)
+    there = [(box[1], box[0], "/".join(sorted(names))) for names, box in screen() if title and names and len(box) == 4 and box[1] > centre(title)[1]]
+    return [name for _, _, name in sorted(there)]
+
+
+def search_alone(*texts, fault=Wrong):
+    """The search opened with a touch: its field with nothing written in it, and the keyboard."""
     home()
-    go(lambda: find("Cerca") and tap("Cerca"), FIELD, MOST_OPENED, fault=Wrong)
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD, *texts, fault=fault)
+    if not until(writing, 15):
+        raise fault("the search is open, and the keyboard did not come")
+
+
+def search_most():
+    """Opened with a touch, the search has its field, the keyboard and the apps opened more, also when they are only two:
+    and nothing else, no list of all the apps. Pulled up, that list is there, and those opened more are not over it."""
+    for count in (2, 4):
+        opened_more(count)
+        search_alone(MOST_OPENED)
+        if len(under(MOST_OPENED)) != count:
+            raise Wrong(f"{count} apps were opened more than the others, and under {MOST_OPENED} there is: {under(MOST_OPENED)}")
     picture("search-most-search")
     app_list()
-    if find(MOST_OPENED):
-        raise Wrong(f"pulled up, the list has {MOST_OPENED} over it. On the screen: {words()}")
+    if find(MOST_OPENED) or not find(CALENDAR[0]):
+        raise Wrong(f"pulled up, the list has {MOST_OPENED} over it, or has not {CALENDAR[0]}. On the screen: {words()}")
 
 
 def search_themes():
@@ -6929,7 +6947,7 @@ STEPS = [
     ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
     ("search-options", "the page beside the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
-    ("search-most", "the apps opened more are over the list for whom pulls it down, and not for whom pulls it up", search_most),
+    ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),
     group("focus", OPENED),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     group("phone", OPENED, A_GUEST),
