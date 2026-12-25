@@ -1,0 +1,10 @@
+resize
+     75 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     61 s  resize-arc
+     34 s  resize-leave
+      4 s  the logs, at the end
+    139 s  all of resize: 1061 s before the 1200 s after which no other check starts
+
+    539 s  the whole run, from the start of the build to the publishing of this
