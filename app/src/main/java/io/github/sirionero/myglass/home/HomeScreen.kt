@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -89,6 +90,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -150,12 +152,22 @@ private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp,
 }
 
 /**
+ * The Home, whose columns go from left to right whatever way the phone is read: where a finger puts something is where it
+ * is seen. The list of the apps goes the way of the phone.
+ */
+@Composable
+fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live: State<Live>) {
+    val way = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Home(settings, state, apps, live, way) }
+}
+
+/**
  * The Home. What changes at every frame, under a finger or by itself, is given here as something to read ([live], the
  * sheet, the pager, a carried tile) and is read only where things are placed and drawn: this is composed again when the
  * Home itself changes, and never while something moves.
  */
 @Composable
-fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live: State<Live>) = BoxWithConstraints(Modifier.fillMaxSize()) {
+private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, live: State<Live>, way: LayoutDirection) = BoxWithConstraints(Modifier.fillMaxSize()) {
     Count.home()
     val context = LocalContext.current
     val store = context.myGlass.store
@@ -335,7 +347,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                     down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
             },
             busy = { state.menu != null || state.editing || state.carried != null },
-            list = { if (ready) Library(apps, sheet, plan.icon, shape.cols, hands) },
+            list = { if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) } },
         ) {
             Pages(home, settings.names, language, byKey, looks, plan, pager, state, hands, painter, live)
 
