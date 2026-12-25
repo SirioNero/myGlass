@@ -5221,7 +5221,7 @@ def photo_used():
     inwards is Back. That myGlass is the same process all along is looked at after every check (health)."""
     if adb("shell", "settings get secure navigation_mode").strip() != "2":
         raise Unseen("this emulator is not navigated by gestures")
-    saved, again = settings(), []
+    saved, again, looked = settings(), [], []
     # The folder is open when an app of it is on the screen. Its name is there while it is closed too, under it.
     inside, package = "Search", "com.android.quicksearchbox"
     if package not in packages(folders(saved).get("a-folder", {})) or not guest_tile(saved, "a-guest"):
@@ -5258,15 +5258,31 @@ def photo_used():
         home()
         look()
 
+    def search():
+        """What it finds is over the dark photo too: neither its field nor the pane under it is a light sheet. Each is looked
+        at where nothing is written on it, and beside it there is the photo, darker by the veil that the search has there."""
+        look_for("cal", CALENDAR[0])
+        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Dentro le app", "Impostazioni di Android", "Da scaricare", "Sul web"))), None)
+        if not title:
+            raise Unseen(f"cal found nothing that goes on the pane. On the screen: {words()}")
+        on_it = {"the field": (x, y - 12, x + 160, y + 12), "what is found": (860, title[1], 980, title[3])}
+        found = lights(*on_it.values(), *((2, box[1], 18, box[3]) for box in on_it.values()))
+        each = list(zip(on_it, found, found[len(on_it):]))
+        looked[:] = [f"{name} {light:.2f} on {photo:.2f}" for name, light, photo in each]
+        if any(light - photo > LIGHTER for _, light, photo in each):
+            picture("published-photo-found")
+            raise Wrong(f"after the update there is a light sheet over the dark photo, in the search. How light each thing is, and the photo beside it: {', '.join(looked)}")
+
     # Under the list, and under a folder, a screen reader doesn't find the search of the Home.
     leaves("list", app_list)
-    leaves("found", lambda: look_for("cal", CALENDAR[0]))
+    leaves("found", search)
     leaves("menu", lambda: held_menu(PHONE_SETTINGS[0], "Modifica Home"), "Modifica Home")
     leaves("folder", folder)
     leaves("guest-menu", widget, "Modifica Home")
     leaves("look", aspetto, "Chiudi", "Fine")
     leaves("edit", edit, "Fine")
-    return f"The gesture was lost once from: {', '.join(again)}" if again else None
+    lost = f". The gesture was lost once from: {', '.join(again)}" if again else ""
+    return f"No light sheet in the search: {', '.join(looked)}{lost}"
 
 
 # The search, from its button on the Home; its field in the list of the apps is for focus_list. What it remembers beside
