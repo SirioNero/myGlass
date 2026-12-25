@@ -23,8 +23,16 @@ class StockTest {
     private val before = File("src/main/assets/widgets/before").listFiles().orEmpty().associate { it.name to widget(it) }
     private val stock = before.map { (name, was) -> Renewed(was, now.getValue(name)) }
 
-    /** The Home that each version of a Release left, used as a person would: see the release Preview, `published`. */
+    /** The widgets of before as a Home has them, in the language that they were put there in. */
+    private val old = before.values.flatMap { listOf(it.spoken("it"), it.spoken("en")) }
+
+    /**
+     * The Home that each version of a Release left, used as a person would (see the release Preview, `published`), if it has
+     * widgets of before. The one of a version that came out with those of now has nothing to renew: that it stays as it is,
+     * the test of all that a published version saved sees.
+     */
     private val homes = published().filterKeys { it.endsWith("-home") }.mapValues { (_, saved) -> readSettings(saved).settings.home }
+        .filterValues { home -> home.tiles.any { it.widget in old } }.also { assertTrue("only ${it.keys}", it.keys.containsAll(listOf("0.3.0-home", "0.4.0-home"))) }
 
     private fun onEveryHome(how: (HomeLayout) -> Unit) = homes.forEach { (version, home) ->
         try {
@@ -77,7 +85,6 @@ class StockTest {
     /** The ready-made widgets that saved.sh puts on the Home of a version say in their id which file each comes from. */
     @Test
     fun `after the update there is all that a published version saved, but for the ready-made widgets that nobody had changed`() {
-        val old = before.values.flatMap { listOf(it.spoken("it"), it.spoken("en")) }
         var readyMade = 0
         for ((version, saved) in published()) {
             val was = readSettings(saved).settings
