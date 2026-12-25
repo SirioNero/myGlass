@@ -127,4 +127,19 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
     colore più presente è quello del disegno, quello che «risalta» passa il 70% e la sagoma si riempie tutta. Provato con le icone vere:
     oltre il 70% il disegno è l'altra parte, `FAINT + (1 - FAINT) * (1 - rise(…))`. Foglio `apps/glass-blank.png` nello scratchpad
     (com'è, adesso, corretto), conti in `apps/tools/`. Con la sua prova.
+- **Aggiunte alle 19:15 UTC.** Si parte da `feature/clean-edit-next` com'è adesso (9b366d50 o più avanti), non più da 84bd58e0. Dentro
+  ci sono già, riletti dal coordinatore:
+  - A1, A3 e le due cose piccole qui sopra (3abd109c). Restano da guardare nelle foto delle corse finali: una cartella chiusa e il dock
+    di Chiaro sopra la foto quasi nera, la data sopra l'orologio con Velluto;
+  - **l'emulatore che si spegneva** ("The emulator does not answer any more", in sei gruppi di due corse, sempre con Aspetto sullo
+    schermo). Non era l'app: era l'ombra nuova sotto il pallino dei cursori, il solo gradiente a quattro punti di tutta l'app, che
+    fa cadere l'emulatore. Adesso sono due gradienti a tre punti, uguali da vedere (fc7dd1ea di `feature/clean-pages`). In `CLAUDE.md`,
+    dove ci sono le cose dell'emulatore, va una riga: **un gradiente ha al più tre punti**; di più, se ne disegnano due;
+  - `feature/from-0.4.0` (l'aggiornamento dalla versione pubblicata, solo prove).
+  In corso su quel codice: la release con Android 15, quattordici gruppi, su `feature/clean-edit-next-try`.
+- **`edit-panes`** passa da `resize-seen`, che con Android 17 supera i 12 minuti, in fondo a `shape-panes`; in `CLAUDE.md` i tempi dei due
+  gruppi.
+- **Arrivano da `feature/real-apps-fixes`** (parte da 3abd109c): le icone vecchie sfocate, un widget che non si può abbassare, un quadrato
+  dentro un quadrato, i segni delle azioni nei menu. Li unisce il coordinatore in `feature/clean-edit-next` quando sono pronti: prima
+  delle corse intere si guarda se quel ramo è andato avanti.
 - **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto: debug, release con Android 15 e con Android 17.
