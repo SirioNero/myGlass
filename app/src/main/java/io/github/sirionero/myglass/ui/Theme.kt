@@ -36,11 +36,14 @@ class Theme(val look: GlassTheme, wallpaperLight: Float? = null) {
     }
     val wallpaperIsLight = onWallpaper.red < 0.5f
 
-    /** The ground of a page: the colour of the glass, with all but a hint of the blurred wallpaper hidden under it. */
-    val plane = colour(look.glass.tint).copy(alpha = GlassLook.PLANE)
+    /** The colour of what is there to be read on: that of the glass, if the text is read on it ([GlassTheme.sheet]). */
+    val sheet = Color(look.sheet)
+
+    /** The ground of a page: that colour, with all but a hint of the blurred wallpaper hidden under it. */
+    val plane = sheet.copy(alpha = GlassLook.PLANE)
 
     /** Whether that ground is a light one: then what Android draws over it, in its bars, is dark. */
-    val planeIsLight = luminance(hexToArgb(look.glass.tint) ?: 0) > 0.5f
+    val planeIsLight = luminance(look.sheet) > 0.5f
 
     /** What is written right on the ground, and not on a button: the ink, but on the wallpaper a photo may need the other colour. */
     fun on(under: Under): Color = if (under == Under.Wallpaper) onWallpaper else ink

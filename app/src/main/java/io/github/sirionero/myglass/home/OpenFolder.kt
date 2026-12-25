@@ -40,6 +40,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -85,6 +87,7 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassLook
+import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
@@ -335,6 +338,11 @@ private fun Pane.towards(other: Pane, part: Float, glass: GlassLook) = Pane(
     bend = lerp(bend, other.bend, part),
     lift = lerp(lift, other.lift, part),
     drop = lerp(drop, other.drop, part),
+    tint = other.tint?.let { to ->
+        val from = this.tint ?: Color(hexToArgb(glass.tint) ?: 0)
+        // Nearly always the same: not when the text of the theme isn't read on the colour of its glass.
+        if (from == to) to else lerp(from, to, part.coerceIn(0f, 1f))
+    },
     cover = between(this.cover ?: glass.cover, other.cover ?: glass.cover, part.coerceAtMost(1f)),
     frost = between(this.frost ?: glass.frost, other.frost ?: glass.frost, part.coerceAtMost(1f)),
     vivid = between(this.vivid ?: glass.vivid, other.vivid ?: glass.vivid, part.coerceAtMost(1f)),

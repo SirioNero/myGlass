@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.ui.graphics.toArgb
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -65,6 +66,25 @@ class PlaneTest {
     @Test
     fun `what Android draws over the plane of a light theme is dark, and over that of a dark one light`() {
         for (theme in themes) assertEquals(theme.id, !theme.dark, Theme(theme).planeIsLight)
+    }
+
+    @Test
+    fun `a dark theme with white glass, as one that says nothing of its glass has it, has a dark plane that its text is read on`() {
+        val dark = themes.first { it.id == "monokai" }
+        for (glass in listOf(GlassLook(), GlassLook(tint = "#FFFFFF", cover = 0.12f))) {
+            val drawn = Theme(dark.copy(glass = glass))
+            assertTrue(!drawn.planeIsLight)
+            assertEquals(GlassLook.PLANE, drawn.plane.alpha, 0.005f)
+            for (wallpaper in listOf(0xFF000000.toInt(), 0xFFFFFFFF.toInt())) {
+                val plane = over(drawn.sheet.toArgb(), wallpaper, GlassLook.PLANE)
+                val text = contrast(hexToArgb(dark.ink)!!, plane)
+                assertTrue("the text is at $text over a plane that is ${plane.toUInt().toString(16)}", text >= SMALL_TEXT)
+                val soft = contrast(over(drawn.ink.toArgb(), plane, drawn.soft.alpha), plane)
+                assertTrue("what says less is at $soft", soft >= SMALL_TEXT)
+            }
+        }
+        // And a light one with dark glass a light one.
+        assertTrue(Theme(themes.first { it.id == "light" }.copy(glass = GlassLook(tint = "#101010"))).planeIsLight)
     }
 
     @Test

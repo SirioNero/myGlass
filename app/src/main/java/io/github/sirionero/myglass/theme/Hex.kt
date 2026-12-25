@@ -33,7 +33,7 @@ private const val WHITE = 0xFFFFFFFF.toInt()
 fun writingOn(argb: Int): Int = if (contrast(NEARLY_BLACK, argb) > contrast(WHITE, argb)) NEARLY_BLACK else WHITE
 
 /** How much two colours stand out from each other, from 1 to 21, as WCAG counts it. */
-private fun contrast(one: Int, other: Int): Double {
+internal fun contrast(one: Int, other: Int): Double {
     fun light(argb: Int): Double {
         fun of(shift: Int) = ((argb shr shift and 0xFF) / 255.0).let { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
         return 0.2126 * of(16) + 0.7152 * of(8) + 0.0722 * of(0)

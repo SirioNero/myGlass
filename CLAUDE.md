@@ -103,7 +103,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
   `ui/Page.kt`).
 - Le pagine che si leggono (Aspetto, Ricerca, Misure, Licenze) non hanno vetri: stanno su un piano, il colore del vetro
-  del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato. Lo disegna chi ospita la pagina (`Plane` in
+  del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato, o quasi nero o bianco se su quel colore le scritte del tema
+  non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro bianco); lo stesso
+  colore hanno i menu e le domande (`readable`). Lo disegna chi ospita la pagina (`Plane` in
   `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si dissolve soltanto, e
   tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono il fondo, i
   gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore dei titoli

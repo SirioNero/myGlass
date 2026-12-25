@@ -50,6 +50,21 @@ class ThemeTest {
     }
 
     @Test
+    fun `what is there to be read on is of the colour of the glass, or of one that the text is read on`() {
+        for (theme in themes) assertEquals(theme.id, theme.glass.tint, argbToHex(theme.sheet))
+        fun of(ink: String, glass: GlassLook) = argbToHex(themes.first().copy(ink = ink, glass = glass).sheet)
+        // A dark theme that says nothing of its glass, which is white then, or says that it is white and hardly there.
+        assertEquals("#14181D", of("#F8F8F2", GlassLook()))
+        assertEquals("#14181D", of("#FFFFFF", GlassLook(tint = "#FFFFFF", cover = 0.12f)))
+        // The same in a mirror, and a text halfway on a glass halfway: the one it stands out from more.
+        assertEquals("#FFFFFF", of("#101820", GlassLook(tint = "#101010")))
+        assertEquals("#14181D", of("#9A9A9A", GlassLook(tint = "#808080")))
+        assertEquals("#FFFFFF", of("#606060", GlassLook(tint = "#808080")))
+        // A light theme that says nothing of its glass has white glass, and keeps it.
+        assertEquals("#FFFFFF", of("#101820", GlassLook()))
+    }
+
+    @Test
     fun `writing on a colour of any palette is the one of the two that is read better there`() {
         fun light(argb: Int) = listOf(16, 8, 0).map { (argb shr it and 0xFF) / 255.0 }
             .map { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }

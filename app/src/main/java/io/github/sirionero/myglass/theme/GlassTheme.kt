@@ -72,6 +72,9 @@ data class GlassLook(
     }
 }
 
+/** How much small text has to stand out from what it is written on, as WCAG counts it. */
+private const val READ = 4.5
+
 /** A theme is one JSON file in assets/themes, or one the user shares: see docs/THEMES.md. */
 @Serializable
 data class GlassTheme(
@@ -94,6 +97,18 @@ data class GlassTheme(
     val glass: GlassLook = GlassLook(),
 ) {
     fun label(language: String): String = name[language] ?: name["en"] ?: name.values.firstOrNull() ?: id
+
+    /**
+     * The colour of what is there to be read on, with all but a hint of the wallpaper hidden: a page, a menu, a question.
+     * It is that of the glass, which the text is read on. But a glass that lets nearly everything through can be of any
+     * colour, white under white text too, as that of a dark theme that doesn't say: then it is nearly black or white,
+     * the one of the two that the text stands out from.
+     */
+    val sheet: Int
+        get() {
+            val text = hexToArgb(ink) ?: 0
+            return hexToArgb(glass.tint)?.takeIf { contrast(text, it) >= READ } ?: writingOn(text)
+        }
 
     /** Null when it can be used, otherwise what is wrong with it. */
     fun problem(): String? = when {

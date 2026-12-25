@@ -57,7 +57,10 @@ of glass: the same from side to side, a thread of light on its edge, a wide and 
 | `shade` | no shadow | half the `shadow` colour at the outline of the pane, some three quarters of it right underneath | 0.14 |
 
 `tint` and `shadow` are colours. `corner` is the shape of the corners: 2 is a circle, 2.6 the default,
-higher starts the curve earlier.
+higher starts the curve earlier. With no `tint` the glass is white. What is there to be read on, the pages, the
+menus and the questions, is `tint` with all but a hint of the wallpaper hidden, if `ink` stands out from it by 4.5
+to 1; on a glass that only shines through, white under white text, it would not be read: then they are nearly
+black, or white, whichever `ink` stands out from (`GlassTheme.sheet`).
 
 `relief` is how deep the edge of a pane is, and with it how wide: at 0 the edge is three tenths of the bevel
 its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. The themes of myGlass go from 0
