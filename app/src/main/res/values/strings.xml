@@ -223,6 +223,7 @@
     <string name="thin">Thin</string>
     <string name="light_weight">Light</string>
     <string name="regular">Regular</string>
+    <string name="medium">Medium</string>
     <string name="semibold">Strong</string>
     <string name="bold">Bold</string>
     <string name="alignment">Alignment</string>

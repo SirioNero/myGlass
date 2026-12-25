@@ -425,7 +425,7 @@ private fun PartCard(
             }
             Say(stringResource(R.string.weight), Type.Small, theme.soft)
             Chips {
-                for ((weight, name) in listOf(100 to R.string.thin, 300 to R.string.light_weight, 400 to R.string.regular, 600 to R.string.semibold, 700 to R.string.bold)) {
+                for ((weight, name) in listOf(100 to R.string.thin, 300 to R.string.light_weight, 400 to R.string.regular, 500 to R.string.medium, 600 to R.string.semibold, 700 to R.string.bold)) {
                     Chip(stringResource(name), part.weight == weight) { edit("") { it.copy(weight = weight) } }
                 }
             }

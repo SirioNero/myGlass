@@ -225,6 +225,7 @@
     <string name="thin">Sottile</string>
     <string name="light_weight">Leggero</string>
     <string name="regular">Normale</string>
+    <string name="medium">Medio</string>
     <string name="semibold">Deciso</string>
     <string name="bold">Grassetto</string>
     <string name="alignment">Allineamento</string>
