@@ -1,5 +1,8 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.theme.GlassJson
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertTrue
 import java.io.File
 
@@ -10,3 +13,10 @@ import java.io.File
  */
 internal fun published(): Map<String, String> =
     File("src/test/resources/settings").listFiles().orEmpty().associate { it.nameWithoutExtension to it.readText() }.also { assertTrue(it.size > 1) }
+
+/**
+ * What each version read where its file says nothing, from 0.4.0 on: one of each thing that is saved, with nothing chosen,
+ * as it is "said" in a file and as it is "read" from there, with a value in every field.
+ */
+internal fun unsaid(): Map<String, JsonObject> =
+    File("src/test/resources/unsaid").listFiles().orEmpty().associate { it.nameWithoutExtension to GlassJson.parseToJsonElement(it.readText()).jsonObject }.also { assertTrue(it.isNotEmpty()) }

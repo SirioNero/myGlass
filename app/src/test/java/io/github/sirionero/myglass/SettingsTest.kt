@@ -17,6 +17,9 @@ import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -203,6 +206,29 @@ class SettingsTest {
             val reading = readSettings(old)
             assertTrue(version, reading.whole)
             assertEquals(version, GlassJson.parseToJsonElement(old), GlassJson.encodeToJsonElement(Settings.serializer(), reading.settings))
+        }
+    }
+
+    /** Writes what is as it was at the start too, which a file leaves out. */
+    private val everything = Json(GlassJson) { encodeDefaults = true }
+
+    /** Where what is there [now] isn't what there [was], of all that there was: what is new is not one of those. */
+    private fun other(was: JsonElement, now: JsonElement?, at: String = ""): List<String> = when {
+        was is JsonObject && now is JsonObject -> was.flatMap { (name, one) -> other(one, now[name], "$at $name") }
+        was is JsonArray && now is JsonArray && was.size == now.size -> was.indices.flatMap { other(was[it], now[it], "$at $it") }
+        was == now -> emptyList()
+        else -> listOf("$at: $was, $now".trim())
+    }
+
+    /** A file leaves out what is as it was at the start. Where a version starts from something else, an update changes what nobody touched. */
+    @Test
+    fun `what a published version left out is still what it was, but for the glass of an imported theme`() {
+        val sheet = listOf("imported 0 glass relief: 0.75, 0.12", "imported 0 glass rim: 0.8, 0.7", "imported 0 glass shade: 0.4, 0.14")
+        for ((version, both) in unsaid()) {
+            val reading = readSettings(both.getValue("said").toString())
+            assertTrue(version, reading.whole)
+            val now = everything.encodeToJsonElement(Settings.serializer(), reading.settings)
+            assertEquals(version, if (version == "0.4.0") sheet else emptyList(), other(both.getValue("read"), now))
         }
     }
 
