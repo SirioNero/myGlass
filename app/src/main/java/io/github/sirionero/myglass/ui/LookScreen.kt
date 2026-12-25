@@ -269,7 +269,8 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
     // The three sliders that follow the theme, and nothing of the accent, which has its own card.
     val plainGlass = tuning.copy(accent = null).isNeutral
     // Where the first of them is by itself: over a photo the glass may cover more than the theme says ([Settings.readable]).
-    val backdrop = LocalBackdrop.current?.takeIf { settings.photos[id] != null }
+    // Not on a turned Home: its glass is a veil, and the middle is where that covers no more than it has to ([Theme.home]).
+    val backdrop = LocalBackdrop.current?.takeIf { settings.photos[id] != null && theme.veils == null }
     val untouched = remember(themes, id, tuning.accent, backdrop) {
         val plain = (themes.firstOrNull { it.id == id } ?: theme.look).tuned(Tuning(accent = tuning.accent))
         backdrop?.let { plain.clearOver(it.lights) } ?: Tuning().clear
