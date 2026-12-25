@@ -478,7 +478,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     «Fine», pieno d'accento. I due in mezzo sono solo un segno, col nome per chi non vede: con le scritte non ci stavano.
     «Widget» è scritto finché ci sta con «Fine» intero, se no anche lui è solo il segno (`pillWide` misura le parole: mai un
     pezzo con tre puntini). Coi caratteri al 200% su uno schermo di 411 dp ci sta, su uno di 360 no: foto `edit-seen-*` della
-    release, e `edit-large.png` del debug, con uno schermo di 320.
+    release, e `edit-large.png` del debug, con uno schermo di 320. Sta a metà tra l'ultima riga e il dock, dov'era «Cerca», e
+    il punto più basso di una cornice non la tocca.
 - La misura di un widget, di myGlass o di un'altra app, si cambia trascinandolo, mai coi numeri: con la Home in modifica
   dall'arco che ha in un angolo, o dai punti della cornice, che arriva con un tocco sul widget o con "Ridimensiona" nel suo
   menu. L'editor non la cambia: un widget nuovo è di due celle per due finché un dito non lo tira, e uno che c'è si apre
