@@ -5513,8 +5513,10 @@ def focus_open():
     begin_to_scroll(field)
     if not wait(CLOCK[0], OF_ANDROID, within=25):
         raise Wrong(f"{BOTH_KINDS} did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
-    if find(CLOCK[0])[3] > find(OF_ANDROID)[1]:
-        raise Wrong(f"the app that was found is not over the rest: {CLOCK[0]} at {find(CLOCK[0])}, {OF_ANDROID} at {find(OF_ANDROID)}")
+    # The highest of those with that name: among the apps to download there is another one.
+    clock = min((box for names, box in screen() if CLOCK[0] in names), key=lambda box: box[1])
+    if clock[3] > find(OF_ANDROID)[1]:
+        raise Wrong(f"the app that was found is not over the rest: {CLOCK[0]} at {clock}, {OF_ANDROID} at {find(OF_ANDROID)}")
     picture("focus-open-found")
     go(on(CLEAR), MOST_OPENED, fault=Wrong)
     alone(f"With {CLEAR} touched")
@@ -5610,9 +5612,11 @@ def focus_stays():
     touch("keyevent", "KEYCODE_ENTER")
     search_there("After Go with nothing written", FIELD, MOST_OPENED)
     type_in(NOTHING)
-    if not wait(NOTHING, ON_WEB, within=25):
-        raise Unseen(f"{NOTHING} was typed, and there is not only the row of the web. On the screen: {words()}")
-    here(540, row_of(ON_WEB)[3] + dp(16))
+    # The last of the rows, once all have answered.
+    last = "Cerca anche nei file"
+    if not wait(NOTHING, ON_WEB, last, within=25):
+        raise Unseen(f"{NOTHING} was typed, and there are not only the row of the web and the two that offer more. On the screen: {words()}")
+    here(540, row_of(last)[3] + dp(16))
     search_there("After a touch a little under what was found", NOTHING, ON_WEB)
     home()
     search_alone(MOST_OPENED)
