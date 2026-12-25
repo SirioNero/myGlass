@@ -1,17 +1,28 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.IconName
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.IconSides
+import io.github.sirionero.myglass.apps.Plated
 import io.github.sirionero.myglass.apps.iconLooks
+import io.github.sirionero.myglass.apps.iconPlates
 import io.github.sirionero.myglass.apps.ofOldPins
 import io.github.sirionero.myglass.apps.ofOtherLooks
+import io.github.sirionero.myglass.apps.ofOtherPlates
 import io.github.sirionero.myglass.apps.ofOtherShapes
 import io.github.sirionero.myglass.apps.ofOtherSides
 import io.github.sirionero.myglass.apps.pinArt
 import io.github.sirionero.myglass.apps.pinKey
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Plates
+import io.github.sirionero.myglass.theme.Tuning
+import io.github.sirionero.myglass.theme.iconPlates
+import io.github.sirionero.myglass.theme.turnedPlates
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IconsKeptTest {
@@ -141,6 +152,67 @@ class IconsKeptTest {
         assertEquals(gone, ofOldPins(shown + gone, setOf(pinArt(site, 77))))
         assertEquals(shown.take(2) + gone, ofOldPins(shown + gone, emptySet()))
         assertEquals(emptyList<String>(), ofOldPins(shown + gone, setOf(pinArt(site, 7), pinArt(site, 77), pinArt(site, 771), pinArt(action, 78))))
+    }
+
+    /** The names that an icon may have once it is drawn: with no plate in it, on the usual one, and on the other. */
+    private fun names(art: String, plates: Plates, drawn: String) = IconName(art, plates, drawn).let { name -> Plated.entries.map(name::of) }
+
+    @Test
+    fun `off the screen the old icons on the plates of a theme that was tried go, and the others stay`() {
+        val site = pinArt(pinKey("org.web", "a|b|on #1", 0), 77)
+        val here = themes[0].iconPlates
+        val tried = themes[1].iconPlates
+        val drawn = listOf("Colour|180", "Colour|180|Drop", "Colour|74|bare", "Colour|74|Circle|bare")
+        val plain = listOf(phone, site).flatMap { art -> drawn.map { names(art, tried, it).first() } }
+        val stay = listOf(phone, site).flatMap { art -> drawn.flatMap { names(art, here, it).drop(1) } }
+        val go = listOf(phone, site).flatMap { art -> drawn.flatMap { names(art, tried, it).drop(1) } }
+        assertEquals(go, ofOtherPlates(plain + stay + go, setOf(here)))
+        assertEquals(emptyList<String>(), ofOtherPlates(plain + stay + go, setOf(here, tried)))
+        assertEquals(stay + go, ofOtherPlates(plain + stay + go, emptySet()))
+        assertEquals(emptyList<String>(), ofOtherPlates(listOf("180", ""), setOf(here)))
+    }
+
+    @Test
+    fun `two themes with the same plate have the same old icons on it, and each its own of those that are lost there`() {
+        val here = themes[0].iconPlates
+        val there = themes[0].copy(id = "warm", glass = GlassLook(tint = "#FFD090")).iconPlates
+        assertEquals(here.usual, there.usual)
+        assertNotEquals(here.other, there.other)
+        val (plain, usual, other) = names(phone, here, "Colour|180")
+        assertEquals(listOf(plain, usual), names(phone, there, "Colour|180").take(2))
+        assertNotEquals(other, names(phone, there, "Colour|180").last())
+        // From one to the other nothing is drawn again but what is on a plate that the other has not.
+        assertEquals(emptyList<String>(), ofOtherPlates(listOf(plain, usual, other), setOf(here)))
+        assertEquals(listOf(other), ofOtherPlates(listOf(plain, usual, other), setOf(there)))
+    }
+
+    @Test
+    fun `the plate in the name of an old icon changes nothing for whoever reads its look, its size, its shape or its picture`() {
+        val site = pinArt(pinKey("org.web", "a|b#1", 0), 77)
+        val drawn = names(site, themes[0].iconPlates, "Colour|158|Circle").zip(names(phone, themes[0].iconPlates, "Colour|74|bare"))
+        for ((circle, bare) in drawn.drop(1)) {
+            assertEquals(emptyList<String>(), ofOtherLooks(listOf(circle, bare), colour))
+            assertEquals(listOf(circle, bare), ofOtherLooks(listOf(circle, bare), glass))
+            assertEquals(listOf(bare), ofOtherSides(listOf(circle, bare), setOf(158)))
+            assertEquals(listOf(circle), ofOtherSides(listOf(circle, bare), setOf(74, 77)))
+            assertEquals(listOf(bare), ofOtherShapes(listOf(circle, bare), IconShape.Circle))
+            assertEquals(emptyList<String>(), ofOldPins(listOf(circle, bare), setOf(site)))
+            assertEquals(listOf(circle), ofOldPins(listOf(circle, bare), emptySet()))
+            // An app that changes takes its own with it by how they begin.
+            assertTrue(bare.startsWith("org.phone/"))
+        }
+    }
+
+    @Test
+    fun `the plates in use are those of the themes of the day and of the night, and of a Home that a photo turns`() {
+        val (day, night, other) = themes
+        assertEquals(setOf(day.iconPlates, day.turnedPlates), Settings(theme = "day").iconPlates(themes))
+        assertEquals(setOf(day.iconPlates, day.turnedPlates), Settings(theme = "day", day = "day", night = "night").iconPlates(themes))
+        val followed = Settings(theme = "other", follow = true, day = "day", night = "night")
+        assertEquals(setOf(day.iconPlates, day.turnedPlates, night.iconPlates, night.turnedPlates), followed.iconPlates(themes))
+        assertEquals(setOf(other.iconPlates, other.turnedPlates), Settings(theme = "other").iconPlates(themes))
+        // The sliders make another glass of a theme, and leave it its plates.
+        assertEquals(setOf(day.iconPlates, day.turnedPlates), Settings(theme = "day", tunings = mapOf("day" to Tuning(clear = 0f, accent = "#FF0000"))).iconPlates(themes))
     }
 
     /** What an icon is kept under with this shape chosen, 180 pixels wide: on glass it is cut as the glass is. */

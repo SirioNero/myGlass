@@ -19,6 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.OnHome
 
 /**
  * The Home, the list of the apps over it, and the one gesture that moves both. How open the list is, is read here only
@@ -27,6 +28,8 @@ import io.github.sirionero.myglass.ui.Motion
  * [cover] is how far both are behind a page that has come over them, from 0 to 1; with [covered] a screen reader finds
  * neither. A touch that [skip] says is for something else moves nothing, and while [busy] a finger is asked for here
  * only after what it is on: it may be holding a tile.
+ *
+ * All that is here lies on the wallpaper, and has the ink of the Home ([OnHome]): what comes over it is not here.
  */
 @Composable
 fun Stage(
@@ -54,7 +57,7 @@ fun Stage(
         },
     ) {
         Quiet({ covered() || sheet.wanted }) {
-            Box(Modifier.fillMaxSize().stepsBack { maxOf(cover(), sheet.open) }, content = home)
+            Box(Modifier.fillMaxSize().stepsBack { maxOf(cover(), sheet.open) }) { OnHome { home() } }
         }
         // On its way out the list is behind the Home already: a touch in that moment is for the Home that comes back.
         Quiet(
@@ -63,7 +66,7 @@ fun Stage(
                 val all = measurable.measure(constraints)
                 layout(all.width, all.height) { all.place(0, 0, if (sheet.held || sheet.wanted) 1f else -1f) }
             },
-        ) { Box(Modifier.fillMaxSize().stepsBack(cover), content = list) }
+        ) { Box(Modifier.fillMaxSize().stepsBack(cover)) { OnHome { list() } } }
     }
 }
 

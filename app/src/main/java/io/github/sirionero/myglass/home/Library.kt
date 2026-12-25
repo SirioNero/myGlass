@@ -365,7 +365,8 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands) {
 private fun IconsAhead(apps: List<AppEntry>, iconSize: Dp) {
     val context = LocalContext.current
     val look = LocalTheme.current.look.icons
+    val plates = LocalTheme.current.iconPlates
     val shape = Shaped.shape(context, look)
     val side = with(LocalDensity.current) { iconSize.roundToPx() }
-    LaunchedEffect(apps, look, side, shape) { for (app in apps) Shaped.icon(context, app, look, side, shape) }
+    LaunchedEffect(apps, look, plates, side, shape) { for (app in apps) Shaped.icon(context, app, look, plates, side, shape) }
 }

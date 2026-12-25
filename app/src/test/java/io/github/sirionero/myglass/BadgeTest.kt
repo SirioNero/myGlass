@@ -3,8 +3,10 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.badge
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.hypot
 
 /** The badge on the icon of a shortcut, which says whose it is: where it is, for every shape of the icons. */
 class BadgeTest {
@@ -23,6 +25,16 @@ class BadgeTest {
         return inside
     }
 
+    /** How far a point is from the nearest one of an outline. */
+    private fun FloatArray.from(x: Float, y: Float): Float = (indices step 2).minOf { i ->
+        val j = (i + 2) % size
+        val dx = this[j] - this[i]
+        val dy = this[j + 1] - this[i + 1]
+        val long = dx * dx + dy * dy
+        val part = if (long == 0f) 0f else (((x - this[i]) * dx + (y - this[i + 1]) * dy) / long).coerceIn(0f, 1f)
+        hypot(x - this[i] - dx * part, y - this[i + 1] - dy * part)
+    }
+
     /** The outline of the badge on an icon of side 1, with the [room] around it or without. */
     private fun outline(shape: IconShape, glass: Boolean, room: Boolean): FloatArray {
         val spot = shape.badge(glass)
@@ -36,23 +48,27 @@ class BadgeTest {
     fun `on glass it stays inside the pane, with the room around it`() {
         for (shape in IconShape.entries) {
             // The drawing on a pane ends where the glass takes the light: so does the badge, which is a drawing beside it.
-            val pane = shape.onGlass.points(1f, IconArt.RIM)
-            val badge = outline(shape, glass = true, room = true)
-            for (i in badge.indices step 2) assertTrue("$shape: the badge comes to ${badge[i]}, ${badge[i + 1]}", pane.holds(badge[i], badge[i + 1]))
+            // The room around it, where there is nothing to see, has the whole pane.
+            val lit = shape.onGlass.points(1f, IconArt.RIM)
+            val pane = shape.onGlass.points(1f)
+            for ((edge, room) in listOf(lit to false, pane to true)) {
+                val badge = outline(shape, glass = true, room)
+                for (i in badge.indices step 2) assertTrue("$shape: the badge comes to ${badge[i]}, ${badge[i + 1]}", edge.holds(badge[i], badge[i + 1]))
+            }
         }
     }
 
     @Test
-    fun `on a picture it is over the corner of the icon, and all of it is drawn`() {
+    fun `on a picture it is all inside the icon, by its corner, and nothing is taken away for it`() {
         for (shape in IconShape.entries) {
-            val spot = shape.badge(glass = false)
-            val badge = outline(shape, glass = false, room = false)
-            // Nothing of it past the edge of the picture, where it would be cut.
-            assertTrue("$shape", badge.all { it in 0f..1f })
-            // It holds on to the icon with its middle, and goes past its outline: a thing put on it, not drawn in it.
             val icon = shape.points(1f)
-            assertTrue("$shape", icon.holds(spot.middle, spot.middle))
-            assertTrue("$shape", (badge.indices step 2).any { !icon.holds(badge[it], badge[it + 1]) })
+            val badge = outline(shape, glass = false, room = false)
+            // The icon of a shortcut has the outline of the others: nothing of the badge is past it.
+            for (i in badge.indices step 2) assertTrue("$shape: the badge comes to ${badge[i]}, ${badge[i + 1]}", icon.holds(badge[i], badge[i + 1]))
+            // As far from the edge in every shape, where it comes nearest: 2 dp and a little, on an icon of 64.
+            val least = (badge.indices step 2).minOf { icon.from(badge[it], badge[it + 1]) }
+            assertTrue("$shape: the badge is $least from the edge", least in 0.035f..0.045f)
+            assertEquals("$shape", 0f, shape.badge(glass = false).gap)
         }
     }
 
@@ -60,8 +76,8 @@ class BadgeTest {
     fun `it leaves the picture of the shortcut alone`() {
         for (shape in IconShape.entries) for (glass in listOf(true, false)) {
             val spot = shape.badge(glass)
-            // A seventh of the icon at most, and with its room never as far as the middle.
-            assertTrue("$shape", spot.size * spot.size < 1f / 7)
+            // A ninth of the icon at most, and with its room never as far as the middle.
+            assertTrue("$shape", spot.size * spot.size < 1f / 9)
             assertTrue("$shape", spot.middle - spot.size / 2 - spot.gap > 0.55f)
         }
     }

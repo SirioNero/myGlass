@@ -148,7 +148,7 @@ Contati nel codice (`glass(`, le 24 chiamate di `Card`, `Fold`) e sulle foto; le
 
 | Parte | Numeri | Dove sta |
 |---|---|---|
-| Filo di luce | largo 0.7 dp (mai meno di 1.25 px); tutto intorno `outline` 0.10–0.15, e 0.45–0.50 in Ambra (senza ombra) e in Carta (ombra 0.16); dal lato della luce `rim` 0.4–1.0 | `glass.agsl`, `Cut.kt`, file del tema |
+| Filo di luce | largo 0.7 dp (mai meno di 1.25 px); tutto intorno `outline` 0.10–0.15, e 0.45–0.50 in Ambra (senza ombra) e in Carta (ombra 0.16), e mai meno di 0.30 sul velo di una Home girata scura: su una foto quasi nera il velo ha la luce della foto, e una cartella chiusa si riconosce solo dal filo; dal lato della luce `rim` 0.4–1.0 | `glass.agsl`, `Cut.kt`, file del tema, `Cover.kt` (`veiled`) |
 | Corpo | piatto: `relief` del tema 0–0.30 (sette temi su nove a 0.14 o meno; Duna 0.22, Laguna 0.30). Il bordo che piega la luce è `bevel × (0.3 + 0.7 × relief / 0.75)`: 6–8 dp su una scheda, 3–4 su un'icona | `Cut.kt`, `GlassTheme.kt` (`DEEP`) |
 | Ombra | `shade` 0.12–0.16 nei temi chiari, 0.28–0.34 negli scuri, 0 in Ambra; metà della forza al bordo, finita entro 30 dp. Scheda `lift` 26 / `drop` 8; icona e capsula 12 / 4 | `glass.agsl`, `Glass.kt` |
 | Lente | `bend` del tema, moltiplicato per il rilievo: su un foglio quasi non c'è. `split` 0 in Ambra, Carta e Velluto; 0.05–0.06 negli altri; 0.10 Alba, 0.12 Laguna | file del tema |
@@ -467,14 +467,35 @@ Le 25 correzioni dello scettico della lista sono tutte dentro le voci; le 15 con
 
 Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami della 0.5.0, e che non la ferma. In ordine.
 
-1. **I segni accanto a una parola non crescono coi caratteri** (A3 di `feature/clean-icons`, 25 dicembre). Al 200% il lucchetto di
+1. **Scuro sopra una foto scura ha due lastre piene** (D1 di `feature/clean-pages`, 25 dicembre): Batteria e Oggi vanno da `#414957` a
+   `#464B55`, coperte al 92%, mentre dock e «Cerca» sono vetro, e Chiaro sulla stessa foto ha un velo al 35%. In `widget/Stand.kt`
+   (`stands`) e `glass/Cover.kt` (`veilOver`): un velo del colore della pagina (`page`, `#12161C`) con le scritte dei nomi, coperto il
+   meno che basta, da 30% a passi di 5. Qui 35-40%: bianco da 5,0 a 7,4:1, anello `#FF9A5C` a 3,8, scritte all'86% a 4,6. Il compito è
+   `look-5.md`, punto 1.
+2. **I segni accanto a una parola non crescono coi caratteri** (A3 di `feature/clean-icons`, 25 dicembre). Al 200% il lucchetto di
    «Sblocca la Home», il cestino, la casa e il più sono la metà delle maiuscole che hanno accanto. Una misura sola in
    `ui/Glyphs.kt`: lato e tratto per `fontScale.coerceIn(1f, 1.5f)`; la usano `SIGN` e `ACTION` in `home/TileMenu.kt`, `PillGlyph`
    e il segno da 17 dp in `ui/Kit.kt` (conta anche nella larghezza), la lente di «Cerca» in `home/HomeScreen.kt`, la casa sotto le
    pagine in `ui/PagesCard.kt`. I segni da soli in un cerchio restano così. Si riguardano `shape-looks`, `edit-large.png`,
    `laid-large.png`.
-2. **Galleria di vetro è troppo grande** (A6): riempie la lastra fino al bordo, e la montagna è tagliata dalla curva. In `drawing()` di
+3. **Galleria di vetro è troppo grande** (A6): riempie la lastra fino al bordo, e la montagna è tagliata dalla curva. In `drawing()` di
    `apps/IconArt.kt`: se dopo `cutOut` il disegno supera 0,80 del lato, il fondo dell'icona fa parte della figura; si disegna la
    sagoma al 30%, larga 0,66 e al centro, e sopra il disegno intero nella stessa misura, tagliato da lei.
-3. **Briciole nelle icone vecchie di vetro** (A4): nel Calendario restano trattini di 1-2 px. In `cutOut()` una mediana 3×3 prima del
+4. **Briciole nelle icone vecchie di vetro** (A4): nel Calendario restano trattini di 1-2 px. In `cutOut()` una mediana 3×3 prima del
    conto dei dettagli. La rampa 0,30 / 0,20 non si abbassa.
+5. **Le schede dei temi non hanno i widget di mezzo** (D6 c; ora e data vere ci sono): Monokai promette due vetri dove la Home ne ha
+   quattro. In `ThemeCard` di `ui/LookScreen.kt`: un anello di 26 dp e un numero tra y 58 e 86, le icone a y 98 e 125, e la lastra dove
+   `stands` la mette (`clockOn` chiede già di Oggi, per il colore della data). `look-5.md`, punto 2.
+6. **La cornice della parte scelta nell'editor non è quella della Home** (D9): filo di 1,8 dp con un alone di 3,4 al 25% di nero, che
+   tocca le lettere, e pallino bianco di 8,6. In `widget/Editor.kt` (`Stage`): 4 dp più fuori per lato, filo 1,5 dp senza alone, punto
+   come `drawDot` di `home/SizeFrame.kt` (accento 5 dp, bordo `theme.sheet` 2 dp); dove l'accento si perde, il colore dei nomi all'85%
+   (`accentLines`). La presa segue il punto. `look-5.md`, punto 3.
+7. **"Sfondo" in Aspetto è alto 343 dp per dire poco** (D13): due righe a metà altezza accanto a una miniatura di 76×169 dp, e i due tasti
+   sotto. In `WallpaperCard` di `ui/WallpaperEditor.kt`: il testo in alto accanto alla miniatura e sotto di lui i due tasti uno
+   sull'altro (40 dp, 8 tra i due); coi caratteri grandi, dove non ci stanno, sotto come ora. Circa 56 dp in meno. `look-5.md`, punto 4.
+8. **Un «Annulla» dopo il meno** (revisione di `feature/clean-edit`, 25 dicembre). Il meno toglie con un tocco solo, e solo per una
+   cartella chiede: chi sbaglia riquadro deve cercare di nuovo l'app nell'elenco, e di un widget ha perso le scelte. In
+   `home/HomeState.kt` e nella barra di "Modifica Home": per qualche secondo dopo c'è «Annulla», che rimette la Home di prima. Il
+   widget di un'altra app torna ad Android (`leftover` in `guest/Guest.kt`) solo quando «Annulla» se ne va.
+9. **Una frase per TalkBack dopo «Togli»** (la stessa revisione): il riquadro se ne va e nel codice niente lo dice. "Tolto: nome", detto
+   come la misura di un widget dopo ogni cambio (`says` in `home/SizeFrame.kt`).

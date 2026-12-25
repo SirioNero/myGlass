@@ -4,9 +4,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.CutMemo
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.cutOf
+import io.github.sirionero.myglass.glass.panePoints
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -17,6 +19,8 @@ import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.pow
 
 /** What a pane tells its shader: each number of shaders/glass.agsl, worked out once and said once. */
 class CutTest {
@@ -182,6 +186,27 @@ class CutTest {
         val thin = Told().also { cutOf(Density(3f), glass, Pane.Card, 300f, 20f).send(it, null) }.holds
         assertEquals(9f, Float.fromBits(thin.getValue("bevel").single()), 0.001f)
         assertEquals(14f, Float.fromBits(thin.getValue("bend").single()), 0.001f)
+    }
+
+    @Test
+    fun `a flat tile ends where the shader ends the pane it is there for`() {
+        val sizes = listOf(167f to 167f, 172f to 171f, 400f to 90f)
+        // The icons in every shape that glass can have, a card, and a capsule.
+        val radii = IconShape.entries.map { it.onGlass.radius!! }.distinct() + 0.05f
+        for (corner in listOf(2.2f, 2.6f, 3.6f)) for ((width, height) in sizes) for (part in radii) {
+            val radius = height * part
+            val told = Told().also { cutOf(Density(1f), glass.copy(corner = corner), Pane.Icon.copy(radius = radius.dp), width, height).send(it, null) }.holds
+            val r = Float.fromBits(told.getValue("radius").single())
+            val curve = Float.fromBits(told.getValue("corner").single())
+            val points = panePoints(width, height, radius, corner)
+            for (i in points.indices step 2) {
+                // As shaders/glass.agsl measures how far a point is from the edge.
+                val x = abs(points[i] - width / 2f) - width / 2f + r
+                val y = abs(points[i + 1] - height / 2f) - height / 2f + r
+                val far = if (minOf(x, y) <= 0f) maxOf(x, y) - r else (x.pow(curve) + y.pow(curve)).pow(1f / curve) - r
+                assertEquals("$width by $height, a corner of $corner and $part, at ${points[i]}, ${points[i + 1]}", 0f, far, 0.02f)
+            }
+        }
     }
 
     @Test

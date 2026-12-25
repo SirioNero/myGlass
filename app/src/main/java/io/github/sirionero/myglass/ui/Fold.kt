@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,7 +66,8 @@ private const val FOLDING = 240
 
 /**
  * A group with its title, how things are [now], and the rest only when it is touched: for what is chosen once, or never,
- * so that the page stays short. It opens under the finger, and comes whole into sight.
+ * so that the page stays short. It opens under the finger, and comes whole into sight. In a list ([Rows]) it is one of its
+ * rows, with their letters.
  *
  * @param news a question or an answer that has come into it: it is longer now, and comes whole into sight again. Once:
  *   what else makes the page longer above it, as another theme can, has to be there already
@@ -81,6 +83,7 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
     // The page goes on under Android's bar, where what there is to touch can't be touched.
     val density = LocalDensity.current
     val under = WindowInsets.navigationBars.getBottom(density) + with(density) { 12.dp.toPx() }
+    val listed = LocalTouching.current
 
     suspend fun show() = sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + under))
 
@@ -114,7 +117,7 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                GroupTitle(title, Modifier.weight(1f))
+                if (listed) Say(title, modifier = Modifier.weight(1f)) else GroupTitle(title, Modifier.weight(1f))
                 if (now != null) Say(now, Type.Small, theme.soft, lines = 1)
                 // Its sign ends where the lines of the page do, and not the square it is drawn in.
                 GlyphIcon(Glyph.Fold, theme.soft, Modifier.offset(x = 5.5.dp).graphicsLayer { rotationZ = turned })
@@ -124,7 +127,9 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
                 enter = expandVertically(tween(FOLDING), expandFrom = Alignment.Top) + fadeIn(tween(FOLDING)),
                 exit = shrinkVertically(tween(FOLDING), shrinkTowards = Alignment.Top) + fadeOut(tween(FOLDING / 2)),
             ) {
-                Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(12.dp), content = content)
+                CompositionLocalProvider(LocalTouching provides false) {
+                    Column(Modifier.padding(top = if (listed) 4.dp else 12.dp, bottom = if (listed) 16.dp else 0.dp), Arrangement.spacedBy(12.dp), content = content)
+                }
             }
         }
     }

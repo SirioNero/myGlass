@@ -68,6 +68,7 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.PhotoLights
 import io.github.sirionero.myglass.glass.SHARP_ENOUGH
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.halved
@@ -78,7 +79,6 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.system.Place
-import io.github.sirionero.myglass.theme.luminance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -98,18 +98,31 @@ fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Sett
         if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> change { it.picked(theme, name) } } }
     }
     val photo = settings.photo(theme)
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         WallpaperNow(adjust)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(stringResource(R.string.choose_photo), photo != null, glyph = Glyph.Photo, choice = true) {
-                photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            }
-            Chip(stringResource(R.string.theme_wallpaper), photo == null, choice = true) { change { it.unpicked(theme) } }
-            Chip(stringResource(R.string.adjust), false, glyph = Glyph.Edit, onClick = adjust)
+        // What is there now, and whether it was moved, blurred or darkened; what can be done with it is under it.
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Say(stringResource(if (photo == null) R.string.theme_wallpaper else R.string.own_photo))
+            if (settings.lay(theme) != Lay()) Say(stringResource(R.string.your_way), Type.Small, LocalTheme.current.soft)
         }
     }
-    if (photo != null) {
+    val pick = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    Both(stringResource(R.string.choose_photo) to pick, stringResource(R.string.adjust) to adjust)
+    if (photo != null) Rows {
+        Line(stringResource(R.string.theme_wallpaper)) { Chip(stringResource(R.string.put_back), false) { change { it.unpicked(theme) } } }
+        Hairline()
         SwitchLine(stringResource(R.string.every_theme), stringResource(R.string.every_theme_detail), settings.shared != null) { on -> change { it.share(theme, on) } }
+    }
+}
+
+/** Two things to do that are worth as much, side by side and as wide as each other; or one under the other, where a word has no room. */
+@Composable
+private fun Both(vararg both: Pair<String, () -> Unit>) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val gap = 8.dp
+    if (both.maxOf { (word, _) -> pillWide(word) } <= (maxWidth - gap) / 2) {
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for ((word, run) in both) PillButton(word, Modifier.weight(1f), onClick = run) }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) { for ((word, run) in both) PillButton(word, Modifier.fillMaxWidth(), onClick = run) }
     }
 }
 
@@ -221,24 +234,31 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
 
         // The names are in the colour the Home will have them in, without waiting for the finger to be lifted.
         val light by remember(id, photo, screen) {
-            derivedStateOf { sheet?.let { Theme(now.look, it.light(lay.part(it.size, screen)) * (1f - shade(lay.dark))).wallpaperIsLight } }
+            derivedStateOf { sheet?.let { Theme(now.look, it.lit.light(lay.part(it.size, screen)) * (1f - shade(lay.dark))).wallpaperIsLight } }
         }
+        // And the icons are as it will have them: a photo can turn that Home, and what lies on it with it.
+        val lights by remember(id, photo, screen) { derivedStateOf { sheet?.let { it.lit.lights(lay.part(it.size, screen), lay.dark) } } }
         val plain = photo == null && lay == Lay()
-        val theme = remember(now, light, plain) { light.takeUnless { plain }?.let { Theme(now.look, if (it) 1f else 0f) } ?: now }
+        val theme = remember(now, light, lights, plain) {
+            // With the shadow that a theme has over a wallpaper that isn't its own as it was drawn, see [Settings.readable].
+            light.takeUnless { plain }?.let { Theme(now.look.copy(glass = now.look.glass.copy(shadow = "#000000")), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id)) } ?: now
+        }
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names
         CompositionLocalProvider(LocalTheme provides theme) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp),
+                    Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Say(stringResource(R.string.wallpaper), Type.Title, theme.onWallpaper, Modifier.weight(1f), lines = 1)
                     PillButton(stringResource(R.string.done), main = true, onClick = ::leave)
                 }
                 Box(Modifier.fillMaxWidth().weight(1f)) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                        for (one in apps) AppWithName(one, 58.dp, names, Modifier.weight(1f))
+                    OnHome {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                            for (one in apps) AppWithName(one, 58.dp, names, Modifier.weight(1f))
+                        }
                     }
                     val there by animateFloatAsState(if (moving) 0f else 1f, tween(180), label = "there")
                     Card(
@@ -249,8 +269,9 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             // What it leaves empty is not the picture under it.
                             .pointerInput(Unit) { detectTapGestures { } },
                     ) {
-                        // With letters as large as Android makes them it can be taller than what there is under the title.
-                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // With letters as large as Android makes them it can be taller than what there is under the title: then
+                        // what is chosen scrolls, and the button that takes it all back stays under it, whole.
+                        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
                             Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
                                 val picture = sheet?.size
@@ -262,8 +283,8 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             val given by GlassWallpaper.colours.collectAsState()
                             val locked = remember(given) { Phone.wallpaperPlace(app).let { it == Place.Both || it == Place.Lock } }
                             Say(stringResource(if (locked) R.string.darken_detail_lock else R.string.darken_detail), Type.Small, theme.soft)
-                            Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
                         }
+                        Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
                     }
                 }
             }
@@ -274,15 +295,15 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
 /** A whole picture, ready to be moved about under the fingers, and how light it is here and there. */
 private class Sheet(bitmap: Bitmap) {
     val size = Size(bitmap.width.toFloat(), bitmap.height.toFloat())
-    private val across = 40
-    private val down = (across * bitmap.height / bitmap.width).coerceIn(1, 400)
-    private val lights = FloatArray(across * down)
+    val lit: PhotoLights
     private val kept: Bitmap
     val image: ImageBitmap
 
     init {
-        val small = Bitmap.createScaledBitmap(bitmap, across, down, true)
-        for (i in lights.indices) lights[i] = luminance(small.getPixel(i % across, i / across))
+        val across = 40
+        val down = (across * bitmap.height / bitmap.width).coerceIn(1, 400)
+        val small = Bitmap.createScaledBitmap(halved(bitmap, across), across, down, true)
+        lit = PhotoLights(size, IntArray(across * down).also { small.getPixels(it, 0, across, 0, 0, across, down) }, across)
         // In the memory of the graphics card, and nowhere else.
         val there = bitmap.copy(Bitmap.Config.HARDWARE, false)
         if (there != null) bitmap.recycle()
@@ -292,15 +313,6 @@ private class Sheet(bitmap: Bitmap) {
 
     /** Lets the picture go. What was drawn with it stays as it is; it can't be drawn again. */
     fun free() = kept.recycle()
-
-    /** How light a part of it is, from 0 to 1. */
-    fun light(part: Rect): Float {
-        val columns = (part.left / size.width * across).toInt().coerceIn(0, across - 1)..(part.right / size.width * across).toInt().coerceIn(0, across - 1)
-        val rows = (part.top / size.height * down).toInt().coerceIn(0, down - 1)..(part.bottom / size.height * down).toInt().coerceIn(0, down - 1)
-        var sum = 0f
-        for (y in rows) for (x in columns) sum += lights[y * across + x]
-        return sum / (columns.count() * rows.count())
-    }
 }
 
 /** Draws a part of a picture over all there is to draw on. */

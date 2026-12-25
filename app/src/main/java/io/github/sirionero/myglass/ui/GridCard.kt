@@ -106,10 +106,11 @@ fun ColumnScope.GridChoices(settings: Settings, front: Front, size: MutableFloat
     IconSize(size, most) { now -> if (now != settings.iconSize) store.change { it.copy(iconSize = now) } }
 
     if (settings.names) {
-        Say(stringResource(R.string.names_size), Type.Small, theme.soft)
-        Chips {
-            for ((one, name) in listOf(Lettering.Small to R.string.names_small, Lettering.Usual to R.string.names_usual, Lettering.Large to R.string.names_large)) {
-                Chip(stringResource(name), settings.lettering == one, choice = true) { store.change { it.copy(lettering = one) } }
+        Question(stringResource(R.string.names_size)) {
+            Chips {
+                for ((one, name) in listOf(Lettering.Small to R.string.names_small, Lettering.Usual to R.string.names_usual, Lettering.Large to R.string.names_large)) {
+                    Chip(stringResource(name), settings.lettering == one, choice = true) { store.change { it.copy(lettering = one) } }
+                }
             }
         }
         SwitchLine(stringResource(R.string.names_dock), null, settings.dockNames) { on -> store.change { it.copy(dockNames = on) } }

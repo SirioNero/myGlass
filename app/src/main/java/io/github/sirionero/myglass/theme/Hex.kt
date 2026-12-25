@@ -32,12 +32,12 @@ private const val WHITE = 0xFFFFFFFF.toInt()
  */
 fun writingOn(argb: Int): Int = if (contrast(NEARLY_BLACK, argb) > contrast(WHITE, argb)) NEARLY_BLACK else WHITE
 
+/** How much light each step of a channel gives, from 0 to 1. Worked out once: a picture is looked at point by point. */
+private val LIGHT = DoubleArray(256) { step -> (step / 255.0).let { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) } }
+
 /** How much two colours stand out from each other, from 1 to 21, as WCAG counts it. */
 internal fun contrast(one: Int, other: Int): Double {
-    fun light(argb: Int): Double {
-        fun of(shift: Int) = ((argb shr shift and 0xFF) / 255.0).let { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
-        return 0.2126 * of(16) + 0.7152 * of(8) + 0.0722 * of(0)
-    }
+    fun light(argb: Int) = 0.2126 * LIGHT[argb shr 16 and 0xFF] + 0.7152 * LIGHT[argb shr 8 and 0xFF] + 0.0722 * LIGHT[argb and 0xFF]
     val a = light(one) + 0.05
     val b = light(other) + 0.05
     return max(a, b) / min(a, b)

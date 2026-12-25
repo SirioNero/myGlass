@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -89,7 +90,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -110,17 +110,20 @@ import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.MARK
+import io.github.sirionero.myglass.ui.BOLD_LINE
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Count
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.OnHome
 import io.github.sirionero.myglass.ui.PillButton
-import io.github.sirionero.myglass.ui.RoundButton
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.WordGlyph
+import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.pillWide
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
@@ -141,24 +144,32 @@ import kotlin.math.roundToInt
 val WIDGET_ROOM = CELL_ROOM.dp
 private val MARGIN = PAGE_SIDE.dp
 
-/** On the bar of a Home that is being changed: how far it is from the sides of the screen, and its buttons from each other. */
+/** On the bar of a Home that is being changed: how far it is from the sides of the screen, and its two parts from each other. */
 private val BAR_SIDE = 12.dp
 private val BAR_GAP = 10.dp
+
+/**
+ * On the pane of it: how wide a sign is, which is what a finger needs, how far the word is from what is beside it, and what is
+ * left at the ends. The first thing there and the last are as far from the ends as the word of any button is.
+ */
+private val BAR_SIGN = 48.dp
+private val BAR_WORD = 13.dp
+private val BAR_END = 5.dp
 
 /** How large the names under the icons are written, of what they would be: on the Home, in its dock, in an open folder. */
 val LocalLettering = staticCompositionLocalOf { 1f }
 
 /** Where everything on the Home lies: what [fit] says for its measure, and whether the icons of the dock have their names. */
 @Immutable
-private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean) {
-    constructor(fit: Fit, cols: Int, dockNames: Boolean) :
-        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames)
+private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp) {
+    constructor(fit: Fit, cols: Int, dockNames: Boolean, name: Float) :
+        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp)
 
     fun corner(tile: Tile): Modifier = Modifier.offset(MARGIN + cellW * tile.col, top + cellH * tile.row)
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
 
     fun inPixels(density: Density) = with(density) {
-        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx())
+        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx(), under.toPx())
     }
 }
 
@@ -200,7 +211,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         val bars = WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value
         // A size chosen in a Home that had room for it is here the largest there is: where the choice ends, in the card of the grid.
         val most = remember(maxWidth, maxHeight, bars, shape, name, dockNames) { largest(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, name, dockNames).size }
-        Plan(fit(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, minOf(settings.iconSize, most), name, dockNames), shape.cols, dockNames)
+        Plan(fit(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, minOf(settings.iconSize, most), name, dockNames), shape.cols, dockNames, name)
     }
     val grid = remember(plan, density) { plan.inPixels(density) }
     val cells = remember(plan, shape) { CellGrid(plan.cellW.value, plan.cellH.value, WIDGET_ROOM.value, shape.cols, shape.rows) }
@@ -231,9 +242,15 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     // Before what is under it is composed: an open folder asks where it is on the Home, and a widget what sizes it can have.
     hands.shown = shown
     frame.measured(settings.home, settings.locked, grid, cells, density.density, LocalTheme.current.look.glass.corner)
-    frame.minus = { tile ->
-        val at = minusOf(tile, plan.size(tile), plan.icon, settings.names)
-        with(density) { grid.cells(tile).topLeft + Offset((at.x + MINUS / 2).toPx(), (at.y + MINUS / 2).toPx()) }
+    frame.minuses = {
+        val folder = unfold.folder.takeIf { unfold.wanted }
+        val open = hands.opened
+        when {
+            state.carried != null -> emptyList()
+            folder == null -> grid.minusesOn(pager.currentPage.takeUnless { pager.isScrollInProgress }, shown, density)
+            open == null -> emptyList()
+            else -> grid.minusesIn(folder, open, looks[folder]?.apps.orEmpty().map { it.key }, hands.scrolled(), density)
+        }
     }
     val arcs = remember(settings.home, settings.locked, state.editing, cells, guests.live.toMap()) { frame.arcs(state.editing) }
     val framed = state.sizing?.let { id -> home.tiles.firstOrNull { it.id == id && (it.widget != null || it.guest?.id in guests.live) } }
@@ -383,9 +400,6 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         val room = with(density) { MARGIN.toPx() }
         Rect(0f, bars.getTop(density) + room, constraints.maxWidth.toFloat(), constraints.maxHeight - bars.getBottom(density) - room)
     }
-    // Whether the bar of a Home that is being changed has room for the whole word of its first button.
-    val widgets = stringResource(R.string.widgets)
-    val spelled = pillWide(widgets, glyph = true) + pillWide(stringResource(R.string.done)) + ButtonHeight * 2 + BAR_GAP * 3 + BAR_SIDE * 2 < maxWidth
     // A folder that is open is over the Home, and behind it as soon as it goes back. The finger that changes the size of a
     // widget is read here, on what is always there: the widget, its frame and all that makes room for it come and go.
     Box(Modifier.fillMaxSize().pointerInput(frame) { gripGestures(frame) }) {
@@ -411,26 +425,14 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
 
             Dock(shown.dock, language, byKey, looks, plan, state, hands, painter, live)
 
+            // Its middle is where that of the pill was: as far under what is in the last row as over the dock, and clear of
+            // the lowest dot of a frame there.
             AnimatedVisibility(
                 state.editing && state.carried == null,
-                Modifier.offset(y = plan.searchTop - 6.dp).align(Alignment.TopCenter),
+                Modifier.offset(y = plan.searchTop - 3.dp).align(Alignment.TopCenter),
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
-            ) {
-                // Words only on what adds and on the way out: with four of them written out, the last one was cut on a
-                // screen less than 387 dp wide, and with letters at 130% on any. Where even two are too much, with the
-                // largest letters on a narrow screen, what adds is only a sign too: the way out is always whole.
-                Row(Modifier.padding(horizontal = BAR_SIDE), horizontalArrangement = Arrangement.spacedBy(BAR_GAP)) {
-                    val add = { state.screen = Screen.Gallery }
-                    if (spelled) PillButton(widgets, glyph = Glyph.Plus, onClick = add) else RoundButton(Glyph.Plus, widgets, onClick = add)
-                    RoundButton(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
-                    RoundButton(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
-                    PillButton(stringResource(R.string.done), main = true) {
-                        state.editing = false
-                        state.unframe()
-                    }
-                }
-            }
+            ) { EditBar(state, this@BoxWithConstraints.maxWidth) }
             FrameOn(frame, framed?.id, framed?.let(grid::cells)) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
         }
         OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
@@ -445,6 +447,50 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
     if (hosts) GuestsOnScreen()
 }
+
+/**
+ * The bar of a Home that is being changed, on a screen so [wide]: on one pane what opens something, and beside it the way out,
+ * which is the thing to do.
+ *
+ * Words only on what adds and on the way out: with four of them written out, the last one was cut on a screen less than
+ * 387 dp wide, and with letters at 130% on any. Where even two are too much, with the largest letters on a narrow screen,
+ * what adds is only a sign too: the way out is always whole.
+ */
+@Composable
+private fun EditBar(state: HomeState, wide: Dp) {
+    val theme = LocalTheme.current
+    val widgets = stringResource(R.string.widgets)
+    val done = stringResource(R.string.done)
+    // As wide as a button with that word, and the two signs.
+    val spelled = pillWide(widgets, glyph = true) + BAR_SIGN * 2 + BAR_GAP + pillWide(done) + BAR_SIDE * 2 < wide
+    Row(Modifier.padding(horizontal = BAR_SIDE), horizontalArrangement = Arrangement.spacedBy(BAR_GAP)) {
+        // The light draws the pane again, and not what is on it.
+        Row(Modifier.height(ButtonHeight).glass(Pane.Pill.copy(radius = ButtonHeight / 2)).graphicsLayer { }.padding(horizontal = BAR_END)) {
+            val add = { state.screen = Screen.Gallery }
+            if (spelled) {
+                Row(Modifier.finger(Modifier.press(onClick = add)).height(ButtonHeight).padding(horizontal = BAR_WORD), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    WordGlyph(Glyph.Plus, theme.ink, 20.dp, BOLD_LINE)
+                    Say(widgets, Type.Body.copy(fontWeight = FontWeight.SemiBold), theme.ink, lines = 1)
+                }
+            } else {
+                BarSign(Glyph.Plus, widgets, add)
+            }
+            BarSign(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
+            BarSign(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
+        }
+        PillButton(done, main = true) {
+            state.editing = false
+            state.unframe()
+        }
+    }
+}
+
+/** A sign right on the pane of that bar, as those over the editor of a widget are; to who can't see it, it is its [label]. */
+@Composable
+private fun BarSign(glyph: Glyph, label: String, onClick: () -> Unit) = Box(
+    Modifier.finger(Modifier.press(onClick = onClick).semantics { contentDescription = label }).size(BAR_SIGN, ButtonHeight),
+    Alignment.Center,
+) { GlyphIcon(glyph, LocalTheme.current.ink) }
 
 /** The finger feels a page that it has turned, in the moment when the next one takes its place. */
 @Composable
@@ -488,8 +534,10 @@ private fun Pages(
         pager,
         Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .pointerInput(hands) {
                 detectTapGestures(
+                    // The button of a tile reaches farther than its cells.
+                    onTap = { hands.press(it) },
                     onLongPress = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         // A Home that is locked isn't changed: a menu says so, and has the way out of it.
@@ -581,7 +629,7 @@ private fun InHand(carried: Carried, entry: AppEntry?, look: FolderLook?, iconSi
                 scaleX = Motion.HELD
                 scaleY = Motion.HELD
             },
-    ) { TileLook(carried.tile, entry, look, size, iconSize, carried.named, state, live, seen = remember(name) { { name.value } }) }
+    ) { OnHome { TileLook(carried.tile, entry, look, size, iconSize, carried.named, state, live, seen = remember(name) { { name.value } }) } }
 }
 
 /** The menu of an app in the list of all of them. */
@@ -593,16 +641,6 @@ private fun ListedMenu(menu: Menu, hands: Hands, screen: Size, added: () -> Unit
         added()
     }
     MenuCard(menu.anchor, listOf(add) + aboutApp(entry), screen, close)
-}
-
-/** The button that takes a tile away, and where it is on one, from the corner of its cells. */
-private val MINUS = 26.dp
-
-private fun minusOf(tile: Tile, size: DpSize, iconSize: Dp, names: Boolean): DpOffset {
-    val whole = tile.widget != null || tile.guest != null || tile.large
-    val left = if (whole) 0.dp else (size.width - iconSize) / 2 - 11.dp
-    val top = if (whole) 0.dp else if (names || size.height > size.width) 0.dp else (size.height - iconSize) / 2 - 11.dp
-    return DpOffset(left, top.coerceAtLeast(0.dp))
 }
 
 /**
@@ -661,7 +699,7 @@ internal fun TileBox(
     val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
     val icon = when {
         look != null -> Modifier.folded(slab, wide, away)
-        entry != null && !inside -> Modifier.slab(slab, iconSize, painter, away) { iconBox(spot.bounds, hands.grid.icon, hands.grid.room.takeIf { names }).topLeft }
+        entry != null && !inside -> Modifier.slab(slab, iconSize, painter, away, flat = from == Origin.Dock) { iconBox(spot.bounds, hands.grid.icon, hands.grid.room.takeIf { names }).topLeft }
         else -> Modifier
     }
     Box(
@@ -699,22 +737,12 @@ internal fun TileBox(
             },
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
-        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen)
+        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed)
         if (arc != null && !framed) Arc(tile.round, arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
-            val theme = LocalTheme.current
             val at = minusOf(tile, size, iconSize, names)
-            Box(
-                Modifier
-                    .offset(at.x, at.y)
-                    .press { hands.remove(tile, from) }
-                    .semantics { contentDescription = "−" }
-                    .then(if (seen != null) Modifier.graphicsLayer { alpha = seen() } else Modifier)
-                    .size(MINUS)
-                    .glass(Pane.Pill.copy(radius = 13.dp, bevel = 5.dp, cover = 0.8f, lift = 8.dp, drop = 2.dp)),
-                Alignment.Center,
-            ) { GlyphIcon(Glyph.Minus, theme.ink, size = 16.dp, width = 2.6f) }
+            MinusButton(look?.name ?: label, Modifier.offset(at.x, at.y), seen) { hands.remove(tile, from) }
         }
     }
 }
@@ -740,6 +768,7 @@ private fun TileLook(
     icon: Modifier = Modifier,
     onGlass: Boolean = false,
     seen: (() -> Float)? = null,
+    framed: Boolean = false,
 ) {
     val spec = tile.widget
     when {
@@ -752,14 +781,16 @@ private fun TileLook(
                 alpha = there.value
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
-            WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).then(coming), stand ?: Stand.before(spec.base, tile.panel))
+            val place = Modifier.size(size).padding(WIDGET_ROOM)
+            Spacer(place.graphicsLayer { }.thread(tile.round, state.editing && !framed && stand?.paned(spec.base) == false))
+            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel))
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> CompositionLocalProvider(LocalDensity provides lettered()) {
             Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
                 val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
                 if (look != null) {
-                    Named(look.name, names, under, onGlass, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon) }
+                    Named(look.name, names, under, onGlass, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon, onGlass) }
                 } else if (entry != null) {
                     AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
                 }
@@ -778,11 +809,11 @@ private fun lettered(): Density {
 
 /** A closed folder, without the app that is being carried out of it, and with those that are just coming in. Only this is composed again for them. */
 @Composable
-private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, state: HomeState, icon: Modifier) {
+private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, state: HomeState, icon: Modifier, onGlass: Boolean) {
     val id = tile.id
     val out by remember(id) { derivedStateOf { state.carried?.takeIf { it.from == Origin.In(id) }?.tile?.app } }
     val arrival by remember(id) { derivedStateOf { state.arrival?.takeIf { it.folder == id } } }
-    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, arrival) { if (state.arrival === it) state.arrival = null }
+    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, onGlass, arrival) { if (state.arrival === it) state.arrival = null }
 }
 
 /** The way into search, with the pages of the Home when there is more than one. */
@@ -805,7 +836,7 @@ private fun SearchPill(pager: PagerState, pages: Int, open: () -> Unit) {
                 }
             }
         } else {
-            GlyphIcon(Glyph.Search, theme.ink, size = 16.dp, width = 2.2f)
+            WordGlyph(Glyph.Search, theme.ink, 16.dp)
         }
         Say(stringResource(R.string.search), Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink)
     }

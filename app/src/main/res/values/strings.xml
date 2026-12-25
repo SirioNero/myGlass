@@ -28,6 +28,8 @@
     <string name="widget_settings">Widget settings</string>
     <string name="edit_home">Edit Home</string>
     <string name="home_locked">Unlock the Home</string>
+    <!-- The button of a tile while the Home is changed, for a screen reader or a voice: it is known by what it takes away. -->
+    <string name="take_away">Remove %1$s</string>
     <string name="remove_home">Remove from Home</string>
     <string name="remove_dock">Remove from the dock</string>
     <string name="add_home">Add to Home</string>
@@ -187,8 +189,10 @@
     <string name="page_developer">Developer options</string>
     <!-- The rest of the pages. -->
     <string name="make_your_own">Make your own</string>
-    <string name="make_your_own_detail">Text, rings, clocks, photos, apps: put them where you want. Or start from one below.</string>
+    <string name="make_your_own_detail">Text, rings, clocks, photos, apps: put them where you want.</string>
     <string name="create_widget">New widget</string>
+    <string name="widgets_ready">Ready-made</string>
+    <string name="widgets_ready_detail">One tap and they are on your Home.</string>
     <string name="paste">Paste</string>
     <string name="open_file">Open a file</string>
     <string name="not_a_widget">This is not a myGlass widget</string>
@@ -310,6 +314,8 @@
     <string name="ink_plain">Plain</string>
     <string name="ink_palette">Many colours</string>
     <string name="icon_shape">Shape</string>
+    <string name="icon_style">Style</string>
+    <string name="icon_ink">Colour of the drawing</string>
     <string name="icon_shape_glass">Glass icons are round with this shape: glass can’t be cut like this.</string>
     <string name="shape_rounded">Rounded</string>
     <string name="shape_circle">Circle</string>
@@ -353,6 +359,8 @@
     <string name="page_no_room">The other pages have no room for what is on this one: move or remove something first.</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="theme_wallpaper">The theme’s</string>
+    <string name="own_photo">A photo of yours</string>
+    <string name="put_back">Put back</string>
     <string name="every_theme">With every theme</string>
     <string name="every_theme_detail">The same photo behind each of them.</string>
     <string name="adjust">Adjust</string>

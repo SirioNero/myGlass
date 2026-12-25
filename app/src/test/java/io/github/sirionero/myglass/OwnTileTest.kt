@@ -1,0 +1,178 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.apps.cutOut
+import io.github.sirionero.myglass.apps.fullTile
+import io.github.sirionero.myglass.apps.goneOn
+import io.github.sirionero.myglass.apps.groundOf
+import io.github.sirionero.myglass.apps.own
+import io.github.sirionero.myglass.apps.ownTile
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+/** The old icons that are a tile already, or a disc, whose colour goes on to the edge in place of a plate. */
+class OwnTileTest {
+    private val side = 168
+    private val middle = (side - 1) / 2f
+
+    /** An icon by what it has at each point, as far from its middle. */
+    private fun icon(at: (Float, Float) -> Long) = IntArray(side * side) { at(it % side - middle, it / side - middle).toInt() }
+
+    /** How far from the edge of a tile with round corners, or of a disc, a point inside it is. */
+    private val disc = { x: Float, y: Float -> 75f - hypot(x, y) }
+    private val tile = { x: Float, y: Float ->
+        val dx = abs(x) - 52
+        val dy = abs(y) - 52
+        20f - if (dx > 0 && dy > 0) hypot(dx, dy) else maxOf(dx, dy)
+    }
+
+    /** A tile of [colour] with a smoothed edge, a shadow under it, and a white ring in the middle. */
+    private fun old(outline: (Float, Float) -> Float, colour: Long) = icon { x, y ->
+        val in_ = outline(x, y)
+        when {
+            abs(hypot(x, y) - 30) < 6 -> 0xFFFFFFFF
+            in_ >= 1 -> 0xFF000000 or colour
+            in_ > 0 -> ((in_ * 255).toLong() shl 24) or colour
+            in_ > -4 -> (((4 + in_) * 15).toLong() shl 24)
+            else -> 0
+        }
+    }
+
+    @Test
+    fun `a disc and a tile give their colour, and nothing of their edge is left`() {
+        for (outline in listOf(disc, tile)) for (colour in listOf(0x00897BL, 0xD84315L, 0xFFFFFFL)) {
+            val own = ownTile(old(outline, colour), side)
+            assertNotNull(own)
+            assertEquals((0xFF000000 or colour).toInt(), own!!.colour)
+            for (i in own.pixels.indices) {
+                val far = outline(i % side - middle, i / side - middle)
+                val opacity = own.pixels[i] ushr 24
+                if (far < 1.5f) assertEquals("at $far from the edge", 0, opacity)
+                if (far > 4.5f) assertEquals("at $far from the edge", 255, opacity)
+                // Whatever is left is of the tile or of its drawing: no shade of the shadow.
+                val left = own.pixels[i] and 0xFFFFFF
+                if (opacity > 0) assertTrue("%06x".format(left), left == colour.toInt() || left == 0xFFFFFF)
+            }
+        }
+    }
+
+    @Test
+    fun `on glass there is its drawing alone`() {
+        val own = ownTile(old(disc, 0x00897BL), side)!!
+        cutOut(own.pixels, side)
+        for (i in own.pixels.indices) {
+            val drawn = abs(hypot(i % side - middle, i / side - middle) - 30) < 6
+            assertEquals(if (drawn) 255 else 0, own.pixels[i] ushr 24)
+        }
+    }
+
+    @Test
+    fun `an icon whose drawing is a hole in its colour is no tile, that would be the colour with nothing on it`() {
+        /** An icon of one colour with this outline, and nothing where there is a [hole] in it. */
+        fun cut(outline: (Float, Float) -> Float, hole: (Float, Float) -> Boolean) = icon { x, y -> if (outline(x, y) > 0 && !hole(x, y)) 0xFF1976D2 else 0 }
+        val holes = listOf<Pair<String, (Float, Float) -> Boolean>>(
+            "a ring, or the frame of a photo" to { x, y -> maxOf(abs(x), abs(y)) < 58 && hypot(x, y) < 66 },
+            "a clock, with its hands" to { x, y -> hypot(x, y) < 56 && !(abs(x) < 7 && y > -40 && y < 7) && !(abs(y) < 7 && x > 0 && x < 30) },
+            "a letter" to { x, y -> abs(x) < 9 && abs(y) < 40 },
+            "a figure that is open at the bottom" to { x, y -> abs(x) < 12 && y > -30 },
+            "three dots" to { x, y -> minOf(hypot(x - 30, y), hypot(x, y), hypot(x + 30, y)) < 9 },
+            "the hole of a record" to { x, y -> hypot(x, y) < 8 },
+        )
+        for (outline in listOf(disc, tile)) {
+            assertNotNull("with nothing cut out of it, it is one", ownTile(cut(outline) { _, _ -> false }, side))
+            for ((what, hole) in holes) {
+                assertTrue("$what: by its frame alone it is one", groundOf(cut(outline, hole), side)!!.own)
+                assertNull(what, ownTile(cut(outline, hole), side))
+            }
+        }
+        assertNull("a ring with hands of another colour", ownTile(icon { x, y -> if (disc(x, y) < 0) 0 else if (hypot(x, y) > 56) 0xFFC62828 else if (abs(x) < 7) 0xFF1565C0 else 0 }, side))
+    }
+
+    @Test
+    fun `an icon with another outline, or of many colours, is no tile`() {
+        assertNull("nothing", ownTile(IntArray(side * side), side))
+        assertNull("a drawing on nothing", ownTile(icon { x, y -> if (abs(hypot(x, y) - 40) < 14) 0xFF23272E else 0 }, side))
+        assertNull("a sheet, narrow and high", ownTile(icon { x, y -> if (abs(x) < 50 && abs(y) < 75) 0xFF1A237E else 0 }, side))
+        assertNull("a photo", ownTile(icon { x, y -> 0xFF000000 or ((x + 90).toLong() shl 16) or (y + 90).toLong() }, side))
+        assertNull("half of one colour and half of another", ownTile(icon { x, y -> if (disc(x, y) < 0) 0 else if (y < 0) 0xFF00897B else 0xFFD84315 }, side))
+    }
+
+    /** A tile with a shadow under it, and at each point of it the colour that is there. */
+    private fun shadowed(colour: (Float, Float) -> Long) = icon { x, y ->
+        val in_ = tile(x, y)
+        if (in_ >= 1) colour(x, y) else if (in_ > -4) ((4 + in_) * 15).toLong() shl 24 else 0
+    }
+
+    @Test
+    fun `a tile that shades, has a frame or is a picture is one to its edges, without its shadow`() {
+        val tiles = listOf(
+            "one that shades" to shadowed { _, y -> 0xFF400000 or ((y + 90).toLong() shl 8) },
+            "one with a frame" to shadowed { x, y -> if (tile(x, y) < 5) 0xFFFFFFFF else if (y < 10) 0xFF1A237E else 0xFF2E7D32 },
+            "half of one colour and half of another" to shadowed { _, y -> if (y < 0) 0xFF00897B else 0xFFD84315 },
+        )
+        for ((what, pixels) in tiles) {
+            assertNull("$what: no colour of it can go on", ownTile(pixels, side))
+            val full = fullTile(pixels, side)
+            assertNotNull(what, full)
+            // Its last point that is all there is 70.5 from the middle: from the 14th to the 155th.
+            assertEquals(what, listOf(13, 13, 155, 155), listOf(full!!.left, full.top, full.right, full.bottom).map { (it * side).roundToInt() })
+        }
+        val photo = fullTile(icon { x, y -> 0xFF000000 or ((x + 90).toLong() shl 16) or (y + 90).toLong() }, side)!!
+        assertEquals("a photo that fills its icon", listOf(0f, 0f, 1f, 1f), listOf(photo.left, photo.top, photo.right, photo.bottom))
+        assertNotNull("one with corners of a third of it", fullTile(icon { x, y -> if (hypot(maxOf(abs(x) - 25, 0f), maxOf(abs(y) - 25, 0f)) < 50) 0xFF400000 or ((y + 90).toLong() shl 8) else 0 }, side))
+        // What there is most of along its edge, a little in from the line that it has there.
+        val framed = shadowed { x, y -> if (tile(x, y) < 3) 0xFF000000 else if (x < 0 && abs(y) < 20) 0xFF2E7D32 else 0xFFFFC107 }
+        assertEquals(0xFFFFC107.toInt(), fullTile(framed, side)!!.colour)
+    }
+
+    @Test
+    fun `a disc, a figure, a sheet and a frame with nothing in it keep their outline, and lie on a plate`() {
+        /** A colour that goes from red to blue: none of these is a tile of one colour. */
+        fun shade(y: Float) = 0xFF000000 or ((90 - y).toLong() shl 16) or (y + 90).toLong()
+        assertNull("nothing", fullTile(IntArray(side * side), side))
+        assertNull("a disc", fullTile(icon { x, y -> if (disc(x, y) < 0) 0 else shade(y) }, side))
+        assertNull("a ring", fullTile(icon { x, y -> if (abs(hypot(x, y) - 60) > 14) 0 else shade(y) }, side))
+        assertNull("a sheet, narrow and high", fullTile(icon { x, y -> if (abs(x) < 65 && abs(y) < 75) shade(y) else 0 }, side))
+        assertNull("half way between a tile and a disc", fullTile(icon { x, y -> if ((abs(x) / 75).pow(2.8f) + (abs(y) / 75).pow(2.8f) < 1) shade(y) else 0 }, side))
+        assertNull("a sheet with a corner folded away", fullTile(icon { x, y -> if (maxOf(abs(x), abs(y)) < 75 && x - y < 112) shade(y) else 0 }, side))
+        assertNull("a sign with eight sides", fullTile(icon { x, y -> if (maxOf(abs(x), abs(y), (abs(x) + abs(y)) * 0.707f) < 75) shade(y) else 0 }, side))
+        assertNull("a stamp, with a notch in a side", fullTile(icon { x, y -> if (maxOf(abs(x), abs(y)) < 75 && !(x < -66 && abs(y) < 6)) shade(y) else 0 }, side))
+        assertNull("a small one in the middle of nothing", fullTile(icon { x, y -> if (maxOf(abs(x), abs(y)) < 58) shade(y) else 0 }, side))
+        assertNull("the frame of a photo", fullTile(shadowed { x, y -> if (maxOf(abs(x), abs(y)) < 40) 0 else shade(y) }, side))
+        assertNull("a house, with its roof", fullTile(icon { x, y -> if (abs(y) < 75 && abs(x) < minOf(75f, y + 80)) shade(y) else 0 }, side))
+        assertNull("a sheet with a tab, that is not there along all of its top", fullTile(icon { x, y -> if (maxOf(abs(x), abs(y)) < 75 && (y > -55 || x < 10)) shade(y) else 0 }, side))
+        // A line that goes past a tile is no part of its box, or that would be no square.
+        val past = shadowed { _, y -> shade(y) }.also { for (x in 0 until side) for (y in 80..81) it[y * side + x] = 0xFFFFFFFF.toInt() }
+        assertEquals(13 to 155, fullTile(past, side)!!.let { (it.left * side).roundToInt() to (it.right * side).roundToInt() })
+    }
+
+    @Test
+    fun `what a tile has at its sides goes on past them, and no drawing is drawn out`() {
+        val side = 100
+        /** A tile from 10 to 90 that shades from its top down, with a black line along its edge, on nothing. */
+        fun small(drawn: (Int, Int) -> Boolean = { _, _ -> false }): IntArray {
+            val pixels = IntArray(side * side) {
+                val x = it % side
+                val y = it / side
+                val edge = minOf(x - 10, y - 10, minOf(89 - x, 89 - y))
+                if (edge < 0) 0 else if (edge == 0 || drawn(x, y)) 0xFF000000.toInt() else 0xFF800000.toInt() or (y * 2 shl 8)
+            }
+            return goneOn(pixels, side, 10, 10, 90, 90)
+        }
+        fun shade(y: Int) = 0xFF800000.toInt() or (y * 2 shl 8)
+        val gone = small()
+        for (y in listOf(20, 50, 80)) for (x in listOf(0, 5, 10, 11, 50, 89, 95, 99)) assertEquals("at $x, $y", shade(y), gone[y * side + x])
+        assertEquals("above it, all as its first row past the line", List(4) { shade(13) }, listOf(0, 5, 10, 12).map { gone[it * side + 50] })
+        assertEquals("and below it", List(3) { shade(86) }, listOf(87, 89, 99).map { gone[it * side + 50] })
+        // A bar that goes to the left side: there what is past it stays as it was, and the line is still there.
+        val drawn = small { x, y -> x < 40 && y in 45..54 }
+        assertEquals(listOf(0, 0xFF000000.toInt(), shade(30)), listOf(5, 10, 14).map { drawn[30 * side + it] })
+        assertEquals("the other sides go on", shade(50) to shade(13), drawn[50 * side + 95] to drawn[5 * side + 50])
+    }
+}

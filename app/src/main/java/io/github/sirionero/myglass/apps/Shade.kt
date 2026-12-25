@@ -22,8 +22,8 @@ import kotlin.math.floor
  * blurs each of them in the very frames in which something moves.
  */
 internal object Shade {
-    /** What a shadow depends on: the size of the icon in pixels, how round its corners are, how far it is blurred, and its shape. */
-    data class Of(val width: Float, val height: Float, val round: Float, val soft: Float, val shape: IconShape)
+    /** What a shadow depends on: the size of the icon in pixels, how far it is blurred, and its shape. */
+    data class Of(val width: Float, val height: Float, val soft: Float, val shape: IconShape)
 
     /** The picture of a shadow, and where its corner is from that of the icon. */
     class Cast(val picture: Bitmap, val x: Float, val y: Float)

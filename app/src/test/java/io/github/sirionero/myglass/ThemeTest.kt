@@ -65,6 +65,23 @@ class ThemeTest {
     }
 
     @Test
+    fun `a page lies on the colour that its theme gives it, if the text is read there, and else on that of the glass`() {
+        val theme = themes.first { it.id == "monokai" }
+        assertEquals("#1B1C17", argbToHex(theme.page))
+        // The glass, and so a menu, keeps its own.
+        assertEquals("#3A3B33", argbToHex(theme.sheet))
+        for (none in listOf(null, "", "black", "#FFFFFF", "#8A8B83")) assertEquals("$none", theme.sheet, theme.copy(plane = none).page)
+        // Somebody who shares a theme is told of a colour that is none; one that nothing can be read on is no mistake of the file.
+        assertEquals("black is not a colour", theme.copy(plane = "black").problem())
+        assertNull(theme.copy(plane = "#FFFFFF").problem())
+        // A theme that was made before it could say so reads, and is written, as it was.
+        val before = theme.copy(plane = null)
+        assertTrue("plane" !in GlassJson.encodeToString(before))
+        assertEquals(before, GlassJson.decodeFromString<GlassTheme>(GlassJson.encodeToString(before)))
+        assertEquals(theme, GlassJson.decodeFromString<GlassTheme>(GlassJson.encodeToString(theme)))
+    }
+
+    @Test
     fun `writing on a colour of any palette is the one of the two that is read better there`() {
         fun light(argb: Int) = listOf(16, 8, 0).map { (argb shr it and 0xFF) / 255.0 }
             .map { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }

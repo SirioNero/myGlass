@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import io.github.sirionero.myglass.glass.Lay
+import io.github.sirionero.myglass.glass.PhotoLights
 import io.github.sirionero.myglass.glass.boxes
 import io.github.sirionero.myglass.glass.haze
 import io.github.sirionero.myglass.glass.shade
@@ -15,6 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class LayTest {
@@ -91,6 +93,35 @@ class LayTest {
         val moved = lay.moved(wide, screen, Offset.Zero, Offset(40f, 40f), 1f)
         assertEquals(0.5f to 0.3f, moved.blur to moved.dark)
         assertEquals(Lay(0.2f, 0.4f, 2f), lay.spot)
+    }
+
+    /** A copy of [wide] in 40 by 30 points, of these greys. */
+    private fun small(grey: (Int, Int) -> Float) = PhotoLights(wide, IntArray(40 * 30) { (0xFF shl 24) or (0x010101 * (grey(it % 40, it / 40) * 255).roundToInt()) }, 40)
+
+    @Test
+    fun `how light a picture is while it is moved is told by the part that is seen, and by what is over it`() {
+        // Dark on its left half and light on the right one, with a lamp among the dark that is too small to count.
+        val lit = small { x, y -> if (x in 5..6 && y == 5) 1f else if (x < 20) 0.2f else 0.8f }
+        fun part(x: Float) = Lay(x).part(wide, screen)
+        assertEquals(0.2f, lit.light(part(0f)), 0.02f)
+        assertEquals(0.5f, lit.light(part(0.5f)), 0.03f)
+        assertEquals(0.8f, lit.light(part(1f)), 0.01f)
+        assertEquals(0.2f..0.2f, lit.lights(part(0f), 0f))
+        assertEquals(0.2f..0.8f, lit.lights(part(0.5f), 0f))
+        assertEquals(0.8f..0.8f, lit.lights(part(1f), 0f))
+        // Black over it takes as much from all of it, and with all of the black there is a fifth is left.
+        assertEquals(0.1f..0.5f, lit.lights(part(0.5f), 0.5f))
+        assertEquals(0.05f..0.15f, lit.lights(part(0.5f), 1f))
+        // One that is a hundredth of what is seen counts, as it will once the picture lies there: a word may be right on it.
+        assertEquals(0.2f..1f, small { x, y -> if (x in 5..6 && y in 5..7) 1f else 0.2f }.lights(part(0f), 0f))
+    }
+
+    @Test
+    fun `under a finger that moves a picture how light it is changes a few times, and not at every point`() {
+        val lit = small { x, _ -> x / 39f }
+        val told = (0..1000).map { lit.lights(Lay(it / 1000f).part(wide, screen), 0f) }
+        assertTrue("${told.distinct().size}", told.distinct().size in 10..30)
+        assertTrue("it comes back to one it had", told.zipWithNext().count { (one, next) -> one != next } < told.distinct().size)
     }
 
     @Test

@@ -271,7 +271,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Action -> {
             val inside = stringResource(R.string.find_action_in, one.app.label)
-            Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK) }
+            Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK, flat = true) }
         }
         is Found.Page -> {
             val opens = stringResource(R.string.find_page_detail)
@@ -368,7 +368,7 @@ private fun Touched(
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val ground = when {
         pressed -> theme.ink.copy(alpha = 0.12f)
-        best -> theme.accent.copy(alpha = 0.16f)
+        best -> theme.marked
         else -> Color.Transparent
     }
     Row(
@@ -388,7 +388,7 @@ private fun Touched(
         sign()
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             Say(title, if (large) Type.Head.copy(fontSize = 24.sp) else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
-            if (detail.isNotEmpty()) Say(detail, Type.Small, theme.soft, lines = if (one is Found.InStore) 2 else 1)
+            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else 1)
         }
         trailing()
     }

@@ -8,25 +8,31 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,13 +50,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -69,6 +77,7 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -90,14 +99,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
-import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.theme.GlassLook
 
 @Composable
 fun Say(
@@ -185,8 +195,8 @@ val RowHeight = 48.dp
 /** And one with a line under its title that says more, or that opens something. */
 val TallRowHeight = 56.dp
 
-/** What the ink covers of a pane where something on it can be pushed, or written in: flat, and no more than a hint. */
-private const val QUIET = 0.09f
+/** What the ink covers of a pane where something on it can be pushed, or written in. */
+private const val QUIET = GlassLook.QUIET
 
 /** How much of the ink what says less has on such a ground, as the hint of a field: with as little as [Theme.soft] it would be lost there. */
 private const val ON_QUIET = 0.86f
@@ -237,25 +247,26 @@ fun pillWide(text: String, glyph: Boolean = false): Dp {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val word = remember(measurer, text) { with(density) { measurer.measure(text, PillWord, softWrap = false, maxLines = 1).size.width.toDp() } }
-    return word + PillSide * 2 + if (glyph) PillGlyph + PillGap else 0.dp
+    return word + PillSide * 2 + if (glyph) PillGlyph * besideWords() + PillGap else 0.dp
 }
 
 /** A capsule, flat: filled with the accent for the one thing to do here, and quiet for the rest. */
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, main: Boolean = false, onClick: () -> Unit) {
     val theme = LocalTheme.current
-    val ink = if (main) theme.onAccent else theme.ink
+    // The one thing to do is of the full accent on the bar of a turned Home too.
+    val ink = if (main) theme.own.onAccent else theme.ink
     Row(
         modifier
             .finger(Modifier.press(onClick = onClick))
             .height(ButtonHeight)
-            .then(if (main) Modifier.clip(CircleShape).background(theme.accent) else Modifier.quiet())
+            .then(if (main) Modifier.clip(CircleShape).background(theme.own.accent) else Modifier.quiet())
             .padding(horizontal = PillSide),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) {
-            GlyphIcon(glyph, ink, size = PillGlyph)
+            WordGlyph(glyph, ink, PillGlyph, BOLD_LINE)
             Spacer(Modifier.width(PillGap))
         }
         Say(text, PillWord, ink, lines = 1)
@@ -263,7 +274,8 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
 }
 
 /**
- * A choice among a few, or something small to do.
+ * A choice among a few, or something small to do. The one made is filled with the ink, and never with the accent: that is
+ * of the thing to do here, which is a [PillButton].
  *
  * @param choice it is one of a few choices, and [chosen] is whether it is the one made: who has the screen read aloud is
  *   told. Not for something to do that is only coloured as [chosen]: of that, "selected" would be a wrong thing to hear,
@@ -272,23 +284,74 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
 @Composable
 fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Glyph? = null, choice: Boolean = false, onClick: () -> Unit) {
     val theme = LocalTheme.current
-    val ink = if (chosen) theme.onAccent else theme.ink
+    val ink = if (chosen) theme.onInk else theme.ink
     Row(
         modifier
             .finger(Modifier.press(onClick = onClick).then(if (choice) Modifier.semantics { selected = chosen } else Modifier))
             .defaultMinSize(minHeight = ButtonHeight)
             .clip(CircleShape)
-            .background(if (chosen) theme.accent else theme.ink.copy(alpha = QUIET))
+            .background(if (chosen) theme.picked else theme.ink.copy(alpha = QUIET))
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (glyph != null) {
-            GlyphIcon(glyph, ink, size = 17.dp)
+            WordGlyph(glyph, ink, 17.dp)
             Spacer(Modifier.width(6.dp))
         }
-        Say(text, Type.Small.copy(fontWeight = FontWeight.Medium), ink, lines = 1)
+        // With letters as large as Android makes them it can be wider than the page: it goes on, and isn't cut.
+        Box(contentAlignment = Alignment.Center) {
+            // As wide as when it is the one made, which is in heavier letters: a choice moves nothing of what is beside it.
+            if (choice && !chosen) Say(text, Picked, Color.Transparent, Modifier.clearAndSetSemantics { }, lines = 2)
+            Say(text, if (chosen) Picked else Named, ink, lines = 2)
+        }
     }
+}
+
+/** What the part that is shown lies on in [Segments]: paper on a light page, and on a dark one a little more light. */
+private val Theme.raised: Color get() = if (planeIsLight) sheet else ink.copy(alpha = 0.2f)
+
+/**
+ * Which of a few parts of a page there is to see: their names in one quiet track as wide as the page, with the one that is
+ * shown raised from it. It is neutral, for the accent is of what there is to do. A name that has no room goes on two lines.
+ */
+@Composable
+fun Segments(names: List<String>, shown: Int, modifier: Modifier = Modifier, show: (Int) -> Unit) {
+    val theme = LocalTheme.current
+    // The track is as high as whatever is pushed, and a finger has a little more, over it and under it.
+    val more = (Finger - ButtonHeight) / 2
+    val track = theme.ink.copy(alpha = QUIET)
+    Row(
+        modifier.fillMaxWidth().height(IntrinsicSize.Min).drawBehind {
+            drawRoundRect(track, Offset(0f, more.toPx()), size.copy(height = size.height - 2 * more.toPx()), CornerRadius((ButtonHeight / 2).toPx()))
+        }.padding(horizontal = 3.dp),
+    ) {
+        names.forEachIndexed { index, name ->
+            val here = index == shown
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { show(index) }
+                    .semantics { selected = here }
+                    .padding(vertical = more + 3.dp)
+                    .defaultMinSize(minHeight = ButtonHeight - 6.dp)
+                    .then(if (here) Modifier.background(theme.raised, RoundedCornerShape(ButtonHeight / 2 - 3.dp)) else Modifier)
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                Alignment.Center,
+            ) { Say(name, Type.Small.copy(fontWeight = if (here) FontWeight.SemiBold else FontWeight.Medium), lines = 2, align = TextAlign.Center) }
+        }
+    }
+}
+
+/** So many of them that they would push the rest off the page: on one row, which goes on to the edges of the screen through the margins of the page. */
+@Composable
+fun ChipsRow(content: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val side = pageSide(LocalUnder.current)
+    Row(
+        Modifier.requiredWidth(maxWidth + side * 2).horizontalScroll(rememberScrollState()).padding(horizontal = side),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) { content() }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -337,41 +400,64 @@ fun Block(title: String? = null, modifier: Modifier = Modifier, opens: Boolean =
     }
 }
 
-/** How round the corners of a [Window] are, and the shape that makes: the one of the cards of the themes. */
+/** How round the corners of a [Window] are, unless something else is said: as those of the cards of the themes. */
 private val WindowRadius = 24.dp
-private val WindowShape = Squircle(WindowRadius)
 
 /**
  * A hole in the plane of a page, to see on the Home what is being chosen here: the wallpaper as it is at that spot of
  * the screen, sharp, with a thin line around it, and on it what the caller puts there, which has the wallpaper under it
  * as on the Home. Only to look at: nothing in it is touched, and it isn't read aloud.
+ *
+ * @param from the spot of the screen that is seen in it wherever it is, for what is shown as it is there; null for its own
  */
 @Composable
-fun Window(height: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val line = LocalTheme.current.ink.copy(alpha = 0.18f)
+fun Window(height: Dp, modifier: Modifier = Modifier, radius: Dp = WindowRadius, from: Offset? = null, content: @Composable BoxScope.() -> Unit) {
+    val shape = squircle(radius)
     CompositionLocalProvider(LocalUnder provides Under.Wallpaper) {
         Box(
             modifier
                 .fillMaxWidth()
                 .height(height)
                 .clearAndSetSemantics { }
-                .drawWithContent {
-                    drawContent()
-                    drawEdge(WindowRadius, line, 1.dp)
-                }
-                .clip(WindowShape)
-                .then(BehindElement(LocalBackdrop.current)),
+                .outlined(shape)
+                .clip(shape)
+                .overWallpaper(from),
             Alignment.Center,
             content = content,
         )
     }
 }
 
-private data class BehindElement(private val backdrop: Backdrop?) : ModifierNodeElement<BehindNode>() {
-    override fun create() = BehindNode(backdrop)
+/** Has the wallpaper behind it as it is on the Home at that spot of the screen, sharp; or as it is at another one, wherever this goes. */
+@Composable
+fun Modifier.overWallpaper(from: Offset? = null): Modifier = this then BehindElement(LocalBackdrop.current, from)
+
+/** Corners of this [radius] with the curve that the panes of the theme have. */
+@Composable
+fun squircle(radius: Dp): Shape {
+    val corner = LocalTheme.current.look.glass.corner
+    return remember(radius, corner) { Squircle(radius, corner) }
+}
+
+/** A thin line of the ink around what is shown on a page as it is on the Home. */
+@Composable
+fun Modifier.outlined(shape: Shape): Modifier {
+    val line = LocalTheme.current.ink.copy(alpha = 0.18f)
+    return drawWithCache {
+        val edge = shape.createOutline(size, layoutDirection, this)
+        onDrawWithContent {
+            drawContent()
+            drawOutline(edge, line, style = Stroke(1.dp.toPx()))
+        }
+    }
+}
+
+private data class BehindElement(private val backdrop: Backdrop?, private val from: Offset?) : ModifierNodeElement<BehindNode>() {
+    override fun create() = BehindNode(backdrop, from)
 
     override fun update(node: BehindNode) {
         node.backdrop = backdrop
+        node.from = from
     }
 
     override fun InspectorInfo.inspectableProperties() {
@@ -383,7 +469,7 @@ private data class BehindElement(private val backdrop: Backdrop?) : ModifierNode
  * Draws the wallpaper as it lies on the screen where this is. Like a pane of glass it is told where it is and keeps that
  * in a field; the picture it doesn't keep: it asks for it when it draws. A picture and no shader, and no copy of it.
  */
-private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
+private class BehindNode(var backdrop: Backdrop?, var from: Offset?) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
     private var origin = Offset.Zero
     private val all = android.graphics.RectF()
     private val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
@@ -392,7 +478,7 @@ private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifie
         val at = coordinates.positionInWindow()
         if (at == origin) return
         origin = at
-        invalidateDraw()
+        if (from == null) invalidateDraw()
     }
 
     override fun ContentDrawScope.draw() {
@@ -400,7 +486,8 @@ private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifie
         val sharp = backdrop?.sharp
         if (backdrop != null && sharp != null && !sharp.isRecycled) {
             // The whole wallpaper, which may have fewer pixels than the screen, over the whole screen: what isn't here is cut.
-            all.set(-origin.x, -origin.y, backdrop.width - origin.x, backdrop.height - origin.y)
+            val here = from ?: origin
+            all.set(-here.x, -here.y, backdrop.width - here.x, backdrop.height - here.y)
             drawContext.canvas.nativeCanvas.drawBitmap(sharp, null, all, paint)
         }
         drawContent()
@@ -408,21 +495,31 @@ private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifie
 }
 
 /**
- * A pane of the theme's glass as it is now, on the wallpaper: what the sliders of the glass change is seen on it at
+ * A pane of the glass that the Home has now, on the wallpaper: what the sliders of the glass change is seen on it at
  * once. Only where the page has a plane: on the wallpaper the cards of the page are that glass.
  */
 @Composable
 fun GlassNow() {
     if (LocalUnder.current != Under.Plane) return
-    Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card)) }
+    Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card, LocalTheme.current.home.look.glass)) }
 }
 
-/** A pane to read long texts on: strong colours behind it stay a hint ([Pane.toRead]). */
+/** A pane to read long texts on, of the colour of what floats over the rest: strong colours behind it stay a hint ([Pane.toRead]). */
 @Composable
-fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover).copy(tint = pane.tint ?: sheet) }
+fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover, reads).copy(tint = pane.tint ?: floating) }
 
-/** What a slider or a plus and minus is about: small beside what it sets, and as dark as any text, to be found. */
+/** What a slider, a plus and minus or a few choices are about: small beside what they set, and as dark as any text, to be found. */
 private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)
+
+/** And a choice that is made. */
+private val Picked = Type.Small.copy(fontWeight = FontWeight.SemiBold)
+
+/** One of the questions of a group that has more than one: what it is about right over its answers, and well under the one before. */
+@Composable
+fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Say(title, Named)
+    content()
+}
 
 @Composable
 fun Line(
@@ -447,8 +544,17 @@ fun Line(
     trailing()
 }
 
+/** A row that is the way to another page: all of it is touched, and the sign at its end says that it goes on elsewhere. */
+@Composable
+fun WayLine(title: String, detail: String? = null, go: () -> Unit) =
+    Line(title, detail, Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = go)) {
+        // The sign of what opens, turned to the side where the line ends; it ends where the lines of the page do, and not the square it is drawn in.
+        val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
+        GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 8.dp).graphicsLayer { rotationZ = turn })
+    }
+
 /** Whether the rows written here touch, with only a line between two: then one that says much keeps some room over and under it. */
-private val LocalTouching = staticCompositionLocalOf { false }
+internal val LocalTouching = staticCompositionLocalOf { false }
 
 /**
  * The rows of one list, one under the other. On a plane they touch, and who writes them puts a [Hairline] between two;
@@ -476,25 +582,33 @@ fun Hairline() {
  * @param spread how much wider than the knob its shadow is, all around
  * @param drop how much lower the shadow is
  * @param dark how much of black the shadow is, where it is darkest
+ * @param half and how much half way out: with less than half of that it goes away softly, and doesn't end at a ring
  */
-private class Knob(private val radius: Float, density: Density, spread: Dp, drop: Dp, dark: Float) {
+private class Knob(private val radius: Float, density: Density, spread: Dp, drop: Dp, dark: Float, half: Float) {
     private val soft = radius + with(density) { spread.toPx() }
     private val under = Offset(0f, with(density) { drop.toPx() })
-    private val shadow = Color.Black.copy(alpha = dark).let { black ->
-        Brush.radialGradient(0f to black, (radius - with(density) { 1.dp.toPx() }) / soft to black, 1f to Color.Transparent, center = under, radius = soft)
+    private val edge = radius - with(density) { 1.dp.toPx() }
+
+    /**
+     * Two shadows, one over the other: a straight one that is [half] as dark as said when it is half way out, and one that
+     * ends there, for what is missing at the edge. One gradient with a bend in it would be the only one of its kind here.
+     */
+    private val shadows = listOf(soft to 2 * half, (edge + soft) / 2 to (dark - 2 * half) / (1 - 2 * half)).filter { it.second > 0f }.map { (end, most) ->
+        val black = Color.Black.copy(alpha = most)
+        end to Brush.radialGradient(0f to black, edge / end to black, 1f to Color.Transparent, center = under, radius = end)
     }
 
     fun draw(scope: DrawScope, at: Offset) = scope.translate(at.x, at.y) {
-        drawCircle(shadow, soft, under)
+        for ((end, shadow) in shadows) drawCircle(shadow, end, under)
         drawCircle(Color.White, radius, Offset.Zero)
     }
 }
 
 /** The knob of a slider lies on the page, and has the shadow that shows it there; one that lies in something else says its own. */
 @Composable
-private fun rememberKnob(radius: Dp, spread: Dp = 5.dp, drop: Dp = 1.5.dp, dark: Float = 0.26f): Knob {
+private fun rememberKnob(radius: Dp, spread: Dp = 8.dp, drop: Dp = 2.dp, dark: Float = 0.14f, half: Float = 0.04f): Knob {
     val density = LocalDensity.current
-    return remember(density, radius, spread, drop, dark) { Knob(with(density) { radius.toPx() }, density, spread, drop, dark) }
+    return remember(density, radius, spread, drop, dark, half) { Knob(with(density) { radius.toPx() }, density, spread, drop, dark, half) }
 }
 
 private val SwitchHeight = 31.dp
@@ -505,7 +619,7 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
     val haptics = LocalHapticFeedback.current
     // Its shadow stays in the capsule, which is 2 dp wider than the knob all around, and leaves the accent of one colour.
-    val knob = rememberKnob(SwitchHeight / 2 - 2.dp, spread = 2.dp, drop = 0.5.dp, dark = 0.16f)
+    val knob = rememberKnob(SwitchHeight / 2 - 2.dp, spread = 2.dp, drop = 0.5.dp, dark = 0.16f, half = 0.08f)
     Line(
         title,
         detail,
@@ -612,7 +726,7 @@ fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) =
                     .clip(CircleShape)
                     .background(theme.ink.copy(alpha = QUIET)),
                 Alignment.Center,
-            ) { GlyphIcon(if (step < 0) Glyph.Minus else Glyph.Plus, theme.ink.copy(alpha = if (can) 1f else 0.3f), size = 18.dp) }
+            ) { GlyphIcon(if (step < 0) Glyph.Minus else Glyph.Plus, theme.ink.copy(alpha = if (can) 1f else 0.3f), size = 18.dp, line = BOLD_LINE) }
         }
     }
 }
@@ -647,7 +761,7 @@ fun Field(
         decorationBox = { inner ->
             Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
-                    GlyphIcon(glyph, theme.ink.copy(alpha = ON_QUIET), size = 19.dp)
+                    WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), 19.dp)
                     Spacer(Modifier.width(9.dp))
                 }
                 Box(Modifier.weight(1f)) {

@@ -226,10 +226,10 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Block(s
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            if (page == home.first) GlyphIcon(Glyph.Home, theme.accent, size = 15.dp, width = 2.2f)
+                            if (page == home.first) WordGlyph(Glyph.Home, theme.accent, 15.dp)
                             Say("${page + 1}", Type.Small, if (page == at) theme.ink else theme.soft)
                             // As much on the other side: the number is under the middle of its page, as those of the others.
-                            if (page == home.first) Spacer(Modifier.width(15.dp))
+                            if (page == home.first) Spacer(Modifier.width(15.dp * besideWords()))
                         }
                     }
                 }
