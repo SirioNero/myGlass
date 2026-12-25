@@ -17,6 +17,7 @@ import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.inked
 import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
+import io.github.sirionero.myglass.glass.lineOn
 import io.github.sirionero.myglass.glass.veilOver
 import io.github.sirionero.myglass.glass.veiled
 import io.github.sirionero.myglass.theme.GlassJson
@@ -31,6 +32,8 @@ import io.github.sirionero.myglass.theme.turnedPlates
 import io.github.sirionero.myglass.theme.writingOn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -736,6 +739,29 @@ class CoverTest {
         // Over a light photo it is blue around all of them, also where that is a little darker and the blue is just under what a sign has.
         assertTrue(contrast(brightness(blue), 0.7f) < 3f)
         for (under in listOf(0.65f, 0.7f, 0.78f, 0.9f)) assertTrue("$under", accentLines(blue, ON_LIGHT, 0.78f, under))
+    }
+
+    @Test
+    fun `a thin line on the pane of a widget is in the accent where that is seen, and else in the ink that is farther from it`() {
+        val parts = (0..10).map { it / 10f }
+        val panes = themes.flatMap { listOf(it.accent, it.ink, it.glass.tint) + it.palette }.distinct().map { hexToArgb(it)!! }
+        for (theme in themes) {
+            val accent = hexToArgb(theme.accent)!!
+            for (pane in panes) for (cover in parts) for (under in parts) {
+                val behind = under + (brightness(pane) - under) * cover
+                fun seen(colour: Int) = contrast(brightness(colour), behind)
+                val line = lineOn(pane, cover, under, accent)
+                val where = "${theme.id}, on ${Integer.toHexString(pane)} covering $cover of $under"
+                assertEquals(where, seen(accent) >= 3f, line == null)
+                // Whatever the user made the pane of, the line on it is seen as a sign has to be.
+                assertTrue(where, seen(line ?: accent) >= 3f)
+            }
+            // A pane of a colour is of the accent until another is chosen, and there a line in it would not be seen at all.
+            for (under in parts) assertNotNull("${theme.id} over $under", lineOn(accent, 0.92f, under, accent))
+            // On the glass of the theme, over the wallpaper that is drawn for it, it is as on the Home.
+            val drawn = drawnWith.getValue(theme.id)
+            for (under in listOf(drawn.start, drawn.endInclusive)) assertNull("${theme.id} over $under", lineOn(hexToArgb(theme.glass.tint)!!, theme.glass.cover, under, accent))
+        }
     }
 
     @Test

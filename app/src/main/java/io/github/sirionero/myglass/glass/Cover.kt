@@ -366,6 +366,17 @@ fun accentLines(accent: Int, names: Int, whole: Float, under: Float): Boolean {
 }
 
 /**
+ * The same for a line on the pane of a widget, which its file may have in any colour, the [accent] itself: null where that is
+ * seen on it as a sign has to be, or else the colour that is farther from the pane, of the two that the names of the apps can
+ * have. How bright it is there its [tint] says, as far as it [cover]s what is [under] it.
+ */
+fun lineOn(tint: Int, cover: Float, under: Float, accent: Int): Int? {
+    val behind = under + (brightness(tint) - under) * cover
+    fun seen(colour: Int) = contrast(brightness(colour), behind)
+    return if (seen(accent) >= SIGN) null else listOf(ON_LIGHT, ON_DARK).maxBy(::seen)
+}
+
+/**
  * How much the pane of a theme covers when it comes under a widget that can't do without, where the wallpaper goes from
  * so dark to so bright: what [clearOver] says there, the glass that was drawn or a sheet.
  */

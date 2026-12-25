@@ -225,7 +225,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - L'editor di un widget è metà e metà (`widget/Editor.kt`). Sopra c'è la Home: il suo sfondo nitido, il widget com'è lì, i
     tasti in una capsula di vetro e «Salva». Sotto c'è il banco (`Bench`), un piano pieno: niente di nitido deve passare
     dietro quello che si sceglie. Vetri ce ne sono due, il widget e la capsula. La barra di Android in basso segue il banco
-    (`Planes.low`).
+    (`Planes.low`). La cornice della parte scelta è quella di un widget sulla Home, lo stesso filo e lo stesso punto
+    (`FRAME_LINE` e `drawDot` in `home/SizeFrame.kt`), 4 dp più fuori della parte per non toccarne le lettere, e la presa è sul
+    punto. Il filo è nell'accento o, dove su quello che ha dietro si perde, nel colore dei nomi all'85% (`lineOver`): su una
+    lastra del widget, che appena la si vuole di un colore è d'accento anche lei, conta la lastra (`lineOn` in `glass/Cover.kt`).
   - Nella pagina Widget l'unico vetro è quello dei widget (`widget/Gallery.kt`): ognuno è com'è sulla Home in quel punto dello
     schermo, sul suo vetro se lì ne ha bisogno, senza ombra (`lifted`: su un piano niente galleggia), se no nudo in una
     `Window` grande quanto lui. Lo si chiede una volta
