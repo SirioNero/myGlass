@@ -1508,8 +1508,9 @@ def host_relaunch():
     return f"from {colour} to {now} the Home stayed on the page it was on, and the widget {guest['id']} is the one it was, drawn again"
 
 
-# The colours of the rest of the phone. What the card of Aspetto about them says:
+# The colours of the rest of the phone. What the group of Aspetto about them says, beside its title and in it:
 CARD = "Su tutto il telefono"
+ALL_SET, ONE_LEFT = "A posto", "1 cosa da fare"
 WALLPAPER = "Sfondo di myGlass"
 BOTH = "Sulla Home e sul blocco schermo."
 IN_USE = "In uso."
@@ -1760,9 +1761,9 @@ def downloaded(name, content):
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", f"file:///storage/emulated/0/Download/{name}")
 
 
-def whole_card():
-    """Aspetto, with the card about the rest of the phone under the title of the page, where all of it is on the
-    screen. Wherever the page was left: the card may be above."""
+def card_on_top():
+    """Aspetto, with the group about the rest of the phone under the title of the page, where all of it is on the
+    screen, open or closed as it is. Wherever the page was left: it may be above."""
     for _ in range(8):
         look()
         box = find(CARD)
@@ -1773,6 +1774,18 @@ def whole_card():
         touch("swipe", 540, 1300, 540, 1300 - by, 1500)
         time.sleep(1)
     raise Unseen(f"the card {CARD} did not come under the title of Aspetto. On the screen: {words()}")
+
+
+def whole_card():
+    """All that the group about the rest of the phone says. With nothing left to do in it it is closed, and a touch opens it."""
+    for _ in range(3):
+        card_on_top()
+        if find(WALLPAPER):
+            return
+        tap(CARD)
+        # It comes whole into sight by itself, and then its title may be elsewhere.
+        on_screen(lambda: find(WALLPAPER), 8)
+    raise Unseen(f"the card {CARD} did not open with a touch on its title. On the screen: {words()}")
 
 
 def card_says():
@@ -1866,11 +1879,27 @@ def system_colours():
 
     def page_top(text):
         """The top of Aspetto, where the themes are."""
-        for _ in range(3):
+        for _ in range(8):
             if find(text):
                 return
             touch("swipe", 540, 900, 540, 1900, 1500)
             time.sleep(1)
+
+    def stands(left, open_):
+        """That the group says how much is left to do, beside its title, and is open or closed as it should be, before
+        anybody touches it."""
+        card_on_top()
+        if not on_screen(lambda: find(left) and bool(find(WALLPAPER)) == open_, 15):
+            raise Wrong(f"{CARD} should say {left}, and be {'open' if open_ else 'closed'}, with nobody touching it. On the screen: {words()}")
+
+    def shut():
+        """The group closed by who has read it, with a touch on its title."""
+        for _ in range(2):
+            if find(WALLPAPER):
+                tap(CARD)
+            if on_screen(lambda: find(CARD) and not find(WALLPAPER), 10):
+                return
+        raise Wrong(f"a touch on {CARD} does not close it. On the screen: {words()}")
 
     def close():
         """Aspetto closed with its own button, as a person who has finished choosing: the Home is under it, still as
@@ -1898,6 +1927,7 @@ def system_colours():
     home()
     look()
     saves(lambda: tap("Chiaro"), lambda saved: theme_of(saved) == "light", "the theme light")
+    stands(ONE_LEFT, True)
     whole_card()
     start = len(told())
     # What Android has from the wallpaper there was: setting another, it may be told these once more.
@@ -1921,6 +1951,8 @@ def system_colours():
     # Aspetto, from where the wallpaper was set, is still open under Android's new colours.
     if not on_screen(lambda: find("Aspetto") and find("Chiudi")):
         raise Wrong(f"Android took the colours of the light theme, and Aspetto is no longer open. On the screen: {words()}")
+    # The last thing to do was done there: it says so, and does not go away under the eyes of who did it.
+    stands(ALL_SET, True)
     says = reads(ALMOST_STOCK)
     lines = card_says()
     picture("system-colours-light")
@@ -1968,6 +2000,8 @@ def system_colours():
     if any(colours != chosen for colours, _ in got):
         raise Wrong(f"with the accent {ACCENT} on the dark theme, Android got {said(got)} from the wallpaper, and not only {' '.join(chosen)}")
     how_accent = built(only(accent), " ".join(chosen), any(took for _, took in got))
+    stands(ALL_SET, False)
+    picture("system-colours-closed")
     says = reads(IN_USE)
     picture("system-colours-accent")
     record(f"Aspetto closed: Android built from the accent {how_accent}")
@@ -1988,11 +2022,13 @@ def system_colours():
 
     # A photo as the wallpaper of a theme whose accent nobody chose: the colour most of it is comes first. It is picked
     # in Android's own picker, opened from Aspetto after another theme was chosen: Android is told nothing meanwhile,
-    # or the whole phone would change its colours under the picker, for a theme that is still being made.
+    # or the whole phone would change its colours under the picker, for a theme that is still being made. The group about
+    # the phone is closed all the while, but for what it says to be read: it is the page that holds the colours, and lets
+    # them go.
     try:
         to_gallery()
         heard = len(told())
-        whole_card()
+        stands(ALL_SET, False)
         page_top("Monokai")
         saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
         # Android's picker for a file first: it covers the whole screen, and the Home under it is stopped, as it is
@@ -2022,14 +2058,16 @@ def system_colours():
             raise Unseen(f"Aspetto was not there after Android's picker for a file. In front: {front()}. On the screen: {words()}")
         held(heard, only(chosen), "the theme was chosen and Android's picker for a file was open")
         under = "which stopped the Home under it" if covered else "under which the Home was not seen to stop"
-        whole_card()
+        # What picks it is looked for further down, and the page is at its end.
+        page_top(CARD)
         pick_photo("monokai", "system-colours-picker")
         says = reads(ARRIVING, UNSURE, within=15)
         picture("system-colours-photo-chosen")
         record("Monokai with a photo as its wallpaper, Aspetto still open")
         if not says:
             raise Wrong(f"Android builds from the accent, Monokai with a photo is chosen, and the card says: {' | '.join(card_says())}")
-        held(heard, only(chosen), "the theme and the photo were still being chosen, Android's picker open in between")
+        shut()
+        held(heard, only(chosen), f"the theme and the photo were still being chosen, Android's picker open in between, and {CARD} was closed")
         close()
         if not gets(of_photo, heard):
             record("Aspetto closed, and Android has not the colours of the photo")
@@ -2083,6 +2121,7 @@ def system_colours():
         # to change that.
         home()
         picks(styled(color_source="preset", system_palette=PICKED, accent_color=PICKED))
+        stands(ONE_LEFT, True)
         says = reads(OTHER)
         picture("system-colours-other")
         record("Another colour than the wallpaper's written in Android's setting")

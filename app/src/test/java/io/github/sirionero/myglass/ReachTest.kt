@@ -6,6 +6,7 @@ import io.github.sirionero.myglass.system.Reach
 import io.github.sirionero.myglass.system.faint
 import io.github.sirionero.myglass.system.reach
 import io.github.sirionero.myglass.system.readPhoneStyle
+import io.github.sirionero.myglass.system.toDo
 import io.github.sirionero.myglass.theme.hexToArgb
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -126,6 +127,21 @@ class ReachTest {
     fun `a grey gives Android nothing to build from`() {
         assertEquals(Reach.Grey, reach(Place.Both, listOf(colour("#808080"), colour("#FFFFFF")), fromWallpaper, stockAccent, stockNeutral))
         assertEquals(Reach.Grey, reach(Place.Home, listOf(colour("#1C1C1E")), null, null, null))
+    }
+
+    @Test
+    fun `what is left to do is counted, and what Android does by itself isn't`() {
+        // As on a phone where myGlass has just been installed: there is nothing to say of the colours yet.
+        assertEquals(2, toDo(false, Place.None, null))
+        assertEquals(1, toDo(true, Place.None, null))
+        assertEquals(1, toDo(false, Place.Both, Reach.InUse))
+        for (place in listOf(Place.Both, Place.Home)) {
+            for (done in listOf(Reach.InUse, Reach.AlmostStock, Reach.Arriving, Reach.Unsure, Reach.Grey, null)) assertEquals("$place, $done", 0, toDo(true, place, done))
+            for (left in listOf(Reach.Other, Reach.FromLock)) assertEquals("$place, $left", 1, toDo(true, place, left))
+        }
+        // Behind the lock screen alone it isn't behind the Home.
+        assertEquals(1, toDo(true, Place.Lock, Reach.InUse))
+        assertEquals(3, toDo(false, Place.Lock, Reach.Other))
     }
 
     @Test
