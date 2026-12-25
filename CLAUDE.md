@@ -175,8 +175,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
-    Le miniature dei file e le facce dei contatti della ricerca (`search/Files.kt`, `search/People.kt`: fino a 80 e 40
-    immagini piccole) c'erano già, restano finché quella fonte è accesa, e la pagina Misure non le conta.
+    Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`: fino a 80 tra miniature dei file e
+    copertine, 40 facce dei contatti e 40 foto delle conversazioni) se ne vanno un minuto dopo che la si è chiusa, o quando
+    la loro fonte si spegne, e la pagina Misure non le conta.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
@@ -615,9 +616,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
     curva e resta coi suoi angoli: così anche nel launcher di serie.
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
-  solo trova app, azioni dentro le app, pagine delle Impostazioni, conti e misure, contatti, file, app da scaricare, e per
-  il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si chiede di non
-  impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
+  solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, musica, file,
+  app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si
+  chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
     dietro lo sfondo sfocato e scurito (`Veil`: 34% di nero dove sullo sfondo si scrive in bianco, 14% dove si scrive in
@@ -644,12 +645,41 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     fino a 24 dp sotto l'ultima cosa che c'è (`untaken`), e il secondo di due tocchi svelti non tocca niente
     (`touchedTwice` in `home/Stage.kt`): aprirebbe un'app della Home che sta tornando. Nell'elenco Indietro a campo vuoto
     toglie la tastiera e basta, e un tocco a vuoto non fa niente.
-  - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
-    `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
-    trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
-    quello di `Group`. Lo è anche per il tasto Vai, che apre il risultato evidenziato: se subito non c'è niente aspetta
-    che abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è
-    sempre. `SearchSpeedTest` guarda quanto ci mette una lettera.
+  - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
+    `Search.slow` (contatti, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
+    risponde entro 150 ms sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a tutto, anche sotto le proposte,
+    nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di quello che è sullo schermo si
+    sposta sotto il dito, e nessuna riga dice di aspettare.
+  - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
+    abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
+    riga che suona, una canzone o una registrazione, non la sceglie e non la evidenzia mai: passa a quella dopo. Una riga
+    di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`. `SearchSpeedTest` guarda quanto ci mette
+    una lettera.
+  - Quello che c'è da sapere di una fonte sta in un punto solo, `Search.source` (un `when` senza `else`): chi la deve
+    permettere e come glielo si chiede (`Asking`: nessuno, una domanda di Android, una sua pagina), cosa tiene in memoria
+    (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
+    posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
+    `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`).
+    Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
+    non chiedono niente a nessuno, e la musica, che finché non la si tocca segue i file: una che manca in `search.json`, o
+    che questa versione non conosce, non accende mai niente. I nomi di `Group` sono in quel file: non si cambiano. Spenta,
+    una fonte butta quello che teneva, e le sue righe se ne vanno subito (`Shelf.turn`, `without`).
+  - Le canzoni (`Songs.kt`, pura, con test) si trovano per titolo, artista, album, e per i nomi del file e della cartella.
+    Vengono da `MediaStore.Audio.Media`, che con l'accesso a tutti i file si legge intero, con gli stessi numeri dei file,
+    e senza `READ_MEDIA_AUDIO`; senza quell'accesso ci sono solo suonerie, sveglie e avvisi (visto nell'emulatore, con
+    Android 15 e 17). Per Android è musica tutto quello che non sta nelle cartelle di suonerie, registrazioni e simili,
+    anche un vocale arrivato in una chat: qui è una canzone solo se sta in `Music/` o se dice chi l'ha fatta (`isSong`), e
+    il resto resta tra i file. Dove una canzone non dice il suo album Android mette il nome della cartella. Con la musica
+    spenta e i file accesi le canzoni sono file.
+  - Le conversazioni (`Chats.kt`, pura, con test; `Shortcuts.kt`) sono le scorciatoie che dicono in che posto dell'app
+    portano (`LocusId`), o che Android tiene da parte per una notifica (`FLAG_MATCH_CACHED`: spesso ci sono solo lì), o che
+    hanno la categoria delle conversazioni. Ognuna c'è una volta, anche se la sua app la pubblica in due modi, come fa
+    Telegram, e non sta anche in "Dentro le app". Si trovano per nome: di quello che c'è scritto Android non dice niente.
+    La foto si disegna fuori dal main thread, una alla volta, grande quanto la riga. Una data solo per indirizzo non si
+    chiede, e al suo posto ci sono le iniziali (`ownPicture`): Android la leggerebbe intera qui dentro, 576 MB per una di
+    12.000 × 12.000 punti (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno
+    scrive. Signal, Telegram e Messaggi non fanno così (letto nei loro sorgenti).
+  - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
     l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
     (`guess`): iniziali, pezzi di parola, un errore da quattro lettere. In un elenco lungo (pagine, azioni, contatti,
