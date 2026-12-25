@@ -5385,6 +5385,287 @@ def search_themes():
 
 # The search with nothing else on the screen: its field, and under it the apps opened more, or what was found.
 
+# How far a finger goes here, in dp: never far enough for anything, far enough to open the search, and to close it.
+TOO_LITTLE, TO_OPEN, TO_CLOSE = 60, 130, 220
+# Three letters that find an app and a page of Android's settings, and what the pages of the settings are under.
+BOTH_KINDS, OF_ANDROID = "oro", "Impostazioni di Android"
+
+
+def stroke(start, down):
+    """A finger that goes this many dp down, or up when less than zero, and stands still before it leaves. It goes by
+    steps: of a swipe the emulator may tell the app only the end. For no_hold(), as a step may be long in coming."""
+    drag(start, (start[0], start[1] + dp(down)))
+
+
+def on_veil():
+    """Where the search has nothing: far under what it shows here, and over the keyboard."""
+    return 540, dp(440)
+
+
+def back():
+    touch("keyevent", "KEYCODE_BACK")
+
+
+def search_there(after, *texts, keyboard=True):
+    """The search is as it was after something that must not close it: its field, and these texts."""
+    time.sleep(1)
+    if not on_screen(lambda: all(map(find, texts or [FIELD])) and not find("Cerca"), 12):
+        raise Wrong(f"{after}, the search is not there as it was. On the screen: {words()}")
+    if keyboard and not until(writing, 12):
+        raise Wrong(f"{after}, the search is there and the keyboard is not")
+
+
+def search_gone(how, do, at):
+    """What closes the search leaves the Home, with its own button [at] the same place, and no keyboard. Where nothing at
+    all has changed the touch was lost, and it is done once more."""
+    before = writing()
+    for _ in range(2):
+        do()
+        if on_screen(lambda: find("Cerca") == at and not find(FIELD), 12):
+            if until(lambda: not writing(), 8):
+                return
+            raise Wrong(f"{how}: the Home is back, and the keyboard is still over it")
+        if writing() != before:
+            break
+    raise Wrong(f"{how}: the search is not closed, and the keyboard is {'there' if writing() else 'away'}. On the screen: {words()}")
+
+
+def keyboard_gone(how, do, *texts):
+    """What sends only the keyboard away: the search, or the list, is there with these texts."""
+    for _ in range(2):
+        do()
+        if until(lambda: not writing(), 8):
+            break
+    else:
+        raise Wrong(f"{how}: the keyboard is still there. On the screen: {words()}")
+    search_there(how, *texts, keyboard=False)
+
+
+def two_touches(at):
+    """Two touches on the same point, from one command: between two commands there is more time than Android gives to who
+    touches twice. Android has the second one come as soon as the app is done with the first: how much later, in
+    milliseconds, as Android counts them."""
+    global seen
+    seen = None
+    x, y = at
+    said = adb("shell", f"input tap {x} {y}; cat /proc/uptime; input tap {x} {y}; dumpsys input")
+    downs = [int(when) / 1e6 for when in re.findall(r"MotionEvent\([^\n]*?eventTime=(\d+)[^\n]*?action=DOWN", said)]
+    if not downs or not re.match(r"[\d.]+ ", said):
+        raise Unseen(f"Android does not say when the two touches came: {said[:200]}")
+    return round(downs[-1] - float(said.split()[0]) * 1000)
+
+
+def soon(gap):
+    """That the second of two touches did something is a fault only if it came as soon as a person's: Android gives 300 ms,
+    and the first had been seen to a moment before they began to be counted here."""
+    if not -50 < gap < 200:
+        raise Unseen(f"the second touch came {gap} ms after the first was over: too late to be one of two")
+
+
+def focus_open():
+    """Opened with a touch, and pulled down: its field, the keyboard, those opened more, and no other app. Who touches the
+    button twice has it all the same. An app that is found is where those were, over all the rest that is. A finger that
+    pulls the Home down only a little leaves it there, and no keyboard comes."""
+    opened_more(2)
+    home()
+    button = find("Cerca")
+    beside = 150, centre(button)[1]
+
+    def alone(how):
+        search_there(how, FIELD, MOST_OPENED)
+        if len(under(MOST_OPENED)) != 2 or find(CALENDAR[0]):
+            raise Wrong(f"{how}, under {MOST_OPENED} there are not the two apps that were opened more and nothing else, but: {under(MOST_OPENED)}")
+
+    search_alone(MOST_OPENED)
+    alone("Opened with a touch")
+    picture("focus-open-touched")
+    home()
+    gap = two_touches(centre(button))
+    try:
+        alone("With two quick touches on its button")
+    except Wrong:
+        soon(gap)
+        raise
+    type_in(BOTH_KINDS)
+    if not wait(CLOCK[0], OF_ANDROID, within=25):
+        raise Wrong(f"{BOTH_KINDS} did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
+    if find(CLOCK[0])[3] > find(OF_ANDROID)[1]:
+        raise Wrong(f"the app that was found is not over the rest: {CLOCK[0]} at {find(CLOCK[0])}, {OF_ANDROID} at {find(OF_ANDROID)}")
+    picture("focus-open-found")
+    with no_hold():
+        home()
+        stroke(beside, TO_OPEN)
+        alone(f"Pulled down by {TO_OPEN} dp")
+        picture("focus-open-pulled")
+        home()
+        stroke(beside, TOO_LITTLE)
+        if not on_screen(lambda: find("Cerca") == button and not find(FIELD), 12):
+            raise Wrong(f"pulled down by {TOO_LITTLE} dp and let go, the Home is not as it was. On the screen: {words()}")
+        if writing():
+            raise Wrong(f"pulled down by {TOO_LITTLE} dp and let go, the Home has the keyboard over it")
+    return f"the second of two touches came {gap} ms after the first was over"
+
+
+def focus_close():
+    """All that closes it, each time from the start: the Home is back with its button where it was, and no keyboard. With
+    something written Back and a touch outside send the keyboard away first, and what was found stays to be read."""
+    opened_more(2)
+    home()
+    at = find("Cerca")
+    outside = lambda: touch("swipe", *on_veil() * 2, 60)
+
+    def written():
+        """With the keyboard, and little under the field: one row, and then the veil."""
+        search_alone()
+        type_in(NOTHING)
+        if not wait(NOTHING, ON_WEB, within=25):
+            raise Unseen(f"{NOTHING} was typed, and there is not only the row of the web. On the screen: {words()}")
+
+    search_alone()
+    search_gone("One Back with nothing written", back, at)
+    written()
+    keyboard_gone("The first Back with something written", back, NOTHING, ON_WEB)
+    search_gone("The second Back", back, at)
+    search_alone()
+    search_gone("The Home button", lambda: touch("keyevent", "KEYCODE_HOME"), at)
+    search_alone()
+    search_gone("A touch outside with nothing written", outside, at)
+    written()
+    keyboard_gone("The first touch outside with something written", outside, NOTHING, ON_WEB)
+    search_gone("The second touch outside", outside, at)
+    with no_hold():
+        search_alone()
+        search_gone(f"Pulled down by {TO_CLOSE} dp from where it has nothing", lambda: stroke(on_veil(), TO_CLOSE), at)
+        search_alone()
+        field = centre(find(FIELD))
+        search_gone(f"Pulled down by {TO_CLOSE} dp from its field", lambda: stroke(field, TO_CLOSE), at)
+        written()
+        row = centre(find(ON_WEB))
+        search_gone(f"Pulled down by {TO_CLOSE} dp from what was found", lambda: stroke(row, TO_CLOSE), at)
+    search_alone()
+    type_in(BOTH_KINDS)
+    if not wait(CLOCK[0], within=25):
+        raise Unseen(f"{BOTH_KINDS} did not find {CLOCK[0]}. On the screen: {words()}")
+    for _ in range(2):
+        on(CLOCK[0])()
+        if until(lambda: front() not in (APP, None), 15):
+            break
+    else:
+        raise Unseen(f"touched, {CLOCK[0]} did not open. On the screen: {words()}")
+    back()
+    if not on_screen(lambda: find("Cerca") == at and not find(FIELD), 20):
+        raise Wrong(f"back from the app that was found there is not the Home. In front: {front()}. On the screen: {words()}")
+
+
+def focus_stays():
+    """What must not close it, nor take its keyboard away for good: a touch that has missed something by little, a finger
+    that thinks better of pulling it down, one that goes up, Go with nothing written, Back that closes the menu of an app.
+    And who touches outside twice has the Home, and has opened nothing there."""
+    opened_more(2)
+    home()
+    button, dock = find("Cerca"), docked()[0]
+    search_alone(MOST_OPENED)
+    apps, title = under(MOST_OPENED), find(MOST_OPENED)
+    here = lambda *at: touch("swipe", *at * 2, 60)
+    here(540, title[1] - dp(12))
+    search_there("After a touch between the field and what is under it", FIELD, MOST_OPENED)
+    # Two apps, in a row that has room for four.
+    here(900, find(apps[0])[1] + dp(30))
+    search_there("After a touch where the row has no app", FIELD, MOST_OPENED)
+    with no_hold():
+        stroke(on_veil(), TOO_LITTLE)
+        search_there(f"Pulled down by {TOO_LITTLE} dp and let go", FIELD, MOST_OPENED)
+        stroke(on_veil(), -TO_OPEN)
+        search_there("After a finger that went up", FIELD, MOST_OPENED)
+    touch("keyevent", "KEYCODE_ENTER")
+    search_there("After Go with nothing written", FIELD, MOST_OPENED)
+    type_in(NOTHING)
+    if not wait(NOTHING, ON_WEB, within=25):
+        raise Unseen(f"{NOTHING} was typed, and there is not only the row of the web. On the screen: {words()}")
+    here(540, find(ON_WEB)[3] + dp(20))
+    search_there("After a touch a little under what was found", NOTHING, ON_WEB)
+    home()
+    search_alone(MOST_OPENED)
+    go(lambda: find(apps[0]) and tap(apps[0], ms=900), "Informazioni app")
+    picture("focus-stays-menu")
+    back()
+    search_there("With the menu of an app closed", FIELD, MOST_OPENED, keyboard=False)
+    # The keyboard is away, and an app of the dock lies under the finger.
+    gap = two_touches(centre(dock))
+    try:
+        if not on_screen(lambda: find("Cerca") == button and not find(FIELD), 12):
+            raise Wrong(f"with two quick touches outside there is not the Home. On the screen: {words()}")
+        time.sleep(3)
+        if front() != APP:
+            raise Wrong(f"the second of two quick touches outside opened an app of the Home: {front()}")
+    except Wrong:
+        soon(gap)
+        raise
+    return f"the second of two touches came {gap} ms after the first was over"
+
+
+def focus_list():
+    """The other way in, the list of the apps pulled up: with something written there is what was found, and no other app.
+    Back sends the keyboard away and the list stays, also with nothing written. And back from Android's question about the
+    contacts there is the list again, with its words, and not the search alone."""
+    opened_more(2)
+    app_list()
+    field = find(FIELD)
+
+    def write():
+        for _ in range(2):
+            touch("swipe", *centre(field) * 2, 60)
+            if until(writing, 10):
+                return
+        raise Unseen("the field of the list was touched, and the keyboard did not come")
+
+    def emptied(letters):
+        for _ in range(letters):
+            touch("keyevent", "KEYCODE_DEL")
+
+    def all_apps(when):
+        if not on_screen(lambda: find(FIELD) and find(CALENDAR[0]) and not find("Cerca"), 15):
+            raise Wrong(f"{when} there is not the list of the apps. On the screen: {words()}")
+        if find(MOST_OPENED):
+            raise Wrong(f"{when} the list has {MOST_OPENED} over it")
+
+    if not field:
+        raise Unseen(f"the list of the apps has no field. On the screen: {words()}")
+    write()
+    keyboard_gone("Back with nothing written in the list", back, FIELD)
+    all_apps("With the keyboard sent away")
+    write()
+    type_in(BOTH_KINDS)
+    if not wait(BOTH_KINDS, CLOCK[0], OF_ANDROID, within=25):
+        raise Wrong(f"{BOTH_KINDS}, written in the list, did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
+    if find(CALENDAR[0]):
+        raise Wrong(f"with {BOTH_KINDS} written in the list, {CALENDAR[0]} is still there")
+    picture("focus-list-found")
+    keyboard_gone("Back with something written in the list", back, BOTH_KINDS, CLOCK[0])
+    write()
+    touch("keyevent", "KEYCODE_MOVE_END")
+    emptied(len(BOTH_KINDS))
+    all_apps("With nothing written any more")
+    type_in(NOTHING)
+    begin_to_scroll(field)
+    if not wait(NOTHING, "Cerca anche nei contatti", within=20):
+        raise Unseen(f"under {NOTHING} there is not the row that offers the contacts. On the screen: {words()}")
+    no = lambda: next((box for id in ("permission_deny_button", "permission_deny_and_dont_ask_again_button") for box in views(resource_id=f"com.android.permissioncontroller:id/{id}")), None)
+    for _ in range(2):
+        on("Cerca anche nei contatti")()
+        if until(no, 15):
+            break
+    else:
+        raise Unseen(f"touched, the row did not bring Android's question. On the screen: {words()}")
+    touch("swipe", *centre(no()) * 2, 60)
+    if not on_screen(lambda: find(NOTHING) and find(ON_WEB) and not find("Cerca"), 25):
+        raise Wrong(f"back from Android's question there is not the list with its words. In front: {front()}. On the screen: {words()}")
+    write()
+    touch("keyevent", "KEYCODE_MOVE_END")
+    emptied(len(NOTHING))
+    all_apps("Back from Android's question, with nothing written any more,")
+
+
 def focus_still():
     """The search is opened with a touch, and stands still with nothing written in it, while the page of the measures
     records. All that changes then is the caret, which blinks twice a second, also here where nothing else moves: the Home
@@ -6949,6 +7230,10 @@ STEPS = [
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),
     group("focus", OPENED),
+    ("focus-open", "the search opened with a touch, or two, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
+    ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
+    ("focus-stays", "a touch that has missed something, a finger that thinks better of it, Go and the menu of an app don't close it; two touches outside open nothing", focus_stays),
+    ("focus-list", "in the list pulled up the same words find the same, Back leaves the list, and so does Android's question", focus_list),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
