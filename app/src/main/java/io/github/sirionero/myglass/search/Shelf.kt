@@ -69,12 +69,16 @@ class Shelf<T : Any>(
     private fun start(): Deferred<T> = reading?.takeIf { it.isActive } ?: scope.async(Dispatchers.IO) { take() }.also { reading = it }
 
     private suspend fun take(): T {
-        val now = stamp()
-        synchronized(this) { list?.takeIf { of == now } }?.let { return it }
-        val fresh = read()
         val here = currentCoroutineContext()
+        val now = stamp()
         synchronized(this) {
-            // Dropped in the meantime: it is not kept.
+            // Dropped in the meantime: nobody wants it, and it is not read.
+            here.ensureActive()
+            list?.takeIf { of == now }?.let { return it }
+        }
+        val fresh = read()
+        synchronized(this) {
+            // Or it is not kept.
             here.ensureActive()
             list = fresh
             of = now

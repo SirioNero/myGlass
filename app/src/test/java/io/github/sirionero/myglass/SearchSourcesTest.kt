@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -60,6 +61,21 @@ class SearchSourcesTest {
         // On again it has to be read again, and is not what came too late.
         shelf.refresh()
         assertEquals(listOf("read 2"), shelf.now())
+    }
+
+    @Test
+    fun `what was about to be read when the source was turned off is not read`() = runBlocking {
+        val asked = CountDownLatch(1)
+        val end = CountDownLatch(1)
+        val shelf = Shelf(scope, { "same".also { if (read.get() > 0) { asked.countDown(); end.await() } } }, emptyList()) { listOf("read ${read.incrementAndGet()}") }
+        assertEquals(listOf("read 1"), shelf.now())
+        // Somebody types again, and while it is looked at whether the list has changed it goes.
+        shelf.refresh()
+        asked.await()
+        shelf.turn(false)
+        end.countDown()
+        scope.coroutineContext.job.children.forEach { it.join() }
+        assertEquals(1, read.get())
     }
 
     @Test
