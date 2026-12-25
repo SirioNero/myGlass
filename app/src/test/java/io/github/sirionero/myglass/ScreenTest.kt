@@ -20,7 +20,7 @@ class ScreenTest {
     }
 
     /** What there is after myGlass was ended: a Home that has only what Android has kept of the one before. */
-    private fun ended(state: HomeState) = HomeState().apply { again(state.screen?.word, state.homePresses) }
+    private fun ended(state: HomeState, settings: Settings = Settings()) = HomeState().apply { again(state.screen?.word, state.opening(settings)) }
 
     @Test
     fun `the page that was open is open again`() {
@@ -48,5 +48,35 @@ class ScreenTest {
         after.home()
         assertNull(after.screen)
         assertNotEquals("what the page of before had open is not for the next", before.homePresses, after.homePresses)
+    }
+
+    @Test
+    fun `the themes of the first time are the same ones for who came back to them with the Home button`() {
+        val first = Settings(welcome = true)
+        val before = HomeState()
+        val page = before.opens(before.over(first))
+        // From other apps, where the file to choose was looked for: the page has stayed, and was not opened again.
+        repeat(2) { before.home() }
+        assertEquals(Screen.Look, before.over(first))
+        val after = ended(before, first)
+        assertEquals(Screen.Look, after.over(first))
+        assertEquals("the button that asked for the file is not the one there is", page, after.opens(after.over(first)))
+        // One that is opened from there now is another, and it is the one that comes back.
+        before.screen = Screen.Licenses
+        val licenses = before.opens(before.over(first))
+        assertNotEquals(page, licenses)
+        assertEquals(licenses, ended(before, first).opens(Screen.Licenses))
+    }
+
+    @Test
+    fun `a screen that is opened again is another one`() {
+        val state = HomeState().apply { screen = Screen.Look }
+        val first = state.opens(Screen.Look)
+        state.home()
+        assertNotEquals("with none there, what was left on the last is not for the next", first, state.opening(Settings()))
+        state.screen = Screen.Look
+        val second = state.opens(Screen.Look)
+        assertNotEquals(first, second)
+        assertEquals("Android is to keep the one that is there", second, state.opening(Settings()))
     }
 }
