@@ -507,7 +507,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     spazio che ha attorno: il suo bordo resta 2 dp dentro il filo. Con lei si tende quello che il widget mostra, di mezza
     cella al più. Se la cornice se ne va a metà strada il widget va avanti da solo, da dove lo si vedeva.
   - Un punto e un arco si prendono da 24 dp dal loro centro. Sotto l'ultima riga, dove ci sono i tasti, solo da 14 (`NEAR`):
-    il punto in basso è lì a 5 dp da loro, e un dito che mira a lui scende tante volte sotto il centro quante sopra. Un
+    il punto in basso è lì a 8 dp da loro, e un dito che mira a lui scende tante volte sotto il centro quante sopra. Un
     arco lascia al widget il dito che è più vicino al centro di un riquadro: in una griglia fitta uno di una cella si
     prende per spostarlo.
   - I punti sono nell'accento del tema e hanno attorno un bordo del colore su cui in quel tema si legge (`sheet`), non
