@@ -117,8 +117,6 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     val focuses = LocalFocusManager.current
     val bars = WindowInsets.statusBars
     var query by remember { mutableStateOf(TextFieldValue()) }
-    // The list was pulled down, to look for an app: until it is away those opened more are over all of them.
-    var looking by remember { mutableStateOf(false) }
     val grid = rememberLazyGridState()
     val found = rememberLazyListState()
     val focus = remember { FocusRequester() }
@@ -131,15 +129,6 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
             sheet.open(search = type)
         },
     ) { hands.launch(it, null) }
-    LaunchedEffect(sheet) {
-        // Until it is let go a finger that turns back may bring it from the other side. Then it is open to search, or
-        // is not, and stays so as long as some of it is there: on its way out nothing in it is laid out again.
-        var search = false
-        snapshotFlow { Triple(sheet.out, sheet.from == From.Above, sheet.typing) }.collect { (out, above, typing) ->
-            search = out && (search || typing)
-            looking = out && (search || above)
-        }
-    }
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
         // The keyboard leaves with the list, or when a finger takes hold of it.
@@ -151,9 +140,13 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
         }
     }
     LaunchedEffect(sheet) {
-        snapshotFlow { sheet.out }.collect { out ->
-            if (!out) {
-                query = TextFieldValue()
+        // What was written goes with it: also when the other of the two, the list or the search alone, is asked for before
+        // this one is all gone.
+        var was: Boolean? = null
+        snapshotFlow { if (sheet.out) sheet.focus else null }.collect { now ->
+            if (was != null && now != was) query = TextFieldValue()
+            was = now
+            if (now == null) {
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
                 // scrollToItem, and this effect would end there for good.
                 grid.requestScrollToItem(0)
@@ -164,7 +157,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     Box(Modifier.fillMaxSize().underPages(searching)) {
         // What is under the field: all the apps, or what is found for the words that are written in it.
         UnderField(sheet, scrolled = { if (query.text.isBlank()) grid.canScrollBackward else found.canScrollBackward }) {
-            AllApps(searching, apps, grid, iconSize, cols, hands, looking = { looking }, shown = { query.text.isBlank() })
+            AllApps(searching, apps, grid, iconSize, cols, hands, looking = { sheet.focus }, shown = { query.text.isBlank() })
             if (query.text.isNotBlank()) SearchResults(searching, query.text, apps, cols, found, around()) { ListedApp(it, iconSize, hands) }
         }
         IconsAhead(apps, iconSize)
