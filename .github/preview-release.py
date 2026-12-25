@@ -5643,7 +5643,12 @@ def focus_close():
             break
     if front() != CLOCK[1]:
         raise Unseen(f"touched, {CLOCK[0]} did not open. In front: {front()}. On the screen: {words()}")
-    back()
+    # An app that is still starting may lose the key. It is pressed again only as long as that app is in front: a search
+    # that had stayed open would be closed by it, and nobody would know.
+    for _ in range(2):
+        back()
+        if until(lambda: front() == APP, 12):
+            break
     if not on_screen(lambda: find("Cerca") == at and not find(FIELD), 20):
         raise Wrong(f"back from the app that was found there is not the Home. In front: {front()}. On the screen: {words()}")
 
