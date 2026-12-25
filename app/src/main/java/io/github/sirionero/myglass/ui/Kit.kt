@@ -757,9 +757,9 @@ fun Field(
 ) {
     val theme = LocalTheme.current
     val ground = if (onGlass) {
-        // Rounded as much as it can be, however high large letters make it; and all that is behind it is blurred, as what is
-        // around it is: a line of the wallpaper, still sharp in there, would be a scratch on the field.
-        Modifier.glass(Pane.Pill.copy(radius = 100.dp, frost = 1f))
+        // Of the same glass as the pane of what is found, which comes under it: both are there to be read, with all that is
+        // behind them blurred. And rounded as much as it can be, however high large letters make it.
+        Modifier.glass(readable(Pane.Pill.copy(radius = 100.dp)))
     } else {
         Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
     }
