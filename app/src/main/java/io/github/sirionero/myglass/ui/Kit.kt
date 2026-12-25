@@ -264,7 +264,7 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) {
-            GlyphIcon(glyph, ink, size = PillGlyph)
+            GlyphIcon(glyph, ink, size = PillGlyph, line = BOLD_LINE)
             Spacer(Modifier.width(PillGap))
         }
         Say(text, PillWord, ink, lines = 1)
@@ -715,7 +715,7 @@ fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) =
                     .clip(CircleShape)
                     .background(theme.ink.copy(alpha = QUIET)),
                 Alignment.Center,
-            ) { GlyphIcon(if (step < 0) Glyph.Minus else Glyph.Plus, theme.ink.copy(alpha = if (can) 1f else 0.3f), size = 18.dp) }
+            ) { GlyphIcon(if (step < 0) Glyph.Minus else Glyph.Plus, theme.ink.copy(alpha = if (can) 1f else 0.3f), size = 18.dp, line = BOLD_LINE) }
         }
     }
 }

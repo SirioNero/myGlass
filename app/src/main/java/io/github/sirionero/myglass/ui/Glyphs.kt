@@ -14,6 +14,12 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** How thick the line of a sign is, however large the sign: as the stems of the words beside it are, or a little more. */
+internal val LINE = 1.6.dp
+
+/** The line of a sign beside a word in the weight of a button. */
+internal val BOLD_LINE = 1.8.dp
+
 /** The app's own signs, drawn with one line on a 24 by 24 square. */
 enum class Glyph(val path: String) {
     Plus("M12 5V19M5 12H19"),
@@ -43,12 +49,12 @@ enum class Glyph(val path: String) {
 }
 
 @Composable
-fun GlyphIcon(glyph: Glyph, colour: Color, modifier: Modifier = Modifier, size: Dp = 22.dp, width: Float = 1.8f) {
+fun GlyphIcon(glyph: Glyph, colour: Color, modifier: Modifier = Modifier, size: Dp = 22.dp, line: Dp = LINE) {
     val path = remember(glyph) { PathParser().parsePathString(glyph.path).toPath() }
     Canvas(modifier.size(size)) {
         val k = this.size.minDimension / 24f
         scale(k, k, pivot = androidx.compose.ui.geometry.Offset.Zero) {
-            drawPath(path, colour, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, colour, style = Stroke(line.toPx() / k, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }

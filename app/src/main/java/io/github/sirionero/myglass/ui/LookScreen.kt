@@ -467,7 +467,7 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
 private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, run: (() -> Unit)? = null) =
     Line(title, detail) {
         when {
-            done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, width = 2.4f)
+            done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, line = BOLD_LINE)
             run != null -> PillButton(stringResource(button), main = main, onClick = run)
         }
     }

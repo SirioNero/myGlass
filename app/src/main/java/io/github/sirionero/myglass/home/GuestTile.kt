@@ -199,7 +199,7 @@ fun GuestTile(
                     .size(26.dp)
                     .glass(Pane.Pill.copy(radius = 13.dp, bevel = 5.dp, cover = 0.8f, lift = 8.dp, drop = 2.dp)),
                 Alignment.Center,
-            ) { GlyphIcon(Glyph.Minus, theme.ink, size = 16.dp, width = 2.6f) }
+            ) { GlyphIcon(Glyph.Minus, theme.ink, size = 16.dp) }
         }
     }
 }
