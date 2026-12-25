@@ -813,7 +813,8 @@ Difetti noti:
     trascinata sulla Home non si è mossa al primo tentativo.
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
-    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
+    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli con le app
+    vere, `apps…`, che partono solo col loro nome: `BY_NAME` in `preview-release.py`). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
     Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
     Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
@@ -1059,8 +1060,8 @@ Difetti noti:
       la rubrica lascia passare, che taglia a 30 lettere, nel pannello e sotto l'icona; il pannello coi caratteri più
       grandi che Android ha, e sopra la rubrica in orizzontale: queste ultime solo se la rubrica ci arriva, e la riga del
       controllo dice quali ci sono). Un widget nell'emulatore non lo chiede
-      nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
-      che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
+      nessuna app: lo chiede una vera, in `apps-asks`. Di browser c'è solo quello di prova di WebView: un sito aggiunto da un
+      browser (la stessa richiesta che fa Contatti) si prova su un telefono. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
       la Home. `pins` dura fino a 10 minuti, `pins-actions` fino a 10 con Android 15 e 10 e mezzo con Android 17,
       dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 8 (24 e 25 dicembre 2026; `pins` e
@@ -1129,6 +1130,33 @@ Difetti noti:
       `RENEWS`), `published-wallpaper` (lo sfondo è ancora quello di
       myGlass e la tavolozza del telefono viene dallo stesso colore), `published-new` (la pagina Widget si apre su
       "Dalle tue app").
+    - Con le app vere, solo se li si nomina (`'inputs[only]=apps apps-menus apps-widgets apps-sizes apps-offers'`): quelle
+      dell'emulatore non hanno icone vecchie né menu con molte azioni, e i loro widget non li usa nessuno. Sono 29, di
+      F-Droid, scelte perché insieme abbiano di tutto: 14 con un'icona vecchia (disco, tessera, sagoma, tratto, disegno
+      ritagliato), 15 con una adattiva, con e senza disegno in un colore; 13 hanno azioni e 18 widget, di quelli di tutti i
+      giorni (meteo, note, calendario, attività, musica, abitudini). Quali, e perché ognuna, lo dice `.github/real_apps.py`:
+      le fissa per versione e SHA-256 e le scarica (192 MB; poi le tiene la cache di Actions, finché l'elenco non cambia).
+      Nel repository non ce n'è nessuna, e quel job non ha segreti. F-Droid ogni tanto risponde 502: le si chiede ancora,
+      anche alle sue copie, e si va avanti se ne mancano fino a sei. Si lanciano prima di una Release, e quando cambia
+      qualcosa in `apps/`, `guest/` o `home/TileMenu.kt`; le foto vanno guardate, sono lì per quello.
+      - `apps`: `apps-looks` (la Home piena, il dock, una cartella chiusa e aperta, l'elenco, sotto sette aspetti; in ogni
+        icona si vede qualcosa, e di vetro resta qualcosa di quello che ha dentro a colori), `apps-search` (per nome, per a
+        cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
+      - `apps-menus`: `apps-menus` (il menu di ogni app con azioni: ce ne sono quante ne ha Android), `apps-actions`
+        (quattro portate sulla Home).
+      - `apps-widgets`: diciassette sulla Home, ognuno passando dalla domanda di Android e dalle sue impostazioni, con
+        qualcosa da mostrare (appuntamenti, note, attività, brani); sullo sfondo di Chiaro, su una foto scura, sotto Scuro,
+        e con la lastra messa a mano.
+      - `apps-sizes`: `apps-sizes` (un dito li stringe e li allarga; uno che dice di poter essere più piccolo e qui non può
+        è `FAIL`), `apps-lists` (gli elenchi che hanno dentro scorrono, e quello delle app resta chiuso).
+      - `apps-offers`: `apps-offers` ("Dalle tue app" con ogni anteprima), `apps-asks` (WiFi Widget chiede di mettere sulla
+        Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
+
+      Il 25 dicembre 2026 `apps` e `apps-menus` duravano da 8 e mezzo a 11 minuti e mezzo, `apps-offers` 7 e mezzo,
+      `apps-widgets` da 13 a 14, `apps-sizes` da 16 a 18: due passano i 12 di `ROOM`, e la corsa lo dice, ma non allungano
+      quelle senza di loro. Con Android 15 e 17 gli esiti erano gli stessi, e due erano `FAIL` per un difetto vero, che finché
+      non è corretto resta: `apps-looks` (di vetro pMetro e Notally sono un quadrato pieno) e `apps-sizes` (Auxio dice di
+      poter essere alto una cella, e qui ne resta due).
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
@@ -1215,7 +1243,8 @@ Difetti noti:
     `apps-open-*-1…5`, scattate con Android dieci volte più lento (`transition_animation_scale`): solo da guardare.
     L'emulatore ha Android 15, che un'app la apre in un altro modo da Android 16 e 17 (vedi sopra): quelle foto non
     dicono cosa si vede su un telefono di oggi. Dei widget delle altre app l'emulatore ha solo quelli delle app di
-    Android: quelli di tutti i giorni (meteo, musica, note) si provano sul telefono.
+    Android: quelli di tutti i giorni (meteo, musica, note) li hanno i gruppi con le app vere, `apps-widgets` e
+    `apps-sizes`; quelli che vogliono un server (Home Assistant) si provano sul telefono.
 - Il debug (`.dev`) si apre su una schermata precisa con
   `am start -n …/.MainActivity --es theme monokai --es screen look|licenses|measures|gallery|editor|edit`. Con
   `--ei graphics <MB>` la pagina Misure fa come se Android contasse quei MB di immagini, dove non ne conta
