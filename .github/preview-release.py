@@ -8112,6 +8112,16 @@ def real_things():
     one = re.search(r"_id=(\d+)", lists)
     for title in ("Chiamare l’idraulico", "Pagare la bolletta", "Prenotare le vacanze", "Portare l’auto dal meccanico", "Restituire i libri") if one else ():
         adb("shell", f"content insert --uri content://org.dmfs.tasks/tasks --bind list_id:i:{one[1]} --bind title:s:{shlex.quote(title)}")
+    # A habit and the days it was done, in the file where its app has them: the app has made it by now. What the file is like
+    # is in the results, for the day an update changes it.
+    habits = "/data/data/org.isoron.uhabits/databases/uhabits.db"
+    leave("org.isoron.uhabits")
+    adb("shell", "am", "force-stop", "org.isoron.uhabits")
+    midnight = now // day * day
+    done = "; ".join(f"insert into Repetitions (habit, timestamp, value) values (1, {(midnight - ago * day) * 1000}, 2)" for ago in range(60) if ago % 7 not in (2, 5))
+    said = adb("shell", f"sqlite3 {habits} " + shlex.quote("insert into Habits (id, archived, color, description, freq_den, freq_num, highlight, name, position, reminder_days, type, target_type, target_value, unit, question, uuid)"
+        f" values (1, 0, 8, '', 1, 1, 0, 'Camminare', 0, 127, 0, 0, 0, '', '', '0123456789abcdef0123456789abcdef'); {done}; select count(*) from Repetitions; .schema") + " 2>&1")
+    (OUT / "apps-habits.txt").write_text(said)
     # Three of the sounds that Android has, as if they were songs.
     adb("shell", "mkdir -p /sdcard/Music/Prova; for one in $(ls /system/product/media/audio/ringtones/*.ogg /product/media/audio/ringtones/*.ogg 2> /dev/null | head -n 3); do cp $one /sdcard/Music/Prova/; done;"
         " content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1")
@@ -8259,28 +8269,42 @@ def real_list():
 
 
 def real_offers():
-    """The page of the widgets, on those of the real apps: pictures of what each offers, with its preview."""
+    """The page of the widgets, on those of the real apps: each app is opened, and there are pictures of all that they
+    offer, with the previews, from the first to the last."""
     first = settings()
     start_with({**first, "theme": "light", "photo": "night.png"})
     kept()
     offering = [package for package, *_ in real_apps.APPS if provides(package)]
     to_offers()
-    picture("apps-offers-first")
-    said_so, seen_names = [], {}
-    # The names as they are on that page: those of the apps, which are its rows while each is closed.
-    for number in range(8):
-        for names, box in screen():
-            for name in names:
-                seen_names.setdefault(name, number)
+
+    def closed():
+        """The apps in view that were not opened yet. Beside the name of each is how many widgets it has."""
+        things = [(name, tuple(box)) for names, box in screen() if len(box) == 4 for name in names]
+        many = [centre(box) for name, box in things if name.isdigit()]
+        return [(name, box) for name, box in things if not name.isdigit() and name not in opened and box[3] < 2150
+                and any(abs(y - centre(box)[1]) < 30 and x > box[2] for x, y in many)]
+
+    opened, number, lines = [], 0, []
+    end = time.monotonic() + 300
+    while time.monotonic() < end:
+        shut = closed()
+        if shut:
+            name, box = shut[0]
+            opened.append(name)
+            touch("swipe", *centre(box) * 2, 60)
+            time.sleep(1)
+            continue
+        number += 1
+        picture(f"apps-offers-{number}")
         before = screen()
-        touch("swipe", 540, 1900, 540, 700, 1500)
+        lines += [f"{number} {name}" for names, box in before if len(box) == 4 for name in names if re.search(r", \d+ × \d+", name)]
+        touch("swipe", 540, 1900, 540, 650, 1500)
         time.sleep(1)
-        snap(f"apps-offers-page-{number + 1}", 3)
         if screen() == before:
             break
-    (OUT / "apps-offers.txt").write_text(f"{offering}\n" + "\n".join(f"{number} {name}" for name, number in seen_names.items()))
+    (OUT / "apps-offers.txt").write_text(f"{len(offering)} of the real apps offer widgets: {', '.join(offering)}\nThe apps of the list: {', '.join(opened)}\n" + "\n".join(lines) + "\n")
     home()
-    return f"{len(offering)} of the real apps offer widgets"
+    return f"{len(offering)} of the real apps offer widgets; {number} pictures"
 
 
 def group(name, *ready):
