@@ -1,0 +1,28 @@
+ch.blinkenlights.android.vanilla: play, random
+com.darshancomputing.BatteryIndicatorPro: none
+de.danoeh.antennapod: subscriptions, refresh, queue, episodes
+de.schildbach.oeffi: none
+net.sourceforge.opencamera: settings, video, gallery, selfie, camera
+org.oxycblt.auxio: shortcut_shuffle
+ws.xsoh.etar: newevent
+ch.gassenarbeit.bern.your.rights: none
+com.amaze.filemanager: shortcut_ftp, shortcut_recent, shortcut_apps, shortcut_quick_access
+com.beemdevelopment.aegis: shortcut_new
+com.dosse.speedtest: none
+com.gabm.screenrotationcontrol: none
+com.google.android.diskusage: none
+com.omgodse.notally: makeList, takeNote
+com.thirtydegreesray.openhub: trending, search
+com.utyf.pmetro: none
+com.w2sv.wifiwidget: none
+com.zola.bmi: none
+de.kaffeemitkoffein.tinyweatherforecastgermany: warning, text, maps
+fr.gaulupeau.apps.InThePoche: none
+io.homeassistant.companion.android.minimal: none
+it.feio.android.omninotes.foss: shortcut_add_photo, shortcut_add_note
+org.andstatus.todoagenda: none
+org.billthefarmer.notes: newNote
+org.dmfs.tasks: none
+org.droidtr.termbin: none
+org.fossify.notes: shortcut_new_checklist, shortcut_new_text_note
+org.isoron.uhabits: none
