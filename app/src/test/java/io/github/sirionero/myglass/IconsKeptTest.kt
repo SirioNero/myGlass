@@ -3,12 +3,10 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.iconLooks
 import io.github.sirionero.myglass.apps.ofOtherLooks
-import io.github.sirionero.myglass.apps.shapeLeft
+import io.github.sirionero.myglass.apps.ofOtherShapes
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IconsKeptTest {
@@ -83,16 +81,45 @@ class IconsKeptTest {
         assertEquals(colour, followed.iconLooks(themes))
     }
 
+    /** What an icon is kept under with this shape chosen, 180 pixels wide: on glass it is cut as the glass is. */
+    private fun worn(of: String, look: IconLook, shape: IconShape) = "$of|$look|180|${if (look == IconLook.Glass) shape.onGlass else shape}"
+
     @Test
     fun `back to the first shape the icons of the shape that was left go`() {
-        assertTrue(shapeLeft(kept = IconShape.Circle, chosen = IconShape.Squircle))
-        assertTrue(shapeLeft(kept = IconShape.Circle, chosen = IconShape.Drop))
-        assertFalse(shapeLeft(kept = IconShape.Circle, chosen = IconShape.Circle))
+        val names = listOf("$phone|Colour|180|Circle", "$phone|Glass|180|Circle", "$notes|Colour|126|Drop", "$notes|Glass|74|Circle|bare")
+        assertEquals(names, ofOtherShapes(names, IconShape.Squircle))
+    }
+
+    @Test
+    fun `a circle, a drop and a hexagon have the same icons on glass, and they stay`() {
+        val circles = listOf("$phone|Glass|180|Circle", "$notes|Glass|126|Circle", "$phone|Glass|74|Circle|bare", "$notes/pin#0|77|Glass|180|Circle")
+        for (chosen in listOf(IconShape.Circle, IconShape.Drop, IconShape.Hexagon)) assertEquals(emptyList<String>(), ofOtherShapes(circles, chosen))
+        // A square is another shape on glass too.
+        assertEquals(circles, ofOtherShapes(circles, IconShape.Square))
+    }
+
+    @Test
+    fun `the icons that are pictures go with their shape, also from a drop to a hexagon`() {
+        val drops = listOf("$phone|Colour|180|Drop", "$notes|Colour|126|Drop", "$phone|Colour|74|Drop|bare", "$notes/pin#0|77|Colour|180|Drop")
+        assertEquals(emptyList<String>(), ofOtherShapes(drops, IconShape.Drop))
+        assertEquals(drops, ofOtherShapes(drops, IconShape.Hexagon))
+        // By day they are pictures and by night on glass: each kind by its own shape.
+        assertEquals(drops, ofOtherShapes(drops + "$phone|Glass|180|Circle", IconShape.Hexagon))
+        // The circle of a picture is not the one of the glass under a drop.
+        assertEquals(listOf("$phone|Colour|180|Circle"), ofOtherShapes(listOf("$phone|Colour|180|Circle", "$phone|Glass|180|Circle"), IconShape.Drop))
+    }
+
+    @Test
+    fun `from any shape to any other the icons that go are those that are not asked for again`() {
+        for (was in IconShape.entries) for (chosen in IconShape.entries) {
+            val names = IconLook.entries.map { worn(phone, it, was) }
+            val asked = IconLook.entries.map { worn(phone, it, chosen) }
+            assertEquals("$was, then $chosen", names - asked.toSet(), ofOtherShapes(names, chosen))
+        }
     }
 
     @Test
     fun `with no icons kept in a shape there are none to let go`() {
-        assertFalse(shapeLeft(kept = null, chosen = IconShape.Squircle))
-        assertFalse(shapeLeft(kept = null, chosen = IconShape.Circle))
+        for (chosen in IconShape.entries) assertEquals(emptyList<String>(), ofOtherShapes(emptyList(), chosen))
     }
 }

@@ -107,10 +107,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     32 dove lo sfondo non è di myGlass. Nei sorgenti di Android 17 di GrapheneOS lo sfondo è un servizio che Android
     tiene legato, e chi lo ospita resta sopra lo stato a cui quel messaggio viene mandato (chi lo manda, `AppProfiler`,
     non è stato letto).
-  - Le icone hanno una forma alla volta, quella scelta (`shapeLeft`, accanto a quelle due, e `Shaped.icon`): scelta
-    un'altra, anche quella di partenza, quelle di prima se ne vanno alla prima icona chiesta. La forma scelta e non
-    quella tagliata: goccia ed esagono sul vetro sono un cerchio, e con un tema di giorno e uno di notte servono le une
-    e le altre.
+  - Le icone hanno una forma alla volta, quella scelta (`Shaped.icon`): scelta un'altra, anche quella di partenza, alla
+    prima icona chiesta se ne vanno quelle che con lei nessuno chiede più (`ofOtherShapes`, accanto a quelle due), e solo
+    quelle: sul vetro cerchio, goccia ed esagono sono lo stesso cerchio, e dall'una all'altra le icone restano. Con un tema
+    di giorno e uno di notte ci sono quelle a colori e quelle sul vetro: ognuna va con la sua forma.
   - Lo sfondo della Home (`Backdrop`) è di chi lo ha fatto, `Root`: quando un altro prende il suo posto, o quella Home
     se ne va, gli dice di lasciare le sue immagini (`Backdrop.free`: al loro posto un pixel solo; e `Glazier.forget`).
     Lo stesso fa ogni scheda di tema in Aspetto col suo sfondo in piccolo. Non basta che nessuno li disegni più: quello

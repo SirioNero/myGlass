@@ -296,11 +296,21 @@ fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> 
 fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
 
 /**
- * Whether the icons that [Shaped] keeps for the shape [kept], if it keeps any, are of no use any more now that the one
- * [chosen] is this: the icons have one shape at a time. Those of the first shape are not kept there, and those of a
- * shape that was left for it used to stay until another one was chosen, one more icon for every app.
+ * What the name of an icon says after what the icon is of, which may have anything in it: its look, its side in pixels
+ * and, for one that [Shaped] keeps, its shape.
  */
-fun shapeLeft(kept: IconShape?, chosen: IconShape): Boolean = kept != null && chosen != kept
+private fun ending(name: String): List<String> = name.removeSuffix("|bare").split('|').let { it.takeLast(if (it.last().toIntOrNull() != null) 2 else 3) }
+
+/**
+ * Of the icons that [Shaped] keeps, by their [names], those that nobody asks for with the shape [chosen]: the icons have
+ * one shape at a time. The first shape is not kept there: with that one they all go. An icon on glass is cut as the glass
+ * is ([IconShape.onGlass]), and for a circle, a drop and a hexagon that is the same circle: from one of those to another
+ * its icons are still the ones to draw.
+ */
+fun ofOtherShapes(names: Collection<String>, chosen: IconShape): List<String> = names.filter { name ->
+    val said = ending(name)
+    said.last() != (if (said.first() == IconLook.Glass.toString()) chosen.onGlass else chosen).toString()
+}
 
 /** For whoever has touched something that Android then did not open. */
 fun Context.sayNotOpened(why: Throwable) {
