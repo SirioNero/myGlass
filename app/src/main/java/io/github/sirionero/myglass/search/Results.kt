@@ -4,6 +4,7 @@ import android.text.format.DateUtils
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.InteractionSource
@@ -401,8 +402,10 @@ private fun Seen(files: Files, file: Filed) {
     picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark)
 }
 
+/** A picture may be all white on a light pane, or black on a dark one: the thread says where it ends. */
 @Composable
-private fun Picture(image: ImageBitmap, shape: Shape) = Image(image, null, Modifier.size(MARK).clip(shape), contentScale = ContentScale.Crop)
+private fun Picture(image: ImageBitmap, shape: Shape) =
+    Image(image, null, Modifier.size(MARK).clip(shape).border(1.dp, LocalTheme.current.ink.copy(alpha = 0.12f), shape), contentScale = ContentScale.Crop)
 
 /** A row: what was found, and what touching it does, that TalkBack says too. */
 @Composable
