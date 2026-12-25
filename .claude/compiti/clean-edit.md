@@ -96,6 +96,15 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
   lo stesso conto per la pagina «Regola», in `glass/PhotoLights.kt`. Se i due non scartano lo stesso, in «Regola» le icone non sono
   più quelle della Home. Lo dice una prova sola per tutti e due. In `veiled` (`glass/Cover.kt`) i due hanno corretto la stessa
   ombra, quella di un tema scuro sopra una foto chiara: vale 0,08 (`BY_DAY` di `clean-icons`), con `frost` 1 di `clean-pages`.
+- **L'unione con le pagine corrette è già pronta: `feature/clean-edit-next`** (84bd58e0: `feature/clean-edit` a d134ad5b, con dentro
+  tutte le icone, e `feature/clean-pages` a f43b3796 con tutte le sue correzioni). Build verde. Le corse intere sono partite alle
+  18:50 UTC: il debug sul ramo, la release con Android 15 su `feature/clean-edit-next-try`.
+  - Chi rilegge guarda quel codice, e le foto di quelle corse appena ci sono; fin lì quelle di 8f030adb.
+  - Chi corregge parte da lì (`git merge --ff-only origin/feature/clean-edit-next` su `feature/clean-edit`) e non riunisce da capo.
+    Se `feature/clean-pages` o `feature/clean-icons` sono andati avanti, si prende solo quello che manca.
+  - Sistemati a mano, da riguardare: `veiled` in `glass/Cover.kt`; `hint` e `tile` in `ui/Theme.kt`; `PhotoLights.lights` scarta un
+    punto su cento come `Backdrop.gleams` (`LayTest`); "Regola" passa anche il cursore della sfocatura; `UnlistedIcon` in
+    `guest/Offers.kt` prende le placche del tema.
 - **L'aggiornamento dalla 0.4.0** (`feature/from-0.4.0`, `feature/from-0.4.0-photo`: solo prove) lo unisce il coordinatore dopo. Se
   trova un difetto dell'app è scritto qui sotto, e si corregge in questo ramo.
 - **Trovate da chi ha guardato l'aggiornamento** (Chiaro sopra una foto quasi nera, `published-photo-after-*.png`), decise, da fare

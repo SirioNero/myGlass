@@ -126,7 +126,9 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   dai test; dopo ogni Release si rifanno con `.claude/compiti/saved.sh`) e `feature/from-0.4.0-photo` (80395510: il gruppo
   `published-photo`, Chiaro sopra una foto scura; 7 ok su 7 con Android 15, 51826958222, e con la 17, 51826960459). Solo prove:
   nessuna riga dell'app. Si uniscono in `main` dopo `feature/clean-edit`. Il direttore artistico, guardando prima e dopo: niente che
-  blocchi; due numeri da correggere nell'app sono in `clean-edit.md`, il blu che diventa bianco è in `look-5.md`.
+  blocchi; due numeri da correggere nell'app sono in `clean-edit.md`, il blu che diventa bianco è in `look-5.md`. Il revisore ha
+  rifatto i conti: niente si perde, e il controllo dei fogli chiari con la 0.4.0 cade davvero. Quello che ha trovato nei test e
+  nello script (R1, R3, R4) si corregge in `feature/from-0.4.0`; le novità (R2) sono già corrette in `main`.
 - **La pagina del progetto** (`docs/readme-0.5`, `readme-0.5.md`, `wf_88def09e-4cb`): testo riletto, dieci foto nella disposizione
   del direttore artistico. Alla fine, quando si unisce: `git revert 22104592` (parla della ricerca a fuoco; con la 0.6.0 si toglie
   il revert) e le foto rifatte dalle ultime corse intere con `.claude/compiti/readme-photos.py`, che dice come. La foto dei widget
