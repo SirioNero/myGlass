@@ -803,11 +803,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Quello che un widget di un'altra app può rompere (un layout che non si apre, un'eccezione mentre si misura o si
     disegna) si ferma in `GuestView`: al suo posto una scritta, e una riga nel log.
   - Angoli: la vista del widget è ritagliata con la curva dei riquadri (`Squircle` in `GuestBox`), di 30 dp o di un quarto del
-    suo lato corto, se è meno: in una cella sola 30 dp ne facevano quasi un cerchio, e gli tagliavano le scritte. Il raggio lo
-    dice un punto solo, `guestRound` in `guest/Guest.kt` (pura, con test), a chi ritaglia, al vetro dietro, al filo, alla
-    cornice e all'arco di una Home in modifica, al disegno della Home e alle anteprime. Un
-    widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
-    curva e resta coi suoi angoli: così anche nel launcher di serie.
+    suo lato corto, se è meno: in una cella sola, larga 80 dp e alta di più, con 30 il vetro dietro sembrava una botte. Il
+    raggio lo dice un punto solo, `guestRound` in `guest/Guest.kt` (pura, con test), a chi ritaglia, al vetro dietro, al filo,
+    alla cornice e all'arco di una Home in modifica, al disegno della Home e alle anteprime. Un widget che si disegna con un
+    margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla curva e resta coi suoi angoli: così
+    anche nel launcher di serie.
 - Ricerca (`search/`; la pagina "Ricerca", dal tasto accanto al campo e da Aspetto, è `ui/SearchScreen.kt`): il campo
   sopra l'elenco delle app trova app, azioni dentro le app, pagine delle Impostazioni, conti e misure, contatti, file,
   app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si
