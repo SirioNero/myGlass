@@ -498,11 +498,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   delle due.
 - Android può chiudere myGlass anche mentre un suo selettore di file è davanti, e rifarla per darle quello che è stato
   scelto. Lo prende solo il tasto che lo ha chiesto, e Compose lo riconosce da dove sta: per questo `MainActivity` si fa
-  tenere da Android quale schermata era aperta e quante volte è stato premuto il tasto Home (`HomeState.again`), e la
-  schermata è detta con una parola che non cambia (`Screen.word`), non con la sua classe, che in ogni processo ha un altro
-  numero. Senza, un tema o una copia scelti così si perdevano senza una riga, e di "Tutto in un file" restava un file
-  vuoto (visto nell'emulatore, con Android 15 e 17). Quello che era rimasto di una pagina chiusa col tasto Home non va a
-  una aperta dopo. L'editor non torna: di quello che ci si stava facendo Android non ha niente.
+  tenere da Android quale schermata era aperta e quante volte era stato premuto il tasto Home quando si è aperta
+  (`HomeState.again`), e la schermata è detta con una parola che non cambia (`Screen.word`), non con la sua classe, che in
+  ogni processo ha un altro numero. Senza, un tema o una copia scelti così si perdevano senza una riga, e di "Tutto in un
+  file" restava un file vuoto (visto nell'emulatore, con Android 15 e 17). Quello che era rimasto di una pagina chiusa col
+  tasto Home non va a una aperta dopo. Il numero è quello di quando si è aperta (`opens`) e non quello di adesso: il tasto
+  Home non chiude la pagina della prima volta a chi ci torna da un'altra app, dove magari cercava la sua copia, e coi due
+  numeri diversi la copia scelta dopo si perdeva ancora. L'editor non torna: di quello che ci si stava facendo Android non
+  ha niente.
 - myGlass è nell'elenco delle app e nella ricerca, come le altre. La sua icona (elenco, Home, dock, tocco di un
   widget) non si avvia come un'altra app, che sarebbe una seconda `MainActivity` in un task suo: apre Aspetto nella
   Home dove è stata toccata (`Apps.launch`, `apps/Itself.kt`). Vale nel profilo in cui gira myGlass: in un altro
@@ -684,8 +687,9 @@ Difetti noti:
       `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
       pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
       `chosen-later` (myGlass chiusa da Android, `am kill`, mentre il suo selettore di file è davanti: la copia è lo stesso
-      nel file scelto, un tema aperto da un file è messo, e la pagina è di nuovo lì. Con quello delle foto non si prova:
-      lascia vedere myGlass dietro, e chi si vede Android non lo chiude).
+      nel file scelto, un tema aperto da un file è messo, e la pagina è di nuovo lì; e dalla pagina della prima volta,
+      lasciata per un'altra app e ritrovata col tasto Home, la copia scelta è letta, `chosen-later-first.png`. Con quello
+      delle foto non si prova: lascia vedere myGlass dietro, e chi si vede Android non lo chiude).
     - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
