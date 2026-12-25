@@ -168,7 +168,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                         art,
                         dstOffset = IntOffset(at.x.roundToInt(), at.y.roundToInt()),
                         dstSize = IntSize(side.roundToInt(), side.roundToInt()),
-                        colorFilter = if (look == IconLook.Glass) ColorFilter.tint(theme.iconInk(key)) else null,
+                        colorFilter = if (look == IconLook.Glass) ColorFilter.tint(lies.icons.iconInk(key)) else null,
                         filterQuality = FilterQuality.Medium,
                     )
                 }
@@ -230,7 +230,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                                 if (square.width <= 0f) continue
                                 val side = square.width * face.width
                                 // As on the Home, where drawings made for the glass of the theme lie on its colour if the folder is a veil.
-                                if (look == IconLook.Glass && lies !== theme) drawTile(lies.tile, corner + square.topLeft * face.width, Size(side, side), side * (cut.radius ?: 0.5f), theme.look.glass.corner)
+                                if (look == IconLook.Glass && lies.icons !== lies) drawTile(lies.tile, corner + square.topLeft * face.width, Size(side, side), side * (cut.radius ?: 0.5f), theme.look.glass.corner)
                                 picture(keys[index], corner + square.topLeft * face.width, side)
                             }
                             if (names) name(folder.name?.length ?: 7, at.x + cell.width / 2, corner.y + face.height + NAME_GAP.dp.toPx(), cell.width, ink)
@@ -240,7 +240,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val corner = at + Offset((cell.width - icon) / 2, if (names) room else (cell.height - icon) / 2)
                             if (look == IconLook.Glass) {
                                 val round = icon * (cut.radius ?: 0.5f)
-                                if (docked) drawTile(lies.tile, corner, Size(icon, icon), round, theme.look.glass.corner) else glass(Pane.Icon.copy(radius = round.toDp()), corner, Size(icon, icon), theme.small)
+                                if (docked) drawTile(lies.tile, corner, Size(icon, icon), round, theme.look.glass.corner) else glass(Pane.Icon.copy(radius = round.toDp()), corner, Size(icon, icon), lies.icons.small)
                             } else if (key !in arts) {
                                 // Its picture is on its way.
                                 drawRoundRect(ink.copy(alpha = 0.16f), corner, Size(icon, icon), CornerRadius(icon * IconArt.RADIUS))

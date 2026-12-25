@@ -482,8 +482,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   l'elenco delle app e riquadri dei risultati sono un velo solo: vetro del colore del testo del tema, con sopra la tinta dei
   nomi. Copre dal 30% in su, il meno che lascia leggere quelle scritte dovunque sulla foto (`veilOver` e `veiled` in
   `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Menu, domande, schede che galleggiano e pagine
-  restano del tema; «Fine» e «Salva» restano nell'accento, e un'icona di vetro tiene il suo disco chiaro (sul velo,
-  `Theme.tile`: un disegno scuro lì sopra si perderebbe).
+  restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro disegnata nella tinta delle scritte va
+  con la Home, vetro e disegno (`Theme.icons`): col vetro del tema sarebbe la cosa più accesa dello schermo. Una nell'accento
+  o nei colori della tavolozza tiene il vetro del tema, per cui quei colori sono scelti (sul velo, `Theme.tile`).
   - È un tema come gli altri, `Theme.home` (`ui/Theme.kt`), calcolato una volta per un tema e il suo sfondo, mai a ogni
     fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
     dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una

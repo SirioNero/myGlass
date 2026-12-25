@@ -32,7 +32,7 @@ import kotlin.math.abs
  *
  * What lies on the Home has the ink of the Home, and what covers it has that of the theme. Nearly always they are one; where
  * they are not, over a wallpaper of the other side than the one the theme was drawn for, what is drawn on the Home asks for
- * its [home], and what is of the theme wherever it is, as an icon of glass, for its [own].
+ * its [home], what is of the theme wherever it is, as a widget, for its [own], and an icon of glass for its [icons].
  */
 @Immutable
 class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, picture: ClosedFloatingPointRange<Float>?, clear: Float, private val veil: Veil?) {
@@ -96,9 +96,9 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
 
     /**
      * What an icon lies on where there is a pane under it already, and it has no glass of its own: a hint of the ink, or on
-     * the veil of a turned Home its [plate].
+     * the veil of a turned Home, for a drawing that has the colours of the theme there too, its [plate].
      */
-    val tile = if (veil == null) ink.copy(alpha = GlassLook.QUIET) else veil.own.plate
+    val tile = if (veil == null || look.iconInk == IconInk.Ink) ink.copy(alpha = GlassLook.QUIET) else veil.own.plate
 
     /** What the old icons lie on. */
     val iconPlates = look.iconPlates
@@ -111,6 +111,13 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
 
     /** This theme as it was drawn, for what has its colours or its glass also on a veil: the icons of glass, the widgets, the thing to do. */
     val own: Theme = veil?.own ?: this
+
+    /**
+     * The theme whose glass and whose ink an icon of glass has. One drawn in the ink goes with the Home where that is turned,
+     * as the dock does: on the glass of the theme it would be what shines most there. One drawn in the accent or in the palette
+     * keeps the glass that those colours were chosen for.
+     */
+    val icons: Theme = if (look.iconInk == IconInk.Ink) this else own
 
     /**
      * This theme for what lies on the Home: the same, as long as the names of the apps are read in a colour of the side of its

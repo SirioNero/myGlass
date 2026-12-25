@@ -150,6 +150,31 @@ class PlaneTest {
     }
 
     @Test
+    fun `an icon of glass that is drawn in the ink goes with a turned Home, and one in other colours keeps the glass they are for`() {
+        for (theme in themes) for (ink in IconInk.entries) {
+            val drawn = theme.copy(iconInk = ink).let { if (theme.dark) Theme(it, 0.75f, day) else Theme(it, 0.2f, night) }
+            val home = drawn.home
+            val icons = home.icons
+            assertSame("${theme.id} in $ink", if (ink == IconInk.Ink) home else drawn, icons)
+            // Where the Home isn't turned they are of the theme, whatever they are drawn in.
+            assertSame("${theme.id} in $ink", drawn, drawn.icons)
+            if (ink != IconInk.Ink) continue
+            assertEquals(theme.id, drawn.onWallpaper, icons.iconInk("any"))
+            assertEquals(theme.id, home.look.glass.tint, icons.small.tint)
+            assertEquals(theme.id, home.ink.copy(alpha = GlassLook.QUIET), home.tile)
+            // On that glass, and on its tile in the dock, the drawing is read as the names of the apps are.
+            for (light in (if (theme.dark) day else night).run { listOf(start, endInclusive) }) {
+                val photo = (light * 255).roundToInt().let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
+                val glass = over(drawn.ink.toArgb(), photo, home.look.glass.cover)
+                for (under in listOf(glass, over(home.ink.toArgb(), glass, GlassLook.QUIET))) {
+                    val seen = contrast(home.ink.toArgb(), under)
+                    assertTrue("${theme.id}: at $seen over $light", seen >= ACCENT)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `an icon that has no glass of its own on a pane lies on a hint of the ink, and on a veil on what its drawing was made for`() {
         for (theme in themes) {
             val drawn = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
@@ -157,10 +182,11 @@ class PlaneTest {
             // On a dark veil a light one covers as the glass of an icon does, and shines no more than it. On a light one it is all there.
             val covers = if (theme.dark) 1f else maxOf(theme.glass.cover, Pane.READ)
             assertEquals(theme.id, drawn.sheet.copy(alpha = covers), drawn.plate)
-            assertEquals(theme.id, drawn.plate, drawn.home.tile)
+            // One drawn in the ink is drawn in that of the veil there, and lies on a hint of it as everywhere.
+            assertEquals(theme.id, if (theme.iconInk == IconInk.Ink) drawn.home.ink.copy(alpha = GlassLook.QUIET) else drawn.plate, drawn.home.tile)
             // The drawings, in the colours that glass icons have in that theme, are seen there: more than on the veil itself.
-            val inks = if (theme.iconInk == IconInk.Palette) theme.palette else listOf(if (theme.iconInk == IconInk.Accent) theme.accent else theme.ink)
-            if (theme.icons == IconLook.Glass) for (ink in inks) for (light in (if (theme.dark) day else night).run { listOf(start, endInclusive) }) {
+            val inks = if (theme.iconInk == IconInk.Palette) theme.palette else listOf(theme.accent)
+            if (theme.icons == IconLook.Glass && theme.iconInk != IconInk.Ink) for (ink in inks) for (light in (if (theme.dark) day else night).run { listOf(start, endInclusive) }) {
                 val photo = (light * 255).roundToInt().let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
                 val veil = over(drawn.ink.toArgb(), photo, drawn.veils!!)
                 val seen = contrast(hexToArgb(ink)!!, over(drawn.sheet.toArgb(), veil, covers))

@@ -84,12 +84,12 @@ fun AppIcon(
     // the screen, though the layer itself is gone, as that of an icon of glass is with a theme that has none.
     DisposableEffect(app, look, plates, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
-        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is. On a veil that tile
-        // is what the drawing is read on, and is always there.
-        if (look == IconLook.Glass) Modifier.tile(theme.tile, squircle(size * (shape.radius ?: 0.5f)), seen.takeIf { theme.own === theme }) else Modifier
+        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is. Where the
+        // drawing has the colours of the theme on a veil, that tile is what it is read on, and is always there.
+        if (look == IconLook.Glass) Modifier.tile(theme.tile, squircle(size * (shape.radius ?: 0.5f)), seen.takeIf { theme.icons === theme }) else Modifier
     } else if (look == IconLook.Glass) {
-        // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
-        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.small).graphicsLayer { }
+        // The light draws the glass again, and not the drawing on it. On a turned Home it is that of the drawing, see Theme.icons.
+        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.icons.small).graphicsLayer { }
     } else {
         val shade = hexToArgb(theme.small.shadow) ?: 0
         // The same shadow that the glass under an icon casts, for one that is a picture. What draws it is made once for the
@@ -119,7 +119,7 @@ fun AppIcon(
                 drawImage(
                     it,
                     dstSize = IntSize(this.size.width.toInt(), this.size.height.toInt()),
-                    colorFilter = if (look == IconLook.Glass) ColorFilter.tint(theme.own.iconInk(app.key)) else null,
+                    colorFilter = if (look == IconLook.Glass) ColorFilter.tint(theme.icons.iconInk(app.key)) else null,
                     filterQuality = FilterQuality.Medium,
                 )
             }
