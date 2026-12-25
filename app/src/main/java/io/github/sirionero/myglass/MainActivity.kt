@@ -24,6 +24,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +84,10 @@ import java.io.FileDescriptor
 import java.io.PrintWriter
 import java.util.UUID
 
+/** What Android keeps of the Home. */
+private const val SCREEN = "screen"
+private const val PRESSES = "presses"
+
 class MainActivity : ComponentActivity() {
     private val home = HomeState()
 
@@ -93,10 +98,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         window.isNavigationBarContrastEnforced = false
+        savedInstanceState?.let { home.again(it.getString(SCREEN), it.getInt(PRESSES)) }
         preview(intent)
         // Only with widgets of other apps on the Home: Android is asked whether it still has them.
         if (myGlass.store.settings.value.home.tiles.any { it.guest != null }) myGlass.guests.check()
         setContent { AtFullRate({ home.stirs }) { Root(home) { top, bottom -> bars(top, bottom) } } }
+    }
+
+    /** For Android to keep while myGlass isn't running: see [HomeState.again]. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(SCREEN, home.screen?.word)
+        outState.putInt(PRESSES, home.homePresses)
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */
@@ -243,9 +256,11 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
             // whole from its first frame to its last: by itself this grows from nothing to the size of what comes and back
             // to nothing for what goes, and cuts it there, at its right and at its bottom.
             transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None using null },
-            contentKey = { it?.let { one -> one::class } },
+            // The same in every process, as a class is not: what was on a screen when Android ended myGlass, and the button
+            // that a file is chosen for, are found again by this and by the presses of the Home button.
+            contentKey = { it?.word },
             label = "screen",
-        ) { screen -> Box(fades()) { Over(screen, home, settings, dark, live, covering) } }
+        ) { screen -> key(remember { home.homePresses }) { Box(fades()) { Over(screen, home, settings, dark, live, covering) } } }
         val window = LocalContext.current.activity()?.window
         if (home.measuring && window != null) {
             Measuring(window) {
