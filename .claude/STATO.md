@@ -21,8 +21,9 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    `feature/small-looks` (`wf_395e2ceb-aff`: i widget delle altre app, i cursori, Aspetto, i caratteri grandi, l'alone dei nomi, e le
    prove con le app vere); «Le icone» in `feature/real-apps-fixes` (`wf_0c7db0fe-214`, ultima tappa: cosa fare è in cima a `look-4.md`).
    Poi si uniscono in `feature/small-things`, corsa intera, e in `main` dopo `dark-veil`.
-5. **Poi**, in quest'ordine: la ricerca dentro le altre app (`search-apps.md`, parti 2, 3 e 4), la tappa 2 di `focus`, quello che è
-   rimasto in `estetica.md` (E2, E3, E14), i pallini (`dots.md`).
+5. **Poi**: appena `focus-next` è in `main`, la tappa 2 della ricerca (`feature/focus-travel`: «Cerca» diventa il campo; cosa è cambiato
+   da quando il compito è stato scritto è in fondo a `focus.md`); e insieme, perché tocca altri file, la ricerca dentro le altre app
+   (`search-apps.md`, parti 2, 3 e 4). Dopo, quello che è rimasto in `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
 
 ## La 0.5.0
 
@@ -59,12 +60,15 @@ progetto. Cosa porta è in `docs/releases/v0.5.0.md`.
 
 ## La 0.6.0
 
-- **`feature/focus`** (`focus.md`, `wf_e90e7a82-65a`): la tappa 1 della ricerca a fuoco. Finita, corretta e riletta
-  (c3e41437). Si sta unendo alla `main` della 0.5.0 in **`feature/focus-next`** (`wf_a3b75590-5b8`): come, è scritto in
-  fondo a `focus.md`. Poi la tappa 2 («Cerca» diventa il campo).
+- **`feature/focus-next`** (`focus.md`, `wf_a3b75590-5b8`): la tappa 1 della ricerca a tutto schermo, unita al codice della 0.5.0. A
+  32af23f0 è verde con Android 15 e 17 (`focus`, `search`, `home`, `published-photo`, il debug); il coordinatore l'ha letta tutta e chi
+  l'ha riletta nel codice non ha trovato niente da correggere nell'app. Manca il direttore artistico, poi le corse intere. Unendola si
+  tiene il `README.md` di `main`, che senza un conflitto prenderebbe le righe del ramo:
+  `git merge --no-ff --no-commit origin/feature/focus-next && git checkout origin/main -- README.md`.
 - **`feature/search-sources`** (`search-apps.md`, parte 1, `wf_3ee3c7af-e6d`): le fonti in un punto solo, la musica tra i
-  file, le conversazioni, l'app finta `tools/friend` per le prove. Contiene `focus`. Scritta (7479f74c), verde con Android 15 e 17;
-  la rileggono in tre, poi chi corregge ci unisce `focus-next` (o `main`, quando ce l'ha).
+  file, le conversazioni, l'app finta `tools/friend` per le prove. Contiene `focus`. Scritta (7479f74c), verde con Android 15 e 17,
+  riletta da tre e da uno scettico: ora si corregge (cosa, è in fondo a `search-apps.md`), poi chi corregge ci unisce `focus-next` (o
+  `main`, quando ce l'ha).
 - Unendoli a `main`: i conflitti sono in `.github/preview-release.py`, `.github/preview.sh`, `preview.yml`, `CLAUDE.md`,
   `search/Marks.kt`, `search/Pages.kt` (resta `OverHome`), `search/Results.kt`, `ui/Glyphs.kt`; nello script, `recorded` tocca
   «Misure» con `tap("Misure")`. Poi una corsa intera sul codice unito, e le novità in `docs/releases/v0.6.0.md`.

@@ -925,3 +925,29 @@ tema, le app trovate ferme sopra il riquadro in due righe al più, senza «Mostr
 com'è adesso. Chi corregge non tocca il `README.md`: unendo in `main` si tiene quello di `main`, e le righe del ramo (f62af8e8) tornano
 con la 0.6.0. Nella corsa intera i gruppi `published` partono dalla versione pubblicata in quel momento: se intanto è uscita la 0.5.0,
 va bene così.
+
+**Dal coordinatore, 25 dicembre, 22:40 UTC: per chi fa la tappa 2 (il viaggio), dopo l'unione col codice della 0.5.0.** Si comincia da
+`origin/main` quando `feature/focus-next` c'è dentro; ramo `feature/focus-travel`, gemelli `-try` e `-17`. «Tappa 2: il viaggio», «Prove» e
+«Solo sul telefono» qui sopra valgono, tranne dove il codice intanto è cambiato (riletto su 32af23f0):
+
+- **I due capi non sono più dello stesso vetro.** «Cerca» è `Pane.Pill` alto 34 dp e raggio 17, col vetro della Home com'è; il campo è
+  `readable(Pane.Pill)`, che copre almeno quanto `Theme.reads`, sfoca tutto e non spinge i colori. Quindi il vetro che viaggia va anche
+  dall'uno all'altro: è quello che fa già il pannello di una cartella con `Pane.towards` (privata, in fondo a `home/OpenFolder.kt`).
+  Quella funzione si sposta accanto a `Pane`, in `glass/`, e la usano tutti e due: è il solo ritocco a `OpenFolder.kt` e a `glass/`, un
+  commit suo, e `folder-moves` deve dire gli stessi numeri di prima. Ai due capi il vetro che viaggia è identico, punto per punto, a
+  quello fermo che sostituisce: lo si guarda in una foto e lo dice un test (a 0 il `Pane` della pillola, a 1 quello del campo).
+- **La tinta e l'inchiostro sono della Home** (`OnHome { }`, che `Stage` dà già a Home ed elenco): anche il terzo figlio di `Stage` sta lì
+  dentro. Su una Home girata (Chiaro sopra una foto scura, il telefono dell'utente) i due capi coprono uguale e si muove solo la forma: è
+  la prima foto da guardare.
+- **Il campo non è alto 46 dp e basta**: cresce con le lettere del telefono, e il raggio è metà della sua altezza (`Library` la misura già,
+  `field`). La pillola ha `WordGlyph` da 16 dp, che cresce anche lui.
+- **Il buco noto da chiudere**: tirando di nuovo giù la Home entro circa 350 ms dalla chiusura la ricerca arriva senza tastiera. È il dito che
+  aspetta, descritto nel motore: il controllo lo prova, due volte di fila.
+- `VEIL` è 0,34 e `VEIL_LIGHT` 0,08. `FIELD_THERE`, `Sheet.pulled` e i pezzi di `fieldComes` e di `UnderField` per `From.Above` se ne vanno come
+  scritto; `strayTouches`, `twice`, `untaken`, `KeyboardGone` ed `Extent` restano.
+- **Altri rami toccano gli stessi file**: `feature/undo` ha la barra della Home in modifica (`EditBar`, in `HomeScreen.kt`) e
+  `feature/dark-veil` ha `Theme.home`, `Theme.veils` (diventa un `Veil?`) e `veilOver`. In `HomeScreen.kt` si tocca solo `SearchPill` e
+  quello che serve attorno a lei; in `ui/Theme.kt` niente.
+- Una sfumatura ha al più tre colori, o l'emulatore muore. Il `README.md` non si tocca. In `docs/releases/v0.6.0.md` la riga della
+  ricerca dice già che ha lo schermo per sé: si allunga di mezza frase, in tutte e due le lingue, e non se ne aggiunge un'altra.
+- Con «Rimuovi animazioni» di Android non c'è nessun viaggio: il campo è al suo posto al primo fotogramma. Un controllo lo guarda.
