@@ -197,7 +197,7 @@ suspend fun PointerInputScope.gripGestures(touch: GripTouch) = awaitEachGesture 
     val down = awaitFirstDown(pass = PointerEventPass.Initial)
     val taken = touch.take(down.position)
     if (taken) down.consume()
-    val pace = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
+    val pace = Pace(down)
     var still = true
     while (true) {
         val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -219,12 +219,11 @@ suspend fun PointerInputScope.gripGestures(touch: GripTouch) = awaitEachGesture 
         }
         // All the fingers: another one would meanwhile lift a tile, or turn the page.
         event.changes.forEach { it.consume() }
-        for (before in change.historical) pace.addPosition(before.uptimeMillis, before.position)
-        pace.addPosition(change.uptimeMillis, change.position)
         if (up) {
-            if (still) touch.tap() else touch.leave(pace.calculateVelocity().let { Offset(it.x, it.y) })
+            if (still) touch.tap() else touch.leave(pace.leaving(change, way))
             return@awaitEachGesture
         }
+        pace.add(change)
         touch.pull(way)
     }
 }
@@ -296,7 +295,7 @@ suspend fun AwaitPointerEventScope.verticalDrag(
         if (change.changedToUpIgnoreConsumed()) {
             val other = event.changes.firstOrNull { it.pressed }
             if (other == null) {
-                if (taken) onDragEnd(pace.leaving(change, way.y))
+                if (taken) onDragEnd(pace.leaving(change, way).y)
                 return
             }
             finger = other.id
@@ -308,8 +307,9 @@ suspend fun AwaitPointerEventScope.verticalDrag(
 }
 
 /**
- * How fast a finger is when it leaves, up and down: what a list that scrolls would say of it, too. That measure wants
- * three places where the finger has been to say anything, and a stroke as short as a flick, or told late, can have two.
+ * How fast a finger is when it leaves: what a list that scrolls would say of it, too. That measure wants three places
+ * where the finger has been to say anything, and a stroke as short as a flick, or told late, can have two. Where it
+ * leaves is not one of them: that is the last place once more, a little later, as if it had stopped there.
  */
 private class Pace(private val down: PointerInputChange) {
     private val tracker = VelocityTracker()
@@ -338,12 +338,12 @@ private class Pace(private val down: PointerInputChange) {
         last = time
     }
 
-    /** [way] is all that it has done, up or down. */
-    fun leaving(up: PointerInputChange, way: Float): Float = when {
-        places < 3 -> way * 1000 / (up.uptimeMillis - down.uptimeMillis).coerceAtLeast(1)
+    /** In pixels a second. [way] is all that it has done. */
+    fun leaving(up: PointerInputChange, way: Offset): Offset = when {
+        places < 3 -> way * 1000f / (up.uptimeMillis - down.uptimeMillis).coerceAtLeast(1).toFloat()
         // It had stopped before it left.
-        up.uptimeMillis - last > STOPPED -> 0f
-        else -> tracker.calculateVelocity().y
+        up.uptimeMillis - last > STOPPED -> Offset.Zero
+        else -> tracker.calculateVelocity().let { Offset(it.x, it.y) }
     }
 
     private companion object {
