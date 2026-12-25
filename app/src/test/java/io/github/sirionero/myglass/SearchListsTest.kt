@@ -415,10 +415,23 @@ class SearchListsTest {
     @Test
     fun `the best is the first by the order of the groups, and not the first that came`() {
         val later = listOf(section(Group.Web, "w"), section(Group.Files, "f", "g"), section(Group.People, "p"))
-        assertEquals("a", firstOf(listOf(section(Group.Apps, "a", "b"), section(Group.Pages, "c")), later, all = false))
-        assertNull(firstOf(emptyList(), later, all = false))
-        assertEquals("p", firstOf(emptyList(), later, all = true))
-        assertNull(firstOf(emptyList<Section<String>>(), emptyList(), all = true))
+        assertEquals("a", firstOf(listOf(section(Group.Apps, "a", "b"), section(Group.Pages, "c")), later, all = false) { true })
+        assertNull(firstOf(emptyList(), later, all = false) { true })
+        assertEquals("p", firstOf(emptyList(), later, all = true) { true })
+        assertNull(firstOf(emptyList<Section<String>>(), emptyList(), all = true) { true })
+    }
+
+    @Test
+    fun `the best is never one that Go may not open`() {
+        val later = listOf(section(Group.Web, "w"), section(Group.Files, "f", "g"), section(Group.People, "p"))
+        assertEquals("g", firstOf(emptyList(), later, all = true) { it !in listOf("p", "f") })
+        assertEquals("w", firstOf(emptyList(), later, all = true) { it == "w" })
+        assertNull(firstOf(emptyList(), later, all = true) { false })
+        // Nor of what is there at once: then what comes later is waited for.
+        val now = listOf(section(Group.Apps, "a"), section(Group.Pages, "s"))
+        assertEquals("s", firstOf(now, later, all = false) { it != "a" })
+        assertNull(firstOf(now, later, all = false) { it !in listOf("a", "s") })
+        assertEquals("p", firstOf(now, later, all = true) { it !in listOf("a", "s") })
     }
 
     @Test

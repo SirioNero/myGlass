@@ -60,12 +60,15 @@ private const val OFFERS = 2
 fun offers(typed: String, may: (Group) -> Boolean): List<Group> = if (typed.trim().length < 3) emptyList() else OFFERED.filter(may).take(OFFERS)
 
 /**
- * The best of what was found: the first of what is there at once, that is [now]; if nothing is, the first of what came
- * [later], by the order of the groups and not by who came first. Until [all] have answered that is not known: somebody of
- * the address book may still be on the way, and the row of the web is there already.
+ * The best of what was found, which "Go" opens and which is marked for that: the first of what is there at once, that is
+ * [now]; if nothing is, the first of what came [later], by the order of the groups and not by who came first. Until [all] have
+ * answered that is not known: somebody of the address book may still be on the way, and the row of the web is there already.
+ * A row that ["Go" may not open][may] is passed over, as if it was not there.
  */
-fun <T> firstOf(now: List<Section<T>>, later: List<Section<T>>, all: Boolean): T? =
-    now.firstOrNull()?.rows?.first() ?: if (all) later.minByOrNull { it.group }?.rows?.first() else null
+fun <T : Any> firstOf(now: List<Section<T>>, later: List<Section<T>>, all: Boolean, may: (T) -> Boolean): T? {
+    fun List<Section<T>>.best() = firstNotNullOfOrNull { it.rows.firstOrNull(may) }
+    return now.best() ?: if (all) later.sortedBy { it.group }.best() else null
+}
 
 /**
  * "Go" on the keyboard, that has to [open] the best of what was found for the words that are [typed]: at once, or as soon

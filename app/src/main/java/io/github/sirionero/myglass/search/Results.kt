@@ -134,7 +134,7 @@ fun SearchResults(
         Answers(tail.found.first.map(ofNow), tail.found.late.map(ofNow))
     }
     val answered = tail.of == typed && tail.whole
-    val best = firstOf(now, under.all, all = answered)
+    val best = firstOf(now, under.all, all = answered) { it.byGo }
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
