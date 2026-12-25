@@ -87,9 +87,9 @@ fun Base.pane(theme: Theme): Pane? = when (ground) {
     Ground.Colour -> Pane.Card.copy(radius = radius.dp, tint = theme.named(colour ?: "accent"), cover = 1f - (clear ?: 0.08f), relief = relief)
 }
 
-/** The same where it stands like this on the Home: on the pane of the theme that came under it, or without the glass that was taken away. */
+/** The same where it stands like this on the Home: on the pane that came under it, of the glass of the theme or of the colour of its text, or without the glass that was taken away. */
 fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
-    stand.came -> Pane.Card.copy(radius = radius.dp, cover = stand.cover, relief = relief)
+    stand.came -> Pane.Card.copy(radius = radius.dp, tint = theme.ink.takeIf { stand.inked }, cover = stand.cover, relief = relief)
     stand.bare -> null
     else -> pane(theme)
 }

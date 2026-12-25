@@ -339,6 +339,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Conta solo
     cosa c'è adesso (tema, sfondo, posto), mai cosa aveva prima: la stessa Home è la stessa dopo un tema provato e tolto, e
     dopo un riavvio.
+  - Sopra una foto dell'altra parte (scura sotto un tema chiaro, o il contrario) le scritte nude hanno l'altra tinta, e la
+    lastra che arriva la segue: è del colore del testo del tema (`Stand.inked`), con quelle stesse scritte sopra. Il foglio
+    bianco di un tema chiaro sotto un widget bianco sarebbe la cosa più chiara della Home, con le scritte capovolte. Copre
+    il meno che basta, dal 45 all'85%, perché ogni parte passi la sua soglia di un decimo (`inked` in `glass/Cover.kt`), e
+    non quanto il vetro del tema. È una sola per una fila, nella tinta in cui la peggiore delle scritte si legge meglio. Se
+    una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il vetro del tema, per cui quei colori sono
+    disegnati. Non vale sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`), né per un widget con un fondo suo, il
+    dock e "Cerca".
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
     ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
     chiede niente.

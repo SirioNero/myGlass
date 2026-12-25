@@ -152,6 +152,12 @@ class Mark(
 
     /** How much it has to stand out from what is behind it. */
     val enough: Float get() = if (kind == Kind.Writing && body < LARGE && (body < LARGE_HEAVY || weight < HEAVY)) TEXT else SIGN
+
+    /** The same on a pane of a colour as bright as [tint] that covers this much, counted as [clearOver] counts it, where it is laid out [smaller]. */
+    fun on(tint: Float, cover: Float, smaller: Float = 1f): Mark {
+        fun pane(behind: Float) = behind + (tint - behind) * cover
+        return Mark(kind, pane(soft.start)..pane(soft.endInclusive), colour, accent, alpha, body * smaller, weight, soft, stays)
+    }
 }
 
 /**
@@ -160,43 +166,76 @@ class Mark(
  */
 class Bare(val reads: Boolean, val ink: Int, val kept: List<Boolean>)
 
+/** Whether a colour is one of the light ones, which are read on something dark. */
+fun isLight(argb: Int): Boolean = brightness(argb) >= MIDDLE
+
+/** Whether each part of these is in its own colour, read or not: one that [stays][Mark.stays], and all of them where they tell one thing from another. */
+private fun own(marks: List<Mark>): List<Boolean> {
+    val told = marks.mapNotNull { mark -> mark.colour.takeIf { mark.kind != Mark.Kind.Aside && !mark.accented && !mark.stays } }.distinct().size > 1
+    return marks.map { it.colour != null && (it.stays || told && !it.accented) }
+}
+
 /**
- * Whether a widget can do without a pane where it is. Its text takes one colour of two, that of the [names] of the apps,
- * which lie on the wallpaper as it does, or the other one: the one that all of it is read in, and of two that do, the
- * first. A part with a colour of its own keeps it where that is read, and takes the colour of the text where it isn't;
+ * By how much the part of a widget that is read worst passes what it has to, with its text in this [ink]: 1 is just
+ * enough. Of all its parts, or only of those that have a say in that colour, being [written] in it.
+ */
+private fun least(marks: List<Mark>, ink: Int, written: Boolean = false): Float = own(marks).zip(marks).minOfOrNull { (own, mark) ->
+    when {
+        mark.kind == Mark.Kind.Aside || written && (own || mark.kind == Mark.Kind.Unknown) -> Float.MAX_VALUE
+        mark.kind == Mark.Kind.Unknown -> 0f
+        else -> {
+            val inText = apart(brightness(ink), mark.alpha, mark.under) / mark.enough
+            val inIts = mark.colour?.let { apart(brightness(it), mark.alpha, mark.under) / mark.enough }
+            if (inIts == null || mark.accented) inText else if (own) inIts else max(inIts, inText)
+        }
+    }
+} ?: Float.MAX_VALUE
+
+/**
+ * What these widgets are written in on the wallpaper, one colour for all of them, of two: that of the [names] of the
+ * apps, which lie on it as they do, or the other one. The one that all of it is read in, and of two that do, the first;
+ * where neither does, the one in which what is read worst is read better.
+ */
+fun inkOver(widgets: List<List<Mark>>, names: Int): Int {
+    val other = if (isLight(names)) ON_LIGHT else ON_DARK
+    val first = widgets.minOf { least(it, names, written = true) }
+    return if (first >= 1f || first >= widgets.minOf { least(it, other, written = true) }) names else other
+}
+
+/**
+ * Whether a widget can do without a pane where it is, with its text in the colour that is read there ([inkOver]). A part
+ * with a colour of its own keeps it where that is read, and takes the colour of the text where it isn't;
  * but where there are more of these colours they tell one thing from another, as those of three rings do: each stays,
  * and has to be read as it is, as one that [stays][Mark.stays] anyway has to. One thing that isn't read, or that nobody
  * can tell, and the widget asks for its pane, whatever it had until now: nothing of this moves by itself, so it can't
  * come and go, and the same Home is the same after a change of theme and back, and after a restart.
  */
-fun bare(marks: List<Mark>, names: Int): Bare {
-    val other = if (brightness(names) < MIDDLE) ON_DARK else ON_LIGHT
-    val told = marks.mapNotNull { mark -> mark.colour.takeIf { mark.kind != Mark.Kind.Aside && !mark.accented && !mark.stays } }.distinct().size > 1
+fun bare(marks: List<Mark>, names: Int): Bare = written(marks, inkOver(listOf(marks), names))
 
-    /** Whether it is in its own colour, read or not. */
-    fun Mark.own() = colour != null && (stays || told && !accented)
-
-    /** By how much the part of these that is read worst passes what it has to, with the text in this colour: 1 is just enough. */
-    fun List<Mark>.least(ink: Int): Float = minOfOrNull { mark ->
-        when (mark.kind) {
-            Mark.Kind.Aside -> Float.MAX_VALUE
-            Mark.Kind.Unknown -> 0f
-            else -> {
-                val inText = apart(brightness(ink), mark.alpha, mark.under) / mark.enough
-                val own = mark.colour?.let { apart(brightness(it), mark.alpha, mark.under) / mark.enough }
-                if (own == null || mark.accented) inText else if (mark.own()) own else max(own, inText)
-            }
-        }
-    } ?: Float.MAX_VALUE
-    // What is in a colour of its own has no say in that of the text.
-    val written = marks.filterNot { it.own() || it.kind == Mark.Kind.Unknown }
-    val first = written.least(names)
-    val second = written.least(other)
-    val ink = if (first >= 1f || first >= second) names else other
-    val kept = marks.map { mark ->
-        mark.colour != null && (mark.kind == Mark.Kind.Aside || mark.own() || apart(brightness(mark.colour), mark.alpha, mark.under) >= mark.enough)
+/** The same with its text in this [ink], whichever is read better: how it is on what is behind these [marks]. */
+fun written(marks: List<Mark>, ink: Int): Bare {
+    val kept = own(marks).zip(marks) { own, mark ->
+        mark.colour != null && (mark.kind == Mark.Kind.Aside || own || apart(brightness(mark.colour), mark.alpha, mark.under) >= mark.enough)
     }
-    return Bare(marks.least(ink) >= 1f, ink, kept)
+    return Bare(least(marks, ink) >= 1f, ink, kept)
+}
+
+/** How much a pane that is [inked] covers, in hundredths: from a veil to one that hides nearly all, and not more. */
+private val INKED = 45..85 step 5
+
+/** What is on it is read by this much more than it has to: half a photo shows through a veil, and nobody drew the two together. */
+private const val SPARE = 1.1f
+
+/**
+ * How much the pane that comes under a widget covers when it is of the colour of the text of the theme, as bright as
+ * [tint], and what is on it is written in this [ink], that of the wallpaper: as little as it takes. A light theme over a
+ * dark photo has its widgets written in white, and its own white glass would be the brightest thing of the Home, with
+ * their colours turned around: a veil of dark is enough there. Null when a colour that has to stay as it is, as those
+ * of three rings, isn't read on it however much it covers: those were drawn for the glass of the theme.
+ */
+fun inked(marks: List<Mark>, ink: Int, tint: Float, smaller: Float = 1f): Float? {
+    fun reads(cover: Float) = least(marks.map { it.on(tint, cover, smaller) }, ink)
+    return INKED.map { it / 100f }.firstOrNull { reads(it) >= SPARE } ?: (INKED.last / 100f).takeIf { reads(it) >= 1f }
 }
 
 /**
@@ -205,8 +244,7 @@ fun bare(marks: List<Mark>, names: Int): Bare {
  */
 fun accentReads(marks: List<Mark>, tint: Float, cover: Float?): Boolean = marks.all { mark ->
     if (!mark.accented || mark.colour == null) return@all true
-    fun pane(behind: Float) = behind + (tint - behind) * (cover ?: 0f)
-    val behind = if (cover == null) mark.under else pane(mark.soft.start)..pane(mark.soft.endInclusive)
+    val behind = if (cover == null) mark.under else mark.on(tint, cover).under
     apart(brightness(mark.colour), mark.alpha, behind) >= TEXT
 }
 

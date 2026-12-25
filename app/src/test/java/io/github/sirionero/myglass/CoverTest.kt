@@ -10,6 +10,8 @@ import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.glass.coverOver
+import io.github.sirionero.myglass.glass.inked
+import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
@@ -450,6 +452,27 @@ class CoverTest {
         assertFalse(accentReads(blue, 1f, 0.3f))
         // A ring in the accent is not writing, and the text of the widget is not in the accent.
         assertTrue(accentReads(listOf(Mark(Mark.Kind.Sign, 0.5f..0.5f, orange, accent = true), Mark(Mark.Kind.Writing, 0.5f..0.5f, body = 15f)), 0f, null))
+    }
+
+    @Test
+    fun `over any photo of the other side what is written is read on a pane of the colour of the text of any theme`() {
+        for (theme in themes) {
+            val text = argb(theme.ink)
+            val ink = if (isLight(text)) ON_LIGHT else ON_DARK
+            var last = 0f
+            for (far in 0..20) {
+                // From black to brighter and brighter, or from white to darker and darker.
+                val photo = if (isLight(text)) 1f - far / 20f..1f else 0f..far / 20f
+                val mark = Mark(Mark.Kind.Writing, photo, body = 15f)
+                val cover = inked(listOf(mark), ink, brightness(text))
+                assertTrue("${theme.id}, $photo: $cover", cover != null && cover in 0.45f..0.85f && cover >= last)
+                last = cover!!
+                val by = min(contrast(brightness(ink), mark.on(brightness(text), cover).under.start), contrast(brightness(ink), mark.on(brightness(text), cover).under.endInclusive))
+                assertTrue("${theme.id}, $photo: $by at $cover", by >= 4.5f * 1.1f)
+            }
+            // Its own text isn't: that is what the glass of the theme is for.
+            assertEquals(theme.id, null, inked(listOf(Mark(Mark.Kind.Writing, 0.4f..0.6f, body = 15f)), text, brightness(text)))
+        }
     }
 
     @Test

@@ -36,6 +36,9 @@ class Theme(val look: GlassTheme, wallpaperLight: Float? = null) {
     }
     val wallpaperIsLight = onWallpaper.red < 0.5f
 
+    /** Whether the wallpaper is the one the theme was drawn for, as it was drawn, and not a photo or one made darker. */
+    val onItsOwn = wallpaperLight == null
+
     /** The colour of what is there to be read on: that of the glass, if the text is read on it ([GlassTheme.sheet]). */
     val sheet = Color(look.sheet)
 

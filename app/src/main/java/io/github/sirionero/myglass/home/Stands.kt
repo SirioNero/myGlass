@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.brightness
@@ -29,6 +30,7 @@ import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.fit
+import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.longest
 import io.github.sirionero.myglass.widget.marks
 import io.github.sirionero.myglass.widget.stands
@@ -36,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 
 /** Under what a widget draws, one point of the wallpaper is read every so many pixels, each way, */
 private const val STEP = 4
@@ -91,18 +94,22 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
         state.stands = withContext(Dispatchers.Default) {
             val asked = places.map { (tile, box, laid) ->
                 val spec = checkNotNull(tile.widget)
+                val base = spec.base
                 val written = { at: Int -> laid[at]?.let { it.size.width / (spec.parts[at].w * box.width) } }
+                // On a pane its parts are further in, and so much smaller, if it is one that comes.
+                val inner = box.deflate(with(density) { base.inset(framed = true).dp.toPx() })
                 val marks = spec.marks(written, { theme.named(it).toArgb() }) { at ->
                     val part = spec.parts[at]
                     // As high as its box, where a shorter text may be laid out larger, and no wider than what is written.
-                    val room = part.w * box.width
-                    val wide = laid[at]?.size?.width?.toFloat() ?: room
-                    val left = box.left + part.x * box.width + part.align.from(room, wide)
-                    val under = Rect(left, box.top + part.y * box.height, left + wide, box.top + (part.y + part.h) * box.height)
+                    fun place(box: Rect): Rect {
+                        val room = part.w * box.width
+                        val wide = room * (written(at) ?: 1f)
+                        val left = box.left + part.x * box.width + part.align.from(room, wide)
+                        return Rect(left, box.top + part.y * box.height, left + wide, box.top + (part.y + part.h) * box.height)
+                    }
                     val body = laid[at]?.let { with(density) { it.layoutInput.style.fontSize.toDp().value } } ?: 0f
-                    Seen(lights(backdrop.seenUnder(under), SPECKS), lights(backdrop.softUnder(under)), body)
+                    Seen(lights(backdrop.seenUnder(place(box)), SPECKS), lights(backdrop.softUnder(place(inner))), body)
                 }
-                val base = spec.base
                 val tint = when (base.ground) {
                     Ground.Colour -> theme.named(base.colour ?: "accent").toArgb()
                     Ground.Glass -> base.colour?.let { theme.named(it).toArgb() } ?: hexToArgb(glass.tint) ?: 0
@@ -115,9 +122,9 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                     Ground.None, Ground.Auto -> max(glass.cover, drawn.coverOver(lights(backdrop.softUnder(box))))
                 }
                 val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
-                Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover)
+                Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
             }
-            stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb())
+            stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn)
         }
     }
 }
