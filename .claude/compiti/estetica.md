@@ -467,30 +467,16 @@ Le 25 correzioni dello scettico della lista sono tutte dentro le voci; le 15 con
 
 Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami della 0.5.0, e che non la ferma. In ordine.
 
-1. **Scuro sopra una foto scura ha due lastre piene** (D1 di `feature/clean-pages`, 25 dicembre): Batteria e Oggi vanno da `#414957` a
-   `#464B55`, coperte al 92%, mentre dock e «Cerca» sono vetro, e Chiaro sulla stessa foto ha un velo al 35%. In `widget/Stand.kt`
-   (`stands`) e `glass/Cover.kt` (`veilOver`): un velo del colore della pagina (`page`, `#12161C`) con le scritte dei nomi, coperto il
-   meno che basta, da 30% a passi di 5. Qui 35-40%: bianco da 5,0 a 7,4:1, anello `#FF9A5C` a 3,8, scritte all'86% a 4,6. Il compito è
-   `look-5.md`, punto 1.
+1. Fatto dopo la 0.5.0 (d1d5d5d5): dove il vetro di un tema non si legge su tutta la foto c'è un velo solo, sotto ogni cosa, anche se la
+   Home non è girata. Scuro sopra la foto scura della Preview lo ha di `#12161C` al 45%, e non più due fogli di ardesia.
 2. Fatto nella 0.5.0 (2ebf74bf): i segni accanto a una parola crescono coi caratteri.
 3. Fatto nella 0.5.0 (06075b18): la Galleria di vetro è un quadretto col suo fondo, grande come gli altri disegni.
 4. Fatto nella 0.5.0 (6123b00e, 2edd355d): niente briciole nelle icone vecchie di vetro.
-5. **Le schede dei temi non hanno i widget di mezzo** (D6 c; ora e data vere ci sono): Monokai promette due vetri dove la Home ne ha
-   quattro. In `ThemeCard` di `ui/LookScreen.kt`: un anello di 26 dp e un numero tra y 58 e 86, le icone a y 98 e 125, e la lastra dove
-   `stands` la mette (`clockOn` chiede già di Oggi, per il colore della data). `look-5.md`, punto 2.
-   **E la data, che è quella della Home in sette schede su nove** (D6 b; foto `look-light.png`, `look-lagoon.png`, `home-*.png` su
-   fc7dd1ea): Laguna la ha nell'accento, e la Home no; Monokai anche, su una scheda larga 266 px, mentre su una più larga
-   (`look-large.png`) è bianca com'è lì. Due cause, in `clockOn`. Il giorno di Oggi si legge in (63,79)-(84,83), e sulla Home cade
-   in (60,72)-(82,75). E dove non si legge la regola gli mette sotto una lastra, e su quella l'accento della scheda di Monokai passa:
-   chiesto senza niente sotto (`Ground.None`) sta a 1,6 contro 4,5, a ogni larghezza. Con tutti e due i rimedi resta Laguna, dove
-   la cresta chiara dell'onda in piccolo si perde: 3,5 sulla Home, tra 4,5 e 4,9 sulla scheda. Contati sugli sfondi, non provati.
-6. **La cornice della parte scelta nell'editor non è quella della Home** (D9): filo di 1,8 dp con un alone di 3,4 al 25% di nero, che
-   tocca le lettere, e pallino bianco di 8,6. In `widget/Editor.kt` (`Stage`): 4 dp più fuori per lato, filo 1,5 dp senza alone, punto
-   come `drawDot` di `home/SizeFrame.kt` (accento 5 dp, bordo `theme.sheet` 2 dp); dove l'accento si perde, il colore dei nomi all'85%
-   (`accentLines`). La presa segue il punto. `look-5.md`, punto 3.
-7. **"Sfondo" in Aspetto è alto 343 dp per dire poco** (D13): due righe a metà altezza accanto a una miniatura di 76×169 dp, e i due tasti
-   sotto. In `WallpaperCard` di `ui/WallpaperEditor.kt`: il testo in alto accanto alla miniatura e sotto di lui i due tasti uno
-   sull'altro (40 dp, 8 tra i due); coi caratteri grandi, dove non ci stanno, sotto come ora. Circa 56 dp in meno. `look-5.md`, punto 4.
+5. Fatto dopo la 0.5.0 (e7cd4af6): le schede dei temi hanno l'anello e il giorno, con la lastra dove la mette la Home, e la data ha la
+   tinta che avrebbe lì: lo si chiede alla regola della Home, per i tre widget nei loro posti veri. In otto temi su nove torna a ogni
+   larghezza della scheda; in Laguna in otto su diciannove, perché la cresta chiara dell'onda in piccolo si perde.
+6. Fatto dopo la 0.5.0 (0c4d9aa3): la cornice della parte scelta nell'editor è quella di un widget sulla Home.
+7. Fatto dopo la 0.5.0 (f6385c6e): "Sfondo" in Aspetto ha i due tasti accanto alla miniatura, ed è 52 dp più basso.
 8. **Un «Annulla» dopo il meno** (revisione di `feature/clean-edit`, 25 dicembre). Il meno toglie con un tocco solo, e solo per una
    cartella chiede: chi sbaglia riquadro deve cercare di nuovo l'app nell'elenco, e di un widget ha perso le scelte. In
    `home/HomeState.kt` e nella barra di "Modifica Home": per qualche secondo dopo c'è «Annulla», che rimette la Home di prima. Il
@@ -501,8 +487,8 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
 Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dicembre, su Android 15 e 17: "niente che blocchi la
 0.5.0"). I nomi sono quelli delle foto della Preview.
 
-10. **Due tinte sulla stessa Home sopra una foto a mezza luce**: orologio bianco su una lastra scura, Batteria e Oggi scritti in
-    scuro, nomi delle app bianchi (`laid-home-light.png`, `laid-home-amber.png`). Va con il punto 1.
+10. Fatto dopo la 0.5.0, col punto 1 (d1d5d5d5): sopra una foto c'è una tinta sola in tutta la Home, quella dei nomi delle app, e un
+    widget che lì non si legge ha il velo.
 11. **L'icona tenuta resta accesa sotto il suo menu**: ora si scurisce come tutte, e non si capisce di chi è il menu. Un buco
     nell'ombra di `MenuCard`, con la forma dell'icona, nello stesso rettangolo da cui si calcola il posto del menu (`seen`).
 12. **Caratteri al 200%**: i nomi sotto le icone si tagliano dopo quattro o cinque lettere (`edit-seen-letters-200.png`): un tetto di
