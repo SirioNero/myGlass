@@ -7380,8 +7380,8 @@ def resize_leave():
     not there any more on the first. The Home button, of a frame that came from the menu of the widget, on a Home that was
     only used. And under a folder that is open no arc can be taken."""
     home()
-    before, box = laid(), find(BATTERY)
-    if before.get("resize-battery") != (0, 0, 0, 3, 2) or not box:
+    before, box, other = laid(), find(BATTERY), find(TODAY)
+    if before.get("resize-battery") != (0, 0, 0, 3, 2) or not box or not other:
         raise Unseen(f"the Home is not the one that resize-arc leaves: {before}")
     # A row that has nothing in it, the last one.
     empty = box[1] + (box[3] - box[1]) // 2 * 11 // 2
@@ -7394,8 +7394,10 @@ def resize_leave():
                 raise Unseen(f"the page of the Home did not turn. On the screen: {words()}")
 
     def beside():
-        x, y = minus(TODAY)
-        touch("swipe", x, y - dp(20), x, y - dp(20), 60)
+        # The middle of the disc, 11 dp in from the corner. Of the button uiautomator only says what the icons over it leave
+        # out: the middle of that is 6 dp lower, and 20 dp from there a finger is still on the button.
+        x, y = other[0] + dp(11), other[1] + dp(11) - dp(20)
+        touch("swipe", x, y, x, y, 60)
 
     ways = {
         "Back": lambda: touch("keyevent", "KEYCODE_BACK"),
