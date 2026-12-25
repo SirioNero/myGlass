@@ -38,7 +38,7 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
   nome, e il ramo non è fatto per `main` finché il coordinatore non decide se tenerlo.
 - **La pagina della Release è uscita senza una riga di novità**: il testo del link non è arrivato. Da adesso le novità stanno in
   `docs/releases/vX.Y.Z.md` e il workflow Release le mette sulla pagina se è vuota, dopo l'APK (`feature/release-notes`,
-  `wf_2f7fb919-de5`, **in `main`** dal 25 dicembre alle 17:35 UTC; riletto, 147 casi provati contro un GitHub locale; la prima
+  `wf_2f7fb919-de5`, **in `main`** dal 25 dicembre alle 17:11 UTC; riletto, 147 casi provati contro un GitHub locale; la prima
   volta vera sarà la 0.5.0). La pagina della 0.4.0 è ancora vuota: può riempirla solo l'utente, incollando
   `docs/releases/v0.4.0.md`; nel testo della 0.5.0 c'è una riga che dice cosa aveva portato. Se nella 0.5.0 entra la ricerca a
   fuoco va aggiunta a `docs/releases/v0.5.0.md`: lo fa il coordinatore, alla fine.
@@ -68,7 +68,7 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
   Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure.
 - **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): **finito, in `main`** dal 25 dicembre (2eff9e5f alle 16:00 UTC, e le due
-  ultime correzioni, 34aac8d4, alle 17:15). La misura di un widget, di myGlass o di un'altra app, si cambia tirando angoli e
+  ultime correzioni, 34aac8d4, alle 17:11). La misura di un widget, di myGlass o di un'altra app, si cambia tirando angoli e
   lati. Riletto da quattro, da uno scettico e riga per riga dal coordinatore; ultime corse su 34aac8d4: release intera con
   Android 15 51814357010, 113 ok su 113; `resize resize-seen guests` con Android 17 51817399044, 17 ok; debug intera 51814359344.
   Lasciate a chi fa la Home in modifica (V9): l'arco in un colore neutro, e 11 dp tra l'ultima riga e la barra invece di 7. Il
