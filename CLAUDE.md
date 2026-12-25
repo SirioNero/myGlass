@@ -1017,7 +1017,10 @@ Difetti noti:
       tirato fino al bordo dello schermo, torna com'era, e una cella più in qua ne ha due), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
       mentre l'elenco si apre e una pagina gira: la Home non si ricompone e non nasce nessuno shader; i numeri sono nella
       riga del controllo. Il dito che gira pagina parte sullo sfondo, dove uno fermo comincia a modificare la Home: mentre
-      si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo).
+      si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo),
+      `edit-panes` (la pagina Misure registra una Home piena che trema, 4×6 e 6×8, sotto un tema con le icone a
+      colori: di vetro si disegnano la barra e il dock, una volta in quaranta fotogrammi, e non nasce nessuno shader. Coi
+      tasti di vetro erano 20 a ogni fotogramma, e 44 in 6×8).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
@@ -1141,9 +1144,6 @@ Difetti noti:
       telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche col menu di un'app
       (`edit-seen-menu-on-a-dark-photo.png`) e coi caratteri al 200%, su uno schermo di 411 dp e su uno di 360, e una piena di
       icone in 6×8; in ognuna la barra ha le sue quattro cose, e ogni cosa della pagina e del dock ha il suo tasto.
-      `edit-panes` (la pagina Misure registra una Home piena che trema, 4×6 e 6×8, sotto un tema con le icone a
-      colori: di vetro si disegnano la barra e il dock, una volta in quaranta fotogrammi, e non nasce nessuno shader. Coi
-      tasti di vetro erano 20 a ogni fotogramma, e 44 in 6×8).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
@@ -1191,7 +1191,8 @@ Difetti noti:
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
     `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, `shape`, `phone`, `shape-panes`, `resize` e `resize-seen` fino a 9 e mezzo, `folders-seen` e `memory` fino a
+    fino a 10, `shape`, `phone`, `resize` e `resize-seen` fino a 9 e mezzo, `shape-panes` di solito 8 e mezzo con `edit-panes`,
+    che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `folders-seen` e `memory` fino a
     9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published-photo` 5, `published` 3 (4 se la versione
     pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e tre quarti.
     Con `published-photo` i gruppi sono ventuno, e GitHub dà venti macchine alla volta: in una corsa intera l'ultimo

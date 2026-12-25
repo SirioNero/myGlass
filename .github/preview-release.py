@@ -7968,6 +7968,8 @@ STEPS = [
     group("shape-panes", OPENED),
     ("shape-wide", "a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three", shape_wide),
     ("shape-panes", "with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again", shape_panes),
+    # Here because there is more room for it than with the pictures of the Home being changed.
+    ("edit-panes", "nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame", edit_panes),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
     ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),
@@ -8040,8 +8042,6 @@ STEPS = [
     group("resize-seen", OPENED, A_GUEST),
     ("resize-seen", "pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one", resize_seen),
     ("edit-seen", "pictures of the Home being changed, under four themes, over a dark photo, with letters twice as large on a wide screen and on a narrow one, and full of icons", edit_seen),
-    # The last one: its Homes are without the widget of the other app, which Android is told of.
-    ("edit-panes", "nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame", edit_panes),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
