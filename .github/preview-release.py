@@ -6958,6 +6958,9 @@ def prepare(apk=None):
         "logcat -G 16M",
         "settings put global window_animation_scale 0",
         "locksettings set-disabled true",
+        # The emulator says these two by itself, unless adb was closed just then, as above.
+        "cmd overlay enable-exclusive --category com.android.internal.emulation.pixel_7",
+        "cmd overlay enable-exclusive --category com.android.systemui.emulation.pixel_7",
         "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural",
     ):
         adb("shell", line)
