@@ -98,6 +98,17 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
   ombra, quella di un tema scuro sopra una foto chiara: vale 0,08 (`BY_DAY` di `clean-icons`), con `frost` 1 di `clean-pages`.
 - **L'aggiornamento dalla 0.4.0** (`feature/from-0.4.0`, `feature/from-0.4.0-photo`: solo prove) lo unisce il coordinatore dopo. Se
   trova un difetto dell'app è scritto qui sotto, e si corregge in questo ramo.
+- **Trovate da chi ha guardato l'aggiornamento** (Chiaro sopra una foto quasi nera, `published-photo-after-*.png`), decise, da fare
+  in questo ramo:
+  - **il filo attorno al velo** (A1): dove la foto è quasi nera il velo ha la sua stessa luce, e una cartella chiusa si riconosce solo
+    dal filo, che lontano dalla luce è l'8% di bianco: sembra interrotto. In `veiled` (`glass/Cover.kt`), dove i nomi sono chiari:
+    `outline = maxOf(glass.outline, 0.30f)`. Confronto in `art-a/work/folder-lines.png` e `dock-lines.png` nello scratchpad: com'è,
+    0,20, 0,30, 0,45; vale il terzo. Una prova in `CoverTest`, e la riga "Filo di luce" di `estetica.md`. La cornice di un widget e la
+    barra di "Modifica Home" lo seguono da sole: si guardano.
+  - **la data sopra l'orologio grande** (A3) è un'etichetta di 14,7 dp, uguale al «VENERDÌ» di Oggi che sta più in basso, e nella
+    0.4.0 era una riga di 25. In `assets/widgets/1-clock.json`, la prima parte: `y` 0.13, `h` 0.10 (circa 18 dp; finisce sempre a
+    0,23, e l'ora non si muove). `docs/WIDGETS.md`, dove dice `h` 0.08 dei titoli: la data sopra un orologio è più grande. Va fatto
+    adesso: dopo la Release la copia di quella Home vorrebbe un file in più in `widgets/before/`.
 - **Due cose piccole trovate fuori da qui**, da fare in questo ramo:
   - la foto dei widget pronti (`gallery-more` del debug, che va anche nella pagina del progetto) si ferma ogni volta in un punto
     diverso, a volte con un nome tagliato dal bordo: in `.github/preview.sh` lo scorrimento diventa un dito che si ferma prima di
