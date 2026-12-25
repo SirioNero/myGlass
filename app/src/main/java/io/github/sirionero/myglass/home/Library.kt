@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -234,6 +235,10 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
                 ListedApp(it, iconSize, hands)
             }
             if (query.text.isNotBlank()) {
+                DisposableEffect(sheet) {
+                    sheet.found = true
+                    onDispose { sheet.found = false }
+                }
                 SearchResults(searching, query.text, apps, cols, found, around(UNDER_PANE), { field.intValue }, extent) { ListedApp(it, iconSize, hands) }
             }
         }
