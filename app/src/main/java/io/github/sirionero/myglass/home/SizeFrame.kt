@@ -490,8 +490,10 @@ class SizeFrame(
     fun says(tile: Tile): Boolean = said == tile.id
 
     /**
-     * All that there is of the frame, in the colour of the [accent] and with a [rim] around its dots. The page that it is
-     * on may be on its way out, and the frame with it: [turned] says how far.
+     * All that there is of the frame, in the colour of the [accent] and with a [rim] around its dots, which is of that of the
+     * pages of the theme, as around the arcs. Those two are far from each other, and so one of them is far from whatever is
+     * behind: a blue dot alone is lost on a dark photo. The page that it is on may be on its way out, and the frame with it:
+     * [turned] says how far.
      */
     fun draw(scope: DrawScope, accent: Color, rim: Color, turned: (Int) -> Float) = with(scope) {
         val there = line.seen.coerceIn(0f, 1f)

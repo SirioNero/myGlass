@@ -6929,6 +6929,26 @@ def dotted(box):
     return {name for name, share in accents(box).items() if share > 0.9}
 
 
+def ringed(box, names):
+    """How far the colour of the rim is from that of the dot in it, as WCAG counts it, from 1 for the same: for each of these
+    dots of a frame, on whichever of two sides it is less. A dot is seen on whatever is behind it because it has two colours
+    that are far from each other: one of the two is far from any other."""
+    accent = bytes.fromhex(json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())["accent"][1:])
+
+    def light(colour):
+        return sum(share * (one / 12.92 if one <= 0.04 else ((one + 0.055) / 1.055) ** 2.4) for share, one in zip((0.2126, 0.7152, 0.0722), (part / 255 for part in colour)))
+
+    # In the middle of the rim, which is 2 dp around the 5 of the dot; aslant, because the line of the frame isn't there.
+    rows, aslant, found = pixels(box), round(dp(6) * 0.7071), {}
+    for name, (x, y) in dots(box).items():
+        if name in names:
+            across, down = 1 if "right" in name else -1, 1 if "bottom" in name else -1
+            sides = [((x + across * way - box[0]) * 4, y + down * way - box[1]) for way in (aslant, -aslant)]
+            pairs = [sorted((light(accent), light(rows[row][at:at + 3]))) for at, row in sides]
+            found[name] = min((more + 0.05) / (less + 0.05) for less, more in pairs)
+    return found
+
+
 def arced(box):
     """Whether a tile in this box has an arc in its corner, below on the right, and no frame."""
     shares = accents(box)
@@ -7264,6 +7284,9 @@ def resize_moves():
 GROUNDS = (("light", "light", None), ("dark", "dark", None), (PAPER, PAPER, None), ("on-a-light-photo", "light", "pale.png"), ("on-a-dark-photo", "dark", "night.png"),
            ("light-on-a-dark-photo", "light", "night.png"))
 ONE = "Una cella"
+# The least that the colours of a dot and of its rim have to be apart, as WCAG counts it. The accent of every theme is 4.6 or
+# more from its panels; from the ink of the theme, which is what the panes of a Home can be of, never more than 3.7.
+RINGED = 4
 
 
 def shaded(photo, shade):
@@ -7285,7 +7308,8 @@ def resize_seen():
     """Pictures of the arcs and of the frame, for whoever looks at them: around a widget as wide as the page, around one of
     a single cell and around one of another app; and with a finger that has a corner and stands still on its way. Under a
     light theme, a dark one and the one with white panels, over a light photo and over a dark one, there with a light theme
-    too. What is counted is only that there are an arc for each widget and the dots of each frame."""
+    too. What is counted is that there are an arc for each widget and the dots of each frame, and that the rim of a dot is
+    of another colour than the dot: only so it is seen over any photo."""
     need_guest()
     home()
     first = settings()
@@ -7304,7 +7328,7 @@ def resize_seen():
     for name, shade in (("pale.png", lambda n: 255 - (255 - n) * 2 // 5), ("night.png", lambda n: n * 3 // 10)):
         adb("shell", f"mkdir -p {folder}; chmod 755 {folder}; cat > {folder}/{name}; chmod 644 {folder}/{name}", input=shaded(photo, shade), binary=True)
     names = BIG_CLOCK, ONE, guest["label"]
-    said_so = []
+    said_so, least = [], 21
     try:
         for ground, id, behind in GROUNDS:
             start_with({**first, "theme": id, "photo": behind, "home": {**first["home"], "tiles": tiles}})
@@ -7323,6 +7347,10 @@ def resize_seen():
                 if there != wanted:
                     raise Wrong(f"{ground}: around {name} there are dots on {sorted(there)}, and not on {sorted(wanted)}")
                 picture(f"resize-seen-{ground}-{short}")
+                rims = ringed(boxes[name], wanted)
+                if min(rims.values()) < RINGED:
+                    raise Wrong(f"{ground}: around {name} the rim of the dots is too near to the colour of the dots, and a dot like that is lost on some photo: { {dot: round(far, 1) for dot, far in rims.items()} }, of {RINGED}. It should be of the colour of the panels of the theme, as it was drawn")
+                least = min(least, *rims.values())
             left, top, right, bottom = boxes[BIG_CLOCK]
             x, y = dots(boxes[BIG_CLOCK])["bottom right"]
             # A cell and a third to the left, and less than half of one up: the widget has three columns, and the frame is
@@ -7332,7 +7360,7 @@ def resize_seen():
     finally:
         start_with(first)
         home()
-    return f"{len(said_so)} grounds: {', '.join(said_so)}"
+    return f"{len(said_so)} grounds: {', '.join(said_so)}. The rim of a dot is at least {least:.1f} to 1 from the dot, of {RINGED}"
 
 
 def group(name, *ready):
