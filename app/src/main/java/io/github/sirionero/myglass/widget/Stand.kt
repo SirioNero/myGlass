@@ -59,9 +59,6 @@ data class Stand(
     fun meanwhile(): Stand = copy(cover = null, colours = emptyList(), inked = false)
 
     companion object {
-        /** As the page of the widgets shows one: with glass only where it is needed, on that glass. */
-        fun shown(base: Base): Stand = Stand(came = base.ground == Ground.Auto)
-
         /** Before anything is known of the wallpaper under it: what its file and the user's choice say, and no pane that is only needed. */
         fun before(base: Base, panel: Panel): Stand = when (base.ground) {
             Ground.Glass -> Stand(bare = panel == Panel.Off, lost = true)

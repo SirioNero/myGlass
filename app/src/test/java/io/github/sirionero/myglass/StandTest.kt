@@ -571,11 +571,6 @@ class StandTest {
     }
 
     @Test
-    fun `the page of the widgets shows one with glass where it is needed on its glass, and the others as they are`() {
-        for (ground in Ground.entries) assertEquals("$ground", Stand(came = ground == Ground.Auto), Stand.shown(Base(ground = ground)))
-    }
-
-    @Test
     fun `every kind of part there is says what it is to who reads it`() {
         for (kind in PartKind.entries) assertTrue("$kind", kind.mark != Mark.Kind.Unknown)
         assertEquals(Mark.Kind.Writing, PartKind.Text.mark)
