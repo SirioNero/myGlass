@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -72,6 +73,7 @@ import io.github.sirionero.myglass.ui.Chips
 import io.github.sirionero.myglass.ui.Exchange
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.Glyph
+import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.RoundButton
@@ -251,11 +253,14 @@ private fun Stage(
     var middle by remember { mutableStateOf(false to false) }
     // Kept away from the edges, so a small widget has room for the finger around it.
     val around = 24.dp
+    // Here a widget is shown with nothing that its file doesn't give it: on no pane that came, which would lay its parts further in.
+    val shown = Stand()
+    val inset = spec.base.inset(shown.came).dp * scale
     Box(
         Modifier
             .requiredSize(w * scale + around * 2, h * scale + around * 2)
-            .pointerInput(w, h, scale) {
-                val border = around.toPx()
+            .pointerInput(w, h, scale, inset) {
+                val border = (around + inset).toPx()
                 val across = size.width - border * 2
                 val down = size.height - border * 2
                 val grab = 30.dp.toPx()
@@ -315,9 +320,9 @@ private fun Stage(
         WidgetView(spec, live, Modifier.requiredSize(w, h).graphicsLayer {
             scaleX = scale
             scaleY = scale
-        })
+        }, shown)
         Canvas(Modifier.fillMaxSize()) {
-            val border = with(density) { around.toPx() }
+            val border = with(density) { (around + inset).toPx() }
             val across = size.width - border * 2
             val down = size.height - border * 2
             val thin = 1.dp.toPx()
@@ -340,7 +345,7 @@ private fun snap(value: Float, step: Float): Float = (value / step).roundToInt()
 
 @Composable
 private fun AddCard(add: (PartKind) -> Unit) = Card {
-    Say(stringResource(R.string.add), Type.Head)
+    GroupTitle(stringResource(R.string.add))
     Chips {
         for ((kind, name) in listOf(
             PartKind.Text to R.string.part_text,
@@ -362,21 +367,25 @@ private fun WidgetCard(spec: WidgetSpec, page: IntSize, change: (String, WidgetS
     val theme = LocalTheme.current
     val base = spec.base
     fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
-    Say(stringResource(R.string.the_widget), Type.Head)
+    GroupTitle(stringResource(R.string.the_widget))
     // As many cells as a page of the Home has: one made for a larger Home is here as large as this one has it.
     Stepper(stringResource(R.string.width), spec.w.coerceAtMost(page.width), 1..page.width) { change("w", spec.copy(w = it)) }
     Stepper(stringResource(R.string.height), spec.h.coerceAtMost(page.height), 1..page.height) { change("h", spec.copy(h = it)) }
     Say(stringResource(R.string.background), Type.Small, theme.soft)
     Chips {
-        for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none)) {
-            Chip(stringResource(name), base.ground == one) { ground("", base.copy(ground = one, clear = null)) }
+        for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none, Ground.Auto to R.string.ground_auto)) {
+            Chip(stringResource(name), base.ground == one, choice = true) { ground("", base.copy(ground = one, clear = null)) }
         }
     }
+    if (base.ground == Ground.Auto) Say(stringResource(R.string.ground_auto_detail), Type.Small, theme.soft)
     if (base.ground != Ground.None) {
-        val names = listOf("accent") + theme.palette.indices.map { "p${it + 1}" }
-        Swatches(listOf("theme") + names, base.colour ?: "theme") { ground("colour", base.copy(colour = it.takeIf { name -> name != "theme" })) }
-        val clear = base.clear ?: if (base.ground == Ground.Glass) 1f - theme.look.glass.cover else 0.08f
-        Slider(stringResource(R.string.transparency), clear) { ground("clear", base.copy(clear = it)) }
+        // The glass that comes where it is needed is that of the theme: only its corners and its relief are the widget's.
+        if (base.ground != Ground.Auto) {
+            val names = listOf("accent") + theme.palette.indices.map { "p${it + 1}" }
+            Swatches(listOf("theme") + names, base.colour ?: "theme") { ground("colour", base.copy(colour = it.takeIf { name -> name != "theme" })) }
+            val clear = base.clear ?: if (base.ground == Ground.Glass) 1f - theme.look.glass.cover else 0.08f
+            Slider(stringResource(R.string.transparency), clear) { ground("clear", base.copy(clear = it)) }
+        }
         Slider(stringResource(R.string.corners), base.radius, 0f, 60f) { ground("radius", base.copy(radius = it)) }
         Slider(stringResource(R.string.relief), base.relief, 0f, 2f, middle = true) { ground("relief", base.copy(relief = it)) }
     }
@@ -392,7 +401,7 @@ private fun PartCard(
     apps: List<AppEntry>,
 ) = Card {
     val theme = LocalTheme.current
-    Say(stringResource(nameOf(part.kind)), Type.Head)
+    GroupTitle(stringResource(nameOf(part.kind)))
     when (part.kind) {
         PartKind.Text -> {
             var text by remember(index) { mutableStateOf(TextFieldValue(part.text, TextRange(part.text.length))) }
@@ -409,23 +418,27 @@ private fun PartCard(
             }
             Say(stringResource(R.string.placeholders), Type.Small, theme.soft)
             Chips {
-                for (one in PLACEHOLDERS) Chip(stringResource(placeholderName(one)), "{$one}" in part.text) {
-                    val at = text.selection
-                    val new = text.text.replaceRange(at.min, at.max, "{$one}")
-                    text = TextFieldValue(new, TextRange(at.min + one.length + 2))
-                    edit("") { p -> p.copy(text = new) }
+                val there = stringResource(R.string.in_the_text)
+                for (one in PLACEHOLDERS) {
+                    val used = "{$one}" in part.text
+                    Chip(stringResource(placeholderName(one)), used, Modifier.semantics { if (used) stateDescription = there }) {
+                        val at = text.selection
+                        val new = text.text.replaceRange(at.min, at.max, "{$one}")
+                        text = TextFieldValue(new, TextRange(at.min + one.length + 2))
+                        edit("") { p -> p.copy(text = new) }
+                    }
                 }
             }
             Say(stringResource(R.string.weight), Type.Small, theme.soft)
             Chips {
-                for ((weight, name) in listOf(100 to R.string.thin, 300 to R.string.light_weight, 400 to R.string.regular, 600 to R.string.semibold, 700 to R.string.bold)) {
-                    Chip(stringResource(name), part.weight == weight) { edit("") { it.copy(weight = weight) } }
+                for ((weight, name) in listOf(100 to R.string.thin, 300 to R.string.light_weight, 400 to R.string.regular, 500 to R.string.medium, 600 to R.string.semibold, 700 to R.string.bold)) {
+                    Chip(stringResource(name), part.weight == weight, choice = true) { edit("") { it.copy(weight = weight) } }
                 }
             }
             Say(stringResource(R.string.alignment), Type.Small, theme.soft)
             Chips {
                 for ((align, name) in listOf(PartAlign.Start to R.string.left, PartAlign.Centre to R.string.centre, PartAlign.End to R.string.right)) {
-                    Chip(stringResource(name), part.align == align) { edit("") { it.copy(align = align) } }
+                    Chip(stringResource(name), part.align == align, choice = true) { edit("") { it.copy(align = align) } }
                 }
             }
             Stepper(stringResource(R.string.lines), part.lines, 1..8) { lines -> edit("") { it.copy(lines = lines) } }
@@ -434,7 +447,7 @@ private fun PartCard(
             for ((what, name) in listOf(
                 Measure.Battery to R.string.battery, Measure.Storage to R.string.storage, Measure.Hour to R.string.hour, Measure.Day to R.string.day,
                 Measure.Week to R.string.week, Measure.Month to R.string.month, Measure.Year to R.string.year,
-            )) Chip(stringResource(name), part.measure == what) { edit("") { it.copy(measure = what) } }
+            )) Chip(stringResource(name), part.measure == what, choice = true) { edit("") { it.copy(measure = what) } }
         }
         PartKind.Dial -> SwitchLine(stringResource(R.string.second_hand), null, part.seconds) { on -> edit("") { it.copy(seconds = on) } }
         PartKind.App -> {
@@ -464,13 +477,13 @@ private fun PartCard(
     Say(stringResource(R.string.on_tap), Type.Small, theme.soft)
     val link = part.tap.startsWith("url:")
     Chips {
-        Chip(stringResource(R.string.tap_nothing), part.tap.isEmpty()) { edit("") { it.copy(tap = "") } }
-        Chip(stringResource(R.string.tap_alarms), part.tap == "alarms") { edit("") { it.copy(tap = "alarms") } }
-        Chip(stringResource(R.string.tap_calendar), part.tap == "calendar") { edit("") { it.copy(tap = "calendar") } }
-        Chip(stringResource(R.string.tap_torch), part.tap == "torch") { edit("") { it.copy(tap = "torch") } }
+        Chip(stringResource(R.string.tap_nothing), part.tap.isEmpty(), choice = true) { edit("") { it.copy(tap = "") } }
+        Chip(stringResource(R.string.tap_alarms), part.tap == "alarms", choice = true) { edit("") { it.copy(tap = "alarms") } }
+        Chip(stringResource(R.string.tap_calendar), part.tap == "calendar", choice = true) { edit("") { it.copy(tap = "calendar") } }
+        Chip(stringResource(R.string.tap_torch), part.tap == "torch", choice = true) { edit("") { it.copy(tap = "torch") } }
         val target = apps.firstOrNull { part.tap == "app:${it.key}" }
-        Chip(target?.label ?: stringResource(R.string.tap_app), target != null) { pickApp(Picking.Tap) }
-        Chip(stringResource(R.string.tap_link), link) { edit("") { it.copy(tap = "url:") } }
+        Chip(target?.label ?: stringResource(R.string.tap_app), target != null, choice = true) { pickApp(Picking.Tap) }
+        Chip(stringResource(R.string.tap_link), link, choice = true) { edit("") { it.copy(tap = "url:") } }
     }
     if (link) {
         var address by remember(index) { mutableStateOf(TextFieldValue(part.tap.removePrefix("url:"))) }

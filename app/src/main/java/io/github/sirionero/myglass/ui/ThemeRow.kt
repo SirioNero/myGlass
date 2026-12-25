@@ -6,7 +6,7 @@ package io.github.sirionero.myglass.ui
  *
  * Cards that come out even with the screen look like all there is. So a card is as wide as it takes for the one
  * after the last whole card to show [PEEK] of itself, cut by the edge: with as few whole cards in sight as leave
- * none wider than [most].
+ * none wider than [most]. The pages of the Home in "Pages and grid" are as wide as this says, for the same reason.
  *
  * @param row the width in sight
  * @param edge the empty space before the first card and after the last

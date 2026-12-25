@@ -45,6 +45,9 @@ object Motion {
     /** How long a page of ours takes to come over the Home, and the Home to go back behind it. */
     const val OVER = 220
 
+    /** How long a widget takes to come into sight, and the pane under it to come or to go. */
+    const val STAND = 220
+
     /** A page of the Home turns when a finger has taken it a third of the way, or throws it. */
     const val PAGE_TURNS = 0.33f
     val Page: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 550f, visibilityThreshold = 0.5f)

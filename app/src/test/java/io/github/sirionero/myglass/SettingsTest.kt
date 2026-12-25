@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
@@ -203,6 +204,26 @@ class SettingsTest {
             assertTrue(version, reading.whole)
             assertEquals(version, GlassJson.parseToJsonElement(old), GlassJson.encodeToJsonElement(Settings.serializer(), reading.settings))
         }
+    }
+
+    /**
+     * What a version saves, or shares, leaves out the numbers that are the same as its own defaults: up to 0.4.0 those
+     * of a cushion, 0.75 of relief, 0.80 of rim and 0.40 of shade.
+     */
+    @Test
+    fun `a theme imported with the published version has the thin sheet where that version wrote no number`() {
+        fun glass(saved: String, id: String) = readSettings(saved).settings.imported.single { it.id == id }.glass
+        assertEquals("its file said nothing of its glass", GlassLook(), glass(published().getValue("0.3.0-home"), "prova"))
+        val cushion = """{"ready": true, "imported": [{"id": "old", "name": {"en": "Old"}, "dark": false, "wallpaper": "light.webp",
+            "ink": "#101820", "accent": "#C2185B", "glass": {"tint": "#F4E9FF", "cover": 0.4}}]}"""
+        val now = glass(cushion, "old")
+        assertEquals("its file said those of a cushion", GlassLook(tint = "#F4E9FF", cover = 0.4f), now)
+        assertEquals(listOf(0.12f, 0.7f, 0.14f), listOf(now.relief, now.rim, now.shade))
+        val own = glass(published().getValue("0.3.0"), "mio")
+        assertEquals("and others are kept", listOf(0.5f, 0.9f, 0.25f), listOf(own.relief, own.rim, own.shade))
+        // The same cushion imported now is written down, and comes back.
+        val again = Settings(ready = true, imported = listOf(theme("again").copy(glass = GlassLook(relief = 0.75f, rim = 0.8f, shade = 0.4f))))
+        assertEquals(again, readSettings(GlassJson.encodeToString(Settings.serializer(), again)).settings)
     }
 
     @Test

@@ -1,5 +1,9 @@
 package io.github.sirionero.myglass.theme
 
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+
 /** "#RRGGBB" or "#AARRGGBB" as an ARGB int, or null when it is neither. */
 fun hexToArgb(hex: String): Int? {
     val digits = hex.trim().removePrefix("#")
@@ -17,4 +21,24 @@ fun luminance(argb: Int): Float {
     val g = (argb shr 8 and 0xFF) / 255f
     val b = (argb and 0xFF) / 255f
     return 0.2126f * r + 0.7152f * g + 0.0722f * b
+}
+
+private const val NEARLY_BLACK = 0xFF14181D.toInt()
+private const val WHITE = 0xFFFFFFFF.toInt()
+
+/**
+ * What is read best on a button filled with this colour: nearly black or white, the one that stands out more from it.
+ * Told by how much they do, and not by how bright the colour is: on a coral that isn't bright white is at 2.8 to 1.
+ */
+fun writingOn(argb: Int): Int = if (contrast(NEARLY_BLACK, argb) > contrast(WHITE, argb)) NEARLY_BLACK else WHITE
+
+/** How much two colours stand out from each other, from 1 to 21, as WCAG counts it. */
+internal fun contrast(one: Int, other: Int): Double {
+    fun light(argb: Int): Double {
+        fun of(shift: Int) = ((argb shr shift and 0xFF) / 255.0).let { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
+        return 0.2126 * of(16) + 0.7152 * of(8) + 0.0722 * of(0)
+    }
+    val a = light(one) + 0.05
+    val b = light(other) + 0.05
+    return max(a, b) / min(a, b)
 }

@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.apps.pinLabel
 import io.github.sirionero.myglass.apps.pinName
 import io.github.sirionero.myglass.apps.pinOf
 import io.github.sirionero.myglass.apps.pinOff
+import io.github.sirionero.myglass.apps.pinTurned
 import io.github.sirionero.myglass.apps.sparedPins
 import io.github.sirionero.myglass.apps.toPin
 import io.github.sirionero.myglass.home.Folder
@@ -280,6 +281,17 @@ class PinTest {
         assertEquals("z".repeat(60), pinLabel(endless, null))
         assertEquals("z".repeat(200), pinName(endless, endless))
         assertEquals("z".repeat(200), pinOff(endless))
+    }
+
+    @Test
+    fun `one that its app turns off is drawn paler, and as before when it is turned on again`() {
+        assertTrue(pinTurned(null, pinOff("The site is gone")))
+        assertTrue("also when its app doesn't say why", pinTurned(null, pinOff(null)))
+        assertTrue(pinTurned(pinOff(null), null))
+        // As it was, whatever is said of it.
+        assertFalse(pinTurned(null, null))
+        assertFalse(pinTurned(pinOff(null), pinOff("The site is gone")))
+        assertFalse(pinTurned("The site is gone", "The site has moved"))
     }
 
     @Test

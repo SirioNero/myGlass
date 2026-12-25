@@ -24,6 +24,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,29 +55,39 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
 import io.github.sirionero.myglass.ui.LicensesScreen
+import io.github.sirionero.myglass.ui.LocalPlanes
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LookScreen
 import io.github.sirionero.myglass.ui.MeasuresScreen
 import io.github.sirionero.myglass.ui.ShapeScreen
 import io.github.sirionero.myglass.ui.Measuring
+import io.github.sirionero.myglass.ui.Plane
+import io.github.sirionero.myglass.ui.Planes
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.fades
 import io.github.sirionero.myglass.ui.picturesTold
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.RENEWS
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.needsSeconds
 import io.github.sirionero.myglass.widget.rememberLive
+import io.github.sirionero.myglass.widget.renewed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.FileDescriptor
 import java.io.PrintWriter
 import java.util.UUID
+
+/** What Android keeps of the Home. */
+private const val SCREEN = "screen"
+private const val PRESSES = "presses"
 
 class MainActivity : ComponentActivity() {
     private val home = HomeState()
@@ -88,10 +99,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         window.isNavigationBarContrastEnforced = false
+        savedInstanceState?.let { home.again(it.getString(SCREEN), it.getInt(PRESSES)) }
         preview(intent)
         // Only with widgets of other apps on the Home: Android is asked whether it still has them.
         if (myGlass.store.settings.value.home.tiles.any { it.guest != null }) myGlass.guests.check()
-        setContent { AtFullRate({ home.stirs }) { Root(home) { light -> bars(light) } } }
+        setContent { AtFullRate({ home.stirs }) { Root(home) { top, bottom -> bars(top, bottom) } } }
+    }
+
+    /** For Android to keep while myGlass isn't running: see [HomeState.again]. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(SCREEN, home.screen?.word)
+        outState.putInt(PRESSES, home.opening(myGlass.store.settings.value))
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */
@@ -135,10 +154,11 @@ class MainActivity : ComponentActivity() {
         writer.println("${prefix}myGlass keeps " + Held.now().entries.joinToString("; ") { (kind, those) -> "${kind.name.lowercase()} ${those.count} of ${those.bytes} bytes" })
     }
 
-    private fun bars(light: Boolean) {
+    /** What Android draws in its two bars is dark where what is under it, at the [top] or at the [bottom] of the screen, is light. */
+    private fun bars(top: Boolean, bottom: Boolean) {
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = light
-            isAppearanceLightNavigationBars = light
+            isAppearanceLightStatusBars = top
+            isAppearanceLightNavigationBars = bottom
         }
     }
 
@@ -161,7 +181,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val app = LocalContext.current.myGlass
     val settings by app.store.settings.collectAsState()
     val installed by app.apps.all.collectAsState()
@@ -188,13 +208,23 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
     // for long by what is no longer on the screen ([Backdrop.free]).
     DisposableEffect(backdrop) { onDispose { backdrop.free() } }
-    SideEffect { bars(theme.wallpaperIsLight) }
+    // Under Android's bars there is the wallpaper, or the plane of a page, which is of the colour of the glass.
+    val planes = remember { Planes() }
+    val pale = if (planes.seen) theme.planeIsLight else theme.wallpaperIsLight
+    SideEffect { bars(pale, pale) }
 
     val apps = installed.orEmpty()
     val locale = LocalConfiguration.current.locales[0]
     LaunchedEffect(installed != null) {
         // The first thing to see: the themes, and how to give the phone to them.
         if (installed != null) app.store.change { it.begun { firstHome(app, locale.language) } }
+    }
+    // A Home made with a version before this one: the ready-made widgets that nobody changed become what they are now.
+    LaunchedEffect(settings.home) {
+        if (!RENEWS || settings.home.tiles.none { it.widget != null }) return@LaunchedEffect
+        // Their files are read away from the main thread: the first picture of the Home would wait for them.
+        val renewed = withContext(Dispatchers.Default) { app.renewed }
+        app.store.changeHome { it.renewed(renewed) }
     }
     // An app that goes away leaves its place; a locked profile's apps come back, so they keep theirs.
     LaunchedEffect(installed) {
@@ -214,15 +244,27 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
 
     // How many screens there are over the Home: two while one comes and the one before goes.
     val covering = remember { mutableIntStateOf(0) }
-    CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light, LocalLettering provides settings.lettering.times) {
+    CompositionLocalProvider(
+        LocalTheme provides theme,
+        LocalBackdrop provides backdrop,
+        LocalLight provides light,
+        LocalPlanes provides planes,
+        LocalLettering provides settings.lettering.times,
+    ) {
         HomeScreen(settings, home, apps, live)
+        // The ground of the pages that are read: it doesn't slide with them, and stays as it is from one to the next.
+        Plane(home.over(settings).onPlane)
         AnimatedContent(
             home.over(settings),
-            // How it fades is said where it is drawn ([fades]): here only that it comes from a little lower.
-            transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None },
-            contentKey = { it?.let { one -> one::class } },
+            // How it fades is said where it is drawn ([fades]): here only that it comes from a little lower. And that it is
+            // whole from its first frame to its last: by itself this grows from nothing to the size of what comes and back
+            // to nothing for what goes, and cuts it there, at its right and at its bottom.
+            transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None using null },
+            // The same in every process, as a class is not: what was on a screen when Android ended myGlass, and the button
+            // that a file is chosen for, are found again by this and by the presses of the Home button there had been.
+            contentKey = { it?.word },
             label = "screen",
-        ) { screen -> Box(fades()) { Over(screen, home, settings, dark, live, covering) } }
+        ) { screen -> key(remember { home.opens(screen) }) { Box(fades()) { Over(screen, home, settings, dark, live, covering) } } }
         val window = LocalContext.current.activity()?.window
         if (home.measuring && window != null) {
             Measuring(window) {
@@ -254,12 +296,13 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, shape.cols, shape.rows)
         // The page that was in front when the measure of the Home is chosen, wherever it is afterwards.
         val turn = remember(home) { { page: Int -> home.turn = page } }
+        val scenery = scenery()
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
-            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, turn)) { home.screen = null }
+            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn)) { home.screen = null }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,
@@ -308,6 +351,9 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         }
     }
 }
+
+/** Whether a page lies on a plane: those that are read and chosen on. The widgets and their editor are still on the wallpaper. */
+private val Screen?.onPlane: Boolean get() = this == Screen.Look || this == Screen.Pages || this == Screen.Licenses || this == Screen.Measures
 
 private fun tile(spec: WidgetSpec) = Tile(id = UUID.randomUUID().toString(), widget = spec, w = spec.w, h = spec.h)
 

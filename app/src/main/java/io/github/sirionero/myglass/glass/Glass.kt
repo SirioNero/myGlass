@@ -35,7 +35,9 @@ import io.github.sirionero.myglass.ui.LocalTheme
 @Immutable
 data class Pane(
     val radius: Dp = 30.dp,
+    /** How wide its edge is in a glass with a deep relief: a thin sheet has three tenths of it ([cutOf]). */
     val bevel: Dp = 20.dp,
+    /** How far that edge moves what is behind it, at the outline; less in a thin sheet, as the edge is narrower. */
     val bend: Dp = 30.dp,
     /** How high it floats, which is how far its shadow spreads. */
     val lift: Dp = 26.dp,
@@ -43,9 +45,23 @@ data class Pane(
     /** Null for the theme's. */
     val tint: Color? = null,
     val cover: Float? = null,
+    /** Times the relief of the theme: 0 for a flat pane with no lens, and a fainter line on its edge. */
     val relief: Float = 1f,
+    /** Null for the theme's: how much what is behind it is blurred, from 0 to 1; */
+    val frost: Float? = null,
+    /** and how much its colours are pushed, where 1 leaves them as they are. */
+    val vivid: Float? = null,
 ) {
+    /**
+     * This pane to read on, as a menu, a question or the cards of a page are, in a glass that covers so much by itself: it
+     * covers [READ] at the least, all that is behind it is blurred and none of its colours is pushed. The strong colours of
+     * a wallpaper stay a hint behind the text, and never a band across it.
+     */
+    fun toRead(cover: Float): Pane = copy(cover = maxOf(cover, READ), frost = 1f, vivid = 1f)
+
     companion object {
+        /** How much a pane to read on covers, at the least. */
+        const val READ = 0.78f
         val Card = Pane()
         val Bar = Pane(radius = 34.dp, bevel = 22.dp, bend = 36.dp)
         val Icon = Pane(radius = 17.dp, bevel = 9.dp, bend = 14.dp, lift = 12.dp, drop = 4.dp)

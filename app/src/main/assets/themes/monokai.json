@@ -11,7 +11,7 @@
     "iconInk": "palette",
     "glass": {
         "tint": "#3A3B33", "cover": 0.42, "frost": 0.86, "vivid": 1.30,
-        "relief": 0.75, "rim": 0.62, "bend": 1.0, "split": 0.05, "corner": 2.6,
-        "shadow": "#000000", "shade": 0.42
+        "relief": 0.12, "rim": 0.50, "outline": 0.12, "bend": 1.0, "split": 0.05, "corner": 2.6,
+        "shadow": "#000000", "shade": 0.28
     }
 }

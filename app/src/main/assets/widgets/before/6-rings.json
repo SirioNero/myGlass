@@ -1,0 +1,16 @@
+{
+    "name": {"en": "Time rings", "it": "Anelli del tempo"},
+    "w": 4,
+    "h": 2,
+    "parts": [
+        {"kind": "ring", "x": 0.045, "y": 0.13, "w": 0.33, "h": 0.74, "measure": "year", "colour": "p1", "thick": 0.42},
+        {"kind": "ring", "x": 0.095, "y": 0.24, "w": 0.23, "h": 0.52, "measure": "month", "colour": "p2", "thick": 0.6},
+        {"kind": "ring", "x": 0.145, "y": 0.35, "w": 0.13, "h": 0.3, "measure": "day", "colour": "p3", "thick": 1.0},
+        {"kind": "shape", "x": 0.44, "y": 0.245, "w": 0.022, "h": 0.05, "colour": "p1", "thick": 1.0},
+        {"kind": "text", "x": 0.485, "y": 0.21, "w": 0.46, "h": 0.12, "text": "{year}", "weight": 600},
+        {"kind": "shape", "x": 0.44, "y": 0.475, "w": 0.022, "h": 0.05, "colour": "p2", "thick": 1.0},
+        {"kind": "text", "x": 0.485, "y": 0.44, "w": 0.46, "h": 0.12, "text": "{month}", "weight": 600},
+        {"kind": "shape", "x": 0.44, "y": 0.705, "w": 0.022, "h": 0.05, "colour": "p3", "thick": 1.0},
+        {"kind": "text", "x": 0.485, "y": 0.67, "w": 0.46, "h": 0.12, "text": "{weekday} {day}", "weight": 600}
+    ]
+}

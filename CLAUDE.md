@@ -27,7 +27,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - `guest/` i widget delle altre app (`Guest.kt` è Kotlin puro, con test: celle, limiti, cosa ridare ad Android).
 - `search/` la ricerca (vedi sotto).
 - Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
-  pixel dietro un'app; così un pannello costa solo qualche lettura di texture. In AGSL `pow` di un numero
+  pixel dietro un'app; così un pannello costa solo qualche lettura di texture. Un pannello è una lastra sottile:
+  il corpo uguale da un lato all'altro, e solo lungo il bordo una lente stretta e un filo di luce di 0,7 dp, pieno
+  dove il bordo guarda la luce (`rim`) e tutto intorno quanto dice `outline`; l'ombra è larga e leggera, e un vetro
+  che non ne ha (`shade` 0) si disegna nel suo rettangolo. `relief` dice quanta parte dello smusso del pannello
+  c'è: tre decimi a 0, tutto da 0,75 (`GlassLook.DEEP`, `cutOf` in `glass/Cut.kt`); i temi di myGlass stanno tra 0
+  e 0,30, e il cursore Rilievo ne aggiunge fino a 1,2: in fondo c'è di nuovo un rilievo. Un bottone su un pannello
+  non è un vetro suo (`LocalOnPane` in `ui/Kit.kt`, lo dice `Card`). In AGSL `pow` di un numero
   negativo non è definito, e `cast` è una parola riservata. Un `RuntimeShader` ricompila il testo ogni volta che
   se ne crea uno, e ogni cosa che gli si dice (numero, colore, sfondo) butta via il suo shader nativo, rifatto al
   disegno dopo: per questo tutti i pannelli si disegnano con 8 shader compilati all'avvio su un thread a parte
@@ -44,6 +50,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   la schermata lunga di Android) chiede una pagina intera e sposta solo le app (`scrollsAlone`, su ogni elenco dentro lo
   `Sheet`): quello che avanza in cima Compose lo dà allo `Sheet` come se venisse da un dito, che però non si alza mai.
   Così anche la rotella di un mouse e Pag↑ di una tastiera: se chi scorre è un dito lo dice `whoScrolls`, in `Stage`.
+  Una schermata sopra la Home viene e va intera (`AnimatedContent` in `MainActivity`, `using null`): da solo Compose la
+  farebbe crescere dall'angolo in alto a sinistra, tagliata a destra e in basso finché non è arrivata, e tagliata di nuovo
+  mentre se ne va. Così era fino alla 0.4.0, a ogni apertura di Aspetto.
 - Perché mentre qualcosa si muove myGlass non faccia altro lavoro:
   - Quello che cambia a ogni fotogramma (dito, molla, pagina, ora, luce) si passa come cosa da leggere, un `State` o
     una funzione, e si legge solo dove si piazza e si disegna: né la Home né i riquadri si ricompongono. Lo conta
@@ -112,7 +121,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Con loro se ne vanno (`Apps.unused`; le regole sono lì accanto, pure, con test) quelle di una grandezza che la Home
     non ha (`ofOtherSides`): ogni misura provata in "Griglia" ne lascia una per ogni app, e così le schermate che le
     mostrano piccole. Quanto sono grandi le sue lo dice la Home stessa quando si impagina (`IconSides`), con quelle dei
-    widget (`WIDGET_ICON`); restano quelle degli ultimi due schermi con la stessa misura, per un telefono che si piega.
+    widget (`WIDGET_ICON`) e delle azioni che la ricerca trova (`MARK`); restano quelle degli ultimi due schermi con la
+    stessa misura, per un telefono che si piega.
     Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. E quelle di
     un disegno che una scorciatoia non ha più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
@@ -159,8 +169,6 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
-    La riga delle pagine in "Pagine e griglia" sfuma ai bordi con un livello suo, alto quanto lei (`fadeSides` in
-    `ui/PagesCard.kt`): lì quello che si disegna a parte passa da 0,8 a 5,5 MB, finché quella scheda è aperta.
     Le miniature dei file e le facce dei contatti della ricerca (`search/Files.kt`, `search/People.kt`: fino a 80 e 40
     immagini piccole) c'erano già, restano finché quella fonte è accesa, e la pagina Misure non le conta.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
@@ -193,12 +201,37 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   della release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
   nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
-  dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 350 a 489 dp), e la riga si apre sulla
-  scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, i 16 dp di `ui/Page.kt`).
-- Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con una scheda per ogni cosa
-  che si cambia (`Card`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
-  in una scheda chiusa (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messa ("Come il tema"). Una scelta
-  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in una di queste schede; una pagina sua si
+  dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 355 a 494 dp), e la riga si apre sulla
+  scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
+  `ui/Page.kt`).
+- Le pagine che si leggono (Aspetto, Ricerca, Misure, Licenze) non hanno vetri: stanno su un piano, il colore del vetro
+  del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato, o quasi nero o bianco se su quel colore le scritte del tema
+  non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro bianco); lo stesso
+  colore hanno i menu e le domande (`readable`). Lo disegna chi ospita la pagina (`Plane` in
+  `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si dissolve soltanto, e
+  tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono il fondo, i
+  gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore dei titoli
+  (`Theme.on`) e le barre di Android (`Planes`: sopra un piano, chiare o scure lo dice il colore del vetro e non lo
+  sfondo). La pagina Widget e l'editor sono ancora sullo sfondo.
+  - Cosa c'è sotto quello che si disegna ha tre stati (`Under`, in `LocalUnder`, `ui/Kit.kt`): lo sfondo, un piano, un
+    vetro. Un tasto quieto è di vetro solo sullo sfondo. Lo dicono `Page` e `Card`; un vetro fatto con `.glass()` che
+    ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
+    chi lo chiama.
+  - Un gruppo di una pagina è un `Block`: su un piano il titolo (`GroupTitle`, un'intestazione per TalkBack) e lo
+    spazio, sullo sfondo la `Card` di sempre. Sopra un titolo ci sono 32 dp; 16 sopra quello del primo gruppo di una
+    sezione (`opens`), o il titolo della sezione starebbe a metà tra quello che lo precede e quello che annuncia. Le
+    righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
+    sotto quello che dice.
+  - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
+    si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro). Un'immagine e nessuno shader; non si
+    tocca, e TalkBack non la legge.
+  - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
+    tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
+    tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+- Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
+  che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
+  in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"). Una scelta
+  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in uno di questi gruppi; una pagina sua si
   apre da una riga con "Apri", come le licenze. Il tema sullo schermo (`LocalTheme`) arriva dopo le impostazioni, con il
   suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
   (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
@@ -344,14 +377,20 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     piccola tra quella e la grandezza salvata, che resta quella scelta e torna con una griglia che la lascia fare.
   - I nomi hanno tre grandezze (`Lettering`): attorno a un'icona col suo nome la densità ha un `fontScale` suo
     (`LocalLettering`, `lettered` in `home/HomeScreen.kt`), così niente altro cambia misura.
-  - Si sceglie in Aspetto, scheda "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
+  - Si sceglie in Aspetto, gruppo "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
     apre "Pagine e griglia" (`ui/PagesCard.kt`: le pagine tutte insieme, piccole; una si sposta tenendola premuta, o coi
-    tasti sotto, dove c'è anche quello che ne aggiunge una). La barra di "Modifica Home" ha quattro tasti, e i due di
-    mezzo (Aspetto, Pagine e griglia) sono solo un segno, col nome per chi non vede: con le scritte sta in uno schermo
-    stretto solo finché i caratteri sono piccoli. La riga delle pagine arriva ai bordi della sua scheda, dove sfuma, e
-    tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura, con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
-    in cui un dp è un dp della Home; lo sfondo letto piccolo una volta, i vetri del tema, le icone già pronte. Non è una
-    seconda Home composta. La grandezza delle icone segue il dito solo nel disegno: la Home la riceve quando si alza.
+    tasti sotto, dove c'è anche quello che ne aggiunge una). È una pagina in cui si sceglie, e sta sul piano come le altre.
+    La barra di "Modifica Home" ha quattro tasti, e i due di mezzo (Aspetto, Pagine e griglia) sono solo un segno, col nome
+    per chi non vede: con le scritte sta in uno schermo stretto solo finché i caratteri sono piccoli. Se non basta, coi
+    caratteri al 200%, anche «Widget» è solo il segno (`pillWide` misura la parola: mai un pezzo con tre puntini), e «Fine»
+    resta intero (foto `edit-large.png` del debug). La riga delle pagine
+    arriva ai bordi dello schermo, e una pagina è larga quanto serve perché quella dopo l'ultima intera spunti tagliata
+    (`ThemeRow`, come le schede dei temi); tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura,
+    con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
+    in cui un dp è un dp della Home; lo sfondo letto piccolo una volta, i vetri del tema, le icone già pronte, e i widget
+    come stanno sulla Home, con la lastra o senza (`HomeState.stands`), disegnati dallo stesso codice (`drawWidget`); di
+    quelli delle altre app solo quanto posto prendono. Non è una seconda Home composta. La grandezza delle
+    icone segue il dito solo nel disegno: la Home la riceve quando si alza.
     La pagina disegnata è quella che era davanti, e la Home ci resta anche se un'altra misura, o un altro ordine delle
     pagine, l'ha portata più in là (`Front.turn`, `HomeState.turn`).
   - Lasciato sopra il dock, un riquadro prende il posto più vicino tra quelli che il dock ha con lui dentro (`place` in
@@ -376,17 +415,79 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   e con la sua luce (`Lay.spot`). In "Regola" (`ui/WallpaperEditor.kt`) lo muove la scheda grafica; la Home si rifà
   quando il dito si alza.
 - Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
-  scurito, copre di più: quanto basta perché scritte e accento si leggano, e non oltre (`clearOver` in `glass/Cover.kt`,
-  pura, con test; la chiede `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo,
-  `Backdrop.lights`). Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
+  scurito, è una cosa o l'altra, senza passi in mezzo (`clearOver` in `glass/Cover.kt`, pura, con test; la chiede
+  `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo, `Backdrop.lights`). Resta
+  il vetro del file finché, dove la foto è più lontana dal suo colore, scritte (4.5:1) e accento (2.1:1) si leggono e il
+  riquadro è ancora del suo colore: uno chiaro, con le scritte scure, ha almeno 0,85 della luce del suo colore dove
+  la foto è più scura, uno scuro lo stesso allo specchio. Se no è un foglio: il colore del vetro al 92%
+  (`GlassLook.PLANE`, lo stesso del piano delle pagine), che è anche dove finisce il cursore "Trasparenza". Un vetro che
+  copre quanto basta per leggere è un grigio a metà: per questo non c'è.
+  Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
+- Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
+  fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
+  `HomeState.stands`. Mentre si tiene qualcosa in mano tutti restano com'erano, e non si calcola niente; sotto una pagina
+  di myGlass si aspetta che chi prova un tema o muove un cursore stia fermo un momento (`RESTS`). Finché l'esito
+  non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi. L'esito vale per il
+  tema e lo sfondo per cui è stato detto (`Scenery`): nel fotogramma in cui ne arrivano altri la lastra resta dov'è e i
+  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`). Il widget arriva, e la lastra viene e va, con una
+  dissolvenza (`Motion.STAND`): sulla lastra le parti stanno più dentro, e si vedrebbero saltare.
+  - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
+    il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
+    (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto quello che ogni parte disegna (di una
+    scritta, quanto è larga nel giorno in cui è più lunga, `longest` in `widget/Fill.kt`, e non tutta la sua scatola)
+    legge lo sfondo come si vede (`Backdrop.sharp`, un punto ogni 4 px, senza il 2% a ogni capo); una scritta deve
+    staccare 4.5:1, 3:1 se è grande (24 dp, o 19 con peso 700, il corpo che esce da `fit`), 3:1 un anello, una barra, una
+    forma, un quadrante; foto, icone e vetri interni non contano. Le scritte prendono una sola tinta, quella dei nomi
+    delle icone o l'altra delle due; una parte colorata tiene il suo colore dove si legge. Se le parti hanno più colori
+    diversi (gli anelli) il colore è quello che le distingue: o si leggono tutte così, o arriva la lastra. Quello che sta
+    sopra una forma, una foto o un vetro del widget stesso (`beds`) non chiede niente allo sfondo: tiene il colore del suo
+    file, e così la forma che ha sotto, o prenderebbero la stessa tinta tutti e due. Con `none` tiene il suo colore tutto
+    quello che ne ha uno, e la tinta che si legge è solo quella del testo (`marks`, da cui passa ogni parte). Se tutto si
+    legge il widget è nudo; se no arriva la lastra del tema, che copre almeno quanto quella degli altri widget e quanto
+    `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Conta solo
+    cosa c'è adesso (tema, sfondo, posto), mai cosa aveva prima: la stessa Home è la stessa dopo un tema provato e tolto, e
+    dopo un riavvio.
+  - Sopra una foto dell'altra parte (scura sotto un tema chiaro, o il contrario) le scritte nude hanno l'altra tinta, e la
+    lastra che arriva la segue: è del colore del testo del tema (`Stand.inked`), con quelle stesse scritte sopra. Il foglio
+    bianco di un tema chiaro sotto un widget bianco sarebbe la cosa più chiara della Home, con le scritte capovolte. Copre
+    il meno che basta, dal 45 all'85%, perché ogni parte passi la sua soglia di un decimo (`inked` in `glass/Cover.kt`), e
+    non quanto il vetro del tema. È una sola per una fila, nella tinta in cui la peggiore delle scritte si legge meglio. Ma
+    dove non si legge nessuna delle due le scritte non si voltano contro i nomi delle app per un soffio: solo se la lastra
+    che andrebbe con loro si vedrebbe molto più dell'altra (`MUCH` in `Stand.kt`; `Mark.shift`, quanto una lastra sposta la
+    luce della foto). Se no su una foto a mezza luce, con la Home scritta in bianco, arrivano fogli bianchi sotto un tema
+    chiaro e veli bianchi sotto uno scuro (foto `laid-home-light-dark.png` e `laid-home-dark-dark.png` del debug). Se una
+    parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il vetro del tema, per cui quei colori sono
+    disegnati. Non vale sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`), né per un widget con un fondo suo, il
+    dock e "Cerca".
+  - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
+    ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
+    chiede niente.
+  - Sulla lastra arrivata le parti si impaginano 16 dp più dentro per lato: lo dice solo `Base.inset`, per chi disegna
+    (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
+  - Le scritte nell'accento restano nell'accento se arrivano tutte a 4.5:1 su quello che hanno dietro (lo sfondo, o il
+    corpo del vetro contato come in `clearOver`, sulla copia sfocata), in ogni widget della Home; se una non ci arriva
+    sono tutte nel colore del testo. Un widget col fondo di un colore suo (`Asked.coloured`) ne resta fuori: l'accento lì
+    l'ha messo chi ha scelto il fondo, e il colore del testo potrebbe leggersi ancora meno.
+  - Dal menu del riquadro la lastra si toglie e si mette (`Tile.panel`, come `Guest.panel`: da sola, sì, no; la scelta
+    uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
+    la tinta che lì si legge. Uno sfondo scelto dopo nell'editor conta più della scelta del menu, che torna "da sola"
+    (`HomeLayout.replace`), e così un ritocco al vetro che il menu aveva tolto.
+  - Nell'editor un `auto` è sempre nudo, nella tinta dei nomi delle icone; nella pagina Widget è sulla sua lastra.
+- I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
+  dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di
+  file (`renewed` in `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata
+  non si tocca. L'interruttore è uno, `RENEWS` lì: con `false` succede solo quando "Togli il vetro" cade su una di
+  quelle copie. `before/` ne tiene una per nome: se un widget di serie cambia ancora dopo un'altra Release, quella di
+  mezzo va aggiunta lì con un altro nome, e `MyGlass.renewed` deve leggerle tutte.
 - "Tutto in un file" (`Backup.kt`, Kotlin puro, con test; `ui/BackupCard.kt`): uno zip con `settings.json`, le foto che
   nomina e `search.json`, riletto tutto o niente (`docs/BACKUP.md`). Un campo nuovo delle impostazioni, della Home o
   delle scelte della ricerca ci va da solo. Il conto delle app aperte non ci va mai: la pagina "Ricerca" lo promette.
   Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
   da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
-  di ogni cosa: i test lo rileggono intero, anche da una copia.
+  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` è la Home che la Preview fa usare alla
+  versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che diventano quelli di adesso.
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Uno scorrimento che aspetta (`scrollToItem`) un dito già giù lo rifiuta, e l'effetto che lo ha chiesto finisce lì per
   sempre: dove l'effetto deve restare si chiede e basta (`requestScrollToItem`), o si lancia a parte. Lo stesso per le
@@ -395,6 +496,16 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
   Quello che deve valere per tutte e due sta nelle impostazioni (`welcome` e `ready` in `Settings`), mai in una
   delle due.
+- Android può chiudere myGlass anche mentre un suo selettore di file è davanti, e rifarla per darle quello che è stato
+  scelto. Lo prende solo il tasto che lo ha chiesto, e Compose lo riconosce da dove sta: per questo `MainActivity` si fa
+  tenere da Android quale schermata era aperta e quante volte era stato premuto il tasto Home quando si è aperta
+  (`HomeState.again`), e la schermata è detta con una parola che non cambia (`Screen.word`), non con la sua classe, che in
+  ogni processo ha un altro numero. Senza, un tema o una copia scelti così si perdevano senza una riga, e di "Tutto in un
+  file" restava un file vuoto (visto nell'emulatore, con Android 15 e 17). Quello che era rimasto di una pagina chiusa col
+  tasto Home non va a una aperta dopo. Il numero è quello di quando si è aperta (`opens`) e non quello di adesso: il tasto
+  Home non chiude la pagina della prima volta a chi ci torna da un'altra app, dove magari cercava la sua copia, e coi due
+  numeri diversi la copia scelta dopo si perdeva ancora. L'editor non torna: di quello che ci si stava facendo Android non
+  ha niente.
 - myGlass è nell'elenco delle app e nella ricerca, come le altre. La sua icona (elenco, Home, dock, tocco di un
   widget) non si avvia come un'altra app, che sarebbe una seconda `MainActivity` in un task suo: apre Aspetto nella
   Home dove è stata toccata (`Apps.launch`, `apps/Itself.kt`). Vale nel profilo in cui gira myGlass: in un altro
@@ -437,7 +548,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Sulla Home un widget così ha dietro un vetro del tema solo dove si perderebbe: scritte bianche su uno sfondo chiaro
     sotto di lui, nere su uno scuro (`Tone.lostOver` e `backing` in `guest/Guest.kt`, `paneBehind` in
     `home/GuestTile.kt`). Dei due colori del tema, quello del vetro e quello delle scritte, il pannello prende quello su
-    cui il widget si legge (un vetro fumé anche in un tema chiaro), e lì copre lo sfondo più degli altri pannelli; messo
+    cui il widget si legge (un vetro fumé anche in un tema chiaro), e lì copre lo sfondo più degli altri pannelli: sotto
+    scritte bianche il meno, dal 72 all'85%, perché stacchino 6:1 anche sullo sfondo più bianco (`UNDER_WHITE`); messo
     a mano dove il widget si legge già è come gli altri. Il tono si legge dai contorni (`Tone.lines`): un'icona copre
     più delle scritte accanto, ma sono le scritte da leggere. Il widget si guarda appena è impaginato e poi sempre più
     di rado, mai a ogni aggiornamento (`Looks`): un orologio, che cambia ogni minuto, non più di una volta ogni 2; uno
@@ -521,6 +633,8 @@ Difetti noti:
 - Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
 - Con più icone uscite da un dock rimpicciolito, se una mano sposta o toglie la prima, o toglie un'app dal dock, un dock di
   nuovo grande non riprende neanche le altre: restano sulle pagine (`sure` in `home/HomeLayout.kt`). Non si perde niente.
+- Se Android chiude myGlass mentre un widget di un'altra app ha davanti le sue impostazioni, dopo quel widget non è sulla
+  Home e niente lo dice: va aggiunto di nuovo (`adding` in `guest/Guests.kt` sta solo in memoria; letto, non provato).
 
 ## Build
 
@@ -543,8 +657,10 @@ Difetti noti:
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
-    Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la forma
-    scelta per le icone anche nella ricerca; "Regola" coi caratteri e lo schermo più grandi che ci siano) o `themes`
+    Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
+    Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
+    Scuro sopra la foto scurita, dove è il suo vetro; la forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
+    `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
     (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
     sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
@@ -569,26 +685,50 @@ Difetti noti:
       finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home), `search-themes` (foto dei
       risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
       `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
-      pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo).
+      pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
+      `chosen-later` (myGlass chiusa da Android, `am kill`, mentre il suo selettore di file è davanti: la copia è lo stesso
+      nel file scelto, un tema aperto da un file è messo, e la pagina è di nuovo lì; e dalla pagina della prima volta,
+      lasciata per un'altra app e ritrovata col tasto Home, la copia scelta è letta, `chosen-later-first.png`. Con quello
+      delle foto non si prova: lascia vedere myGlass dietro, e chi si vede Android non lo chiude).
     - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
-      `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses`, `measures` (la pagina
-      Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader).
+      `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
+      disegnata da 40 dp, ha posto per un dito, e la licenza scelta lo dice a chi si fa leggere lo schermo), `measures` (la pagina
+      Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
+      `widget-bare` (sullo sfondo di Monokai, il solo dei nove che nella prima Home chiede una lastra, con una Home scritta
+      a mano in `settings.json`: sopra i nastri colorati la Batteria e Oggi, affiancati, ce l'hanno tutti e due perché ne ha
+      bisogno Oggi, e alla Batteria resta mentre un dito tiene Oggi, foto `widget-bare-held.png`; ce l'ha l'orologio grande
+      tre righe più in basso del suo posto, con le parti 16 dp più dentro. In una pagina sua, al suo posto, l'orologio non
+      l'ha e comincia sulla linea della prima colonna di icone; in un'altra una Batteria sola, dov'era con Oggi accanto,
+      nemmeno. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`),
+      `widget-glass` (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette; quello di
+      Oggi accanto resta: foto del menu e della Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se
+      serve» tra gli sfondi, con sotto cosa vuol dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con
+      «Vetro» la lastra c'è, e ci sono colore e trasparenza da scegliere).
     - `memory`, la memoria delle immagini (vedi sopra). A ogni tappa `dumpsys gfxinfo` dice quanti MB myGlass ha sulla
       scheda grafica, di che tipo, quanti non servono a nessuno ("to spare": Android li toglie quando gli pare) e quali
       superfici ha: una riga per tappa in `memory.txt`, e tutto quello che è stato detto in `memory-<tappa>.txt`.
       Nell'emulatore la scheda grafica non c'è, e `dumpsys meminfo` alla voce Graphics dà 0. I tetti sono scritti sopra
       quei controlli (`TOUR`, `HELD`, `AWAY`, `USED`, `LEFT`, `GROWN`), in MB per lo schermo dell'emulatore: quello
-      trovato il 24 dicembre 2026 e fino a un quinto in più. In dodici corse, sette con Android 15 e cinque con
+      trovato il 24 e il 25 dicembre 2026 e fino a un quinto in più. In dodici corse, sette con Android 15 e cinque con
       la 17, una tappa in cui niente si muove cambia di meno di 2 MB, e una presa con una pagina a metà strada di meno
-      di 4: un'immagine grande quanto lo schermo, che è quello che i tetti devono trovare, sono 9,9.
+      di 4: un'immagine grande quanto lo schermo, che è quello che i tetti devono trovare, sono 9,9. Le lettere stanno su
+      fogli loro, da 2 MB l'uno (una volta, dall'avvio, da 4): ogni grandezza in cui una lettera si vede è un disegno in
+      più, e la Home che si allontana ne ha una nuova a ogni fotogramma. Pieno un foglio ne arriva un altro, che poi se ne
+      va da solo.
       `memory-tour` (la Home appena partita, l'elenco delle app, Aspetto, "Regola", la pagina Misure e di nuovo la Home;
       poi ancora Aspetto con le animazioni accese, quando una pagina è a metà strada, con tre foto del passaggio da
-      guardare, `memory-look-moving-1…3.png` e `memory-back-moving-1…3.png`: mai più di 34 MB, erano 51, e tornati sulla
+      guardare, `memory-look-moving-1…3.png` e `memory-back-moving-1…3.png`: mai più di 33 MB, erano 51, e tornati sulla
       Home non più di 17 ancora in uso. In "Regola" l'immagine sotto le dita sta solo sulla scheda grafica: Android 17
       la conta con le altre, e lì sono 34 MB, Android 15 la dà a parte, e sono 24; il controllo la toglie dal conto e la
       guarda da sola, mai più grande dello schermo. E della pagina Misure legge la riga dello sfondo, che deve dire le
-      immagini che la Home tiene: `memory-measures.png`), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
+      immagini che la Home tiene: `memory-measures.png`), `page-whole` (Aspetto è intero mentre viene e mentre se ne va:
+      nelle sei foto di quel passaggio, e in altre quattro della chiusura con Android cento volte più lento,
+      `page-whole-going-1…4.png`, perché a sparire ci mette meno che a venire, e nelle prime a metà strada non lo si vedeva
+      quasi mai. Dove si vede il titolo si vede altrettanto la X, che sta all'altro capo della stessa riga: prima di
+      `using null` del titolo c'era l'80% e della X niente. Se mentre viene, o mentre se ne va, nessuna foto lo trova a metà
+      strada è `not seen`, e dice quale delle due. Visto cadere su un ramo di prova col taglio rimesso solo in chiusura: del
+      titolo l'87 e il 42%, della X niente), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
       e con un widget di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con
       un'altra app davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro
       il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
@@ -601,8 +741,9 @@ Difetti noti:
       l'elenco, le pagine, una cartella, un altro tema; dopo il quinto non più di 40 MB, erano 56. E quello che un giro
       lascia, che un giorno di giri ammucchia: di quello che è ancora in uso, cioè tutto meno il "to spare", non più di
       0,5 MB oltre il primo giro, dove due corse sono uguali entro 0,1; e di tutto non più di 1,2 oltre il secondo,
-      perché il "to spare" va e viene di 0,6, una texture, e dopo il primo giro di più. Con l'ombra delle icone sfocata
-      a ogni grandezza erano 2,5, 2,8 e 1,6 del primo conto e 2,0, 2,0 e 1,1 del secondo: l'ultima di quelle corse, col
+      perché il "to spare" va e viene di 0,6, una texture, e dopo il primo giro di più. Un foglio di lettere in più non
+      conta, solo se è proprio quello, `sheets_more`: in due corse su nove ce n'era uno per un paio di giri. Con l'ombra
+      delle icone sfocata a ogni grandezza erano 2,5, 2,8 e 1,6 del primo conto e 2,0, 2,0 e 1,1 del secondo: l'ultima di quelle corse, col
       confronto di prima, il quinto giro contro il primo e 1,5 al più, passava), `memory-away` (con un'altra app
       davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno, e non
       ne restano più di quante erano prima di provarlo: lo dice myGlass stessa, riga `myGlass keeps` di `dumpsys
@@ -629,7 +770,8 @@ Difetti noti:
       quel widget, che è bianco, c'è un vetro scuro da solo; il menu lo toglie, un force-stop non lo riporta, il menu
       lo rimette), `host-restart` (c'è ancora, con
       quello che mostra, dopo un aggiornamento, che chiude anche il processo; qui torna il tema di prima),
-      `host-resize`, `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad Android:
+      `host-resize` (una cella in meno o in più; più e meno hanno posto per un dito: 126 px nel dump di `uiautomator`),
+      `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad Android:
       `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in `settings.json`, aspetta
       nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va), `host-touch` (uno scorrimento
       che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget), `host-scroll` (il widget
@@ -641,7 +783,8 @@ Difetti noti:
       taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
       dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il vetro del tema chiaro
       è chiaro abbastanza per le sue scritte), `look-search` (la pagina "Ricerca" si apre anche da Aspetto; contatti e
-      file accesi e poi negati ad Android restano spenti, e la pagina dice perché), `look-grid` (cinque colonne scelte
+      file accesi e poi negati ad Android restano spenti, e la pagina dice perché; un interruttore dice se è acceso a chi
+      si fa leggere lo schermo), `look-grid` (cinque colonne scelte
       nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e
       niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
       intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
@@ -660,10 +803,11 @@ Difetti noti:
       spostata col tasto e col dito, tolta con quello che ha, che nella pagina vuota che lo prende resta dov'era, e tolta
       da vuota; quella che apre il tasto Home; e con cinque pagine quella appena aggiunta è in vista, intera),
       `shape-memory` (la memoria delle immagini; sta qui perché con `memory` non c'è posto. Una Home piena in 6×8 con le
-      icone al 130%, la scheda "Griglia", le pagine tutte insieme: mai più di 25 MB in uso, `SHAPED`, e di 40 in tutto. Poi
+      icone al 130%, la scheda "Griglia", le pagine tutte insieme: mai più di 25 MB in uso, `SHAPED`, e di 37 in tutto,
+      `TRIED`. Poi
       cinque colonne e altre due grandezze delle icone provate e lasciate: degli sfondi su cui la Home è disegnata in
       piccolo non resta niente, e con un'altra app davanti nemmeno delle icone provate: 18, dove senza `ofOtherSides`
-      restavano 74),
+      restavano 74. Per quegli sfondi è solo una guardia: nell'emulatore passa anche senza `free` in `rememberSmall`),
       `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
       sullo schermo).
     - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
@@ -721,6 +865,9 @@ Difetti noti:
       mano, e lasciata dove c'era la galleria è lì col suo nome, Android la conta, un tocco la apre), `pin-removed`
       (scritte a mano come le porta una copia: una seconda azione della stessa app, che Android fissa quando gli si chiede,
       e una che nessuna app ha, che se ne va da sola; tolta la prima dal suo menu, Android conta solo la seconda),
+      `pin-off` (una spenta è sbiadita, e riaccesa ha i suoi colori subito, senza che myGlass riparta. Nell'emulatore nessuna
+      app ne spegne una a comando: che è spenta è scritto a mano in `pins.json`, con un'altra Home predefinita, quando
+      Android a myGlass non dice niente; tornata lei la predefinita, Android dice che è accesa),
       `pin-app-gone` (quella chiesta dalla rubrica, tolta dal menu, non è più nemmeno di Android; rimessa, e spenta la
       rubrica, che per Android è come disinstallarla, lascia la Home da sola), `pin-grid` (cinque colonne scelte nella
       scheda "Griglia" con un'azione sulla Home: niente si sposta e Android conta le stesse; la copia che segue le porta
@@ -767,11 +914,15 @@ Difetti noti:
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
       un'altra app (se quella versione li conosce: la misura e la cartella dalla 0.4.0, il widget dalla 0.2.0) e lo
-      sfondo di myGlass. Poi la build nuova ci va sopra, come con
+      sfondo di myGlass. Il tema è Ambra, il cui sfondo è ancora quello pubblicato: sopra uno ridisegnato la Home non può
+      avere i colori di prima, e allora `published-home` è `not seen` e chiede un altro tema in `CHOSEN`. Poi la build
+      nuova ci va sopra, come con
       Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
-      pagine le stesse cose sono agli stessi posti: `published-before-*.png` e `published-after-*.png`, da guardare una
-      accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
-      valori, e niente è finito in `settings.unreadable.json`), `published-wallpaper` (lo sfondo è ancora quello di
+      pagine le stesse cose sono agli stessi posti e negli stessi colori: `published-before-*.png` e
+      `published-after-*.png`, da guardare una accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
+      valori, e niente è finito in `settings.unreadable.json`; i widget di serie mai modificati sono quelli di adesso,
+      ognuno al suo posto, e quello fatto a mano è com'era: quali, lo script lo ricava da `assets/widgets/before/` e da
+      `RENEWS`), `published-wallpaper` (lo sfondo è ancora quello di
       myGlass e la tavolozza del telefono viene dallo stesso colore), `published-new` (la pagina Widget si apre su
       "Dalle tue app").
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
@@ -789,16 +940,17 @@ Difetti noti:
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e diciotto i gruppi, 15
     minuti e mezzo e 17 e mezzo; il 24, quando dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24. `look` fino
-    a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12, `memory-long` fino a 11,
-    `pins`, `pins-actions`, `guests` e `shape-seen` fino a 10, `shape`, `phone`, `home` e `shape-panes` fino a 9 e mezzo,
-    `folders-seen` e `memory` fino a 9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la
-    versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e
-    mezza.
+    a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
+    `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
+    fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `folders-seen` e `memory` fino a 9, `start`, `folders`,
+    `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno
+    dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
     `FAIL`, `raise Unseen` è `not seen`, il testo che restituisce va accanto all'esito), la sua riga in `STEPS` sotto
-    quel gruppo e il suo nome qui sopra. Può contare su quello che i controlli prima di lui hanno lasciato in quel
+    quel gruppo e il suo nome qui sopra. Un nome dato a due cose dello script ferma la corsa prima che cominci, e dice
+    quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Può contare su quello che i controlli prima di lui hanno lasciato in quel
     gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne comincia uno nuovo
     (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home):
     costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
@@ -864,10 +1016,9 @@ Difetti noti:
   (fatta dalla pagina di GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova
   dei secret. I controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release
   prima); ogni errore dice cosa fare.
-- **Cosa può l'APK della release**: i permessi e i componenti esportati, anche quelli che portano le librerie, sono in
-  `.github/apk_guard.txt`, uno per riga col suo perché. `apk_guard.py` lo confronta con l'APK in ogni Preview della
-  release (prima di installarlo) e in ogni Release: una cosa in più, in meno o senza la sua protezione è rosso, col nome.
-  L'elenco cambia solo con un commit che dice perché, un permesso in più solo dopo il sì dell'utente, `INTERNET` mai.
+- **Cosa può l'APK**: `.github/apk_guard.txt` ha i permessi e i componenti esportati, anche delle librerie, uno per riga
+  col suo perché. Ogni Preview della release e ogni Release lo confrontano con l'APK: di più, di meno o senza protezione
+  è rosso. L'elenco cambia solo con un commit che dice perché; un permesso in più col sì dell'utente, `INTERNET` mai.
 - I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
   Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
   passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa
@@ -886,7 +1037,8 @@ Difetti noti:
 - Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento.
 - In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione); il coordinatore si avvia con
   `claude --agent coordinatore`.
-- Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`) li ridisegna tutti, da `bands.sksl`
+- Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`, che su una macchina senza schermo vuole anche
+  `libEGL.so.1`, dal pacchetto `libegl1`) li ridisegna tutti, da `bands.sksl`
   (Chiaro, Scuro, Monokai) e da `sheets.sksl` (Ambra, Duna, Laguna, Carta, Alba, Velluto): quelli che ci sono già
   escono identici byte per byte. Un tema nuovo: `docs/THEMES.md`; `BuiltInThemesTest` controlla ogni file di
   `assets/themes`, e la Preview fotografa da sola Home, elenco delle app e Aspetto di ogni tema dopo i primi tre

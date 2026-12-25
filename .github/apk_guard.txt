@@ -1,7 +1,7 @@
 # What the APK of a release asks of Android, and what the other apps can reach in it: this, no more and no less.
 #
-# .github/apk_guard.py compares it with every APK that the Preview of a release installs, and with the one that a Release
-# is about to publish. Something more, something less, or something else beside a name, and the run is red.
+# .github/apk_guard.py compares it with the APK that the Preview of a release tries, before it is installed, and with the
+# one that a Release is about to publish. Something more, something less, or something else beside a name: the run is red.
 #
 # Each line is a thing as the APK has it, also when it comes from a library; after the # who brings it, and why.
 # A line changes only in a commit that says why, and a permission more only if the owner of myGlass said yes to it.
@@ -19,4 +19,4 @@ permission io.github.sirionero.myglass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION 
 # What the other apps can reach, and the permission that they need for it.
 activity io.github.sirionero.myglass.MainActivity # myGlass: the Home, which Android opens with the Home button and any launcher from its icon
 service io.github.sirionero.myglass.system.GlassWallpaper permission=android.permission.BIND_WALLPAPER # myGlass: the wallpaper of the phone. Only Android has that permission
-receiver androidx.profileinstaller.ProfileInstallReceiver permission=android.permission.DUMP # androidx.profileinstaller: the tools that measure an app write its profile through it. Only Android and adb have that permission, and who gets it from adb
+receiver androidx.profileinstaller.ProfileInstallReceiver permission=android.permission.DUMP # androidx.profileinstaller, which comes with Compose: the tools that measure an app write its profile through it. Only Android and adb have that permission, and who gets it from adb

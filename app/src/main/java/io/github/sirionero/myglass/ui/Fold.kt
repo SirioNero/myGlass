@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -45,20 +46,25 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** What the cards under it are about: a page with many of them is read by these. */
+/** What the groups under it are about: a page with many of them is read by these. */
 @Composable
-fun Section(title: String) = Say(
-    title,
-    Type.Head,
-    LocalTheme.current.onWallpaper,
-    Modifier.padding(start = 10.dp, top = 12.dp).semantics { heading() },
-)
+fun Section(title: String) {
+    val under = LocalUnder.current
+    Say(
+        title,
+        Type.Section,
+        LocalTheme.current.on(under),
+        // On the line of the page; or, over cards, over their text, which is that far in. With the gap of the page it is
+        // 32 dp from what is over it.
+        Modifier.padding(start = if (under == Under.Plane) 0.dp else 18.dp, top = 16.dp).semantics { heading() },
+    )
+}
 
 /** How long a card takes to open and to close, in milliseconds. */
 private const val FOLDING = 240
 
 /**
- * A card with its title, how things are [now], and the rest only when it is touched: for what is chosen once, or never,
+ * A group with its title, how things are [now], and the rest only when it is touched: for what is chosen once, or never,
  * so that the page stays short. It opens under the finger, and comes whole into sight.
  *
  * @param news a question or an answer that has come into it: it is longer now, and comes whole into sight again. Once:
@@ -93,8 +99,8 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
         withFrameNanos { }
         show()
     }
-    Card(Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
-        // One column in the column of the card: closed, there is no gap for what isn't there.
+    Block(modifier = Modifier.onSizeChanged { size = it }.bringIntoViewRequester(sight)) {
+        // One column in the column of the group: closed, there is no gap for what isn't there.
         Column {
             Row(
                 Modifier
@@ -103,13 +109,15 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
                     .semantics {
                         if (open) collapse { turn(); true } else expand { turn(); true }
                     }
-                    .defaultMinSize(minHeight = 40.dp),
+                    // By itself on a plane it is a row that opens something; in a card it has the room of the card around it.
+                    .defaultMinSize(minHeight = if (LocalUnder.current == Under.Plane) TallRowHeight else RowHeight),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Say(title, Type.Head, modifier = Modifier.weight(1f))
+                GroupTitle(title, Modifier.weight(1f))
                 if (now != null) Say(now, Type.Small, theme.soft, lines = 1)
-                GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = turned })
+                // Its sign ends where the lines of the page do, and not the square it is drawn in.
+                GlyphIcon(Glyph.Fold, theme.soft, Modifier.offset(x = 5.5.dp).graphicsLayer { rotationZ = turned })
             }
             AnimatedVisibility(
                 open,

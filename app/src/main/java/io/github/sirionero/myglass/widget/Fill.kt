@@ -1,11 +1,13 @@
 package io.github.sirionero.myglass.widget
 
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.MonthDay
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
 
@@ -40,6 +42,20 @@ fun fill(text: String, live: Live): String = placeholder.replace(text) { match -
     val option = match.groupValues[2]
     val value = value(word.lowercase(Locale.ROOT), option, live) ?: return@replace match.value
     if (word.length > 1 && word.all { it.isUpperCase() }) value.uppercase(live.locale) else value
+}
+
+/**
+ * The same text at its longest, by the letters: on the day and in the month with the longest names, and with two digits
+ * wherever there can be two. For what is worked out once and has to hold for every day: how much of its box a text covers.
+ */
+fun longest(text: String, live: Live): String {
+    fun on(month: Int, day: DayOfWeek): String {
+        // From the 20th on and at midnight, the day and the hour have two digits, on a clock of 12 hours too.
+        val then = live.now.withDayOfMonth(20).withMonth(month).with(TemporalAdjusters.nextOrSame(day)).withHour(0).withMinute(0)
+        return fill(text, live.copy(now = then, battery = 100, storage = 1f, alarm = then))
+    }
+    val month = (1..12).maxBy { on(it, DayOfWeek.MONDAY).length }
+    return DayOfWeek.entries.map { on(month, it) }.maxBy { it.length }
 }
 
 private fun value(word: String, option: String, live: Live): String? {

@@ -10,9 +10,8 @@ sono quelle della sessione del coordinatore. Il limite d'uso dell'abbonamento è
 fermato gli agenti a metà: per questo ognuno spinge spesso e tiene i suoi appunti in un file mentre lavora, e un Workflow si
 riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fermo e fino a quando.
 
-1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **tagliata**, `release/v0.4.0`. In `main`
-   ci sono `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`, `fix/before-0.4.0`, `docs/readme-0.4`.
-   Le prove finali e il link sono sotto, "La 0.4.0". Esce col vetro di prima e senza il lavoro sulla memoria.
+1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **pubblicata dall'utente il 25 dicembre
+   2026 alle 13:28 UTC**, sul commit b715fa1. Vedi "La 0.4.0".
 2. **La versione dopo, la 0.5.0**: il vetro solo dove serve, la memoria (**in `main` dal 25 dicembre**), i widget tirati per gli
    angoli. Si uniscono in quest'ordine: `feature/look-and-memory`, `feature/resize`, `feature/clean-pages`; poi V9. Se
    `feature/focus` è pronto in tempo ci va anche lui, se no è la 0.6.0. Le foto del README vanno rifatte. Vedi "In corso".
@@ -21,16 +20,14 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 
 ## La 0.4.0
 
-- Prima del taglio: un revisore su `fix/before-0.4.0` e `docs/readme-0.4` (niente da correggere, quattro cose piccole).
-- Il commit da taggare è b715fa1 (`release/v0.4.0`). Corse: Build 51753685653; Preview intera della release 51753733521, 86 ok,
-  0 FAIL, 0 not seen, `crash.txt` vuoto; prova della Release a mano 51753736141 (0.4.0, versionCode 400, stesso certificato
-  della 0.3.0). Con Android 17: la corsa intera 51752452054 su 6913614 (86 ok), e su b715fa1 i due gruppi toccati dall'ultima
-  correzione (`fix/late-row`: la domanda di una copia compariva prima di una delle sue righe), 51754742374, tutti ok.
-- Non provato da nessuno: un sito aggiunto da un browser vero, un widget chiesto da un'app. Lo prova l'utente con Vanadium
-  ("Aggiungi a schermata Home"): chiederglielo, era una sua segnalazione ("le scorciatoie dal browser non si vedono").
-- **Dopo che l'utente ha pubblicato**: `bash .claude/compiti/check-release.sh v0.4.0`, e la Preview `only=published` su `main`
-  (la riga di `published-home` dice da quale versione a quale, e cosa non ha tenuto).
-- Il link per pubblicare è stato dato all'utente il 25 dicembre alle 08:45 UTC; le note, in italiano e inglese, sono lì dentro.
+- **Pubblicata** il 25 dicembre 2026 alle 13:28 UTC (tag `v0.4.0` su b715fa1, corsa della Release 51792413893 verde). L'APK che
+  prende Obtainium, controllato: 4680394 byte, SHA-256 `966e9c8f…386f5`, versionCode 400, stesso certificato di sempre
+  (`e477a479…cc31`), gli stessi permessi della 0.3.0, niente `INTERNET`, non debuggable.
+- Prima: Build 51753685653; Preview intera della release 51753733521, 86 ok; prova della Release a mano 51753736141; Android 17
+  51752452054 e 51754742374. Esce col vetro di prima e senza il lavoro sulla memoria.
+- Dopo: la Preview `only=published` su `main` (51792988854) prova l'aggiornamento da questa versione a quella di adesso.
+- Da chiedere all'utente: com'è andato «Aggiungi a schermata Home» in Vanadium, che nell'emulatore non si può provare.
+- `check-release.sh` vuole androguard: qui è in un ambiente a parte nella scratchpad (`apkvenv`).
 
 ## In corso
 
@@ -64,15 +61,20 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   senza, la corsa su `main` è rossa). All'utente si dà il link `compare/main...claude/myglass-ricerca`. Da chiedergli allora:
   se chiude Xonos o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta; succede già oggi,
   si corregge con una riga, ma tocca anche i casi senza myGlass.
-- **Plancia** (`plancia-door.md`, ramo `feature/myglass-door`, `wf_fed9588b-17d`): la porta c'è, provata anche con un Home
-  Assistant vero su questo computer. I revisori hanno trovato tre difetti che bloccano (un cancello o un garage che si aprono
-  con un tocco solo: nomi scritti in altri alfabeti, nomi composti come «Torsummer», un gruppo che contiene un garage): si
-  stanno correggendo. Poi il coordinatore rilegge il diff, ogni riga di `build.yml`, e chiede all'utente il sì per unire (un
-  push su `main` pubblica subito) e per JUnit (116 test già scritti, che senza non girano su GitHub).
-  Per chi scrive il lato di myGlass: con `ready` e `count` = 0 chiedere `refresh` una volta; mostrare `value` anche quando c'è
-  uno `state` («Non si comanda da qui»).
-  Cose di Plancia viste e non toccate: il backup di Android porta con sé il token; il token va a chi risponde a
+- **Plancia** (`plancia-door.md`, ramo `feature/myglass-door`, cb0af54 del 25 dicembre alle 12:56): **finito e corretto**, corsa
+  35 (51788461668) verde, niente pubblicato. Riletti dal coordinatore: ogni riga di `build.yml` (un lavoro `test` senza segreti
+  davanti a `build`, la chiave solo per un push su `main`, il certificato controllato prima di pubblicare, azioni fissate allo
+  SHA), il provider, chi può chiamare, dove va il token. I tre difetti che bloccavano sono chiusi: nomi in russo e greco in
+  lettere latine, nomi composti, gruppi e scene con un garage dentro.
+  **Si unisce insieme alla versione di myGlass che lo usa** (parte 2 di `search-apps.md`), non prima: un push sul suo `main`
+  pubblica subito, e senza l'altra metà i suoi interruttori non servono a niente. Allora si chiede all'utente il sì, e JUnit
+  (139 prove già scritte, che senza non girano su GitHub).
+  Da dire all'utente allora: una luce chiamata solo «Cancello» o «Garage» si comanda (di solito è una lampada); se è il relè che
+  apre, va chiamata «Relè cancello». Uno script o un pulsante dal nome qualunque che apre il cancello si comanda col secondo
+  interruttore. Cose di Plancia viste e non toccate: il backup di Android porta con sé il token; il token va a chi risponde a
   quell'indirizzo anche in `http`; l'APK consigliato è quello di debug.
+- **`feature/apk-guard`** (`search-apps.md` parte 0, `wf_18fc505c-9bc`, partito il 25 alle 13): i permessi e i componenti
+  esportati dell'APK in una lista nel repository, e un confronto che ferma la Preview e la Release se cambia qualcosa.
 
 ## Cosa ha deciso l'utente
 
