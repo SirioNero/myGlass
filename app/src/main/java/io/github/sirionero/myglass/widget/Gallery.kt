@@ -110,9 +110,10 @@ fun Gallery(
     }
 }
 
-/** Where a new widget starts from: something to touch, not an empty pane. */
+/** Where a new widget starts from: something to touch, not an empty pane; and glass only where it is needed, as the ready-made ones have it. */
 fun blankWidget() = WidgetSpec(
     w = 2,
     h = 2,
+    base = Base(ground = Ground.Auto),
     parts = listOf(Part(PartKind.Text, x = 0.12f, y = 0.32f, w = 0.76f, h = 0.36f, text = "{time}", weight = 400, align = PartAlign.Centre)),
 )
