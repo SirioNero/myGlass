@@ -76,19 +76,38 @@ class PlatesTest {
     }
 
     @Test
-    fun `a drawing goes on the other plate when less than a third of it stands out from the usual one`() {
+    fun `a drawing goes on the other plate when less than a quarter of it stands out from the usual one`() {
         val plates = theme("dark").iconPlates
         assertEquals("a white one", plates.usual, plates.under(drawing(WHITE to 100)))
         assertEquals("a black one", plates.other, plates.under(drawing(BLACK to 100)))
-        assertEquals("a black one with a white part that is seen", plates.usual, plates.under(drawing(BLACK to 70, WHITE to 30)))
-        assertEquals("and with one that is too small", plates.other, plates.under(drawing(BLACK to 71, WHITE to 29)))
+        assertEquals("a black one with a white part that is seen", plates.usual, plates.under(drawing(BLACK to 75, WHITE to 25)))
+        assertEquals("and with one that is too small", plates.other, plates.under(drawing(BLACK to 76, WHITE to 24)))
         // Points that are hardly there, as those of a shadow, are of no account.
-        assertEquals(plates.usual, plates.under(drawing(WHITE to 30, 0x7F000000 to 500)))
+        assertEquals(plates.usual, plates.under(drawing(WHITE to 25, 0x7F000000 to 500)))
         assertEquals("nothing at all", plates.usual, plates.under(IntArray(64)))
         val light = theme("light").iconPlates
         assertEquals(light.usual, light.under(drawing(BLACK to 100)))
         assertEquals(light.other, light.under(drawing(WHITE to 100)))
         assertEquals("as yellow as a page is white", light.other, light.under(drawing(argb("#FFF3B0") to 100)))
+    }
+
+    @Test
+    fun `on a dark plate a colour is lighter than it by 2 to 1, or it goes on the white one`() {
+        // The darker of the colours that Android suggests to apps: on the plate of these two they were at 1.4 to 1.9.
+        val dull = listOf("#C62828", "#D32F2F", "#C2185B", "#1565C0", "#00796B", "#2E7D32", "#546E7A", "#795548", "#616161").map(::argb)
+        for (plates in listOf(theme("dark").iconPlates, theme("light").turnedPlates)) for (colour in dull) {
+            assertEquals(argbToHex(colour), WHITE, plates.under(drawing(colour to 100)))
+            assertTrue(argbToHex(colour), contrast(colour, WHITE) > 4.5)
+        }
+        // The brighter ones stay, and so does a dark dial with a light ring and light hands, as the clock of Android has.
+        for (theme in themes) for (plates in listOf(theme.iconPlates, theme.turnedPlates)) if (plates.usual != WHITE) {
+            for (colour in listOf("#388E3C", "#0288D1", "#E64A19", "#F57C00", "#03A9F4", "#BDBDBD")) {
+                assertEquals("${theme.id}, $colour", plates.usual, plates.under(drawing(argb(colour) to 100)))
+            }
+            assertEquals(theme.id, plates.usual, plates.under(drawing(argb("#4A4A4A") to 69, argb("#E0E0E0") to 31)))
+        }
+        // On a white plate nothing changes: a pale card with a chip, as that of a SIM, is seen there as it always was.
+        assertEquals(WHITE, theme("light").iconPlates.under(drawing(argb("#CFD8DC") to 60, argb("#FFB300") to 40)))
     }
 
     @Test
@@ -99,7 +118,7 @@ class PlatesTest {
                 val colour = BLACK or (r shl 16) or (g shl 8) or b
                 val plate = plates.under(intArrayOf(colour))
                 val by = contrast(colour, plate)
-                assertTrue("${theme.id}: ${argbToHex(colour)} stands out from its plate, ${argbToHex(plate)}, by $by", by >= 1.5)
+                assertTrue("${theme.id}: ${argbToHex(colour)} stands out from its plate, ${argbToHex(plate)}, by $by", by >= if (plate == WHITE) 1.5 else 2.0)
                 // And not as black does from a dark grey.
                 assertTrue("${theme.id}: ${argbToHex(colour)} on ${argbToHex(plate)}", (contrast(colour, WHITE) < contrast(plate, WHITE)) == (plate != WHITE))
             }

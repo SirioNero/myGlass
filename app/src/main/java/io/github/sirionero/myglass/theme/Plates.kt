@@ -16,17 +16,19 @@ data class Plates(val usual: Int, val other: Int) {
     /**
      * The plate for a drawing of these [pixels], as they are with nothing under them: the usual one, unless too little of
      * the drawing stands out from it. A black one isn't seen on the plate of a dark theme, nor a white one on a white plate.
-     * On a dark plate only what is lighter counts: black is at nearly 2 to 1 from a dark grey, and it is dark on dark.
+     * On a dark plate only what is lighter counts: black is at nearly 2 to 1 from a dark grey, and it is dark on dark. And it
+     * takes more there: the reds, blues and greens that white is read on are not lost on it, but they are dull.
      */
     fun under(pixels: IntArray): Int {
         val plate = luminance(usual)
         val light = isLight(usual)
+        val by = if (light) APART else APART_FROM_DARK
         var drawn = 0
         var apart = 0
         for (pixel in pixels) {
             if (pixel ushr 24 < 0x80) continue
             drawn++
-            if (contrast(pixel, usual) >= APART && (luminance(pixel) < plate) == light) apart++
+            if (contrast(pixel, usual) >= by && (luminance(pixel) < plate) == light) apart++
         }
         return if (apart < drawn * ENOUGH) other else usual
     }
@@ -38,9 +40,15 @@ data class Plates(val usual: Int, val other: Int) {
         /** How that name begins to say a plate. */
         const val SAID = "on "
 
-        /** A point of a drawing stands out from its plate by this much, and so much of the drawing has to. */
+        /** A point of a drawing stands out from its plate by this much, from a dark one by more. */
         private const val APART = 1.5
-        private const val ENOUGH = 0.30
+        private const val APART_FROM_DARK = 2.0
+
+        /**
+         * How much of the drawing has to. Of the clock of Android, a dark dial in a light ring, it is from 0.31 to 0.34 as it is
+         * drawn large or small: this is far enough from that for one plate at every size.
+         */
+        private const val ENOUGH = 0.25
     }
 }
 
