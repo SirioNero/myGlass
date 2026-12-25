@@ -4,6 +4,7 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -12,7 +13,8 @@ import java.util.zip.DeflaterOutputStream
 
 /**
  * The pictures that the friend gives by their address and not by themselves. Android makes those that come with a shortcut
- * small; one of these it reads whole, however large it is, and in the app that wants to show it.
+ * small; one of these it reads whole, however large it is, and in the app that wants to show it. Who asks for one is
+ * written in the log.
  */
 class Pictures : ContentProvider() {
     override fun onCreate() = true
@@ -21,6 +23,7 @@ class Pictures : ContentProvider() {
 
     @Synchronized
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        Log.i("Friend", "The picture ${uri.lastPathSegment} is asked for by $callingPackage")
         val file = File(context!!.cacheDir, "${uri.lastPathSegment}.png")
         if (!file.exists()) file.writeBytes(blankPicture(uri.lastPathSegment!!.toInt()))
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
