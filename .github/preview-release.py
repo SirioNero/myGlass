@@ -5130,9 +5130,10 @@ def search_top():
     raise Unseen(f"{tries} times in {tries} the apps to download were under the row of the web, where they go when they answer late: nothing came in over the others (search-top-late.png)")
 
 
-def a_person(name=None):
-    """Somebody in the address book, with a number."""
-    adb("shell", f"content insert --uri {PEOPLE}/raw_contacts --bind account_type:n: --bind account_name:n:")
+def a_person(name=None, number=None):
+    """Somebody in the address book, with a telephone number; and with the [number] that the address book had given to
+    one that was there before, for whom it is the same person again."""
+    adb("shell", f"content insert --uri {PEOPLE}/raw_contacts --bind account_type:n: --bind account_name:n:" + (f" --bind _id:i:{number}" if number else ""))
     ids = re.findall(r"_id=(\d+)", adb("shell", f"content query --uri {PEOPLE}/raw_contacts --projection _id"))
     if not ids:
         raise Unseen("the address book of the emulator took nobody")
@@ -5661,6 +5662,52 @@ def pin_found():
     picture("pin-found-results")
     to_card("In the results of the search", on(PERSON))
     home()
+
+
+def pin_off():
+    """Its app turns it off while the Home is on the screen, as the address book does when the person is no longer in it:
+    the icon is grey and pale there and then, and not when myGlass starts again. With the person back, as after the
+    address book of a server was read again, it is turned on, and has its colours. The address book looks after its
+    shortcuts some time after a change: here Android has it do that at once."""
+    key = the_pin()
+    home()
+    icons, number = docked(), re.match(r"\d+r(\d+)-", pin_id(key))
+    if not number or settings()["home"].get("dock", [])[-1:] != [key]:
+        raise Unseen(f"it is not the last of the dock, or not of somebody that only this phone has: {settings()['home'].get('dock')}")
+    was, mine = pixels(icons[-1]), running()
+    changed = lambda: quarters(was, pixels(icons[-1]))
+
+    def is_off():
+        """What Android says of it, or None if it has it no more."""
+        said = re.search(rf"ShortcutInfo \{{id={re.escape(pin_id(key))}, flags=\S+ \[(.*?)\]", adb("shell", "dumpsys", "shortcut"))
+        return "Dis" in said[1] if said else None
+
+    def turned(off):
+        """Whether the address book has turned it off, or on."""
+        # Its job is there once its list was opened, which by itself looks after them where the job was not.
+        adb("shell", "am", "start", "-W", "-n", f"{CONTACTS[1]}/.activities.PeopleActivity")
+        time.sleep(3)
+        adb("shell", f"cmd jobscheduler run -f {CONTACTS[1]} 1")
+        home()
+        return until(lambda: is_off() is off, 30)
+
+    adb("shell", f"content delete --uri {PEOPLE}/raw_contacts/{number[1]}")
+    try:
+        if not turned(off=True):
+            raise Unseen(f"the address book has nobody any more, and did not turn off what it had put on the Home. Android has: {counted()}")
+        if not until(lambda: min(changed()) > 0.1, 20):
+            raise Wrong(f"its app has turned it off, and its icon in the dock has the colours it had: its quarters changed by {' '.join(f'{part:.2f}' for part in changed())}")
+        pale = min(changed())
+        picture("pin-off-pale")
+    finally:
+        a_person(number=number[1])
+    if not turned(off=False):
+        raise Unseen("the person is in the address book again, which did not turn on again what it had put on the Home")
+    if not until(lambda: max(changed()) < 0.04, 20):
+        raise Wrong(f"its app has turned it on again, and its icon in the dock is not as it was: its quarters changed by {' '.join(f'{part:.2f}' for part in changed())}")
+    if running() != mine:
+        raise Unseen("myGlass started again meanwhile, and read all of them anew")
+    return f"turned off, at least {pale:.2f} of each quarter of its icon changed; turned on again, {max(changed()):.2f} at most"
 
 
 def pin_measure():
@@ -6813,6 +6860,7 @@ STEPS = [
     ("pin-places", "it makes a folder with an app and goes in the dock, as an app does, and opens from there", pin_places),
     ("pin-stays", "it is there, drawn as it was, after a force-stop and after installing the APK over itself", pin_stays),
     ("pin-found", "the search finds it by its name, and opens it", pin_found),
+    ("pin-off", "its app turns it off while the Home is there, and its icon is pale at once; turned on again, it has its colours", pin_off),
     # The two that follow are what the measure of the Home and its lock do to them. This one keeps nothing of the checks above.
     ("pin-measure", "asked for on a Home of six columns that opens on a full second page, it is on the page after it, and in the drawing of the Home; sixth in a dock of six, and in a folder there", pin_measure),
     # The last one: from here on myGlass is the wallpaper of the phone.
