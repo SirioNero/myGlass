@@ -70,11 +70,11 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     /** The colour of what is there to be read on: that of the glass, if the text is read on it ([GlassTheme.sheet]). */
     val sheet = Color(look.sheet)
 
-    /** The ground of a page: that colour, with all but a hint of the blurred wallpaper hidden under it. */
-    val plane = sheet.copy(alpha = GlassLook.PLANE)
+    /** The ground of a page: its colour ([GlassTheme.page]), with all but a hint of the blurred wallpaper hidden under it. */
+    val plane = Color(look.page).copy(alpha = GlassLook.PLANE)
 
     /** Whether that ground is a light one: then what Android draws over it, in its bars, is dark. */
-    val planeIsLight = luminance(look.sheet) > 0.5f
+    val planeIsLight = luminance(look.page) > 0.5f
 
     /**
      * What an icon lies on where there is a pane under it already, and it has no glass of its own: a hint of the ink. On the

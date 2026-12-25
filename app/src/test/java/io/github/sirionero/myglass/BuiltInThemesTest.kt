@@ -1,8 +1,11 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.argbToHex
+import io.github.sirionero.myglass.theme.contrast
 import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.theme.luminance
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,6 +17,7 @@ import kotlin.math.abs
 import kotlin.math.cbrt
 import kotlin.math.hypot
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * Every file in assets/themes, read as whoever adds one tomorrow would want it read: it says which file is
@@ -98,6 +102,34 @@ class BuiltInThemesTest {
     }
 
     /**
+     * The plane of the pages, whatever the wallpaper that a hint of is seen through it: what is written there, and what can
+     * be pushed there, which is a flat hint of the text over it. The nearer to black, the less of that hint is seen.
+     */
+    @Test
+    fun `on the plane of every theme the text is read well and a flat button is seen`() {
+        for (theme in sound) {
+            val ink = hexToArgb(theme.ink)!!
+            for (wallpaper in listOf(0xFF000000, 0xFF808080, 0xFFFFFFFF).map { it.toInt() }) {
+                val plane = over(theme.page, wallpaper, GlassLook.PLANE)
+                val text = contrast(ink, plane)
+                assertTrue("${theme.id}: the text stands out from ${argbToHex(plane)} by $text, and on a page it takes $PAGE_TEXT", text >= PAGE_TEXT)
+                val button = contrast(over(ink, plane, GlassLook.QUIET), plane)
+                assertTrue("${theme.id}: a flat button stands out from ${argbToHex(plane)} by $button, and it takes $BUTTON", button >= BUTTON)
+            }
+        }
+    }
+
+    /** A page over a Home at night is nearly black, and one of a light theme is as light as its glass. */
+    @Test
+    fun `the plane of a dark theme is a night, and says so in its file where its glass is lighter`() {
+        for (theme in sound) {
+            if (theme.dark) assertTrue("${theme.id}: a plane that is ${argbToHex(theme.page)} is a grey beside its Home", luminance(theme.page) <= NIGHT)
+            else assertEquals("${theme.id}: the plane of a light theme", theme.sheet, theme.page)
+            theme.plane?.let { assertEquals("${theme.id}: its text is not read on the plane it asks for", hexToArgb(it), theme.page) }
+        }
+    }
+
+    /**
      * A light theme whose colour is near the blue Android has by itself would seem not to reach the phone at all.
      * Light is blue by choice: its wallpaper is, and it stays.
      */
@@ -126,6 +158,20 @@ class BuiltInThemesTest {
 
     private companion object {
         const val WALLPAPER_KB = 120
+
+        /** What is written on a page stands out from it more than the 4.5 to 1 that small text needs: it is there to be read. */
+        const val PAGE_TEXT = 7.0
+
+        /** How much a flat button stands out from the plane: a hint, but one that is seen. */
+        const val BUTTON = 1.15
+
+        /** How light the plane of a dark theme can be, from 0 to 1. */
+        const val NIGHT = 0.12f
+
+        /** One colour over another, covering so much of it, as the screen mixes them. */
+        fun over(top: Int, under: Int, cover: Float): Int = listOf(16, 8, 0).fold(0xFF shl 24) { all, shift ->
+            all or (((top shr shift and 0xFF) * cover + (under shr shift and 0xFF) * (1 - cover)).roundToInt() shl shift)
+        }
 
         /** In CIELAB, where a grey is 0 and a full red about 100. */
         const val STRONG = 30

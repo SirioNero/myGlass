@@ -19,7 +19,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
- * The ground of the pages: the colour of the glass of a theme, over all but a hint of the wallpaper. A page has no pane
+ * The ground of the pages: a colour of the theme, over all but a hint of the wallpaper. A page has no pane
  * to make up for a wallpaper that is too dark or too bright, so what is written on the plane has to be read over any.
  * And the ink of what lies on the Home, where the wallpaper has turned it ([Theme.home]).
  */
@@ -54,11 +54,10 @@ class PlaneTest {
         for (theme in themes) {
             val drawn = Theme(theme)
             assertEquals(theme.id, GlassLook.PLANE, drawn.plane.alpha, 0.005f)
-            val tint = hexToArgb(theme.glass.tint)!!
             val ink = hexToArgb(theme.ink)!!
             // The worst there can be behind it: all black behind a light one, all white behind a dark one, and the other way.
             for (wallpaper in listOf(0xFF000000.toInt(), 0xFFFFFFFF.toInt())) {
-                val plane = over(tint, wallpaper, GlassLook.PLANE)
+                val plane = over(drawn.plane.copy(alpha = 1f).toArgb(), wallpaper, GlassLook.PLANE)
                 val text = contrast(ink, plane)
                 assertTrue("${theme.id}: the text is at $text over a plane that is ${plane.toUInt().toString(16)}", text >= SMALL_TEXT)
                 // With 66% of the ink, as it was, the dark theme over a bright photo is at 4.1.
@@ -77,10 +76,11 @@ class PlaneTest {
     fun `a dark theme with white glass, as one that says nothing of its glass has it, has a dark plane that its text is read on`() {
         val dark = themes.first { it.id == "monokai" }
         for (glass in listOf(GlassLook(), GlassLook(tint = "#FFFFFF", cover = 0.12f))) {
-            val drawn = Theme(dark.copy(glass = glass))
+            val drawn = Theme(dark.copy(plane = null, glass = glass))
             assertTrue(!drawn.planeIsLight)
             assertEquals(GlassLook.PLANE, drawn.plane.alpha, 0.005f)
             for (wallpaper in listOf(0xFF000000.toInt(), 0xFFFFFFFF.toInt())) {
+                assertEquals(drawn.sheet, drawn.plane.copy(alpha = 1f))
                 val plane = over(drawn.sheet.toArgb(), wallpaper, GlassLook.PLANE)
                 val text = contrast(hexToArgb(dark.ink)!!, plane)
                 assertTrue("the text is at $text over a plane that is ${plane.toUInt().toString(16)}", text >= SMALL_TEXT)

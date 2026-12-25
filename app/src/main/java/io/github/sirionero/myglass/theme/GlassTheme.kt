@@ -93,6 +93,8 @@ data class GlassTheme(
     /** Text and drawings. */
     val ink: String,
     val accent: String,
+    /** What the pages lie on, for a theme whose night is darker than its glass. Without it, the colour of the glass ([page]). */
+    val plane: String? = null,
     /** Colours for the drawings of glass icons and for widgets (p1, p2, ...). */
     val palette: List<String> = emptyList(),
     /** Up to three colours Android builds the palette of the whole phone from, unless the user chose their own ([systemColours]). */
@@ -105,10 +107,10 @@ data class GlassTheme(
     fun label(language: String): String = name[language] ?: name["en"] ?: name.values.firstOrNull() ?: id
 
     /**
-     * The colour of what is there to be read on, with all but a hint of the wallpaper hidden: a page, a menu, a question.
-     * It is that of the glass, which the text is read on. But a glass that lets nearly everything through can be of any
-     * colour, white under white text too, as that of a dark theme that doesn't say: then it is nearly black or white,
-     * the one of the two that the text stands out from.
+     * The colour of what is there to be read on, with all but a hint of the wallpaper hidden: a menu, a question, a page
+     * whose theme gives it no colour of its own ([page]). It is that of the glass, which the text is read on. But a glass
+     * that lets nearly everything through can be of any colour, white under white text too, as that of a dark theme that
+     * doesn't say: then it is nearly black or white, the one of the two that the text stands out from.
      */
     val sheet: Int
         get() {
@@ -116,11 +118,14 @@ data class GlassTheme(
             return hexToArgb(glass.tint)?.takeIf { contrast(text, it) >= READ } ?: writingOn(text)
         }
 
+    /** The colour of the plane that the pages lie on: the theme's own for it, if the text is read there, else that of the [sheet]. */
+    val page: Int get() = plane?.let(::hexToArgb)?.takeIf { contrast(hexToArgb(ink) ?: 0, it) >= READ } ?: sheet
+
     /** Null when it can be used, otherwise what is wrong with it. */
     fun problem(): String? = when {
         id.isBlank() -> "id is empty"
         name.isEmpty() -> "name is empty"
-        else -> (listOf(ink, accent, glass.tint, glass.shadow) + palette + system)
+        else -> (listOfNotNull(ink, accent, plane, glass.tint, glass.shadow) + palette + system)
             .firstOrNull { hexToArgb(it) == null }
             ?.let { "$it is not a colour" }
     }

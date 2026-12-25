@@ -5,6 +5,7 @@
     "wallpaper": "velvet.webp",
     "ink": "#F7EEFA",
     "accent": "#FF9CCB",
+    "plane": "#1C0F2B",
     "palette": ["#FF9CCB", "#C59BFF", "#FFB38A", "#7FD6FF", "#FFE08A", "#8EF0C0"],
     "system": ["#A63DCB", "#FF6FB0", "#5B2A86"],
     "icons": "colour",

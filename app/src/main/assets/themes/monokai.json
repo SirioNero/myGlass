@@ -5,6 +5,7 @@
     "wallpaper": "monokai.webp",
     "ink": "#F8F8F2",
     "accent": "#A6E22E",
+    "plane": "#1B1C17",
     "palette": ["#66D9EF", "#A6E22E", "#E6DB74", "#FD971F", "#F92672", "#AE81FF"],
     "system": ["#A6E22E", "#F92672", "#66D9EF"],
     "icons": "glass",

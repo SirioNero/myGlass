@@ -5,6 +5,7 @@
     "wallpaper": "dark.webp",
     "ink": "#F4F7FA",
     "accent": "#FF9A5C",
+    "plane": "#12161C",
     "palette": ["#FF9A5C", "#5AB4F0", "#7FD8BE", "#C3A6FF", "#FFD166", "#FF7D8E"],
     "system": ["#FF8A4C", "#20618D", "#5AB4F0"],
     "icons": "colour",

@@ -5,6 +5,7 @@
     "wallpaper": "lagoon.webp",
     "ink": "#EAF7F5",
     "accent": "#3FE0CF",
+    "plane": "#081A24",
     "palette": ["#3FE0CF", "#6CC7FF", "#9DF0B8", "#FFD27A", "#FF9E8A", "#B9A7FF"],
     "system": ["#19C9B8", "#0B5C7A", "#7FE7D9"],
     "icons": "glass",
