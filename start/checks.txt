@@ -1,0 +1,7 @@
+ok        install: the release installs. versionCode=400, versionName=0.4.0
+ok        first-run: a clean install opens Aspetto with the three themes, then the Home with its widgets
+ok        first-run-home: until it is closed Aspetto is in every Home that Android opens, and after that in none. From the icon it was in task 11 (standard), with the Home button in 12 (home)
+ok        search-themes: pictures of the results and of that page, light, dark and on white panels
+ok        added-widget: with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home
+ok        added-icon: so does an app put on the Home from the list of them
+FAIL      chosen-later: what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time. with myGlass ended behind Android's selector, what was chosen there is lost: the copy that was chosen on the page of the first time, found again with the Home button, is not read. On the screen: Ambra, Ambra, Aspetto, Chiaro, Chiaro, Chiudi, Fuori da myGlass cambiano i co, Fuori da myGlass conta la moda, Home predefinita, Imposta, Modalità chiara o scura, Monokai, Monokai, Personalizza, Scegli “Home e blocco schermo”, Scuro, Scuro, Segui il telefono, Segui il telefono, Sfondo, Sfondo di myGlass, Su tutto il telefono, Tema scuro, telefono in modali, Un tema per la modalità chiara
