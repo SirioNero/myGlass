@@ -129,6 +129,20 @@ data class GlassTheme(
     /** The colour of the plane that the pages lie on: the theme's own for it, if the text is read there, else that of the [sheet]. */
     val page: Int get() = plane?.let(::hexToArgb)?.takeIf { contrast(hexToArgb(ink) ?: 0, it) >= READ } ?: sheet
 
+    /**
+     * The colour of what comes over a page or over the Home, is read there and goes: a menu, a question, an open folder, what
+     * is found. Half way from the [page] to the [sheet]: over a night the glass of a dark theme, with nothing of the wallpaper
+     * in it, is a slab of slate. Where those two are one, as in every light theme, it is that one.
+     */
+    val floating: Int
+        get() {
+            val page = page
+            val sheet = sheet
+            fun half(shift: Int) = ((page shr shift and 0xFF) + (sheet shr shift and 0xFF)) / 2 shl shift
+            val between = (0xFF shl 24) or half(16) or half(8) or half(0)
+            return between.takeIf { contrast(hexToArgb(ink) ?: 0, it) >= READ } ?: sheet
+        }
+
     /** Null when it can be used, otherwise what is wrong with it. */
     fun problem(): String? = when {
         id.isBlank() -> "id is empty"

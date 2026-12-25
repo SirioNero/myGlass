@@ -132,7 +132,7 @@ private fun slabPane(size: Dp, shape: IconShape): Pane = Pane.Icon.copy(radius =
  * What the slab of a folder in the dock is made of, where a pane would lie on a pane: a hint of the ink, flat, as under an
  * icon that has glass elsewhere.
  */
-internal val Theme.folderTile: Color get() = home.ink.copy(alpha = GlassLook.QUIET)
+internal val Theme.folderTile: Color get() = home.hint
 
 /** How large the picture of an app or of a folder is in the cells of its [tile], of this [size]: as [picture] says it, in dp. */
 internal fun faceOf(tile: Tile, size: DpSize, icon: Dp, names: Boolean): DpSize = when {

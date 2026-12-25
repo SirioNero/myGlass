@@ -77,6 +77,7 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -98,6 +99,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.Backdrop
@@ -502,9 +504,9 @@ fun GlassNow() {
     Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card, LocalTheme.current.home.look.glass)) }
 }
 
-/** A pane to read long texts on: strong colours behind it stay a hint ([Pane.toRead]). */
+/** A pane to read long texts on, of the colour of what floats over the rest: strong colours behind it stay a hint ([Pane.toRead]). */
 @Composable
-fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover, reads).copy(tint = pane.tint ?: sheet) }
+fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover, reads).copy(tint = pane.tint ?: floating) }
 
 /** What a slider, a plus and minus or a few choices are about: small beside what they set, and as dark as any text, to be found. */
 private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)
@@ -546,8 +548,9 @@ fun Line(
 @Composable
 fun WayLine(title: String, detail: String? = null, go: () -> Unit) =
     Line(title, detail, Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = go)) {
-        // The sign of what opens, turned to the side; it ends where the lines of the page do, and not the square it is drawn in.
-        GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 8.dp).graphicsLayer { rotationZ = -90f })
+        // The sign of what opens, turned to the side where the line ends; it ends where the lines of the page do, and not the square it is drawn in.
+        val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
+        GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 8.dp).graphicsLayer { rotationZ = turn })
     }
 
 /** Whether the rows written here touch, with only a line between two: then one that says much keeps some room over and under it. */
@@ -579,25 +582,33 @@ fun Hairline() {
  * @param spread how much wider than the knob its shadow is, all around
  * @param drop how much lower the shadow is
  * @param dark how much of black the shadow is, where it is darkest
+ * @param half and how much half way out: with less than half of that it goes away softly, and doesn't end at a ring
  */
-private class Knob(private val radius: Float, density: Density, spread: Dp, drop: Dp, dark: Float) {
+private class Knob(private val radius: Float, density: Density, spread: Dp, drop: Dp, dark: Float, half: Float) {
     private val soft = radius + with(density) { spread.toPx() }
     private val under = Offset(0f, with(density) { drop.toPx() })
-    private val shadow = Color.Black.copy(alpha = dark).let { black ->
-        Brush.radialGradient(0f to black, (radius - with(density) { 1.dp.toPx() }) / soft to black, 1f to Color.Transparent, center = under, radius = soft)
+    private val edge = radius - with(density) { 1.dp.toPx() }
+
+    /**
+     * Two shadows, one over the other: a straight one that is [half] as dark as said when it is half way out, and one that
+     * ends there, for what is missing at the edge. One gradient with a bend in it would be the only one of its kind here.
+     */
+    private val shadows = listOf(soft to 2 * half, (edge + soft) / 2 to (dark - 2 * half) / (1 - 2 * half)).filter { it.second > 0f }.map { (end, most) ->
+        val black = Color.Black.copy(alpha = most)
+        end to Brush.radialGradient(0f to black, edge / end to black, 1f to Color.Transparent, center = under, radius = end)
     }
 
     fun draw(scope: DrawScope, at: Offset) = scope.translate(at.x, at.y) {
-        drawCircle(shadow, soft, under)
+        for ((end, shadow) in shadows) drawCircle(shadow, end, under)
         drawCircle(Color.White, radius, Offset.Zero)
     }
 }
 
 /** The knob of a slider lies on the page, and has the shadow that shows it there; one that lies in something else says its own. */
 @Composable
-private fun rememberKnob(radius: Dp, spread: Dp = 5.dp, drop: Dp = 1.5.dp, dark: Float = 0.26f): Knob {
+private fun rememberKnob(radius: Dp, spread: Dp = 8.dp, drop: Dp = 2.dp, dark: Float = 0.14f, half: Float = 0.04f): Knob {
     val density = LocalDensity.current
-    return remember(density, radius, spread, drop, dark) { Knob(with(density) { radius.toPx() }, density, spread, drop, dark) }
+    return remember(density, radius, spread, drop, dark, half) { Knob(with(density) { radius.toPx() }, density, spread, drop, dark, half) }
 }
 
 private val SwitchHeight = 31.dp
@@ -608,7 +619,7 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
     val haptics = LocalHapticFeedback.current
     // Its shadow stays in the capsule, which is 2 dp wider than the knob all around, and leaves the accent of one colour.
-    val knob = rememberKnob(SwitchHeight / 2 - 2.dp, spread = 2.dp, drop = 0.5.dp, dark = 0.16f)
+    val knob = rememberKnob(SwitchHeight / 2 - 2.dp, spread = 2.dp, drop = 0.5.dp, dark = 0.16f, half = 0.08f)
     Line(
         title,
         detail,

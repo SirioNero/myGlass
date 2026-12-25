@@ -101,7 +101,7 @@ class LayTest {
     @Test
     fun `how light a picture is while it is moved is told by the part that is seen, and by what is over it`() {
         // Dark on its left half and light on the right one, with a lamp among the dark that is too small to count.
-        val lit = small { x, y -> if (x in 5..6 && y in 5..7) 1f else if (x < 20) 0.2f else 0.8f }
+        val lit = small { x, y -> if (x in 5..6 && y == 5) 1f else if (x < 20) 0.2f else 0.8f }
         fun part(x: Float) = Lay(x).part(wide, screen)
         assertEquals(0.2f, lit.light(part(0f)), 0.02f)
         assertEquals(0.5f, lit.light(part(0.5f)), 0.03f)
@@ -112,6 +112,8 @@ class LayTest {
         // Black over it takes as much from all of it, and with all of the black there is a fifth is left.
         assertEquals(0.1f..0.5f, lit.lights(part(0.5f), 0.5f))
         assertEquals(0.05f..0.15f, lit.lights(part(0.5f), 1f))
+        // One that is a hundredth of what is seen counts, as it will once the picture lies there: a word may be right on it.
+        assertEquals(0.2f..1f, small { x, y -> if (x in 5..6 && y in 5..7) 1f else 0.2f }.lights(part(0f), 0f))
     }
 
     @Test

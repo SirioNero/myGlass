@@ -432,9 +432,11 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
      * picture of its own is the icon of its app, and that is enough to say whose it is.
      */
     internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
-        val mark = appOf(app.component.packageName, app.user)?.let(apps::drawable)
-            ?: runCatching { launcher.getApplicationInfo(app.component.packageName, 0, app.user)?.loadIcon(context.packageManager) }.getOrNull()
         val own = drawable(app.key)
+        // The icon of its app is small on it, or all there is.
+        val wide = if (own == null) side else IconArt.badgeSide(side, look, shape)
+        val mark = appOf(app.component.packageName, app.user)?.let { apps.drawable(it, wide) }
+            ?: runCatching { launcher.getApplicationInfo(app.component.packageName, 0, app.user)?.loadIcon(context.packageManager) }.getOrNull()
         var art = IconArt.of(own ?: mark ?: context.packageManager.defaultActivityIcon, look, side, shape, plates)
         if (badge && own != null && mark != null) art = IconArt.badged(art, mark, look, shape, plates)
         if (app.pin?.off != null) art = IconArt.faded(art, look)

@@ -368,7 +368,7 @@ private fun Touched(
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val ground = when {
         pressed -> theme.ink.copy(alpha = 0.12f)
-        best -> theme.accent.copy(alpha = 0.16f)
+        best -> theme.marked
         else -> Color.Transparent
     }
     Row(
@@ -388,7 +388,7 @@ private fun Touched(
         sign()
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             Say(title, if (large) Type.Head.copy(fontSize = 24.sp) else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
-            if (detail.isNotEmpty()) Say(detail, Type.Small, theme.soft, lines = if (one is Found.InStore) 2 else 1)
+            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else 1)
         }
         trailing()
     }

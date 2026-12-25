@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.glass.GLEAM
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.ON_DARK
@@ -297,7 +298,7 @@ class CoverTest {
 
     /** The big clock as the first Home has it, with the wallpaper so dark and so bright under its date and under its digits. */
     private fun clock(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) = listOf(
-        Mark(Mark.Kind.Writing, date, argb(theme(of).accent), accent = true, body = 15.2f, weight = 600),
+        Mark(Mark.Kind.Writing, date, argb(theme(of).accent), accent = true, body = 19f, weight = 600),
         Mark(Mark.Kind.Writing, digits, body = 121.5f, weight = 300),
     )
 
@@ -428,18 +429,18 @@ class CoverTest {
     fun `the big clock is bare on the wallpapers it was drawn for, and has its pane further down`() {
         fun reads(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) =
             bare(clock(of, date, digits), argb(theme(of).ink)).let { it.reads && it.ink == argb(theme(of).ink) && it.kept[0] }
-        assertTrue(reads("dark", 0.023f..0.183f, 0.047f..0.186f))
+        assertTrue(reads("dark", 0.022f..0.178f, 0.047f..0.186f))
         assertTrue(reads("lagoon", 0.048f..0.051f, 0.038f..0.268f))
-        assertTrue(reads("monokai", 0.108f..0.308f, 0.112f..0.307f))
+        assertTrue(reads("monokai", 0.108f..0.293f, 0.112f..0.307f))
         // Three rows down.
-        assertFalse(bare(clock("monokai", 0.183f..0.591f, 0.162f..0.547f), argb(theme("monokai").ink)).reads)
-        assertFalse(bare(clock("lagoon", 0.408f..0.458f, 0.289f..0.665f), argb(theme("lagoon").ink)).reads)
+        assertFalse(bare(clock("monokai", 0.178f..0.594f, 0.162f..0.547f), argb(theme("monokai").ink)).reads)
+        assertFalse(bare(clock("lagoon", 0.408f..0.474f, 0.289f..0.665f), argb(theme("lagoon").ink)).reads)
         // Velluto has a light streak where the box of the date goes on and the date is over: under it the clock would
-        // ask for its pane, and it isn't.
+        // ask for its pane, and it isn't. The date on its longest day comes near to it, as large as it is.
         assertFalse(bare(clock("velvet", 0.247f..0.958f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
-        assertTrue(bare(clock("velvet", 0.247f..0.368f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
+        assertTrue(bare(clock("velvet", 0.247f..0.421f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
         // On a light wallpaper the digits are read, and the date in the colour of the text: the blue alone isn't enough.
-        val light = bare(clock("light", 0.857f..0.974f, 0.842f..0.961f), argb(theme("light").ink))
+        val light = bare(clock("light", 0.858f..0.973f, 0.842f..0.961f), argb(theme("light").ink))
         assertTrue(light.reads)
         assertEquals(listOf(false, false), light.kept)
     }
@@ -538,10 +539,33 @@ class CoverTest {
             assertEquals("${theme.id}: $covers", covers.sorted(), covers)
             assertEquals("${theme.id}: $covers", 0.3f, covers.first(), 0f)
         }
-        // The photo of the Preview behind the light theme, as it comes and with a third of it darkened.
+        // The photo of the Preview behind the light theme, as it comes, with a third of it darkened, and with most of it.
         val text = argb(theme("light").ink)
-        assertEquals(0.5f, veilOver(0.285f..0.649f, ON_DARK, text)!!, 0f)
-        assertEquals(0.35f, veilOver(0.216f..0.494f, ON_DARK, text)!!, 0f)
+        assertEquals(0.6f, veilOver(0.214f..0.764f, ON_DARK, text)!!, 0f)
+        assertEquals(0.45f, veilOver(0.161f..0.579f, ON_DARK, text)!!, 0f)
+        assertEquals(0.3f, veilOver(0.083f..0.304f, ON_DARK, text)!!, 0f)
+    }
+
+    @Test
+    fun `on a turned Home small writing is read also right on a lamp, which is no part of how dark the photo is`() {
+        for (theme in themes) {
+            val names = theme.turned()
+            val text = argb(theme.ink)
+            // Three points in a hundred are of a lamp in a dark photo, or of a tree in a light one.
+            val night = names == ON_DARK
+            val spot = if (night) 0.9f else 0.12f
+            val pixels = IntArray(1000) { grey(if (it < 30) spot else (if (night) 0.08f else 0.8f) + it / 10000f) }
+            fun by(cover: Float): Float {
+                val pane = spot + (brightness(text) - spot) * cover
+                return contrast(pane + (brightness(names) - pane) * PALER, pane)
+            }
+            val cover = veilOver(lights(pixels, GLEAM), names, text)!!
+            assertTrue("${theme.id}: ${by(cover)} at $cover", by(cover) >= 4.5f)
+            // Told as the glass of the theme is told, which only asks what the photo is, the veil would be the thinnest there is.
+            val before = veilOver(lights(pixels), names, text)!!
+            assertEquals(theme.id, 0.3f, before, 0f)
+            assertTrue("${theme.id}: ${by(before)} at $before", by(before) < 3f)
+        }
     }
 
     @Test
@@ -553,6 +577,7 @@ class CoverTest {
             assertEquals(theme.id, argb(theme.ink), argb(veiled.glass.tint))
             assertEquals(theme.id, names, argb(veiled.ink))
             assertEquals(theme.id, 0.4f, veiled.glass.cover, 0f)
+            assertEquals(theme.id, 1f, veiled.glass.frost, 0f)
             assertEquals(theme.id, names == ON_DARK, veiled.dark)
             // What the text of a theme is on is the colour of its glass, and that holds here too.
             assertEquals(theme.id, argb(theme.ink), veiled.sheet)
@@ -564,6 +589,21 @@ class CoverTest {
             // On a light photo it isn't as dark as a theme of the night has it on its own wallpaper.
             if (names == ON_DARK) assertEquals(theme.id, theme.glass.shade, veiled.glass.shade, 0f) else assertEquals(theme.id, min(theme.glass.shade, 0.08f), veiled.glass.shade, 0f)
         }
+    }
+
+    @Test
+    fun `on a dark Home that is turned a pane has at least three tenths of its line all around, and on a light one what the theme says`() {
+        for (theme in themes) for (says in listOf(null, 0f, 0.29f, 0.31f, 1f)) {
+            val drawn = if (says == null) theme else theme.copy(glass = theme.glass.copy(outline = says))
+            val names = theme.turned()
+            val outline = drawn.veiled(if (names == ON_DARK) 0f..0.1f else 0.8f..1f, names, 0.3f).glass.outline
+            val own = drawn.glass.outline
+            assertEquals("${theme.id}, which says $own", if (names == ON_DARK) max(own, 0.3f) else own, outline, 0f)
+        }
+        fun lined(id: String) = theme(id).veiled(0f..0.1f, ON_DARK, 0.3f).glass.outline
+        // The light one says a tenth, enough on a glass lighter than what is behind it; Paper, which has little else, says more.
+        assertEquals(0.3f, lined("light"), 0f)
+        assertEquals(0.5f, lined("paper"), 0f)
     }
 
     @Test

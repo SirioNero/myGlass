@@ -6,9 +6,10 @@ name: Preview
 # letter, a digit, a dot or a hyphen: main has ci/preview-main, design/glass has ci/preview-design-glass.
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
 # are in checks.txt on that branch, and one that failed ends the run red. Those checks are in groups
-# (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names. One of
-# them, `published`, begins from the version that is published, and puts this one over it, as an update does. Those
-# called `apps…` try the Home with real apps, which are downloaded: they run only when `only` names them.
+# (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names. Two of
+# them, `published` and `published-photo`, begin from the version that is published, and put this one over it, as an
+# update does. Those called `apps…` try the Home with real apps, which are downloaded: they run only when
+# `only` names them.
 #
 # Three kinds of job: build compiles the APK, once; an emulator for each group installs that APK, and runs no
 # Gradle; publish puts the results of all of them in one commit, whatever became of them. The APK goes from the
@@ -27,7 +28,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search phone pins pins-actions pins-seen folders folders-seen resize resize-seen published; and apps apps-menus apps-widgets apps-sizes apps-offers, which run only when they are named here). debug: library, look or themes, only those pictures"
+        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search phone pins pins-actions pins-seen folders folders-seen resize resize-seen published published-photo; and apps apps-menus apps-widgets apps-sizes apps-offers, which run only when they are named here). debug: library, look or themes, only those pictures"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
@@ -79,10 +80,10 @@ jobs:
 
       # The version that the phones have when this one comes to them: the newest Release with the APK, as
       # .github/release.sh finds the one before. The build goes on also without it: then published.txt says why, and
-      # with it the group of checks that begins from there.
+      # with it the groups of checks that begin from there.
       - name: The version that is published
         id: newest
-        if: inputs.variant == 'release' && contains(fromJSON(steps.groups.outputs.groups), 'published')
+        if: inputs.variant == 'release' && contains(steps.groups.outputs.groups, '"published')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

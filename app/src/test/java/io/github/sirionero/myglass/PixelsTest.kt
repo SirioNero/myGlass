@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.cutOut
 import io.github.sirionero.myglass.apps.fills
 import io.github.sirionero.myglass.apps.groundBehind
+import io.github.sirionero.myglass.apps.within
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.softenPixels
 import io.github.sirionero.myglass.glass.squirclePoints
@@ -70,6 +71,22 @@ class PixelsTest {
     }
 
     @Test
+    fun `an icon that has most of the colour of its drawing, on a ground of many, still has the drawing in it`() {
+        // A tile that goes from blue to red with a white square on it, a quarter of it: there is less of any other colour.
+        val pixels = icon { x, y ->
+            when {
+                x !in 8..39 || y !in 8..39 -> 0
+                x in 16..31 && y in 16..31 -> 0xFFFFFFFF
+                else -> ((x + y) * 255L / (2 * side - 2)).let { 0xFF003C00 or (it shl 16) or (255 - it) }
+            }
+        }
+        cutOut(pixels, side)
+        assertEquals("the drawing", 255, pixels.opacity(24, 24))
+        assertEquals("what it lies on is faint, and still there", listOf(76, 76, 76), listOf(8 to 8, 15 to 24, 39 to 39).map { (x, y) -> pixels.opacity(x, y) })
+        assertEquals(0, pixels.opacity(1, 1))
+    }
+
+    @Test
     fun `what is one point wide in an old icon is no detail of it, unless the icon is a small one`() {
         /** A card with a square on it, a line of two points, a thread and some points, on nothing; and how opaque each of its points is on glass. */
         fun card(side: Int): (Int, Int) -> Int {
@@ -94,6 +111,36 @@ class PixelsTest {
             assertEquals(76 to 76, left(side / 3 - 1, 5 * side / 12) to left(side / 2 + 1, 5 * side / 12))
             assertEquals("nor of the card", listOf(0, 76), listOf(side / 6 - 1, side / 6).map { left(it, side * 5 / 7) }.sorted())
         }
+    }
+
+    @Test
+    fun `lines one point wide are the drawing where there is little else`() {
+        val side = 168
+        // Words on a sheet, as an old icon of 192 points has them when it is made smaller.
+        val sheet = IntArray(side * side) {
+            val x = it % side
+            val y = it / side
+            if (x !in 28..139 || y !in 28..139) 0 else if (y % 8 == 0 && x in 36..131) 0xFF302010.toInt() else 0xFFE8D0A0.toInt()
+        }
+        cutOut(sheet, side)
+        assertEquals("a line, and the sheet", 255 to 76, sheet[64 * side + 80] ushr 24 to (sheet[68 * side + 80] ushr 24))
+    }
+
+    @Test
+    fun `where the threads between its squares close, the ground of a game is still told from them`() {
+        val side = 168
+        val colours = listOf(0xFFE02020, 0xFF40C020, 0xFFF0A020, 0xFF20A0F0)
+        // Ten by ten squares of eleven points and one between them, on black, which a fifth of them have none on.
+        fun there(x: Int, y: Int) = x in 24..143 && y in 24..143
+        fun free(x: Int, y: Int) = ((x - 24) / 12 + (y - 24) / 12 * 2) % 5 == 0
+        val game = IntArray(side * side) {
+            val x = it % side
+            val y = it / side
+            val thread = (x - 24) % 12 == 11 || (y - 24) % 12 == 11
+            if (!there(x, y)) 0 else if (thread || free(x, y)) 0xFF000000.toInt() else colours[((x - 24) / 12 + (y - 24) / 12) % 4].toInt()
+        }
+        cutOut(game, side)
+        for (y in 29..143 step 12) for (x in 29..143 step 12) assertEquals("at $x, $y", if (free(x, y)) 76 else 255, game[y * side + x] ushr 24)
     }
 
     @Test
@@ -170,6 +217,16 @@ class PixelsTest {
         assertFalse("nothing at all", fills(IntArray(side * side), side))
         // A trace of its ground, that nobody sees, doesn't count.
         assertFalse(fills(IntArray(side * side) { if (it % side in 30..69 && it / side in 30..69) 0xFFFFFFFF.toInt() else 0x20FFFFFF }, side))
+    }
+
+    @Test
+    fun `a drawing larger than the others is made as large as they are, and no other`() {
+        val side = 200
+        fun drawn(x: IntRange, y: IntRange) = IntArray(side * side) { if (it % side in x && it / side in y) 0xFFFFFFFF.toInt() else 0x20FFFFFF }
+        assertEquals(1f, within(drawn(60..139, 90..109), side, 111f), 0f)
+        assertEquals("by its longer side", 111f / 160, within(drawn(20..179, 90..109), side, 111f), 0.0001f)
+        assertEquals(111f / 200, within(drawn(90..109, 0..199), side, 111f), 0.0001f)
+        assertEquals("nothing at all", 1f, within(IntArray(side * side), side, 111f), 0f)
     }
 
     @Test

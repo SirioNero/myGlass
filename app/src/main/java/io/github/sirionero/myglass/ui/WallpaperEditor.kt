@@ -240,14 +240,14 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val lights by remember(id, photo, screen) { derivedStateOf { sheet?.let { it.lit.lights(lay.part(it.size, screen), lay.dark) } } }
         val plain = photo == null && lay == Lay()
         val theme = remember(now, light, lights, plain) {
-            light.takeUnless { plain }?.let { Theme(now.look, if (it) 1f else 0f, lights, settings.clear(id)) } ?: now
+            light.takeUnless { plain }?.let { Theme(now.look, if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id)) } ?: now
         }
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names
         CompositionLocalProvider(LocalTheme provides theme) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp),
+                    Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Say(stringResource(R.string.wallpaper), Type.Title, theme.onWallpaper, Modifier.weight(1f), lines = 1)

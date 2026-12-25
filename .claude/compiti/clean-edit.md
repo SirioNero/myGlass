@@ -96,8 +96,28 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
   lo stesso conto per la pagina «Regola», in `glass/PhotoLights.kt`. Se i due non scartano lo stesso, in «Regola» le icone non sono
   più quelle della Home. Lo dice una prova sola per tutti e due. In `veiled` (`glass/Cover.kt`) i due hanno corretto la stessa
   ombra, quella di un tema scuro sopra una foto chiara: vale 0,08 (`BY_DAY` di `clean-icons`), con `frost` 1 di `clean-pages`.
+- **L'unione con le pagine corrette è già pronta: `feature/clean-edit-next`** (84bd58e0: `feature/clean-edit` a d134ad5b, con dentro
+  tutte le icone, e `feature/clean-pages` a f43b3796 con tutte le sue correzioni). Build verde. Le corse intere sono partite alle
+  18:50 UTC: il debug sul ramo, la release con Android 15 su `feature/clean-edit-next-try`.
+  - Chi rilegge guarda quel codice, e le foto di quelle corse appena ci sono; fin lì quelle di 8f030adb.
+  - Chi corregge parte da lì (`git merge --ff-only origin/feature/clean-edit-next` su `feature/clean-edit`) e non riunisce da capo.
+    Se `feature/clean-pages` o `feature/clean-icons` sono andati avanti, si prende solo quello che manca.
+  - Sistemati a mano, da riguardare: `veiled` in `glass/Cover.kt`; `hint` e `tile` in `ui/Theme.kt`; `PhotoLights.lights` scarta un
+    punto su cento come `Backdrop.gleams` (`LayTest`); "Regola" passa anche il cursore della sfocatura; `UnlistedIcon` in
+    `guest/Offers.kt` prende le placche del tema.
 - **L'aggiornamento dalla 0.4.0** (`feature/from-0.4.0`, `feature/from-0.4.0-photo`: solo prove) lo unisce il coordinatore dopo. Se
   trova un difetto dell'app è scritto qui sotto, e si corregge in questo ramo.
+- **Trovate da chi ha guardato l'aggiornamento** (Chiaro sopra una foto quasi nera, `published-photo-after-*.png`), decise, da fare
+  in questo ramo:
+  - **il filo attorno al velo** (A1): dove la foto è quasi nera il velo ha la sua stessa luce, e una cartella chiusa si riconosce solo
+    dal filo, che lontano dalla luce è l'8% di bianco: sembra interrotto. In `veiled` (`glass/Cover.kt`), dove i nomi sono chiari:
+    `outline = maxOf(glass.outline, 0.30f)`. Confronto in `art-a/work/folder-lines.png` e `dock-lines.png` nello scratchpad: com'è,
+    0,20, 0,30, 0,45; vale il terzo. Una prova in `CoverTest`, e la riga "Filo di luce" di `estetica.md`. La cornice di un widget e la
+    barra di "Modifica Home" lo seguono da sole: si guardano.
+  - **la data sopra l'orologio grande** (A3) è un'etichetta di 14,7 dp, uguale al «VENERDÌ» di Oggi che sta più in basso, e nella
+    0.4.0 era una riga di 25. In `assets/widgets/1-clock.json`, la prima parte: `y` 0.13, `h` 0.10 (circa 18 dp; finisce sempre a
+    0,23, e l'ora non si muove). `docs/WIDGETS.md`, dove dice `h` 0.08 dei titoli: la data sopra un orologio è più grande. Va fatto
+    adesso: dopo la Release la copia di quella Home vorrebbe un file in più in `widgets/before/`.
 - **Due cose piccole trovate fuori da qui**, da fare in questo ramo:
   - la foto dei widget pronti (`gallery-more` del debug, che va anche nella pagina del progetto) si ferma ogni volta in un punto
     diverso, a volte con un nome tagliato dal bordo: in `.github/preview.sh` lo scorrimento diventa un dito che si ferma prima di
@@ -107,4 +127,19 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
     colore più presente è quello del disegno, quello che «risalta» passa il 70% e la sagoma si riempie tutta. Provato con le icone vere:
     oltre il 70% il disegno è l'altra parte, `FAINT + (1 - FAINT) * (1 - rise(…))`. Foglio `apps/glass-blank.png` nello scratchpad
     (com'è, adesso, corretto), conti in `apps/tools/`. Con la sua prova.
+- **Aggiunte alle 19:15 UTC.** Si parte da `feature/clean-edit-next` com'è adesso (9b366d50 o più avanti), non più da 84bd58e0. Dentro
+  ci sono già, riletti dal coordinatore:
+  - A1, A3 e le due cose piccole qui sopra (3abd109c). Restano da guardare nelle foto delle corse finali: una cartella chiusa e il dock
+    di Chiaro sopra la foto quasi nera, la data sopra l'orologio con Velluto;
+  - **l'emulatore che si spegneva** ("The emulator does not answer any more", in sei gruppi di due corse, sempre con Aspetto sullo
+    schermo). Non era l'app: era l'ombra nuova sotto il pallino dei cursori, il solo gradiente a quattro punti di tutta l'app, che
+    fa cadere l'emulatore. Adesso sono due gradienti a tre punti, uguali da vedere (fc7dd1ea di `feature/clean-pages`). In `CLAUDE.md`,
+    dove ci sono le cose dell'emulatore, va una riga: **un gradiente ha al più tre punti**; di più, se ne disegnano due;
+  - `feature/from-0.4.0` (l'aggiornamento dalla versione pubblicata, solo prove).
+  In corso su quel codice: la release con Android 15, quattordici gruppi, su `feature/clean-edit-next-try`.
+- **`edit-panes`** passa da `resize-seen`, che con Android 17 supera i 12 minuti, in fondo a `shape-panes`; in `CLAUDE.md` i tempi dei due
+  gruppi.
+- **Arrivano da `feature/real-apps-fixes`** (parte da 3abd109c): le icone vecchie sfocate, un widget che non si può abbassare, un quadrato
+  dentro un quadrato, i segni delle azioni nei menu. Li unisce il coordinatore in `feature/clean-edit-next` quando sono pronti: prima
+  delle corse intere si guarda se quel ramo è andato avanti.
 - **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto: debug, release con Android 15 e con Android 17.

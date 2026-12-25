@@ -71,7 +71,8 @@ the colour of the glass. In a dark one the glass has to be seen on a dark Home, 
 around it, and a whole screen of it is a washed out grey: there `plane` says a colour of its own, nearly black and
 of the hue of the wallpaper's darkest part. It covers 0.92 of the wallpaper too, which no slider moves, and the
 icons of Android's bars go dark or light with it. One that `ink` doesn't stand out from by 4.5 to 1 is left aside,
-and the page has the colour of the glass (`GlassTheme.page`). Menus and questions float, and keep that of the glass.
+and the page has the colour of the glass (`GlassTheme.page`). Menus, questions, an open folder and what the search
+finds float: they are half way between that colour and that of the glass (`GlassTheme.floating`).
 
 An icon from before Android's adaptive icons is a picture with an outline of its own, which can't be cut to the shape of
 the others: with `colour` icons it is drawn at 0.72 of its size on a plate of that shape. The plate is one opaque colour:
@@ -88,7 +89,9 @@ its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. 
 (Paper) to 0.30 (Lagoon); the slider of the relief in Look adds up to 1.2 to it, so at its end any theme has
 panes with a deep bevel. The thread of light is 0.7 dp wide: all of `rim` where the edge faces the light, a
 glint at the corner opposite, and around the rest what `outline` says (Amber, black on black, has 0.45 of it;
-Paper, which is flat, 0.50). The shadow is half of `shade` at the outline of a pane and fades to nothing
+Paper, which is flat, 0.50). On a Home that a dark photo turns around it is 0.30 at the least: over a photo that is
+nearly black the glass is as dark as the photo, and a closed folder is told by that line alone. The shadow is half
+of `shade` at the outline of a pane and fades to nothing
 within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn. Its colour is for the
 wallpaper of the theme: over a photo, or that wallpaper made darker, it is black, as deep as it was. A blue one
 would be a glow there.

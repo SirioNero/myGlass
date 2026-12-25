@@ -90,6 +90,7 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Block
+import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Chip
 import io.github.sirionero.myglass.ui.Chips
 import io.github.sirionero.myglass.ui.ChipsRow
@@ -105,6 +106,7 @@ import io.github.sirionero.myglass.ui.OnHome
 import io.github.sirionero.myglass.ui.PageTop
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Plane
+import io.github.sirionero.myglass.ui.Question
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Slider
 import io.github.sirionero.myglass.ui.Stepper
@@ -284,8 +286,8 @@ private fun Bench(modifier: Modifier, content: @Composable ColumnScope.() -> Uni
     )
 }
 
-/** How high the capsule over the widget is, and one of the buttons in it, which has no ground of its own. */
-private val Tools = 44.dp
+/** How high the capsule over the widget is, as the button beside it, and one of the buttons in it, which has no ground of its own. */
+private val Tools = ButtonHeight
 
 @Composable
 private fun Tool(glyph: Glyph, label: String, there: Boolean = true, onClick: () -> Unit) = Box(
@@ -453,10 +455,11 @@ private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) =
     val theme = LocalTheme.current
     val base = spec.base
     fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
-    Say(stringResource(R.string.background), Type.Small, theme.soft)
-    Chips {
-        for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none, Ground.Auto to R.string.ground_auto)) {
-            Chip(stringResource(name), base.ground == one, choice = true) { ground("", base.copy(ground = one, clear = null)) }
+    Question(stringResource(R.string.background)) {
+        Chips {
+            for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none, Ground.Auto to R.string.ground_auto)) {
+                Chip(stringResource(name), base.ground == one, choice = true) { ground("", base.copy(ground = one, clear = null)) }
+            }
         }
     }
     if (base.ground == Ground.Auto) Say(stringResource(R.string.ground_auto_detail), Type.Small, theme.soft)
@@ -481,7 +484,6 @@ private fun PartCard(
     pickPhoto: () -> Unit,
     apps: List<AppEntry>,
 ) = Block(stringResource(nameOf(part.kind)), opens = true) {
-    val theme = LocalTheme.current
     when (part.kind) {
         PartKind.Text -> {
             var text by remember(index) { mutableStateOf(TextFieldValue(part.text, TextRange(part.text.length))) }
@@ -496,29 +498,32 @@ private fun PartCard(
                 text = it
                 edit("text") { p -> p.copy(text = it.text) }
             }
-            Say(stringResource(R.string.placeholders), Type.Small, theme.soft)
-            ChipsRow {
-                val there = stringResource(R.string.in_the_text)
-                for (one in PLACEHOLDERS) {
-                    val used = "{$one}" in part.text
-                    Chip(stringResource(placeholderName(one)), used, Modifier.semantics { if (used) stateDescription = there }) {
-                        val at = text.selection
-                        val new = text.text.replaceRange(at.min, at.max, "{$one}")
-                        text = TextFieldValue(new, TextRange(at.min + one.length + 2))
-                        edit("") { p -> p.copy(text = new) }
+            Question(stringResource(R.string.placeholders)) {
+                ChipsRow {
+                    val there = stringResource(R.string.in_the_text)
+                    for (one in PLACEHOLDERS) {
+                        val used = "{$one}" in part.text
+                        Chip(stringResource(placeholderName(one)), used, Modifier.semantics { if (used) stateDescription = there }) {
+                            val at = text.selection
+                            val new = text.text.replaceRange(at.min, at.max, "{$one}")
+                            text = TextFieldValue(new, TextRange(at.min + one.length + 2))
+                            edit("") { p -> p.copy(text = new) }
+                        }
                     }
                 }
             }
-            Say(stringResource(R.string.weight), Type.Small, theme.soft)
-            Chips {
-                for ((weight, name) in listOf(100 to R.string.thin, 300 to R.string.light_weight, 400 to R.string.regular, 500 to R.string.medium, 600 to R.string.semibold, 700 to R.string.bold)) {
-                    Chip(stringResource(name), part.weight == weight, choice = true) { edit("") { it.copy(weight = weight) } }
+            Question(stringResource(R.string.weight)) {
+                Chips {
+                    for ((weight, name) in listOf(100 to R.string.thin, 300 to R.string.light_weight, 400 to R.string.regular, 500 to R.string.medium, 600 to R.string.semibold, 700 to R.string.bold)) {
+                        Chip(stringResource(name), part.weight == weight, choice = true) { edit("") { it.copy(weight = weight) } }
+                    }
                 }
             }
-            Say(stringResource(R.string.alignment), Type.Small, theme.soft)
-            Chips {
-                for ((align, name) in listOf(PartAlign.Start to R.string.left, PartAlign.Centre to R.string.centre, PartAlign.End to R.string.right)) {
-                    Chip(stringResource(name), part.align == align, choice = true) { edit("") { it.copy(align = align) } }
+            Question(stringResource(R.string.alignment)) {
+                Chips {
+                    for ((align, name) in listOf(PartAlign.Start to R.string.left, PartAlign.Centre to R.string.centre, PartAlign.End to R.string.right)) {
+                        Chip(stringResource(name), part.align == align, choice = true) { edit("") { it.copy(align = align) } }
+                    }
                 }
             }
             Stepper(stringResource(R.string.lines), part.lines, 1..8) { lines -> edit("") { it.copy(lines = lines) } }
@@ -538,12 +543,13 @@ private fun PartCard(
         PartKind.Month, PartKind.Shape, PartKind.Pane -> Unit
     }
     if (part.kind != PartKind.App && part.kind != PartKind.Photo) {
-        Say(stringResource(R.string.colour), Type.Small, theme.soft)
-        Colours(listOf("ink", "accent"), part.colour) { name -> edit("") { it.copy(colour = name) } }
-        var hex by remember(index) { mutableStateOf(TextFieldValue(part.colour.takeIf { it.startsWith("#") }.orEmpty())) }
-        Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {
-            hex = it
-            if (hexToArgb(it.text) != null) edit("hex") { p -> p.copy(colour = "#" + it.text.trim().removePrefix("#")) }
+        Question(stringResource(R.string.colour)) {
+            Colours(listOf("ink", "accent"), part.colour) { name -> edit("") { it.copy(colour = name) } }
+            var hex by remember(index) { mutableStateOf(TextFieldValue(part.colour.takeIf { it.startsWith("#") }.orEmpty())) }
+            Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {
+                hex = it
+                if (hexToArgb(it.text) != null) edit("hex") { p -> p.copy(colour = "#" + it.text.trim().removePrefix("#")) }
+            }
         }
     }
     when (part.kind) {
@@ -553,22 +559,23 @@ private fun PartCard(
     }
     Slider(stringResource(R.string.opacity), part.alpha) { v -> edit("alpha") { it.copy(alpha = v) } }
 
-    Say(stringResource(R.string.on_tap), Type.Small, theme.soft)
-    val link = part.tap.startsWith("url:")
-    Chips {
-        Chip(stringResource(R.string.tap_nothing), part.tap.isEmpty(), choice = true) { edit("") { it.copy(tap = "") } }
-        Chip(stringResource(R.string.tap_alarms), part.tap == "alarms", choice = true) { edit("") { it.copy(tap = "alarms") } }
-        Chip(stringResource(R.string.tap_calendar), part.tap == "calendar", choice = true) { edit("") { it.copy(tap = "calendar") } }
-        Chip(stringResource(R.string.tap_torch), part.tap == "torch", choice = true) { edit("") { it.copy(tap = "torch") } }
-        val target = apps.firstOrNull { part.tap == "app:${it.key}" }
-        Chip(target?.label ?: stringResource(R.string.tap_app), target != null, choice = true) { pickApp(Picking.Tap) }
-        Chip(stringResource(R.string.tap_link), link, choice = true) { edit("") { it.copy(tap = "url:") } }
-    }
-    if (link) {
-        var address by remember(index) { mutableStateOf(TextFieldValue(part.tap.removePrefix("url:"))) }
-        Field(address, "https://", keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false)) {
-            address = it
-            edit("url") { p -> p.copy(tap = "url:${it.text.trim()}") }
+    Question(stringResource(R.string.on_tap)) {
+        val link = part.tap.startsWith("url:")
+        Chips {
+            Chip(stringResource(R.string.tap_nothing), part.tap.isEmpty(), choice = true) { edit("") { it.copy(tap = "") } }
+            Chip(stringResource(R.string.tap_alarms), part.tap == "alarms", choice = true) { edit("") { it.copy(tap = "alarms") } }
+            Chip(stringResource(R.string.tap_calendar), part.tap == "calendar", choice = true) { edit("") { it.copy(tap = "calendar") } }
+            Chip(stringResource(R.string.tap_torch), part.tap == "torch", choice = true) { edit("") { it.copy(tap = "torch") } }
+            val target = apps.firstOrNull { part.tap == "app:${it.key}" }
+            Chip(target?.label ?: stringResource(R.string.tap_app), target != null, choice = true) { pickApp(Picking.Tap) }
+            Chip(stringResource(R.string.tap_link), link, choice = true) { edit("") { it.copy(tap = "url:") } }
+        }
+        if (link) {
+            var address by remember(index) { mutableStateOf(TextFieldValue(part.tap.removePrefix("url:"))) }
+            Field(address, "https://", keyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false)) {
+                address = it
+                edit("url") { p -> p.copy(tap = "url:${it.text.trim()}") }
+            }
         }
     }
 }

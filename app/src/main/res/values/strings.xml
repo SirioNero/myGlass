@@ -189,8 +189,10 @@
     <string name="page_developer">Developer options</string>
     <!-- The rest of the pages. -->
     <string name="make_your_own">Make your own</string>
-    <string name="make_your_own_detail">Text, rings, clocks, photos, apps: put them where you want. Or start from one below.</string>
+    <string name="make_your_own_detail">Text, rings, clocks, photos, apps: put them where you want.</string>
     <string name="create_widget">New widget</string>
+    <string name="widgets_ready">Ready-made</string>
+    <string name="widgets_ready_detail">One tap and they are on your Home.</string>
     <string name="paste">Paste</string>
     <string name="open_file">Open a file</string>
     <string name="not_a_widget">This is not a myGlass widget</string>

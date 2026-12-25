@@ -22,6 +22,7 @@ import io.github.sirionero.myglass.theme.Plates
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -163,6 +164,12 @@ object IconArt {
     /** Android's adaptive icons are drawn on 108 units, of which the middle 72 are seen. */
     private const val BLEED = 108f / 72f
 
+    /**
+     * The density to ask Android for an icon at that is drawn [side] pixels wide. In [layers] it is 108 dp wide, and drawn with what
+     * is past its edge; an old one is of 48 dp, and drawn a little larger than its side where it is a tile, see [tileOf].
+     */
+    fun density(side: Int, layers: Boolean): Int = if (layers) densityFor(108, ceil(side * BLEED).toInt()) else densityFor(48, large(side))
+
     /** An icon as a [look] wants it: see [glyph] and [colour]. */
     fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape, plates: Plates): Drawn =
         if (look == IconLook.Glass) Drawn(glyph(icon, side, cut), Plated.No) else colour(icon, side, cut, plates)
@@ -178,7 +185,7 @@ object IconArt {
         val shape = if (glass) cut.onGlass else cut
         val spot = cut.badge(glass)
         val side = icon.art.width
-        val small = (side * spot.size).roundToInt().coerceAtLeast(1)
+        val small = badgeSide(side, look, cut)
         val at = (side * spot.middle - small / 2f).roundToInt().toFloat()
         val badge = of(mark, look, small, shape, plates)
         val under = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -203,6 +210,9 @@ object IconArt {
         badge.art.recycle()
         return Drawn(icon.art, maxOf(icon.plated, badge.plated))
     }
+
+    /** How large the icon of its app is on that of a shortcut, [side] pixels wide. */
+    fun badgeSide(side: Int, look: IconLook, cut: IconShape): Int = (side * cut.badge(look == IconLook.Glass).size).roundToInt().coerceAtLeast(1)
 
     /** An icon as it is when its app has turned it off: still in its place, and plainly not to be opened. */
     fun faded(icon: Drawn, look: IconLook): Drawn {
@@ -316,10 +326,16 @@ object IconArt {
         } else {
             val own = tileOf(icon, side)
             if (own != null) {
-                // The drawing alone: its tile was in place of the glass.
-                cutOut(own.pixels, large(side))
-                whole.middleOf(own.pixels, large(side))
-                return pictured(whole, cut)
+                // The drawing alone, and no larger than those of the others: its tile was in place of the glass.
+                val large = large(side)
+                cutOut(own.pixels, large)
+                val tile = createBitmap(large, large)
+                tile.setPixels(own.pixels, 0, large, 0, 0, large, large)
+                val size = (large * within(own.pixels, large, side * DRAWING)).roundToInt()
+                val from = (side - size) / 2
+                canvas.drawBitmap(tile, null, Rect(from, from, from + size, from + size), Paint(Paint.FILTER_BITMAP_FLAG))
+                tile.recycle()
+                return whole
             }
             draw(icon, canvas, side, OLD)
         }
@@ -339,7 +355,7 @@ object IconArt {
         val pixels = IntArray(side * side)
         drawing.getPixels(pixels, 0, side, 0, 0, side, side)
         if (!fills(pixels, side)) return drawing
-        val from = (side * (1f - PICTURE) / 2f).roundToInt()
+        val from = (side * (1f - DRAWING) / 2f).roundToInt()
         val small = side - 2 * from
         val picture = createBitmap(small, small)
         val canvas = Canvas(picture)
@@ -432,8 +448,8 @@ object IconArt {
     /** How large an old icon is drawn on its plate, or on glass, as a part of the side: beside the others it looks as large as they do. */
     private const val OLD = 0.72f
 
-    /** How large the picture is that a drawing makes with its ground, as a part of the side of its glass: see [pictured]. */
-    private const val PICTURE = 0.66f
+    /** How large the drawings of the others are on glass, at the most, as a part of its side: so is that of a tile, and what is [pictured]. */
+    private const val DRAWING = 0.66f
 
     /** What a drawing leaves free along the edge of its glass, as a part of the side. */
     const val RIM = 0.04f
