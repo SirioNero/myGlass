@@ -7167,6 +7167,30 @@ def resize_cancel():
     return ", ".join(ways)
 
 
+def resize_keys():
+    """With a keyboard: the arrows are for the widget that has the frame. Its right side goes with two of them, and the one
+    below with the others, a cell at a time; there is no less than one, and then nothing changes. What they change is what
+    the actions of a screen reader do, which uiautomator doesn't tell of. At the end the Home is as it was."""
+    home()
+    before, box = laid(), find(BATTERY)
+    if before.get("resize-battery") != (0, 0, 0, 3, 2) or not box:
+        raise Unseen(f"the Home is not the one that resize-arc leaves: {before}")
+    edit()
+    framed(BATTERY, box, lambda: tap(BATTERY))
+    for key, wide, high in (("LEFT", 2, 2), ("RIGHT", 3, 2), ("UP", 3, 1), ("UP", 3, 1), ("DOWN", 3, 2)):
+        touch("keyevent", f"KEYCODE_DPAD_{key}")
+        time.sleep(1.5)
+        wanted = {**before, "resize-battery": (0, 0, 0, wide, high)}
+        if not until(lambda: laid() == wanted, 10):
+            raise Wrong(f"with the frame around {BATTERY} the arrow {key} should make it {wide} by {high} cells, and the Home is saved as {laid()}")
+    if not until(lambda: dotted(box) == set(dots(box)), 15) or not find("Fine"):
+        raise Wrong(f"after the arrows the frame around {BATTERY} should have its eight dots where they were. In the accent there is {accents(box)}")
+    touch("keyevent", "KEYCODE_BACK")
+    if not until(lambda: not dotted(box)):
+        raise Wrong("Back did not close the frame after the arrows")
+    used()
+
+
 def resize_locked():
     """On a locked Home the menu of a widget has nothing about its size, and says why."""
     saved = settings()
@@ -7470,6 +7494,7 @@ STEPS = [
     ("resize-arc", "a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop", resize_arc),
     ("resize-leave", "Back, a touch beside it, another page and the Home button take the frame away, and do nothing else", resize_leave),
     ("resize-cancel", "Android takes the touch away while a finger holds a corner, or Back or the Home button is pushed: all is as it was", resize_cancel),
+    ("resize-keys", "the arrows of a keyboard give the widget in the frame a cell more or less, and never less than one", resize_keys),
     ("resize-locked", "on a locked Home the menu of a widget has nothing about its size", resize_locked),
     ("resize-moves", "a finger goes about with a corner over a Home that is worked out again only for another cell", resize_moves),
     # With the ones above it would take longer than a group is meant to.
