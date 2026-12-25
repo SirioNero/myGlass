@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -33,6 +37,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -452,6 +461,23 @@ class SizeFrame(
         return true
     }
 
+    /**
+     * An arrow of a keyboard, for the widget that is in the frame: its right side goes with two of them, and the one below
+     * with the others. It hears of them also where it can't go any farther, and while a finger has it: nothing else should.
+     */
+    fun arrow(key: Key): Boolean {
+        val nudge = when (key) {
+            Key.DirectionRight -> Nudge.Wider
+            Key.DirectionLeft -> Nudge.Narrower
+            Key.DirectionDown -> Nudge.Taller
+            Key.DirectionUp -> Nudge.Shorter
+            else -> return false
+        }
+        val tile = home.tiles.firstOrNull { it.id == state.sizing } ?: return false
+        if (held == null) nudge(tile, nudge)
+        return true
+    }
+
     /** Which of them it can have now. To be read where a screen reader asks: it is another when the Home is. */
     fun nudges(tile: Tile): List<Nudge> {
         val home = named ?: return emptyList()
@@ -495,11 +521,24 @@ private const val SMOOTH = 24
 /**
  * The frame, over all that there is on the Home: the last row of a page ends where the buttons of a Home that is being
  * changed begin, and they would cut the lowest dots. [turned] says how far from its place a page is, to the right.
+ *
+ * When something comes to be [framed] the arrows of a keyboard are for it. It is only the keys that go there: a screen
+ * reader finds nothing here, and has the size among what can be done with the widget.
  */
 @Composable
-internal fun FrameOn(frame: SizeFrame, turned: (Int) -> Float) {
+internal fun FrameOn(frame: SizeFrame, framed: String?, turned: (Int) -> Float) {
     val theme = LocalTheme.current
-    Spacer(Modifier.fillMaxSize().graphicsLayer { }.drawBehind { frame.draw(this, theme.accent, theme.sheet, turned) })
+    val keys = remember { FocusRequester() }
+    LaunchedEffect(framed) { if (framed != null) keys.requestFocus() }
+    Spacer(
+        Modifier
+            .fillMaxSize()
+            .focusRequester(keys)
+            .onKeyEvent { it.type == KeyEventType.KeyDown && frame.arrow(it.key) }
+            .focusTarget()
+            .graphicsLayer { }
+            .drawBehind { frame.draw(this, theme.accent, theme.sheet, turned) },
+    )
 }
 
 /** What says that a widget can have another size: a stroke along the curve of its corner. The finger that takes it is told in [SizeFrame]. */

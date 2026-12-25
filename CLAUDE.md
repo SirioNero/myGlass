@@ -431,7 +431,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     quel tocco per sé, finché ci sono (`FrameEdges`). Android ne lascia a un'app 200 dp per lato, contati dal basso: prima
     i punti della cornice, poi gli archi (`atEdges`).
   - Per chi non trascina il widget ha quattro azioni, "Più largo", "Più stretto", "Più alto", "Più basso", solo quelle
-    possibili (`nudged`); poi dice la misura che ha.
+    possibili (`nudged`); poi dice la misura che ha. Con una tastiera le stesse le fanno le frecce, quando la cornice c'è:
+    prende lei i tasti (`FrameOn`, `focusTarget` e non `focusable`, che per TalkBack sarebbe un riquadro vuoto grande
+    quanto lo schermo).
 - La Home va da sinistra a destra anche con una lingua che si legge da destra (`HomeScreen`): il dito, la griglia e le
   cartelle contano da sinistra. L'elenco delle app e le pagine vanno come il telefono.
 - Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
@@ -942,7 +944,9 @@ Difetti noti:
       l'editor), tutti e due anche dopo un force-stop, `resize-leave` (Indietro, un tocco
       fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro; sotto una cartella aperta non c'è niente da
       prendere), `resize-cancel` (Android che si riprende il tocco, Indietro e il tasto Home col dito ancora giù lasciano
-      tutto com'era), `resize-locked` (in una Home bloccata il menu di un widget non ha niente della misura), `resize-moves`
+      tutto com'era), `resize-keys` (le frecce di una tastiera, con la cornice: una cella in più o in meno, mai meno di una;
+      è quello che fanno le azioni di TalkBack, che `uiautomator` non dice), `resize-locked` (in una Home bloccata il menu di
+      un widget non ha niente della misura), `resize-moves`
       (la pagina Misure registra un dito che va in giro con l'angolo di un widget, una volta poco e una a lungo: la Home si
       ricompone lo stesso numero di volte, e non nasce nessuno shader). Lo script riconosce la cornice dai suoi punti,
       cerchi pieni nell'accento del tema (`dotted`), e l'arco da quanto accento ha nel mezzo (`arced`).
@@ -977,13 +981,13 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e diciotto i gruppi, 15
-    minuti e mezzo e 17 e mezzo; il 24, quando dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24. `look` fino
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e venti i gruppi, 16
+    minuti e mezzo; il 24, quando dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
     `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
     fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `folders-seen` e `memory` fino a 9, `start`, `folders`,
-    `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno
-    dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
+    `pins-seen` e `shape-pages` fino a 8, `resize` fino a 7 e mezzo, `resize-seen` fino a 6, `published` 3 (4 se la versione
+    pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
