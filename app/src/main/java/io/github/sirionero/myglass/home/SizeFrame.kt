@@ -183,7 +183,7 @@ private class Shade(private val scope: CoroutineScope, private val clock: () -> 
  * @param home the Home that is saved, as it is seen: what a finger begins from
  * @param sizes the sizes that a tile can have on this screen, or null for one that has none to choose
  * @param save changes the Home that is saved
- * @param page the page in view, or null while it turns
+ * @param page the page in view, or null while it turns and under a folder that is open: the touches are not for it
  * @param tick is felt by the finger when the widget takes other cells
  */
 @Stable
@@ -522,17 +522,18 @@ private val ARC = 4.dp
 /**
  * A finger that comes down near a side of the screen and goes inwards is Android's, and means Back. What there is to take
  * on the [page] in view asks for that touch where it is so near: as much as a finger needs, which is little enough for
- * Android to give it, and only while it is there.
+ * Android to give it, and only while it is there. Under something else, when there is no page in view, it is Back again.
  */
 @Composable
-internal fun FrameEdges(frame: SizeFrame, home: HomeLayout, page: () -> Int, framed: String?, arcs: Set<String>, width: Float) {
+internal fun FrameEdges(frame: SizeFrame, home: HomeLayout, page: () -> Int?, framed: String?, arcs: Set<String>, width: Float) {
+    val page = page() ?: return
     val density = LocalDensity.current
     val gestures = WindowInsets.systemGestures
     val left = gestures.getLeft(density, LayoutDirection.Ltr)
     val right = gestures.getRight(density, LayoutDirection.Ltr)
     if (left <= 0 && right <= 0) return
     val reach = with(density) { REACH.toPx() }
-    for ((what, middle) in frame.there(page(), home, framed, arcs)) {
+    for ((what, middle) in frame.there(page, home, framed, arcs)) {
         if (middle.x - reach >= left && middle.x + reach <= width - right) continue
         key(what.first.id, what.second) {
             with(density) { Spacer(Modifier.offset((middle.x - reach).toDp(), (middle.y - reach).toDp()).size(REACH * 2).systemGestureExclusion()) }

@@ -216,7 +216,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             settings.home,
             sizes = { tile, cells -> tile.sizes(cells, tile.guest?.let { guests.live[it.id] }?.let(guests::wants)) },
             save = { store.changeHome(it) },
-            page = { pager.currentPage.takeUnless { pager.isScrollInProgress } },
+            page = { pager.currentPage.takeUnless { pager.isScrollInProgress || unfold.wanted } },
             tick = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) },
         )
     }
@@ -402,7 +402,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             list = { if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) } },
         ) {
             Pages(home, settings.names, language, byKey, looks, plan, grid, framed?.id, arcs, pager, state, hands, painter, live)
-            if (state.editing || framed != null) FrameEdges(frame, settings.home, { pager.currentPage }, framed?.id, arcs, wide)
+            if (state.editing || framed != null) FrameEdges(frame, settings.home, { pager.currentPage.takeUnless { covered || unfold.wanted } }, framed?.id, arcs, wide)
 
             AnimatedVisibility(!state.editing, Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
                 SearchPill(pager, home.pages) { sheet.open(search = true) }

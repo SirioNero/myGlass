@@ -7080,7 +7080,7 @@ def resize_arc():
 def resize_leave():
     """What takes the frame away, and nothing else with it. Back, and a touch where there is nothing: the Home is still
     being changed. Another page: the frame is not there any more on the first. The Home button, of a frame that came from
-    the menu of the widget, on a Home that was only used."""
+    the menu of the widget, on a Home that was only used. And under a folder that is open no arc can be taken."""
     home()
     before, box = laid(), find(BATTERY)
     if before.get("resize-battery") != (0, 0, 0, 3, 2) or not box:
@@ -7108,6 +7108,15 @@ def resize_leave():
             raise Wrong(f"after {name} there should be the arc of {BATTERY} again, and no frame. In the accent there is {accents(box)}")
         if not find("Fine") or laid() != before:
             raise Wrong(f"{name}, which takes the frame away, did something else too. The Home is saved as {laid()}, and on the screen there are: {words()}")
+    # A folder opens on a Home that is being changed too, and what is under it is not there for a finger: the arc of the
+    # widget is over the panel, where a touch only closes the folder.
+    go(on(said("Insieme", 4)), "Insieme", fault=Wrong)
+    x, y = dots(box)["bottom right"]
+    carry((x, y), (x, y + (box[3] - box[1]) // 2), held=0)
+    if laid() != before:
+        raise Wrong(f"a finger on the folder that is open has changed the size of what is under it: the Home is saved as {laid()}")
+    if not on_screen(lambda: find("Fine"), 5):
+        go(lambda: touch("keyevent", "KEYCODE_BACK"), "Fine", fault=Wrong)
     used()
     go(lambda: tap(BATTERY, ms=900), "Ridimensiona", "Modifica widget", fault=Wrong)
     framed(BATTERY, box, lambda: tap("Ridimensiona"))
