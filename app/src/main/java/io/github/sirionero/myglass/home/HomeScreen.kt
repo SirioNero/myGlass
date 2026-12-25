@@ -104,6 +104,7 @@ import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.MARK
 import io.github.sirionero.myglass.ui.Count
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
@@ -196,9 +197,9 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     // Before what is under it is composed: an open folder asks where it is on the Home.
     hands.shown = shown
     SideEffect {
-        // Once off the screen, the icons of another size go: these are the sizes of this Home, and what they come from
-        // besides the screen.
-        val sides = setOf(grid.icon.roundToInt(), with(density) { WIDGET_ICON.roundToPx() })
+        // Once off the screen, the icons of another size go: these are the sizes of this Home, with that of an action that
+        // the search has found, and what they come from besides the screen.
+        val sides = with(density) { setOf(grid.icon.roundToInt(), WIDGET_ICON.roundToPx(), MARK.roundToPx()) }
         context.myGlass.apps.sides.seen(sides, listOf(shape, settings.iconSize, settings.lettering, dockNames))
         state.grid = cells
         hands.grid = grid
