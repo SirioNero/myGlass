@@ -35,14 +35,20 @@ import kotlin.math.abs
  * its [home], what is of the theme wherever it is, as a widget, for its [own], and an icon of glass for its [icons].
  */
 @Immutable
-class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, picture: ClosedFloatingPointRange<Float>?, clear: Float, private val veil: Veil?) {
+class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, picture: ClosedFloatingPointRange<Float>?, sliders: Tuning, private val veil: Veil?) {
     /**
      * @param wallpaperLight how light the wallpaper is, or null for the one the theme was drawn for, as it was drawn,
      * @param picture and from how dark to how bright it goes, for whoever draws a Home on it
-     * @param clear where the user has the slider of the transparency
+     * @param clear where the user has the slider of the transparency,
+     * @param frost and that of the blur
      */
-    constructor(look: GlassTheme, wallpaperLight: Float? = null, picture: ClosedFloatingPointRange<Float>? = null, clear: Float = Tuning().clear) :
-        this(look, wallpaperLight, picture, clear, null)
+    constructor(
+        look: GlassTheme,
+        wallpaperLight: Float? = null,
+        picture: ClosedFloatingPointRange<Float>? = null,
+        clear: Float = Tuning().clear,
+        frost: Float = Tuning().frost,
+    ) : this(look, wallpaperLight, picture, Tuning(clear = clear, frost = frost), null)
 
     /** What a turned Home is drawn on: a veil, for a theme of its [own], which covers this much at [least] where there are lines to read. */
     private class Veil(val own: Theme, val least: Float)
@@ -80,6 +86,9 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     /** The colour of what is there to be read on: that of the glass, if the text is read on it ([GlassTheme.sheet]). */
     val sheet = Color(look.sheet)
 
+    /** And of what comes over a page or over the Home, is read there and goes, which over a night is darker ([GlassTheme.floating]). */
+    val floating = Color(look.floating)
+
     /** The ground of a page: its colour ([GlassTheme.page]), with all but a hint of the blurred wallpaper hidden under it. */
     val plane = Color(look.page).copy(alpha = GlassLook.PLANE)
 
@@ -94,17 +103,24 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
      */
     val plate = if (planeIsLight) sheet.copy(alpha = maxOf(look.glass.cover, Pane.READ)) else sheet
 
+    /** A hint of the ink, for what lies on a pane without being a button: less of it on a light one, where with as much as a button has it is a grey box. */
+    val hint = ink.copy(alpha = if (planeIsLight) 0.06f else GlassLook.QUIET)
+
     /**
-     * What an icon lies on where there is a pane under it already, and it has no glass of its own: a hint of the ink, or on
+     * What an icon lies on where there is a pane under it already, and it has no glass of its own: a [hint], or on
      * the veil of a turned Home, for a drawing that has the colours of the theme there too, its [plate].
      */
-    val tile = if (veil == null || look.iconInk == IconInk.Ink) ink.copy(alpha = GlassLook.QUIET) else veil.own.plate
+    val tile = if (veil == null || look.iconInk == IconInk.Ink) hint else veil.own.plate
 
     /** What the old icons lie on. */
     val iconPlates = look.iconPlates
 
     /** The glass of a pane as small as an icon, with a lighter shadow ([GlassLook.SMALL]). Worked out once for the theme, and not at every draw. */
     val small = look.glass.run { copy(shade = shade * GlassLook.SMALL) }
+
+    /** What marks the row of what is found that Go opens: the accent, or on a veil, where that is dark on dark, a hint of the ink; and what is said small on it. */
+    val marked = if (veil == null) accent.copy(alpha = 0.16f) else ink.copy(alpha = GlassLook.QUIET)
+    val softMarked = if (veil == null) soft else ink
 
     /** How much a pane with lines to read on it covers at the least. */
     val reads = veil?.least ?: Pane.READ
@@ -122,13 +138,14 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     /**
      * This theme for what lies on the Home: the same, as long as the names of the apps are read in a colour of the side of its
      * text. Else the Home is turned, and all of it is one veil of the colour of the text with the writing of the names on it
-     * ([veilOver]), which covers more or less as the user wants the glass. Worked out once for a theme and its wallpaper.
+     * ([veilOver]), which covers more or less, and blurs less, as the user wants the glass. Worked out once for a theme and
+     * its wallpaper.
      */
     val home: Theme = if (wallpaperLight == null || picture == null || veil != null) this else {
         val names = onWallpaper.toArgb()
         veilOver(picture, names, ink.toArgb())?.let { cover ->
-            val veiled = look.veiled(picture, names, cover).tuned(Tuning(clear = clear))
-            Theme(veiled, wallpaperLight, null, clear, Veil(this, maxOf(cover, veiled.glass.cover)))
+            val veiled = look.veiled(picture, names, cover).tuned(sliders)
+            Theme(veiled, wallpaperLight, null, sliders, Veil(this, maxOf(cover, veiled.glass.cover)))
         } ?: this
     }
 

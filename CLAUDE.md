@@ -208,13 +208,16 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
   dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 355 a 494 dp), e la riga si apre sulla
   scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
-  `ui/Page.kt`).
+  `ui/Page.kt`). Una scheda è l'inizio della Home di quel tema: l'ora è quella di quando la pagina si è aperta, e la data ha
+  la tinta che avrebbe lì, quella dell'accento solo se ci si legge anche il giorno di Oggi (`clockOn`).
 - Le pagine (Aspetto, Ricerca, Misure, Licenze, Widget, Pagine e griglia) non hanno vetri: stanno su un piano, un colore
   del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato. È il colore del vetro, o quasi nero o bianco se su quello le
   scritte del tema non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro
   bianco); un tema può dirne un altro per il piano (`plane`, `GlassTheme.page`). Lo dicono i temi scuri di serie, tranne
   Ambra che è già nera: il loro vetro deve staccarsi da una Home quasi nera, e grande quanto lo schermo era un grigio
-  slavato. I menu e le domande galleggiano, e tengono il colore del vetro (`readable`). Il piano lo disegna chi ospita la
+  slavato. Quello che galleggia per poco (menu, domande, cartella aperta, risultati, la scheda di "Regola", il pannello di
+  un'app che chiede) ha un colore a metà tra il piano e il vetro (`readable`, `GlassTheme.floating`): lo stesso dove i due
+  sono uno, cioè in ogni tema chiaro, in Ambra e su una Home girata. Il piano lo disegna chi ospita la
   pagina (`Plane` in `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si
   dissolve soltanto, e tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono
   il fondo, i gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore
@@ -225,7 +228,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     dietro quello che si sceglie. Vetri ce ne sono due, il widget e la capsula. La barra di Android in basso segue il banco
     (`Planes.low`).
   - Nella pagina Widget l'unico vetro è quello dei widget (`widget/Gallery.kt`): ognuno è com'è sulla Home in quel punto dello
-    schermo, sul suo vetro se lì ne ha bisogno, se no nudo in una `Window` grande quanto lui. Lo si chiede una volta
+    schermo, sul suo vetro se lì ne ha bisogno, senza ombra (`lifted`: su un piano niente galleggia), se no nudo in una
+    `Window` grande quanto lui. Lo si chiede una volta
     (`standIn` in `home/Stands.kt`), per dove sta all'apertura o, se è più in basso, per il fondo dello schermo, dove
     comparirà. Mentre si scorre non cambia, e quel pezzo di sfondo va con lui (`from` di `Window`): se no passerebbe nudo
     sopra colori su cui non si legge.
@@ -276,7 +280,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     nove riquadri in un vetro erano la cosa più fitta della Home. La tessera che un disegno ha nella cartella aperta arriva
     coi nomi (`seen`, letto solo mentre si disegna). La tengono l'ultimo posto di una grande, dove ci sono più app insieme, e
     i disegni su una Home girata, che si leggono sul colore del tema. Nel dock, che è già un vetro, è una tessera piatta,
-    come lì le icone di vetro (`Theme.tile`). Una tessera ha il contorno che lì avrebbe il vetro (`drawTile` in
+    come lì le icone di vetro (`Theme.tile`): un velo del colore del testo (`Theme.hint`), il 9% su un vetro scuro e il 6% su
+    uno chiaro, dove col 9% dei tasti era una scatola grigia. Una tessera ha il contorno che lì avrebbe il vetro (`drawTile` in
     `glass/Squircle.kt`, e `squircle`): con un arco di cerchio le icone del dock sono più tonde di quelle della pagina.
   - Aperta (`OpenFolder.kt`) è composta sopra la Home, che sotto non si ricompone. Tutto il movimento è `Unfold.open`, letto
     solo dove si disegna: un vetro solo, dalla lastra al pannello, e le icone piccole che diventano quelle grandi. Mentre si
@@ -563,9 +568,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   tinta, e il vetro del tema con le sue scritte sarebbe un foglio al 92%, la cosa più chiara di una Home scura. Lì dock,
   «Cerca» coi punti delle pagine, la barra di "Modifica Home", cartelle chiuse, grandi e aperte, campo e tasto sopra
   l'elenco delle app e riquadri dei risultati sono un velo solo: vetro del colore del testo del tema, con sopra la tinta dei
-  nomi. Copre dal 30% in su, il meno che lascia leggere quelle scritte dovunque sulla foto (`veilOver` e `veiled` in
-  `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Menu, domande, schede che galleggiano e pagine
-  restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro disegnata nella tinta delle scritte va
+  nomi. Copre dal 30% in su, il meno che lascia leggere quelle scritte sulla foto dove è più scura e dove è più chiara
+  (`veilOver` e `veiled` in `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Della foto lì si lascia
+  fuori un centesimo per capo (`Backdrop.gleams`) e non il decimo di `Backdrop.lights`: una lampada in una foto scura non è la
+  foto, ma può stare proprio dietro «Cerca», e la scritta bianca ci restava a 2,2:1. Sopra una luce più piccola di quel
+  centesimo si legge ancora un po' meno di quanto dovrebbe. Quello che lascia passare è tutto sfocato (`frost` 1, da cui
+  parte il cursore "Sfocatura"), o le linee della foto passerebbero sotto le scritte.
+  Menu, domande, schede che galleggiano e pagine restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro disegnata nella tinta delle scritte va
   con la Home, vetro e disegno (`Theme.icons`; dentro un widget, `Stand.ofHome`): col vetro del tema sarebbe la cosa più
   accesa dello schermo. Una nell'accento o nei colori della tavolozza tiene il vetro del tema, per cui quei colori sono scelti
   (sul velo, `Theme.tile`). Su una Home girata chiara le ombre sono quelle leggere di un tema chiaro (`BY_DAY`).

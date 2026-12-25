@@ -18,11 +18,12 @@ class PhotoLights(private val picture: Size, pixels: IntArray, private val acros
     fun light(part: Rect): Float = under(part, light).average().toFloat()
 
     /**
-     * From how dark to how bright it goes there, darkened as the user wants it. In steps, which are too short to be seen: what
-     * is drawn for these two is drawn again when they change, and not at every point that a finger comes to.
+     * From how dark to how bright it goes there, darkened as the user wants it, with as little of it left out as a [Backdrop]
+     * leaves for the veil of a turned Home ([GLEAM]). In steps, which are too short to be seen: what is drawn for these two is
+     * drawn again when they change, and not at every point that a finger comes to.
      */
     fun lights(part: Rect, dark: Float): ClosedFloatingPointRange<Float> {
-        val all = lightsOf(under(part, bright))
+        val all = lightsOf(under(part, bright), GLEAM)
         // Black over a picture takes as much from all of it.
         fun step(at: Float) = (at * (1f - shade(dark)) * STEPS).roundToInt() / STEPS
         return step(all.start)..step(all.endInclusive)

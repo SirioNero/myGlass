@@ -47,10 +47,14 @@ class Backdrop(sharp: Bitmap, soft: Bitmap, val width: Int, val height: Int) {
     /** From how dark to how bright it is: tells how much the glass has to cover for what is on it to be read ([clearOver]). */
     val lights: ClosedFloatingPointRange<Float>
 
+    /** The same with nearly nothing of it left out: a small light may be right behind what is written on the veil of a turned Home ([veilOver]). */
+    val gleams: ClosedFloatingPointRange<Float>
+
     init {
         val some = some(soft)
         light = (some.sumOf { luminance(it).toDouble() } / some.size).toFloat()
         lights = lights(some)
+        gleams = lights(some, GLEAM)
     }
 
     /**

@@ -190,8 +190,10 @@
     <string name="page_developer">Opzioni sviluppatore</string>
     <!-- The rest of the pages. -->
     <string name="make_your_own">Crea il tuo</string>
-    <string name="make_your_own_detail">Testi, anelli, orologi, foto, app: li metti dove vuoi tu. Oppure parti da uno di quelli qui sotto.</string>
+    <string name="make_your_own_detail">Testi, anelli, orologi, foto, app: li metti dove vuoi tu.</string>
     <string name="create_widget">Nuovo widget</string>
+    <string name="widgets_ready">Già pronti</string>
+    <string name="widgets_ready_detail">Un tocco e sono sulla Home.</string>
     <string name="paste">Incolla</string>
     <string name="open_file">Apri un file</string>
     <string name="not_a_widget">Questo non è un widget di myGlass</string>

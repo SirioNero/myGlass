@@ -81,6 +81,9 @@ def cutout():
         for one in again:
             adb("shell", f"cmd overlay disable {one}")
     print(f"The status bar is {high or '?'} px high, asked {times} times", flush=True)
+    if high < BAR:
+        print(f"::warning title=Status bar::It is {high or '?'} px high, and a phone with a cutout has {BAR} or more: every Home here "
+              "has other cells, and its pictures are not to be laid beside those of another run", flush=True)
 
 
 def main():

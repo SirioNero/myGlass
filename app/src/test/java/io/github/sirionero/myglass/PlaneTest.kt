@@ -71,6 +71,27 @@ class PlaneTest {
     }
 
     @Test
+    fun `what floats over a night is half way between its pages and its glass, and read better than on that glass`() {
+        val nights = mapOf("dark" to "#262E39", "monokai" to "#2A2B25", "lagoon" to "#092A37", "velvet" to "#2B153E")
+        for (theme in themes) {
+            val drawn = Theme(theme)
+            val floating = drawn.floating.toArgb()
+            val night = nights[theme.id]
+            if (night == null) assertEquals("${theme.id}: its pages are of the colour of its glass", drawn.sheet, drawn.floating) else assertEquals(theme.id, hexToArgb(night), floating)
+            // On a pane as thin as such a one can be, whatever is behind it.
+            for (wallpaper in listOf(0xFF000000, 0xFF808080, 0xFFFFFFFF).map { it.toInt() }) {
+                val pane = over(floating, wallpaper, Pane.READ)
+                val text = contrast(drawn.ink.toArgb(), pane)
+                val before = contrast(drawn.ink.toArgb(), over(drawn.sheet.toArgb(), wallpaper, Pane.READ))
+                assertTrue("${theme.id}: the text is at $text, and at $before on its glass", if (night == null) text == before else text > before && text >= SMALL_TEXT)
+            }
+        }
+        // Between a black page and a white pane there is a grey that a text in the middle isn't read on: then it is the pane.
+        val grey = themes.first { it.id == "light" }.copy(ink = "#757575", plane = "#000000")
+        assertEquals(Theme(grey).sheet, Theme(grey).floating)
+    }
+
+    @Test
     fun `a choice that is made can be read, and on a dark page it shines no more than the button of what there is to do`() {
         for (theme in themes) {
             val drawn = Theme(theme)
@@ -138,6 +159,7 @@ class PlaneTest {
             assertTrue(theme.id, home !== drawn)
             assertEquals(theme.id, drawn.onWallpaper, home.ink)
             assertEquals(theme.id, drawn.ink, home.sheet)
+            assertEquals(theme.id, home.sheet, home.floating)
             assertEquals(theme.id, drawn.onWallpaper, home.onWallpaper)
             // The same on the wallpaper and on the glass: a title doesn't change colour with what is under it.
             assertEquals(theme.id, home.on(Under.Wallpaper), home.on(Under.Glass))
@@ -184,12 +206,12 @@ class PlaneTest {
             if (ink != IconInk.Ink) continue
             assertEquals(theme.id, drawn.onWallpaper, icons.iconInk("any"))
             assertEquals(theme.id, home.look.glass.tint, icons.small.tint)
-            assertEquals(theme.id, home.ink.copy(alpha = GlassLook.QUIET), home.tile)
+            assertEquals(theme.id, home.hint, home.tile)
             // On that glass, and on its tile in the dock, the drawing is read as the names of the apps are.
             for (light in (if (theme.dark) day else night).run { listOf(start, endInclusive) }) {
                 val photo = (light * 255).roundToInt().let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
                 val glass = over(drawn.ink.toArgb(), photo, home.look.glass.cover)
-                for (under in listOf(glass, over(home.ink.toArgb(), glass, GlassLook.QUIET))) {
+                for (under in listOf(glass, over(home.ink.toArgb(), glass, home.hint.alpha))) {
                     val seen = contrast(home.ink.toArgb(), under)
                     assertTrue("${theme.id}: at $seen over $light", seen >= ACCENT)
                 }
@@ -201,12 +223,12 @@ class PlaneTest {
     fun `an icon that has no glass of its own on a pane lies on a hint of the ink, and on a veil on what its drawing was made for`() {
         for (theme in themes) {
             val drawn = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
-            assertEquals(theme.id, drawn.ink.copy(alpha = GlassLook.QUIET), drawn.tile)
+            assertEquals(theme.id, drawn.hint, drawn.tile)
             // On a dark veil a light one covers as the glass of an icon does, and shines no more than it. On a light one it is all there.
             val covers = if (theme.dark) 1f else maxOf(theme.glass.cover, Pane.READ)
             assertEquals(theme.id, drawn.sheet.copy(alpha = covers), drawn.plate)
             // One drawn in the ink is drawn in that of the veil there, and lies on a hint of it as everywhere.
-            assertEquals(theme.id, if (theme.iconInk == IconInk.Ink) drawn.home.ink.copy(alpha = GlassLook.QUIET) else drawn.plate, drawn.home.tile)
+            assertEquals(theme.id, if (theme.iconInk == IconInk.Ink) drawn.home.hint else drawn.plate, drawn.home.tile)
             // The drawings, in the colours that glass icons have in that theme, are seen there: more than on the veil itself.
             val inks = if (theme.iconInk == IconInk.Palette) theme.palette else listOf(theme.accent)
             if (theme.icons == IconLook.Glass && theme.iconInk != IconInk.Ink) for (ink in inks) for (light in (if (theme.dark) day else night).run { listOf(start, endInclusive) }) {
@@ -215,6 +237,33 @@ class PlaneTest {
                 val seen = contrast(hexToArgb(ink)!!, over(drawn.sheet.toArgb(), veil, covers))
                 assertTrue("${theme.id}: a drawing in $ink is at $seen on its tile", seen >= ACCENT)
             }
+        }
+    }
+
+    @Test
+    fun `the hint that an icon lies on in the dock is seen, and is no grey box on a light glass`() {
+        for (theme in themes) for (drawn in listOf(Theme(theme), (if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)).home)) {
+            val glass = drawn.sheet.toArgb()
+            val seen = contrast(over(drawn.ink.toArgb(), glass, drawn.hint.alpha), glass)
+            assertTrue("${theme.id}: a tile is at $seen from its glass", if (drawn.planeIsLight) seen in 1.1..1.15 else seen in 1.15..1.4)
+        }
+    }
+
+    @Test
+    fun `what is found and marked is read on a veil as the rest of what is found, whatever is behind it`() {
+        for (theme in themes) for (far in listOf(0.2f, 0.4f, 0.6f, 0.8f, 1f)) {
+            val behind = if (theme.dark) 1f - far..0.95f else 0.05f..far
+            val home = (if (theme.dark) Theme(theme, 0.75f, behind) else Theme(theme, 0.2f, behind)).home
+            val photo = (far * 255).roundToInt().let { if (theme.dark) 255 - it else it }.let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
+            val veil = over(home.sheet.toArgb(), photo, home.reads)
+            val row = over(home.marked.toArgb(), veil, home.marked.alpha)
+            val small = contrast(over(home.softMarked.toArgb(), row, home.softMarked.alpha), row)
+            assertTrue("${theme.id}: at $far the small line of the marked row is at $small", small >= SMALL_TEXT)
+        }
+        // Where the Home isn't turned it is marked in the accent, and what is said small there is as soft as anywhere.
+        for (theme in themes) Theme(theme).run {
+            assertEquals(accent.copy(alpha = 0.16f), marked)
+            assertEquals(soft, softMarked)
         }
     }
 
@@ -232,6 +281,17 @@ class PlaneTest {
         // At its ends, a sheet and no glass at all.
         assertEquals(GlassLook.PLANE, Theme(light, 0.2f, night, clear = 0f).veils!!, 0.001f)
         assertEquals(0f, Theme(light, 0.2f, night, clear = 1f).veils!!, 0.001f)
+    }
+
+    @Test
+    fun `no line of a photo is seen through the veil, unless the user moves the slider of the blur for it`() {
+        for (theme in themes) {
+            fun frost(slider: Float) = (if (theme.dark) Theme(theme, 0.75f, day, frost = slider) else Theme(theme, 0.2f, night, frost = slider)).home.look.glass.frost
+            assertEquals(theme.id, 1f, frost(0.5f), 0f)
+            assertEquals(theme.id, 1f, frost(1f), 0f)
+            assertEquals(theme.id, 0.5f, frost(0.25f), 0.001f)
+            assertEquals(theme.id, 0f, frost(0f), 0f)
+        }
     }
 
     @Test

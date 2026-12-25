@@ -103,7 +103,11 @@ fun Gallery(
             return@Page
         }
         Making(create = { create(blankWidget()) }, paste = { take(Exchange.clipboard(context)) }, open = pick)
+        // What a touch on one of them does is said here: over them there is the way to make another, which opens the editor.
+        // With as much room over it as over the title of any group of a page.
+        Titled(stringResource(R.string.widgets_ready), stringResource(R.string.widgets_ready_detail), Modifier.padding(top = 16.dp))
         BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val adds = stringResource(R.string.add_home)
             // A little less than there is: two that are rounded up are still side by side.
             val cell = (maxWidth + Between - 1.dp) / grid.cols
             FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(Between), Arrangement.spacedBy(16.dp)) {
@@ -113,7 +117,7 @@ fun Gallery(
                     // As wide as it will be on the Home, where a page may have fewer columns than it asks for.
                     val wide = cell * minOf(spec.w, grid.cols) - Between
                     Column(
-                        Modifier.width(wide).press { add(spec) }.semantics { contentDescription = label },
+                        Modifier.width(wide).press(adds) { add(spec) }.semantics { contentDescription = label },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
@@ -168,11 +172,19 @@ private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed
     ) {
         if (said == null) return@Box
         if (said.paned(spec.base)) {
-            WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(spec.base.radius.dp)), said)
+            // Flat, as all that lies on the page: beside the windows, which cast no shadow, it would seem to float.
+            WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(spec.base.radius.dp)), said, lifted = false)
         } else {
             Window(high, radius = spec.base.radius.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said) }
         }
     }
+}
+
+/** What a part of the page is about, and right under it in small what there is to know of it. */
+@Composable
+private fun Titled(title: String, detail: String, modifier: Modifier = Modifier) = Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    GroupTitle(title)
+    Say(detail, Type.Small, LocalTheme.current.soft)
 }
 
 /** A widget of one's own: from nothing, which is the one thing to do here, or from what someone has sent. */
@@ -180,12 +192,7 @@ private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed
 private fun Making(create: () -> Unit, paste: () -> Unit, open: () -> Unit) {
     val button = stringResource(R.string.create_widget)
     val wide = pillWide(button, glyph = true)
-    val words = @Composable { modifier: Modifier ->
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            GroupTitle(stringResource(R.string.make_your_own))
-            Say(stringResource(R.string.make_your_own_detail), Type.Small, LocalTheme.current.soft)
-        }
-    }
+    val words = @Composable { modifier: Modifier -> Titled(stringResource(R.string.make_your_own), stringResource(R.string.make_your_own_detail), modifier) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // With large letters the button would leave the words beside it no room to be read.
         if (wide > maxWidth * 0.55f) {

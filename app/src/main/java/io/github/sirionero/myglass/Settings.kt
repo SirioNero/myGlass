@@ -104,6 +104,9 @@ data class Settings(
     /** Where the user has the slider of the transparency for a theme: in the middle, until it is moved. */
     fun clear(theme: String): Float = (tunings[theme] ?: Tuning()).clear
 
+    /** The same for the slider of the blur. */
+    fun frost(theme: String): Float = (tunings[theme] ?: Tuning()).frost
+
     /**
      * Whether the theme on screen, with a glass that covers more to be [readable] or as it is, is the one to show now.
      * After a change it is still the one before, until the wallpaper of the next is ready.

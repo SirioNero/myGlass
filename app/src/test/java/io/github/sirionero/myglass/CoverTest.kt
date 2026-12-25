@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.glass.GLEAM
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.ON_DARK
@@ -538,10 +539,33 @@ class CoverTest {
             assertEquals("${theme.id}: $covers", covers.sorted(), covers)
             assertEquals("${theme.id}: $covers", 0.3f, covers.first(), 0f)
         }
-        // The photo of the Preview behind the light theme, as it comes and with a third of it darkened.
+        // The photo of the Preview behind the light theme, as it comes, with a third of it darkened, and with most of it.
         val text = argb(theme("light").ink)
-        assertEquals(0.5f, veilOver(0.285f..0.649f, ON_DARK, text)!!, 0f)
-        assertEquals(0.35f, veilOver(0.216f..0.494f, ON_DARK, text)!!, 0f)
+        assertEquals(0.6f, veilOver(0.214f..0.764f, ON_DARK, text)!!, 0f)
+        assertEquals(0.45f, veilOver(0.161f..0.579f, ON_DARK, text)!!, 0f)
+        assertEquals(0.3f, veilOver(0.083f..0.304f, ON_DARK, text)!!, 0f)
+    }
+
+    @Test
+    fun `on a turned Home small writing is read also right on a lamp, which is no part of how dark the photo is`() {
+        for (theme in themes) {
+            val names = theme.turned()
+            val text = argb(theme.ink)
+            // Three points in a hundred are of a lamp in a dark photo, or of a tree in a light one.
+            val night = names == ON_DARK
+            val spot = if (night) 0.9f else 0.12f
+            val pixels = IntArray(1000) { grey(if (it < 30) spot else (if (night) 0.08f else 0.8f) + it / 10000f) }
+            fun by(cover: Float): Float {
+                val pane = spot + (brightness(text) - spot) * cover
+                return contrast(pane + (brightness(names) - pane) * PALER, pane)
+            }
+            val cover = veilOver(lights(pixels, GLEAM), names, text)!!
+            assertTrue("${theme.id}: ${by(cover)} at $cover", by(cover) >= 4.5f)
+            // Told as the glass of the theme is told, which only asks what the photo is, the veil would be the thinnest there is.
+            val before = veilOver(lights(pixels), names, text)!!
+            assertEquals(theme.id, 0.3f, before, 0f)
+            assertTrue("${theme.id}: ${by(before)} at $before", by(before) < 3f)
+        }
     }
 
     @Test
@@ -553,6 +577,7 @@ class CoverTest {
             assertEquals(theme.id, argb(theme.ink), argb(veiled.glass.tint))
             assertEquals(theme.id, names, argb(veiled.ink))
             assertEquals(theme.id, 0.4f, veiled.glass.cover, 0f)
+            assertEquals(theme.id, 1f, veiled.glass.frost, 0f)
             assertEquals(theme.id, names == ON_DARK, veiled.dark)
             // What the text of a theme is on is the colour of its glass, and that holds here too.
             assertEquals(theme.id, argb(theme.ink), veiled.sheet)

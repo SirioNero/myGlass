@@ -261,13 +261,21 @@ private const val THINNEST = 30
 const val PALER = 0.86f
 
 /**
+ * Of a wallpaper that is behind a turned Home so little is left out at each end, one point in so many ([lights]): a lamp in a
+ * dark photo, a candle or the moon, isn't the photo, but it may be right behind the word «Cerca». With a tenth of it left out
+ * the veil didn't know of a lamp as large as the dock, and white was written on it.
+ */
+const val GLEAM = 100
+
+/**
  * How much covers the one veil of a Home that is turned: where the [names] of the apps are read on the wallpaper of now
  * in a colour of the other side than the [text] of the theme, in white over a dark photo with a light theme, or in dark
  * over a light one with a dark theme. The glass of the theme would be the brightest thing on that Home, or the darkest,
  * with its own colours turned around. So all that lies there, the dock and the way into search, the folders, the field
  * over the apps and what is found, is of the colour of the text with the writing of the names on it, as the pane that
  * comes under a widget is ([inked]): one veil for all, which covers as little as it takes to read small writing on it,
- * the [PALER] too, wherever on that [picture] it is.
+ * the [PALER] too, on the darkest and on the brightest of that [picture]. That is of all but a hundredth of it at each end
+ * ([GLEAM]): right on a light as small as that a word is still read less well than it should.
  *
  * Null where nothing is turned, and where no veil could be read on: there it is all of the glass of the theme.
  */
@@ -285,6 +293,9 @@ private const val BY_DAY = 0.08f
  * [picture], and else is of the colour of the names too. Its shadow is that of any theme over a picture that isn't its own;
  * over a light one it is as faint as a light theme has it: that of a dark theme is for a night, and by day the shadows would
  * be what is seen first.
+ *
+ * All that shows through is blurred: a theme lets a little of its own wallpaper through as it is, which has no lines, and of a
+ * photo the edge of a roof or a branch would run under the names of the dock.
  */
 fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cover: Float): GlassTheme {
     val veil = hexToArgb(ink) ?: 0
@@ -295,7 +306,12 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cove
         ink = argbToHex(names),
         accent = if (least(listOf(sign), names) >= 1f) accent else argbToHex(names),
         iconPlate = argbToHex(turnedPlates.usual),
-        glass = glass.copy(tint = argbToHex(veil), cover = cover, shade = if (light) glass.shade else minOf(glass.shade, BY_DAY)),
+        glass = glass.copy(
+            tint = argbToHex(veil),
+            cover = cover,
+            frost = 1f,
+            shade = if (light) glass.shade else minOf(glass.shade, BY_DAY),
+        ),
     )
 }
 
