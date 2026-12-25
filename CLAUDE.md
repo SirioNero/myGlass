@@ -616,11 +616,13 @@ Difetti noti:
       myGlass non tiene niente, né un'immagine né un MB in più; quello che aveva sulla scheda grafica resta lì "to
       spare"), `memory-follow` ("Segui il telefono" con Chiaro di giorno e Monokai di notte, scritto a mano in
       `settings.json`: Android va scuro e torna chiaro, `cmd uimode night`, la Home gli va dietro, e con un'altra app
-      davanti le icone dei due temi ci sono ancora tutte). Visti cadere, su un ramo di prova: con uno sfondo tenuto
-      apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0; senza `onDispose` in `AppIcon`, e con le
-      icone della notte tolte apposta, `memory-away` 41 icone dove erano 27 prima di provare il tema, e `memory-follow`
-      38 dove erano 43 (la riga `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 11. In una corsa
-      intera `memory.txt` è uno solo: le righe di `memory`, poi quelle di `memory-long`, di `shape-pages` e di `pins`.
+      davanti le icone dei due temi ci sono ancora tutte; una Home che non va dietro ad Android è `FAIL`). Visti cadere,
+      su un ramo di prova: con uno sfondo tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0;
+      senza `onDispose` in `AppIcon`, e con le icone della notte tolte apposta, `memory-away` 41 icone dove erano 27 prima
+      di provare il tema, e `memory-follow` 38 dove erano 43 (la riga `myGlass keeps` conta le immagini vive); e
+      `memory-follow` con una Home che resta di giorno. `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 11. In una
+      corsa intera `memory.txt` è uno solo: le righe di `memory`, poi quelle di `memory-long`, di `shape-pages` e di
+      `pins`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro

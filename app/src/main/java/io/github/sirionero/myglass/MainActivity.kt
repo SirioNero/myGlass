@@ -165,7 +165,7 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val app = LocalContext.current.myGlass
     val settings by app.store.settings.collectAsState()
     val installed by app.apps.all.collectAsState()
-    val dark = false
+    val dark = isSystemInDarkTheme()
     val look = remember(settings.copy(home = HomeLayout()), dark) { settings.current(app.themes(settings), dark) }
     val density = LocalDensity.current
     val width = constraints.maxWidth
