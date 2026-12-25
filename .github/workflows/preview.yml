@@ -160,34 +160,6 @@ jobs:
             echo "myGlass.apk of $TAG could not be signed again" | tee "$published/published.txt"
           fi
 
-      # Only on this branch: what a Release does with an APK before it goes out, on this one. The workflow Release by hand
-      # doesn't get that far while the version is one that is already published. Then the same with a guard that is broken.
-      - name: What a Release would say of it
-        if: inputs.variant == 'release'
-        run: |
-          try() {
-            local ended=0
-            rm -rf "$RUNNER_TEMP/release"
-            mkdir -p "$RUNNER_TEMP/release"
-            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release/myGlass.apk"
-            echo none > "$RUNNER_TEMP/release/previous"
-            : > "$RUNNER_TEMP/handed"
-            GITHUB_OUTPUT="$RUNNER_TEMP/handed" GITHUB_STEP_SUMMARY=/dev/null bash .github/release.sh check > "$RUNNER_TEMP/said" 2>&1 || ended=$?
-            echo "== $1: it ends with $ended and hands over: $(cat "$RUNNER_TEMP/handed")"
-            sed 's/^::error/(error)/' "$RUNNER_TEMP/said"
-            git checkout -q .github
-          }
-          mkdir -p "$RUNNER_TEMP/built"
-          {
-            try "The guard as it is"
-            : > .github/apk_guard.py
-            try "An empty guard"
-            sed -i '/^if __name__/,$d' .github/apk_guard.py
-            try "One without its last lines"
-            sed -i 's/^    found = things_in(root)$/    return ""/' .github/apk_guard.py
-            try "One that finds nothing"
-          } | tee "$RUNNER_TEMP/built/release.txt"
-
       # Also when the build failed: its log is then all there is to publish.
       - name: What goes to the emulators and to the results
         id: built
@@ -398,7 +370,6 @@ jobs:
             fi
             # Not the APK: nobody could update it. The map of R8 gives the names back to the traces.
             cp "$RUNNER_TEMP/built/mapping.txt" "$out/" || true
-            cp "$RUNNER_TEMP/built/release.txt" "$out/" || true
           else
             # One group, whose results are the results.
             if [ -d "$out/screens" ]; then
