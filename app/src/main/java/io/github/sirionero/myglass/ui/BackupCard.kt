@@ -153,7 +153,7 @@ private suspend fun MyGlass.saveAll(to: Uri): Boolean = withContext(Dispatchers.
             writeBackup(it, settings, looked, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, Instant.now(), number(Process.myUserHandle()), ::photo)
         }
     }.onFailure {
-        Log.w("myGlass", "The copy can't be saved", it)
+        Log.w("myGlass", "The copy can't be saved: ${it.javaClass.simpleName}")
         if (new) runCatching { DocumentsContract.deleteDocument(contentResolver, to) }
     }.isSuccess
 }

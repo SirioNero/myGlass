@@ -287,8 +287,13 @@ class BackupTest {
         assertEquals(listOf(4, 3), listOf(small.was.size, small.pages))
         assertEquals(small, copied(all.copy(home = small)).home)
         assertEquals(home, copied(all.copy(home = small)).home.reshaped(Shape(5, 7, 5)))
+        // And with the page that what is in the dock again was by, where the Home opens another one now.
+        val again = small.opening(0).reshaped(Shape(5, 7, 5))
+        assertEquals(listOf(Place(1, 0), Place(1, 0)), again.docked.drop(3).map { again.wasOut[it.id] })
+        assertEquals(again, copied(all.copy(home = again)).home)
+        assertEquals(small.opening(0), copied(all.copy(home = again)).home.reshaped(Shape(3, 4, 3)))
         // A measure that nobody can choose is the nearest that can be, and everything is in it.
-        val odd = copied(all.copy(home = home.copy(shape = Shape(2, 99, 1), kept = setOf(-3, 40), first = 9, was = mapOf("1" to Place(8, 0, 0), "nobody" to Place(0, 0, 0))))).home
+        val odd = copied(all.copy(home = home.copy(shape = Shape(2, 99, 1), kept = setOf(-3, 40), first = 9, was = mapOf("1" to Place(8, 0, 0), "nobody" to Place(0, 0, 0)), wasOut = mapOf("2" to Place(-7, 0, 0))))).home
         assertEquals(Shape(3, 8, 3), odd.shape)
         assertEquals(setOf("1", "2", "3"), odd.tiles.map { it.id }.toSet())
         for (tile in odd.tiles) {
@@ -297,11 +302,11 @@ class BackupTest {
         }
         assertEquals("the two pages with something, and the one that a hand added", listOf(3, setOf(2), 0), listOf(odd.pages, odd.kept, odd.first))
         assertEquals(listOf("e/f#0", "a/b#0", "c/c#0"), odd.dock)
-        assertEquals(emptyMap<String, Place>(), odd.was)
+        assertEquals(emptyMap<String, Place>() to emptyMap<String, Place>(), odd.was to odd.wasOut)
         // A version from before the measure reads a copy of the one it knows, when nothing else in it is new. A copy of
         // another it refuses, as made by a newer version: it would have put everything on four columns and six rows.
         val known = written(all).entries().getValue("settings.json").decodeToString()
-        for (word in listOf("shape", "kept", "first", "was", "lettering", "dockNames", "iconSize", "locked")) assertFalse(word, "\"$word\":" in known)
+        for (word in listOf("shape", "kept", "first", "was", "wasOut", "lettering", "dockNames", "iconSize", "locked")) assertFalse(word, "\"$word\":" in known)
         assertTrue("\"shape\":" in written(chosen).entries().getValue("settings.json").decodeToString())
     }
 
