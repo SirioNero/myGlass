@@ -7572,13 +7572,14 @@ def edit_minus():
         picture("edit-minus-each")
         room = finger_room(*(f"Togli {name}" for name in (BATTERY, "Insieme", *named)))
         places, dock, (inside,) = there()
-        # Where there is nothing beside it, first from too far.
-        beside(BATTERY, 30)
-        time.sleep(3)
-        if there() != (places, dock, [inside]):
-            raise Wrong(f"a touch 30 dp beside the button of {BATTERY}, where there is nothing, did something: on the Home there is {there()}, and there was {(places, dock, [inside])}")
-        places.pop("widget")
-        should(lambda: beside(BATTERY, 18), (places, dock, [inside]), f"a touch 18 dp beside the button of {BATTERY}, where there is nothing", 2)
+        # Where there is nothing beside it, first from too far. There a finger that holds means something else.
+        with no_hold():
+            beside(BATTERY, 30)
+            time.sleep(3)
+            if there() != (places, dock, [inside]):
+                raise Wrong(f"a touch 30 dp beside the button of {BATTERY}, where there is nothing, did something: on the Home there is {there()}, and there was {(places, dock, [inside])}")
+            places.pop("widget")
+            should(lambda: beside(BATTERY, 18), (places, dock, [inside]), f"a touch 18 dp beside the button of {BATTERY}, where there is nothing", 2)
         # On the icon to the left of it.
         places.pop(clock)
         should(lambda: beside(clock, 18), (places, dock, [inside]), f"a touch 18 dp beside the button of {clock}, on the icon next to it", 2)
