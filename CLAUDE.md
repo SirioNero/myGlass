@@ -404,11 +404,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     aggiunge chiedendolo va nel primo posto libero e non sposta niente, e si aggiunge anche a una Home bloccata
     ("Aggiungi alla Home" dall'elenco delle app e, per TalkBack, da un'azione; "Aggiungi" nel pannello di quello che
     chiede un'app, `PinActivity`).
-  - Un widget di myGlass può essere largo e alto quanto una pagina della Home: l'editor riceve la misura (`page`), e un
-    file di widget può dire fino a quella della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`).
+  - Un widget di myGlass può essere largo e alto quanto una pagina della Home, e un file di widget può dire fino a quella
+    della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`): l'editor riceve la misura (`page`) per
+    disegnarlo com'è lì.
 - La misura di un widget, di myGlass o di un'altra app, si cambia trascinandolo, mai coi numeri: con la Home in modifica
   dall'arco che ha nell'angolo in basso a destra, o dai punti della cornice, che arriva con un tocco sul widget o con
-  "Ridimensiona" nel suo menu. Una cartella no: ha le sue due misure, dal menu.
+  "Ridimensiona" nel suo menu. L'editor non la cambia: un widget nuovo è di due celle per due finché un dito non lo tira.
+  Una cartella no: ha le sue due misure, dal menu.
   - Le regole sono pure, con test, in `home/Stretch.kt`: da dove si prende (`grips`: un lato che non può andare da nessuna
     parte non ha il punto), le misure che può avere (`Sizes`: uno di myGlass da una cella a tutta la pagina, uno di
     un'altra app quelle che dichiara, `Wants`), fin dove arriva il lato preso (`Stretch`). Quello che si vede mentre il
@@ -830,9 +832,9 @@ Difetti noti:
       il suo disegno in Aspetto), `shape-looks` (la Home in modifica con la sua barra, cinque pagine insieme con una
       cartella piccola e una grande, le scelte sotto e il menu di una Home bloccata: sotto Chiaro, sotto Carta e coi
       caratteri del telefono al 200%).
-    - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-editor` (nel suo editor un widget di
-      myGlass arriva a sei celle di larghezza in una Home di sei colonne, e non oltre; in una di tre non gliene viene
-      offerta una quarta), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
+    - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-wide` (col dito un widget di
+      myGlass arriva a sei celle di larghezza in una Home di sei colonne, senza spostare quello che ha sotto; in una di tre,
+      tirato fino al bordo dello schermo, torna com'era, e una cella più in qua ne ha due), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
       mentre l'elenco si apre e una pagina gira: la Home non si ricompone e non nasce nessuno shader; i numeri sono nella
       riga del controllo. Il dito che gira pagina parte sullo sfondo, dove uno fermo comincia a modificare la Home: mentre
       si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo).

@@ -3224,27 +3224,28 @@ def shape_looks():
     return "the locked menu, the bar of the Home being changed, five pages and the choices under them: light, on white panels, and with letters twice as large"
 
 
-def shape_editor():
-    """A widget of myGlass, in its editor, can be as wide as a page of the Home is. With six columns it gets to six, where
-    it used to stop at four, and its tile is as wide as the page; with three it is offered no fourth, which it could not
-    have, and one less is one less than the three it has."""
+def shape_wide():
+    """A widget of myGlass can be as wide as a page of the Home is, and no wider. With six columns a finger takes its right
+    side to the last of them, past the four that there used to be, and its tile is as wide as the page; nothing else has
+    moved, and its editor has it as large. With three it fills them already: taken to the edge of the screen its side
+    comes back, and a cell in it has two. The finger begins where, without the frame, it would be Back."""
     home()
     first = settings()
-    wider, narrower = "Larghezza +", "Larghezza −"
-    can = lambda button: bool(views(content_desc=button, enabled="true"))
+    edge = 1079
 
-    def edited(cols, rows, dock):
-        """The editor of the widget across the top of a Home of this measure, with its width in sight; and its name."""
+    def placed(cols, rows, dock):
+        """The widget across the top of a Home of this measure, with the frame around it: the id of its tile, its name, its
+        box, and how wide a cell is."""
         start_with(first | {"home": seen_home(first, cols, rows, dock)})
         home()
         tile = next(tile for tile in settings()["home"]["tiles"] if tile.get("widget"))
         name = tile["widget"].get("name", {}).get("it")
         if not name or not wait(name):
             raise Unseen(f"the widget across the top of the Home has no name to find it by, or is not there: {tile['widget'].get('name')}. On the screen: {words()}")
-        go(lambda: tap(name, ms=900), "Modifica widget")
-        go(lambda: tap("Modifica widget"), "Salva", fault=Wrong)
-        bring(wider)
-        return tile["id"], name
+        box = find(name)
+        edit()
+        framed(name, box, lambda: tap(name), "right")
+        return tile["id"], name, box, (box[2] - box[0]) // tile.get("w", 1)
 
     def saved_as(id):
         """How wide its tile is, and how wide the widget says it is: two cells are what it has when it says nothing."""
@@ -3252,36 +3253,37 @@ def shape_editor():
         return tile.get("w", 1), tile.get("widget", {}).get("w", 2)
 
     try:
-        id, name = edited(6, 8, 6)
-        was = saved_as(id)
-        if was[0] >= 6 or not can(wider):
-            raise Wrong(f"with six columns a widget {was[0]} cells wide can't be made wider in its editor. On the screen: {words()}")
-        # One cell at a touch, for as long as there is one more to have: never more than the page has.
-        for _ in range(6):
-            if not can(wider):
-                break
-            tap(wider)
-            time.sleep(1)
-        else:
-            raise Wrong(f"a widget that began {was[0]} cells wide is offered one more cell after six touches. On the screen: {words()}")
-        picture("shape-editor-6")
-        saves(lambda: tap("Salva"), lambda _: saved_as(id) == (6, 6), "the widget as wide as the page")
-        home()
+        id, name, box, _ = placed(6, 8, 6)
+        was, others = saved_as(id), {other: at for other, at in laid().items() if other != id}
+        if was[0] >= 6:
+            raise Unseen(f"with six columns the widget has {was[0]} cells before a finger has done anything")
+        x, y = dots(box)["right"]
+        carry((x, y), (edge, y), held=0)
+        if not until(lambda: saved_as(id) == (6, 6)):
+            raise Wrong(f"with six columns the right side of a widget {was[0]} cells wide was taken to the edge of the screen, and it is saved with {saved_as(id)}")
         box = find(name)
-        picture("shape-editor-6-home")
+        picture("shape-wide-6")
         if not box or box[2] - box[0] < dp(340):
             raise Wrong(f"the widget is saved six cells wide in a Home of six columns, and on the screen it is at {box}")
-        id, name = edited(3, 4, 3)
-        if can(wider) or not can(narrower):
-            raise Wrong(f"with three columns a widget that fills them is offered a fourth cell, or can't be made narrower. On the screen: {words()}")
-        picture("shape-editor-3")
-        tap(narrower)
-        time.sleep(1)
-        saves(lambda: tap("Salva"), lambda _: saved_as(id) == (2, 2), "the widget one cell narrower than the three it had")
+        if {other: at for other, at in laid().items() if other != id} != others:
+            raise Wrong(f"there was room beside the widget, and what is under it moved: from {others} to {laid()}")
+        go(on(name), "Salva", "Aggiungi", fault=Wrong)
+        picture("shape-wide-6-editor")
+        go(lambda: touch("keyevent", "KEYCODE_BACK"), "Fine", fault=Wrong)
+        id, name, box, cell = placed(3, 4, 3)
+        before = laid()
+        x, y = dots(box)["right"]
+        carry((x, y), (edge, y), held=0, at=lambda _: snap("shape-wide-3-held"))
+        if laid() != before or not find("Fine"):
+            raise Wrong(f"with three columns a widget that fills them was pulled past the last, and the Home is saved as {laid()}, where it was {before}. On the screen: {words()}")
+        carry((x, y), (x - cell, y), held=0)
+        if not until(lambda: saved_as(id) == (2, 2)):
+            raise Wrong(f"with three columns the right side of a widget that fills them was taken a cell in, and it is saved with {saved_as(id)}")
+        picture("shape-wide-3")
     finally:
         start_with(first)
         home()
-    return f"at six columns from {was[0]} cells to 6, and no further; at three, from three to two, and never a fourth"
+    return f"at six columns from {was[0]} cells to 6, with nothing else moved; at three, from three to two, and never a fourth"
 
 
 def shape_panes():
@@ -7400,7 +7402,7 @@ STEPS = [
     ("shape-looks", "pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large", shape_looks),
     # In a group of its own: with the pictures above it took longer than a group is meant to.
     group("shape-panes", OPENED),
-    ("shape-editor", "in its editor a widget of myGlass gets as wide as a page of six columns, and no wider than one of three", shape_editor),
+    ("shape-wide", "a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three", shape_wide),
     ("shape-panes", "with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again", shape_panes),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
