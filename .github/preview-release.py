@@ -7437,7 +7437,7 @@ STEPS = [
     ("browser-again", "both once more, with other names: they are there after a force-stop, drawn as they were, and the search finds them", browser_again),
 ]
 # The groups that a whole run leaves out, and are only tried when they are asked for: this one takes a browser from the
-# network, two hundred megabytes that others publish, and what it finds is as much of that browser as of myGlass.
+# network, 350 MB that others publish, and what it finds is as much of that browser as of myGlass.
 BY_NAME = ("browser",)
 
 
