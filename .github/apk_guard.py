@@ -17,8 +17,8 @@ NEVER = "android.permission.INTERNET"
 # The attributes that count, by the numbers that Android reads them by.
 ATTRIBUTES = {
     0x01010003: "name", 0x01010006: "permission", 0x01010007: "readPermission", 0x01010008: "writePermission",
-    0x01010009: "protectionLevel", 0x0101000F: "debuggable", 0x01010010: "exported", 0x01010271: "maxSdkVersion",
-    0x010104EC: "usesCleartextTraffic",
+    0x01010009: "protectionLevel", 0x0101000B: "sharedUserId", 0x0101000F: "debuggable", 0x01010010: "exported",
+    0x01010271: "maxSdkVersion", 0x010104EC: "usesCleartextTraffic",
 }
 LEVELS = {"0": "normal", "1": "dangerous", "2": "signature"}
 COMPONENTS = "activity", "activity-alias", "service", "receiver", "provider"
@@ -106,8 +106,10 @@ def things_in(root):
     found, app = set(), root.find("application")
     for thing in root.iter():
         tag, has = thing.tag, dict(thing.attrib)
-        if tag == "application":
-            found |= {f"{tag} {flag}={has[flag]}" for flag in ("debuggable", "usesCleartextTraffic") if has.get(flag, "false") != "false"}
+        if tag in ("manifest", "application"):
+            # Two apps with the same key and the same sharedUserId have each the permissions of both.
+            flags = "sharedUserId", "debuggable", "usesCleartextTraffic"
+            found |= {f"{tag} {flag}={has[flag]}" for flag in flags if has.get(flag, "false") != "false"}
         # A component with a permission counts also if it is closed: Android comes in all the same, and with a service that
         # wants a permission of Android's an app gets the notifications, what is on the screen or all that goes through
         # the network. It asks for none of them with a uses-permission.
@@ -117,8 +119,8 @@ def things_in(root):
             if "protectionLevel" in has:
                 has["protectionLevel"] = LEVELS.get(has["protectionLevel"], has["protectionLevel"])
             beside = ("maxSdkVersion", "protectionLevel", "exported", "permission", "readPermission", "writePermission")
-            found.add(one_line(" ".join([tag, has.get("name", "?"), *(f"{key}={has[key]}" for key in beside if has.get(key))])))
-    return found
+            found.add(" ".join([tag, has.get("name", "?"), *(f"{key}={has[key]}" for key in beside if has.get(key))]))
+    return {one_line(thing) for thing in found}
 
 
 def differences(text, root):
@@ -201,6 +203,7 @@ def prove():
          "provider a.Inside exported=false permission=a.ALL. Changed: activity a.Home (nothing in the list, permission=a.ALL in the APK)"),
         ('debuggable="false"', 'debuggable="true" usesCleartextTraffic="true"',
          "Only in the APK: application debuggable=true, application usesCleartextTraffic=true"),
+        ("<manifest>", '<manifest sharedUserId="a.family">', "Only in the APK: manifest sharedUserId=a.family"),
         ("# to find them", "", "In the list without a reason: uses-permission a.CONTACTS"),
     ):
         said = differences(text.replace(was, now), ElementTree.fromstring(app.replace(was, now)))
