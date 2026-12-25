@@ -48,6 +48,7 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.pane
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -84,11 +85,11 @@ fun rememberSmall(settings: Settings, screen: DpSize, width: Dp): Small {
 /**
  * One [page] of the Home with its dock, in small: where everything is and how large, in the colours of the theme and
  * under its glass. It is a drawing, and not a Home composed a second time: the icons are pictures made once, a name is
- * a line as long as it is, a widget is the pane it lies on. How large the icons are is read while it is drawn: under a
- * finger that chooses it, nothing is composed again.
+ * a line as long as it is, a widget is the pane it lies on, if it has one there: that is what the [stands] of the Home
+ * say. How large the icons are is read while it is drawn: under a finger that chooses it, nothing is composed again.
  */
 @Composable
-fun HomeSketch(small: Small, settings: Settings, page: Int, iconSize: () -> Float, modifier: Modifier = Modifier) {
+fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, Stand>, iconSize: () -> Float, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val app = context.myGlass
     val theme = LocalTheme.current
@@ -161,7 +162,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, iconSize: () -> Floa
                         spec != null || tile.guest != null -> {
                             val inside = Size(cell.width - room * 2, cell.height - room * 2)
                             val corner = at + Offset(room, room)
-                            val under = if (spec != null) spec.base.pane(theme) else tile.guest?.let { app.guests.behind[it.id]?.pane }
+                            val under = if (spec != null) spec.base.pane(theme, stands[tile.id] ?: Stand.before(spec.base, tile.panel)) else tile.guest?.let { app.guests.behind[it.id]?.pane }
                             if (under != null) glass(under, corner, inside)
                             // What it shows isn't drawn: two lines, where its first words would be.
                             val colour = if (under != null) theme.ink else theme.onWallpaper
