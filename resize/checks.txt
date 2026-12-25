@@ -1,0 +1,7 @@
+ok        resize-left: a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop. with dots on 8 sides and corners of it, from [47, 162, 1032, 766] to [293, 162, 1032, 766], also after a force-stop; without the frame the same finger was Back
+ok        resize-arc: a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop. Batteria from [47, 162, 540, 766] to [47, 162, 786, 766], and Oggi from [540, 162, 1033, 766] to [540, 1068, 1033, 1672], also after a force-stop
+ok        resize-leave: Back, a touch beside it, another page and the Home button take the frame away, and do nothing else. Back, a touch where there is nothing, another page, and the Home button
+ok        resize-cancel: Android takes the touch away while a finger holds a corner, or Back or the Home button is pushed: all is as it was. Android took the touch away, Back was pushed, the Home button was pushed
+ok        resize-keys: the arrows of a keyboard give the widget in the frame a cell more or less, and never less than one
+ok        resize-locked: on a locked Home the menu of a widget has nothing about its size
+ok        resize-moves: a finger goes about with a corner over a Home that is worked out again only for another cell. 1 steps: 14 frames, the Home worked out 4 times and its tiles 20, 33 panes, 0 shaders; 13 steps: 26 frames, the Home worked out 4 times and its tiles 20, 33 panes, 0 shaders
