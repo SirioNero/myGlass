@@ -14,12 +14,20 @@ fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
     val ground = most(frameOf(pixels, side))
     val filled = behind != null || ground ushr 24 >= 0x80
     val from = if (filled) ground else most(pixels.filter { it ushr 24 >= 0x80 })
-    val stands = settled(IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }, side) { pixels[it] ushr 24 >= 0x80 }
-    val farthest = pixels.indices.maxOf { if (pixels[it] ushr 24 >= 0x80) stands[it] else 0 }.coerceAtLeast(96)
+    fun there(at: Int) = pixels[at] ushr 24 >= 0x80
+    fun farthest(values: IntArray) = values.indices.maxOf { if (there(it)) values[it] else 0 }.coerceAtLeast(96)
+    fun details(values: IntArray): Int {
+        val least = farthest(values) * 0.45f
+        return values.indices.count { there(it) && values[it] > least }
+    }
+    val apart = IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }
+    val details = details(apart)
+    // Where more than an eighth of the details would go with the crumbs, the drawing is of lines that thin: words on a sheet, a web.
+    val stands = settled(apart, side) { there(it) }.takeIf { details(it) >= details * 0.875f } ?: apart
+    val farthest = farthest(stands)
 
     if (!filled) {
         val seen = pixels.count { it ushr 24 >= 0x80 }.coerceAtLeast(1)
-        val details = pixels.indices.count { pixels[it] ushr 24 >= 0x80 && stands[it] > farthest * 0.45f }
         val hasDetails = details >= seen * 5 / 100
         // Where nearly all of it stands out, the colour it has most of is that of the drawing, on a ground of many: the drawing
         // is the other part, or the whole tile would be bright, with nothing in it.
@@ -79,6 +87,15 @@ internal fun groundBehind(back: IntArray, front: IntArray): IntArray? =
 internal fun fills(pixels: IntArray, side: Int): Boolean {
     val (left, top, right, bottom) = boxOf(pixels, side) ?: return false
     return maxOf(right - left, bottom - top) > side * 0.80f
+}
+
+/**
+ * What a drawing in a square of [side] by [side] ARGB [pixels] is scaled by to be no longer than [most] of them either way: 1 if
+ * it isn't already.
+ */
+internal fun within(pixels: IntArray, side: Int, most: Float): Float {
+    val (left, top, right, bottom) = boxOf(pixels, side) ?: return 1f
+    return minOf(1f, most / maxOf(right - left, bottom - top))
 }
 
 /** How opaque an outline is under its details. Fainter, a drawing with a few of them would be lost on a light glass. */
