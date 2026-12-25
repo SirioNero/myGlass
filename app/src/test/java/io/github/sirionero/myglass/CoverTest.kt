@@ -327,6 +327,28 @@ class CoverTest {
     }
 
     @Test
+    fun `colours that tell one thing from another stay, and each is to be read as it is`() {
+        fun rings(under: ClosedFloatingPointRange<Float>, vararg colours: String) =
+            bare(colours.map { Mark(Mark.Kind.Sign, under, argb(it)) } + Mark(Mark.Kind.Writing, under, body = 15f), ON_LIGHT)
+        // On white the coral ring is lost, and in the colour of the text it would be taken for the blue one.
+        val lost = rings(0.93f..0.95f, "#0F62C8", "#FF6F4A", "#12A28C")
+        assertFalse(lost.reads)
+        assertEquals(listOf(true, true, true, false), lost.kept)
+        // All three are seen on black.
+        assertTrue(rings(0f..0.05f, "#0F62C8", "#FF6F4A", "#12A28C").reads)
+        // Of one colour alone nothing else is told: it can be that of the text, also said twice, or with an accent written beside.
+        for (one in listOf(arrayOf("#FF6F4A"), arrayOf("#FF6F4A", "#FF6F4A"))) {
+            assertTrue(rings(0.93f..0.95f, *one).reads)
+            assertFalse(rings(0.93f..0.95f, *one).kept[0])
+        }
+        val named = listOf(
+            Mark(Mark.Kind.Sign, 0.93f..0.95f, argb("#FF6F4A"), accent = true),
+            Mark(Mark.Kind.Writing, 0.93f..0.95f, argb("#1F7AE0"), accent = true, body = 15f),
+        )
+        assertTrue(bare(named, ON_LIGHT).reads)
+    }
+
+    @Test
     fun `writing in the accent is to be read in the colour of the text too, which it may have to take`() {
         // A date in a dark colour over a light patch, and digits in the colour of the text over a dark one.
         fun date(accent: Boolean) = Mark(Mark.Kind.Writing, 0.9f..0.95f, ON_LIGHT, accent = accent, body = 15f)

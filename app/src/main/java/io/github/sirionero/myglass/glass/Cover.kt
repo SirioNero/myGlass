@@ -157,20 +157,22 @@ class Mark(
 
 /**
  * What [bare] says of a widget: whether all of it [reads] with only the wallpaper behind, the colour that its text takes
- * there ([ink]), and for each part whether it has [kept] a colour of its own, which is read too.
+ * there ([ink]), and for each part whether it has [kept] a colour of its own.
  */
 class Bare(val reads: Boolean, val ink: Int, val kept: List<Boolean>)
 
 /**
  * Whether a widget can do without a pane where it is. Its text takes one colour of two, that of the [names] of the apps,
  * which lie on the wallpaper as it does, or the other one: the one that all of it is read in, and of two that do, the
- * first. A part with a colour of its own keeps it where that is read, and takes the colour of the text where it isn't.
- * One thing that isn't read either way, or that nobody can tell, and the widget asks for its pane; one that [had] it
- * keeps it until everything passes what it has to by a tenth.
+ * first. A part with a colour of its own keeps it where that is read, and takes the colour of the text where it isn't;
+ * but where there are more of these colours they tell one thing from another, as those of three rings do: each stays,
+ * and has to be read as it is. One thing that isn't read, or that nobody can tell, and the widget asks for its pane; one
+ * that [had] it keeps it until everything passes what it has to by a tenth.
  */
 fun bare(marks: List<Mark>, names: Int, had: Boolean = false): Bare {
     val other = if (brightness(names) < MIDDLE) ON_DARK else ON_LIGHT
     val enough = if (had) STAYS else 1f
+    val told = marks.mapNotNull { mark -> mark.colour.takeIf { mark.kind != Mark.Kind.Aside && !mark.accented } }.distinct().size > 1
 
     /** By how much the part that is read worst passes what it has to, with the text in this colour: 1 is just enough. */
     fun least(ink: Int): Float = marks.minOfOrNull { mark ->
@@ -180,14 +182,16 @@ fun bare(marks: List<Mark>, names: Int, had: Boolean = false): Bare {
             else -> {
                 val inText = apart(brightness(ink), mark.alpha, mark.under) / mark.enough
                 val own = mark.colour?.let { apart(brightness(it), mark.alpha, mark.under) / mark.enough }
-                if (own == null || mark.accented) inText else max(own, inText)
+                if (own == null || mark.accented) inText else if (told) own else max(own, inText)
             }
         }
     } ?: Float.MAX_VALUE
     val first = least(names)
     val second = least(other)
     val ink = if (first >= enough || second < enough && first >= second) names else other
-    val kept = marks.map { mark -> mark.colour != null && (mark.kind == Mark.Kind.Aside || apart(brightness(mark.colour), mark.alpha, mark.under) >= mark.enough) }
+    val kept = marks.map { mark ->
+        mark.colour != null && (mark.kind == Mark.Kind.Aside || told && !mark.accented || apart(brightness(mark.colour), mark.alpha, mark.under) >= mark.enough)
+    }
     return Bare((if (ink == names) first else second) >= enough, ink, kept)
 }
 
