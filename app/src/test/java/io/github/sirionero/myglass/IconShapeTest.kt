@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.theme.GlassJson
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -120,5 +121,12 @@ class IconShapeTest {
         assertEquals(IconShape.Hexagon, readSettings(kept).settings.iconShape)
         val newer = readSettings(kept.replace("hexagon", "star").replaceFirst("{", "{ \"theme\": \"light\","))
         assertEquals(IconShape.Squircle to "light", newer.settings.iconShape to newer.settings.theme)
+    }
+
+    /** What the published versions saved, which other tests read, has only three of these words: a Home has one shape. */
+    @Test
+    fun `each shape has the word that the phones have it saved by`() {
+        val words = mapOf("squircle" to IconShape.Squircle, "circle" to IconShape.Circle, "square" to IconShape.Square, "drop" to IconShape.Drop, "hexagon" to IconShape.Hexagon)
+        assertEquals("under another word it would be the first shape again", words, IconShape.entries.associateBy { GlassJson.encodeToJsonElement(IconShape.serializer(), it).jsonPrimitive.content })
     }
 }

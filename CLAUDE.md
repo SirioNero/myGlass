@@ -654,8 +654,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
   da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
-  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` è la Home che la Preview fa usare alla
-  versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che diventano quelli di adesso.
+  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` e `0.4.0-home.json` sono la Home che la
+  Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che
+  diventano quelli di adesso, e salta una versione uscita già con questi, che non ha niente da rinnovare. Dalla 0.4.0 ci
+  sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva
+  dove il file non dice niente (`unsaid/`): un valore di partenza cambiato cambia, aggiornando, quello che nessuno ha
+  toccato. Dopo ogni Release si aggiungono i suoi (vedi "Quando esce una Release").
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Uno scorrimento che aspetta (`scrollToItem`) un dito già giù lo rifiuta, e l'effetto che lo ha chiesto finisce lì per
   sempre: dove l'effetto deve restare si chiede e basta (`requestScrollToItem`), o si lancia a parte. Lo stesso per le
@@ -1143,6 +1147,20 @@ Difetti noti:
       `RENEWS`), `published-wallpaper` (lo sfondo è ancora quello di
       myGlass e la tavolozza del telefono viene dallo stesso colore), `published-new` (la pagina Widget si apre su
       "Dalle tue app").
+    - `published-photo`, lo stesso aggiornamento su un telefono come tanti: il tema Chiaro sopra una foto scura e il
+      resto com'era il primo giorno, con in più una cartella, il widget di un'altra app, una seconda pagina e un widget
+      fatto a mano sul vetro. È la Home a cui la 0.5.0 cambia di più l'aspetto: nella 0.4.0 lì ogni cosa era un foglio
+      chiaro. I passi sono quelli di `published`, tranne lo sfondo di myGlass sul telefono, e cosa c'è di scelto lo dice
+      un'altra tabella (`DARK_PHOTO`). `photo-home` (si apre la stessa Home, senza niente della prima volta, con le
+      stesse cose agli stessi posti e dietro la stessa foto; dock, «Cerca», cartella e widget non sono fogli chiari:
+      accanto all'esito c'è quanta luce ha ognuno, e quanta la foto lì di fianco. Coi fogli della 0.4.0 erano da 0,44 a
+      0,68 in più, ora al massimo 0,08, e oltre 0,25 è `FAIL`; foto `published-photo-before-*.png` e
+      `published-photo-after-*.png`, da guardare una accanto all'altra), `photo-settings` (come `published-settings`),
+      `photo-used` (l'elenco delle app, la ricerca, il menu di un'app, la cartella, il menu del widget dell'altra app,
+      Aspetto e la Home in modifica si aprono uno dopo l'altro, e da ognuno si torna col gesto Indietro: una foto di
+      ognuno, `published-photo-list.png`, `-found`, `-menu`, `-folder`, `-guest-menu`, `-look` e `-edit`. Se il gesto non
+      arriva si riapre quello che era aperto e se ne fa un altro, una volta sola, e l'esito lo dice: due di fila no, o un
+      posto che ne vuole due passerebbe. Senza la cartella o il widget dell'altra app è `not seen`).
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
@@ -1162,8 +1180,10 @@ Difetti noti:
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
     `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
     fino a 10, `shape`, `phone`, `shape-panes`, `resize` e `resize-seen` fino a 9 e mezzo, `folders-seen` e `memory` fino a
-    9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i
-    widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e tre quarti.
+    9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published-photo` 5, `published` 3 (4 se la versione
+    pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e tre quarti.
+    Con `published-photo` i gruppi sono ventuno, e GitHub dà venti macchine alla volta: in una corsa intera l'ultimo
+    aspetta che un altro finisca.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -1181,17 +1201,22 @@ Difetti noti:
     dov'è finito. La misura della Home è nella Home che lo script le dà (`MEASURE`), con una pagina vuota tenuta e la
     seconda pagina come quella del tasto Home (`PAGES`), e una versione che non le conosce le lascia come una scelta che
     non conosce. C'è anche il blocco: l'ultimo controllo del gruppo, il solo che modifica la Home col dito, prima la
-    sblocca dal suo menu.
-  - **Quando esce una Release** la versione da cui comincia `published` cambia da sola: si lancia quel gruppo su
-    `main` (`only`: `published`) e si legge la riga di `published-home`, che dice da quale versione a quale e cosa la
-    versione pubblicata non ha tenuto di quello che le è stato dato. Delle schermate della versione pubblicata lo script
+    sblocca dal suo menu. In `DARK_PHOTO` non va: `published-photo` è il telefono di chi non ha toccato quasi niente.
+  - **Quando esce una Release** la versione da cui cominciano `published` e `published-photo` cambia da sola: si lanciano
+    quei due gruppi su `main` (`only`: `published published-photo`) e si leggono le righe di `published-home` e di
+    `photo-home`, che dicono da quale versione a quale e cosa la versione pubblicata non ha tenuto di quello che le è stato
+    dato. Delle schermate della versione pubblicata lo script
     non sa niente: chiude col tasto Indietro quella della prima volta, scrive le scelte in `settings.json` e lascia che
-    sia lei a riscriverlo, riconosce i riquadri dai nomi; lo sfondo lo imposta dalla schermata di Android. Se il gruppo è
+    sia lei a riscriverlo, riconosce i riquadri dai nomi; lo sfondo lo imposta dalla schermata di Android. Se un gruppo è
     `not seen` il motivo dice dove si è fermato, prima dell'aggiornamento: se la versione pubblicata salva in un altro
-    modo si correggono `CHOSEN` e `MADE`. È `not seen` anche su un ramo più vecchio della versione pubblicata (Android
+    modo si correggono `CHOSEN`, `DARK_PHOTO` e `MADE`. È `not seen` anche su un ramo più vecchio di lei (Android
     non torna indietro): ci si unisce `main`. Quella corsa su `main` lascia l'APK pubblicato nella cache di Actions, dove
     lo trovano tutti i rami: GitHub conta ogni download, e così le prove non ne aggiungono (la cache scade dopo 7 giorni
     senza corse).
+    Dopo quella corsa si aggiungono i file di quella versione a quelli che i test rileggono: su un ramo suo,
+    `.claude/compiti/saved.sh v0.5.0` (il tag della Release) li scrive col codice di quel tag. Se salva qualcosa che la
+    versione prima non salvava non scrive niente e dice cosa: ogni cosa vuole un valore in `Saved.kt`, lì accanto. La Home
+    (`0.5.0-home.json`) la prende da quella corsa, che per questo vuole il gruppo `published`: se non c'è lo dice.
   - Quando i controlli stavano tutti in un emulatore solo, dei widget delle altre app si è tolto per il tempo: il
     force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
     Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
