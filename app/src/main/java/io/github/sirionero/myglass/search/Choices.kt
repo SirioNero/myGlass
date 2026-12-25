@@ -12,8 +12,14 @@ data class Choices(
     /** The package of the store where apps to download are opened, if one was chosen. */
     val store: String? = null,
 ) {
-    /** Files and people ask for a permission, so they are off until somebody wants them. */
-    operator fun contains(group: Group): Boolean = groups[group.name] ?: (group != Group.Files && group != Group.People)
+    /** Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START]. */
+    operator fun contains(group: Group): Boolean = groups[group.name] ?: (group in FROM_THE_START)
 
     fun with(group: Group, on: Boolean) = copy(groups = groups + (group.name to on))
 }
+
+/**
+ * The groups that are on before anybody says so. It is a closed list, of those that ask nothing: neither Android for a
+ * permission, nor another app for what it has. Any other, now or in another version, is off until it is written that it is on.
+ */
+private val FROM_THE_START = setOf(Group.Sums, Group.Apps, Group.Actions, Group.Pages, Group.Downloads, Group.Web, Group.Stores)

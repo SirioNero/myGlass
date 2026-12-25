@@ -26,6 +26,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -436,9 +437,27 @@ class SearchListsTest {
 
     @Test
     fun `files and people are looked for only when somebody wants them`() {
-        val first = Choices()
-        assertEquals(Group.entries - Group.Files - Group.People, Group.entries.filter { it in first })
-        assertTrue(Group.Files in first.with(Group.Files, true))
-        assertFalse(Group.Web in first.with(Group.Web, false))
+        assertEquals(Group.entries - Group.Files - Group.People, on(Choices()))
+        assertTrue(Group.Files in Choices().with(Group.Files, true))
+        assertFalse(Group.Web in Choices().with(Group.Web, false))
+    }
+
+    private fun on(choices: Choices) = Group.entries.filter { it in choices }
+
+    private val forgiving = Json { ignoreUnknownKeys = true }
+
+    /** search.json as the app reads it, written by this version or by another one. */
+    private fun choices(file: String) = forgiving.decodeFromString(Choices.serializer(), file)
+
+    @Test
+    fun `a source that is not written, or that nobody knows, turns nothing on`() {
+        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Pages, Group.Downloads, Group.Web, Group.Stores)
+        // One by one: a new group has to be in this list too, or it is off.
+        assertEquals(first, on(Choices()))
+        // Older versions wrote only what somebody had changed, and a newer one may have groups that are not here.
+        assertEquals(first, on(choices("{}")))
+        assertEquals(first, on(choices("""{"groups": {}, "quiet": ["Files"], "store": "org.fdroid.fdroid"}""")))
+        assertEquals(first, on(choices("""{"groups": {"Lights": true, "files": true, "PEOPLE": true, "": true}, "asked": ["Files", "People"]}""")))
+        assertEquals(first - Group.Web, on(choices("""{"groups": {"Web": false, "Lights": true}}""")))
     }
 }
