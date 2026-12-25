@@ -116,6 +116,51 @@ unfold() {
   local try
   for try in 1 2 3; do reach "$1"; sleep 2; ui has "$2" && return; done
 }
+# The apps of the dock of the Home saved in $1 are those opened more, as if they had been. It is read when myGlass starts.
+opened() {
+  adb shell "run-as $app sh -c 'mkdir -p no_backup; cat > no_backup/opened.json'" <<< "$(python3 -c '
+import json, sys
+print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at, app in enumerate(json.loads(sys.argv[1])["home"]["dock"])}))' "$1" "$(adb shell date +%s)")"
+}
+# The wallpaper of another theme, as a photo among those that myGlass keeps.
+as_photo() { adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/$1.webp'" < app/src/main/assets/wallpapers/$1.webp; }
+# The search pulled down, with nothing else on the screen: as it opens, and with what some letters find.
+found() {
+  pull $1 540 900 540 1700 1500
+  adb shell input text "oro"; shot $1-found 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+}
+# In a light theme, in a dark one, in the white one, whose icons are of glass, and in Monokai, where what says less is the
+# hardest to read. In the light one over a dark photo, and in the dark one over a light one: the names of the apps lie
+# there, and the writing of the bar of Android. Then the menu of an app over it, and letters and display as large as
+# Android makes them, where the pane of what is found has little room.
+focuses() {
+  local theme other before
+  before=$(adb shell cat $settings)
+  opened "$before"
+  chosen '{}'
+  for theme in light dark paper monokai; do
+    show --es theme $theme; sleep 3
+    found focus-$theme
+  done
+  while read -r -u 3 theme other; do
+    as_photo $other
+    chosen '{"photos": {"'$theme'": "'$other.webp'"}}'
+    show --es theme $theme; sleep 4
+    found focus-$theme-photo
+  done 3<<< $'light dark\ndark light'
+  chosen '{"photos": {}}'
+  show --es theme dark; sleep 3
+  swipe 540 900 540 1700 1500; sleep 2.5
+  ui hold Telefono Phone; shot focus-menu 1.5
+  adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark; sleep 4
+  found focus-large
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  adb shell "run-as $app rm no_backup/opened.json"
+  chosen "$before"
+}
 looks() {
   local theme try
   python3 .github/photo.py > photo.png
@@ -164,11 +209,8 @@ widget["parts"] = [{"kind": "app", "app": app, "x": 0.1 + at % 2 * 0.45, "y": 0.
 print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
   show --es theme light; shot shape-widget-light 3
   show --es theme paper; shot shape-widget-paper 3
-  # And so have the apps that the search finds, and those opened more, which are over all of them when the list is pulled
-  # down to look for one: here the apps of the dock, as if they had been. It is read when myGlass starts.
-  adb shell "run-as $app sh -c 'mkdir -p no_backup; cat > no_backup/opened.json'" <<< "$(python3 -c '
-import json, sys
-print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at, app in enumerate(json.loads(sys.argv[1])["home"]["dock"])}))' "$before" "$(adb shell date +%s)")"
+  # And so have the apps that the search finds, and those opened more, which are there before anything is written.
+  opened "$before"
   chosen "$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1]) | {"iconShape": "drop"}))' "$before")"
   show --es theme light; sleep 2
   pull shape-most 540 900 540 1700 1500
@@ -180,7 +222,7 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
   # before; by itself, as much as it takes to read. The frost makes the card say that it was changed (see above).
   local other
   while read -r -u 3 theme other; do
-    adb shell "run-as $app sh -c 'cat > files/photos/$other.webp'" < app/src/main/assets/wallpapers/$other.webp
+    as_photo $other
     chosen '{"photos": {"'$theme'": "'$other.webp'"}, "iconShape": "squircle", "tunings": {"'$theme'": {"clear": 0.501}}}'
     show --es theme $theme; shot read-$theme-before 4
     chosen '{"tunings": {"'$theme'": {"frost": 0.51}}}'
@@ -288,6 +330,7 @@ for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev
 shot measured 2
 weigh "on the page of the measures"
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
+focuses
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
   exit 0
