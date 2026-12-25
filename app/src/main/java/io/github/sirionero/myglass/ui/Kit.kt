@@ -68,6 +68,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -90,6 +91,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
@@ -657,22 +659,32 @@ fun Field(
     )
 }
 
-/** The theme's colours to choose from. [chosen] is written as in a widget's file. */
+/**
+ * The theme's colours to choose from. [chosen] is written as in a widget's file. Read aloud, one that is something in the
+ * theme is called that, and the others by which one of these they are: how it is written in a file says nothing there.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit) {
     val theme = LocalTheme.current
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (name in names) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        names.forEachIndexed { at, name ->
             val colour = theme.named(name)
+            val said = when (name) {
+                "theme" -> stringResource(R.string.as_theme)
+                "ink" -> stringResource(R.string.colour_of_text)
+                "accent" -> stringResource(R.string.accent)
+                else -> stringResource(R.string.colour_among, at + 1, names.size)
+            }
             Box(
                 Modifier
-                    .press { pick(name) }
-                    .semantics {
-                        contentDescription = name
-                        selected = name == chosen
-                    }
-                    .size(40.dp)
+                    .finger(
+                        Modifier.press { pick(name) }.semantics {
+                            contentDescription = said
+                            selected = name == chosen
+                        },
+                    )
+                    .size(ButtonHeight)
                     .drawBehind {
                         drawCircle(colour, size.minDimension * 0.36f)
                         drawCircle(theme.ink.copy(alpha = 0.25f), size.minDimension * 0.36f, style = Stroke(1.dp.toPx()))

@@ -1589,6 +1589,13 @@ def of_theme(id):
     return ["ff" + colour[1:].lower() for colour in json.loads(Path(f"app/src/main/assets/themes/{id}.json").read_text())["system"]]
 
 
+def swatch(id, colour):
+    """What Aspetto calls this colour among those of a built-in theme, as TalkBack reads it: which one of them it is."""
+    look = json.loads(Path(f"app/src/main/assets/themes/{id}.json").read_text())
+    colours = list(dict.fromkeys([look["accent"], *look["palette"]]))
+    return f"Colore {colours.index(colour) + 1} di {len(colours)}"
+
+
 # Ways to move a colour, in levels of its red and of its blue, in the order in which the app tries them.
 MOVES = sorted(((red, blue) for blue in range(-15, 16) for red in range(-15, 16)), key=lambda move: move[0] ** 2 + move[1] ** 2)
 
@@ -1870,8 +1877,8 @@ def system_colours():
         raise Wrong(f"Android builds from the light theme's colour, Monokai is chosen, and the card says: {' | '.join(card_says())}")
     page_top("Scuro")
     saves(lambda: tap("Scuro"), lambda saved: theme_of(saved) == "dark", "the theme dark")
-    bring(ACCENT)
-    saves(lambda: tap(ACCENT), lambda saved: saved.get("tunings", {}).get("dark", {}).get("accent") == ACCENT, f"the accent {ACCENT}")
+    bring(swatch("dark", ACCENT))
+    saves(lambda: tap(swatch("dark", ACCENT)), lambda saved: saved.get("tunings", {}).get("dark", {}).get("accent") == ACCENT, f"the accent {ACCENT}")
     says = reads(ARRIVING, UNSURE, within=15)
     picture("system-colours-dark")
     record(f"The dark theme with the accent {ACCENT}, Aspetto still open")

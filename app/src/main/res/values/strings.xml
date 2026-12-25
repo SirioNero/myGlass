@@ -250,6 +250,8 @@
     <string name="choose_app">Choose an app</string>
     <string name="choose_photo">Choose a photo</string>
     <string name="colour">Colour</string>
+    <string name="colour_of_text">Text colour</string>
+    <string name="colour_among">Colour %1$d of %2$d</string>
     <string name="thickness">Thickness</string>
     <string name="opacity">Opacity</string>
     <string name="on_tap">When tapped</string>

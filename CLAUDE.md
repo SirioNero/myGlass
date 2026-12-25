@@ -123,9 +123,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
     si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro). Un'immagine e nessuno shader; non si
     tocca, e TalkBack non la legge.
-  - Quello che si preme è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i tocchi è più grande del
-    disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un tasto piccolo un tocco
-    vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+  - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
+    tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
+    tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
   che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
   in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"). Una scelta
