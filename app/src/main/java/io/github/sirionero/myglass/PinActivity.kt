@@ -243,6 +243,9 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
         }
     }
     val (theme, backdrop) = glass ?: return@BoxWithConstraints
+    // As large as the screen, and nobody else's: it goes with the panel. The shaders, which are those of the Home too, would
+    // look through it until a Home draws again.
+    DisposableEffect(backdrop) { onDispose { backdrop.free() } }
     val what = wanted ?: return@BoxWithConstraints
     LaunchedEffect(Unit) { up.animateTo(1f, Motion.Settle) }
     LaunchedEffect(Unit) {
