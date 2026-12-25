@@ -179,7 +179,9 @@ object Shaped {
     private val icons = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8 / 1024).toInt()) {
         override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount / 1024 + 1
     }
-    private var kept: IconShape? = null
+
+    /** The shape that was chosen when what is kept here was last looked through. */
+    private var worn: IconShape? = null
     private var watching = false
 
     private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean) = "${app.art}|$look|$side|$shape${if (badge) "" else "|bare"}"
@@ -197,8 +199,8 @@ object Shaped {
         // icons are not kept here. The shape as it was chosen, and not as it is cut here: one that is a circle on glass
         // has its icons in both, where the theme of the day and that of the night draw them in the two ways.
         val chosen = context.myGlass.store.iconShape
-        if (shapeLeft(kept, chosen)) icons.evictAll()
-        kept = chosen.takeIf { it != IconShape.Squircle }
+        if (chosen != worn) ofOtherShapes(icons.snapshot().keys, chosen).forEach { icons.remove(it) }
+        worn = chosen
         if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side, badge)
         watch(context)
         val name = name(app, look, side, shape, badge)
@@ -211,9 +213,9 @@ object Shaped {
         }
     }
 
-    /** As Apps does for the icons it keeps: off the screen, those of a look that is none of [those] in use go. */
-    fun spare(those: Set<IconLook>) {
-        ofOtherLooks(icons.snapshot().keys, those).forEach { icons.remove(it) }
+    /** As [apps] does for the icons it keeps: off the screen, those that the Home doesn't have as it is go. */
+    fun spare(apps: Apps, looks: Set<IconLook>) {
+        apps.unused(icons.snapshot().keys, looks).forEach { icons.remove(it) }
     }
 
     /** As Apps does for the icons it keeps: an app that changes takes its own with it. */

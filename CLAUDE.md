@@ -88,7 +88,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un livello grande quanto lo schermo ha la sua ragione scritta, o non c'è. Una schermata che viene o va sbiadisce
     mentre si disegna, cosa per cosa (`fades` in `ui/Page.kt`, `CompositingStrategy.ModulateAlpha`): con `fadeIn` e
     `fadeOut`, o con un'`alpha` su un livello qualsiasi, è prima un'immagine di tutta la schermata, e sono due quando
-    una va mentre l'altra viene. Il bordo sfumato di una pagina (`fadeTop`) è una striscia alta quanto la sfumatura.
+    una va mentre l'altra viene. Così anche quello che scurisce lo schermo dietro un menu (`MenuCard`) e dietro il
+    pannello di un'app che chiede (`PinActivity`). Il bordo sfumato di una pagina (`fadeTop`) è una striscia alta quanto
+    la sfumatura.
   - Un'ombra sfocata mentre si disegna (`BlurMaskFilter` su quello che va allo schermo) la scheda grafica la tiene per
     ogni grandezza che ha avuto, finché la Home è in vista; una pagina che gira e una Home che si allontana ne hanno una
     nuova a ogni fotogramma, sfocata in quel fotogramma. L'ombra delle icone è sfocata una volta, in un'immagine per ogni
@@ -107,15 +109,27 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     32 dove lo sfondo non è di myGlass. Nei sorgenti di Android 17 di GrapheneOS lo sfondo è un servizio che Android
     tiene legato, e chi lo ospita resta sopra lo stato a cui quel messaggio viene mandato (chi lo manda, `AppProfiler`,
     non è stato letto).
-  - Le icone hanno una forma alla volta, quella scelta (`shapeLeft`, accanto a quelle due, e `Shaped.icon`): scelta
-    un'altra, anche quella di partenza, quelle di prima se ne vanno alla prima icona chiesta. La forma scelta e non
-    quella tagliata: goccia ed esagono sul vetro sono un cerchio, e con un tema di giorno e uno di notte servono le une
-    e le altre.
+  - Con loro se ne vanno (`Apps.unused`; le regole sono lì accanto, pure, con test) quelle di una grandezza che la Home
+    non ha (`ofOtherSides`): ogni misura provata in "Griglia" ne lascia una per ogni app, e così le schermate che le
+    mostrano piccole. Quanto sono grandi le sue lo dice la Home stessa quando si impagina (`IconSides`), con quelle dei
+    widget (`WIDGET_ICON`); restano quelle degli ultimi due schermi con la stessa misura, per un telefono che si piega.
+    Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. E quelle di
+    un disegno che una scorciatoia non ha più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
+    nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
+    vanno con le loro icone (`spareMinis`).
+  - Le icone hanno una forma alla volta, quella scelta (`Shaped.icon`): scelta un'altra, anche quella di partenza, alla
+    prima icona chiesta se ne vanno quelle che con lei nessuno chiede più (`ofOtherShapes`, accanto alle altre), e solo
+    quelle: sul vetro cerchio, goccia ed esagono sono lo stesso cerchio, e dall'una all'altra le icone restano. Con un tema
+    di giorno e uno di notte ci sono quelle a colori e quelle sul vetro: ognuna va con la sua forma.
   - Lo sfondo della Home (`Backdrop`) è di chi lo ha fatto, `Root`: quando un altro prende il suo posto, o quella Home
     se ne va, gli dice di lasciare le sue immagini (`Backdrop.free`: al loro posto un pixel solo; e `Glazier.forget`).
-    Lo stesso fa ogni scheda di tema in Aspetto col suo sfondo in piccolo. Non basta che nessuno li disegni più: quello
-    che è stato tolto dallo schermo resta in mano ad altri com'era, con lo sfondo di allora (`GlassElement`, o la
-    funzione che lo disegna), per tutto il tempo che vogliono. Visti nell'emulatore:
+    Lo stesso fanno gli altri che ne hanno uno loro: ogni scheda di tema in Aspetto e i disegni della Home in piccolo
+    (`rememberSmall`), e il pannello di un'app che chiede, il cui sfondo è grande quanto lo schermo: gli shader sono gli
+    stessi per tutti, e lo terrebbero finché una Home non disegna di nuovo. Chi legge le immagini di un `Backdrop` fuori
+    dal main thread ne prende una volta sola il riferimento: nel mezzo possono diventare quel pixel, con altre misure.
+    Non basta che nessuno li disegni più: quello che è stato tolto dallo schermo resta in mano ad altri com'era, con lo
+    sfondo di allora (`GlassElement`, o la funzione che lo disegna), per tutto il tempo che vogliono. Visti
+    nell'emulatore:
     - Quello che esce di vista nelle pagine della Home e nell'elenco delle app, chi le impagina lo mette da parte per
       usarlo di nuovo (fino a 7 per tipo). Era la pagina che la Home ha solo mentre la si cambia: con un tema scelto
       dopo gli sfondi tenuti erano due, 10 MB in più (16 su quel telefono), finché la Home non veniva cambiata ancora.
@@ -582,12 +596,13 @@ Difetti noti:
       fatte fin lì), `memory-second` (la Home dell'icona, poi il tasto Home: Android finisce la prima, e del suo sfondo
       myGlass non tiene niente, né un'immagine né un MB in più; quello che aveva sulla scheda grafica resta lì "to
       spare"), `memory-follow` ("Segui il telefono" con Chiaro di giorno e Monokai di notte, scritto a mano in
-      `settings.json`: Android va scuro e torna chiaro, `cmd uimode night`, e con un'altra app davanti le icone dei due
-      temi ci sono ancora tutte). Gli ultimi due sono stati visti cadere una volta, su un ramo di prova: con uno sfondo
-      tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0, e col codice di prima
+      `settings.json`: Android va scuro e torna chiaro, `cmd uimode night`, la Home gli va dietro, e con un'altra app
+      davanti le icone dei due temi ci sono ancora tutte). Gli ultimi due sono stati visti cadere una volta, su un ramo
+      di prova: con uno sfondo tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0, e col
+      codice di prima
       `memory-follow` 43 icone dove erano 45 (per due sole: quelle tolte ma ancora disegnate restano vive, e la riga
       `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 10. In una corsa
-      con tutti e due `memory.txt` è uno solo: prima le righe di `memory`, poi quelle di `memory-long`.
+      intera `memory.txt` è uno solo: le righe di `memory`, poi quelle di `memory-long`, di `shape-pages` e di `pins`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
@@ -624,6 +639,11 @@ Difetti noti:
     - `shape-pages`, anche lui con un widget di un'altra app: `shape-pages` (le pagine tutte insieme: una aggiunta,
       spostata col tasto e col dito, tolta con quello che ha, che nella pagina vuota che lo prende resta dov'era, e tolta
       da vuota; quella che apre il tasto Home; e con cinque pagine quella appena aggiunta è in vista, intera),
+      `shape-memory` (la memoria delle immagini; sta qui perché con `memory` non c'è posto. Una Home piena in 6×8 con le
+      icone al 130%, la scheda "Griglia", le pagine tutte insieme: mai più di 25 MB in uso, `SHAPED`, e di 40 in tutto. Poi
+      cinque colonne e altre due grandezze delle icone provate e lasciate: degli sfondi su cui la Home è disegnata in
+      piccolo non resta niente, e con un'altra app davanti nemmeno delle icone provate: 18, dove senza `ofOtherSides`
+      restavano 74),
       `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
       sullo schermo).
     - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
@@ -671,7 +691,11 @@ Difetti noti:
       aggiunta a mano; niente di quello che c'era prima, nemmeno `pins.json`: chiesta dalla rubrica va nella prima cella
       della pagina vuota e non sposta niente, e tornando col tasto Home la Home è lì; c'è nel disegno della Home in
       "Griglia", `pin-measure-card.png`; portata giù tra due del dock è la sesta, e si apre da lì; dal dock su un'app
-      della pagina piena fa una cartella al posto di quella).
+      della pagina piena fa una cartella al posto di quella), `pin-memory` (l'ultimo, perché da lì in poi myGlass è anche
+      lo sfondo del telefono, e Android non le dice più quando non si vede: lo sfondo che il pannello ha per sé, grande
+      quanto quello della Home, se ne va con lui, con la rubrica ancora davanti; e aperto tre volte il menu di
+      Impostazioni, le icone delle sue azioni, ogni volta nuove, se ne vanno con un'altra app davanti. Visto cadere su un
+      ramo di prova, con l'app di prima: 4 immagini di sfondo e 20,1 MB dove sono 2 e 10,0, e 30 icone dove sono 17).
     - `pins-actions`: `pin-action` (le azioni di Impostazioni nel suo menu, con le loro icone; una tenuta e mossa va in
       mano, e lasciata dove c'era la galleria è lì col suo nome, Android la conta, un tocco la apre), `pin-removed`
       (scritte a mano come le porta una copia: una seconda azione della stessa app, che Android fissa quando gli si chiede,

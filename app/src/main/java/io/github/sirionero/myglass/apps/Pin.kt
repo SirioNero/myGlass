@@ -18,6 +18,9 @@ fun isPin(key: String): Boolean {
     return slash > 0 && key.startsWith(MARK, slash + 1)
 }
 
+/** What the icons drawn from a picture of a shortcut are kept under: its key, and the [stamp] of that picture. */
+fun pinArt(key: String, stamp: Long): String = "$key|$stamp"
+
 /** A shortcut, as its key says it: whose it is, the id that app gave it, and the number Android has for its profile. */
 data class Pin(val packageName: String, val id: String, val profile: Long)
 
