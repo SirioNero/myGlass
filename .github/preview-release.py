@@ -3578,6 +3578,11 @@ def memory_tour():
             f" and its page of the measures says \"{says}\" of the wallpaper")
 
 
+# What something still uses with a full Home in its largest measure, in the card of the grid and with the pages all together:
+# from 16.0 to 20.9 found on 25 December 2026, twice each, and a fifth more. All that is there is not held to the ceiling of
+# the tour, but to the one of five rounds on the Home (USED): by the last of the three a person has been in Aspetto and has
+# tried four sizes of the icons, and of the 37.1 and 37.3 MB found there 20 were to spare, as after those rounds.
+SHAPED = 25
 # Of the icons, what may be there after something was tried and left that was not there before, in megabytes: the shadow
 # under an icon is a picture too, one for each size it was drawn in, and the last eight stay. The largest are 0.06 each.
 SHADOWS = 0.5
@@ -3640,9 +3645,14 @@ def shape_memory():
         home()
     way = {stage: weighed[stage]["card"] for stage in ("shape-6x8", "shape-card", "shape-pages")}
     most = max(way, key=way.get)
-    if way[most] > TOUR:
-        raise Wrong(f"on the graphics card {way[most]:.1f} MB at \"{most}\", and {TOUR} is the most for a round of the Home, the list of the apps"
-                    f" and Aspetto: memory.txt has what is there at each place, by kind")
+    if way[most] > USED:
+        raise Wrong(f"on the graphics card {way[most]:.1f} MB at \"{most}\", and {USED} is the most, as after five rounds on the Home: memory.txt has"
+                    f" what is there at each place, by kind")
+    used = {stage: weighed[stage]["card"] - weighed[stage]["spare"] for stage in way}
+    most = max(used, key=used.get)
+    if used[most] > SHAPED:
+        raise Wrong(f"on the graphics card {used[most]:.1f} MB are in use at \"{most}\", and {SHAPED} is the most: memory.txt has what is there at"
+                    f" each place, by kind")
     if tried["wallpaper"][0] > before["wallpaper"][0]:
         raise Wrong(f"the Home was drawn in small, and once the drawings are gone myGlass keeps {tried['wallpaper'][0]} pictures of wallpapers,"
                     f" {tried['wallpaper'][1]:.1f} MB, where there were {before['wallpaper'][0]} of {before['wallpaper'][1]:.1f}")
@@ -3651,9 +3661,10 @@ def shape_memory():
     if away["icons"][1] > before["icons"][1] + SHADOWS:
         raise Wrong(f"with another app in front myGlass keeps {away['icons'][0]} icons, {away['icons'][1]:.1f} MB, and it had {before['icons'][0]} of"
                     f" {before['icons'][1]:.1f} before other sizes were tried ({tried['icons'][0]} of {tried['icons'][1]:.1f} then): they were to go")
-    return (f"on the graphics card {way['shape-6x8']:.1f} MB with a full Home of 6 by 8 and icons at 130%, {way['shape-card']:.1f} in the card of the"
-            f" grid, {way['shape-pages']:.1f} with the pages all together (of {TOUR}); of the {tried['icons'][1]:.1f} MB of icons after five columns"
-            f" and two more sizes were tried, {away['icons'][1]:.1f} with another app in front, and {before['icons'][1]:.1f} before")
+    return (f"in use on the graphics card {used['shape-6x8']:.1f} MB with a full Home of 6 by 8 and icons at 130%, {used['shape-card']:.1f} in the card"
+            f" of the grid, {used['shape-pages']:.1f} with the pages all together (of {SHAPED}; {way['shape-pages']:.1f} with what is to spare, of {USED});"
+            f" {before['icons'][0]} icons kept before five columns and two more sizes were tried, {tried['icons'][0]} of {tried['icons'][1]:.1f} MB after, and"
+            f" {away['icons'][0]} of {away['icons'][1]:.1f} with another app in front")
 
 
 def memory_folder():
