@@ -60,12 +60,14 @@ fun MarkIcon(mark: Mark, colour: Color, modifier: Modifier = Modifier, size: Dp 
 /** How large is what stands at the start of a row. */
 internal val MARK = 40.dp
 
-/** A mark on its ground, at the start of a row. */
+/** The quiet ground of that. None where it is [bare], on the row that Go opens: that lies on one itself, and it would be a box in a box. */
 @Composable
-internal fun MarkTile(mark: Mark) {
-    val theme = LocalTheme.current
-    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { MarkIcon(mark, theme.ink) }
-}
+private fun Modifier.tile(bare: Boolean): Modifier = if (bare) this else background(LocalTheme.current.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+
+/** A mark at the start of a row, on its ground or [bare]. */
+@Composable
+internal fun MarkTile(mark: Mark, bare: Boolean = false) =
+    Box(Modifier.size(MARK).tile(bare), Alignment.Center) { MarkIcon(mark, LocalTheme.current.ink) }
 
 /** Two letters, for who has no photo. */
 @Composable
@@ -80,8 +82,7 @@ internal fun Initials(name: String) {
  * that it can be downloaded the name of its group says.
  */
 @Composable
-internal fun ToFetch(name: String) {
-    val theme = LocalTheme.current
+internal fun ToFetch(name: String, bare: Boolean = false) {
     val letter = remember(name) { wordsOf(name).trim().take(1).uppercase() }
-    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { Say(letter, Type.Head, lines = 1) }
+    Box(Modifier.size(MARK).tile(bare), Alignment.Center) { Say(letter, Type.Head, lines = 1) }
 }

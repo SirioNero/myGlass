@@ -307,9 +307,7 @@ private val Group.title: Int?
 
 @Composable
 private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (AppEntry) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    val theme = LocalTheme.current
-    // The same ground that a row has, in the colour that is written with there.
-    val marked = Modifier.background(theme.onWallpaper.copy(alpha = theme.marked.alpha), RoundedCornerShape(ROUND))
+    val marked = Modifier.background(LocalTheme.current.markedApp, RoundedCornerShape(ROUND - EDGE))
     for (line in rows.filterIsInstance<Found.App>().chunked(cols)) Row(Modifier.fillMaxWidth()) {
         for (one in line) key(one.id) { Box(Modifier.weight(1f).then(if (one == best) marked else Modifier).padding(vertical = 8.dp)) { app(one.app) } }
         if (line.size < cols) Spacer(Modifier.weight((cols - line.size).toFloat()))
@@ -323,21 +321,21 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.App -> {}
         is Found.Sum -> {
             val copy = stringResource(R.string.find_copy)
-            Touched(searching, one, best, one.result, "${one.said} · $copy", copy, large = true) { MarkTile(Mark.Equals) }
+            Touched(searching, one, best, one.result, "${one.said} · $copy", copy, large = true) { MarkTile(Mark.Equals, best) }
         }
         is Found.Action -> {
             val inside = stringResource(R.string.find_action_in, one.app.label)
-            Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK, flat = true) }
+            Touched(searching, one, best, one.name, inside, inside) { AppMark(one.app, best) }
         }
         is Found.Page -> {
             // What it opens the name of its group has said already: here only who can't see it hears it.
             Touched(searching, one, best, stringResource(one.page.title), "", stringResource(R.string.find_page_detail)) {
-                search.settings?.let { AppIcon(it, MARK, flat = true) } ?: MarkTile(Mark.Gear)
+                search.settings?.let { AppMark(it, best) } ?: MarkTile(Mark.Gear, best)
             }
         }
         is Found.Call -> {
             val opens = stringResource(R.string.find_call_detail)
-            Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call) }
+            Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call, best) }
         }
         is Found.Human -> {
             val person = one.person
@@ -369,25 +367,31 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                 val picture by produceState(search.files.pictureNow(file)?.asImageBitmap(), file) {
                     if (value == null && file.hasPicture) value = search.files.picture(file, side)?.asImageBitmap()
                 }
-                picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark)
+                picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark, best)
             }
         }
         is Found.Download -> {
             val opens = if (home == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_open_in, home.name)
-            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name) }
+            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name, best) }
         }
         is Found.Web -> {
             val web = search.web?.takeIf { it.asks }
             val opens = if (web == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_opens, web.name)
             val where = if (web == null) stringResource(R.string.find_on_web_page) else opens
-            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe) }
+            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe, best) }
         }
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
-            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag) }
+            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, best) }
         }
     }
 }
+
+/** The icon of an [app] at the start of a row. One of glass has a tile there, as a mark has, and none where a mark is [bare]. */
+@Composable
+private fun AppMark(app: AppEntry, bare: Boolean) = AppIcon(app, MARK, flat = true, seen = NoTile.takeIf { bare })
+
+private val NoTile = { 0f }
 
 /** So that the name of who looks for it is still seen after it. */
 private fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"

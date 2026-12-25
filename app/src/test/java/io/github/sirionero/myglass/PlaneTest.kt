@@ -250,6 +250,26 @@ class PlaneTest {
     }
 
     @Test
+    fun `what Go opens is seen on its pane and on the wallpaper, and is no grey box where they are light`() {
+        for (theme in themes) {
+            val turned = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
+            for (drawn in listOf(Theme(theme), turned.home)) {
+                val pane = drawn.floating.toArgb()
+                val row = contrast(over(drawn.marked.toArgb(), pane, drawn.marked.alpha), pane)
+                assertTrue("${theme.id}: a row is at $row from its pane", if (drawn.planeIsLight) row in 1.1..1.15 else row in 1.15..1.5)
+            }
+            // An app has the ground that the names of the apps ask for, which on a photo is not that of the theme.
+            for (light in listOf(0.1f, 0.3f, 0.7f, 0.9f)) {
+                val drawn = Theme(theme, light, light..light)
+                val photo = (light * 255).roundToInt().let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
+                val app = contrast(over(drawn.markedApp.toArgb(), photo, drawn.markedApp.alpha), photo)
+                assertTrue("${theme.id}: an app is at $app from a photo at $light", if (light > 0.5f) app in 1.05..1.15 else app in 1.15..1.5)
+                assertEquals(theme.id, drawn.markedApp, drawn.home.markedApp)
+            }
+        }
+    }
+
+    @Test
     fun `what is said small on the row that Go opens is read, on the glass of a theme and on a veil, whatever is behind it`() {
         fun small(drawn: Theme, pane: Int): Double {
             val row = over(drawn.marked.toArgb(), pane, drawn.marked.alpha)

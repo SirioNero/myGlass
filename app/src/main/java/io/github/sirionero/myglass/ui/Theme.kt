@@ -119,10 +119,13 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     val small = look.glass.run { copy(shade = shade * GlassLook.SMALL) }
 
     /**
-     * What is found that Go opens lies on a hint of the ink, and has no colour of its own. With what says less written as [soft]
-     * as elsewhere it would be the row that is read the least: there it is paler by little, and on a veil not at all.
+     * What is found that Go opens lies on a hint of the ink, and has no colour of its own: a row on its pane, and an app right on
+     * the wallpaper, in the colour that is written in there. On a light ground it is as little as a [hint], or it would be a grey
+     * box, and on a dark one a little more. With what says less written as [soft] as elsewhere it would be the row that is read
+     * the least: there it is paler by little, and on a veil not at all.
      */
-    val marked = ink.copy(alpha = 0.1f)
+    val marked = ink.marks(planeIsLight)
+    val markedApp = onWallpaper.marks(wallpaperIsLight)
     val softMarked = if (veil == null) ink.copy(alpha = PALER) else ink
 
     /** How much a pane with lines to read on it covers at the least. */
@@ -180,6 +183,8 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     }
 
     private fun colour(hex: String) = Color(hexToArgb(hex) ?: 0xFF888888.toInt())
+
+    private fun Color.marks(light: Boolean) = copy(alpha = if (light) 0.06f else 0.1f)
 }
 
 val LocalTheme = staticCompositionLocalOf<Theme> { error("No theme") }
