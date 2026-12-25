@@ -462,7 +462,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
 
     val screen = IntSize(constraints.maxWidth, constraints.maxHeight).toSize()
     state.menu?.let { menu -> TileMenu(menu, state, hands, screen) }
-    state.listed?.let { menu -> ListedMenu(menu, hands, screen, added = sheet::close) { state.listed = null } }
+    state.listed?.let { menu -> ListedMenu(menu, state, hands, screen, added = sheet::close) { state.listed = null } }
     state.filing?.let { menu -> FilingMenu(menu, state, hands, looks, byKey, screen) }
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
     if (hosts) GuestsOnScreen()
@@ -675,13 +675,13 @@ private fun InHand(carried: Carried, entry: AppEntry?, look: FolderLook?, iconSi
 
 /** The menu of an app in the list of all of them. */
 @Composable
-private fun ListedMenu(menu: Menu, hands: Hands, screen: Size, added: () -> Unit, close: () -> Unit) {
+private fun ListedMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size, added: () -> Unit, close: () -> Unit) {
     val entry = menu.app ?: return
     val add = Choice(stringResource(R.string.add_home), Glyph.Plus) {
         hands.addToHome(entry)
         added()
     }
-    MenuCard(menu.anchor, listOf(add) + aboutApp(entry), screen, close)
+    MenuOf(menu, listOf(add) + aboutApp(entry), state, hands, screen, floor = null, close = close)
 }
 
 /**

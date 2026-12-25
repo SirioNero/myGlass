@@ -38,8 +38,11 @@ sealed class Screen(val word: String) {
     }
 }
 
-/** The menu of an app, a widget or a folder, beside what was held, and where that is [from]. */
-data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page)
+/**
+ * The menu of an app, a widget or a folder, beside what was held, and where that is [from]. Its [picture] is in this place of the
+ * window, and stays as it is while the rest of the screen gets darker; null for a menu of nothing that is seen.
+ */
+data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null)
 
 /**
  * A tile in the user's fingers: [at] is its corner on the screen. It changes at every step of the finger and is read only

@@ -168,11 +168,16 @@ class Hands(
     /** The menu of an app held in the list of all of them, beside where it is. */
     fun ask(app: AppEntry, at: Rect) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        state.listed = Menu(at, app, null)
+        // There an icon is at the top of its place.
+        state.listed = Menu(at, app, null, picture = grid.copy(room = 0f).drawn(Tile(app.key, app.key), at, named = true))
     }
 
     /** What a [menu] doesn't lie across, from the top of the screen: the dock, for one of what is on a page. */
     fun floor(menu: Menu): Float? = grid.dockTop.takeIf { menu.from == Origin.Page }
+
+    /** The columns that a [menu] has its sides on the lines of: those of the page, or of the folder that is open for what is in it. */
+    fun columns(menu: Menu): Columns =
+        opened?.takeIf { menu.from is Origin.In }?.let { Columns(it.view.left, it.cell.width, ABREAST, most = grid.cellW * grid.cols) } ?: Columns(grid.left, grid.cellW, grid.cols)
 
     /** See [byHand]. */
     fun change(at: String?, how: (HomeLayout) -> HomeLayout) = context.myGlass.byHand(state, at, how)
@@ -299,7 +304,8 @@ class Hands(
             state.unframe()
             // Beside what is seen of it; of one in the dock, over all of the dock.
             val held = tile()
-            state.menu = Menu(bounds().let { if (from == Origin.Dock) it else grid.seen(held, it, named) }, app(held.app), held, from)
+            val there = bounds()
+            state.menu = Menu(if (from == Origin.Dock) there else grid.seen(held, there, named), app(held.app), held, from, grid.drawn(held, there, named))
         }
 
         override fun lift(at: Offset) {
