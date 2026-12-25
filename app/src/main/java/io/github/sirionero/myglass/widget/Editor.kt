@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
@@ -90,10 +91,11 @@ private enum class Picking { Part, Tap }
 
 /**
  * Where a widget is made: above, the widget itself, to touch, drag and stretch; below, the choices for
- * what is selected, or for the whole widget when nothing is.
+ * what is selected, or for the whole widget when nothing is. It can be as large as a [page] of the Home, in cells
+ * of the size of [cell], and no larger: one that was made for more cells is shown as large as the Home has it.
  */
 @Composable
-fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, save: (WidgetSpec) -> Unit, close: () -> Unit) {
+fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, page: IntSize, save: (WidgetSpec) -> Unit, close: () -> Unit) {
     val context = LocalContext.current
     val theme = LocalTheme.current
     val scope = rememberCoroutineScope()
@@ -157,6 +159,7 @@ fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, sa
             spec,
             live,
             cell,
+            page,
             chosen,
             choose = { chosen = it },
             place = { index, moved -> change("$index/place", spec.with(index, moved)) },
@@ -180,7 +183,7 @@ fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, sa
                         if (kind == PartKind.Photo) pickPhoto()
                     }
                 }
-                WidgetCard(spec) { step, to -> change(step, to) }
+                WidgetCard(spec, page) { step, to -> change(step, to) }
             } else {
                 PartCard(part, chosen, ::edit, pickApp = { picking = it }, pickPhoto = ::pickPhoto, apps = apps)
                 OrderCard(
@@ -231,6 +234,7 @@ private fun Stage(
     spec: WidgetSpec,
     live: Live,
     cell: DpSize,
+    page: IntSize,
     chosen: Int,
     choose: (Int) -> Unit,
     place: (Int, Part) -> Unit,
@@ -238,8 +242,8 @@ private fun Stage(
 ) = BoxWithConstraints(modifier, Alignment.Center) {
     val theme = LocalTheme.current
     val room = 14.dp
-    val w = cell.width * spec.w - room
-    val h = cell.height * spec.h - room
+    val w = cell.width * spec.w.coerceAtMost(page.width) - room
+    val h = cell.height * spec.h.coerceAtMost(page.height) - room
     val scale = minOf(1f, (maxWidth - 40.dp) / w, (maxHeight - 34.dp) / h)
     val now by rememberUpdatedState(spec)
     val selected by rememberUpdatedState(chosen)
@@ -354,13 +358,14 @@ private fun AddCard(add: (PartKind) -> Unit) = Card {
 }
 
 @Composable
-private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) = Card {
+private fun WidgetCard(spec: WidgetSpec, page: IntSize, change: (String, WidgetSpec) -> Unit) = Card {
     val theme = LocalTheme.current
     val base = spec.base
     fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
     Say(stringResource(R.string.the_widget), Type.Head)
-    Stepper(stringResource(R.string.width), spec.w, 1..4) { change("w", spec.copy(w = it)) }
-    Stepper(stringResource(R.string.height), spec.h, 1..6) { change("h", spec.copy(h = it)) }
+    // As many cells as a page of the Home has: one made for a larger Home is here as large as this one has it.
+    Stepper(stringResource(R.string.width), spec.w.coerceAtMost(page.width), 1..page.width) { change("w", spec.copy(w = it)) }
+    Stepper(stringResource(R.string.height), spec.h.coerceAtMost(page.height), 1..page.height) { change("h", spec.copy(h = it)) }
     Say(stringResource(R.string.background), Type.Small, theme.soft)
     Chips {
         for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none)) {

@@ -32,7 +32,6 @@ import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.Offer
 import io.github.sirionero.myglass.guest.Offers
-import io.github.sirionero.myglass.home.COLS
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Chip
@@ -91,17 +90,19 @@ fun Gallery(
         }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val cell = (maxWidth - 1.dp) / COLS
+        val cell = (maxWidth - 1.dp) / grid.cols
         FlowRow(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (ready in context.myGlass.widgets) {
                 val spec = ready.spoken(language)
                 val label = spec.label(language)
+                // As wide as it will be on the Home, where a page may have fewer columns than it asks for.
+                val wide = cell * minOf(spec.w, grid.cols)
                 Column(
-                    Modifier.width(cell * spec.w).press { add(spec) }.semantics { contentDescription = label },
+                    Modifier.width(wide).press { add(spec) }.semantics { contentDescription = label },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    Box(Modifier.size(cell * spec.w, cell * cellRatio * spec.h).padding(6.dp)) { WidgetView(spec, live, Modifier.matchParentSize()) }
+                    Box(Modifier.size(wide, cell * cellRatio * spec.h).padding(6.dp)) { WidgetView(spec, live, Modifier.matchParentSize()) }
                     Say(label, Type.Label, LocalTheme.current.onWallpaper, lines = 1, align = TextAlign.Center)
                 }
             }

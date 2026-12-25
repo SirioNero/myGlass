@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.home
 import android.content.Context
 import android.view.View
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -13,6 +14,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.Seat
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Kinds
 import io.github.sirionero.myglass.ui.Motion
@@ -40,6 +42,9 @@ data class Grid(
     /** The side of an icon, and the room around what is drawn in a cell. */
     val icon: Float,
     val room: Float,
+    /** How many cells there are in a row; and how wide a place of the dock is, which is a cell or less. */
+    val cols: Int,
+    val dockW: Float,
 ) {
     fun size(w: Int, h: Int) = Size(w * cellW, h * cellH)
 }
@@ -53,13 +58,13 @@ class Placed {
     val whole: Rect get() = there?.takeIf { it.isAttached }?.let { Rect(it.positionInWindow(), it.size.toSize()) } ?: Rect.Zero
 }
 
-/** What is seen on the Home now, wherever a tile can be put: the pages and the dock, and whether the apps of the pages have their [names] under them. */
-class Shown(val tiles: List<Tile>, val dock: List<Tile>, val names: Boolean)
+/** What is seen on the Home now, wherever a tile can be put: the pages and the dock, and whether the apps of the pages have their [names] under them, and those of the dock. */
+class Shown(val tiles: List<Tile>, val dock: List<Tile>, val names: Boolean, val dockNames: Boolean = false)
 
 /** Where the picture of the tile with this [id] is in the window, when the Home is in its place. */
 internal fun Grid.placeOf(id: String, shown: Shown): Rect? {
     val index = shown.dock.indexOfFirst { it.id == id }
-    if (index >= 0) return picture(shown.dock[index], docked(index, shown.dock.size), named = false)
+    if (index >= 0) return picture(shown.dock[index], docked(index, shown.dock.size), shown.dockNames)
     return shown.tiles.firstOrNull { it.id == id }?.let { picture(it, cells(it), shown.names) }
 }
 
@@ -81,7 +86,7 @@ class Hands(
     private val store = context.myGlass.store
 
     /** As the Home has measured it. */
-    var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 1f, 0f)
+    var grid = Grid(0f, 0f, 1f, 1f, 0f, 1f, 1f, 0f, 1, 1f)
     var shown = Shown(emptyList(), emptyList(), true)
 
     /** Where the apps of the open folder lie, and how far they have been scrolled. */
@@ -96,12 +101,35 @@ class Hands(
     private var near: String? = null
     private var waiting: Job? = null
 
-    private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key }
+    /** Where this Home is, for what is put on it while another app is in front. */
+    private val seat = Seat({ page() }, { state.grid })
+
+    init {
+        apps.pins.seat = seat
+        // What an app has put on the Home, with a yes of the user, while it was in front: the Home is on its page when they
+        // come back, as for an app added from the list. A frame after it is back: the Home button, that brought it, has
+        // set it on its way to the page that it opens by then, and what is asked last is where it stays. A Home that is
+        // not in view has no frames: by the time it does, the one that was there has gone to that page, and nothing is
+        // left to say.
+        scope.launch {
+            apps.pins.returned.collect {
+                withFrameNanos { }
+                apps.pins.arrived()?.let { state.show = it }
+            }
+        }
+    }
+
+    /** An app, or what an app put on the Home, which is an icon as they are. */
+    private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key } ?: apps.pins.entries.value[key]
 
     private fun fresh() = UUID.randomUUID().toString()
 
     /** An app opens from its icon, which Android wants to know in this view. */
-    fun launch(app: AppEntry, icon: Rect?) = apps.launch(app, icon?.toAndroid(), view, ::showLook)
+    fun launch(app: AppEntry, icon: Rect?) {
+        // Of two Homes, the one that was last used.
+        apps.pins.seat = seat
+        apps.launch(app, icon?.toAndroid(), view, ::showLook)
+    }
 
     /** What the icon of myGlass itself does, wherever it is touched: the themes, here, over what is there. */
     private fun showLook() {
@@ -173,8 +201,8 @@ class Hands(
 
     /** The touches of a [tile], whatever it is by then, that is [from] there. */
     fun on(tile: () -> Tile, from: Origin, bounds: () -> Rect) = object : TileTouch {
-        /** The icons of the dock have no names, and those in a folder always have. */
-        private val named: Boolean get() = from is Origin.In || from == Origin.Page && shown.names
+        /** The icons of the dock have their names only where the user wants them there, and those in a folder always have. */
+        private val named: Boolean get() = from is Origin.In || from == Origin.Page && shown.names || from == Origin.Dock && shown.dockNames
 
         override fun tap(at: Offset) {
             val touched = tile()
@@ -198,6 +226,8 @@ class Hands(
         }
 
         override fun lift(at: Offset) {
+            // On a Home that is locked nothing is picked up: what was held keeps its menu.
+            if (store.settings.value.locked) return
             val box = bounds()
             // The Home has gone away under this finger, and all that was on it: there is nothing to pick up.
             if (box.isEmpty) return
@@ -206,7 +236,9 @@ class Hands(
             state.menu = null
             state.editing = true
             if (tile().app != null) scope.launch { kinds = learnt() }
-            state.carried = Carried(tile(), box.topLeft, if (from == Origin.Dock) grid.size(1, 1) else box.size, from, named, hold = at)
+            // Out of the dock it is as large as a cell of a page, around the picture that the finger took: that stays under it.
+            val cells = if (from == Origin.Dock) grid.lifted(box, named) else box
+            state.carried = Carried(tile(), cells.topLeft, cells.size, from, named, hold = at + (box.topLeft - cells.topLeft))
         }
 
         override fun drag(by: Offset) {
@@ -216,11 +248,75 @@ class Hands(
         }
 
         override fun drop() {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            // On a Home that is locked the finger that moved had nothing in it: nothing is put down, and nothing is felt.
+            if (state.carried != null) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             putDown()
         }
 
         override fun giveUp() = letGo()
+    }
+
+    /**
+     * The touches of an action in the menu of its app, read as the icon that [read] gives, or not yet. A tap [start]s it.
+     * Held and then moved it is in the fingers as an icon of the Home is, to be put down on a page, in the dock or in a
+     * folder. The menu it came out of, a row of which is where the finger is, is [hidden] and not closed: what is under a
+     * finger stays where it is until the finger leaves, or the touch ends there.
+     */
+    fun action(read: () -> AppEntry?, bounds: () -> Rect, start: () -> Unit, hidden: () -> Unit) = object : TileTouch {
+        /** Whether this touch took it: not one that has no picture yet, in the first moment of its menu. */
+        private var taken = false
+
+        override fun tap(at: Offset) = start()
+
+        override fun hold(at: Offset) {
+            // Nothing says that it can be carried where it can't.
+            if (!store.settings.value.locked) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+
+        override fun lift(at: Offset) {
+            val row = bounds()
+            // On a Home that is locked nothing is carried onto it either, as nothing is picked up there: put down, it would
+            // move what is under it, or make a folder of it. The menu stays, with the line that unlocks.
+            val entry = read().takeUnless { store.settings.value.locked }
+            taken = entry != null && !row.isEmpty
+            if (entry == null || row.isEmpty) return
+            letGo()
+            apps.pins.lift(entry)
+            hidden()
+            // Of an app in a folder: the folder closes, and what was behind it is where the action can go.
+            unfold.close()
+            state.editing = true
+            scope.launch { kinds = learnt() }
+            // An icon of the Home in its cell, with the middle of its picture under the finger.
+            val size = grid.size(1, 1)
+            val middle = iconBox(Rect(Offset.Zero, size), grid.icon, grid.room.takeIf { shown.names }).center
+            state.carried = Carried(Tile(id = fresh(), app = entry.key), row.topLeft + at - middle, size, Origin.Menu, shown.names, hold = middle)
+        }
+
+        override fun drag(by: Offset) {
+            val carried = state.carried ?: return
+            carried.at += by
+            feel()
+        }
+
+        override fun drop() {
+            if (!taken) return
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            putDown()
+            state.menu = null
+        }
+
+        override fun giveUp() {
+            if (!taken) return
+            letGo()
+            state.menu = null
+        }
+    }
+
+    /** An action of an app on the Home, for whom doesn't carry it there: as an app added from the list. */
+    fun addAction(entry: AppEntry) {
+        apps.pins.lift(entry)
+        addToHome(entry)
     }
 
     /**
@@ -250,7 +346,7 @@ class Hands(
 
     /** Where [carried] would land. */
     private fun landing(carried: Carried): Landing =
-        grid.landing(carried.tile, carried.at, carried.size, shown.names, carried.named, Under(page(), shown.tiles, shown.dock), carried.over)
+        grid.landing(carried.tile, carried.at, carried.size, shown.names, carried.named, Under(page(), shown.tiles, shown.dock, shown.dockNames), carried.over)
 
     private fun over(carried: Carried, id: String?) {
         if (id == near) return

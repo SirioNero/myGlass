@@ -48,6 +48,9 @@ class Search private constructor(private val context: Context) {
 
     @Volatile private var known = Known(emptyList(), emptyList())
 
+    /** What the apps put on the Home, a site or a contact, as it is found: by its name, and with that of its app. */
+    @Volatile private var pinned = Known(emptyList(), emptyList())
+
     /** The names in English, by where an app is installed, which is another place for every version. */
     private val english = HashMap<String, String?>()
 
@@ -132,9 +135,13 @@ class Search private constructor(private val context: Context) {
         val time = System.currentTimeMillis()
         fun much(app: AppEntry) = opened[app.key]?.now(time) ?: 0.0
         val longer = wanted.whole.length >= 2
+        // The shortcuts of the Home are icons there, and are found among the icons: each has the badge of its app.
+        val home = apps.pins.onHome.value
+        val shortcuts = pinned.takeIf { it.of === home }
+            ?: Known(home, home.map { Named(Found.App(it), it.label, listOfNotNull(it.pin?.name?.takeIf { long -> long != it.label }), inside = it.pin?.from) }).also { pinned = it }
         return buildList {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
-            add(Section(Group.Apps, names.names.find(wanted, guess = true) { much(it.app) }))
+            add(Section(Group.Apps, (if (home.isEmpty()) names.names else names.names + shortcuts.names).find(wanted, guess = true) { much(it.app) }))
             if (Group.Actions in on && longer) add(Section(Group.Actions, actions.find(wanted) { much(it.app) }.take(MOST)))
             if (Group.Pages in on && longer) add(Section(Group.Pages, pages.find(wanted).take(MOST)))
         }.filter { it.rows.isNotEmpty() }
@@ -233,12 +240,12 @@ class Search private constructor(private val context: Context) {
     }
 
     private fun nameIn(configuration: Configuration, app: AppEntry): String? = runCatching {
-        val info = app.info.activityInfo
+        val info = app.info?.activityInfo ?: return null
         val id = if (info.labelRes != 0) info.labelRes else info.applicationInfo.labelRes
         if (id == 0) null else context.packageManager.getResourcesForApplication(info.applicationInfo, configuration).getString(id)
     }.getOrNull()?.takeIf { it != app.label }
 
-    private fun place(app: AppEntry) = "${app.component.className} ${app.info.applicationInfo.sourceDir}"
+    private fun place(app: AppEntry) = "${app.component.className} ${app.info?.applicationInfo?.sourceDir}"
 
     /** The quick actions of every app. Android gives them only to the default Home. */
     private fun everyAction(list: List<AppEntry>): List<Named<Found.Action>> {

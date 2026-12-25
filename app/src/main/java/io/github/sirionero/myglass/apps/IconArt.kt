@@ -3,6 +3,8 @@ package io.github.sirionero.myglass.apps
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -13,11 +15,13 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.glass.squirclePoints
+import io.github.sirionero.myglass.theme.IconLook
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -53,6 +57,24 @@ enum class IconShape(val radius: Float?) {
         }
         return FloatArray(points.size) { points[it] + inset }
     }
+}
+
+/**
+ * Where the badge of a shortcut is on its icon, the small icon of the app it comes from: at the bottom right, in parts of
+ * the side of the icon. Its [middle] is as far down as it is to the right, it is [size] wide, and has a [gap] of nothing
+ * around it.
+ */
+class BadgeSpot(val middle: Float, val size: Float, val gap: Float)
+
+/**
+ * The badge on an icon of this shape. On a picture it hangs over the corner, as a thing that was put there. On [glass] it
+ * is a drawing beside another, of the same colour, and stays inside the pane, away from the edge that takes the light:
+ * farther in where the pane is round.
+ */
+fun IconShape.badge(glass: Boolean): BadgeSpot = when {
+    !glass -> BadgeSpot(0.80f, 0.36f, 0.022f)
+    onGlass == IconShape.Circle -> BadgeSpot(0.725f, 0.24f, 0.02f)
+    else -> BadgeSpot(0.765f, 0.26f, 0.02f)
 }
 
 /** A square with a rounding of its own at each corner, as parts of its side: bottom right, bottom left, top left, top right. */
@@ -122,6 +144,59 @@ private fun softened(corners: FloatArray, cut: Float, steps: Int = 6): FloatArra
 object IconArt {
     /** Android's adaptive icons are drawn on 108 units, of which the middle 72 are seen. */
     private const val BLEED = 108f / 72f
+
+    /** An icon as a [look] wants it: see [glyph] and [colour]. */
+    fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape): Bitmap = if (look == IconLook.Glass) glyph(icon, side, cut) else colour(icon, side, cut)
+
+    /**
+     * The icon of a shortcut with the [mark] of its app on it, small, where [badge] says: drawn in the same look, and cut
+     * to the same shape. A little of the icon is taken away around it, so that it is a thing on the icon and not a part
+     * of its picture; on glass, where the two are drawings of one colour, a thin line goes round it too.
+     */
+    fun badged(icon: Bitmap, mark: Drawable, look: IconLook, cut: IconShape): Bitmap {
+        val glass = look == IconLook.Glass
+        val shape = if (glass) cut.onGlass else cut
+        val spot = cut.badge(glass)
+        val side = icon.width
+        val small = (side * spot.size).roundToInt().coerceAtLeast(1)
+        val at = side * spot.middle - small / 2f
+        val gap = side * spot.gap
+        val canvas = Canvas(icon)
+        canvas.save()
+        canvas.translate(at - gap, at - gap)
+        canvas.drawPath(outline(shape, small + 2 * gap), Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+        canvas.restore()
+        val badge = of(mark, look, small, shape)
+        canvas.drawBitmap(badge, at, at, null)
+        badge.recycle()
+        if (glass) {
+            val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = side * 0.012f
+                color = Color.argb(118, 255, 255, 255)
+            }
+            canvas.save()
+            canvas.translate(at - gap / 2, at - gap / 2)
+            canvas.drawPath(outline(shape, small + gap), line)
+            canvas.restore()
+        }
+        return icon
+    }
+
+    /** An icon as it is when its app has turned it off: still in its place, and plainly not to be opened. */
+    fun faded(icon: Bitmap, look: IconLook): Bitmap {
+        val out = createBitmap(icon.width, icon.height)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        if (look == IconLook.Glass) {
+            paint.alpha = 96
+        } else {
+            paint.alpha = 132
+            paint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+        }
+        Canvas(out).drawBitmap(icon, 0f, 0f, paint)
+        icon.recycle()
+        return out
+    }
 
     /** The icon's own colours, cut to [cut] and with the lit edge of the glass. */
     fun colour(icon: Drawable, side: Int, cut: IconShape = IconShape.Squircle): Bitmap {

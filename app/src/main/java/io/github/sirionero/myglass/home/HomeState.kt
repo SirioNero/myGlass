@@ -19,6 +19,9 @@ sealed interface Screen {
     data object Look : Screen
     data object Gallery : Screen
 
+    /** The pages of the Home all together, and its measure: opened from the Home while it is changed. */
+    data object Pages : Screen
+
     /** Opened from [Look], and goes back to it. */
     data object Licenses : Screen
 
@@ -71,6 +74,12 @@ class HomeState {
 
     /** A tile just added: the Home goes to its page. */
     var show by mutableStateOf<String?>(null)
+
+    /** The page that is in front: who draws the Home in small, to choose its measure, draws that one. */
+    var page by mutableIntStateOf(0)
+
+    /** The page that the Home is asked for: the one that was in front, where another measure or another order of the pages has taken it. */
+    var turn by mutableStateOf<Int?>(null)
 
     /** Counts the presses of the Home button, which bring everything back to the first page. */
     var homePresses by mutableStateOf(0)
