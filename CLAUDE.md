@@ -88,7 +88,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un livello grande quanto lo schermo ha la sua ragione scritta, o non c'è. Una schermata che viene o va sbiadisce
     mentre si disegna, cosa per cosa (`fades` in `ui/Page.kt`, `CompositingStrategy.ModulateAlpha`): con `fadeIn` e
     `fadeOut`, o con un'`alpha` su un livello qualsiasi, è prima un'immagine di tutta la schermata, e sono due quando
-    una va mentre l'altra viene. Il bordo sfumato di una pagina (`fadeTop`) è una striscia alta quanto la sfumatura.
+    una va mentre l'altra viene. Così anche quello che scurisce lo schermo dietro un menu (`MenuCard`) e dietro il
+    pannello di un'app che chiede (`PinActivity`). Il bordo sfumato di una pagina (`fadeTop`) è una striscia alta quanto
+    la sfumatura.
   - Un'ombra sfocata mentre si disegna (`BlurMaskFilter` su quello che va allo schermo) la scheda grafica la tiene per
     ogni grandezza che ha avuto, finché la Home è in vista; una pagina che gira e una Home che si allontana ne hanno una
     nuova a ogni fotogramma, sfocata in quel fotogramma. L'ombra delle icone è sfocata una volta, in un'immagine per ogni
@@ -107,15 +109,27 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     32 dove lo sfondo non è di myGlass. Nei sorgenti di Android 17 di GrapheneOS lo sfondo è un servizio che Android
     tiene legato, e chi lo ospita resta sopra lo stato a cui quel messaggio viene mandato (chi lo manda, `AppProfiler`,
     non è stato letto).
+  - Con loro se ne vanno (`Apps.unused`; le regole sono lì accanto, pure, con test) quelle di una grandezza che la Home
+    non ha (`ofOtherSides`): ogni misura provata in "Griglia" ne lascia una per ogni app, e così le schermate che le
+    mostrano piccole. Quanto sono grandi le sue lo dice la Home stessa quando si impagina (`IconSides`), con quelle dei
+    widget (`WIDGET_ICON`); restano quelle degli ultimi due schermi con la stessa misura, per un telefono che si piega.
+    Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. E quelle di
+    un disegno che una scorciatoia non ha più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
+    nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
+    vanno con le loro icone (`spareMinis`).
   - Le icone hanno una forma alla volta, quella scelta (`Shaped.icon`): scelta un'altra, anche quella di partenza, alla
-    prima icona chiesta se ne vanno quelle che con lei nessuno chiede più (`ofOtherShapes`, accanto a quelle due), e solo
+    prima icona chiesta se ne vanno quelle che con lei nessuno chiede più (`ofOtherShapes`, accanto alle altre), e solo
     quelle: sul vetro cerchio, goccia ed esagono sono lo stesso cerchio, e dall'una all'altra le icone restano. Con un tema
     di giorno e uno di notte ci sono quelle a colori e quelle sul vetro: ognuna va con la sua forma.
   - Lo sfondo della Home (`Backdrop`) è di chi lo ha fatto, `Root`: quando un altro prende il suo posto, o quella Home
     se ne va, gli dice di lasciare le sue immagini (`Backdrop.free`: al loro posto un pixel solo; e `Glazier.forget`).
-    Lo stesso fa ogni scheda di tema in Aspetto col suo sfondo in piccolo. Non basta che nessuno li disegni più: quello
-    che è stato tolto dallo schermo resta in mano ad altri com'era, con lo sfondo di allora (`GlassElement`, o la
-    funzione che lo disegna), per tutto il tempo che vogliono. Visti nell'emulatore:
+    Lo stesso fanno gli altri che ne hanno uno loro: ogni scheda di tema in Aspetto e i disegni della Home in piccolo
+    (`rememberSmall`), e il pannello di un'app che chiede, il cui sfondo è grande quanto lo schermo: gli shader sono gli
+    stessi per tutti, e lo terrebbero finché una Home non disegna di nuovo. Chi legge le immagini di un `Backdrop` fuori
+    dal main thread ne prende una volta sola il riferimento: nel mezzo possono diventare quel pixel, con altre misure.
+    Non basta che nessuno li disegni più: quello che è stato tolto dallo schermo resta in mano ad altri com'era, con lo
+    sfondo di allora (`GlassElement`, o la funzione che lo disegna), per tutto il tempo che vogliono. Visti
+    nell'emulatore:
     - Quello che esce di vista nelle pagine della Home e nell'elenco delle app, chi le impagina lo mette da parte per
       usarlo di nuovo (fino a 7 per tipo). Era la pagina che la Home ha solo mentre la si cambia: con un tema scelto
       dopo gli sfondi tenuti erano due, 10 MB in più (16 su quel telefono), finché la Home non veniva cambiata ancora.
