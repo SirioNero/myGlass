@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
@@ -35,7 +36,7 @@ enum class Mark(val path: String) {
     Note("M9.5 17.2V6.5L18 4.8V15.2M9.5 17.2A2.2 2.2 0 1 1 5.1 17.2A2.2 2.2 0 1 1 9.5 17.2M18 15.2A2.2 2.2 0 1 1 13.6 15.2A2.2 2.2 0 1 1 18 15.2"),
     Parcel("M12 4L19 7.8V16.2L12 20L5 16.2V7.8ZM5 7.8L12 11.6L19 7.8M12 11.6V20"),
     Person("M12 5A3.6 3.6 0 1 1 12 12.2A3.6 3.6 0 1 1 12 5M5 19.5C5.6 16.6 8.4 15 12 15C15.6 15 18.4 16.6 19 19.5"),
-    Folder("M4.5 6.5H9.8L11.8 8.8H19.5V18.5H4.5Z"),
+    Folder(Glyph.Files.path),
     Globe("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M4 12H20M12 4C8.4 8 8.4 16 12 20C15.6 16 15.6 8 12 4"),
     Bag("M6 8.5H18L19 20H5ZM9 8.5V7.5A3 3 0 0 1 15 7.5V8.5"),
 }

@@ -40,6 +40,9 @@ enum class Glyph(val path: String) {
     Smaller("M19 10.5H13.5V5M13.5 10.5L19 5M5 13.5H10.5V19M10.5 13.5L5 19"),
     Edit("M5 19L6 15L15.5 5.5L18.5 8.5L9 18Z"),
     Folder("M7 4.5H17A2.5 2.5 0 0 1 19.5 7V17A2.5 2.5 0 0 1 17 19.5H7A2.5 2.5 0 0 1 4.5 17V7A2.5 2.5 0 0 1 7 4.5M9 9V9.1M15 9V9.1M9 15V15.1M15 15V15.1"),
+
+    /** One of files, with its tab: [Folder] is one of apps. */
+    Files("M4.5 6.5H9.8L11.8 8.8H19.5V18.5H4.5Z"),
 }
 
 @Composable

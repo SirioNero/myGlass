@@ -113,7 +113,7 @@ private fun choices(searching: Searching, found: Found): List<Choice> {
         }
         is Found.Document -> listOf(
             Choice(stringResource(R.string.share), Glyph.Share) { searching.start(search.files.share(found.file)) },
-            Choice(stringResource(R.string.find_show_folder), Glyph.Search) { searching.start(search.files.folder(found.file)) },
+            Choice(stringResource(R.string.find_show_folder), Glyph.Files) { searching.start(search.files.folder(found.file)) },
         )
         // Where it is opened now is where the next ones are.
         is Found.Download -> buildList {
