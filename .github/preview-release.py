@@ -7322,7 +7322,7 @@ def resize_moves():
     """The page of the measures records a finger that takes the corner of a widget and goes about with it, without getting
     past half a cell, and then a cell down. Twice, and the second time it goes about for longer: what is worked out for a
     Home that begins to be changed, and for the cell, is the same in both, and there must be nothing for each step of the
-    finger. No shader is made for a frame."""
+    finger, not even in the widget that goes with it. No shader is made for a frame."""
     home()
     saved, before = settings(), laid()
     box, y = find(BATTERY), centre(find("Cerca"))[1]
@@ -7360,8 +7360,9 @@ def resize_moves():
         return numbers
 
     few, many = recorded(1), recorded(13)
-    if few[4] or many[4] or many[1] > few[1] + 2:
-        raise Wrong(f"a finger that goes about with the corner of a widget makes the Home be worked out again, or shaders be made. {'; '.join(said_so)}")
+    # The widget that goes with the finger is one of the tiles.
+    if few[4] or many[4] or many[1] > few[1] + 2 or many[2] > few[2] + 2:
+        raise Wrong(f"a finger that goes about with the corner of a widget makes the Home be worked out again, or tiles of it, or shaders be made. {'; '.join(said_so)}")
     if many[0] <= few[0]:
         raise Unseen(f"what the finger did for longer was not drawn. {'; '.join(said_so)}")
     return "; ".join(said_so)
