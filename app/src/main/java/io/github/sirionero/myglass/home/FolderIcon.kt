@@ -12,7 +12,6 @@ import android.graphics.RectF
 import android.util.LruCache
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -25,10 +24,12 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
@@ -52,6 +53,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.LocalBackdrop
@@ -59,6 +61,7 @@ import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.glass.drawTile
+import io.github.sirionero.myglass.glass.drawTileEdge
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.held
@@ -71,7 +74,6 @@ import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.springTo
-import io.github.sirionero.myglass.ui.squircle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
@@ -134,6 +136,19 @@ private fun slabPane(size: Dp, shape: IconShape): Pane = Pane.Icon.copy(radius =
  */
 internal val Theme.folderTile: Color get() = home.hint
 
+/**
+ * That tile, with the thread of light that the icons beside it have on their edge where they are pictures: without it a folder
+ * would seem switched off among them, in a dark dock. Those of glass have none on that pane, and neither has the folder then.
+ * There is as much of both as is [seen].
+ */
+internal fun DrawScope.drawFolderTile(theme: Theme, at: Offset, size: Size, radius: Float, seen: Float = 1f) {
+    val corner = theme.look.glass.corner
+    drawTile(theme.folderTile.run { copy(alpha = alpha * seen) }, at, size, radius, corner)
+    if (theme.look.icons == IconLook.Glass) return
+    val stops = IconArt.LIGHT.map { (part, white) -> part to Color.White.copy(alpha = white / 255f) }.toTypedArray()
+    drawTileEdge(Brush.linearGradient(*stops, start = at, end = at + Offset(size.width * 0.75f, size.height)), at, size, radius, corner, 0.7.dp.toPx(), seen)
+}
+
 /** How large the picture of an app or of a folder is in the cells of its [tile], of this [size]: as [picture] says it, in dp. */
 internal fun faceOf(tile: Tile, size: DpSize, icon: Dp, names: Boolean): DpSize = when {
     !tile.large -> DpSize(icon, icon)
@@ -183,7 +198,7 @@ fun FolderIcon(
     val art = rememberMinis(apps, slab.minis, pixels, icon, shape)
     val theme = LocalTheme.current
     // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
-    val ground = if (flat) Modifier.background(theme.folderTile, squircle(slab.pane.radius)) else Modifier.glass(slab.pane, slab.glass(theme)).graphicsLayer { }
+    val ground = if (flat) Modifier.drawBehind { drawFolderTile(theme, Offset.Zero, this.size, slab.pane.radius.toPx()) } else Modifier.glass(slab.pane, slab.glass(theme)).graphicsLayer { }
     Box(modifier.size(size).then(ground)) {
         if (arrival == null) Canvas(Modifier.fillMaxSize()) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
     }
@@ -363,7 +378,7 @@ fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolea
         val out = Size(this.size.width * large, this.size.height * large)
         val corner = Offset((this.size.width - out.width) / 2, (this.size.height - out.height) / 2)
         if (flat) {
-            drawTile(theme.folderTile, corner, out, (pane.radius * large).toPx(), glass.corner)
+            drawFolderTile(theme, corner, out, (pane.radius * large).toPx())
         } else if (backdrop != null) {
             drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane.copy(radius = pane.radius * large), corner, at() + corner, out) }
         }

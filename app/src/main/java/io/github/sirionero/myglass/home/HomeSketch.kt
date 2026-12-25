@@ -224,7 +224,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val face = faceOf(tile, DpSize(cell.width.toDp(), cell.height.toDp()), fit.icon.dp, names).let { Size(it.width.toPx(), it.height.toPx()) }
                             val corner = at + Offset((cell.width - face.width) / 2, if (names) room else (cell.height - face.height) / 2)
                             val slab = Slab.of(tile.large, IntSize(face.width.roundToInt(), face.height.roundToInt()), keys.size, fit.icon.dp, cut)
-                            if (docked) drawTile(theme.folderTile, corner, face, slab.pane.radius.toPx(), theme.look.glass.corner) else glass(slab.pane, corner, face, slab.glass(lies))
+                            if (docked) drawFolderTile(theme, corner, face, slab.pane.radius.toPx()) else glass(slab.pane, corner, face, slab.glass(lies))
                             for (index in 0 until minOf(keys.size, slab.minis.seen)) {
                                 val square = slab.minis.square(index)
                                 if (square.width <= 0f) continue
