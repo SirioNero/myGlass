@@ -30,7 +30,7 @@ fun Base.inset(framed: Boolean): Float = if (framed && (ground == Ground.Auto ||
  * How a widget of myGlass stands where it is on the Home: what it has under it, and the colours it is drawn in. With
  * nothing said, it is as its file wants it.
  *
- * @param came whether the pane of the theme is under it, which its file doesn't give it
+ * @param came whether a pane is under it that its file doesn't give it: that of the theme, or the veil of a turned Home
  * @param cover how much that pane covers, or null for as much as the glass of the theme
  * @param bare whether the ground of its file is not there: the user took its glass away
  * @param colours for each part the colour it takes in place of the one its file names, or null
@@ -202,6 +202,9 @@ class Asked(
 
     /** Whether that ground is of a colour chosen for it, and not of the theme: what is written on it was chosen with that. */
     val coloured: Boolean get() = base.ground == Ground.Colour || base.ground == Ground.Glass && base.colour != null
+
+    /** Whether its ground is the glass of the theme and no more: its file says neither of what colour it is, nor how clear. */
+    val plain: Boolean get() = base.ground == Ground.Glass && base.colour == null && base.clear == null
 }
 
 /** From this many times on one pane is seen much more than another ([Mark.shift]). */
@@ -227,7 +230,8 @@ private const val MUCH = 1.5f
  * Home written in white a photo in half light brings white sheets under a light theme, and white veils under a dark one.
  *
  * @param veils how much covers all that is glass on this Home, if it is turned ([io.github.sirionero.myglass.glass.veilOver]):
- *   the pane of the colour of the text that comes under a widget is that veil, and covers more only where it has to
+ *   the pane of the colour of the text that comes under a widget is that veil, and covers more only where it has to; and so
+ *   is a glass that its file gives it, if it is only that ([Asked.plain]) and all of it is read there
  */
 fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Float? = null): Map<String, Stand> {
     /** How it is written is said for one with nothing under it, or on a pane that is inked. */
@@ -269,7 +273,7 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
         }
         val pane = asked.base.ground == Ground.Colour || asked.panel.shows(lost)
         val those = if (lost) row else listOf(asked)
-        val veil = if (pane && !asked.grounded) veil(those) else null
+        val veil = if (pane && (!asked.grounded || veils != null && asked.plain)) veil(those) else null
         if (veil == null) {
             One(asked, read.getValue(asked), lost, pane, asked.tint, those.maxOf { it.cover }, inked = false)
         } else {
@@ -291,7 +295,7 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
                 else -> null
             }
         }
-        val came = one.pane && !one.asked.grounded
+        val came = one.pane && (!one.asked.grounded || one.inked)
         one.asked.id to Stand(came, if (came) one.cover else null, !one.pane && one.asked.grounded, colours, one.lost, one.inked)
     }
 }

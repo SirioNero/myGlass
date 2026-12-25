@@ -426,6 +426,25 @@ class StandTest {
     }
 
     @Test
+    fun `a glass that its file gives a widget is that veil too, unless the file says of what colour it is or how clear`() {
+        fun here(base: Base, vararg marks: Mark, panel: Panel = Panel.Auto) =
+            stands(listOf(Asked("one", base, Spot(0, 0, 0, 2, 2), panel, marks.toList(), tint = 1f, cover = 0.92f)), ON_DARK, navy, drawn = false, veils = 0.3f).getValue("one")
+        val glass = Base(ground = Ground.Glass)
+        val own = Stand(lost = true, colours = listOf(null))
+        assertEquals(Stand(came = true, cover = 0.3f, colours = listOf(ON_DARK), lost = true, inked = true), here(glass, writing(0f..0.4f)))
+        assertEquals(own, here(glass.copy(colour = "p1"), writing(0f..0.4f)))
+        assertEquals(own, here(glass.copy(clear = 0.5f), writing(0f..0.4f)))
+        assertEquals(own, here(Base(ground = Ground.Colour), writing(0f..0.4f)))
+        // Taken away by the user it is away, with the choice to have it back.
+        assertEquals(Stand(bare = true, lost = true, colours = listOf(ON_DARK)), here(glass, writing(dark), panel = Panel.Off))
+        // Colours that tell one thing from another were chosen for the glass of the theme: where one is lost on the veil, that stays.
+        val rings = listOf("#0F62C8", "#FF6F4A", "#1F4E8C").map { Mark(Mark.Kind.Sign, 0f..0.4f, hexToArgb(it)) }
+        assertEquals(Stand(lost = true, colours = listOf(null, null, null)), here(glass, *rings.toTypedArray()))
+        // The room it has inside is that of its file, whichever glass it is on.
+        assertEquals(0f, glass.inset(here(glass, writing(0f..0.4f)).came), 0f)
+    }
+
+    @Test
     fun `side by side they have one pane, of one colour, and it covers as much under each`() {
         val left = asked(Ground.Auto, writing(0f..0.6f), id = "left", cover = 0.92f)
         fun beside(vararg marks: Mark) = asked(Ground.Auto, *marks, id = "right", cover = 0.8f, spot = Spot(0, 2, 0, 2, 2))
