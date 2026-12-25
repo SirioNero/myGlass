@@ -2,7 +2,9 @@ package io.github.sirionero.myglass
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.Density
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PhotoLights
 import io.github.sirionero.myglass.theme.GlassJson
@@ -292,6 +294,24 @@ class PlaneTest {
             assertEquals(theme.id, 0.5f, frost(0.25f), 0.001f)
             assertEquals(theme.id, 0f, frost(0f), 0f)
         }
+    }
+
+    @Test
+    fun `the halo of a name is dark around light letters, less and lighter around dark ones, and the same on every screen`() {
+        val look = themes.first()
+        for (screen in listOf(1f, 2.625f, 3.5f)) with(Density(screen)) {
+            val around = Theme(look, 0.1f).halo(this)
+            assertEquals(Color.Black, around.color.copy(alpha = 1f))
+            assertEquals(0.55f, around.color.alpha, 0.01f)
+            assertEquals(2.7f, around.blurRadius.toDp().value, 0.01f)
+            val less = Theme(look, 0.9f).halo(this)
+            assertEquals(Color.White, less.color.copy(alpha = 1f))
+            assertEquals(0.3f, less.color.alpha, 0.01f)
+            assertEquals(1.5f, less.blurRadius.toDp().value, 0.01f)
+        }
+        // What a pane has under it, as a dock with its names, has the colour of its own text, and the halo of that.
+        val dark = themes.first { it.dark }
+        assertEquals(Color.Black, Theme(dark).run { halo(Density(2f), ink) }.color.copy(alpha = 1f))
     }
 
     @Test

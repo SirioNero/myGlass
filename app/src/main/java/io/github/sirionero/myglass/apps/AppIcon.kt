@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -36,7 +35,6 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
@@ -180,7 +178,7 @@ fun Named(
         picture()
         if (names) {
             val colour = if (onGlass) theme.ink else theme.onWallpaper
-            val halo = if (colour.red > 0.5f) Color.Black.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.55f)
+            val style = with(LocalDensity.current) { Type.Label.copy(fontSize = nameLetters(lettering).toSp(), shadow = theme.halo(this, colour)) }
             // The name is not drawn again with the glass over it either: it has a shadow to blur.
             val apart = when {
                 seen != null -> Modifier.graphicsLayer {
@@ -192,7 +190,7 @@ fun Named(
             }
             Say(
                 name,
-                Type.Label.copy(fontSize = with(LocalDensity.current) { nameLetters(lettering).toSp() }, shadow = Shadow(halo, Offset(0f, 1f), 7f)),
+                style,
                 colour,
                 apart.fillMaxWidth().padding(horizontal = 3.dp),
                 lines = 1,

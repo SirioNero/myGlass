@@ -4,12 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.PALER
@@ -154,6 +158,16 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
 
     /** The glass of a pane that is under a widget: that of the Home, if it is of the colour of the text ([inked]), and else that of the theme. */
     fun under(inked: Boolean): GlassLook = (if (inked) home else own).look.glass
+
+    /**
+     * Around the name under an icon, which a photo may have any colour behind: darkness around light letters, light around dark
+     * ones. Those need it less, and as much of it as the others have would be a mist around every name of a light Home: there is
+     * less, and nearer to them. In dp: it is the same on every screen.
+     */
+    fun halo(density: Density, colour: Color = onWallpaper): Shadow = with(density) {
+        val drop = Offset(0f, 0.4.dp.toPx())
+        if (colour.red > 0.5f) Shadow(Color.Black.copy(alpha = 0.55f), drop, 2.7.dp.toPx()) else Shadow(Color.White.copy(alpha = 0.3f), drop, 1.5.dp.toPx())
+    }
 
     /** What is written right on the ground, and not on a button: the ink, but on the wallpaper a photo may need the other colour. */
     fun on(under: Under): Color = if (under == Under.Wallpaper) onWallpaper else ink
