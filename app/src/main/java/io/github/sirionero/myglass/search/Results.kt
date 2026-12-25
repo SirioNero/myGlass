@@ -78,8 +78,7 @@ import kotlinx.coroutines.flow.combine
 /** The slow sources are shown together: this is how long the first of them wait for the others. */
 private const val PATIENCE = 150L
 
-/** How many rows of a group are there before somebody asks for the others, and how many of apps, which has no others. */
-private const val FEW = 3
+/** How many rows of apps there are at the most: of those there are no others to ask for. */
 private const val APP_ROWS = 2
 
 /** In a row of the pane: what is before the first thing in it, and where its text begins, which is where the lines between two rows do. */
@@ -140,6 +139,7 @@ fun SearchResults(
     }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
     val rest = (now + under).filter { it.group != Group.Apps }
+    val shown = (now + under).map { it.group }
     val first = rest.firstOrNull()?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
@@ -162,8 +162,9 @@ fun SearchResults(
             // The first is as far from the outline of the pane as each of the others from what is over it.
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = if (at == 0) 20.dp - OVER else 20.dp)) {
                 Heading(section.group, home)
-                val more = section.group != Group.Stores && section.group !in all && section.rows.size > FEW
-                val some = if (more) section.rows.take(FEW) else section.rows
+                val few = shown.few(section.group)
+                val more = section.group != Group.Stores && section.group !in all && section.rows.size > few
+                val some = if (more) section.rows.take(few) else section.rows
                 for ((number, one) in some.withIndex()) key(one.id) {
                     if (number > 0) Hair(seen = one != best && some[number - 1] != best)
                     FoundRow(searching, one, one == best, home)

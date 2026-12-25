@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.downloads
+import io.github.sirionero.myglass.search.few
 import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.firstOf
 import io.github.sirionero.myglass.search.gather
@@ -363,6 +364,17 @@ class SearchListsTest {
             patience = 150,
         ) { shown += it.said() }
         assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
+    }
+
+    @Test
+    fun `under what the phone has found there is one app to download, and three where there is nothing else`() {
+        val web = listOf(Group.Downloads, Group.Web, Group.Stores)
+        assertEquals("nothing else", 3, web.few(Group.Downloads))
+        for (one in Group.entries.filter { it < Group.Downloads }) assertEquals("under $one", 1, (listOf(one) + web).few(Group.Downloads))
+        assertEquals("the web is not of the phone", 3, listOf(Group.Web, Group.Downloads).few(Group.Downloads))
+        assertEquals("who came late is under them, and moves nothing", 3, (web + Group.People).few(Group.Downloads))
+        // The others have as many whatever is there.
+        for (one in Group.entries - Group.Downloads) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
     }
 
     @Test
