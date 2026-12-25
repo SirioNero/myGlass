@@ -288,7 +288,7 @@ private object MinisArt {
         val inks = if (look == IconLook.Glass) wanted.apps.map { theme.own.iconInk(it.key).toArgb() } else null
         val glass = wanted.look.glass
         // The drawings were made for the glass of the theme: on a veil they lie on its colour, or dark ones would be lost there.
-        val plate = if (inks != null && theme.own !== theme) theme.own.sheet.toArgb() else theme.ink.copy(alpha = if (wanted.look.dark) 0.14f else 0.08f).toArgb()
+        val plate = if (inks != null && theme.own !== theme) theme.tile.toArgb() else theme.ink.copy(alpha = if (wanted.look.dark) 0.14f else 0.08f).toArgb()
         val shadow = Color(hexToArgb(glass.shadow) ?: 0).copy(alpha = glass.shade * 0.8f).toArgb()
         return withContext(Dispatchers.Default) {
             val on = On(plate, shadow, wanted.shape, context.resources.displayMetrics.density / wanted.side)

@@ -229,7 +229,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                                 if (square.width <= 0f) continue
                                 val side = square.width * face.width
                                 // As on the Home, where drawings made for the glass of the theme lie on its colour if the folder is a veil.
-                                if (look == IconLook.Glass && lies !== theme) drawRoundRect(theme.sheet, corner + square.topLeft * face.width, Size(side, side), CornerRadius(side * (cut.radius ?: 0.5f)))
+                                if (look == IconLook.Glass && lies !== theme) drawRoundRect(lies.tile, corner + square.topLeft * face.width, Size(side, side), CornerRadius(side * (cut.radius ?: 0.5f)))
                                 picture(keys[index], corner + square.topLeft * face.width, side)
                             }
                             if (names) name(folder.name?.length ?: 7, at.x + cell.width / 2, corner.y + face.height + NAME_GAP.dp.toPx(), cell.width, ink)

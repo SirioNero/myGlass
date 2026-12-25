@@ -156,7 +156,8 @@ class PlaneTest {
             assertEquals(theme.id, drawn.ink.copy(alpha = GlassLook.QUIET), drawn.tile)
             // On a dark veil a light one covers as the glass of an icon does, and shines no more than it. On a light one it is all there.
             val covers = if (theme.dark) 1f else maxOf(theme.glass.cover, Pane.READ)
-            assertEquals(theme.id, drawn.sheet.copy(alpha = covers), drawn.home.tile)
+            assertEquals(theme.id, drawn.sheet.copy(alpha = covers), drawn.plate)
+            assertEquals(theme.id, drawn.plate, drawn.home.tile)
             // The drawings, in the colours that glass icons have in that theme, are seen there: more than on the veil itself.
             val inks = if (theme.iconInk == IconInk.Palette) theme.palette else listOf(if (theme.iconInk == IconInk.Accent) theme.accent else theme.ink)
             if (theme.icons == IconLook.Glass) for (ink in inks) for (light in (if (theme.dark) day else night).run { listOf(start, endInclusive) }) {

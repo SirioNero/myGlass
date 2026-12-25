@@ -113,7 +113,7 @@ fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
  * veil of a turned Home, it is of the colour of the glass of the theme, which what is on it was drawn for. Null for one
  * right on the wallpaper, where they are the glass they are.
  */
-private fun Base.tileOn(theme: Theme, stand: Stand): Color? = if (!stand.paned(this)) null else if (stand.themed(this)) theme.tile else theme.sheet
+private fun Base.tileOn(theme: Theme, stand: Stand): Color? = if (!stand.paned(this)) null else if (stand.themed(this)) theme.tile else theme.plate
 
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable
