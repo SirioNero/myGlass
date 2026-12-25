@@ -183,9 +183,9 @@ class Sheet(
             typing = true
             focus = true
         }
-        // The search in its place has nothing under it that could go on by itself, as the apps of the list do: thrown up
-        // from there it would all jump.
-        val still = to && focus && open >= 1f
+        // In its place the search has nothing under that finger that could go on by itself, as the apps of the list do, and
+        // no more has the list once something is written in it: thrown up from there it would all jump.
+        val still = to && open >= 1f && (focus || found)
         go(to, if (still) 0f else if (from == From.Below) -speed / up else speed / down)
     }
 

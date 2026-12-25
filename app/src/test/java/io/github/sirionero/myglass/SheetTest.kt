@@ -675,6 +675,23 @@ class SheetTest {
     }
 
     @Test
+    fun `but not with something found in the place of the apps`() = with(open()) {
+        sheet.found = true
+        sheet.take()
+        sheet.letGo(-20_000f)
+        assertTrue(sheet.wanted)
+        settle { assertEquals("not a pixel", 1f, sheet.open, 0f) }
+        // Pulled away and thrown back it is as quick as ever.
+        sheet.take()
+        sheet.drag(0.2f * up)
+        sheet.letGo(-3000f)
+        frame()
+        assertEquals(24f, (sheet.open - 0.8f) * up, 6f)
+        settle()
+        assertEquals(1f, sheet.open, 0f)
+    }
+
+    @Test
     fun `whatever is done to it, it is somewhere, and closed it is nothing`() {
         val ends = IntArray(3)
         repeat(3000) { seed ->
