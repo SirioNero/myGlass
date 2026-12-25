@@ -110,6 +110,7 @@ import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.MARK
+import io.github.sirionero.myglass.ui.BOLD_LINE
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Count
 import io.github.sirionero.myglass.ui.Glyph
@@ -118,10 +119,10 @@ import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.OnHome
 import io.github.sirionero.myglass.ui.PillButton
-import io.github.sirionero.myglass.ui.RoundButton
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.pillWide
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
@@ -142,9 +143,17 @@ import kotlin.math.roundToInt
 val WIDGET_ROOM = CELL_ROOM.dp
 private val MARGIN = PAGE_SIDE.dp
 
-/** On the bar of a Home that is being changed: how far it is from the sides of the screen, and its buttons from each other. */
+/** On the bar of a Home that is being changed: how far it is from the sides of the screen, and its two parts from each other. */
 private val BAR_SIDE = 12.dp
 private val BAR_GAP = 10.dp
+
+/**
+ * On the pane of it: how wide a sign is, which is what a finger needs, how far the word is from what is beside it, and what is
+ * left at the ends. The first thing there and the last are as far from the ends as the word of any button is.
+ */
+private val BAR_SIGN = 48.dp
+private val BAR_WORD = 13.dp
+private val BAR_END = 5.dp
 
 /** How large the names under the icons are written, of what they would be: on the Home, in its dock, in an open folder. */
 val LocalLettering = staticCompositionLocalOf { 1f }
@@ -390,9 +399,6 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         val room = with(density) { MARGIN.toPx() }
         Rect(0f, bars.getTop(density) + room, constraints.maxWidth.toFloat(), constraints.maxHeight - bars.getBottom(density) - room)
     }
-    // Whether the bar of a Home that is being changed has room for the whole word of its first button.
-    val widgets = stringResource(R.string.widgets)
-    val spelled = pillWide(widgets, glyph = true) + pillWide(stringResource(R.string.done)) + ButtonHeight * 2 + BAR_GAP * 3 + BAR_SIDE * 2 < maxWidth
     // A folder that is open is over the Home, and behind it as soon as it goes back. The finger that changes the size of a
     // widget is read here, on what is always there: the widget, its frame and all that makes room for it come and go.
     Box(Modifier.fillMaxSize().pointerInput(frame) { gripGestures(frame) }) {
@@ -423,21 +429,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
                 Modifier.offset(y = plan.searchTop - 6.dp).align(Alignment.TopCenter),
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
-            ) {
-                // Words only on what adds and on the way out: with four of them written out, the last one was cut on a
-                // screen less than 387 dp wide, and with letters at 130% on any. Where even two are too much, with the
-                // largest letters on a narrow screen, what adds is only a sign too: the way out is always whole.
-                Row(Modifier.padding(horizontal = BAR_SIDE), horizontalArrangement = Arrangement.spacedBy(BAR_GAP)) {
-                    val add = { state.screen = Screen.Gallery }
-                    if (spelled) PillButton(widgets, glyph = Glyph.Plus, onClick = add) else RoundButton(Glyph.Plus, widgets, onClick = add)
-                    RoundButton(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
-                    RoundButton(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
-                    PillButton(stringResource(R.string.done), main = true) {
-                        state.editing = false
-                        state.unframe()
-                    }
-                }
-            }
+            ) { EditBar(state, this@BoxWithConstraints.maxWidth) }
             FrameOn(frame, framed?.id, framed?.let(grid::cells)) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
         }
         OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
@@ -452,6 +444,50 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
     if (hosts) GuestsOnScreen()
 }
+
+/**
+ * The bar of a Home that is being changed, on a screen so [wide]: on one pane what opens something, and beside it the way out,
+ * which is the thing to do.
+ *
+ * Words only on what adds and on the way out: with four of them written out, the last one was cut on a screen less than
+ * 387 dp wide, and with letters at 130% on any. Where even two are too much, with the largest letters on a narrow screen,
+ * what adds is only a sign too: the way out is always whole.
+ */
+@Composable
+private fun EditBar(state: HomeState, wide: Dp) {
+    val theme = LocalTheme.current
+    val widgets = stringResource(R.string.widgets)
+    val done = stringResource(R.string.done)
+    // As wide as a button with that word, and the two signs.
+    val spelled = pillWide(widgets, glyph = true) + BAR_SIGN * 2 + BAR_GAP + pillWide(done) + BAR_SIDE * 2 < wide
+    Row(Modifier.padding(horizontal = BAR_SIDE), horizontalArrangement = Arrangement.spacedBy(BAR_GAP)) {
+        // The light draws the pane again, and not what is on it.
+        Row(Modifier.height(ButtonHeight).glass(Pane.Pill.copy(radius = ButtonHeight / 2)).graphicsLayer { }.padding(horizontal = BAR_END)) {
+            val add = { state.screen = Screen.Gallery }
+            if (spelled) {
+                Row(Modifier.finger(Modifier.press(onClick = add)).height(ButtonHeight).padding(horizontal = BAR_WORD), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    GlyphIcon(Glyph.Plus, theme.ink, size = 20.dp, line = BOLD_LINE)
+                    Say(widgets, Type.Body.copy(fontWeight = FontWeight.SemiBold), theme.ink, lines = 1)
+                }
+            } else {
+                BarSign(Glyph.Plus, widgets, add)
+            }
+            BarSign(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
+            BarSign(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
+        }
+        PillButton(done, main = true) {
+            state.editing = false
+            state.unframe()
+        }
+    }
+}
+
+/** A sign right on the pane of that bar, as those over the editor of a widget are; to who can't see it, it is its [label]. */
+@Composable
+private fun BarSign(glyph: Glyph, label: String, onClick: () -> Unit) = Box(
+    Modifier.finger(Modifier.press(onClick = onClick).semantics { contentDescription = label }).size(BAR_SIGN, ButtonHeight),
+    Alignment.Center,
+) { GlyphIcon(glyph, LocalTheme.current.ink) }
 
 /** The finger feels a page that it has turned, in the moment when the next one takes its place. */
 @Composable
