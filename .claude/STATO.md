@@ -13,11 +13,11 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **tagliata**, `release/v0.4.0`. In `main`
    ci sono `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`, `fix/before-0.4.0`, `docs/readme-0.4`.
    Le prove finali e il link sono sotto, "La 0.4.0". Esce col vetro di prima e senza il lavoro sulla memoria.
-2. **La versione dopo**: `feature/clean-look` (il vetro solo dove serve) e `perf/memory`. Vedi "In corso".
-3. **Poi**, in quest'ordine: `feature/resize` (widget regolati trascinando angoli e lati, `resize.md`), `feature/focus` (la
-   ricerca a fuoco, `focus.md`: due tappe), l'aspetto parte 2 (`estetica.md`), la ricerca dentro le altre app
-   (`search-apps.md`, parti 0–4), i pallini (`dots.md`). Plancia e Xonos hanno i loro compiti e non aspettano myGlass:
-   partiti il 25 alle 08:20 UTC (sotto).
+2. **La versione dopo**: il vetro solo dove serve (`feature/clean-look`) e la memoria (`perf/memory`, **in `main` dal 25
+   dicembre**). Si uniscono su `feature/look-and-memory`. Se è pronto in tempo ci va anche `feature/resize`. Vedi "In corso".
+3. **Poi**, in quest'ordine: `feature/focus` (la ricerca a fuoco, `focus.md`: due tappe), l'aspetto parte 2 (`estetica.md`), la
+   ricerca dentro le altre app (`search-apps.md`, parti 0–4), i pallini (`dots.md`). Plancia e Xonos hanno i loro compiti e non
+   aspettano myGlass.
 
 ## La 0.4.0
 
@@ -42,19 +42,20 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
   `widget/Stock.kt` (l'orologio nuovo al posto del vecchio nei widget mai modificati: consigliato, l'utente non ha detto di
   no). Da dire nelle note: un tema importato che non diceva rilievo, bordo e ombra prende il foglio sottile, come quelli di
   serie.
-- **`perf/memory`** (`memory.md`): portato su `main` di adesso il 25, con le tre voci piccole dell'ultimo revisore; un
-  revisore rilegge l'unione. Entra in `main` dopo il taglio della 0.4.0. **I 582 MB di immagini visti sul telefono dell'utente
-  non sono né spiegati né riprodotti nell'emulatore**: lo dirà solo una foto della pagina Misure fatta sul telefono con la
-  versione nuova. Cambia chi tiene le immagini: se al ritorno sulla Home le icone tardano si vede solo su un telefono.
-- **Chi unisce i due rami dell'aspetto e della memoria** guardi `home/Stands.kt`: legge `Backdrop.soft` e `sharp` più volte da
-  un altro thread, e `Backdrop.free()` può passare nel mezzo; si legge una volta sola, in cima.
+- **`feature/look-and-memory`** (Workflow `wf_a251888b-81d`, partito il 25 alle 10:10 UTC): uno sviluppatore unisce i due rami
+  e corregge le cose piccole trovate da chi ha riletto la memoria (la pagina che si vede tagliata mentre si apre; una
+  scorciatoia spenta che resta a colori; il file scelto che si perde se Android chiude myGlass nel frattempo), poi un revisore.
+  Quando anche `feature/clean-look` ha finito, si riunisce una volta ancora e si unisce in `main`.
+- **`feature/resize`** (`resize.md`, riscritto il 25; Workflow `wf_fd3a5a7f-0ff`): parte da `feature/clean-look`. Uno
+  sviluppatore, tre revisori e il direttore artistico, uno scettico, le correzioni.
+- **La memoria**, in `main`: riletta, 98 controlli su 98 con Android 15, i gruppi della memoria e delle scorciatoie anche con
+  la 17, le foto di debug uguali a quelle di prima. **I 582 MB di immagini visti sul telefono dell'utente non sono né spiegati
+  né riprodotti nell'emulatore**: lo dirà solo una foto della pagina Misure fatta sul telefono con la versione nuova, che ora
+  dice dove vanno (sfondo, icone, foto, il resto). Se al ritorno sulla Home le icone tardano si vede solo su un telefono.
 - **Plancia** (`plancia-door.md`, ramo `feature/myglass-door` nel suo repository) e **Xonos** (`xonos-myglass.md`, ramo
   `claude/myglass-ricerca`): partiti il 25 alle 08:20 UTC, un Workflow solo: chi scrive, chi rilegge, uno scettico per Plancia,
   chi corregge. Sui rami e basta: in tutti e due un push su `main` pubblica subito una versione. Poi il coordinatore rilegge
   il diff (di Plancia ogni riga di `build.yml`) e chiede all'utente il sì per unire.
-- Difetto da guardare dopo la 0.4.0, solo letto: se Android chiude myGlass mentre il selettore dei file è davanti, il file
-  scelto può perdersi senza un messaggio (`AnimatedContent` in `MainActivity.kt` usa come chiave una classe, il cui hash cambia
-  a ogni processo).
 
 ## Cosa ha deciso l'utente
 
