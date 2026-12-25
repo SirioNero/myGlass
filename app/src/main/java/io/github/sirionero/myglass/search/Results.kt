@@ -162,12 +162,13 @@ fun SearchResults(
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = if (at == 0) 20.dp - OVER else 20.dp)) {
                 Heading(section.group, home)
                 val more = section.group != Group.Stores && section.group !in all && section.rows.size > FEW
-                for ((number, one) in (if (more) section.rows.take(FEW) else section.rows).withIndex()) key(one.id) {
-                    if (number > 0) Hair()
+                val some = if (more) section.rows.take(FEW) else section.rows
+                for ((number, one) in some.withIndex()) key(one.id) {
+                    if (number > 0) Hair(seen = one != best && some[number - 1] != best)
                     FoundRow(searching, one, one == best, home)
                 }
                 if (more) {
-                    Hair()
+                    Hair(seen = some.last() != best)
                     More { all += section.group }
                 }
             }
@@ -256,9 +257,10 @@ private fun Heading(group: Group, home: Store?) = Row(Modifier.padding(start = R
     if (group == Group.Downloads) Say(stringResource(R.string.find_opens, home?.name ?: "f-droid.org"), Type.Small, soft, lines = 1)
 }
 
-/** Between two rows of the same group, as far as their text goes. */
+/** Between two rows of the same group, as far as their text goes. Beside the best one, whose ground ends there, it only has its place. */
 @Composable
-private fun Hair() = Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = 0.12f)))
+private fun Hair(seen: Boolean = true) =
+    Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = if (seen) 0.12f else 0f)))
 
 /** The last row of a group that has others. */
 @Composable
