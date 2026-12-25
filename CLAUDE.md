@@ -903,8 +903,8 @@ Difetti noti:
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e diciotto i gruppi, 15
     minuti e mezzo e 17 e mezzo; il 24, quando dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `memory-long` fino a 11, `home`, `pins`, `pins-actions`, `guests` e `shape-seen` fino
-    a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `folders-seen` e `memory` fino a 9, `start`, `folders`,
+    `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
+    fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `folders-seen` e `memory` fino a 9, `start`, `folders`,
     `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno
     dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
