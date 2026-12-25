@@ -1,4 +1,5 @@
-# What the APK of a release asks of Android, and what the other apps can reach in it: this, no more and no less.
+# What the APK of a release asks of Android, what the other apps can reach in it, and which of them it sees: this, no more
+# and no less.
 #
 # .github/apk_guard.py compares it with the APK that the Preview of a release tries, before it is installed, and with the
 # one that a Release is about to publish. Something more, something less, or something else beside a name: the run is red.

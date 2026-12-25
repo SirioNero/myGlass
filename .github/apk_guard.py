@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""apk_guard.py app.apk: compares what an APK asks of Android, and what the other apps can reach in it, with the list in
-apk_guard.txt. Says in one line that it is as the list says; or what it has more, less or in another way, by name, and
-then it ends with 1.
+"""apk_guard.py app.apk: compares what an APK asks of Android, what the other apps can reach in it, and which of them it
+sees, with the list in apk_guard.txt. Says in one line that it is as the list says; or what it has more, less or in another
+way, by name, and then it ends with 1. First it tries itself on manifests of its own: if it misses something there, it ends
+with 1 before it looks at the APK.
 
 release.sh asks it before an APK goes out, and preview-release.py before it installs one."""
 import struct
