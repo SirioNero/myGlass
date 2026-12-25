@@ -3,14 +3,17 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.apps.follow
 import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.place
 import io.github.sirionero.myglass.widget.Base
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -61,12 +64,28 @@ class HomeLayoutTest {
     }
 
     @Test
-    fun `an edited widget that grew makes room`() {
-        val layout = HomeLayout().add(widget("w", 2, 2)).add(app("a")).add(app("b")).add(widget("v", 4, 2))
-        val grown = layout.replace("w", WidgetSpec(w = 4, h = 3))
-        check(grown)
-        assertEquals(4, grown.tiles.first { it.id == "w" }.w)
-        assertEquals(4, grown.tiles.size)
+    fun `an edited widget has the cells it had, whatever its file says, and nothing around it moves`() {
+        val three = Shape(cols = 3)
+        // Larger in its file than on the page it was added to, which has a column more now, with two apps in it.
+        val narrow = HomeLayout(shape = three).add(widget("w", 4, 2)).reshaped(Shape()).put(app("a"), 0, 3, 0).put(app("b"), 0, 3, 1)
+        assertEquals(Place(0, 0, 0, 3, 2), narrow.tile("w")?.place)
+        // Smaller in its file: saved from the editor while a page had a column less, and then as wide again as it was.
+        val less = HomeLayout().add(widget("w", 4, 2)).add(app("a")).reshaped(three)
+        val wide = less.replace("w", checkNotNull(less.tile("w")?.toEdit)).reshaped(Shape())
+        assertEquals(Place(0, 0, 0, 4, 2) to 3, wide.tile("w")?.let { it.place to it.widget?.w })
+        for (home in listOf(narrow, wide)) {
+            val old = checkNotNull(home.tile("w"))
+            val edited = checkNotNull(old.toEdit)
+            assertEquals("its editor opens it as large as it is there", old.w to old.h, edited.w to edited.h)
+            for (spec in listOf(edited, checkNotNull(old.widget), WidgetSpec(w = 1, h = 6))) {
+                val saved = spec.copy(parts = listOf(Part(PartKind.Text, text = "{time}")))
+                val now = home.replace("w", saved)
+                check(now)
+                assertEquals(home.tiles.map { it.id to it.place }, now.tiles.map { it.id to it.place })
+                assertEquals(old.copy(widget = saved.copy(w = old.w, h = old.h)), now.tile("w"))
+            }
+        }
+        assertNull("only a widget of myGlass has an editor", app("a").toEdit)
     }
 
     /** From the menu of a widget on this ground its pane was put or taken away, then it was saved from the editor like that: what is left of the first choice. */

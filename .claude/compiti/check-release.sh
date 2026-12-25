@@ -1,5 +1,6 @@
 #!/bin/bash
-# check-release.sh v0.3.0: downloads the APK of a published Release and says what is in it. Wants androguard (pip install androguard).
+# check-release.sh v0.3.0: downloads the APK of a published Release and says what is in it, and how long the text on its page is
+# (0: nobody can read what is new). Wants androguard (pip install androguard).
 set -e
 tag=$1
 dir=$(mktemp -d)
@@ -7,7 +8,7 @@ gh api "repos/SirioNero/myGlass/releases/tags/$tag" > "$dir/release.json"
 python3 -I - "$dir/release.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))
-print("release:", r["tag_name"], "| draft", r["draft"], "| prerelease", r["prerelease"], "| published", r["published_at"], "| target", r["target_commitish"])
+print("release:", r["tag_name"], "| draft", r["draft"], "| prerelease", r["prerelease"], "| published", r["published_at"], "| target", r["target_commitish"], "| text", len((r["body"] or "").strip()), "characters")
 for a in r["assets"]:
     print("asset:", a["name"], a["size"], a.get("digest"), a["state"])
 PY

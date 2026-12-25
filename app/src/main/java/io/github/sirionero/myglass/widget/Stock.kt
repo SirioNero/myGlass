@@ -13,9 +13,13 @@ const val RENEWS = true
 class Renewed(val was: WidgetSpec, val now: WidgetSpec) {
     /**
      * What takes the place of a copy of it on a Home, in the language that copy was made in ([WidgetSpec.spoken]), or
-     * null: for a copy of something else, and for one that somebody changed, however little.
+     * null: for a copy of something else, and for one that somebody changed, however little. Its size alone is not such a
+     * change, as a finger on the Home gives it another: the new one has it too.
      */
-    fun instead(copy: WidgetSpec): WidgetSpec? = (listOf("") + was.texts.keys).firstOrNull { was.spoken(it) == copy }?.let { now.spoken(it) }
+    fun instead(copy: WidgetSpec): WidgetSpec? {
+        fun WidgetSpec.sized() = if (copy.w == was.w && copy.h == was.h) this else copy(w = copy.w, h = copy.h)
+        return (listOf("") + was.texts.keys).firstOrNull { was.spoken(it).sized() == copy }?.let { now.spoken(it).sized() }
+    }
 }
 
 /**
