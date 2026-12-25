@@ -6540,8 +6540,8 @@ def to_its_row(name):
     """The menu of the browser, and in it the row that asks for a place on the Home, which may be farther down than what is
     in sight. A browser has that row only when Android finds who answers for the Home: without it, that is what went
     wrong."""
-    rows = []
     for _ in range(3):
+        rows, still = [], 0
         button = its_menu(parts())
         if not button:
             answers()
@@ -6554,13 +6554,15 @@ def to_its_row(name):
             row = next((node for node in found if node.get("package") == web["package"] and re.search(FOR_THE_HOME, node.get("text", ""))), None)
             now = [node["text"] for node in found if node.get("text")]
             lists = [node["box"] for node in found if node.get("scrollable") == "true"]
+            # The list is at its end when it does not move twice: of the first touches on this menu, six in eight did nothing.
+            still, rows = still + 1 if now == rows else 0, now
             # One that the end of the list cuts is brought up, to be seen whole.
-            if row and (not lists or now == rows or row["box"][3] < lists[0][3]):
+            if row and (not lists or still == 2 or row["box"][3] < lists[0][3]):
                 snap(f"{name}-menu", 3)
                 return touch("swipe", *centre(row["box"]) * 2, 60)
-            if its_menu(found) or not lists or now == rows:
+            if its_menu(found) or not lists or still == 2:
                 break
-            rows, (left, top, right, bottom) = now, lists[0]
+            left, top, right, bottom = lists[0]
             touch("swipe", (left + right) // 2, bottom - (bottom - top) // 6, (left + right) // 2, top + (bottom - top) // 6, 1200)
             time.sleep(1)
         snap(f"{name}-menu", 3)
