@@ -3965,10 +3965,14 @@ def memory_follow():
         day = keeps("day")["icons"][0]
         adb("shell", "cmd uimode night yes")
         if not until(lambda: apart(colours(), looked) > 30, 30):
+            if "yes" not in adb("shell", "cmd uimode night"):
+                raise Unseen("Android was told to go dark, and did not")
             raise Wrong("Android went dark, and the Home did not put on the theme of the night")
         time.sleep(8)
         adb("shell", "cmd uimode night no")
         if not until(lambda: apart(colours(), looked) < 10, 30):
+            if "yes" in adb("shell", "cmd uimode night"):
+                raise Unseen("Android was told to go light again, and did not")
             raise Wrong("Android went light again, and the Home did not put the theme of the day back")
         both = keeps("day-and-night")["icons"][0]
         adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
