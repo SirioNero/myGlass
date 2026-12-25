@@ -26,23 +26,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.IconArt
+import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.apps.plainText
 import io.github.sirionero.myglass.apps.rank
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.Block
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.Glyph
@@ -54,6 +62,7 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.TallRowHeight
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
+import io.github.sirionero.myglass.ui.squircle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -129,7 +138,7 @@ private fun OfferList(offers: List<Offer>, grid: CellGrid, add: (Offer, Cells) -
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (entry != null) AppIcon(entry, 36.dp) else Drawn(rememberIcon(first), Modifier.size(36.dp))
+                    if (entry != null) AppIcon(entry, 36.dp) else UnlistedIcon(first, 36.dp)
                     Say(first.app, lines = 1, modifier = Modifier.weight(1f))
                     Say("${list.size}", Type.Small, theme.soft)
                     // It ends where the lines of the page do, and not the square it is drawn in.
@@ -254,13 +263,22 @@ private fun toneDrawn(draw: (android.graphics.Canvas) -> Unit): Tone? = try {
     null
 }
 
+/** The icon of an app that is in no list of the apps, as a part of Android itself: in the look and the shape of those of the other rows. */
 @Composable
-private fun rememberIcon(offer: Offer): Drawable? {
+private fun UnlistedIcon(offer: Offer, size: Dp) {
     val context = LocalContext.current
-    val icon by produceState<Drawable?>(null, offer.group) {
-        value = withContext(Dispatchers.IO) { runCatching { offer.info.loadIcon(context, context.resources.displayMetrics.densityDpi) }.getOrNull() }
+    val theme = LocalTheme.current
+    val look = theme.look.icons
+    val glass = look == IconLook.Glass
+    val shape = Shaped.shape(context, look)
+    val side = with(LocalDensity.current) { size.roundToPx() }
+    val icon by produceState<ImageBitmap?>(null, offer.group, look, side, shape) {
+        val density = context.resources.displayMetrics.densityDpi
+        value = withContext(Dispatchers.IO) { runCatching { offer.info.loadIcon(context, density)?.let { IconArt.of(it, look, side, shape).asImageBitmap() } }.getOrNull() }
     }
-    return icon
+    Canvas(Modifier.size(size).then(if (glass) Modifier.background(theme.tile, squircle(size * (shape.radius ?: 0.5f))) else Modifier)) {
+        icon?.let { drawImage(it, colorFilter = if (glass) ColorFilter.tint(theme.own.iconInk(offer.group)) else null) }
+    }
 }
 
 /** A picture of another app, whole and in its proportions. */
