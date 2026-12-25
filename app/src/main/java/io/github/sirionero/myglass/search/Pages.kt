@@ -111,7 +111,7 @@ private fun choices(searching: Searching, found: Found): List<Choice> {
             for (number in found.person.numbers.take(2)) add(Choice(stringResource(R.string.find_write_number, number), null) { searching.start(People.write(number)) })
             add(Choice(stringResource(R.string.find_open_contact), Glyph.Info) { searching.run(found) })
         }
-        is Found.Document -> listOf(
+        is Found.OfFile -> listOf(
             Choice(stringResource(R.string.share), Glyph.Share) { searching.start(search.files.share(found.file)) },
             Choice(stringResource(R.string.find_show_folder), Glyph.Search) { searching.start(search.files.folder(found.file)) },
         )

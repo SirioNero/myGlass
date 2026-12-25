@@ -7,41 +7,75 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
+/** What a source of the search keeps, and when it lets go of it. */
+interface Memory {
+    /** Somebody types, and the source is on: what changed since the last time is read again. */
+    fun refresh()
+
+    /** For a minute nobody has looked for anything: what is long leaves the memory to others. */
+    fun drop()
+
+    /** The source was turned [on], or off: then nothing stays of what it had, and nothing is read. */
+    fun turn(on: Boolean)
+}
+
 /**
  * A long list, read away from the screen and kept while somebody looks for something. [stamp] says cheaply whether it
- * changed. A letter that is typed may stop waiting for it, but not the reading: the next letter needs it too.
+ * changed. A letter that is typed may stop waiting for it, but not the reading: the next letter needs it too. When the
+ * list goes, what was kept [with] it has to go too, and when its source is off there is [nothing] in it.
  */
-class Shelf<T>(private val scope: CoroutineScope, private val stamp: () -> Any?, private val read: () -> List<T>) {
-    private var list: List<T>? = null
+class Shelf<T : Any>(
+    private val scope: CoroutineScope,
+    private val stamp: () -> Any?,
+    private val nothing: T,
+    private val with: () -> Unit = {},
+    private val read: () -> T,
+) : Memory {
+    private var list: T? = null
     private var of: Any? = null
-    private var reading: Deferred<List<T>>? = null
+    private var reading: Deferred<T>? = null
+    private var on = true
 
     /** Reads it again if it changed: until then the one that is there serves. */
-    fun refresh() {
+    @Synchronized
+    override fun refresh() {
+        on = true
         start()
     }
 
-    suspend fun all(): List<T> = (synchronized(this) { list } ?: start().await())
+    /** The list, as soon as it is read. */
+    suspend fun now(): T = synchronized(this) {
+        if (!on) return nothing
+        list?.let { return it }
+        start()
+    }.await()
 
-    /** Leaves the memory to others. */
     @Synchronized
-    fun drop() {
+    override fun drop() {
         reading?.cancel()
         reading = null
         list = null
         of = null
+        with()
     }
 
     @Synchronized
-    private fun start(): Deferred<List<T>> = reading?.takeIf { it.isActive } ?: scope.async(Dispatchers.IO) { take() }.also { reading = it }
+    override fun turn(on: Boolean) {
+        this.on = on
+        if (!on) drop()
+    }
 
-    private suspend fun take(): List<T> {
+    @Synchronized
+    private fun start(): Deferred<T> = reading?.takeIf { it.isActive } ?: scope.async(Dispatchers.IO) { take() }.also { reading = it }
+
+    private suspend fun take(): T {
         val now = stamp()
         synchronized(this) { list?.takeIf { of == now } }?.let { return it }
         val fresh = read()
-        // Dropped in the meantime: it is not kept.
-        currentCoroutineContext().ensureActive()
+        val here = currentCoroutineContext()
         synchronized(this) {
+            // Dropped in the meantime: it is not kept.
+            here.ensureActive()
             list = fresh
             of = now
         }

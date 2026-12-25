@@ -20,19 +20,12 @@ import kotlinx.coroutines.withContext
 
 /** The address book of the phone. */
 class People(private val context: Context, scope: CoroutineScope) {
-    private val shelf = Shelf(scope, { Any() }, ::read)
     private val faces = LruCache<Long, Bitmap>(40)
+    internal val all = Shelf(scope, { Any() }, emptyList(), faces::evictAll, ::read)
 
     val allowed: Boolean get() = context.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
 
-    fun refresh() = shelf.refresh()
-
-    fun drop() {
-        shelf.drop()
-        faces.evictAll()
-    }
-
-    suspend fun find(wanted: Wanted, most: Int): List<Person> = shelf.all().people(wanted, most)
+    suspend fun find(wanted: Wanted, most: Int): List<Person> = all.now().people(wanted, most)
 
     private class Card(val key: String, val name: String, val photo: String?) {
         var nick: String? = null

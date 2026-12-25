@@ -1,6 +1,5 @@
 package io.github.sirionero.myglass.search
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -21,31 +20,37 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/**
- * Where the search looks: where the user wants, and Android allows. Files and people need a permission, that is asked
- * only when they are turned on.
- */
+/** Who has to allow that the search looks in a place, and how that is asked. */
+internal sealed interface Asking {
+    data object Nobody : Asking
+
+    /** Android, with its window for a [permission]. */
+    class Window(val permission: String) : Asking
+
+    /** Android, on the page of its settings that [action] opens for this app. */
+    class Page(val action: String) : Asking
+}
+
+/** What there is to know of a source: how it is asked for, what it keeps, and whether it is [allowed]. They are all in [Search.source]. */
+internal class Source(val asking: Asking = Asking.Nobody, val memory: Memory? = null, val allowed: () -> Boolean = { true })
+
+/** Where the search looks: where the user wants, and where it is allowed. That is asked only when a source is turned on. */
 @Stable
 class Sources internal constructor(private val context: Context, private val search: Search, wanted: State<Choices>) {
     val choices: Choices by wanted
-    private var files by mutableStateOf(search.files.allowed)
-    private var people by mutableStateOf(search.people.allowed)
-    internal var askPeople: () -> Unit = {}
+    private var allowed by mutableStateOf(allowedNow())
+    internal var ask: (permission: String) -> Unit = {}
 
     /** A page of Android opens over the search, for a permission. */
     internal var leaving: () -> Unit = {}
     private var asked = 0L
 
-    val on: Set<Group> by derivedStateOf { Group.entries.filterTo(LinkedHashSet()) { it in choices && allowed(it) } }
+    val on: Set<Group> by derivedStateOf { Group.entries.filterTo(LinkedHashSet()) { it in choices && it in allowed } }
 
-    private fun allowed(group: Group): Boolean = when (group) {
-        Group.Files -> files
-        Group.People -> people
-        else -> true
-    }
+    private fun allowedNow(): Set<Group> = Group.entries.filterTo(HashSet()) { search.source(it).allowed() }
 
-    /** Whether it was turned on here, but Android has not allowed it. */
-    fun refused(group: Group): Boolean = group in choices && !allowed(group)
+    /** Whether it was turned on here, but nobody has allowed it. */
+    fun refused(group: Group): Boolean = choices.groups[group.name] == true && group !in allowed
 
     /** Whether the results may still offer to look there too. */
     fun offers(group: Group): Boolean = group !in on && group.name !in choices.quiet
@@ -53,12 +58,14 @@ class Sources internal constructor(private val context: Context, private val sea
     fun turn(group: Group, on: Boolean) {
         search.choices.change { it.with(group, on) }
         look()
-        if (!on || allowed(group)) return
-        if (group == Group.People) {
-            asked = SystemClock.uptimeMillis()
-            askPeople()
-        } else {
-            page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+        if (!on || group in allowed) return
+        when (val asking = search.source(group).asking) {
+            Asking.Nobody -> {}
+            is Asking.Window -> {
+                asked = SystemClock.uptimeMillis()
+                ask(asking.permission)
+            }
+            is Asking.Page -> page(asking.action)
         }
     }
 
@@ -66,8 +73,7 @@ class Sources internal constructor(private val context: Context, private val sea
 
     /** Android may have been told something else while its own pages were open. */
     internal fun look() {
-        files = search.files.allowed
-        people = search.people.allowed
+        allowed = allowedNow()
     }
 
     /** After it was refused twice Android says no by itself, at once: what is left is its page for this app. */
@@ -90,7 +96,7 @@ fun rememberSources(active: () -> Boolean = { true }): Sources {
     val choices = search.choices.now.collectAsStateWithLifecycle()
     val sources = remember(context, choices) { Sources(context, search, choices) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { sources.answered(it) }
-    SideEffect { sources.askPeople = { ask.launch(Manifest.permission.READ_CONTACTS) } }
+    SideEffect { sources.ask = { ask.launch(it) } }
     LifecycleResumeEffect(sources) {
         if (active()) sources.look()
         onPauseOrDispose { }

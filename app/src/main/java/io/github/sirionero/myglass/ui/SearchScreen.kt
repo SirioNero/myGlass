@@ -24,8 +24,10 @@ import io.github.sirionero.myglass.search.search
 private val switches = listOf(
     Triple(Group.Sums, R.string.search_sums, R.string.search_sums_detail),
     Triple(Group.Actions, R.string.find_actions, R.string.search_actions_detail),
+    Triple(Group.Chats, R.string.find_chats, R.string.search_chats_detail),
     Triple(Group.Pages, R.string.find_pages, R.string.search_pages_detail),
     Triple(Group.People, R.string.find_people, R.string.search_people_detail),
+    Triple(Group.Music, R.string.find_music, R.string.search_music_detail),
     Triple(Group.Files, R.string.find_files, R.string.search_files_detail),
     Triple(Group.Downloads, R.string.search_downloads, R.string.search_downloads_detail),
     Triple(Group.Web, R.string.find_web, R.string.search_web_detail),

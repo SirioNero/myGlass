@@ -86,8 +86,8 @@ private val ROW_SIDE = 10.dp
 private val ROW_GAP = 12.dp
 private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
-/** What the slow sources found for the words [of]; it is [whole] when all of them have answered, and [Search.ready] was true. */
-private class Tail(val of: String, val sections: List<Section<Found>>, val whole: Boolean)
+/** What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been read. */
+private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean)
 
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
 private class Shown(var typed: String, var first: Group?)
@@ -121,25 +121,29 @@ fun SearchResults(
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
     val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
     val last = remember(typed, on, ready, stores) { search.last(typed, on) }
-    var tail by remember { mutableStateOf(Tail("", emptyList(), false)) }
+    var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
-        gather(search.slow(typed, on), last, PATIENCE) { tail = Tail(typed, it, false) }
-        tail = Tail(typed, tail.sections, ready)
+        gather(search.slow(typed, on), last, PATIENCE) { tail = Tail(typed, on, it, false) }
+        tail = Tail(typed, on, tail.found, ready > 0)
     }
     // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
-    val under = remember(tail, last) { tail.sections.map { old -> last.firstOrNull { it.group == old.group } ?: old } }
-    val answered = tail.of == typed
-    val best = firstOf(now, under, all = answered && tail.whole)
+    val under = remember(tail, last, on) {
+        val ofNow = { old: Section<Found> -> last.firstOrNull { it.group == old.group } ?: old }
+        val found = tail.found.without(tail.on - on)
+        Answers(found.first.map(ofNow), found.late.map(ofNow))
+    }
+    val answered = tail.of == typed && tail.whole
+    val best = firstOf(now, under.all, all = answered) { it.byGo }
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
         onDispose { searching.onGo.forget() }
     }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
-    val rest = (now + under).filter { it.group != Group.Apps }
-    val first = rest.firstOrNull()?.group
+    val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) })
+    val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
         // Another letter is looked at from the top, in the same frame. And so is a group that comes in over the others while
@@ -150,13 +154,13 @@ fun SearchResults(
         if (letter || before.first != first && atTop) list.requestScrollToItem(0)
         before.typed = typed
         before.first = first
-        searching.onGo.found(typed, best, known = best != null || answered && tail.whole)
+        searching.onGo.found(typed, best, known = best != null || answered)
     }
     KeyboardLeaves(list.interactionSource)
 
-    val offered = if (typed.trim().length < 3 || !tail.whole) emptyList() else listOf(Group.People, Group.Files).filter { sources.offers(it) }
     val rows: LazyListScope.() -> Unit = {
-        for ((at, section) in rest.withIndex()) item(key = section.group, contentType = "group") {
+        for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
+            val section = piece.section
             val slow = section.group > Group.Pages
             // The first is as far from the outline of the pane as each of the others from what is over it.
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = if (at == 0) 20.dp - OVER else 20.dp)) {
@@ -172,16 +176,16 @@ fun SearchResults(
                     More { all += section.group }
                 }
             }
-        }
-        if (offered.isNotEmpty()) item(key = "offers") {
-            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (rest.isEmpty()) 0.dp else 12.dp)) {
-                for ((number, group) in offered.withIndex()) key(group) {
+        } else if (piece is Piece.Offers) item(key = "offers") {
+            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp)) {
+                for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
                     Offer(group, sources)
                 }
             }
         }
-        if (now.isEmpty() && under.isEmpty() && answered) item(key = "none") {
+        // Only when nobody else is to answer: it would have to go again.
+        if (now.isEmpty() && under.all.isEmpty() && answered) item(key = "none") {
             Say(stringResource(R.string.find_none), modifier = Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
         }
     }
@@ -275,8 +279,10 @@ private val Group.title: Int
         Group.Sums -> R.string.find_sums
         Group.Apps -> R.string.find_apps
         Group.Actions -> R.string.find_actions
+        Group.Chats -> R.string.find_chats
         Group.Pages -> R.string.find_pages
         Group.People -> R.string.find_people
+        Group.Music -> R.string.find_music
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
         Group.Web -> R.string.find_web
@@ -304,6 +310,11 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Action -> {
             val inside = stringResource(R.string.find_action_in, one.app.label)
             Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK) }
+        }
+        is Found.Chat -> Touched(searching, one, best, one.name, one.app.label, stringResource(R.string.find_open_chat)) {
+            val side = with(LocalDensity.current) { MARK.roundToPx() }
+            val photo by produceState(search.quick.photoNow(one)?.asImageBitmap(), one) { if (value == null) value = search.quick.photo(one, side)?.asImageBitmap() }
+            photo?.let { Picture(it, CircleShape) } ?: Initials(one.name)
         }
         is Found.Page -> {
             val opens = stringResource(R.string.find_page_detail)
@@ -338,13 +349,11 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(
                 searching, one, best, file.name, listOf(file.folder.name, day).filter { it.isNotEmpty() }.joinToString(" · "),
                 stringResource(if (file.isApp) R.string.find_show_folder else R.string.find_open_file), hold = true,
-            ) {
-                val side = with(LocalDensity.current) { MARK.roundToPx() }
-                val picture by produceState(search.files.pictureNow(file)?.asImageBitmap(), file) {
-                    if (value == null && file.hasPicture) value = search.files.picture(file, side)?.asImageBitmap()
-                }
-                picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark)
-            }
+            ) { Seen(search.files, file) }
+        }
+        is Found.Tune -> {
+            val of = listOfNotNull(one.song.artist, one.song.album).joinToString(" · ") { it.text }.ifEmpty { one.file.folder.name }
+            Touched(searching, one, best, one.song.title.text, of, stringResource(R.string.find_open_song), hold = true) { Seen(search.files, one.file) }
         }
         is Found.Download -> {
             val opens = if (home == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_open_in, home.name)
@@ -365,7 +374,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
 /** So that the name of who looks for it is still seen after it. */
 private fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"
 
-private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/")
+private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 
 private val Filed.mark: Mark
     get() = when {
@@ -375,6 +384,16 @@ private val Filed.mark: Mark
         isApp || "zip" in type || "compressed" in type -> Mark.Parcel
         else -> Mark.Paper
     }
+
+/** The picture of a [file], as soon as it is there; until then, and if it has none, the mark of what it is. */
+@Composable
+private fun Seen(files: Files, file: Filed) {
+    val side = with(LocalDensity.current) { MARK.roundToPx() }
+    val picture by produceState(files.pictureNow(file)?.asImageBitmap(), file) {
+        if (value == null && file.hasPicture) value = files.picture(file, side)?.asImageBitmap()
+    }
+    picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark)
+}
 
 @Composable
 private fun Picture(image: ImageBitmap, shape: Shape) = Image(image, null, Modifier.size(MARK).clip(shape), contentScale = ContentScale.Crop)

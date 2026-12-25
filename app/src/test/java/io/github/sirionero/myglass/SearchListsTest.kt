@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.AppKind
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Filed
@@ -7,6 +8,7 @@ import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Go
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Person
+import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.downloads
@@ -17,7 +19,9 @@ import io.github.sirionero.myglass.search.installed
 import io.github.sirionero.myglass.search.meanings
 import io.github.sirionero.myglass.search.named
 import io.github.sirionero.myglass.search.numberIn
+import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.people
+import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.readListed
 import io.github.sirionero.myglass.search.then
 import io.github.sirionero.myglass.search.wordsOf
@@ -26,6 +30,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -361,17 +366,72 @@ class SearchListsTest {
             ),
             listOf(section(Group.Web, "w")),
             patience = 150,
-        ) { shown += it.said() }
+        ) { shown += it.all.said() }
         assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
+    }
+
+    private fun Piece<String>.said() = when (this) {
+        is Piece.Rows -> "${section.group}${section.rows}"
+        is Piece.Offers -> "offers$groups"
+    }
+
+    @Test
+    fun `nothing on the screen moves, whatever comes and however late`() = runBlocking {
+        val now = listOf(section(Group.Apps, "a"), section(Group.Pages, "s"))
+        val shown = ArrayList<List<String>>()
+        gather(
+            listOf(
+                { delay(300); section(Group.People, "p") },
+                { section(Group.Downloads, "d") },
+                { delay(200); section(Group.Files, "f") },
+                { delay(250); section(Group.Stores) },
+                { delay(400); section(Group.Downloads, "again") },
+            ),
+            listOf(section(Group.Web, "w")),
+            patience = 100,
+        ) { found -> shown += pieces(now, found, listOf(Group.People, Group.Files)).map { it.said() } }
+        // Also what is offered: a group that comes late goes under it, after those that came before.
+        assertEquals("Apps[a] Pages[s] Downloads[d] Web[w] offers[People, Files] Files[f] People[p]", shown.last().joinToString(" "))
+        assertEquals(3, shown.size)
+        for ((before, after) in shown.zipWithNext()) assertEquals(before, after.take(before.size))
+    }
+
+    @Test
+    fun `at most two places are offered, from three letters`() {
+        assertEquals(listOf(Group.People, Group.Files), offers("cal") { true })
+        assertEquals(listOf(Group.Files), offers("cal") { it != Group.People })
+        assertEquals(emptyList<Group>(), offers("ca ") { true })
+        assertEquals(emptyList<Group>(), offers("calendar") { false })
+        assertEquals("without any, there is no place for them", listOf("Web[w]"), pieces(emptyList(), Answers(listOf(section(Group.Web, "w"))), emptyList()).map { it.said() })
+    }
+
+    @Test
+    fun `of two that are late neither is lost`() = runBlocking {
+        val shown = ArrayList<String>()
+        gather(listOf({ delay(200); section(Group.People, "p") }, { delay(100); section(Group.Files, "f") }), emptyList(), patience = 20) { shown += it.all.said() }
+        assertEquals(listOf("", "Files[f]", "Files[f] People[p]"), shown)
     }
 
     @Test
     fun `the best is the first by the order of the groups, and not the first that came`() {
         val later = listOf(section(Group.Web, "w"), section(Group.Files, "f", "g"), section(Group.People, "p"))
-        assertEquals("a", firstOf(listOf(section(Group.Apps, "a", "b"), section(Group.Pages, "c")), later, all = false))
-        assertNull(firstOf(emptyList(), later, all = false))
-        assertEquals("p", firstOf(emptyList(), later, all = true))
-        assertNull(firstOf(emptyList<Section<String>>(), emptyList(), all = true))
+        assertEquals("a", firstOf(listOf(section(Group.Apps, "a", "b"), section(Group.Pages, "c")), later, all = false) { true })
+        assertNull(firstOf(emptyList(), later, all = false) { true })
+        assertEquals("p", firstOf(emptyList(), later, all = true) { true })
+        assertNull(firstOf(emptyList<Section<String>>(), emptyList(), all = true) { true })
+    }
+
+    @Test
+    fun `the best is never one that Go may not open`() {
+        val later = listOf(section(Group.Web, "w"), section(Group.Files, "f", "g"), section(Group.People, "p"))
+        assertEquals("g", firstOf(emptyList(), later, all = true) { it !in listOf("p", "f") })
+        assertEquals("w", firstOf(emptyList(), later, all = true) { it == "w" })
+        assertNull(firstOf(emptyList(), later, all = true) { false })
+        // Nor of what is there at once: then what comes later is waited for.
+        val now = listOf(section(Group.Apps, "a"), section(Group.Pages, "s"))
+        assertEquals("s", firstOf(now, later, all = false) { it != "a" })
+        assertNull(firstOf(now, later, all = false) { it !in listOf("a", "s") })
+        assertEquals("p", firstOf(now, later, all = true) { it !in listOf("a", "s") })
     }
 
     @Test
@@ -420,14 +480,14 @@ class SearchListsTest {
     @Test
     fun `nothing is waited for when nothing is asked`() = runBlocking {
         val shown = ArrayList<String>()
-        gather(emptyList(), listOf(section(Group.Web, "w")), patience = 60_000) { shown += it.said() }
+        gather(emptyList(), listOf(section(Group.Web, "w")), patience = 60_000) { shown += it.all.said() }
         assertEquals(listOf("Web[w]"), shown)
     }
 
     @Test
     fun `another letter stops what was looked for`() = runBlocking {
         val shown = ArrayList<String>()
-        val job = launch { gather(listOf(suspend { awaitCancellation() }), listOf(section(Group.Web, "w")), patience = 50) { shown += it.said() } }
+        val job = launch { gather(listOf(suspend { awaitCancellation() }), listOf(section(Group.Web, "w")), patience = 50) { shown += it.all.said() } }
         delay(10)
         job.cancelAndJoin()
         delay(80)
@@ -436,9 +496,40 @@ class SearchListsTest {
 
     @Test
     fun `files and people are looked for only when somebody wants them`() {
-        val first = Choices()
-        assertEquals(Group.entries - Group.Files - Group.People, Group.entries.filter { it in first })
-        assertTrue(Group.Files in first.with(Group.Files, true))
-        assertFalse(Group.Web in first.with(Group.Web, false))
+        assertEquals(Group.entries - Group.Files - Group.People - Group.Music, on(Choices()))
+        assertTrue(Group.Files in Choices().with(Group.Files, true))
+        assertFalse(Group.Web in Choices().with(Group.Web, false))
+    }
+
+    @Test
+    fun `the music goes with the files until somebody says otherwise`() {
+        val files = Choices().with(Group.Files, true)
+        assertTrue(Group.Music in files)
+        assertFalse(Group.Music in files.with(Group.Files, false))
+        assertFalse(Group.Music in files.with(Group.Music, false))
+        assertTrue(Group.Files in files.with(Group.Music, false))
+        assertTrue(Group.Music in Choices().with(Group.Music, true))
+        assertFalse(Group.Files in Choices().with(Group.Music, true))
+        // As the version before this one wrote it, for who had turned the files on.
+        assertTrue(Group.Music in choices("""{"groups": {"Files": true}}"""))
+    }
+
+    private fun on(choices: Choices) = Group.entries.filter { it in choices }
+
+    private val forgiving = Json { ignoreUnknownKeys = true }
+
+    /** search.json as the app reads it, written by this version or by another one. */
+    private fun choices(file: String) = forgiving.decodeFromString(Choices.serializer(), file)
+
+    @Test
+    fun `a source that is not written, or that nobody knows, turns nothing on`() {
+        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Web, Group.Stores)
+        // One by one: a new group has to be in this list too, or it is off.
+        assertEquals(first, on(Choices()))
+        // Older versions wrote only what somebody had changed, and a newer one may have groups that are not here.
+        assertEquals(first, on(choices("{}")))
+        assertEquals(first, on(choices("""{"groups": {}, "quiet": ["Files"], "store": "org.fdroid.fdroid"}""")))
+        assertEquals(first, on(choices("""{"groups": {"Lights": true, "files": true, "PEOPLE": true, "": true}, "asked": ["Files", "People"]}""")))
+        assertEquals(first - Group.Web, on(choices("""{"groups": {"Web": false, "Lights": true}}""")))
     }
 }

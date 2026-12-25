@@ -6,26 +6,32 @@ class Folder(val volume: String, val path: String) {
 
     /** Its own name, without the folders it is in. */
     val name: String get() = path.trimEnd('/').substringAfterLast('/')
+
+    /** The words of what somebody has made there: not of the first folder, as Music, which every phone has. */
+    internal val within: String by lazy(LazyThreadSafetyMode.PUBLICATION) { wordsOf(path.substringAfter('/')) }
 }
 
 /**
  * A file of the phone, as Android's own list of them has it. [media] says whether it is also in that of the pictures, of
- * the music or of the videos.
+ * the music or of the videos. A [song] says what it is by itself, but only among the [Songs].
  */
-class Filed(val id: Long, val name: String, val folder: Folder, val type: String, val changed: Long, val media: Int = 0) {
+class Filed(val id: Long, val name: String, val folder: Folder, val type: String, val changed: Long, val media: Int = 0, val song: Song? = null) {
     val words: String = wordsOf(name)
 
     /** An app to install. Android opens it only for apps that may install others, and myGlass is not one: its folder is. */
     val isApp: Boolean get() = type == "application/vnd.android.package-archive"
+
+    /** Opened, it is heard: a song, a recording, a voice message. */
+    val plays: Boolean get() = type.startsWith("audio/")
 }
 
 /**
  * The first [most] files that [wanted] finds. This list has the newest first, and so what is found: before the files
  * whose name has every word, then those that need their folder for some ("invoices 2025" is 2025.pdf in Invoices), and
- * last all that is in a folder with that name. The little words count only while something has them too. [goOn] is
- * called now and then, and stops the search by throwing.
+ * last all that is in a folder with that name. The little words count only while something has them too. The [songs] are
+ * left out: who looks for them too has found them. [goOn] is called now and then, and stops the search by throwing.
  */
-fun List<Filed>.find(wanted: Wanted, most: Int, goOn: () -> Unit = {}): List<Filed> {
+fun List<Filed>.find(wanted: Wanted, most: Int, songs: Songs? = null, goOn: () -> Unit = {}): List<Filed> {
     if (wanted.whole.length < 2) return emptyList()
     val levels = List(LEVELS) { ArrayList<Filed>() }
     val folders = HashMap<Folder, Int>()
@@ -42,11 +48,11 @@ fun List<Filed>.find(wanted: Wanted, most: Int, goOn: () -> Unit = {}): List<Fil
                 if (there == every) 3 else if (there or bits(wanted) { it in file.words } == every) 2 else continue
             }
         }
-        if (levels[level].size < most) levels[level] += file
+        if (levels[level].size < most && (songs == null || file !in songs)) levels[level] += file
         if (levels[0].size == most) break
     }
     val found = levels.flatten().take(most)
-    return if (found.isEmpty() && wanted.telling !== wanted) find(wanted.telling, most, goOn) else found
+    return if (found.isEmpty() && wanted.telling !== wanted) find(wanted.telling, most, songs, goOn) else found
 }
 
 private const val LEVELS = 4
