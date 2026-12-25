@@ -6,12 +6,18 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateTo
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemGestures
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +34,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.sirionero.myglass.glass.Pane
@@ -477,6 +485,27 @@ internal fun BoxScope.Arc(round: Dp) {
 }
 
 private val ARC = 4.dp
+
+/**
+ * A finger that comes down near a side of the screen and goes inwards is Android's, and means Back. What there is to take
+ * on the [page] in view asks for that touch where it is so near: as much as a finger needs, which is little enough for
+ * Android to give it, and only while it is there.
+ */
+@Composable
+internal fun FrameEdges(frame: SizeFrame, home: HomeLayout, page: () -> Int, framed: String?, arcs: Set<String>, width: Float) {
+    val density = LocalDensity.current
+    val gestures = WindowInsets.systemGestures
+    val left = gestures.getLeft(density, LayoutDirection.Ltr)
+    val right = gestures.getRight(density, LayoutDirection.Ltr)
+    if (left <= 0 && right <= 0) return
+    val reach = with(density) { REACH.toPx() }
+    for ((what, middle) in frame.there(page(), home, framed, arcs)) {
+        if (middle.x - reach >= left && middle.x + reach <= width - right) continue
+        key(what.first.id, what.second) {
+            with(density) { Spacer(Modifier.offset((middle.x - reach).toDp(), (middle.y - reach).toDp()).size(REACH * 2).systemGestureExclusion()) }
+        }
+    }
+}
 
 /** Where a tile is on its way to its [cells] of the screen, when the size of a widget sends it to others. */
 @Composable

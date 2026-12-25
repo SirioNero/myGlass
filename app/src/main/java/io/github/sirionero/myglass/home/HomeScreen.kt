@@ -385,6 +385,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             list = { if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) } },
         ) {
             Pages(home, settings.names, language, byKey, looks, plan, grid, framed?.id, arcs, pager, state, hands, painter, live)
+            if (state.editing || framed != null) FrameEdges(frame, settings.home, { pager.currentPage }, framed?.id, arcs, wide)
 
             AnimatedVisibility(!state.editing, Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
                 SearchPill(pager, home.pages) { sheet.open(search = true) }
