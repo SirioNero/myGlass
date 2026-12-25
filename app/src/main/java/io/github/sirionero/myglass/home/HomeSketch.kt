@@ -110,6 +110,10 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, iconSize: () -> Floa
     val bars = with(density) { WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value }
     val letter = with(density) { Type.Label.fontSize.toDp().value } * settings.lettering.times
     val dockNames = settings.names && settings.dockNames
+    // The icons are no larger than the Home can have them, as there. Worked out here, and not at each step of a finger.
+    val most = remember(small.screen, bars, home.shape, letter, dockNames) {
+        largest(small.screen.width.value, small.screen.height.value, bars.first, bars.second, home.shape, letter * NAME_HIGH, dockNames).size
+    }
     // The corners of a phone, as small as the rest.
     val round = with(density) { with(small.density) { (small.screen.width * 0.105f).toPx() }.toDp() }
     Box(
@@ -125,7 +129,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, iconSize: () -> Floa
             Canvas(Modifier.size(small.screen)) {
                 val back = small.backdrop ?: return@Canvas
                 drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
-                val fit = fit(small.screen.width.value, small.screen.height.value, bars.first, bars.second, home.shape, iconSize(), letter * NAME_HIGH, dockNames)
+                val fit = fit(small.screen.width.value, small.screen.height.value, bars.first, bars.second, home.shape, minOf(iconSize(), most), letter * NAME_HIGH, dockNames)
                 val icon = fit.icon.dp.toPx()
                 val room = CELL_ROOM.dp.toPx()
 

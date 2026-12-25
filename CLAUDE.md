@@ -234,9 +234,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - `fit` (`home/Fit.kt`): dove sta tutto su uno schermo, per una misura. Le icone vanno dal 70 al 130% di quello che
     sceglierebbe myGlass, uguali nelle pagine e nel dock, e non si toccano né coprono un nome (`FitTest`): in un dock con
     più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi. Fin dove la
-    grandezza scelta le cambia ancora lo dice `largest`: il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
-    quattro colonne, prima del 100%), e sotto c'è scritto perché; la grandezza scelta prima resta salvata, e torna con
-    una griglia che la lascia fare.
+    grandezza scelta le fa crescere lo dice `largest`; oltre, il dock si alza ancora e toglie altezza alle righe, e in
+    certe misure le icone tornano più piccole. Per questo il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
+    quattro colonne, prima del 100%), e sotto c'è scritto perché; e la Home, come il suo disegno in piccolo, usa la più
+    piccola tra quella e la grandezza salvata, che resta quella scelta e torna con una griglia che la lascia fare.
   - I nomi hanno tre grandezze (`Lettering`): attorno a un'icona col suo nome la densità ha un `fontScale` suo
     (`LocalLettering`, `lettered` in `home/HomeScreen.kt`), così niente altro cambia misura.
   - Si sceglie in Aspetto, scheda "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
