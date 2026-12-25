@@ -5,7 +5,17 @@ app=io.github.sirionero.myglass.dev
 main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 mkdir -p $out
-ui() { python3 .github/ui.py "$@"; }
+# Now and then uiautomator fails at once, and there is nothing at all on the screen for it: then it is asked again.
+ui() {
+  local said status try
+  for try in 1 2 3; do
+    said=$(python3 .github/ui.py "$@"); status=$?
+    echo "$said"
+    [[ "$said" == *"among []" ]] || return $status
+    sleep 1
+  done
+  return $status
+}
 # Two runs of the same code are to give the same pictures, as far as the emulator lets them. The clock is put back
 # before every picture, for the widgets with the time and for the lock screen; the status bar is the one of System
 # UI's demo mode: a clock that stands still, the battery that the widgets show, the Wi-Fi, no notifications. All of it
