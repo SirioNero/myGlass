@@ -213,9 +213,9 @@ object Shaped {
         }
     }
 
-    /** As Apps does for the icons it keeps: off the screen, those of a look that is none of [those] in use go. */
-    fun spare(those: Set<IconLook>) {
-        ofOtherLooks(icons.snapshot().keys, those).forEach { icons.remove(it) }
+    /** As [apps] does for the icons it keeps: off the screen, those that the Home doesn't have as it is go. */
+    fun spare(apps: Apps, looks: Set<IconLook>) {
+        apps.unused(icons.snapshot().keys, looks).forEach { icons.remove(it) }
     }
 
     /** As Apps does for the icons it keeps: an app that changes takes its own with it. */

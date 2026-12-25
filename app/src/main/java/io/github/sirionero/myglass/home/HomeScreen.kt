@@ -115,6 +115,7 @@ import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
 import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.WIDGET_ICON
 import io.github.sirionero.myglass.widget.WidgetView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -189,6 +190,10 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     // Before what is under it is composed: an open folder asks where it is on the Home.
     hands.shown = shown
     SideEffect {
+        // Once off the screen, the icons of another size go: these are the sizes of this Home, and what they come from
+        // besides the screen.
+        val sides = setOf(grid.icon.roundToInt(), with(density) { WIDGET_ICON.roundToPx() })
+        context.myGlass.apps.sides.seen(sides, listOf(shape, settings.iconSize, settings.lettering, dockNames))
         state.grid = cells
         hands.grid = grid
     }

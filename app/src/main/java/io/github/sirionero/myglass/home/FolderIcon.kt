@@ -247,6 +247,9 @@ internal fun rememberMinis(apps: List<AppEntry>, minis: Minis, size: IntSize, ic
 private fun minisOf(apps: List<AppEntry>, minis: Minis, size: IntSize, icon: Dp, shape: IconShape, theme: Theme, density: Density) =
     MinisArt.Wanted(apps.take(minis.seen), minis, theme.look, shape, size, with(density) { icon.roundToPx() })
 
+/** Once off the screen, those of a look that is none of [looks], or made from icons as large as none of [sides], go, as the icons do. */
+internal fun spareMinis(looks: Set<IconLook>, sides: Set<Int>) = MinisArt.spare(looks, sides)
+
 /** The small icons of the folders. The last few are kept: a Home that is made again finds them. */
 private object MinisArt {
     /** On a slab of this [size], from icons of this [side], in pixels. */
@@ -255,6 +258,10 @@ private object MinisArt {
     private val made = LruCache<Wanted, ImageBitmap>(12)
 
     fun now(wanted: Wanted): ImageBitmap? = made.get(wanted)
+
+    fun spare(looks: Set<IconLook>, sides: Set<Int>) {
+        made.snapshot().keys.filter { it.look.icons !in looks || (sides.isNotEmpty() && it.side !in sides) }.forEach { made.remove(it) }
+    }
 
     suspend fun make(context: Context, wanted: Wanted, theme: Theme): ImageBitmap {
         val look = wanted.look.icons

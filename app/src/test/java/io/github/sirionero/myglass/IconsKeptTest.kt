@@ -1,9 +1,14 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.IconSides
 import io.github.sirionero.myglass.apps.iconLooks
+import io.github.sirionero.myglass.apps.ofOldPins
 import io.github.sirionero.myglass.apps.ofOtherLooks
 import io.github.sirionero.myglass.apps.ofOtherShapes
+import io.github.sirionero.myglass.apps.ofOtherSides
+import io.github.sirionero.myglass.apps.pinArt
+import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import org.junit.Assert.assertEquals
@@ -79,6 +84,63 @@ class IconsKeptTest {
     fun `a look chosen by hand is the one of every theme`() {
         val followed = Settings(follow = true, day = "day", night = "night", icons = IconLook.Colour)
         assertEquals(colour, followed.iconLooks(themes))
+    }
+
+    @Test
+    fun `off the screen the icons of a size that the Home has not go`() {
+        val site = pinArt(pinKey("org.web", "a|b#1", 0), 77)
+        val home = listOf("$phone|Colour|158", "$phone|Glass|158|Circle", "$notes|Colour|189", "$site|Colour|158", "$site|Glass|158|Drop")
+        // Tried in Aspetto, drawn there in small, in a list of another page, bare in a menu.
+        val others = listOf("$phone|Colour|205", "$phone|Glass|205|Circle", "$notes|Colour|79", "$phone|Colour|116|Drop", "$site|Glass|74|bare", "$site|Glass|74|Circle|bare")
+        assertEquals(others, ofOtherSides(home + others, setOf(158, 189)))
+        // The number in the name of a shortcut, or in its picture's, is not a size.
+        assertEquals(listOf("$site|Colour|158"), ofOtherSides(listOf("$site|Colour|158"), setOf(77)))
+    }
+
+    @Test
+    fun `before there has been a Home no size is of another`() {
+        assertEquals(emptyList<String>(), ofOtherSides(listOf("$phone|Colour|158", "$phone|Glass|205|Circle"), IconSides().now))
+    }
+
+    @Test
+    fun `a size that was tried is no longer one of the Home`() {
+        val sides = IconSides()
+        sides.seen(setOf(158, 189), "4 by 6")
+        assertEquals(setOf(158, 189), sides.now)
+        sides.seen(setOf(205, 189), "4 by 6, larger icons")
+        sides.seen(setOf(110, 189), "4 by 6, smaller icons")
+        assertEquals(setOf(110, 189), sides.now)
+        // Said again at every turn, it is one and the same.
+        sides.seen(setOf(158, 189), "4 by 6")
+        sides.seen(setOf(158, 189), "4 by 6")
+        assertEquals(setOf(158, 189), sides.now)
+    }
+
+    @Test
+    fun `a phone that folds has the icons of its two screens, and of no third one`() {
+        val sides = IconSides()
+        sides.seen(setOf(158, 189), "4 by 6")
+        sides.seen(setOf(173, 189), "4 by 6")
+        assertEquals(setOf(158, 173, 189), sides.now)
+        sides.seen(setOf(158, 189), "4 by 6")
+        assertEquals(setOf(158, 173, 189), sides.now)
+        sides.seen(setOf(140, 189), "4 by 6")
+        assertEquals(setOf(140, 158, 189), sides.now)
+        // Another measure, on whichever of them: those of the one before are of no use on either.
+        sides.seen(setOf(120, 189), "5 by 7")
+        assertEquals(setOf(120, 189), sides.now)
+    }
+
+    @Test
+    fun `the icons of a shortcut go with the picture they were drawn from, and those of the apps are not looked at`() {
+        val site = pinKey("org.web", "a|b#1", 0)
+        val action = pinKey("org.notes", "new", 0)
+        val shown = listOf("${pinArt(site, 77)}|Glass|158", "${pinArt(site, 77)}|Glass|189|Drop", "$notes|Glass|158", "$phone|Colour|158|Circle")
+        // Of the picture before this one, or of an action whose menu has gone.
+        val gone = listOf("${pinArt(site, 7)}|Glass|158", "${pinArt(site, 771)}|Glass|158", "${pinArt(action, 78)}|Glass|74|bare", "${pinArt(action, 78)}|Glass|158|Drop")
+        assertEquals(gone, ofOldPins(shown + gone, setOf(pinArt(site, 77))))
+        assertEquals(shown.take(2) + gone, ofOldPins(shown + gone, emptySet()))
+        assertEquals(emptyList<String>(), ofOldPins(shown + gone, setOf(pinArt(site, 7), pinArt(site, 77), pinArt(site, 771), pinArt(action, 78))))
     }
 
     /** What an icon is kept under with this shape chosen, 180 pixels wide: on glass it is cut as the glass is. */

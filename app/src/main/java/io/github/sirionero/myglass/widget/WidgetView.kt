@@ -164,6 +164,9 @@ private class Place {
     }
 }
 
+/** The icon of an app is asked for this large in a widget, whatever place it has there. */
+internal val WIDGET_ICON = 72.dp
+
 /**
  * The icons and photos a widget shows, read once. A photo is read as large as its largest place in the widget, which has
  * so many pixels of [room] when it is laid out: its file is as large as a widget that takes the whole page would need,
@@ -174,7 +177,7 @@ private fun rememberPictures(spec: WidgetSpec, look: IconLook, shape: IconShape,
     val app = LocalContext.current.myGlass
     val installed by app.apps.all.collectAsState()
     val pictures = remember(look, shape) { mutableStateMapOf<String, ImageBitmap>() }
-    val side = with(LocalDensity.current) { 72.dp.roundToPx() }
+    val side = with(LocalDensity.current) { WIDGET_ICON.roundToPx() }
     val wanted = spec.parts.mapNotNull { part -> part.app.takeIf { part.kind == PartKind.App && it.isNotEmpty() } }.distinct()
     LaunchedEffect(wanted, look, shape, installed) {
         for (name in wanted) {
