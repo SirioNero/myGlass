@@ -943,8 +943,10 @@ va bene così.
   `field`). La pillola ha `WordGlyph` da 16 dp, che cresce anche lui.
 - **Il buco noto da chiudere**: tirando di nuovo giù la Home entro circa 350 ms dalla chiusura la ricerca arriva senza tastiera. È il dito che
   aspetta, descritto nel motore: il controllo lo prova, due volte di fila.
-- `VEIL` è 0,34 e `VEIL_LIGHT` 0,08. `FIELD_THERE`, `Sheet.pulled` e i pezzi di `fieldComes` e di `UnderField` per `From.Above` se ne vanno come
-  scritto; `strayTouches`, `twice`, `untaken`, `KeyboardGone` ed `Extent` restano.
+- Quanto è scura la Home dietro la ricerca non è più un numero di `Motion` (`VEIL` e `VEIL_LIGHT` non ci sono più): lo dice `darkBehind` in
+  `glass/Cover.kt` (8% su uno sfondo chiaro; 34% su uno scuro, o 12% dove il vetro della Home copre dal 40% in su). Il viaggio lo porta da 0 a
+  quello, qualunque sia. `FIELD_THERE`, `Sheet.pulled` e i pezzi di `fieldComes` e di `UnderField` per `From.Above` se ne vanno come scritto;
+  `strayTouches`, `twice`, `untaken`, `KeyboardGone` ed `Extent` restano.
 - **Altri rami toccano gli stessi file**: `feature/undo` ha la barra della Home in modifica (`EditBar`, in `HomeScreen.kt`) e
   `feature/dark-veil` ha `Theme.home`, `Theme.veils` (diventa un `Veil?`) e `veilOver`. In `HomeScreen.kt` si tocca solo `SearchPill` e
   quello che serve attorno a lei; in `ui/Theme.kt` niente.
