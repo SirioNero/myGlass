@@ -298,7 +298,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
 }
 
 /** Whether a page lies on a plane: those that are read and chosen on. The widgets and their editor are still on the wallpaper. */
-private val Screen?.onPlane: Boolean get() = this == Screen.Look || this == Screen.Licenses || this == Screen.Measures
+private val Screen?.onPlane: Boolean get() = this == Screen.Look || this == Screen.Pages || this == Screen.Licenses || this == Screen.Measures
 
 private fun tile(spec: WidgetSpec) = Tile(id = UUID.randomUUID().toString(), widget = spec, w = spec.w, h = spec.h)
 

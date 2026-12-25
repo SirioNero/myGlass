@@ -29,10 +29,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -49,7 +45,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.sirionero.myglass.R
@@ -59,13 +54,12 @@ import io.github.sirionero.myglass.home.rememberSmall
 import io.github.sirionero.myglass.myGlass
 import kotlin.math.roundToInt
 
-/** How wide a page is drawn among the others, and how far it is from the next. */
-private val PAGE = 84.dp
+/** How wide a page is drawn among the others, at the most, and how far it is from the next. */
+private val PAGE = 90.dp
 private val APART = 12.dp
 
-/** The margin of a card, the 18 dp of ui/Kit.kt, which the row of the pages goes through to the edges of it; and how much of it the row fades out in. */
-private val SIDE = 18.dp
-private val FADES = 12.dp
+/** The margin of the page of the app, which the row of the pages goes through to the edges of the screen. */
+private val SIDE = pageSide(PageGround)
 
 /** A page that a finger carries among the others: which one, and how far it has gone. Read only where it is drawn. */
 @Stable
@@ -81,10 +75,7 @@ private class Held(val page: Int) {
 fun ShapeScreen(settings: Settings, front: Front, close: () -> Unit) = Page(stringResource(R.string.pages_and_grid), close) {
     val size = rememberIconSize(settings)
     PagesCard(settings, front) { size.floatValue }
-    Card {
-        Say(stringResource(R.string.grid), Type.Head)
-        GridChoices(settings, front, size, drawn = false)
-    }
+    Block(stringResource(R.string.grid)) { GridChoices(settings, front, size, drawn = false) }
 }
 
 /**
@@ -92,17 +83,20 @@ fun ShapeScreen(settings: Settings, front: Front, close: () -> Unit) = Page(stri
  * by a finger that holds it, or moved a place at a time by the buttons under them, one is taken away, and one is chosen
  * for the Home button to open. A page with something on it asks before it goes, and says where that goes.
  *
- * The row goes on to the edges of the card, and what is cut there says that there are more; it stands where the page
- * that the buttons are about is whole in sight ([pageInSight]), also when that is one just added, or moved.
+ * The row goes on to the edges of the screen, and what is cut there says that there are more: a page is as wide as it
+ * takes for that, as a card of the themes is ([ThemeRow]). It stands where the page that the buttons are about is whole
+ * in sight ([pageInSight]), also when that is one just added, or moved.
  */
 @Composable
-fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
+fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Block(stringResource(R.string.pages), opens = true) {
     val store = LocalContext.current.myGlass.store
     val theme = LocalTheme.current
     val haptics = LocalHapticFeedback.current
     val home = settings.home
     val pages = home.pages
-    val small = rememberSmall(settings, front.screen, PAGE)
+    val density = LocalDensity.current
+    val wide = with(density) { ThemeRow(front.screen.width.roundToPx(), SIDE.roundToPx(), APART.roundToPx(), PAGE.roundToPx(), pages).wide.toDp() }
+    val small = rememberSmall(settings, front.screen, wide)
     var chosen by rememberSaveable { mutableStateOf(front.page) }
     val at = chosen.coerceIn(0, pages - 1)
     var held by remember { mutableStateOf<Held?>(null) }
@@ -127,7 +121,6 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
         }
     }
 
-    Say(stringResource(R.string.pages), Type.Head)
     val earlier = stringResource(R.string.page_earlier)
     val later = stringResource(R.string.page_later)
     val open = stringResource(R.string.page_open_here)
@@ -135,9 +128,8 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
     val away = stringResource(R.string.page_remove)
     val opens = stringResource(R.string.page_home)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val density = LocalDensity.current
         val reach = maxWidth + SIDE * 2
-        fun toShow(page: Int, from: Int) = with(density) { pageInSight(page, pages, from, reach.roundToPx(), PAGE.roundToPx(), APART.roundToPx(), SIDE.roundToPx()) }
+        fun toShow(page: Int, from: Int) = with(density) { pageInSight(page, pages, from, reach.roundToPx(), wide.roundToPx(), APART.roundToPx(), SIDE.roundToPx()) }
         // It opens with the page that is chosen in sight, before anything is drawn, and follows it from there on.
         val scroll = remember { ScrollState(toShow(at, 0)) }
         LaunchedEffect(at, pages, reach) {
@@ -147,7 +139,6 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
         Row(
             Modifier
                 .requiredWidth(reach)
-                .fadeSides(FADES)
                 .horizontalScroll(scroll)
                 .padding(horizontal = SIDE, vertical = 4.dp)
                 .drawWithContent {
@@ -155,7 +146,7 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
                     // Where the page in the fingers would go: a line between the two that it would be let go between. For
                     // the first place and for the last it is in the margin of the row, which is wide enough for it.
                     val one = held ?: return@drawWithContent
-                    val pitch = (PAGE + APART).toPx()
+                    val pitch = (wide + APART).toPx()
                     val to = one.over(pitch, count)
                     if (to == one.page) return@drawWithContent
                     val x = (if (to > one.page) to + 1 else to) * pitch - APART.toPx() / 2
@@ -192,8 +183,8 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
                                 chosen = page
                                 asked = null
                             }
-                            .pointerInput(page, pages) {
-                                val pitch = (PAGE + APART).toPx()
+                            .pointerInput(page, pages, wide) {
+                                val pitch = (wide + APART).toPx()
                                 detectDragGesturesAfterLongPress(
                                     onDragStart = {
                                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -224,7 +215,7 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
                                 // The one that the buttons under the pages are about; while one is carried, that one: the
                                 // line around another would show from under it.
                                 val one = held
-                                if (if (one != null) one.page == page else page == at) drawRoundRect(theme.accent, cornerRadius = CornerRadius(PAGE.toPx() * 0.105f), style = Stroke(2.5.dp.toPx()))
+                                if (if (one != null) one.page == page else page == at) drawRoundRect(theme.accent, cornerRadius = CornerRadius(size.width * 0.105f), style = Stroke(2.5.dp.toPx()))
                             },
                         )
                         // Not while a page is carried: under it there would be the number of the one it is over.
@@ -283,13 +274,3 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Card {
         }
     }
 }
-
-/** What scrolls sideways fades out [wide] from its two edges, instead of being cut there. */
-private fun Modifier.fadeSides(wide: Dp): Modifier = this
-    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        val w = wide.toPx()
-        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), 0f, w), Offset.Zero, Size(w, size.height), blendMode = BlendMode.DstIn)
-        drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), size.width - w, size.width), Offset(size.width - w, 0f), Size(w, size.height), blendMode = BlendMode.DstIn)
-    }
