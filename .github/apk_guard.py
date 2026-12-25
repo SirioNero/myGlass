@@ -52,7 +52,8 @@ def strings_of(piece):
 def value_of(kind, value, strings):
     """What an attribute says: a string, yes or no, something among the resources, or a number."""
     if kind == 0x03:
-        return strings[value]
+        # In the list a space divides two words. For Android one in here makes another name: it has to be seen.
+        return "".join("␣" if letter.isspace() else letter for letter in strings[value])
     if kind == 0x12:
         return "true" if value else "false"
     return f"@{value:#x}" if kind == 0x01 else str(value)
@@ -91,10 +92,6 @@ def manifest(data):
 
 # The comparison, which wants no APK: a list and a manifest.
 
-def one_line(text):
-    return " ".join(text.split())
-
-
 def is_exported(component):
     """Whether the other apps can reach it. When it doesn't say, Android goes by its filters, and a provider is not."""
     said = component.get("exported")
@@ -132,8 +129,8 @@ def things_in(root):
             if "protectionLevel" in has:
                 has["protectionLevel"] = LEVELS.get(has["protectionLevel"], has["protectionLevel"])
             beside = ("maxSdkVersion", "protectionLevel", "exported", "permission", "readPermission", "writePermission")
-            found.add(" ".join([tag, has.get("name", "?"), *(f"{key}={has[key]}" for key in beside if has.get(key))]))
-    return {one_line(thing) for thing in found}
+            found.add(" ".join([tag, has.get("name") or "?", *(f"{key}={has[key]}" for key in beside if has.get(key))]))
+    return found
 
 
 def differences(text, root):
@@ -142,7 +139,7 @@ def differences(text, root):
     for line in text.splitlines():
         thing, _, why = line.partition("#")
         if thing.strip():
-            listed[one_line(thing)] = why.strip()
+            listed[" ".join(thing.split())] = why.strip()
     found = things_in(root)
     never = {thing for thing in found | set(listed) if NEVER in thing.split()[1:2]}
     more, less, changed = sorted(found - set(listed) - never), sorted(set(listed) - found - never), []
@@ -235,6 +232,9 @@ def prove():
         (' maxSdkVersion="32"', "", "Changed: uses-permission a.FILES (maxSdkVersion=32 in the list, nothing in the APK)"),
         ('Level="2"', 'Level="0"', "Changed: permission a.OWN (protectionLevel=signature in the list, protectionLevel=normal in the APK)"),
         ('permission="a.BIND" ', "", "Changed: service a.Wallpaper (permission=a.BIND in the list, nothing in the APK)"),
+        # A permission that nobody has made, and that any app can make for itself.
+        ('permission="a.BIND" ', 'permission="a.BIND " ', "Changed: service a.Wallpaper (permission=a.BIND in the list, permission=a.BIND␣ in the APK)"),
+        ("</manifest>", '<uses-permission name=""/></manifest>', "Only in the APK: uses-permission ?"),
         # One that was closed: opened, or saying nothing, and then Android opens it for its filter.
         ('exported="false"><', 'exported="true"><', "Only in the APK: activity a.Inside"),
         ('exported="false"><', "><", "Only in the APK: activity a.Inside"),
