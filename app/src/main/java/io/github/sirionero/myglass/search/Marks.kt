@@ -3,7 +3,6 @@ package io.github.sirionero.myglass.search
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,7 +38,6 @@ enum class Mark(val path: String) {
     Folder("M4.5 6.5H9.8L11.8 8.8H19.5V18.5H4.5Z"),
     Globe("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M4 12H20M12 4C8.4 8 8.4 16 12 20C15.6 16 15.6 8 12 4"),
     Bag("M6 8.5H18L19 20H5ZM9 8.5V7.5A3 3 0 0 1 15 7.5V8.5"),
-    Fetch("M12 4V14.5M7.8 10.3L12 14.5L16.2 10.3M5 16.5V19.5H19V16.5"),
 }
 
 @Composable
@@ -69,16 +67,13 @@ internal fun Initials(name: String) {
     Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.12f), CircleShape), Alignment.Center) { Say(letters, Type.Body, lines = 1) }
 }
 
-/** An app that is not here yet: its first letter, with the sign that it can be fetched. Its icon is not in the list. */
+/**
+ * An app that is not here yet: its first letter, as its icon is not in the list. It is as quiet as the marks of the other rows:
+ * that it can be downloaded the name of its group says.
+ */
 @Composable
 internal fun ToFetch(name: String) {
     val theme = LocalTheme.current
     val letter = remember(name) { wordsOf(name).trim().take(1).uppercase() }
-    val colour = theme.palette[Math.floorMod(name.hashCode(), theme.palette.size)]
-    Box(Modifier.size(MARK)) {
-        Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { Say(letter, Type.Head, colour, lines = 1) }
-        Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).background(theme.accent, CircleShape), Alignment.Center) {
-            MarkIcon(Mark.Fetch, theme.onAccent, size = 12.dp, width = 2.6f)
-        }
-    }
+    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { Say(letter, Type.Head, lines = 1) }
 }
