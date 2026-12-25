@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.apps
 
 import kotlin.math.abs
+import kotlin.math.hypot
 
 /**
  * What an icon has along a frame a little inside its edge, which is where a ground of its own is seen.
@@ -31,12 +32,29 @@ internal class OwnTile(val colour: Int, val pixels: IntArray)
 
 /** The icon of [side] by [side] ARGB [pixels] as an [OwnTile]; null for one that isn't. */
 internal fun ownTile(pixels: IntArray, side: Int): OwnTile? {
-    val ground = groundOf(pixels, side)?.takeIf { it.own } ?: return null
+    val ground = groundOf(pixels, side)?.takeIf { it.own && noHoles(pixels, side) } ?: return null
     // What is all there, and at a little distance from what isn't: 2 points for an icon of 168.
     val whole = IntArray(pixels.size) { ((pixels[it] ushr 24) - 230).coerceAtLeast(0) * 255 / 25 }
     val by = (side * 2 + 167) / 168
     val inside = leastAround(leastAround(whole, side, 1, by), side, side, by)
     return OwnTile(ground.colour, IntArray(pixels.size) { (inside[it] shl 24) or (pixels[it] and 0xFFFFFF) })
+}
+
+/**
+ * Whether nothing is missing of the disc that touches the four lines of the frame from inside. A ring, the frame of a photo and
+ * a disc that its drawing is cut out of have all of their frame in one colour too: as a tile they would be that colour, with
+ * nothing on it. What has another outline is no tile, and lies on a plate.
+ */
+private fun noHoles(pixels: IntArray, side: Int): Boolean {
+    val middle = (side - 1) / 2f
+    var all = 0
+    var there = 0
+    for (y in 0 until side) for (x in 0 until side) {
+        if (hypot(x - middle, y - middle) > middle - side / 8) continue
+        all++
+        if (pixels[y * side + x] ushr 24 >= SEEN) there++
+    }
+    return there >= all * 0.995f
 }
 
 /** Each of the [values] of a square made as small as the least of those that are so far, [by], along its rows, or its columns when a [step] is a row. */

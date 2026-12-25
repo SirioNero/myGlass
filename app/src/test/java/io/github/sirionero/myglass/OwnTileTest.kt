@@ -1,6 +1,8 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.cutOut
+import io.github.sirionero.myglass.apps.groundOf
+import io.github.sirionero.myglass.apps.own
 import io.github.sirionero.myglass.apps.ownTile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -64,6 +66,28 @@ class OwnTileTest {
             val drawn = abs(hypot(i % side - middle, i / side - middle) - 30) < 6
             assertEquals(if (drawn) 255 else 0, own.pixels[i] ushr 24)
         }
+    }
+
+    @Test
+    fun `an icon whose drawing is a hole in its colour is no tile, that would be the colour with nothing on it`() {
+        /** An icon of one colour with this outline, and nothing where there is a [hole] in it. */
+        fun cut(outline: (Float, Float) -> Float, hole: (Float, Float) -> Boolean) = icon { x, y -> if (outline(x, y) > 0 && !hole(x, y)) 0xFF1976D2 else 0 }
+        val holes = listOf<Pair<String, (Float, Float) -> Boolean>>(
+            "a ring, or the frame of a photo" to { x, y -> maxOf(abs(x), abs(y)) < 58 && hypot(x, y) < 66 },
+            "a clock, with its hands" to { x, y -> hypot(x, y) < 56 && !(abs(x) < 7 && y > -40 && y < 7) && !(abs(y) < 7 && x > 0 && x < 30) },
+            "a letter" to { x, y -> abs(x) < 9 && abs(y) < 40 },
+            "a figure that is open at the bottom" to { x, y -> abs(x) < 12 && y > -30 },
+            "three dots" to { x, y -> minOf(hypot(x - 30, y), hypot(x, y), hypot(x + 30, y)) < 9 },
+            "the hole of a record" to { x, y -> hypot(x, y) < 8 },
+        )
+        for (outline in listOf(disc, tile)) {
+            assertNotNull("with nothing cut out of it, it is one", ownTile(cut(outline) { _, _ -> false }, side))
+            for ((what, hole) in holes) {
+                assertTrue("$what: by its frame alone it is one", groundOf(cut(outline, hole), side)!!.own)
+                assertNull(what, ownTile(cut(outline, hole), side))
+            }
+        }
+        assertNull("a ring with hands of another colour", ownTile(icon { x, y -> if (disc(x, y) < 0) 0 else if (hypot(x, y) > 56) 0xFFC62828 else if (abs(x) < 7) 0xFF1565C0 else 0 }, side))
     }
 
     @Test
