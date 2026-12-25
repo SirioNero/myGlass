@@ -2,12 +2,15 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.cutOut
+import io.github.sirionero.myglass.apps.groundBehind
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.softenPixels
 import io.github.sirionero.myglass.glass.squirclePoints
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,6 +25,29 @@ class PixelsTest {
         cutOut(pixels, side)
         assertEquals(255, pixels.opacity(24, 24))
         assertEquals(0, pixels.opacity(3, 3))
+    }
+
+    @Test
+    fun `a drawing is cut out of a background that goes from one colour to another`() {
+        // From violet to orange, corner to corner, with a white square in the middle.
+        val back = icon { x, y -> ((x + y) * 255L / (2 * side - 2)).let { 0xFF000000 or (120 + it / 2 shl 16) or (60 + it / 2 shl 8) or (240 - it * 3 / 4) } }
+        val front = icon { x, y -> if (x in 16..31 && y in 16..31) 0xFFFFFFFF else 0 }
+        val both = icon { x, y -> if (front[y * side + x] != 0) 0xFFFFFFFF else back[y * side + x].toLong() and 0xFFFFFFFF }
+        fun left(pixels: IntArray) = pixels.indices.count { front[it] == 0 && pixels[it] ushr 24 > 0 }
+
+        val alone = both.clone().also { cutOut(it, side) }
+        assertTrue("compared with one colour, a corner of the background is part of the drawing", left(alone) > 0)
+        val cut = both.clone().also { cutOut(it, side, groundBehind(back, front)) }
+        assertEquals("nothing of the background is left", 0, left(cut))
+        for (i in cut.indices) if (front[i] != 0) assertEquals(255, cut[i] ushr 24)
+    }
+
+    @Test
+    fun `what is behind a drawing is not asked of a picture that covers it, nor of a background with holes`() {
+        val back = icon { _, _ -> 0xFF3060D0 }
+        assertSame(back, groundBehind(back, icon { x, y -> if (x in 8..39 && y in 8..39) 0xFFFFFFFF else 0 }))
+        assertNull("the picture has a ground of its own", groundBehind(back, icon { x, _ -> if (x > 4) 0xFFFFFFFF else 0 }))
+        assertNull("a disc, with nothing around it", groundBehind(icon { x, y -> if ((x - 24) * (x - 24) + (y - 24) * (y - 24) < 500) 0xFF3060D0 else 0 }, icon { _, _ -> 0 }))
     }
 
     @Test

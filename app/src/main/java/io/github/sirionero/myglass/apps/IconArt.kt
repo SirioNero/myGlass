@@ -276,15 +276,20 @@ object IconArt {
         // No drawing of its own: take what stands out from the icon's background.
         val whole = createBitmap(side, side)
         val canvas = Canvas(whole)
+        fun pixels() = IntArray(side * side).also { whole.getPixels(it, 0, side, 0, 0, side, side) }
+        var behind: IntArray? = null
         if (icon is AdaptiveIconDrawable) {
+            draw(icon.foreground, canvas, side, BLEED)
+            val front = pixels()
+            whole.eraseColor(Color.TRANSPARENT)
             draw(icon.background, canvas, side, BLEED)
+            behind = groundBehind(pixels(), front)
             draw(icon.foreground, canvas, side, BLEED)
         } else {
             draw(icon, canvas, side, OLD)
         }
-        val pixels = IntArray(side * side)
-        whole.getPixels(pixels, 0, side, 0, 0, side, side)
-        cutOut(pixels, side)
+        val pixels = pixels()
+        cutOut(pixels, side, behind)
         whole.setPixels(pixels, 0, side, 0, 0, side, side)
         return whole
     }
