@@ -750,7 +750,7 @@ fun Field(
         decorationBox = { inner ->
             Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
-                    GlyphIcon(glyph, theme.ink.copy(alpha = ON_QUIET), size = 19.dp)
+                    WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), 19.dp)
                     Spacer(Modifier.width(9.dp))
                 }
                 Box(Modifier.weight(1f)) {
