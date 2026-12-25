@@ -5265,7 +5265,8 @@ def photo_used():
         (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Dentro le app", "Impostazioni di Android", "Da scaricare", "Sul web"))), None)
         if not title:
             raise Unseen(f"cal found nothing that goes on the pane. On the screen: {words()}")
-        on_it = {"the field": (x, y - 12, x + 160, y + 12), "what is found": (860, title[1], 980, title[3])}
+        # Between the name of a group and that of the store, at the end of the same line.
+        on_it = {"the field": (x, y - 12, x + 160, y + 12), "what is found": (680, title[1], 790, title[3])}
         found = lights(*on_it.values(), *((2, box[1], 18, box[3]) for box in on_it.values()))
         each = list(zip(on_it, found, found[len(on_it):]))
         looked[:] = [f"{name} {light:.2f} on {photo:.2f}" for name, light, photo in each]

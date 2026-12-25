@@ -12,6 +12,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -252,13 +254,22 @@ private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found
         Icons(rows, cols, best, app)
     }
 
-/** What the rows under it are, and [home], the store where those to download open. */
+/**
+ * What the rows under it are, and for those to download the store that they open in, [home], or the site: at the other end of
+ * the line, where the lines between the rows end, or under it where large letters leave no room for that.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Heading(group: Group, home: Store?) = Row(Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp), Arrangement.spacedBy(10.dp)) {
-    val soft = LocalTheme.current.soft
-    Say(stringResource(group.title), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.semantics { heading() }, lines = 1)
-    if (group == Group.Downloads) Say(stringResource(R.string.find_opens, home?.name ?: "f-droid.org"), Type.Small, soft, lines = 1)
-}
+private fun Heading(group: Group, home: Store?) =
+    FlowRow(Modifier.fillMaxWidth().padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp), Arrangement.SpaceBetween) {
+        val soft = LocalTheme.current.soft
+        Say(stringResource(group.title), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 1)
+        if (group == Group.Downloads) {
+            val store = home?.name ?: "f-droid.org"
+            val opens = stringResource(R.string.find_opens, store)
+            Say(store, Type.Small, soft, Modifier.semantics { contentDescription = opens }, lines = 1)
+        }
+    }
 
 /** Between two rows of the same group, as far as their text goes. Beside the best one, whose ground ends there, it only has its place. */
 @Composable
