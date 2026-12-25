@@ -175,4 +175,16 @@ class OwnTileTest {
         assertEquals(listOf(0, 0xFF000000.toInt(), shade(30)), listOf(5, 10, 14).map { drawn[30 * side + it] })
         assertEquals("the other sides go on", shade(50) to shade(13), drawn[50 * side + 95] to drawn[5 * side + 50])
     }
+
+    @Test
+    fun `a tile of a point or two goes on as well as it can, whatever its size`() {
+        val colour = 0xFF204060.toInt()
+        for (side in 1..24) for (size in 0..side) {
+            val from = (side - size) / 2
+            fun there(at: Int) = at % side in from until from + size && at / side in from until from + size
+            val gone = goneOn(IntArray(side * side) { if (there(it)) colour else 0 }, side, from, from, from + size, from + size)
+            // One of three points has one within its line, and that one goes on.
+            for (at in gone.indices) assertEquals("$size of $side, at $at", if (size > 2 || there(at)) colour else 0, gone[at])
+        }
+    }
 }

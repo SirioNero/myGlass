@@ -104,6 +104,8 @@ internal fun fullTile(pixels: IntArray, side: Int): FullTile? {
  */
 internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int, bottom: Int): IntArray {
     val thin = (right - left) * 3 / 100 + 1
+    // Of a point or two there is nothing past the line that it has: in a window with hardly any room an icon is as small as that.
+    if (minOf(right - left, bottom - top) <= 2 * thin) return pixels
     val wide = left + thin until right - thin
     val high = top + thin until bottom - thin
     /** Whether nothing begins or ends along a side, but for its corners, which can be round: a shade takes longer for that. */
