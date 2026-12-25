@@ -198,7 +198,7 @@ object IconArt {
         return out
     }
 
-    /** The icon's own colours, cut to [cut] and with the lit edge of the glass. */
+    /** The icon's own colours, cut to [cut] and with a thread of light on the edge, as thin as that of the glass. */
     fun colour(icon: Drawable, side: Int, cut: IconShape = IconShape.Squircle): Bitmap {
         val out = createBitmap(side, side)
         val canvas = Canvas(out)
@@ -212,21 +212,31 @@ object IconArt {
             draw(icon, canvas, side, 0.72f)
         }
         mask(canvas, side, shape)
-        val s = side.toFloat()
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        // A broad faint light for the relief, then the bright line of the edge.
-        for ((width, strength) in listOf(s * 0.075f to 46, s * 0.030f to 150)) {
-            line.strokeWidth = width
-            line.shader = LinearGradient(
-                0f, 0f, s * 0.75f, s,
-                intArrayOf(Color.argb(strength, 255, 255, 255), Color.argb(strength / 8, 255, 255, 255), Color.argb(strength / 2, 255, 255, 255)),
-                floatArrayOf(0f, 0.55f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            canvas.drawPath(shape, line)
-        }
+        thread(canvas, side.toFloat(), shape)
         mask(canvas, side, shape)
         return out
+    }
+
+    /**
+     * The thread of light on the [outline] of an icon, which is the middle of it: the half outside is cut away, and 0.7 dp are
+     * left on an icon of 64. Under it a hair of dark, or a white icon would have no edge on a light dock.
+     */
+    private fun thread(canvas: Canvas, side: Float, outline: Path) {
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = side * THREAD
+            color = Color.argb(16, 0, 0, 0)
+        }
+        canvas.drawPath(outline, line)
+        // How opaque the paint is counts for what it is filled with too.
+        line.color = Color.BLACK
+        line.shader = LinearGradient(
+            0f, 0f, side * 0.75f, side,
+            intArrayOf(Color.argb(88, 255, 255, 255), Color.argb(28, 255, 255, 255), Color.argb(44, 255, 255, 255)),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawPath(outline, line)
     }
 
     /** Only the drawing, in white on nothing: the glass colours it. [cut] is the shape of that glass. */
@@ -297,6 +307,9 @@ object IconArt {
 
     /** Rounding of an icon of the first shape, as a part of its side. */
     const val RADIUS = 17f / 60f
+
+    /** How wide the thread of light on the outline of an icon is, as a part of its side: half of it is seen. */
+    private const val THREAD = 0.022f
 
     /** What a drawing leaves free along the edge of its glass, as a part of the side. More would cut old square icons. */
     const val RIM = 0.04f
