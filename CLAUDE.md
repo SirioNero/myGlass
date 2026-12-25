@@ -997,7 +997,8 @@ Difetti noti:
       il log dell'amica), `sources-off` (spente dalla pagina, conversazioni e canzoni non ci sono già al primo sguardo dopo
       averla chiusa, e una canzone è di nuovo un file; riaccese ci sono tutte), `quiet-log` (in quello che myGlass ha scritto
       nel log da quando è installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di
-      prima, né un nome o un titolo trovato).
+      prima, né un nome o un titolo trovato). Visti cadere tutti e quattro su un ramo di prova, ognuno per il suo difetto: il
+      tasto Vai che sceglie anche una canzone, la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
