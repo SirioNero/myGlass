@@ -1,10 +1,13 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.LARGE
 import io.github.sirionero.myglass.apps.cutOut
 import io.github.sirionero.myglass.apps.discOf
 import io.github.sirionero.myglass.apps.fullTile
 import io.github.sirionero.myglass.apps.goneOn
 import io.github.sirionero.myglass.apps.groundOf
+import io.github.sirionero.myglass.apps.largestIn
 import io.github.sirionero.myglass.apps.own
 import io.github.sirionero.myglass.apps.ownTile
 import org.junit.Assert.assertEquals
@@ -113,6 +116,21 @@ class OwnTileTest {
         assertNull("a sheet, narrow and high", ownTile(icon { x, y -> if (abs(x) < 50 && abs(y) < 75) 0xFF1A237E else 0 }, side))
         assertNull("a photo", ownTile(icon { x, y -> 0xFF000000 or ((x + 90).toLong() shl 16) or (y + 90).toLong() }, side))
         assertNull("half of one colour and half of another", ownTile(icon { x, y -> if (disc(x, y) < 0) 0 else if (y < 0) 0xFF00897B else 0xFFD84315 }, side))
+    }
+
+    @Test
+    fun `a tile of one colour is less large in a round shape that would cut its drawing`() {
+        fun largest(shape: IconShape, at: (Float, Float) -> Long) = largestIn(shape.points(1f), icon(at), side, -1)
+        /** How large a white tile is in a shape, with a line along its edge and black where there is a drawing. */
+        fun large(shape: IconShape, drawn: (Float, Float) -> Boolean) = largest(shape) { x, y -> if (tile(x, y) < 0) 0 else if (tile(x, y) < 3 || drawn(x, y)) 0xFF000000 else 0xFFFFFFFF }
+        val circle = IconShape.Circle
+        assertEquals("one with nothing on it", LARGE, large(circle) { _, _ -> false })
+        assertEquals("a ring", LARGE, large(circle) { x, y -> abs(hypot(x, y) - 50) < 8 })
+        assertEquals("a dot near a corner", 1.1f, large(circle) { x, y -> hypot(x - 47, y - 47) < 5 })
+        assertEquals("one that is nearer still", 1f, large(circle) { x, y -> hypot(x - 52, y - 52) < 5 })
+        assertEquals("in the corner that a drop has", LARGE, large(IconShape.Drop) { x, y -> hypot(x - 52, y + 52) < 5 })
+        assertEquals("a frame, whose corners are cut at any size", LARGE, largest(circle) { x, y -> if (abs(maxOf(abs(x), abs(y)) - 70) < 3) 0xFF000000 else 0xFFFFFFFF })
+        assertEquals("a shadow, which is no drawing", LARGE, largest(circle) { x, y -> if (tile(x, y) < 0) 0 else if (x + y > 60) 0xFFB0B0B0 else 0xFFFFFFFF })
     }
 
     @Test

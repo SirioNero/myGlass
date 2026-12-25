@@ -259,12 +259,13 @@ object IconArt {
             draw(icon.foreground, canvas, side, BLEED)
         } else {
             val seen = pixelsOf(icon, LOOKED)
-            val own = tileOf(icon, side, seen)
+            val own = ownColour(seen, LOOKED)
             val full = if (own == null) fullTile(seen, LOOKED) else null
             val disc = if (own == null && full == null) discOf(seen, LOOKED) else null
             if (own != null) {
-                out.middleOf(own.pixels, large(side))
-                canvas.drawColor(own.colour, PorterDuff.Mode.DST_OVER)
+                val large = (side * if (cut.square) LARGE else largestIn(cut.points(1f), seen, LOOKED, own)).roundToInt()
+                ownTile(pixelsOf(icon, large), large, own)?.let { out.middleOf(it.pixels, large) }
+                canvas.drawColor(own, PorterDuff.Mode.DST_OVER)
             } else if (full != null) {
                 fill(out, icon, full, cut)
             } else if (disc != null && (disc.even || cut == IconShape.Circle && !disc.past)) {
@@ -288,8 +289,8 @@ object IconArt {
      * An old icon that is a tile already, see [OwnTile]: so [large] that the edge of its tile, or most of it, is past that of the
      * icon. What it is was [seen] in one size, whatever its side is here, or it would be a tile on the Home and none in the search.
      */
-    private fun tileOf(icon: Drawable, side: Int, seen: IntArray = pixelsOf(icon, LOOKED)): OwnTile? {
-        val colour = ownColour(seen, LOOKED) ?: return null
+    private fun tileOf(icon: Drawable, side: Int): OwnTile? {
+        val colour = ownColour(pixelsOf(icon, LOOKED), LOOKED) ?: return null
         val large = large(side)
         return ownTile(pixelsOf(icon, large), large, colour)
     }
@@ -302,18 +303,17 @@ object IconArt {
     private fun fill(out: Bitmap, icon: Drawable, tile: FullTile, cut: IconShape) {
         val side = out.width
         val canvas = Canvas(out)
-        val square = cut == IconShape.Squircle || cut == IconShape.Square
         val wide = tile.right - tile.left
         val high = tile.bottom - tile.top
-        val size = side * if (!square) FULL_ROUND / minOf(wide, high) else if (tile.even) FULL_EVEN / maxOf(wide, high) else FULL / minOf(wide, high)
+        val size = side * if (!cut.square) FULL_ROUND / minOf(wide, high) else if (tile.even) FULL_EVEN / maxOf(wide, high) else FULL / minOf(wide, high)
         val x = (side - (tile.left + tile.right) * size) / 2
         val y = (side - (tile.top + tile.bottom) * size) / 2
         icon.setBounds(x.roundToInt(), y.roundToInt(), (x + size).roundToInt(), (y + size).roundToInt())
         icon.draw(canvas)
-        if (!square || tile.even) {
+        if (!cut.square || tile.even) {
             val pixels = IntArray(side * side)
             out.getPixels(pixels, 0, side, 0, 0, side, side)
-            val on = goneOn(pixels, side, (x + tile.left * size).roundToInt(), (y + tile.top * size).roundToInt(), (x + tile.right * size).roundToInt(), (y + tile.bottom * size).roundToInt(), even = square)
+            val on = goneOn(pixels, side, (x + tile.left * size).roundToInt(), (y + tile.top * size).roundToInt(), (x + tile.right * size).roundToInt(), (y + tile.bottom * size).roundToInt(), even = cut.square)
             out.setPixels(on, 0, side, 0, 0, side, side)
         }
         // Round corners can be rounder than those of the shape.
@@ -338,6 +338,9 @@ object IconArt {
         canvas.drawColor(disc.colour, PorterDuff.Mode.DST_OVER)
     }
 
+    /** A shape that has a square's corners, or nearly: the others cut away what an icon has near its own. */
+    private val IconShape.square get() = this == IconShape.Squircle || this == IconShape.Square
+
     /** The points of an old icon, all of it, [side] pixels wide. */
     private fun pixelsOf(icon: Drawable, side: Int): IntArray {
         val whole = createBitmap(side, side)
@@ -348,7 +351,7 @@ object IconArt {
         return pixels
     }
 
-    private fun large(side: Int) = (side * 1.2f).roundToInt()
+    private fun large(side: Int) = (side * LARGE).roundToInt()
 
     /** Puts here what is in the middle of a square of [large] by [large] [pixels]. */
     private fun Bitmap.middleOf(pixels: IntArray, large: Int) = setPixels(pixels, (large - width) / 2 * (large + 1), large, 0, 0, width, height)

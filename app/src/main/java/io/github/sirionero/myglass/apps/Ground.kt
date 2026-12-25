@@ -46,6 +46,41 @@ internal fun ownTile(pixels: IntArray, side: Int, colour: Int? = ownColour(pixel
 }
 
 /**
+ * How large the icon of [side] by [side] ARGB [pixels], a tile of this [colour], is made in a round shape with this [outline], as a part
+ * of the side of that, which is 1. As [LARGE] as in a square one, or less where the shape would cut a piece of its drawing away: the
+ * tail of a kangaroo, a letter in a corner. Where it does that at any size there is nothing to gain.
+ */
+internal fun largestIn(outline: FloatArray, pixels: IntArray, side: Int, colour: Int): Float {
+    // Neither the line along its edge nor a shadow in it is its drawing.
+    val inside = inside(pixels, side, side * 45 / 1000)
+    val drawing = pixels.indices.filter { inside[it] && apart(pixels[it], colour) > 90 }
+    fun lost(size: Float) = drawing.count {
+        val x = ((it % side + 0.5f) / side - 0.5f) * size
+        val y = ((it / side + 0.5f) / side - 0.5f) * size
+        // Every shape has this much around its middle.
+        hypot(x, y) > 0.43f && !holds(outline, x + 0.5f, y + 0.5f)
+    }
+    if (lost(LARGE) <= drawing.size * 0.004f) return LARGE
+    return listOf(1.1f, 1f).firstOrNull { lost(it) <= drawing.size * 0.002f } ?: LARGE
+}
+
+/** How large an old icon that is a tile of one colour is, as a part of the side of its shape: the line along its edge is past that. */
+internal const val LARGE = 1.2f
+
+/** Whether a point is inside an [outline]: x, y, x, y, ... */
+private fun holds(outline: FloatArray, x: Float, y: Float): Boolean {
+    var inside = false
+    var j = outline.size - 2
+    for (i in outline.indices step 2) {
+        val ay = outline[i + 1]
+        val by = outline[j + 1]
+        if ((ay > y) != (by > y) && x < (outline[j] - outline[i]) * (y - ay) / (by - ay) + outline[i]) inside = !inside
+        j = i
+    }
+    return inside
+}
+
+/**
  * An old icon that is a tile already, and of more than one colour along its edge: it shades, or has a frame, or is a picture. No
  * colour of it can go on in place of a plate, and on one it would be a tile on a tile: it is made as large as the shape it is cut
  * to. It is from [left] and [top] to [right] and [bottom], in parts of the side of the icon and without its shadow, and
@@ -246,6 +281,22 @@ internal fun noHoles(pixels: IntArray, side: Int): Boolean {
         if (pixels[y * side + x] ushr 24 >= SEEN) there++
     }
     return there >= all * 0.995f
+}
+
+/**
+ * Which points of an icon of [side] by [side] ARGB [pixels] are there and so far, [by], in from where it ends, along their row and along
+ * their column: past the line that a tile has along its edge, and past its shadow. Next to a small hole in it they are too.
+ */
+internal fun inside(pixels: IntArray, side: Int, by: Int): BooleanArray {
+    /** From where to where a row or a column of it goes. */
+    fun ends(at: (Int) -> Int): IntRange {
+        val first = (0 until side).firstOrNull { pixels[at(it)] ushr 24 >= WHOLE } ?: return IntRange.EMPTY
+        val last = (side - 1 downTo first).first { pixels[at(it)] ushr 24 >= WHOLE }
+        return first + by..last - by
+    }
+    val rows = List(side) { y -> ends { y * side + it } }
+    val columns = List(side) { x -> ends { it * side + x } }
+    return BooleanArray(pixels.size) { pixels[it] ushr 24 >= SEEN && it % side in rows[it / side] && it / side in columns[it % side] }
 }
 
 /** Each of the [values] of a square made as small as the least of those that are so far, [by], along its rows, or its columns when a [step] is a row. */
