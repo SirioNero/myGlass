@@ -882,11 +882,12 @@ Difetti noti:
       non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso
       mentre un dito fa scorrere su e giù quello che si è trovato, con lo schermo più grande perché non ci stia tutto:
       il vetro del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e `-2.png` sono due momenti di quello
-      scorrimento). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice `dumpsys input`: se è più
-      di quello che Android dà a chi tocca due volte il controllo è `not seen`. Le strisciate sono a passi (`stroke`):
-      di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine. L'emulatore con Android 17 dice di avere una
-      tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
-      (`show_ime_with_hard_keyboard`).
+      scorrimento, e se nella seconda le righe della prima non sono più in su è `not seen`: dove non c'è niente da
+      scorrere il dito ha in mano tutta la ricerca, e i suoi vetri si ridisegnano, com'è giusto). I due tocchi vicini
+      vengono da un comando solo, e quanto è passato lo dice `dumpsys input`: se è più di quello che Android dà a chi
+      tocca due volte il controllo è `not seen`. Le strisciate sono a passi (`stroke`): di uno `swipe` l'emulatore ogni
+      tanto dice all'app solo la fine. L'emulatore con Android 17 dice di avere una tastiera fisica, e quella di Android
+      lì è solo una striscia: questo gruppo la chiede intera (`show_ime_with_hard_keyboard`).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato

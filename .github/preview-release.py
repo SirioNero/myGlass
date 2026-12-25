@@ -5891,6 +5891,15 @@ def focus_scrolls():
     again for a finger that scrolls them, and nothing is worked out for that. With all of the screen larger, as a person
     can choose it in Android, there is not the room for them all."""
     opened_more(4)
+    # myGlass has just started, and the search makes itself ready when it is opened the first time: until then it finds
+    # less, which may have all the room that it needs. So it is opened once before, and has found all there is.
+    search_alone()
+    field = find(FIELD)
+    type_in(BOTH_KINDS)
+    begin_to_scroll(field)
+    if not wait(CLOCK[0], OF_ANDROID, within=25):
+        raise Unseen(f"{BOTH_KINDS} did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
+    home()
     adb("shell", "wm density 540")
     pictures, steps = [], 0
 
@@ -5920,10 +5929,21 @@ def focus_scrolls():
         """There is the red point that is at the top while the page records."""
         return any(red > 180 and max(green, blue) < 120 for red, green, blue in colours(raw, (380, 130, 700, 200)))
 
-    def moved(before, after):
-        """In a strip across the rows, over the keyboard, one point in thirty has another light."""
-        rows = [colours(raw, (120, 1000, 900, 1300)) for raw in (before, after)]
-        return 30 * sum(abs(sum(one) - sum(other)) > 120 for one, other in zip(*rows)) > len(rows[0])
+    def climbed(before, after):
+        """How much higher up the second picture has something that is written in the first, between the top of the pane and
+        the keyboard, in pixels. Zero if it has nothing of that: there was nothing written there yet, or it is not the
+        same, or it has not moved."""
+        def strip(raw, top):
+            return [sum(point) for point in colours(raw, (120, top, 900, top + 60))]
+
+        for top in range(1040, 1290, 40):
+            here = strip(before, top)
+            ground = sorted(here)[len(here) // 2]
+            if sum(abs(light - ground) > 120 for light in here) * 30 > len(here):
+                for by in range(20, top - 860):
+                    if sum(abs(one - other) > 120 for one, other in zip(here, strip(after, top - by))) * 100 < len(here):
+                        return by
+        return 0
 
     def as_it_was():
         """With all so large there is not always the room for the last lines of the page either. It keeps its numbers."""
@@ -5939,10 +5959,14 @@ def focus_scrolls():
         as_it_was()
     for number, raw in enumerate(pictures, 1):
         (OUT / f"focus-scrolls-{number}.png").write_bytes(packed(raw))
-    said_so = f"{frames} frames, and {steps} steps of the finger: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
-    if homes > 1 or tiles > 1 or shaders or panes > SCROLLED:
+    climb = climbed(*pictures) if len(pictures) == 2 else 0
+    said_so = (f"{frames} frames, and {steps} steps of the finger, with the rows {climb} pixels higher up after the first five: the Home worked out"
+               f" again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made")
+    # The panes say something only of rows that scroll: where they can't, a finger that comes down has all the search in its
+    # hand, and its glass is drawn at each step, as it has to be.
+    if homes > 1 or tiles > 1 or shaders or climb and panes > SCROLLED:
         raise Wrong(f"while a finger scrolled what was found, myGlass did what it should not. {said_so}")
-    if steps < STEPS_SEEN or not all(map(recording, pictures)) or not moved(*pictures):
+    if steps < STEPS_SEEN or not climb or not all(map(recording, pictures)):
         raise Unseen(f"what was found was not seen to scroll while it was measured (focus-scrolls-1.png, focus-scrolls-2.png). {said_so}")
     return said_so
 
