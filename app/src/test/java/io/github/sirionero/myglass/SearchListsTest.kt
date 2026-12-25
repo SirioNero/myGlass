@@ -526,6 +526,21 @@ class SearchListsTest {
         assertTrue(Group.Music in choices("""{"groups": {"Files": true}}"""))
     }
 
+    @Test
+    fun `the conversations go with what is inside the apps until somebody says otherwise`() {
+        assertTrue(Group.Chats in Choices())
+        // As the versions up to the 0.5.0 wrote it, when the conversations were in there.
+        val off = choices("""{"groups":{"Actions":false}}""")
+        assertFalse(Group.Actions in off)
+        assertFalse(Group.Chats in off)
+        assertFalse(Group.Chats in Choices().with(Group.Actions, false))
+        assertTrue(Group.Chats in off.with(Group.Chats, true))
+        assertFalse(Group.Actions in off.with(Group.Chats, true))
+        assertTrue(Group.Chats in Choices().with(Group.Chats, true).with(Group.Actions, false))
+        assertTrue(Group.Actions in Choices().with(Group.Chats, false))
+        assertFalse(Group.Chats in Choices().with(Group.Chats, false).with(Group.Actions, true))
+    }
+
     private fun on(choices: Choices) = Group.entries.filter { it in choices }
 
     private val forgiving = Json { ignoreUnknownKeys = true }
