@@ -5547,6 +5547,9 @@ def focus_open():
     button twice has it all the same. An app that is found is where those were, over all the rest that is; and once what is
     written is cleared, those opened more are back, and the keyboard with them. A finger that pulls the Home down only a
     little leaves it there, and no keyboard comes."""
+    # The emulator of Android 17 has a keyboard of its own, and there Android's is only a bar at the bottom. For all the
+    # checks of this group it is a whole one, as on a phone: half of what they look at is how it comes and goes.
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     opened_more(2)
     home()
     button = find("Cerca")
