@@ -16,6 +16,8 @@ import io.github.sirionero.myglass.guest.toneOf
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.sizes
+import io.github.sirionero.myglass.home.stretches
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -116,11 +118,17 @@ class GuestTest {
 
     @Test
     fun `resizing is offered only where there is another size to give`() {
-        assertFalse("it says nothing of it", Wants(110f, 40f).resizable(Cells(2, 1), grid))
-        assertTrue(Wants(110f, 40f, resize = 1).resizable(Cells(2, 1), grid))
+        fun Wants?.resizable(w: Int, h: Int): Boolean {
+            val tile = Tile("g", guest = Guest(7, "a.widgets/.Clock"), w = w, h = h)
+            val sizes = tile.sizes(grid, this) ?: return false
+            return HomeLayout(listOf(tile)).stretches(tile, sizes)
+        }
+        assertFalse("it says nothing of it", Wants(110f, 40f).resizable(2, 1))
+        assertTrue(Wants(110f, 40f, resize = 1).resizable(2, 1))
         val small = Wants(110f, 40f, resize = 3, maxResizeW = 120f, maxResizeH = 50f)
-        assertFalse("what it allows makes no other cell here", small.resizable(Cells(2, 1), grid))
-        assertTrue("saved larger, it can come back", small.resizable(Cells(4, 1), grid))
+        assertFalse("what it allows makes no other cell here", small.resizable(2, 1))
+        assertTrue("saved larger, it can come back", small.resizable(4, 1))
+        assertFalse("nothing is known of it now", null.resizable(2, 1))
     }
 
     @Test

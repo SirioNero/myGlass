@@ -80,6 +80,7 @@ class Hands(
     private val haptics: HapticFeedback,
     private val state: HomeState,
     val unfold: Unfold,
+    val frame: SizeFrame,
     private val scope: CoroutineScope,
     private val page: () -> Int,
 ) {
@@ -227,7 +228,11 @@ class Hands(
                     val one = if (state.editing) null else alone(touched, at, bounds(), named)
                     if (one == null) unfold.open(touched.id) else launch(one.first, one.second)
                 }
-                state.editing && spec != null -> state.screen = Screen.Editor(spec, touched.id)
+                // The first tap puts the frame around it, and the next one opens the editor.
+                spec != null && (state.editing || state.sizing == touched.id) -> if (!frame.choose(touched)) {
+                    state.unframe()
+                    state.screen = Screen.Editor(spec, touched.id)
+                }
                 state.editing -> Unit
                 spec != null -> part(touched, spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
                 else -> app(touched.app)?.let { launch(it, iconBox(bounds(), grid.icon, grid.room.takeIf { named })) }
@@ -236,6 +241,7 @@ class Hands(
 
         override fun hold(at: Offset) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            state.unframe()
             state.menu = Menu(bounds(), app(tile().app), tile(), from)
         }
 
@@ -247,6 +253,7 @@ class Hands(
             if (box.isEmpty) return
             // What another finger had stays where it was, and nothing waits for it any more.
             letGo()
+            state.unframe()
             state.menu = null
             state.editing = true
             if (tile().app != null) scope.launch { kinds = learnt() }
