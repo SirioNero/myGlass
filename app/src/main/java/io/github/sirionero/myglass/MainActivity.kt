@@ -211,7 +211,8 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     // Under Android's bars there is the wallpaper, or the plane of a page, which is of the colour of the glass.
     val planes = remember { Planes() }
     val pale = if (planes.seen) theme.planeIsLight else theme.wallpaperIsLight
-    SideEffect { bars(pale, pale) }
+    val low = if (planes.low) theme.planeIsLight else pale
+    SideEffect { bars(pale, low) }
 
     val apps = installed.orEmpty()
     val locale = LocalConfiguration.current.locales[0]

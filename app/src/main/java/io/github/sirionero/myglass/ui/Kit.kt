@@ -8,11 +8,13 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,8 +29,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -332,6 +336,16 @@ fun Segments(names: List<String>, shown: Int, modifier: Modifier = Modifier, sho
     }
 }
 
+/** So many of them that they would push the rest off the page: on one row, which goes on to the edges of the screen through the margins of the page. */
+@Composable
+fun ChipsRow(content: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val side = pageSide(LocalUnder.current)
+    Row(
+        Modifier.requiredWidth(maxWidth + side * 2).horizontalScroll(rememberScrollState()).padding(horizontal = side),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) { content() }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Unit) = FlowRow(
@@ -397,12 +411,16 @@ fun Window(height: Dp, modifier: Modifier = Modifier, radius: Dp = WindowRadius,
                 .clearAndSetSemantics { }
                 .outlined(shape)
                 .clip(shape)
-                .then(BehindElement(LocalBackdrop.current)),
+                .overWallpaper(),
             Alignment.Center,
             content = content,
         )
     }
 }
+
+/** Has the wallpaper behind it as it is on the Home at that spot of the screen, sharp. */
+@Composable
+fun Modifier.overWallpaper(): Modifier = this then BehindElement(LocalBackdrop.current)
 
 /** Corners of this [radius] with the curve that the panes of the theme have. */
 @Composable

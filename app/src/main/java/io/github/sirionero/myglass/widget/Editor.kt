@@ -4,29 +4,45 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,6 +64,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -64,26 +82,42 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.matching
+import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.home.standIn
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.hexToArgb
-import io.github.sirionero.myglass.ui.Card
+import io.github.sirionero.myglass.ui.Block
 import io.github.sirionero.myglass.ui.Chip
 import io.github.sirionero.myglass.ui.Chips
+import io.github.sirionero.myglass.ui.ChipsRow
 import io.github.sirionero.myglass.ui.Exchange
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.GroupTitle
+import io.github.sirionero.myglass.ui.GlyphIcon
+import io.github.sirionero.myglass.ui.Hairline
+import io.github.sirionero.myglass.ui.LocalPlanes
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.LocalUnder
+import io.github.sirionero.myglass.ui.OnHome
+import io.github.sirionero.myglass.ui.PageTop
 import io.github.sirionero.myglass.ui.PillButton
-import io.github.sirionero.myglass.ui.RoundButton
+import io.github.sirionero.myglass.ui.Plane
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Slider
 import io.github.sirionero.myglass.ui.Stepper
 import io.github.sirionero.myglass.ui.Swatches
 import io.github.sirionero.myglass.ui.SwitchLine
+import io.github.sirionero.myglass.ui.TallRowHeight
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.Under
 import io.github.sirionero.myglass.ui.fadeTop
+import io.github.sirionero.myglass.ui.fades
+import io.github.sirionero.myglass.ui.finger
+import io.github.sirionero.myglass.ui.overWallpaper
+import io.github.sirionero.myglass.ui.pageSide
+import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -95,6 +129,9 @@ private enum class Picking { Part, Tap }
  * Where a widget is made: above, the widget itself, to touch, drag and stretch; below, the choices for
  * what is selected, or for the whole widget when nothing is. It can be as large as a [page] of the Home, in cells
  * of the size of [cell], and no larger: one that was made for more cells is shown as large as the Home has it.
+ *
+ * The widget is on the wallpaper as on the Home, sharp, and what lies there with it is one capsule of glass; the choices
+ * are on a plane, which here is only under them.
  */
 @Composable
 fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, page: IntSize, save: (WidgetSpec) -> Unit, close: () -> Unit) {
@@ -143,19 +180,30 @@ fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, pa
         }
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RoundButton(Glyph.Close, stringResource(R.string.cancel), onClick = close)
-            RoundButton(Glyph.Undo, stringResource(R.string.undo), colour = theme.ink.copy(alpha = if (before.isEmpty()) 0.3f else 1f), onClick = ::undo)
-            RoundButton(Glyph.Share, stringResource(R.string.share)) {
-                Exchange.share(context, "myGlass widget", GlassJson.encodeToString(WidgetSpec.serializer(), spec.copy(parts = spec.parts.map { it.copy(photo = "") })))
+    // Under the bar at the bottom of the screen there is the bench, and under the one at the top the wallpaper.
+    val planes = LocalPlanes.current
+    DisposableEffect(planes) {
+        planes.low = true
+        onDispose { planes.low = false }
+    }
+
+    val screen = remember { Placed() }
+    Column(Modifier.fillMaxSize().onPlaced { screen.there = it }.overWallpaper().statusBarsPadding().imePadding()) {
+        OnHome {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = Side, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(Modifier.glass(Pane.Pill.copy(radius = Tools / 2)).padding(horizontal = 6.dp)) {
+                    Tool(Glyph.Close, stringResource(R.string.cancel), onClick = close)
+                    Tool(Glyph.Undo, stringResource(R.string.undo), there = before.isNotEmpty(), onClick = ::undo)
+                    Tool(Glyph.Share, stringResource(R.string.share)) {
+                        Exchange.share(context, "myGlass widget", GlassJson.encodeToString(WidgetSpec.serializer(), spec.copy(parts = spec.parts.map { it.copy(photo = "") })))
+                    }
+                }
+                PillButton(stringResource(R.string.save), main = true) { save(spec) }
             }
-            Box(Modifier.weight(1f))
-            PillButton(stringResource(R.string.save), main = true) { save(spec) }
         }
         Stage(
             spec,
@@ -165,17 +213,10 @@ fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, pa
             chosen,
             choose = { chosen = it },
             place = { index, moved -> change("$index/place", spec.with(index, moved)) },
+            screen,
             Modifier.fillMaxWidth().weight(0.72f),
         )
-        Column(
-            Modifier
-                .weight(1f)
-                .fadeTop(12.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 24.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+        Bench(Modifier.weight(1f)) {
             if (part == null) {
                 AddCard { kind ->
                     if (spec.parts.size < WidgetSpec.MAX_PARTS) {
@@ -210,13 +251,46 @@ fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, pa
         }
     }
 
-    picking?.let { what ->
-        AppPicker(apps, close = { picking = null }) { app ->
-            if (what == Picking.Part) edit("app") { it.copy(app = app.key, tap = "app:${app.key}") } else edit("tap") { it.copy(tap = "app:${app.key}") }
-            picking = null
+    // A page of its own, on a plane: nothing of what is behind it is seen through that.
+    Plane(picking != null, coming = 220, going = 160, whole = true)
+    AnimatedContent(picking, transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None using null }, label = "picking") { what ->
+        if (what != null) Box(fades().fillMaxSize()) {
+            AppPicker(apps, close = { picking = null }) { app ->
+                if (what == Picking.Part) edit("app") { it.copy(app = app.key, tap = "app:${app.key}") } else edit("tap") { it.copy(tap = "app:${app.key}") }
+                picking = null
+            }
         }
     }
 }
+
+/** How far in from the edges of the screen the choices are, and the buttons over the widget: as on any page. */
+private val Side = pageSide(Under.Plane)
+
+private val BenchShape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+
+/** The bench that the choices are on: the plane of a page, that ends in round corners under the widget. */
+@Composable
+private fun Bench(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = CompositionLocalProvider(LocalUnder provides Under.Plane) {
+    Column(
+        modifier
+            .background(LocalTheme.current.plane.copy(alpha = 1f), BenchShape)
+            .fadeTop(24.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Side, vertical = 24.dp)
+            .navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        content = content,
+    )
+}
+
+/** How high the capsule over the widget is, and one of the buttons in it, which has no ground of its own. */
+private val Tools = 44.dp
+
+@Composable
+private fun Tool(glyph: Glyph, label: String, there: Boolean = true, onClick: () -> Unit) = Box(
+    Modifier.finger(Modifier.press(onClick = onClick).semantics { contentDescription = label }).size(48.dp, Tools),
+    Alignment.Center,
+) { GlyphIcon(glyph, LocalTheme.current.ink.copy(alpha = if (there) 1f else 0.3f)) }
 
 private fun newPart(kind: PartKind): Part = when (kind) {
     PartKind.Text -> Part(kind, x = 0.12f, y = 0.38f, w = 0.76f, h = 0.24f, text = "{weekday} {day}", weight = 600)
@@ -240,6 +314,7 @@ private fun Stage(
     chosen: Int,
     choose: (Int) -> Unit,
     place: (Int, Part) -> Unit,
+    screen: Placed,
     modifier: Modifier,
 ) = BoxWithConstraints(modifier, Alignment.Center) {
     val theme = LocalTheme.current
@@ -254,11 +329,16 @@ private fun Stage(
     // Kept away from the edges, so a small widget has room for the finger around it.
     val around = 24.dp
     // Here a widget is shown with nothing that its file doesn't give it: on no pane that came, which would lay its parts further in.
-    val shown = Stand()
+    // But a glass that it has is on a turned Home the veil that all glass is there, with what is on it in the ink of that Home. How
+    // it stands there is not asked again for a part that only moves.
+    var box by remember(w, h, scale) { mutableStateOf<Rect?>(null) }
+    val veiled = theme.veils != null && spec.base.ground == Ground.Glass
+    val shown = standIn(box.takeIf { veiled }, spec, live, spec.base to spec.parts.map { it.copy(x = 0f, y = 0f, w = 1f, h = 1f) }).value.takeIf { veiled } ?: Stand()
     val inset = spec.base.inset(shown.came).dp * scale
     Box(
         Modifier
             .requiredSize(w * scale + around * 2, h * scale + around * 2)
+            .onPlaced { if (box == null) box = screen.box(it)?.deflate(with(density) { around.toPx() }) }
             .pointerInput(w, h, scale, inset) {
                 val border = (around + inset).toPx()
                 val across = size.width - border * 2
@@ -344,8 +424,7 @@ private fun Stage(
 private fun snap(value: Float, step: Float): Float = (value / step).roundToInt() * step
 
 @Composable
-private fun AddCard(add: (PartKind) -> Unit) = Card {
-    GroupTitle(stringResource(R.string.add))
+private fun AddCard(add: (PartKind) -> Unit) = Block(stringResource(R.string.add), opens = true) {
     Chips {
         for ((kind, name) in listOf(
             PartKind.Text to R.string.part_text,
@@ -363,11 +442,10 @@ private fun AddCard(add: (PartKind) -> Unit) = Card {
 }
 
 @Composable
-private fun WidgetCard(spec: WidgetSpec, page: IntSize, change: (String, WidgetSpec) -> Unit) = Card {
+private fun WidgetCard(spec: WidgetSpec, page: IntSize, change: (String, WidgetSpec) -> Unit) = Block(stringResource(R.string.the_widget)) {
     val theme = LocalTheme.current
     val base = spec.base
     fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
-    GroupTitle(stringResource(R.string.the_widget))
     // As many cells as a page of the Home has: one made for a larger Home is here as large as this one has it.
     Stepper(stringResource(R.string.width), spec.w.coerceAtMost(page.width), 1..page.width) { change("w", spec.copy(w = it)) }
     Stepper(stringResource(R.string.height), spec.h.coerceAtMost(page.height), 1..page.height) { change("h", spec.copy(h = it)) }
@@ -381,8 +459,7 @@ private fun WidgetCard(spec: WidgetSpec, page: IntSize, change: (String, WidgetS
     if (base.ground != Ground.None) {
         // The glass that comes where it is needed is that of the theme: only its corners and its relief are the widget's.
         if (base.ground != Ground.Auto) {
-            val names = listOf("accent") + theme.palette.indices.map { "p${it + 1}" }
-            Swatches(listOf("theme") + names, base.colour ?: "theme") { ground("colour", base.copy(colour = it.takeIf { name -> name != "theme" })) }
+            Colours(listOf("theme", "accent"), base.colour ?: "theme") { ground("colour", base.copy(colour = it.takeIf { name -> name != "theme" })) }
             val clear = base.clear ?: if (base.ground == Ground.Glass) 1f - theme.look.glass.cover else 0.08f
             Slider(stringResource(R.string.transparency), clear) { ground("clear", base.copy(clear = it)) }
         }
@@ -399,9 +476,8 @@ private fun PartCard(
     pickApp: (Picking) -> Unit,
     pickPhoto: () -> Unit,
     apps: List<AppEntry>,
-) = Card {
+) = Block(stringResource(nameOf(part.kind)), opens = true) {
     val theme = LocalTheme.current
-    GroupTitle(stringResource(nameOf(part.kind)))
     when (part.kind) {
         PartKind.Text -> {
             var text by remember(index) { mutableStateOf(TextFieldValue(part.text, TextRange(part.text.length))) }
@@ -417,7 +493,7 @@ private fun PartCard(
                 edit("text") { p -> p.copy(text = it.text) }
             }
             Say(stringResource(R.string.placeholders), Type.Small, theme.soft)
-            Chips {
+            ChipsRow {
                 val there = stringResource(R.string.in_the_text)
                 for (one in PLACEHOLDERS) {
                     val used = "{$one}" in part.text
@@ -459,8 +535,7 @@ private fun PartCard(
     }
     if (part.kind != PartKind.App && part.kind != PartKind.Photo) {
         Say(stringResource(R.string.colour), Type.Small, theme.soft)
-        val names = listOf("ink", "accent") + theme.palette.indices.map { "p${it + 1}" }
-        Swatches(names, part.colour) { name -> edit("") { it.copy(colour = name) } }
+        Colours(listOf("ink", "accent"), part.colour) { name -> edit("") { it.copy(colour = name) } }
         var hex by remember(index) { mutableStateOf(TextFieldValue(part.colour.takeIf { it.startsWith("#") }.orEmpty())) }
         Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {
             hex = it
@@ -494,8 +569,19 @@ private fun PartCard(
     }
 }
 
+/**
+ * The colours of the theme, after these [first] ones. Its palette begins with the accent in most themes, and that is there
+ * once: a part that has it by its place in the palette has it.
+ */
 @Composable
-private fun OrderCard(copy: () -> Unit, raise: (Int) -> Unit, delete: () -> Unit, done: () -> Unit) = Card {
+private fun Colours(first: List<String>, chosen: String, pick: (String) -> Unit) {
+    val theme = LocalTheme.current
+    val names = first + theme.palette.indices.map { "p${it + 1}" }.filter { theme.named(it) != theme.accent }
+    Swatches(names, if (chosen !in names && theme.named(chosen) == theme.accent) "accent" else chosen, pick)
+}
+
+@Composable
+private fun OrderCard(copy: () -> Unit, raise: (Int) -> Unit, delete: () -> Unit, done: () -> Unit) = Block {
     Chips {
         Chip(stringResource(R.string.done), true, glyph = Glyph.Check, onClick = done)
         Chip(stringResource(R.string.duplicate), false, glyph = Glyph.Copy, onClick = copy)
@@ -534,32 +620,28 @@ private fun placeholderName(one: String): Int = when (one.substringBefore(':')) 
     else -> R.string.days_until
 }
 
+/** The page to choose an app from, on the plane that is behind it. */
 @Composable
-private fun AppPicker(apps: List<AppEntry>, close: () -> Unit, pick: (AppEntry) -> Unit) {
+private fun AppPicker(apps: List<AppEntry>, close: () -> Unit, pick: (AppEntry) -> Unit) = CompositionLocalProvider(LocalUnder provides Under.Plane) {
     var query by remember { mutableStateOf(TextFieldValue()) }
     val shown = remember(apps, query.text) { apps.matching(query.text) }
-    // A page of its own: what is behind must not be touched, nor read through it.
-    Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = close)) {
-        io.github.sirionero.myglass.home.Wallpaper { 1f }
-        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(horizontal = 18.dp)) {
-            Row(Modifier.padding(vertical = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-                Field(query, stringResource(R.string.search_apps), Modifier.weight(1f), glyph = Glyph.Search, onGlass = true) { query = it }
-                RoundButton(Glyph.Close, stringResource(R.string.close), onClick = close)
-            }
-            LazyColumn(Modifier.weight(1f)) {
-                items(shown, key = { it.key }) { app ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { pick(app) }
-                            .height(64.dp)
-                            .padding(horizontal = 6.dp),
-                        Arrangement.spacedBy(14.dp),
-                        Alignment.CenterVertically,
-                    ) {
-                        AppIcon(app, 44.dp)
-                        Say(app.label, colour = LocalTheme.current.onWallpaper, lines = 1)
-                    }
+    // Takes the touches that nothing on it wants: they must not reach what is behind.
+    Column(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }.statusBarsPadding().imePadding()) {
+        PageTop(stringResource(R.string.choose_app), close)
+        Field(query, stringResource(R.string.search_apps), Modifier.padding(horizontal = Side, vertical = 12.dp), glyph = Glyph.Search) { query = it }
+        LazyColumn(
+            Modifier.weight(1f).fadeTop(12.dp),
+            contentPadding = PaddingValues(start = Side, end = Side, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp),
+        ) {
+            itemsIndexed(shown, key = { _, app -> app.key }) { at, app ->
+                if (at > 0) Hairline()
+                Row(
+                    Modifier.fillMaxWidth().press { pick(app) }.defaultMinSize(minHeight = TallRowHeight),
+                    Arrangement.spacedBy(12.dp),
+                    Alignment.CenterVertically,
+                ) {
+                    AppIcon(app, 36.dp)
+                    Say(app.label, lines = 1)
                 }
             }
         }
