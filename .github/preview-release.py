@@ -6132,15 +6132,30 @@ FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
 
 
 def a_friend():
-    """The friend is on the phone, and has told Android about its conversations, as an app of messages does when it is
-    opened. Of one it then takes back what it had told, and Android only keeps it."""
+    """The friend is on the phone, and has told Android about its conversations."""
     done = subprocess.run(["adb", "install", "-r", "-g", str(FRIEND)], capture_output=True, text=True, timeout=120)
     if "Success" not in done.stdout:
         raise Unseen(f"Android refused the friend: {(done.stdout + done.stderr).strip()[-300:]}")
-    adb("shell", "am", "start", "-W", "-n", f"{FRIENDLY}/.FriendActivity")
-    last = lambda: re.search(r"ShortcutInfo \{id=ines, flags=\S+ \[(\S*)", adb("shell", "dumpsys", "shortcut"))
-    if not until(lambda: last() and "Dyn" not in last()[1], 40):
-        raise Unseen(f"the friend did not take back one of its conversations. Android has of it: {actions_of(FRIENDLY)}")
+    friend_says()
+
+
+# What the friend has published when it is opened: as many apps do, as Telegram does, and as Telegram with a passcode of
+# its own. Each time there is also Ines, of whom Android has only what it keeps for her message.
+PUBLISHED = {
+    None: {"zoe", "zoe-again", "zoe-too", "olmo", "note"},
+    "telegram": {"note", "ines-share", "zoe-share"},
+    "telegram-locked": {"note"},
+}
+
+
+def friend_says(like=None):
+    """The friend is opened, and tells Android about its conversations, as an app of messages does each time. Of Ines it
+    takes back what it had told, a moment after it has said that she has written: then only Android has her."""
+    adb("shell", "am", "start", "-W", "-n", f"{FRIENDLY}/.FriendActivity", *(["--es", "like", like] if like else []))
+    signs = lambda: shortcuts_of(FRIENDLY)
+    published = lambda: {id for id, sign in signs().items() if "Dyn" in sign}
+    if not until(lambda: published() == PUBLISHED[like] and "ines" in signs(), 40):
+        raise Unseen(f"the friend, as {like or 'many apps'}, did not publish {', '.join(sorted(PUBLISHED[like]))}. Android has of it: {signs()}")
 
 
 def mp3(title="", maker="", record="", cover=b""):
@@ -6278,12 +6293,15 @@ def chats():
     """The conversations of the friend are under their own name, and not among what the apps do. Each is there once: the
     one that is published three times, the one whose picture is far too large, and the one that Android only keeps, which a
     touch opens. Go on the keyboard opens one too. The picture that is only an address is not asked for by myGlass, that
-    would have to read all of it, while the friend would know that somebody types. With Android 17 its own Home asks."""
+    would have to read all of it, while the friend would know that somebody types. With Android 17 its own Home asks.
+    Then the friend is as Telegram, that publishes no conversation: who has written is there, only from what Android keeps.
+    With a passcode in there it publishes nobody at all, and then Android's is not shown either."""
     before = running()
+    rows = lambda: {name: sum(name in names for names, _ in screen()) for name in CHATTING}
     look_for("prova", IN_CHATS, *CHATTING)
-    rows = {name: sum(name in names for names, _ in screen()) for name in CHATTING}
-    if set(rows.values()) != {1} or find("Zoe P.") or find(IN_APPS):
-        raise Wrong(f"each conversation is to be there once, by its whole name and only as a conversation: {rows}. On the screen: {words()}")
+    there = rows()
+    if set(there.values()) != {1} or find("Zoe P.") or find(IN_APPS):
+        raise Wrong(f"each conversation is to be there once, by its whole name and only as a conversation: {there}. On the screen: {words()}")
     picture("chats-found")
     look_for(DOING.lower(), IN_APPS, DOING)
     if find(IN_CHATS):
@@ -6294,6 +6312,18 @@ def chats():
     look_for("zoe", IN_CHATS, CHATTING[0], read=False)
     picture("chats-typed")
     go(lambda: touch("keyevent", "KEYCODE_ENTER"), f"Chat with {CHATTING[0]}", fault=Wrong)
+    shown = {}
+    for like in ("telegram", "telegram-locked"):
+        friend_says(like)
+        # What takes longer to find is there too: by then the conversations have long been looked through.
+        look_for("prova", IN_MUSIC, SONG)
+        picture(f"chats-{like}")
+        shown[like] = rows()
+    # As before, for the checks after this one: only then is it said what was wrong.
+    friend_says()
+    # The first of them has not written: there is only the one to share with, among what the app does.
+    if shown != {"telegram": dict(zip(CHATTING, (1, 0, 1))), "telegram-locked": dict.fromkeys(CHATTING, 0)}:
+        raise Wrong(f"who has written is to be found as long as the friend is as Telegram, and not when that has a passcode: {shown} (chats-telegram.png, chats-telegram-locked.png)")
     asked = re.findall(rf"The picture \d+ is asked for by {re.escape(APP)}\s*$", adb("shell", "logcat", "-d", "-s", "Friend"), re.M)
     if asked:
         raise Wrong(f"the picture that is only an address was asked for: {asked}")
@@ -6421,10 +6451,14 @@ def counted(of=None):
     return found if of is None else {id for package, id in found if package == of}
 
 
-def actions_of(package):
-    """The ids of the shortcuts that Android has of an app, pinned or not, from the same words."""
+def shortcuts_of(package):
+    """The shortcuts that Android has of an app, pinned or not, from the same words: {id: what it says each is}."""
     part = re.search(rf"^\s*Package: {re.escape(package)}\s+UID:.*?(?=^\s*Package: \S+\s+UID:|\Z)", adb("shell", "dumpsys", "shortcut"), re.S | re.M)
-    return re.findall(r"ShortcutInfo \{id=(.+?), flags=", part[0]) if part else []
+    return dict(re.findall(r"ShortcutInfo \{id=(.+?), flags=\S+ \[(.*?)\]", part[0])) if part else {}
+
+
+def actions_of(package):
+    return list(shortcuts_of(package))
 
 
 def pin_kept():
@@ -8496,7 +8530,7 @@ STEPS = [
     ("focus-scrolls", "what is found scrolls under a finger on a pane that stays as it is: that is not drawn again, nor the Home worked out", focus_scrolls),
     group("sources", OPENED, A_FRIEND),
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
-    ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go", chats),
+    ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
     ("sources-off", "a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back", sources_off),
     ("sources-themes", "pictures of all that together, light, dark and on white panels", sources_themes),
     # The last one: it is about all that was typed before it.

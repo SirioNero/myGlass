@@ -23,20 +23,24 @@ class FriendActivity : Activity() {
             gravity = Gravity.CENTER
         }
         setContentView(says)
-        // As an app of messages does each time that it is opened.
-        if (saved == null && intent.getStringExtra(OPENS) == null) publishChats()
-        say(intent)
+        take(intent, new = saved == null)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        say(intent)
+        take(intent, new = true)
     }
 
-    private fun say(intent: Intent) {
-        says.text = intent.getStringExtra(OPENS) ?: "Friend"
+    private fun take(intent: Intent, new: Boolean) {
+        val what = intent.getStringExtra(OPENS)
+        // As an app of messages does each time that it is opened.
+        if (new && what == null) publishChats(intent.getStringExtra(LIKE))
+        says.text = what ?: "Friend"
     }
 }
 
 /** What one of its shortcuts opens it for, in the words that the screen has then. */
 internal const val OPENS = "opens"
+
+/** The app that it is to be like, in what it tells Android about its conversations; as a rule it is like many. */
+internal const val LIKE = "like"
