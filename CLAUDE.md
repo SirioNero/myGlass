@@ -319,7 +319,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
 - Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
   fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
-  `HomeState.stands`. Mentre si tiene qualcosa in mano tutti restano com'erano, e non si calcola niente.
+  `HomeState.stands`. Mentre si tiene qualcosa in mano tutti restano com'erano, e non si calcola niente. Finché l'esito
+  non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi.
   - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
     il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
     (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto quello che ogni parte disegna (di una
