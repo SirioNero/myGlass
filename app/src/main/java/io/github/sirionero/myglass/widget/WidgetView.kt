@@ -76,6 +76,7 @@ import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.glass.sampleFor
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.ui.DisplayFont
 import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -135,7 +136,7 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val shape = Shaped.shape(LocalContext.current, theme.look.icons)
     // How large the widget is, in pixels, for whoever reads its photos. Nothing that is composed reads it.
     val room = remember { mutableStateOf(IntSize.Zero) }
-    val pictures = rememberPictures(spec, theme.look.icons, shape) { room.value }
+    val pictures = rememberPictures(spec, theme.look.icons, LocalTheme.current.iconPlates, shape) { room.value }
     val measured = modifier.onSizeChanged { room.value = it }
     updateTransition(stand, label = "stand").Crossfade(measured, tween(Motion.STAND), contentKey = { it.paned(spec.base) }) {
         Drawn(spec, live, it, theme, measurer, pictures, shape, painter)
@@ -253,17 +254,17 @@ internal val WIDGET_ICON = 72.dp
  * and most photos are in a corner of a small one.
  */
 @Composable
-private fun rememberPictures(spec: WidgetSpec, look: IconLook, shape: IconShape, room: () -> IntSize): Map<String, ImageBitmap> {
+private fun rememberPictures(spec: WidgetSpec, look: IconLook, plates: Plates, shape: IconShape, room: () -> IntSize): Map<String, ImageBitmap> {
     val app = LocalContext.current.myGlass
     val installed by app.apps.all.collectAsState()
-    val pictures = remember(look, shape) { mutableStateMapOf<String, ImageBitmap>() }
+    val pictures = remember(look, plates, shape) { mutableStateMapOf<String, ImageBitmap>() }
     val side = with(LocalDensity.current) { WIDGET_ICON.roundToPx() }
     val wanted = spec.parts.mapNotNull { part -> part.app.takeIf { part.kind == PartKind.App && it.isNotEmpty() } }.distinct()
-    LaunchedEffect(wanted, look, shape, installed) {
+    LaunchedEffect(wanted, look, plates, shape, installed) {
         for (name in wanted) {
             if (name in pictures) continue
             val entry = installed?.firstOrNull { it.key == name } ?: continue
-            pictures[name] = Shaped.icon(app, entry, look, side, shape).asImageBitmap()
+            pictures[name] = Shaped.icon(app, entry, look, plates, side, shape).asImageBitmap()
         }
     }
     // The places of each photo, as parts of the widget.

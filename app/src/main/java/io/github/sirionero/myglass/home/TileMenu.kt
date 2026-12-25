@@ -90,6 +90,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val entry = menu.app
     val spec = menu.tile?.widget
     val look = LocalTheme.current.look.icons
+    val plates = LocalTheme.current.home.iconPlates
     val shape = Shaped.shape(context, look)
     // With the icon of each, read as it would be on the Home: until the menu goes they are drafts, kept nowhere.
     val shortcuts by produceState<List<Pair<ShortcutInfo, AppEntry?>>>(emptyList(), entry) {
@@ -103,7 +104,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             value = all.zip(icons)
             // Drawn also as large as on the Home, away from here: one that is picked up is in the fingers at once.
             val side = hands.grid.icon.roundToInt()
-            if (side > 1) for (icon in icons) if (icon != null) Shaped.icon(context, icon, look, side, shape)
+            if (side > 1) for (icon in icons) if (icon != null) Shaped.icon(context, icon, look, plates, side, shape)
             awaitCancellation()
         } finally {
             app.apps.pins.done(icons)

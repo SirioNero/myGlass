@@ -27,6 +27,7 @@ import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.ui.Keeps
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -425,12 +426,12 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
      * Draws a shortcut as the theme draws an icon, cut to [shape], with the icon of its app as a [badge]. One without a
      * picture of its own is the icon of its app, and that is enough to say whose it is.
      */
-    internal fun draw(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean): Bitmap {
+    internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
         val mark = appOf(app.component.packageName, app.user)?.let(apps::drawable)
             ?: runCatching { launcher.getApplicationInfo(app.component.packageName, 0, app.user)?.loadIcon(context.packageManager) }.getOrNull()
         val own = drawable(app.key)
-        var art = IconArt.of(own ?: mark ?: context.packageManager.defaultActivityIcon, look, side, shape)
-        if (badge && own != null && mark != null) art = IconArt.badged(art, mark, look, shape)
+        var art = IconArt.of(own ?: mark ?: context.packageManager.defaultActivityIcon, look, side, shape, plates)
+        if (badge && own != null && mark != null) art = IconArt.badged(art, mark, look, shape, plates)
         if (app.pin?.off != null) art = IconArt.faded(art, look)
         return art
     }

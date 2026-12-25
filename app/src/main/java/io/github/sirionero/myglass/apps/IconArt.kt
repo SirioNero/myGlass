@@ -16,6 +16,7 @@ import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Plates
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.PI
@@ -140,35 +141,39 @@ private fun softened(corners: FloatArray, cut: Float, steps: Int = 6): FloatArra
     return points
 }
 
+/** An icon that was drawn. One that is [plated] has something in it that lies on a plate of the theme: on others it is another picture. */
+class Drawn(val art: Bitmap, val plated: Boolean)
+
 /** Redraws the icons of the apps so that they belong to the theme. */
 object IconArt {
     /** Android's adaptive icons are drawn on 108 units, of which the middle 72 are seen. */
     private const val BLEED = 108f / 72f
 
     /** An icon as a [look] wants it: see [glyph] and [colour]. */
-    fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape): Bitmap = if (look == IconLook.Glass) glyph(icon, side, cut) else colour(icon, side, cut)
+    fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape, plates: Plates): Drawn =
+        if (look == IconLook.Glass) Drawn(glyph(icon, side, cut), false) else colour(icon, side, cut, plates)
 
     /**
      * The icon of a shortcut with the [mark] of its app on it, small, where [badge] says: drawn in the same look, and cut
      * to the same shape. A little of the icon is taken away around it, so that it is a thing on the icon and not a part
      * of its picture; on glass, where the two are drawings of one colour, a thin line goes round it too.
      */
-    fun badged(icon: Bitmap, mark: Drawable, look: IconLook, cut: IconShape): Bitmap {
+    fun badged(icon: Drawn, mark: Drawable, look: IconLook, cut: IconShape, plates: Plates): Drawn {
         val glass = look == IconLook.Glass
         val shape = if (glass) cut.onGlass else cut
         val spot = cut.badge(glass)
-        val side = icon.width
+        val side = icon.art.width
         val small = (side * spot.size).roundToInt().coerceAtLeast(1)
         val at = side * spot.middle - small / 2f
         val gap = side * spot.gap
-        val canvas = Canvas(icon)
+        val canvas = Canvas(icon.art)
         canvas.save()
         canvas.translate(at - gap, at - gap)
         canvas.drawPath(outline(shape, small + 2 * gap), Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
         canvas.restore()
-        val badge = of(mark, look, small, shape)
-        canvas.drawBitmap(badge, at, at, null)
-        badge.recycle()
+        val badge = of(mark, look, small, shape, plates)
+        canvas.drawBitmap(badge.art, at, at, null)
+        badge.art.recycle()
         if (glass) {
             val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
@@ -180,12 +185,12 @@ object IconArt {
             canvas.drawPath(outline(shape, small + gap), line)
             canvas.restore()
         }
-        return icon
+        return Drawn(icon.art, icon.plated || badge.plated)
     }
 
     /** An icon as it is when its app has turned it off: still in its place, and plainly not to be opened. */
-    fun faded(icon: Bitmap, look: IconLook): Bitmap {
-        val out = createBitmap(icon.width, icon.height)
+    fun faded(icon: Drawn, look: IconLook): Drawn {
+        val out = createBitmap(icon.art.width, icon.art.height)
         val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         if (look == IconLook.Glass) {
             paint.alpha = 96
@@ -193,13 +198,13 @@ object IconArt {
             paint.alpha = 132
             paint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
         }
-        Canvas(out).drawBitmap(icon, 0f, 0f, paint)
-        icon.recycle()
-        return out
+        Canvas(out).drawBitmap(icon.art, 0f, 0f, paint)
+        icon.art.recycle()
+        return Drawn(out, icon.plated)
     }
 
     /** The icon's own colours, cut to [cut] and with a thread of light on the edge, as thin as that of the glass. */
-    fun colour(icon: Drawable, side: Int, cut: IconShape = IconShape.Squircle): Bitmap {
+    fun colour(icon: Drawable, side: Int, cut: IconShape, plates: Plates): Drawn {
         val out = createBitmap(side, side)
         val canvas = Canvas(out)
         val shape = outline(cut, side.toFloat())
@@ -207,14 +212,16 @@ object IconArt {
             draw(icon.background, canvas, side, BLEED)
             draw(icon.foreground, canvas, side, BLEED)
         } else {
-            // An old icon has its own outline: it goes on a plate, a little smaller.
-            canvas.drawColor(0xFFF2F4F7.toInt())
+            // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says.
             draw(icon, canvas, side, 0.72f)
+            val pixels = IntArray(side * side)
+            out.getPixels(pixels, 0, side, 0, 0, side, side)
+            canvas.drawColor(plates.under(pixels), PorterDuff.Mode.DST_OVER)
         }
         mask(canvas, side, shape)
         thread(canvas, side.toFloat(), shape)
         mask(canvas, side, shape)
-        return out
+        return Drawn(out, icon !is AdaptiveIconDrawable)
     }
 
     /**

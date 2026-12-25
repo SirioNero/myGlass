@@ -126,8 +126,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
     val docked = remember(home, byKey) { home.docked.filter { tile -> tile.folder?.apps?.any { it in byKey } ?: (tile.app in byKey) } }
     val side = with(density) { PICTURE.roundToPx() }
     val wanted = remember(on, docked) { (on + docked).flatMap { it.folder?.apps?.take(PEEK) ?: it.widget?.parts?.map(Part::app) ?: listOfNotNull(it.app) }.distinct() }
-    val arts by produceState(emptyMap<String, ImageBitmap>(), wanted, byKey, look, cut, side) {
-        value = wanted.mapNotNull { key -> byKey[key]?.let { key to Shaped.icon(context, it, look, side, cut).asImageBitmap() } }.toMap()
+    val arts by produceState(emptyMap<String, ImageBitmap>(), wanted, byKey, look, lies.iconPlates, cut, side) {
+        value = wanted.mapNotNull { key -> byKey[key]?.let { key to Shaped.icon(context, it, look, lies.iconPlates, side, cut).asImageBitmap() } }.toMap()
     }
     val bars = with(density) { WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value }
     val letter = with(density) { Type.Label.fontSize.toDp().value } * settings.lettering.times

@@ -45,6 +45,7 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LocalUnder
@@ -63,14 +64,15 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     val theme = LocalTheme.current
     val context = LocalContext.current
     val look = theme.look.icons
+    val plates = theme.iconPlates
     val shape = Shaped.shape(context, look)
     val side = with(LocalDensity.current) { size.roundToPx() }
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
-    var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, side, shape, badge)?.asImageBitmap()) }
-    LaunchedEffect(app, look, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, side, shape, badge).asImageBitmap() }
+    var art by remember(app, look, plates, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, plates, side, shape, badge)?.asImageBitmap()) }
+    LaunchedEffect(app, look, plates, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, plates, side, shape, badge).asImageBitmap() }
     // And the state before lets go of its picture. What a layer has read to be drawn, Compose has until something leaves
     // the screen, though the layer itself is gone, as that of an icon of glass is with a theme that has none.
-    DisposableEffect(app, look, side, shape, badge) { onDispose { art = null } }
+    DisposableEffect(app, look, plates, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
         if (look == IconLook.Glass) Modifier.background(theme.tile, RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
@@ -183,31 +185,32 @@ object Shaped {
     private var worn: IconShape? = null
     private var watching = false
 
-    private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean) = "${app.art}|$look|$side|$shape${if (badge) "" else "|bare"}"
+    private fun name(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean) =
+        IconName(app.art, plates, "$look|$side|$shape${if (badge) "" else "|bare"}")
 
     /** The shape of the icons in a look: read while something is composed, it is composed again when another is chosen. */
     fun shape(context: Context, look: IconLook): IconShape = context.myGlass.store.iconShape.let { if (look == IconLook.Glass) it.onGlass else it }
 
     /** An icon that is ready, or null. */
-    fun now(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap? =
-        if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, side, badge) else icons.get(name(app, look, side, shape, badge))
+    fun now(context: Context, app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean = true): Bitmap? =
+        if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, plates, side, badge) else icons.now(name(app, look, plates, side, shape, badge))
 
     /** Called on the main thread; the drawing is done away from it. */
-    suspend fun icon(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap {
+    suspend fun icon(context: Context, app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean = true): Bitmap {
         // One shape at a time: those of the shape before are of no use to anybody. With the first shape back too, whose
         // icons are not kept here. The shape as it was chosen, and not as it is cut here: one that is a circle on glass
         // has its icons in both, where the theme of the day and that of the night draw them in the two ways.
         val chosen = context.myGlass.store.iconShape
         if (chosen != worn) ofOtherShapes(icons.snapshot().keys, chosen).forEach { icons.remove(it) }
         worn = chosen
-        if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side, badge)
+        if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, plates, side, badge)
         watch(context)
-        return icons.icon(name(app, look, side, shape, badge)) { context.myGlass.apps.draw(app, look, side, shape, badge) }
+        return icons.icon(name(app, look, plates, side, shape, badge)) { context.myGlass.apps.draw(app, look, plates, side, shape, badge) }
     }
 
     /** As [apps] does for the icons it keeps: off the screen, those that the Home doesn't have as it is go. */
-    fun spare(apps: Apps, looks: Set<IconLook>) {
-        apps.unused(icons.snapshot().keys, looks).forEach { icons.remove(it) }
+    fun spare(apps: Apps, looks: Set<IconLook>, plates: Set<Plates>) {
+        apps.unused(icons.snapshot().keys, looks, plates).forEach { icons.remove(it) }
     }
 
     /** As Apps does for the icons it keeps: an app that changes takes its own with it. */

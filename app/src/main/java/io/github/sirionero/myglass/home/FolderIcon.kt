@@ -226,7 +226,7 @@ private fun Arriving(
         apps.mapIndexedNotNull { index, app ->
             val from = arrival.from[app.key] ?: return@mapIndexedNotNull null
             // It was on the screen a moment ago: it is there.
-            val art = Shaped.now(context, app, theme.look.icons, with(density) { icon.roundToPx() }, shape) ?: return@mapIndexedNotNull null
+            val art = Shaped.now(context, app, theme.look.icons, theme.iconPlates, with(density) { icon.roundToPx() }, shape) ?: return@mapIndexedNotNull null
             Coming(from, minis.square(index), art.asImageBitmap(), if (theme.look.icons == IconLook.Glass) ColorFilter.tint(theme.own.iconInk(app.key)) else null)
         }
     }
@@ -290,7 +290,7 @@ private object MinisArt {
     suspend fun make(context: Context, wanted: Wanted, theme: Theme): ImageBitmap {
         val look = wanted.look.icons
         // The same pictures that the Home and the open folder have, so that they are all there by the time it opens.
-        val icons = wanted.apps.map { Shaped.icon(context, it, look, wanted.side, wanted.shape) }
+        val icons = wanted.apps.map { Shaped.icon(context, it, look, theme.iconPlates, wanted.side, wanted.shape) }
         val inks = if (look == IconLook.Glass) wanted.apps.map { theme.own.iconInk(it.key).toArgb() } else null
         val glass = wanted.look.glass
         // The drawings were made for the glass of the theme: on a veil they lie on its colour, or dark ones would be lost there.

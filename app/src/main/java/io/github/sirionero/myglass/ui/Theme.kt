@@ -21,6 +21,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.theme.iconPlates
 import io.github.sirionero.myglass.theme.luminance
 import io.github.sirionero.myglass.theme.tuned
 import io.github.sirionero.myglass.theme.writingOn
@@ -98,6 +99,9 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
      * the veil of a turned Home its [plate].
      */
     val tile = if (veil == null) ink.copy(alpha = GlassLook.QUIET) else veil.own.plate
+
+    /** What the old icons lie on. */
+    val iconPlates = look.iconPlates
 
     /** The glass of a pane as small as an icon, with a lighter shadow ([GlassLook.SMALL]). Worked out once for the theme, and not at every draw. */
     val small = look.glass.run { copy(shade = shade * GlassLook.SMALL) }
