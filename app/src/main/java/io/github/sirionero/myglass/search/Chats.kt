@@ -58,14 +58,3 @@ fun <T> List<Shortcut<T>>.sorted(): Sorted<T> {
     val names = chats.mapTo(HashSet()) { it.app to it.whole }
     return Sorted(once, all.filter { !it.isChat && (it.app to it.whole) !in names })
 }
-
-/**
- * Whether the picture of a shortcut may be asked for, by what the shortcut [says] of itself: only there does Android tell how its app
- * gave it. A picture that Android has, or that is in the package of the app, may be. One that is only an address, "Ic-u", may not:
- * Android would open it from here, whole, however large it is, and ask that app for it, which would know that its row is
- * on the screen while somebody types.
- */
-fun ownPicture(says: String): Boolean {
-    val signs = says.substringAfter(" [", "").substringBefore(']')
-    return "Ic-u" !in says && ("Ic-f" in signs || "Ic-r" in signs)
-}

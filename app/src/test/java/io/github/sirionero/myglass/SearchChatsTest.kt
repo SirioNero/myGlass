@@ -2,7 +2,6 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Shortcut
 import io.github.sirionero.myglass.search.initials
-import io.github.sirionero.myglass.search.ownPicture
 import io.github.sirionero.myglass.search.sorted
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -119,18 +118,5 @@ class SearchChatsTest {
         assertEquals("ZP", initials("Zoe 2 Prova"))
         assertEquals("Z", initials("2 Zoe 3"))
         for (none in listOf("+39 333 123 4567", "4040", "", " ", "🌊", "🌊 12", "…", "-")) assertEquals(none, "", initials(none))
-    }
-
-    @Test
-    fun `a picture that is only an address is not asked for`() {
-        // As Android 15 and 17 write them.
-        fun says(signs: String, more: String = "") = "ShortcutInfo {id=***, flags=0x2689 [$signs], packageName=com.example, shortLabel=***, categories=[$more], icon=null}"
-        assertTrue(ownPicture(says("DynIc-fIc-aStrRetsLiv")))
-        assertTrue(ownPicture(says("ImManIc-rStrRets")))
-        assertFalse(ownPicture(says("DynIc-uStrRetsLiv")))
-        assertFalse(ownPicture(says("DynIc-uIc-aStrRetsLiv", more = "Ic-f")))
-        assertFalse(ownPicture(says("DynStrRetsLiv", more = "Ic-f")))
-        // Written in a way that is not known: then no picture is asked for.
-        for (other in listOf("", "ShortcutInfo", "ShortcutInfo {id=***}")) assertFalse(ownPicture(other))
     }
 }

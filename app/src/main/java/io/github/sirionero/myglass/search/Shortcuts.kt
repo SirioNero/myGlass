@@ -10,6 +10,8 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.util.LruCache
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.PictureBy
+import io.github.sirionero.myglass.apps.pictureBy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -102,7 +104,7 @@ class Shortcuts(private val context: Context, private val again: () -> Unit) {
     private fun key(chat: Found.Chat) = "${chat.id} ${chat.shortcut.lastChangedTimestamp}"
 
     private fun draw(shortcut: ShortcutInfo, side: Int): Bitmap? {
-        if (!ownPicture(shortcut.toString())) return null
+        if (pictureBy(shortcut.toString()) != PictureBy.Itself) return null
         val picture = launcher.getShortcutIconDrawable(shortcut, context.resources.displayMetrics.densityDpi) ?: return null
         val out = createBitmap(side, side)
         val canvas = Canvas(out)

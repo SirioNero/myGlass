@@ -709,7 +709,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     hanno la categoria delle conversazioni. Ognuna c'è una volta, anche se la sua app la pubblica in due modi, come fa
     Telegram, e non sta anche in "Dentro le app". Si trovano per nome: di quello che c'è scritto Android non dice niente.
     La foto si disegna fuori dal main thread, una alla volta, grande quanto la riga. Una data solo per indirizzo non si
-    chiede, e al suo posto ci sono le iniziali (`ownPicture`): Android la leggerebbe intera qui dentro, 576 MB per una di
+    chiede, e al suo posto ci sono le iniziali (`pictureBy` in `apps/Pin.kt`): Android la leggerebbe intera qui dentro, 576 MB per una di
     12.000 × 12.000 punti (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno
     scrive. Signal, Telegram e Messaggi non fanno così (letto nei loro sorgenti).
   - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
