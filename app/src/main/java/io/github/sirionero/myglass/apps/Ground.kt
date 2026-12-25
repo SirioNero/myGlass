@@ -20,6 +20,33 @@ internal fun groundOf(pixels: IntArray, side: Int): Ground? {
     return Ground(colour, seen.size / frame.size.toFloat(), seen.count { apart(it, colour) <= SAME } / seen.size.toFloat())
 }
 
+/** Whether an icon has a ground of its own: along most of its frame, a disc leaves the corners free, and of one colour. */
+internal val Ground.own: Boolean get() = covered >= 0.60f && even >= 0.90f
+
+/**
+ * An old icon that is a tile already, or a disc: on a plate it would be a tile on a tile. Its [colour] goes on to the edge of
+ * any shape in place of the plate, and [pixels] is what lies there: the icon without the edge that the tile had, nor its shadow.
+ */
+internal class OwnTile(val colour: Int, val pixels: IntArray)
+
+/** The icon of [side] by [side] ARGB [pixels] as an [OwnTile]; null for one that isn't. */
+internal fun ownTile(pixels: IntArray, side: Int): OwnTile? {
+    val ground = groundOf(pixels, side)?.takeIf { it.own } ?: return null
+    // What is all there, and at a little distance from what isn't: 2 points for an icon of 168.
+    val whole = IntArray(pixels.size) { ((pixels[it] ushr 24) - 230).coerceAtLeast(0) * 255 / 25 }
+    val by = (side * 2 + 167) / 168
+    val inside = leastAround(leastAround(whole, side, 1, by), side, side, by)
+    return OwnTile(ground.colour, IntArray(pixels.size) { (inside[it] shl 24) or (pixels[it] and 0xFFFFFF) })
+}
+
+/** Each of the [values] of a square made as small as the least of those that are so far, [by], along its rows, or its columns when a [step] is a row. */
+private fun leastAround(values: IntArray, side: Int, step: Int, by: Int) = IntArray(values.size) { at ->
+    val place = at / step % side
+    var least = values[at]
+    for (other in maxOf(-by, -place)..minOf(by, side - 1 - place)) least = minOf(least, values[at + other * step])
+    least
+}
+
 /** The points along four lines, each an eighth of the side inside one edge. */
 internal fun frameOf(pixels: IntArray, side: Int): List<Int> {
     val inset = side / 8

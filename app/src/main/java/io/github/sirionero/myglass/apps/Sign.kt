@@ -7,8 +7,7 @@ package io.github.sirionero.myglass.apps
  * the colour of a contact, and for one that may be. [pixels] is a square of [side] by [side] ARGB pixels.
  */
 internal fun signOf(pixels: IntArray, side: Int): IntArray? {
-    val ground = groundOf(pixels, side) ?: return null
-    if (ground.covered < 0.60f || ground.even < 0.90f || !isGrey(ground.colour)) return null
+    val ground = groundOf(pixels, side)?.takeIf { it.own && isGrey(it.colour) } ?: return null
     fun drawn(at: Int) = pixels[at] ushr 24 >= SEEN && apart(pixels[at], ground.colour) > SAME
     // Where a drawing ends a point is half of it and half of its ground. What colour it has, those farther in say.
     val inside = ArrayList<Int>()

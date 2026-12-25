@@ -221,21 +221,45 @@ object IconArt {
         val out = createBitmap(side, side)
         val canvas = Canvas(out)
         val shape = outline(cut, side.toFloat())
+        var plated = false
         if (icon is AdaptiveIconDrawable) {
             draw(icon.background, canvas, side, BLEED)
             draw(icon.foreground, canvas, side, BLEED)
         } else {
-            // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says.
-            draw(icon, canvas, side, OLD)
-            val pixels = IntArray(side * side)
-            out.getPixels(pixels, 0, side, 0, 0, side, side)
-            canvas.drawColor(plates.under(pixels), PorterDuff.Mode.DST_OVER)
+            val own = tileOf(icon, side)
+            if (own != null) {
+                out.middleOf(own.pixels, large(side))
+                canvas.drawColor(own.colour, PorterDuff.Mode.DST_OVER)
+            } else {
+                // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says.
+                draw(icon, canvas, side, OLD)
+                val pixels = IntArray(side * side)
+                out.getPixels(pixels, 0, side, 0, 0, side, side)
+                canvas.drawColor(plates.under(pixels), PorterDuff.Mode.DST_OVER)
+                plated = true
+            }
         }
         mask(canvas, side, shape)
         thread(canvas, side.toFloat(), shape)
         mask(canvas, side, shape)
-        return Drawn(out, icon !is AdaptiveIconDrawable)
+        return Drawn(out, plated)
     }
+
+    /** An old icon that is a tile already, see [OwnTile]: so [large] that the edge of its tile, or most of it, is past that of the icon. */
+    private fun tileOf(icon: Drawable, side: Int): OwnTile? {
+        val large = large(side)
+        val whole = createBitmap(large, large)
+        draw(icon, Canvas(whole), large, 1f)
+        val pixels = IntArray(large * large)
+        whole.getPixels(pixels, 0, large, 0, 0, large, large)
+        whole.recycle()
+        return ownTile(pixels, large)
+    }
+
+    private fun large(side: Int) = (side * 1.2f).roundToInt()
+
+    /** Puts here what is in the middle of a square of [large] by [large] [pixels]. */
+    private fun Bitmap.middleOf(pixels: IntArray, large: Int) = setPixels(pixels, (large - width) / 2 * (large + 1), large, 0, 0, width, height)
 
     /**
      * The thread of light on the [outline] of an icon, which is the middle of it: the half outside is cut away, and 0.7 dp are
@@ -286,6 +310,13 @@ object IconArt {
             behind = groundBehind(pixels(), front)
             draw(icon.foreground, canvas, side, BLEED)
         } else {
+            val own = tileOf(icon, side)
+            if (own != null) {
+                // The drawing alone: its tile was in place of the glass.
+                cutOut(own.pixels, large(side))
+                whole.middleOf(own.pixels, large(side))
+                return whole
+            }
             draw(icon, canvas, side, OLD)
         }
         val pixels = pixels()
