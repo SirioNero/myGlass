@@ -150,6 +150,20 @@ foto dei gruppi nuovi, e `look-copy`: una copia con un gruppo che questa version
 
 ## Parte 2 — Casa (`feature/search-house`)
 
+**Dalla parte di Plancia è fatto** (`feature/myglass-door`, cb0af54; note in `.claude/STATO.md`). Quattro cose uscite
+scrivendola, che il patto (`docs/SOURCES.md`) non dice ancora e che questa parte ci scrive:
+
+1. Con la fonte pronta (`ready`) e `count` = 0 si chiede `refresh` una volta, coi tempi d'attesa già scritti: se no un elenco
+   vuoto non lo riempie mai nessuno.
+2. «Non si comanda da qui» arriva in `value` anche quando c'è uno `state`: si mostrano tutti e due.
+3. Un aspirapolvere in pausa dà `paused`, come un lettore: le parole le mette myGlass, secondo il tipo.
+4. L'allarme e la serratura in movimento danno oggi lo stato scritto in inglese da Home Assistant. Qui si aggiungono al patto i
+   loro codici (almeno: allarme spento, inserito, in inserimento, scattato; serratura che si apre, che si chiude, bloccata), con
+   le parole nelle due lingue; poi il coordinatore fa aggiungere la stessa riga a Plancia, prima di unirla.
+
+Le due app si provano insieme nell'emulatore prima di pubblicare Plancia: l'app finta di `tools/friend/` fa la fonte, e una
+corsa a parte usa il codice della porta vera.
+
 Costruisci il lato di myGlass di `docs/SOURCES.md`. Dall'altra parte c'è Plancia, che ha un compito suo: se qualcosa del patto
 non regge alla prova, **prima di cambiarlo scrivilo al coordinatore**.
 

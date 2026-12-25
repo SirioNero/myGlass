@@ -64,15 +64,20 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   senza, la corsa su `main` è rossa). All'utente si dà il link `compare/main...claude/myglass-ricerca`. Da chiedergli allora:
   se chiude Xonos o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta; succede già oggi,
   si corregge con una riga, ma tocca anche i casi senza myGlass.
-- **Plancia** (`plancia-door.md`, ramo `feature/myglass-door`, `wf_fed9588b-17d`): la porta c'è, provata anche con un Home
-  Assistant vero su questo computer. I revisori hanno trovato tre difetti che bloccano (un cancello o un garage che si aprono
-  con un tocco solo: nomi scritti in altri alfabeti, nomi composti come «Torsummer», un gruppo che contiene un garage): si
-  stanno correggendo. Poi il coordinatore rilegge il diff, ogni riga di `build.yml`, e chiede all'utente il sì per unire (un
-  push su `main` pubblica subito) e per JUnit (116 test già scritti, che senza non girano su GitHub).
-  Per chi scrive il lato di myGlass: con `ready` e `count` = 0 chiedere `refresh` una volta; mostrare `value` anche quando c'è
-  uno `state` («Non si comanda da qui»).
-  Cose di Plancia viste e non toccate: il backup di Android porta con sé il token; il token va a chi risponde a
+- **Plancia** (`plancia-door.md`, ramo `feature/myglass-door`, cb0af54 del 25 dicembre alle 12:56): **finito e corretto**, corsa
+  35 (51788461668) verde, niente pubblicato. Riletti dal coordinatore: ogni riga di `build.yml` (un lavoro `test` senza segreti
+  davanti a `build`, la chiave solo per un push su `main`, il certificato controllato prima di pubblicare, azioni fissate allo
+  SHA), il provider, chi può chiamare, dove va il token. I tre difetti che bloccavano sono chiusi: nomi in russo e greco in
+  lettere latine, nomi composti, gruppi e scene con un garage dentro.
+  **Si unisce insieme alla versione di myGlass che lo usa** (parte 2 di `search-apps.md`), non prima: un push sul suo `main`
+  pubblica subito, e senza l'altra metà i suoi interruttori non servono a niente. Allora si chiede all'utente il sì, e JUnit
+  (139 prove già scritte, che senza non girano su GitHub).
+  Da dire all'utente allora: una luce chiamata solo «Cancello» o «Garage» si comanda (di solito è una lampada); se è il relè che
+  apre, va chiamata «Relè cancello». Uno script o un pulsante dal nome qualunque che apre il cancello si comanda col secondo
+  interruttore. Cose di Plancia viste e non toccate: il backup di Android porta con sé il token; il token va a chi risponde a
   quell'indirizzo anche in `http`; l'APK consigliato è quello di debug.
+- **`feature/apk-guard`** (`search-apps.md` parte 0, `wf_18fc505c-9bc`, partito il 25 alle 13): i permessi e i componenti
+  esportati dell'APK in una lista nel repository, e un confronto che ferma la Preview e la Release se cambia qualcosa.
 
 ## Cosa ha deciso l'utente
 
