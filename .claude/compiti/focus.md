@@ -918,3 +918,10 @@ del vetro nuovo, della Home girata e dei segni nuovi. I file in conflitto sono o
 
 Prove sul codice unito: `focus search` con Android 15 e 17, `library` e `look` del debug, poi una corsa intera della release. Con
 Android 17 `focus-keyboards` non è mai arrivato in fondo: se resta `not seen` si dice perché.
+
+**Dal coordinatore, 25 dicembre, 22:10 UTC, dopo aver letto tutto il ramo unito (32af23f0) e guardato i fogli.** I tre scostamenti da
+`estetica.md` sono giusti e restano: il campo alto come gli altri campi dell'app (46 dp), il velo che dipende dallo sfondo e non dal
+tema, le app trovate ferme sopra il riquadro in due righe al più, senza «Mostra altri». Restano anche `Theme.marked` e `softMarked`
+com'è adesso. Chi corregge non tocca il `README.md`: unendo in `main` si tiene quello di `main`, e le righe del ramo (f62af8e8) tornano
+con la 0.6.0. Nella corsa intera i gruppi `published` partono dalla versione pubblicata in quel momento: se intanto è uscita la 0.5.0,
+va bene così.

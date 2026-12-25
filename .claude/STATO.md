@@ -69,8 +69,8 @@ progetto. Cosa porta è in `docs/releases/v0.5.0.md`.
   `search/Marks.kt`, `search/Pages.kt` (resta `OverHome`), `search/Results.kt`, `ui/Glyphs.kt`; nello script, `recorded` tocca
   «Misure» con `tap("Misure")`. Poi una corsa intera sul codice unito, e le novità in `docs/releases/v0.6.0.md`.
 - La pagina del progetto (`README.md`) dice solo quello che c'è nella versione pubblicata: unendo `focus-next` e `search-sources` in
-  `main` si tiene il README di `main`, e le loro righe (`git diff main...origin/feature/focus-next -- README.md`, e lo stesso per
-  `search-sources`) tornano quando si prepara la 0.6.0. Il revert f1865645 aveva tolto le stesse righe alla 0.5.0.
+  `main` si tiene il README di `main`, e le loro righe tornano quando si prepara la 0.6.0: sono in f62af8e8 (`focus-next`) e nei
+  commit che toccano `README.md` in `search-sources`.
 - **App vere** (`try/real-apps`, finito e riletto da due): myGlass con 29 app di F-Droid, Android 15 e 17. 17 difetti, niente che
   fermi la 0.5.0: gli otto che si vedono di più sono già corretti lì, gli altri sono in `look-6.md`, voci 8 e 9. I gruppi `apps
   apps-menus apps-widgets apps-sizes apps-offers` scaricano app da F-Droid (accettate solo con lo SHA-256 scritto in
