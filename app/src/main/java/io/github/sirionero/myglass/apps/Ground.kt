@@ -108,11 +108,32 @@ internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int
     if (minOf(right - left, bottom - top) <= 2 * thin) return pixels
     val wide = left + thin until right - thin
     val high = top + thin until bottom - thin
-    /** Whether nothing begins or ends along a side, but for its corners, which can be round: a shade takes longer for that. */
+    /**
+     * Whether nothing of the drawing comes to a side. A tile can shade along it, and be of two or three bands, one beside the other:
+     * those go on. What a letter interrupts is the same before it and after. The corners don't count: they can be round.
+     */
     fun even(along: IntRange, at: (Int) -> Int): Boolean {
         val round = (along.last - along.first) * 15 / 100
         val near = (along.last - along.first) / 32 + 1
-        return (along.first + round..along.last - round - near).all { apart(pixels[at(it)], pixels[at(it + near)]) <= SAME }
+        val last = along.last - round - near
+        fun same(i: Int) = apart(pixels[at(i)], pixels[at(i + near)]) <= SAME
+        var i = along.first + round
+        var steps = 0
+        var before = 0
+        var after = 0
+        while (i <= last) {
+            if (same(i)) {
+                i++
+                continue
+            }
+            // Where one colour ends and another begins. What takes longer for that is something soft, and no band.
+            val step = i
+            while (i <= last && !same(i)) i++
+            if (i - step > 2 * near + 2) return false
+            if (steps++ == 0) before = pixels[at(step)]
+            after = pixels[at(i - 1 + near)]
+        }
+        return steps < 2 || steps == 2 && apart(before, after) > 2 * SAME
     }
     val fromLeft = if (even(high) { it * side + wide.first }) wide.first else 0
     val toRight = if (even(high) { it * side + wide.last }) wide.last else side - 1

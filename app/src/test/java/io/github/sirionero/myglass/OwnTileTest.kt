@@ -187,6 +187,29 @@ class OwnTileTest {
     }
 
     @Test
+    fun `a tile of two or three bands goes on with them, and a drawing that comes to its side does not`() {
+        val side = 100
+        val red = 0xFFB71C1C.toInt()
+        val sand = 0xFFFFCA28.toInt()
+        val blue = 0xFF1565C0.toInt()
+        /** What is past the left side of a tile from 10 to 90, at three heights: it is of one colour along each of its rows, with a line along its edge. */
+        fun past(row: (Int) -> Int): List<Int> {
+            val pixels = IntArray(side * side) {
+                val edge = minOf(it % side - 10, it / side - 10, minOf(89 - it % side, 89 - it / side))
+                if (edge < 0) 0 else if (edge == 0) 0xFF000000.toInt() else row(it / side)
+            }
+            return goneOn(pixels, side, 10, 10, 90, 90).let { gone -> listOf(30, 50, 70).map { gone[it * side + 5] } }
+        }
+        assertEquals("the sea and the sky", listOf(red, red, blue), past { if (it < 60) red else blue })
+        assertEquals("a band between two", listOf(red, sand, blue), past { if (it < 45) red else if (it < 55) sand else blue })
+        val nothing = listOf(0, 0, 0)
+        assertEquals("a bar of a letter: the same before it and after", nothing, past { if (it in 45..54) sand else red })
+        assertEquals("two bars", nothing, past { if (it in 35..40 || it in 60..65) sand else red })
+        assertEquals("more bands than a tile is made of", nothing, past { listOf(red, sand, blue, red)[(it - 10) / 20] })
+        assertEquals("something soft, that ends little by little", nothing, past { 0xFF000000.toInt() or (((it - 40) * 10).coerceIn(0, 200) shl 8) })
+    }
+
+    @Test
     fun `a tile of a point or two goes on as well as it can, whatever its size`() {
         val colour = 0xFF204060.toInt()
         for (side in 1..24) for (size in 0..side) {
