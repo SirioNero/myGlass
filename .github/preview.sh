@@ -147,7 +147,8 @@ CHOSEN
   # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies
   # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one
   # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
-  # apps, what is found there, and the Home being changed.
+  # apps, what is found there, and the Home being changed. Then the page of the widgets and the editor of one, where a
+  # widget is seen as it is on that Home, on the plane of the theme and over that wallpaper.
   local first name with
   first=$(adb shell cat $settings)
   adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
@@ -173,6 +174,10 @@ print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
     adb shell input keyevent KEYCODE_HOME; sleep 2
     show --es theme $theme --es screen edit; shot turned-$name-edit 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
+    show --es theme $theme --es screen gallery; shot turned-$name-gallery 4
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+    show --es theme $theme --es screen editor; shot turned-$name-editor 4
+    adb shell input keyevent KEYCODE_HOME; sleep 1
   done 3<<'TURNED'
 light light {"photos": {"light": "one.png"}, "lays": {}}
 light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
@@ -180,7 +185,16 @@ paper paper {"photos": {"paper": "one.png"}, "lays": {}}
 paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
 dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
 TURNED
-  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"]}))' "$first")"
+  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
+  # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
+  for theme in dark paper; do
+    show --es theme $theme --es screen gallery; shot gallery-$theme 4
+    ui tap "Dalle tue app"; shot gallery-apps-$theme 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+    show --es theme $theme --es screen editor; shot editor-$theme 4
+    ui tap App; shot editor-apps-$theme 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
   # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
