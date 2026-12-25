@@ -2512,21 +2512,26 @@ def look_wallpaper():
     if not until(dimmed, 20):
         raise Wrong(f"the photo is saved as {lay}, and the wallpaper of the Home went from {bright:.2f} to {lights(BARE)[0]:.2f}")
     picture("look-wallpaper-home")
-    # Glass that lets through as much of a dark photo as of the wallpaper of that theme is too dark for its dark writing
-    # (0.52 over this one), and one that covers as much as it just takes is a grey (0.77): there it is a sheet by itself,
-    # white that hides 0.92 of whatever is behind. Seen where nothing is on it, between the first two icons of the dock.
+    # Over this photo the names of the apps are white, and the dark writing of the theme would need a sheet that hides it
+    # (0.92 and more): a white dock on a dark Home. So the Home is turned: the dock, the folders and the search are a veil
+    # of the colour of that writing, with white on it, which is read there at 4.5 to 1 up to 0.45. And no more of a veil
+    # than that takes: the light of the photo is still seen in it. Looked at where nothing is on it, between the first two
+    # icons of the dock, and beside the dock, where the photo is bare.
     icons = [centre(box) for box in docked()[:2]]
     if len(icons) < 2:
         raise Unseen(f"the dock doesn't have two icons, but: {words()}")
     middle, high = (icons[0][0] + icons[1][0]) // 2, icons[0][1]
-    glass = lights((middle - 28, high - 40, middle + 28, high + 40))[0]
-    if glass < 0.9:
-        raise Wrong(f"over that photo the glass of a light theme is to be a sheet of its colour: the dock is as light as {glass:.2f}, and not 0.9 or more")
+    glass, bare = lights((middle - 28, high - 40, middle + 28, high + 40), (2, high - 40, 18, high + 40))
+    if glass > 0.45 or glass > bare + 0.05:
+        raise Wrong(f"over that photo the Home of a light theme is to be written in white on a veil: the dock is as light as {glass:.2f}, and the photo beside it {bare:.2f}")
+    if glass < bare * 0.4:
+        raise Wrong(f"over that photo the dock of a light theme is a slab and not a veil: it is as light as {glass:.2f}, and the photo beside it {bare:.2f}")
     # With another theme, and in another process: the photo is behind it too, laid as it was.
     wears("monokai")
     if not until(dimmed, 20) or laid(settings()) != lay:
         raise Wrong(f"with another theme the photo is laid as {laid(settings())}, it was {lay}, and the wallpaper is {lights(BARE)[0]:.2f}")
-    return f"laid as {lay}: the wallpaper went from {bright:.2f} to {lights(BARE)[0]:.2f}, with another theme too, and the glass of a light one over it is {glass:.2f}"
+    return (f"laid as {lay}: the wallpaper went from {bright:.2f} to {lights(BARE)[0]:.2f}, with another theme too, and the dock of a light one over it is as light as {glass:.2f}, "
+            f"where the photo is {bare:.2f}")
 
 
 def look_search():
@@ -4500,22 +4505,22 @@ def widget_ground():
     else:
         raise Unseen(f"held, {BIG_CLOCK} did not open its menu. On the screen: {words()}")
     go(lambda: tap("Modifica widget"), "Salva", "Aggiungi")
-    # The cards scroll under the widget, in the lower half of the screen, and what is behind it is chosen at their end.
-    # A finger beside the cards, where there is nothing to push or to slide.
+    # The choices scroll under the widget, in the lower half of the screen, and what is behind it is chosen at their end.
+    # A finger beside them, where there is nothing to push or to slide.
     still = 0
     for _ in range(12):
         before = screen()
-        touch("swipe", 64, 2100, 64, 1650, 1500)
+        touch("swipe", 40, 2100, 40, 1650, 1500)
         time.sleep(1)
         # Not at once: the first one that moves nothing may have been lost.
         still = still + 1 if screen() == before else 0
         if still == 2:
             break
     if not find(AUTO):
-        raise Unseen(f"{AUTO} is not at the end of the cards of the editor. There: {words()}")
+        raise Unseen(f"{AUTO} is not at the end of the choices of the editor. There: {words()}")
     if not find(AUTO_SAYS):
         raise Wrong(f"under what is behind {BIG_CLOCK} the editor does not say what {AUTO} means, but: {words()}")
-    # The widget is drawn 24 dp inside the box that takes the touches, above the cards, which scroll under it.
+    # The widget is drawn 24 dp inside the box that takes the touches, above the choices, which scroll under it.
     left, top, right, bottom = find("widget")
     room = dp(24)
     scene = left + room, top + room, right - room, bottom - room
