@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Cut
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.Sink
 import io.github.sirionero.myglass.glass.Slots
 import io.github.sirionero.myglass.glass.cutOf
 import io.github.sirionero.myglass.theme.GlassLook
@@ -13,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import kotlin.random.Random
 
 /** The few shaders every pane is drawn with: each is told as little as it can be, and never ends up wrong. */
@@ -59,6 +61,30 @@ class SlotsTest {
         assertEquals("behind", shader.calls.first())
         assertEquals(listOf("origin", "light"), shader.calls.takeLast(2))
         assertEquals(whole(icon, 40f, 300f, -0.55f, -0.835f), shader.holds)
+    }
+
+    /**
+     * To a name that the shader hasn't, or that is of another kind, Android answers with an exception at the first pane
+     * drawn; of one that it is never told it makes a zero, and says nothing.
+     */
+    @Test
+    fun `the shader has a place for all that it is told, and none for anything else`() {
+        val said = HashMap<String, String>()
+        val sink = object : Sink<Wall> {
+            override fun one(name: String, a: Float) = said.set(name, "float")
+
+            override fun two(name: String, a: Float, b: Float) = said.set(name, "float2")
+
+            override fun colour(name: String, argb: Int) = said.set(name, "layout(color) half4")
+
+            // The two names are in glass/Glazier.kt, with what is Android's.
+            override fun behind(backdrop: Wall?) = listOf("sharp", "soft").forEach { said[it] = "shader" }
+        }
+        Slots<Wall, Sink<Wall>>(1) { sink }.ready(wall, card, 40f, 300f, -0.55f, -0.835f)
+        val text = File("src/main/assets/shaders/glass.agsl").readText()
+        val has = Regex("""(layout\(color\) )?uniform (\w+) (\w+);""").findAll(text).associate { it.groupValues[3] to it.groupValues[1] + it.groupValues[2] }
+        assertEquals(20, has.size)
+        assertEquals(has, said)
     }
 
     @Test
