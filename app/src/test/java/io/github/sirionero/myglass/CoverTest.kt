@@ -395,24 +395,26 @@ class CoverTest {
     }
 
     /**
-     * The wallpapers of two themes under the big clock, as [lights] reads them with a fiftieth left out on a screen of
-     * 1080 by 2400, where the first Home puts it and some rows further down: there Scuro has its bright band, and Laguna
-     * its light water.
+     * The wallpapers of some themes under what the big clock writes, as [lights] reads them with a fiftieth left out on a
+     * screen of 1080 by 2400, where the first Home puts it and some rows further down: there Scuro has its bright band,
+     * and Laguna its light water.
      */
     @Test
     fun `the big clock is bare on the wallpapers it was drawn for, and has its pane further down`() {
         fun reads(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) =
             bare(clock(of, date, digits), argb(theme(of).ink)).let { it.reads && it.ink == argb(theme(of).ink) && it.kept[0] }
-        assertTrue(reads("dark", 0.023f..0.173f, 0.047f..0.184f))
-        assertTrue(reads("lagoon", 0.048f..0.051f, 0.038f..0.267f))
-        assertTrue(reads("monokai", 0.108f..0.285f, 0.128f..0.318f))
+        assertTrue(reads("dark", 0.023f..0.183f, 0.047f..0.186f))
+        assertTrue(reads("lagoon", 0.048f..0.051f, 0.038f..0.268f))
+        assertTrue(reads("monokai", 0.108f..0.308f, 0.112f..0.307f))
         // Four rows down for Scuro, three for Laguna.
-        assertFalse(bare(clock("dark", 0.080f..0.524f, 0.106f..0.502f), argb(theme("dark").ink)).reads)
-        assertFalse(bare(clock("lagoon", 0.408f..0.458f, 0.289f..0.668f), argb(theme("lagoon").ink)).reads)
-        // Velluto has a light streak right under the date.
-        assertFalse(bare(clock("velvet", 0.247f..0.958f, 0.252f..0.490f), argb(theme("velvet").ink)).reads)
+        assertFalse(bare(clock("dark", 0.077f..0.532f, 0.106f..0.503f), argb(theme("dark").ink)).reads)
+        assertFalse(bare(clock("lagoon", 0.408f..0.458f, 0.289f..0.665f), argb(theme("lagoon").ink)).reads)
+        // Velluto has a light streak where the box of the date goes on and the date is over: under it the clock would
+        // ask for its pane, and it isn't.
+        assertFalse(bare(clock("velvet", 0.247f..0.958f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
+        assertTrue(bare(clock("velvet", 0.247f..0.368f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
         // On a light wallpaper the digits are read, and the date in the colour of the text: the blue alone isn't enough.
-        val light = bare(clock("light", 0.860f..0.971f, 0.839f..0.961f), argb(theme("light").ink))
+        val light = bare(clock("light", 0.857f..0.974f, 0.842f..0.961f), argb(theme("light").ink))
         assertTrue(light.reads)
         assertEquals(listOf(false, false), light.kept)
     }

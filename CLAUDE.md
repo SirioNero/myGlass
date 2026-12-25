@@ -314,13 +314,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   `HomeState.stands`, e il riquadro in mano resta com'era quando è stato alzato.
   - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
     il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
-    (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto la scatola di ogni parte legge lo sfondo
-    come si vede (`Backdrop.sharp`, un punto ogni 4 px, senza il 2% a ogni capo); una scritta deve staccare 4.5:1, 3:1
-    se è grande (24 dp, o 19 con peso 700, il corpo che esce da `fit`), 3:1 un anello, una barra, una forma, un
-    quadrante; foto, icone e vetri interni non contano. Le scritte prendono una sola tinta, quella dei nomi delle icone
-    o l'altra delle due; una parte colorata tiene il suo colore dove si legge. Se le parti hanno più colori diversi (gli
-    anelli) il colore è quello che le distingue: o si leggono tutte così, o arriva la lastra. Se tutto si legge il
-    widget è nudo; se no arriva la lastra del tema, che copre almeno quanto quella degli altri widget e quanto
+    (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto quello che ogni parte disegna (di una
+    scritta, quanto è larga nel giorno in cui è più lunga, `longest` in `widget/Fill.kt`, e non tutta la sua scatola)
+    legge lo sfondo come si vede (`Backdrop.sharp`, un punto ogni 4 px, senza il 2% a ogni capo); una scritta deve
+    staccare 4.5:1, 3:1 se è grande (24 dp, o 19 con peso 700, il corpo che esce da `fit`), 3:1 un anello, una barra, una
+    forma, un quadrante; foto, icone e vetri interni non contano. Le scritte prendono una sola tinta, quella dei nomi
+    delle icone o l'altra delle due; una parte colorata tiene il suo colore dove si legge. Se le parti hanno più colori
+    diversi (gli anelli) il colore è quello che le distingue: o si leggono tutte così, o arriva la lastra. Se tutto si
+    legge il widget è nudo; se no arriva la lastra del tema, che copre almeno quanto quella degli altri widget e quanto
     `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Chi ha la lastra la tiene
     finché le soglie non sono passate di un decimo.
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra

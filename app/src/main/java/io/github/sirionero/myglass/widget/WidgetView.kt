@@ -231,11 +231,7 @@ private fun DrawScope.drawPart(
             val text = fill(part.text, live)
             if (text.isNotBlank()) {
                 val laid = measurer.fit(this, text, part, box)
-                val x = when (part.align) {
-                    PartAlign.Start -> at.x
-                    PartAlign.Centre -> at.x + (box.width - laid.size.width) / 2
-                    PartAlign.End -> at.x + box.width - laid.size.width
-                }
+                val x = at.x + part.align.from(box.width, laid.size.width.toFloat())
                 drawText(laid, colour, Offset(x, at.y + (box.height - laid.size.height) / 2))
             }
         }

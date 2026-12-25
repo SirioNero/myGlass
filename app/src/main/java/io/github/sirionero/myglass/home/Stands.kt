@@ -24,8 +24,8 @@ import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Spot
-import io.github.sirionero.myglass.widget.fill
 import io.github.sirionero.myglass.widget.fit
+import io.github.sirionero.myglass.widget.longest
 import io.github.sirionero.myglass.widget.mark
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +60,10 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
         val file = app.themes(app.store.settings.value).firstOrNull { it.id == theme.look.id }
         val drawn = if (file == null) theme.look else theme.look.copy(glass = glass.copy(cover = file.glass.cover))
         val now = live.value
+        // At their longest: nobody works this out again because the day changed.
+        val texts = withContext(Dispatchers.Default) {
+            widgets.associate { tile -> tile.id to tile.widget?.parts.orEmpty().map { if (it.kind == PartKind.Text) longest(it.text, now) else "" } }
+        }
         // What only the main thread can say: where each one is, and how large its texts are laid out there.
         val places = widgets.filter { it.id != held }.mapNotNull { tile ->
             val spec = tile.widget ?: return@mapNotNull null
@@ -69,22 +73,23 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                 grid.left + (tile.col + tile.w) * grid.cellW - grid.room,
                 grid.top + (tile.row + tile.h) * grid.cellH - grid.room,
             )
-            val bodies = spec.parts.map { part ->
-                val text = if (part.kind == PartKind.Text) fill(part.text, now) else ""
-                if (text.isBlank()) {
-                    0f
-                } else {
-                    with(density) { measurer.fit(this, text, part, Size(part.w * box.width, part.h * box.height)).layoutInput.style.fontSize.toDp().value }
-                }
+            val laid = spec.parts.mapIndexed { at, part ->
+                val text = texts.getValue(tile.id)[at]
+                if (text.isBlank()) null else measurer.fit(density, text, part, Size(part.w * box.width, part.h * box.height))
             }
-            Triple(tile, box, bodies)
+            Triple(tile, box, laid)
         }
         val told = withContext(Dispatchers.Default) {
-            val asked = places.map { (tile, box, bodies) ->
+            val asked = places.map { (tile, box, laid) ->
                 val spec = checkNotNull(tile.widget)
                 val marks = spec.parts.mapIndexed { at, part ->
-                    val kind = if (part.kind == PartKind.Text && bodies[at] == 0f) Mark.Kind.Aside else part.kind.mark
-                    val under = Rect(box.left + part.x * box.width, box.top + part.y * box.height, box.left + (part.x + part.w) * box.width, box.top + (part.y + part.h) * box.height)
+                    val text = laid[at]
+                    val kind = if (part.kind == PartKind.Text && text == null) Mark.Kind.Aside else part.kind.mark
+                    // As high as its box, where a shorter text may be laid out larger, and no wider than what is written.
+                    val room = part.w * box.width
+                    val wide = text?.size?.width?.toFloat() ?: room
+                    val left = box.left + part.x * box.width + part.align.from(room, wide)
+                    val under = Rect(left, box.top + part.y * box.height, left + wide, box.top + (part.y + part.h) * box.height)
                     if (kind == Mark.Kind.Aside || kind == Mark.Kind.Unknown) {
                         Mark(kind, 0f..0f)
                     } else {
@@ -94,7 +99,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                             if (part.colour == "ink") null else theme.named(part.colour).toArgb(),
                             part.colour == "accent",
                             part.alpha,
-                            bodies[at],
+                            text?.let { with(density) { it.layoutInput.style.fontSize.toDp().value } } ?: 0f,
                             part.weight,
                             lights(backdrop.softUnder(under)),
                         )

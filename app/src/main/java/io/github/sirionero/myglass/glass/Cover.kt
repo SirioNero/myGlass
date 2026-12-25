@@ -118,11 +118,11 @@ const val ON_DARK = 0xFFF6F8FA.toInt()
 /**
  * One thing that a widget draws, for [bare] to say whether it is read where it is.
  *
- * @param under from how dark to how bright the wallpaper is under its box, as it is seen: [lights], with a fiftieth left out
+ * @param under from how dark to how bright the wallpaper is under what it covers of its box, as it is seen: [lights], with a fiftieth left out
  * @param colour its colour, or null for the colour of the text: then it takes the one that is read there
  * @param accent whether that colour is the accent of the theme
  * @param body how large writing is laid out, in dp
- * @param soft the wallpaper under its box as a pane shows it, blurred: [lights] of the copy that the glass has
+ * @param soft the wallpaper there as a pane shows it, blurred: [lights] of the copy that the glass has
  */
 class Mark(
     val kind: Kind,

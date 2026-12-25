@@ -21,7 +21,14 @@ enum class PartKind {
 enum class PartAlign {
     @SerialName("start") Start,
     @SerialName("centre") Centre,
-    @SerialName("end") End,
+    @SerialName("end") End;
+
+    /** How far from the start of a box this wide something as wide as [wide] lies. */
+    fun from(box: Float, wide: Float): Float = when (this) {
+        Start -> 0f
+        Centre -> (box - wide) / 2
+        End -> box - wide
+    }
 }
 
 /**
