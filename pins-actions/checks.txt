@@ -1,0 +1,4 @@
+ok        pin-action: an action of an app, held in its menu, is carried to the Home, and opens from there. Wi‑Fi, one of the actions of Impostazioni
+ok        pin-removed: Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted. Wi‑Fi taken away, Battery left
+ok        pin-off: the icon of one that is off is pale, and has its colours as soon as it is on again, with myGlass running. kept as turned off, the quarters of its icon changed by 0.45 0.45 0.45 0.41; once Android said that it is on, by 0.00 0.00 0.00 0.00
+ok        pin-app-gone: taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself

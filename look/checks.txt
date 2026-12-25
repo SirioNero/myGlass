@@ -1,0 +1,2 @@
+ok        look-shape: a shape chosen for the icons is that of the icons of the Home, also after a force-stop. the corners of an icon changed by 0.085 0.015 0.085 0.085, the top right one less than the others
+ok        look-wallpaper: a photo is behind every theme, moved and darkened as it was laid in Aspetto. laid as {'x': 0.638868, 'y': 0.5833209, 'zoom': 2.0003018, 'dark': 0.74984914}: the wallpaper went from 0.52 to 0.21, with another theme too, and the glass of a light one over it is 0.94

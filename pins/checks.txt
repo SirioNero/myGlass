@@ -1,0 +1,2 @@
+ok        pin-asked: an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing. In the menu of the card it is “Create shortcut”
+ok        pin-added: with Aggiungi it is on the Home, which shows where when it is back, and Android counts it; a touch opens it. On page 2 of the Home

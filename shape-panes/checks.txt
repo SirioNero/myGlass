@@ -1,0 +1,1 @@
+ok        shape-wide: a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three. at six columns from 4 cells to 6, with nothing else moved; at three, from three to two, and never a fourth

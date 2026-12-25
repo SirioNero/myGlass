@@ -1,0 +1,6 @@
+pins
+     83 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     16 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     59 s  pin-asked
+     36 s  pin-added

@@ -1,0 +1,4 @@
+memory-long
+     78 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     37 s  before its checks, myGlass is started for the first time, and Aspetto closed

@@ -1,0 +1,1 @@
+ok        focus-open: the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest. the second of two touches came 19 ms after the first was over; the one as soon as the Home was back opened it
