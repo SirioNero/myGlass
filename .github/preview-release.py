@@ -4982,8 +4982,9 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 NOTHING = "qwz"
 ON_WEB = f"Cerca “{NOTHING}” sul web"
 MOST_OPENED = "Più usate"
-# The sign at the end of the field, which opens the page that says where to look.
-OPTIONS = "Impostazioni della ricerca"
+# The signs at the end of the field: what takes away all that is written, there when something is, and the page that says
+# where to look.
+CLEAR, OPTIONS = "Cancella", "Impostazioni della ricerca"
 
 
 def type_in(text):
@@ -5473,8 +5474,9 @@ def soon(gap):
 
 def focus_open():
     """Opened with a touch, and pulled down: its field, the keyboard, those opened more, and no other app. Who touches the
-    button twice has it all the same. An app that is found is where those were, over all the rest that is. A finger that
-    pulls the Home down only a little leaves it there, and no keyboard comes."""
+    button twice has it all the same. An app that is found is where those were, over all the rest that is; and once what is
+    written is cleared, those opened more are back, and the keyboard with them. A finger that pulls the Home down only a
+    little leaves it there, and no keyboard comes."""
     opened_more(2)
     home()
     button = find("Cerca")
@@ -5484,6 +5486,8 @@ def focus_open():
         search_there(how, FIELD, MOST_OPENED)
         if len(under(MOST_OPENED)) != 2 or find(CALENDAR[0]):
             raise Wrong(f"{how}, under {MOST_OPENED} there are not the two apps that were opened more and nothing else, but: {under(MOST_OPENED)}")
+        if find(CLEAR):
+            raise Wrong(f"{how}, there is {CLEAR} in the field, and nothing to clear")
 
     search_alone(MOST_OPENED)
     alone("Opened with a touch")
@@ -5503,6 +5507,8 @@ def focus_open():
     if find(CLOCK[0])[3] > find(OF_ANDROID)[1]:
         raise Wrong(f"the app that was found is not over the rest: {CLOCK[0]} at {find(CLOCK[0])}, {OF_ANDROID} at {find(OF_ANDROID)}")
     picture("focus-open-found")
+    go(on(CLEAR), MOST_OPENED, fault=Wrong)
+    alone(f"With {CLEAR} touched")
     with no_hold():
         home()
         stroke(beside, TO_OPEN)
@@ -5632,10 +5638,6 @@ def focus_list():
                 return
         raise Unseen("the field of the list was touched, and the keyboard did not come")
 
-    def emptied(letters):
-        for _ in range(letters):
-            touch("keyevent", "KEYCODE_DEL")
-
     def all_apps(when):
         if not on_screen(lambda: find(FIELD) and find(CALENDAR[0]) and not find("Cerca"), 15):
             raise Wrong(f"{when} there is not the list of the apps. On the screen: {words()}")
@@ -5656,9 +5658,10 @@ def focus_list():
     picture("focus-list-found")
     keyboard_gone("Back with something written in the list", back, BOTH_KINDS, CLOCK[0])
     write()
-    touch("keyevent", "KEYCODE_MOVE_END")
-    emptied(len(BOTH_KINDS))
-    all_apps("With nothing written any more")
+    go(on(CLEAR), FIELD, fault=Wrong)
+    all_apps(f"With {CLEAR} touched")
+    if not writing():
+        raise Wrong(f"{CLEAR} was touched in the list, and the keyboard went away")
     type_in(NOTHING)
     begin_to_scroll(field)
     if not wait(NOTHING, "Cerca anche nei contatti", within=20):
@@ -5673,10 +5676,8 @@ def focus_list():
     touch("swipe", *centre(no()) * 2, 60)
     if not on_screen(lambda: find(NOTHING) and find(ON_WEB) and not find("Cerca"), 25):
         raise Wrong(f"back from Android's question there is not the list with its words. In front: {front()}. On the screen: {words()}")
-    write()
-    touch("keyevent", "KEYCODE_MOVE_END")
-    emptied(len(NOTHING))
-    all_apps("Back from Android's question, with nothing written any more,")
+    go(on(CLEAR), FIELD, fault=Wrong)
+    all_apps(f"Back from Android's question, with {CLEAR} touched,")
 
 
 def focus_still():
