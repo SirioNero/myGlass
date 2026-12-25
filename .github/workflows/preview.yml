@@ -43,6 +43,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: read
     outputs:
       groups: ${{ steps.groups.outputs.groups }}
       begun: ${{ steps.groups.outputs.begun }}
@@ -159,6 +160,23 @@ jobs:
             rm -f "$published/published.apk"
             echo "myGlass.apk of $TAG could not be signed again" | tee "$published/published.txt"
           fi
+
+      # Only on this branch: what the comparison says of the APKs of other runs, and who brings the library with a receiver.
+      - name: The APKs of other runs
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/built" "$RUNNER_TEMP/others"
+          for id in 17849285182 17844688556 17847462902 17848058153 17835792353; do
+            mkdir "$RUNNER_TEMP/others/$id"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/others/$id.zip" || continue
+            unzip -q -o "$RUNNER_TEMP/others/$id.zip" '*.apk' -d "$RUNNER_TEMP/others/$id" || true
+            for apk in "$RUNNER_TEMP/others/$id"/*.apk; do
+              echo "$id $(basename "$apk") $(sha256sum < "$apk" | cut -c1-12): $(python3 .github/apk_guard.py "$apk")"
+            done
+          done | tee "$RUNNER_TEMP/built/others.txt"
+          ./gradlew :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency profileinstaller > "$RUNNER_TEMP/built/insight.txt" 2>&1 || true
 
       # Also when the build failed: its log is then all there is to publish.
       - name: What goes to the emulators and to the results
@@ -378,7 +396,7 @@ jobs:
             # Not the APK: nobody could update it. The map of R8 gives the names back to the traces.
             cp "$RUNNER_TEMP/built/mapping.txt" "$out/" || true
             # Only on this branch, to be read far from here.
-            for file in app-release.apk app-release-unsigned.apk published.apk manifest-merger-release-report.txt xmltree.txt; do
+            for file in app-release.apk manifest-merger-release-report.txt xmltree.txt others.txt insight.txt; do
               cp "$RUNNER_TEMP/built/$file" "$out/" || true
             done
           else
