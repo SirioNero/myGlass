@@ -1,6 +1,10 @@
 package io.github.sirionero.myglass.widget
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,6 +73,7 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.DisplayFont
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.TextFont
 import io.github.sirionero.myglass.ui.Theme
 import kotlinx.coroutines.Dispatchers
@@ -101,24 +106,43 @@ fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stan
 
 /**
  * The same for one that stays, on the Home: what it shows is read while it is drawn, and a minute that passes composes
- * nothing. The Home says how it stands there: what it has under it, and the colours that are read.
+ * nothing. The Home says how it stands there: what it has under it, and the colours that are read. With a pane its parts
+ * are further in than without, and they would jump there: it fades from one into the other.
  */
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand()) {
     val theme = LocalTheme.current
-    val backdrop = LocalBackdrop.current
-    val light = LocalLight.current
     val painter = rememberPanePainter()
     val measurer = rememberTextMeasurer(cacheSize = 48)
     val shape = Shaped.shape(LocalContext.current, theme.look.icons)
     val pictures = rememberPictures(spec, theme.look.icons, shape)
+    updateTransition(stand, label = "stand").Crossfade(modifier, tween(Motion.STAND), contentKey = { it.paned(spec.base) }) {
+        Drawn(spec, live, it, theme, measurer, pictures, shape, painter)
+    }
+}
+
+/** A widget on its pane, or without one. */
+@Composable
+private fun Drawn(
+    spec: WidgetSpec,
+    live: State<Live>,
+    stand: Stand,
+    theme: Theme,
+    measurer: TextMeasurer,
+    pictures: Map<String, ImageBitmap>,
+    shape: IconShape,
+    painter: PanePainter,
+) {
+    val backdrop = LocalBackdrop.current
+    val light = LocalLight.current
     val place = remember { Place() }
     val pane = spec.base.pane(theme, stand)
     val inset = spec.base.inset(stand.came).dp
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
-    Box(modifier.onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane).graphicsLayer { } else Modifier)) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize().padding(inset)) {
             // Out of sight, on another page or behind the list of the apps, it keeps what it showed: it reads nothing
             // that changes, and is not drawn again.

@@ -327,7 +327,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   di myGlass si aspetta che chi prova un tema o muove un cursore stia fermo un momento (`RESTS`). Finché l'esito
   non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi. L'esito vale per il
   tema e lo sfondo per cui è stato detto (`Scenery`): nel fotogramma in cui ne arrivano altri la lastra resta dov'è e i
-  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`).
+  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`). Il widget arriva, e la lastra viene e va, con una
+  dissolvenza (`Motion.STAND`): sulla lastra le parti stanno più dentro, e si vedrebbero saltare.
   - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
     il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
     (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto quello che ogni parte disegna (di una

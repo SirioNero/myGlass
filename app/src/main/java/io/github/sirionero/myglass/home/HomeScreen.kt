@@ -55,7 +55,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -645,9 +644,14 @@ private fun TileLook(
     when {
         spec != null -> {
             // Not in sight until the Home has said how it stands, a moment after it is made: without, it would change its
-            // colours under the eyes, and jump into the pane that it gets.
+            // colours under the eyes. Then it comes: with no layer for all of it, which would cut the shadow of its pane.
             val stand = state.stands.on(scenery())[tile.id]
-            WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).alpha(if (stand == null) 0f else 1f), stand ?: Stand.before(spec.base, tile.panel))
+            val there = animateFloatAsState(if (stand == null) 0f else 1f, tween(Motion.STAND), label = "widget")
+            val coming = Modifier.graphicsLayer {
+                alpha = there.value
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
+            WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).then(coming), stand ?: Stand.before(spec.base, tile.panel))
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> CompositionLocalProvider(LocalDensity provides lettered()) {
