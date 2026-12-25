@@ -1173,6 +1173,10 @@ def host_resize():
     need_guest()
     guest_page()
     box = find(guest["label"])
+    before, told = laid(), [told_size(guest["id"])]
+    page, col, row, wide, tall = before[guest["tile"]]
+    if tall < 2 or not told[0]:
+        raise Unseen(f"the widget is saved {wide} by {tall} cells, and Android was told that it is {told[0]} dp: see host-told.txt. There is no cell to take from it")
     guest_held()
     picture("host-menu")
     if not find("Ridimensiona"):
@@ -1182,10 +1186,6 @@ def host_resize():
         raise Unseen(f"the menu of this widget has no Ridimensiona: no other size fits these cells. Android says of it: {says[1].strip() if says else 'nothing'}")
     framed(guest["label"], box, lambda: tap("Ridimensiona"))
     picture("host-resize-frame")
-    before, told = laid(), [told_size(guest["id"])]
-    page, col, row, wide, tall = before[guest["tile"]]
-    if tall < 2 or not told[0]:
-        raise Unseen(f"the widget is saved {wide} by {tall} cells, and Android was told that it is {told[0]} dp: there is no cell to take from it")
     high = (box[3] - box[1]) // tall
     below = dots(box)["bottom"]
     meanwhile = []
@@ -6952,8 +6952,12 @@ def off(box, wanted):
 
 def told_size(id):
     """How large Android was last told that a widget is drawn, in dp: wide, high. It writes it down with the widget, a
-    moment later; what dumpsys says of the widgets has it not."""
-    for tag in re.findall(r"<w [^>]*>", adb("shell", "abx2xml /data/system/users/0/appwidgets.xml -")):
+    moment later; what dumpsys says of the widgets has it not. The file is one of those that Android keeps in a form of
+    its own, or else plain: what was read of it is beside the pictures."""
+    file = "/data/system/users/0/appwidgets.xml"
+    said = adb("shell", f"abx2xml {file} - 2>&1 || cat {file}")
+    (OUT / "host-told.txt").write_text(said)
+    for tag in re.findall(r"<w\s[^>]*>", said):
         of = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
         if int(of.get("id", "0"), 16) == id and "min_width" in of:
             return tuple(int(of[side], 16) for side in ("min_width", "min_height"))
