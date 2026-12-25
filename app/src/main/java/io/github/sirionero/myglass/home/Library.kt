@@ -73,6 +73,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
@@ -95,6 +96,7 @@ import io.github.sirionero.myglass.search.SearchOptions
 import io.github.sirionero.myglass.search.SearchPages
 import io.github.sirionero.myglass.search.SearchResults
 import io.github.sirionero.myglass.search.keyboardAway
+import io.github.sirionero.myglass.search.readAhead
 import io.github.sirionero.myglass.search.rememberSearching
 import io.github.sirionero.myglass.search.underPages
 import io.github.sirionero.myglass.ui.Field
@@ -206,7 +208,10 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
         Modifier
             .fillMaxSize()
             .underPages(searching)
-            .semantics { if (sheet.focus) dismiss { sheet.close(); true } }
+            .semantics {
+                isTraversalGroup = true
+                if (sheet.focus) dismiss { sheet.close(); true }
+            }
             .onUntaken(sheet) { at ->
                 val written = query.text.isNotBlank()
                 val last = if (written) extent.end else if (most.intValue > 0) under.calculateTopPadding().roundToPx() + most.intValue else 0
@@ -230,7 +235,14 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
             }
         }
         IconsAhead(apps, iconSize)
-        Box(Modifier.fieldComes(sheet) { bars.getTop(this) }.onSizeChanged { field.intValue = it.height }.statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 12.dp)) {
+        Box(
+            Modifier
+                .readAhead(by = 2)
+                .fieldComes(sheet) { bars.getTop(this) }
+                .onSizeChanged { field.intValue = it.height }
+                .statusBarsPadding()
+                .padding(start = 18.dp, end = 18.dp, top = 12.dp),
+        ) {
             // Nothing is written any more, and who wanted that goes on writing.
             val clear = {
                 query = TextFieldValue()

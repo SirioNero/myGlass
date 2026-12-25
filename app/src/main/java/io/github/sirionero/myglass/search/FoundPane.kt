@@ -23,6 +23,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -42,6 +45,15 @@ internal val OVER = 10.dp
 /** How far it is from the apps over it, or from the field where there are none. */
 private val UNDER_APPS = 12.dp
 private val UNDER_FIELD = 10.dp
+
+/**
+ * For who has the screen read: the field comes first, then the apps, then the rest. The lists under them are as large as the
+ * screen, and by where they begin they would come before.
+ */
+internal fun Modifier.readAhead(by: Int): Modifier = semantics {
+    isTraversalGroup = true
+    traversalIndex = -by.toFloat()
+}
 
 /** Of a pane that has more rows than there is room for: how high it is at the least, also where the keyboard then hides some of it. */
 private val LEAST = 120.dp

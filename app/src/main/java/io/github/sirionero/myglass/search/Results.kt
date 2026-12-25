@@ -238,7 +238,7 @@ fun MostUsed(searching: Searching, apps: List<AppEntry>, cols: Int, looking: () 
  */
 @Composable
 private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found?, app: @Composable (AppEntry) -> Unit) =
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.readAhead(by = 1), Arrangement.spacedBy(8.dp)) {
         val colour = LocalTheme.current.onWallpaper
         // As under the names of the apps: a photo may have any colour behind it.
         val halo = Shadow((if (colour.red > 0.5f) Color.Black else Color.White).copy(alpha = 0.55f), Offset(0f, 1f), 7f)
