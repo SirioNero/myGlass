@@ -5843,8 +5843,9 @@ SCROLLED = 9
 STEPS_SEEN = 5
 
 
-def recorded(do):
-    """What the page of the measures says of the ten seconds for which it records, with something to [do] on the Home."""
+def recorded(do, then=lambda: None):
+    """What the page of the measures says of the ten seconds for which it records, with something to [do] on the Home, and
+    [then] something else once they are over, before the page is read."""
     def record():
         look()
         bring("Misure")
@@ -5855,6 +5856,9 @@ def recorded(do):
         do()
 
     go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    then()
+    # Down to its last line.
+    on_screen(lambda: find("Shader creati"))
     return measured()
 
 
@@ -5920,12 +5924,18 @@ def focus_scrolls():
         rows = [colours(raw, (120, 1000, 900, 1300)) for raw in (before, after)]
         return 30 * sum(abs(sum(one) - sum(other)) > 120 for one, other in zip(*rows)) > len(rows[0])
 
+    def as_it_was():
+        """With all so large there is not always the room for the last lines of the page either. It keeps its numbers."""
+        global seen
+        seen = None
+        adb("shell", "wm density reset")
+
     try:
         home()
         at = centre(find("Cerca"))
-        frames, homes, tiles, panes, shaders = recorded(scroll)
+        frames, homes, tiles, panes, shaders = recorded(scroll, as_it_was)
     finally:
-        adb("shell", "wm density reset")
+        as_it_was()
     for number, raw in enumerate(pictures, 1):
         (OUT / f"focus-scrolls-{number}.png").write_bytes(packed(raw))
     said_so = f"{frames} frames, and {steps} steps of the finger: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
