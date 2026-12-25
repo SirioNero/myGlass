@@ -49,7 +49,7 @@ Oggi `LocalOnPane` (`ui/Kit.kt:116`) è un sì o no, dato solo da `Card` (`:191`
 |---|---|---|---|---|---|
 | lo sfondo | Home, elenco delle app, dentro una finestra; una pagina non ancora passata al piano | di vetro solo quelli che la mappa nomina | di vetro | una `Card` di vetro, come oggi | sta qui e solo qui: la sua lastra è vetro, `auto` segue V2 |
 | un piano | le pagine | piatti, `ink` 9% | piatte: il segno su `ink` 9% | titolo e spazio, nessun riquadro | mai: nelle pagine sta in una finestra |
-| un vetro | menu, domanda, scheda della misura, scheda di «Regola», cartella aperta e grande, dock, riquadro dei risultati, la lastra di un widget | piatti, `ink` 9% | piatte (E12) | non c'è | mai |
+| un vetro | menu, domanda, scheda della misura, scheda di «Regola», cartella aperta e grande, dock, riquadro dei risultati, la lastra di un widget | piatti, `ink` 9% | piatte (E12), `ink` 6% dove il vetro è chiaro | non c'è | mai |
 
 Una finestra rimette «lo sfondo» per quello che ha dentro. `WidgetView` dà «un vetro» alle sue parti solo quando ha la lastra.
 
@@ -209,7 +209,7 @@ Tutte le altezze sono minime: crescono coi caratteri.
 |---|---|
 | Misura | `minOf(cellW × 0.68, cellH × 0.66, 66 dp)`: 64 dp su uno schermo largo 411; la forma è quella scelta in Aspetto |
 | A colori | un filo di luce solo (2.4% del lato, alfa 96); ombra `shade × 0.35`, sfocata 10 dp, 3 dp più giù; la placca delle icone vecchie è del colore del tema (E10) |
-| Di vetro | sullo sfondo un vetro `Pane.Icon` (bordo 3–4 dp, `lift` 12, `drop` 4); su un vetro o su un piano una tessera piatta `ink` 9% (E12); il disegno di un'icona vecchia al 64% del lato, in due livelli (E11) |
+| Di vetro | sullo sfondo un vetro `Pane.Icon` (bordo 3–4 dp, `lift` 12, `drop` 4); su un vetro o su un piano una tessera piatta `ink` 9%, 6% nei temi chiari (E12); il disegno di un'icona vecchia al 64% del lato, in due livelli (E11) |
 | Nome | `Label` 12 Medium, una riga, a 6 dp dall'icona; l'alone in E30 |
 | Cartella chiusa | un vetro e nove mini, senza placchette (E26) |
 | Meno, in modifica | disco piatto di 22 dp, area di tocco 48 (V9) |
@@ -486,6 +486,12 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
 5. **Le schede dei temi non hanno i widget di mezzo** (D6 c; ora e data vere ci sono): Monokai promette due vetri dove la Home ne ha
    quattro. In `ThemeCard` di `ui/LookScreen.kt`: un anello di 26 dp e un numero tra y 58 e 86, le icone a y 98 e 125, e la lastra dove
    `stands` la mette (`clockOn` chiede già di Oggi, per il colore della data). `look-5.md`, punto 2.
+   **E la data, che è quella della Home in sette schede su nove** (D6 b; foto `look-light.png`, `look-lagoon.png`, `home-*.png` su
+   fc7dd1ea): Laguna la ha nell'accento, e la Home no; Monokai anche, su una scheda larga 266 px, mentre su una più larga
+   (`look-large.png`) è bianca com'è lì. Due cause, in `clockOn`. Il giorno di Oggi si legge in (63,79)-(84,83), e sulla Home cade
+   in (60,72)-(82,75). E dove non si legge la regola gli mette sotto una lastra, e su quella l'accento della scheda di Monokai passa:
+   chiesto senza niente sotto (`Ground.None`) sta a 1,6 contro 4,5, a ogni larghezza. Con tutti e due i rimedi resta Laguna, dove
+   la cresta chiara dell'onda in piccolo si perde: 3,5 sulla Home, tra 4,5 e 4,9 sulla scheda. Contati sugli sfondi, non provati.
 6. **La cornice della parte scelta nell'editor non è quella della Home** (D9): filo di 1,8 dp con un alone di 3,4 al 25% di nero, che
    tocca le lettere, e pallino bianco di 8,6. In `widget/Editor.kt` (`Stage`): 4 dp più fuori per lato, filo 1,5 dp senza alone, punto
    come `drawDot` di `home/SizeFrame.kt` (accento 5 dp, bordo `theme.sheet` 2 dp); dove l'accento si perde, il colore dei nomi all'85%
