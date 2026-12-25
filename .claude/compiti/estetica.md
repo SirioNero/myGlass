@@ -522,9 +522,10 @@ Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dice
 
 E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps`, non ancora in `main`):
 
-20. Fatto in `feature/small-looks` (906e1f41): il tono di un widget si guarda anche a fasce di 40 dp (`Tone` in `guest/Guest.kt`), con due
-    soglie, 0,3 per mettere la lastra e 0,2 per tenerla. I contorni si contano solo da un lato all'altro e senza le righe di punti che
-    hanno un fondo: contati tutti, l'agenda piena stava a 0,28, e quattro quinti erano il bordo della lista sotto il titolo.
+20. Fatto in `feature/small-looks` (906e1f41, efc10890): il tono di un widget si guarda anche a fasce di 40 dp (`Tone` in
+    `guest/Guest.kt`), con due soglie, 0,3 per mettere la lastra e 0,2 per tenerla. I contorni si contano solo da un lato all'altro,
+    senza le righe di punti che hanno un fondo né quelle accanto: contati tutti, l'agenda piena stava a 0,28, e quattro quinti erano il
+    bordo della lista sotto il titolo. Così il titolo sta tra 0,63 e 0,85, e tutto il resto al più a 0,04.
 21. Fatto in `feature/small-looks` (2fdd5132): il raggio di un widget di un'altra app è di 30 dp o di un quarto del suo lato corto, se è
     meno (`guestRound`), per il ritaglio, la lastra, la cornice, il disegno della Home e le anteprime.
 22. **Il distintivo su un'icona del suo stesso colore** sembra un pezzo che manca: il filo sotto (`IconArt.badged`) è scuro anche dove
