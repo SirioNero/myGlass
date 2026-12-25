@@ -51,10 +51,10 @@ class PlatesTest {
 
     @Test
     fun `over a photo that turns the Home the plate is nearly grey under a light theme, and white under a dark one`() {
-        assertEquals("#3A3D41" to "#FFFFFF", theme("light").turnedPlates.hexes())
-        assertEquals("#3B3B3F" to "#FFFFFF", theme("paper").turnedPlates.hexes())
-        assertEquals("#413D3A" to "#FFFFFF", theme("dune").turnedPlates.hexes())
-        assertEquals("#3D3A41" to "#FFFFFF", theme("sunrise").turnedPlates.hexes())
+        assertEquals("#43474C" to "#FFFFFF", theme("light").turnedPlates.hexes())
+        assertEquals("#45454A" to "#FFFFFF", theme("paper").turnedPlates.hexes())
+        assertEquals("#4C4743" to "#FFFFFF", theme("dune").turnedPlates.hexes())
+        assertEquals("#47434C" to "#FFFFFF", theme("sunrise").turnedPlates.hexes())
         for (theme in themes) {
             val turned = theme.turnedPlates
             assertEquals(theme.id, theme.dark, turned.usual == WHITE)

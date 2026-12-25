@@ -47,8 +47,11 @@ data class Plates(val usual: Int, val other: Int) {
 /** A plate that nobody chose: the hue of the glass that the theme has, a step lighter than its dock, and never a strong colour. */
 private const val DUSK = 0.22f
 
-/** On a turned Home it is lighter still, over a photo, and nearly grey: any colour in it would be one that the photo hasn't. */
-private const val TURNED = 0.24f
+/**
+ * On a turned Home it is lighter still, over a photo, and nearly grey: any colour in it would be one that the photo hasn't. A
+ * little darker it would be as bright as the dock there, and nothing but its edge would be seen.
+ */
+private const val TURNED = 0.28f
 private const val NEARLY_GREY = 0.06f
 
 private const val WHITE = 0xFFFFFFFF.toInt()
