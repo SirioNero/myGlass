@@ -1,0 +1,1842 @@
+--- 17:48:09
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/fre_pager [0, 136, 1080, 2337]
+androidx.recyclerview.widget.RecyclerView [0, 136, 1080, 2337] scrollable
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.RelativeLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/scroll_view [0, 136, 1080, 2085]
+org.cromite.cromite:id/fre_main_layout [0, 136, 1080, 2085]
+org.cromite.cromite:id/image [369, 794, 710, 1083]
+org.cromite.cromite:id/fre_title_and_content [0, 1178, 1080, 1725]
+org.cromite.cromite:id/title [277, 1178, 802, 1256] 'Welcome to Cromite'
+org.cromite.cromite:id/fre_content_wrapper [63, 1256, 1017, 1725]
+org.cromite.cromite:id/tos_and_privacy [63, 1340, 1017, 1599] 'Automatic ad block filters updates are subject to the Cromite Privacy statement.\nThe following checkbox controls instead automatic app updates which are subject to the GitHub Privacy statement.'
+org.cromite.cromite:id/auto_updater_checkbox [63, 1641, 882, 1725] clickable 'Automatic checks for Cromite app updates'
+org.cromite.cromite:id/fre_bottom_group [402, 2148, 677, 2274]
+org.cromite.cromite:id/terms_accept [402, 2148, 677, 2274] clickable 'Continue'
+--- 17:48:15
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/fre_pager [0, 136, 1080, 2337]
+androidx.recyclerview.widget.RecyclerView [0, 136, 1080, 2337] scrollable
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.LinearLayout [0, 136, 1080, 2337] 'Choose your search engine'
+android.widget.FrameLayout [0, 136, 1080, 2050]
+android.widget.ScrollView [0, 136, 1080, 2050]
+org.cromite.cromite:id/scrolling_content [0, 136, 1080, 1660]
+org.cromite.cromite:id/chooser_title [0, 136, 1080, 743] 'Choose your search engine'
+android.view.View [0, 743, 1080, 746]
+org.cromite.cromite:id/default_search_engine_dialog_options [32, 778, 1038, 1660]
+android.widget.RadioButton [32, 778, 1038, 904] clickable 'Google in English'
+android.widget.RadioButton [32, 904, 1038, 1030] clickable 'DuckDuckGo'
+android.widget.RadioButton [32, 1030, 1038, 1156] clickable 'Microsoft Bing'
+android.widget.RadioButton [32, 1156, 1038, 1282] clickable 'Brave'
+android.widget.RadioButton [32, 1282, 1038, 1408] clickable 'Google'
+android.widget.RadioButton [32, 1408, 1038, 1534] clickable 'Ecosia'
+android.widget.RadioButton [32, 1534, 1038, 1660] clickable 'DuckDuckGo Light'
+org.cromite.cromite:id/footer [0, 2050, 1080, 2185] 'You can change your default anytime in settings'
+org.cromite.cromite:id/button_primary [669, 2185, 1022, 2311] clickable disabled 'Set as default'
+--- 17:48:20
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/fre_pager [0, 136, 1080, 2337]
+androidx.recyclerview.widget.RecyclerView [0, 136, 1080, 2337] scrollable
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.LinearLayout [0, 136, 1080, 2337] 'Choose your search engine'
+android.widget.FrameLayout [0, 136, 1080, 2050]
+android.widget.ScrollView [0, 136, 1080, 2050]
+org.cromite.cromite:id/scrolling_content [0, 136, 1080, 1660]
+org.cromite.cromite:id/chooser_title [0, 136, 1080, 743] 'Choose your search engine'
+android.view.View [0, 743, 1080, 746]
+org.cromite.cromite:id/default_search_engine_dialog_options [32, 778, 1038, 1660]
+android.widget.RadioButton [32, 778, 1038, 904] clickable checked 'Google in English'
+android.widget.RadioButton [32, 904, 1038, 1030] clickable 'DuckDuckGo'
+android.widget.RadioButton [32, 1030, 1038, 1156] clickable 'Microsoft Bing'
+android.widget.RadioButton [32, 1156, 1038, 1282] clickable 'Brave'
+android.widget.RadioButton [32, 1282, 1038, 1408] clickable 'Google'
+android.widget.RadioButton [32, 1408, 1038, 1534] clickable 'Ecosia'
+android.widget.RadioButton [32, 1534, 1038, 1660] clickable 'DuckDuckGo Light'
+org.cromite.cromite:id/footer [0, 2050, 1080, 2185] 'You can change your default anytime in settings'
+org.cromite.cromite:id/button_primary [669, 2185, 1022, 2311] clickable 'Set as default'
+--- 17:48:25
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/other/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 1 tab'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:48:31
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1080, 2349]
+android.widget.TextView [84, 1235, 1005, 1356] 'Quaderno di casa'
+android.view.View [84, 1401, 1005, 1474]
+android.widget.TextView [330, 1406, 582, 1466] 'Opened as: '
+how [580, 1406, 756, 1466] 'browser'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 2 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:48:38
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+android.widget.LinearLayout [360, 152, 1064, 320] disabled
+org.cromite.cromite:id/button_wrapper_one [381, 173, 513, 299]
+org.cromite.cromite:id/button_one [384, 173, 510, 299] clickable disabled 'Forward'
+org.cromite.cromite:id/button_wrapper_two [513, 173, 645, 299]
+org.cromite.cromite:id/button_two [516, 173, 642, 299] clickable 'Bookmark'
+org.cromite.cromite:id/button_wrapper_three [645, 173, 777, 299]
+org.cromite.cromite:id/button_three [648, 173, 774, 299] clickable 'Download'
+org.cromite.cromite:id/button_wrapper_four [777, 173, 910, 299]
+org.cromite.cromite:id/button_four [780, 173, 906, 299] clickable 'Page info'
+org.cromite.cromite:id/button_wrapper_five [910, 173, 1043, 299]
+org.cromite.cromite:id/button_five [913, 173, 1039, 299] clickable 'Refresh'
+org.cromite.cromite:id/new_tab_menu_id [360, 320, 1064, 446] clickable
+org.cromite.cromite:id/menu_item_icon [402, 351, 465, 414]
+org.cromite.cromite:id/menu_item_text [465, 320, 1022, 446] 'New tab'
+org.cromite.cromite:id/new_incognito_tab_menu_id [360, 446, 1064, 572] clickable
+org.cromite.cromite:id/title [402, 446, 1022, 572] 'New Incognito tab'
+org.cromite.cromite:id/add_to_group_menu_id [360, 572, 1064, 698] clickable
+org.cromite.cromite:id/menu_item_icon [402, 603, 465, 666]
+org.cromite.cromite:id/menu_item_text [465, 572, 1022, 698] 'Add tab to new group'
+org.cromite.cromite:id/divider_line_id [360, 698, 1064, 727] disabled
+android.view.View [402, 711, 1022, 714]
+org.cromite.cromite:id/open_history_menu_id [360, 727, 1064, 853] clickable
+org.cromite.cromite:id/menu_item_icon [402, 758, 465, 821]
+org.cromite.cromite:id/menu_item_text [465, 727, 1022, 853] 'History'
+org.cromite.cromite:id/quick_delete_menu_id [360, 853, 1064, 979] clickable
+org.cromite.cromite:id/menu_item_icon [402, 884, 465, 947]
+org.cromite.cromite:id/menu_item_text [465, 853, 1022, 979] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 979, 1064, 1008] disabled
+android.view.View [402, 992, 1022, 995]
+org.cromite.cromite:id/downloads_menu_id [360, 1008, 1064, 1134] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1039, 465, 1102]
+org.cromite.cromite:id/menu_item_text [465, 1008, 1022, 1134] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 1134, 1064, 1260] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1165, 465, 1228]
+org.cromite.cromite:id/menu_item_text [465, 1134, 1022, 1260] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 1260, 1064, 1386] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1291, 465, 1354]
+org.cromite.cromite:id/menu_item_text [465, 1260, 1022, 1386] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 1386, 1064, 1512] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1417, 465, 1480]
+org.cromite.cromite:id/menu_item_text [465, 1386, 1022, 1512] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 1512, 1064, 1638] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1543, 465, 1606]
+org.cromite.cromite:id/menu_item_text [465, 1512, 1022, 1638] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 1638, 1064, 1667] disabled
+android.view.View [402, 1651, 1022, 1654]
+org.cromite.cromite:id/share_menu_id [360, 1667, 1064, 1793] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1698, 465, 1761]
+org.cromite.cromite:id/menu_item_text [465, 1667, 1022, 1793] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1793, 1064, 1919] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1824, 465, 1887]
+org.cromite.cromite:id/menu_item_text [465, 1793, 1022, 1919] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1919, 1064, 2045] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1950, 465, 2013]
+org.cromite.cromite:id/menu_item_text [465, 1919, 1022, 2045] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 2045, 1064, 2171] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2076, 465, 2139]
+org.cromite.cromite:id/menu_item_text [465, 2045, 959, 2171] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 2045, 1022, 2171]
+org.cromite.cromite:id/universal_install [360, 2171, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2202, 465, 2234]
+org.cromite.cromite:id/menu_item_text [465, 2171, 1022, 2234] 'Install and create shortcut'
+--- 17:48:49
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1080, 2349]
+android.widget.TextView [84, 1235, 1005, 1356] 'Quaderno di casa'
+android.view.View [84, 1401, 1005, 1474]
+android.widget.TextView [330, 1406, 582, 1466] 'Opened as: '
+how [580, 1406, 756, 1466] 'browser'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 2 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:48:54
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+android.widget.LinearLayout [360, 152, 1064, 320] disabled
+org.cromite.cromite:id/button_wrapper_one [381, 173, 513, 299]
+org.cromite.cromite:id/button_one [384, 173, 510, 299] clickable disabled 'Forward'
+org.cromite.cromite:id/button_wrapper_two [513, 173, 645, 299]
+org.cromite.cromite:id/button_two [516, 173, 642, 299] clickable 'Bookmark'
+org.cromite.cromite:id/button_wrapper_three [645, 173, 777, 299]
+org.cromite.cromite:id/button_three [648, 173, 774, 299] clickable 'Download'
+org.cromite.cromite:id/button_wrapper_four [777, 173, 910, 299]
+org.cromite.cromite:id/button_four [780, 173, 906, 299] clickable 'Page info'
+org.cromite.cromite:id/button_wrapper_five [910, 173, 1043, 299]
+org.cromite.cromite:id/button_five [913, 173, 1039, 299] clickable 'Refresh'
+org.cromite.cromite:id/new_tab_menu_id [360, 320, 1064, 446] clickable
+org.cromite.cromite:id/menu_item_icon [402, 351, 465, 414]
+org.cromite.cromite:id/menu_item_text [465, 320, 1022, 446] 'New tab'
+org.cromite.cromite:id/new_incognito_tab_menu_id [360, 446, 1064, 572] clickable
+org.cromite.cromite:id/title [402, 446, 1022, 572] 'New Incognito tab'
+org.cromite.cromite:id/add_to_group_menu_id [360, 572, 1064, 698] clickable
+org.cromite.cromite:id/menu_item_icon [402, 603, 465, 666]
+org.cromite.cromite:id/menu_item_text [465, 572, 1022, 698] 'Add tab to new group'
+org.cromite.cromite:id/divider_line_id [360, 698, 1064, 727] disabled
+android.view.View [402, 711, 1022, 714]
+org.cromite.cromite:id/open_history_menu_id [360, 727, 1064, 853] clickable
+org.cromite.cromite:id/menu_item_icon [402, 758, 465, 821]
+org.cromite.cromite:id/menu_item_text [465, 727, 1022, 853] 'History'
+org.cromite.cromite:id/quick_delete_menu_id [360, 853, 1064, 979] clickable
+org.cromite.cromite:id/menu_item_icon [402, 884, 465, 947]
+org.cromite.cromite:id/menu_item_text [465, 853, 1022, 979] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 979, 1064, 1008] disabled
+android.view.View [402, 992, 1022, 995]
+org.cromite.cromite:id/downloads_menu_id [360, 1008, 1064, 1134] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1039, 465, 1102]
+org.cromite.cromite:id/menu_item_text [465, 1008, 1022, 1134] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 1134, 1064, 1260] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1165, 465, 1228]
+org.cromite.cromite:id/menu_item_text [465, 1134, 1022, 1260] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 1260, 1064, 1386] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1291, 465, 1354]
+org.cromite.cromite:id/menu_item_text [465, 1260, 1022, 1386] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 1386, 1064, 1512] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1417, 465, 1480]
+org.cromite.cromite:id/menu_item_text [465, 1386, 1022, 1512] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 1512, 1064, 1638] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1543, 465, 1606]
+org.cromite.cromite:id/menu_item_text [465, 1512, 1022, 1638] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 1638, 1064, 1667] disabled
+android.view.View [402, 1651, 1022, 1654]
+org.cromite.cromite:id/share_menu_id [360, 1667, 1064, 1793] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1698, 465, 1761]
+org.cromite.cromite:id/menu_item_text [465, 1667, 1022, 1793] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1793, 1064, 1919] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1824, 465, 1887]
+org.cromite.cromite:id/menu_item_text [465, 1793, 1022, 1919] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1919, 1064, 2045] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1950, 465, 2013]
+org.cromite.cromite:id/menu_item_text [465, 1919, 1022, 2045] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 2045, 1064, 2171] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2076, 465, 2139]
+org.cromite.cromite:id/menu_item_text [465, 2045, 959, 2171] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 2045, 1022, 2171]
+org.cromite.cromite:id/universal_install [360, 2171, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2202, 465, 2234]
+org.cromite.cromite:id/menu_item_text [465, 2171, 1022, 2234] 'Install and create shortcut'
+--- 17:49:00
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+org.cromite.cromite:id/quick_delete_menu_id [360, 152, 1064, 228] clickable
+org.cromite.cromite:id/menu_item_icon [402, 152, 465, 196]
+org.cromite.cromite:id/menu_item_text [465, 152, 1022, 228] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 228, 1064, 257] disabled
+android.view.View [402, 241, 1022, 244]
+org.cromite.cromite:id/downloads_menu_id [360, 257, 1064, 383] clickable
+org.cromite.cromite:id/menu_item_icon [402, 288, 465, 351]
+org.cromite.cromite:id/menu_item_text [465, 257, 1022, 383] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 383, 1064, 509] clickable
+org.cromite.cromite:id/menu_item_icon [402, 414, 465, 477]
+org.cromite.cromite:id/menu_item_text [465, 383, 1022, 509] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 509, 1064, 635] clickable
+org.cromite.cromite:id/menu_item_icon [402, 540, 465, 603]
+org.cromite.cromite:id/menu_item_text [465, 509, 1022, 635] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 635, 1064, 761] clickable
+org.cromite.cromite:id/menu_item_icon [402, 666, 465, 729]
+org.cromite.cromite:id/menu_item_text [465, 635, 1022, 761] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 761, 1064, 887] clickable
+org.cromite.cromite:id/menu_item_icon [402, 792, 465, 855]
+org.cromite.cromite:id/menu_item_text [465, 761, 1022, 887] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 887, 1064, 916] disabled
+android.view.View [402, 900, 1022, 903]
+org.cromite.cromite:id/share_menu_id [360, 916, 1064, 1042] clickable
+org.cromite.cromite:id/menu_item_icon [402, 947, 465, 1010]
+org.cromite.cromite:id/menu_item_text [465, 916, 1022, 1042] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1042, 1064, 1168] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1073, 465, 1136]
+org.cromite.cromite:id/menu_item_text [465, 1042, 1022, 1168] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1168, 1064, 1294] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1199, 465, 1262]
+org.cromite.cromite:id/menu_item_text [465, 1168, 1022, 1294] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 1294, 1064, 1420] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1325, 465, 1388]
+org.cromite.cromite:id/menu_item_text [465, 1294, 959, 1420] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 1294, 1022, 1420]
+org.cromite.cromite:id/universal_install [360, 1420, 1064, 1546] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1451, 465, 1514]
+org.cromite.cromite:id/menu_item_text [465, 1420, 1022, 1546] 'Install and create shortcut'
+org.cromite.cromite:id/view_source_id [360, 1546, 1064, 1672] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1577, 465, 1640]
+org.cromite.cromite:id/menu_item_text [465, 1546, 1022, 1672] 'View source'
+org.cromite.cromite:id/request_desktop_site_id [360, 1672, 1064, 1798]
+org.cromite.cromite:id/menu_item_container [360, 1672, 927, 1798] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1703, 465, 1766]
+org.cromite.cromite:id/menu_item_text [465, 1672, 927, 1798] 'Desktop site' 'Turn on Request desktop site'
+org.cromite.cromite:id/action_icon_container [927, 1672, 1064, 1798]
+org.cromite.cromite:id/checkbox [927, 1672, 1053, 1798] clickable
+org.cromite.cromite:id/divider_line_id [360, 1798, 1064, 1827] disabled
+android.view.View [402, 1811, 1022, 1814]
+org.cromite.cromite:id/preferences_id [360, 1827, 1064, 1953] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1858, 465, 1921]
+org.cromite.cromite:id/menu_item_text [465, 1827, 1022, 1953] 'Settings'
+org.cromite.cromite:id/exit_id [360, 1953, 1064, 2079] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1984, 465, 2047]
+org.cromite.cromite:id/menu_item_text [465, 1953, 1022, 2079] 'Exit'
+org.cromite.cromite:id/divider_line_id [360, 2079, 1064, 2108] disabled
+android.view.View [402, 2092, 1022, 2095]
+org.cromite.cromite:id/default_browser_promo_menu_id [360, 2108, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2139, 465, 2202]
+org.cromite.cromite:id/menu_item_text [465, 2108, 1022, 2234] 'Make Cromite default'
+--- 17:49:05
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+android.view.View [0, 136, 1080, 2337] clickable
+org.cromite.cromite:id/sheet_container [0, 136, 1080, 2337]
+org.cromite.cromite:id/bottom_sheet [0, 1728, 1080, 2337]
+org.cromite.cromite:id/shadow_layer [0, 1728, 1080, 2337]
+org.cromite.cromite:id/background [0, 1728, 1080, 2337]
+org.cromite.cromite:id/bottom_sheet_content [0, 1728, 1080, 2337]
+android.widget.LinearLayout [0, 1728, 1080, 2337]
+org.cromite.cromite:id/title [202, 1791, 877, 1869] 'Install and create shortcut'
+org.cromite.cromite:id/option_install [63, 1911, 1017, 2090] clickable
+android.widget.FrameLayout [84, 1932, 221, 2069]
+org.cromite.cromite:id/app_icon_install [97, 1945, 207, 2055]
+org.cromite.cromite:id/install_icon_overlay [142, 1990, 221, 2069]
+android.widget.LinearLayout [237, 1946, 1012, 2054]
+org.cromite.cromite:id/option_text_install [237, 1946, 350, 2003] 'Install'
+org.cromite.cromite:id/option_text_install_explanation [237, 2003, 707, 2054] 'This app cannot be installed.'
+org.cromite.cromite:id/separator [63, 2090, 1017, 2095]
+org.cromite.cromite:id/option_shortcut [63, 2095, 1017, 2274] clickable
+android.widget.FrameLayout [84, 2116, 221, 2253]
+org.cromite.cromite:id/app_icon_shortcut [97, 2129, 207, 2239]
+org.cromite.cromite:id/shortcut_icon_overlay [142, 2174, 221, 2253]
+android.widget.LinearLayout [237, 2130, 907, 2238]
+org.cromite.cromite:id/option_text_shortcut [237, 2130, 526, 2187] 'Create shortcut'
+org.cromite.cromite:id/option_text_shortcut_explanation [237, 2187, 665, 2238] 'Shortcuts open in Cromite'
+org.cromite.cromite:id/arrow_shortcut [907, 2153, 970, 2216] clickable
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 2 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:49:10
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 2 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable disabled 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+android.view.View [0, 283, 1080, 2337]
+org.cromite.cromite:id/tab_modal_dialog_container [0, 283, 1080, 2337] clickable
+org.cromite.cromite:id/modal_dialog_view [27, 1060, 1053, 1560]
+org.cromite.cromite:id/title_container [27, 1060, 1053, 1185]
+org.cromite.cromite:id/title [90, 1107, 990, 1185] 'Create shortcut'
+org.cromite.cromite:id/custom_view_not_in_scrollable [27, 1185, 1053, 1350]
+android.widget.FrameLayout [27, 1185, 1053, 1350]
+org.cromite.cromite:id/icon [90, 1248, 185, 1343] 'Quaderno di casa'
+org.cromite.cromite:id/shortcut_name [216, 1258, 990, 1350] clickable 'Quaderno di casa'
+org.cromite.cromite:id/button_bar [27, 1350, 1053, 1560]
+org.cromite.cromite:id/negative_button [528, 1392, 759, 1518] clickable 'Cancel'
+org.cromite.cromite:id/positive_button [780, 1392, 1011, 1518] clickable 'Add'
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:49:16
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+to [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [42, 178, 1038, 2295]
+android.view.View [42, 1833, 1038, 2295]
+android.widget.TextView [89, 1875, 484, 1926] 'Aggiungi alla Home'
+android.widget.TextView [284, 1988, 637, 2039] 'Quaderno di casa'
+android.widget.TextView [284, 2044, 469, 2087] 'Da Cromite'
+android.view.View [439, 2138, 688, 2264] clickable
+android.widget.TextView [486, 2175, 641, 2226] 'Annulla'
+android.widget.Button [439, 2138, 688, 2264]
+android.view.View [714, 2138, 991, 2264] clickable
+android.widget.TextView [761, 2175, 944, 2226] 'Aggiungi'
+android.widget.Button [714, 2138, 991, 2264]
+--- 17:49:23
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1080, 2347]
+android.widget.TextView [84, 920, 1002, 1041] 'Altrove'
+android.view.View [84, 1086, 1002, 1159]
+android.widget.TextView [330, 1091, 582, 1151] 'Opened as: '
+how [577, 1091, 753, 1151] 'browser'
+org.cromite.cromite:id/sheet_container [0, 136, 1080, 2337]
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/other/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 3 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:49:59
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1080, 2347]
+android.widget.TextView [84, 1233, 1002, 1354] 'Erbario del balcone'
+android.view.View [84, 1398, 1002, 1474]
+android.widget.TextView [330, 1406, 582, 1466] 'Opened as: '
+how [577, 1406, 753, 1466] 'browser'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/app/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 4 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:50:06
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+android.widget.LinearLayout [360, 152, 1064, 320] disabled
+org.cromite.cromite:id/button_wrapper_one [381, 173, 513, 299]
+org.cromite.cromite:id/button_one [384, 173, 510, 299] clickable disabled 'Forward'
+org.cromite.cromite:id/button_wrapper_two [513, 173, 645, 299]
+org.cromite.cromite:id/button_two [516, 173, 642, 299] clickable 'Bookmark'
+org.cromite.cromite:id/button_wrapper_three [645, 173, 777, 299]
+org.cromite.cromite:id/button_three [648, 173, 774, 299] clickable 'Download'
+org.cromite.cromite:id/button_wrapper_four [777, 173, 910, 299]
+org.cromite.cromite:id/button_four [780, 173, 906, 299] clickable 'Page info'
+org.cromite.cromite:id/button_wrapper_five [910, 173, 1043, 299]
+org.cromite.cromite:id/button_five [913, 173, 1039, 299] clickable 'Refresh'
+org.cromite.cromite:id/new_tab_menu_id [360, 320, 1064, 446] clickable
+org.cromite.cromite:id/menu_item_icon [402, 351, 465, 414]
+org.cromite.cromite:id/menu_item_text [465, 320, 1022, 446] 'New tab'
+org.cromite.cromite:id/new_incognito_tab_menu_id [360, 446, 1064, 572] clickable
+org.cromite.cromite:id/title [402, 446, 1022, 572] 'New Incognito tab'
+org.cromite.cromite:id/add_to_group_menu_id [360, 572, 1064, 698] clickable
+org.cromite.cromite:id/menu_item_icon [402, 603, 465, 666]
+org.cromite.cromite:id/menu_item_text [465, 572, 1022, 698] 'Add tab to new group'
+org.cromite.cromite:id/divider_line_id [360, 698, 1064, 727] disabled
+android.view.View [402, 711, 1022, 714]
+org.cromite.cromite:id/open_history_menu_id [360, 727, 1064, 853] clickable
+org.cromite.cromite:id/menu_item_icon [402, 758, 465, 821]
+org.cromite.cromite:id/menu_item_text [465, 727, 1022, 853] 'History'
+org.cromite.cromite:id/quick_delete_menu_id [360, 853, 1064, 979] clickable
+org.cromite.cromite:id/menu_item_icon [402, 884, 465, 947]
+org.cromite.cromite:id/menu_item_text [465, 853, 1022, 979] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 979, 1064, 1008] disabled
+android.view.View [402, 992, 1022, 995]
+org.cromite.cromite:id/downloads_menu_id [360, 1008, 1064, 1134] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1039, 465, 1102]
+org.cromite.cromite:id/menu_item_text [465, 1008, 1022, 1134] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 1134, 1064, 1260] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1165, 465, 1228]
+org.cromite.cromite:id/menu_item_text [465, 1134, 1022, 1260] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 1260, 1064, 1386] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1291, 465, 1354]
+org.cromite.cromite:id/menu_item_text [465, 1260, 1022, 1386] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 1386, 1064, 1512] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1417, 465, 1480]
+org.cromite.cromite:id/menu_item_text [465, 1386, 1022, 1512] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 1512, 1064, 1638] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1543, 465, 1606]
+org.cromite.cromite:id/menu_item_text [465, 1512, 1022, 1638] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 1638, 1064, 1667] disabled
+android.view.View [402, 1651, 1022, 1654]
+org.cromite.cromite:id/share_menu_id [360, 1667, 1064, 1793] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1698, 465, 1761]
+org.cromite.cromite:id/menu_item_text [465, 1667, 1022, 1793] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1793, 1064, 1919] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1824, 465, 1887]
+org.cromite.cromite:id/menu_item_text [465, 1793, 1022, 1919] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1919, 1064, 2045] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1950, 465, 2013]
+org.cromite.cromite:id/menu_item_text [465, 1919, 1022, 2045] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 2045, 1064, 2171] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2076, 465, 2139]
+org.cromite.cromite:id/menu_item_text [465, 2045, 959, 2171] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 2045, 1022, 2171]
+org.cromite.cromite:id/universal_install [360, 2171, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2202, 465, 2234]
+org.cromite.cromite:id/menu_item_text [465, 2171, 1022, 2234] 'Install and create shortcut'
+--- 17:50:17
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1080, 2347]
+android.widget.TextView [84, 1233, 1002, 1354] 'Erbario del balcone'
+android.view.View [84, 1398, 1002, 1474]
+android.widget.TextView [330, 1406, 582, 1466] 'Opened as: '
+how [577, 1406, 753, 1466] 'browser'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/app/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 4 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:50:22
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+android.widget.LinearLayout [360, 152, 1064, 320] disabled
+org.cromite.cromite:id/button_wrapper_one [381, 173, 513, 299]
+org.cromite.cromite:id/button_one [384, 173, 510, 299] clickable disabled 'Forward'
+org.cromite.cromite:id/button_wrapper_two [513, 173, 645, 299]
+org.cromite.cromite:id/button_two [516, 173, 642, 299] clickable 'Bookmark'
+org.cromite.cromite:id/button_wrapper_three [645, 173, 777, 299]
+org.cromite.cromite:id/button_three [648, 173, 774, 299] clickable 'Download'
+org.cromite.cromite:id/button_wrapper_four [777, 173, 910, 299]
+org.cromite.cromite:id/button_four [780, 173, 906, 299] clickable 'Page info'
+org.cromite.cromite:id/button_wrapper_five [910, 173, 1043, 299]
+org.cromite.cromite:id/button_five [913, 173, 1039, 299] clickable 'Refresh'
+org.cromite.cromite:id/new_tab_menu_id [360, 320, 1064, 446] clickable
+org.cromite.cromite:id/menu_item_icon [402, 351, 465, 414]
+org.cromite.cromite:id/menu_item_text [465, 320, 1022, 446] 'New tab'
+org.cromite.cromite:id/new_incognito_tab_menu_id [360, 446, 1064, 572] clickable
+org.cromite.cromite:id/title [402, 446, 1022, 572] 'New Incognito tab'
+org.cromite.cromite:id/add_to_group_menu_id [360, 572, 1064, 698] clickable
+org.cromite.cromite:id/menu_item_icon [402, 603, 465, 666]
+org.cromite.cromite:id/menu_item_text [465, 572, 1022, 698] 'Add tab to new group'
+org.cromite.cromite:id/divider_line_id [360, 698, 1064, 727] disabled
+android.view.View [402, 711, 1022, 714]
+org.cromite.cromite:id/open_history_menu_id [360, 727, 1064, 853] clickable
+org.cromite.cromite:id/menu_item_icon [402, 758, 465, 821]
+org.cromite.cromite:id/menu_item_text [465, 727, 1022, 853] 'History'
+org.cromite.cromite:id/quick_delete_menu_id [360, 853, 1064, 979] clickable
+org.cromite.cromite:id/menu_item_icon [402, 884, 465, 947]
+org.cromite.cromite:id/menu_item_text [465, 853, 1022, 979] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 979, 1064, 1008] disabled
+android.view.View [402, 992, 1022, 995]
+org.cromite.cromite:id/downloads_menu_id [360, 1008, 1064, 1134] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1039, 465, 1102]
+org.cromite.cromite:id/menu_item_text [465, 1008, 1022, 1134] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 1134, 1064, 1260] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1165, 465, 1228]
+org.cromite.cromite:id/menu_item_text [465, 1134, 1022, 1260] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 1260, 1064, 1386] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1291, 465, 1354]
+org.cromite.cromite:id/menu_item_text [465, 1260, 1022, 1386] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 1386, 1064, 1512] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1417, 465, 1480]
+org.cromite.cromite:id/menu_item_text [465, 1386, 1022, 1512] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 1512, 1064, 1638] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1543, 465, 1606]
+org.cromite.cromite:id/menu_item_text [465, 1512, 1022, 1638] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 1638, 1064, 1667] disabled
+android.view.View [402, 1651, 1022, 1654]
+org.cromite.cromite:id/share_menu_id [360, 1667, 1064, 1793] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1698, 465, 1761]
+org.cromite.cromite:id/menu_item_text [465, 1667, 1022, 1793] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1793, 1064, 1919] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1824, 465, 1887]
+org.cromite.cromite:id/menu_item_text [465, 1793, 1022, 1919] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1919, 1064, 2045] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1950, 465, 2013]
+org.cromite.cromite:id/menu_item_text [465, 1919, 1022, 2045] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 2045, 1064, 2171] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2076, 465, 2139]
+org.cromite.cromite:id/menu_item_text [465, 2045, 959, 2171] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 2045, 1022, 2171]
+org.cromite.cromite:id/universal_install [360, 2171, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2202, 465, 2234]
+org.cromite.cromite:id/menu_item_text [465, 2171, 1022, 2234] 'Install and create shortcut'
+--- 17:50:28
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+org.cromite.cromite:id/quick_delete_menu_id [360, 152, 1064, 228] clickable
+org.cromite.cromite:id/menu_item_icon [402, 152, 465, 196]
+org.cromite.cromite:id/menu_item_text [465, 152, 1022, 228] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 228, 1064, 257] disabled
+android.view.View [402, 241, 1022, 244]
+org.cromite.cromite:id/downloads_menu_id [360, 257, 1064, 383] clickable
+org.cromite.cromite:id/menu_item_icon [402, 288, 465, 351]
+org.cromite.cromite:id/menu_item_text [465, 257, 1022, 383] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 383, 1064, 509] clickable
+org.cromite.cromite:id/menu_item_icon [402, 414, 465, 477]
+org.cromite.cromite:id/menu_item_text [465, 383, 1022, 509] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 509, 1064, 635] clickable
+org.cromite.cromite:id/menu_item_icon [402, 540, 465, 603]
+org.cromite.cromite:id/menu_item_text [465, 509, 1022, 635] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 635, 1064, 761] clickable
+org.cromite.cromite:id/menu_item_icon [402, 666, 465, 729]
+org.cromite.cromite:id/menu_item_text [465, 635, 1022, 761] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 761, 1064, 887] clickable
+org.cromite.cromite:id/menu_item_icon [402, 792, 465, 855]
+org.cromite.cromite:id/menu_item_text [465, 761, 1022, 887] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 887, 1064, 916] disabled
+android.view.View [402, 900, 1022, 903]
+org.cromite.cromite:id/share_menu_id [360, 916, 1064, 1042] clickable
+org.cromite.cromite:id/menu_item_icon [402, 947, 465, 1010]
+org.cromite.cromite:id/menu_item_text [465, 916, 1022, 1042] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1042, 1064, 1168] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1073, 465, 1136]
+org.cromite.cromite:id/menu_item_text [465, 1042, 1022, 1168] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1168, 1064, 1294] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1199, 465, 1262]
+org.cromite.cromite:id/menu_item_text [465, 1168, 1022, 1294] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 1294, 1064, 1420] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1325, 465, 1388]
+org.cromite.cromite:id/menu_item_text [465, 1294, 959, 1420] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 1294, 1022, 1420]
+org.cromite.cromite:id/universal_install [360, 1420, 1064, 1546] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1451, 465, 1514]
+org.cromite.cromite:id/menu_item_text [465, 1420, 1022, 1546] 'Install and create shortcut'
+org.cromite.cromite:id/view_source_id [360, 1546, 1064, 1672] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1577, 465, 1640]
+org.cromite.cromite:id/menu_item_text [465, 1546, 1022, 1672] 'View source'
+org.cromite.cromite:id/request_desktop_site_id [360, 1672, 1064, 1798]
+org.cromite.cromite:id/menu_item_container [360, 1672, 927, 1798] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1703, 465, 1766]
+org.cromite.cromite:id/menu_item_text [465, 1672, 927, 1798] 'Desktop site' 'Turn on Request desktop site'
+org.cromite.cromite:id/action_icon_container [927, 1672, 1064, 1798]
+org.cromite.cromite:id/checkbox [927, 1672, 1053, 1798] clickable
+org.cromite.cromite:id/divider_line_id [360, 1798, 1064, 1827] disabled
+android.view.View [402, 1811, 1022, 1814]
+org.cromite.cromite:id/preferences_id [360, 1827, 1064, 1953] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1858, 465, 1921]
+org.cromite.cromite:id/menu_item_text [465, 1827, 1022, 1953] 'Settings'
+org.cromite.cromite:id/exit_id [360, 1953, 1064, 2079] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1984, 465, 2047]
+org.cromite.cromite:id/menu_item_text [465, 1953, 1022, 2079] 'Exit'
+org.cromite.cromite:id/divider_line_id [360, 2079, 1064, 2108] disabled
+android.view.View [402, 2092, 1022, 2095]
+org.cromite.cromite:id/default_browser_promo_menu_id [360, 2108, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2139, 465, 2202]
+org.cromite.cromite:id/menu_item_text [465, 2108, 1022, 2234] 'Make Cromite default'
+--- 17:50:33
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+android.view.View [0, 136, 1080, 2337] clickable
+org.cromite.cromite:id/sheet_container [0, 136, 1080, 2337]
+org.cromite.cromite:id/bottom_sheet [0, 1728, 1080, 2337]
+org.cromite.cromite:id/shadow_layer [0, 1728, 1080, 2337]
+org.cromite.cromite:id/background [0, 1728, 1080, 2337]
+org.cromite.cromite:id/bottom_sheet_content [0, 1728, 1080, 2337]
+android.widget.LinearLayout [0, 1728, 1080, 2337]
+org.cromite.cromite:id/title [202, 1791, 877, 1869] 'Install and create shortcut'
+org.cromite.cromite:id/option_install [63, 1911, 1017, 2090] clickable
+android.widget.FrameLayout [84, 1932, 221, 2069]
+org.cromite.cromite:id/app_icon_install [97, 1945, 207, 2055]
+org.cromite.cromite:id/install_icon_overlay [142, 1990, 221, 2069]
+android.widget.LinearLayout [237, 1972, 907, 2029]
+org.cromite.cromite:id/option_text_install [237, 1972, 350, 2029] 'Install'
+org.cromite.cromite:id/arrow_install [907, 1969, 970, 2032] clickable
+org.cromite.cromite:id/separator [63, 2090, 1017, 2095]
+org.cromite.cromite:id/option_shortcut [63, 2095, 1017, 2274] clickable
+android.widget.FrameLayout [84, 2116, 221, 2253]
+org.cromite.cromite:id/app_icon_shortcut [97, 2129, 207, 2239]
+org.cromite.cromite:id/shortcut_icon_overlay [142, 2174, 221, 2253]
+android.widget.LinearLayout [237, 2130, 907, 2238]
+org.cromite.cromite:id/option_text_shortcut [237, 2130, 526, 2187] 'Create shortcut'
+org.cromite.cromite:id/option_text_shortcut_explanation [237, 2187, 665, 2238] 'Shortcuts open in Cromite'
+org.cromite.cromite:id/arrow_shortcut [907, 2153, 970, 2216] clickable
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/app/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 4 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:50:38
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/app/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 4 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable disabled 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+android.view.View [0, 283, 1080, 2337]
+org.cromite.cromite:id/tab_modal_dialog_container [0, 283, 1080, 2337] clickable
+org.cromite.cromite:id/modal_dialog_view [27, 1042, 1053, 1577]
+org.cromite.cromite:id/title_container [27, 1042, 1053, 1167]
+org.cromite.cromite:id/title [90, 1089, 990, 1167] 'Install app'
+org.cromite.cromite:id/custom_view_not_in_scrollable [27, 1167, 1053, 1367]
+android.widget.FrameLayout [27, 1167, 1053, 1367]
+org.cromite.cromite:id/icon [90, 1248, 185, 1343] 'Erbario del balcone'
+org.cromite.cromite:id/app_info [216, 1227, 679, 1354]
+org.cromite.cromite:id/app_name [227, 1227, 679, 1298] 'Erbario del balcone'
+org.cromite.cromite:id/origin [227, 1298, 679, 1354] 'http://localhost:8765'
+org.cromite.cromite:id/button_bar [27, 1367, 1053, 1577]
+org.cromite.cromite:id/negative_button [528, 1409, 759, 1535] clickable 'Cancel'
+org.cromite.cromite:id/positive_button [780, 1409, 1011, 1535] clickable 'Install'
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:50:43
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+to [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [42, 178, 1038, 2295]
+android.view.View [42, 1833, 1038, 2295]
+android.widget.TextView [89, 1875, 484, 1926] 'Aggiungi alla Home'
+android.widget.TextView [284, 1988, 428, 2039] 'Erbario'
+android.widget.TextView [284, 2044, 469, 2087] 'Da Cromite'
+android.view.View [439, 2138, 688, 2264] clickable
+android.widget.TextView [486, 2175, 641, 2226] 'Annulla'
+android.widget.Button [439, 2138, 688, 2264]
+android.view.View [714, 2138, 991, 2264] clickable
+android.widget.TextView [761, 2175, 944, 2226] 'Aggiungi'
+android.widget.Button [714, 2138, 991, 2264]
+--- 17:50:52
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1074, 2326]
+android.widget.TextView [84, 913, 992, 1036] 'Altrove'
+android.view.View [84, 1081, 992, 1154]
+android.widget.TextView [325, 1086, 577, 1146] 'Opened as: '
+how [572, 1086, 748, 1146] 'browser'
+org.cromite.cromite:id/sheet_container [0, 136, 1080, 2337]
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/other/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 5 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:51:14
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 136, 1080, 2365]
+android.widget.TextView [84, 1091, 1008, 1212] 'Erbario del balcone'
+android.view.View [84, 1256, 1008, 1330]
+android.widget.TextView [301, 1264, 553, 1322] 'Opened as: '
+how [548, 1264, 790, 1322] 'standalone'
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:51:24
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1079, 2339]
+android.widget.TextView [84, 1230, 997, 1354] 'Quaderno di casa'
+android.view.View [84, 1396, 997, 1472]
+android.widget.TextView [328, 1403, 580, 1464] 'Opened as: '
+how [574, 1403, 750, 1464] 'browser'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 6 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:51:30
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+android.widget.LinearLayout [360, 152, 1064, 320] disabled
+org.cromite.cromite:id/button_wrapper_one [381, 173, 513, 299]
+org.cromite.cromite:id/button_one [384, 173, 510, 299] clickable disabled 'Forward'
+org.cromite.cromite:id/button_wrapper_two [513, 173, 645, 299]
+org.cromite.cromite:id/button_two [516, 173, 642, 299] clickable 'Bookmark'
+org.cromite.cromite:id/button_wrapper_three [645, 173, 777, 299]
+org.cromite.cromite:id/button_three [648, 173, 774, 299] clickable 'Download'
+org.cromite.cromite:id/button_wrapper_four [777, 173, 910, 299]
+org.cromite.cromite:id/button_four [780, 173, 906, 299] clickable 'Page info'
+org.cromite.cromite:id/button_wrapper_five [910, 173, 1043, 299]
+org.cromite.cromite:id/button_five [913, 173, 1039, 299] clickable 'Refresh'
+org.cromite.cromite:id/new_tab_menu_id [360, 320, 1064, 446] clickable
+org.cromite.cromite:id/menu_item_icon [402, 351, 465, 414]
+org.cromite.cromite:id/menu_item_text [465, 320, 1022, 446] 'New tab'
+org.cromite.cromite:id/new_incognito_tab_menu_id [360, 446, 1064, 572] clickable
+org.cromite.cromite:id/title [402, 446, 1022, 572] 'New Incognito tab'
+org.cromite.cromite:id/add_to_group_menu_id [360, 572, 1064, 698] clickable
+org.cromite.cromite:id/menu_item_icon [402, 603, 465, 666]
+org.cromite.cromite:id/menu_item_text [465, 572, 1022, 698] 'Add tab to new group'
+org.cromite.cromite:id/divider_line_id [360, 698, 1064, 727] disabled
+android.view.View [402, 711, 1022, 714]
+org.cromite.cromite:id/open_history_menu_id [360, 727, 1064, 853] clickable
+org.cromite.cromite:id/menu_item_icon [402, 758, 465, 821]
+org.cromite.cromite:id/menu_item_text [465, 727, 1022, 853] 'History'
+org.cromite.cromite:id/quick_delete_menu_id [360, 853, 1064, 979] clickable
+org.cromite.cromite:id/menu_item_icon [402, 884, 465, 947]
+org.cromite.cromite:id/menu_item_text [465, 853, 1022, 979] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 979, 1064, 1008] disabled
+android.view.View [402, 992, 1022, 995]
+org.cromite.cromite:id/downloads_menu_id [360, 1008, 1064, 1134] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1039, 465, 1102]
+org.cromite.cromite:id/menu_item_text [465, 1008, 1022, 1134] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 1134, 1064, 1260] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1165, 465, 1228]
+org.cromite.cromite:id/menu_item_text [465, 1134, 1022, 1260] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 1260, 1064, 1386] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1291, 465, 1354]
+org.cromite.cromite:id/menu_item_text [465, 1260, 1022, 1386] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 1386, 1064, 1512] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1417, 465, 1480]
+org.cromite.cromite:id/menu_item_text [465, 1386, 1022, 1512] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 1512, 1064, 1638] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1543, 465, 1606]
+org.cromite.cromite:id/menu_item_text [465, 1512, 1022, 1638] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 1638, 1064, 1667] disabled
+android.view.View [402, 1651, 1022, 1654]
+org.cromite.cromite:id/share_menu_id [360, 1667, 1064, 1793] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1698, 465, 1761]
+org.cromite.cromite:id/menu_item_text [465, 1667, 1022, 1793] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1793, 1064, 1919] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1824, 465, 1887]
+org.cromite.cromite:id/menu_item_text [465, 1793, 1022, 1919] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1919, 1064, 2045] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1950, 465, 2013]
+org.cromite.cromite:id/menu_item_text [465, 1919, 1022, 2045] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 2045, 1064, 2171] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2076, 465, 2139]
+org.cromite.cromite:id/menu_item_text [465, 2045, 959, 2171] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 2045, 1022, 2171]
+org.cromite.cromite:id/universal_install [360, 2171, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2202, 465, 2234]
+org.cromite.cromite:id/menu_item_text [465, 2171, 1022, 2234] 'Install and create shortcut'
+--- 17:51:42
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 6 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:51:46
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+android.widget.LinearLayout [360, 152, 1064, 320] disabled
+org.cromite.cromite:id/button_wrapper_one [381, 173, 513, 299]
+org.cromite.cromite:id/button_one [384, 173, 510, 299] clickable disabled 'Forward'
+org.cromite.cromite:id/button_wrapper_two [513, 173, 645, 299]
+org.cromite.cromite:id/button_two [516, 173, 642, 299] clickable 'Bookmark'
+org.cromite.cromite:id/button_wrapper_three [645, 173, 777, 299]
+org.cromite.cromite:id/button_three [648, 173, 774, 299] clickable 'Download'
+org.cromite.cromite:id/button_wrapper_four [777, 173, 910, 299]
+org.cromite.cromite:id/button_four [780, 173, 906, 299] clickable 'Page info'
+org.cromite.cromite:id/button_wrapper_five [910, 173, 1043, 299]
+org.cromite.cromite:id/button_five [913, 173, 1039, 299] clickable 'Refresh'
+org.cromite.cromite:id/new_tab_menu_id [360, 320, 1064, 446] clickable
+org.cromite.cromite:id/menu_item_icon [402, 351, 465, 414]
+org.cromite.cromite:id/menu_item_text [465, 320, 1022, 446] 'New tab'
+org.cromite.cromite:id/new_incognito_tab_menu_id [360, 446, 1064, 572] clickable
+org.cromite.cromite:id/title [402, 446, 1022, 572] 'New Incognito tab'
+org.cromite.cromite:id/add_to_group_menu_id [360, 572, 1064, 698] clickable
+org.cromite.cromite:id/menu_item_icon [402, 603, 465, 666]
+org.cromite.cromite:id/menu_item_text [465, 572, 1022, 698] 'Add tab to new group'
+org.cromite.cromite:id/divider_line_id [360, 698, 1064, 727] disabled
+android.view.View [402, 711, 1022, 714]
+org.cromite.cromite:id/open_history_menu_id [360, 727, 1064, 853] clickable
+org.cromite.cromite:id/menu_item_icon [402, 758, 465, 821]
+org.cromite.cromite:id/menu_item_text [465, 727, 1022, 853] 'History'
+org.cromite.cromite:id/quick_delete_menu_id [360, 853, 1064, 979] clickable
+org.cromite.cromite:id/menu_item_icon [402, 884, 465, 947]
+org.cromite.cromite:id/menu_item_text [465, 853, 1022, 979] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 979, 1064, 1008] disabled
+android.view.View [402, 992, 1022, 995]
+org.cromite.cromite:id/downloads_menu_id [360, 1008, 1064, 1134] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1039, 465, 1102]
+org.cromite.cromite:id/menu_item_text [465, 1008, 1022, 1134] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 1134, 1064, 1260] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1165, 465, 1228]
+org.cromite.cromite:id/menu_item_text [465, 1134, 1022, 1260] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 1260, 1064, 1386] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1291, 465, 1354]
+org.cromite.cromite:id/menu_item_text [465, 1260, 1022, 1386] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 1386, 1064, 1512] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1417, 465, 1480]
+org.cromite.cromite:id/menu_item_text [465, 1386, 1022, 1512] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 1512, 1064, 1638] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1543, 465, 1606]
+org.cromite.cromite:id/menu_item_text [465, 1512, 1022, 1638] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 1638, 1064, 1667] disabled
+android.view.View [402, 1651, 1022, 1654]
+org.cromite.cromite:id/share_menu_id [360, 1667, 1064, 1793] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1698, 465, 1761]
+org.cromite.cromite:id/menu_item_text [465, 1667, 1022, 1793] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1793, 1064, 1919] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1824, 465, 1887]
+org.cromite.cromite:id/menu_item_text [465, 1793, 1022, 1919] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1919, 1064, 2045] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1950, 465, 2013]
+org.cromite.cromite:id/menu_item_text [465, 1919, 1022, 2045] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 2045, 1064, 2171] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2076, 465, 2139]
+org.cromite.cromite:id/menu_item_text [465, 2045, 959, 2171] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 2045, 1022, 2171]
+org.cromite.cromite:id/universal_install [360, 2171, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2202, 465, 2234]
+org.cromite.cromite:id/menu_item_text [465, 2171, 1022, 2234] 'Install and create shortcut'
+--- 17:51:53
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+org.cromite.cromite:id/quick_delete_menu_id [360, 152, 1064, 228] clickable
+org.cromite.cromite:id/menu_item_icon [402, 152, 465, 196]
+org.cromite.cromite:id/menu_item_text [465, 152, 1022, 228] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 228, 1064, 257] disabled
+android.view.View [402, 241, 1022, 244]
+org.cromite.cromite:id/downloads_menu_id [360, 257, 1064, 383] clickable
+org.cromite.cromite:id/menu_item_icon [402, 288, 465, 351]
+org.cromite.cromite:id/menu_item_text [465, 257, 1022, 383] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 383, 1064, 509] clickable
+org.cromite.cromite:id/menu_item_icon [402, 414, 465, 477]
+org.cromite.cromite:id/menu_item_text [465, 383, 1022, 509] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 509, 1064, 635] clickable
+org.cromite.cromite:id/menu_item_icon [402, 540, 465, 603]
+org.cromite.cromite:id/menu_item_text [465, 509, 1022, 635] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 635, 1064, 761] clickable
+org.cromite.cromite:id/menu_item_icon [402, 666, 465, 729]
+org.cromite.cromite:id/menu_item_text [465, 635, 1022, 761] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 761, 1064, 887] clickable
+org.cromite.cromite:id/menu_item_icon [402, 792, 465, 855]
+org.cromite.cromite:id/menu_item_text [465, 761, 1022, 887] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 887, 1064, 916] disabled
+android.view.View [402, 900, 1022, 903]
+org.cromite.cromite:id/share_menu_id [360, 916, 1064, 1042] clickable
+org.cromite.cromite:id/menu_item_icon [402, 947, 465, 1010]
+org.cromite.cromite:id/menu_item_text [465, 916, 1022, 1042] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1042, 1064, 1168] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1073, 465, 1136]
+org.cromite.cromite:id/menu_item_text [465, 1042, 1022, 1168] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1168, 1064, 1294] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1199, 465, 1262]
+org.cromite.cromite:id/menu_item_text [465, 1168, 1022, 1294] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 1294, 1064, 1420] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1325, 465, 1388]
+org.cromite.cromite:id/menu_item_text [465, 1294, 959, 1420] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 1294, 1022, 1420]
+org.cromite.cromite:id/universal_install [360, 1420, 1064, 1546] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1451, 465, 1514]
+org.cromite.cromite:id/menu_item_text [465, 1420, 1022, 1546] 'Install and create shortcut'
+org.cromite.cromite:id/view_source_id [360, 1546, 1064, 1672] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1577, 465, 1640]
+org.cromite.cromite:id/menu_item_text [465, 1546, 1022, 1672] 'View source'
+org.cromite.cromite:id/request_desktop_site_id [360, 1672, 1064, 1798]
+org.cromite.cromite:id/menu_item_container [360, 1672, 927, 1798] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1703, 465, 1766]
+org.cromite.cromite:id/menu_item_text [465, 1672, 927, 1798] 'Desktop site' 'Turn on Request desktop site'
+org.cromite.cromite:id/action_icon_container [927, 1672, 1064, 1798]
+org.cromite.cromite:id/checkbox [927, 1672, 1053, 1798] clickable
+org.cromite.cromite:id/divider_line_id [360, 1798, 1064, 1827] disabled
+android.view.View [402, 1811, 1022, 1814]
+org.cromite.cromite:id/preferences_id [360, 1827, 1064, 1953] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1858, 465, 1921]
+org.cromite.cromite:id/menu_item_text [465, 1827, 1022, 1953] 'Settings'
+org.cromite.cromite:id/exit_id [360, 1953, 1064, 2079] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1984, 465, 2047]
+org.cromite.cromite:id/menu_item_text [465, 1953, 1022, 2079] 'Exit'
+org.cromite.cromite:id/divider_line_id [360, 2079, 1064, 2108] disabled
+android.view.View [402, 2092, 1022, 2095]
+org.cromite.cromite:id/default_browser_promo_menu_id [360, 2108, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2139, 465, 2202]
+org.cromite.cromite:id/menu_item_text [465, 2108, 1022, 2234] 'Make Cromite default'
+--- 17:51:57
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+android.view.View [0, 136, 1080, 2337] clickable
+org.cromite.cromite:id/sheet_container [0, 136, 1080, 2337]
+org.cromite.cromite:id/bottom_sheet [0, 1728, 1080, 2337]
+org.cromite.cromite:id/shadow_layer [0, 1728, 1080, 2337]
+org.cromite.cromite:id/background [0, 1728, 1080, 2337]
+org.cromite.cromite:id/bottom_sheet_content [0, 1728, 1080, 2337]
+android.widget.LinearLayout [0, 1728, 1080, 2337]
+org.cromite.cromite:id/title [202, 1791, 877, 1869] 'Install and create shortcut'
+org.cromite.cromite:id/option_install [63, 1911, 1017, 2090] clickable
+android.widget.FrameLayout [84, 1932, 221, 2069]
+org.cromite.cromite:id/app_icon_install [97, 1945, 207, 2055]
+org.cromite.cromite:id/install_icon_overlay [142, 1990, 221, 2069]
+android.widget.LinearLayout [237, 1946, 1012, 2054]
+org.cromite.cromite:id/option_text_install [237, 1946, 350, 2003] 'Install'
+org.cromite.cromite:id/option_text_install_explanation [237, 2003, 707, 2054] 'This app cannot be installed.'
+org.cromite.cromite:id/separator [63, 2090, 1017, 2095]
+org.cromite.cromite:id/option_shortcut [63, 2095, 1017, 2274] clickable
+android.widget.FrameLayout [84, 2116, 221, 2253]
+org.cromite.cromite:id/app_icon_shortcut [97, 2129, 207, 2239]
+org.cromite.cromite:id/shortcut_icon_overlay [142, 2174, 221, 2253]
+android.widget.LinearLayout [237, 2130, 907, 2238]
+org.cromite.cromite:id/option_text_shortcut [237, 2130, 526, 2187] 'Create shortcut'
+org.cromite.cromite:id/option_text_shortcut_explanation [237, 2187, 665, 2238] 'Shortcuts open in Cromite'
+org.cromite.cromite:id/arrow_shortcut [907, 2153, 970, 2216] clickable
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 6 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:52:02
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 6 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable disabled 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+android.view.View [0, 283, 1080, 2337]
+org.cromite.cromite:id/tab_modal_dialog_container [0, 283, 1080, 2337] clickable
+org.cromite.cromite:id/modal_dialog_view [27, 1060, 1053, 1560]
+org.cromite.cromite:id/title_container [27, 1060, 1053, 1185]
+org.cromite.cromite:id/title [90, 1107, 990, 1185] 'Create shortcut'
+org.cromite.cromite:id/custom_view_not_in_scrollable [27, 1185, 1053, 1350]
+android.widget.FrameLayout [27, 1185, 1053, 1350]
+org.cromite.cromite:id/icon [90, 1248, 185, 1343] 'Quaderno di casa'
+org.cromite.cromite:id/shortcut_name [216, 1258, 990, 1350] clickable 'Quaderno di casa'
+org.cromite.cromite:id/button_bar [27, 1350, 1053, 1560]
+org.cromite.cromite:id/negative_button [528, 1392, 759, 1518] clickable 'Cancel'
+org.cromite.cromite:id/positive_button [780, 1392, 1011, 1518] clickable 'Add'
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:52:07
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2274]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2274]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2274]
+android.widget.ScrollView [0, 136, 1080, 2274] scrollable
+android.widget.FrameLayout [0, 136, 1080, 2274]
+android.widget.FrameLayout [0, 136, 1080, 2274]
+android.widget.FrameLayout [0, 136, 1080, 2274]
+android.view.SurfaceView [0, 136, 1080, 2274]
+android.widget.FrameLayout [0, 136, 1080, 2274] 'Web View'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/site/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 6 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable disabled 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+android.view.View [0, 283, 1080, 2274]
+org.cromite.cromite:id/tab_modal_dialog_container [0, 283, 1080, 2274] clickable
+org.cromite.cromite:id/modal_dialog_view [27, 1028, 1053, 1528]
+org.cromite.cromite:id/title_container [27, 1028, 1053, 1153]
+org.cromite.cromite:id/title [90, 1075, 990, 1153] 'Create shortcut'
+org.cromite.cromite:id/custom_view_not_in_scrollable [27, 1153, 1053, 1318]
+android.widget.FrameLayout [27, 1153, 1053, 1318]
+org.cromite.cromite:id/icon [90, 1216, 185, 1311] 'Quaderno di casa'
+org.cromite.cromite:id/shortcut_name [216, 1226, 990, 1318] clickable 'Lista della spesa'
+org.cromite.cromite:id/button_bar [27, 1318, 1053, 1528]
+org.cromite.cromite:id/negative_button [528, 1360, 759, 1486] clickable 'Cancel'
+org.cromite.cromite:id/positive_button [780, 1360, 1011, 1486] clickable 'Add'
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:52:13
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+to [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [42, 178, 1038, 2295]
+android.view.View [42, 1833, 1038, 2295]
+android.widget.TextView [89, 1875, 484, 1926] 'Aggiungi alla Home'
+android.widget.TextView [284, 1988, 615, 2039] 'Lista della spesa'
+android.widget.TextView [284, 2044, 469, 2087] 'Da Cromite'
+android.view.View [439, 2138, 688, 2264] clickable
+android.widget.TextView [486, 2175, 641, 2226] 'Annulla'
+android.widget.Button [439, 2138, 688, 2264]
+android.view.View [714, 2138, 991, 2264] clickable
+android.widget.TextView [761, 2175, 944, 2226] 'Aggiungi'
+android.widget.Button [714, 2138, 991, 2264]
+--- 17:52:21
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1074, 2324]
+android.widget.TextView [84, 1228, 992, 1351] 'Erbario del balcone'
+android.view.View [84, 1396, 992, 1469]
+android.widget.TextView [325, 1401, 577, 1461] 'Opened as: '
+how [572, 1401, 748, 1461] 'browser'
+org.cromite.cromite:id/sheet_container [0, 136, 1080, 2337]
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/app/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 7 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:52:26
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+android.widget.LinearLayout [360, 152, 1064, 320] disabled
+org.cromite.cromite:id/button_wrapper_one [381, 173, 513, 299]
+org.cromite.cromite:id/button_one [384, 173, 510, 299] clickable disabled 'Forward'
+org.cromite.cromite:id/button_wrapper_two [513, 173, 645, 299]
+org.cromite.cromite:id/button_two [516, 173, 642, 299] clickable 'Bookmark'
+org.cromite.cromite:id/button_wrapper_three [645, 173, 777, 299]
+org.cromite.cromite:id/button_three [648, 173, 774, 299] clickable 'Download'
+org.cromite.cromite:id/button_wrapper_four [777, 173, 910, 299]
+org.cromite.cromite:id/button_four [780, 173, 906, 299] clickable 'Page info'
+org.cromite.cromite:id/button_wrapper_five [910, 173, 1043, 299]
+org.cromite.cromite:id/button_five [913, 173, 1039, 299] clickable 'Refresh'
+org.cromite.cromite:id/new_tab_menu_id [360, 320, 1064, 446] clickable
+org.cromite.cromite:id/menu_item_icon [402, 351, 465, 414]
+org.cromite.cromite:id/menu_item_text [465, 320, 1022, 446] 'New tab'
+org.cromite.cromite:id/new_incognito_tab_menu_id [360, 446, 1064, 572] clickable
+org.cromite.cromite:id/title [402, 446, 1022, 572] 'New Incognito tab'
+org.cromite.cromite:id/add_to_group_menu_id [360, 572, 1064, 698] clickable
+org.cromite.cromite:id/menu_item_icon [402, 603, 465, 666]
+org.cromite.cromite:id/menu_item_text [465, 572, 1022, 698] 'Add tab to new group'
+org.cromite.cromite:id/divider_line_id [360, 698, 1064, 727] disabled
+android.view.View [402, 711, 1022, 714]
+org.cromite.cromite:id/open_history_menu_id [360, 727, 1064, 853] clickable
+org.cromite.cromite:id/menu_item_icon [402, 758, 465, 821]
+org.cromite.cromite:id/menu_item_text [465, 727, 1022, 853] 'History'
+org.cromite.cromite:id/quick_delete_menu_id [360, 853, 1064, 979] clickable
+org.cromite.cromite:id/menu_item_icon [402, 884, 465, 947]
+org.cromite.cromite:id/menu_item_text [465, 853, 1022, 979] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 979, 1064, 1008] disabled
+android.view.View [402, 992, 1022, 995]
+org.cromite.cromite:id/downloads_menu_id [360, 1008, 1064, 1134] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1039, 465, 1102]
+org.cromite.cromite:id/menu_item_text [465, 1008, 1022, 1134] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 1134, 1064, 1260] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1165, 465, 1228]
+org.cromite.cromite:id/menu_item_text [465, 1134, 1022, 1260] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 1260, 1064, 1386] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1291, 465, 1354]
+org.cromite.cromite:id/menu_item_text [465, 1260, 1022, 1386] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 1386, 1064, 1512] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1417, 465, 1480]
+org.cromite.cromite:id/menu_item_text [465, 1386, 1022, 1512] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 1512, 1064, 1638] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1543, 465, 1606]
+org.cromite.cromite:id/menu_item_text [465, 1512, 1022, 1638] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 1638, 1064, 1667] disabled
+android.view.View [402, 1651, 1022, 1654]
+org.cromite.cromite:id/share_menu_id [360, 1667, 1064, 1793] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1698, 465, 1761]
+org.cromite.cromite:id/menu_item_text [465, 1667, 1022, 1793] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1793, 1064, 1919] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1824, 465, 1887]
+org.cromite.cromite:id/menu_item_text [465, 1793, 1022, 1919] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1919, 1064, 2045] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1950, 465, 2013]
+org.cromite.cromite:id/menu_item_text [465, 1919, 1022, 2045] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 2045, 1064, 2171] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2076, 465, 2139]
+org.cromite.cromite:id/menu_item_text [465, 2045, 959, 2171] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 2045, 1022, 2171]
+org.cromite.cromite:id/universal_install [360, 2171, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2202, 465, 2234]
+org.cromite.cromite:id/menu_item_text [465, 2171, 1022, 2234] 'Install and create shortcut'
+--- 17:52:32
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+android.widget.FrameLayout [344, 136, 1080, 2276]
+org.cromite.cromite:id/app_menu_content_container [360, 152, 1064, 2260]
+org.cromite.cromite:id/app_menu_list [360, 152, 1064, 2234] scrollable
+org.cromite.cromite:id/quick_delete_menu_id [360, 152, 1064, 228] clickable
+org.cromite.cromite:id/menu_item_icon [402, 152, 465, 196]
+org.cromite.cromite:id/menu_item_text [465, 152, 1022, 228] 'Delete browsing data'
+org.cromite.cromite:id/quick_delete_divider_line_id [360, 228, 1064, 257] disabled
+android.view.View [402, 241, 1022, 244]
+org.cromite.cromite:id/downloads_menu_id [360, 257, 1064, 383] clickable
+org.cromite.cromite:id/menu_item_icon [402, 288, 465, 351]
+org.cromite.cromite:id/menu_item_text [465, 257, 1022, 383] 'Downloads'
+org.cromite.cromite:id/all_bookmarks_menu_id [360, 383, 1064, 509] clickable
+org.cromite.cromite:id/menu_item_icon [402, 414, 465, 477]
+org.cromite.cromite:id/menu_item_text [465, 383, 1022, 509] 'Bookmarks'
+org.cromite.cromite:id/bookmark_all_tabs_menu_id [360, 509, 1064, 635] clickable
+org.cromite.cromite:id/menu_item_icon [402, 540, 465, 603]
+org.cromite.cromite:id/menu_item_text [465, 509, 1022, 635] 'Bookmark all tabs'
+org.cromite.cromite:id/recent_tabs_menu_id [360, 635, 1064, 761] clickable
+org.cromite.cromite:id/menu_item_icon [402, 666, 465, 729]
+org.cromite.cromite:id/menu_item_text [465, 635, 1022, 761] 'Recent tabs'
+org.cromite.cromite:id/extensions_menu_menu_id [360, 761, 1064, 887] clickable
+org.cromite.cromite:id/menu_item_icon [402, 792, 465, 855]
+org.cromite.cromite:id/menu_item_text [465, 761, 1022, 887] 'Open extensions menu'
+org.cromite.cromite:id/divider_line_id [360, 887, 1064, 916] disabled
+android.view.View [402, 900, 1022, 903]
+org.cromite.cromite:id/share_menu_id [360, 916, 1064, 1042] clickable
+org.cromite.cromite:id/menu_item_icon [402, 947, 465, 1010]
+org.cromite.cromite:id/menu_item_text [465, 916, 1022, 1042] 'Share…'
+org.cromite.cromite:id/find_in_page_id [360, 1042, 1064, 1168] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1073, 465, 1136]
+org.cromite.cromite:id/menu_item_text [465, 1042, 1022, 1168] 'Find in page'
+org.cromite.cromite:id/reader_mode_menu_id [360, 1168, 1064, 1294] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1199, 465, 1262]
+org.cromite.cromite:id/menu_item_text [465, 1168, 1022, 1294] 'Show Reading mode'
+org.cromite.cromite:id/more_tools_menu_id [360, 1294, 1064, 1420] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1325, 465, 1388]
+org.cromite.cromite:id/menu_item_text [465, 1294, 959, 1420] 'More tools'
+org.cromite.cromite:id/submenu_arrow [959, 1294, 1022, 1420]
+org.cromite.cromite:id/universal_install [360, 1420, 1064, 1546] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1451, 465, 1514]
+org.cromite.cromite:id/menu_item_text [465, 1420, 1022, 1546] 'Install and create shortcut'
+org.cromite.cromite:id/view_source_id [360, 1546, 1064, 1672] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1577, 465, 1640]
+org.cromite.cromite:id/menu_item_text [465, 1546, 1022, 1672] 'View source'
+org.cromite.cromite:id/request_desktop_site_id [360, 1672, 1064, 1798]
+org.cromite.cromite:id/menu_item_container [360, 1672, 927, 1798] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1703, 465, 1766]
+org.cromite.cromite:id/menu_item_text [465, 1672, 927, 1798] 'Desktop site' 'Turn on Request desktop site'
+org.cromite.cromite:id/action_icon_container [927, 1672, 1064, 1798]
+org.cromite.cromite:id/checkbox [927, 1672, 1053, 1798] clickable
+org.cromite.cromite:id/divider_line_id [360, 1798, 1064, 1827] disabled
+android.view.View [402, 1811, 1022, 1814]
+org.cromite.cromite:id/preferences_id [360, 1827, 1064, 1953] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1858, 465, 1921]
+org.cromite.cromite:id/menu_item_text [465, 1827, 1022, 1953] 'Settings'
+org.cromite.cromite:id/exit_id [360, 1953, 1064, 2079] clickable
+org.cromite.cromite:id/menu_item_icon [402, 1984, 465, 2047]
+org.cromite.cromite:id/menu_item_text [465, 1953, 1022, 2079] 'Exit'
+org.cromite.cromite:id/divider_line_id [360, 2079, 1064, 2108] disabled
+android.view.View [402, 2092, 1022, 2095]
+org.cromite.cromite:id/default_browser_promo_menu_id [360, 2108, 1064, 2234] clickable
+org.cromite.cromite:id/menu_item_icon [402, 2139, 465, 2202]
+org.cromite.cromite:id/menu_item_text [465, 2108, 1022, 2234] 'Make Cromite default'
+--- 17:52:36
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+android.view.View [0, 136, 1080, 2337] clickable
+org.cromite.cromite:id/sheet_container [0, 136, 1080, 2337]
+org.cromite.cromite:id/bottom_sheet [0, 1728, 1080, 2337]
+org.cromite.cromite:id/shadow_layer [0, 1728, 1080, 2337]
+org.cromite.cromite:id/background [0, 1728, 1080, 2337]
+org.cromite.cromite:id/bottom_sheet_content [0, 1728, 1080, 2337]
+android.widget.LinearLayout [0, 1728, 1080, 2337]
+org.cromite.cromite:id/title [202, 1791, 877, 1869] 'Install and create shortcut'
+org.cromite.cromite:id/option_install [63, 1911, 1017, 2090] clickable
+android.widget.FrameLayout [84, 1932, 221, 2069]
+org.cromite.cromite:id/app_icon_install [97, 1945, 207, 2055]
+org.cromite.cromite:id/install_icon_overlay [142, 1990, 221, 2069]
+android.widget.LinearLayout [237, 1972, 907, 2029]
+org.cromite.cromite:id/option_text_install [237, 1972, 350, 2029] 'Install'
+org.cromite.cromite:id/arrow_install [907, 1969, 970, 2032] clickable
+org.cromite.cromite:id/separator [63, 2090, 1017, 2095]
+org.cromite.cromite:id/option_shortcut [63, 2095, 1017, 2274] clickable
+android.widget.FrameLayout [84, 2116, 221, 2253]
+org.cromite.cromite:id/app_icon_shortcut [97, 2129, 207, 2239]
+org.cromite.cromite:id/shortcut_icon_overlay [142, 2174, 221, 2253]
+android.widget.LinearLayout [237, 2130, 907, 2238]
+org.cromite.cromite:id/option_text_shortcut [237, 2130, 526, 2187] 'Create shortcut'
+org.cromite.cromite:id/option_text_shortcut_explanation [237, 2187, 665, 2238] 'Shortcuts open in Cromite'
+org.cromite.cromite:id/arrow_shortcut [907, 2153, 970, 2216] clickable
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/app/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 7 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:52:41
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337] 'Web View'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/app/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 7 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable disabled 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+android.view.View [0, 283, 1080, 2337]
+org.cromite.cromite:id/tab_modal_dialog_container [0, 283, 1080, 2337] clickable
+org.cromite.cromite:id/modal_dialog_view [27, 1060, 1053, 1560]
+org.cromite.cromite:id/title_container [27, 1060, 1053, 1185]
+org.cromite.cromite:id/title [90, 1107, 990, 1185] 'Create shortcut'
+org.cromite.cromite:id/custom_view_not_in_scrollable [27, 1185, 1053, 1350]
+android.widget.FrameLayout [27, 1185, 1053, 1350]
+org.cromite.cromite:id/icon [90, 1248, 185, 1343] 'Erbario del balcone'
+org.cromite.cromite:id/shortcut_name [216, 1258, 990, 1350] clickable 'Erbario del balcone'
+org.cromite.cromite:id/button_bar [27, 1350, 1053, 1560]
+org.cromite.cromite:id/negative_button [528, 1392, 759, 1518] clickable 'Cancel'
+org.cromite.cromite:id/positive_button [780, 1392, 1011, 1518] clickable 'Add'
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:52:48
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2274]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2274]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2274]
+android.widget.ScrollView [0, 136, 1080, 2274] scrollable
+android.widget.FrameLayout [0, 136, 1080, 2274]
+android.widget.FrameLayout [0, 136, 1080, 2274]
+android.widget.FrameLayout [0, 136, 1080, 2274]
+android.view.SurfaceView [0, 136, 1080, 2274]
+android.widget.FrameLayout [0, 136, 1080, 2274] 'Web View'
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/app/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 7 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable disabled 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+android.view.View [0, 283, 1080, 2274]
+org.cromite.cromite:id/tab_modal_dialog_container [0, 283, 1080, 2274] clickable
+org.cromite.cromite:id/modal_dialog_view [27, 1028, 1053, 1528]
+org.cromite.cromite:id/title_container [27, 1028, 1053, 1153]
+org.cromite.cromite:id/title [90, 1075, 990, 1153] 'Create shortcut'
+org.cromite.cromite:id/custom_view_not_in_scrollable [27, 1153, 1053, 1318]
+android.widget.FrameLayout [27, 1153, 1053, 1318]
+org.cromite.cromite:id/icon [90, 1216, 185, 1311] 'Erbario del balcone'
+org.cromite.cromite:id/shortcut_name [216, 1226, 990, 1318] clickable 'Piante da frutto'
+org.cromite.cromite:id/button_bar [27, 1318, 1053, 1528]
+org.cromite.cromite:id/negative_button [528, 1360, 759, 1486] clickable 'Cancel'
+org.cromite.cromite:id/positive_button [780, 1360, 1011, 1486] clickable 'Add'
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]
+--- 17:52:53
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+to [0, 0, 1080, 2400]
+android.view.View [0, 0, 1080, 2400]
+android.view.View [42, 178, 1038, 2295]
+android.view.View [42, 1833, 1038, 2295]
+android.widget.TextView [89, 1875, 484, 1926] 'Aggiungi alla Home'
+android.widget.TextView [284, 1988, 591, 2039] 'Piante da frutto'
+android.widget.TextView [284, 2044, 469, 2087] 'Da Cromite'
+android.view.View [439, 2138, 688, 2264] clickable
+android.widget.TextView [486, 2175, 641, 2226] 'Annulla'
+android.widget.Button [439, 2138, 688, 2264]
+android.view.View [714, 2138, 991, 2264] clickable
+android.widget.TextView [761, 2175, 944, 2226] 'Aggiungi'
+android.widget.Button [714, 2138, 991, 2264]
+--- 17:53:00
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.cromite.cromite:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.cromite.cromite:id/edge_to_edge_base_layout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+org.cromite.cromite:id/coordinator [0, 136, 1080, 2337]
+org.cromite.cromite:id/compositor_view_holder [0, 136, 1080, 2337]
+android.widget.ScrollView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.view.SurfaceView [0, 136, 1080, 2337]
+android.widget.FrameLayout [0, 136, 1080, 2337]
+android.webkit.WebView [0, 283, 1080, 2365]
+android.widget.TextView [84, 923, 1013, 1046] 'Altrove'
+android.view.View [84, 1088, 1013, 1165]
+android.widget.TextView [336, 1096, 588, 1157] 'Opened as: '
+how [582, 1096, 758, 1157] 'browser'
+org.cromite.cromite:id/sheet_container [0, 136, 1080, 2337]
+org.cromite.cromite:id/control_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar_container [0, 136, 1080, 286]
+org.cromite.cromite:id/toolbar [0, 136, 1080, 283]
+org.cromite.cromite:id/home_button [0, 136, 126, 283] clickable 'Open the home page'
+org.cromite.cromite:id/location_bar [126, 136, 702, 283]
+org.cromite.cromite:id/location_bar_status [126, 136, 211, 283] clickable
+org.cromite.cromite:id/location_bar_status_icon_view [126, 136, 211, 283]
+org.cromite.cromite:id/location_bar_status_icon [137, 178, 200, 241] 'Your connection to this site is not secure'
+org.cromite.cromite:id/focus_thief [126, 136, 127, 137]
+org.cromite.cromite:id/url_bar [211, 136, 702, 283] clickable 'http://localhost:8765/other/'
+org.cromite.cromite:id/toolbar_buttons [702, 136, 1080, 283]
+org.cromite.cromite:id/extensions_toolbar_container [702, 136, 828, 283]
+org.cromite.cromite:id/extensions_menu_button [702, 136, 828, 283] clickable 'Extensions menu'
+org.cromite.cromite:id/tab_switcher_button [828, 136, 954, 283] clickable 'See 8 tabs'
+org.cromite.cromite:id/menu_button_wrapper [954, 136, 1080, 283]
+org.cromite.cromite:id/menu_button [954, 136, 1080, 283] clickable 'Customize and control Google Cromite'
+org.cromite.cromite:id/toolbar_hairline [0, 283, 1080, 286]
+org.cromite.cromite:id/toolbar_progress_bar_container [0, 284, 1080, 289]

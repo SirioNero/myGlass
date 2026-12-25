@@ -1,0 +1,3 @@
+ok        browser-site: a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it. Cromite 153.0.8010.37: “Quaderno di casa”, a picture of 192 px with its own outline, opened as browser
+ok        browser-app: a web app is there with its short name, and a touch opens it with the screen for itself. “Erbario”, a picture of 218 px to be cut to any shape, opened as standalone, without the bar of the browser
+ok        browser-again: both once more, with other names: they are there after a force-stop, drawn as they were, and the search finds them. “Lista della spesa” and “Piante da frutto”, the second opened as browser

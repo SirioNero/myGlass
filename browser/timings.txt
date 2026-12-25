@@ -1,0 +1,10 @@
+browser
+     96 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     44 s  before its checks, a real browser is downloaded, put on the phone, and opened on a page that this machine gives it
+     87 s  browser-site
+     85 s  browser-app
+    192 s  browser-again
+      7 s  the logs, at the end
+    457 s  all of browser: 743 s before the 1200 s after which no other check starts
