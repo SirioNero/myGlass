@@ -116,6 +116,21 @@ class StandTest {
     }
 
     @Test
+    fun `what lies on the pane of a widget is told whether that is the glass of the theme, or of another colour`() {
+        val auto = Base(ground = Ground.Auto)
+        val glass = Base(ground = Ground.Glass)
+        assertTrue(Stand(came = true).themed(auto))
+        assertTrue(Stand(lost = true).themed(glass))
+        assertTrue(Stand(lost = true).themed(glass.copy(clear = 0.4f)))
+        // The veil of a turned Home, a colour that the file chose, and no pane at all.
+        assertFalse(Stand(came = true, inked = true).themed(auto))
+        assertFalse(Stand(lost = true).themed(glass.copy(colour = "p1")))
+        assertFalse(Stand(lost = true).themed(Base(ground = Ground.Colour)))
+        assertFalse(Stand().themed(auto))
+        assertFalse(Stand(bare = true).themed(glass))
+    }
+
+    @Test
     fun `a choice that is what the Home does by itself goes back to none`() {
         // What the menu does with what it is told: see GuestTest for the rule.
         val glass = stand(Ground.Glass, writing(dark))

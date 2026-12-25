@@ -180,8 +180,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                     drawRoundRect(colour.copy(alpha = 0.8f), Offset(middle - long / 2, top + (high * NAME_HIGH - thick) / 2), Size(long, thick), CornerRadius(thick / 2))
                 }
 
-                /** What is in a cell, or in so many of them, with its corner [at] this point. */
-                fun thing(tile: Tile, at: Offset, cell: Size, names: Boolean, ink: Color) {
+                /** What is in a cell, or in so many of them, with its corner [at] this point. What is [docked] lies on a pane already, and has no other. */
+                fun thing(tile: Tile, at: Offset, cell: Size, names: Boolean, ink: Color, docked: Boolean = false) {
                     val spec = tile.widget
                     val folder = tile.folder
                     val key = tile.app
@@ -223,7 +223,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val face = faceOf(tile, DpSize(cell.width.toDp(), cell.height.toDp()), fit.icon.dp, names).let { Size(it.width.toPx(), it.height.toPx()) }
                             val corner = at + Offset((cell.width - face.width) / 2, if (names) room else (cell.height - face.height) / 2)
                             val slab = Slab.of(tile.large, IntSize(face.width.roundToInt(), face.height.roundToInt()), keys.size, fit.icon.dp, cut)
-                            glass(slab.pane, corner, face)
+                            if (docked) drawRoundRect(theme.folderTile, corner, face, CornerRadius(slab.pane.radius.toPx())) else glass(slab.pane, corner, face)
                             for (index in 0 until minOf(keys.size, slab.minis.seen)) {
                                 val square = slab.minis.square(index)
                                 if (square.width <= 0f) continue
@@ -238,7 +238,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val entry = byKey[key] ?: return
                             val corner = at + Offset((cell.width - icon) / 2, if (names) room else (cell.height - icon) / 2)
                             if (look == IconLook.Glass) {
-                                glass(Pane.Icon.copy(radius = (icon * (cut.radius ?: 0.5f)).toDp()), corner, Size(icon, icon), theme.look.glass)
+                                val round = icon * (cut.radius ?: 0.5f)
+                                if (docked) drawRoundRect(lies.tile, corner, Size(icon, icon), CornerRadius(round)) else glass(Pane.Icon.copy(radius = round.toDp()), corner, Size(icon, icon), theme.look.glass)
                             } else if (key !in arts) {
                                 // Its picture is on its way.
                                 drawRoundRect(ink.copy(alpha = 0.16f), corner, Size(icon, icon), CornerRadius(icon * IconArt.RADIUS))
@@ -261,7 +262,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                 val left = 18.dp.toPx()
                 val gap = (size.width - left * 2 - docked.size * wide) / (docked.size + 1)
                 docked.forEachIndexed { index, tile ->
-                    thing(tile, Offset(left + gap * (index + 1) + wide * index, fit.dockTop.dp.toPx()), Size(wide, fit.dockH.dp.toPx()), dockNames, lies.ink)
+                    thing(tile, Offset(left + gap * (index + 1) + wide * index, fit.dockTop.dp.toPx()), Size(wide, fit.dockH.dp.toPx()), dockNames, lies.ink, docked = true)
                 }
             }
         }

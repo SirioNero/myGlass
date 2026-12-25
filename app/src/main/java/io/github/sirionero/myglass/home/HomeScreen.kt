@@ -573,7 +573,7 @@ internal fun TileBox(
     val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
     val icon = when {
         look != null -> Modifier.folded(slab, wide, away)
-        entry != null && !inside -> Modifier.slab(slab, iconSize, painter, away) { iconBox(spot.bounds, hands.grid.icon, hands.grid.room.takeIf { names }).topLeft }
+        entry != null && !inside -> Modifier.slab(slab, iconSize, painter, away, flat = from == Origin.Dock) { iconBox(spot.bounds, hands.grid.icon, hands.grid.room.takeIf { names }).topLeft }
         else -> Modifier
     }
     Box(
@@ -667,7 +667,7 @@ private fun TileLook(
             Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
                 val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
                 if (look != null) {
-                    Named(look.name, names, under, onGlass, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon) }
+                    Named(look.name, names, under, onGlass, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon, onGlass) }
                 } else if (entry != null) {
                     AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
                 }
@@ -686,11 +686,11 @@ private fun lettered(): Density {
 
 /** A closed folder, without the app that is being carried out of it, and with those that are just coming in. Only this is composed again for them. */
 @Composable
-private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, state: HomeState, icon: Modifier) {
+private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, state: HomeState, icon: Modifier, onGlass: Boolean) {
     val id = tile.id
     val out by remember(id) { derivedStateOf { state.carried?.takeIf { it.from == Origin.In(id) }?.tile?.app } }
     val arrival by remember(id) { derivedStateOf { state.arrival?.takeIf { it.folder == id } } }
-    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, arrival) { if (state.arrival === it) state.arrival = null }
+    FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, onGlass, arrival) { if (state.arrival === it) state.arrival = null }
 }
 
 /** The way into search, with the pages of the Home when there is more than one. */

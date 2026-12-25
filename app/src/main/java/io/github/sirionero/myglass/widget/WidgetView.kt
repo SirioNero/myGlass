@@ -107,6 +107,14 @@ fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
     else -> pane(theme)
 }
 
+/**
+ * What a widget has in place of a pane of its own, an icon of glass or a part that is glass, where there is a pane under
+ * all of it already: a flat tile, with a hint of the ink. On a pane of another colour, the one that its file chose or the
+ * veil of a turned Home, it is of the colour of the glass of the theme, which what is on it was drawn for. Null for one
+ * right on the wallpaper, where they are the glass they are.
+ */
+private fun Base.tileOn(theme: Theme, stand: Stand): Color? = if (!stand.paned(this)) null else if (stand.themed(this)) theme.tile else theme.sheet
+
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable
 fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stand: Stand = Stand()) =
@@ -152,7 +160,8 @@ private fun Drawn(
     val pane = spec.base.pane(theme, stand)
     val inset = spec.base.inset(stand.came).dp
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
-    val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
+    // On a pane there is none ([tileOn]).
+    val panes = !stand.paned(spec.base) && spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
     Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane, theme.under(stand.inked)).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize().padding(inset)) {
@@ -187,6 +196,7 @@ internal fun DrawScope.drawWidget(
     origin: Offset,
 ) {
     val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
+    val tile = spec.base.tileOn(theme, stand)
     spec.parts.forEachIndexed { at, part ->
         val given = stand.colours.getOrNull(at)
         val told = when {
@@ -195,7 +205,7 @@ internal fun DrawScope.drawWidget(
             !stand.paned(spec.base) && part.colour == "ink" && at !in layered -> theme.onWallpaper
             else -> Color.Unspecified
         }
-        drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told)
+        drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile)
     }
 }
 
@@ -292,6 +302,7 @@ private fun DrawScope.drawPart(
     light: Offset,
     origin: Offset,
     told: Color,
+    tile: Color?,
 ) {
     val at = Offset(part.x * size.width, part.y * size.height)
     val box = Size(part.w * size.width, part.h * size.height)
@@ -328,7 +339,9 @@ private fun DrawScope.drawPart(
         PartKind.Dial -> drawDial(square, part, colour, theme, live)
         PartKind.Month -> drawMonth(at, box, part, colour, theme, live, measurer)
         PartKind.Shape -> drawRoundRect(colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
-        PartKind.Pane -> if (backdrop != null) {
+        PartKind.Pane -> if (tile != null) {
+            drawRoundRect(if (part.colour == "ink") tile else colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
+        } else if (backdrop != null) {
             val pane = Pane.Pill.copy(
                 radius = (box.minDimension / 2 * part.thick).toDp(),
                 tint = named.takeIf { part.colour != "ink" },
@@ -339,7 +352,9 @@ private fun DrawScope.drawPart(
         PartKind.App -> {
             val picture = pictures[part.app]
             if (theme.look.icons == IconLook.Glass) {
-                if (backdrop != null) {
+                if (tile != null) {
+                    drawRoundRect(tile, square.topLeft, square.size, CornerRadius(side * (shape.radius ?: 0.5f)))
+                } else if (backdrop != null) {
                     val pane = Pane.Icon.copy(radius = (side * (shape.radius ?: 0.5f)).toDp())
                     drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, theme.look.glass, light, pane, square.topLeft, origin + square.topLeft, square.size) }
                 }

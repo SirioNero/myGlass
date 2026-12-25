@@ -271,7 +271,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Action -> {
             val inside = stringResource(R.string.find_action_in, one.app.label)
-            Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK) }
+            Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK, flat = true) }
         }
         is Found.Page -> {
             val opens = stringResource(R.string.find_page_detail)

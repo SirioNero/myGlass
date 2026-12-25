@@ -47,17 +47,19 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.LocalUnder
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.Under
 
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
  * What an app asked to have on the Home is drawn in the same way, with the [badge] of its app on it: it is part of the
- * picture, and nothing more to lay out or to draw. [flat] is for one on a pane, small beside a line of words, as in a
- * menu: there it has no glass of its own and casts no shadow.
+ * picture, and nothing more to lay out or to draw. [flat] is one on a pane, or on the plane of a page: there it has no
+ * glass of its own and casts no shadow. Who draws a pane with glass() and puts an icon on it says so.
  */
 @Composable
-fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boolean = true, flat: Boolean = false) {
+fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boolean = true, flat: Boolean = LocalUnder.current != Under.Wallpaper) {
     val theme = LocalTheme.current
     val context = LocalContext.current
     val look = theme.look.icons
@@ -71,7 +73,7 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     DisposableEffect(app, look, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
-        if (look == IconLook.Glass) Modifier.background(theme.ink.copy(alpha = 0.09f), RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
+        if (look == IconLook.Glass) Modifier.background(theme.tile, RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
     } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
         Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.look.glass).graphicsLayer { }
@@ -115,7 +117,7 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     }
 }
 
-/** An app with its name under it. [icon] is for the icon alone, and [seen] is as in [Named]. */
+/** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] is as in [Named]. */
 @Composable
 fun AppWithName(
     app: AppEntry,
@@ -125,7 +127,7 @@ fun AppWithName(
     onGlass: Boolean = false,
     icon: Modifier = Modifier,
     seen: (() -> Float)? = null,
-) = Named(app.label, names, modifier, onGlass, seen) { AppIcon(app, size, icon) }
+) = Named(app.label, names, modifier, onGlass, seen) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper) }
 
 /**
  * A [picture] with its [name] under it, as an app and a folder are on the Home. [seen] says how much of the name there is

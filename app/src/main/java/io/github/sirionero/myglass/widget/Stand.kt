@@ -49,6 +49,9 @@ data class Stand(
     /** Whether there is a pane under a widget with this ground, its own or the one that came. */
     fun paned(base: Base): Boolean = came || !bare && (base.ground == Ground.Glass || base.ground == Ground.Colour)
 
+    /** Whether that pane is of the glass of the theme: not of a colour that its file chose, nor the veil of a turned Home. */
+    fun themed(base: Base): Boolean = paned(base) && !inked && (came || base.ground == Ground.Glass && base.colour == null)
+
     /**
      * The same with another theme or another wallpaper, until it is said how it stands there: what it has under it is
      * still there, or its parts would move twice, but of the glass of now; and no colour is left of those before.

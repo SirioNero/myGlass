@@ -14,9 +14,11 @@ import android.graphics.RectF
 import android.util.LruCache
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -27,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import io.github.sirionero.myglass.R
@@ -61,6 +65,7 @@ import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -126,6 +131,12 @@ private fun minisOn(shape: IconShape) = Minis.on(round = (shape.onGlass.radius ?
 /** The slab of a folder is glass as that of an icon of glass is, also in the themes where the icons are pictures. */
 private fun slabPane(size: Dp, shape: IconShape): Pane = Pane.Icon.copy(radius = size * (shape.onGlass.radius ?: 0.5f))
 
+/**
+ * What the slab of a folder in the dock is made of, where a pane would lie on a pane: a hint of the ink, flat, as under an
+ * icon that has glass elsewhere.
+ */
+internal val Theme.folderTile: Color get() = home.ink.copy(alpha = GlassLook.QUIET)
+
 /** How large the picture of an app or of a folder is in the cells of its [tile], of this [size]: as [picture] says it, in dp. */
 internal fun faceOf(tile: Tile, size: DpSize, icon: Dp, names: Boolean): DpSize = when {
     !tile.large -> DpSize(icon, icon)
@@ -133,20 +144,24 @@ internal fun faceOf(tile: Tile, size: DpSize, icon: Dp, names: Boolean): DpSize 
     else -> DpSize(size.width - WIDGET_ROOM * 2, size.height - WIDGET_ROOM * 2)
 }
 
-/** A closed folder: the pane that it is, and where the first of its apps are on it in small. */
+/** A closed folder: the pane that it is, and where the first of its apps are on it in small. In the dock it is [flat]: a tile ([Theme.folderTile]), and no pane. */
 @Immutable
-data class Slab(val pane: Pane, val minis: Minis) {
+data class Slab(val pane: Pane, val minis: Minis, val flat: Boolean = false) {
+    /** The pane to begin from when it opens: that of the dock under a tile has no edge there, nor a shadow. */
+    val opens: Pane get() = if (flat) pane.copy(relief = 0f, lift = 0.dp, drop = 0.dp) else pane
+
     companion object {
         /** One as large as an [icon], in the shape of the icons; or a [large] one of this [size], in pixels, with [count] apps, which is a pane like those of the widgets. */
-        fun of(large: Boolean, size: IntSize, count: Int, icon: Dp, shape: IconShape): Slab =
-            if (large) Slab(Pane.Card, Minis.large(size.height.toFloat() / size.width, count)) else Slab(slabPane(icon, shape), minisOn(shape))
+        fun of(large: Boolean, size: IntSize, count: Int, icon: Dp, shape: IconShape, docked: Boolean = false): Slab =
+            if (large) Slab(Pane.Card, Minis.large(size.height.toFloat() / size.width, count)) else Slab(slabPane(icon, shape), minisOn(shape), docked)
     }
 }
 
 /**
  * A folder that is closed: a slab of glass of this [size], with the first of its [apps] on it in small. It has the shape of
  * the icons, unless it is [large]. The small icons are one picture, made away from the main thread: at rest a folder costs
- * one pane and one picture, as an icon of glass does. Those of an [arrival] go to their places first, and are then [arrived].
+ * one pane and one picture, as an icon of glass does; in the dock, which is a pane already, it is [flat] and costs none.
+ * Those of an [arrival] go to their places first, and are then [arrived].
  */
 @Composable
 fun FolderIcon(
@@ -155,6 +170,7 @@ fun FolderIcon(
     icon: Dp,
     large: Boolean,
     modifier: Modifier = Modifier,
+    flat: Boolean = false,
     arrival: Arrival? = null,
     arrived: (Arrival) -> Unit = {},
 ) {
@@ -162,8 +178,10 @@ fun FolderIcon(
     val pixels = with(LocalDensity.current) { IntSize(size.width.roundToPx(), size.height.roundToPx()) }
     val slab = remember(pixels, icon, large, apps.size, shape) { Slab.of(large, pixels, apps.size, icon, shape) }
     val art = rememberMinis(apps, slab.minis, pixels, icon, shape)
+    val theme = LocalTheme.current
     // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
-    Box(modifier.size(size).glass(slab.pane, LocalTheme.current.home.look.glass).graphicsLayer { }) {
+    val ground = if (flat) Modifier.background(theme.folderTile, RoundedCornerShape(slab.pane.radius)) else Modifier.glass(slab.pane, theme.home.look.glass).graphicsLayer { }
+    Box(modifier.size(size).then(ground)) {
         if (arrival == null) Canvas(Modifier.fillMaxSize()) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
     }
 }
@@ -335,11 +353,13 @@ private object MinisArt {
 /**
  * Under an app that another one is held over, the slab of the folder that the two would make. It comes out from behind the
  * icon as [push] goes, while the icon gets smaller on it; at rest it isn't there, and nothing is drawn for it. [at] is where
- * the icon is in the window. While it is [away] there is no icon: it is on its way there from a folder that it was in.
+ * the icon is in the window. While it is [away] there is no icon: it is on its way there from a folder that it was in. In the
+ * dock it is [flat], as the folder will be.
  */
 @Composable
-fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolean>, at: () -> Offset): Modifier {
-    val glass = LocalTheme.current.home.look.glass
+fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolean>, flat: Boolean, at: () -> Offset): Modifier {
+    val theme = LocalTheme.current
+    val glass = theme.home.look.glass
     val pane = slabPane(size, Shaped.shape(LocalContext.current, LocalTheme.current.look.icons))
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
@@ -349,7 +369,9 @@ fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolea
         if (large <= 1f) return@drawWithContent drawContent()
         val out = Size(this.size.width * large, this.size.height * large)
         val corner = Offset((this.size.width - out.width) / 2, (this.size.height - out.height) / 2)
-        if (backdrop != null) {
+        if (flat) {
+            drawRoundRect(theme.folderTile, corner, out, CornerRadius((pane.radius * large).toPx()))
+        } else if (backdrop != null) {
             drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane.copy(radius = pane.radius * large), corner, at() + corner, out) }
         }
         scale(2f - large) { this@drawWithContent.drawContent() }
