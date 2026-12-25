@@ -767,6 +767,12 @@ Difetti noti:
     installa senza Gradle e solo se lo SHA-256 è quello di `build` (le foto di debug sono un gruppo solo); `publish`,
     il solo che scrive nel repository, mette tutto in un commit. Un gruppo che fallisce o si ferma non ferma gli altri
     e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`.
+  - Con la release `build` compila anche "l'amica", `tools/friend/`: un'app che c'è solo negli emulatori, e che dà alla
+    ricerca quello che le danno le app degli altri, fatto bene e fatto male. È un progetto Gradle suo (`./gradlew -p
+    tools/friend`), col catalogo di versioni e il wrapper di myGlass, senza R8, firmato con la stessa chiave usa e getta. I
+    controlli la installano loro (`a_friend`), e nel log scrive chi le chiede qualcosa (etichetta `Friend`). Per adesso ha
+    delle conversazioni: una pubblicata tre volte, una con una foto enorme data per indirizzo, una che Android tiene solo per
+    una notifica.
   - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
     rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
     release e 45 nel debug, sotto i 45 e i 60 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
@@ -778,7 +784,8 @@ Difetti noti:
     né blocchi. I controlli, per gruppo (`STEPS`), ognuno su un emulatore suo dove myGlass è appena installata:
     - `start`: `install`, `first-run`, `first-run-home` (Aspetto della prima volta c'è in ogni Home che Android apre,
       finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home), `search-themes` (foto dei
-      risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
+      risultati della ricerca, anche di quello che trova delle altre app, con la tastiera e senza, e della sua pagina, con un
+      tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
       `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
       pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
       `chosen-later` (myGlass chiusa da Android, `am kill`, mentre il suo selettore di file è davanti: la copia è lo stesso
@@ -886,7 +893,8 @@ Difetti noti:
       nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e
       niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
       intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
-      quello che Android ha), `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
+      quello che Android ha; una fonte della ricerca che questa versione non conosce torna anche lei, e non accende niente),
+      `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
       che qui non ci sono, rimessa dalla pagina della prima volta: le icone trovano le loro app, la domanda dice quante ne
       mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata, anche quando il tema della
       copia è arrivato).
@@ -956,6 +964,16 @@ Difetti noti:
       tocca due volte il controllo è `not seen`. Le strisciate sono a passi (`stroke`): di uno `swipe` l'emulatore ogni
       tanto dice all'app solo la fine. L'emulatore con Android 17 dice di avere una tastiera fisica, e quella di Android
       lì è solo una striscia: questo gruppo la chiede intera (`show_ime_with_hard_keyboard`).
+    - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
+      pagina "Ricerca", passando dalla pagina di Android: una canzone scritta dallo script si trova da chi l'ha fatta, con la
+      copertina, e si apre nel lettore; accesi anche i file, una registrazione e un vocale di una chat sono lì, e la canzone
+      non c'è due volte; il tasto Vai su una parola che trova solo lei apre la riga del web), `chats` (le conversazioni
+      dell'amica stanno sotto "Conversazioni", ognuna una volta, e non in "Dentro le app"; quella che Android tiene solo per
+      una notifica si apre con un tocco, un'altra col tasto Vai; e la foto data per indirizzo non la chiede nessuno: lo dice
+      il log dell'amica), `sources-off` (spente dalla pagina, conversazioni e canzoni non ci sono già al primo sguardo dopo
+      averla chiusa, e una canzone è di nuovo un file; riaccese ci sono tutte), `quiet-log` (in quello che myGlass ha scritto
+      nel log da quando è installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di
+      prima, né un nome o un titolo trovato).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
@@ -1098,7 +1116,8 @@ Difetti noti:
     quel gruppo e il suo nome qui sopra. Un nome dato a due cose dello script ferma la corsa prima che cominci, e dice
     quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Può contare su quello che i controlli prima di lui hanno lasciato in quel
     gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne comincia uno nuovo
-    (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home):
+    (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`:
+    l'amica installata, con le sue conversazioni):
     costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
     fine.
   - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
