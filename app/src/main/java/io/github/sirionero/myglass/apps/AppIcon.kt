@@ -43,16 +43,12 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
-import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.hexToArgb
-import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
@@ -207,14 +203,7 @@ object Shaped {
         worn = chosen
         if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side, badge)
         watch(context)
-        val name = name(app, look, side, shape, badge)
-        return icons.get(name) ?: withContext(Dispatchers.Default) {
-            val art = context.myGlass.apps.draw(app, look, side, shape, badge)
-            icons.put(name, art.held(Keeps.Icons))
-            // It goes to the graphics memory now, and not in the frame that shows it.
-            art.prepareToDraw()
-            art
-        }
+        return icons.icon(name(app, look, side, shape, badge)) { context.myGlass.apps.draw(app, look, side, shape, badge) }
     }
 
     /** As [apps] does for the icons it keeps: off the screen, those that the Home doesn't have as it is go. */
