@@ -248,17 +248,17 @@ private fun rememberPicture(offer: Offer): Art? {
 internal fun toneOf(view: GuestView): Tone? {
     // A picture with something in it that only the screen can draw can't be looked at here: it is shown as it is.
     val whole = view.picture()?.takeUnless { it.requiresHardwareAcceleration() } ?: return null
-    return toneDrawn { it.drawPicture(whole, Rect(0, 0, POINTS_W, POINTS_H)) }
+    return toneDrawn(view.height / view.resources.displayMetrics.density) { it.drawPicture(whole, Rect(0, 0, POINTS_W, POINTS_H)) }
 }
 
-/** The tone of something that is drawn, from a small copy of it; null if it can't be drawn so. */
-private fun toneDrawn(draw: (android.graphics.Canvas) -> Unit): Tone? = try {
+/** The tone of something that is drawn, from a small copy of it; null if it can't be drawn so. Of a widget, so [high] in dp, that of its bands too. */
+private fun toneDrawn(high: Float = 0f, draw: (android.graphics.Canvas) -> Unit): Tone? = try {
     val small = Bitmap.createBitmap(POINTS_W, POINTS_H, Bitmap.Config.ARGB_8888)
     draw(android.graphics.Canvas(small))
     val points = IntArray(POINTS_W * POINTS_H)
     small.getPixels(points, 0, POINTS_W, 0, 0, POINTS_W, POINTS_H)
     small.recycle()
-    toneOf(points, POINTS_W)
+    toneOf(points, POINTS_W, high)
 } catch (_: RuntimeException) {
     null
 }
