@@ -194,10 +194,10 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     }
     LaunchedEffect(sheet) {
         // What was written goes with it: also when the other of the two, the list or the search alone, is asked for before
-        // this one is all gone.
+        // this one is all gone, and when a screen of another density has made the sheet again, closed.
         var was: Boolean? = null
         snapshotFlow { if (sheet.out) sheet.focus else null }.collect { now ->
-            if (was != null && now != was) query = TextFieldValue()
+            if (now == null || was != null && now != was) query = TextFieldValue()
             was = now
             if (now == null) {
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
