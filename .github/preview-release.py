@@ -7807,6 +7807,12 @@ def icons_page(apps, page, folders=()):
     return [{"id": f"real-{page}-{at}", "page": page, "col": at % 4, "row": at // 4, **one} for at, one in enumerate(what)]
 
 
+def in_short(package):
+    """What the pictures of an app are called: by the end of its name, or by all of it where another has the same end."""
+    end = package.split(".")[-1]
+    return end if sum(one.split(".")[-1] == end for one, *_ in real_apps.APPS) == 1 else package
+
+
 def in_cells():
     """What fills a cell of the page in view, in the order of its rows: the names of the icons with their boxes. A widget is
     larger, and the dock is narrower or lower down."""
@@ -7916,7 +7922,7 @@ def real_menus():
     for package in (package for package in MAKE_ACTIONS if package in has):
         adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", has[package][0].split("#")[0])
         time.sleep(6)
-        snap(f"apps-made-{package.split('.')[-1]}", 3)
+        snap(f"apps-made-{in_short(package)}", 3)
         home()
         leave(package)
     many = {package: actions_of(package) for package in has}
@@ -7932,7 +7938,7 @@ def real_menus():
             names = dict(zip(with_some, (name for name, _ in in_cells())))
             for package in some:
                 rows = app_actions(names[package])
-                picture(f"apps-menu-{look}-{package.split('.')[-1]}")
+                picture(f"apps-menu-{look}-{in_short(package)}")
                 if look == "night":
                     said_so.append(f"{names[package]}: {', '.join(rows) or 'none'}")
                 if len(rows) < min(4, len(many[package])):
@@ -8183,7 +8189,7 @@ def real_put():
         if not on_screen(lambda: len(waits_there()) == len(here), 15):
             raise Unseen(f"on page {page + 1} there should be {len(here)} tiles that wait for their widget, and there are {waits_there()}. On the screen: {words()}")
         for tile, box in zip(here, waits_there()):
-            package, short = tile["id"][5:], tile["id"].split(".")[-1]
+            package, short = tile["id"][5:], in_short(tile["id"][5:])
             guest.setdefault("boxes", {})[tile["id"]] = box
             pushed = []
             for long in (20, 40):
@@ -8266,7 +8272,7 @@ def real_sizes():
                 turn_to(page)
                 edit()
                 for tile in here:
-                    now, short = guest_tile(id=tile["id"]), tile["id"].split(".")[-1]
+                    now, short = guest_tile(id=tile["id"]), in_short(tile["id"][5:])
                     left, top, right, bottom = guest["boxes"][tile["id"]]
                     wide, high = (right - left) // tile.get("w", 1), (bottom - top) // tile.get("h", 1)
                     was = now.get("w", 1), now.get("h", 1)
@@ -8315,7 +8321,7 @@ def real_list():
     for page in sorted({tile.get("page", 0) for tile in guest["placed"]["tiles"]}):
         turn_to(page)
         for tile in [tile for tile in guest["placed"]["tiles"] if tile.get("page", 0) == page]:
-            package, short = tile["id"][5:], tile["id"].split(".")[-1]
+            package, short = tile["id"][5:], in_short(tile["id"][5:])
             lists = views(package=package, scrollable="true")
             if not lists:
                 continue
