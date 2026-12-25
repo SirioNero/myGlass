@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -198,7 +201,8 @@ fun FilingMenu(menu: Menu, state: HomeState, hands: Hands, looks: Map<String, Fo
     MenuCard(menu.anchor, choices, screen, null, hands.floor(menu)) { state.filing = null }
 }
 
-/** Before a folder leaves the Home with all that is in it. */
+/** Before a folder leaves the Home with all that is in it: in the middle of the screen, and not across the dock. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
     val theme = LocalTheme.current
@@ -211,11 +215,12 @@ fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
             .navigationBarsPadding()
             .padding(16.dp),
     ) {
-        Card(Modifier.align(Alignment.BottomCenter).pointerInput(Unit) { detectTapGestures { } }) {
+        Card(Modifier.align(Alignment.Center).widthIn(max = 320.dp).pointerInput(Unit) { detectTapGestures { } }) {
             GroupTitle(stringResource(R.string.folder_remove, look.name))
             Say(stringResource(R.string.folder_remove_detail), Type.Small, theme.soft)
-            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(stringResource(R.string.cancel), Modifier.weight(1f, fill = false), onClick = close)
+            // With large letters one is under the other, and both are whole.
+            FlowRow(Modifier.align(Alignment.End), Arrangement.spacedBy(10.dp, Alignment.End), Arrangement.spacedBy(10.dp)) {
+                PillButton(stringResource(R.string.cancel), onClick = close)
                 PillButton(stringResource(R.string.remove), main = true) {
                     close()
                     leave()
