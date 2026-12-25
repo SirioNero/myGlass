@@ -5835,6 +5835,34 @@ def focus_list():
     all_apps(f"Back from Android's question, with {CLEAR} touched,")
 
 
+def focus_forgets():
+    """Under the field there are the apps opened more and nothing else, and they are what there is now, also for whom is
+    already there: one that is taken off the phone goes at once, and all of them once they are forgotten, on the page that
+    says where to look. That page comes from the sign in the field, and leaves the search open behind it. Turned off is for
+    Android the same as uninstalled."""
+    opened_more(4)
+    search_alone(MOST_OPENED)
+    there, app = under(MOST_OPENED), settings()["home"]["dock"][3].split("/")[0]
+    try:
+        adb("shell", "pm", "disable-user", "--user", "0", app)
+        if not on_screen(lambda: under(MOST_OPENED) == there[:3], 40):
+            raise Wrong(f"{there[3]} is no longer on the phone, and under {MOST_OPENED} there is: {under(MOST_OPENED)}")
+    finally:
+        adb("shell", "pm", "enable", app)
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    bring("Dimentica")
+    for _ in range(2):
+        tap("Dimentica")
+        if on_screen(lambda: not find("Dimentica"), 12):
+            break
+    else:
+        raise Wrong(f"touched, Dimentica is still there. On the screen: {words()}")
+    go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
+    search_there("With the page that says where to look closed", FIELD, keyboard=False)
+    if find(MOST_OPENED):
+        raise Wrong(f"they were forgotten, and under {MOST_OPENED} there is still: {under(MOST_OPENED)}")
+
+
 # The panes of glass drawn while the search opens and then stands there: 2 or 3 in every run. One that was drawn again each
 # time that the caret blinks would make twenty more.
 STILL = 6
@@ -7510,6 +7538,7 @@ STEPS = [
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
     ("focus-stays", "a touch that has missed something, a finger that thinks better of it, Go, the notifications pulled down and the menu of an app don't close it; two touches outside open nothing", focus_stays),
     ("focus-list", "in the list pulled up the same words find the same, Back leaves the list, and so does Android's question", focus_list),
+    ("focus-forgets", "the apps opened more are under the field as long as there are any: one taken off the phone goes at once, and all of them when they are forgotten on the page that says where to look", focus_forgets),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     ("focus-scrolls", "what is found scrolls under a finger on a pane that stays as it is: that is not drawn again, nor the Home worked out", focus_scrolls),
     group("phone", OPENED, A_GUEST),

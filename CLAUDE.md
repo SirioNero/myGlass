@@ -593,6 +593,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     scuro, `Motion.VEIL`). Nessun'altra app, né da vedere né per TalkBack. Tirando su la Home c'è l'elenco, col campo in
     cima: lì niente tastiera finché non si tocca il campo, niente "Più usate" e niente velo. Passando da una porta
     all'altra quello che era scritto se ne va.
+  - Mentre qualcuno la guarda, la riga "Più usate" non cambia ordine e non ne prende altre: perde solo le app che il
+    telefono non ha più, e tutte se le si fa dimenticare. Se era vuota, come per chi apre la ricerca appena myGlass è
+    partita, le prende quando si sanno (`mostShown` in `search/Often.kt`, con test).
   - Quello che si trova sta in due posti, da tutte e due le porte (`search/Results.kt`, `search/FoundPane.kt`). Le app
     sono icone sullo sfondo, dove erano le più usate: due righe al più, senza "Mostra altri". Tutto il resto è una lista
     sola su un vetro solo, alto quanto le sue righe e mai più giù di 12 dp dalla tastiera; oltre scorre lì dentro. La
@@ -877,11 +880,13 @@ Difetti noti:
       rimandate su, Indietro che chiude il menu di un'app; due tocchi svelti fuori, sopra un'icona del dock, non aprono
       niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la
       chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta: nell'elenco le stesse parole trovano le
-      stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di Android per i contatti), `focus-still` (la
-      pagina Misure registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non si ricompone,
-      non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso
-      mentre un dito fa scorrere su e giù quello che si è trovato, con lo schermo più grande perché non ci stia tutto:
-      il vetro del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e `-2.png` sono due momenti di quello
+      stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di Android per i contatti), `focus-forgets` (a
+      ricerca aperta un'app tolta dal telefono lascia subito "Più usate", e con "Dimentica", nella pagina aperta dal
+      segno in fondo al campo, se ne vanno tutte; chiusa la pagina la ricerca è ancora lì), `focus-still` (la pagina
+      Misure registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non si ricompone, non nasce
+      nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso mentre un
+      dito fa scorrere su e giù quello che si è trovato, con lo schermo più grande perché non ci stia tutto: il vetro
+      del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e `-2.png` sono due momenti di quello
       scorrimento, e se nella seconda le righe della prima non sono più in su è `not seen`: dove non c'è niente da
       scorrere il dito ha in mano tutta la ricerca, e i suoi vetri si ridisegnano, com'è giusto). I due tocchi vicini
       vengono da un comando solo, e quanto è passato lo dice `dumpsys input`: se è più di quello che Android dà a chi
