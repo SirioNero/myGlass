@@ -77,11 +77,11 @@ An icon from before Android's adaptive icons is a picture with an outline of its
 the others: with `colour` icons it is drawn at 0.72 of its size on a plate of that shape. The plate is one opaque colour:
 `plate`, or white in a light theme and, in a dark one, the hue of `tint` with a lightness of 0.22 and a saturation of 0.22
 at the most (as HSL counts them). A step lighter than the dock is right: seen as a tile, and not the brightest thing of the
-Home. Where less than 0.30 of a drawing stands out from its plate by 1.5 to 1, lighter than a dark one or darker than a
-light one, the drawing goes on the other plate: white in a dark theme, the dark one just said in a light theme. Over a
-photo that turns the Home around, a light theme has a plate that is nearly grey there, and a dark theme a white one. The
-rules are in `theme/Plates.kt`. One that is a tile or a disc of one colour already has no plate: that colour goes on to the
-edge (`apps/Ground.kt`).
+Home. Where less than a quarter of a drawing stands out from its plate, by 2 to 1 and lighter than a dark one, by 1.5 to 1
+and darker than a light one, the drawing goes on the other plate: white in a dark theme, the dark one just said in a light
+theme. Over a photo that turns the Home around, a light theme has a plate that is nearly grey there, of a lightness of 0.28,
+and a dark theme a white one. The rules are in `theme/Plates.kt`. One that is a tile or a disc of one colour already, with no
+hole in it, has no plate: that colour goes on to the edge (`apps/Ground.kt`).
 
 `relief` is how deep the edge of a pane is, and with it how wide: at 0 the edge is three tenths of the bevel
 its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. The themes of myGlass go from 0
