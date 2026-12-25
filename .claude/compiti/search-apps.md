@@ -471,3 +471,43 @@ come chi non ne ha: non «non si è potuto chiedere», o si richiederebbe a ogni
 un'immagine che Android tiene (`Ic-f`) o del pacchetto (`Ic-r`) e restano com'erano: guardalo nei gruppi `pins` e `pins-actions`, che
 devono passare uguali con Android 15 e 17. L'amica ha già una conversazione con un'icona così: se chiederne la scorciatoia sulla Home
 costa poco, un controllo; se no il test puro basta, e dillo. Un commit suo, che si toglie da solo.
+
+**Dal coordinatore, 25 dicembre, 21:25 UTC: il tasto Vai.** Il direttore artistico ha visto che, con una canzone in cima, è evidenziata una
+riga più in basso, spesso quella del web, e Vai manda la parola a un sito anche se la cosa cercata è sul telefono. Deciso: la migliore è
+la prima riga di tutte, nell'ordine dei gruppi, o nessuna. Se la prima è una canzone o una registrazione niente è evidenziato, e Vai
+abbassa la tastiera e basta. È anche quello che servirà nella parte 2: «luce» e Vai non deve saltare la riga della casa per aprire quella
+dopo. Cambiano `firstOf` coi suoi test, e la fine del controllo `music-files`.
+E i testi della pagina «Ricerca» senza parole da tecnico: quello che trova, e il permesso solo quando manca davvero.
+
+**Dal coordinatore, 25 dicembre, 21:40 UTC: chi scrive a chi.** Chi ha riletto la riservatezza della parte 1 ha trovato due casi in cui
+vengono fuori nomi e foto che l'utente aveva nascosto. Decisi tutti e due come propone:
+- **Le conversazioni seguono «Dentro le app» finché nessuno tocca il loro interruttore**, come la musica segue i file. Fino alla 0.5.0
+  stavano lì dentro, e chi ha spento quella voce le aveva spente: in `contains`, se la chiave manca, `Group.Chats -> Group.Actions in
+  this`. Con un file vuoto restano accese. Un test col file che scriveva la 0.4.0 (`{"groups":{"Actions":false}}`).
+- **Un'app bloccata dall'utente** (Android 17 QPR2, «Blocco app») non dà scorciatoie alla Home, tranne quelle tenute per una notifica, che
+  arrivano con `FLAG_MATCH_CACHED` senza altri segni proprio perché nessuno le mostri. **Regola cambiata alle 22:20**: quella di prima («la
+  stessa app ne pubblica ancora almeno una») toglieva dalle conversazioni tutto Telegram, sempre. Telegram pubblica la chat di chi scrive,
+  manda la notifica e la ritira subito: per una Home è sempre e solo tenuta. Quello che lascia pubblicato, `compose` e `did3_…`, non ha
+  né LocusId né la categoria di Android, e per `isChat` non è una conversazione. La regola giusta l'ha provata lo scettico coi casi veri
+  (Telegram libero, col suo codice, bloccato da Android; Signal libero e bloccato): **una conversazione che Android tiene soltanto vale
+  se la stessa app, nella stessa risposta, pubblica ancora (dynamic o manifest) una conversazione oppure una scorciatoia con almeno una
+  categoria**. I `did3_` ne hanno una loro; con un codice resta solo `compose`, che non ne ha. Regola pura; nel test le tre forme vere di
+  Telegram. L'amica ne pubblica una fatta come le sue, o il controllo `chats` resta verde con la regola sbagliata. Niente permesso
+  `LOCK_APPS`.
+
+**Dal coordinatore, 25 dicembre, 22:20 UTC: dopo lo scettico.** Quello che ha confermato si corregge come dice lui, con queste scelte:
+- **Una canzone non si perde** (V1): `Songs.level` resta com'è; dai File si tolgono solo le canzoni che la Musica ha davvero trovato con
+  quelle parole, non tutte. Il test che resta: ogni file trovato con la Musica spenta, con la Musica accesa è in uno dei due gruppi, e in
+  uno solo.
+- **La Musica perdona un errore solo se la parola giusta non c'è da nessuna parte tra i file** (il suo punto 1): «conto» non deve mettere
+  «Canto» sopra «Conto corrente.pdf». Va insieme alla regola del tasto Vai: da sola, una delle due fa un danno.
+- **Da spenta non si legge niente** (punto 2): con «Dentro le app» e «Conversazioni» spente ad Android non si chiede niente; con la sola
+  «Conversazioni» spenta non si chiede quello che tiene soltanto.
+- **Le righe della pagina «Ricerca»** (A4): il permesso solo quando manca davvero, per tutte e tre, Contatti, File e Musica.
+- **Le iniziali** (A6): solo da parole che cominciano con una lettera; se non ce ne sono, il fumetto per una conversazione e la figura per
+  un contatto.
+- **La nota e l'onda** (A3): una canzone ha la nota dovunque stia, se si sa che è una canzone; l'onda è di una registrazione.
+- **Appena dato il permesso** (A5): la prima ricerca può aspettare un po' di più chi non ha ancora letto i suoi elenchi, se costa poco; se
+  no si lascia, e si scrive tra le cose da guardare sul telefono.
+- **Chiaro sopra una foto scura e i caratteri al 200%** (A8) si guardano prima di unire: è il telefono dell'utente.
+- **V3**: si toglie la frase, dallo script e da CLAUDE.md; la metà del controllo che guarda davvero resta.
