@@ -12,11 +12,10 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 
 1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **pubblicata dall'utente il 25 dicembre
    2026 alle 13:28 UTC**, sul commit b715fa1. Vedi "La 0.4.0".
-2. **La versione dopo, la 0.5.0**: il vetro solo dove serve, la memoria (**in `main` dal 25 dicembre**), i widget tirati per gli
-   angoli. Si uniscono in quest'ordine: `feature/look-and-memory`, `feature/resize`, `feature/clean-pages`; poi V9. Se
-   `feature/focus` è pronto in tempo ci va anche lui, se no è la 0.6.0. Le foto del README vanno rifatte. Vedi "In corso".
-3. **Poi**, in quest'ordine: la tappa 2 di `focus`, il resto dell'aspetto parte 2 (`estetica.md`: E2, E3, E6, E10, E11, E14, E18,
-   E24), la ricerca dentro le altre app (`search-apps.md`, parti 0–4), i pallini (`dots.md`).
+2. **La versione dopo, la 0.5.0**: il vetro solo dove serve e la memoria (**in `main` dal 25 dicembre**), i widget tirati per gli
+   angoli. Si uniscono in quest'ordine, uno alla volta: `feature/resize`, `feature/clean-pages`, `feature/clean-icons`; poi V9.
+   `feature/apk-guard` quando è pronto. Se `feature/focus` è pronto in tempo ci va anche lui, se no è la 0.6.0. Le foto del README vanno rifatte. Vedi "In corso".
+3. **Poi**, in quest'ordine: la tappa 2 di `focus`, il resto dell'aspetto parte 2 (`estetica.md`: E2, E3, E6, E14, E24), la ricerca dentro le altre app (`search-apps.md`, parti 0–4), i pallini (`dots.md`).
 
 ## La 0.4.0
 
@@ -33,17 +32,20 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 
 Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `wf_…` servono a riprenderli.
 
-- **`feature/clean-look`** (`estetica.md` capitolo 2, `look-2.md`): **finito** il 25 dicembre alle 11:52 UTC, a 77ad43d2. Le
-  correzioni del direttore artistico e dei revisori sono tutte dentro; Build, Preview di debug e Preview intera della release
-  (101 ok) verdi. Guardato dal coordinatore: due vetri sulla Home in otto temi su nove, pagine senza schede. I fogli prima e
-  dopo sono nella scratchpad, `look2/fogli-finali/`. Entra in `main` con il ramo qui sotto.
+- **Il vetro solo dove serve** (`feature/clean-look`) **e la memoria** (`perf/memory`): **in `main`** dal 25 dicembre alle 13:41
+  UTC (ddea400a), con `feature/look-and-memory`, che ci aggiunge la pagina che si apre intera, la scorciatoia spenta che cambia
+  subito e il file scelto che arriva anche se Android ha chiuso myGlass nel frattempo. Riletto dal coordinatore e da un
+  revisore; ultime corse su d68d68e3: Android 15 `start memory look` 51789950370, Android 17 `start memory` 51791562989; le
+  corse intere sono su bdfad0b6 (51779676583, 104 ok; 51782259254, Android 17, 50 ok; debug 51779695333). I fogli prima e dopo
+  sono nella scratchpad, `look2/fogli-finali/`.
   Punti da toccare se l'utente cambia idea: `ground` nei file dei widget, `PageGround` in `ui/Plane.kt` (pagine), `RENEWS` in
   `widget/Stock.kt` (l'orologio nuovo al posto del vecchio nei widget mai modificati: consigliato, l'utente non ha detto di
   no). Da dire nelle note: un tema importato che non diceva rilievo, bordo e ombra prende il foglio sottile, come quelli di
   serie; «Trasparenza» tutta a sinistra copre più di prima.
-- **`feature/look-and-memory`** (`wf_a251888b-81d`): i due rami insieme, più la pagina che si vedeva tagliata mentre si apre,
-  la scorciatoia spenta che restava a colori, il file scelto che si perdeva se Android chiudeva myGlass nel frattempo. Alle
-  11:43 aveva dentro anche l'ultimo `clean-look`; mancano le ultime corse e il revisore. Poi si rilegge e si unisce in `main`.
+  Piccola cosa vista e non fatta: se Android chiude myGlass mentre si è in un'altra app, tornando col tasto Home la pagina della
+  prima volta si chiude da sola (`away` è falso nella `MainActivity` rifatta: vero in `onCreate` con uno stato salvato).
+- **`feature/clean-icons`** (`look-4.md`, `wf_793c62e9-971`, partito alle 13:50): icone a colori, icone di vetro, segni, placca
+  delle icone vecchie nel colore del tema. Il direttore artistico fissa prima i numeri. Parte da `feature/clean-pages`.
 - **`feature/clean-pages`** (`look-3.md`, `wf_aa1b957a-d68`, partito alle 11:58): gli ultimi vetri di troppo. Con un tema chiaro
   sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
   Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure.
@@ -200,7 +202,7 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
 - Foto affiancate: `python3 .claude/compiti/sheet.py uscita.png larghezza-di-ogni-foto foto…` (serve Pillow).
 - Rami già uniti o di prova che solo l'utente può cancellare dalla pagina dei rami (facoltativo): `*-try*`, `chore/colours-*`,
   `chore/preview-groups-*`, `release/v0.2.0`, `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`,
-  `fix/before-0.4.0`, `fix/late-row`, `docs/readme-0.4`, `perf/memory`, `feature/clean-look-before`, `design/audit`, e i rispettivi
+  `fix/before-0.4.0`, `fix/late-row`, `docs/readme-0.4`, `perf/memory`, `feature/clean-look-before`, `feature/clean-look`, `feature/look-and-memory`, `feature/look-and-memory-before` (app rotta apposta: mai in `main`), `design/audit`, e i rispettivi
   `ci/preview-…`.
 
 ## Difetti e idee in attesa
