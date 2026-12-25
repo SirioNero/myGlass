@@ -289,6 +289,9 @@ private const val BY_DAY = 0.08f
  * [picture], and else is of the colour of the names too. And over a dark picture a shadow is black: one of the blue that a
  * light theme casts on a light wallpaper would be a glow. Over a light one it is as faint as a light theme has it: that of a
  * dark theme is for a night, and by day the shadows would be what is seen first.
+ *
+ * All that shows through is blurred: a theme lets a little of its own wallpaper through as it is, which has no lines, and of a
+ * photo the edge of a roof or a branch would run under the names of the dock.
  */
 fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cover: Float): GlassTheme {
     val veil = hexToArgb(ink) ?: 0
@@ -301,6 +304,7 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cove
         glass = glass.copy(
             tint = argbToHex(veil),
             cover = cover,
+            frost = 1f,
             shadow = if (light) "#000000" else glass.shadow,
             shade = if (light) glass.shade else minOf(glass.shade, BY_DAY),
         ),

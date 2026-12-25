@@ -507,7 +507,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   (`veilOver` e `veiled` in `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Della foto lì si lascia
   fuori un centesimo per capo (`Backdrop.gleams`) e non il decimo di `Backdrop.lights`: una lampada in una foto scura non è la
   foto, ma può stare proprio dietro «Cerca», e la scritta bianca ci restava a 2,2:1. Sopra una luce più piccola di quel
-  centesimo si legge ancora un po' meno di quanto dovrebbe. Menu, domande, schede che galleggiano e pagine
+  centesimo si legge ancora un po' meno di quanto dovrebbe. Quello che lascia passare è tutto sfocato (`frost` 1, da cui
+  parte il cursore "Sfocatura"), o le linee della foto passerebbero sotto le scritte. Menu, domande, schede che galleggiano e pagine
   restano del tema; «Fine» e «Salva» restano nell'accento, e un'icona di vetro tiene il suo disco chiaro (sul velo,
   `Theme.tile`: un disegno scuro lì sopra si perderebbe). Su una Home girata chiara le ombre sono quelle leggere di un tema
   chiaro (`BY_DAY`).

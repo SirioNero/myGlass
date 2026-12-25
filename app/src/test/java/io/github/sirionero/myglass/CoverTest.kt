@@ -555,6 +555,7 @@ class CoverTest {
             assertEquals(theme.id, argb(theme.ink), argb(veiled.glass.tint))
             assertEquals(theme.id, names, argb(veiled.ink))
             assertEquals(theme.id, 0.4f, veiled.glass.cover, 0f)
+            assertEquals(theme.id, 1f, veiled.glass.frost, 0f)
             assertEquals(theme.id, names == ON_DARK, veiled.dark)
             // What the text of a theme is on is the colour of its glass, and that holds here too.
             assertEquals(theme.id, argb(theme.ink), veiled.sheet)

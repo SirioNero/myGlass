@@ -186,6 +186,17 @@ class PlaneTest {
     }
 
     @Test
+    fun `no line of a photo is seen through the veil, unless the user moves the slider of the blur for it`() {
+        for (theme in themes) {
+            fun frost(slider: Float) = (if (theme.dark) Theme(theme, 0.75f, day, frost = slider) else Theme(theme, 0.2f, night, frost = slider)).home.look.glass.frost
+            assertEquals(theme.id, 1f, frost(0.5f), 0f)
+            assertEquals(theme.id, 1f, frost(1f), 0f)
+            assertEquals(theme.id, 0.5f, frost(0.25f), 0.001f)
+            assertEquals(theme.id, 0f, frost(0f), 0f)
+        }
+    }
+
+    @Test
     fun `on a plane and on a pane the titles are in the colour of the text, on the wallpaper in the one that is read there`() {
         val light = themes.first { it.id == "light" }
         // A dark photo behind a light theme: the names of the apps are white, and so is a title written on the wallpaper.
