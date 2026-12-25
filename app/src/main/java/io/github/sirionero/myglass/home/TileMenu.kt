@@ -141,7 +141,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         val stand = held?.let { state.stands[it.id] }
         if (held != null && spec != null && stand != null && spec.base.ground != Ground.Colour) {
             val there = stand.paned(spec.base)
-            add(
+            change(
                 Choice(stringResource(if (there) R.string.remove_glass else R.string.add_glass), Glyph.Look) {
                     app.store.changeHome {
                         // One that is still as it was published becomes what it is now, when its glass is taken away.
