@@ -85,6 +85,15 @@ internal fun fills(pixels: IntArray, side: Int): Boolean {
     return maxOf(right - left, bottom - top) > side * 0.80f
 }
 
+/**
+ * What a drawing in a square of [side] by [side] ARGB [pixels] is scaled by to be no longer than [most] of them either way: 1 if
+ * it isn't already.
+ */
+internal fun within(pixels: IntArray, side: Int, most: Float): Float {
+    val (left, top, right, bottom) = boxOf(pixels, side) ?: return 1f
+    return minOf(1f, most / maxOf(right - left, bottom - top))
+}
+
 /** How opaque an outline is under its details. Fainter, a drawing with a few of them would be lost on a light glass. */
 internal const val FAINT = 0.30f
 

@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.cutOut
 import io.github.sirionero.myglass.apps.fills
 import io.github.sirionero.myglass.apps.groundBehind
+import io.github.sirionero.myglass.apps.within
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.softenPixels
 import io.github.sirionero.myglass.glass.squirclePoints
@@ -200,6 +201,16 @@ class PixelsTest {
         assertFalse("nothing at all", fills(IntArray(side * side), side))
         // A trace of its ground, that nobody sees, doesn't count.
         assertFalse(fills(IntArray(side * side) { if (it % side in 30..69 && it / side in 30..69) 0xFFFFFFFF.toInt() else 0x20FFFFFF }, side))
+    }
+
+    @Test
+    fun `a drawing larger than the others is made as large as they are, and no other`() {
+        val side = 200
+        fun drawn(x: IntRange, y: IntRange) = IntArray(side * side) { if (it % side in x && it / side in y) 0xFFFFFFFF.toInt() else 0x20FFFFFF }
+        assertEquals(1f, within(drawn(60..139, 90..109), side, 111f), 0f)
+        assertEquals("by its longer side", 111f / 160, within(drawn(20..179, 90..109), side, 111f), 0.0001f)
+        assertEquals(111f / 200, within(drawn(90..109, 0..199), side, 111f), 0.0001f)
+        assertEquals("nothing at all", 1f, within(IntArray(side * side), side, 111f), 0f)
     }
 
     @Test
