@@ -585,23 +585,15 @@ fun Hairline() {
  * @param half and how much half way out: with less than half of that it goes away softly, and doesn't end at a ring
  */
 private class Knob(private val radius: Float, density: Density, spread: Dp, drop: Dp, dark: Float, half: Float) {
-    private val under = Offset(0f, with(density) { drop.toPx() })
-    private val edge = radius - with(density) { 1.dp.toPx() }
     private val soft = radius + with(density) { spread.toPx() }
-
-    // Two shadows that go away evenly, one twice as wide as the other, are one that goes away softly. In one gradient that
-    // would be a fourth stop: with that the emulator goes down where Android stretches a page that is pulled past its end.
-    private val wide = shadow(2 * half, soft)
-    private val narrow = (dark - 2 * half).takeIf { it > 0.001f }?.let { shadow(it, (edge + soft) / 2) }
-
-    private fun shadow(dark: Float, end: Float): Pair<Brush, Float> {
-        val black = Color.Black.copy(alpha = dark)
-        return Brush.radialGradient(0f to black, edge / end to black, 1f to Color.Transparent, center = under, radius = end) to end
+    private val under = Offset(0f, with(density) { drop.toPx() })
+    private val shadow = Color.Black.copy(alpha = dark).let { black ->
+        val edge = (radius - with(density) { 1.dp.toPx() }) / soft
+        Brush.radialGradient(0f to black, edge to black, (edge + 1f) / 2 to Color.Black.copy(alpha = half), 1f to Color.Transparent, center = under, radius = soft)
     }
 
     fun draw(scope: DrawScope, at: Offset) = scope.translate(at.x, at.y) {
-        drawCircle(wide.first, wide.second, under)
-        narrow?.let { drawCircle(it.first, it.second, under) }
+        drawCircle(shadow, soft, under)
         drawCircle(Color.White, radius, Offset.Zero)
     }
 }
