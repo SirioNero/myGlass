@@ -485,7 +485,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     il centro di un riquadro. Lo dice un posto solo, `SizeFrame.meant`, a cui chi legge un tocco chiede prima di farne altro
     (`TileTouch.press`, `Hands.press`). Un dito che si muove porta via il riquadro anche se è partito da lì: in 6×8 i tasti
     stanno a 62 dp l'uno dall'altro, e se quei 24 dp fossero del tasto un'icona non si prenderebbe quasi più.
-  - Il widget dentro la cornice non ha il tasto, e un tocco dove lo aveva fa andare via la cornice e basta.
+  - Il widget dentro la cornice non ha il tasto, e un tocco dove lo aveva fa andare via la cornice e basta. Così anche un tocco
+    accanto al tasto di un altro riquadro: finché c'è la cornice un tasto vale solo sul suo disco, da 14 dp (`NEAR`).
+  - Due tocchi di seguito sullo stesso tasto tolgono una cosa sola: nel dock e in una cartella aperta quella dopo arriva subito
+    sotto il dito, e il secondo tocco, se scende lì entro 300 ms da quando il primo l'ha tolta, non fa niente
+    (`SizeFrame.press`).
   - Un widget senza niente dietro, di myGlass o di un'altra app, ha un filo che dice quanto è grande (`thread` in
     `home/SizeFrame.kt`): 1 dp, il colore dei nomi delle app al 22%, la curva dei riquadri. Non quello dentro la cornice, che
     ha il suo. Chi ha una lastra non ne ha bisogno.
@@ -1013,7 +1017,10 @@ Difetti noti:
       tirato fino al bordo dello schermo, torna com'era, e una cella più in qua ne ha due), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
       mentre l'elenco si apre e una pagina gira: la Home non si ricompone e non nasce nessuno shader; i numeri sono nella
       riga del controllo. Il dito che gira pagina parte sullo sfondo, dove uno fermo comincia a modificare la Home: mentre
-      si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo).
+      si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo),
+      `edit-panes` (la pagina Misure registra una Home piena che trema, 4×6 e 6×8, sotto un tema con le icone a
+      colori: di vetro si disegnano la barra e il dock, una volta in quaranta fotogrammi, e non nasce nessuno shader. Coi
+      tasti di vetro erano 20 a ogni fotogramma, e 44 in 6×8).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
@@ -1117,7 +1124,8 @@ Difetti noti:
       cambia niente; oltre, il widget ha una colonna in più e quello accanto va nel posto più vicino della stessa pagina,
       col dito ancora giù e niente di salvato finché non si alza; una cartella non ha l'arco; il secondo tocco apre
       l'editor), tutti e due anche dopo un force-stop, `resize-leave` (Indietro, un tocco
-      fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro; sotto una cartella aperta non c'è niente da
+      fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro, anche un tocco a 20 dp dal tasto che toglie un
+      altro widget; sotto una cartella aperta non c'è niente da
       prendere), `resize-cancel` (Android che si riprende il tocco, Indietro e il tasto Home col dito ancora giù lasciano
       tutto com'era), `resize-keys` (le frecce di una tastiera, con la cornice: una cella in più o in meno, mai meno di una;
       è quello che fanno le azioni di TalkBack, che `uiautomator` non dice), `resize-locked` (in una Home bloccata il menu di
@@ -1136,9 +1144,6 @@ Difetti noti:
       telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche col menu di un'app
       (`edit-seen-menu-on-a-dark-photo.png`) e coi caratteri al 200%, su uno schermo di 411 dp e su uno di 360, e una piena di
       icone in 6×8; in ognuna la barra ha le sue quattro cose, e ogni cosa della pagina e del dock ha il suo tasto.
-      `edit-panes` (la pagina Misure registra una Home piena che trema, 4×6 e 6×8, sotto un tema con le icone a
-      colori: di vetro si disegnano la barra e il dock, una volta in quaranta fotogrammi, e non nasce nessuno shader. Coi
-      tasti di vetro erano 20 a ogni fotogramma, e 44 in 6×8).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
@@ -1186,7 +1191,8 @@ Difetti noti:
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
     `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, `shape`, `phone`, `shape-panes`, `resize` e `resize-seen` fino a 9 e mezzo, `folders-seen` e `memory` fino a
+    fino a 10, `shape`, `phone`, `resize` e `resize-seen` fino a 9 e mezzo, `shape-panes` di solito 8 e mezzo con `edit-panes`,
+    che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `folders-seen` e `memory` fino a
     9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published-photo` 5, `published` 3 (4 se la versione
     pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e tre quarti.
     Con `published-photo` i gruppi sono ventuno, e GitHub dà venti macchine alla volta: in una corsa intera l'ultimo
@@ -1246,6 +1252,10 @@ Difetti noti:
     bassa chiede ancora: com'è andata lo dice la riga `The status bar is …` nel log del lavoro. La barra di Android 17
     riguarda la tacca solo quando cambia qualcosa di Android, non della sua interfaccia: `cutout` accende anche i gesti di
     navigazione, che ogni corsa vuole.
+  - Una sfumatura con più di tre colori (un `Brush` con quattro punti) fa morire l'emulatore della Preview mentre Aspetto è
+    sullo schermo: `The emulator does not answer any more`, in sei gruppi di due corse del 25 dicembre 2026, per l'ombra sotto
+    il pallino dei cursori. A un telefono vero non succede, ma qui dopo non si prova più niente: al più tre colori, o due
+    sfumature una sull'altra (`Knob` in `ui/Kit.kt`).
   - Nell'emulatore le animazioni delle app sono spente (lo fa da sé l'azione che lo avvia): un movimento di Compose è
     già finito al suo primo fotogramma. Uno che lì si interrompe, e su un telefono non porta da nessuna parte, nella
     Preview arriva lo stesso: così `widget-ready` passava anche quando la Home non andava alla pagina del widget. Un

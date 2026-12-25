@@ -7375,9 +7375,10 @@ def resize_arc():
 
 
 def resize_leave():
-    """What takes the frame away, and nothing else with it. Back, and a touch where there is nothing: the Home is still
-    being changed. Another page: the frame is not there any more on the first. The Home button, of a frame that came from
-    the menu of the widget, on a Home that was only used. And under a folder that is open no arc can be taken."""
+    """What takes the frame away, and nothing else with it. Back, and a touch where there is nothing, or a little beside the
+    button that takes another widget away, on the icon over it: the Home is still being changed. Another page: the frame is
+    not there any more on the first. The Home button, of a frame that came from the menu of the widget, on a Home that was
+    only used. And under a folder that is open no arc can be taken."""
     home()
     before, box = laid(), find(BATTERY)
     if before.get("resize-battery") != (0, 0, 0, 3, 2) or not box:
@@ -7392,9 +7393,14 @@ def resize_leave():
             if not on_screen(lambda: bool(find(BATTERY)) == (start < end), 10):
                 raise Unseen(f"the page of the Home did not turn. On the screen: {words()}")
 
+    def beside():
+        x, y = minus(TODAY)
+        touch("swipe", x, y - dp(20), x, y - dp(20), 60)
+
     ways = {
         "Back": lambda: touch("keyevent", "KEYCODE_BACK"),
         "a touch where there is nothing": lambda: touch("swipe", 540, empty, 540, empty, 60),
+        f"a touch 20 dp beside the button of {TODAY}": beside,
         "another page": turned,
     }
     for name, leave_it in ways.items():
@@ -7962,6 +7968,8 @@ STEPS = [
     group("shape-panes", OPENED),
     ("shape-wide", "a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three", shape_wide),
     ("shape-panes", "with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again", shape_panes),
+    # Here because there is more room for it than with the pictures of the Home being changed.
+    ("edit-panes", "nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame", edit_panes),
     group("search", OPENED),
     ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
     ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),
@@ -8025,7 +8033,7 @@ STEPS = [
     ("edit-minus", "a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken", edit_minus),
     ("resize-left", "a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop", resize_left),
     ("resize-arc", "a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop", resize_arc),
-    ("resize-leave", "Back, a touch beside it, another page and the Home button take the frame away, and do nothing else", resize_leave),
+    ("resize-leave", "Back, a touch beside it, also near the button of another widget, another page and the Home button take the frame away, and do nothing else", resize_leave),
     ("resize-cancel", "Android takes the touch away while a finger holds a corner, or Back or the Home button is pushed: all is as it was", resize_cancel),
     ("resize-keys", "the arrows of a keyboard give the widget in the frame a cell more or less, and never less than one", resize_keys),
     ("resize-locked", "on a locked Home the menu of a widget has nothing about its size", resize_locked),
@@ -8034,8 +8042,6 @@ STEPS = [
     group("resize-seen", OPENED, A_GUEST),
     ("resize-seen", "pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one", resize_seen),
     ("edit-seen", "pictures of the Home being changed, under four themes, over a dark photo, with letters twice as large on a wide screen and on a narrow one, and full of icons", edit_seen),
-    # The last one: its Homes are without the widget of the other app, which Android is told of.
-    ("edit-panes", "nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame", edit_panes),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),

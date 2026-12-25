@@ -83,6 +83,9 @@ import kotlin.math.roundToInt
 private val REACH = 24.dp
 private val NEAR = 14.dp
 
+/** A finger that is back so soon after one has left, in nanoseconds, is the second half of a double tap: as long as Android gives it. */
+private const val TWICE = 300_000_000L
+
 /** How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. */
 private val APART = 2.dp
 private val LINE = 1.5.dp
@@ -296,6 +299,10 @@ class SizeFrame(
     /** The buttons of the tiles that are in view, and stay where they are, for as long as the Home is changed. */
     var minuses: () -> List<Minus> = { emptyList() }
 
+    /** Where a finger last came down, and when; and where the last one did that took a tile away, and when it left. */
+    private var came = Offset.Zero to 0L
+    private var took: Pair<Offset, Long>? = null
+
     /**
      * Whether what changes its place on the Home goes there before the eyes: for a size that is tried, for one that is given
      * back, and for one that was given by name.
@@ -442,11 +449,13 @@ class SizeFrame(
         val there = if (page == null) emptyMap() else there(page, home, state.sizing, arcs)
         val tiles = if (state.editing) minuses() else emptyList()
         // One in the frame has a dot where the button is on the others, and still has it when a tap beside it closes the frame.
-        val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around }.minByOrNull { far(it.at) }
+        // And with the frame there a button is only where it is seen: a touch that closes the frame takes nothing else away.
+        val within = if (around == null) reach else NEAR.value * unit
+        val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around && far(it.at) <= within }.minByOrNull { far(it.at) }
         val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) }
         val meant = when {
             grip != null -> Meant(far(there.getValue(grip)), grip = grip)
-            minus != null && far(minus.at) <= reach -> Meant(far(minus.at), minus = minus)
+            minus != null -> Meant(far(minus.at), minus = minus)
             else -> return null
         }
         if (grip != null && grip.first.id == state.sizing) return meant
@@ -457,7 +466,22 @@ class SizeFrame(
     /** The button that is meant by a finger which came down [at] this point and went nowhere, or null: then it is for what is there. */
     fun minusAt(at: Offset): Minus? = meant(at)?.minus
 
+    /**
+     * A finger came down [at] this point, while the Home is changed, and went nowhere: whether it meant a button, whose tile is
+     * for [remove] then. Who touches one twice means it both times, and not the next tile, which is under the finger as soon
+     * as the dock or an open folder has closed up: the second touch does nothing, whatever is there by then.
+     */
+    fun press(at: Offset, remove: (Minus) -> Unit): Boolean {
+        val (there, then) = came
+        if (took?.let { then - it.second < TWICE && (there - it.first).getDistance() <= REACH.value * unit } == true) return true
+        val minus = minusAt(at) ?: return false
+        took = there to clock()
+        remove(minus)
+        return true
+    }
+
     override fun take(at: Offset): Boolean {
+        came = at to clock()
         if (state.sizing == null && arcs.isEmpty()) return false
         val meant = meant(at) ?: return false
         val (tile, grip) = meant.grip ?: return false
