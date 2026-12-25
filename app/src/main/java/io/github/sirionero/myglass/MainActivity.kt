@@ -183,7 +183,10 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     }
     // A Home made with a version before this one: the ready-made widgets that nobody changed become what they are now.
     LaunchedEffect(settings.home) {
-        if (RENEWS) app.store.changeHome { it.renewed(app.renewed) }
+        if (!RENEWS || settings.home.tiles.none { it.widget != null }) return@LaunchedEffect
+        // Their files are read away from the main thread: the first picture of the Home would wait for them.
+        val renewed = withContext(Dispatchers.Default) { app.renewed }
+        app.store.changeHome { it.renewed(renewed) }
     }
     // An app that goes away leaves its place; a locked profile's apps come back, so they keep theirs.
     LaunchedEffect(installed) {
