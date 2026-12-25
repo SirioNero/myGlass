@@ -35,6 +35,9 @@ class SearchSongsTest {
         song(5, "Traccia 01.mp3", trip, "Traccia 01"),
         song(6, "cenere.mp3", music, "Cenere", "Nadia", "Live"),
     )
+
+    /** As they are in the list of all the files, which says nothing of who made them. */
+    private fun files(of: List<Filed>) = of.map { Filed(it.id, it.name, it.folder, it.type, it.changed, it.media) }
     private fun songs(typed: String, most: Int = 10) = Songs(songs).find(Wanted(typed), most).map { it.id }
 
     @Test
@@ -101,14 +104,41 @@ class SearchSongsTest {
     }
 
     @Test
+    fun `no song is lost, and none is there twice`() {
+        val more = songs + listOf(
+            song(11, "AUD-20261225-WA0001.mp3", notes, "Buon Natale", "Coro di prova", "Feste"),
+            song(12, "mylovesong.mp3", music, "mylovesong"),
+            song(13, "onde e mare.mp3", music, "Onde e mare", "Nadia"),
+            song(14, "Onde del mare.mp3", trip, "Onde del mare", "Nadia"),
+        )
+        val others = listOf("Onde e mare.pdf", "Mare.jpg", "cenere e vento.txt", "Prova di volo.pdf").mapIndexed { i, name -> Filed(20L + i, name, if (i % 2 == 0) download else trip, "text/plain", 0) }
+        val files = files(more) + others
+        val apart = Songs(more)
+        // Every word that there is, every piece of one, and all of them two by two with a little word between.
+        val words = (more + others).flatMap { file -> listOfNotNull(file.name, file.folder.path, file.song?.title?.text, file.song?.artist?.text, file.song?.album?.text) }
+            .flatMap { it.lowercase().split(Regex("[^\\p{L}\\d]+")) }.filter { it.length > 1 }.distinct()
+        val pieces = words.flatMap { word -> (0..word.length - 2).flatMap { from -> listOf(word.substring(from), word.substring(0, from + 2)) } }.distinct()
+        val typed = pieces + words.flatMap { one -> words.map { "$one di $it" } } + listOf("onde del mare", "onde e il mare", "mp3", "marcheti")
+        assertTrue("${typed.size}", typed.size > 1000)
+        for (wanted in typed.map(::Wanted)) {
+            val before = files.find(wanted, 100)
+            val now = files.find(wanted, 100, apart)
+            val sung = apart.find(wanted, 100).map { it.id }
+            for (file in before) assertTrue("${wanted.typed}: ${file.name}", (file in now) != (file.id in sung))
+            assertTrue("${wanted.typed}: ${now.map { it.name }}", before.containsAll(now))
+        }
+    }
+
+    @Test
     fun `a song is not among the files too, and a voice message is`() {
         val voice = Filed(9, "PTT-20261225-WA0001.opus", notes, "audio/ogg", 990, 2)
-        // As they are in the list of all the files, which says nothing of who made them.
-        val files = listOf(voice) + songs.map { Filed(it.id, it.name, it.folder, it.type, it.changed, it.media) }
+        val files = listOf(voice) + files(songs)
         val apart = Songs(songs)
         assertEquals(emptyList<Long>(), files.find(Wanted("onde"), 10, apart).map { it.id })
         assertEquals(listOf(9L), files.find(Wanted("ptt"), 10, apart).map { it.id })
         assertEquals(listOf(9L), files.find(Wanted("voice"), 10, apart).map { it.id })
+        // In the middle of a word only the name of a file is looked for: as a file it is still there.
+        assertEquals(listOf(1L), files.find(Wanted("nde"), 10, apart).map { it.id })
         // Who doesn't look for the music has them as files, as ever.
         assertEquals(listOf(1L), files.find(Wanted("onde"), 10).map { it.id })
         assertEquals(songs.map { it.id }, files.find(Wanted("mp3"), 10).map { it.id })
