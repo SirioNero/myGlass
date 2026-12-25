@@ -8388,6 +8388,58 @@ def real_widgets():
     return told
 
 
+def real_glass():
+    """On the light wallpaper of Chiaro, what myGlass thinks of three of those widgets by itself. The agenda writes its date and
+    its buttons in white on nothing, over rows that have a ground of their own: it has a dark pane, which stays. The calendar
+    is all ground: around it a pane is only a frame, and its menu has no word of it. The battery leaves much of its tile
+    free: its menu puts a pane there, as round as so small a tile, and takes it away again."""
+    agenda, calendar, battery = "org.andstatus.todoagenda", "ws.xsoh.etar", "com.darshancomputing.BatteryIndicatorPro"
+    tiles = {tile["id"][5:]: tile for tile in guest.get("placed", {}).get("tiles", [])}
+    if not {agenda, calendar, battery} <= set(tiles):
+        raise Unseen(f"not all of {agenda}, {calendar} and {battery} are on the Home, but {', '.join(tiles)}")
+    first = settings()
+    chosen = lambda package: guest_tile(id=f"real-{package}")["guest"].get("panel", "auto")
+
+    def darker(package):
+        """How much darker its tile is, between its edge and what the widget draws, than right beside it."""
+        left, top, right, bottom = guest["boxes"][f"real-{package}"]
+        rows = top + (bottom - top) // 3, bottom - (bottom - top) // 3
+        within, beside = lights((left + dp(9), rows[0], left + dp(13), rows[1]), (left, rows[0], left + dp(4), rows[1]))
+        return beside - within
+
+    def menu(package):
+        """What its menu says of the pane, which is left open."""
+        held(lambda: turn_to(tiles[package].get("page", 0)), lambda: centre(guest["boxes"][f"real-{package}"]), Wrong)
+        picture(f"apps-glass-menu-{in_short(package)}")
+        return [row for row in (GLASS, NO_GLASS) if find(row)]
+
+    try:
+        start_with({**first, "theme": "light", "home": guest["placed"]})
+        turn_to(tiles[agenda]["page"])
+        if not until(lambda: darker(agenda) > 0.3, 30):
+            raise Wrong(f"the agenda writes in white on nothing, on a light wallpaper, and there is no dark pane behind it: its edge is {darker(agenda):.2f} darker than what is beside it")
+        was = []
+        for _ in range(5):
+            was.append(darker(agenda))
+            time.sleep(4)
+        picture("apps-glass-agenda")
+        if min(was) < 0.3:
+            raise Wrong(f"the pane behind the agenda comes and goes: its edge was {', '.join(f'{one:.2f}' for one in was)} darker than what is beside it")
+        said_so = {package: menu(package) for package in (agenda, calendar, battery)}
+        if said_so != {agenda: [NO_GLASS], calendar: [], battery: [GLASS]}:
+            raise Wrong(f"of a pane the menus say {said_so}: that of the agenda should take it away, that of the calendar, which has a ground of its own, say nothing, and that of the battery put one there")
+        saves(lambda: tap(GLASS), lambda saved: chosen(battery) == "on", f"the battery after {GLASS}")
+        time.sleep(4)
+        picture("apps-glass-one-cell")
+        if menu(battery) != [NO_GLASS]:
+            raise Wrong(f"there is a pane behind the battery, and its menu has no {NO_GLASS}: {words()}")
+        saves(lambda: tap(NO_GLASS), lambda saved: chosen(battery) == "auto", f"the battery after {NO_GLASS}")
+    finally:
+        start_with({**first, "home": guest["placed"]})
+        home()
+    return f"the edge of the agenda is {min(was):.2f} darker than what is beside it, and stays so; the calendar has no pane to put behind it, and the battery has"
+
+
 def in_dp(raw):
     """A dimension as Android keeps it until it is drawn, and as dumpsys says it: a number, how its point is moved, a unit."""
     return (raw >> 8) * (1, 2 ** -7, 2 ** -15, 2 ** -23)[raw >> 4 & 3]
@@ -8811,6 +8863,7 @@ STEPS = [
     ("apps-actions", "their actions are carried to the Home; pictures of them there, under the same looks", real_actions),
     group("apps-widgets", OPENED, REAL_APPS, REAL_THINGS),
     ("apps-widgets", "the widgets of the real apps are put on the Home, through their settings; pictures of them on three grounds", real_widgets),
+    ("apps-glass", "the agenda, with its header in white on nothing, has a pane by itself on a light wallpaper; and the menus speak of one only where it is of use", real_glass),
     group("apps-sizes", OPENED, REAL_APPS, REAL_THINGS, REAL_PUT),
     ("apps-sizes", "a finger makes each of the widgets of the real apps smaller, as far as it says it can be, and larger; pictures after", real_sizes),
     ("apps-lists", "a list inside one of them scrolls, and the list of the apps stays closed", real_list),
