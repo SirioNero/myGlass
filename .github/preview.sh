@@ -237,6 +237,15 @@ print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
     pull turned-$name-list 540 1500 540 500 1500
     ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot turned-$name-found 2
     adb shell input keyevent KEYCODE_HOME; sleep 2
+    # The search alone, which is the only one that darkens the wallpaper, behind its glass and behind the names of the apps.
+    pull turned-$name-focus 540 900 540 1700 1500
+    adb shell input text "ca"; shot turned-$name-focus-found 2
+    if [[ $name = light* ]]; then
+      # With the menu of the first app that it has found over it.
+      swipe 170 546 170 546 4000; shot turned-$name-focus-menu 1.5
+      adb shell input keyevent KEYCODE_BACK; sleep 1
+    fi
+    adb shell input keyevent KEYCODE_HOME; sleep 2
     show --es theme $theme --es screen edit; shot turned-$name-edit 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
     show --es theme $theme --es screen gallery; shot turned-$name-gallery 4
