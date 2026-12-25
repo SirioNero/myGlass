@@ -61,6 +61,12 @@ import java.util.Date
 /** A sentence of what is said here of the last thing done: its words, and the number in them where they have one. */
 private class Said(val words: Int, val count: Int? = null)
 
+/**
+ * How much of a copy isn't here: of its [apps], and of what an app had put on its Home, a site or a contact, that only
+ * that app can make again ([pins]); or that Android could not be [asked] for, when myGlass is not the Home of the phone.
+ */
+private data class Lost(val apps: Int, val pins: Int, val asked: Boolean)
+
 /** Everything the user made and chose: out to one file, and back in from one, after asking. */
 @Composable
 fun BackupFold(dark: Boolean) {
@@ -71,13 +77,15 @@ fun BackupFold(dark: Boolean) {
     // What came of the last thing done here, and a copy that was read and waits for a yes.
     var said by remember { mutableStateOf<List<Said>?>(null) }
     var copy by remember { mutableStateOf<Backup?>(null) }
-    // How many of its apps aren't here, known before anything is asked, and again when one is installed meanwhile.
+    // What of it isn't here, known before anything is asked, and again when an app is installed meanwhile. In one count:
+    // a row that came after the question would push its buttons under Android's bar.
     val installed by app.apps.all.collectAsState()
-    val missing by produceState<Int?>(null, copy, installed) { value = copy?.missing(app.here()) }
-    // And of what an app had put on its Home, a site or a contact, that only that app can make again; or that Android
-    // could not be asked for, when myGlass is not the Home of the phone.
-    val pins by produceState(0, copy, installed) { value = copy?.pinsLost(app.here()) ?: 0 }
-    val asked by produceState(true, copy, installed) { value = app.asksAndroid() }
+    val missing by produceState<Lost?>(null, copy, installed) {
+        value = copy?.let { read ->
+            val here = app.here()
+            Lost(read.missing(here), read.pinsLost(here), app.asksAndroid())
+        }
+    }
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP)) { uri ->
         if (uri != null) scope.launch { said = listOf(Said(if (app.saveAll(uri)) R.string.backup_saved else R.string.backup_not_saved)) }
@@ -106,8 +114,8 @@ fun BackupFold(dark: Boolean) {
         } else {
             val made = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, LocalConfiguration.current.locales[0]).format(Date.from(read.made))
             Line(stringResource(R.string.backup_of, made), stringResource(R.string.backup_replaces))
-            if (lost > 0) Say(stringResource(R.string.backup_missing, lost), Type.Small, theme.soft)
-            if (pins > 0) Say(stringResource(if (asked) R.string.backup_pins else R.string.backup_pins_unasked, pins), Type.Small, theme.soft)
+            if (lost.apps > 0) Say(stringResource(R.string.backup_missing, lost.apps), Type.Small, theme.soft)
+            if (lost.pins > 0) Say(stringResource(if (lost.asked) R.string.backup_pins else R.string.backup_pins_unasked, lost.pins), Type.Small, theme.soft)
             Chips {
                 Chip(stringResource(R.string.cancel), false) {
                     copy = null
