@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -131,7 +132,8 @@ private fun OfferList(offers: List<Offer>, grid: CellGrid, add: (Offer, Cells) -
                     if (entry != null) AppIcon(entry, 36.dp) else Drawn(rememberIcon(first), Modifier.size(36.dp))
                     Say(first.app, lines = 1, modifier = Modifier.weight(1f))
                     Say("${list.size}", Type.Small, theme.soft)
-                    GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = if (unfolded) 180f else 0f }, size = 18.dp)
+                    // It ends where the lines of the page do, and not the square it is drawn in.
+                    GlyphIcon(Glyph.Fold, theme.soft, Modifier.offset(x = 5.dp).graphicsLayer { rotationZ = if (unfolded) 180f else 0f }, size = 18.dp)
                 }
                 if (unfolded) Column(Modifier.padding(top = 4.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (offer in list) key(offer.key) { OfferRow(offer, grid) { add(offer, it) } }

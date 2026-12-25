@@ -90,6 +90,7 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Block
+import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Chip
 import io.github.sirionero.myglass.ui.Chips
 import io.github.sirionero.myglass.ui.ChipsRow
@@ -285,8 +286,8 @@ private fun Bench(modifier: Modifier, content: @Composable ColumnScope.() -> Uni
     )
 }
 
-/** How high the capsule over the widget is, and one of the buttons in it, which has no ground of its own. */
-private val Tools = 44.dp
+/** How high the capsule over the widget is, as the button beside it, and one of the buttons in it, which has no ground of its own. */
+private val Tools = ButtonHeight
 
 @Composable
 private fun Tool(glyph: Glyph, label: String, there: Boolean = true, onClick: () -> Unit) = Box(

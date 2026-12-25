@@ -243,7 +243,7 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         CompositionLocalProvider(LocalTheme provides theme) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp),
+                    Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Say(stringResource(R.string.wallpaper), Type.Title, theme.onWallpaper, Modifier.weight(1f), lines = 1)
