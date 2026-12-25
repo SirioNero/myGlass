@@ -1074,9 +1074,11 @@ Difetti noti:
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde).
     - `resize`, la Home in modifica. Prima quello che ha ogni riquadro: `edit-minus` (in 6×8 ogni tasto dice cosa toglie e ha
       posto per un dito; un tocco 18 dp accanto a lui toglie un widget, un'icona, una del dock e una di una cartella aperta,
-      uno a 30 dp niente; un dito che parte dal tasto porta via l'icona, e così uno che parte dal suo mezzo), `edit-panes`
-      (la pagina Misure registra una Home piena che trema, 4×6 e 6×8: quanti vetri a ogni fotogramma, e nessuno shader). Poi
-      la misura di un widget di myGlass cambiata col dito: `resize-left` (uno largo quanto la pagina si stringe dal
+      che va sulla Home lì accanto, uno a 30 dp niente; un dito che parte dal tasto porta via l'icona, e così uno che parte
+      dal suo mezzo), `edit-panes` (la pagina Misure registra una Home piena che trema, 4×6 e 6×8, sotto un tema con le icone a
+      colori: di vetro si disegnano la barra e il dock, una volta in quaranta fotogrammi, e non nasce nessuno shader. Coi
+      tasti di vetro erano 20 a ogni fotogramma, e 44 in 6×8). Poi la misura di un widget di myGlass cambiata col dito:
+      `resize-left` (uno largo quanto la pagina si stringe dal
       lato sinistro; coi gesti di navigazione lì un dito che va verso il centro è "Indietro", e senza la cornice lo è: con
       la cornice il widget si stringe e la Home resta in modifica), `resize-arc` (preso dall'arco: meno di mezza cella non
       cambia niente; oltre, il widget ha una colonna in più e quello accanto va nel posto più vicino della stessa pagina,
@@ -1098,9 +1100,9 @@ Difetti noti:
       (`…-app-held-1.png` e `-2.png`): lo script guarda che la lastra finisca dove c'è il filo (`goes_along`). Guarda anche
       che il bordo dei punti sia lontano dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o più da
       quello su cui si legge, e mai oltre 3,7 da quello delle scritte). `edit-seen`: foto della Home in modifica com'è su un
-      telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche coi caratteri al 200% su
-      uno schermo di 411 dp e su uno di 360, e una piena di icone in 6×8; in ognuna la barra ha le sue quattro cose, e ogni
-      cosa della pagina e del dock ha il suo tasto.
+      telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche col menu di un'app
+      (`edit-seen-menu-on-a-dark-photo.png`) e coi caratteri al 200%, su uno schermo di 411 dp e su uno di 360, e una piena di
+      icone in 6×8; in ognuna la barra ha le sue quattro cose, e ogni cosa della pagina e del dock ha il suo tasto.
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
@@ -1133,11 +1135,10 @@ Difetti noti:
     minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `folders-seen` e `memory` fino a 9, `start`, `folders`,
-    `pins-seen` e `shape-pages` fino a 8, `resize` fino a 7 e mezzo, `resize-seen` fino a 6 e mezzo, `published` 3 (4 se
-    la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e
-    mezza.
+    `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests`, `shape-seen`
+    e `resize` fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `folders-seen` e `memory` fino a 9, `start`,
+    `folders`, `pins-seen`, `shape-pages` e `resize-seen` fino a 8, `published` 3 (4 se la versione pubblicata conosce i
+    widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e tre quarti.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
