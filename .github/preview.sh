@@ -336,8 +336,10 @@ weigh "after the list of the apps, a page turned while the Home is edited, and t
 # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
 # the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
 # The emulator has no graphics card, and Android counts no memory of pictures there: the page is told a number, as large
-# as one that a phone has shown, so that the line of what myGlass does not keep is in the picture too.
-show --es theme monokai --es screen measures --ei graphics 582; shot measures 3
+# as one that a phone has shown, so that the line of what myGlass does not keep is in the picture too. The theme comes
+# first: the page counts as it opens, and the wallpaper of the theme before would be counted with this one.
+show --es theme monokai; sleep 3
+show --es screen measures --ei graphics 582; shot measures 3
 ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
 swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
 for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
