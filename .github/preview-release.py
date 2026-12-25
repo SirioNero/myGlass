@@ -8390,7 +8390,7 @@ def real_offers():
 # Which of the real apps ask the Home for something, and what is pushed in them to get there: the first of these words, or
 # of the next ones, that is on the screen.
 ASK = (
-    ("com.w2sv.wifiwidget", "widget", (r"pin (the )?widget|aggiungi (il )?widget|add (the )?widget|fissa.*",)),
+    ("com.w2sv.wifiwidget", "widget", (r"continue( to .*)?", r"pin (the )?widget|aggiungi (il )?widget|add (the )?widget|fissa.*")),
     ("org.fossify.notes", "shortcut", (r"altre opzioni|more options", r"crea scorciatoia|create shortcut|aggiungi scorciatoia.*", r"ok|crea|create")),
 )
 
