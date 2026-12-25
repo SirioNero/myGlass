@@ -354,7 +354,7 @@ Regge, dalla revisione: i 20 numeri che il codice dà allo shader sono quelli ch
 
 **E36 · poco · `resize` · La cornice al posto della scheda coi numeri.** Foto: `host-resize.png`. Come: un filo di 1.5 dp nell'accento col raggio del riquadro; punti pieni di 10 dp con un bordo di 2 dp del colore del vetro, toccati da 48 dp: otto, e solo i quattro angoli su un lato di una cella, dove si coprirebbero; dischi piatti, nessun vetro nuovo. Le stesse misure si cambiano con TalkBack, Voice Access e una tastiera (azioni col nome). I bordi sono quelli di E2. Fino ad allora V11.
 
-**E37 · poco · `focus` · Il velo e il riquadro del focus.** Il velo usa `Backdrop.soft` scurito, mai una sfocatura dal vivo: è un'ombra, scura quanto quella delle domande. Il campo è la capsula «Cerca» che si allarga (da 34 a 44 dp); i risultati nel riquadro solo di V4. La riga migliore è neutra.
+**E37 · poco · `focus` · Il velo e il riquadro del focus.** Il velo usa `Backdrop.soft` scurito, mai una sfocatura dal vivo: è un'ombra, il nero al 34% dove sullo sfondo si scrive in bianco, come sotto una domanda, e all'8% dove si scrive in scuro. (Corretto il 25 dicembre guardando la tappa 1: al 14%, quanto sotto una domanda, uno sfondo chiaro era solo grigio.) Il campo è la capsula «Cerca» che si allarga (da 34 a 44 dp); i risultati nel riquadro solo di V4. La riga migliore è neutra.
 
 **Tolte.** E21 («Altro» e Ricerca a righe): è V7; cade «una scheda di righe», le righe stanno sul piano. E22 (pagina Widget): è V8; il tasto non diventa «Nuovo». E23 (editor): è V10; cade «le schede a 16 dp dal bordo», il banco è il piano. E25 (Home in modifica): è V9; il meno non è più un `Pane`. E27 (tre linee a sinistra): è V3; la linea è una, a 24; restano 8 e 20 dentro un gruppo.
 
