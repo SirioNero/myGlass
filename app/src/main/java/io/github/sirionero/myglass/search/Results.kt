@@ -271,7 +271,7 @@ private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found
 private fun Heading(group: Group, title: Int, home: Store?) =
     FlowRow(Modifier.fillMaxWidth().padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp), Arrangement.SpaceBetween) {
         val soft = LocalTheme.current.soft
-        Say(stringResource(title), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 1)
+        Say(stringResource(title), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 2)
         if (group == Group.Downloads) {
             val store = home?.name ?: "f-droid.org"
             val opens = stringResource(R.string.find_opens, store)
