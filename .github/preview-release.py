@@ -6597,9 +6597,10 @@ def to_site(page):
 def to_its_row(name):
     """The menu of the browser, and in it the row that asks for a place on the Home, which may be farther down than what is
     in sight. A browser has that row only when Android finds who answers for the Home: without it, that is what went
-    wrong."""
-    for _ in range(3):
-        rows, still = [], 0
+    wrong. The first menu that the browser shows after it starts did not go with a finger eleven times in twelve, and the
+    next one always did: one whose list stays where it is gets closed and opened again."""
+    for last in (False, False, True):
+        rows = []
         button = its_menu(parts())
         if not button:
             answers()
@@ -6612,19 +6613,20 @@ def to_its_row(name):
             row = next((node for node in found if node.get("package") == web["package"] and re.search(FOR_THE_HOME, node.get("text", ""))), None)
             now = [node["text"] for node in found if node.get("text")]
             lists = [node["box"] for node in found if node.get("scrollable") == "true"]
-            # The list is at its end when it does not move twice: of the first touches on this menu, six in eight did nothing.
-            still, rows = still + 1 if now == rows else 0, now
-            # One that the end of the list cuts is brought up, to be seen whole.
-            if row and (not lists or still == 2 or row["box"][3] < lists[0][3]):
+            # One that the end of the list cuts is brought up, to be seen whole. If it can't be, it is touched as it is.
+            if row and (not lists or row["box"][3] < lists[0][3] or now == rows and last):
                 snap(f"{name}-menu", 3)
                 return touch("swipe", *centre(row["box"]) * 2, 60)
-            if its_menu(found) or not lists or still == 2:
+            if its_menu(found) or not lists or now == rows:
                 break
-            left, top, right, bottom = lists[0]
+            rows, (left, top, right, bottom) = now, lists[0]
             touch("swipe", (left + right) // 2, bottom - (bottom - top) // 6, (left + right) // 2, top + (bottom - top) // 6, 1200)
             time.sleep(1)
         snap(f"{name}-menu", 3)
-        touch("keyevent", "KEYCODE_BACK")
+        # Only over the menu: on the page this button leaves it.
+        if not its_menu(parts()):
+            touch("keyevent", "KEYCODE_BACK")
+            until(lambda: its_menu(parts()), 15)
     if "PinActivity" not in adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.content.pm.action.CONFIRM_PIN_SHORTCUT", "-p", APP):
         raise Wrong("Android finds nothing in myGlass that answers an app which asks for a place on the Home")
     raise Unseen(f"the menu of the browser has no row for the Home: {rows or 'it did not open'}. On the screen: {words()}")
