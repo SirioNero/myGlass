@@ -7654,8 +7654,8 @@ CHANGED = (("light", "light", None, 1, None), ("dark", "dark", None, 1, None), (
 
 def edit_seen():
     """Pictures of the Home while it is changed, for whoever looks at them: as it is on a new phone, under four themes, over a
-    dark photo with a light theme, there with letters twice as large on a screen as wide as this and on one of 360 dp, where
-    the way out has to be whole; and one full of icons, six by eight. What is counted is that the four things of the bar are
+    dark photo with a light theme, with the menu of an app too, there with letters twice as large on a screen as wide as this
+    and on one of 360 dp, where the way out has to be whole; and one full of icons, six by eight. What is counted is that the four things of the bar are
     there each time, and that something takes away each thing of the page."""
     home()
     first, faults = settings(), []
@@ -7682,6 +7682,11 @@ def edit_seen():
                 adb("shell", larger.format(letters) + (f"; wm density {narrow}" if narrow else ""))
                 time.sleep(3)
             pictured(name, {**first, "theme": id, "photo": behind})
+            if name == "light-on-a-dark-photo":
+                # A menu keeps the glass of the theme there, and casts its shadow on the photo.
+                used()
+                held_menu(CALENDAR[0], "Modifica Home")
+                picture("edit-seen-menu-on-a-dark-photo")
             if letters > 1:
                 adb("shell", larger.format(1.0) + "; wm density reset")
                 time.sleep(3)
