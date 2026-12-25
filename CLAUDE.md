@@ -791,10 +791,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
-    dietro lo sfondo sfocato e scurito (`Veil`: 34% di nero dove sullo sfondo si scrive in bianco, 8% dove si scrive in
-    scuro, `Motion.VEIL`: di più sarebbe solo grigio). Nessun'altra app, né da vedere né per TalkBack. Tirando su la Home
-    c'è l'elenco, col campo in cima: lì niente tastiera finché non si tocca il campo, niente "Più usate" e niente velo.
-    Passando da una porta all'altra quello che era scritto se ne va.
+    dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
+    dove sullo sfondo si scrive in scuro, che di più sarebbe solo grigio; 34% dove si scrive in bianco, ma 12% dove i vetri
+    di una Home girata coprono dal 40% in su, o sopra un tramonto vetro e sfondo sarebbero della stessa tinta. Nessun'altra
+    app, né da vedere né per TalkBack. Tirando su la Home c'è l'elenco, col campo in cima: lì niente tastiera finché non si
+    tocca il campo, niente "Più usate" e niente velo. Passando da una porta all'altra quello che era scritto se ne va.
   - Mentre qualcuno la guarda, la riga "Più usate" non cambia ordine e non ne prende altre: perde solo le app che il
     telefono non ha più, e tutte se le si fa dimenticare. Se era vuota, come per chi apre la ricerca appena myGlass è
     partita, le prende quando si sanno (`mostShown` in `search/Often.kt`, con test).
@@ -806,17 +807,25 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     della lista: si misura insieme a lei, se no il suo bordo arriverebbe un fotogramma dopo le righe, e mentre scorre non
     cambia. Dove sta tutto lo dice `Extent` (con test). Sullo schermo le app stanno anche sopra un conto, che nell'ordine
     di `Group` viene prima: il tasto Vai apre lui. Dove le righe continuano oltre il bordo del vetro non sono tagliate a
-    metà parola: sfumano in una striscia di 28 dp al più, e mai più alta di quanto c'è di nascosto (`Extent.fades`), così
-    arrivati in fondo se n'è andata da sé.
+    metà parola: sfumano in una striscia di 44 dp, quasi una riga, mai più di un terzo del riquadro, e mai più alta di
+    quanto c'è di nascosto (`Extent.fades`), così arrivati in fondo se n'è andata da sé.
+  - Di ogni gruppo si vedono tre righe, poi "Mostra altri"; di app da scaricare una sola, se il telefono ha trovato
+    qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare. Il
+    negozio in cui si aprono è in fondo alla riga del loro titolo. Il web non ha titolo: la sua riga lo dice già.
   - I segni all'inizio delle righe sono nel colore del testo e di nessun altro, e così la lettera di un'app da scaricare,
-    senza un segno sopra: che si scarica lo dice già il nome del gruppo. Quello che apre il tasto Vai ha sotto lo stesso
-    fondo, app o riga che sia: un decimo dell'inchiostro, e nessun colore (`Theme.marked`). Lì la scritta piccola ha l'86%
-    dell'inchiostro, e tutto quanto sul velo di una Home girata, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`, con
-    test).
+    senza un segno sopra: che si scarica lo dice già il nome del gruppo. Una pagina delle Impostazioni ha l'icona di quell'app
+    (`Search.settings`), e un ingranaggio nostro dove non c'è: i due cursori sono il segno in fondo al campo.
+  - Quello che apre il tasto Vai ha sotto un fondo dell'inchiostro, e nessun colore: il 10% dove quello che ha sotto è scuro,
+    il 6% dove è chiaro, che di più è una scatola grigia (`Theme.marked`; per un'app, che sta sullo sfondo e non sul vetro,
+    `markedApp`). Il segno di quella riga non ha la sua tessera: sarebbe una scatola nella scatola. Lì la scritta piccola ha
+    l'86% dell'inchiostro, e tutto quanto sul velo di una Home girata, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`,
+    con test).
   - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo di una Home girata. Dentro
     non c'è altro vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta.
   - In fondo al campo (`signs` di `Field`) c'è il segno che apre la pagina "Ricerca" e, quando c'è scritto qualcosa, una X
-    che lo cancella: cursore e tastiera restano, o tornano. La X non chiude.
+    che lo cancella: cursore e tastiera restano, o tornano. La X non chiude. Dove coi caratteri grandi "Cerca app e altro"
+    non ci sta il campo dice "Cerca" (`brief`), ma per chi non vede, e per i controlli, si chiama ancora con tutto il nome:
+    "Cerca" e basta è il tasto della Home.
   - In focus si chiude in quattro modi: tasto Home, Indietro, un tocco dove non c'è niente, tirando giù. Con qualcosa di
     scritto e la tastiera su, Indietro e il tocco abbassano prima quella. A campo vuoto un Indietro solo chiude tutto:
     Android lo dà alla tastiera, e `KeyboardGone` (`home/Focus.kt`, con test) capisce che se n'è andata da quanto è scesa
@@ -918,8 +927,9 @@ Difetti noti:
     `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
     Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
     Scuro sopra la foto scurita, dove è il suo vetro; le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una
-    cartella aperta, l'elenco, i risultati, la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una
-    lampada accesa proprio dietro «Cerca»; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e
+    cartella aperta, l'elenco, i risultati, la ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`),
+    e sotto Chiaro col menu di un'app (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte
+    con una lampada accesa proprio dietro «Cerca»; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e
     `editor-*`; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la forma scelta per le icone anche nella
     ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
     `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
@@ -1099,7 +1109,7 @@ Difetti noti:
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
-      campo; le app da scaricare arrivano sopra "Sul web" solo se rispondono entro l'attesa della ricerca, e
+      campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
       nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
       riscrive le lettere, tre volte al massimo, e dopo è `not seen`: `search-top-late.png` è la foto di quando è
       successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
@@ -1297,7 +1307,7 @@ Difetti noti:
     fino a 10, `focus`, `shape`, `phone`, `resize` e `resize-seen` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `folders-seen` e `memory` fino a
-    9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published-photo` 5, `published` 3 (4 se la versione
+    9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `published-photo` 5, `published` 3 (4 se la versione
     pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero quasi tre ore.
     Con `focus` e `published-photo` i gruppi sono ventidue, e GitHub dà venti macchine alla volta: in una corsa intera gli
     ultimi due aspettano che altri finiscano.
