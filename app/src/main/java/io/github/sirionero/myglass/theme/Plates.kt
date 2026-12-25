@@ -17,7 +17,8 @@ data class Plates(val usual: Int, val other: Int) {
      * The plate for a drawing of these [pixels], as they are with nothing under them: the usual one, unless too little of
      * the drawing stands out from it. A black one isn't seen on the plate of a dark theme, nor a white one on a white plate.
      * On a dark plate only what is lighter counts: black is at nearly 2 to 1 from a dark grey, and it is dark on dark. And it
-     * takes more there: the reds, blues and greens that white is read on are not lost on it, but they are dull.
+     * takes more there: the reds, blues and greens that white is read on are not lost on it, but they are dull. On a light one
+     * a few lines are enough: a pale sheet is a sheet by what is written on it, and by its shadow.
      */
     fun under(pixels: IntArray): Int {
         val plate = luminance(usual)
@@ -30,7 +31,7 @@ data class Plates(val usual: Int, val other: Int) {
             drawn++
             if (contrast(pixel, usual) >= by && (luminance(pixel) < plate) == light) apart++
         }
-        return if (apart < drawn * ENOUGH) other else usual
+        return if (apart < drawn * if (light) ENOUGH else ENOUGH_ON_DARK) other else usual
     }
 
     /** The two of them in the name of an icon that lies on the other: that it is there, and not on the usual one, is of both. */
@@ -45,10 +46,11 @@ data class Plates(val usual: Int, val other: Int) {
         private const val APART_FROM_DARK = 2.0
 
         /**
-         * How much of the drawing has to. Of the clock of Android, a dark dial in a light ring, it is from 0.31 to 0.34 as it is
-         * drawn large or small: this is far enough from that for one plate at every size.
+         * How much of the drawing has to, on a light plate and on a dark one. Of the clock of Android, a dark dial in a light ring,
+         * it is from 0.31 to 0.34 as it is drawn large or small: the second is far enough from that for one plate at every size.
          */
-        private const val ENOUGH = 0.25
+        private const val ENOUGH = 0.06
+        private const val ENOUGH_ON_DARK = 0.25
     }
 }
 

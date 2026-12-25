@@ -92,6 +92,18 @@ class PlatesTest {
     }
 
     @Test
+    fun `on a white plate a few lines are enough for a pale drawing to be seen`() {
+        for (theme in themes) for (plates in listOf(theme.iconPlates, theme.turnedPlates)) if (plates.usual == WHITE) {
+            // A white card with a sign on it, and one that is paler still: with nothing dark in it, it would be a card on a dark tile.
+            assertEquals(theme.id, WHITE, plates.under(drawing(WHITE to 94, argb("#F5B400") to 6)))
+            assertEquals(theme.id, WHITE, plates.under(drawing(argb("#FFF59D") to 94, BLACK to 6)))
+            assertEquals("${theme.id}: with less it is lost", plates.other, plates.under(drawing(WHITE to 95, BLACK to 5)))
+        }
+        // On a dark plate a few light lines are not: what is around them is dark on dark.
+        assertEquals(WHITE, theme("light").turnedPlates.under(drawing(BLACK to 94, WHITE to 6)))
+    }
+
+    @Test
     fun `on a dark plate a colour is lighter than it by 2 to 1, or it goes on the white one`() {
         // The darker of the colours that Android suggests to apps: on the plate of these two they were at 1.4 to 1.9.
         val dull = listOf("#C62828", "#D32F2F", "#C2185B", "#1565C0", "#00796B", "#2E7D32", "#546E7A", "#795548", "#616161").map(::argb)
