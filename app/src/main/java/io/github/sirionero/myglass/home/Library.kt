@@ -269,6 +269,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
                         .focusProperties { canFocus = sheet.wanted }
                         .focusRequester(focus)
                         .onFocusChanged { caret.value = it.isFocused },
+                    brief = stringResource(R.string.search),
                     glyph = Glyph.Search,
                     keyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Go),
                     actions = KeyboardActions(onGo = {
