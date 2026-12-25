@@ -17,10 +17,10 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    `feature/clean-icons` si uniscono in `main` in quest'ordine, uno alla volta, quando la loro squadra ha finito; intanto
    **`feature/clean-edit`** (`clean-edit.md`, `wf_e965233f-df6`, partito alle 15:41) li ha già tutti insieme, coi conflitti
    risolti, e ci aggiunge la Home in modifica pulita (V9): la 0.5.0 nasce da lì. Se `feature/focus` è pronto in tempo ci va anche
-   lui (punto 4 di `clean-edit.md`: si guarda qui se è finito), se no è la 0.6.0. Prima di preparare la versione: l'elenco di F-Droid (rifatto il 25 alle 15:34: uguale a quello in
-   `main`, niente da copiare), la pagina del progetto (`readme-0.5.md`: testo e foto), `docs/releases/v0.5.0.md`, `versionName`, la
-   Release a mano (ora ha anche il guardiano dell'APK, che con la 0.4.0 già uscita non si può provare finché non si alza la
-   versione). Vedi "In corso".
+   lui (punto 4 di `clean-edit.md`: si guarda qui se è finito), se no è la 0.6.0. Prima di preparare la versione: l'elenco di
+   F-Droid (rifatto il 25 alle 15:34: uguale a quello in `main`, niente da copiare), la pagina del progetto (`readme-0.5.md`:
+   testo e foto), `docs/releases/v0.5.0.md`, `versionName`, la Release a mano (ora ha anche il guardiano dell'APK, che con la
+   0.4.0 già uscita non si può provare finché non si alza la versione). Vedi "In corso".
 3. **Poi**, in quest'ordine: la ricerca dentro le altre app (`search-apps.md`: la parte 1 è cominciata), la tappa 2 di `focus`, il
    resto dell'aspetto parte 2 (`estetica.md`: E2, E3, E6, E14, E24), i pallini (`dots.md`).
 
@@ -65,13 +65,17 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
 - **`feature/clean-pages`** (`look-3.md`, `wf_aa1b957a-d68`, partito alle 11:58): gli ultimi vetri di troppo. Con un tema chiaro
   sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
   Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure.
-- **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): **in `main`** dal 25 dicembre alle 16:00 UTC (2eff9e5f). La misura di un
-  widget, di myGlass o di un'altra app, si cambia tirando angoli e lati. Riletto da quattro, da uno scettico e riga per riga dal
-  coordinatore; ultime corse sulla sua testa bdb22748: Android 15 51807737951 e Android 17 51807740361, 17 ok e nessuna caduta.
-  Unendo `feature/clean-pages`: in `home/SizeFrame.kt` (`FrameOn`, `Arc`) `LocalTheme.current` diventa `LocalTheme.current.own`
-  (già fatto in `feature/clean-edit`).
+- **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): **finito, in `main`** dal 25 dicembre (2eff9e5f alle 16:00 UTC, e le due
+  ultime correzioni, 34aac8d4, alle 17:15). La misura di un widget, di myGlass o di un'altra app, si cambia tirando angoli e
+  lati. Riletto da quattro, da uno scettico e riga per riga dal coordinatore; ultime corse su 34aac8d4: release intera con
+  Android 15 51814357010, 113 ok su 113; `resize resize-seen guests` con Android 17 51817399044, 17 ok; debug intera 51814359344.
+  Lasciate a chi fa la Home in modifica (V9): l'arco in un colore neutro, e 11 dp tra l'ultima riga e la barra invece di 7. Il
+  filo della cornice sopra una foto è bianco o scuro dove l'accento si perde (`accentLines`): diverso da E36, da far vedere al
+  direttore artistico. Solo su un telefono si vedono: il widget che segue il dito a 120 Hz, la molla, il colpetto a ogni cella,
+  TalkBack.
 - **`feature/focus`** (`focus.md`, `wf_e90e7a82-65a`, partito alle 12:10): solo la tappa 1, da `feature/look-and-memory`. La
-  tappa 2 (il tasto che diventa il campo) è un altro giro, dopo.
+  tappa 2 (il tasto che diventa il campo) è un altro giro, dopo. Alle 17:10 la prima stesura c'è (b4bd8573), due revisori su
+  tre hanno risposto, niente che blocchi; poi lo scettico e le correzioni. **Non è ancora finita.**
 - **La memoria**, in `main`: riletta, 98 controlli su 98 con Android 15, i gruppi della memoria e delle scorciatoie anche con
   la 17, le foto di debug uguali a quelle di prima. **I 582 MB di immagini visti sul telefono dell'utente non sono né spiegati
   né riprodotti nell'emulatore**: lo dirà solo una foto della pagina Misure fatta sul telefono con la versione nuova, che ora
