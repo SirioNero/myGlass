@@ -507,8 +507,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
     la tinta che lì si legge. Uno sfondo scelto dopo nell'editor conta più della scelta del menu, che torna "da sola"
     (`HomeLayout.replace`), e così un ritocco al vetro che il menu aveva tolto.
-  - Nell'editor un `auto` è sempre nudo, nella tinta dei nomi delle icone; nella pagina Widget è come sulla Home in quel
-    punto dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti
+  - Nell'editor un `auto` è sempre nudo, coi colori che la Home gli darebbe lì; la parte scelta è nel colore che le si sta
+    scegliendo, anche se non si legge. Nella pagina Widget è come sulla Home in quel punto dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti
     (`Base.tileOn` in `widget/WidgetView.kt`).
 - I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
   dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di

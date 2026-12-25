@@ -84,6 +84,7 @@ import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.matching
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.home.standIn
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
@@ -328,12 +329,18 @@ private fun Stage(
     var middle by remember { mutableStateOf(false to false) }
     // Kept away from the edges, so a small widget has room for the finger around it.
     val around = 24.dp
-    // Here a widget is shown with nothing that its file doesn't give it: on no pane that came, which would lay its parts further in.
-    // But a glass that it has is on a turned Home the veil that all glass is there, with what is on it in the ink of that Home. How
-    // it stands there is not asked again for a part that only moves.
+    // Here a widget is shown with nothing under it that its file doesn't give it: on no pane that came, which would lay its parts
+    // further in. One that says so of itself is in the colours that are read there, as on the Home. And a glass that it has is on a
+    // turned Home the veil that all glass is there, with what is on it in the ink of that Home. How it stands is not asked again for
+    // a part that only moves.
     var box by remember(w, h, scale) { mutableStateOf<Rect?>(null) }
-    val veiled = theme.veils != null && spec.base.ground == Ground.Glass
-    val shown = standIn(box.takeIf { veiled }, spec, live, spec.base to spec.parts.map { it.copy(x = 0f, y = 0f, w = 1f, h = 1f) }).value.takeIf { veiled } ?: Stand()
+    val auto = spec.base.ground == Ground.Auto
+    val asks = auto || theme.veils != null && spec.base.ground == Ground.Glass
+    val said = standIn(box.takeIf { asks }, spec, live, spec.base to spec.parts.map { it.copy(x = 0f, y = 0f, w = 1f, h = 1f) }, if (auto) Panel.Off else Panel.Auto)
+        .value.takeIf { asks } ?: Stand()
+    // The part that is chosen is in the colour that is being chosen for it, read or not.
+    val own = spec.parts.getOrNull(chosen)?.colour != "ink"
+    val shown = said.copy(colours = said.colours.mapIndexed { at, colour -> colour.takeUnless { own && at == chosen } })
     val inset = spec.base.inset(shown.came).dp * scale
     Box(
         Modifier

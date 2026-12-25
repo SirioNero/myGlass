@@ -23,6 +23,7 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.lights
+import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -181,17 +182,19 @@ internal suspend fun standing(
 /**
  * How one widget stands in a [box] of the screen that is not on the Home, or null until that is known: worked out when the
  * box is, and again when [spec], or what else is given as the [key], or the theme, or the wallpaper change.
+ *
+ * @param panel whether a pane may come under it, as the menu of a tile says it
  */
 @Composable
-internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, key: Any = spec): State<Stand?> {
+internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, key: Any = spec, panel: Panel = Panel.Auto): State<Stand?> {
     val app = LocalContext.current.myGlass
     val theme = LocalTheme.current
     val backdrop = LocalBackdrop.current
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    return produceState<Stand?>(null, key, theme, backdrop, box) {
+    return produceState<Stand?>(null, key to panel, theme, backdrop, box) {
         if (box == null || backdrop == null) return@produceState
-        val tile = Tile(id = "one", widget = spec, w = spec.w, h = spec.h)
+        val tile = Tile(id = "one", widget = spec, w = spec.w, h = spec.h, panel = panel)
         value = standing(app, theme, backdrop, density, measurer, live, listOf(tile to box)).getValue(tile.id)
     }
 }
