@@ -107,3 +107,11 @@ Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnat
   `fullTile`, opacità nuova = (opacità − 0,30) / 0,70. Non provata: va guardata su tutte e 61 (AnotherMonitor può perderne metà).
 - **Nel menu di un'app un'azione a colori sta su una tessera bianca** (Open Camera: un tondo di 17 dp su una tessera di 24): lì un disegno
   con un contorno suo va senza placca, grande 24 dp interi. La placca resta sulla Home. Da guardare anche sotto Scuro.
+- **Tre che nessuno ha provato a correggere** (appunti in `…/apps/note.md`, W2, W7 e W11): con una forma tonda una tessera di un colore
+  solo ingrandita di un quinto perde la punta del disegno (la coda di wallabag: lì senza ingrandirla, se il disegno esce); di vetro
+  DiskUsage è mezza piena e mezza sbiadita, perché una sfumatura passa per un dettaglio (dettaglio è solo quello che comincia e finisce
+  di netto); un'azione sulla Home ha un pezzo del segno sotto il distintivo dell'app (Queue di AntennaPod: il segno un poco più piccolo
+  e più in alto a sinistra, quando il distintivo ne copre una parte). Ognuna solo se sulle 285 icone vere ne migliora più di quante ne
+  peggiora.
+- Le prove con le app vere sono il gruppo `apps apps-menus apps-widgets apps-offers` del ramo `try/real-apps` (o di `main`, quando ci
+  sarà): lanciale all'inizio e alla fine per le voci 2, 8 e 9.
