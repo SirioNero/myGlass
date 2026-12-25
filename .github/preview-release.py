@@ -3577,7 +3577,7 @@ on_its_way = {}
 RISES = 172
 # Of a title, what is less than this much there was not seen: in twelve pictures of the Home with no page over it the
 # rule found up to 0.14 of one, which is the numbers of the clock behind it.
-FAINT = 0.25
+HARDLY = 0.25
 
 
 def drawn_there(raw, rest, box, lower=0):
@@ -3613,7 +3613,7 @@ def page_whole():
         for step, raw in enumerate(on_its_way.get(way, []), 1):
             lower = max(range(0, RISES, 2), key=lambda down: drawn_there(raw, rest, title, down))
             left, right = drawn_there(raw, rest, title, lower), drawn_there(raw, rest, cross, lower)
-            if left < FAINT:
+            if left < HARDLY:
                 continue
             half = half or left < 0.97 or lower > 0
             said.append(f"{way}-{step} {left:.2f} and {right:.2f}")
@@ -4838,7 +4838,7 @@ def renewed(tiles):
     return found
 
 
-def as_saved(widget):
+def stock_as_saved(widget):
     """A ready-made widget as a Home saves it: without what it would be anyway, which widget/WidgetSpec.kt says."""
     source = Path("app/src/main/java/io/github/sirionero/myglass/widget/WidgetSpec.kt").read_text()
 
@@ -4870,7 +4870,7 @@ def published_settings():
         if tile["id"] in stock:
             name, file = stock[tile["id"]]
             after = next((one.get("widget") for one in now.get("home", {}).get("tiles", []) if one.get("id") == tile["id"]), None)
-            if not after or lost(after, file) or lost({key: as_saved(file)[key] for key in ("name", "base", "parts")}, after):
+            if not after or lost(after, file) or lost({key: stock_as_saved(file)[key] for key in ("name", "base", "parts")}, after):
                 faults.append(f"the tile {tile['id']} had {name} as it was published, and has not the one of now: {json.dumps(after, ensure_ascii=False)[:300]}")
             # Where it is, its cells and its pane are compared below, with all the rest.
             del tile["widget"]
