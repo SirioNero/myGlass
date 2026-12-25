@@ -73,5 +73,10 @@ scritto che è finita**, si riunisce anche `origin/feature/focus`, e la 0.5.0 es
 - `start`, `home`, `shape`, `shape-seen`, `shape-panes`, `resize`, `resize-seen`, `guests`, `folders`, `look`; nel debug `look` e
   `library`. Foto prima e dopo della Home in modifica sotto Chiaro, Scuro, Carta e Monokai, Chiaro sopra una foto scura, coi
   caratteri al 200%, e una 6×8 piena.
+- Un difetto dei controlli da togliere prima delle corse intere (chi corregge): `open_folder` in `.github/preview-release.py`. Su
+  una macchina lenta il suo tocco di 60 ms è passato per un dito fermo, al posto della cartella è venuto il suo menu («Separa»)
+  e `folder-themes` è caduto (corsa 51807956175; rifatto sullo stesso commit passava, 51812403325). Il tocco che apre va dentro
+  `no_hold()`, che c'è già e fa proprio questo: Android per quel momento conta fermo solo un dito che sta giù sei secondi. Così
+  non si allenta niente: che un tocco apra la cartella lo si pretende ancora.
 - Alla fine, con `main` e i tre rami riuniti un'ultima volta, la Preview intera del debug e quella della release con Android 15 e
   17: è quello che diventa la 0.5.0.

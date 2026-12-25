@@ -1,8 +1,9 @@
 name: Release
 
-# A tag v* builds, signs, checks and publishes myGlass.apk, where Obtainium finds it. Run by hand it does the
-# same without publishing: to try the secrets of the signing key before the first tag. The checks are in
-# .github/release.sh.
+# A tag v* builds, signs, checks and publishes myGlass.apk, where Obtainium finds it, and then writes what is new
+# (docs/releases/vX.Y.Z.md) on the page of the Release, if nothing is written there. Run by hand it does the same
+# without publishing: to try the secrets of the signing key, and to find out before the tag that nobody wrote what
+# is new. The checks are in .github/release.sh.
 #
 # Each job has a machine of its own. The signing key only goes to precheck and sign, which run that script, the
 # tools of the runner and GitHub's own actions; Gradle, the libraries it downloads and the cache only to build,
