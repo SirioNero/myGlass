@@ -1,0 +1,207 @@
+{
+ "theme": "light",
+ "photos": {
+  "light": "night.png"
+ },
+ "home": {
+  "tiles": [
+   {
+    "id": "14781e6b-1d56-43d0-b5ce-e4a0f8f05b5d",
+    "widget": {
+     "name": {
+      "en": "Big clock",
+      "it": "Orologio grande"
+     },
+     "w": 4,
+     "parts": [
+      {
+       "kind": "text",
+       "x": 0.055,
+       "y": 0.07,
+       "w": 0.7,
+       "h": 0.6,
+       "text": "{time}",
+       "weight": 300,
+       "tap": "alarms"
+      },
+      {
+       "kind": "text",
+       "x": 0.065,
+       "y": 0.71,
+       "h": 0.14,
+       "text": "{weekday} {date}",
+       "alpha": 0.78,
+       "tap": "calendar"
+      }
+     ]
+    },
+    "w": 4,
+    "h": 2
+   },
+   {
+    "id": "f76455d8-124d-45ac-b610-2f8ed7215706",
+    "widget": {
+     "name": {
+      "en": "Battery",
+      "it": "Batteria"
+     },
+     "parts": [
+      {
+       "kind": "ring",
+       "x": 0.17,
+       "y": 0.17,
+       "w": 0.66,
+       "h": 0.66,
+       "colour": "accent"
+      },
+      {
+       "kind": "text",
+       "x": 0.27,
+       "y": 0.41,
+       "w": 0.46,
+       "h": 0.18,
+       "text": "{battery}",
+       "weight": 600,
+       "align": "centre"
+      }
+     ]
+    },
+    "row": 2,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "a35052fc-833c-4b2a-b6f4-f19090a1d171",
+    "widget": {
+     "name": {
+      "en": "Today",
+      "it": "Oggi"
+     },
+     "parts": [
+      {
+       "kind": "text",
+       "x": 0.11,
+       "w": 0.78,
+       "h": 0.1,
+       "text": "{WEEKDAY}",
+       "colour": "accent",
+       "weight": 700,
+       "tap": "calendar"
+      },
+      {
+       "kind": "text",
+       "y": 0.2,
+       "w": 0.78,
+       "h": 0.42,
+       "text": "{day}",
+       "weight": 400,
+       "tap": "calendar"
+      },
+      {
+       "kind": "text",
+       "x": 0.11,
+       "y": 0.7,
+       "w": 0.78,
+       "h": 0.17,
+       "text": "{month} {year}",
+       "alpha": 0.75,
+       "tap": "calendar"
+      }
+     ]
+    },
+    "col": 2,
+    "row": 2,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "833e4850-0178-480d-bf7e-07e7a75d33b7",
+    "app": "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+    "row": 4
+   },
+   {
+    "id": "c80d2bd0-9a30-4511-a052-218488dd5e4a",
+    "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+    "col": 1,
+    "row": 4
+   },
+   {
+    "id": "428f6ed3-a375-4125-9c9b-3af89ad63ccc",
+    "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+    "col": 2,
+    "row": 4
+   },
+   {
+    "id": "83c9aeb5-1956-4d63-bbdf-b0c7dab656cc",
+    "app": "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+    "col": 3,
+    "row": 4
+   },
+   {
+    "id": "bc28b75d-8803-41c7-968f-9fc3725d3f5d",
+    "app": "com.android.settings/com.android.settings.Settings#0",
+    "row": 5
+   },
+   {
+    "id": "600a9928-de72-45eb-9b3e-32a164d0c578",
+    "app": "com.android.deskclock/com.android.deskclock.DeskClock#0",
+    "col": 1,
+    "row": 5
+   },
+   {
+    "id": "a-made-one",
+    "widget": {
+     "name": {
+      "it": "Fatto a mano",
+      "en": "Made by hand"
+     },
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Prova"
+      },
+      {
+       "kind": "ring",
+       "y": 0.45,
+       "h": 0.45,
+       "colour": "accent"
+      }
+     ]
+    },
+    "page": 1,
+    "w": 2,
+    "h": 2
+   },
+   {
+    "id": "a-folder",
+    "folder": {
+     "apps": [
+      "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0",
+      "com.android.stk/com.android.stk.StkMain#0"
+     ],
+     "name": "Insieme"
+    },
+    "page": 1,
+    "col": 3
+   },
+   {
+    "id": "a-guest",
+    "guest": {
+     "id": 3,
+     "provider": "com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider#0"
+    },
+    "page": 1,
+    "row": 4,
+    "w": 3,
+    "h": 2
+   }
+  ],
+  "dock": [
+   "com.android.dialer/com.android.dialer.main.impl.MainActivity#0",
+   "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+   "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0",
+   "com.android.camera2/com.android.camera.CameraLauncher#0"
+  ]
+ },
+ "ready": true
+}
