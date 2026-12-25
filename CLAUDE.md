@@ -301,6 +301,30 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     chiede un'app, `PinActivity`).
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home: l'editor riceve la misura (`page`), e un
     file di widget può dire fino a quella della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`).
+- La misura di un widget, di myGlass o di un'altra app, si cambia trascinandolo, mai coi numeri: con la Home in modifica
+  dall'arco che ha nell'angolo in basso a destra, o dai punti della cornice, che arriva con un tocco sul widget o con
+  "Ridimensiona" nel suo menu. Una cartella no: ha le sue due misure, dal menu.
+  - Le regole sono pure, con test, in `home/Stretch.kt`: da dove si prende (`grips`: un lato che non può andare da nessuna
+    parte non ha il punto), le misure che può avere (`Sizes`: uno di myGlass da una cella a tutta la pagina, uno di
+    un'altra app quelle che dichiara, `Wants`), fin dove arriva il lato preso (`Stretch`). Quello che si vede mentre il
+    dito trascina (`HomeState.trial`) è la Home che si avrà lasciando lì, calcolata sempre da quella di quando è sceso e
+    mai da quella provata prima: se torna indietro ogni cosa è dov'era. Si salva una volta, quando il dito si alza; un
+    tocco che Android si riprende, Indietro e il tasto Home non lasciano niente.
+  - Quello che c'è intorno fa posto come quando si posa un riquadro, ma nella stessa pagina (`HomeLayout.stretched`): se uno
+    solo non ci troverebbe più posto, il lato si ferma prima. In un'altra griglia, e tornando a quella di prima, il widget
+    ha la misura che gli ha dato la mano, e chi gli ha fatto posto resta dove è andato.
+  - `home/SizeFrame.kt` è la cornice, che è un nodo solo per pagina. Il dito lo legge il riquadro più esterno della Home
+    (`gripGestures`), che c'è sempre: widget, cornice e vicini vanno e vengono. A ogni punto del dito si ridisegna la
+    cornice e basta; la Home si ricompone una volta quando il widget prende altre celle, e chi cambia posto ci va con una
+    molla letta solo dove si piazza e si disegna (`Glide`), dove quello che mostra si tende.
+  - Un widget di un'altra app sa la sua misura (`OPTION_APPWIDGET_SIZES`) quando il dito si alza, o quando si ferma per un
+    terzo di secondo: mai a ogni cella che passa.
+  - Vicino a un lato dello schermo un dito che va verso il centro è "Indietro": i punti e gli archi che sono lì chiedono
+    quel tocco per sé, finché ci sono (`FrameEdges`).
+  - Per chi non trascina il widget ha quattro azioni, "Più largo", "Più stretto", "Più alto", "Più basso", solo quelle
+    possibili (`nudged`); poi dice la misura che ha.
+- La Home va da sinistra a destra anche con una lingua che si legge da destra (`HomeScreen`): il dito, la griglia e le
+  cartelle contano da sinistra. L'elenco delle app e le pagine vanno come il telefono.
 - Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
   immagine come sta sullo schermo (`lays`, col nome della foto, o con l'id del tema per il suo sfondo): il punto al
   centro, l'ingrandimento, la sfocatura, lo scurimento (`glass/Lay.kt`, pura, con test). Chi lo mostra chiede
@@ -321,7 +345,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
 - Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
   fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
-  `HomeState.stands`. Mentre si tiene qualcosa in mano tutti restano com'erano, e non si calcola niente. Finché l'esito
+  `HomeState.stands`. Mentre si tiene qualcosa in mano, un riquadro o il lato di un widget, tutti restano com'erano, e
+  non si calcola niente. Finché l'esito
   non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi.
   - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
     il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
@@ -445,9 +470,6 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - `verticalDrags` guarda ogni tocco sulla Home prima del pager e dei riquadri, e se lo tiene appena va più in su o in
     giù che di lato: un colpo veloce Android può raccontarlo tutto in una volta, e il pager lo prenderebbe per sé per
     pochi punti di lato.
-  - Misura: dal menu del riquadro ("Ridimensiona"), o toccandolo in modifica, una scheda con più e meno, una cella
-    alla volta e dentro i limiti che il widget dichiara (`Wants`). A ogni cambio il widget sa quanto è grande
-    (`OPTION_APPWIDGET_SIZES`).
   - Quello che un widget di un'altra app può rompere (un layout che non si apre, un'eccezione mentre si misura o si
     disegna) si ferma in `GuestView`: al suo posto una scritta, e una riga nel log.
   - Angoli: la vista del widget è ritagliata con la curva dei riquadri del tema (`Squircle` in `GuestBox`). Un
