@@ -121,6 +121,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     prima icona chiesta se ne vanno quelle che con lei nessuno chiede più (`ofOtherShapes`, accanto alle altre), e solo
     quelle: sul vetro cerchio, goccia ed esagono sono lo stesso cerchio, e dall'una all'altra le icone restano. Con un tema
     di giorno e uno di notte ci sono quelle a colori e quelle sul vetro: ognuna va con la sua forma.
+  - Un'icona che non si disegna più com'era lascia andare da sé la sua immagine (`onDispose` in `AppIcon`). Quello che un
+    livello ha letto per disegnarsi Compose lo tiene, anche quando il livello non c'è più, finché qualcosa non lascia lo
+    schermo (`SnapshotStateObserver`: letto nei sorgenti, e visto in un heap dell'emulatore), e un'icona di vetro ha un
+    livello suo, che con un tema senza vetro se ne va. Toccato un tema e subito il tasto Home, il tema arriva col suo
+    sfondo quando Aspetto non c'è già più, e nient'altro va via dopo: di un tema provato restavano tutte le icone della
+    Home e dell'elenco, una per ogni posto in cui stavano (39 immagini dove erano 20).
   - Lo sfondo della Home (`Backdrop`) è di chi lo ha fatto, `Root`: quando un altro prende il suo posto, o quella Home
     se ne va, gli dice di lasciare le sue immagini (`Backdrop.free`: al loro posto un pixel solo; e `Glazier.forget`).
     Lo stesso fanno gli altri che ne hanno uno loro: ogni scheda di tema in Aspetto e i disegni della Home in piccolo
