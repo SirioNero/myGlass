@@ -39,11 +39,13 @@ BANDS = {
         sheets=[("#0D1015", -.470), ("#11161D", -.342), ("#141D28", -.214), ("#16293B", -.100), ("#20618D", .006),
                 ("#FF8A4C", .092), ("#23262C", .162), ("#17191E", .295), ("#101216", .430)],
     ),
+    # Its six colours are narrow ribbons, all behind the two small widgets of the first Home, whose glass has them in it:
+    # there are none under the big clock, which lies on the wallpaper, nor under the names of the apps or the dock.
     "monokai": dict(
         base=("#1E1F1A", "#272822"), shade=(0.05, 0.05, 0.04),
-        angle=-0.42, wave=0.105, shadow=0.24, rim=0.36, lift=0.10, grain=0.006,
-        sheets=[("#2B2C26", -.400), ("#33342C", -.270), ("#66D9EF", -.150), ("#A6E22E", -.060), ("#E6DB74", .020),
-                ("#FD971F", .090), ("#F92672", .156), ("#AE81FF", .222), ("#272822", .292)],
+        angle=-0.42, wave=0.035, shadow=0.15, rim=0.36, lift=0.10, grain=0.006,
+        sheets=[("#2B2C26", -.400), ("#33342C", -.300), ("#66D9EF", -.170), ("#A6E22E", -.146), ("#E6DB74", -.122),
+                ("#FD971F", -.098), ("#F92672", -.074), ("#AE81FF", -.050), ("#272822", -.026)],
     ),
 }
 

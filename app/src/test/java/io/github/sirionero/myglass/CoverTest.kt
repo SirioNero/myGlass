@@ -49,7 +49,7 @@ class CoverTest {
         "dune" to 0.570f..0.874f,
         "lagoon" to 0.051f..0.411f,
         "light" to 0.687f..0.953f,
-        "monokai" to 0.119f..0.556f,
+        "monokai" to 0.158f..0.371f,
         "paper" to 0.903f..0.974f,
         "sunrise" to 0.625f..0.890f,
         "velvet" to 0.150f..0.379f,
@@ -405,7 +405,7 @@ class CoverTest {
             bare(clock(of, date, digits), argb(theme(of).ink)).let { it.reads && it.ink == argb(theme(of).ink) && it.kept[0] }
         assertTrue(reads("dark", 0.023f..0.173f, 0.047f..0.184f))
         assertTrue(reads("lagoon", 0.048f..0.051f, 0.038f..0.267f))
-        assertTrue(reads("monokai", 0.096f..0.293f, 0.101f..0.280f))
+        assertTrue(reads("monokai", 0.108f..0.285f, 0.128f..0.318f))
         // Four rows down for Scuro, three for Laguna.
         assertFalse(bare(clock("dark", 0.080f..0.524f, 0.106f..0.502f), argb(theme("dark").ink)).reads)
         assertFalse(bare(clock("lagoon", 0.408f..0.458f, 0.289f..0.668f), argb(theme("lagoon").ink)).reads)
