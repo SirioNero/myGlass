@@ -1,0 +1,32 @@
+start
+    140 s  before this script: the emulator made and started
+     55 s  install
+     23 s  first-run
+     73 s  first-run-home
+    131 s  search-themes
+     31 s  added-widget
+     27 s  added-icon
+    127 s  chosen-later
+      5 s  the logs, at the end
+    472 s  all of start: 728 s before the 1200 s after which no other check starts
+
+published
+     78 s  before this script: the emulator made and started
+     96 s  before its checks, the version that is published is installed, used, and made the Home and the wallpaper of the phone
+     36 s  published-home
+      6 s  published-settings
+     30 s  published-wallpaper
+     19 s  published-new
+      3 s  the logs, at the end
+    191 s  all of published: 1009 s before the 1200 s after which no other check starts
+
+published-photo
+     90 s  before this script: the emulator made and started
+    126 s  before its checks, the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme
+     48 s  photo-home
+      8 s  photo-settings
+    137 s  photo-used
+      6 s  the logs, at the end
+    325 s  all of published-photo: 875 s before the 1200 s after which no other check starts
+
+   1312 s  the whole run, from the start of the build to the publishing of this
