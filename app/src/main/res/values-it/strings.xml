@@ -123,7 +123,7 @@
     <string name="search_finds">Cosa trova</string>
     <string name="search_finds_detail">Le app del telefono sempre, anche con una lettera sbagliata o per quello che fanno. Il resto se vuoi.</string>
     <string name="search_actions_detail">Quello che le app offrono di fare subito: una nuova scheda, un nuovo messaggio</string>
-    <string name="search_chats_detail">Le chat che le tue app dicono ad Android: per nome, mai per quello che c’è scritto</string>
+    <string name="search_chats_detail">Le chat che le tue app segnalano ad Android: per nome, mai per quello che c’è scritto</string>
     <string name="search_pages_detail">Wi-Fi, batteria, notifiche: si apre subito la pagina</string>
     <string name="search_sums">Conti e misure</string>
     <string name="search_sums_detail">12*7, 15% di 80, 3,5 km in miglia</string>

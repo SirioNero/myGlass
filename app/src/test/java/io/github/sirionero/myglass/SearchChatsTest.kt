@@ -47,8 +47,8 @@ class SearchChatsTest {
     fun `the same conversation is there once`() {
         // The same place twice, as an app that has made its shortcuts anew: the one that changed last.
         assertEquals(listOf("new"), chats(shortcut("old", "Zoe", locus = "zoe", changed = 1), shortcut("new", "Zoe P.", locus = "zoe", changed = 2)))
-        // Come together: the one that its app puts first.
-        assertEquals(listOf("first"), chats(shortcut("second", "Zoe", locus = "zoe", rank = 1), shortcut("first", "Zoe", locus = "zoe", rank = 0)))
+        // Come together: the one that its app puts first, and has made first.
+        assertEquals(listOf("first"), chats(shortcut("second", "Zoe", locus = "zoe", rank = 1, changed = 9), shortcut("first", "Zoe", locus = "zoe", rank = 0, changed = 8)))
         // For the notification with its place, and for whom shares without: the names are written in two ways.
         val told = shortcut("told", "Zoe", "Zoe Prova", locus = "zoe", cached = true)
         val share = shortcut("share", "Zoe Prova", "Zoe Prova", categories = setOf("org.example.SHARE"), changed = 9)
@@ -70,8 +70,9 @@ class SearchChatsTest {
     }
 
     @Test
-    fun `the last ones that changed are first, and one without a name is not there`() {
+    fun `they are in the order of their app, then the last ones that changed are first, and one without a name is not there`() {
         assertEquals(listOf("c", "a", "b"), chats(shortcut("a", "A", locus = "a", changed = 5), shortcut("b", "B", locus = "b", changed = 1), shortcut("c", "C", cached = true, changed = 7)))
+        assertEquals(listOf("a", "b"), chats(shortcut("b", "B", locus = "b", rank = 2, changed = 7), shortcut("a", "A", locus = "a", rank = 1, changed = 5)))
         assertEquals(emptyList<String>(), chats(shortcut("a", " ", "\n", locus = "a")))
         assertEquals(emptyList<String>(), actions(shortcut("a")))
         assertEquals("Zoe Prova", shortcut("a", "Zoe", " Zoe\n Prova ").whole)
