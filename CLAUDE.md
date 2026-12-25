@@ -153,6 +153,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
+    La riga delle pagine in "Pagine e griglia" sfuma ai bordi con un livello suo, alto quanto lei (`fadeSides` in
+    `ui/PagesCard.kt`): lì quello che si disegna a parte passa da 0,8 a 5,5 MB, finché quella scheda è aperta.
     Le miniature dei file e le facce dei contatti della ricerca (`search/Files.kt`, `search/People.kt`: fino a 80 e 40
     immagini piccole) c'erano già, restano finché quella fonte è accesa, e la pagina Misure non le conta.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
@@ -263,7 +265,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     tasto Home, `first`), e la Home la mostra quando torna in vista (`Pins.arrive`, `back`, `arrived`): un fotogramma dopo
     il tasto Home, che la manda alla pagina che apre. Non c'è un numero massimo di pagine: se quella davanti è piena va
     nella prima dopo che ha posto, anche una vuota aggiunta a mano, o in una nuova. Vale anche per una Home bloccata (vedi
-    il blocco, più sotto). Se l'utente se ne va la domanda finisce lì (`onStop`).
+    il blocco, più sotto). Se l'utente se ne va la domanda finisce lì (`onStop`). Di una Home che non c'è più `Seat` dice
+    ancora l'ultima pagina, ma non la trattiene con la sua finestra (`Hands.leave`).
     Lì sotto lo sfondo della Home non c'è, e dove ha un colore forte nel pannello era una macchia: il suo vetro copre
     quasi tutto (`SHEET`). La finestra segue l'app che chiede, anche quando è in orizzontale: il pannello non è mai più
     largo di 420 dp (`WIDE`). "Aggiungi" vale solo mezzo secondo dopo il primo fotogramma del pannello (`SEEN`): un'app
@@ -601,7 +604,7 @@ Difetti noti:
       di prova: con uno sfondo tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0, e col
       codice di prima
       `memory-follow` 43 icone dove erano 45 (per due sole: quelle tolte ma ancora disegnate restano vive, e la riga
-      `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 10. In una corsa
+      `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 11. In una corsa
       intera `memory.txt` è uno solo: le righe di `memory`, poi quelle di `memory-long`, di `shape-pages` e di `pins`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
@@ -726,8 +729,8 @@ Difetti noti:
       nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
       che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
-      la Home. `pins` dura fino a 8 minuti e mezzo, `pins-actions` fino a 9 con Android 15 e 10 e mezzo con Android 17,
-      dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 8 (24 dicembre 2026; `pins` e
+      la Home. `pins` dura fino a 10 minuti, `pins-actions` fino a 9 e mezzo con Android 15 e 10 e mezzo con Android 17,
+      dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 8 (24 e 25 dicembre 2026; `pins` e
       `pins-seen` anche con Android 17).
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
@@ -766,12 +769,12 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti e sedici i gruppi, 19
-    minuti e mezzo; 24 quando c'erano altre corse, e dieci gruppi hanno aspettato una macchina, fino a 9 minuti.
-    `search` fino a 12, `look` fino a 11 e mezzo, `shape`, `phone` e `home` fino a 9
-    e mezzo, `folders-seen`, `shape-seen` e `pins-actions` fino a 9, `pins` fino a 8 e mezzo, `guests`, `start`,
-    `folders`, `shape-panes` e `pins-seen` fino a 8, `shape-pages` 5, `published` 3 (4 se la versione pubblicata
-    conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e diciotto i gruppi, 15
+    minuti e mezzo; il 24, quando c'erano altre corse e dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24.
+    `search` fino a 12, `look` fino a 11 e mezzo, `memory-long` fino a 11, `pins` e `guests` fino a 10, `shape`, `phone`,
+    `home`, `shape-panes` e `pins-actions` fino a 9 e mezzo, `folders-seen`, `shape-seen` e `memory` fino a 9, `start`,
+    `folders`, `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle
+    altre app). Uno dopo l'altro gli stessi controlli vorrebbero quasi due ore e mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
