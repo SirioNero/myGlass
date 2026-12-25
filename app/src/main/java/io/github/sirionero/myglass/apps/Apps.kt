@@ -230,16 +230,8 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
      * The icon as the theme wants it, [side] pixels wide: see IconArt. That of a shortcut has the [badge] of its app,
      * but where the app is said beside it.
      */
-    suspend fun icon(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap {
-        val name = name(app, look, side, badge)
-        return icons.get(name) ?: withContext(Dispatchers.Default) {
-            val art = draw(app, look, side, IconShape.Squircle, badge)
-            icons.put(name, art.held(Keeps.Icons))
-            // It goes to the graphics memory now, and not in the frame that shows it.
-            art.prepareToDraw()
-            art
-        }
-    }
+    suspend fun icon(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap =
+        icons.icon(name(app, look, side, badge)) { draw(app, look, side, IconShape.Squircle, badge) }
 
     fun iconNow(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap? = icons.get(name(app, look, side, badge))
 
@@ -287,6 +279,18 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     /** The apps of the first Home, above its [dock]: see [firstApps]. */
     fun first(dock: List<AppEntry>): List<AppEntry> = firstApps(list.value.orEmpty(), dock, context.packageName) { it.key }
+}
+
+/**
+ * The icon that is kept with this [name], or that it is kept with once it is drawn, away from the main thread. The Home and
+ * the list of the apps ask for the same ones in the same moment: of two that were drawn one is kept, and is for both.
+ */
+internal suspend fun LruCache<String, Bitmap>.icon(name: String, draw: () -> Bitmap): Bitmap = get(name) ?: withContext(Dispatchers.Default) {
+    val drawn = get(name) ?: draw()
+    val art = synchronized(this@icon) { get(name) ?: drawn.also { put(name, it.held(Keeps.Icons)) } }
+    // It goes to the graphics memory now, and not in the frame that shows it.
+    art.prepareToDraw()
+    art
 }
 
 /**

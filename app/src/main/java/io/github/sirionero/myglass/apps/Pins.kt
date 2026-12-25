@@ -70,7 +70,7 @@ import kotlin.math.roundToInt
  * @param drawn whether it has a picture of its own, in the folder beside the file
  * @param whole whether that picture is on all the 108 units of an adaptive icon, to be cut to any shape; one that isn't
  * has its own outline, as the icon of an old app
- * @param stamp another one each time the picture is
+ * @param stamp another one each time the picture is, or is drawn another way: see [pinTurned]
  * @param name its longer name, where it has another one than the [label] under its icon
  * @param spared whether it is kept though the Home doesn't hold it, and is seen nowhere: see [sparedPins]
  */
@@ -329,7 +329,9 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
             val asked = flat(info)
             return save(key, Draft(PinRecord(label, from, off, changed(info, asked), stamp = stamp(null), name = name), asked.getOrNull()))
         }
-        val still = before.copy(label = label, from = from, off = off, changed = info.lastChangedTimestamp, name = name)
+        // Turned off or on again it is another icon, though its picture is the same: what has drawn it draws it again.
+        val turned = if (pinTurned(before.off, off)) stamp(before) else before.stamp
+        val still = before.copy(label = label, from = from, off = off, changed = info.lastChangedTimestamp, stamp = turned, name = name)
         if (before.changed == still.changed && (!still.drawn || picture(key).exists())) return still
         // Android could not be asked now: the picture of before stays, with its time, and it is asked for again.
         val flat = flat(info).getOrElse { return still.copy(changed = before.changed) }

@@ -48,7 +48,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,7 +58,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -82,6 +83,7 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.clearOver
+import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
@@ -113,6 +115,12 @@ fun LookScreen(settings: Settings, dark: Boolean, front: Front, licenses: () -> 
     // The page stays as it was left, with its cards read and Android waiting for the colours: only it isn't drawn while
     // it is covered, nor read aloud.
     val covered = laying.isIdle && laying.currentState
+    // Nor is its plane drawn under what covers it: there the whole wallpaper is looked at.
+    val planes = LocalPlanes.current
+    DisposableEffect(covered) {
+        planes.bare = covered
+        onDispose { planes.bare = false }
+    }
     // Nor does it follow what is done to the wallpaper over it: with one photo for all, every card would read it again
     // each time a finger is lifted. It sees how the wallpaper lies when it is there again.
     val page = remember(settings.takeUnless { laying.targetState }) { settings }
@@ -204,7 +212,7 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
         }
     }
 
-    Card {
+    Block {
         SwitchLine(stringResource(R.string.follow), stringResource(R.string.follow_detail), settings.follow) { on -> follow(on) }
         if (settings.follow) PillButton(stringResource(R.string.open_display), glyph = Glyph.Look) { Phone.openDisplay(context) }
     }
@@ -215,22 +223,21 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
 
     WallpaperCard(settings, id, ::changeThis, adjust)
 
-    Card {
-        Say(stringResource(R.string.icons), Type.Head)
+    Block(stringResource(R.string.icons)) {
         IconsNow(settings)
         Say(stringResource(R.string.icon_shape), Type.Small, theme.soft)
         ShapeChoices(settings.iconShape) { shape -> store.change { it.copy(iconShape = shape) } }
         // The glass is cut with one rounding for its four corners: it can't be a drop, or have six sides.
         if (theme.look.icons == IconLook.Glass && settings.iconShape.radius == null) Say(stringResource(R.string.icon_shape_glass), Type.Small, theme.soft)
         Chips {
-            Chip(stringResource(R.string.icons_colour), settings.icons == IconLook.Colour) { store.change { it.copy(icons = IconLook.Colour) } }
-            Chip(stringResource(R.string.icons_glass), settings.icons == IconLook.Glass) { store.change { it.copy(icons = IconLook.Glass) } }
-            Chip(stringResource(R.string.as_theme), settings.icons == null && settings.iconInk == null) { store.change { it.copy(icons = null, iconInk = null) } }
+            Chip(stringResource(R.string.icons_colour), settings.icons == IconLook.Colour, choice = true) { store.change { it.copy(icons = IconLook.Colour) } }
+            Chip(stringResource(R.string.icons_glass), settings.icons == IconLook.Glass, choice = true) { store.change { it.copy(icons = IconLook.Glass) } }
+            Chip(stringResource(R.string.as_theme), settings.icons == null && settings.iconInk == null, choice = true) { store.change { it.copy(icons = null, iconInk = null) } }
         }
         if (theme.look.icons == IconLook.Glass) {
             Chips {
                 for ((ink, name) in listOf(IconInk.Ink to R.string.ink_plain, IconInk.Accent to R.string.accent, IconInk.Palette to R.string.ink_palette)) {
-                    Chip(stringResource(name), theme.look.iconInk == ink) { store.change { it.copy(iconInk = ink) } }
+                    Chip(stringResource(name), theme.look.iconInk == ink, choice = true) { store.change { it.copy(iconInk = ink) } }
                 }
             }
         }
@@ -239,15 +246,17 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
 
     GridFold(settings, front)
 
-    Card {
-        Say(stringResource(R.string.accent), Type.Head)
+    Block(stringResource(R.string.accent)) {
         // Deleted, it isn't among them any more, and is still on screen until the next one is ready.
         val plain = themes.firstOrNull { it.id == id } ?: theme.look
         Swatches((listOf(plain.accent) + plain.palette + listOfNotNull(tuning.accent)).distinct(), tuning.accent ?: plain.accent) { hex ->
             tune { it.copy(accent = hex.takeIf { one -> one != plain.accent }) }
         }
         var other by rememberSaveable { mutableStateOf(false) }
-        Chips { Chip(stringResource(R.string.other_colour), other, glyph = Glyph.Edit) { other = !other } }
+        val opens = Modifier.semantics {
+            if (other) collapse { other = false; true } else expand { other = true; true }
+        }
+        Chips { Chip(stringResource(R.string.other_colour), other, opens, glyph = Glyph.Edit) { other = !other } }
         if (other) {
             var hex by remember(id) { mutableStateOf(TextFieldValue(tuning.accent.orEmpty())) }
             Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {
@@ -266,6 +275,7 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
         backdrop?.let { plain.clearOver(it.lights) } ?: Tuning().clear
     }
     Fold(stringResource(R.string.glass), stringResource(if (plainGlass) R.string.as_theme else R.string.your_way)) {
+        GlassNow()
         val byItself = tuning.clear == Tuning().clear
         Slider(stringResource(R.string.transparency), if (byItself) untouched else tuning.clear, middle = true) { v ->
             // Right in the middle it would be by itself again, and jump away from the finger: a hair from there it stays.
@@ -280,7 +290,7 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
 
     Section(stringResource(R.string.more))
 
-    Card {
+    Block {
         Line(stringResource(R.string.search_options), stringResource(R.string.search_options_detail)) {
             Chip(stringResource(R.string.open), false, onClick = search)
         }
@@ -319,20 +329,20 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
         }
     }
 
-    Card {
+    Block {
         Line(stringResource(R.string.measures), stringResource(R.string.measures_detail)) {
             Chip(stringResource(R.string.open), false, onClick = measures)
         }
     }
 
-    Card {
+    Block {
         Line(stringResource(R.string.licenses), stringResource(R.string.licenses_detail)) {
             Chip(stringResource(R.string.open), false, onClick = licenses)
         }
     }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Say("myGlass ${BuildConfig.VERSION_NAME}", Type.Small, theme.onWallpaper.copy(alpha = 0.7f))
+        Say("myGlass ${BuildConfig.VERSION_NAME}", Type.Small, theme.softOn(LocalUnder.current))
     }
 }
 
@@ -344,7 +354,7 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
  * @param phoneDark the phone is in dark mode, which is not the theme's to choose
  */
 @Composable
-fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) = Card {
+fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) = Block(stringResource(R.string.whole_phone)) {
     val context = LocalContext.current
     val theme = LocalTheme.current
     var looked by remember { mutableIntStateOf(0) }
@@ -384,7 +394,6 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
     val askWallpaper: () -> Unit = { runCatching { ask.launch(Phone.askWallpaper(context)) } }
     val openStyle: () -> Unit = { Phone.openStyle(context) }
 
-    Say(stringResource(R.string.whole_phone), Type.Head)
     Say(stringResource(R.string.whole_phone_detail), Type.Small, theme.soft)
     Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
         runCatching { ask.launch(Phone.askHome(context)) }
@@ -435,10 +444,10 @@ private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.
     }
 
 /** What the page leaves empty at its sides (Page.kt): the row of the themes goes through it. */
-private val PageSide = 16.dp
+private val PageSide = pageSide(PageGround)
 
-/** Before the first card and after the last: it leaves them where the cards under the row begin and end. */
-private val RowEdge = PageSide + 3.dp
+/** Before the first card and after the last: on the line of the page, or where the cards under the row begin and end. */
+private val RowEdge = if (PageGround == Under.Plane) PageSide else PageSide + 3.dp
 private val RowGap = 14.dp
 
 /** The widest a card of a theme gets, and the width it is drawn for. */
@@ -486,9 +495,8 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
                     .size(CARD_WIDE.dp, 214.dp)
                     .drawWithContent {
                         drawContent()
-                        val r = CornerRadius(24.dp.toPx())
-                        drawRoundRect(now.ink.copy(alpha = 0.18f), cornerRadius = r, style = Stroke(1.dp.toPx()))
-                        if (chosen) drawRoundRect(now.accent, cornerRadius = r, style = Stroke(3.dp.toPx()))
+                        drawEdge(24.dp, now.ink.copy(alpha = 0.18f), 1.dp)
+                        if (chosen) drawEdge(24.dp, now.accent, 3.dp)
                     }
                     .clip(Squircle(24.dp)),
             ) {
@@ -527,6 +535,6 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
                 }
             }
         }
-        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.onWallpaper, lines = 1)
+        Say(name, Type.Small.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal), now.on(LocalUnder.current), lines = 1)
     }
 }

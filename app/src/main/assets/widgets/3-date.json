@@ -2,9 +2,10 @@
     "name": {"en": "Today", "it": "Oggi"},
     "w": 2,
     "h": 2,
+    "base": {"ground": "auto"},
     "parts": [
-        {"kind": "text", "x": 0.11, "y": 0.1, "w": 0.78, "h": 0.1, "text": "{WEEKDAY}", "weight": 700, "colour": "accent", "tap": "calendar"},
-        {"kind": "text", "x": 0.1, "y": 0.2, "w": 0.78, "h": 0.42, "text": "{day}", "weight": 400, "tap": "calendar"},
-        {"kind": "text", "x": 0.11, "y": 0.7, "w": 0.78, "h": 0.17, "text": "{month} {year}", "weight": 500, "alpha": 0.75, "tap": "calendar"}
+        {"kind": "text", "x": 0.046, "y": 0.12, "w": 0.93, "h": 0.08, "text": "{WEEKDAY}", "weight": 600, "colour": "accent", "tap": "calendar"},
+        {"kind": "text", "x": 0.026, "y": 0.21, "w": 0.95, "h": 0.54, "text": "{day}", "weight": 300, "tap": "calendar"},
+        {"kind": "text", "x": 0.046, "y": 0.765, "w": 0.95, "h": 0.095, "text": "{month} {year}", "weight": 500, "tap": "calendar"}
     ]
 }

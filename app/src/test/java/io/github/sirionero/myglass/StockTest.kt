@@ -1,0 +1,118 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.guest.Panel
+import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.widget.Ground
+import io.github.sirionero.myglass.widget.Renewed
+import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.renewed
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class StockTest {
+    private fun widget(file: File) = GlassJson.decodeFromString<WidgetSpec>(file.readText())
+    private val now = File("src/main/assets/widgets").listFiles().orEmpty().filter { it.extension == "json" }.associate { it.name to widget(it) }
+    private val before = File("src/main/assets/widgets/before").listFiles().orEmpty().associate { it.name to widget(it) }
+    private val stock = before.map { (name, was) -> Renewed(was, now.getValue(name)) }
+
+    /** The Home that the version of the Release left, used as a person would: see the release Preview, `published`. */
+    private val home = readSettings(published().getValue("0.3.0-home")).settings.home
+
+    private fun HomeLayout.named(name: String) = tiles.first { it.widget?.name?.get("it") == name }
+
+    @Test
+    fun `each widget kept as it was published still has a file of its name, and is another by now`() {
+        assertTrue(before.size >= 8)
+        assertTrue(now.keys.containsAll(before.keys))
+        for ((name, was) in before) assertNotEquals(name, was, now.getValue(name))
+    }
+
+    @Test
+    fun `a ready-made widget has glass only where it is needed, but for the one that is a button`() {
+        for (name in before.keys) {
+            assertEquals(name, Ground.Glass, before.getValue(name).base.ground)
+            assertEquals(name, Ground.Auto, now.getValue(name).base.ground)
+        }
+        assertEquals(listOf("9-torch.json"), now.keys.filter { now.getValue(it).base.ground != Ground.Auto })
+        assertEquals(Ground.Glass, now.getValue("9-torch.json").base.ground)
+    }
+
+    @Test
+    fun `a Home made with the published version gets the widgets of now where it never changed them`() {
+        val after = home.renewed(stock)
+        for ((name, file) in listOf("Orologio grande" to "1-clock.json", "Batteria" to "2-battery.json", "Oggi" to "3-date.json")) {
+            val was = home.named(name)
+            // As the first Home put it there, in whatever language.
+            assertTrue(name, was.widget == before.getValue(file).spoken("it") || was.widget == before.getValue(file).spoken("en"))
+            val tile = after.named(name)
+            assertEquals(name, now.getValue(file).spoken("it"), tile.widget)
+            assertEquals(name, was.copy(widget = tile.widget), tile)
+        }
+        // Everything else is as it was: the apps, the widget of another app, and the one made by hand.
+        val stockNames = setOf("Orologio grande", "Batteria", "Oggi")
+        assertEquals(home.tiles.filter { it.widget?.name?.get("it") !in stockNames }, after.tiles.filter { it.widget?.name?.get("it") !in stockNames })
+        assertEquals(home.named("Fatto a mano"), after.named("Fatto a mano"))
+        assertEquals(home.dock, after.dock)
+        assertEquals(home.tiles.map { it.id }, after.tiles.map { it.id })
+        // Once is enough.
+        assertSame(after, after.renewed(stock))
+    }
+
+    @Test
+    fun `a copy that somebody changed is never touched`() {
+        val clock = home.named("Orologio grande")
+        val spec = clock.widget!!
+        for (changed in listOf(
+            spec.copy(parts = spec.parts.mapIndexed { at, part -> if (at == 0) part.copy(x = part.x + 0.01f) else part }),
+            spec.copy(base = spec.base.copy(radius = 12f)),
+            spec.copy(name = mapOf("it" to "Il mio")),
+            spec.copy(parts = spec.parts.drop(1)),
+        )) {
+            val mine = HomeLayout(tiles = listOf(clock.copy(widget = changed)))
+            assertSame(mine, mine.renewed(stock))
+        }
+        val made = HomeLayout(tiles = listOf(home.named("Fatto a mano")))
+        assertSame(made, made.renewed(stock))
+        val none = HomeLayout(tiles = listOf(Tile(id = "an-app", app = "a/b#0")))
+        assertSame(none, none.renewed(stock))
+    }
+
+    @Test
+    fun `where it is, the cells it takes and what was chosen for its pane stay`() {
+        val old = Tile(id = "clock", widget = before.getValue("1-clock.json").spoken("en"), page = 2, col = 1, row = 3, w = 3, h = 2, panel = Panel.Off)
+        val after = HomeLayout(tiles = listOf(old)).renewed(stock).tiles.single()
+        assertEquals(old.copy(widget = now.getValue("1-clock.json").spoken("en")), after)
+        assertEquals(Panel.Off, after.panel)
+    }
+
+    @Test
+    fun `one tile alone can be asked for, as its menu does`() {
+        val after = home.renewed(stock, only = home.named("Oggi").id)
+        assertEquals(home.named("Orologio grande"), after.named("Orologio grande"))
+        assertNotEquals(home.named("Oggi"), after.named("Oggi"))
+        assertSame(home, home.renewed(stock, only = "nobody"))
+        assertSame(home, home.renewed(stock, only = home.named("Fatto a mano").id))
+    }
+
+    @Test
+    fun `a copy is known in the language it was made in, and its fixed texts stay in that`() {
+        val was = WidgetSpec(
+            name = mapOf("en" to "Days"),
+            parts = listOf(io.github.sirionero.myglass.widget.Part(io.github.sirionero.myglass.widget.PartKind.Text, text = "days to go")),
+            texts = mapOf("it" to mapOf("days to go" to "giorni ancora")),
+        )
+        val one = Renewed(was, was.copy(w = 3))
+        assertEquals("giorni ancora", one.instead(was.spoken("it"))!!.parts.single().text)
+        assertEquals("days to go", one.instead(was.spoken("fr"))!!.parts.single().text)
+        assertEquals(3, one.instead(was.spoken("it"))!!.w)
+        // The file itself, with its texts in every language, is not what a Home has.
+        assertNull(one.instead(was))
+    }
+}

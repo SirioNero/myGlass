@@ -1,11 +1,20 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.glass.Lay
+import io.github.sirionero.myglass.glass.Mark
+import io.github.sirionero.myglass.glass.ON_DARK
+import io.github.sirionero.myglass.glass.ON_LIGHT
+import io.github.sirionero.myglass.glass.accentReads
+import io.github.sirionero.myglass.glass.bare
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.contrast
+import io.github.sirionero.myglass.glass.coverOver
+import io.github.sirionero.myglass.glass.inked
+import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
@@ -20,6 +29,7 @@ import java.io.File
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 class CoverTest {
     private val themes = File("src/main/assets/themes").listFiles().orEmpty()
@@ -37,28 +47,45 @@ class CoverTest {
     /** The wallpapers the themes were drawn with, as [lights] reads the copy of each that the glass has on a screen of 1080 by 2400. */
     private val drawnWith = mapOf(
         "amber" to 0f..0.052f,
-        "dark" to 0.078f..0.215f,
+        "dark" to 0.081f..0.168f,
         "dune" to 0.570f..0.874f,
         "lagoon" to 0.051f..0.411f,
-        "light" to 0.691f..0.955f,
-        "monokai" to 0.119f..0.538f,
+        "light" to 0.687f..0.953f,
+        "monokai" to 0.158f..0.371f,
         "paper" to 0.903f..0.974f,
         "sunrise" to 0.625f..0.890f,
         "velvet" to 0.150f..0.379f,
     )
 
-    /** What WCAG says of a colour on the glass of a theme with a grey behind it, mixed as the shader does. */
+    private fun linear(v: Double) = if (v <= 0.04045) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+    private fun channels(hex: String) = hexToArgb(hex)!!.let { argb -> listOf(16, 8, 0).map { (argb shr it and 0xFF) / 255.0 } }
+    private fun luminance(c: List<Double>) = 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2])
+
+    /** The light that the glass of a theme gives with a grey behind it, mixed as the shader does. */
+    private fun GlassTheme.lightOver(behind: Float): Double = luminance(channels(glass.tint).map { behind + (it - behind) * glass.cover })
+
+    /** What WCAG says of a colour on the glass of a theme with a grey behind it. */
     private fun GlassTheme.stands(colour: String, behind: Float): Double {
-        fun linear(v: Double) = if (v <= 0.04045) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
-        fun channels(hex: String) = hexToArgb(hex)!!.let { argb -> listOf(16, 8, 0).map { (argb shr it and 0xFF) / 255.0 } }
-        fun luminance(c: List<Double>) = 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2])
-        val pane = luminance(channels(glass.tint).map { behind + (it - behind) * glass.cover })
+        val pane = lightOver(behind)
         val writing = luminance(channels(colour))
         return (max(pane, writing) + 0.05) / (min(pane, writing) + 0.05)
     }
 
+    /** How bright that glass is, as the grey that gives as much light, for each 1 of what its colour alone would be. */
+    private fun GlassTheme.keeps(behind: Float): Double {
+        fun grey(light: Double) = if (light <= 0.0031308) light * 12.92 else 1.055 * light.pow(1 / 2.4) - 0.055
+        return grey(lightOver(behind)) / grey(luminance(channels(glass.tint)))
+    }
+
     private fun GlassTheme.canBeRead(over: ClosedFloatingPointRange<Float>) =
         listOf(over.start, over.endInclusive).all { stands(ink, it) >= 4.4 && stands(accent, it) >= 2.0 }
+
+    /** The colour of that glass, as it is written in a theme. */
+    private fun GlassTheme.colourOver(behind: Float): String =
+        channels(glass.tint).joinToString("", "#") { "%02X".format(((behind + (it - behind) * glass.cover) * 255).roundToInt()) }
+
+    /** How many levels apart two colours are, where they are most. */
+    private fun apart(one: String, other: String) = channels(one).zip(channels(other)).maxOf { (a, b) -> kotlin.math.abs(a - b) * 255 }
 
     @Test
     fun `a theme with the wallpaper it was drawn with is as it was drawn`() {
@@ -72,36 +99,94 @@ class CoverTest {
     }
 
     @Test
-    fun `over a dark photo the glass of a light theme covers as much as it takes to read, and no more`() {
-        for (id in listOf("light", "dune", "sunrise")) check(id, 0.08f..0.35f, 0.5f..0.7f)
-        // Its glass nearly hides what is behind it already.
-        assertEquals(theme("paper").glass.cover, photo("paper").readable(theme("paper"), 0.08f..0.35f).glass.cover, 0.04f)
+    fun `over a dark photo the glass of a light theme is a sheet of its colour`() {
+        val picture = 0.08f..0.35f
+        for (id in listOf("light", "dune", "sunrise", "paper")) {
+            val drawn = theme(id)
+            val seen = photo(id).readable(drawn, picture)
+            // As they were drawn three of them can't be read there. Paper covers enough for that, and would be a grey.
+            assertEquals("$id can be read as it was drawn", id == "paper", drawn.canBeRead(picture))
+            assertTrue("$id keeps ${drawn.keeps(picture.start)} as it was drawn", drawn.keeps(picture.start) < 0.85)
+            assertEquals(id, GlassLook.PLANE, seen.glass.cover, 0.0001f)
+            assertTrue("$id can't be read", seen.canBeRead(picture))
+            // With as much as it takes to be read on it was the grey of milk in water: now it is its colour, all but a breath.
+            assertTrue("$id keeps ${seen.keeps(picture.start)}", seen.keeps(picture.start) >= 0.9)
+            // Only that changes.
+            assertEquals(id, drawn.copy(glass = drawn.glass.copy(cover = seen.glass.cover, rim = seen.glass.rim)), seen)
+            assertEquals(id, drawn.glass.rim, seen.glass.rim, 0.0001f)
+        }
+        assertEquals("#ECECEC", photo("light").readable(theme("light"), picture).colourOver(picture.start))
     }
 
     @Test
-    fun `over a bright photo so does the glass of a dark theme`() {
-        for (id in listOf("dark", "lagoon", "monokai")) check(id, 0.7f..0.95f, 0.6f..0.75f)
-        // Nothing makes it darker than black does.
-        assertEquals(theme("amber").glass.cover, photo("amber").readable(theme("amber"), 0.7f..0.95f).glass.cover, 0.04f)
+    fun `over a bright photo the glass of a dark theme is a sheet of its colour`() {
+        val picture = 0.7f..0.95f
+        for (id in listOf("dark", "lagoon", "monokai", "velvet", "amber")) {
+            val drawn = theme(id)
+            val seen = photo(id).readable(drawn, picture)
+            assertFalse("$id can be read as it was drawn", drawn.canBeRead(picture))
+            assertEquals(id, GlassLook.PLANE, seen.glass.cover, 0.0001f)
+            assertTrue("$id can't be read: ${seen.stands(seen.ink, picture.endInclusive)} ${seen.stands(seen.accent, picture.endInclusive)}", seen.canBeRead(picture))
+            assertEquals(id, drawn.copy(glass = drawn.glass.copy(cover = seen.glass.cover, rim = seen.glass.rim)), seen)
+            assertEquals(id, drawn.glass.rim, seen.glass.rim, 0.0001f)
+        }
+        val sheet = photo("dark").readable(theme("dark"), picture).colourOver(picture.endInclusive)
+        assertTrue(sheet, apart("#495564", sheet) <= 3)
     }
 
-    private fun check(id: String, picture: ClosedFloatingPointRange<Float>, cover: ClosedFloatingPointRange<Float>) {
-        val drawn = theme(id)
-        val seen = photo(id).readable(drawn, picture)
-        assertFalse("$id can be read as it was drawn", drawn.canBeRead(picture))
-        assertTrue("$id covers by ${seen.glass.cover}", seen.glass.cover in cover)
-        assertTrue("$id can't be read: ${seen.stands(seen.ink, picture.start)} ${seen.stands(seen.accent, picture.start)}", seen.canBeRead(picture))
-        val less = drawn.tuned(Tuning(clear = drawn.clearOver(picture) + 0.04f))
-        assertFalse("$id could be read with less: ${less.glass.cover}", less.canBeRead(picture))
-        // Only that changes.
-        assertEquals(id, drawn.copy(glass = drawn.glass.copy(cover = seen.glass.cover, rim = seen.glass.rim)), seen)
-        assertEquals(id, drawn.glass.rim, seen.glass.rim, 0.0001f)
+    @Test
+    fun `it is the glass that was drawn or a sheet, with nothing in between`() {
+        for (drawn in themes) for (picture in pictures) {
+            val seen = photo(drawn.id).readable(drawn, picture)
+            if (seen !== drawn) assertEquals("${drawn.id} over $picture", GlassLook.PLANE, seen.glass.cover, 0.0001f)
+        }
+        // A glass that hides more than a sheet does is left to.
+        val thick = theme("light").let { it.copy(glass = it.glass.copy(cover = 0.97f)) }
+        assertEquals(0.97f, photo("light").readable(thick, 0f..0.1f).glass.cover, 0.0001f)
+    }
+
+    @Test
+    fun `the less dark a photo is, the less it takes for a light glass to stay glass`() {
+        for (id in listOf("light", "dune", "sunrise", "paper")) {
+            val drawn = theme(id)
+            val covers = (5..90 step 5).map { photo(id).readable(drawn, it / 100f..0.95f).glass.cover }
+            // A sheet over the dark ones, glass from one of them on, and never a sheet again.
+            for ((darker, lighter) in covers.zipWithNext()) assertTrue("$id: $covers", lighter <= darker + 0.0001f)
+            assertEquals("$id: $covers", GlassLook.PLANE, covers.first(), 0.0001f)
+            assertEquals("$id: $covers", drawn.glass.cover, covers.last(), 0.0001f)
+            // Over one that isn't dark it has only to be read.
+            val read = drawn.copy(glass = drawn.glass.copy(tint = "#FFFFFF"), ink = "#000000", accent = "#000000")
+            assertSame(id, read, photo(id).readable(read, 0.5f..0.9f))
+        }
+    }
+
+    @Test
+    fun `and the less bright, the less it takes for a dark one`() {
+        for (id in listOf("dark", "lagoon", "monokai", "velvet", "amber")) {
+            val drawn = theme(id)
+            val covers = (95 downTo 5 step 5).map { photo(id).readable(drawn, 0.02f..it / 100f).glass.cover }
+            for ((brighter, darker) in covers.zipWithNext()) assertTrue("$id: $covers", darker <= brighter + 0.0001f)
+            assertEquals("$id: $covers", GlassLook.PLANE, covers.first(), 0.0001f)
+            assertEquals("$id: $covers", drawn.glass.cover, covers.last(), 0.0001f)
+            val read = drawn.copy(glass = drawn.glass.copy(tint = "#000000"), ink = "#FFFFFF", accent = "#FFFFFF")
+            assertSame(id, read, photo(id).readable(read, 0.1f..0.5f))
+        }
+    }
+
+    @Test
+    fun `a photo lighter than a light glass asks nothing of it, nor one darker than a dark glass`() {
+        // Dune has the colour of sand: a sheet of paper, a wall, the snow are lighter than its glass.
+        assertSame(theme("dune"), photo("dune").readable(theme("dune"), 0.93f..0.99f))
+        // A grey one with black words on it, under any light photo.
+        val grey = theme("light").let { it.copy(glass = it.glass.copy(tint = "#A0A0A0"), ink = "#000000", accent = "#000000") }
+        for (picture in listOf(0.687f..0.953f, 0.7f..1f, 0.95f..1f)) assertSame("$picture", grey, photo("light").readable(grey, picture))
+        for (id in listOf("dark", "lagoon", "monokai", "velvet")) assertSame(id, theme(id), photo(id).readable(theme(id), 0f..0.05f))
     }
 
     @Test
     fun `a wallpaper of myGlass made darker is like a photo`() {
         val dimmed = Settings(lays = mapOf("light" to Lay(dark = 0.9f)))
-        assertTrue(dimmed.readable(theme("light"), 0.2f..0.27f).glass.cover > 0.5f)
+        assertEquals(GlassLook.PLANE, dimmed.readable(theme("light"), 0.2f..0.27f).glass.cover, 0.0001f)
     }
 
     @Test
@@ -115,7 +200,7 @@ class CoverTest {
         // The others say nothing of how much the glass covers.
         val frosted = photo("light").copy(tunings = mapOf("light" to Tuning(frost = 0.8f, relief = 0.2f)))
         val look = drawn.tuned(frosted.tunings.getValue("light"))
-        assertTrue(frosted.readable(look, 0.05f..0.2f).glass.cover > 0.5f)
+        assertEquals(GlassLook.PLANE, frosted.readable(look, 0.05f..0.2f).glass.cover, 0.0001f)
         assertEquals(look.glass.frost, frosted.readable(look, 0.05f..0.2f).glass.frost, 0.0001f)
     }
 
@@ -144,15 +229,16 @@ class CoverTest {
     }
 
     @Test
-    fun `a colour that can't be read on the glass alone doesn't make it cover all`() {
-        val picture = 0.08f..0.35f
+    fun `a colour that can't be read on the glass alone doesn't make it a sheet`() {
         val drawn = theme("light")
-        // Pale yellow on white glass: what it takes is what the text takes.
+        // Pale yellow on white glass, over a photo like the wallpaper of that theme: it asks what the text asks, and stays glass.
         val pale = drawn.copy(accent = "#FFF3A0")
-        assertEquals(drawn.copy(accent = drawn.ink).clearOver(picture), pale.clearOver(picture), 0.0001f)
+        assertFalse(pale.stands(pale.accent, drawnWith.getValue("light").start) >= 2.0)
+        assertSame(pale, photo("light").readable(pale, drawnWith.getValue("light")))
+        assertEquals(drawn.copy(accent = drawn.ink).clearOver(0.08f..0.35f), pale.clearOver(0.08f..0.35f), 0.0001f)
         // Nor does a theme somebody made whose text is like its glass: there is nothing that covering it would do.
         val blank = pale.copy(ink = "#F4F4F4")
-        assertSame(blank, photo("light").readable(blank, picture))
+        assertSame(blank, photo("light").readable(blank, 0.08f..0.35f))
     }
 
     @Test
@@ -174,5 +260,236 @@ class CoverTest {
         assertEquals(21f, contrast(0f, 1f), 0.01f)
         assertEquals(1f, contrast(0.4f, 0.4f), 0.001f)
         assertEquals(contrast(0.2f, 0.7f), contrast(0.7f, 0.2f), 0.001f)
+    }
+
+    /** A grey that stands out this much from a darker one, as the rule counts it. */
+    private fun lighterBy(times: Float, than: Float) = ((than.pow(2.2f) + 0.05f) * times - 0.05f).pow(1 / 2.2f)
+
+    private fun grey(light: Float) = (light * 255).roundToInt().let { 0xFF shl 24 or (it shl 16) or (it shl 8) or it }
+
+    private fun argb(hex: String) = hexToArgb(hex)!!
+
+    /** The big clock as the first Home has it, with the wallpaper so dark and so bright under its date and under its digits. */
+    private fun clock(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) = listOf(
+        Mark(Mark.Kind.Writing, date, argb(theme(of).accent), accent = true, body = 15.2f, weight = 600),
+        Mark(Mark.Kind.Writing, digits, body = 121.5f, weight = 300),
+    )
+
+    @Test
+    fun `small writing has to stand out more than large writing and signs`() {
+        val black = 0f..0f
+        for ((by, small, rest) in listOf(Triple(4.6f, true, true), Triple(4.4f, false, true), Triple(3.1f, false, true), Triple(2.9f, false, false))) {
+            val ink = grey(lighterBy(by, 0f))
+            // In that grey, and not in the other colour, which is read on black whatever it is asked.
+            fun reads(mark: Mark) = bare(listOf(mark), ink).let { it.reads && it.ink == ink }
+            assertEquals("$by", small, reads(Mark(Mark.Kind.Writing, black, body = 15f, weight = 600)))
+            assertEquals("$by", small, reads(Mark(Mark.Kind.Writing, black, body = 23.9f, weight = 600)))
+            assertEquals("$by", small, reads(Mark(Mark.Kind.Writing, black, body = 18.9f, weight = 700)))
+            assertEquals("$by", rest, reads(Mark(Mark.Kind.Writing, black, body = 24f, weight = 300)))
+            assertEquals("$by", rest, reads(Mark(Mark.Kind.Writing, black, body = 19f, weight = 700)))
+            assertEquals("$by", rest, reads(Mark(Mark.Kind.Sign, black)))
+        }
+    }
+
+    @Test
+    fun `the text takes the colour of the names of the apps where it is read, and the other one only where that isn't`() {
+        val writing = { under: ClosedFloatingPointRange<Float> -> listOf(Mark(Mark.Kind.Writing, under, body = 15f)) }
+        // Read in both: in a grey, even one that isn't either of the two.
+        val names = grey(0.95f)
+        assertEquals(names, bare(writing(0f..0.1f), names).ink)
+        assertTrue(bare(writing(0f..0.1f), names).reads)
+        // Light names over something light: the dark one.
+        assertEquals(ON_LIGHT, bare(writing(0.85f..0.95f), names).ink)
+        assertTrue(bare(writing(0.85f..0.95f), names).reads)
+        assertEquals(ON_DARK, bare(writing(0f..0.1f), ON_LIGHT).ink)
+        // Read in neither: the one that comes nearer, and a pane.
+        val neither = bare(writing(0.2f..0.9f), ON_LIGHT)
+        assertFalse(neither.reads)
+        assertEquals(ON_LIGHT, neither.ink)
+        assertEquals(ON_DARK, bare(writing(0.1f..0.6f), ON_LIGHT).ink)
+        // And one colour for all of it: two parts that each ask for another one can't both be read.
+        val two = bare(writing(0f..0.1f) + writing(0.9f..1f), ON_DARK)
+        assertFalse(two.reads)
+        assertEquals(ON_DARK, two.ink)
+    }
+
+    @Test
+    fun `a part with a colour of its own keeps it where it is read, and takes that of the text where it isn't`() {
+        val orange = argb("#FF9A5C")
+        val ring = { under: ClosedFloatingPointRange<Float> -> bare(listOf(Mark(Mark.Kind.Sign, under, orange)), ON_DARK) }
+        assertEquals(listOf(true), ring(0f..0.2f).kept)
+        assertTrue(ring(0f..0.2f).reads)
+        // Lost on a wallpaper of its colour, where white is read: it is drawn in white, and needs no pane.
+        assertEquals(listOf(false), ring(0.4f..0.6f).kept)
+        assertTrue(ring(0.4f..0.5f).reads)
+        assertEquals(ON_DARK, ring(0.4f..0.5f).ink)
+        // Read as it is where the text of the widget wouldn't be: it stays, and that is enough.
+        val light = bare(listOf(Mark(Mark.Kind.Sign, 0.95f..1f, orange)), ON_DARK)
+        assertEquals(ON_LIGHT, light.ink)
+        // The colour of the text has no colour of its own to keep.
+        assertEquals(listOf(false), bare(listOf(Mark(Mark.Kind.Writing, 0f..0.1f)), ON_DARK).kept)
+    }
+
+    @Test
+    fun `colours that tell one thing from another stay, and each is to be read as it is`() {
+        fun rings(under: ClosedFloatingPointRange<Float>, vararg colours: String) =
+            bare(colours.map { Mark(Mark.Kind.Sign, under, argb(it)) } + Mark(Mark.Kind.Writing, under, body = 15f), ON_LIGHT)
+        // On white the coral ring is lost, and in the colour of the text it would be taken for the blue one.
+        val lost = rings(0.93f..0.95f, "#0F62C8", "#FF6F4A", "#12A28C")
+        assertFalse(lost.reads)
+        assertEquals(listOf(true, true, true, false), lost.kept)
+        // All three are seen on black.
+        assertTrue(rings(0f..0.05f, "#0F62C8", "#FF6F4A", "#12A28C").reads)
+        // Of one colour alone nothing else is told: it can be that of the text, also said twice, or with an accent written beside.
+        for (one in listOf(arrayOf("#FF6F4A"), arrayOf("#FF6F4A", "#FF6F4A"))) {
+            assertTrue(rings(0.93f..0.95f, *one).reads)
+            assertFalse(rings(0.93f..0.95f, *one).kept[0])
+        }
+        val named = listOf(
+            Mark(Mark.Kind.Sign, 0.93f..0.95f, argb("#FF6F4A"), accent = true),
+            Mark(Mark.Kind.Writing, 0.93f..0.95f, argb("#1F7AE0"), accent = true, body = 15f),
+        )
+        assertTrue(bare(named, ON_LIGHT).reads)
+    }
+
+    @Test
+    fun `writing in the accent is to be read in the colour of the text too, which it may have to take`() {
+        // A date in a dark colour over a light patch, and digits in the colour of the text over a dark one.
+        fun date(accent: Boolean) = Mark(Mark.Kind.Writing, 0.9f..0.95f, ON_LIGHT, accent = accent, body = 15f)
+        val digits = Mark(Mark.Kind.Writing, 0f..0.1f, body = 15f)
+        // A colour like any other stays where it is read, and the text is white.
+        val own = bare(listOf(date(accent = false), digits), ON_DARK)
+        assertTrue(own.reads)
+        assertEquals(ON_DARK, own.ink)
+        assertEquals(listOf(true, false), own.kept)
+        // The accent may be turned white by another widget, and white isn't read there.
+        assertFalse(bare(listOf(date(accent = true), digits), ON_DARK).reads)
+    }
+
+    @Test
+    fun `what is drawn fainter is read less`() {
+        val white = bare(listOf(Mark(Mark.Kind.Writing, 0.3f..0.3f, body = 15f)), ON_DARK)
+        val faint = bare(listOf(Mark(Mark.Kind.Writing, 0.3f..0.3f, alpha = 0.5f, body = 15f)), ON_DARK)
+        assertTrue(white.reads)
+        assertFalse(faint.reads)
+    }
+
+    @Test
+    fun `photos, icons and inner glass ask for nothing, and what nobody can tell asks for the pane`() {
+        val over = 0.4f..0.6f
+        assertTrue(bare(emptyList(), ON_DARK).reads)
+        assertTrue(bare(listOf(Mark(Mark.Kind.Aside, over)), ON_DARK).reads)
+        assertFalse(bare(listOf(Mark(Mark.Kind.Unknown, 0f..0f)), ON_DARK).reads)
+        assertFalse(bare(listOf(Mark(Mark.Kind.Writing, 0f..0f, body = 15f), Mark(Mark.Kind.Unknown, 0f..0f)), ON_DARK).reads)
+    }
+
+    @Test
+    fun `writing has to stand out by 4 and a half to 1, what is seen at a glance by 3`() {
+        fun reads(by: Float, kind: Mark.Kind = Mark.Kind.Writing) =
+            grey(lighterBy(by, 0.1f)).let { ink -> bare(listOf(Mark(kind, 0.1f..0.1f, body = 15f)), ink).let { it.reads && it.ink == ink } }
+        assertTrue(reads(4.6f))
+        assertFalse(reads(4.4f))
+        assertTrue(reads(3.1f, Mark.Kind.Sign))
+        assertFalse(reads(2.9f, Mark.Kind.Sign))
+    }
+
+    /**
+     * The wallpapers of some themes under what the big clock writes, as [lights] reads them with a fiftieth left out on a
+     * screen of 1080 by 2400, where the first Home puts it and some rows further down: there Monokai has its ribbons, and
+     * Laguna its light water.
+     */
+    @Test
+    fun `the big clock is bare on the wallpapers it was drawn for, and has its pane further down`() {
+        fun reads(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) =
+            bare(clock(of, date, digits), argb(theme(of).ink)).let { it.reads && it.ink == argb(theme(of).ink) && it.kept[0] }
+        assertTrue(reads("dark", 0.023f..0.183f, 0.047f..0.186f))
+        assertTrue(reads("lagoon", 0.048f..0.051f, 0.038f..0.268f))
+        assertTrue(reads("monokai", 0.108f..0.308f, 0.112f..0.307f))
+        // Three rows down.
+        assertFalse(bare(clock("monokai", 0.183f..0.591f, 0.162f..0.547f), argb(theme("monokai").ink)).reads)
+        assertFalse(bare(clock("lagoon", 0.408f..0.458f, 0.289f..0.665f), argb(theme("lagoon").ink)).reads)
+        // Velluto has a light streak where the box of the date goes on and the date is over: under it the clock would
+        // ask for its pane, and it isn't.
+        assertFalse(bare(clock("velvet", 0.247f..0.958f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
+        assertTrue(bare(clock("velvet", 0.247f..0.368f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
+        // On a light wallpaper the digits are read, and the date in the colour of the text: the blue alone isn't enough.
+        val light = bare(clock("light", 0.857f..0.974f, 0.842f..0.961f), argb(theme("light").ink))
+        assertTrue(light.reads)
+        assertEquals(listOf(false, false), light.kept)
+    }
+
+    @Test
+    fun `under one part a fiftieth of the wallpaper is left out at each end, and not a tenth`() {
+        val pixels = IntArray(100) { grey(it / 100f) }
+        assertEquals(brightness(grey(0.10f)), lights(pixels).start, 0.001f)
+        assertEquals(brightness(grey(0.89f)), lights(pixels).endInclusive, 0.001f)
+        assertEquals(brightness(grey(0.02f)), lights(pixels, 50).start, 0.001f)
+        assertEquals(brightness(grey(0.97f)), lights(pixels, 50).endInclusive, 0.001f)
+        // A star in a night sky is one point in a thousand: it isn't what the writing lies on.
+        val night = IntArray(1000) { if (it == 500) grey(1f) else grey(0.05f) }
+        assertEquals(lights(night, 50).start, lights(night, 50).endInclusive, 0f)
+    }
+
+    @Test
+    fun `writing in the accent stays in the accent where it stands out as small text has to`() {
+        val orange = argb("#FF9A5C")
+        fun label(under: ClosedFloatingPointRange<Float>, soft: ClosedFloatingPointRange<Float> = under, body: Float = 15f) =
+            listOf(Mark(Mark.Kind.Writing, under, orange, accent = true, body = body, soft = soft))
+        // On the wallpaper alone.
+        assertTrue(accentReads(label(0f..0.2f), 0f, null))
+        assertFalse(accentReads(label(0f..0.5f), 0f, null))
+        // Large or small, it is 4.5 to 1: it is the same on all the Home.
+        val by = contrast(brightness(orange), 0.3f)
+        assertTrue("$by", by > 3f && by < 4.5f)
+        assertFalse(accentReads(label(0.3f..0.3f, body = 60f), 0f, null))
+        // On a pane what counts is the pane, with the blurred wallpaper showing through as much as it lets it.
+        val dark = 0.15f
+        assertTrue(accentReads(label(0f..1f, soft = 0f..0.3f), dark, 0.3f))
+        assertFalse(accentReads(label(0f..0.1f, soft = 0f..0.8f), dark, 0.3f))
+        assertTrue(accentReads(label(0f..0.1f, soft = 0f..0.8f), dark, 0.92f))
+        // Blue on a white glass is not: whatever is behind.
+        val blue = listOf(Mark(Mark.Kind.Writing, 0.9f..0.9f, argb("#1F7AE0"), accent = true, body = 15f))
+        assertFalse(accentReads(blue, 1f, 0.3f))
+        // A ring in the accent is not writing, and the text of the widget is not in the accent.
+        assertTrue(accentReads(listOf(Mark(Mark.Kind.Sign, 0.5f..0.5f, orange, accent = true), Mark(Mark.Kind.Writing, 0.5f..0.5f, body = 15f)), 0f, null))
+    }
+
+    @Test
+    fun `over any photo of the other side what is written is read on a pane of the colour of the text of any theme`() {
+        for (theme in themes) {
+            val text = argb(theme.ink)
+            val ink = if (isLight(text)) ON_LIGHT else ON_DARK
+            var last = 0f
+            for (far in 0..20) {
+                // From black to brighter and brighter, or from white to darker and darker.
+                val photo = if (isLight(text)) 1f - far / 20f..1f else 0f..far / 20f
+                val mark = Mark(Mark.Kind.Writing, photo, body = 15f)
+                val cover = inked(listOf(mark), ink, brightness(text))
+                assertTrue("${theme.id}, $photo: $cover", cover != null && cover in 0.45f..0.85f && cover >= last)
+                last = cover!!
+                val by = min(contrast(brightness(ink), mark.on(brightness(text), cover).under.start), contrast(brightness(ink), mark.on(brightness(text), cover).under.endInclusive))
+                assertTrue("${theme.id}, $photo: $by at $cover", by >= 4.5f * 1.1f)
+            }
+            // Its own text isn't: that is what the glass of the theme is for.
+            assertEquals(theme.id, null, inked(listOf(Mark(Mark.Kind.Writing, 0.4f..0.6f, body = 15f)), text, brightness(text)))
+        }
+    }
+
+    @Test
+    fun `a pane changes a photo by as much as it covers, and by nothing where it is as bright`() {
+        fun behind(soft: ClosedFloatingPointRange<Float>) = Mark(Mark.Kind.Writing, 0f..1f, soft = soft)
+        assertEquals(0.225f, behind(0.4f..0.6f).shift(1f, 0.45f), 0.001f)
+        assertEquals(0.45f, behind(0.4f..0.6f).shift(1f, 0.9f), 0.001f)
+        assertEquals(behind(0.4f..0.6f).shift(1f, 0.9f), behind(0.4f..0.6f).shift(0f, 0.9f), 0.001f)
+        assertEquals(0f, behind(0.4f..0.6f).shift(0.5f, 0.9f), 0.001f)
+    }
+
+    @Test
+    fun `the pane that comes under a widget is the glass of the theme, or a sheet where that would not be read`() {
+        for (theme in themes) {
+            assertEquals(theme.id, theme.glass.cover, theme.coverOver(drawnWith.getValue(theme.id)), 0f)
+        }
+        assertEquals(GlassLook.PLANE, theme("dark").coverOver(0.7f..0.95f), 0f)
+        assertEquals(GlassLook.PLANE, theme("light").coverOver(0.08f..0.35f), 0f)
     }
 }

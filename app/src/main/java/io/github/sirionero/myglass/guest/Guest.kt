@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.guest
 
+import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.theme.luminance
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -150,9 +151,14 @@ private const val STILL_BARE = 0.65f
 private const val LIGHT = 0.58f
 private const val DARK = 0.42f
 
-/** How much of the wallpaper a pane hides behind a widget that would be lost on it, in white and in black. */
-private const val UNDER_WHITE = 0.85f
-private const val UNDER_BLACK = 0.75f
+/**
+ * How much of the wallpaper a pane hides behind a widget that would be lost on it, in hundredths: in black one number, in
+ * white the least of these that white stands out from [READ] to 1 also where the wallpaper is white. The darker the pane
+ * the less it takes, and what isn't needed is only a black tile on a light Home.
+ */
+private const val UNDER_BLACK = 75
+private val UNDER_WHITE = 72..85
+private const val READ = 6f
 
 /** What a pane of glass is made of: the colour of the theme's writing or, not [inked], that of its glass. */
 data class Backing(val inked: Boolean, val cover: Float)
@@ -169,8 +175,9 @@ data class Backing(val inked: Boolean, val cover: Float)
 fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, thin: Float): Backing {
     if (tone == null || tone.cover >= STILL_BARE || !tone.white && !tone.black) return Backing(false, thin)
     val inked = if (tone.white) ink < glass else ink > glass
-    val thick = if (tone.white) UNDER_WHITE else UNDER_BLACK
-    return Backing(inked, if (tone.lostOver(ground, has = true)) maxOf(thin, thick) else thin)
+    val dark = minOf(ink, glass)
+    val thick = if (tone.white) UNDER_WHITE.firstOrNull { contrast(1f, 1f - (1f - dark) * it / 100) >= READ } ?: UNDER_WHITE.last else UNDER_BLACK
+    return Backing(inked, if (tone.lostOver(ground, has = true)) maxOf(thin, thick / 100f) else thin)
 }
 
 /** The tone of a picture, from its points, [across] in a row, as Android gives them: alpha, red, green, blue in one number. */

@@ -40,7 +40,7 @@ import io.github.sirionero.myglass.apps.rank
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.myGlass
-import io.github.sirionero.myglass.ui.Card
+import io.github.sirionero.myglass.ui.Block
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
@@ -79,7 +79,7 @@ fun Offers(grid: CellGrid, add: (Offer, Cells) -> Unit) {
     val theme = LocalTheme.current
     val found by produceState<List<Offer>?>(null, guests.offered) { value = guests.offers() }
     val offers = found
-    Card {
+    Block {
         Say(stringResource(R.string.guest_apps_detail), Type.Small, theme.soft)
         // Nothing while Android is asked: it takes a moment, and an empty list would be a wrong answer.
         if (offers != null) {

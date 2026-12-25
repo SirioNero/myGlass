@@ -6,10 +6,12 @@ import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Measure
 import io.github.sirionero.myglass.widget.PLACEHOLDERS
 import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartAlign
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.daysUntil
 import io.github.sirionero.myglass.widget.fill
+import io.github.sirionero.myglass.widget.longest
 import io.github.sirionero.myglass.widget.measure
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,6 +35,8 @@ class WidgetTest {
         assertEquals("09:05", fill("{time}", live))
         assertEquals("mercoledì 23 dicembre", fill("{weekday} {date}", live))
         assertEquals("MERCOLEDÌ", fill("{WEEKDAY}", live))
+        // What the big clock has over the time.
+        assertEquals("MERCOLEDÌ 23 DICEMBRE", fill("{WEEKDAY} {DATE}", live))
         assertEquals("mer", fill("{weekday:3}", live))
         assertEquals("Natale tra 2 giorni", fill("Natale tra {until:12-25} giorni", live))
         assertEquals("78% 42%", fill("{battery} {storage}", live))
@@ -49,6 +53,36 @@ class WidgetTest {
     @Test
     fun `every placeholder of the editor works`() {
         for (one in PLACEHOLDERS) assertTrue(one, "{$one}" != fill("{$one}", live))
+    }
+
+    @Test
+    fun `a text at its longest is as long as on any day and at any hour`() {
+        assertEquals("Batteria", longest("Batteria", live))
+        assertTrue(longest("{WEEKDAY} {DATE}", live).matches(Regex("MERCOLEDÌ 2\\d SETTEMBRE")))
+        assertEquals("settembre 2026", longest("{month} {year}", live))
+        assertEquals("100% 100%", longest("{battery} {storage}", live))
+        // An alarm that isn't set yet, and a clock of 12 hours, where 9:05 is a digit shorter.
+        assertEquals("00:00", longest("{alarm}", live))
+        assertEquals("12:00", longest("{time}", live.copy(hours24 = false)))
+        assertEquals(3, longest("{until:12-25}", live).length)
+        val days = (0L..400L).map { live.copy(now = live.now.plusDays(it).plusHours(it), battery = (it % 101).toInt(), alarm = live.now) }
+        val written = PLACEHOLDERS.map { "{$it}" } + PLACEHOLDERS.map { "{${it.uppercase(Locale.ROOT)}}" } +
+            listOf("{weekday:3} {day} {month:3}", "{WEEKDAY} {DATE}", "{date}, {time}", "Natale tra {until:12-25} giorni", "{month} {weekday} {week}")
+        for (locale in listOf(Locale.ITALY, Locale.US, Locale.GERMANY)) for (hours24 in listOf(true, false)) for (text in written) {
+            val longest = longest(text, live.copy(locale = locale, hours24 = hours24))
+            for (day in days) {
+                val that = fill(text, day.copy(locale = locale, hours24 = hours24))
+                assertTrue("$that is longer than $longest", that.length <= longest.length)
+            }
+        }
+    }
+
+    @Test
+    fun `what is narrower than its box begins where its side says`() {
+        assertEquals(0f, PartAlign.Start.from(100f, 40f), 0f)
+        assertEquals(30f, PartAlign.Centre.from(100f, 40f), 0f)
+        assertEquals(60f, PartAlign.End.from(100f, 40f), 0f)
+        for (side in PartAlign.entries) assertEquals(0f, side.from(100f, 100f), 0f)
     }
 
     @Test

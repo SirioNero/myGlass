@@ -1,10 +1,13 @@
 package io.github.sirionero.myglass.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -36,30 +39,39 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
     val context = LocalContext.current
     val search = context.search
     val stores by search.stores.all.collectAsStateWithLifecycle()
+    val theme = LocalTheme.current
     LaunchedEffect(Unit) { search.warm() }
     Page(stringResource(R.string.search_options), close) {
-        Card {
-            Line(stringResource(R.string.search_finds), stringResource(R.string.search_finds_detail))
-            for ((group, title, detail) in switches) {
-                val said = if (sources.refused(group)) R.string.search_refused else detail
-                SwitchLine(stringResource(title), stringResource(said), group in sources.on) { sources.turn(group, it) }
+        Block(stringResource(R.string.search_finds), opens = true) {
+            Say(stringResource(R.string.search_finds_detail), Type.Small, theme.soft)
+            Rows {
+                for ((group, title, detail) in switches) {
+                    if (group != switches.first().first) Hairline()
+                    val said = if (sources.refused(group)) R.string.search_refused else detail
+                    SwitchLine(stringResource(title), stringResource(said), group in sources.on) { sources.turn(group, it) }
+                }
             }
         }
-        if (Group.Downloads in sources.on) Card {
-            Say(stringResource(R.string.search_store))
+        if (Group.Downloads in sources.on) Block(stringResource(R.string.search_store)) {
             Chips {
                 val home = search.stores.home(sources.choices.store)
-                for (store in stores) if (store.pages) Chip(store.name, store.id == home?.id) { search.choices.change { it.copy(store = store.id) } }
-                Chip(stringResource(R.string.search_browser), home == null) { search.choices.change { it.copy(store = "") } }
+                for (store in stores) if (store.pages) Chip(store.name, store.id == home?.id, choice = true) { search.choices.change { it.copy(store = store.id) } }
+                Chip(stringResource(R.string.search_browser), home == null, choice = true) { search.choices.change { it.copy(store = "") } }
             }
         }
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
-        Card {
-            Line(stringResource(R.string.find_most), stringResource(R.string.search_most_detail)) {
+        Block(stringResource(R.string.find_most)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Say(stringResource(R.string.search_most_detail), Type.Small, theme.soft, Modifier.weight(1f))
                 if (some.isNotEmpty()) Chip(stringResource(R.string.search_forget), false) { opened.forget() }
             }
         }
-        Say(stringResource(R.string.search_private), Type.Small, LocalTheme.current.onWallpaper, Modifier.padding(horizontal = 18.dp))
+        // On a plane it says less than the rest, on the line of the page; written on the wallpaper it needs all its colour.
+        if (LocalUnder.current == Under.Plane) {
+            Say(stringResource(R.string.search_private), Type.Small, theme.soft)
+        } else {
+            Say(stringResource(R.string.search_private), Type.Small, theme.onWallpaper, Modifier.padding(horizontal = 18.dp))
+        }
     }
 }

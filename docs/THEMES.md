@@ -41,27 +41,53 @@ is given, and this way a colour that was the first never is. And when the phone 
 colours again in an order of its own: they are off by as much as it takes for the first to be the first there
 too. The rule is `systemColours` in `theme/SystemColours.kt`.
 
-`glass` says what the panes are made of. All of it is optional:
+`glass` says what the panes are made of. All of it is optional, and with none of it a pane is a thin sheet
+of glass: the same from side to side, a thread of light on its edge, a wide and faint shadow.
 
 | Field | 0 | 1 | Default |
 | --- | --- | --- | --- |
 | `cover` | the tint is invisible | the tint hides what is behind | 0.30 |
 | `frost` | clear | frosted | 0.88 |
 | `vivid` | grey | natural colours; above 1, stronger | 1.35 |
-| `relief` | flat | deep light and shade on the bevel | 0.75 |
-| `rim` | no line | bright line along the edge | 0.80 |
-| `bend` | no lens | the bevel bends what is behind it | 1.0 |
-| `split` | none | the bevel separates the colours | 0.05 |
-| `shade` | no shadow | full `shadow` colour | 0.40 |
+| `relief` | a flat sheet with a narrow edge | a pane with a bevel, lit on one side and shaded on the other | 0.12 |
+| `rim` | no line | a thread of light along the edge, on the side the light comes from | 0.70 |
+| `outline` | the thread only where the edge faces the light | the thread all around the pane | 0.08 |
+| `bend` | no lens | the edge bends what is behind it | 1.0 |
+| `split` | none | the edge separates the colours | 0.05 |
+| `shade` | no shadow | half the `shadow` colour at the outline of the pane, some three quarters of it right underneath | 0.14 |
 
 `tint` and `shadow` are colours. `corner` is the shape of the corners: 2 is a circle, 2.6 the default,
-higher starts the curve earlier.
+higher starts the curve earlier. With no `tint` the glass is white. What is there to be read on, the pages, the
+menus and the questions, is `tint` with all but a hint of the wallpaper hidden, if `ink` stands out from it by 4.5
+to 1; on a glass that only shines through, white under white text, it would not be read: then they are nearly
+black, or white, whichever `ink` stands out from (`GlassTheme.sheet`).
+
+`relief` is how deep the edge of a pane is, and with it how wide: at 0 the edge is three tenths of the bevel
+its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. The themes of myGlass go from 0
+(Paper) to 0.30 (Lagoon); the slider of the relief in Look adds up to 1.2 to it, so at its end any theme has
+panes with a deep bevel. The thread of light is 0.7 dp wide: all of `rim` where the edge faces the light, a
+glint at the corner opposite, and around the rest what `outline` says (Amber, black on black, has 0.45 of it;
+Paper, which is flat, 0.50). The shadow is half of `shade` at the outline of a pane and fades to nothing
+within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn.
+
+Up to 0.4.0 a pane was a cushion, and a theme that said nothing of them had `relief` 0.75, `rim` 0.80 and
+`shade` 0.40: a file that leaves them out has a sheet now. So has a theme that says those very numbers, if it was
+imported with 0.4.0 or before, or shared from it: myGlass leaves out of what it writes what a theme would have
+anyway. Any other number is kept, and makes a finer line and a lighter shadow than it did, and the same bevel from
+a `relief` of 0.75 up. A file that says those three, imported again, has its bevel back: it is written down now.
 
 A theme is drawn for its own wallpaper, and over that one its panes are exactly as its file says. Over a photo
-of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass:
-there the panes cover more than `cover`, as much as it takes for `ink` and `accent` to be read and no more. Not
-if the user moved the transparency slider: then the panes are as they left them. The rule is `clearOver` in
-`glass/Cover.kt`; it counts on `ink` and `accent` standing out from `tint`, which is what covers.
+of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass.
+There a pane is one of two things, with nothing in between. It stays the glass of the file as long as, where the
+photo is farthest from its colour, `ink` stands out from it by 4.5 to 1, `accent` by 2.1, and it is still of its
+own colour: a light glass, with dark text, has 0.85 of the brightness of its `tint` where the photo is
+darkest (a photo counts as dark from a brightness of 0.2 down, and less and less up to 0.5, from where the glass
+has only to be no darker than the photo); a dark glass the same in a mirror, where the photo is brightest. Else
+it is a sheet: `tint` covers 0.92 of what is behind it, as it does under the pages, and as it does where the
+transparency slider ends. Glass that covered as much as it just took to be read on was a grey halfway, neither
+glass nor its colour. Not if the user moved the transparency slider: then the panes are as they left them. The
+rule is `clearOver` in `glass/Cover.kt`; it counts on `ink` and `accent` standing out from `tint`, which is what
+covers.
 
 ## The built-in themes
 
@@ -71,9 +97,9 @@ if the user moved the transparency slider: then the panes are as they left them.
 | `dark` | Dark | The same bands at night, one of them orange |
 | `monokai` | Monokai | The colours of the editor theme; glass icons, each in one of them |
 | `amber` | Amber | All black, for screens whose black pixels are off, and one colour lit: black panes with a lit outline, icons drawn in the accent |
-| `dune` | Dune | Ridges of sand under a pale sky; warm glass with the deepest relief |
-| `lagoon` | Lagoon | The sea at night, one crest lit; glass that bends like water, icons in the colours of the sea |
-| `paper` | Paper | White sheets and one red dot; matte, nearly flat panes, icons drawn in ink |
+| `dune` | Dune | Ridges of sand under a pale sky; the warmest glass, with a warm shadow |
+| `lagoon` | Lagoon | The sea at night, one crest lit; glass that bends like water along the deepest edge, icons in the colours of the sea |
+| `paper` | Paper | White sheets and one red dot; matte, flat panes held by their shadow, icons drawn in ink |
 | `sunrise` | Sunrise | The sun behind pastel hills; the clearest glass |
 | `velvet` | Velvet | Purple openings down to a light; the most frosted glass |
 
@@ -104,8 +130,9 @@ Three more things no test can see, to check on the pictures of the Preview:
 ## Making a wallpaper
 
 `python3 tools/wallpapers/make_wallpapers.py` draws the wallpapers of the built-in themes into
-`assets/wallpapers`, 1440 by 3200, as WebP (it needs `pip install skia-python`, which the app does not). Every
-pixel comes from two shaders of ours; a wallpaper is a few lines of colours and places in the script.
+`assets/wallpapers`, 1440 by 3200, as WebP (it needs `pip install skia-python`, which the app does not; on a
+machine with no screen Skia asks for `libEGL.so.1` too, from the package `libegl1`). Every pixel comes from two
+shaders of ours; a wallpaper is a few lines of colours and places in the script.
 
 - `bands.sksl`: bands across the picture, all tilted the same way. A band is a colour and where its edge sits.
   Light, Dark and Monokai are in `BANDS`.

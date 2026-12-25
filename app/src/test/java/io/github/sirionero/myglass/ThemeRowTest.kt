@@ -10,11 +10,11 @@ class ThemeRowTest {
     /** A screen so many dp wide, as the emulator's and most phones are dense: 2.625 pixels to a dp. */
     private fun px(dp: Float) = (dp * 2.625f).roundToInt()
 
-    private fun row(screen: Float, count: Int = 9) = ThemeRow(px(screen), px(19f), px(14f), px(126f), count)
+    private fun row(screen: Float, count: Int = 9) = ThemeRow(px(screen), px(24f), px(14f), px(126f), count)
 
     /** Where a card is on the screen: its left and right edge. */
     private fun ThemeRow.card(index: Int, at: Int): IntRange {
-        val left = px(19f) + index * (wide + px(14f)) - at
+        val left = px(24f) + index * (wide + px(14f)) - at
         return left..left + wide
     }
 
@@ -74,14 +74,14 @@ class ThemeRowTest {
         val row = row(screen)
         val step = row.wide + px(14f)
         assertEquals(step, row.toShow(3, 0))
-        assertEquals(px(19f), row.card(1, step).first)
+        assertEquals(px(24f), row.card(1, step).first)
         val next = row.card(4, step)
         assertTrue(next.first < px(screen) && next.last > px(screen))
         // And again from there, one card at a time.
         assertEquals(2 * step, row.toShow(4, step))
         // The last one stops where the row ends, as far from the edge as the first is from its own.
         assertEquals(row.end, row.toShow(8, 0))
-        assertEquals(px(screen) - px(19f), row.card(8, row.end).last)
+        assertEquals(px(screen) - px(24f), row.card(8, row.end).last)
     }
 
     @Test
@@ -90,10 +90,10 @@ class ThemeRowTest {
         val row = row(screen)
         val step = row.wide + px(14f)
         assertEquals(4 * step, row.toShow(4, row.end))
-        assertEquals(px(19f), row.card(4, 4 * step).first)
+        assertEquals(px(24f), row.card(4, 4 * step).first)
         assertEquals(0, row.toShow(0, row.end))
         // Cut by a hair is cut.
-        assertEquals(2 * step, row.toShow(2, 2 * step + px(19f) + 1))
+        assertEquals(2 * step, row.toShow(2, 2 * step + px(24f) + 1))
     }
 
     @Test
@@ -119,7 +119,7 @@ class ThemeRowTest {
     @Test
     fun `a row with no room still has cards`() {
         for (wide in listOf(0, 1, 30, 100)) {
-            val row = ThemeRow(wide, px(19f), px(14f), px(126f), 9)
+            val row = ThemeRow(wide, px(24f), px(14f), px(126f), 9)
             assertTrue(row.wide >= 1 && row.whole >= 1)
             assertTrue(row.toShow(8, 0) in 0..row.end)
         }
