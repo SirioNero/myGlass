@@ -9,8 +9,6 @@
          without them all the rest is the same. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- Only here, to see the comparison of the APK with its list go red. -->
-    <uses-permission android:name="android.permission.VIBRATE" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
