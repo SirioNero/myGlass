@@ -1215,7 +1215,10 @@ Difetti noti:
   la firma, la controlla e pubblica solo `myGlass.apk`, quello che prende Obtainium. Se la Release del tag c'è già
   (fatta dalla pagina di GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova
   dei secret. I controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release
-  prima); ogni errore dice cosa fare.
+  prima); ogni errore dice cosa fare. Le novità di una versione stanno in `docs/releases/vX.Y.Z.md`, in italiano e in
+  inglese: se sulla pagina della Release non c'è scritto niente ce le mette il workflow, dopo l'APK; un testo scritto
+  dall'utente resta il suo, com'è. Senza quel file la corsa a mano si ferma, quella di un tag avvisa e l'APK esce lo
+  stesso.
 - **Cosa può l'APK**: `.github/apk_guard.txt` ha i permessi, i componenti esportati, quelli chiusi che hanno un permesso (è
   così che un'app prende notifiche, schermo o VPN, senza un `uses-permission`) e le app che myGlass vede (`<queries>`), anche
   delle librerie, uno per riga col suo perché. Ogni Preview della release e ogni Release lo confrontano con l'APK: di più,
