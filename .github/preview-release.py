@@ -8442,8 +8442,10 @@ def real_sizes():
                     carry((x, y), (x + aside, y + down), at=lambda _: snap(f"apps-size-{short}-{way}-held", 3), held=0)
                     after = guest_tile(id=tile["id"])
                     said_so.append(f"{short} {was[0]}×{was[1]} → {after.get('w', 1)}×{after.get('h', 1)}")
-                    if way == "small" and least[1] is not None and least[1] < was[1] and after.get("h", 1) == was[1]:
-                        wrong.append(f"{short} says that it can be {least[1]} cells high, and a finger leaves it at {was[1]}")
+                    # A corner pulls both its sides: each goes in by a cell, if the widget lets it.
+                    for can_be, cells, is_now, side in zip(least, was, (after.get("w", 1), after.get("h", 1)), ("wide", "high")):
+                        if way == "small" and can_be is not None and can_be < cells and is_now == cells:
+                            wrong.append(f"{short} says that it can be {can_be} cells {side}, and a finger leaves it at {cells}")
                 go(on("Fine"), "Cerca")
                 time.sleep(4)
                 picture(f"apps-size-{way}-{page + 1}")
@@ -8495,42 +8497,52 @@ def real_list():
 
 def real_offers():
     """The page of the widgets, on those of the real apps: each app is opened, and there are pictures of all that they
-    offer, with the previews, from the first to the last."""
+    offer, with the previews, from the first to the last. An app that Android says offers widgets, and that isn't opened, was
+    not seen."""
     first = settings()
     start_with({**first, "theme": "light", "photo": "night.png"})
     kept()
     offering = [package for package, *_ in real_apps.APPS if provides(package)]
     to_offers()
 
-    def closed():
-        """The apps in view that were not opened yet. The name of each begins beside its icon, and how many widgets it has is
-        at the other end of the row: a preview has names and numbers too, and a tap there would add that widget."""
+    def closed(down_to):
+        """The apps in view, so far down the screen, that were not opened yet. The name of each begins beside its icon, and how
+        many widgets it has is at the other end of the row: a preview has names and numbers too, and a tap there would add that
+        widget."""
         things = [(name, tuple(box)) for names, box in screen() if len(box) == 4 for name in names]
         many = [centre(box)[1] for name, box in things if name.isdigit() and centre(box)[0] > 850]
-        return [(name, box) for name, box in things if not name.isdigit() and name not in opened and 150 < box[0] < 260 and box[3] < 2150
+        return [(name, box) for name, box in things if not name.isdigit() and name not in opened and 150 < box[0] < 260 and box[3] < down_to
                 and any(abs(y - centre(box)[1]) < 30 for y in many)]
 
-    opened, number, lines = [], 0, []
-    end = time.monotonic() + 300
+    opened, number, lines, last = [], 0, [], False
+    end = time.monotonic() + 360
     while time.monotonic() < end:
-        shut = closed()
+        # No swipe brings higher what is at the bottom when the list has ended: the last app is opened there.
+        shut = closed(2330 if last else 2150)
         if shut:
             name, box = shut[0]
             opened.append(name)
             touch("swipe", *centre(box) * 2, 60)
             time.sleep(1)
+            last = False
             continue
+        if last:
+            break
         number += 1
         picture(f"apps-offers-{number}")
         before = screen()
         lines += [f"{number} {name}" for names, box in before if len(box) == 4 for name in names if re.search(r", \d+ × \d+", name)]
         touch("swipe", 540, 1900, 540, 650, 1500)
         time.sleep(1)
-        if screen() == before:
-            break
+        last = screen() == before
     (OUT / "apps-offers.txt").write_text(f"{len(offering)} of the real apps offer widgets: {', '.join(offering)}\nThe apps of the list: {', '.join(opened)}\n" + "\n".join(lines) + "\n")
     home()
-    return f"{len(offering)} of the real apps offer widgets; {number} pictures"
+    # Those that a Home may have, of the apps of the emulator too: as many as the rows of that list.
+    said = re.findall(r"provider ProviderId\{[^\n]*cmp:ComponentInfo\{([^/}]+)/[^\n]*\n[^\n]*widgetCategory=(\d+)", (OUT / "appwidget.txt").read_text())
+    apps = sorted({package for package, category in said if int(category) & 1})
+    if len(opened) < len(apps):
+        raise Unseen(f"Android says that {len(apps)} apps offer widgets, and in the list {len(opened)} were opened. The apps: {', '.join(apps)}. Opened: {', '.join(opened)}")
+    return f"{len(offering)} of the real apps offer widgets, and all the {len(opened)} apps of the list were opened; {number} pictures"
 
 
 # Which of the real apps ask the Home for something, and what is pushed in them to get there: the first of these words, or
