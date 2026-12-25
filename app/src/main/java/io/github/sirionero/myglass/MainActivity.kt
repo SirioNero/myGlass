@@ -100,6 +100,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.isNavigationBarContrastEnforced = false
         savedInstanceState?.let { home.again(it.getString(SCREEN), it.getInt(PRESSES)) }
+        // Android closed myGlass while something else was on the screen, and who comes back to it comes from there.
+        away = savedInstanceState != null
         preview(intent)
         // Only with widgets of other apps on the Home: Android is asked whether it still has them.
         if (myGlass.store.settings.value.home.tiles.any { it.guest != null }) myGlass.guests.check()

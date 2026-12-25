@@ -37,6 +37,9 @@ data class Folder(
     fun named(text: String?): Folder = copy(name = text?.let { asName(it.trim()) }?.trim()?.ifEmpty { null })
 }
 
+/** An [app] of the [folder] with this id as the tile that it is while that is open. */
+internal fun inside(folder: String, app: String) = Tile(id = "$folder/$app", app = app)
+
 /**
  * What is written, or pasted, for the name of a folder, as it is kept: on one line, which is all that is seen of it, with a
  * space for each new line; and cut where it is too long, though never through a sign that takes two places, as most emoji do.

@@ -13,7 +13,9 @@ import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.Grip
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeState
+import io.github.sirionero.myglass.home.Minus
 import io.github.sirionero.myglass.home.Nudge
+import io.github.sirionero.myglass.home.Origin
 import io.github.sirionero.myglass.home.PAGE_SIDE
 import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.Screen
@@ -482,7 +484,7 @@ class SizeFrameTest {
     @Test
     fun `a finger that is nearer to the button that takes a tile away wants that`() {
         edit()
-        frame.minus = { if (it.id == "a") arc + Offset(20f, 0f) else Offset.Infinite }
+        frame.minuses = { listOf(Minus(app, Origin.Page, arc + Offset(20f, 0f), Offset(250f, 150f))) }
         assertFalse(frame.take(arc + Offset(12f, 0f)))
         assertTrue(frame.take(arc + Offset(8f, 0f)))
         frame.giveUp()

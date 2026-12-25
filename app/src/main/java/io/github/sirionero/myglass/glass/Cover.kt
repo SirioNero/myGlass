@@ -282,9 +282,9 @@ private const val BY_DAY = 0.08f
 /**
  * This theme as what lies on a turned Home is drawn with, where its veil covers this much ([veilOver]): the glass is of the
  * colour of the text, and the text of that of the [names]. Its accent stays if a sign in it is seen there, wherever on that
- * [picture], and else is of the colour of the names too. And over a dark picture a shadow is black: one of the blue that a
- * light theme casts on a light wallpaper would be a glow. Over a light one it is as faint as a light theme has it: that of a
- * dark theme is for a night, and by day the shadows would be what is seen first.
+ * [picture], and else is of the colour of the names too. Its shadow is that of any theme over a picture that isn't its own;
+ * over a light one it is as faint as a light theme has it: that of a dark theme is for a night, and by day the shadows would
+ * be what is seen first.
  */
 fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cover: Float): GlassTheme {
     val veil = hexToArgb(ink) ?: 0
@@ -295,12 +295,7 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cove
         ink = argbToHex(names),
         accent = if (least(listOf(sign), names) >= 1f) accent else argbToHex(names),
         iconPlate = argbToHex(turnedPlates.usual),
-        glass = glass.copy(
-            tint = argbToHex(veil),
-            cover = cover,
-            shadow = if (light) "#000000" else glass.shadow,
-            shade = if (light) glass.shade else minOf(glass.shade, BY_DAY),
-        ),
+        glass = glass.copy(tint = argbToHex(veil), cover = cover, shade = if (light) glass.shade else minOf(glass.shade, BY_DAY)),
     )
 }
 

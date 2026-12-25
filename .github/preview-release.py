@@ -12,10 +12,12 @@ settings.json, in uiautomator's dump and in the colours of the screen. The verdi
 The checks are in groups (STEPS). A run of this script is one group on one emulator, from the install on, so that
 the groups run side by side and one can be tried alone:
   preview-release.py home                             the checks of that group
-  preview-release.py groups [home ...]                the names of the groups, for the workflow: all, or these
+  preview-release.py groups [home ...]                the names of the groups, for the workflow: these, or all but those
+                                                      of BY_NAME
   preview-release.py together previews start home ...   the results of those groups, each in a folder of its name
                                                       under previews, made one
-One of the groups, published, begins from the version of myGlass that is out, and puts this one over it.
+One of the groups, published, begins from the version of myGlass that is out, and puts this one over it. Those called apps…
+try the Home with real apps, which are downloaded: they run only when they are named.
 """
 import ast
 import io
@@ -35,6 +37,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import apk_guard
+import real_apps
 import ui
 from ui import adb, cutout, settle
 
@@ -2435,7 +2438,8 @@ def chosen_later():
     that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it.
 
     And a copy is read from the page of the first time by who has left it for another app, where the copy was looked for,
-    and is back with the Home button: the page has stayed, and what is chosen after that is for the same one."""
+    and is back with the Home button: the page has stayed, also when Android has ended myGlass meanwhile, and what is
+    chosen after that is for the same one."""
     global pid
     lost = []
     home()
@@ -2471,15 +2475,18 @@ def chosen_later():
         launch()
         themes("With settings.json as the first time")
         # The Home button closes that page where it is in front: it is not touched before the page is stopped behind the
-        # other app. And twice: what it opens the first time may be another MainActivity than the icon did.
+        # other app. And twice: what it opens the first time may be another MainActivity than the icon did. The third time
+        # Android has ended myGlass meanwhile: the one that it makes again has to know that it comes from outside.
         stopped = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
-        for _ in range(2):
+        for ended in False, False, True:
             stops = stopped()
             adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
             if not until(lambda: front() == "com.android.settings" and stopped() > stops, 20):
                 raise Unseen(f"Android's settings did not come over the page of the first time. In front: {front()}")
+            if ended:
+                ended_behind()
             touch("keyevent", "KEYCODE_HOME")
-            themes("Back from another app with the Home button")
+            themes("Back from another app with the Home button" + (", with myGlass ended meanwhile" if ended else ""))
         unfold(COPY, "Importa")
         pick_file("Importa", copy)
         ended_behind()
@@ -4459,6 +4466,14 @@ def edge_of(box):
     return max(sharp)
 
 
+def light_in(box):
+    """How light it is in a widget that is drawn there, in a band beside its left edge and halfway down, where it writes
+    nothing. On a Home that is being changed its edge doesn't say whether it has a pane: what has none has a thread there."""
+    left, top, right, bottom = box
+    rows = pixels((left + dp(5), top + (bottom - top) * 35 // 100, left + dp(19), top + (bottom - top) * 65 // 100))[::4]
+    return [light_of(row, x) for row in rows for x in range(0, dp(14), 4)]
+
+
 def begins(name, from_, to, over):
     """The first point from the left that is lighter than [over] in a band of a widget, given in parts of its height:
     where what is written there begins, on a wallpaper darker than that."""
@@ -4512,11 +4527,13 @@ def widget_bare():
         raise Wrong(f"over the ribbons of the wallpaper of Monokai {BIG_CLOCK} has no pane: its edge is {low:.3f} sharp")
     # How they stand is worked out when the Home is left, and not again because one of them is in a finger.
     box, start, held = widget_box(BATTERY), centre(find(TODAY)), []
+    before = light_in(box)
 
     def beside(number):
         if number == 1:
             snap("widget-bare-held")
-            held.append(edge_of(box))
+            now = light_in(box)
+            held.append(sum(abs(one - other) for one, other in zip(now, before)) / len(before))
 
     for _ in range(3):
         held.clear()
@@ -4526,8 +4543,9 @@ def widget_bare():
         home()
     else:
         raise Unseen(f"{TODAY} was not lifted by a finger that holds it. On the screen: {words()}")
-    if held[0] < 0.03:
-        raise Wrong(f"with {TODAY} in the finger {BATTERY}, beside it, has lost its pane: its edge is {held[0]:.3f} sharp, and was {pair[0]:.3f}")
+    # With its pane it is as it was, less than 0.001 apart; where the wallpaper is seen as it is, 0.019.
+    if held[0] > 0.008:
+        raise Wrong(f"with {TODAY} in the finger {BATTERY}, beside it, has lost its pane: in it the light has changed by {held[0]:.4f}")
     used()
     if not to_page(saved, 1):
         raise Unseen(f"the page with the clock at the top did not come. On the screen: {words()}")
@@ -4553,7 +4571,7 @@ def widget_bare():
     home()
     return (f"where the first Home puts it its edge is {edge:.3f} sharp, its date begins at {date} px and its digits at {digits}, with the first column of "
             f"icons at {line}; three rows down its edge is {low:.3f} sharp and its digits begin at {low_digits}; the edge of {BATTERY} is {pair[0]:.3f} beside {TODAY}, "
-            f"which has {pair[1]:.3f}, {held[0]:.3f} with that in a finger, and {single:.3f} alone")
+            f"which has {pair[1]:.3f}, and {single:.3f} alone; with that in a finger the light in its pane changes by {held[0]:.4f}")
 
 
 def widget_glass():
@@ -6579,7 +6597,9 @@ def used():
 
 def open_folder(name, count, *apps):
     used()
-    go(on(said(name, count)), name, *apps, fault=Wrong)
+    # On a slow machine a touch as short as this one passes for a finger that holds, and what comes is the menu of the folder.
+    with no_hold():
+        go(on(said(name, count)), name, *apps, fault=Wrong)
     if find(said(name, count)) or find("Cerca"):
         raise Wrong(f"with the folder open the Home is still there for a screen reader. On the screen: {words()}")
 
@@ -7012,10 +7032,9 @@ def dots(box):
     return {f"{high} {side}".strip(): (across[side][bool(high)], down[high][bool(side)]) for high in down for side in across if high or side}
 
 
-def accents(box):
-    """How much of the middle of each of those is in the accent of the theme now, from 0 to 1. A dot is there with all of
-    it. The arc of a widget that has no frame, a stroke that passes there, with some seven tenths."""
-    accent = bytes.fromhex(json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())["accent"][1:])
+def shares(box, colour):
+    """How much of the middle of each of those is of this colour, from 0 to 1."""
+    colour = bytes.fromhex(colour[1:])
     raw = adb("exec-out", "screencap", binary=True)
     if len(raw) < 1000:
         raise Unseen("the emulator gives no picture")
@@ -7023,8 +7042,24 @@ def accents(box):
     start, reach, found = len(raw) - wide * high * 4, dp(3), {}
     for name, (x, y) in dots(box).items():
         around = [start + (b * wide + a) * 4 for b in range(y - reach, y + reach + 1) for a in range(x - reach, x + reach + 1) if 0 <= a < wide and 0 <= b < high]
-        found[name] = sum(all(abs(raw[at + i] - accent[i]) <= 10 for i in range(3)) for at in around) / max(1, len(around))
+        found[name] = sum(all(abs(raw[at + i] - colour[i]) <= 10 for i in range(3)) for at in around) / max(1, len(around))
     return found
+
+
+def themed(what):
+    """This colour of the theme now, by its name there."""
+    return json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())[what]
+
+
+def accents(box):
+    """The same for the accent of the theme now. A dot of the frame is there with all of it."""
+    return shares(box, themed("accent"))
+
+
+def inks(box, ink=None):
+    """The same for what is written on the Home: the ink of the theme, or this one, if the photo behind the Home has turned
+    it. The arc of a widget that has no frame, a stroke that passes there, is there with some seven tenths of it."""
+    return shares(box, ink or themed("ink"))
 
 
 def dotted(box):
@@ -7052,10 +7087,14 @@ def ringed(box, names):
     return found
 
 
-def arced(box):
-    """Whether a tile in this box has an arc in its corner, below on the right, and no frame."""
-    shares = accents(box)
-    return 0.4 < shares.pop("bottom right") < 0.9 and max(shares.values()) < 0.4
+def arced(box, ink=None):
+    """Whether a tile in this box has an arc in its corner, below on the right, and no frame: that is of the accent."""
+    return 0.4 < inks(box, ink)["bottom right"] < 0.9 and max(accents(box).values()) < 0.4
+
+
+def arcs(box, ink=None):
+    """What there is of an arc and of a frame, for who reads why a check failed."""
+    return f"of the ink of the Home in its corners {({dot: round(share, 2) for dot, share in inks(box, ink).items() if ' ' in dot})}, and of the accent {({dot: round(share, 2) for dot, share in accents(box).items()})}"
 
 
 def framed(name, box, touch_it, *wanted):
@@ -7171,9 +7210,10 @@ def resize_arc():
     edit()
     picture("resize-arcs")
     if not until(lambda: arced(box) and arced(other), 15):
-        raise Wrong(f"while the Home is changed two widgets should have an arc in their corner. In the accent there is, of {BATTERY}, {accents(box)}, and of {TODAY} {accents(other)}")
-    if max(accents(folder).values()) > 0.4:
-        raise Wrong(f"a folder has something to change its size by: {accents(folder)}")
+        raise Wrong(f"while the Home is changed two widgets should have an arc in their corner. {BATTERY} has {arcs(box)}; {TODAY} {arcs(other)}")
+    # In a corner: below in the middle there is its name.
+    if max(accents(folder).values()) > 0.4 or max(share for dot, share in inks(folder).items() if " " in dot) > 0.4:
+        raise Wrong(f"a folder has something to change its size by: {arcs(folder)}")
     x, y = dots(box)["bottom right"]
     meanwhile = []
 
@@ -7234,7 +7274,7 @@ def resize_leave():
         framed(BATTERY, box, lambda: tap(BATTERY))
         leave_it()
         if not until(lambda: arced(box), 15):
-            raise Wrong(f"after {name} there should be the arc of {BATTERY} again, and no frame. In the accent there is {accents(box)}")
+            raise Wrong(f"after {name} there should be the arc of {BATTERY} again, and no frame. It has {arcs(box)}")
         if not find("Fine") or laid() != before:
             raise Wrong(f"{name}, which takes the frame away, did something else too. The Home is saved as {laid()}, and on the screen there are: {words()}")
     # A folder opens on a Home that is being changed too, and what is under it is not there for a finger: the arc of the
@@ -7252,8 +7292,8 @@ def resize_leave():
     if find("Fine"):
         raise Wrong(f"Ridimensiona in the menu of {BATTERY} began to change the Home. On the screen: {words()}")
     touch("keyevent", "KEYCODE_HOME")
-    if not until(lambda: max(accents(box).values()) < 0.4, 15) or not find("Cerca") or laid() != before:
-        raise Wrong(f"after the Home button there is something of the frame, or something else than the Home. In the accent there is {accents(box)}, and on the screen: {words()}")
+    if not until(lambda: max(accents(box).values()) < 0.4 and not arced(box), 15) or not find("Cerca") or laid() != before:
+        raise Wrong(f"after the Home button there is something of the frame, or something else than the Home. {BATTERY} has {arcs(box)}, and on the screen: {words()}")
     return f"{', '.join(ways)}, and the Home button"
 
 
@@ -7278,7 +7318,7 @@ def resize_cancel():
     for name, (at, end, changing) in ways.items():
         edit()
         if not until(lambda: arced(box), 15):
-            raise Wrong(f"{BATTERY} has no arc in its corner. In the accent there is {accents(box)}")
+            raise Wrong(f"{BATTERY} has no arc in its corner. It has {arcs(box)}")
         carry((x, y), (x, lower), at=at, held=0, end=end)
         if not on_screen(lambda: bool(find("Fine")) == changing and (changing or find("Cerca"))):
             raise Wrong(f"{name} with the corner of {BATTERY} under a finger, and the Home should {'still' if changing else 'no longer'} be changed. On the screen: {words()}")
@@ -7387,6 +7427,8 @@ def resize_moves():
 # seen the least: the accent of a light theme over a dark photo.
 GROUNDS = (("light", "light", None), ("dark", "dark", None), (PAPER, PAPER, None), ("on-a-light-photo", "light", "pale.png"), ("on-a-dark-photo", "dark", "night.png"),
            ("light-on-a-dark-photo", "light", "night.png"))
+# The photo turns that Home, and all that lies on it is written as the names of the apps are, in this.
+TURNED = {"light-on-a-dark-photo": "#F6F8FA"}
 ONE = "Una cella"
 # The least that the colours of a dot and of its rim have to be apart, as WCAG counts it. The accent of every theme is 4.6 or
 # more from its panels; from the ink of the theme, which is what the panes of a Home can be of, never more than 3.7.
@@ -7406,6 +7448,14 @@ def shaded(photo, shade):
     rows = b"".join(rows[at:at + 1] + rows[at + 1:at + wide].translate(table) for at in range(0, len(rows), wide))
     chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
     return photo[:8] + chunk(*pieces[0]) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+def put_photos():
+    """The two photos of GROUNDS, where myGlass keeps those that are chosen for behind the Home."""
+    photo = subprocess.run([sys.executable, ".github/photo.py"], capture_output=True, timeout=120).stdout
+    folder = f"/data/user/0/{APP}/files/photos"
+    for name, shade in (("pale.png", lambda n: 255 - (255 - n) * 2 // 5), ("night.png", lambda n: n * 3 // 10)):
+        adb("shell", f"mkdir -p {folder}; chmod 755 {folder}; cat > {folder}/{name}; chmod 644 {folder}/{name}", input=shaded(photo, shade), binary=True)
 
 
 def goes_along(box, ground):
@@ -7452,10 +7502,7 @@ def resize_seen():
         {**theirs, "page": 0, "col": 0, "row": 4, "w": 3, "h": 2},
         *({"id": f"seen-app-{number}", "app": app, "col": col, "row": row} for number, (app, (col, row)) in enumerate(zip(apps, ((0, 2), (3, 2), (0, 3), (3, 3), (3, 4), (3, 5))))),
     ]
-    photo = subprocess.run([sys.executable, ".github/photo.py"], capture_output=True, timeout=120).stdout
-    folder = f"/data/user/0/{APP}/files/photos"
-    for name, shade in (("pale.png", lambda n: 255 - (255 - n) * 2 // 5), ("night.png", lambda n: n * 3 // 10)):
-        adb("shell", f"mkdir -p {folder}; chmod 755 {folder}; cat > {folder}/{name}; chmod 644 {folder}/{name}", input=shaded(photo, shade), binary=True)
+    put_photos()
     names = BIG_CLOCK, ONE, guest["label"]
     said_so, least = [], 21
     try:
@@ -7467,8 +7514,9 @@ def resize_seen():
             boxes = {name: find(name) for name in names}
             edit()
             picture(f"resize-seen-{ground}-arcs")
-            if not until(lambda: all(map(arced, boxes.values())), 15):
-                raise Wrong(f"{ground}: not all of the three widgets have an arc in their corner. In the accent there is {[accents(box)['bottom right'] for box in boxes.values()]}")
+            ink = TURNED.get(ground)
+            if not until(lambda: all(arced(box, ink) for box in boxes.values()), 15):
+                raise Wrong(f"{ground}: not all of the three widgets have an arc in their corner. {'; '.join(f'{name} has {arcs(box, ink)}' for name, box in boxes.items())}")
             every = set(dots(boxes[BIG_CLOCK]))
             for name, short in ((ONE, "one"), (guest["label"], "app"), (BIG_CLOCK, "wide")):
                 wanted = every if name != ONE else {dot for dot in every if " " in dot}
@@ -7494,6 +7542,911 @@ def resize_seen():
     return f"{len(said_so)} grounds: {', '.join(said_so)}. The rim of a dot is at least {least:.1f} to 1 from the dot, of {RINGED}"
 
 
+# The Home while it is changed: what takes a thing away from it, what is drawn for that, and how it looks.
+
+def minus(name):
+    """The middle of the button that takes away what has this name."""
+    box = find(f"Togli {name}")
+    if not box:
+        raise Wrong(f"while the Home is changed nothing there says that it takes {name} away. On the screen: {words()}")
+    return centre(box)
+
+
+def edit_minus():
+    """In the densest Home there is, while it is changed, each button that takes something away says what. A finger that stays
+    where it is means that button from 18 dp beside it too, whatever is there: nothing at all, the icon next to it, the dock,
+    the panel of a folder. From 30 dp it doesn't. One that goes on from the button carries what it is on, and so does one
+    from the middle of an icon, as near as the buttons are to each other there."""
+    home()
+    first = settings()
+    battery = named_tile(BATTERY, first)
+    named = dict((CALENDAR, CLOCK, GALLERY, CONTACTS, FILES, PHONE_SETTINGS))
+    apps = {name: next((key for key in looks_apps(first) if key.startswith(f"{package}/")), None) for name, package in named.items()}
+    if not battery or not all(apps.values()):
+        raise Unseen(f"the Home has not {BATTERY} and {', '.join(named)}: {laid(first)}")
+    calendar, clock, gallery, contacts, files, options = named
+    tiles = [
+        {"id": "widget", "widget": {**battery["widget"], "w": 2, "h": 2}, "col": 1, "row": 1, "w": 2, "h": 2},
+        *({"id": name, "app": apps[name], "col": col, "row": 4} for col, name in enumerate((calendar, clock, gallery))),
+        {"id": "folder", "folder": {"apps": [apps[name] for name in (gallery, files, clock)], "name": "Insieme"}, "col": 4, "row": 4},
+    ]
+
+    def there():
+        """What is on the page and where, an app by its name, what is in the dock, and in the folder."""
+        saved = settings()
+        called = {tile["id"]: next((name for name, key in apps.items() if key == tile.get("app")), tile["id"]) for tile in saved["home"]["tiles"]}
+        return ({called[tile]: place for tile, place in laid(saved).items()}, saved["home"].get("dock"),
+                [tile["folder"]["apps"] for tile in saved["home"]["tiles"] if tile.get("folder")])
+
+    def beside(name, way):
+        x, y = minus(name)
+        touch("swipe", x - dp(way), y, x - dp(way), y, 60)
+
+    def should(do, wanted, what, times=1):
+        """Twice for a touch that did nothing at all: a slow emulator can lose one."""
+        before = there()
+        for _ in range(times):
+            do()
+            if until(lambda: there() == wanted):
+                return
+            if there() != before:
+                break
+        raise Wrong(f"{what}: on the Home there is {there()}, and there should be {wanted}")
+
+    try:
+        start_with({**first, "theme": "light", "home": {"tiles": tiles, "dock": [apps[contacts], apps[files], apps[options]], "shape": {"cols": 6, "rows": 8, "dock": 6}}})
+        home()
+        edit()
+        picture("edit-minus-each")
+        room = finger_room(*(f"Togli {name}" for name in (BATTERY, "Insieme", *named)))
+        places, dock, (inside,) = there()
+        # Where there is nothing beside it, first from too far. There a finger that holds means something else.
+        with no_hold():
+            beside(BATTERY, 30)
+            time.sleep(3)
+            if there() != (places, dock, [inside]):
+                raise Wrong(f"a touch 30 dp beside the button of {BATTERY}, where there is nothing, did something: on the Home there is {there()}, and there was {(places, dock, [inside])}")
+            places.pop("widget")
+            should(lambda: beside(BATTERY, 18), (places, dock, [inside]), f"a touch 18 dp beside the button of {BATTERY}, where there is nothing", 2)
+        # On the icon to the left of it.
+        places.pop(clock)
+        should(lambda: beside(clock, 18), (places, dock, [inside]), f"a touch 18 dp beside the button of {clock}, on the icon next to it", 2)
+        dock.remove(apps[files])
+        should(lambda: beside(files, 18), (places, dock, [inside]), f"a touch 18 dp beside the button of {files}, in the dock", 2)
+        # Without a moment of waiting: on a Home that is being changed a finger that moves carries at once.
+        box = find(gallery)
+        wide, high = box[2] - box[0], box[3] - box[1]
+        x, y = minus(gallery)
+        places[gallery] = (0, 2, 6, 1, 1)
+        should(lambda: carry((x, y), (x, y + 2 * high), held=0), (places, dock, [inside]), f"a finger that goes on from the button of {gallery}, two cells down")
+        x, y = icon_in(find(calendar))
+        places[calendar] = (0, 3, 6, 1, 1)
+        should(lambda: carry((x, y), (x + 3 * wide, y + 2 * high), held=0), (places, dock, [inside]), f"a finger that goes on from the middle of {calendar}, to the cell beside {gallery}")
+        picture("edit-minus-after")
+        go(on(said("Insieme", 3)), f"Togli {files}", fault=Wrong)
+        picture("edit-minus-folder")
+        # Out of a folder it goes on the Home, to the nearest cell that is free.
+        inside.remove(apps[files])
+        places[files] = (0, 3, 4, 1, 1)
+        should(lambda: beside(files, 18), (places, dock, [inside]), f"a touch 18 dp beside the button of {files}, in an open folder", 2)
+    finally:
+        start_with(first)
+        home()
+    return f"{room}. From 18 dp beside its button a touch takes away a widget, an icon, one of the dock and one of a folder, and from 30 dp nothing; from the button and from its middle an icon is carried"
+
+
+def edit_panes():
+    """How much glass is drawn for a Home that is being changed, where everything trembles, as on a phone: a page of four by
+    six and one of six by eight, all full. There is a button on each thing, and one that were of glass would be drawn again at
+    every frame, as many as there are. The Home isn't worked out for the trembling, and no shader is made."""
+    home()
+    first, said_so = settings(), []
+
+    def record():
+        home()
+        look()
+        bring("Misure")
+        go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+        tap("Registra 10 secondi")
+        time.sleep(1.5)
+        # The movements are on only once the finger has gone: with them it is seen late, and passes for a short touch.
+        touch("swipe", 150, y, 150, y, 1200)
+        time.sleep(0.5)
+        scale = "settings {} global animator_duration_scale {}"
+        usual = adb("shell", scale.format("get", "")).strip()
+        adb("shell", scale.format("put", 1))
+        try:
+            time.sleep(5)
+            (OUT / f"edit-panes-{cols}x{rows}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        finally:
+            adb("shell", scale.format("put", usual) if re.fullmatch(r"[\d.]+", usual) else scale.format("delete", ""))
+
+    try:
+        for cols, rows, dock in ((4, 6, 4), (6, 8, 6)):
+            start_with(first | {"theme": "light", "icons": "colour", "home": seen_home(first, cols, rows, dock)})
+            home()
+            y = centre(find("Cerca"))[1]
+            go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+            frames, homes, tiles, panes, shaders = measured()
+            said_so.append(f"{cols}x{rows}: {panes} panes in {frames} frames, {panes / max(frames, 1):.1f} a frame, the Home worked out {homes} times and its tiles {tiles}, {shaders} shaders")
+            home()
+            if frames < 8 or tiles < cols * (rows - 2):
+                raise Unseen(f"the Home was not seen to be changed while it was measured. {'; '.join(said_so)}")
+            # The bar and the dock, once: one button of glass would be another in every frame. And each tile is worked out as the
+            # change begins, for the button that comes on it, and not for the trembling.
+            if shaders or homes > 5 or tiles > 3 * (cols * rows + dock) or panes > frames // 2:
+                raise Wrong(f"of a Home that is being changed more is drawn or worked out than there should be. {'; '.join(said_so)}")
+    finally:
+        start_with(first)
+        home()
+    return "; ".join(said_so)
+
+
+# What the Home is looked at in while it is changed: a name for the picture, a theme, the photo behind it or none, how many
+# times larger the letters of the phone are, and how many points of the emulator go to an inch, for a screen as narrow as
+# 360 dp in place of its own 411.
+CHANGED = (("light", "light", None, 1, None), ("dark", "dark", None, 1, None), (PAPER, PAPER, None, 1, None), ("monokai", "monokai", None, 1, None),
+           ("light-on-a-dark-photo", "light", "night.png", 1, None), ("letters-200", "light", "night.png", 2, None), ("letters-200-narrow", "light", "night.png", 2, 480))
+
+
+def edit_seen():
+    """Pictures of the Home while it is changed, for whoever looks at them: as it is on a new phone, under four themes, over a
+    dark photo with a light theme, with the menu of an app too, there with letters twice as large on a screen as wide as this
+    and on one of 360 dp, where the way out has to be whole; and one full of icons, six by eight. What is counted is that the
+    four things of the bar are there each time, and that something takes away each thing of the page."""
+    home()
+    first, faults = settings(), []
+    put_photos()
+    larger = "settings put system font_scale {}"
+
+    def pictured(name, saved):
+        """The picture first, and what is wrong at the end: all of them are for who looks at them."""
+        start_with(saved)
+        home()
+        edit()
+        picture(f"edit-seen-{name}")
+        lost = [button for button in ("Widget", "Aspetto", "Pagine e griglia", "Fine") if not find(button)]
+        if lost:
+            faults.append(f"{name}: in the bar there is no {', no '.join(lost)}")
+        away = [one for names, _ in screen() for one in names if one.startswith("Togli ")]
+        there = len(saved["home"].get("dock", [])) + sum(not tile.get("page") for tile in saved["home"]["tiles"])
+        if len(away) != there:
+            faults.append(f"{name}: {len(away)} buttons take something away, of the {there} things on the page and in the dock: {', '.join(away)}")
+
+    try:
+        for name, id, behind, letters, narrow in CHANGED:
+            if letters > 1:
+                adb("shell", larger.format(letters) + (f"; wm density {narrow}" if narrow else ""))
+                time.sleep(3)
+            pictured(name, {**first, "theme": id, "photo": behind})
+            if name == "light-on-a-dark-photo":
+                # A menu keeps the glass of the theme there, and casts its shadow on the photo.
+                used()
+                held_menu(CALENDAR[0], "Modifica Home")
+                picture("edit-seen-menu-on-a-dark-photo")
+            if letters > 1:
+                adb("shell", larger.format(1.0) + "; wm density reset")
+                time.sleep(3)
+        pictured("full", {**first, "theme": "light", "photo": None, "home": seen_home(first, 6, 8, 6)})
+    finally:
+        adb("shell", larger.format(1.0) + "; wm density reset")
+        time.sleep(3)
+        start_with(first)
+        home()
+    if faults:
+        raise Wrong("; ".join(faults))
+    return f"{len(CHANGED) + 1} pictures: {', '.join(name for name, *_ in CHANGED)} and full"
+
+
+# The Home with real apps, from F-Droid: real_apps.py says which, and what each is for. The apps of the emulator have no icon
+# of the old kind and few actions, and nobody uses their widgets. These come from the network, so their groups are only for
+# who asks for them by name (BY_NAME).
+
+REAL = Path(os.environ.get("REAL_APPS", "apps"))
+# What the pictures of the icons are taken under: the name it has there, the theme, and what else of the settings. The dark
+# photo under a light theme turns the Home, which is where an icon is most easily lost.
+REAL_LOOKS = (
+    ("light", "light", {}),
+    ("night", "light", {"photo": "night.png"}),
+    ("dark", "dark", {}),
+    ("paper", PAPER, {}),
+    ("monokai", "monokai", {}),
+    ("glass", "light", {"photo": "night.png", "icons": "glass"}),
+    ("round", "light", {"photo": "night.png", "iconShape": "circle"}),
+)
+# The first page is that of a new phone, with these in the place of its apps; and these are in its dock.
+REAL_FIRST = ("ws.xsoh.etar", "it.feio.android.omninotes.foss", "com.omgodse.notally", "org.oxycblt.auxio",
+              "de.danoeh.antennapod", "com.beemdevelopment.aegis", "org.fossify.notes", "net.sourceforge.opencamera")
+REAL_DOCK = "io.homeassistant.companion.android.minimal", "de.schildbach.oeffi", "com.utyf.pmetro", "com.amaze.filemanager"
+# Those that make actions for their menu themselves, once they are open.
+MAKE_ACTIONS = "org.fossify.notes", "org.oxycblt.auxio", "com.beemdevelopment.aegis", "ws.xsoh.etar"
+# Of the drawing of an icon, less than this of its middle is of another colour than the rest: nothing is seen in it.
+HARDLY_DRAWN = 0.03
+# So many of them can be missing, when F-Droid doesn't answer, before there is nothing to try.
+FEW = 6
+
+
+def real_apps_in():
+    """Gets a group ready that tries the Home with real apps: they are installed all together, each with what it asks of
+    Android, as if somebody had said yes to it. And the two photos are put where those chosen for behind the Home are."""
+    apks = [REAL / f"{package}.apk" for package, *_ in real_apps.APPS]
+    missing = [apk.stem for apk in apks if not apk.exists()]
+    if len(missing) > FEW:
+        raise NoStart(f"the workflow brought no APK of {', '.join(missing)}")
+    apks = [apk for apk in apks if apk.exists()]
+    how = "-g", "--bypass-low-target-sdk-block"
+    done = subprocess.run(["adb", "install-multi-package", *how, *map(str, apks)], capture_output=True, text=True, timeout=300)
+    if "Success" not in done.stdout:
+        print(f"Not all together: {(done.stdout + done.stderr).strip()[-500:]}", flush=True)
+        for apk in apks:
+            one = subprocess.run(["adb", "install", *how, str(apk)], capture_output=True, text=True, timeout=120)
+            if "Success" not in one.stdout:
+                print(f"{apk.stem}: {(one.stdout + one.stderr).strip()[-300:]}", flush=True)
+    there = adb("shell", "pm", "list", "packages").split()
+    refused = [apk.stem for apk in apks if f"package:{apk.stem}" not in there]
+    if refused:
+        raise NoStart(f"Android did not install {', '.join(refused)}")
+    if missing:
+        print(f"::warning title=real apps::Without {', '.join(missing)}, which did not come", flush=True)
+    settle(90)
+    put_photos()
+
+
+def real_icons():
+    """What the real apps have in the list of the apps, by their package and as the Home saves it: some have none, some more."""
+    said, found = adb("shell", "cmd package query-activities --components -a android.intent.action.MAIN -c android.intent.category.LAUNCHER"), {}
+    for package, name in re.findall(r"^\s*([\w.]+)/([\w.$]+)\s*$", said, re.M):
+        if any(package == one for one, *_ in real_apps.APPS):
+            found.setdefault(package, []).append(f"{package}/{package if name[0] == '.' else ''}{name}#0")
+    return found
+
+
+def icons_page(apps, page, folders=()):
+    """These apps on a page of the Home, one after the other, and after them these folders, by their name."""
+    what = [{"app": app} for app in apps] + [{"folder": {"apps": inside, "name": name}} for name, inside in folders]
+    return [{"id": f"real-{page}-{at}", "page": page, "col": at % 4, "row": at // 4, **one} for at, one in enumerate(what)]
+
+
+def in_short(package):
+    """What the pictures of an app are called: by the end of its name, or by all of it where another has the same end."""
+    end = package.split(".")[-1]
+    return end if sum(one.split(".")[-1] == end for one, *_ in real_apps.APPS) == 1 else package
+
+
+def in_cells():
+    """What fills a cell of the page in view, in the order of its rows: the names of the icons with their boxes. A widget is
+    larger, and the dock is narrower or lower down."""
+    pill = find("Cerca")
+    boxes = [(sorted(names)[0], tuple(box)) for names, box in screen() if names and len(box) == 4 and (not pill or box[3] <= pill[1])]
+    sizes = [(box[2] - box[0], box[3] - box[1]) for _, box in boxes]
+    usual = max(set(sizes), key=sizes.count, default=None)
+    return sorted((one for one, size in zip(boxes, sizes) if size == usual), key=lambda one: (one[1][1], one[1][0]))
+
+
+def drawn_faces(cells):
+    """How much of the middle of each of these icons is of another colour than most of it, and how much of what is well inside
+    its drawing is where two colours meet, both from 0 to 1. Not its outline, which the light is on, and round it is the photo."""
+    rows, found = pixels((0, 0, 1080, 2400)), {}
+    point = lambda x, y: rows[y][x * 4:x * 4 + 3]
+    apart = lambda one, other: max(abs(a - b) for a, b in zip(one, other))
+    for name, box in cells:
+        (x, y), reach = icon_in(box), round(0.68 * (box[2] - box[0]) * 0.36)
+        points = [point(a, b) for b in range(y - reach, y + reach, 2) for a in range(x - reach, x + reach, 2)]
+        near = [tuple(part >> 4 for part in one) for one in points]
+        most = max(set(near), key=near.count)
+        ground = points[near.index(most)]
+        inside = [(a, b) for reach in [round(0.68 * (box[2] - box[0]) / 4)] for b in range(y - reach, y + reach) for a in range(x - reach, x + reach)]
+        meet = sum(max(apart(point(a, b), point(a + 1, b)), apart(point(a, b), point(a, b + 1))) > 24 for a, b in inside)
+        found[name] = sum(apart(one, ground) > 40 for one in points) / len(points), meet / len(inside)
+    return found
+
+
+def real_home(first):
+    """A Home of three pages with the real apps, from the first one: as a new phone has it, a full one where the old icons come
+    before the others, and with all the actions."""
+    has = real_icons()
+    icon = lambda package: has[package][0]
+    tiles = [dict(tile) for tile in first["home"]["tiles"] if not tile.get("page")]
+    for tile, package in zip((tile for tile in tiles if tile.get("app")), (package for package in REAL_FIRST if package in has)):
+        tile["app"] = icon(package)
+    old, others = ([icon(package) for package, *_ in some if package in has] for some in (real_apps.OLD, real_apps.NEW))
+    rest = [app for app in others if app.split("/")[0] not in REAL_FIRST] + [app for app in others if app.split("/")[0] in REAL_FIRST]
+    # Three rows of the panel of a folder: old ones and new ones, one beside the other.
+    many = [app for pair in zip(old[:6], others[:6]) for app in pair]
+    full = icons_page(old + rest[:22 - len(old)], 1, (("Tutte insieme", many), ("Vecchie", old[6:10])))
+    return first["home"] | {"tiles": tiles + full, "dock": real_dock(has)}
+
+
+def real_dock(has):
+    return [has[package][0] for package in REAL_DOCK if package in has]
+
+
+def real_looks():
+    """Pictures of the Home of somebody with real apps, under every look: the first page, a full one, a folder closed and
+    open, the list of the apps. Whether they are well drawn is for whoever looks at them. What is asked here is that in
+    each icon something is seen: a tile of one colour alone says nothing of its app, and neither does a drawing that in
+    its own colours has something inside, and on glass is a blank."""
+    first = settings()
+    laid_out, blank, where, inside = real_home(first), [], {}, {}
+    try:
+        for name, id, more in REAL_LOOKS:
+            start_with({**first, **more, "theme": id, "home": laid_out})
+            home()
+            # The icons are drawn one after the other, those of the list too.
+            time.sleep(6)
+            picture(f"apps-{name}-home")
+            y = centre(find("Cerca"))[1]
+            with no_hold():
+                go(lambda: touch("swipe", 960, y, 120, y, 1500), said("Tutte insieme", 12), fault=Unseen)
+            picture(f"apps-{name}-icons")
+            cells = in_cells()
+            where[name] = {"cells": cells, "tiles": [tile.get("app") or tile["folder"]["name"] for tile in laid_out["tiles"] if tile.get("page") == 1]}
+            faces = drawn_faces(cells)
+            inside[name] = {icon: meet for icon, (_, meet) in faces.items()}
+            blank += [f"{icon} ({share:.1%}) in {name}" for icon, (share, _) in faces.items() if share < HARDLY_DRAWN]
+            blank += [f"{icon} in {name}, where nothing is left of what it has inside" for icon, meet in inside[name].items() if meet < 0.003 and inside["light"].get(icon, 0) > 0.01]
+            open_folder("Tutte insieme", 12)
+            picture(f"apps-{name}-folder")
+            touch("keyevent", "KEYCODE_BACK")
+            app_list()
+            picture(f"apps-{name}-list")
+            touch("swipe", 540, 1900, 540, 700, 1500)
+            time.sleep(1)
+            picture(f"apps-{name}-list-more")
+            home()
+        kept = keeps("apps")
+    finally:
+        (OUT / "apps-where.json").write_text(json.dumps(where, ensure_ascii=False))
+        start_with(first)
+        home()
+    if blank:
+        raise Wrong(f"nothing is seen in these icons, or hardly anything, of the middle of each: {', '.join(blank)}")
+    return f"{len(REAL_LOOKS)} looks; myGlass keeps {kept['icons'][0]} pictures of icons, {kept['icons'][1]:.1f} MB"
+
+
+def app_actions(name):
+    """The rows of the menu of that app, held, which are its actions; [] if none came. The names come a moment after the
+    menu, and their icons a moment after them."""
+    held_menu(name, "Informazioni app", fault=Unseen)
+    usual = {"Metti in una cartella", "Modifica Home", "Rimuovi dalla Home", "Informazioni app", "Disinstalla", "Sblocca la Home"}
+    actions = lambda: [row for row, _ in menu_rows() if row not in usual]
+    on_screen(actions, 12)
+    return actions()
+
+
+def real_menus():
+    """Pictures of the menu of each real app that has actions, those that it says in its APK and those that it makes while it
+    runs. What is asked is that its menu has as many as Android has of it, four at the most."""
+    first = settings()
+    has = real_icons()
+    for package in (package for package in MAKE_ACTIONS if package in has):
+        adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", has[package][0].split("#")[0])
+        time.sleep(6)
+        snap(f"apps-made-{in_short(package)}", 3)
+        home()
+        leave(package)
+    many = {package: actions_of(package) for package in has}
+    (OUT / "apps-actions.txt").write_text("".join(f"{package}: {', '.join(ids) or 'none'}\n" for package, ids in many.items()))
+    with_some = [package for package in has if many[package]]
+    laid_out = first["home"] | {"tiles": icons_page([has[package][0] for package in with_some], 0), "dock": real_dock(has)}
+    said_so, wrong = [], []
+    try:
+        for look, id, more, some in (("night", "light", {"photo": "night.png"}, with_some), ("dark", "dark", {}, with_some)):
+            start_with({**first, **more, "theme": id, "home": laid_out})
+            home()
+            time.sleep(4)
+            names = dict(zip(with_some, (name for name, _ in in_cells())))
+            for package in some:
+                rows = app_actions(names[package])
+                picture(f"apps-menu-{look}-{in_short(package)}")
+                if look == "night":
+                    said_so.append(f"{names[package]}: {', '.join(rows) or 'none'}")
+                if len(rows) < min(4, len(many[package])):
+                    wrong.append(f"{names[package]} has {rows} in {look}, and Android has {many[package]} of it")
+                touch("keyevent", "KEYCODE_BACK")
+                used()
+    finally:
+        start_with(first)
+        home()
+    if wrong:
+        raise Wrong("; ".join(wrong))
+    return "; ".join(said_so)
+
+
+def real_actions():
+    """Two actions of real apps carried from their menus to the Home, where each has the mark of its app; under the same looks
+    as the icons."""
+    first = settings()
+    has = real_icons()
+    camera, podcasts = "net.sourceforge.opencamera", "de.danoeh.antennapod"
+    if camera not in has or podcasts not in has:
+        raise Unseen(f"{camera} or {podcasts} did not come")
+    laid_out = first["home"] | {"tiles": icons_page([has[camera][0], has[podcasts][0]], 0), "dock": real_dock(has)}
+    try:
+        start_with({**first, "theme": "light", "photo": "night.png", "home": laid_out})
+        home()
+        time.sleep(3)
+        cells = in_cells()
+        wide, high = cells[0][1][2] - cells[0][1][0], cells[0][1][3] - cells[0][1][1]
+        for down, (name, box) in enumerate(cells, 2):
+            for across in range(2):
+                rows = app_actions(name)
+                if len(rows) <= across:
+                    raise Unseen(f"{name} has no action number {across + 1} in its menu: {rows}")
+                at = next(box for row, box in menu_rows() if row == rows[across])
+                before = len(pins())
+                carry(centre(at), (cells[0][1][0] + wide // 2 + across * 2 * wide, cells[0][1][1] + down * high + high // 3), at=lambda _: snap(f"apps-action-carried-{down - 1}{across + 1}"))
+                if not until(lambda: len(pins()) > before, 10):
+                    raise Wrong(f"“{rows[across]}” was held in the menu of {name} and let go on the Home, and it is not there. On the screen: {words()}")
+                used()
+        with_pins = settings()["home"]
+        for name, id, more in REAL_LOOKS:
+            start_with({**first, **more, "theme": id, "home": with_pins})
+            home()
+            time.sleep(3)
+            picture(f"apps-actions-{name}")
+    finally:
+        start_with(first)
+        home()
+    return f"{len(pins({'home': with_pins}))} of them"
+
+
+def real_search():
+    """The search finds the real apps by their name, by what they are for, and by their actions."""
+    first = settings()
+    asked_words = (("meteo", "Tiny Weather Forecast Germany"), ("note", "Notally"), ("musica", "Auxio"), ("podcast", "AntennaPod"), ("notaly", "Notally"), ("selfie", "Selfie"), ("batteria", "BatteryBot Pro"))
+    missed = []
+    try:
+        start_with({**first, "theme": "light", "photo": "night.png"})
+        for typed, wanted in asked_words:
+            try:
+                look_for(typed, wanted)
+            except Wrong as wrong:
+                missed.append(str(wrong))
+            picture(f"apps-search-{typed}")
+    finally:
+        start_with(first)
+        home()
+    if missed:
+        raise Wrong("; ".join(missed))
+
+
+# The widgets of the real apps, a page after the other: of which app, the end of the name of its provider, then the page, the
+# column and the row, and how many cells across and down.
+REAL_WIDGETS = (
+    ("de.kaffeemitkoffein.tinyweatherforecastgermany", "ClassicWidget", 0, 0, 0, 4, 2),
+    ("ws.xsoh.etar", "CalendarAppWidgetProvider", 0, 0, 2, 4, 2),
+    ("org.oxycblt.auxio", "WidgetProvider", 0, 0, 4, 3, 2),
+    ("net.sourceforge.opencamera", "TakePhoto", 0, 3, 4, 1, 1),
+    ("fr.gaulupeau.apps.InThePoche", "IconUnreadWidget", 0, 3, 5, 1, 1),
+    ("ch.blinkenlights.android.vanilla", "FourWhiteWidget", 1, 0, 0, 4, 1),
+    ("org.andstatus.todoagenda", "AppWidgetProvider", 1, 0, 1, 4, 2),
+    ("cat.mvmike.minimalcalendarwidget", "MonthWidget", 1, 0, 3, 4, 2),
+    ("de.danoeh.antennapod", "PlayerWidget", 1, 0, 5, 4, 1),
+    ("it.feio.android.omninotes.foss", "ListWidgetProvider", 2, 0, 0, 4, 2),
+    ("com.omgodse.notally", "WidgetProvider", 2, 0, 2, 2, 2),
+    ("org.fossify.notes", "MyWidgetProvider", 2, 2, 2, 2, 2),
+    ("org.dmfs.tasks", "TaskListWidgetProvider", 2, 0, 4, 4, 2),
+    ("org.isoron.uhabits", "HistoryWidgetProvider", 3, 0, 0, 4, 2),
+    ("com.w2sv.wifiwidget", "WifiWidgetProvider", 3, 0, 2, 3, 2),
+    ("com.darshancomputing.BatteryIndicatorPro", "BatteryInfoAppWidgetProvider", 3, 3, 2, 1, 1),
+    ("de.schildbach.oeffi", "NearestFavoriteStationWidgetProvider", 3, 0, 4, 4, 2),
+)
+# What is pushed in the settings that a widget opens before it is on the Home, and on the first pages of an app: the first of
+# these that is there and was not pushed yet. Before them, for an app, what is to be chosen in them.
+GOES_ON = ("Salva", "SALVA", "Save", "SAVE", "OK", "Ok", "Fatto", "FATTO", "Done", "DONE", "Conferma", "CONFERMA", "Confirm", "CONFIRM", "Aggiungi widget", "Add widget", "Applica", "Apply",
+           "Crea widget", "Create widget", "Accetta", "ACCEPT", "Accept", "Crea", "Create", "Avanti", "AVANTI", "Next", "NEXT", "Salta", "SALTA", "Skip", "SKIP", "Ho capito", "Got it", "Continua", "Continue", "Consenti", "Allow", "Mentre usi l'app", "Chiudi", "Close")
+CHOOSES = {"org.isoron.uhabits": ("Camminare",), "com.omgodse.notally": ("Libri da leggere",), "org.fossify.notes": ("Append to the current note", "Append to current note", "Create a new note", "Create new note")}
+# What there is to show in them: made up.
+APPOINTMENTS = ("Riunione", 1), ("Palestra", 4), ("Cena da Marta", 9), ("Dentista", 26), ("Treno per Torino", 31), ("Colloquio a scuola", 50), ("Compleanno di Luca", 74), ("Bollo auto", 98)
+JOTTED = ("Spesa", "Pane, latte, mele, caffè, detersivo"), ("Libri da leggere", "Il barone rampante. Lessico famigliare. Le città invisibili"), ("Idee per la casa", "Una mensola in cucina, la lampada del corridoio")
+
+
+def its_things(package, name):
+    """All that uiautomator has of the screen, kept in a file under this name: what an app asks changes with its versions, and
+    it says why a check did not get where it had to."""
+    found = [node | {"box": list(map(int, re.findall(r"\d+", node.get("bounds", ""))))} for node in ui.dump()]
+    found = [node for node in found if len(node["box"]) == 4]
+    lines = "".join(" ".join([node.get("resource-id") or node.get("class", ""), str(node["box"]), *(key for key in ("clickable", "scrollable", "checked") if node.get(key) == "true"),
+                              *(["disabled"] if node.get("enabled") == "false" else []), *(repr(node[key]) for key in ("text", "content-desc") if node.get(key))]) + "\n"
+                    for node in found if node.get("package") == package)
+    with (OUT / "apps-screens.txt").open("a") as file:
+        file.write(f"--- {name}, in front {front()}\n{lines}")
+    return found
+
+
+def goes_through(package, name, done, within=60):
+    """Goes on through what an app shows until something is [done]: its first pages, or the settings that its widget opens.
+    There is a picture of each. What was pushed."""
+    pushed, end, still = [], time.monotonic() + within, 0
+    while time.monotonic() < end:
+        if done():
+            return pushed
+        yes = views(resource_id="android:id/button1", package="com.android.settings")
+        if yes:
+            # Android itself asks whether myGlass may show the widgets of other apps: yes, always.
+            for always in views(resource_id="android:id/alwaysUse", checked="false"):
+                touch("swipe", *centre(always) * 2, 60)
+            touch("swipe", *centre(yes[0]) * 2, 60)
+            time.sleep(2)
+            continue
+        if front() in (APP, None):
+            time.sleep(1)
+            continue
+        found = its_things(package, name)
+        snap(f"{name}-{len(pushed) + still + 1}", 2)
+        way = next(((text, node["box"]) for text in (*CHOOSES.get(package, ()), *GOES_ON) if text not in pushed or text in ("Avanti", "AVANTI", "Next", "NEXT")
+                    for node in found if text in (node.get("text"), node.get("content-desc")) and node.get("enabled") != "false"), None)
+        if not way:
+            still += 1
+            if still == 3:
+                break
+            time.sleep(2)
+            continue
+        pushed.append(way[0])
+        touch("swipe", *centre(way[1]) * 2, 60)
+        time.sleep(2)
+    return pushed
+
+
+def real_things():
+    """What there is to show: appointments in the calendar of the phone, notes in the two apps for them, tasks, a habit, some
+    music. What can't be put there is said, and its widget shows that it has nothing."""
+    now, day = int(adb("shell", "date +%s")), 86400
+    calendars = "content://com.android.calendar/calendars"
+    adb("shell", f"content insert --uri '{calendars}?caller_is_syncadapter=true&account_name=Prova&account_type=LOCAL' --bind account_name:s:Prova --bind account_type:s:LOCAL"
+        " --bind name:s:Prova --bind calendar_displayName:s:Prova --bind calendar_color:i:-16739862 --bind calendar_access_level:i:700 --bind ownerAccount:s:Prova"
+        " --bind visible:i:1 --bind sync_events:i:1")
+    one = re.search(r"_id=(\d+)", adb("shell", f"content query --uri {calendars} --projection _id"))
+    for title, hours in APPOINTMENTS if one else ():
+        begins_at = (now // 3600 + hours) * 3600
+        adb("shell", f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{one[1]} --bind title:s:{shlex.quote(title)}"
+            f" --bind dtstart:l:{begins_at * 1000} --bind dtend:l:{(begins_at + 3600) * 1000} --bind eventTimezone:s:Europe/Rome")
+    # These have first pages, or something to fetch or to look for, before their widgets have anything to show.
+    has = real_icons()
+    for package, long in (("de.kaffeemitkoffein.tinyweatherforecastgermany", 25), ("org.isoron.uhabits", 20), ("ch.blinkenlights.android.vanilla", 10), ("org.dmfs.tasks", 10)):
+        if package not in has:
+            continue
+        adb("shell", "am", "start", "-W", "-n", has[package][0].split("#")[0])
+        goes_through(package, f"apps-first-{package.split('.')[-1]}", lambda: False, long)
+        home()
+    for package in (package for package in ("com.omgodse.notally", "it.feio.android.omninotes.foss", "org.fossify.notes") if package in has):
+        for number, (title, text) in enumerate(JOTTED if package != "org.fossify.notes" else JOTTED[:1]):
+            adb("shell", f"am start -W -a android.intent.action.SEND -t text/plain -p {package} --es android.intent.extra.SUBJECT {shlex.quote(title)} --es android.intent.extra.TEXT {shlex.quote(text)}")
+            if number:
+                time.sleep(3)
+            else:
+                goes_through(package, f"apps-first-{package.split('.')[-1]}", lambda: False, 10)
+            touch("keyevent", "KEYCODE_BACK")
+            time.sleep(1)
+            touch("keyevent", "KEYCODE_BACK")
+            time.sleep(1)
+        home()
+        leave(package)
+    # The app for the tasks makes its own list when it is asked for the first time.
+    lists = adb("shell", "content query --uri content://org.dmfs.tasks/tasklists --projection _id:list_name")
+    (OUT / "apps-tasks.txt").write_text(lists)
+    one = re.search(r"_id=(\d+)", lists)
+    for title in ("Chiamare l’idraulico", "Pagare la bolletta", "Prenotare le vacanze", "Portare l’auto dal meccanico", "Restituire i libri") if one else ():
+        adb("shell", f"content insert --uri content://org.dmfs.tasks/tasks --bind list_id:i:{one[1]} --bind title:s:{shlex.quote(title)}")
+    # A habit and the days it was done, in the file where its app has them: the app has made it by now. What the file is like
+    # is in the results, for the day an update changes it.
+    habits = "/data/data/org.isoron.uhabits/databases/uhabits.db"
+    leave("org.isoron.uhabits")
+    adb("shell", "am", "force-stop", "org.isoron.uhabits")
+    midnight = now // day * day
+    done = "; ".join(f"insert into Repetitions (habit, timestamp, value) values (1, {(midnight - ago * day) * 1000}, 2)" for ago in range(60) if ago % 7 not in (2, 5))
+    said = adb("shell", f"sqlite3 {habits} " + shlex.quote("insert into Habits (id, archived, color, description, freq_den, freq_num, highlight, name, position, reminder_days, type, target_type, target_value, unit, question, uuid)"
+        f" values (1, 0, 8, '', 1, 1, 0, 'Camminare', 0, 127, 0, 0, 0, '', '', '0123456789abcdef0123456789abcdef'); {done}; select count(*) from Repetitions; .schema") + " 2>&1")
+    (OUT / "apps-habits.txt").write_text(said)
+    # Three of the sounds that Android has, as if they were songs.
+    adb("shell", "mkdir -p /sdcard/Music/Prova; for one in $(ls /system/product/media/audio/ringtones/*.ogg /product/media/audio/ringtones/*.ogg 2> /dev/null | head -n 3); do cp $one /sdcard/Music/Prova/; done;"
+        " content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1")
+
+
+def waits_there():
+    """The tiles of the page in view that wait for their widget: their boxes, in the order of their rows."""
+    things = [(names, tuple(box)) for names, box in screen() if len(box) == 4]
+    found = set()
+    for x, y in (centre(box) for names, box in things if PUT_BACK in names):
+        around = [box for names, box in things if names and PUT_BACK not in names and box[0] <= x <= box[2] and box[1] <= y <= box[3]]
+        if around:
+            found.add(min(around, key=lambda box: (box[2] - box[0]) * (box[3] - box[1])))
+    return sorted(found, key=lambda box: (box[1], box[0]))
+
+
+def turn_to(page):
+    """That page of the Home, from the first one, a swipe for each."""
+    home()
+    y = centre(find("Cerca"))[1]
+    with no_hold():
+        for _ in range(page):
+            touch("swipe", 960, y, 120, y, 1500)
+            time.sleep(2)
+
+
+def real_put():
+    """The widgets of the real apps on the Home, as somebody has them there: the tiles are written by hand and wait, a touch
+    on each puts its widget there, through its settings if it has some. guest["placed"] is that Home, with those that got
+    there; what became of each, and of those that did not."""
+    first = settings()
+    kept()
+    tiles, none = [], []
+    for package, name, page, col, row, w, h in REAL_WIDGETS:
+        provider = next((one for one in provides(package) if one.endswith(name)), None)
+        if provider:
+            tiles.append({"id": f"real-{package}", "guest": {"id": 900000 + len(tiles), "provider": f"{provider}#0"}, "page": page, "col": col, "row": row, "w": w, "h": h})
+        else:
+            none.append(f"{package} offers {provides(package)}")
+    start_with({**first, "theme": "light", "home": first["home"] | {"tiles": tiles}})
+    home()
+    has = lambda id: (guest_tile(id=id) or {}).get("guest", {}).get("id", 0)
+    until(lambda: not any(has(tile["id"]) for tile in tiles), 20)
+    told = []
+    for page in sorted({tile["page"] for tile in tiles}):
+        turn_to(page)
+        here = sorted((tile for tile in tiles if tile["page"] == page), key=lambda tile: (tile["row"], tile["col"]))
+        if not on_screen(lambda: len(waits_there()) == len(here), 15):
+            raise Unseen(f"on page {page + 1} there should be {len(here)} tiles that wait for their widget, and there are {waits_there()}. On the screen: {words()}")
+        for tile, box in zip(here, waits_there()):
+            package, short = tile["id"][5:], in_short(tile["id"][5:])
+            guest.setdefault("boxes", {})[tile["id"]] = box
+            pushed = []
+            for long in (20, 40):
+                # The first touch may be lost.
+                if not has(tile["id"]) and not pushed and front() == APP:
+                    touch("swipe", *centre(box) * 2, 60)
+                    pushed = goes_through(package, f"apps-ask-{short}", lambda: has(tile["id"]), long)
+            if has(tile["id"]):
+                told.append(f"{short}{' after ' + ', '.join(pushed) if pushed else ''}")
+                continue
+            none.append(f"{short} ({', '.join(pushed) or 'nothing pushed'})")
+            for _ in range(3):
+                if front() == APP:
+                    break
+                touch("keyevent", "KEYCODE_BACK")
+                time.sleep(1)
+            turn_to(page)
+    guest["placed"] = settings()["home"] | {"tiles": [tile for tile in settings()["home"]["tiles"] if tile.get("guest", {}).get("id")]}
+    guest["none"] = none
+    return "; ".join(told)
+
+
+def real_widgets():
+    """Pictures of the widgets of the real apps on the Home, on the wallpaper of Chiaro, on a dark photo and under Scuro:
+    which of them have a pane behind them, and whether they are read. And under Chiaro with the pane that the menu puts
+    behind each."""
+    first = settings()
+    told = real_put()
+    placed = guest["placed"]
+    paned = placed | {"tiles": [tile | {"guest": tile["guest"] | {"panel": "on"}} for tile in placed["tiles"]]}
+    try:
+        for name, id, more, laid_out in (("light", "light", {}, placed), ("night", "light", {"photo": "night.png"}, placed), ("dark", "dark", {}, placed), ("light-paned", "light", {}, paned)):
+            start_with({**first, **more, "theme": id, "home": laid_out})
+            for page in sorted({tile.get("page", 0) for tile in placed["tiles"]}):
+                turn_to(page)
+                # What a widget looks like is read after it is laid out, and then the pane comes or not.
+                time.sleep(5)
+                picture(f"apps-widgets-{name}-{page + 1}")
+    finally:
+        start_with({**first, "home": placed})
+        home()
+    if guest["none"]:
+        raise Unseen(f"not on the Home: {'; '.join(guest['none'])}. The others: {told}")
+    return told
+
+
+def in_dp(raw):
+    """A dimension as Android keeps it until it is drawn, and as dumpsys says it: a number, how its point is moved, a unit."""
+    return (raw >> 8) * (1, 2 ** -7, 2 ** -15, 2 ** -23)[raw >> 4 & 3]
+
+
+def smallest(tile):
+    """How few cells across and down the app of a widget says that it can be made: where it says nothing, Android says the size
+    that it begins with. None on a side that it doesn't let change."""
+    said = re.search(rf"cmp:ComponentInfo\{{{re.escape(tile['guest']['provider'].split('#')[0])}\}}[^\n]*\n[^\n]*minResize=\((\d+)x(\d+)\)[^\n]*resizeMode=(\d+)", (OUT / "appwidget.txt").read_text())
+    if not said:
+        return None, None
+    left, top, right, bottom = guest["boxes"][tile["id"]]
+    cells = (right - left) / tile.get("w", 1) / dp(1), (bottom - top) / tile.get("h", 1) / dp(1)
+    wide, high, sides = map(int, said.groups())
+    # As CellGrid does: a tile leaves 7 dp around what is in it.
+    return tuple(max(1, int(-(-(in_dp(one) + 14) // cell))) if sides & side else None for one, cell, side in ((wide, cells[0], 1), (high, cells[1], 2)))
+
+
+def real_sizes():
+    """Each of those widgets is made as small as a finger on the corner of its frame can, a cell a side, and then as large as
+    it was: pictures of them after each. Over the dark photo, where the frame and what is written in the widgets are most
+    easily lost. One that says it can be smaller, and can't be here, is a fault."""
+    if not guest.get("placed"):
+        raise Unseen("the widgets of the real apps are not on the Home")
+    first = settings()
+    kept()
+    start_with({**first, "theme": "light", "photo": "night.png", "home": guest["placed"]})
+    said_so, wrong = [], []
+    try:
+        for page in sorted({tile.get("page", 0) for tile in guest["placed"]["tiles"]}):
+            # Not those of one size alone.
+            here = [tile for tile in guest["placed"]["tiles"] if tile.get("page", 0) == page and smallest(tile) != (None, None)]
+            for way in ("small", "large"):
+                turn_to(page)
+                edit()
+                for tile in here:
+                    now, short = guest_tile(id=tile["id"]), in_short(tile["id"][5:])
+                    left, top, right, bottom = guest["boxes"][tile["id"]]
+                    wide, high = (right - left) // tile.get("w", 1), (bottom - top) // tile.get("h", 1)
+                    was = now.get("w", 1), now.get("h", 1)
+                    if way == "large" and was == (tile.get("w", 1), tile.get("h", 1)):
+                        continue
+                    box = [left, top, left + wide * was[0], top + high * was[1]]
+                    touch("swipe", *centre(box) * 2, 60)
+                    until(lambda: dotted(box), 8)
+                    there = dotted(box)
+                    least = smallest(tile)
+                    could = any(one is not None and one < cells for one, cells in zip(least, was))
+                    if not there:
+                        said_so.append(f"{short} stays {was[0]}×{was[1]}")
+                        if could and way == "small":
+                            wrong.append(f"{short} says that it can be {least[0] or was[0]}×{least[1] or was[1]}, and here, {was[0]}×{was[1]}, it has no frame to make it smaller")
+                        continue
+                    grip = next(one for one in ("bottom right", "right", "bottom", "bottom left", "top right", "left", "top", "top left") if one in there)
+                    x, y = dots(box)[grip]
+                    by = 1 if way == "large" else -1
+                    aside = by * wide * (-1 if "left" in grip else 1 if "right" in grip else 0) * (way == "small" or was[0] < tile.get("w", 1))
+                    down = by * high * (-1 if "top" in grip else 1 if "bottom" in grip else 0) * (way == "small" or was[1] < tile.get("h", 1))
+                    carry((x, y), (x + aside, y + down), at=lambda _: snap(f"apps-size-{short}-{way}-held", 3), held=0)
+                    after = guest_tile(id=tile["id"])
+                    said_so.append(f"{short} {was[0]}×{was[1]} → {after.get('w', 1)}×{after.get('h', 1)}")
+                    if way == "small" and least[1] is not None and least[1] < was[1] and after.get("h", 1) == was[1]:
+                        wrong.append(f"{short} says that it can be {least[1]} cells high, and a finger leaves it at {was[1]}")
+                go(on("Fine"), "Cerca")
+                time.sleep(4)
+                picture(f"apps-size-{way}-{page + 1}")
+    finally:
+        start_with({**first, "home": guest["placed"]})
+        home()
+    if wrong:
+        raise Wrong(f"{'; '.join(wrong)}. All of them: {'; '.join(said_so)}")
+    return "; ".join(said_so)
+
+
+def real_list():
+    """The lists inside the widgets of the real apps that have more than they can show scroll under the finger, and the list of
+    the apps stays closed."""
+    if not guest.get("placed"):
+        raise Unseen("the widgets of the real apps are not on the Home")
+    first = settings()
+    start_with({**first, "theme": "light", "photo": "night.png", "home": guest["placed"]})
+    moved, wrong = [], []
+    for page in sorted({tile.get("page", 0) for tile in guest["placed"]["tiles"]}):
+        turn_to(page)
+        for tile in [tile for tile in guest["placed"]["tiles"] if tile.get("page", 0) == page]:
+            package, short = tile["id"][5:], in_short(tile["id"][5:])
+            lists = views(package=package, scrollable="true")
+            if not lists:
+                continue
+            left, top, right, bottom = lists[0]
+            shown = lambda: sorted(node["text"] for node in ui.dump() if node.get("package") == package and node.get("text"))
+            before = shown()
+            touch("swipe", (left + right) // 2, bottom - 30, (left + right) // 2, top + 30, 1500)
+            time.sleep(2)
+            snap(f"apps-list-{short}", 3)
+            if in_list() or not find("Cerca"):
+                wrong.append(f"a swipe upwards on the list in the widget of {short} opened the list of the apps")
+                home()
+                turn_to(page)
+            elif shown() == before:
+                wrong.append(f"the list in the widget of {short} did not move under the finger")
+            else:
+                moved.append(f"{short}: {', '.join(before[:3])} → {', '.join(shown()[:3])}")
+    start_with({**first, "home": guest["placed"]})
+    home()
+    if wrong:
+        raise Wrong(f"{'; '.join(wrong)}. Those that moved: {'; '.join(moved) or 'none'}")
+    if not moved:
+        raise Unseen("no widget has a list with more than it can show")
+    return "; ".join(moved)
+
+
+def real_offers():
+    """The page of the widgets, on those of the real apps: each app is opened, and there are pictures of all that they
+    offer, with the previews, from the first to the last."""
+    first = settings()
+    start_with({**first, "theme": "light", "photo": "night.png"})
+    kept()
+    offering = [package for package, *_ in real_apps.APPS if provides(package)]
+    to_offers()
+
+    def closed():
+        """The apps in view that were not opened yet. Beside the name of each is how many widgets it has."""
+        things = [(name, tuple(box)) for names, box in screen() if len(box) == 4 for name in names]
+        many = [centre(box) for name, box in things if name.isdigit()]
+        return [(name, box) for name, box in things if not name.isdigit() and name not in opened and box[3] < 2150
+                and any(abs(y - centre(box)[1]) < 30 and x > box[2] for x, y in many)]
+
+    opened, number, lines = [], 0, []
+    end = time.monotonic() + 300
+    while time.monotonic() < end:
+        shut = closed()
+        if shut:
+            name, box = shut[0]
+            opened.append(name)
+            touch("swipe", *centre(box) * 2, 60)
+            time.sleep(1)
+            continue
+        number += 1
+        picture(f"apps-offers-{number}")
+        before = screen()
+        lines += [f"{number} {name}" for names, box in before if len(box) == 4 for name in names if re.search(r", \d+ × \d+", name)]
+        touch("swipe", 540, 1900, 540, 650, 1500)
+        time.sleep(1)
+        if screen() == before:
+            break
+    (OUT / "apps-offers.txt").write_text(f"{len(offering)} of the real apps offer widgets: {', '.join(offering)}\nThe apps of the list: {', '.join(opened)}\n" + "\n".join(lines) + "\n")
+    home()
+    return f"{len(offering)} of the real apps offer widgets; {number} pictures"
+
+
+# Which of the real apps ask the Home for something, and what is pushed in them to get there: the first of these words, or
+# of the next ones, that is on the screen.
+ASK = (
+    ("com.w2sv.wifiwidget", "widget", (r"continue( to .*)?", r"pin (the )?widget|aggiungi (il )?widget|add (the )?widget|fissa.*")),
+    ("org.fossify.notes", "shortcut", (r"altre opzioni|more options", r"crea scorciatoia|create shortcut|aggiungi scorciatoia.*", r"ok|crea|create")),
+)
+
+
+def real_asks():
+    """A real app asks the Home for its widget, and another for a shortcut to one of its notes: the panel of myGlass comes
+    up over each, and with Aggiungi what was asked is there."""
+    first = settings()
+    start_with({**first, "theme": "light", "photo": "night.png"})
+    has, said_so, none = real_icons(), [], []
+    for package, what, words_there in ASK:
+        if package not in has:
+            none.append(f"{package} did not come")
+            continue
+        before = {tile["id"] for tile in settings()["home"]["tiles"]}
+        adb("shell", "am", "start", "-W", "-n", has[package][0].split("#")[0])
+        time.sleep(5)
+        end, pushed = time.monotonic() + 90, []
+        while time.monotonic() < end and not find(ADD):
+            found = its_things(package, f"apps-asks-{what}")
+            snap(f"apps-asks-{what}-{len(pushed) + 1}", 2)
+            way = next(((name, node["box"]) for step in reversed(words_there) for node in found if node.get("enabled") != "false"
+                        for name in (node.get("text"), node.get("content-desc")) if name and re.fullmatch(step, name.strip(), re.I)), None)
+            if not way:
+                # Its first pages, or what it asks.
+                way = next(((text, node["box"]) for text in GOES_ON for node in found if text in (node.get("text"), node.get("content-desc")) and node.get("enabled") != "false"), None)
+            if not way:
+                break
+            pushed.append(way[0])
+            touch("swipe", *centre(way[1]) * 2, 60)
+            on_screen(lambda: find(ADD), 4)
+        if front() != APP or not find(ADD):
+            none.append(f"{package} did not ask: pushed {pushed}, in front {front()}, on the screen {words()}")
+            touch("keyevent", "KEYCODE_HOME")
+            leave(package)
+            home()
+            continue
+        picture(f"apps-asks-{what}-panel")
+        # A touch in the first half second is not a yes.
+        time.sleep(1)
+        tap(ADD)
+        came = lambda: [tile for tile in settings()["home"]["tiles"] if tile["id"] not in before]
+        if not until(came, 25):
+            raise Wrong(f"with {ADD} the {what} of {package} is not on the Home. On the screen: {words()}")
+        leave(package)
+        touch("keyevent", "KEYCODE_HOME")
+        on_screen(lambda: front() == APP and find("Cerca"), 15)
+        picture(f"apps-asks-{what}-home")
+        said_so.append(f"{package}, after {', '.join(pushed)}: {came()[0]}")
+    start_with(first)
+    home()
+    if none:
+        raise Unseen("; ".join(none + said_so))
+    return "; ".join(said_so)
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -7502,8 +8455,14 @@ def group(name, *ready):
 # What gets a group ready, with the words for it when it goes wrong.
 OPENED = "myGlass is started for the first time, and Aspetto closed", opened
 A_GUEST = "a widget of another app is put on the Home", a_guest
+REAL_APPS = "the real apps are installed", real_apps_in
+REAL_THINGS = "the real apps are given something to show", real_things
+REAL_PUT = "the widgets of the real apps are put on the Home", real_put
 # In place of the install of this version.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
+
+# These want something from the network, and a whole run leaves them out: they run when they are named.
+BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-sizes", "apps-offers"
 
 # The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
@@ -7648,7 +8607,8 @@ STEPS = [
     ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
     ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
     group("resize", OPENED),
-    # Before the others, which have a Home of their own.
+    # Before the others, which have a Home of their own: this begins from that of a new phone, and leaves it as it was.
+    ("edit-minus", "a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken", edit_minus),
     ("resize-left", "a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop", resize_left),
     ("resize-arc", "a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop", resize_arc),
     ("resize-leave", "Back, a touch beside it, another page and the Home button take the frame away, and do nothing else", resize_leave),
@@ -7659,12 +8619,31 @@ STEPS = [
     # With the ones above it would take longer than a group is meant to.
     group("resize-seen", OPENED, A_GUEST),
     ("resize-seen", "pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one", resize_seen),
+    ("edit-seen", "pictures of the Home being changed, under four themes, over a dark photo, with letters twice as large on a wide screen and on a narrow one, and full of icons", edit_seen),
+    # The last one: its Homes are without the widget of the other app, which Android is told of.
+    ("edit-panes", "nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame", edit_panes),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
     ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
     ("published-wallpaper", "the wallpaper is still myGlass's, and the palette of the phone is built from the same colour", published_wallpaper),
     ("published-new", "the page of the widgets opens there, on those of the other apps", published_new),
+    # From here on, only when they are named: see BY_NAME.
+    group("apps", OPENED, REAL_APPS),
+    ("apps-looks", "pictures of the Home with real apps, their folder and the list of them, under seven looks: in each icon something is seen", real_looks),
+    ("apps-search", "the search finds the real apps by name, by what they are for and by their actions", real_search),
+    ("apps-measures", "while the list with all of them moves, the Home under it is not worked out again and no shader is made", measures),
+    group("apps-menus", OPENED, REAL_APPS),
+    ("apps-menus", "the menus of the real apps have their actions; pictures of each", real_menus),
+    ("apps-actions", "their actions are carried to the Home; pictures of them there, under the same looks", real_actions),
+    group("apps-widgets", OPENED, REAL_APPS, REAL_THINGS),
+    ("apps-widgets", "the widgets of the real apps are put on the Home, through their settings; pictures of them on three grounds", real_widgets),
+    group("apps-sizes", OPENED, REAL_APPS, REAL_THINGS, REAL_PUT),
+    ("apps-sizes", "a finger makes each of the widgets of the real apps smaller, as far as it says it can be, and larger; pictures after", real_sizes),
+    ("apps-lists", "a list inside one of them scrolls, and the list of the apps stays closed", real_list),
+    group("apps-offers", OPENED, REAL_APPS),
+    ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
+    ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
 ]
 
 
@@ -7792,17 +8771,22 @@ def twice():
 
 
 def asked(names):
-    """For the workflow, which gives an emulator to each: the groups with these names, or all of them."""
+    """For the workflow, which gives an emulator to each: the groups with these names, or all of them but those that run only
+    when they are named."""
     if twice():
         print(f"::error title=preview-release.py::The script gives one name to two things: {', '.join(twice())}", file=sys.stderr)
         sys.exit(1)
     known = list(grouped())
+    lost_names = [name for name in BY_NAME if name not in known]
+    if lost_names:
+        print(f"::error title=preview-release.py::BY_NAME has groups that are not in STEPS: {', '.join(lost_names)}", file=sys.stderr)
+        sys.exit(1)
     unknown = [name for name in names if name not in known]
     if unknown:
         # Not where the names are written: the workflow keeps that.
         print(f"::error title=only::No group of checks is called {' or '.join(unknown)}. The groups: {' '.join(known)}", file=sys.stderr)
         sys.exit(1)
-    print(json.dumps([name for name in known if name in names or not names]))
+    print(json.dumps([name for name in known if name in names or not names and name not in BY_NAME]))
 
 
 # What every group leaves under the same name: in the results these stay in the folder of their group.

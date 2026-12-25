@@ -22,6 +22,12 @@ import kotlin.math.sign
 interface TileTouch {
     fun tap(at: Offset)
 
+    /**
+     * It came down [at] this point while the Home is changed, and went nowhere: whether it was for the button that takes a tile
+     * away, this one or another beside it, which is gone then. If not, it is a [tap].
+     */
+    fun press(at: Offset): Boolean = false
+
     /** Kept down without moving. */
     fun hold(at: Offset)
     fun lift(at: Offset)
@@ -76,7 +82,7 @@ suspend fun PointerInputScope.tileGestures(editing: () -> Boolean, touch: TileTo
             // Taken before it gets here: Android took the touch away, nobody let go.
             val lost = change.isConsumed
             change.consume()
-            if (lifted) { if (lost) touch.giveUp() else touch.drop() } else if (atOnce) touch.tap(change.position)
+            if (lifted) { if (lost) touch.giveUp() else touch.drop() } else if (atOnce && !touch.press(down.position)) touch.tap(change.position)
             return@awaitEachGesture
         }
         val step = change.positionChangeIgnoreConsumed()
@@ -152,7 +158,7 @@ suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, framed: () -
             // As in [tileGestures]: Android took the touch away, nobody let go.
             val lost = change.isConsumed
             change.consume()
-            if (lifted) { if (lost) touch.giveUp() else touch.drop() } else if (atOnce) touch.tap(change.position)
+            if (lifted) { if (lost) touch.giveUp() else touch.drop() } else if (atOnce && !touch.press(down.position)) touch.tap(change.position)
             return@awaitEachGesture
         }
         val step = change.positionChangeIgnoreConsumed()
