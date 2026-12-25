@@ -239,8 +239,10 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
         Plane(home.over(settings).onPlane)
         AnimatedContent(
             home.over(settings),
-            // How it fades is said where it is drawn ([fades]): here only that it comes from a little lower.
-            transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None },
+            // How it fades is said where it is drawn ([fades]): here only that it comes from a little lower. And that it is
+            // whole from its first frame to its last: by itself this grows from nothing to the size of what comes and back
+            // to nothing for what goes, and cuts it there, at its right and at its bottom.
+            transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None using null },
             contentKey = { it?.let { one -> one::class } },
             label = "screen",
         ) { screen -> Box(fades()) { Over(screen, home, settings, dark, live, covering) } }
