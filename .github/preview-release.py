@@ -15,7 +15,7 @@ the groups run side by side and one can be tried alone:
   preview-release.py groups [home ...]                the names of the groups, for the workflow: all, or these
   preview-release.py together previews start home ...   the results of those groups, each in a folder of its name
                                                       under previews, made one
-One of the groups, published, begins from the version of myGlass that is out, and puts this one over it.
+Two of the groups, published and published-photo, begin from the version of myGlass that is out, and put this one over it.
 """
 import ast
 import io
@@ -4703,8 +4703,12 @@ CHOSEN = {
     },
     "faintRead": True,
 }
+# What is chosen on another phone, as many are: the light theme and a dark photo behind it, written as that version does
+# when one is picked under that theme, and this one is really there (put_photos). All the rest is as it was the first day.
+# No other Home looks as different after the update: what was a light sheet over the photo is a veil, or nothing.
+DARK_PHOTO = {"theme": "light", "photos": {"light": "night.png"}}
 # Of what is given, what must have been kept: without it there is nothing to find again after the update.
-NEEDED = "theme", "tunings", "home"
+NEEDED = "theme", "tunings", "photos", "home"
 # A widget of the user's own, with a name, by which it is found on the screen.
 MADE = {"id": "a-made-one", "page": 1, "w": 2, "h": 2, "panel": "off", "widget": {
     "name": {"it": "Fatto a mano", "en": "Made by hand"},
@@ -4810,22 +4814,57 @@ def to_page(saved, page):
     return False
 
 
-def published_used():
-    """Gets the group ready: the published version, installed on a new phone and used. Whatever goes wrong here says
-    nothing about this version: then there is nothing to begin from."""
+def all_otherwise(left):
+    """On the Home that is [left] everything is chosen otherwise than on a new phone. The last widget and the last app of the
+    first Home are on a second page, with a widget of the user's own, and the dock is in another order."""
+    left.update(CHOSEN)
+    tiles = left["home"]["tiles"]
+    widget = next((tile for tile in reversed(tiles) if (tile.get("widget") or {}).get("name")), None)
+    icon = next((tile for tile in reversed(tiles) if tile.get("app")), None)
+    if not widget or not icon or len(names(left, 0)) < 2:
+        raise Unseen(f"its first Home has not two widgets with a name and an app: {tiles}")
+    widget["page"] = icon["page"] = 1
+    tiles.append(MADE)
+    left["home"]["dock"].reverse()
+    left["home"]["shape"] = MEASURE
+    left["home"].update(PAGES)
+
+
+def a_dark_photo(left):
+    """The Home that is [left] is as it was the first day, but for the photo behind it, and for a second page, with a widget
+    of the user's own: on glass, which is what such a widget has when nobody chose anything else."""
+    put_photos()
+    left.update(DARK_PHOTO)
+    left["home"]["tiles"].append({key: value for key, value in MADE.items() if key != "panel"})
+
+
+def published_used(group="published", choose=all_otherwise, wallpaper=True):
+    """Gets the group ready: the published version, installed on a new phone and used, as [choose] says. Whatever goes wrong
+    here says nothing about this version: then there is nothing to begin from. What it leaves beside the checks begins with
+    the name of the [group]."""
+    published.update(group=group)
     beside = PUBLISHED.with_suffix(".txt")
     name = beside.read_text().strip() if beside.exists() else "the workflow brought none"
     if not PUBLISHED.exists():
         raise NoStart(f"There is no published version to begin from: {name}")
     why = None
     try:
-        use_published(name)
+        left = use_published(name, choose)
+        if wallpaper:
+            published_behind(name)
+        leave_published(name, left)
     except (Wrong, Unseen) as error:
         why = str(error)
     # Asked here, in a file of its own: a crash of that version is not one of this.
-    why = "; ".join(filter(None, (why, health("published-crash.txt"))))
+    why = "; ".join(filter(None, (why, health(f"{group}-crash.txt"))))
     if why:
         raise NoStart(f"The published version, {name}, could not be got ready: {why}")
+
+
+def published_over_a_photo():
+    """The same with a dark photo behind the light theme. The wallpaper of that phone is not myGlass's: the other group is
+    for that."""
+    published_used("published-photo", a_dark_photo, wallpaper=False)
 
 
 def published_folder(left):
@@ -4867,7 +4906,9 @@ def published_guest(left):
     published["guest"] = kept()
 
 
-def use_published(name):
+def use_published(name, choose):
+    """Installs it, has all chosen on it that [choose] writes, and adds a folder and a widget of another app. Gives the
+    settings that it was left with."""
     published.update(version=f"{name} ({prepare(str(PUBLISHED))})", notes=[])
     launch()
 
@@ -4884,20 +4925,9 @@ def use_published(name):
     if not any(touch("keyevent", key) or closes() for key in ("KEYCODE_BACK", "KEYCODE_HOME") * 2):
         published["notes"].append(f"what {name} opens the first time was closed in its settings, and not with a key")
 
-    # Used: everything chosen otherwise; the last widget and the last app of the first Home on a second page, with a
-    # widget of the user's own; the dock in another order.
-    left = settings() | CHOSEN
+    left = settings()
     left.pop("welcome", None)
-    tiles = left["home"]["tiles"]
-    widget = next((tile for tile in reversed(tiles) if (tile.get("widget") or {}).get("name")), None)
-    icon = next((tile for tile in reversed(tiles) if tile.get("app")), None)
-    if not widget or not icon or len(names(left, 0)) < 2:
-        raise Unseen(f"its first Home has not two widgets with a name and an app: {tiles}")
-    widget["page"] = icon["page"] = 1
-    tiles.append(MADE)
-    left["home"]["dock"].reverse()
-    left["home"]["shape"] = MEASURE
-    left["home"].update(PAGES)
+    choose(left)
     start_with(left)
     # On its first page, or on the second where that version opens the one that was chosen.
     if not on_screen(lambda: any(all(map(find, names(left, page))) for page in (0, 1)), 30):
@@ -4918,8 +4948,11 @@ def use_published(name):
             published["notes"].append(f"{name} was left without {what}: {error}")
             left = json.loads(without)
             start_with(left)
+    return left
 
-    # Its wallpaper, on both screens. After the restarts: Android takes it away from an app that is stopped by force.
+
+def published_behind(name):
+    """Its wallpaper, on both screens. After the restarts: Android takes it away from an app that is stopped by force."""
     try:
         service = re.search(rf"{re.escape(APP)}/[\w.]+", adb("shell", "cmd package query-services --brief -a android.service.wallpaper.WallpaperService"))
         if not service:
@@ -4935,20 +4968,23 @@ def use_published(name):
         published.update(seed=system_ui()[0], palette=palette())
     except Unseen as unseen:
         published["no wallpaper"] = f"the wallpaper of {name} was not set: {unseen}"
+    quick_settings("published-before-quick")
 
-    # The Home as it is left: Android made it anew for the colours of the wallpaper.
+
+def leave_published(name, left):
+    """The Home as it is left: what each of its pages has and how it looks, and all that is saved. After a new wallpaper
+    Android has made it anew, for the colours."""
     published["pages"] = {}
     for page in (0, 1):
         if to_page(left, page):
-            picture(f"published-before-{page + 1}")
+            picture(f"{published['group']}-before-{page + 1}")
             published["pages"][page] = things(), colours()
         else:
             published["notes"].append(f"the page {page + 1} of the Home of {name} was not seen: on the screen there was {words()}")
     if not saves_again():
         raise Unseen("it did not write its settings when the Home was left again")
-    quick_settings("published-before-quick")
     published.update(settings=settings(), since=clock(), told=len(told()))
-    (OUT / "published-settings-before.json").write_text(json.dumps(published["settings"], indent=1, ensure_ascii=False))
+    (OUT / f"{published['group']}-settings-before.json").write_text(json.dumps(published["settings"], indent=1, ensure_ascii=False))
 
 
 def redrawn(theme):
@@ -4958,10 +4994,57 @@ def redrawn(theme):
         return name not in apk.namelist() or apk.read(name) != (Path("app/src/main") / name).read_bytes()
 
 
-def published_home():
+def same_colours(page, looked):
+    """The page of the Home that is on the screen has the colours that it [looked] in before the update: those of the same
+    theme."""
+    far = apart(colours(), looked)
+    if far > 30:
+        why = f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart"
+        if redrawn(CHOSEN["theme"]):
+            raise Unseen(f"{why}. But the wallpaper of {CHOSEN['theme']} was drawn again since: CHOSEN needs a theme whose wallpaper was not")
+        raise Wrong(why)
+    return (f"looks {far:.1f} apart"
+            + (f", which is worth a look: published-before-{page + 1}.png and published-after-{page + 1}.png" if far > 10 else ""))
+
+
+# How much lighter than the photo beside it a thing on that Home may be, from 0 for black to 1 for white. The light sheets of
+# 0.4.0 are 0.44 to 0.68 lighter; with what is written on it in white, a widget on a veil or on nothing is 0.08 at most.
+LIGHTER = 0.25
+
+
+def no_light_sheet(page, looked):
+    """The page of the Home that is on the screen is over the photo that was there before the update, laid as it was, and
+    nothing on it is a light sheet: neither the dock, looked at between its first two icons, nor the search, over its word,
+    nor what is as wide as a widget, nor a folder, under its two small icons."""
+    # Down the left edge of the screen there is only the photo: of those points, the first of each row.
+    row = 3 * len(range(20, 1080, 40))
+    bare = lambda points: [points[at + i] for at in range(0, len(points), row) for i in range(3)]
+    far = apart(bare(colours()), bare(looked))
+    if far > 3:
+        raise Wrong(f"after the update the photo is not the one that was behind the page {page + 1} of the Home, or not as it was: {far:.1f} apart")
+    icons = [centre(box) for box in docked()[:2]]
+    if len(icons) < 2:
+        raise Unseen(f"the dock doesn't have two icons, but: {words()}")
+    (middle, high), (word, y) = ((icons[0][0] + icons[1][0]) // 2, icons[0][1]), centre(find("Cerca"))
+    on_it = {"the dock": (middle - 28, high - 40, middle + 28, high + 40), "the search": (word - 40, y - 36, word + 40, y - 20)}
+    for name, box in things():
+        if box[2] - box[0] > 400:
+            on_it[name] = box
+        elif name == said("Insieme", 2):
+            x, y = icon_in(box)
+            on_it[name] = x - 40, y + 10, x + 40, y + 50
+    found = lights(*on_it.values(), *((2, box[1], 18, box[3]) for box in on_it.values()))
+    each = list(zip(on_it, found, found[len(on_it):]))
+    say = ", ".join(f"{name} {light:.2f} on {photo:.2f}" for name, light, photo in each)
+    if any(light - photo > LIGHTER for _, light, photo in each):
+        raise Wrong(f"after the update there is a light sheet over the dark photo, on the page {page + 1} of the Home. How light each thing is, and the photo beside it: {say}")
+    return f"is over the same photo ({far:.1f} apart), with no light sheet: {say}"
+
+
+def published_home(alike=same_colours):
     """This version is put over the published one, and opened both ways there are: with the Home button, and from the
     icon, as the installer does. Each time there is the Home, with none of what opens the first time, and on both of
-    its pages the same things in the same places, in the colours of the same theme."""
+    its pages the same things in the same places; how they look is for [alike] to say."""
     try:
         restart(install)
     except Wrong as wrong:
@@ -4974,21 +5057,14 @@ def published_home():
     for page in sorted({tile.get("page", 0) for tile in published["settings"]["home"]["tiles"]}):
         if not to_page(published["settings"], page):
             raise Wrong(f"after the update the page {page + 1} of the Home did not come, with {', '.join(names(published['settings'], page))}. On the screen: {words()}")
-        picture(f"published-after-{page + 1}")
+        picture(f"{published['group']}-after-{page + 1}")
         if page not in published["pages"]:
             continue
         was, looked = published["pages"][page]
         gone = missing(was, things())
         if gone:
             raise Wrong(f"after the update the page {page + 1} of the Home has not {', '.join(gone)} where the published version had it. On the screen: {words()}")
-        far = apart(colours(), looked)
-        if far > 30:
-            why = f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart"
-            if redrawn(CHOSEN["theme"]):
-                raise Unseen(f"{why}. But the wallpaper of {CHOSEN['theme']} was drawn again since: CHOSEN needs a theme whose wallpaper was not")
-            raise Wrong(why)
-        found.append(f"page {page + 1} has its {len(was)} things where they were and looks {far:.1f} apart"
-                     + (f", which is worth a look: published-before-{page + 1}.png and published-after-{page + 1}.png" if far > 10 else ""))
+        found.append(f"page {page + 1} has its {len(was)} things where they were and {alike(page, looked)}")
     if published.get("guest"):
         # Its page is the last one, still on the screen.
         if not until(lambda: views(package=CLOCK[1]), 40):
@@ -5035,7 +5111,7 @@ def published_settings():
     if not saves_again():
         raise Unseen("this version did not write its settings when the Home was left")
     now = settings()
-    (OUT / "published-settings-after.json").write_text(json.dumps(now, indent=1, ensure_ascii=False))
+    (OUT / f"{published['group']}-settings-after.json").write_text(json.dumps(now, indent=1, ensure_ascii=False))
     was = json.loads(json.dumps(published["settings"]))
     switch = re.search(r"const val RENEWS = (true|false)", Path("app/src/main/java/io/github/sirionero/myglass/widget/Stock.kt").read_text())
     if not switch:
@@ -5108,6 +5184,41 @@ def published_new():
         unlock()
     to_offers()
     return "the Home was still locked, and its menu unlocked it" if was else None
+
+
+def photo_used():
+    """With what came from the published version each place opens, one after the other, with a picture of it: the list of
+    the apps, what the search finds, the menu of an app, a folder, the menu of the widget of another app, and Aspetto from
+    the Home that is being changed. Each is left as on a phone that has no buttons: a finger from the side of the screen
+    inwards is Back. That myGlass is the same process all along is looked at after every check (health)."""
+    if adb("shell", "settings get secure navigation_mode").strip() != "2":
+        raise Unseen("this emulator is not navigated by gestures")
+    saved = settings()
+
+    def leaves(name, only_there="", back_to="Cerca"):
+        """The picture of it, and Back: to where there is [back_to], and not what is written [only_there]."""
+        picture(f"published-photo-{name}")
+        carry((5, 1200), (500, 1200), held=0)
+        if not on_screen(lambda: find(back_to) and not find(only_there)):
+            raise Wrong(f"from what is in published-photo-{name}.png a finger from the side inwards did not go back to {back_to}. On the screen: {words()}")
+
+    # Under the list, and under a folder, a screen reader doesn't find the search of the Home.
+    app_list()
+    leaves("list")
+    look_for("cal", CALENDAR[0])
+    leaves("found")
+    held_menu(PHONE_SETTINGS[0], "Modifica Home")
+    leaves("menu", "Modifica Home")
+    to_page(saved, 1)
+    open_folder("Insieme", 2)
+    leaves("folder")
+    # Nothing else on that page is as wide as that widget.
+    held(lambda: to_page(saved, 1), lambda: centre(max((box for _, box in things()), key=lambda box: box[2] - box[0])))
+    leaves("guest-menu", "Modifica Home")
+    home()
+    look()
+    leaves("look", "Chiudi", "Fine")
+    leaves("edit", "Fine")
 
 
 # The search, in the field over the list of the apps. What it remembers beside settings.json: where it looks, and how
@@ -7743,8 +7854,9 @@ def group(name, *ready):
 # What gets a group ready, with the words for it when it goes wrong.
 OPENED = "myGlass is started for the first time, and Aspetto closed", opened
 A_GUEST = "a widget of another app is put on the Home", a_guest
-# In place of the install of this version.
+# In place of the install of this version: the two phones that it comes to as an update.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
+OVER_A_PHOTO = "the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme", published_over_a_photo
 
 # The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
@@ -7910,6 +8022,11 @@ STEPS = [
     ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
     ("published-wallpaper", "the wallpaper is still myGlass's, and the palette of the phone is built from the same colour", published_wallpaper),
     ("published-new", "the page of the widgets opens there, on those of the other apps", published_new),
+    # The same on a phone with a dark photo and all the rest as it was the first day: there what is seen changes the most.
+    group("published-photo", OVER_A_PHOTO),
+    ("photo-home", "with a dark photo behind the light theme it opens on the same Home, over the same photo, and nothing on it is a light sheet", lambda: published_home(no_light_sheet)),
+    ("photo-settings", "there too all that the published version had saved is there with the same values", published_settings),
+    ("photo-used", "the list of the apps, the search, the menus, a folder, the Home while it is changed and Aspetto open there one after the other, and the gesture of Back leaves each", photo_used),
 ]
 
 
@@ -8019,7 +8136,7 @@ def grouped():
     for at, (ready, checks) in enumerate(found.values()):
         if not at:
             checks.insert(0, ("install", "the release is as .github/apk_guard.txt says, and installs", prepare))
-        elif FROM_PUBLISHED not in ready:
+        elif FROM_PUBLISHED not in ready and OVER_A_PHOTO not in ready:
             ready.insert(0, ("the release installs", prepare))
     return found
 
