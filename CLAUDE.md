@@ -948,7 +948,7 @@ Difetti noti:
       cerchi pieni nell'accento del tema (`dotted`), e l'arco da quanto accento ha nel mezzo (`arced`).
     - `resize-seen`, con un widget di un'altra app: foto degli archi, della cornice attorno a un widget largo quanto la
       pagina, a uno di una cella e a quello dell'altra app, e di un angolo sotto un dito fermo a metà strada, sotto Chiaro,
-      Scuro e Carta, e sopra una foto chiara e una scura.
+      Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo si vede meno.
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
