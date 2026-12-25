@@ -210,10 +210,8 @@
     <string name="part_photo">Foto</string>
     <string name="part_shape">Forma</string>
     <string name="part_pane">Vetro</string>
-    <string name="editor_hint">Trascina gli elementi per spostarli, tira il pallino nell’angolo per ridimensionarli.</string>
+    <string name="editor_hint">Trascina gli elementi per spostarli, tira il pallino nell’angolo per ridimensionarli. Il widget intero si ridimensiona sulla Home.</string>
     <string name="the_widget">Tutto il widget</string>
-    <string name="width">Larghezza</string>
-    <string name="height">Altezza</string>
     <string name="background">Sfondo</string>
     <string name="ground_glass">Vetro</string>
     <string name="ground_colour">Colore</string>
