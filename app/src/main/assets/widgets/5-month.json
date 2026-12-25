@@ -2,8 +2,9 @@
     "name": {"en": "Month", "it": "Mese"},
     "w": 2,
     "h": 2,
+    "base": {"ground": "auto"},
     "parts": [
-        {"kind": "text", "x": 0.1, "y": 0.08, "w": 0.8, "h": 0.1, "text": "{MONTH}", "weight": 600, "colour": "accent", "tap": "calendar"},
-        {"kind": "month", "x": 0.08, "y": 0.22, "w": 0.84, "h": 0.7, "colour": "ink", "weight": 500, "tap": "calendar"}
+        {"kind": "text", "x": 0.046, "y": 0.07, "w": 0.93, "h": 0.08, "text": "{MONTH}", "weight": 600, "colour": "accent", "tap": "calendar"},
+        {"kind": "month", "x": 0, "y": 0.19, "w": 1, "h": 0.76, "colour": "ink", "weight": 500, "tap": "calendar"}
     ]
 }
