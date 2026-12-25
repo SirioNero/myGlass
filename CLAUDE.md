@@ -264,14 +264,18 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     una griglia che la lascia fare.
   - I nomi hanno tre grandezze (`Lettering`): attorno a un'icona col suo nome la densità ha un `fontScale` suo
     (`LocalLettering`, `lettered` in `home/HomeScreen.kt`), così niente altro cambia misura.
-  - Si sceglie in Aspetto, scheda "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
+  - Si sceglie in Aspetto, gruppo "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
     apre "Pagine e griglia" (`ui/PagesCard.kt`: le pagine tutte insieme, piccole; una si sposta tenendola premuta, o coi
-    tasti sotto, dove c'è anche quello che ne aggiunge una). La barra di "Modifica Home" ha quattro tasti, e i due di
-    mezzo (Aspetto, Pagine e griglia) sono solo un segno, col nome per chi non vede: con le scritte sta in uno schermo
-    stretto solo finché i caratteri sono piccoli. La riga delle pagine arriva ai bordi della sua scheda, dove sfuma, e
-    tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura, con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
-    in cui un dp è un dp della Home; lo sfondo letto piccolo una volta, i vetri del tema, le icone già pronte. Non è una
-    seconda Home composta. La grandezza delle icone segue il dito solo nel disegno: la Home la riceve quando si alza.
+    tasti sotto, dove c'è anche quello che ne aggiunge una). È una pagina in cui si sceglie, e sta sul piano come le altre.
+    La barra di "Modifica Home" ha quattro tasti, e i due di mezzo (Aspetto, Pagine e griglia) sono solo un segno, col nome
+    per chi non vede: con le scritte sta in uno schermo stretto solo finché i caratteri sono piccoli. Se non basta, coi
+    caratteri al 200%, si accorcia «Widget», e «Fine» resta intero (foto `edit-large.png` del debug). La riga delle pagine
+    arriva ai bordi dello schermo, e una pagina è larga quanto serve perché quella dopo l'ultima intera spunti tagliata
+    (`ThemeRow`, come le schede dei temi); tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura,
+    con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
+    in cui un dp è un dp della Home; lo sfondo letto piccolo una volta, i vetri del tema, le icone già pronte, e i widget
+    come stanno sulla Home, con la lastra o senza (`HomeState.stands`). Non è una seconda Home composta. La grandezza delle
+    icone segue il dito solo nel disegno: la Home la riceve quando si alza.
     La pagina disegnata è quella che era davanti, e la Home ci resta anche se un'altra misura, o un altro ordine delle
     pagine, l'ha portata più in là (`Front.turn`, `HomeState.turn`).
   - Lasciato sopra il dock, un riquadro prende il posto più vicino tra quelli che il dock ha con lui dentro (`place` in
@@ -308,20 +312,25 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
   fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
   `HomeState.stands`, e il riquadro in mano resta com'era quando è stato alzato.
-  - `base.ground` può essere `auto`, il vetro solo dove serve (l'orologio grande). Lo decide `bare` in `glass/Cover.kt`
-    (pura, con test): sotto la scatola di ogni parte legge lo sfondo come si vede (`Backdrop.sharp`, un punto ogni 4 px,
-    senza il 2% a ogni capo); una scritta deve staccare 4.5:1, 3:1 se è grande (24 dp, o 19 con peso 700, il corpo che
-    esce da `fit`), 3:1 un anello, una barra, una forma, un quadrante; foto, icone e vetri interni non contano. Le
-    scritte prendono una sola tinta, quella dei nomi delle icone o l'altra delle due; una parte colorata tiene il suo
-    colore dove si legge. Se tutto si legge il widget è nudo; se no arriva la lastra del tema, che copre almeno quanto
-    quella degli altri widget e quanto `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso
-    "Trasparenza". Chi ha la lastra la tiene finché le soglie non sono passate di un decimo.
+  - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
+    il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
+    (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto la scatola di ogni parte legge lo sfondo
+    come si vede (`Backdrop.sharp`, un punto ogni 4 px, senza il 2% a ogni capo); una scritta deve staccare 4.5:1, 3:1
+    se è grande (24 dp, o 19 con peso 700, il corpo che esce da `fit`), 3:1 un anello, una barra, una forma, un
+    quadrante; foto, icone e vetri interni non contano. Le scritte prendono una sola tinta, quella dei nomi delle icone
+    o l'altra delle due; una parte colorata tiene il suo colore dove si legge. Se le parti hanno più colori diversi (gli
+    anelli) il colore è quello che le distingue: o si leggono tutte così, o arriva la lastra. Se tutto si legge il
+    widget è nudo; se no arriva la lastra del tema, che copre almeno quanto quella degli altri widget e quanto
+    `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Chi ha la lastra la tiene
+    finché le soglie non sono passate di un decimo.
+  - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
+    ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
+    chiede niente.
   - Sulla lastra arrivata le parti si impaginano 16 dp più dentro per lato: lo dice solo `Base.inset`, per chi disegna
     (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
   - Le scritte nell'accento restano nell'accento se arrivano tutte a 4.5:1 su quello che hanno dietro (lo sfondo, o il
     corpo del vetro contato come in `clearOver`, sulla copia sfocata), in ogni widget della Home; se una non ci arriva
-    sono tutte nel colore del testo. Nella prima Home lo sono nei temi chiari e in Velluto, dove l'orologio ha la sua
-    lastra e la data lì sopra arriva a 4.3:1 (misurato anche sulla foto `home-velvet.png`).
+    sono tutte nel colore del testo.
   - Dal menu del riquadro la lastra si toglie e si mette (`Tile.panel`, come `Guest.panel`: da sola, sì, no; la scelta
     uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
     la tinta che lì si legge.
@@ -497,7 +506,8 @@ Difetti noti:
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
     Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la forma
-    scelta per le icone anche nella ricerca; "Regola" coi caratteri e lo schermo più grandi che ci siano) o `themes`
+    scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
+    `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
     (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
     sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
@@ -529,12 +539,13 @@ Difetti noti:
       disegnata da 40 dp, ha posto per un dito, e la licenza scelta lo dice a chi si fa leggere lo schermo), `measures` (la pagina
       Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
       `widget-bare` (sullo sfondo di Scuro, con una Home scritta a mano in `settings.json`: l'orologio grande al suo posto
-      non ha lastra e comincia sulla linea della prima colonna di icone; quattro righe più giù ce l'ha, con le parti 16 dp
-      più dentro. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`), `widget-glass`
-      (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette: foto del menu e della
-      Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se serve» tra gli sfondi, con sotto cosa vuol
-      dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con «Vetro» la lastra c'è, e ci sono colore e
-      trasparenza da scegliere).
+      non ha lastra e comincia sulla linea della prima colonna di icone; sotto, la Batteria e Oggi ce l'hanno tutti e due,
+      perché ne ha bisogno Oggi. Nella pagina dopo l'orologio più in basso ce l'ha, con le parti 16 dp più dentro, e una
+      Batteria sola no. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`),
+      `widget-glass` (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette; quello di
+      Oggi accanto resta: foto del menu e della Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se
+      serve» tra gli sfondi, con sotto cosa vuol dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con
+      «Vetro» la lastra c'è, e ci sono colore e trasparenza da scegliere).
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
@@ -785,7 +796,8 @@ Difetti noti:
 - Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento.
 - In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione); il coordinatore si avvia con
   `claude --agent coordinatore`.
-- Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`) li ridisegna tutti, da `bands.sksl`
+- Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`, che su una macchina senza schermo vuole anche
+  `libEGL.so.1`, dal pacchetto `libegl1`) li ridisegna tutti, da `bands.sksl`
   (Chiaro, Scuro, Monokai) e da `sheets.sksl` (Ambra, Duna, Laguna, Carta, Alba, Velluto): quelli che ci sono già
   escono identici byte per byte. Un tema nuovo: `docs/THEMES.md`; `BuiltInThemesTest` controlla ogni file di
   `assets/themes`, e la Preview fotografa da sola Home, elenco delle app e Aspetto di ogni tema dopo i primi tre
