@@ -21,19 +21,21 @@ private const val NOBODY = "<unknown>"
 fun isSong(music: Boolean, recording: Boolean, path: String, artist: String?): Boolean =
     music && !recording && (path.startsWith("Music/", ignoreCase = true) || artist != null)
 
-/** Makes the songs out of what Android knows of them. */
-class Tags {
+/** Makes the songs out of what Android knows of them. On the disk the folders that hold all the others are called as these [roots]. */
+class Tags(private val roots: Set<String> = emptySet()) {
     private val made = HashMap<String, Tag>()
 
     fun artist(text: String?): String? = told(text)?.takeIf { it != NOBODY }
 
     /**
      * The song in the file [name] of a [folder]. Where it does not say its record Android says the folder, which may well
-     * be called as the record: but not if it is one of those that every phone has, as Download.
+     * be called as the record: but not if it is one of those that every phone has, as Download. Of a file that is in none it
+     * says one of the [roots], "0" or the number of a card.
      */
     fun song(name: String, folder: Folder, title: String?, artist: String?, album: String?): Song {
-        val everywhere = folder.path.trimEnd('/').takeIf { '/' !in it }
-        return Song(Tag(told(title) ?: name), artist?.let(::tag), told(album)?.takeIf { it != NOBODY && it != everywhere }?.let(::tag))
+        val path = folder.path.trim('/')
+        val record = told(album)?.takeIf { it != NOBODY && if (path.isEmpty()) it !in roots else it != path || '/' in path }
+        return Song(Tag(told(title) ?: name), artist?.let(::tag), record?.let(::tag))
     }
 
     private fun tag(text: String): Tag = made.getOrPut(text) { Tag(text) }

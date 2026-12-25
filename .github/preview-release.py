@@ -6120,9 +6120,11 @@ IN_APPS, IN_CHATS, IN_MUSIC, IN_FILES = "Dentro le app", "Conversazioni", "Music
 # third is only kept by Android, for a notification. And what it does that is no conversation.
 CHATTING = "Zoe Prova", "Olmo Prova", "Ines Prova"
 DOING = "New note"
-# A song, who made it, whom nothing else here is called, and its record; the file that it is in; what a song is called that
-# says nothing of itself; and what only sounds like one, a recording and a voice in the folder of a chat.
+# A song, who made it, whom nothing else here is called, and its record; the file that it is in; one in no folder, that does
+# not say its record, and who made that; what a song is called that says nothing of itself; and what only sounds like one, a
+# recording and a voice in the folder of a chat.
 SONG, MAKER, RECORD, SONG_FILE = "Onde corte", "Zufoli di Prova", "Primo album", "onde.mp3"
+BARE_SONG, BARE_MAKER = "Bonaccia", "Zufoli soli"
 NO_WORDS = "Pioggia in prova"
 VOICES = "Intervista in prova.mp3", "Vocale in prova.mp3"
 # The folder that Android gives the friend for what its chats receive: there is the voice.
@@ -6155,13 +6157,14 @@ def mp3(title="", maker="", record="", cover=b""):
 
 
 def some_songs():
-    """A song with its cover, one that says nothing of itself, and what only sounds like one, which Android has among its
-    music too if it is in the folder of a chat."""
+    """A song with its cover, one in no folder, one that says nothing of itself, and what only sounds like one, which Android
+    has among its music too if it is in the folder of a chat."""
     with tempfile.TemporaryDirectory() as folder:
         cover, file = Path(folder) / "cover.png", Path(folder) / "song.mp3"
         flat_picture(cover, 300, 300, [(MOST, 60), (REST, 40)])
         for path, said in {
             f"/sdcard/Music/Zufoli/{SONG_FILE}": (SONG, MAKER, RECORD, cover.read_bytes()),
+            f"/sdcard/{BARE_SONG}.mp3": (BARE_SONG, BARE_MAKER),
             f"/sdcard/Music/{NO_WORDS}.mp3": (),
             f"/sdcard/Recordings/{VOICES[0]}": (),
             f"{FRIENDS_MEDIA}/{VOICES[1]}": (),
@@ -6170,7 +6173,7 @@ def some_songs():
             adb("shell", f"mkdir -p {shlex.quote(os.path.dirname(path))}")
             adb("push", str(file), path)
     adb("shell", "content call --uri content://media --method scan_volume --arg external_primary")
-    titles = {f"title={title}" for title in (SONG, NO_WORDS, *(voice[:-4] for voice in VOICES))}
+    titles = {f"title={title}" for title in (SONG, BARE_SONG, NO_WORDS, *(voice[:-4] for voice in VOICES))}
     listed = lambda: set(re.findall(r"title=.*", adb("shell", "content query --uri content://media/external/file --projection title")))
     if not until(lambda: titles <= listed(), 30):
         raise Unseen(f"Android's list of the files does not have {', '.join(titles - listed())}, that was put there")
@@ -6230,7 +6233,8 @@ def music_files():
     touch("keyevent", "KEYCODE_BACK")
     if not wait("Cosa trova", IN_MUSIC, IN_FILES, within=25) or turned_on(IN_MUSIC, IN_FILES) != [IN_MUSIC] or looks() != {"Music": True}:
         raise Wrong(f"the music was allowed, and it is not the only one of the two that is on: {looks()}. On the screen: {words()}")
-    page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}", FILES_TOO)
+    # Where a song does not say its record Android says the folder: of the one in none that is a number, which is not shown.
+    page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}", BARE_SONG, BARE_MAKER, FILES_TOO)
     if find(IN_FILES):
         raise Wrong(f"only the music is on, and there are files. On the screen: {words()}")
     picture("music-files-found")
@@ -6340,7 +6344,7 @@ def quiet_log():
     written = [line for line in lines if re.match(r"\d\d-\d\d ", line)]
     if len(written) < 20:
         raise Unseen(f"the log has only {len(written)} lines of myGlass, whose number is {who}")
-    secret = {MAKER.split()[0], "prova", DOING, *(name.split()[0] for name in CHATTING), SONG, RECORD, NO_WORDS, *(voice.split()[0] for voice in VOICES)}
+    secret = {MAKER.split()[0], "prova", DOING, *(name.split()[0] for name in CHATTING), SONG, RECORD, BARE_SONG, NO_WORDS, *(voice.split()[0] for voice in VOICES)}
     told = [line for line in written if re.search(rf"\b({'|'.join(map(re.escape, secret))})\b", line, re.I)]
     if told:
         (OUT / "quiet-log-told.txt").write_text("\n".join(told))

@@ -63,6 +63,12 @@ class SearchSongsTest {
         assertEquals(listOf("Il vento", "Élise Marchetti", null), said(2))
         assertEquals(listOf("Senza nome", null, null), said(3))
         assertEquals(listOf("Traccia 01", null, "Viaggio 2024"), said(4))
+        // In no folder at all, on the phone and on a card, it is the name that the disk has for the one that holds the others.
+        val disks = Tags(setOf("0", "1A2B-3C4D"))
+        fun record(path: String, album: String) = disks.song("a.mp3", Folder("external_primary", path), "Il vento", "Nadia", album).album?.text
+        for (root in listOf("0", "1A2B-3C4D")) assertNull(record("/", root))
+        for (real in listOf("1989", "25", "Cenere")) assertEquals(real, record("/", real))
+        assertEquals("0", record("Music/", "0"))
         // Without even a title it is called as its file.
         assertEquals("rotto.mp3", tags.song("rotto.mp3", music, " \n", null, null).title.text)
         assertNull(tags.artist("<unknown>"))

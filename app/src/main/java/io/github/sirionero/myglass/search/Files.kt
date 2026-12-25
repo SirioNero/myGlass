@@ -66,7 +66,7 @@ class Files(private val context: Context, scope: CoroutineScope) {
     }
 
     private fun readSongs(): Songs {
-        val tags = Tags()
+        val tags = Tags(context.getSystemService(StorageManager::class.java).storageVolumes.mapNotNullTo(HashSet()) { it.directory?.name })
         return Songs(
             read(
                 MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL),
