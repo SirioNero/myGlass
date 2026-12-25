@@ -425,6 +425,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     sempre: widget e vicini vanno e vengono. A ogni punto del dito si ridisegna la cornice e basta; la Home si ricompone
     una volta quando il widget prende altre celle, e chi cambia posto ci va con una molla letta solo dove si piazza e si
     disegna (`Glide`), dove quello che mostra si tende.
+  - Punti e archi sono nell'accento del tema e hanno attorno un bordo del colore delle sue pagine (`sheet`), non di quello
+    che c'è lì sulla Home: i due colori sono lontani tra loro, e così uno dei due si vede su qualunque foto. Un punto blu
+    con un bordo scuro su una foto scura si perde.
   - Un widget di un'altra app sa la sua misura (`OPTION_APPWIDGET_SIZES`) quando il dito si alza, o quando si ferma per un
     terzo di secondo: mai a ogni cella che passa.
   - Vicino a un lato dello schermo un dito che va verso il centro è "Indietro": i punti e gli archi che sono lì chiedono
@@ -952,7 +955,9 @@ Difetti noti:
       cerchi pieni nell'accento del tema (`dotted`), e l'arco da quanto accento ha nel mezzo (`arced`).
     - `resize-seen`, con un widget di un'altra app: foto degli archi, della cornice attorno a un widget largo quanto la
       pagina, a uno di una cella e a quello dell'altra app, e di un angolo sotto un dito fermo a metà strada, sotto Chiaro,
-      Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo si vede meno.
+      Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo si vede meno. Lo script
+      guarda che il bordo dei punti sia lontano dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o
+      più dal colore delle pagine, e mai oltre 3,7 da quello delle scritte).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
