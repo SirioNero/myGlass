@@ -141,13 +141,15 @@ suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, letGo: () ->
     var way = Offset.Zero
     while (true) {
         val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
-        if (change == null) {
+        if (change == null || (atOnce && !lifted && change.isConsumed)) {
             if (lifted) touch.giveUp()
             return@awaitEachGesture
         }
         if (change.changedToUpIgnoreConsumed()) {
+            // As in [tileGestures]: Android took the touch away, nobody let go.
+            val lost = change.isConsumed
             change.consume()
-            if (lifted) touch.drop() else if (atOnce) touch.tap(change.position)
+            if (lifted) { if (lost) touch.giveUp() else touch.drop() } else if (atOnce) touch.tap(change.position)
             return@awaitEachGesture
         }
         val step = change.positionChangeIgnoreConsumed()
