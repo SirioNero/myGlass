@@ -6957,7 +6957,7 @@ def told_size(id):
     file = "/data/system/users/0/appwidgets.xml"
     said = adb("shell", f"abx2xml {file} - 2>&1 || cat {file}")
     (OUT / "host-told.txt").write_text(said)
-    for tag in re.findall(r"<w\s[^>]*>", said):
+    for tag in re.findall(r"<g\s[^>]*>", said):
         of = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
         if int(of.get("id", "0"), 16) == id and "min_width" in of:
             return tuple(int(of[side], 16) for side in ("min_width", "min_height"))
