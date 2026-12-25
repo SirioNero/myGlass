@@ -3,7 +3,10 @@ package io.github.sirionero.myglass.home
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.toArgb
@@ -19,6 +22,7 @@ import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Live
@@ -39,10 +43,14 @@ private const val STEP = 4
 /** and one in so many is left out at each end: a speck isn't what the writing lies on. */
 private const val SPECKS = 50
 
+/** All that [Stands] goes by. */
+private data class Scene(val theme: Theme, val backdrop: Backdrop, val grid: Grid, val widgets: List<Tile>)
+
 /**
  * Says how each widget of myGlass stands on this Home ([HomeState.stands]): which has a pane under it, and in which
  * colours it is read where it is. Worked out away from the main thread when the theme, the wallpaper, a widget or its
- * place change, and never while something is drawn. The one in the user's fingers stays as it was when it was lifted.
+ * place change, and never while something is drawn. While something is in the user's fingers all of them stay as they
+ * were when it was lifted: no pane comes or goes beside it, and there is nothing to work out for an icon that only moves.
  */
 @Composable
 internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<Live>) {
@@ -52,8 +60,10 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val widgets = remember(home) { home.tiles.filter { it.widget != null } }
-    val held = state.carried?.tile?.id
-    LaunchedEffect(theme, backdrop, grid, widgets, held) {
+    val scene = Scene(theme, backdrop, grid, widgets)
+    var settled by remember { mutableStateOf(scene) }
+    if (state.carried == null) settled = scene
+    LaunchedEffect(settled) {
         val before = state.stands
         val glass = theme.look.glass
         // The glass as the theme was drawn, whatever the user did to its transparency: a pane that comes is to be read on.
@@ -65,7 +75,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
             widgets.associate { tile -> tile.id to tile.widget?.parts.orEmpty().map { if (it.kind == PartKind.Text) longest(it.text, now) else "" } }
         }
         // What only the main thread can say: where each one is, and how large its texts are laid out there.
-        val places = widgets.filter { it.id != held }.mapNotNull { tile ->
+        val places = widgets.mapNotNull { tile ->
             val spec = tile.widget ?: return@mapNotNull null
             val box = Rect(
                 grid.left + tile.col * grid.cellW + grid.room,
@@ -79,7 +89,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
             }
             Triple(tile, box, laid)
         }
-        val told = withContext(Dispatchers.Default) {
+        state.stands = withContext(Dispatchers.Default) {
             val asked = places.map { (tile, box, laid) ->
                 val spec = checkNotNull(tile.widget)
                 val marks = spec.parts.mapIndexed { at, part ->
@@ -122,7 +132,6 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
             }
             stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb())
         }
-        state.stands = if (held == null) told else told + listOfNotNull(before[held]?.let { held to it })
     }
 }
 
