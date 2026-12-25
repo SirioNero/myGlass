@@ -6324,11 +6324,46 @@ def chats():
     # The first of them has not written: there is only the one to share with, among what the app does.
     if shown != {"telegram": dict(zip(CHATTING, (1, 0, 1))), "telegram-locked": dict.fromkeys(CHATTING, 0)}:
         raise Wrong(f"who has written is to be found as long as the friend is as Telegram, and not when that has a passcode: {shown} (chats-telegram.png, chats-telegram-locked.png)")
+    not_asked_for()
+    if running() != before:
+        raise Wrong(f"the process of myGlass was {before}, and is {running()}")
+
+
+def not_asked_for():
+    """The friend writes in the log who asks for a picture of which it gave only the address."""
     asked = re.findall(rf"The picture \d+ is asked for by {re.escape(APP)}\s*$", adb("shell", "logcat", "-d", "-s", "Friend"), re.M)
     if asked:
         raise Wrong(f"the picture that is only an address was asked for: {asked}")
-    if running() != before:
-        raise Wrong(f"the process of myGlass was {before}, and is {running()}")
+
+
+def chats_home():
+    """The conversation whose picture is only an address, on the Home as a copy brings it, and in the menu of its app. It has
+    the icon of the app, and its picture is not asked for: it would be read whole in there, at every start, and take the
+    Home with it."""
+    home()
+    saved = settings()
+    app, chat = f"{FRIENDLY}/.FriendActivity#0", f"{FRIENDLY}/shortcut:olmo#0"
+    spare = [tile for tile in saved["home"]["tiles"] if tile.get("app") and not tile.get("page")]
+    if len(spare) < 2:
+        raise Unseen(f"the first page has not two apps to write them in place of: {[tile.get('app') for tile in saved['home']['tiles']]}")
+    spare[0]["app"], spare[1]["app"] = app, chat
+    start_with(saved)
+    home()
+    name = CHATTING[1].split()[0]
+    if not wait("Cerca", "Friend", of_app(name, "Friend"), within=20) or not until(lambda: counted(FRIENDLY) == {"olmo"}, 30):
+        raise Wrong(f"{name} is not on the Home, or Android does not count that: {counted()}. On the screen: {words()}")
+    if not until(lambda: chat in pin_kept()[0], 20):
+        raise Wrong(f"myGlass does not keep the name of {name}: {pin_kept()}")
+    # Android was asked for all that it has of it before that was kept.
+    not_asked_for()
+    picture("chats-home")
+    held_menu("Friend", "Informazioni app")
+    if not on_screen(lambda: name in [row for row, _ in menu_rows()], 20):
+        raise Wrong(f"{name} is not in the menu of the friend: {[row for row, _ in menu_rows()]}")
+    picture("chats-home-menu")
+    not_asked_for()
+    if pin_kept()[1]:
+        raise Wrong(f"{name} has no picture that may be read, and there is one: {pin_kept()}")
 
 
 def sources_off():
@@ -8533,6 +8568,7 @@ STEPS = [
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
     ("sources-off", "a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back", sources_off),
     ("sources-themes", "pictures of all that together, light, dark and on white panels", sources_themes),
+    ("chats-home", "a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it", chats_home),
     # The last one: it is about all that was typed before it.
     ("quiet-log", "nothing of what was typed, or found, is in what myGlass wrote in the log", quiet_log),
     group("phone", OPENED, A_GUEST),

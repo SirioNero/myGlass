@@ -305,7 +305,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     dell'app, piccola in basso a destra e nella stessa forma, dentro l'immagine (`IconArt.badged`, `IconShape.badge`): non
     un nodo in più. Una che la sua app ha spento è sbiadita, e un tocco dice perché. Un disegno che Android non ha
     potuto dare (un profilo appena chiuso, una Home che non è più quella del telefono) non è una scorciatoia senza
-    disegno: resta quello di prima, e alla prossima occhiata si chiede di nuovo (`flat` dà un `Result`).
+    disegno: resta quello di prima, e alla prossima occhiata si chiede di nuovo (`flat` dà un `Result`). Uno dato solo
+    per indirizzo non si chiede mai (`pictureBy` in `Pin.kt`): Android lo leggerebbe intero dentro la Home, a ogni avvio, e
+    uno da 12.000 punti di lato sono 576 MB. Una così ha l'icona della sua app, come chi non ne ha uno.
   - Un'app chiede (`PinActivity`, che apre Android: non è esportata, e nessuna app può chiedere al posto di un'altra): una
     finestra trasparente sopra l'app, col pannello di vetro del tema e dentro lo sfondo della Home, perché quello che c'è
     dietro una finestra nessuna app lo può leggere. Con "Aggiungi" va nel primo posto libero dalla pagina che la Home ha
@@ -1015,7 +1017,8 @@ Difetti noti:
       il log dell'amica, dove con Android 17 si vede che la chiede il launcher di serie), `sources-off` (spente dalla pagina,
       conversazioni e canzoni non ci sono già al primo sguardo dopo averla chiusa, e una canzone è di nuovo un file; riaccese
       ci sono tutte), `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
-      tastiera e senza, sotto Chiaro, Scuro e Carta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è
+      tastiera e senza, sotto Chiaro, Scuro e Carta), `chats-home` (la conversazione con la foto data per indirizzo, scritta a
+      mano sulla Home, e nel menu dell'amica: la foto non la chiede nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è
       installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un
       titolo trovato). Visti cadere su un ramo di prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone,
       la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
