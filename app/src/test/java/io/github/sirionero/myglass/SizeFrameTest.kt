@@ -8,6 +8,7 @@ import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.Grip
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeState
+import io.github.sirionero.myglass.home.Nudge
 import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.SizeFrame
@@ -294,6 +295,7 @@ class SizeFrameTest {
         compose()
         assertFalse(frame.take(arc + Offset(0f, 400f)))
         assertFalse(frame.choose(widget))
+        assertEquals(emptyList<Nudge>(), frame.nudges(widget))
     }
 
     @Test
@@ -306,6 +308,28 @@ class SizeFrameTest {
         state.editing = false
         frame.choose(widget)
         assertTrue("it has none when the Home is only used", frame.take(arc + Offset(12f, 0f)))
+    }
+
+    @Test
+    fun `by a name it gets a cell more, and it is said`() {
+        compose()
+        assertEquals("there is nothing above it and nothing on its left", Nudge.entries, frame.nudges(widget))
+        assertFalse(frame.says(widget))
+        assertTrue(frame.nudge(widget, Nudge.Wider))
+        assertEquals(3 to 2, widget.run { w to h })
+        assertEquals("what is around makes room as for a finger", 3, app.col)
+        assertTrue(frame.says(widget))
+        compose()
+        assertTrue("and goes there before the eyes", frame.glides)
+        compose()
+        assertFalse(frame.glides)
+        assertTrue(frame.nudge(widget, Nudge.Wider))
+        compose()
+        assertFalse("all of the page", frame.nudge(widget, Nudge.Wider))
+        assertEquals(listOf(Nudge.Narrower, Nudge.Taller, Nudge.Shorter), frame.nudges(widget))
+        edit()
+        frame.take(arc + Offset(200f, 0f))
+        assertFalse("with a finger on it there is no need", frame.says(widget))
     }
 
     /** What the frame does with the fingers that Compose tells of. */

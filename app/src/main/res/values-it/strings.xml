@@ -17,6 +17,11 @@
     <string name="add">Aggiungi</string>
     <string name="edit_widget">Modifica widget</string>
     <string name="resize">Ridimensiona</string>
+    <string name="size_wider">Più largo</string>
+    <string name="size_narrower">Più stretto</string>
+    <string name="size_taller">Più alto</string>
+    <string name="size_shorter">Più basso</string>
+    <string name="size_said">%1$d per %2$d</string>
     <string name="add_glass">Metti un vetro dietro</string>
     <string name="remove_glass">Togli il vetro</string>
     <string name="widget_settings">Impostazioni del widget</string>

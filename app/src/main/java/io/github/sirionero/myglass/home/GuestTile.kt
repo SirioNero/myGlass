@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -120,6 +121,8 @@ fun GuestTile(
     var place by remember { mutableStateOf(cells) }
     if (!trying) place = cells
     val glide = rememberGlide(cells, frame)
+    val sizes = sizeActions(tile, frame)
+    val said = stringResource(R.string.size_said, tile.w, tile.h)
     val all = touch { bounds }
     val now by rememberUpdatedState(
         object : TileTouch by all {
@@ -167,7 +170,8 @@ fun GuestTile(
                 contentDescription = label
                 if (lost) onClick(putBack) { now.tap(Offset.Zero); true }
                 onLongClick { now.hold(Offset.Zero); true }
-                customActions = listOf(CustomAccessibilityAction(takeAway) { remove(); true })
+                customActions = listOf(CustomAccessibilityAction(takeAway) { remove(); true }) + sizes()
+                if (frame.says(tile)) stateDescription = said
             },
     ) {
         // The button below is not inside this: while the Home is edited no touch goes past here.

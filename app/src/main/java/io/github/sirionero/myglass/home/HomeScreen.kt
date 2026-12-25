@@ -85,6 +85,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -635,6 +636,8 @@ internal fun TileBox(
         null
     }
     val glide = rememberGlide(cells, hands.frame)
+    val sizes = if (tile.widget != null) sizeActions(tile, hands.frame) else null
+    val said = if (tile.widget != null) stringResource(R.string.size_said, tile.w, tile.h) else ""
     // What is under its icon when an app is held over it, or what its icon is by then, if it is a folder.
     val slab = remember(hands, tile.id) { hands.slab(tile.id) }
     val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
@@ -657,6 +660,8 @@ internal fun TileBox(
                 if (look != null && look.opens.isNotEmpty()) {
                     customActions = look.apps.zip(look.opens) { app, words -> CustomAccessibilityAction(words) { hands.launch(app, null); true } }
                 }
+                if (sizes != null) customActions = sizes()
+                if (hands.frame.says(tile)) stateDescription = said
             }
             .pointerInput(touch) {
                 tileGestures({ state.editing }, touch) { at -> push.takeIf { hands.answers(now, at, this.size.toSize()) } }

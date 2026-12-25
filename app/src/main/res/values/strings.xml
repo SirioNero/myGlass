@@ -17,6 +17,12 @@
     <string name="add">Add</string>
     <string name="edit_widget">Edit widget</string>
     <string name="resize">Resize</string>
+    <!-- The size of a widget by name, for a screen reader or a voice, and what it is after that: "3 by 2" cells. -->
+    <string name="size_wider">Wider</string>
+    <string name="size_narrower">Narrower</string>
+    <string name="size_taller">Taller</string>
+    <string name="size_shorter">Shorter</string>
+    <string name="size_said">%1$d by %2$d</string>
     <string name="add_glass">Add glass behind it</string>
     <string name="remove_glass">Remove the glass</string>
     <string name="widget_settings">Widget settings</string>

@@ -35,10 +35,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.squirclePoints
@@ -205,7 +208,10 @@ class SizeFrame(
     /** Where the middle of the button is that takes a tile away while the Home is changed: a finger that is nearer to that wants that. */
     var minus: (Tile) -> Offset = { Offset.Infinite }
 
-    /** Whether what changes its place on the Home goes there before the eyes: for a size that is tried, and for one that is given back. */
+    /**
+     * Whether what changes its place on the Home goes there before the eyes: for a size that is tried, for one that is given
+     * back, and for one that was given by name.
+     */
     var glides = false
         private set
     private var tried = false
@@ -222,6 +228,12 @@ class SizeFrame(
     var told by mutableStateOf<Place?>(null)
         private set
     private var resting: Job? = null
+
+    /** The widget whose size was last changed by name: what it is now is said of it. */
+    private var said by mutableStateOf<String?>(null)
+
+    /** The [home], for who has to ask again when it is another one: what can be done by name. Null when it is locked. */
+    private var named by mutableStateOf(home.takeUnless { locked })
 
     // What is seen: around which cells, on which page, how far the finger has pulled each side of it, and what is left of
     // the way to there when it has let go.
@@ -276,6 +288,7 @@ class SizeFrame(
 
     /** The Home is on the screen, as [home], and [tile] is what has the frame on it, or nothing. */
     fun around(tile: Tile?, home: HomeLayout) {
+        named = this.home.takeUnless { locked }
         val sizes = tile?.let(::sizesOf)
         if (tile == null || sizes == null) {
             if (around == null) return
@@ -337,6 +350,7 @@ class SizeFrame(
         grasped = grip
         firm.show(true)
         dots.getValue(grip).show(true)
+        said = null
         told = tile.place
         state.sizing = tile.id
         state.trial = home
@@ -430,6 +444,25 @@ class SizeFrame(
         return !state.editing
     }
 
+    /** A cell more or less for [tile], by a name: false where it can't have it any more. */
+    fun nudge(tile: Tile, nudge: Nudge): Boolean {
+        val to = sizesOf(tile)?.let { home.nudged(tile, nudge, it) } ?: return false
+        tried = true
+        said = tile.id
+        save { it.stretched(tile.id, to) ?: it }
+        return true
+    }
+
+    /** Which of them it can have now. To be read where a screen reader asks: it is another when the Home is. */
+    fun nudges(tile: Tile): List<Nudge> {
+        val home = named ?: return emptyList()
+        val sizes = sizesOf(tile) ?: return emptyList()
+        return Nudge.entries.filter { home.nudged(tile, it, sizes) != null }
+    }
+
+    /** Whether [tile] has just got its size by a name. */
+    fun says(tile: Tile): Boolean = said == tile.id
+
     /** All that there is of the frame on a [page], in the colour of the [accent] and with a [rim] around its dots. */
     fun draw(scope: DrawScope, page: Int, accent: Color, rim: Color) = with(scope) {
         // Another page doesn't hear of it: it would be drawn again as this one is.
@@ -513,4 +546,20 @@ internal fun rememberGlide(cells: Rect, frame: SizeFrame): Glide {
     val glide = remember(frame) { frame.glide() }
     SideEffect { glide.to(cells, frame.glides) }
     return glide
+}
+
+/** What can be done with the size of [tile] without a finger on its sides, for whoever asks what there is to do with it: only what it can have now. */
+@Composable
+internal fun sizeActions(tile: Tile, frame: SizeFrame): () -> List<CustomAccessibilityAction> {
+    val names = Nudge.entries.associateWith {
+        stringResource(
+            when (it) {
+                Nudge.Wider -> R.string.size_wider
+                Nudge.Narrower -> R.string.size_narrower
+                Nudge.Taller -> R.string.size_taller
+                Nudge.Shorter -> R.string.size_shorter
+            },
+        )
+    }
+    return { frame.nudges(tile).map { CustomAccessibilityAction(names.getValue(it)) { frame.nudge(tile, it) } } }
 }
