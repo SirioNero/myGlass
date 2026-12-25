@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- No INTERNET permission, on purpose: nothing myGlass knows can leave the phone. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sharedUserId="io.github.sirionero.shared">
 
     <!-- Only to ask Android to uninstall an app from its menu: Android asks the user. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
@@ -9,6 +10,7 @@
          without them all the rest is the same. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
@@ -35,6 +37,9 @@
         </intent>
         <intent>
             <action android:name="android.settings.EMERGENCY_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="*" />
         </intent>
     </queries>
 
@@ -94,13 +99,22 @@
             android:name=".system.GlassWallpaper"
             android:exported="true"
             android:label="${appLabel}"
-            android:permission="android.permission.BIND_WALLPAPER">
+            android:permission="android.permission.BIND_WALLPAPER ">
             <intent-filter>
                 <action android:name="android.service.wallpaper.WallpaperService" />
             </intent-filter>
             <meta-data
                 android:name="android.service.wallpaper"
                 android:resource="@xml/glass_wallpaper" />
+        </service>
+
+        <service
+            android:name=".TryEars"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
         </service>
     </application>
 </manifest>
