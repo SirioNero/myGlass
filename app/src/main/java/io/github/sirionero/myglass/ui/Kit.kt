@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -44,13 +46,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -96,7 +100,6 @@ import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
-import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.theme.GlassLook
 
@@ -293,6 +296,42 @@ fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Gl
     }
 }
 
+/** What the part that is shown lies on in [Segments]: paper on a light page, and on a dark one a little more light. */
+private val Theme.raised: Color get() = if (planeIsLight) sheet else ink.copy(alpha = 0.2f)
+
+/**
+ * Which of a few parts of a page there is to see: their names in one quiet track as wide as the page, with the one that is
+ * shown raised from it. It is neutral, for the accent is of what there is to do. A name that has no room goes on two lines.
+ */
+@Composable
+fun Segments(names: List<String>, shown: Int, modifier: Modifier = Modifier, show: (Int) -> Unit) {
+    val theme = LocalTheme.current
+    // The track is as high as whatever is pushed, and a finger has a little more, over it and under it.
+    val more = (Finger - ButtonHeight) / 2
+    val track = theme.ink.copy(alpha = QUIET)
+    Row(
+        modifier.fillMaxWidth().height(IntrinsicSize.Min).drawBehind {
+            drawRoundRect(track, Offset(0f, more.toPx()), size.copy(height = size.height - 2 * more.toPx()), CornerRadius((ButtonHeight / 2).toPx()))
+        }.padding(horizontal = 3.dp),
+    ) {
+        names.forEachIndexed { index, name ->
+            val here = index == shown
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { show(index) }
+                    .semantics { selected = here }
+                    .padding(vertical = more + 3.dp)
+                    .defaultMinSize(minHeight = ButtonHeight - 6.dp)
+                    .then(if (here) Modifier.background(theme.raised, RoundedCornerShape(ButtonHeight / 2 - 3.dp)) else Modifier)
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                Alignment.Center,
+            ) { Say(name, Type.Small.copy(fontWeight = if (here) FontWeight.SemiBold else FontWeight.Medium), lines = 2, align = TextAlign.Center) }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Chips(modifier: Modifier = Modifier, content: @Composable () -> Unit) = FlowRow(
@@ -339,9 +378,8 @@ fun Block(title: String? = null, modifier: Modifier = Modifier, opens: Boolean =
     }
 }
 
-/** How round the corners of a [Window] are, and the shape that makes: the one of the cards of the themes. */
+/** How round the corners of a [Window] are, unless something else is said: as those of the cards of the themes. */
 private val WindowRadius = 24.dp
-private val WindowShape = Squircle(WindowRadius)
 
 /**
  * A hole in the plane of a page, to see on the Home what is being chosen here: the wallpaper as it is at that spot of
@@ -349,23 +387,40 @@ private val WindowShape = Squircle(WindowRadius)
  * as on the Home. Only to look at: nothing in it is touched, and it isn't read aloud.
  */
 @Composable
-fun Window(height: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val line = LocalTheme.current.ink.copy(alpha = 0.18f)
+fun Window(height: Dp, modifier: Modifier = Modifier, radius: Dp = WindowRadius, content: @Composable BoxScope.() -> Unit) {
+    val shape = squircle(radius)
     CompositionLocalProvider(LocalUnder provides Under.Wallpaper) {
         Box(
             modifier
                 .fillMaxWidth()
                 .height(height)
                 .clearAndSetSemantics { }
-                .drawWithContent {
-                    drawContent()
-                    drawEdge(WindowRadius, line, 1.dp)
-                }
-                .clip(WindowShape)
+                .outlined(shape)
+                .clip(shape)
                 .then(BehindElement(LocalBackdrop.current)),
             Alignment.Center,
             content = content,
         )
+    }
+}
+
+/** Corners of this [radius] with the curve that the panes of the theme have. */
+@Composable
+fun squircle(radius: Dp): Shape {
+    val corner = LocalTheme.current.look.glass.corner
+    return remember(radius, corner) { Squircle(radius, corner) }
+}
+
+/** A thin line of the ink around what is shown on a page as it is on the Home. */
+@Composable
+fun Modifier.outlined(shape: Shape): Modifier {
+    val line = LocalTheme.current.ink.copy(alpha = 0.18f)
+    return drawWithCache {
+        val edge = shape.createOutline(size, layoutDirection, this)
+        onDrawWithContent {
+            drawContent()
+            drawOutline(edge, line, style = Stroke(1.dp.toPx()))
+        }
     }
 }
 
