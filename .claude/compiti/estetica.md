@@ -472,17 +472,9 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
    (`stands`) e `glass/Cover.kt` (`veilOver`): un velo del colore della pagina (`page`, `#12161C`) con le scritte dei nomi, coperto il
    meno che basta, da 30% a passi di 5. Qui 35-40%: bianco da 5,0 a 7,4:1, anello `#FF9A5C` a 3,8, scritte all'86% a 4,6. Il compito è
    `look-5.md`, punto 1.
-2. **I segni accanto a una parola non crescono coi caratteri** (A3 di `feature/clean-icons`, 25 dicembre). Al 200% il lucchetto di
-   «Sblocca la Home», il cestino, la casa e il più sono la metà delle maiuscole che hanno accanto. Una misura sola in
-   `ui/Glyphs.kt`: lato e tratto per `fontScale.coerceIn(1f, 1.5f)`; la usano `SIGN` e `ACTION` in `home/TileMenu.kt`, `PillGlyph`
-   e il segno da 17 dp in `ui/Kit.kt` (conta anche nella larghezza), la lente di «Cerca» in `home/HomeScreen.kt`, la casa sotto le
-   pagine in `ui/PagesCard.kt`. I segni da soli in un cerchio restano così. Si riguardano `shape-looks`, `edit-large.png`,
-   `laid-large.png`.
-3. **Galleria di vetro è troppo grande** (A6): riempie la lastra fino al bordo, e la montagna è tagliata dalla curva. In `drawing()` di
-   `apps/IconArt.kt`: se dopo `cutOut` il disegno supera 0,80 del lato, il fondo dell'icona fa parte della figura; si disegna la
-   sagoma al 30%, larga 0,66 e al centro, e sopra il disegno intero nella stessa misura, tagliato da lei.
-4. **Briciole nelle icone vecchie di vetro** (A4): nel Calendario restano trattini di 1-2 px. In `cutOut()` una mediana 3×3 prima del
-   conto dei dettagli. La rampa 0,30 / 0,20 non si abbassa.
+2. Fatto nella 0.5.0 (2ebf74bf): i segni accanto a una parola crescono coi caratteri.
+3. Fatto nella 0.5.0 (06075b18): la Galleria di vetro è un quadretto col suo fondo, grande come gli altri disegni.
+4. Fatto nella 0.5.0 (6123b00e, 2edd355d): niente briciole nelle icone vecchie di vetro.
 5. **Le schede dei temi non hanno i widget di mezzo** (D6 c; ora e data vere ci sono): Monokai promette due vetri dove la Home ne ha
    quattro. In `ThemeCard` di `ui/LookScreen.kt`: un anello di 26 dp e un numero tra y 58 e 86, le icone a y 98 e 125, e la lastra dove
    `stands` la mette (`clockOn` chiede già di Oggi, per il colore della data). `look-5.md`, punto 2.
