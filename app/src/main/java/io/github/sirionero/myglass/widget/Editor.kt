@@ -338,9 +338,9 @@ private fun Stage(
     // Kept away from the edges, so a small widget has room for the finger around it.
     val around = 24.dp
     // Here a widget is shown with nothing under it that its file doesn't give it: on no pane that came, which would lay its parts
-    // further in. One that says so of itself is in the colours that are read there, as on the Home. And a glass that it has is on a
-    // turned Home the veil that all glass is there, with what is on it in the ink of that Home. How it stands is not asked again for
-    // a part that only moves.
+    // further in. One that says so of itself is in the colours that are read there: those of the Home, but where that has a veil for
+    // it over a photo, as the ink of the Home isn't read there without. And a glass that it has is on a turned Home the veil that all
+    // glass is there, with what is on it in the ink of that Home. How it stands is not asked again for a part that only moves.
     var box by remember(w, h, scale) { mutableStateOf<Rect?>(null) }
     val auto = spec.base.ground == Ground.Auto
     val asks = auto || theme.veils != null && spec.base.ground == Ground.Glass
