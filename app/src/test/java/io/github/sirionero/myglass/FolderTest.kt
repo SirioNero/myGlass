@@ -273,6 +273,30 @@ class FolderTest {
     }
 
     @Test
+    fun `an app takes its place among those that are seen, and the others don't count`() {
+        // In capitals those of a profile that is locked.
+        fun order(names: String, app: Char, to: Int): String {
+            val home = HomeLayout().add(folder("f", names))
+            val now = home.arranged("f", key("$app"), to) { key -> key.removePrefix("app.").first().isLowerCase() }.apps("f")!!
+            assertEquals("nobody is lost", home.apps("f")!!.toSet(), now.toSet())
+            return now.joinToString("") { it.removePrefix("app.").take(1) }
+        }
+        assertEquals("the last of those seen is the last", "bPa", order("abP", 'a', 1))
+        assertEquals("Pba", order("aPb", 'a', 1))
+        assertEquals("the first is before the first", "Pcab", order("Pabc", 'c', 0))
+        assertEquals("aPcbQ", order("aPbQc", 'c', 1))
+        for ((names, app, to) in listOf(Triple("aPbQc", 'a', 0), Triple("aPbQc", 'b', 1), Triple("aPbQc", 'c', 2), Triple("PaQ", 'a', 0))) {
+            assertEquals("where it was already, nothing moves", names, order(names, app, to))
+        }
+        // One by one from one end to the other, and back: it is seen in each of the places, whatever is between them.
+        var names = "PaQbRSc"
+        for (to in listOf(1, 2, 1, 0)) {
+            names = order(names, 'a', to)
+            assertEquals(to, names.filter { it.isLowerCase() }.indexOf('a'))
+        }
+    }
+
+    @Test
     fun `a folder has the name that the user writes, until they take it away`() {
         val games = home.kind("f", FolderKind.Games)
         val mine = games.named("f", "  Mine  ")

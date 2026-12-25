@@ -123,6 +123,9 @@ class Hands(
     /** An app, or what an app put on the Home, which is an icon as they are. */
     private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key } ?: apps.pins.entries.value[key]
 
+    /** Whether an app is seen on the Home: not one of a profile that is locked. */
+    private fun here(key: String) = app(key) != null
+
     private fun fresh() = UUID.randomUUID().toString()
 
     /** An app opens from its icon, which Android wants to know in this view. */
@@ -169,10 +172,10 @@ class Hands(
         return (shown.tiles + shown.dock).filter { it.folder != null } + apps
     }
 
-    /** Moves an app of a folder one place back or on. */
+    /** Moves an app of a folder one place back or on, among those that are seen. */
     fun shift(folder: String, app: String, by: Int) = store.changeHome { home ->
-        val apps = home.tile(folder)?.folder?.apps.orEmpty()
-        home.arranged(folder, app, apps.indexOf(app) + by)
+        val apps = home.tile(folder)?.folder?.apps.orEmpty().filter(::here)
+        home.arranged(folder, app, apps.indexOf(app) + by, ::here)
     }
 
     /** What a tap [at] this point of a widget that is [size] large would act on. */
@@ -379,7 +382,7 @@ class Hands(
         val app = carried.tile.app
         if (from is Origin.In && app != null && unfold.wanted) {
             val to = unfold.gap
-            if (to >= 0) store.changeHome { it.arranged(from.folder, app, to) }
+            if (to >= 0) store.changeHome { it.arranged(from.folder, app, to, ::here) }
         } else {
             land(carried.tile, from, landing(carried), iconBox(Rect(carried.at, carried.size), grid.icon, grid.room.takeIf { carried.named }).scaled(Motion.HELD, carried.centre))
         }

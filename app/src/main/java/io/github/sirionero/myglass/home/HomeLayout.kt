@@ -259,8 +259,8 @@ data class HomeLayout(
         }
     }
 
-    /** [app], one of those in the folder [id], in another place there: after [to] of the others. */
-    fun arranged(id: String, app: String, to: Int): HomeLayout = change(id) { it.copy(folder = it.folder?.moved(app, to)) }
+    /** [app], one of those in the folder [id], in another place there: after [to] of the others that are [seen]. */
+    fun arranged(id: String, app: String, to: Int, seen: (String) -> Boolean = { true }): HomeLayout = change(id) { it.copy(folder = it.folder?.moved(app, to, seen)) }
 
     fun named(id: String, name: String?): HomeLayout = change(id) { it.copy(folder = it.folder?.named(name)) }
 
