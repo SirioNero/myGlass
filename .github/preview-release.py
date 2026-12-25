@@ -2407,14 +2407,16 @@ def chosen_later():
         adb("shell", "am", "force-stop", APP)
         launch()
         themes("With settings.json as the first time")
-        another_home()
-        adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
-        if not until(lambda: front() == "com.android.settings", 20):
-            raise Unseen(f"Android's settings did not open. In front: {front()}")
-        # Until nothing of myGlass is on the screen any more: before that, the Home button is for the page.
-        time.sleep(5)
-        touch("keyevent", "KEYCODE_HOME")
-        themes("Back from another app with the Home button")
+        # The Home button closes that page where it is in front: it is not touched before the page is stopped behind the
+        # other app. And twice: what it opens the first time may be another MainActivity than the icon did.
+        stopped = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
+        for _ in range(2):
+            stops = stopped()
+            adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+            if not until(lambda: front() == "com.android.settings" and stopped() > stops, 20):
+                raise Unseen(f"Android's settings did not come over the page of the first time. In front: {front()}")
+            touch("keyevent", "KEYCODE_HOME")
+            themes("Back from another app with the Home button")
         unfold(COPY, "Importa")
         pick_file("Importa", copy)
         ended_behind()
@@ -3649,9 +3651,9 @@ def page_whole():
     """A page that comes over the Home, and one that goes, is whole all the way: it is only paler, and a little lower as
     it comes. What lays it out would by itself let it grow from the upper left corner of the screen, and shrink back
     there, and cut off what is outside meanwhile: so it was in all the versions until 0.4.0, each time that Aspetto
-    opened. Where the title of the page is seen the X on the same line is seen as much: in the pictures of memory_tour as
-    it comes, and as it goes in four more, taken here with its movements slower than there. A way on which no picture has
-    the page there in part was not seen, whatever the other says."""
+    opened. Where the title of the page is seen the X on the same line is seen as much: in the pictures of memory_tour, and
+    in four more as it goes, taken here with its movements slower than there. A way on which no picture has the page there
+    in part was not seen, whatever the other says."""
     if "rest" not in on_its_way:
         raise Unseen("memory-tour did not get as far as a page that moves")
     rest, title, cross = on_its_way["rest"]
@@ -3667,18 +3669,21 @@ def page_whole():
     for step, raw in enumerate(going, 1):
         (OUT / f"page-whole-going-{step}.png").write_bytes(packed(raw))
     home()
+    numbered = lambda name, pictures: [(f"{name}-{step}", raw) for step, raw in enumerate(pictures, 1)]
+    ways = {"comes": numbered("memory-look-moving", on_its_way["look-moving"]),
+            "goes": numbered("memory-back-moving", on_its_way.get("back-moving", [])) + numbered("page-whole-going", going)}
     said, cut, unseen = [], [], []
-    for way, name, pictures in ("comes", "memory-look-moving", on_its_way["look-moving"]), ("goes", "page-whole-going", going):
+    for way, pictures in ways.items():
         half = False
-        for step, raw in enumerate(pictures, 1):
+        for name, raw in pictures:
             lower = max(range(0, RISES, 2), key=lambda down: drawn_there(raw, rest, title, down))
             left, right = drawn_there(raw, rest, title, lower), drawn_there(raw, rest, cross, lower)
             if left < HARDLY:
                 continue
             half = half or left < 0.97 or lower > 0
-            said.append(f"{name}-{step} {left:.2f} and {right:.2f}")
+            said.append(f"{name} {left:.2f} and {right:.2f}")
             if right < left / 2:
-                cut.append(f"{name}-{step}.png")
+                cut.append(f"{name}.png")
         if not half:
             unseen.append(way)
     what = f"of the title of Aspetto and of the X beside it there is, from 0 to 1: {'; '.join(said) or 'nothing in any picture'}"
