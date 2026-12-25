@@ -4,8 +4,8 @@
     "dark": false,
     "wallpaper": "dune.webp",
     "ink": "#2B1A0E",
-    "accent": "#A8431A",
-    "palette": ["#A8431A", "#0E8C8A", "#B07D12", "#6E8B3D", "#8E3B5E", "#2F5E9E"],
+    "accent": "#9C3D17",
+    "palette": ["#9C3D17", "#0E8C8A", "#B07D12", "#6E8B3D", "#8E3B5E", "#2F5E9E"],
     "system": ["#DE9E2F", "#0E8C8A", "#C2531F"],
     "icons": "colour",
     "glass": {
