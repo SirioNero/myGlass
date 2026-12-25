@@ -547,6 +547,14 @@ class GuestTest {
     }
 
     @Test
+    fun `rows that begin halfway through a row of points take nothing from the header over them`() {
+        // An agenda as high as a page: a row of points is 7 dp of it, its letters are a quarter there, and half of the sixth is grey.
+        val high = painted(677f) { x, y -> if (y >= 5) if (y == 5) 0x4D303030 else 0x99303030.toInt() else if (y in 1..3 && x in 3..60 && x % 3 == 0) 0x40FFFFFF else 0 }
+        assertTrue("white on a light wallpaper", high.lostOver(0.87f, has = false))
+        assertFalse("and on a dark one", high.lostOver(0.12f, has = false))
+    }
+
+    @Test
     fun `where a ground ends there is nothing to read`() {
         // A white disc in a cell, and a card with its shadow under it, higher than the card needs.
         val disc = painted(101f) { x, y -> if (kotlin.math.hypot((x - 71.5) * 80 / 144, (y - 47.5) * 101 / 96) < 37.5) 0xFFFFFFFF.toInt() else 0 }

@@ -262,13 +262,15 @@ fun toneOf(points: IntArray, across: Int = points.size, high: Float = 0f): Tone 
 
 /**
  * The bands of a widget this [high], each for what it has on the rows of points where there is no ground: the rows of a list
- * may begin a little under its header, and what is written on them is read anyway.
+ * may begin a little under its header, and what is written on them is read anyway. Nor right beside one: a ground that begins
+ * halfway through a row of points is half as solid there, and would count as something drawn that has no outlines.
  */
 private fun bandsOf(points: IntArray, across: Int, high: Float): List<Tone> {
     val rows = points.size / across
     val band = (rows * BAND / high).roundToInt().coerceIn(1, rows)
+    val grounds = BooleanArray(rows) { row -> (0 until across).sumOf { points[row * across + it] ushr 24 } >= BARE * 255 * across }
     return (0 until rows)
-        .filter { row -> (0 until across).sumOf { points[row * across + it] ushr 24 } < BARE * 255 * across }
+        .filter { row -> (row - 1..row + 1).none { grounds.getOrElse(it) { false } } }
         .groupBy { it / band }.values
         .map { bare -> toneOf(IntArray(bare.size * across) { points[bare[it / across] * across + it % across] }, across) }
 }

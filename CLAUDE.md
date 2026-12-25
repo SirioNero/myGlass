@@ -777,13 +777,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     a mano dove il widget si legge già è come gli altri. Il tono si legge dai contorni (`Tone.lines`): un'icona copre
     più delle scritte accanto, ma sono le scritte da leggere. Un widget può perdersi in un punto solo, come l'agenda di Todo
     Agenda, col titolo bianco sul niente e sotto righe col loro fondo: guardato tutto insieme sembrava leggersi. Per questo si
-    guarda anche a fasce alte 40 dp (`bandsOf`), senza le righe di punti che hanno un fondo: se una è fatta di scritte e lì si
-    perde arriva il vetro, del colore che serve a lei (`Tone.lost`). Di scritte vuol dire tanti contorni da un lato all'altro
-    (`edges`) per quello che c'è disegnato: più di 0,3 per metterlo, più di 0,2 per tenerlo. Di diciassette widget veri il 25
-    dicembre 2026 quel titolo era tra 0,37 e 0,85, e tutto il resto sotto 0,06. Il widget si guarda appena è impaginato e poi
-    sempre più di rado, mai a ogni aggiornamento (`Looks`): un orologio, che cambia ogni minuto, non più di una volta ogni 2;
-    uno rimasto fermo più a lungo torna come nuovo. Col vetro il widget ha 8 dp in meno per lato e ne riempie di più: per
-    questo chi lo ha lo tiene più a lungo (`STILL_BARE`), se no andrebbe e verrebbe. Dal menu del riquadro si mette o si
+    guarda anche a fasce alte 40 dp (`bandsOf`), senza le righe di punti che hanno un fondo né quelle accanto: se una è fatta di
+    scritte e lì si perde arriva il vetro, del colore che serve a lei (`Tone.lost`). Di scritte vuol dire tanti contorni da un
+    lato all'altro (`edges`) per quello che c'è disegnato: più di 0,3 per metterlo, più di 0,2 per tenerlo. Di diciassette
+    widget veri il 25 dicembre 2026 quel titolo era tra 0,63 e 0,85 in ogni misura, da una cella di altezza a otto, e tutto il
+    resto al più 0,04. Il widget si guarda appena è impaginato e poi sempre più di rado, mai a ogni aggiornamento (`Looks`): un
+    orologio, che cambia ogni minuto, non più di una volta ogni 2; uno rimasto fermo più a lungo torna come nuovo. Col vetro il
+    widget ha 8 dp in meno per lato e ne riempie di più: per questo chi lo ha lo tiene più a lungo (`STILL_BARE`), se no
+    andrebbe e verrebbe. Dal menu del riquadro si mette o si
     toglie; nei dati (`Guest.panel`) le scelte sono tre, e quella uguale a ciò che la Home fa da sola torna `Auto`, così
     una scelta fatta con un tema non resta d'intralcio con un altro. Il menu non ne parla per un widget che ha già un fondo suo
     (`Panel.offered`): dietro, un vetro non si vedrebbe. Ne parla dove la Home lo mette, dove qualcuno ha già scelto, e dove il
