@@ -216,7 +216,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             settings.home,
             sizes = { tile, cells -> tile.sizes(cells, tile.guest?.let { guests.live[it.id] }?.let(guests::wants)) },
             save = { store.changeHome(it) },
-            page = { pager.currentPage.takeUnless { pager.isScrollInProgress || unfold.wanted } },
+            page = { pager.currentPage.takeUnless { pager.isScrollInProgress || unfold.wanted || state.carried != null } },
             tick = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) },
         )
     }

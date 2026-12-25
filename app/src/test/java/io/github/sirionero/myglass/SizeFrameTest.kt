@@ -413,6 +413,59 @@ class SizeFrameTest {
     }
 
     @Test
+    fun `a finger that rests on the screen is not in the way of the one that takes a side`() {
+        edit()
+        touched {
+            down(350f, 450f)
+            move(0f, 5f, after = 600)
+            assertTrue("it is for what is there", left)
+            down(arc.x, arc.y, finger = 2)
+            assertFalse(left)
+            move(55f, 0f, finger = 2)
+            assertFalse(left)
+            assertEquals(3, tried?.w)
+            move(0f, 40f)
+            assertFalse(left)
+            assertEquals("the side is not in its hands", 3 to 2, tried?.run { w to h })
+            up(finger = 2)
+            assertFalse(left)
+            assertEquals(3, widget.w)
+            move(0f, 40f)
+            assertFalse("nothing under it hears of it any more", left)
+            compose()
+            // And the one that goes back to the frame has it again.
+            down(arc.x + 100f, arc.y, finger = 2)
+            move(-60f, 0f, finger = 2)
+            assertEquals(2, tried?.w)
+            up(finger = 2)
+            up()
+            assertFalse(left)
+        }
+        assertEquals(2 to 2, saves to widget.w)
+    }
+
+    @Test
+    fun `one that stays when the side is left does nothing to what is there, until it has gone too`() {
+        edit()
+        Fingers { gripGestures(frame) }.run {
+            down(arc.x, arc.y)
+            down(350f, 450f, finger = 2)
+            move(55f, 0f)
+            up()
+            assertEquals(3, widget.w)
+            move(-90f, 0f, finger = 2)
+            assertFalse("the page would turn by all that it has gone since it came", left)
+            up(finger = 2)
+            assertFalse(left)
+            down(350f, 450f)
+            assertTrue("then a finger is for what is there again", left)
+            up()
+            assertTrue(left)
+        }
+        assertEquals(1, saves)
+    }
+
+    @Test
     fun `any other finger is for what is there`() {
         edit()
         touched {

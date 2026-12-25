@@ -192,7 +192,8 @@ private class Shade(private val scope: CoroutineScope, private val clock: () -> 
  * @param home the Home that is saved, as it is seen: what a finger begins from
  * @param sizes the sizes that a tile can have on this screen, or null for one that has none to choose
  * @param save changes the Home that is saved
- * @param page the page in view, or null while it turns and under a folder that is open: the touches are not for it
+ * @param page the page in view, or null while it turns, under a folder that is open and while a finger carries a tile over it:
+ *  the touches are not for it
  * @param tick is felt by the finger when the widget takes other cells
  */
 @Stable
