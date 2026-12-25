@@ -54,5 +54,23 @@ Per chi rilegge e per chi corregge: queste due cose non sono più da discutere.
   sarebbero di nuovo la cosa più chiara dello schermo. Quelle nell'accento o a più colori restano sul vetro del tema. Le foto
   (Preview 51806302941, `turned-*` e `shape-widget-paper-dark.png`) il coordinatore le ha viste: vanno bene così. Lì «Oggi» è
   nudo accanto a una Batteria sul velo perché lo script scrive quella Batteria col vetro voluto dal suo file: non è un difetto.
-- «Mostra la cartella» col segno della cartella, e il distintivo di un'app da scaricare che è solo la freccia, li fa chi lavora
-  alla ricerca, non questo ramo.
+- «Mostra la cartella» col segno di una cartella di file, e il distintivo di un'app da scaricare che è solo la freccia, li fa chi
+  lavora alla ricerca, non questo ramo.
+
+### Le correzioni (17:50 UTC, dopo il revisore e il direttore artistico)
+
+La 0.5.0 aspetta questo ramo: prima quello che si vede sul telefono dell'utente, e niente che non sia in questo elenco.
+
+- **Adesso**, in quest'ordine: R1 (con la regola provata dal revisore: il cerchio pieno al 98%, se no niente tessera), R2, A1 con R4,
+  R3, A2, A5, A7, e per R5 solo la riga accanto al tetto `USED`.
+- **La placca sulla Home girata**: `TURNED` 0,28 (il numero del direttore artistico; R4 diceva tra 0,28 e 0,30). Una prova in più: la
+  placca girata dei quattro temi chiari ha una luce diversa da quella che le lasciava solo il filo.
+- **Quando un disegno passa sull'altra placca** (R3): `APART` 2,0. Un rosso #C62828, un blu #1565C0, un verde #2E7D32 e un grigio
+  #616161 stanno tra 1,5 e 1,8 a 1 da tutte e due le placche scure, e tra 5 e 6 dalla bianca: vanno su quella. Quelli più chiari
+  (#E53935, #1E88E5, #43A047) restano su quella scura. In `PlatesTest` coi loro colori. Le otto icone dell'emulatore restano sulla
+  placca scura, in Scuro e sulla Home girata: se con 2,0 una cade (l'orologio è al limite) si scende di un decimo per volta finché
+  ci stanno tutte, e si scrive il numero trovato e perché.
+- **Dopo la 0.5.0**, non adesso: A3 (i segni che crescono coi caratteri: tocca gli stessi posti di `feature/clean-edit`), A4 (la
+  mediana sulle icone vecchie di vetro), A6 (Galleria di vetro). Stanno in `estetica.md`, "Dopo la 0.5.0".
+- L'unione con `main`: se quando finisci `feature/clean-pages` non è ancora in `main`, unisci la sua testa. Le corse intere una
+  volta sola, sull'ultimo commit.
