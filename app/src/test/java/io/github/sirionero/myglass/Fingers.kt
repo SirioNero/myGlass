@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -14,12 +15,13 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.startCoroutine
 import kotlin.coroutines.suspendCoroutine
 
 /**
  * Fingers on something that reads them, for the gestures that are tried without a screen: it hears of them as Compose tells
- * it, on their way down, on their way up and down again. What waits for a long press waits for ever.
+ * it, on their way down, on their way up and down again. What waits for a long press waits until it is told to [stay].
  */
 class Fingers(gestures: suspend PointerInputScope.() -> Unit) : PointerInputScope, AwaitPointerEventScope, Density by Density(1f) {
     private val fingers = mutableMapOf<Long, PointerInputChange>()
@@ -62,6 +64,15 @@ class Fingers(gestures: suspend PointerInputScope.() -> Unit) : PointerInputScop
         fingers[finger] = change(finger, fingers.getValue(finger).position, pressed = false, before = true)
         tell()
         fingers -= finger
+    }
+
+    /** They have been where they are for as long as a long press takes. */
+    fun stay() {
+        time += viewConfiguration.longPressTimeoutMillis
+        waiting?.let {
+            waiting = null
+            it.resumeWithException(PointerEventTimeoutCancellationException(viewConfiguration.longPressTimeoutMillis))
+        }
     }
 
     /** Android takes them all away: Compose tells of it as of fingers that leave, already taken. */

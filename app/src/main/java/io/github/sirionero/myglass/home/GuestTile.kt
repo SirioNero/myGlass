@@ -179,8 +179,8 @@ fun GuestTile(
         Box(
             Modifier.matchParentSize().pointerInput(tile.id) {
                 guestGestures(
-                    // In the frame it is only a thing with a size, as while the Home is edited.
-                    { state.editing || state.sizing == tile.id },
+                    { state.editing },
+                    { state.sizing == tile.id },
                     { guests.letGo(id) },
                     object : TileTouch {
                         override fun tap(at: Offset) = now.tap(at)

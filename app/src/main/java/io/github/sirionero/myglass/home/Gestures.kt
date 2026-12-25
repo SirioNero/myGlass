@@ -95,21 +95,22 @@ suspend fun PointerInputScope.tileGestures(editing: () -> Boolean, touch: TileTo
  * The gestures of a tile with the widget of another app in it. The widget is a view of Android inside the tile, and a
  * touch goes to it first: its buttons work, its lists scroll, and the tile only watches. A finger that stays down for
  * a long press is taken from the widget with [letGo], and from then on the touch is the tile's alone, as in
- * [tileGestures]. While the Home is edited the widget hears of no touch at all.
+ * [tileGestures]. While the Home is edited the widget hears of no touch at all, nor while it is [framed]: it is a thing
+ * with a size then, and the rest of the tile is as ever.
  *
  * The tile reads the touch on its way down to the widget, which is the only place where it can keep it from it.
  */
-suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, letGo: () -> Unit, touch: TileTouch) = awaitEachGesture {
+suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, framed: () -> Boolean, letGo: () -> Unit, touch: TileTouch) = awaitEachGesture {
     // A page that is still turning has taken the touch already: then it is not for the tile.
     val down = awaitFirstDown(pass = PointerEventPass.Initial)
     val atOnce = editing()
-    if (atOnce) {
-        down.consume()
-    } else {
+    val deaf = atOnce || framed()
+    if (deaf) down.consume()
+    if (!atOnce) {
         // The same touch on its way back up, after the widget: taken, so that the page under the tile doesn't count
         // a long press of its own.
         val back = awaitPointerEvent(PointerEventPass.Main).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
-        val theirs = back.isConsumed
+        val theirs = !deaf && back.isConsumed
         back.consume()
         val held = try {
             withTimeout(viewConfiguration.longPressTimeoutMillis) {
