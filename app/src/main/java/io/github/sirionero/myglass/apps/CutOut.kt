@@ -14,23 +14,49 @@ fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
     val ground = most(frameOf(pixels, side))
     val filled = behind != null || ground ushr 24 >= 0x80
     val from = if (filled) ground else most(pixels.filter { it ushr 24 >= 0x80 })
-    fun stands(at: Int) = apart(pixels[at], if (behind != null) behind[at] else from)
-    val farthest = pixels.indices.maxOf { if (pixels[it] ushr 24 >= 0x80) stands(it) else 0 }.coerceAtLeast(96)
+    val stands = settled(IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }, side) { pixels[it] ushr 24 >= 0x80 }
+    val farthest = pixels.indices.maxOf { if (pixels[it] ushr 24 >= 0x80) stands[it] else 0 }.coerceAtLeast(96)
 
     if (!filled) {
         val seen = pixels.count { it ushr 24 >= 0x80 }.coerceAtLeast(1)
-        val details = pixels.indices.count { pixels[it] ushr 24 >= 0x80 && stands(it) > farthest * 0.45f }
+        val details = pixels.indices.count { pixels[it] ushr 24 >= 0x80 && stands[it] > farthest * 0.45f }
         val hasDetails = details in seen * 5 / 100..seen * 70 / 100
         for (i in pixels.indices) {
             val opacity = pixels[i] ushr 24
-            val bright = if (hasDetails) FAINT + (1f - FAINT) * rise(stands(i) / farthest.toFloat()) else 1f
+            val bright = if (hasDetails) FAINT + (1f - FAINT) * rise(stands[i] / farthest.toFloat()) else 1f
             pixels[i] = ((opacity * bright).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
         }
         return
     }
     for (i in pixels.indices) {
         val opacity = pixels[i] ushr 24
-        pixels[i] = ((opacity * rise(stands(i) / farthest.toFloat())).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
+        pixels[i] = ((opacity * rise(stands[i] / farthest.toFloat())).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
+    }
+}
+
+/**
+ * Each of the [values] of a square made the middle one of those around it, among the points that are [there]: what is one
+ * point wide goes, which in an old icon is its grain, or where two colours meet, and on glass would be a crumb. What is wider
+ * keeps its edge where it was. In a small icon nothing goes: there the hands of a clock are as thin as that.
+ */
+private fun settled(values: IntArray, side: Int, there: (Int) -> Boolean): IntArray {
+    if (side < 100) return values
+    val around = IntArray(9)
+    return IntArray(values.size) { at ->
+        if (!there(at)) return@IntArray values[at]
+        var count = 0
+        for (y in maxOf(at / side - 1, 0)..minOf(at / side + 1, side - 1)) for (x in maxOf(at % side - 1, 0)..minOf(at % side + 1, side - 1)) {
+            val next = y * side + x
+            if (!there(next)) continue
+            // In its place among those that came before it: there are nine at the most, and nearly always they are one value.
+            var place = count++
+            while (place > 0 && around[place - 1] > values[next]) {
+                around[place] = around[place - 1]
+                place--
+            }
+            around[place] = values[next]
+        }
+        around[count / 2]
     }
 }
 

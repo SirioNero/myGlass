@@ -68,6 +68,33 @@ class PixelsTest {
     }
 
     @Test
+    fun `what is one point wide in an old icon is no detail of it, unless the icon is a small one`() {
+        /** A card with a square on it, a line of two points, a thread and some points, on nothing; and how opaque each of its points is on glass. */
+        fun card(side: Int): (Int, Int) -> Int {
+            val colours = IntArray(side * side) {
+                val x = it % side
+                val y = it / side
+                val white = x in side / 3..side / 2 && y in side / 3..side / 2 || y in side * 2 / 3..side * 2 / 3 + 1 && x > side / 4 || y == side / 4 || x == side / 4 && y % 5 == 0
+                if (x !in side / 6 until side - side / 6 || y !in side / 6 until side - side / 6) 0 else if (white) 0xFFFFFFFF.toInt() else 0xFF204060.toInt()
+            }
+            cutOut(colours, side)
+            return { x, y -> colours[y * side + x] ushr 24 }
+        }
+        for (side in listOf(168, 60)) {
+            val left = card(side)
+            val crumb = if (side < 100) 255 else 76
+            assertEquals("a thread", crumb, left(side / 2, side / 4))
+            assertEquals("a point", crumb, left(side / 4, side / 2 / 5 * 5))
+            assertEquals("a line of two points", 255 to 255, left(side / 2, side * 2 / 3) to left(side / 2, side * 2 / 3 + 1))
+            assertEquals("and what is under it", 76, left(side / 2, side * 2 / 3 + 2))
+            // The square is there from edge to edge, and nothing around it.
+            assertEquals(List(3) { 255 }, listOf(side / 3, 5 * side / 12, side / 2).map { left(it, 5 * side / 12) })
+            assertEquals(76 to 76, left(side / 3 - 1, 5 * side / 12) to left(side / 2 + 1, 5 * side / 12))
+            assertEquals("nor of the card", listOf(0, 76), listOf(side / 6 - 1, side / 6).map { left(it, side * 5 / 7) }.sorted())
+        }
+    }
+
+    @Test
     fun `a drawing has two levels, whatever greys its icon has`() {
         /** An icon that goes from its ground to white in as many steps as it is wide, from its left edge to the right one. */
         fun shades(filled: Boolean): List<Int> {
