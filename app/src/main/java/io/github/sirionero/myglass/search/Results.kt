@@ -34,6 +34,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -159,21 +160,27 @@ fun SearchResults(searching: Searching, typed: String, apps: List<AppEntry>, col
 }
 
 /**
- * Who scrolls a list is looking, and no longer typing: the keyboard makes room, and with it goes the caret, for which
- * all the glass of the screen is drawn again each time it blinks. [scrolled] is what the list says of the finger.
+ * What sends the keyboard away when it is myGlass that has no more use for it. The caret goes first: a search that sees
+ * only the keyboard go, with the caret still there, takes it for somebody who wants to leave.
+ */
+@Composable
+fun keyboardAway(): () -> Unit {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focuses = LocalFocusManager.current
+    return {
+        focuses.clearFocus()
+        keyboard?.hide()
+    }
+}
+
+/**
+ * Who scrolls a list is looking, and no longer typing: the keyboard makes room, and with it goes the caret, which draws a
+ * frame each time it blinks. [scrolled] is what the list says of the finger.
  */
 @Composable
 fun KeyboardLeaves(scrolled: InteractionSource) {
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focuses = LocalFocusManager.current
-    LaunchedEffect(scrolled) {
-        scrolled.interactions.collect {
-            if (it is DragInteraction.Start) {
-                focuses.clearFocus()
-                keyboard?.hide()
-            }
-        }
-    }
+    val quiet by rememberUpdatedState(keyboardAway())
+    LaunchedEffect(scrolled) { scrolled.interactions.collect { if (it is DragInteraction.Start) quiet() } }
 }
 
 /**
@@ -187,9 +194,11 @@ fun MostUsed(searching: Searching, apps: List<AppEntry>, cols: Int, looking: () 
     LaunchedEffect(searching, apps, cols) {
         snapshotFlow(looking).collectLatest { now -> if (!now) searching.search.most(cols, apps).collect { most = it } }
     }
-    if (most.isNotEmpty()) Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Title(stringResource(R.string.find_most), Modifier.padding(horizontal = 12.dp))
-        Icons(most.map { Found.App(it) }, cols, null, app)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (most.isNotEmpty()) {
+            Title(stringResource(R.string.find_most), Modifier.padding(horizontal = 12.dp))
+            Icons(most.map { Found.App(it) }, cols, null, app)
+        }
     }
 }
 
@@ -351,7 +360,7 @@ private fun Touched(
     sign: @Composable () -> Unit,
 ) {
     val theme = LocalTheme.current
-    val keyboard = LocalSoftwareKeyboardController.current
+    val quiet = keyboardAway()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     var bounds by remember { mutableStateOf(Rect.Zero) }
@@ -366,7 +375,7 @@ private fun Touched(
             .onGloballyPositioned { bounds = it.boundsInWindow() }
             .background(ground, RoundedCornerShape(18.dp))
             .combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ({ searching.held = Searching.Held(one, bounds) }) else null) {
-                if (one !is Found.Sum) keyboard?.hide()
+                if (one !is Found.Sum) quiet()
                 searching.run(one)
             }
             .heightIn(min = 58.dp)
