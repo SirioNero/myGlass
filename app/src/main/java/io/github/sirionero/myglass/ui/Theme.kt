@@ -14,6 +14,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.luminance
+import io.github.sirionero.myglass.theme.writingOn
 import kotlin.math.abs
 
 /** A theme ready to draw with. */
@@ -25,7 +26,7 @@ class Theme(val look: GlassTheme, wallpaperLight: Float? = null) {
     val palette = look.palette.map(::colour).ifEmpty { listOf(accent) }
 
     /** Text on the accent colour. */
-    val onAccent = if (luminance(hexToArgb(look.accent) ?: 0) > 0.55f) Color(0xFF14181D) else Color.White
+    val onAccent = Color(writingOn(hexToArgb(look.accent) ?: 0))
 
     /** Names of the apps, which lie on the wallpaper and not on glass: a photo may need the other colour. */
     val onWallpaper = when {

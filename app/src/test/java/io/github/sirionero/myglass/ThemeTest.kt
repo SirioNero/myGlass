@@ -8,12 +8,14 @@ import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.luminance
 import io.github.sirionero.myglass.theme.tuned
+import io.github.sirionero.myglass.theme.writingOn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlin.math.pow
 
 class ThemeTest {
     private val themes = File("src/main/assets/themes").listFiles().orEmpty()
@@ -44,6 +46,26 @@ class ThemeTest {
         for (theme in themes) {
             val ink = luminance(hexToArgb(theme.ink)!!)
             assertTrue(theme.id, if (theme.dark) ink > 0.85f else ink < 0.15f)
+        }
+    }
+
+    @Test
+    fun `writing on a colour of any palette is the one of the two that is read better there`() {
+        fun light(argb: Int) = listOf(16, 8, 0).map { (argb shr it and 0xFF) / 255.0 }
+            .map { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
+            .let { (r, g, b) -> 0.2126 * r + 0.7152 * g + 0.0722 * b } + 0.05
+        val colours = themes.flatMap { it.palette + it.accent }.distinct()
+        assertTrue(colours.size > 40)
+        for (colour in colours) {
+            val under = light(hexToArgb(colour)!!)
+            val (dark, white) = listOf("#14181D", "#FFFFFF").map { light(hexToArgb(it)!!) }.map { maxOf(it, under) / minOf(it, under) }
+            assertEquals("$colour: $dark, $white", if (dark > white) "#14181D" else "#FFFFFF", argbToHex(writingOn(hexToArgb(colour)!!)))
+            // The least of them all is a rose in the middle, 4.26 with white.
+            assertTrue("$colour: $dark, $white", maxOf(dark, white) >= 4.2)
+        }
+        // A coral that isn't bright, and still white is lost on it; and the ends.
+        for ((colour, writing) in listOf("#FF6F4A" to "#14181D", "#0F62C8" to "#FFFFFF", "#FFFFFF" to "#14181D", "#000000" to "#FFFFFF")) {
+            assertEquals(colour, writing, argbToHex(writingOn(hexToArgb(colour)!!)))
         }
     }
 
