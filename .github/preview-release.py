@@ -2369,7 +2369,10 @@ def ended_behind():
 def chosen_later():
     """What is chosen in Android's selector of files comes to myGlass also when Android has ended it meanwhile: the copy
     of everything is in the file that was asked for, and a theme is put on. And the page is there again, with the button
-    that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it."""
+    that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it.
+
+    And a copy is read from the page of the first time by who has left it for another app, where the copy was looked for,
+    and is back with the Home button: the page has stayed, and what is chosen after that is for the same one."""
     global pid
     lost = []
     home()
@@ -2396,10 +2399,34 @@ def chosen_later():
         lost.append(f"the theme of the file is not put on, but {theme_of(settings())}")
     if not wait("Aspetto", "Chiudi", OPEN_FILE, within=20):
         lost.append(f"the page is not there again. On the screen: {words()}")
+
+    if any(copies()):
+        copy = adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()[0].rpartition("/")[2]
+        adb("shell", f"cat > {SETTINGS}", input=json.dumps(settings() | {"theme": "dark", "welcome": True}))
+        pid = ""
+        adb("shell", "am", "force-stop", APP)
+        launch()
+        themes("With settings.json as the first time")
+        another_home()
+        adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+        if not until(lambda: front() == "com.android.settings", 20):
+            raise Unseen(f"Android's settings did not open. In front: {front()}")
+        # Until nothing of myGlass is on the screen any more: before that, the Home button is for the page.
+        time.sleep(5)
+        touch("keyevent", "KEYCODE_HOME")
+        themes("Back from another app with the Home button")
+        unfold(COPY, "Importa")
+        pick_file("Importa", copy)
+        ended_behind()
+        tap(copy)
+        if not wait("Annulla", "Sostituisci", within=40):
+            lost.append(f"the copy that was chosen on the page of the first time, found again with the Home button, is not read. On the screen: {words()}")
+        picture("chosen-later-first")
+        leave("com.android.settings")
     pid = running()
     if lost:
         raise Wrong(f"with myGlass ended behind Android's selector, what was chosen there is lost: {'; '.join(lost)}")
-    return f"a copy of {copies()[0] // 1024} KB, and the theme {THEME['id']}"
+    return f"a copy of {copies()[0] // 1024} KB, the theme {THEME['id']}, and that copy read from the page of the first time"
 
 
 # What can be chosen in Aspetto besides the theme.
@@ -6804,7 +6831,7 @@ STEPS = [
     # For the same reason; and the full page that they leave is for no other check.
     ("added-widget", "with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home", added_widget),
     ("added-icon", "so does an app put on the Home from the list of them", added_icon),
-    ("chosen-later", "what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, and a theme", chosen_later),
+    ("chosen-later", "what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time", chosen_later),
     group("home", OPENED),
     ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
     ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
