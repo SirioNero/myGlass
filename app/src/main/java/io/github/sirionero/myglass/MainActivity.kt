@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
@@ -110,7 +111,7 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(SCREEN, home.screen?.word)
-        outState.putInt(PRESSES, home.opening(myGlass.store.settings.value))
+        outState.putInt(PRESSES, home.homePresses)
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */
@@ -259,7 +260,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
             // How it fades is said where it is drawn ([fades]): here only that it comes from a little lower. And that it is
             // whole from its first frame to its last: by itself this grows from nothing to the size of what comes and back
             // to nothing for what goes, and cuts it there, at its right and at its bottom.
-            transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None using null },
+            transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None using (if (targetState == null) SizeTransform() else null) },
             // The same in every process, as a class is not: what was on a screen when Android ended myGlass, and the button
             // that a file is chosen for, are found again by this and by the presses of the Home button there had been.
             contentKey = { it?.word },
