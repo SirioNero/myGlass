@@ -310,8 +310,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK) }
         }
         is Found.Page -> {
-            val opens = stringResource(R.string.find_page_detail)
-            Touched(searching, one, best, stringResource(one.page.title), opens, opens) { MarkTile(Mark.Tune) }
+            // What it opens the name of its group has said already: here only who can't see it hears it.
+            Touched(searching, one, best, stringResource(one.page.title), "", stringResource(R.string.find_page_detail)) { MarkTile(Mark.Tune) }
         }
         is Found.Call -> {
             val opens = stringResource(R.string.find_call_detail)
@@ -355,9 +355,10 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name) }
         }
         is Found.Web -> {
-            val web = search.web
-            val opens = if (web == null || !web.asks) stringResource(R.string.find_on_web_page) else stringResource(R.string.find_opens, web.name)
-            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), opens, opens) { MarkTile(Mark.Globe) }
+            val web = search.web?.takeIf { it.asks }
+            val opens = if (web == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_opens, web.name)
+            val where = if (web == null) stringResource(R.string.find_on_web_page) else opens
+            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe) }
         }
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
