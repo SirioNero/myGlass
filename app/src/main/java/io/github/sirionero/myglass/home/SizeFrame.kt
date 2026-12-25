@@ -442,11 +442,13 @@ class SizeFrame(
         val there = if (page == null) emptyMap() else there(page, home, state.sizing, arcs)
         val tiles = if (state.editing) minuses() else emptyList()
         // One in the frame has a dot where the button is on the others, and still has it when a tap beside it closes the frame.
-        val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around }.minByOrNull { far(it.at) }
+        // And with the frame there a button is only where it is seen: a touch that closes the frame takes nothing else away.
+        val within = if (around == null) reach else NEAR.value * unit
+        val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around && far(it.at) <= within }.minByOrNull { far(it.at) }
         val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) }
         val meant = when {
             grip != null -> Meant(far(there.getValue(grip)), grip = grip)
-            minus != null && far(minus.at) <= reach -> Meant(far(minus.at), minus = minus)
+            minus != null -> Meant(far(minus.at), minus = minus)
             else -> return null
         }
         if (grip != null && grip.first.id == state.sizing) return meant

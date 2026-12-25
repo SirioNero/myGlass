@@ -485,7 +485,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     il centro di un riquadro. Lo dice un posto solo, `SizeFrame.meant`, a cui chi legge un tocco chiede prima di farne altro
     (`TileTouch.press`, `Hands.press`). Un dito che si muove porta via il riquadro anche se è partito da lì: in 6×8 i tasti
     stanno a 62 dp l'uno dall'altro, e se quei 24 dp fossero del tasto un'icona non si prenderebbe quasi più.
-  - Il widget dentro la cornice non ha il tasto, e un tocco dove lo aveva fa andare via la cornice e basta.
+  - Il widget dentro la cornice non ha il tasto, e un tocco dove lo aveva fa andare via la cornice e basta. Così anche un tocco
+    accanto al tasto di un altro riquadro: finché c'è la cornice un tasto vale solo sul suo disco, da 14 dp (`NEAR`).
   - Un widget senza niente dietro, di myGlass o di un'altra app, ha un filo che dice quanto è grande (`thread` in
     `home/SizeFrame.kt`): 1 dp, il colore dei nomi delle app al 22%, la curva dei riquadri. Non quello dentro la cornice, che
     ha il suo. Chi ha una lastra non ne ha bisogno.
