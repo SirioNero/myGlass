@@ -33,11 +33,13 @@ BANDS = {
         sheets=[("#F1F6FA", -.470), ("#E3EEF6", -.342), ("#CFE3F1", -.214), ("#A9D2EC", -.100), ("#62AEE6", .010),
                 ("#FF9170", .105), ("#FFC4A6", .185), ("#FBE7DC", .300), ("#F9F6F3", .430)],
     ),
+    # The blue and the orange cross below the widgets of the first Home, which lie on the wallpaper: under one of them they
+    # would ask for a pane. A name of an app on the orange is still read.
     "dark": dict(
         base=("#08090C", "#0B0D12"), shade=(0.0, 0.0, 0.02),
         angle=-0.42, wave=0.105, shadow=0.44, rim=0.30, lift=0.09, grain=0.006,
-        sheets=[("#0D1015", -.470), ("#11161D", -.342), ("#141D28", -.214), ("#16293B", -.100), ("#20618D", .006),
-                ("#FF8A4C", .092), ("#23262C", .162), ("#17191E", .295), ("#101216", .430)],
+        sheets=[("#0D1015", -.470), ("#11161D", -.342), ("#141D28", -.214), ("#16293B", -.100), ("#20618D", .066),
+                ("#FF8A4C", .130), ("#23262C", .180), ("#17191E", .295), ("#101216", .430)],
     ),
     # Its six colours are narrow ribbons, all behind the two small widgets of the first Home, whose glass has them in it:
     # there are none under the big clock, which lies on the wallpaper, nor under the names of the apps or the dock.

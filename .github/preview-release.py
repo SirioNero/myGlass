@@ -3396,8 +3396,11 @@ def thin_part():
 # The glass under the widgets of myGlass.
 
 BIG_CLOCK, BATTERY, TODAY = "Orologio grande", "Batteria", "Oggi"
-# On a page of their own, the big clock four rows further down than the first Home has it, and the battery with nothing beside it.
-LOWER, ALONE = "clock-lower", "battery-alone"
+# On pages of their own, the big clock where the first Home has it, and the battery with nothing beside it.
+UPPER, ALONE = "clock-upper", "battery-alone"
+# What is in the colour of the text of Monokai is lighter than this, and nothing else there is: not its green, not its
+# ribbons, not the light on the edge of a pane.
+WRITTEN = 0.9
 
 
 def light_of(row, x):
@@ -3447,12 +3450,12 @@ def begins(name, from_, to, over):
 
 
 def widget_bare():
-    """The widgets of the first Home have glass only where it is needed. On the wallpaper of Scuro, where that Home puts
-    them, the big clock lies right on the wallpaper, and what it writes begins in line with the first column of icons;
-    four rows further down, over the light band of that wallpaper, the pane of the theme has come under it, and its parts
-    are further in. Under the month of Oggi there is that band too: it has the pane, and so has Batteria, which is as high
-    and beside it, and keeps it while a finger holds Oggi; it has none in the same place on a page where there is nothing
-    beside it."""
+    """The widgets of the first Home have glass only where it is needed. On the wallpaper of Monokai, where that Home puts
+    it, the big clock lies right on the wallpaper, and what it writes begins in line with the first column of icons;
+    three rows further down, over the coloured ribbons of that wallpaper, the pane of the theme has come under it, and
+    its parts are further in. A row above where that Home has the two small ones the ribbons are under Oggi, and hardly
+    under Batteria: Oggi has the pane, and so has Batteria, which is as high and beside it, and keeps it while a finger
+    holds Oggi; it has none in the same place on a page where there is nothing beside it."""
     saved = settings()
     tiles = saved.get("home", {}).get("tiles", [])
     of = lambda name: next((tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == name), None)
@@ -3462,34 +3465,31 @@ def widget_bare():
     other = [f"{tile['widget']['name']['it']}: {tile['widget'].get('base')}" for tile in (clock, battery, today) if tile["widget"].get("base", {}).get("ground") != "auto"]
     if other:
         raise Wrong(f"of the first Home not every widget has glass only where it is needed: {'; '.join(other)}")
-    # The first page with those three alone where the first Home put them, and two of them again on another.
-    first = [dict(clock, page=0, col=0, row=0), dict(battery, page=0, col=0, row=2), dict(today, page=0, col=2, row=2)]
-    lower = dict(clock, id=LOWER, page=1, col=0, row=4, widget=dict(clock["widget"], name={"it": "Orologio in basso", "en": "Clock lower down"}))
-    alone = dict(battery, id=ALONE, page=1, col=0, row=2, widget=dict(battery["widget"], name={"it": "Batteria sola", "en": "Battery alone"}))
-    for tile in first + [lower, alone]:
+    # The first page with those three alone, over the ribbons, and two of them again, each on a page of its own.
+    first = [dict(battery, page=0, col=0, row=1), dict(today, page=0, col=2, row=1), dict(clock, page=0, col=0, row=3)]
+    upper = dict(clock, id=UPPER, page=1, col=0, row=0, widget=dict(clock["widget"], name={"it": "Orologio in alto", "en": "Clock at the top"}))
+    alone = dict(battery, id=ALONE, page=2, col=0, row=1, widget=dict(battery["widget"], name={"it": "Batteria sola", "en": "Battery alone"}))
+    for tile in first + [upper, alone]:
         tile.pop("panel", None)
-    saved["home"]["tiles"] = first + [lower, alone]
-    saved.update(theme="dark", follow=False)
+    saved["home"]["tiles"] = first + [upper, alone]
+    saved.update(theme="monokai", follow=False)
     for photo in ("photo", "photos", "lays", "tunings"):
         saved.pop(photo, None)
     start_with(saved)
     home(fault=Wrong)
-    line = dp(33)
 
-    def stands(name):
-        return rim(name), begins(name, 0.145, 0.23, 0.5), begins(name, 0.4, 0.8, 0.8)
+    def digits_of(name):
+        return begins(name, 0.4, 0.8, WRITTEN)
 
-    # What says how it stands comes a moment after the Home.
-    until(lambda: rim(BIG_CLOCK) < 0.02 and begins(BIG_CLOCK, 0.145, 0.23, 0.5), 20)
+    # What says how they stand comes a moment after the Home.
+    until(lambda: min(map(rim, (BATTERY, TODAY, BIG_CLOCK))) >= 0.03, 20)
     picture("widget-bare")
-    edge, date, digits = stands(BIG_CLOCK)
-    if edge >= 0.02 or date is None or digits is None:
-        raise Wrong(f"on the wallpaper of Scuro {BIG_CLOCK} is not right on the wallpaper where the first Home puts it: its edge is {edge:.3f} sharp, its date begins at {date} and its digits at {digits}")
-    if abs(date - line) > 6 or not line - 6 <= digits <= line + 20:
-        raise Wrong(f"{BIG_CLOCK} does not begin in line with the first column of icons, {line} px from the left: its date begins at {date} and its digits at {digits}")
     pair = rim(BATTERY), rim(TODAY)
     if min(pair) < 0.03:
-        raise Wrong(f"under the month of {TODAY} there is the light band of the wallpaper of Scuro: it should have a pane, and so should {BATTERY} beside it. The edge of {BATTERY} is {pair[0]:.3f} sharp, that of {TODAY} {pair[1]:.3f}")
+        raise Wrong(f"under {TODAY} there are the ribbons of the wallpaper of Monokai: it should have a pane, and so should {BATTERY} beside it. The edge of {BATTERY} is {pair[0]:.3f} sharp, that of {TODAY} {pair[1]:.3f}")
+    low, low_digits = rim(BIG_CLOCK), digits_of(BIG_CLOCK)
+    if low < 0.03:
+        raise Wrong(f"over the ribbons of the wallpaper of Monokai {BIG_CLOCK} has no pane: its edge is {low:.3f} sharp")
     # How they stand is worked out when the Home is left, and not again because one of them is in a finger.
     box, start, held = widget_box(BATTERY), centre(find(TODAY)), []
 
@@ -3510,30 +3510,38 @@ def widget_bare():
         raise Wrong(f"with {TODAY} in the finger {BATTERY}, beside it, has lost its pane: its edge is {held[0]:.3f} sharp, and was {pair[0]:.3f}")
     used()
     if not to_page(saved, 1):
-        raise Unseen(f"the page with the clock further down did not come. On the screen: {words()}")
-    until(lambda: rim("Orologio in basso") >= 0.03, 20)
-    picture("widget-bare-lower")
-    low, _, low_digits = stands("Orologio in basso")
-    if low < 0.03:
-        raise Wrong(f"four rows further down, over the light band of the wallpaper of Scuro, {BIG_CLOCK} has no pane: its edge is {low:.3f} sharp")
+        raise Unseen(f"the page with the clock at the top did not come. On the screen: {words()}")
+    high = "Orologio in alto"
+    date_of = lambda: begins(high, 0.145, 0.23, 0.5)
+    until(lambda: rim(high) < 0.02 and date_of(), 20)
+    picture("widget-bare-upper")
+    edge, date, digits, line = rim(high), date_of(), digits_of(high), dp(33)
+    if edge >= 0.02 or date is None or digits is None:
+        raise Wrong(f"on the wallpaper of Monokai {BIG_CLOCK} is not right on the wallpaper where the first Home puts it: its edge is {edge:.3f} sharp, its date begins at {date} and its digits at {digits}")
+    if abs(date - line) > 6 or not line - 6 <= digits <= line + 20:
+        raise Wrong(f"{BIG_CLOCK} does not begin in line with the first column of icons, {line} px from the left: its date begins at {date} and its digits at {digits}")
     further = dp(inset("auto", framed=True))
     if low_digits is None or not further - 8 <= low_digits - digits <= further + 8:
         raise Wrong(f"on its pane the parts of {BIG_CLOCK} should be {further} px further in: its digits begin at {low_digits}, and at {digits} without")
+    if not to_page(saved, 2):
+        raise Unseen(f"the page with the battery alone did not come. On the screen: {words()}")
+    until(lambda: rim("Batteria sola") < 0.02, 20)
+    picture("widget-bare-alone")
     single = rim("Batteria sola")
     if single >= 0.02:
-        raise Wrong(f"with nothing beside it {BATTERY} is read on the wallpaper of Scuro, and should have no pane: its edge is {single:.3f} sharp")
+        raise Wrong(f"with nothing beside it {BATTERY} is read on the wallpaper of Monokai, and should have no pane: its edge is {single:.3f} sharp")
     home()
     return (f"where the first Home puts it its edge is {edge:.3f} sharp, its date begins at {date} px and its digits at {digits}, with the first column of "
-            f"icons at {line}; four rows down its edge is {low:.3f} sharp and its digits begin at {low_digits}; the edge of {BATTERY} is {pair[0]:.3f} beside {TODAY}, "
+            f"icons at {line}; three rows down its edge is {low:.3f} sharp and its digits begin at {low_digits}; the edge of {BATTERY} is {pair[0]:.3f} beside {TODAY}, "
             f"which has {pair[1]:.3f}, {held[0]:.3f} with that in a finger, and {single:.3f} alone")
 
 
 def widget_glass():
     """The glass of a widget of myGlass is taken away and put back from its menu, like that of a widget of another app.
-    The battery, on the Home that widget-bare left under Scuro: without its glass it is read on the wallpaper, also
+    The battery, on the Home that widget-bare left under Monokai: without its glass it is read on the wallpaper, also
     after a force-stop, and Oggi beside it keeps its own; the choice that is what the Home does by itself is not saved."""
     saved = settings()
-    if theme_of(saved) != "dark" or not any(tile.get("id") == LOWER for tile in saved.get("home", {}).get("tiles", [])):
+    if theme_of(saved) != "monokai" or not any(tile.get("id") == UPPER for tile in saved.get("home", {}).get("tiles", [])):
         raise Unseen("the Home is not the one that widget-bare leaves")
     chosen = lambda now: next((tile.get("panel", "auto") for tile in now["home"]["tiles"] if (tile.get("widget") or {}).get("name", {}).get("it") == BATTERY), None)
 
@@ -3554,8 +3562,8 @@ def widget_glass():
         home()
 
     def number():
-        """Whether the number in the middle of the ring is seen: on Scuro it is white, or nearly."""
-        return begins(BATTERY, 0.42, 0.58, 0.75) is not None
+        """Whether the number in the middle of the ring is seen."""
+        return begins(BATTERY, 0.42, 0.58, WRITTEN) is not None
 
     home(fault=Wrong)
     was = rim(BATTERY)
@@ -3584,7 +3592,7 @@ def widget_ground():
     written under it, and is drawn there with nothing behind it. With glass of its own the same clock is on a pane, and
     the editor has its colour and its transparency to choose; back to the fourth choice, it is saved as it was."""
     saved = settings()
-    if theme_of(saved) != "dark" or not any(tile.get("id") == LOWER for tile in saved.get("home", {}).get("tiles", [])):
+    if theme_of(saved) != "monokai" or not any(tile.get("id") == UPPER for tile in saved.get("home", {}).get("tiles", [])):
         raise Unseen("the Home is not the one that widget-bare leaves")
     ground = lambda now: next((tile["widget"].get("base", {}).get("ground", "glass") for tile in now["home"]["tiles"]
                                if (tile.get("widget") or {}).get("name", {}).get("it") == BIG_CLOCK), None)
@@ -5798,7 +5806,7 @@ STEPS = [
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
     ("measures", "the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it", measures),
-    # After the ones above: they leave a Home of their own, under Scuro.
+    # After the ones above: they leave a Home of their own.
     ("widget-bare", "a widget of the first Home lies right on the wallpaper where it is read, and has the pane of the theme where it or the one beside it isn't", widget_bare),
     ("widget-glass", "the glass of a widget of myGlass is taken away and put back from its menu", widget_glass),
     ("widget-ground", "in its editor the big clock has glass only if needed as a choice, and is drawn with none there", widget_ground),

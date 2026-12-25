@@ -38,8 +38,9 @@ as each other, side by side on the same rows, have the pane together, also when 
 parts are laid out 16 dp further in on every side, and of the base only `radius` and `relief` count: so draw them right
 up to the box. It is the glass of the theme; but over a dark photo under a light theme, or the reverse, what is written
 right on the photo is in the other colour, and there the pane is a veil of the colour of the text of the theme with that
-same writing on it, as long as the colours that have to stay as they are, those of the rings, are read on it. From the menu of a widget on the Home the pane can be put or taken away all the same. A version that
-doesn't know `auto` reads `glass`.
+same writing on it, as long as the colours that have to stay as they are, those of the rings, are read on it. From the
+menu of a widget on the Home the pane can be put or taken away all the same. A version that doesn't know `auto` reads
+`glass`.
 
 With `none` what has a colour of its own keeps it, read or not, and only `ink` is in the colour that is read there. And
 whatever the ground, a part that lies on a `shape`, a `photo` or a `pane` of the same widget has the colour its file
