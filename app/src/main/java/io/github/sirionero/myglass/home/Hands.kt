@@ -80,6 +80,7 @@ class Hands(
     private val haptics: HapticFeedback,
     private val state: HomeState,
     val unfold: Unfold,
+    val frame: SizeFrame,
     private val scope: CoroutineScope,
     private val page: () -> Int,
 ) {
@@ -134,6 +135,9 @@ class Hands(
     /** An app, or what an app put on the Home, which is an icon as they are. */
     private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key } ?: apps.pins.entries.value[key]
 
+    /** Whether an app is seen on the Home: not one of a profile that is locked. */
+    private fun here(key: String) = app(key) != null
+
     private fun fresh() = UUID.randomUUID().toString()
 
     /** An app opens from its icon, which Android wants to know in this view. */
@@ -165,14 +169,23 @@ class Hands(
     fun remove(tile: Tile, from: Origin) {
         when {
             tile.folder != null -> state.leaving = tile to from
-            from is Origin.In -> store.changeHome { it.takenOut(from.folder, tile.app.orEmpty(), page(), fresh()) }
+            from is Origin.In -> fresh().let { id -> spread { it.takenOut(from.folder, tile.app.orEmpty(), page(), id) } }
             else -> takeAway(tile, from)
         }
     }
 
     fun takeAway(tile: Tile, from: Origin) = store.changeHome { if (from == Origin.Dock) it.fromDock(tile.entry) else it.remove(tile.id) }
 
-    fun split(folder: String) = store.changeHome { it.split(folder, page(), ::fresh) }
+    fun split(folder: String) = spread { it.split(folder, page(), ::fresh) }
+
+    /** Puts apps of a folder on the Home. Those that have no room on the page in view are on another one: the Home goes there, once the folder is closed. */
+    private fun spread(how: (HomeLayout) -> HomeLayout) {
+        val before = store.settings.value.home
+        store.changeHome(how)
+        val gone = store.settings.value.home.beyond(page(), before) ?: return
+        unfold.close()
+        state.follow = gone.id
+    }
 
     /** What [tile], an app, can go into or make a folder with, for whom doesn't carry it there: every folder, and the other apps in view. */
     fun company(tile: Tile): List<Tile> {
@@ -180,10 +193,10 @@ class Hands(
         return (shown.tiles + shown.dock).filter { it.folder != null } + apps
     }
 
-    /** Moves an app of a folder one place back or on. */
+    /** Moves an app of a folder one place back or on, among those that are seen. */
     fun shift(folder: String, app: String, by: Int) = store.changeHome { home ->
-        val apps = home.tile(folder)?.folder?.apps.orEmpty()
-        home.arranged(folder, app, apps.indexOf(app) + by)
+        val apps = home.tile(folder)?.folder?.apps.orEmpty().filter(::here)
+        home.arranged(folder, app, apps.indexOf(app) + by, ::here)
     }
 
     /** What a tap [at] this point of a widget that is [size] large would act on. */
@@ -219,14 +232,18 @@ class Hands(
 
         override fun tap(at: Offset) {
             val touched = tile()
-            val spec = touched.widget
+            val spec = touched.toEdit
             when {
                 touched.folder != null -> {
                     // It opens also while the Home is edited: what is in it can be moved and taken away too.
                     val one = if (state.editing) null else alone(touched, at, bounds(), named)
                     if (one == null) unfold.open(touched.id) else launch(one.first, one.second)
                 }
-                state.editing && spec != null -> state.screen = Screen.Editor(spec, touched.id)
+                // The first tap puts the frame around it, and the next one opens the editor.
+                spec != null && (state.editing || state.sizing == touched.id) -> if (!frame.choose(touched)) {
+                    state.unframe()
+                    state.screen = Screen.Editor(spec, touched.id)
+                }
                 state.editing -> Unit
                 spec != null -> part(touched, spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
                 else -> app(touched.app)?.let { launch(it, iconBox(bounds(), grid.icon, grid.room.takeIf { named })) }
@@ -235,6 +252,7 @@ class Hands(
 
         override fun hold(at: Offset) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            state.unframe()
             state.menu = Menu(bounds(), app(tile().app), tile(), from)
         }
 
@@ -246,6 +264,7 @@ class Hands(
             if (box.isEmpty) return
             // What another finger had stays where it was, and nothing waits for it any more.
             letGo()
+            state.unframe()
             state.menu = null
             state.editing = true
             if (tile().app != null) scope.launch { kinds = learnt() }
@@ -390,7 +409,7 @@ class Hands(
         val app = carried.tile.app
         if (from is Origin.In && app != null && unfold.wanted) {
             val to = unfold.gap
-            if (to >= 0) store.changeHome { it.arranged(from.folder, app, to) }
+            if (to >= 0) store.changeHome { it.arranged(from.folder, app, to, ::here) }
         } else {
             land(carried.tile, from, landing(carried), iconBox(Rect(carried.at, carried.size), grid.icon, grid.room.takeIf { carried.named }).scaled(Motion.HELD, carried.centre))
         }

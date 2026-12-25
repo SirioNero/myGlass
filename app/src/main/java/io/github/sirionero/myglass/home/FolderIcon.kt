@@ -240,7 +240,7 @@ internal fun rememberMinis(apps: List<AppEntry>, minis: Minis, size: IntSize, ic
     val context = LocalContext.current
     val wanted = minisOf(apps, minis, size, icon, shape, theme, LocalDensity.current)
     val art = remember(theme.look, shape, wanted.size, wanted.side) { mutableStateOf(MinisArt.now(wanted)) }
-    LaunchedEffect(wanted) { art.value = MinisArt.now(wanted) ?: MinisArt.make(context, wanted, theme) }
+    LaunchedEffect(wanted) { if (wanted.there) art.value = MinisArt.now(wanted) ?: MinisArt.make(context, wanted, theme) }
     return art
 }
 
@@ -253,7 +253,10 @@ internal fun spareMinis(looks: Set<IconLook>, sides: Set<Int>) = MinisArt.spare(
 /** The small icons of the folders. The last few are kept: a Home that is made again finds them. */
 private object MinisArt {
     /** On a slab of this [size], from icons of this [side], in pixels. */
-    data class Wanted(val apps: List<AppEntry>, val minis: Minis, val look: GlassTheme, val shape: IconShape, val size: IntSize, val side: Int)
+    data class Wanted(val apps: List<AppEntry>, val minis: Minis, val look: GlassTheme, val shape: IconShape, val size: IntSize, val side: Int) {
+        /** Whether there is anything to draw on: in a window that has no room, or not yet, a folder has none, and Android makes no picture without points. */
+        val there: Boolean get() = size.width > 0 && size.height > 0 && side > 0
+    }
 
     private val made = LruCache<Wanted, ImageBitmap>(12)
 
