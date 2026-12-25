@@ -366,9 +366,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     sulla Home sono bozze (`Pins.drafts`), di cui non si tiene niente; per chi non trascina, la riga ha un'azione in più
     per TalkBack, "Aggiungi alla Home". Nel menu quasi tutte sono un segno come quelli delle altre righe, il disegno solo,
     nel loro colore: lo è un'icona con lo strato monocromatico, o con un disegno di un colore solo su un fondo bianco o
-    grigio, come Android chiede alle azioni (`signOf` in `apps/Sign.kt`, pura, con test; `Pins.sign`). Le altre, e quelle in
-    dubbio, sono un'immagine (un contatto, una conversazione): l'icona di sempre a 24 dp, piatta (`AppIcon(flat = true)`),
-    attorno allo stesso centro. La colonna è di 20 dp in ogni riga, anche prima che ci sia qualcosa dentro.
+    grigio, come Android chiede alle azioni, o su niente se è tutto di un nero, un bianco o un grigio (`signOf` in
+    `apps/Sign.kt`, pura, con test; `Pins.sign`). Dove il fondo finisce, un disco ha la sua ombra, che non è disegno. Le altre,
+    e quelle in dubbio, sono un'immagine (un contatto, una conversazione): l'icona di sempre a 24 dp, piatta
+    (`AppIcon(flat = true)`), attorno allo stesso centro. La colonna è di 20 dp in ogni riga, anche prima che ci sia qualcosa
+    dentro.
   - "Tutto in un file" porta la chiave e basta. Dove Android non ce l'ha non lascia buchi, è contata a parte dalle app
     (`pinsLost`), e la risposta dice quante non sono arrivate e che si rimettono dalla loro app, non che è tutto come
     nella copia. Quelle che Android ha, o darebbe (le azioni scritte nel manifest di un'app che c'è), tornano al loro
@@ -397,11 +399,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
     dettagli: in un colore solo una scala di grigi è una macchia. Dove di un'icona senza fondo si stacca più del 70% il suo
     colore più presente è quello del disegno, su una tessera sfumata o di tanti colori: il disegno è l'altra parte, o l'icona
-    sarebbe un quadrato bianco vuoto. Quello che è largo un punto solo se ne va (`settled`), ma non da un'icona piccola, dove lo
-    sono le lancette di un orologio, né dove è più di un ottavo dei dettagli: righe scritte su un foglio, una ragnatela. Un
-    disegno che arriva ai bordi, come le colline della Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro,
-    grande come i disegni delle altre (`pictured`). Quello di una tessera vecchia è intero, e basta che non sia più grande di
-    loro (`within`). Nell'emulatore niente di questo si vede, tranne la Galleria e le briciole: si prova con le icone di app vere.
+    sarebbe un quadrato bianco vuoto. I dettagli contano dal 2%, gli occhi di un robot o una parola su una tessera; sotto il 5%
+    solo se stanno dentro il contorno e insieme (`isDrawing`), o sono le briciole di un'icona vecchia. Se quello che si stacca
+    dal fondo è un blocco solo, pieno e di un colore, come un foglio con le sue righe, si cercano dentro di lui (`onBlock`).
+    Quello che è largo un punto solo se ne va (`settled`), ma non da un'icona piccola, dove lo sono le lancette di un orologio,
+    né dove è più di un ottavo dei dettagli (`cleared`): righe scritte su un foglio, una ragnatela. Un disegno che arriva ai
+    bordi, come le colline della Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro, grande come i disegni
+    delle altre (`pictured`). Quello di una tessera vecchia è intero, e basta che non sia più grande di loro (`within`).
+    Nell'emulatore niente di questo si vede, tranne la Galleria e le briciole: si prova con le icone di app vere.
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne

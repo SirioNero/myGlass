@@ -71,6 +71,57 @@ class PixelsTest {
     }
 
     @Test
+    fun `a few points in a hundred are details too, and fewer are not`() {
+        /** A card of 40 by 25 points, light or of three hundred dark colours, with so many of another colour in the middle of it: how opaque the middle and a corner are. */
+        fun card(points: Int, light: Boolean): Pair<Int, Int> {
+            val pixels = icon { x, y ->
+                val at = (y - 10) * 40 + x - 4L
+                when {
+                    x !in 4..43 || y !in 10..34 -> 0
+                    x - 20 + (y - 20) * 5 in 0 until points && x in 20..24 -> if (light) 0xFF101010 else 0xFFFFFFFF
+                    light -> 0xFFF0F0F0
+                    else -> 0xFF000000 or (at % 7 * 16 shl 16) or (at / 7 % 7 * 16 shl 8) or (at / 49 % 7 * 16)
+                }
+            }
+            cutOut(pixels, side)
+            return pixels.opacity(20, 20) to pixels.opacity(4, 10)
+        }
+        for (light in listOf(true, false)) {
+            assertEquals("two in a hundred", 255 to 76, card(20, light))
+            assertEquals("one less, and the card is whole", 255 to 255, card(19, light))
+        }
+    }
+
+    @Test
+    fun `so few are no detail where they lie along the edge of an icon`() {
+        /** How opaque a card of a thousand points is on glass, with a row of forty of another colour on it. */
+        fun card(row: Int): Int {
+            val pixels = icon { x, y -> if (x !in 4..43 || y !in 10..34) 0 else if (y == row) 0xFFFFFFFF else 0xFF204060 }
+            cutOut(pixels, side)
+            return pixels.opacity(24, 24)
+        }
+        assertEquals("inside it is a line, along its edge it is where two colours meet", listOf(76, 255, 255), listOf(11, 10, 34).map(::card))
+    }
+
+    @Test
+    fun `so few details are a drawing when they lie together, and not the crumbs of an old icon`() {
+        val side = 120
+        /** A card of 80 by 80 points with less than five in a hundred of another colour: how many are bright on glass, and how many faint. */
+        fun card(drawn: (Int, Int) -> Boolean): Pair<Int, Int> {
+            val pixels = IntArray(side * side) {
+                val x = it % side - 20
+                val y = it / side - 20
+                if (x !in 0..79 || y !in 0..79) 0 else if (drawn(x, y)) 0xFFFFFFFF.toInt() else 0xFF204060.toInt()
+            }
+            cutOut(pixels, side)
+            return pixels.count { it ushr 24 == 255 } to pixels.count { it ushr 24 == 76 }
+        }
+        // A square of 14 by 14 points, but for its corners; and fifty grains of two by three.
+        assertEquals(192 to 80 * 80 - 192, card { x, y -> x in 33..46 && y in 33..46 })
+        assertEquals("the card is whole", 80 * 80 to 0, card { x, y -> x % 8 in 3..4 && y % 16 in 3..5 })
+    }
+
+    @Test
     fun `an icon that has most of the colour of its drawing, on a ground of many, still has the drawing in it`() {
         // A tile that goes from blue to red with a white square on it, a quarter of it: there is less of any other colour.
         val pixels = icon { x, y ->
@@ -84,6 +135,45 @@ class PixelsTest {
         assertEquals("the drawing", 255, pixels.opacity(24, 24))
         assertEquals("what it lies on is faint, and still there", listOf(76, 76, 76), listOf(8 to 8, 15 to 24, 39 to 39).map { (x, y) -> pixels.opacity(x, y) })
         assertEquals(0, pixels.opacity(1, 1))
+    }
+
+    @Test
+    fun `what is drawn on a full block is seen, and a block with nothing on it stays whole`() {
+        /** How opaque some points are of what lies on a blue ground: the first two are in a square, the others off it. */
+        fun left(vararg at: Pair<Int, Int>, drawn: (Int, Int) -> Long): List<Int> {
+            val pixels = icon { x, y -> drawn(x, y).let { if (it == 0L) 0xFF03A9F4 else it } }
+            cutOut(pixels, side)
+            return at.map { (x, y) -> pixels.opacity(x, y) }
+        }
+        fun sheet(x: Int, y: Int, on: (Int, Int) -> Long) = if (x !in 10..37 || y !in 10..37) 0 else on(x, y)
+
+        assertEquals(
+            "a white sheet with three light grey lines",
+            listOf(255, 76, 76, 0),
+            left(24 to 17, 24 to 20, 10 to 10, 4 to 4) { x, y -> sheet(x, y) { _, _ -> if (x in 14..33 && y in listOf(16, 17, 22, 23, 28, 29)) 0xFFE0E0E0 else 0xFFFFFFFF } },
+        )
+        assertEquals(
+            "its edge is half of its ground, and no line",
+            listOf(255, 76, 0),
+            left(24 to 17, 10 to 24, 4 to 4) { x, y -> sheet(x, y) { _, _ -> if (x == 10 || x == 37 || y == 10 || y == 37) 0xFF81D4FA else if (x in 14..33 && y in 16..17) 0xFFE0E0E0 else 0xFFFFFFFF } },
+        )
+        assertEquals("with nothing on it", listOf(255, 255, 0), left(24 to 17, 10 to 10, 4 to 4) { x, y -> sheet(x, y) { _, _ -> 0xFFFFFFFF } })
+        assertEquals(
+            "one that shades has nothing on it either",
+            listOf(255, 255, 255, 0),
+            left(11 to 24, 24 to 24, 36 to 24, 4 to 4) { x, y -> sheet(x, y) { _, _ -> 0xFFFF0000 or ((x - 10L) * 6 shl 8) } },
+        )
+        // Most of what stands out is white in these two as well.
+        assertEquals(
+            "two things side by side, of which neither lies on the other",
+            listOf(255, 255, 0),
+            left(14 to 24, 34 to 24, 28 to 24) { x, y -> if (y !in 10..37) 0 else if (x in 8..25) 0xFFFFFFFF else if (x in 31..39) 0xFFFFD000 else 0 },
+        )
+        assertEquals(
+            "a frame, which is seen as it is",
+            listOf(255, 255, 0),
+            left(12 to 24, 36 to 24, 24 to 24) { x, y -> sheet(x, y) { _, _ -> if (x in 15..32 && y in 15..32) 0 else if (x < 32) 0xFFFFFFFF else 0xFFFFD000 } },
+        )
     }
 
     @Test
