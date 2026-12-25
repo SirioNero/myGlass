@@ -5006,14 +5006,14 @@ def same_colours(page, looked):
 
 
 # How much lighter than the photo beside it a thing on that Home may be, from 0 for black to 1 for white. The light sheets of
-# 0.4.0 are 0.4 to 0.6 lighter than that photo; white writing on it, or on a veil, makes the light of a widget 0.07 more.
+# 0.4.0 are 0.44 to 0.68 lighter; with what is written on it in white, a widget on a veil or on nothing is 0.08 at most.
 LIGHTER = 0.25
 
 
 def no_light_sheet(page, looked):
     """The page of the Home that is on the screen is over the photo that was there before the update, laid as it was, and
-    nothing on it is a light sheet: neither the dock, looked at between its first two icons, nor the search, nor what is as
-    wide as a widget, nor a folder, looked at under its two small icons."""
+    nothing on it is a light sheet: neither the dock, looked at between its first two icons, nor the search, over its word,
+    nor what is as wide as a widget, nor a folder, under its two small icons."""
     # Down the left edge of the screen there is only the photo: of those points, the first of each row.
     row = 3 * len(range(20, 1080, 40))
     bare = lambda points: [points[at + i] for at in range(0, len(points), row) for i in range(3)]
@@ -5023,8 +5023,8 @@ def no_light_sheet(page, looked):
     icons = [centre(box) for box in docked()[:2]]
     if len(icons) < 2:
         raise Unseen(f"the dock doesn't have two icons, but: {words()}")
-    middle, high = (icons[0][0] + icons[1][0]) // 2, icons[0][1]
-    on_it = {"the dock": (middle - 28, high - 40, middle + 28, high + 40), "the search": find("Cerca")}
+    (middle, high), (word, y) = ((icons[0][0] + icons[1][0]) // 2, icons[0][1]), centre(find("Cerca"))
+    on_it = {"the dock": (middle - 28, high - 40, middle + 28, high + 40), "the search": (word - 40, y - 36, word + 40, y - 20)}
     for name, box in things():
         if box[2] - box[0] > 400:
             on_it[name] = box
@@ -5193,21 +5193,23 @@ def photo_used():
         raise Unseen("this emulator is not navigated by gestures")
     saved = settings()
 
-    def leaves(name, only_there, back_to="Cerca"):
+    def leaves(name, only_there="", back_to="Cerca"):
+        """The picture of it, and Back: to where there is [back_to], and not what is written [only_there]."""
         picture(f"published-photo-{name}")
         carry((5, 1200), (500, 1200), held=0)
         if not on_screen(lambda: find(back_to) and not find(only_there)):
-            raise Wrong(f"with {only_there} on the screen, a finger from the side inwards did not go back to {back_to}. On the screen: {words()}")
+            raise Wrong(f"from what is in published-photo-{name}.png a finger from the side inwards did not go back to {back_to}. On the screen: {words()}")
 
+    # Under the list, and under a folder, a screen reader doesn't find the search of the Home.
     app_list()
-    leaves("list", FIELD)
+    leaves("list")
     look_for("cal", CALENDAR[0])
-    leaves("found", "cal")
+    leaves("found")
     held_menu(PHONE_SETTINGS[0], "Modifica Home")
     leaves("menu", "Modifica Home")
     to_page(saved, 1)
     open_folder("Insieme", 2)
-    leaves("folder", "Insieme")
+    leaves("folder")
     # Nothing else on that page is as wide as that widget.
     held(lambda: to_page(saved, 1), lambda: centre(max((box for _, box in things()), key=lambda box: box[2] - box[0])))
     leaves("guest-menu", "Modifica Home")
