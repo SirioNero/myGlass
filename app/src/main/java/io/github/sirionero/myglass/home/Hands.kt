@@ -22,6 +22,7 @@ import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.Taps
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.inset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -186,10 +187,11 @@ class Hands(
     }
 
     /** What a tap [at] this point of a widget that is [size] large would act on. */
-    private fun part(spec: WidgetSpec, at: Offset, size: Size): Part? {
-        // The widget is drawn inside its cells, with a little room around it.
-        val x = (at.x - grid.room) / (size.width - 2 * grid.room)
-        val y = (at.y - grid.room) / (size.height - 2 * grid.room)
+    private fun part(tile: Tile, spec: WidgetSpec, at: Offset, size: Size): Part? {
+        // The widget is drawn inside its cells, with a little room around it, and further in on a pane that came under it.
+        val room = grid.room + spec.base.inset(state.stands.all[tile.id]?.came == true) * context.resources.displayMetrics.density
+        val x = (at.x - room) / (size.width - 2 * room)
+        val y = (at.y - room) / (size.height - 2 * room)
         return spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }
     }
 
@@ -205,7 +207,7 @@ class Hands(
     }
 
     /** Whether a tap there does anything: only then a tile gives way under the finger. */
-    fun answers(tile: Tile, at: Offset, size: Size): Boolean = tile.widget?.let { part(it, at, size) != null } ?: (tile.app != null || tile.folder != null)
+    fun answers(tile: Tile, at: Offset, size: Size): Boolean = tile.widget?.let { part(tile, it, at, size) != null } ?: (tile.app != null || tile.folder != null)
 
     /** What the tile with this id is drawn with when an app is held over it, and while it comes back from that. */
     fun slab(id: String): Push = slabs.getOrPut(id) { Push(scope, Motion.SLAB) }
@@ -226,7 +228,7 @@ class Hands(
                 }
                 state.editing && spec != null -> state.screen = Screen.Editor(spec, touched.id)
                 state.editing -> Unit
-                spec != null -> part(spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
+                spec != null -> part(touched, spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
                 else -> app(touched.app)?.let { launch(it, iconBox(bounds(), grid.icon, grid.room.takeIf { named })) }
             }
         }

@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -18,31 +19,66 @@ private const val ACCENT = 2.1f
 private const val KEPT = 0.6f
 
 /**
- * Where the slider of the transparency ([Tuning.clear]) has to be for what is on the glass of this theme to be read over
- * a picture that goes from so dark to so bright ([lights]). In the middle, the theme as it was drawn, if that is enough;
- * else as far toward a glass that covers more as it takes, and no further: its end is always enough.
+ * A light glass, with dark text on it, is still a light one over a dark picture if, where the picture is darkest, it
+ * has this much of the brightness of its own colour. It can be read on long before, and there it is a grey: milk in
+ * water.
+ */
+private const val LIGHT = 0.85f
+
+/** A picture is a dark one from here down, */
+private const val DARK = 0.2f
+
+/** and not at all from here up: over one in between the glass has that much less to keep. */
+private const val MIDDLE = 0.5f
+
+/**
+ * Where the slider of the transparency ([Tuning.clear]) is for the glass of this theme over a picture that goes from so
+ * dark to so bright ([lights]): one of two places, and none between them. In the middle, the theme as it was drawn, as
+ * long as its glass is glass of its own colour there, with words that can be read on it, where the picture is farthest
+ * from that colour. Else at its end, where a pane is a sheet that hides all but a hint of the picture
+ * ([io.github.sirionero.myglass.theme.GlassLook.PLANE]): glass that covers as much as it just takes to be read on is a
+ * grey halfway, neither glass nor its colour.
  */
 fun GlassTheme.clearOver(picture: ClosedFloatingPointRange<Float>): Float {
     val tint = brightness(hexToArgb(glass.tint) ?: 0)
-    fun reads(colour: String, enough: Float, cover: Float): Boolean {
+
+    /** How bright a pane is, as the theme was drawn, with this behind it. */
+    fun pane(behind: Float) = behind + (tint - behind) * glass.cover
+    fun reads(colour: String, enough: Float): Boolean {
         val writing = brightness(hexToArgb(colour) ?: 0)
         // Where it is lost first: a dark one where the picture is dark, a light one where it is bright.
         val behind = if (writing < tint) picture.start else picture.endInclusive
-        return contrast(behind + (tint - behind) * cover, writing) >= min(enough, contrast(tint, writing) * KEPT)
+        return contrast(pane(behind), writing) >= min(enough, contrast(tint, writing) * KEPT)
     }
-    for (step in 50 downTo 1) {
-        val clear = step / 100f
-        val cover = tuned(Tuning(clear = clear)).glass.cover
-        if (reads(ink, TEXT, cover) && reads(accent, ACCENT, cover)) return clear
+    val text = brightness(hexToArgb(ink) ?: 0)
+    val own = when {
+        // Pale text on a pale glass, or dark on dark: there is no light glass to keep, nor a dark one.
+        contrast(tint, text) < TEXT -> true
+        // A light glass is one with dark text, that is read on it as such: seen where the picture is darkest.
+        tint > text -> pane(picture.start) >= least(tint, picture.start)
+        // A dark one is the same thing in a mirror: seen where the picture is brightest.
+        else -> 1f - pane(picture.endInclusive) >= least(1f - tint, 1f - picture.endInclusive)
     }
-    return 0f
+    return if (own && reads(ink, TEXT) && reads(accent, ACCENT)) Tuning().clear else 0f
 }
 
-/** From how dark to how bright a picture is ([brightness]), but for a tenth of it at each end: a lamp or a shadow isn't the picture. */
-fun lights(pixels: IntArray): ClosedFloatingPointRange<Float> {
+/**
+ * How bright a light glass of this colour is at least, where the picture behind it is [darkest], to be still a light
+ * glass: [LIGHT] of its colour over a dark picture, less and less up to one that isn't dark at all, which asks only
+ * that it is no darker for the glass. And never more than its colour: over a picture lighter than the glass, which
+ * can only be as light as it is, that would be asked in vain.
+ */
+private fun least(tint: Float, darkest: Float): Float =
+    min(tint, darkest + (tint * LIGHT - darkest) * ((MIDDLE - darkest) / (MIDDLE - DARK)).coerceIn(0f, 1f))
+
+/**
+ * From how dark to how bright a picture is ([brightness]), but for a tenth of it at each end: a lamp or a shadow isn't the
+ * picture. Under one thing that is to be read on it less is left [out], one point in so many: there every point counts.
+ */
+fun lights(pixels: IntArray, out: Int = 10): ClosedFloatingPointRange<Float> {
     val sorted = FloatArray(pixels.size) { brightness(pixels[it]) }.apply { sort() }
-    val out = sorted.size / 10
-    return sorted[out]..sorted[sorted.size - 1 - out]
+    val gone = sorted.size / out
+    return sorted[gone]..sorted[sorted.size - 1 - gone]
 }
 
 /** What a picture has in it is about this root of the light it gives. */
@@ -59,4 +95,172 @@ fun contrast(one: Float, other: Float): Float {
     val a = one.pow(GAMMA) + 0.05f
     val b = other.pow(GAMMA) + 0.05f
     return max(a, b) / min(a, b)
+}
+
+/** What isn't small writing has to stand out this much from what is behind it: large writing, a ring, a bar, the hands of a dial. */
+private const val SIGN = 3f
+
+/** Writing is large from this body on, in dp, */
+private const val LARGE = 24f
+
+/** or from this one if it is as heavy as this. */
+private const val LARGE_HEAVY = 19f
+private const val HEAVY = 700
+
+/** The two colours of what is written on a wallpaper and not on glass, as the names of the apps are: on a light one, */
+const val ON_LIGHT = 0xFF0E1A26.toInt()
+
+/** and on a dark one. */
+const val ON_DARK = 0xFFF6F8FA.toInt()
+
+/**
+ * One thing that a widget draws, for [bare] to say whether it is read where it is.
+ *
+ * @param under from how dark to how bright the wallpaper is under what it covers of its box, as it is seen: [lights], with a fiftieth left out
+ * @param colour its colour, or null for the colour of the text: then it takes the one that is read there
+ * @param accent whether that colour is the accent of the theme
+ * @param body how large writing is laid out, in dp
+ * @param soft the wallpaper there as a pane shows it, blurred: [lights] of the copy that the glass has
+ * @param stays whether it is in that colour wherever it is, and never in that of the text because that one is read better
+ */
+class Mark(
+    val kind: Kind,
+    val under: ClosedFloatingPointRange<Float>,
+    val colour: Int? = null,
+    val accent: Boolean = false,
+    val alpha: Float = 1f,
+    val body: Float = 0f,
+    val weight: Int = 400,
+    val soft: ClosedFloatingPointRange<Float> = under,
+    val stays: Boolean = false,
+) {
+    enum class Kind {
+        /** Read letter by letter. */
+        Writing,
+
+        /** Seen at a glance: a ring, a bar, a shape, the hands of a dial. */
+        Sign,
+
+        /** Nothing to read: a photo, an icon, a glass of its own. */
+        Aside,
+
+        /** Something nobody said how to tell: it asks for the pane. */
+        Unknown,
+    }
+
+    /** Writing in the accent: the same on all the Home, so it may have to take the colour of the text for another widget's sake. */
+    val accented: Boolean get() = accent && kind == Kind.Writing && !stays
+
+    /** How much it has to stand out from what is behind it. */
+    val enough: Float get() = if (kind == Kind.Writing && body < LARGE && (body < LARGE_HEAVY || weight < HEAVY)) TEXT else SIGN
+
+    /** The same on a pane of a colour as bright as [tint] that covers this much, counted as [clearOver] counts it, where it is laid out [smaller]. */
+    fun on(tint: Float, cover: Float, smaller: Float = 1f): Mark {
+        fun pane(behind: Float) = behind + (tint - behind) * cover
+        return Mark(kind, pane(soft.start)..pane(soft.endInclusive), colour, accent, alpha, body * smaller, weight, soft, stays)
+    }
+
+    /** How far that pane takes what is behind this from the light that the wallpaper has there: of two, one that does so less is seen less. */
+    fun shift(tint: Float, cover: Float): Float = cover * abs(tint - (soft.start + soft.endInclusive) / 2)
+}
+
+/**
+ * What [bare] says of a widget: whether all of it [reads] with only the wallpaper behind, the colour that its text takes
+ * there ([ink]), and for each part whether it has [kept] a colour of its own.
+ */
+class Bare(val reads: Boolean, val ink: Int, val kept: List<Boolean>)
+
+/** Whether a colour is one of the light ones, which are read on something dark. */
+fun isLight(argb: Int): Boolean = brightness(argb) >= MIDDLE
+
+/** Whether each part of these is in its own colour, read or not: one that [stays][Mark.stays], and all of them where they tell one thing from another. */
+private fun own(marks: List<Mark>): List<Boolean> {
+    val told = marks.mapNotNull { mark -> mark.colour.takeIf { mark.kind != Mark.Kind.Aside && !mark.accented && !mark.stays } }.distinct().size > 1
+    return marks.map { it.colour != null && (it.stays || told && !it.accented) }
+}
+
+/**
+ * By how much the part of a widget that is read worst passes what it has to, with its text in this [ink]: 1 is just
+ * enough. Of all its parts, or only of those that have a say in that colour, being [written] in it.
+ */
+private fun least(marks: List<Mark>, ink: Int, written: Boolean = false): Float = own(marks).zip(marks).minOfOrNull { (own, mark) ->
+    when {
+        mark.kind == Mark.Kind.Aside || written && (own || mark.kind == Mark.Kind.Unknown) -> Float.MAX_VALUE
+        mark.kind == Mark.Kind.Unknown -> 0f
+        else -> {
+            val inText = apart(brightness(ink), mark.alpha, mark.under) / mark.enough
+            val inIts = mark.colour?.let { apart(brightness(it), mark.alpha, mark.under) / mark.enough }
+            if (inIts == null || mark.accented) inText else if (own) inIts else max(inIts, inText)
+        }
+    }
+} ?: Float.MAX_VALUE
+
+/**
+ * What these widgets are written in on the wallpaper, one colour for all of them, of two: that of the [names] of the
+ * apps, which lie on it as they do, or the other one. The one that all of it is read in, and of two that do, the first;
+ * where neither does, the one in which what is read worst is read better.
+ */
+fun inkOver(widgets: List<List<Mark>>, names: Int): Int {
+    val other = if (isLight(names)) ON_LIGHT else ON_DARK
+    val first = widgets.minOf { least(it, names, written = true) }
+    return if (first >= 1f || first >= widgets.minOf { least(it, other, written = true) }) names else other
+}
+
+/**
+ * Whether a widget can do without a pane where it is, with its text in the colour that is read there ([inkOver]). A part
+ * with a colour of its own keeps it where that is read, and takes the colour of the text where it isn't;
+ * but where there are more of these colours they tell one thing from another, as those of three rings do: each stays,
+ * and has to be read as it is, as one that [stays][Mark.stays] anyway has to. One thing that isn't read, or that nobody
+ * can tell, and the widget asks for its pane, whatever it had until now: nothing of this moves by itself, so it can't
+ * come and go, and the same Home is the same after a change of theme and back, and after a restart.
+ */
+fun bare(marks: List<Mark>, names: Int): Bare = written(marks, inkOver(listOf(marks), names))
+
+/** The same with its text in this [ink], whichever is read better: how it is on what is behind these [marks]. */
+fun written(marks: List<Mark>, ink: Int): Bare {
+    val kept = own(marks).zip(marks) { own, mark ->
+        mark.colour != null && (mark.kind == Mark.Kind.Aside || own || apart(brightness(mark.colour), mark.alpha, mark.under) >= mark.enough)
+    }
+    return Bare(least(marks, ink) >= 1f, ink, kept)
+}
+
+/** How much a pane that is [inked] covers, in hundredths: from a veil to one that hides nearly all, and not more. */
+private val INKED = 45..85 step 5
+
+/** What is on it is read by this much more than it has to: half a photo shows through a veil, and nobody drew the two together. */
+private const val SPARE = 1.1f
+
+/**
+ * How much the pane that comes under a widget covers when it is of the colour of the text of the theme, as bright as
+ * [tint], and what is on it is written in this [ink], that of the wallpaper: as little as it takes. A light theme over a
+ * dark photo has its widgets written in white, and its own white glass would be the brightest thing of the Home, with
+ * their colours turned around: a veil of dark is enough there. Null when a colour that has to stay as it is, as those
+ * of three rings, isn't read on it however much it covers: those were drawn for the glass of the theme.
+ */
+fun inked(marks: List<Mark>, ink: Int, tint: Float, smaller: Float = 1f): Float? {
+    fun reads(cover: Float) = least(marks.map { it.on(tint, cover, smaller) }, ink)
+    return INKED.map { it / 100f }.firstOrNull { reads(it) >= SPARE } ?: (INKED.last / 100f).takeIf { reads(it) >= 1f }
+}
+
+/**
+ * Whether what a widget writes in the accent is read as such: on the wallpaper alone with [cover] null, or on a pane of
+ * a colour as bright as [tint] that covers this much, counted as [clearOver] counts the glass of a theme.
+ */
+fun accentReads(marks: List<Mark>, tint: Float, cover: Float?): Boolean = marks.all { mark ->
+    if (!mark.accented || mark.colour == null) return@all true
+    val behind = if (cover == null) mark.under else mark.on(tint, cover).under
+    apart(brightness(mark.colour), mark.alpha, behind) >= TEXT
+}
+
+/**
+ * How much the pane of a theme covers when it comes under a widget that can't do without, where the wallpaper goes from
+ * so dark to so bright: what [clearOver] says there, the glass that was drawn or a sheet.
+ */
+fun GlassTheme.coverOver(picture: ClosedFloatingPointRange<Float>): Float = tuned(Tuning(clear = clearOver(picture))).glass.cover
+
+/** The least that a colour this bright, drawn this opaque, stands out from anything as bright as what is [behind] it. */
+private fun apart(colour: Float, alpha: Float, behind: ClosedFloatingPointRange<Float>): Float {
+    if (colour in behind) return 1f
+    fun over(grey: Float) = contrast(grey + (colour - grey) * alpha, grey)
+    return min(over(behind.start), over(behind.endInclusive))
 }

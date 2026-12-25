@@ -1,0 +1,11 @@
+{
+    "name": {"en": "Countdown", "it": "Conto alla rovescia"},
+    "w": 2,
+    "h": 2,
+    "parts": [
+        {"kind": "text", "x": 0.1, "y": 0.09, "w": 0.8, "h": 0.46, "text": "{until:12-25}", "weight": 300, "colour": "ink"},
+        {"kind": "text", "x": 0.11, "y": 0.58, "w": 0.78, "h": 0.13, "text": "days to Christmas", "weight": 600, "colour": "accent"},
+        {"kind": "bar", "x": 0.11, "y": 0.81, "w": 0.78, "h": 0.06, "measure": "year", "colour": "accent", "thick": 1.0}
+    ],
+    "texts": { "it": {"days to Christmas": "giorni a Natale"} }
+}

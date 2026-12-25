@@ -17,6 +17,7 @@ the groups run side by side and one can be tried alone:
                                                       under previews, made one
 One of the groups, published, begins from the version of myGlass that is out, and puts this one over it.
 """
+import ast
 import io
 import json
 import os
@@ -67,6 +68,9 @@ GUESTS = "Dalle tue app"
 PUT_BACK = "Tocca per rimetterlo"
 # In the menu of a tile with one of them, what the pane of glass behind it is taken away with, and put there with.
 NO_GLASS, GLASS = "Togli il vetro", "Metti un vetro dietro"
+# The fourth choice for what is behind a widget of myGlass, in its editor, and what is written under it.
+AUTO = "Solo se serve"
+AUTO_SAYS = "Il vetro arriva solo dove lo sfondo non lascia leggere. Un colore che lì si legge male diventa quello del testo."
 # The theme of myGlass whose panels are white and let nothing through: the list of those widgets is looked at there.
 PAPER = "paper"
 # What the field over the list of the apps says while nothing is written in it.
@@ -233,6 +237,35 @@ def bring(text):
             break
     if not find(text):
         raise Unseen(f"{text} is not on this page. At its end: {words()}")
+
+
+# What a finger needs of something that is pushed, however small it is drawn: 48 dp each way, in the pixels of the emulator.
+FINGER = 126
+
+
+def finger_room(*names):
+    """These things that are pushed have room for a finger, as uiautomator has them: said for each, in pixels."""
+    boxes = {name: find(name) for name in names}
+    small = {name: box for name, box in boxes.items() if not box or min(box[2] - box[0], box[3] - box[1]) < FINGER}
+    if small:
+        raise Wrong(f"too small for a finger, which needs {FINGER} px each way: {small}")
+    return ", ".join(f"{name} {box[2] - box[0]} by {box[3] - box[1]} px" for name, box in boxes.items())
+
+
+def read_aloud(text):
+    """What a switch or a choice with this text in it says of itself to who has the screen read aloud, as uiautomator
+    has it: "on", "off", or None if it says nothing. The state is on the thing that is touched, around the text."""
+    box = find(text)
+    if not box:
+        raise Unseen(f"{text} is not on the screen, but: {words()}")
+    x, y = centre(box)
+    for node in ui.dump():
+        around = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+        if node.get("package") != APP or len(around) != 4 or not (around[0] <= x <= around[2] and around[1] <= y <= around[3]):
+            continue
+        if node.get("checkable") == "true" or node.get("selected") == "true":
+            return "on" if "true" in (node.get("checked"), node.get("selected")) else "off"
+    return None
 
 
 def colours():
@@ -1152,6 +1185,8 @@ def host_resize():
         says = re.search(rf"cmp:ComponentInfo\{{{re.escape(guest['provider'].split('#')[0])}\}}\}}\s*\n([^\n]*)", (OUT / "appwidget.txt").read_text())
         raise Unseen(f"the menu of this widget has no Ridimensiona: no other size fits these cells. Android says of it: {says[1].strip() if says else 'nothing'}")
     go(lambda: tap("Ridimensiona"), "Fine")
+    # The plus and the minus are drawn 40 dp wide, and have room for a finger.
+    room = finger_room(*(name for name in ("Altezza −", "Altezza +", "Larghezza −", "Larghezza +") if find(name)))
     # Smaller, if it can be: that moves no other tile.
     can = {node.get("content-desc") for node in ui.dump() if node.get("enabled") == "true"}
     steps = [name for name in ("Altezza −", "Larghezza −", "Altezza +", "Larghezza +") if name in can]
@@ -1174,7 +1209,7 @@ def host_resize():
     if grew * by <= 0:
         raise Wrong(f"{steps[0]} is saved, but the tile on the screen went from {box} to {now}")
     drawn("Resized")
-    return f"{steps[0]}: from {was} to {guest_tile().get(side, 1)} cells, and on the screen from {box} to {now}"
+    return f"{steps[0]}: from {was} to {guest_tile().get(side, 1)} cells, and on the screen from {box} to {now}; touched over {room}"
 
 
 def host_hold():
@@ -1562,6 +1597,13 @@ def of_theme(id):
     return ["ff" + colour[1:].lower() for colour in json.loads(Path(f"app/src/main/assets/themes/{id}.json").read_text())["system"]]
 
 
+def swatch(id, colour):
+    """What Aspetto calls this colour among those of a built-in theme, as TalkBack reads it: which one of them it is."""
+    look = json.loads(Path(f"app/src/main/assets/themes/{id}.json").read_text())
+    colours = list(dict.fromkeys([look["accent"], *look["palette"]]))
+    return f"Colore {colours.index(colour) + 1} di {len(colours)}"
+
+
 # Ways to move a colour, in levels of its red and of its blue, in the order in which the app tries them.
 MOVES = sorted(((red, blue) for blue in range(-15, 16) for red in range(-15, 16)), key=lambda move: move[0] ** 2 + move[1] ** 2)
 
@@ -1843,8 +1885,8 @@ def system_colours():
         raise Wrong(f"Android builds from the light theme's colour, Monokai is chosen, and the card says: {' | '.join(card_says())}")
     page_top("Scuro")
     saves(lambda: tap("Scuro"), lambda saved: theme_of(saved) == "dark", "the theme dark")
-    bring(ACCENT)
-    saves(lambda: tap(ACCENT), lambda saved: saved.get("tunings", {}).get("dark", {}).get("accent") == ACCENT, f"the accent {ACCENT}")
+    bring(swatch("dark", ACCENT))
+    saves(lambda: tap(swatch("dark", ACCENT)), lambda saved: saved.get("tunings", {}).get("dark", {}).get("accent") == ACCENT, f"the accent {ACCENT}")
     says = reads(ARRIVING, UNSURE, within=15)
     picture("system-colours-dark")
     record(f"The dark theme with the accent {ACCENT}, Aspetto still open")
@@ -2319,6 +2361,83 @@ def delete_theme():
     return note
 
 
+def ended_behind():
+    """Android ends myGlass while a selector of its own is over it, as it does when it needs the memory for what is on
+    the screen. All it has of myGlass then is what myGlass gave it to keep as it left the screen."""
+    global pid
+    old = running()
+    time.sleep(3)
+    adb("shell", "am", "kill", APP)
+    if not until(lambda: running() != old, 10):
+        raise Unseen(f"Android did not end myGlass behind its selector. In front: {front()}")
+    pid = running()
+
+
+def chosen_later():
+    """What is chosen in Android's selector of files comes to myGlass also when Android has ended it meanwhile: the copy
+    of everything is in the file that was asked for, and a theme is put on. And the page is there again, with the button
+    that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it.
+
+    And a copy is read from the page of the first time by who has left it for another app, where the copy was looked for,
+    and is back with the Home button: the page has stayed, and what is chosen after that is for the same one."""
+    global pid
+    lost = []
+    home()
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    ended_behind()
+    tap("Save")
+    copies = lambda: [int(line.split()[0]) for line in adb("shell", "stat -c '%s %n' /sdcard/Download/myGlass-*.zip").splitlines() if line[:1].isdigit()]
+    if not until(lambda: any(copies()), 40):
+        lost.append(f"the file for the copy has nothing in it ({copies()} bytes)")
+    if not wait("Il file è salvato.", within=20):
+        lost.append(f"nothing says that the copy is saved. On the screen: {words()}")
+    picture("chosen-later-copy")
+
+    downloaded(FILE, json.dumps(THEME).encode())
+    home()
+    look()
+    unfold(EXCHANGE, OPEN_FILE)
+    pick_file(OPEN_FILE, FILE)
+    ended_behind()
+    tap(FILE)
+    if not until(lambda: theme_of(settings()) == THEME["id"], 40):
+        lost.append(f"the theme of the file is not put on, but {theme_of(settings())}")
+    if not wait("Aspetto", "Chiudi", OPEN_FILE, within=20):
+        lost.append(f"the page is not there again. On the screen: {words()}")
+
+    if any(copies()):
+        copy = adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()[0].rpartition("/")[2]
+        adb("shell", f"cat > {SETTINGS}", input=json.dumps(settings() | {"theme": "dark", "welcome": True}))
+        pid = ""
+        adb("shell", "am", "force-stop", APP)
+        launch()
+        themes("With settings.json as the first time")
+        # The Home button closes that page where it is in front: it is not touched before the page is stopped behind the
+        # other app. And twice: what it opens the first time may be another MainActivity than the icon did.
+        stopped = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
+        for _ in range(2):
+            stops = stopped()
+            adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+            if not until(lambda: front() == "com.android.settings" and stopped() > stops, 20):
+                raise Unseen(f"Android's settings did not come over the page of the first time. In front: {front()}")
+            touch("keyevent", "KEYCODE_HOME")
+            themes("Back from another app with the Home button")
+        unfold(COPY, "Importa")
+        pick_file("Importa", copy)
+        ended_behind()
+        tap(copy)
+        if not wait("Annulla", "Sostituisci", within=40):
+            lost.append(f"the copy that was chosen on the page of the first time, found again with the Home button, is not read. On the screen: {words()}")
+        picture("chosen-later-first")
+        leave("com.android.settings")
+    pid = running()
+    if lost:
+        raise Wrong(f"with myGlass ended behind Android's selector, what was chosen there is lost: {'; '.join(lost)}")
+    return f"a copy of {copies()[0] // 1024} KB, the theme {THEME['id']}, and that copy read from the page of the first time"
+
+
 # What can be chosen in Aspetto besides the theme.
 
 # A shape for the icons, round but for one corner: by what is read aloud for it, and by its name in settings.json.
@@ -2430,14 +2549,15 @@ def look_wallpaper():
         raise Wrong(f"the photo is saved as {lay}, and the wallpaper of the Home went from {bright:.2f} to {lights(BARE)[0]:.2f}")
     picture("look-wallpaper-home")
     # Glass that lets through as much of a dark photo as of the wallpaper of that theme is too dark for its dark writing
-    # (0.52 over this one): it covers more by itself. Seen where nothing is on it, between the first two icons of the dock.
+    # (0.52 over this one), and one that covers as much as it just takes is a grey (0.77): there it is a sheet by itself,
+    # white that hides 0.92 of whatever is behind. Seen where nothing is on it, between the first two icons of the dock.
     icons = [centre(box) for box in docked()[:2]]
     if len(icons) < 2:
         raise Unseen(f"the dock doesn't have two icons, but: {words()}")
     middle, high = (icons[0][0] + icons[1][0]) // 2, icons[0][1]
     glass = lights((middle - 28, high - 40, middle + 28, high + 40))[0]
-    if glass < 0.64:
-        raise Wrong(f"what is on the glass can't be read over that photo: the glass of the dock is as light as {glass:.2f}, and not 0.64 or more")
+    if glass < 0.9:
+        raise Wrong(f"over that photo the glass of a light theme is to be a sheet of its colour: the dock is as light as {glass:.2f}, and not 0.9 or more")
     # With another theme, and in another process: the photo is behind it too, laid as it was.
     wears("monokai")
     if not until(dimmed, 20) or laid(settings()) != lay:
@@ -2469,12 +2589,16 @@ def look_search():
             raise Wrong(f"Android was told no for {place}, and the page says so {refused()} times, not {done}. On the screen: {words()}")
     picture("look-search-refused")
     bring("Sul web")
+    # A switch says whether it is on to who has the screen read aloud: this one is, before it is touched.
+    before = read_aloud("Sul web")
     for _ in range(2):
         tap("Sul web")
         if until(lambda: looks() == {"People": True, "Files": True, "Web": False}, 8):
             break
     else:
         raise Wrong(f"contacts and files were turned on and the web off, and what is saved is {looks()}")
+    if (before, read_aloud("Sul web")) != ("on", "off"):
+        raise Wrong(f"the web was on and is off, and its switch said {before} and now says {read_aloud('Sul web')}")
     # Closed, there is Aspetto again, where it was left.
     go(lambda: find("Cosa trova") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
 
@@ -3261,8 +3385,15 @@ def licenses():
         else:
             raise Wrong(f"the text of {label} does not come. On the screen: {words()}")
         picture(f"licenses-{label}")
+    # The way out is drawn 40 dp wide and has room for a finger; and who has the screen read aloud is told which licence
+    # is the one chosen, which is the last one touched.
+    room = finger_room("Chiudi")
+    said = {label: read_aloud(label) for label in ("AGPL-3.0", "OFL-1.1", "Apache-2.0")}
+    if said["AGPL-3.0"] != "on" or "on" in (said["OFL-1.1"], said["Apache-2.0"]):
+        raise Wrong(f"AGPL-3.0 is the licence chosen, and what the three say of themselves is {said}")
     # For the last picture, a text that is not at its beginning.
     touch("swipe", 540, 1900, 540, 900, 1500)
+    return f"touched over {room}; the chosen licence says that it is"
 
 
 def measured():
@@ -3322,6 +3453,12 @@ def measures():
     return said
 
 
+def inset(ground, framed):
+    """How far in from its edge a widget lays its parts out, in dp: `Base.inset` in widget/Stand.kt, the one place that
+    says so in myGlass. Only one with no ground of its own, on the pane of the theme that came under it."""
+    return 16 if framed and ground in ("auto", "none") else 0
+
+
 # The memory. Two say what myGlass holds: Android, of the whole process (dumpsys meminfo), and the library that draws
 # for it, of what it keeps on the graphics card (dumpsys gfxinfo): the pictures that were drawn, each as large as it
 # is, and the layers that something is drawn into before it gets to the screen. The emulator has no graphics card, and
@@ -3350,6 +3487,13 @@ def on_card(gfx):
     return found, int(all_of_it[1]) / 1048576, megabytes(all_of_it[2], all_of_it[3])
 
 
+def of_letters(gfx):
+    """How much the pictures of the letters that were drawn take in the process, in megabytes, as the same library says:
+    one for each letter in each size it was seen in. On the graphics card they lie on sheets: see sheets_more."""
+    said = re.search(r"Glyph Cache: ([\d.]+) (bytes|KB|MB|GB)", gfx)
+    return megabytes(*said.groups()) if said else 0.0
+
+
 def surfaces(gfx):
     """The buffers that Android gave the process to draw into, as the same library lists them: {whose they are: (how many,
     megabytes)}. Each window has some as large as itself, and so has the wallpaper of the phone; a picture that is kept
@@ -3371,13 +3515,16 @@ def of_process(info):
 
 
 # The most that myGlass may have on the graphics card, in megabytes, on the screen of the emulator: 1080 by 2400, where a
-# picture as large as the screen is 9.9. Each is what was found on 24 December 2026, once the largest things were gone,
-# and a fifth more. In twelve runs of that day, seven on Android 15 and five on 17, a place where nothing moves was the
-# same to 1.8 (the page of the measures, from 24.1 to 25.9) and one where a page is half way to 3.4 (from 24.3 to 27.7):
-# a picture as large as the screen, which is what these are here to find, is far from both.
-# On the way through the list of the apps, Aspetto and its pages, and back on the Home: from 25.9 to 28.7 found at the
-# most, 51.3 before.
-TOUR = 34
+# picture as large as the screen is 9.9. Each is what was found on 24 and 25 December 2026, once the largest things were
+# gone, and a fifth more. In twelve runs of the 24th, seven on Android 15 and five on 17, a place where nothing moves was
+# the same to 1.8 (the page of the measures, from 24.1 to 25.9) and one where a page is half way to 3.4 (from 24.3 to
+# 27.7): a picture as large as the screen, which is what these are here to find, is far from both. Once all of a start had
+# 2 more: the sheet of the letters (see sheets_more) was of 4 and not of 2. The library makes it for a screen of 1080 by
+# 1920 when the process draws before Android has told it of the true one.
+# On the way through the list of the apps, Aspetto and its pages, and back on the Home: from 25.1 to 27.7 found at the
+# most, always where Aspetto is going away, and up to 6 of them are sheets of letters. From 25.9 to 28.7 while every tile
+# of the Home had its glass, and 51.3 before.
+TOUR = 33
 # Of that, back on the Home, what something still uses, which is the wallpaper of the Home, the icons and the letters:
 # from 13.9 to 14.5 found, and as much before. A picture as large as the screen that stays is 9.9 more.
 HELD = 17
@@ -3385,8 +3532,9 @@ HELD = 17
 # myGlass as the wallpaper of the phone, where it was 51.2 before. While the wallpaper of a theme that was left could
 # stay (memory-theme), it was from 26.5 to 26.7 in five of the eight runs made until then.
 AWAY = 20
-# After five rounds of a person on the Home: from 34.3 to 35.1 found in fourteen runs, 55.7 before. A picture as large as
-# the screen that stays is 44.2 at the least: this is about half way between the two.
+# After five rounds of a person on the Home: from 34.1 to 35.1 found in eighteen runs, and 36.1 in one, with a second sheet
+# of letters; 55.7 before. A picture as large as the screen that stays is 44.0 at the least: this is about half way
+# between the two.
 USED = 40
 # What a round leaves behind, which a day of them goes on adding. Of what something still uses, which is all that is
 # there but what is to spare, the fifth round has no more than the first: from -0.1 to 0.1 found, and 2.5, 2.8 and 1.6
@@ -3398,8 +3546,9 @@ LEFT = 0.5
 GROWN = 1.2
 
 # What was found at each stage that was weighed: the megabytes on the graphics card ("card") and those of them that nothing
-# uses ("spare"), what is there by kind ("found", as on_card gives it), the buffers ("surfaces", as surfaces gives them),
-# and how many things draw on the graphics card for myGlass, with how many of them stopped ("drawing").
+# uses ("spare"), what is there by kind ("found", as on_card gives it), what the letters take ("letters", as of_letters
+# gives it), the buffers ("surfaces", as surfaces gives them), and how many things draw on the graphics card for myGlass,
+# with how many of them stopped ("drawing").
 weighed = {}
 
 
@@ -3427,7 +3576,8 @@ def weigh(stage):
     with (OUT / "memory.txt").open("a") as file:
         file.write(line + "\n")
     drawing = re.search(r"Contexts: (\d+) \(stopped = (\d+)\)", gfx)
-    weighed[stage] = {"card": card, "spare": spare, "found": found, "surfaces": buffers, "drawing": (int(drawing[1]), int(drawing[2])) if drawing else None}
+    weighed[stage] = {"card": card, "spare": spare, "found": found, "letters": of_letters(gfx), "surfaces": buffers,
+                      "drawing": (int(drawing[1]), int(drawing[2])) if drawing else None}
     return found, card, spare
 
 
@@ -3467,6 +3617,88 @@ def packed(raw):
     rows = b"".join(b"\0" + raw[start + y * wide * 4:start + (y + 1) * wide * 4] for y in range(high))
     head = struct.pack(">IIBBBBB", wide, high, 8, 6, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+# What memory_tour saw of Aspetto on its way over the Home and off it, for page_whole: three pictures of the screen for each
+# of the two ways, as screencap gives them; and the page at rest, with where its title is and the X at the other end of
+# the same line.
+on_its_way = {}
+# How much lower a page begins as it comes, in pixels: a fourteenth of the screen.
+RISES = 172
+# Of a title, what is less than this much there was not seen: in twelve pictures of the Home with no page over it the
+# rule found up to 0.14 of one, which is the numbers of the clock behind it.
+HARDLY = 0.25
+# How many times slower than on a phone the page goes for page_whole, which looks at it on its way: it fades out in 160 ms.
+# Thirty times slower, as in memory_tour, it is there in the first picture and all but gone in the second, some three
+# seconds later: of the seven runs of 25 December 2026 one alone saw it half way.
+SLOWLY = 100
+
+
+def drawn_there(raw, rest, box, lower=0):
+    """How much of what the page has in this box when it is at [rest] is there in the picture [raw], where the page is so
+    many pixels [lower]: from 0 for none of it to 1 for all of it. Asked of the points that are light there and of those
+    that are dark: a page that is pale has them nearer to each other, and one that is cut off has them alike."""
+    wide, high = struct.unpack("<II", rest[:8])
+    start = len(rest) - wide * high * 4
+    light = lambda picture, at: 0.2126 * picture[at] + 0.7152 * picture[at + 1] + 0.0722 * picture[at + 2]
+    points = [start + (y * wide + x) * 4 for y in range(box[1], box[3], 3) for x in range(box[0], box[2], 3)]
+    there = [light(rest, at) for at in points]
+    middle = (min(there) + max(there)) / 2
+
+    def between(picture, by):
+        sides = [], []
+        for at, was in zip(points, there):
+            sides[was > middle].append(light(picture, at + by * wide * 4))
+        return sum(sides[1]) / len(sides[1]) - sum(sides[0]) / len(sides[0])
+
+    return between(raw, lower) / between(rest, 0)
+
+
+def page_whole():
+    """A page that comes over the Home, and one that goes, is whole all the way: it is only paler, and a little lower as
+    it comes. What lays it out would by itself let it grow from the upper left corner of the screen, and shrink back
+    there, and cut off what is outside meanwhile: so it was in all the versions until 0.4.0, each time that Aspetto
+    opened. Where the title of the page is seen the X on the same line is seen as much: in the pictures of memory_tour, and
+    in four more as it goes, taken here with its movements slower than there. A way on which no picture has the page there
+    in part was not seen, whatever the other says."""
+    if "rest" not in on_its_way:
+        raise Unseen("memory-tour did not get as far as a page that moves")
+    rest, title, cross = on_its_way["rest"]
+    look()
+    at, going = centre(find("Chiudi")), []
+    with moving(SLOWLY):
+        touch("swipe", *at * 2, 60)
+        for _ in range(4):
+            going.append(adb("exec-out", "screencap", binary=True))
+            time.sleep(1)
+        # The Home comes back for longer than the page goes, and nothing else can be asked meanwhile.
+        time.sleep(18)
+    for step, raw in enumerate(going, 1):
+        (OUT / f"page-whole-going-{step}.png").write_bytes(packed(raw))
+    home()
+    numbered = lambda name, pictures: [(f"{name}-{step}", raw) for step, raw in enumerate(pictures, 1)]
+    ways = {"comes": numbered("memory-look-moving", on_its_way["look-moving"]),
+            "goes": numbered("memory-back-moving", on_its_way.get("back-moving", [])) + numbered("page-whole-going", going)}
+    said, cut, unseen = [], [], []
+    for way, pictures in ways.items():
+        half = False
+        for name, raw in pictures:
+            lower = max(range(0, RISES, 2), key=lambda down: drawn_there(raw, rest, title, down))
+            left, right = drawn_there(raw, rest, title, lower), drawn_there(raw, rest, cross, lower)
+            if left < HARDLY:
+                continue
+            half = half or left < 0.97 or lower > 0
+            said.append(f"{name} {left:.2f} and {right:.2f}")
+            if right < left / 2:
+                cut.append(f"{name}.png")
+        if not half:
+            unseen.append(way)
+    what = f"of the title of Aspetto and of the X beside it there is, from 0 to 1: {'; '.join(said) or 'nothing in any picture'}"
+    if cut:
+        raise Wrong(f"the page is cut off on its way: {what}. See {', '.join(cut)}")
+    if unseen:
+        raise Unseen(f"in no picture the page is half way as it {' nor as it '.join(unseen)}: {what}")
+    return what
 
 
 def behind_lock(name):
@@ -3542,12 +3774,22 @@ def memory_tour():
         at = centre(find(text))
         with moving(30):
             touch("swipe", *at * 2, 60)
-            # Three pictures of the way, to be looked at: the page is half there in them, over the Home or what is left of it.
-            for step in "123":
-                (OUT / f"memory-{stage}-{step}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+            # Three pictures of the way, to be looked at, and for page_whole: the page is half there in them, over the Home
+            # or what is left of it.
+            on_its_way[stage] = []
+            for _ in range(3):
+                on_its_way[stage].append(adb("exec-out", "screencap", binary=True))
+                time.sleep(1)
+            for step, raw in enumerate(on_its_way[stage], 1):
+                (OUT / f"memory-{stage}-{step}.png").write_bytes(packed(raw))
             time.sleep(10)
-        if text == "Aspetto" and not wait("Aspetto", "Chiudi"):
-            raise Unseen(f"Aspetto did not open while things moved. On the screen: {words()}")
+        if text == "Aspetto":
+            if not wait("Aspetto", "Chiudi"):
+                raise Unseen(f"Aspetto did not open while things moved. On the screen: {words()}")
+            # The title, and not the button of the Home behind it, which is called the same: the one beside the X.
+            cross = find("Chiudi")
+            title = min((box for names, box in screen() if "Aspetto" in names), key=lambda box: abs(centre(box)[1] - centre(cross)[1]))
+            on_its_way["rest"] = adb("exec-out", "screencap", binary=True), title, cross
         weigh(stage)
     home()
     kept = keeps("tour")
@@ -3589,10 +3831,13 @@ def memory_tour():
 
 
 # What something still uses with a full Home in its largest measure, in the card of the grid and with the pages all together:
-# from 16.0 to 20.9 found on 25 December 2026, twice each, and a fifth more. All that is there is not held to the ceiling of
-# the tour, but to the one of five rounds on the Home (USED): by the last of the three a person has been in Aspetto and has
-# tried four sizes of the icons, and of the 37.1 and 37.3 MB found there 20 were to spare, as after those rounds.
+# from 13.2 to 21.1 found on 25 December 2026, and a fifth more.
 SHAPED = 25
+# All that is there at those three places, with what is to spare: from 27.9 to 31.1 found at the last of them, where a
+# person has been in Aspetto and has tried four sizes of the icons, and a fifth more. What is in use there is the same to
+# 0.1: what changes is what is to spare, which Android takes away in its own time. It was from 35.9 to 37.3 while every
+# tile of the Home had its glass.
+TRIED = 37
 # Of the icons, what may be there after something was tried and left that was not there before, in megabytes: the shadow
 # under an icon is a picture too, one for each size it was drawn in, and the last eight stay. The largest are 0.06 each.
 SHADOWS = 0.5
@@ -3655,9 +3900,8 @@ def shape_memory():
         home()
     way = {stage: weighed[stage]["card"] for stage in ("shape-6x8", "shape-card", "shape-pages")}
     most = max(way, key=way.get)
-    if way[most] > USED:
-        raise Wrong(f"on the graphics card {way[most]:.1f} MB at \"{most}\", and {USED} is the most, as after five rounds on the Home: memory.txt has"
-                    f" what is there at each place, by kind")
+    if way[most] > TRIED:
+        raise Wrong(f"on the graphics card {way[most]:.1f} MB at \"{most}\", and {TRIED} is the most: memory.txt has what is there at each place, by kind")
     used = {stage: weighed[stage]["card"] - weighed[stage]["spare"] for stage in way}
     most = max(used, key=used.get)
     if used[most] > SHAPED:
@@ -3672,7 +3916,7 @@ def shape_memory():
         raise Wrong(f"with another app in front myGlass keeps {away['icons'][0]} icons, {away['icons'][1]:.1f} MB, and it had {before['icons'][0]} of"
                     f" {before['icons'][1]:.1f} before other sizes were tried ({tried['icons'][0]} of {tried['icons'][1]:.1f} then): they were to go")
     return (f"in use on the graphics card {used['shape-6x8']:.1f} MB with a full Home of 6 by 8 and icons at 130%, {used['shape-card']:.1f} in the card"
-            f" of the grid, {used['shape-pages']:.1f} with the pages all together (of {SHAPED}; {way['shape-pages']:.1f} with what is to spare, of {USED});"
+            f" of the grid, {used['shape-pages']:.1f} with the pages all together (of {SHAPED}; {way['shape-pages']:.1f} with what is to spare, of {TRIED});"
             f" {before['icons'][0]} icons kept before five columns and two more sizes were tried, {tried['icons'][0]} of {tried['icons'][1]:.1f} MB after, and"
             f" {away['icons'][0]} of {away['icons'][1]:.1f} with another app in front")
 
@@ -3805,6 +4049,23 @@ def memory_wallpaper():
             f" with other icons was tried, {one} with another app in front, and {own} before that theme")
 
 
+def sheets_more(now, then):
+    """How many megabytes more are on the graphics card at one point than at another because the letters lie on more sheets
+    there, or fewer, which is less than nothing. The library keeps the letters it has drawn on a sheet, which is all that
+    was made to draw into as the Home starts. Each size of a letter is a picture of its own, and the Home that goes away
+    has another at every frame: when a sheet is full there is a second one, as large, and once little of it is seen it
+    goes by itself, to spare first and then for good. It came in the second round of one run and in the fourth of
+    another, with 2.2 and 3.4 MB of letters where a sheet is 2. Only that is set aside: so many more things, each as
+    large as the first sheet to a hundredth, and letters for them. Whatever else a round leaves is still counted."""
+    kind = "Scratch", "Texture"
+    sheet, alone = weighed["use-0"]["found"].get(kind, (0.0, 0))
+    (size, many), (was, were) = (weighed[stage]["found"].get(kind, (0.0, 0)) for stage in (now, then))
+    more = many - were
+    # A sheet is full before all of it is letters.
+    letters = weighed[now if more > 0 else then]["letters"] > abs(more) * sheet * 0.75
+    return more * sheet if alone == 1 and letters and abs(size - was - more * sheet) < 0.03 else 0.0
+
+
 def memory_use():
     """Five minutes of a person on the Home: the list of the apps pulled up and scrolled, the pages turned, a folder opened,
     another theme put on in Aspetto. After each round what is held is weighed: what a round leaves behind adds up."""
@@ -3833,8 +4094,12 @@ def memory_use():
     # The first round makes what the others find made. What a round after it adds, a day of them adds too: looked for in
     # what something still uses, where two runs are the same to 0.1, and in all that is there.
     in_use = lambda stage: weighed[stage]["card"] - weighed[stage]["spare"]
+    sheets = sheets_more("use-5", "use-2")
+    grown = last - weighed["use-2"]["card"] - sheets
     left = in_use("use-5") - in_use("use-1")
-    grown = last - weighed["use-2"]["card"]
+    # A second sheet of letters is in use for a round, and then to spare.
+    if sheets > 0 and left > sheets - LEFT:
+        left -= sheets
     if left > LEFT:
         raise Wrong(f"each round leaves something on the graphics card that is still in use: {left:.1f} MB more after the fifth than after the"
                     f" first ({in_use('use-5'):.1f}), and {LEFT} is the most. memory.txt has what is there after each, by kind")
@@ -3844,7 +4109,8 @@ def memory_use():
     if last > USED:
         raise Wrong(f"on the graphics card {last:.1f} MB after five rounds, and {USED} is the most ({first:.1f} before them): memory.txt has what is there, by kind")
     return (f"on the graphics card {first:.1f} MB before, and {last:.1f} after five rounds (of {USED}), {spare:.1f} of them to spare;"
-            f" of what is in use the last four added {left:.1f} (of {LEFT}), and of all that is there the last three {grown:.1f} (of {GROWN})")
+            f" of what is in use the last four added {left:.1f} (of {LEFT}), and of all that is there the last three {grown:.1f} (of {GROWN})"
+            + (f", besides {sheets:+.1f} of the sheets of the letters" if sheets else ""))
 
 
 def memory_away():
@@ -4062,23 +4328,276 @@ def thin_part():
     go(lambda: tap(DIAL, ms=900), "Modifica widget")
     go(lambda: tap("Modifica widget"), "Salva", "Aggiungi")
     left, top, right, bottom = find("widget")
-    # The widget is drawn 24 dp inside the box that takes the touches; its parts are in fractions of it.
+    # The widget is drawn 24 dp inside the box that takes the touches; its parts are in fractions of it. The editor shows
+    # a widget on no pane that came: nothing lays its parts further in.
     dpi = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
-    room = 24 * dpi / 160
+    room = (24 + inset("auto", framed=False)) * dpi / 160
     at = lambda x, y: (round(left + room + x * (right - left - 2 * room)), round(top + room + y * (bottom - top - 2 * room)))
-    # The dial goes from 0.08 to 0.92 both ways. The first touch chooses it; its corner is what stretches it.
+    # The dial goes from 0.05 to 0.95 both ways. The first touch chooses it; its corner is what stretches it.
     go(lambda: touch("swipe", *at(0.5, 0.5) * 2, 60), "Lancetta dei secondi")
-    drag(at(0.92, 0.92), at(0.02, 0.92))
-    drag(at(0.09, 0.25), at(1.08, 0.25))
-    drag(at(1, 0.92), at(1, 0.6))
+    drag(at(0.95, 0.95), at(0.02, 0.95))
+    drag(at(0.06, 0.25), at(1.05, 0.25))
+    drag(at(1, 0.95), at(1, 0.6))
     picture("widget-thin")
     go(lambda: tap("Salva"), "Cerca", fault=Wrong)
     dial = lambda: next(one for one in widgets(settings()) if one.get("name", {}).get("it") == DIAL)["parts"][0]
-    until(lambda: dial().get("w", 0.8) != 0.84, 5)
+    until(lambda: dial().get("w", 0.8) != 0.9, 5)
     part = {side: round(dial().get(side, first), 3) for side, first in (("x", 0.1), ("y", 0.1), ("w", 0.8), ("h", 0.3))}
     if part["x"] < 0.97 or part["w"] > 0.03 or part["h"] > 0.75:
         raise Unseen(f"the gestures did not take the part to the edge: it is at {part}")
     return f"the part ended at {part}"
+
+
+# The glass under the widgets of myGlass.
+
+BIG_CLOCK, BATTERY, TODAY = "Orologio grande", "Batteria", "Oggi"
+# On pages of their own, the big clock where the first Home has it, and the battery with nothing beside it.
+UPPER, ALONE = "clock-upper", "battery-alone"
+# What is in the colour of the text of Monokai is lighter than this, and nothing else there is: not its green, not its
+# ribbons, not the light on the edge of a pane.
+WRITTEN = 0.9
+
+
+def light_of(row, x):
+    return (0.2126 * row[x * 4] + 0.7152 * row[x * 4 + 1] + 0.0722 * row[x * 4 + 2]) / 255
+
+
+def widget_box(name):
+    """Where a widget of myGlass is drawn: 7 dp inside its tile."""
+    box = find(name)
+    if not box:
+        raise Unseen(f"{name} is not on the screen: {words()}")
+    left, top, right, bottom = box
+    room = dp(7)
+    return left + room, top + room, right - room, bottom - room
+
+
+def rim(name):
+    """How sharp the edge of a widget of the Home is."""
+    return edge_of(widget_box(name))
+
+
+def edge_of(box):
+    """How sharp the edge of a widget drawn there is: the largest step of light between two points side by side, across
+    where its pane would end on the left and on the right, halfway down. A pane has a lit edge and a shadow, some 0.1 and
+    never less than 0.03 in any theme; a wallpaper of myGlass with nothing on it changes by less than 0.01."""
+    left, top, right, bottom = box
+    rows = top + (bottom - top) * 35 // 100, top + (bottom - top) * 65 // 100
+    sharp = []
+    # More outside than inside: what a widget with no pane writes may begin a few points from its edge.
+    for across in ((left - 12, left + 8), (right - 8, right + 12)):
+        steps = []
+        for row in pixels((across[0], rows[0], across[1], rows[1]))[::4]:
+            seen_ = [light_of(row, x) for x in range(across[1] - across[0])]
+            steps.append(max(abs(a - b) for a, b in zip(seen_, seen_[1:])))
+        sharp.append(sorted(steps)[len(steps) // 2])
+    return max(sharp)
+
+
+def begins(name, from_, to, over):
+    """The first point from the left that is lighter than [over] in a band of a widget, given in parts of its height:
+    where what is written there begins, on a wallpaper darker than that."""
+    left, top, right, bottom = widget_box(name)
+    high = bottom - top
+    rows = pixels((left - 20, round(top + from_ * high), right, round(top + to * high)))[::2]
+    firsts = [next((x for x in range(right - left + 20) if light_of(row, x) > over), None) for row in rows]
+    return min((left - 20 + x for x in firsts if x is not None), default=None)
+
+
+def widget_bare():
+    """The widgets of the first Home have glass only where it is needed. On the wallpaper of Monokai, where that Home puts
+    it, the big clock lies right on the wallpaper, and what it writes begins in line with the first column of icons;
+    three rows further down, over the coloured ribbons of that wallpaper, the pane of the theme has come under it, and
+    its parts are further in. A row above where that Home has the two small ones the ribbons are under Oggi, and hardly
+    under Batteria: Oggi has the pane, and so has Batteria, which is as high and beside it, and keeps it while a finger
+    holds Oggi; it has none in the same place on a page where there is nothing beside it."""
+    saved = settings()
+    tiles = saved.get("home", {}).get("tiles", [])
+    of = lambda name: next((tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == name), None)
+    clock, battery, today = map(of, (BIG_CLOCK, BATTERY, TODAY))
+    if not clock or not battery or not today:
+        raise Unseen(f"the Home has no {BIG_CLOCK}, {BATTERY} and {TODAY} of the first time: {[tile.get('id') for tile in tiles]}")
+    other = [f"{tile['widget']['name']['it']}: {tile['widget'].get('base')}" for tile in (clock, battery, today) if tile["widget"].get("base", {}).get("ground") != "auto"]
+    if other:
+        raise Wrong(f"of the first Home not every widget has glass only where it is needed: {'; '.join(other)}")
+    # The first page with those three alone, over the ribbons, and two of them again, each on a page of its own.
+    first = [dict(battery, page=0, col=0, row=1), dict(today, page=0, col=2, row=1), dict(clock, page=0, col=0, row=3)]
+    upper = dict(clock, id=UPPER, page=1, col=0, row=0, widget=dict(clock["widget"], name={"it": "Orologio in alto", "en": "Clock at the top"}))
+    alone = dict(battery, id=ALONE, page=2, col=0, row=1, widget=dict(battery["widget"], name={"it": "Batteria sola", "en": "Battery alone"}))
+    for tile in first + [upper, alone]:
+        tile.pop("panel", None)
+    saved["home"]["tiles"] = first + [upper, alone]
+    saved.update(theme="monokai", follow=False)
+    for photo in ("photo", "photos", "lays", "tunings"):
+        saved.pop(photo, None)
+    start_with(saved)
+    home(fault=Wrong)
+
+    def digits_of(name):
+        return begins(name, 0.4, 0.8, WRITTEN)
+
+    # What says how they stand comes a moment after the Home.
+    until(lambda: min(map(rim, (BATTERY, TODAY, BIG_CLOCK))) >= 0.03, 20)
+    picture("widget-bare")
+    pair = rim(BATTERY), rim(TODAY)
+    if min(pair) < 0.03:
+        raise Wrong(f"under {TODAY} there are the ribbons of the wallpaper of Monokai: it should have a pane, and so should {BATTERY} beside it. The edge of {BATTERY} is {pair[0]:.3f} sharp, that of {TODAY} {pair[1]:.3f}")
+    low, low_digits = rim(BIG_CLOCK), digits_of(BIG_CLOCK)
+    if low < 0.03:
+        raise Wrong(f"over the ribbons of the wallpaper of Monokai {BIG_CLOCK} has no pane: its edge is {low:.3f} sharp")
+    # How they stand is worked out when the Home is left, and not again because one of them is in a finger.
+    box, start, held = widget_box(BATTERY), centre(find(TODAY)), []
+
+    def beside(number):
+        if number == 1:
+            snap("widget-bare-held")
+            held.append(edge_of(box))
+
+    for _ in range(3):
+        held.clear()
+        carry(start, (start[0], start[1] + dp(24)), start, at=beside)
+        if wait("Fine", within=6):
+            break
+        home()
+    else:
+        raise Unseen(f"{TODAY} was not lifted by a finger that holds it. On the screen: {words()}")
+    if held[0] < 0.03:
+        raise Wrong(f"with {TODAY} in the finger {BATTERY}, beside it, has lost its pane: its edge is {held[0]:.3f} sharp, and was {pair[0]:.3f}")
+    used()
+    if not to_page(saved, 1):
+        raise Unseen(f"the page with the clock at the top did not come. On the screen: {words()}")
+    high = "Orologio in alto"
+    date_of = lambda: begins(high, 0.145, 0.23, 0.5)
+    until(lambda: rim(high) < 0.02 and date_of(), 20)
+    picture("widget-bare-upper")
+    edge, date, digits, line = rim(high), date_of(), digits_of(high), dp(33)
+    if edge >= 0.02 or date is None or digits is None:
+        raise Wrong(f"on the wallpaper of Monokai {BIG_CLOCK} is not right on the wallpaper where the first Home puts it: its edge is {edge:.3f} sharp, its date begins at {date} and its digits at {digits}")
+    if abs(date - line) > 6 or not line - 6 <= digits <= line + 20:
+        raise Wrong(f"{BIG_CLOCK} does not begin in line with the first column of icons, {line} px from the left: its date begins at {date} and its digits at {digits}")
+    further = dp(inset("auto", framed=True))
+    if low_digits is None or not further - 8 <= low_digits - digits <= further + 8:
+        raise Wrong(f"on its pane the parts of {BIG_CLOCK} should be {further} px further in: its digits begin at {low_digits}, and at {digits} without")
+    if not to_page(saved, 2):
+        raise Unseen(f"the page with the battery alone did not come. On the screen: {words()}")
+    until(lambda: rim("Batteria sola") < 0.02, 20)
+    picture("widget-bare-alone")
+    single = rim("Batteria sola")
+    if single >= 0.02:
+        raise Wrong(f"with nothing beside it {BATTERY} is read on the wallpaper of Monokai, and should have no pane: its edge is {single:.3f} sharp")
+    home()
+    return (f"where the first Home puts it its edge is {edge:.3f} sharp, its date begins at {date} px and its digits at {digits}, with the first column of "
+            f"icons at {line}; three rows down its edge is {low:.3f} sharp and its digits begin at {low_digits}; the edge of {BATTERY} is {pair[0]:.3f} beside {TODAY}, "
+            f"which has {pair[1]:.3f}, {held[0]:.3f} with that in a finger, and {single:.3f} alone")
+
+
+def widget_glass():
+    """The glass of a widget of myGlass is taken away and put back from its menu, like that of a widget of another app.
+    The battery, on the Home that widget-bare left under Monokai: without its glass it is read on the wallpaper, also
+    after a force-stop, and Oggi beside it keeps its own; the choice that is what the Home does by itself is not saved."""
+    saved = settings()
+    if theme_of(saved) != "monokai" or not any(tile.get("id") == UPPER for tile in saved.get("home", {}).get("tiles", [])):
+        raise Unseen("the Home is not the one that widget-bare leaves")
+    chosen = lambda now: next((tile.get("panel", "auto") for tile in now["home"]["tiles"] if (tile.get("widget") or {}).get("name", {}).get("it") == BATTERY), None)
+
+    def choose(choice, panel, shot=None):
+        home()
+        for _ in range(3):
+            touch("swipe", *centre(find(BATTERY)) * 2, 900)
+            if wait("Rimuovi dalla Home", within=12):
+                break
+            home()
+        else:
+            raise Unseen(f"held, {BATTERY} did not open its menu. On the screen: {words()}")
+        if not find(choice):
+            raise Wrong(f"the menu of {BATTERY} has no {choice}, but: {words()}")
+        if shot:
+            picture(shot)
+        saves(lambda: tap(choice), lambda now: chosen(now) == panel, f"{BATTERY} after {choice}")
+        home()
+
+    def number():
+        """Whether the number in the middle of the ring is seen."""
+        return begins(BATTERY, 0.42, 0.58, WRITTEN) is not None
+
+    home(fault=Wrong)
+    was = rim(BATTERY)
+    if was < 0.03:
+        raise Wrong(f"{BATTERY} has no glass to take away: its edge is {was:.3f} sharp")
+    choose(NO_GLASS, "off", "widget-glass-menu")
+    if not until(lambda: rim(BATTERY) < 0.02, 20):
+        raise Wrong(f"after {NO_GLASS} the edge of {BATTERY} is still {rim(BATTERY):.3f} sharp")
+    picture("widget-glass-off")
+    if not number():
+        raise Wrong(f"without its glass the number of {BATTERY} is not seen on the wallpaper")
+    if rim(TODAY) < 0.03:
+        raise Wrong(f"the glass of {BATTERY} was taken away, and that of {TODAY} beside it is gone too: its edge is {rim(TODAY):.3f} sharp")
+    restart()
+    home(fault=Wrong)
+    if not until(lambda: find(BATTERY) and rim(BATTERY) < 0.02, 20) or chosen(settings()) != "off" or not number():
+        raise Wrong(f"after a force-stop the choice is saved as {chosen(settings())}, the edge of {BATTERY} is {rim(BATTERY):.3f} sharp, and its number is {'seen' if number() else 'not seen'}")
+    choose(GLASS, "auto")
+    if not until(lambda: rim(BATTERY) >= 0.03, 20):
+        raise Wrong(f"after {GLASS} the edge of {BATTERY} is only {rim(BATTERY):.3f} sharp")
+    return f"with its glass the edge of {BATTERY} is {was:.3f} sharp; without, also after a force-stop, {NO_GLASS} leaves none and its number is read"
+
+
+def widget_ground():
+    """In its editor the big clock has the fourth choice for what is behind it, glass only if needed, with what that means
+    written under it, and is drawn there with nothing behind it. With glass of its own the same clock is on a pane, and
+    the editor has its colour and its transparency to choose; back to the fourth choice, it is saved as it was."""
+    saved = settings()
+    if theme_of(saved) != "monokai" or not any(tile.get("id") == UPPER for tile in saved.get("home", {}).get("tiles", [])):
+        raise Unseen("the Home is not the one that widget-bare leaves")
+    ground = lambda now: next((tile["widget"].get("base", {}).get("ground", "glass") for tile in now["home"]["tiles"]
+                               if (tile.get("widget") or {}).get("name", {}).get("it") == BIG_CLOCK), None)
+    home()
+    for _ in range(3):
+        touch("swipe", *centre(find(BIG_CLOCK)) * 2, 900)
+        if wait("Modifica widget", within=12):
+            break
+        home()
+    else:
+        raise Unseen(f"held, {BIG_CLOCK} did not open its menu. On the screen: {words()}")
+    go(lambda: tap("Modifica widget"), "Salva", "Aggiungi")
+    # The cards scroll under the widget, in the lower half of the screen, and what is behind it is chosen at their end.
+    # A finger beside the cards, where there is nothing to push or to slide.
+    still = 0
+    for _ in range(12):
+        before = screen()
+        touch("swipe", 64, 2100, 64, 1650, 1500)
+        time.sleep(1)
+        # Not at once: the first one that moves nothing may have been lost.
+        still = still + 1 if screen() == before else 0
+        if still == 2:
+            break
+    if not find(AUTO):
+        raise Unseen(f"{AUTO} is not at the end of the cards of the editor. There: {words()}")
+    if not find(AUTO_SAYS):
+        raise Wrong(f"under what is behind {BIG_CLOCK} the editor does not say what {AUTO} means, but: {words()}")
+    # The widget is drawn 24 dp inside the box that takes the touches, above the cards, which scroll under it.
+    left, top, right, bottom = find("widget")
+    room = dp(24)
+    scene = left + room, top + room, right - room, bottom - room
+    # A name of its own: the picture taken after this check, of the Home, has the name of the check.
+    picture("widget-ground-editor")
+    bare = edge_of(scene)
+    if bare >= 0.02:
+        raise Wrong(f"in its editor {BIG_CLOCK}, with glass only if needed, is drawn on a pane: its edge is {bare:.3f} sharp")
+    # Glass of its own has a colour and a transparency to choose, which the glass that comes by itself has not.
+    go(lambda: tap("Vetro", near=AUTO), "Trasparenza", fault=Wrong)
+    if find(AUTO_SAYS):
+        raise Wrong(f"with glass of its own the editor of {BIG_CLOCK} still says what {AUTO} means")
+    if not until(lambda: edge_of(scene) >= 0.03, 15):
+        raise Wrong(f"with glass of its own {BIG_CLOCK} is drawn on no pane in its editor: its edge is {edge_of(scene):.3f} sharp")
+    own = edge_of(scene)
+    go(lambda: tap(AUTO), AUTO_SAYS, fault=Wrong)
+    if find("Trasparenza") or not until(lambda: edge_of(scene) < 0.02, 15):
+        raise Wrong(f"back to {AUTO}, the editor of {BIG_CLOCK} draws it with an edge {edge_of(scene):.3f} sharp, and says: {words()}")
+    go(lambda: tap("Salva"), "Cerca", fault=Wrong)
+    if not until(lambda: ground(settings()) == "auto", 10):
+        raise Wrong(f"saved from its editor, {BIG_CLOCK} has {ground(settings())} behind it and not glass only if needed")
+    return f"in its editor its edge is {bare:.3f} sharp with {AUTO}, and {own:.3f} with glass of its own"
 
 
 # The version that is published, and this one put over it as an update is.
@@ -4087,10 +4606,11 @@ def thin_part():
 # would not be in the file. It is written in its settings.json, as that version writes it when it is chosen on its
 # screens: their words and their places are those of that version, and this script goes with this one. A choice that is
 # new in this version can be added here at once: the published one does not know it and leaves it out, which the
-# check says, and from the next Release on it counts.
+# check says, and from the next Release on it counts. Its theme is far from the two of a new phone, and its wallpaper is
+# the same picture in both versions: over one that was drawn again since, the Home could not look as it did.
 CHOSEN = {
-    "theme": "monokai", "follow": True, "day": "monokai", "night": "light",
-    "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
+    "theme": "amber", "follow": True, "day": "amber", "night": "light",
+    "tunings": {"amber": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
     "icons": "glass", "iconInk": "palette", "iconShape": "drop", "names": False, "tilt": False, "imported": [THEME],
     # The lock too: until the last check nothing here changes the Home with a finger, and that one unlocks it first.
     "lettering": "large", "dockNames": True, "iconSize": 1.2, "locked": True,
@@ -4099,17 +4619,20 @@ CHOSEN = {
     "photos": {"light": "a-photo.webp"}, "photo": "one-for-all.webp",
     "lays": {
         "one-for-all.webp": {"x": 0.4, "y": 0.6, "zoom": 1.5, "blur": 0.2, "dark": 0.3},
-        "monokai": {"x": 0.7, "y": 0.2, "zoom": 2.5, "blur": 0.6, "dark": 0.1},
+        "amber": {"x": 0.7, "y": 0.2, "zoom": 2.5, "blur": 0.6, "dark": 0.1},
     },
     "faintRead": True,
 }
 # Of what is given, what must have been kept: without it there is nothing to find again after the update.
 NEEDED = "theme", "tunings", "home"
 # A widget of the user's own, with a name, by which it is found on the screen.
-MADE = {"id": "a-made-one", "page": 1, "w": 2, "h": 2, "widget": {
+MADE = {"id": "a-made-one", "page": 1, "w": 2, "h": 2, "panel": "off", "widget": {
     "name": {"it": "Fatto a mano", "en": "Made by hand"},
     "parts": [{"kind": "text", "text": "Prova"}, {"kind": "ring", "y": 0.45, "h": 0.45, "colour": "accent"}],
 }}
+# Of the Home, what a version before 0.5.0 doesn't know and leaves out: its glass taken away from the menu of that widget.
+NEWER = ("home.tiles.a-made-one.panel",)
+WIDGETS = Path("app/src/main/assets/widgets")
 # The measure of its Home, another than that of a new phone, with room for all that is put on it here; an empty page that
 # is kept after the two it has; and the second as the one that the Home button opens. They are in the Home, which is
 # needed: but a version that doesn't know them leaves them out like any choice it doesn't know, and its Home is whole.
@@ -4303,7 +4826,7 @@ def use_published(name):
     if not saves_again():
         raise Unseen("it did not write its settings when the Home was left")
     unknown = lost(left, settings())
-    if any(one.startswith(NEEDED) and not one.startswith(("home.shape ", *(f"home.{key} " for key in PAGES))) for one in unknown):
+    if any(one.startswith(NEEDED) and not one.startswith((*NEWER, "home.shape ", *(f"home.{key} " for key in PAGES))) for one in unknown):
         raise Unseen(f"it saves its settings in another way than CHOSEN and MADE are written in this script: {'; '.join(unknown)}")
     if unknown:
         published["notes"].append(f"{name} did not keep, of what it was given: {'; '.join(unknown)}")
@@ -4348,6 +4871,13 @@ def use_published(name):
     (OUT / "published-settings-before.json").write_text(json.dumps(published["settings"], indent=1, ensure_ascii=False))
 
 
+def redrawn(theme):
+    """Whether the wallpaper of a built-in theme is another picture in this version than in the published one."""
+    name = "assets/wallpapers/" + json.loads(Path(f"app/src/main/assets/themes/{theme}.json").read_text())["wallpaper"]
+    with zipfile.ZipFile(PUBLISHED) as apk:
+        return name not in apk.namelist() or apk.read(name) != (Path("app/src/main") / name).read_bytes()
+
+
 def published_home():
     """This version is put over the published one, and opened both ways there are: with the Home button, and from the
     icon, as the installer does. Each time there is the Home, with none of what opens the first time, and on both of
@@ -4373,7 +4903,10 @@ def published_home():
             raise Wrong(f"after the update the page {page + 1} of the Home has not {', '.join(gone)} where the published version had it. On the screen: {words()}")
         far = apart(colours(), looked)
         if far > 30:
-            raise Wrong(f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart")
+            why = f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart"
+            if redrawn(CHOSEN["theme"]):
+                raise Unseen(f"{why}. But the wallpaper of {CHOSEN['theme']} was drawn again since: CHOSEN needs a theme whose wallpaper was not")
+            raise Wrong(why)
         found.append(f"page {page + 1} has its {len(was)} things where they were and looks {far:.1f} apart"
                      + (f", which is worth a look: published-before-{page + 1}.png and published-after-{page + 1}.png" if far > 10 else ""))
     if published.get("guest"):
@@ -4388,14 +4921,59 @@ def published_home():
     return "; ".join([f"From {published['version']} to {now}", *found, *published["notes"]])
 
 
+def renewed(tiles):
+    """The tiles that have a ready-made widget as it was published, never changed: {the id of the tile: (the name of its
+    file, the widget in that file now)}. This version puts the one of now in its place (`renewed` in widget/Stock.kt),
+    if its one switch says so. A copy on a Home has not what is as the app would have it anyway: all that it has is in its
+    file, with the same parts."""
+    like = lambda copy, file: copy.get("name") == file.get("name") and len(copy.get("parts", [])) == len(file.get("parts", [])) and not lost(copy, file)
+    before = {file.name: json.loads(file.read_text()) for file in sorted((WIDGETS / "before").glob("*.json"))}
+    found = {}
+    for tile in tiles:
+        name = next((name for name, old in before.items() if tile.get("widget") and like(tile["widget"], old)), None)
+        if name:
+            found[tile["id"]] = name, json.loads((WIDGETS / name).read_text())
+    return found
+
+
+def stock_as_saved(widget):
+    """A ready-made widget as a Home saves it: without what it would be anyway, which widget/WidgetSpec.kt says."""
+    source = Path("app/src/main/java/io/github/sirionero/myglass/widget/WidgetSpec.kt").read_text()
+
+    def said(thing, kind):
+        fields = re.search(rf"data class {kind}\((.*?)\n\)", source, re.S)[1]
+        unsaid = dict(re.findall(r'val (\w+): .+? = (?:[A-Z]\w+\.)?"?([\w.]*?)f?"?,', fields))
+        same = lambda value, other: value == float(other) if re.fullmatch(r"[\d.]+", other) else str(value).lower() == other.lower()
+        return {key: value for key, value in thing.items() if key not in unsaid or not same(value, unsaid[key])}
+    return {**widget, "base": said(widget.get("base", {}), "Base"), "parts": [said(part, "Part") for part in widget["parts"]]}
+
+
 def published_settings():
     """What the published version had saved is there with the same values once this one has written it again, and nothing
-    was left out on the way, or put aside as something that can't be read."""
+    was left out on the way, or put aside as something that can't be read. But the ready-made widgets that nobody changed:
+    those are now what their files are in this version, each where it was. One made by hand is as it was."""
     if not saves_again():
         raise Unseen("this version did not write its settings when the Home was left")
     now = settings()
     (OUT / "published-settings-after.json").write_text(json.dumps(now, indent=1, ensure_ascii=False))
-    faults = lost(published["settings"], now)
+    was = json.loads(json.dumps(published["settings"]))
+    switch = re.search(r"const val RENEWS = (true|false)", Path("app/src/main/java/io/github/sirionero/myglass/widget/Stock.kt").read_text())
+    if not switch:
+        raise Unseen("widget/Stock.kt no longer says whether the ready-made widgets of a Home become those of now")
+    stock = renewed(was["home"]["tiles"]) if switch[1] == "true" else {}
+    if MADE["id"] in stock:
+        raise Unseen(f"the widget made by hand is taken for the ready-made {stock[MADE['id']][0]}")
+    faults, become = [], []
+    for tile in was["home"]["tiles"]:
+        if tile["id"] in stock:
+            name, file = stock[tile["id"]]
+            after = next((one.get("widget") for one in now.get("home", {}).get("tiles", []) if one.get("id") == tile["id"]), None)
+            if not after or lost(after, file) or lost({key: stock_as_saved(file)[key] for key in ("name", "base", "parts")}, after):
+                faults.append(f"the tile {tile['id']} had {name} as it was published, and has not the one of now: {json.dumps(after, ensure_ascii=False)[:300]}")
+            # Where it is, its cells and its pane are compared below, with all the rest.
+            del tile["widget"]
+            become.append(name)
+    faults += lost(was, now)
     aside = [file for file in adb("shell", "ls", SETTINGS.rpartition("/")[0]).split() if "unreadable" in file]
     if aside:
         faults.append(f"there is {', '.join(aside)}, where what can't be read is put aside")
@@ -4406,7 +4984,8 @@ def published_settings():
     if faults:
         raise Wrong(f"{len(faults)} things are not as {published['version']} had saved them: {'; '.join(faults)[:1500]}")
     more = sorted(set(now) - set(published["settings"]))
-    return f"{', '.join(sorted(published['settings']))}: as they were" + (f". New: {', '.join(more)}" if more else "")
+    return (f"{', '.join(sorted(published['settings']))}: as they were" + (f". New: {', '.join(more)}" if more else "")
+            + (f". The ready-made widgets that nobody had changed are those of now ({', '.join(sorted(become))}), each where it was; the one made by hand is as it was" if become else ""))
 
 
 def published_wallpaper():
@@ -5420,6 +5999,60 @@ def pin_removed():
     return f"{names[0]} taken away, {names[1]} left"
 
 
+def pin_off():
+    """Its app turned it off, and turns it on again while myGlass runs: its icon, which was grey and pale, has its colours
+    there and then, and not when myGlass starts again. No app of the emulator does either when it is asked from outside,
+    and of an app that comes with the phone Android does not turn off an action either, when the activity that has it goes.
+    So it is written by hand that it is off, in what myGlass keeps of it, with another Home as the default one: until
+    myGlass is that again Android tells it nothing, and the icon stays as it is kept. The action is at the end of the dock,
+    where an icon has no name under it, and in the end the Home is the one it was."""
+    home()
+    saved, held = settings(), pins(of=PHONE_SETTINGS[1])
+    line = [key for key in saved["home"].get("dock", []) if not key.startswith((f"{PHONE_SETTINGS[1]}/", "folder:"))][:3]
+    said = adb("shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+    another = [package for package in re.findall(r"^\s*([\w.]+)/\S+\s*$", said, re.M) if package not in (APP, PHONE_SETTINGS[1])]
+    if not held or len(line) < 3 or not another:
+        raise Unseen(f"there is no action of {PHONE_SETTINGS[0]} on the Home, or not three apps in the dock, or no other Home on the phone: {held}, {line}, {another}")
+    key = held[0]
+    default = lambda whose: adb("shell", f"cmd role add-role-holder android.app.role.HOME {whose} 0")
+    others = [tile for tile in saved["home"]["tiles"] if tile.get("app") != key]
+    try:
+        start_with(saved | {"home": saved["home"] | {"tiles": others, "dock": [*line, key]}})
+        home()
+        icons = docked()
+        if len(icons) != 4 or not until(lambda: key in pin_kept()[0], 20):
+            raise Unseen(f"written by hand it is not the last of four in the dock, or myGlass does not keep it: {len(icons)}, {list(pin_kept()[0])}")
+        # The icons are drawn one after the other.
+        time.sleep(5)
+        was = pixels(icons[-1])
+        changed = lambda: quarters(was, pixels(icons[-1]))
+        in_words = lambda: " ".join(f"{part:.2f}" for part in changed())
+        default(another[0])
+        old, kept = running(), pin_kept()[0]
+        kept[key]["off"] = "Off"
+        restart(lambda: adb("shell", f"kill -STOP {old}; cat > {KEPT}.json; kill -9 {old}", input=json.dumps(kept)), launch)
+        if not wait("Cerca", within=30):
+            raise Unseen(f"with {another[0]} as the default Home the icon of myGlass does not open its own. On the screen: {words()}")
+        if not until(lambda: min(changed()) > 0.1, 20):
+            raise Wrong(f"it is kept as turned off, and its icon in the dock has the colours it had: its quarters changed by {in_words()}")
+        picture("pin-off-pale")
+        pale, mine = in_words(), running()
+        default(APP)
+        home()
+        if not until(lambda: not pin_kept()[0].get(key, {"off": "nothing kept"}).get("off"), 20):
+            raise Unseen(f"myGlass is the default Home again, and still keeps it as turned off: {pin_kept()[0].get(key)}")
+        if not until(lambda: max(changed()) < 0.04, 20):
+            raise Wrong(f"Android says that it is on, and its icon in the dock is still another one: its quarters changed by {in_words()}")
+        if running() != mine:
+            raise Unseen("myGlass started again meanwhile, and drew all of them anew")
+        picture("pin-off-back")
+        return f"kept as turned off, the quarters of its icon changed by {pale}; once Android said that it is on, by {in_words()}"
+    finally:
+        default(APP)
+        start_with(saved)
+        home()
+
+
 def pin_app_gone():
     """What an app asked to have on the Home, taken away from its menu, is no longer Android's either. Asked for again,
     and with its app gone, which for Android is the same uninstalled or turned off, it leaves the Home by itself."""
@@ -6231,6 +6864,7 @@ STEPS = [
     # For the same reason; and the full page that they leave is for no other check.
     ("added-widget", "with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home", added_widget),
     ("added-icon", "so does an app put on the Home from the list of them", added_icon),
+    ("chosen-later", "what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time", chosen_later),
     group("home", OPENED),
     ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
     ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
@@ -6247,8 +6881,14 @@ STEPS = [
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
     ("measures", "the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it", measures),
+    # After the ones above: they leave a Home of their own.
+    ("widget-bare", "a widget of the first Home lies right on the wallpaper where it is read, and has the pane of the theme where it or the one beside it isn't", widget_bare),
+    ("widget-glass", "the glass of a widget of myGlass is taken away and put back from its menu", widget_glass),
+    ("widget-ground", "in its editor the big clock has glass only if needed as a choice, and is drawn with none there", widget_ground),
     group("memory", OPENED),
     ("memory-tour", "what myGlass holds on the graphics card as the Home starts, and back from the list of the apps and from Aspetto", memory_tour),
+    # As it comes, in the pictures that the check before it has taken.
+    ("page-whole", "Aspetto is whole as it comes over the Home and as it goes: it is not cut off on its way", page_whole),
     ("memory-folder", "and with folders on the Home, one of them open", memory_folder),
     ("memory-guest", "and with a widget of another app on the Home", memory_guest),
     ("memory-wallpaper", "and when it is the wallpaper of the phone too", memory_wallpaper),
@@ -6331,6 +6971,7 @@ STEPS = [
     group("pins-actions", OPENED),
     ("pin-action", "an action of an app, held in its menu, is carried to the Home, and opens from there", pin_action),
     ("pin-removed", "Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted", pin_removed),
+    ("pin-off", "the icon of one that is off is pale, and has its colours as soon as it is on again, with myGlass running", pin_off),
     ("pin-app-gone", "taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself", pin_app_gone),
     # Before the copy, which then has a Home of another measure in it, and gives that back with them.
     ("pin-grid", "five columns chosen in the card of the grid move nothing of theirs, and Android counts the same; for the copy that follows to take along", pin_grid),
@@ -6471,8 +7112,23 @@ def grouped():
     return found
 
 
+def twice():
+    """The names that this script gives to two things. Two branches that add the same one join without a conflict, and the
+    thing further down is there for both: the check that means the other one breaks, in a group that nobody may have run."""
+    given = []
+    for part in ast.parse(Path(__file__).read_text()).body:
+        if isinstance(part, (ast.FunctionDef, ast.ClassDef)):
+            given.append(part.name)
+        elif isinstance(part, ast.Assign):
+            given += [name.id for target in part.targets for name in ast.walk(target) if isinstance(name, ast.Name)]
+    return sorted({name for name in given if given.count(name) > 1})
+
+
 def asked(names):
     """For the workflow, which gives an emulator to each: the groups with these names, or all of them."""
+    if twice():
+        print(f"::error title=preview-release.py::The script gives one name to two things: {', '.join(twice())}", file=sys.stderr)
+        sys.exit(1)
     known = list(grouped())
     unknown = [name for name in names if name not in known]
     if unknown:

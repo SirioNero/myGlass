@@ -134,7 +134,7 @@ class BackupTest {
 
     @Test
     fun `a Home with every ready-made widget comes back as it was`() {
-        val widgets = File("src/main/assets/widgets").listFiles().orEmpty().sorted().map { GlassJson.decodeFromString(WidgetSpec.serializer(), it.readText()).spoken("it") }
+        val widgets = File("src/main/assets/widgets").listFiles().orEmpty().filter { it.isFile }.sorted().map { GlassJson.decodeFromString(WidgetSpec.serializer(), it.readText()).spoken("it") }
         assertTrue(widgets.isNotEmpty())
         val home = widgets.foldIndexed(HomeLayout()) { at, home, one -> home.add(Tile("w$at", widget = one, w = one.w, h = one.h)) }
         val settings = Settings(ready = true, home = home)
@@ -149,7 +149,8 @@ class BackupTest {
             val copy = written(settings)
             val back = read(copy)
             assertEquals(version, settings, back.settings)
-            assertEquals(version, 3, back.photos.size)
+            // The Home that the Preview makes with the published version has a photo for a theme and one for all, and none in a widget.
+            assertEquals(version, if (version.endsWith("-home")) 2 else 3, back.photos.size)
             assertEquals(version, settings.pictures, back.photos.toSet())
             assertEquals(version, settings, read(packed(copy.entries() + ("settings.json" to old.encodeToByteArray()))).settings)
         }

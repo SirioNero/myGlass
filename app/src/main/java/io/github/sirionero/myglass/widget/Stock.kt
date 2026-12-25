@@ -1,0 +1,34 @@
+package io.github.sirionero.myglass.widget
+
+import io.github.sirionero.myglass.home.HomeLayout
+
+/**
+ * Whether a Home that is there already gets the ready-made widgets as they are now, where it has them as they were
+ * published and nobody changed them. The one switch for that: with false they stay as they were, until the glass of
+ * one is taken away from its menu.
+ */
+const val RENEWS = true
+
+/** A ready-made widget that is no longer as it was published: as it [was], kept in assets/widgets/before, and as the file of that name is [now]. */
+class Renewed(val was: WidgetSpec, val now: WidgetSpec) {
+    /**
+     * What takes the place of a copy of it on a Home, in the language that copy was made in ([WidgetSpec.spoken]), or
+     * null: for a copy of something else, and for one that somebody changed, however little.
+     */
+    fun instead(copy: WidgetSpec): WidgetSpec? = (listOf("") + was.texts.keys).firstOrNull { was.spoken(it) == copy }?.let { now.spoken(it) }
+}
+
+/**
+ * The Home with the ready-made widgets of now in place of those that are on it as they were published: all of them, or
+ * [only] the one of a tile. Where each is, the cells it takes and what was chosen for its pane stay.
+ */
+fun HomeLayout.renewed(stock: List<Renewed>, only: String? = null): HomeLayout {
+    var changed = false
+    val now = tiles.map { tile ->
+        val copy = tile.widget?.takeIf { only == null || tile.id == only } ?: return@map tile
+        val instead = stock.firstNotNullOfOrNull { it.instead(copy) }?.takeIf { it != copy } ?: return@map tile
+        changed = true
+        tile.copy(widget = instead)
+    }
+    return if (changed) copy(tiles = now) else this
+}

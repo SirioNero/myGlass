@@ -1,0 +1,14 @@
+{
+    "name": {"en": "Phone", "it": "Telefono"},
+    "w": 4,
+    "h": 1,
+    "parts": [
+        {"kind": "text", "x": 0.045, "y": 0.17, "w": 0.27, "h": 0.2, "text": "Battery", "weight": 500, "alpha": 0.7},
+        {"kind": "text", "x": 0.045, "y": 0.38, "w": 0.27, "h": 0.42, "text": "{battery}", "weight": 600},
+        {"kind": "text", "x": 0.375, "y": 0.17, "w": 0.27, "h": 0.2, "text": "Storage", "weight": 500, "alpha": 0.7},
+        {"kind": "text", "x": 0.375, "y": 0.38, "w": 0.27, "h": 0.42, "text": "{storage}", "weight": 600},
+        {"kind": "text", "x": 0.705, "y": 0.17, "w": 0.27, "h": 0.2, "text": "Alarm", "weight": 500, "alpha": 0.7, "tap": "alarms"},
+        {"kind": "text", "x": 0.705, "y": 0.38, "w": 0.27, "h": 0.42, "text": "{alarm}", "weight": 600, "tap": "alarms"}
+    ],
+    "texts": { "it": {"Battery": "Batteria", "Storage": "Memoria", "Alarm": "Sveglia"} }
+}

@@ -10,9 +10,8 @@ sono quelle della sessione del coordinatore. Il limite d'uso dell'abbonamento è
 fermato gli agenti a metà: per questo ognuno spinge spesso e tiene i suoi appunti in un file mentre lavora, e un Workflow si
 riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fermo e fino a quando.
 
-1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **tagliata**, `release/v0.4.0`. In `main`
-   ci sono `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`, `fix/before-0.4.0`, `docs/readme-0.4`.
-   Le prove finali e il link sono sotto, "La 0.4.0". Esce col vetro di prima e senza il lavoro sulla memoria.
+1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **pubblicata dall'utente il 25 dicembre
+   2026 alle 13:28 UTC**, sul commit b715fa1. Vedi "La 0.4.0".
 2. **La versione dopo, la 0.5.0**: il vetro solo dove serve, la memoria (**in `main` dal 25 dicembre**), i widget tirati per gli
    angoli. Si uniscono in quest'ordine: `feature/look-and-memory`, `feature/resize`, `feature/clean-pages`; poi V9. Se
    `feature/focus` è pronto in tempo ci va anche lui, se no è la 0.6.0. Le foto del README vanno rifatte. Vedi "In corso".
@@ -21,16 +20,14 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 
 ## La 0.4.0
 
-- Prima del taglio: un revisore su `fix/before-0.4.0` e `docs/readme-0.4` (niente da correggere, quattro cose piccole).
-- Il commit da taggare è b715fa1 (`release/v0.4.0`). Corse: Build 51753685653; Preview intera della release 51753733521, 86 ok,
-  0 FAIL, 0 not seen, `crash.txt` vuoto; prova della Release a mano 51753736141 (0.4.0, versionCode 400, stesso certificato
-  della 0.3.0). Con Android 17: la corsa intera 51752452054 su 6913614 (86 ok), e su b715fa1 i due gruppi toccati dall'ultima
-  correzione (`fix/late-row`: la domanda di una copia compariva prima di una delle sue righe), 51754742374, tutti ok.
-- Non provato da nessuno: un sito aggiunto da un browser vero, un widget chiesto da un'app. Lo prova l'utente con Vanadium
-  ("Aggiungi a schermata Home"): chiederglielo, era una sua segnalazione ("le scorciatoie dal browser non si vedono").
-- **Dopo che l'utente ha pubblicato**: `bash .claude/compiti/check-release.sh v0.4.0`, e la Preview `only=published` su `main`
-  (la riga di `published-home` dice da quale versione a quale, e cosa non ha tenuto).
-- Il link per pubblicare è stato dato all'utente il 25 dicembre alle 08:45 UTC; le note, in italiano e inglese, sono lì dentro.
+- **Pubblicata** il 25 dicembre 2026 alle 13:28 UTC (tag `v0.4.0` su b715fa1, corsa della Release 51792413893 verde). L'APK che
+  prende Obtainium, controllato: 4680394 byte, SHA-256 `966e9c8f…386f5`, versionCode 400, stesso certificato di sempre
+  (`e477a479…cc31`), gli stessi permessi della 0.3.0, niente `INTERNET`, non debuggable.
+- Prima: Build 51753685653; Preview intera della release 51753733521, 86 ok; prova della Release a mano 51753736141; Android 17
+  51752452054 e 51754742374. Esce col vetro di prima e senza il lavoro sulla memoria.
+- Dopo: la Preview `only=published` su `main` (51792988854) prova l'aggiornamento da questa versione a quella di adesso.
+- Da chiedere all'utente: com'è andato «Aggiungi a schermata Home» in Vanadium, che nell'emulatore non si può provare.
+- `check-release.sh` vuole androguard: qui è in un ambiente a parte nella scratchpad (`apkvenv`).
 
 ## In corso
 

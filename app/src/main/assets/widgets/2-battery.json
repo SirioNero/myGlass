@@ -2,8 +2,9 @@
     "name": {"en": "Battery", "it": "Batteria"},
     "w": 2,
     "h": 2,
+    "base": {"ground": "auto"},
     "parts": [
-        {"kind": "ring", "x": 0.17, "y": 0.17, "w": 0.66, "h": 0.66, "measure": "battery", "colour": "accent", "thick": 0.5},
-        {"kind": "text", "x": 0.27, "y": 0.41, "w": 0.46, "h": 0.18, "text": "{battery}", "weight": 600, "align": "centre"}
+        {"kind": "ring", "x": 0.15, "y": 0.15, "w": 0.7, "h": 0.7, "measure": "battery", "colour": "accent", "thick": 0.2},
+        {"kind": "text", "x": 0.27, "y": 0.4225, "w": 0.46, "h": 0.155, "text": "{battery}", "weight": 400, "align": "centre"}
     ]
 }

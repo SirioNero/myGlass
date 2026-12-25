@@ -4,8 +4,8 @@ package io.github.sirionero.myglass.ui
  * The row of the pages in "Pages and grid", which scrolls sideways: where it goes for one [page] of the [pages] to be
  * whole in sight, [from] where it stands. Nowhere, if it already is. Every measure is in pixels.
  *
- * A page that comes into sight keeps the [edge] between itself and the side it came from: the row fades out there, and
- * the line that says where a page in the fingers would go is drawn there for the first place and for the last.
+ * A page that comes into sight keeps the [edge] between itself and the side it came from, as the first and the last have
+ * it: the line that says where a page in the fingers would go is drawn there for the first place and for the last.
  *
  * @param row the width in sight
  * @param wide how wide a page is drawn, and [gap] how far it is from the next

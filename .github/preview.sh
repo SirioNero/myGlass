@@ -136,6 +136,14 @@ paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"x": 0.7, "zoom": 1.
 dark {"photos": {}, "lays": {"dark": {"x": 0.3, "y": 0.35, "zoom": 1.8}}, "iconShape": "drop"}
 amber {"photos": {"amber": "two.png"}, "lays": {"two.png": {"x": 0.28, "blur": 0.7}}, "iconShape": "hexagon"}
 CHOSEN
+  # The light theme over the same photo, as it is and then made dark: there the pane that a widget needs is a veil with the
+  # white writing of that Home on it, and not a white sheet, which would be the brightest thing there. And a dark theme
+  # over the dark one: its own glass, written on in white too, and not a white veil.
+  chosen '{"photos": {"light": "one.png", "dark": "one.png"}, "lays": {}, "iconShape": "squircle"}'
+  show --es theme light; shot laid-home-light 4
+  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
+  show --es theme light; shot laid-home-light-dark 4
+  show --es theme dark; shot laid-home-dark-dark 4
   # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
@@ -181,10 +189,14 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
     unfold "A modo tuo" Trasparenza; shot read-$theme-look 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done 3<<< $'light dark\ndark light'
-  # With letters and display as large as Android makes them, the card that lays the wallpaper is taller than its place: it
-  # scrolls down to its last button, and the one that ends is always in sight.
+  # With letters and display as large as Android makes them: the bar of the Home that is being changed, whole on a screen
+  # that is 320 dp wide now, and the top of Look.
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
-  show --es theme dark --es screen look; sleep 3
+  show --es theme dark --es screen edit; shot edit-large 4
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  show --es theme dark --es screen look; shot look-large 4
+  # There the card that lays the wallpaper is taller than its place: it scrolls down to its last button, and the one that
+  # ends is always in sight.
   # The page is much longer, too: the card of the wallpaper is some screens down.
   for try in $(seq 8); do ui has Regola > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
   reach Regola; shot laid-large 4
@@ -196,11 +208,12 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
 if [ "$ONLY" = look ]; then
   looks
   adb logcat -d -b crash > $out/crash.txt
-  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those.
+  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
+  # what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
   # Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
   # HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
   # the frames that came late).
-  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
+  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
   adb shell pidof $app > $out/alive.txt
   exit 0
 fi
@@ -367,7 +380,7 @@ for theme in $others; do
 done
 
 adb logcat -d -b crash > $out/crash.txt
-adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
+adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt
 exit 0
