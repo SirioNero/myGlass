@@ -471,3 +471,10 @@ come chi non ne ha: non «non si è potuto chiedere», o si richiederebbe a ogni
 un'immagine che Android tiene (`Ic-f`) o del pacchetto (`Ic-r`) e restano com'erano: guardalo nei gruppi `pins` e `pins-actions`, che
 devono passare uguali con Android 15 e 17. L'amica ha già una conversazione con un'icona così: se chiederne la scorciatoia sulla Home
 costa poco, un controllo; se no il test puro basta, e dillo. Un commit suo, che si toglie da solo.
+
+**Dal coordinatore, 25 dicembre, 21:25 UTC: il tasto Vai.** Il direttore artistico ha visto che, con una canzone in cima, è evidenziata una
+riga più in basso, spesso quella del web, e Vai manda la parola a un sito anche se la cosa cercata è sul telefono. Deciso: la migliore è
+la prima riga di tutte, nell'ordine dei gruppi, o nessuna. Se la prima è una canzone o una registrazione niente è evidenziato, e Vai
+abbassa la tastiera e basta. È anche quello che servirà nella parte 2: «luce» e Vai non deve saltare la riga della casa per aprire quella
+dopo. Cambiano `firstOf` coi suoi test, e la fine del controllo `music-files`.
+E i testi della pagina «Ricerca» senza parole da tecnico: quello che trova, e il permesso solo quando manca davvero.
