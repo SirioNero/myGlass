@@ -142,4 +142,17 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
 - **Arrivano da `feature/real-apps-fixes`** (parte da 3abd109c): le icone vecchie sfocate, un widget che non si può abbassare, un quadrato
   dentro un quadrato, i segni delle azioni nei menu. Li unisce il coordinatore in `feature/clean-edit-next` quando sono pronti: prima
   delle corse intere si guarda se quel ramo è andato avanti.
-- **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto: debug, release con Android 15 e con Android 17.
+- **Aggiunta alle 19:30 UTC.** La base è adesso `e2316d12`: dentro ci sono anche le ultime due correzioni di `feature/clean-icons`
+  (9d34c381, le righe larghe un punto non sono briciole; 431ad053, il disegno di una tessera vecchia sul vetro non è più grande degli
+  altri), unite a mano in `cutOut` con quella dei disegni oltre il 70%. Riletta dal coordinatore, test verdi. Le pagine sono verdi
+  nella release dove prima l'emulatore si spegneva (51834167499), e l'aggiornamento dalla 0.4.0 lo è con Android 15 e 17
+  (51834185928, 51834188034).
+- **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto, tutte insieme, ognuna su un ramo suo (una Preview ferma quella
+  dello stesso ramo), perché la corsa intera di debug dura da sola tre quarti d'ora:
+  - release con Android 15 su `feature/clean-edit-next`, release con Android 17 su `feature/clean-edit-next-try`, senza `only`;
+  - debug in tre corse da un quarto d'ora: `only=look` su `feature/clean-edit-next-look`, `only=themes` su `feature/clean-edit-next-themes`,
+    `only=library` su `feature/clean-edit-next-library`. Quello che fa solo la corsa intera (la pagina Widget, l'editor, il blocco
+    schermo) si guarda in quella di 84bd58e0 (51831835552) e nella release.
+  Prima di lanciarle si guarda che `git log HEAD..origin/feature/clean-edit-next` sia vuoto: il coordinatore ci unisce quello che è pronto.
+- **Appena le corse partono** si dice nel file `edit/correzioni-note.md` dello scratchpad il commit e i numeri delle corse: il
+  coordinatore prepara la versione mentre girano.
