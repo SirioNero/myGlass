@@ -29,6 +29,12 @@ import io.github.sirionero.myglass.ui.Type
 enum class Mark(val path: String) {
     Equals("M6 9.5H18M6 14.5H18"),
     Tune("M4.5 8H12.5M17.5 8H19.5M15 5.5A2.5 2.5 0 1 1 15 10.5A2.5 2.5 0 1 1 15 5.5M4.5 16H6.5M11.5 16H19.5M9 13.5A2.5 2.5 0 1 1 9 18.5A2.5 2.5 0 1 1 9 13.5"),
+
+    /** The pages of Android's settings, on a phone where those have no icon of their own: the sliders say where the search looks. */
+    Gear(
+        "M10 5.9L10.4 3.9H13.6L14 5.9L16.3 7.2L18.2 6.6L19.8 9.4L18.3 10.7V13.3L19.8 14.6L18.2 17.4L16.3 16.8L14 18.1L13.6 20.1" +
+            "H10.4L10 18.1L7.7 16.8L5.8 17.4L4.2 14.6L5.7 13.3V10.7L4.2 9.4L5.8 6.6L7.7 7.2ZM12 9.1A2.9 2.9 0 1 0 12 14.9A2.9 2.9 0 1 0 12 9.1",
+    ),
     Call("M7 4.5H9.7L11.3 8.6L9.3 10.2A9.5 9.5 0 0 0 13.8 14.7L15.4 12.7L19.5 14.3V17A2.5 2.5 0 0 1 17 19.5A12.5 12.5 0 0 1 4.5 7A2.5 2.5 0 0 1 7 4.5Z"),
     Write("M6.5 5H17.5A2 2 0 0 1 19.5 7V13.5A2 2 0 0 1 17.5 15.5H11.5L7.5 19V15.5H6.5A2 2 0 0 1 4.5 13.5V7A2 2 0 0 1 6.5 5Z"),
     Paper("M9 4H13.5L18 8.5V18A2 2 0 0 1 16 20H9A2 2 0 0 1 7 18V6A2 2 0 0 1 9 4M13.5 4V7A1.5 1.5 0 0 0 15 8.5H18M10 12.5H15M10 16H15"),

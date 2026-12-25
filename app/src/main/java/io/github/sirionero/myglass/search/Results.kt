@@ -331,7 +331,9 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Page -> {
             // What it opens the name of its group has said already: here only who can't see it hears it.
-            Touched(searching, one, best, stringResource(one.page.title), "", stringResource(R.string.find_page_detail)) { MarkTile(Mark.Tune) }
+            Touched(searching, one, best, stringResource(one.page.title), "", stringResource(R.string.find_page_detail)) {
+                search.settings?.let { AppIcon(it, MARK, flat = true) } ?: MarkTile(Mark.Gear)
+            }
         }
         is Found.Call -> {
             val opens = stringResource(R.string.find_call_detail)
