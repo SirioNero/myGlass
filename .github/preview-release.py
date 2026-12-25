@@ -3447,7 +3447,8 @@ def widget_bare():
     them, the big clock lies right on the wallpaper, and what it writes begins in line with the first column of icons;
     four rows further down, over the light band of that wallpaper, the pane of the theme has come under it, and its parts
     are further in. Under the month of Oggi there is that band too: it has the pane, and so has Batteria, which is as high
-    and beside it, but has none in the same place on a page where there is nothing beside it."""
+    and beside it, and keeps it while a finger holds Oggi; it has none in the same place on a page where there is nothing
+    beside it."""
     saved = settings()
     tiles = saved.get("home", {}).get("tiles", [])
     of = lambda name: next((tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == name), None)
@@ -3485,6 +3486,25 @@ def widget_bare():
     pair = rim(BATTERY), rim(TODAY)
     if min(pair) < 0.03:
         raise Wrong(f"under the month of {TODAY} there is the light band of the wallpaper of Scuro: it should have a pane, and so should {BATTERY} beside it. The edge of {BATTERY} is {pair[0]:.3f} sharp, that of {TODAY} {pair[1]:.3f}")
+    # How they stand is worked out when the Home is left, and not again because one of them is in a finger.
+    box, start, held = widget_box(BATTERY), centre(find(TODAY)), []
+
+    def beside(number):
+        if number == 1:
+            snap("widget-bare-held")
+            held.append(edge_of(box))
+
+    for _ in range(3):
+        held.clear()
+        carry(start, (start[0], start[1] + dp(24)), start, at=beside)
+        if wait("Fine", within=6):
+            break
+        home()
+    else:
+        raise Unseen(f"{TODAY} was not lifted by a finger that holds it. On the screen: {words()}")
+    if held[0] < 0.03:
+        raise Wrong(f"with {TODAY} in the finger {BATTERY}, beside it, has lost its pane: its edge is {held[0]:.3f} sharp, and was {pair[0]:.3f}")
+    used()
     if not to_page(saved, 1):
         raise Unseen(f"the page with the clock further down did not come. On the screen: {words()}")
     until(lambda: rim("Orologio in basso") >= 0.03, 20)
@@ -3501,7 +3521,7 @@ def widget_bare():
     home()
     return (f"where the first Home puts it its edge is {edge:.3f} sharp, its date begins at {date} px and its digits at {digits}, with the first column of "
             f"icons at {line}; four rows down its edge is {low:.3f} sharp and its digits begin at {low_digits}; the edge of {BATTERY} is {pair[0]:.3f} beside {TODAY}, "
-            f"which has {pair[1]:.3f}, and {single:.3f} alone")
+            f"which has {pair[1]:.3f}, {held[0]:.3f} with that in a finger, and {single:.3f} alone")
 
 
 def widget_glass():

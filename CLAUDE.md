@@ -541,8 +541,9 @@ Difetti noti:
       Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
       `widget-bare` (sullo sfondo di Scuro, con una Home scritta a mano in `settings.json`: l'orologio grande al suo posto
       non ha lastra e comincia sulla linea della prima colonna di icone; sotto, la Batteria e Oggi ce l'hanno tutti e due,
-      perché ne ha bisogno Oggi. Nella pagina dopo l'orologio più in basso ce l'ha, con le parti 16 dp più dentro, e una
-      Batteria sola no. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`),
+      perché ne ha bisogno Oggi, e alla Batteria resta mentre un dito tiene Oggi, foto `widget-bare-held.png`. Nella pagina
+      dopo l'orologio più in basso ce l'ha, con le parti 16 dp più dentro, e una Batteria sola no. La lastra si riconosce
+      dal bordo: il salto di luce più netto tra due punti vicini, `rim`),
       `widget-glass` (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette; quello di
       Oggi accanto resta: foto del menu e della Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se
       serve» tra gli sfondi, con sotto cosa vuol dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con
