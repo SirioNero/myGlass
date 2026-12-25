@@ -288,7 +288,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
                         }
                     }
                     .pointerInput(Unit) { detectTapGestures { } },
-                Pane.Card.copy(radius = 28.dp, tint = theme.sheet, cover = maxOf(theme.look.glass.cover, SHEET)),
+                Pane.Card.copy(radius = 28.dp, tint = theme.floating, cover = maxOf(theme.look.glass.cover, SHEET)),
             ) {
                 GroupTitle(title)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

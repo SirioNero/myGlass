@@ -68,6 +68,27 @@ class PlaneTest {
     }
 
     @Test
+    fun `what floats over a night is half way between its pages and its glass, and read better than on that glass`() {
+        val nights = mapOf("dark" to "#262E39", "monokai" to "#2A2B25", "lagoon" to "#092A37", "velvet" to "#2B153E")
+        for (theme in themes) {
+            val drawn = Theme(theme)
+            val floating = drawn.floating.toArgb()
+            val night = nights[theme.id]
+            if (night == null) assertEquals("${theme.id}: its pages are of the colour of its glass", drawn.sheet, drawn.floating) else assertEquals(theme.id, hexToArgb(night), floating)
+            // On a pane as thin as such a one can be, whatever is behind it.
+            for (wallpaper in listOf(0xFF000000, 0xFF808080, 0xFFFFFFFF).map { it.toInt() }) {
+                val pane = over(floating, wallpaper, Pane.READ)
+                val text = contrast(drawn.ink.toArgb(), pane)
+                val before = contrast(drawn.ink.toArgb(), over(drawn.sheet.toArgb(), wallpaper, Pane.READ))
+                assertTrue("${theme.id}: the text is at $text, and at $before on its glass", if (night == null) text == before else text > before && text >= SMALL_TEXT)
+            }
+        }
+        // Between a black page and a white pane there is a grey that a text in the middle isn't read on: then it is the pane.
+        val grey = themes.first { it.id == "light" }.copy(ink = "#757575", plane = "#000000")
+        assertEquals(Theme(grey).sheet, Theme(grey).floating)
+    }
+
+    @Test
     fun `a choice that is made can be read, and on a dark page it shines no more than the button of what there is to do`() {
         for (theme in themes) {
             val drawn = Theme(theme)
@@ -135,6 +156,7 @@ class PlaneTest {
             assertTrue(theme.id, home !== drawn)
             assertEquals(theme.id, drawn.onWallpaper, home.ink)
             assertEquals(theme.id, drawn.ink, home.sheet)
+            assertEquals(theme.id, home.sheet, home.floating)
             assertEquals(theme.id, drawn.onWallpaper, home.onWallpaper)
             // The same on the wallpaper and on the glass: a title doesn't change colour with what is under it.
             assertEquals(theme.id, home.on(Under.Wallpaper), home.on(Under.Glass))

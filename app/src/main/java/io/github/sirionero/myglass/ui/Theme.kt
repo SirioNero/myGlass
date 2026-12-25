@@ -85,6 +85,9 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     /** The colour of what is there to be read on: that of the glass, if the text is read on it ([GlassTheme.sheet]). */
     val sheet = Color(look.sheet)
 
+    /** And of what comes over a page or over the Home, is read there and goes, which over a night is darker ([GlassTheme.floating]). */
+    val floating = Color(look.floating)
+
     /** The ground of a page: its colour ([GlassTheme.page]), with all but a hint of the blurred wallpaper hidden under it. */
     val plane = Color(look.page).copy(alpha = GlassLook.PLANE)
 
