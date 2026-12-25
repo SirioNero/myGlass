@@ -73,7 +73,7 @@ sealed interface Found {
 internal val Found.byGo: Boolean
     get() = when (this) {
         is Found.Document -> !file.plays
-        is Found.Tune -> true
+        is Found.Tune -> false
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web,
         is Found.InStore -> true
     }
