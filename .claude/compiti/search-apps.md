@@ -478,3 +478,14 @@ la prima riga di tutte, nell'ordine dei gruppi, o nessuna. Se la prima è una ca
 abbassa la tastiera e basta. È anche quello che servirà nella parte 2: «luce» e Vai non deve saltare la riga della casa per aprire quella
 dopo. Cambiano `firstOf` coi suoi test, e la fine del controllo `music-files`.
 E i testi della pagina «Ricerca» senza parole da tecnico: quello che trova, e il permesso solo quando manca davvero.
+
+**Dal coordinatore, 25 dicembre, 21:40 UTC: chi scrive a chi.** Chi ha riletto la riservatezza della parte 1 ha trovato due casi in cui
+vengono fuori nomi e foto che l'utente aveva nascosto. Decisi tutti e due come propone:
+- **Le conversazioni seguono «Dentro le app» finché nessuno tocca il loro interruttore**, come la musica segue i file. Fino alla 0.5.0
+  stavano lì dentro, e chi ha spento quella voce le aveva spente: in `contains`, se la chiave manca, `Group.Chats -> Group.Actions in
+  this`. Con un file vuoto restano accese. Un test col file che scriveva la 0.4.0 (`{"groups":{"Actions":false}}`).
+- **Un'app bloccata dall'utente** (Android 17 QPR2, «Blocco app») non dà scorciatoie alla Home, tranne quelle tenute per una notifica, che
+  arrivano con `FLAG_MATCH_CACHED` senza altri segni proprio perché nessuno le mostri. Quindi una conversazione che Android tiene
+  soltanto (né dynamic né manifest) vale solo se la stessa app, nella stessa risposta, ne pubblica ancora almeno una. Lo stesso toglie le
+  chat di un'app chiusa con un suo codice, che non ne pubblica più. Regola pura, col suo test; il prezzo, un'app che toglie tutte le sue
+  e le lascia solo alle notifiche, si accetta. Niente permesso `LOCK_APPS`.
