@@ -223,9 +223,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   scritte del tema non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro
   bianco); un tema può dirne un altro per il piano (`plane`, `GlassTheme.page`). Lo dicono i temi scuri di serie, tranne
   Ambra che è già nera: il loro vetro deve staccarsi da una Home quasi nera, e grande quanto lo schermo era un grigio
-  slavato. Quello che galleggia per poco (menu, domande, cartella aperta, risultati, la scheda di "Regola", il pannello di
-  un'app che chiede) ha un colore a metà tra il piano e il vetro (`readable`, `GlassTheme.floating`): lo stesso dove i due
-  sono uno, cioè in ogni tema chiaro, in Ambra e su una Home girata. Il piano lo disegna chi ospita la
+  slavato. Quello che galleggia per poco (menu, domande, cartella aperta, campo e risultati della ricerca, la scheda di
+  "Regola", il pannello di un'app che chiede) ha un colore a metà tra il piano e il vetro (`readable`, `GlassTheme.floating`):
+  lo stesso dove i due sono uno, cioè in ogni tema chiaro, in Ambra e su una Home girata. Il piano lo disegna chi ospita la
   pagina (`Plane` in `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si
   dissolve soltanto, e tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono
   il fondo, i gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore
@@ -605,9 +605,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - Quello che sta appoggiato sulla Home ha l'inchiostro della Home; quello che la copre ha quello del tema. Sopra una foto
   dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro) la Home è girata: i nomi delle app hanno l'altra
   tinta, e il vetro del tema con le sue scritte sarebbe un foglio al 92%, la cosa più chiara di una Home scura. Lì dock,
-  «Cerca» coi punti delle pagine, la barra di "Modifica Home", cartelle chiuse, grandi e aperte, campo e tasto sopra
-  l'elenco delle app e riquadri dei risultati sono un velo solo: vetro del colore del testo del tema, con sopra la tinta dei
-  nomi. Copre dal 30% in su, il meno che lascia leggere quelle scritte sulla foto dove è più scura e dove è più chiara
+  «Cerca» coi punti delle pagine, la barra di "Modifica Home", cartelle chiuse, grandi e aperte, campo e riquadro della
+  ricerca sono un velo solo: vetro del colore del testo del tema, con sopra la tinta dei nomi. Copre dal 30% in su, il
+  meno che lascia leggere quelle scritte sulla foto dove è più scura e dove è più chiara
   (`veilOver` e `veiled` in `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Della foto lì si lascia
   fuori un centesimo per capo (`Backdrop.gleams`) e non il decimo di `Backdrop.lights`: una lampada in una foto scura non è la
   foto, ma può stare proprio dietro «Cerca», e la scritta bianca ci restava a 2,2:1. Sopra una luce più piccola di quel
@@ -810,7 +810,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     arrivati in fondo se n'è andata da sé.
   - I segni all'inizio delle righe sono nel colore del testo e di nessun altro, e così la lettera di un'app da scaricare,
     senza un segno sopra: che si scarica lo dice già il nome del gruppo. Quello che apre il tasto Vai ha sotto lo stesso
-    fondo, app o riga che sia (`BEST`).
+    fondo, app o riga che sia: un decimo dell'inchiostro, e nessun colore (`Theme.marked`). Lì la scritta piccola ha l'86%
+    dell'inchiostro, e tutto quanto sul velo di una Home girata, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`, con
+    test).
+  - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo di una Home girata. Dentro
+    non c'è altro vetro: l'icona di un'app, nella riga di una sua azione, lì è piatta.
   - In fondo al campo (`signs` di `Field`) c'è il segno che apre la pagina "Ricerca" e, quando c'è scritto qualcosa, una X
     che lo cancella: cursore e tastiera restano, o tornano. La X non chiude.
   - In focus si chiude in quattro modi: tasto Home, Indietro, un tocco dove non c'è niente, tirando giù. Con qualcosa di
@@ -909,8 +913,8 @@ Difetti noti:
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
-    Misure, e la ricerca in focus, vuota e con quello che trova, sotto Chiaro, Scuro, Carta e Monokai, sopra una foto di
-    tono opposto, col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`),
+    Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
+    foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`),
     `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
     Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
     Scuro sopra la foto scurita, dove è il suo vetro; le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una
@@ -1268,9 +1272,10 @@ Difetti noti:
       `published-photo-after-*.png`, da guardare una accanto all'altra), `photo-settings` (come `published-settings`),
       `photo-used` (l'elenco delle app, la ricerca, il menu di un'app, la cartella, il menu del widget dell'altra app,
       Aspetto e la Home in modifica si aprono uno dopo l'altro, e da ognuno si torna col gesto Indietro: una foto di
-      ognuno, `published-photo-list.png`, `-found`, `-menu`, `-folder`, `-guest-menu`, `-look` e `-edit`. Se il gesto non
-      arriva si riapre quello che era aperto e se ne fa un altro, una volta sola, e l'esito lo dice: due di fila no, o un
-      posto che ne vuole due passerebbe. Senza la cartella o il widget dell'altra app è `not seen`).
+      ognuno, `published-photo-list.png`, `-found`, `-menu`, `-folder`, `-guest-menu`, `-look` e `-edit`. E nella ricerca né
+      il campo né il riquadro sono fogli chiari, con la misura di `photo-home`. Se il gesto non arriva si riapre quello che
+      era aperto e se ne fa un altro, una volta sola, e l'esito lo dice: due di fila no, o un posto che ne vuole due
+      passerebbe. Senza la cartella o il widget dell'altra app è `not seen`).
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
