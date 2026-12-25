@@ -6592,7 +6592,9 @@ def used():
 
 def open_folder(name, count, *apps):
     used()
-    go(on(said(name, count)), name, *apps, fault=Wrong)
+    # On a slow machine a touch as short as this one passes for a finger that holds, and what comes is the menu of the folder.
+    with no_hold():
+        go(on(said(name, count)), name, *apps, fault=Wrong)
     if find(said(name, count)) or find("Cerca"):
         raise Wrong(f"with the folder open the Home is still there for a screen reader. On the screen: {words()}")
 
