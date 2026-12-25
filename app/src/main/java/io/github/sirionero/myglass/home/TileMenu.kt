@@ -184,7 +184,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         }
         if (entry != null) addAll(aboutApp(entry))
     }
-    MenuCard(menu.anchor, choices, screen, hands) { state.menu = null }
+    MenuCard(menu.anchor, choices, screen, hands, hands.floor(menu)) { state.menu = null }
 }
 
 /** Where an app can be put, for whom doesn't carry it there: into one of the folders, or in a new one with another app that is in view. */
@@ -195,7 +195,7 @@ fun FilingMenu(menu: Menu, state: HomeState, hands: Hands, looks: Map<String, Fo
         val text = looks[one.id]?.name ?: here[one.app]?.let { stringResource(R.string.folder_with, it.label) } ?: return@mapNotNull null
         Choice(text, if (one.folder != null) Glyph.Folder else Glyph.Plus) { hands.land(tile, menu.from, Landing.Into(one.id)) }
     }
-    MenuCard(menu.anchor, choices, screen) { state.filing = null }
+    MenuCard(menu.anchor, choices, screen, null, hands.floor(menu)) { state.filing = null }
 }
 
 /** Before a folder leaves the Home with all that is in it. */
@@ -240,14 +240,14 @@ fun aboutApp(entry: AppEntry): List<Choice> {
 
 /** A menu from which nothing is carried away. */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, close)
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, null, close)
 
 /**
- * The menu grows out of what was held, on the side where there is room. One that is longer than the screen scrolls. With
- * the [hands] of the Home, the actions in it can be carried there.
+ * The menu grows out of what was held, on the side where there is room before the [floor], if there is one ([beside]). One
+ * that is longer than the screen scrolls. With the [hands] of the Home, the actions in it can be carried there.
  */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, close: () -> Unit) {
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, floor: Float?, close: () -> Unit) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
     val open = remember { Animatable(0f) }
@@ -255,6 +255,7 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
     var away by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { open.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f)) }
     val gap = with(density) { 10.dp.toPx() }
+    val apart = with(density) { MENU_APART.dp.toPx() }
     // Wider for larger letters, as far as there is screen.
     val width = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
     val x = (anchor.center.x - width / 2).coerceIn(gap * 1.4f, (screen.width - width - gap * 1.4f).coerceAtLeast(gap * 1.4f))
@@ -277,10 +278,9 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
                 // How high it is its rows say: one that needs two lines for its words is higher than the others.
                 val wide = width.roundToInt()
                 val menu = measurable.measure(Constraints(minWidth = wide, maxWidth = wide, maxHeight = (screen.height - gap * 9).roundToInt()))
-                val fits = anchor.bottom + gap + menu.height < screen.height - gap * 4
-                val y = if (fits) anchor.bottom + gap else (anchor.top - gap - menu.height).coerceAtLeast(gap * 4)
-                below = fits
-                layout(menu.width, menu.height) { menu.place(x.roundToInt(), y.roundToInt()) }
+                val at = beside(anchor, menu.height.toFloat(), apart, top = gap * 4, bottom = screen.height - gap * 4, floor)
+                below = at.below
+                layout(menu.width, menu.height) { menu.place(x.roundToInt(), at.top.roundToInt()) }
             }
             .graphicsLayer {
                 val s = 0.7f + 0.3f * open.value
@@ -325,8 +325,8 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
     }
 }
 
-/** How wide a menu is, and how much wider it gets for larger letters. */
-private val WIDE = 250.dp
+/** How wide a menu is, and how much wider it gets for larger letters. On most phones the first is as wide as three icons side by side. */
+private val WIDE = 256.dp
 private val WIDEST = 320.dp
 
 /** The column of the signs in a menu, and the icon of an action that is a picture. */
