@@ -8025,7 +8025,8 @@ def menu_seen():
     menus = {"page": (PHONE_SETTINGS[0], GALLERY[0], "Informazioni app"), "dock": (CALENDAR[0], GALLERY[0], "Rimuovi dal dock"),
              "folder": (FILES[0], CLOCK[0], OUT_OF_FOLDER), "widget": (BATTERY, None, "Rimuovi dalla Home")}
     put_photos()
-    said_so = []
+    # All the pictures first, and what is wrong at the end: they are for who looks at them.
+    said_so, faults = [], []
 
     def middle(name):
         """The middle of an icon as it is on the screen now, and how light it is there, from 0 to 255."""
@@ -8049,14 +8050,14 @@ def menu_seen():
                 top, bottom = boxes[name][1] + dp(12), boxes[name][3] - dp(12)
                 over = [text for text, box in menu_rows() if box[1] < bottom and box[3] > top]
                 if over:
-                    raise Wrong(f"{ground}: the menu of {name}, {what}, lies over it: {', '.join(over)}")
+                    faults.append(f"{ground}, {what}: the menu of {name} lies over it: {', '.join(over)}")
                 if beside:
                     now = {one: middle(one) for one in boxes}
                     changed = max(quarters(was[name][0], now[name][0]))
                     darker = now[beside][1] / was[beside][1]
                     said_so.append(f"{ground}, {what}: {changed:.1%} of it changed, and {beside} is {darker:.2f} as light")
                     if changed > 0.02 or darker > 0.95:
-                        raise Wrong(f"the menu of {name} doesn't say whose it is. {said_so[-1]}")
+                        faults.append(f"the menu of {name} doesn't say whose it is. {said_so[-1]}")
                 touch("keyevent", "KEYCODE_BACK")
                 if not on_screen(lambda: not find(row)):
                     raise Wrong(f"{ground}: Back did not close the menu of {name}. On the screen: {words()}")
@@ -8065,6 +8066,8 @@ def menu_seen():
     finally:
         start_with(first)
         home()
+    if faults:
+        raise Wrong("; ".join(faults))
     return "; ".join(said_so)
 
 
