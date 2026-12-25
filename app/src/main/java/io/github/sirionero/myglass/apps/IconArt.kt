@@ -273,23 +273,25 @@ object IconArt {
     }
 
     /**
-     * Fills [out] with an old [icon] that is a [tile], see [FullTile]. Of a square shape that is as large as the shape, and the line it
-     * has along its edge is past that. A round one would cut away what it has near its corners: there it is smaller, and what is at
-     * its sides goes on to the edge, see [goneOn].
+     * Fills [out] with an old [icon] that is a [tile], see [FullTile]. In a square shape it is as large as the shape, and the line it has
+     * along its edge is past that. A round one would cut away what it has near its corners: there it is smaller, and what is at its
+     * sides goes on to the edge, see [goneOn]. So it is in a square shape if nothing of its drawing comes to them, and hardly smaller.
      */
     private fun fill(out: Bitmap, icon: Drawable, tile: FullTile, cut: IconShape) {
         val side = out.width
         val canvas = Canvas(out)
         val square = cut == IconShape.Squircle || cut == IconShape.Square
-        val size = side * (if (square) FULL else FULL_ROUND) / minOf(tile.right - tile.left, tile.bottom - tile.top)
+        val wide = tile.right - tile.left
+        val high = tile.bottom - tile.top
+        val size = side * if (!square) FULL_ROUND / minOf(wide, high) else if (tile.even) FULL_EVEN / maxOf(wide, high) else FULL / minOf(wide, high)
         val x = (side - (tile.left + tile.right) * size) / 2
         val y = (side - (tile.top + tile.bottom) * size) / 2
         icon.setBounds(x.roundToInt(), y.roundToInt(), (x + size).roundToInt(), (y + size).roundToInt())
         icon.draw(canvas)
-        if (!square) {
+        if (!square || tile.even) {
             val pixels = IntArray(side * side)
             out.getPixels(pixels, 0, side, 0, 0, side, side)
-            val on = goneOn(pixels, side, (x + tile.left * size).roundToInt(), (y + tile.top * size).roundToInt(), (x + tile.right * size).roundToInt(), (y + tile.bottom * size).roundToInt())
+            val on = goneOn(pixels, side, (x + tile.left * size).roundToInt(), (y + tile.top * size).roundToInt(), (x + tile.right * size).roundToInt(), (y + tile.bottom * size).roundToInt(), even = square)
             out.setPixels(on, 0, side, 0, 0, side, side)
         }
         // Round corners can be rounder than those of the shape.
@@ -492,6 +494,9 @@ object IconArt {
 
     /** And cut to a circle, a drop or a hexagon: larger, what it has near its corners would go. */
     private const val FULL_ROUND = 0.86f
+
+    /** And in a square shape if its sides go on: as large as that of one colour, see [tileOf], with room around its drawing. */
+    private const val FULL_EVEN = 0.96f
 
     /** An old icon is looked at this large to know what it is: as large as the finest that Android has of it. */
     private const val LOOKED = 192

@@ -48,9 +48,10 @@ internal fun ownTile(pixels: IntArray, side: Int, colour: Int? = ownColour(pixel
  * An old icon that is a tile already, and of more than one colour along its edge: it shades, or has a frame, or is a picture. No
  * colour of it can go on in place of a plate, and on one it would be a tile on a tile: it is made as large as the shape it is cut
  * to. It is from [left] and [top] to [right] and [bottom], in parts of the side of the icon and without its shadow, and
- * [colour] is what there is most of along its edge.
+ * [colour] is what there is most of along its edge. It is [even] when nothing of its drawing comes to any of its sides, see
+ * [evenSides].
  */
-internal class FullTile(val left: Float, val top: Float, val right: Float, val bottom: Float, val colour: Int)
+internal class FullTile(val left: Float, val top: Float, val right: Float, val bottom: Float, val colour: Int, val even: Boolean)
 
 /**
  * The icon of [side] by [side] ARGB [pixels] as a [FullTile]; null for one that isn't. A tile is square, or nearly, takes most of
@@ -73,18 +74,12 @@ internal fun fullTile(pixels: IntArray, side: Int): FullTile? {
     if (minOf(wide, high) < side * 0.72f || abs(wide - high) > side * 0.06f) return null
     val tenth = wide / 10
     for (x in listOf(left + tenth, right - tenth)) for (y in listOf(top + tenth, bottom - tenth)) if (!whole(x, y)) return null
-    // Along each side, a little in from it, and as far from the corners as they can be round.
-    val edge = ArrayList<Int>()
-    val thin = maxOf(wide * 3 / 100, 1)
+    // Along each side, so far in from it, and as far from the corners as they can be round.
     val round = wide / 4
-    for (x in left + round..right - round) {
-        edge += pixels[(top + thin) * side + x]
-        edge += pixels[(bottom - thin) * side + x]
-    }
-    for (y in top + round..bottom - round) {
-        edge += pixels[y * side + left + thin]
-        edge += pixels[y * side + right - thin]
-    }
+    fun along(far: Int) = (left + round..right - round).flatMap { listOf(pixels[(top + far) * side + it], pixels[(bottom - far) * side + it]) } +
+        (top + round..bottom - round).flatMap { listOf(pixels[it * side + left + far], pixels[it * side + right - far]) }
+    val thin = maxOf(wide * 3 / 100, 1)
+    val edge = along(thin)
     if (edge.count { it ushr 24 >= WHOLE } < edge.size * 0.995f) return null
     // And with no hole in it, which a frame has.
     var missing = 0
@@ -94,25 +89,25 @@ internal fun fullTile(pixels: IntArray, side: Int): FullTile? {
     }
     if (missing > wide * high * 0.01f) return null
     fun part(at: Int) = at / side.toFloat()
-    return FullTile(part(left), part(top), part(right + 1), part(bottom + 1), commonest(edge))
+    // What would go on is the same a little further in: of a frame of thin lines it could be the last of one.
+    val line = lineOf(left, right + 1)
+    val same = along(line).zip(along(line + 2)).count { (a, b) -> apart(a, b) <= SAME }
+    val even = same >= edge.size * 0.9f && evenSides(pixels, side, left, top, right + 1, bottom + 1).all { it }
+    return FullTile(part(left), part(top), part(right + 1), part(bottom + 1), commonest(edge), even)
 }
 
+/** How far in from the edge of a tile from [left] to [right] its line ends, and its shadow. */
+private fun lineOf(left: Int, right: Int) = (right - left) * 3 / 100 + 1
+
 /**
- * The [pixels] of a square of [side] by [side] with a tile in the middle of it, from [left] and [top] to [right] and [bottom], and the
- * tile gone on to the edges of the square. Past each side of it, and past the line and the shadow that it has there, every point is
- * as the nearest one in it: one that shades goes on shading, and a round corner goes on from its curve. Where a drawing comes to
- * that side it would be drawn out in stripes: there what is past it stays as it was.
+ * The sides of a tile that go on, see [goneOn]: the left one, the top, the right one and the bottom. Nothing of the drawing comes to
+ * them. A tile can shade along a side, and be of two or three bands, one beside the other: those go on. What a letter interrupts is
+ * the same before it and after. The corners don't count: they can be round.
  */
-internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int, bottom: Int): IntArray {
-    val thin = (right - left) * 3 / 100 + 1
-    // Of a point or two there is nothing past the line that it has: in a window with hardly any room an icon is as small as that.
-    if (minOf(right - left, bottom - top) <= 2 * thin) return pixels
+private fun evenSides(pixels: IntArray, side: Int, left: Int, top: Int, right: Int, bottom: Int): BooleanArray {
+    val thin = lineOf(left, right)
     val wide = left + thin until right - thin
     val high = top + thin until bottom - thin
-    /**
-     * Whether nothing of the drawing comes to a side. A tile can shade along it, and be of two or three bands, one beside the other:
-     * those go on. What a letter interrupts is the same before it and after. The corners don't count: they can be round.
-     */
     fun even(along: IntRange, at: (Int) -> Int): Boolean {
         val round = (along.last - along.first) * 15 / 100
         val near = (along.last - along.first) / 32 + 1
@@ -136,16 +131,30 @@ internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int
         }
         return steps < 2 || steps == 2 && apart(before, after) > 2 * SAME
     }
-    val atLeft = even(high) { it * side + wide.first }
-    val atRight = even(high) { it * side + wide.last }
-    val atTop = even(wide) { high.first * side + it }
-    val atBottom = even(wide) { high.last * side + it }
-    val across = (if (atLeft) wide.first else 0)..(if (atRight) wide.last else side - 1)
-    val down = (if (atTop) high.first else 0)..(if (atBottom) high.last else side - 1)
+    return booleanArrayOf(
+        even(high) { it * side + wide.first },
+        even(wide) { high.first * side + it },
+        even(high) { it * side + wide.last },
+        even(wide) { high.last * side + it },
+    )
+}
+
+/**
+ * The [pixels] of a square of [side] by [side] with a tile in the middle of it, from [left] and [top] to [right] and [bottom], and the
+ * tile gone on to the edges of the square. Past each side of it, and past the line and the shadow that it has there, every point is
+ * as the nearest one in it: one that shades goes on shading, and a round corner goes on from its curve. Where a drawing comes to
+ * that side it would be drawn out in stripes: there what is past it stays as it was. Of a tile that is known to be [even] all goes on.
+ */
+internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int, bottom: Int, even: Boolean = false): IntArray {
+    val thin = lineOf(left, right)
+    // Of a point or two there is nothing past the line that it has: in a window with hardly any room an icon is as small as that.
+    if (minOf(right - left, bottom - top) <= 2 * thin) return pixels
+    val (atLeft, atTop, atRight, atBottom) = if (even) BooleanArray(4) { true } else evenSides(pixels, side, left, top, right, bottom)
+    val across = (if (atLeft) left + thin else 0)..(if (atRight) right - thin - 1 else side - 1)
+    val down = (if (atTop) top + thin else 0)..(if (atBottom) bottom - thin - 1 else side - 1)
     /** How round is a corner between two sides that go on: that says its first point that is all there, on the way from it to the middle. */
     fun round(on: Boolean, x: Int, y: Int, right: Int, down: Int): Float {
-        val most = if (on) wide.count() / 8 else 0
-        val free = (0..most).firstOrNull { pixels[(y + it * down) * side + x + it * right] ushr 24 >= WHOLE } ?: 0
+        val free = if (on) (0..across.count() / 8).firstOrNull { pixels[(y + it * down) * side + x + it * right] ushr 24 >= WHOLE } ?: 0 else 0
         // From the corner of a square to the circle in it. One that is hardly round has nothing past the line.
         return (free * 3.414f).takeIf { it > 2 * thin } ?: 0f
     }

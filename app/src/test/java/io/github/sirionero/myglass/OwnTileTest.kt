@@ -7,6 +7,7 @@ import io.github.sirionero.myglass.apps.groundOf
 import io.github.sirionero.myglass.apps.own
 import io.github.sirionero.myglass.apps.ownTile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -160,6 +161,20 @@ class OwnTileTest {
         // A line that goes past a tile is no part of its box, or that would be no square.
         val past = shadowed { _, y -> shade(y) }.also { for (x in 0 until side) for (y in 80..81) it[y * side + x] = 0xFFFFFFFF.toInt() }
         assertEquals(13 to 155, fullTile(past, side)!!.let { (it.left * side).roundToInt() to (it.right * side).roundToInt() })
+    }
+
+    @Test
+    fun `a tile is even when its drawing leaves the four sides alone, and they are no frame of thin lines`() {
+        fun even(colour: (Float, Float) -> Long) = fullTile(shadowed(colour), side)!!.even
+        fun shade(y: Float) = 0xFF400000 or ((y + 90).toLong() shl 8)
+        assertTrue("a ring on a shade", even { x, y -> if (abs(hypot(x, y) - 40) < 6) 0xFFFFFFFF else shade(y) })
+        assertTrue("one with a line along its edge", even { x, y -> if (tile(x, y) < 3) 0xFFFFFFFF else shade(y) })
+        assertTrue("one in a wide frame", even { x, y -> if (tile(x, y) < 14) 0xFFFFFFFF else shade(y) })
+        assertTrue("the sea and the sky", even { _, y -> if (y < 0) 0xFF4FC3F7 else 0xFF1565C0 })
+        for ((what, bar) in listOf<Pair<String, (Float, Float) -> Float>>("left" to { x, _ -> x }, "top" to { _, y -> y }, "right" to { x, _ -> -x }, "bottom" to { _, y -> -y })) {
+            assertFalse("a letter that comes to the $what", even { x, y -> if (bar(x, y) < 0 && abs(if (what in listOf("left", "right")) y else x) < 8) 0xFFFFFFFF else shade(y) })
+        }
+        assertFalse("three thin lines, one in the other", even { x, y -> if (tile(x, y) < 5) 0xFF00A859 else if (tile(x, y) < 8) 0xFFFFCB05 else if (tile(x, y) < 12) 0xFF2E3192 else 0xFFFFFFFF })
     }
 
     @Test
