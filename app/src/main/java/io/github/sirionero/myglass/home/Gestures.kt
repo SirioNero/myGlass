@@ -166,6 +166,68 @@ suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, letGo: () ->
     }
 }
 
+/** What a finger can do to the frame around a widget: see [gripGestures]. */
+interface GripTouch {
+    /** Whether there is something of it there to take hold of: then the finger has it. */
+    fun take(at: Offset): Boolean
+
+    /** The finger has gone so far from where it came down. */
+    fun pull(way: Offset)
+
+    /** The finger is gone, and was as fast as this, in pixels a second. */
+    fun leave(speed: Offset)
+
+    /** It has done nothing but touch what it took. */
+    fun tap()
+    fun giveUp()
+
+    /** A tap on something else: whether it was only for the frame, to close it, and what is there must not hear of it. */
+    fun aside(at: Offset): Boolean
+}
+
+/**
+ * The gestures of the frame around a widget, and of the arcs that bring it. They are asked for here before what is under
+ * them gets the touch: a dot of the frame lies half over a tile and half over the next one. What is taken goes with the
+ * finger from its first step, with nothing to wait for: there is nothing else that the finger can mean there.
+ *
+ * This is on something that is always there and never changes, whatever comes and goes on the Home while a finger is down.
+ */
+suspend fun PointerInputScope.gripGestures(touch: GripTouch) = awaitEachGesture {
+    val down = awaitFirstDown(pass = PointerEventPass.Initial)
+    val taken = touch.take(down.position)
+    if (taken) down.consume()
+    val pace = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
+    var still = true
+    while (true) {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        val change = event.changes.firstOrNull { it.id == down.id }
+        if (change == null || change.isConsumed) {
+            // Android took the touch away: nobody let go.
+            if (taken) touch.giveUp()
+            return@awaitEachGesture
+        }
+        val way = change.position - down.position
+        still = still && way.getDistance() <= viewConfiguration.touchSlop
+        val up = change.changedToUpIgnoreConsumed()
+        if (!taken) {
+            // Only watched: a finger that goes on, or stays, is for what is there.
+            if (!still || change.uptimeMillis - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis) return@awaitEachGesture
+            if (up && touch.aside(down.position)) change.consume()
+            if (up) return@awaitEachGesture
+            continue
+        }
+        // All the fingers: another one would meanwhile lift a tile, or turn the page.
+        event.changes.forEach { it.consume() }
+        for (before in change.historical) pace.addPosition(before.uptimeMillis, before.position)
+        pace.addPosition(change.uptimeMillis, change.position)
+        if (up) {
+            if (still) touch.tap() else touch.leave(pace.calculateVelocity().let { Offset(it.x, it.y) })
+            return@awaitEachGesture
+        }
+        touch.pull(way)
+    }
+}
+
 /**
  * A finger that goes up or down on the Home: [onDragStart] once it has gone far enough to mean it, [onVerticalDrag] with
  * each of its steps, the first of which is what it has gone past that, and [onDragEnd] with how fast it left, in pixels

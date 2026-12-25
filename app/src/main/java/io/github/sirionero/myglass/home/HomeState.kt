@@ -97,8 +97,11 @@ class HomeState {
     /** Counts what sets the Home in motion without a finger on it: the Home button, and going back. */
     var stirs by mutableIntStateOf(0)
 
-    /** The tile of the widget of another app whose size is being changed. */
+    /** The widget whose size is being changed, by the id of its tile: it has the [SizeFrame] around it. */
     var sizing by mutableStateOf<String?>(null)
+
+    /** The Home as it will be if the finger that holds a side of that widget lets go now: it is the one that is seen. Null while none does. */
+    var trial by mutableStateOf<HomeLayout?>(null)
 
     /** The Home is being measured while it is used, and what was seen of it the last time. */
     var measuring by mutableStateOf(false)
@@ -116,9 +119,15 @@ class HomeState {
      */
     fun measure() {
         editing = false
-        sizing = null
+        unframe()
         screen = null
         measuring = true
+    }
+
+    /** The frame goes, and with it the size that a finger was only trying: everything is as it was. */
+    fun unframe() {
+        trial = null
+        sizing = null
     }
 
     /** What covers the Home now. With nothing opened, the themes of the first time until they are closed. */
@@ -132,7 +141,7 @@ class HomeState {
         leaving = null
         carried = null
         screen = null
-        sizing = null
+        unframe()
         follow = null
         homePresses++
         stirs++
