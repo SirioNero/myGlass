@@ -154,12 +154,16 @@ CHOSEN
   # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
   # apps, what is found there, and the Home being changed. Then the page of the widgets and the editor of one, where a
   # widget is seen as it is on that Home, on the plane of the theme and over that wallpaper.
+  # After those a theme over a photo of its own side on which its glass isn't read: a dark one over the dark photo and one
+  # over that photo as it is, and a light one over a light photo with dark woods in it. No page there: they are the theme's.
   local first name with
   first=$(adb shell cat $settings)
   adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
-  # In the last all is dark but for a lamp right behind the way into search, which has to be read over it as well.
+  # In one of them all is dark but for a lamp right behind the way into search, which has to be read over it as well.
   python3 .github/photo.py lamp > lamp.png
   adb shell "run-as $app sh -c 'cat > files/photos/lamp.png'" < lamp.png
+  python3 .github/photo.py day > day.png
+  adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
   while read -r -u 3 name theme with; do
     chosen "$(python3 -c '
 import json, sys
@@ -174,25 +178,29 @@ home["tiles"] = widgets + [
 home["dockFolders"] = {"docked": {"apps": [home["dock"][1], *apps[:3]]}}
 home["dock"][1] = "folder:docked"
 print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
-    show --es theme $theme; shot turned-$name 4
-    ui tap Insieme; shot turned-$name-folder 3
+    show --es theme $theme; shot $name 4
+    ui tap Insieme; shot $name-folder 3
     adb shell input keyevent KEYCODE_HOME; sleep 2
-    pull turned-$name-list 540 1500 540 500 1500
-    ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot turned-$name-found 2
+    pull $name-list 540 1500 540 500 1500
+    ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot $name-found 2
     adb shell input keyevent KEYCODE_HOME; sleep 2
-    show --es theme $theme --es screen edit; shot turned-$name-edit 3
+    show --es theme $theme --es screen edit; shot $name-edit 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
-    show --es theme $theme --es screen gallery; shot turned-$name-gallery 4
+    [[ $name == veil-* ]] && continue
+    show --es theme $theme --es screen gallery; shot $name-gallery 4
     adb shell input keyevent KEYCODE_HOME; sleep 1
-    show --es theme $theme --es screen editor; shot turned-$name-editor 4
+    show --es theme $theme --es screen editor; shot $name-editor 4
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done 3<<'TURNED'
-light light {"photos": {"light": "one.png"}, "lays": {}}
-light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
-paper paper {"photos": {"paper": "one.png"}, "lays": {}}
-paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
-dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
-lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
+turned-light light {"photos": {"light": "one.png"}, "lays": {}}
+turned-light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+turned-paper paper {"photos": {"paper": "one.png"}, "lays": {}}
+turned-paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+turned-dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
+turned-lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
+veil-dark dark {"photos": {"dark": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+veil-monokai monokai {"photos": {"monokai": "one.png"}, "lays": {}}
+veil-light light {"photos": {"light": "day.png"}, "lays": {"day.png": {"y": 0.62, "zoom": 1.25}}}
 TURNED
   chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
