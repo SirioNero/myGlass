@@ -91,7 +91,9 @@ suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section
     var shown = emptyList<Section<T>>().then(early.mapNotNull { it.await() } + last)
     show(shown)
     for (answer in late) launch {
-        val more = shown.then(listOfNotNull(answer.await()))
+        // Before what is shown is looked at: meanwhile another one may have come late too.
+        val came = listOfNotNull(answer.await())
+        val more = shown.then(came)
         if (more.size > shown.size) {
             shown = more
             show(shown)

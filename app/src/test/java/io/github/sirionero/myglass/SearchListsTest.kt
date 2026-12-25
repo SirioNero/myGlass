@@ -367,6 +367,13 @@ class SearchListsTest {
     }
 
     @Test
+    fun `of two that are late neither is lost`() = runBlocking {
+        val shown = ArrayList<String>()
+        gather(listOf({ delay(200); section(Group.People, "p") }, { delay(100); section(Group.Files, "f") }), emptyList(), patience = 20) { shown += it.said() }
+        assertEquals(listOf("", "Files[f]", "Files[f] People[p]"), shown)
+    }
+
+    @Test
     fun `the best is the first by the order of the groups, and not the first that came`() {
         val later = listOf(section(Group.Web, "w"), section(Group.Files, "f", "g"), section(Group.People, "p"))
         assertEquals("a", firstOf(listOf(section(Group.Apps, "a", "b"), section(Group.Pages, "c")), later, all = false))
