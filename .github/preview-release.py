@@ -5058,8 +5058,8 @@ def published_new():
     return "the Home was still locked, and its menu unlocked it" if was else None
 
 
-# The search, in the field over the list of the apps. What it remembers beside settings.json: where it looks, and how
-# much each app is opened.
+# The search, from its button on the Home; its field in the list of the apps is for focus_list. What it remembers beside
+# settings.json: where it looks, and how much each app is opened.
 LOOKS = f"/data/user/0/{APP}/files/search.json"
 COUNTED = f"/data/user/0/{APP}/no_backup/opened.json"
 # What is there to be found: somebody in the address book, a text with something to read in it, a picture.
@@ -5101,8 +5101,8 @@ def begin_to_scroll(field):
 
 
 def look_for(typed, *texts, within=20, read=True):
-    """The list of the apps, from the search of the Home, with these words typed in its field; and what must be found.
-    Not to [read] is for what still needs the keyboard."""
+    """The search, from its button on the Home, with these words typed in its field; and what must be found. Not to [read]
+    is for what still needs the keyboard."""
     home()
     go(lambda: find("Cerca") and tap("Cerca"), FIELD)
     field = find(FIELD)
