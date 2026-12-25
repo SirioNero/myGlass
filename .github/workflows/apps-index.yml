@@ -1,0 +1,59 @@
+name: Apps to try
+
+# Only for this branch, and gone from its end: looks through F-Droid for apps to try myGlass with, and leaves what it found
+# on the branch of the results of this one. Two jobs, as for the list of F-Droid: the one that reads what the network sends
+# can't write to the repository.
+on:
+  push:
+    branches: ["try/real-apps"]
+    paths:
+      - .github/apps_index.py
+      - .github/workflows/apps-index.yml
+
+permissions: {}
+
+concurrency:
+  group: apps-index
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Look through F-Droid
+        run: python3 -u .github/apps_index.py "$RUNNER_TEMP/found"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: apps-index
+          path: ${{ runner.temp }}/found
+          overwrite: true
+          retention-days: 1
+
+  publish:
+    needs: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: apps-index
+          path: ${{ runner.temp }}/found
+      - name: Publish to ci/preview-try-real-apps
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/found"
+          git init -q -b ci/preview-try-real-apps
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Apps of F-Droid to try (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/preview-try-real-apps
