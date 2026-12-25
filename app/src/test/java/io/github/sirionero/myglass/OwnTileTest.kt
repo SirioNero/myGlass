@@ -65,11 +65,21 @@ class OwnTileTest {
     @Test
     fun `on glass there is its drawing alone`() {
         val own = ownTile(old(disc, 0x00897BL), side)!!
-        cutOut(own.pixels, side)
+        own.cutOut(side)
         for (i in own.pixels.indices) {
             val drawn = abs(hypot(i % side - middle, i / side - middle) - 30) < 6
             assertEquals(if (drawn) 255 else 0, own.pixels[i] ushr 24)
         }
+    }
+
+    @Test
+    fun `on glass there is its drawing alone where the edge of the tile is on the frame too`() {
+        // The frame that says what the ground of an icon is is 12 points inside this one: with its edge the tile loses those.
+        val side = 96
+        val own = ownTile(IntArray(side * side) { if (it % side !in 11..84 || it / side !in 11..84) 0 else if (it % side in 40..59 && it / side in 40..59) -1 else 0xFF1976D2.toInt() }, side)!!
+        assertNull("nothing is left there", groundOf(own.pixels, side))
+        own.cutOut(side)
+        for (at in own.pixels.indices) assertEquals(if (at % side in 40..59 && at / side in 40..59) 255 else 0, own.pixels[at] ushr 24)
     }
 
     @Test

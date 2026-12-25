@@ -30,6 +30,12 @@ fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
 }
 
 /**
+ * Makes of a tile the drawing that is on it, alone, as [cutOut] does of an icon. Its colour is known. Looked for along the frame it
+ * is not always there: what the tile had along its edge is gone, and in some sizes that is where the frame is.
+ */
+internal fun OwnTile.cutOut(side: Int) = cutOut(pixels, side, IntArray(pixels.size) { colour })
+
+/**
  * How bright each point is of an outline with something on it: the outline faint, and the details bright. Each of them is so far
  * [apart] from the colour that the outline has most of, and the farthest counts as at [least] so much. Null when there is nothing
  * on what is [there].

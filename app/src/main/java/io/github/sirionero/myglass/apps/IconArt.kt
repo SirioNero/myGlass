@@ -365,7 +365,7 @@ object IconArt {
             if (own != null) {
                 // The drawing alone, and no larger than those of the others: its tile was in place of the glass.
                 val large = large(side)
-                cutOut(own.pixels, large)
+                own.cutOut(large)
                 val tile = createBitmap(large, large)
                 tile.setPixels(own.pixels, 0, large, 0, 0, large, large)
                 val size = (large * within(own.pixels, large, side * DRAWING)).roundToInt()
