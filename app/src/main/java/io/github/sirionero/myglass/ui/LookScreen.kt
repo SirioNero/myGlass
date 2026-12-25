@@ -84,13 +84,11 @@ import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.glass.Backdrop
-import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.brightness
-import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.lights
@@ -300,21 +298,9 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
 
     // The three sliders that follow the theme, and nothing of the accent, which has its own card.
     val plainGlass = tuning.copy(accent = null).isNeutral
-    // Where the first of them is by itself: over a photo the glass may cover more than the theme says ([Settings.readable]).
-    // Not on a turned Home: its glass is a veil, and the middle is where that covers no more than it has to ([Theme.home]).
-    val backdrop = LocalBackdrop.current?.takeIf { settings.photos[id] != null && theme.veils == null }
-    val untouched = remember(themes, id, tuning.accent, backdrop) {
-        val plain = (themes.firstOrNull { it.id == id } ?: theme.look).tuned(Tuning(accent = tuning.accent))
-        backdrop?.let { plain.clearOver(it.lights) } ?: Tuning().clear
-    }
     Fold(stringResource(R.string.glass), stringResource(if (plainGlass) R.string.as_theme else R.string.your_way)) {
         GlassNow()
-        val byItself = tuning.clear == Tuning().clear
-        Slider(stringResource(R.string.transparency), if (byItself) untouched else tuning.clear, middle = true) { v ->
-            // Right in the middle it would be by itself again, and jump away from the finger: a hair from there it stays.
-            tune { it.copy(clear = if (v == Tuning().clear && untouched != v) v + 0.001f else v) }
-        }
-        if (byItself && untouched != tuning.clear) Say(stringResource(R.string.transparency_wallpaper), Type.Small, theme.soft)
+        Slider(stringResource(R.string.transparency), tuning.clear, middle = true) { v -> tune { it.copy(clear = v) } }
         Slider(stringResource(R.string.frost), tuning.frost, middle = true) { v -> tune { it.copy(frost = v) } }
         Slider(stringResource(R.string.relief), tuning.relief, middle = true) { v -> tune { it.copy(relief = v) } }
         if (!plainGlass) Chips { Chip(stringResource(R.string.reset), false, glyph = Glyph.Undo) { tune { Tuning(accent = it.accent) } } }
