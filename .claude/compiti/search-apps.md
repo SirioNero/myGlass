@@ -462,3 +462,12 @@ correzioni guarda se quel ramo è già in `main` (`git merge-base --is-ancestor 
 `main`; se no unisci `origin/feature/focus-next` al suo ultimo commit con la Build verde, e di nuovo alla fine se si è mosso. La prova
 d'unione in `scratchpad/sources/joint/` (note del 20:30) dice che di tuo in più c'è una riga sola, in `preview-release.py`. Le prove
 finali una volta sola, su quel codice.
+
+**Dal coordinatore, 25 dicembre, 21:15 UTC: una cosa in più per chi corregge la parte 1**, trovata da chi l'ha scritta. `apps/Pins.kt`
+(`flat`) chiede ancora intera l'immagine che un'app dà per indirizzo: Android la legge dentro la Home, 576 MB per una di 12.000 punti di
+lato, e la Home cade, a ogni avvio se la scorciatoia è sulla Home. La regola c'è già, `ownPicture` in `search/Chats.kt`: spostala in
+`apps/` (pura, coi suoi test), falla usare a tutti e due, e in `flat` una così è una scorciatoia senza disegno suo (`Result.success(null)`),
+come chi non ne ha: non «non si è potuto chiedere», o si richiederebbe a ogni occhiata. Un sito di un browser e un contatto hanno
+un'immagine che Android tiene (`Ic-f`) o del pacchetto (`Ic-r`) e restano com'erano: guardalo nei gruppi `pins` e `pins-actions`, che
+devono passare uguali con Android 15 e 17. L'amica ha già una conversazione con un'icona così: se chiederne la scorciatoia sulla Home
+costa poco, un controllo; se no il test puro basta, e dillo. Un commit suo, che si toglie da solo.
