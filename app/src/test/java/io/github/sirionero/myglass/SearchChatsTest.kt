@@ -17,10 +17,15 @@ class SearchChatsTest {
         locus: String? = null,
         app: String = "chat",
         cached: Boolean = false,
+        published: Boolean = true,
         categories: Set<String>? = null,
         changed: Long = 0,
         rank: Int = 0,
-    ) = Shortcut(id, app, short, long, locus, cached, categories, changed, rank)
+    ) = Shortcut(id, app, short, long, locus, cached, published, categories, changed, rank)
+
+    /** One that only Android still has, for a notification. */
+    private fun kept(id: String, short: String, long: String = short, app: String = "chat") =
+        shortcut(id, short, long, locus = id, app = app, cached = true, published = false)
 
     private fun chats(vararg all: Shortcut<String>) = all.toList().sorted().chats.map { it.it }
     private fun actions(vararg all: Shortcut<String>) = all.toList().sorted().actions.map { it.it }
@@ -67,6 +72,31 @@ class SearchChatsTest {
         val zoe = shortcut("zoe", "Zoe", "Zoe Prova", locus = "zoe")
         assertEquals(listOf("other"), actions(zoe, shortcut("other", "Zoe")))
         assertEquals(listOf("other"), actions(zoe, shortcut("other", "Zoe Prova", app = "mail")))
+    }
+
+    @Test
+    fun `one that Android only keeps is there as long as its app shows its own`() {
+        // Telegram takes back at once who has written, and has the same people for where one shares, in a category of its own.
+        val telegram = setOf("org.telegram.messenger.SHORTCUT_SHARE")
+        val wrote = kept("ndid_7", "Zoe", "Zoe Prova")
+        val writes = shortcut("compose", "New message", "New message")
+        val shares = shortcut("did3_7", "Zoe Prova", "Zoe Prova", categories = telegram, rank = 1)
+        assertEquals(listOf("ndid_7"), chats(writes, shares, wrote))
+        assertEquals(listOf("compose"), actions(writes, shares, wrote))
+        assertEquals(listOf("ndid_7"), chats(writes, shortcut("did3_8", "Ines Prova", "Ines Prova", categories = telegram, rank = 1), wrote))
+        // With a passcode in Telegram there is only what it does.
+        assertEquals(emptyList<String>(), chats(writes, wrote))
+        assertEquals(listOf("compose"), actions(writes, wrote))
+        assertEquals(emptyList<String>(), chats(shortcut("compose", "New message", categories = emptySet()), wrote))
+        // Signal has its last conversations there, and with its lock none.
+        val last = shortcut("5", "Ines", "Ines Prova", locus = "5", cached = true)
+        assertEquals(setOf("7", "5"), chats(kept("7", "Zoe", "Zoe Prova"), last).toSet())
+        assertEquals(emptyList<String>(), chats(kept("7", "Zoe", "Zoe Prova")))
+        // Of an app that was locked on the phone there is only what Android keeps, whatever it has published. No other app answers for it.
+        val locked = arrayOf(kept("7", "Zoe", "Zoe Prova", app = "locked"), kept("5", "Ines", "Ines Prova", app = "locked"))
+        assertEquals(emptyList<String>(), chats(*locked))
+        assertEquals(emptyList<String>(), actions(*locked))
+        assertEquals(listOf("5"), chats(*locked, last))
     }
 
     @Test

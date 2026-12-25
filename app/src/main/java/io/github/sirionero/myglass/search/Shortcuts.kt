@@ -66,7 +66,8 @@ class Shortcuts(private val context: Context, private val again: () -> Unit) {
             val all = runCatching { launcher.getShortcuts(EVERY, user) }.getOrNull().orEmpty().filter { it.isEnabled }.mapNotNull { one ->
                 val same = byPackage[one.`package`] ?: return@mapNotNull null
                 val from = (same.firstOrNull { it.component == one.activity } ?: same.first()) to one
-                Shortcut(from, one.`package`, one.shortLabel, one.longLabel, one.locusId?.id, one.isCached, one.categories, one.lastChangedTimestamp, one.rank)
+                val published = one.isDynamic || one.isDeclaredInManifest
+                Shortcut(from, one.`package`, one.shortLabel, one.longLabel, one.locusId?.id, one.isCached, published, one.categories, one.lastChangedTimestamp, one.rank)
             }.sorted()
             for (one in all.actions) {
                 val (app, shortcut) = one.it
