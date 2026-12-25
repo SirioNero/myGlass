@@ -227,6 +227,21 @@ class HomeShapeTest {
     }
 
     @Test
+    fun `what a published version had moved for a measure goes back where it was`() {
+        val moved = published().mapValues { (_, saved) -> readSettings(saved).settings.home }.filterValues { it.was.isNotEmpty() }
+        assertTrue("0.4.0" in moved)
+        for ((version, home) in moved) {
+            // The largest measure there is: saved.sh makes the Home in that one, and then in a smaller.
+            val before = home.reshaped(Shape(6, 8, 6))
+            for ((id, place) in home.was) {
+                if (place.page == DOCKED) assertEquals("$version $id", home.tile(id)?.entry, before.dock[place.col]) else assertEquals("$version $id", place, before.at(id))
+            }
+            assertEquals(version, emptyMap<String, Place>() to emptyMap<String, Place>(), before.was to before.wasOut)
+            assertEquals(version, home, before.reshaped(home.shape))
+        }
+    }
+
+    @Test
     fun `whatever came in between, a measure gives the same Home`() {
         val random = Random(7)
         repeat(400) {

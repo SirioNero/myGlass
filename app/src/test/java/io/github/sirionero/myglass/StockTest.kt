@@ -74,6 +74,30 @@ class StockTest {
         assertSame(after, after.renewed(stock))
     }
 
+    /** The ready-made widgets that saved.sh puts on the Home of a version say in their id which file each comes from. */
+    @Test
+    fun `after the update there is all that a published version saved, but for the ready-made widgets that nobody had changed`() {
+        val old = before.values.flatMap { listOf(it.spoken("it"), it.spoken("en")) }
+        var readyMade = 0
+        for ((version, saved) in published()) {
+            val was = readSettings(saved).settings
+            val after = was.copy(home = was.home.renewed(stock))
+            for (tile in was.home.tiles) {
+                val file = tile.id.substringAfter("ready-made-", "").ifEmpty { continue }
+                assertEquals("$version $file", now.getValue("$file.json").spoken("it"), after.home.tile(tile.id)?.widget)
+                readyMade++
+            }
+            // With those as they were, it is all as it was.
+            val back = after.home.tiles.zip(was.home.tiles) { tile, then -> if (then.widget in old) tile.copy(widget = then.widget) else tile }
+            assertEquals(version, was, after.copy(home = after.home.copy(tiles = back)))
+            // And what this version writes of it, it reads.
+            val again = readSettings(GlassJson.encodeToString(Settings.serializer(), after))
+            assertTrue(version, again.whole)
+            assertEquals(version, after, again.settings)
+        }
+        assertTrue("$readyMade", readyMade >= 9)
+    }
+
     @Test
     fun `a copy that somebody changed is never touched`() = onEveryHome { home ->
         val clock = home.named("Orologio grande")
