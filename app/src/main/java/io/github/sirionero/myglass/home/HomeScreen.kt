@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -482,14 +483,12 @@ private fun EditBar(state: HomeState, hands: Hands, wide: Dp) {
     val widgets = stringResource(R.string.widgets)
     val done = stringResource(R.string.done)
     val steps by LocalContext.current.myGlass.undo.steps.collectAsState()
-    val out = pillWide(done)
     // As wide as a button with that word, and the three signs.
-    val spelled = pillWide(widgets, glyph = true) + BAR_SIGN * 3 + BAR_GAP + out + BAR_SIDE * 2 < wide
-    // Four signs, and the way out with the largest letters there are, are more than the narrowest of screens has.
-    val sign = if (spelled) BAR_SIGN else minOf(BAR_SIGN, (wide - BAR_SIDE * 2 - BAR_GAP - out - BAR_END * 2) / 4)
+    val spelled = pillWide(widgets, glyph = true) + BAR_SIGN * 3 + BAR_GAP + pillWide(done) + BAR_SIDE * 2 < wide
     Row(Modifier.padding(horizontal = BAR_SIDE), horizontalArrangement = Arrangement.spacedBy(BAR_GAP)) {
-        // The light draws the pane again, and not what is on it.
-        Row(Modifier.height(ButtonHeight).glass(Pane.Pill.copy(radius = ButtonHeight / 2)).graphicsLayer { }.padding(horizontal = BAR_END)) {
+        // The words have all the room that they need, to the last pixel, and the signs share what is left of it. The light
+        // draws the pane again, and not what is on it.
+        Row(Modifier.weight(1f, fill = false).height(ButtonHeight).glass(Pane.Pill.copy(radius = ButtonHeight / 2)).graphicsLayer { }.padding(horizontal = BAR_END)) {
             val add = { state.screen = Screen.Gallery }
             if (spelled) {
                 Row(Modifier.finger(Modifier.press(onClick = add)).height(ButtonHeight).padding(horizontal = BAR_WORD), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
@@ -497,11 +496,11 @@ private fun EditBar(state: HomeState, hands: Hands, wide: Dp) {
                     Say(widgets, Type.Body.copy(fontWeight = FontWeight.SemiBold), theme.ink, lines = 1)
                 }
             } else {
-                BarSign(Glyph.Plus, widgets, sign, onClick = add)
+                BarSign(Glyph.Plus, widgets, onClick = add)
             }
-            BarSign(Glyph.Look, stringResource(R.string.look), sign) { state.screen = Screen.Look }
-            BarSign(Glyph.Pages, stringResource(R.string.pages_and_grid), sign) { state.screen = Screen.Pages }
-            BarSign(Glyph.Undo, stringResource(R.string.undo), sign, on = steps.any, onClick = hands::undo)
+            BarSign(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
+            BarSign(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
+            BarSign(Glyph.Undo, stringResource(R.string.undo), on = steps.any, onClick = hands::undo)
         }
         PillButton(done, main = true) {
             state.editing = false
@@ -510,10 +509,14 @@ private fun EditBar(state: HomeState, hands: Hands, wide: Dp) {
     }
 }
 
-/** A sign right on the pane of that bar, as those over the editor of a widget are; to who can't see it, it is its [label]. When it is not [on] there is nothing it could do. */
+/**
+ * A sign right on the pane of that bar, as those over the editor of a widget are; to who can't see it, it is its [label]. When
+ * it is not [on] there is nothing it could do. On the narrowest of screens, with the largest letters, it is as wide as there is
+ * room for.
+ */
 @Composable
-private fun BarSign(glyph: Glyph, label: String, wide: Dp, on: Boolean = true, onClick: () -> Unit) = Box(
-    Modifier.finger(Modifier.press(enabled = on, onClick = onClick).semantics { contentDescription = label }).size(wide, ButtonHeight),
+private fun RowScope.BarSign(glyph: Glyph, label: String, on: Boolean = true, onClick: () -> Unit) = Box(
+    Modifier.weight(1f, fill = false).finger(Modifier.press(enabled = on, onClick = onClick).semantics { contentDescription = label }).size(BAR_SIGN, ButtonHeight),
     Alignment.Center,
 ) { GlyphIcon(glyph, LocalTheme.current.ink.let { if (on) it else it.copy(alpha = BAR_OFF) }) }
 

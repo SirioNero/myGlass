@@ -537,7 +537,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     stavano. «Widget» è scritto finché ci sta con «Fine» intero, se no anche lui è solo il segno (`pillWide` misura le parole:
     mai un pezzo con tre puntini): scritto su uno schermo di 411 dp (a conti fatti fino ai caratteri al 130%, in inglese al
     115%), solo un segno su uno di 360 e coi caratteri al 200%: foto `edit-seen-*` della release, e `edit-large.png` del debug,
-    con uno schermo di 320. Sta dov'era «Cerca», e il punto più basso di una cornice non la tocca.
+    con uno schermo di 320. Le due parole prendono per prime il posto che vogliono, e i segni si dividono quello che resta
+    (`weight` in `BarSign`): coi conti in dp a una parola mancavano due punti, e bastano a farne «Fi…». Sta dov'era «Cerca», e
+    il punto più basso di una cornice non la tocca.
   - «Annulla» rimette la Home com'era prima dell'ultima cosa fatta da una mano, e toccato di nuovo com'era prima di quella
     ancora (`home/Undo.kt`, pura, con test di mosse a caso, e nel mezzo altri che la cambiano e il processo che finisce). Un
     passo è la Home di prima, tutta, e non la mossa al contrario. Chi la cambia con una mano passa da un punto solo
