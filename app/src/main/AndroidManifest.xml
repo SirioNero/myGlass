@@ -9,8 +9,6 @@
          without them all the rest is the same. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission-sdk-23 android:name="android.permission.VIBRATE" android:maxSdkVersion="34" />
-    <permission android:name="io.github.sirionero.myglass.TRY" android:protectionLevel="normal" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
@@ -47,7 +45,6 @@
         android:label="${appLabel}"
         android:localeConfig="@xml/locales"
         android:supportsRtl="true"
-        android:usesCleartextTraffic="true"
         android:theme="@style/Theme.MyGlass">
 
         <activity
@@ -81,7 +78,7 @@
             android:autoRemoveFromRecents="true"
             android:configChanges="assetsPaths|keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
             android:excludeFromRecents="true"
-            android:exported="true"
+            android:exported="false"
             android:screenOrientation="behind"
             android:taskAffinity=""
             android:theme="@style/Theme.MyGlass.Over">
@@ -96,7 +93,8 @@
         <service
             android:name=".system.GlassWallpaper"
             android:exported="true"
-            android:label="${appLabel}">
+            android:label="${appLabel}"
+            android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter>
                 <action android:name="android.service.wallpaper.WallpaperService" />
             </intent-filter>
@@ -104,13 +102,5 @@
                 android:name="android.service.wallpaper"
                 android:resource="@xml/glass_wallpaper" />
         </service>
-
-        <activity-alias android:name=".TryAlias" android:targetActivity=".MainActivity" android:exported="true" />
-        <receiver android:name=".TryReceiver" android:exported="true" />
-        <provider
-            android:name=".TryProvider"
-            android:authorities="io.github.sirionero.myglass.try"
-            android:exported="true"
-            android:readPermission="android.permission.DUMP" />
     </application>
 </manifest>
