@@ -3,7 +3,9 @@ package io.github.sirionero.myglass.home
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.AnimationVector4D
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateTo
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -39,6 +42,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -58,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.accentLines
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.squirclePoints
@@ -74,9 +79,12 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** From so far away a finger takes a dot of the frame, or an arc: half of what a finger needs. Nearer than [NEAR] it is on it. */
+/** From so far away a finger takes a dot of the frame, or an arc, and means a button: half of what a finger needs. Nearer than [NEAR] it is on it. */
 private val REACH = 24.dp
 private val NEAR = 14.dp
+
+/** A finger that is back so soon after one has left, in nanoseconds, is the second half of a double tap: as long as Android gives it. */
+private const val TWICE = 300_000_000L
 
 /** How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. */
 private val APART = 2.dp
@@ -288,8 +296,12 @@ class SizeFrame(
 
     private var arcs: Map<String, Grip> = emptyMap()
 
-    /** Where the middle of the button is that takes a tile away while the Home is changed: a finger that is nearer to that wants that. */
-    var minus: (Tile) -> Offset = { Offset.Infinite }
+    /** The buttons of the tiles that are in view, and stay where they are, for as long as the Home is changed. */
+    var minuses: () -> List<Minus> = { emptyList() }
+
+    /** Where a finger last came down, and when; and where the last one did that took a tile away, and when it left. */
+    private var came = Offset.Zero to 0L
+    private var took: Pair<Offset, Long>? = null
 
     /**
      * Whether what changes its place on the Home goes there before the eyes: for a size that is tried, for one that is given
@@ -420,22 +432,63 @@ class SizeFrame(
         }
     }
 
+    /** What a finger is nearest to, and how [far]: something of the frame, or an arc, or else the button of a tile. */
+    private class Meant(val far: Float, val grip: Pair<Tile, Grip>? = null, val minus: Minus? = null)
+
+    /**
+     * What a finger means that comes down [at] this point, of all that lies over the tiles while the Home is changed: the
+     * nearest that it can reach. It is told here for both who ask, [take] and [minusAt], and so nothing is of both.
+     *
+     * An arc and a button leave the finger to a tile whose middle is nearer still: in a dense grid one that means a widget of
+     * one cell comes down within the reach of its arc, and one that means a small icon within that of its button.
+     */
+    private fun meant(at: Offset): Meant? {
+        fun far(to: Offset) = (to - at).getDistance()
+        val reach = REACH.value * unit
+        val page = page()
+        val there = if (page == null) emptyMap() else there(page, home, state.sizing, arcs)
+        val tiles = if (state.editing) minuses() else emptyList()
+        // One in the frame has a dot where the button is on the others, and still has it when a tap beside it closes the frame.
+        // And with the frame there a button is only where it is seen: a touch that closes the frame takes nothing else away.
+        val within = if (around == null) reach else NEAR.value * unit
+        val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around && far(it.at) <= within }.minByOrNull { far(it.at) }
+        val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) }
+        val meant = when {
+            grip != null -> Meant(far(there.getValue(grip)), grip = grip)
+            minus != null -> Meant(far(minus.at), minus = minus)
+            else -> return null
+        }
+        if (grip != null && grip.first.id == state.sizing) return meant
+        val middles = tiles.map { it.middle } + home.tiles.filter { it.page == page }.map { grid.cells(it).center }
+        return meant.takeIf { middles.none { middle -> far(middle) < meant.far } }
+    }
+
+    /** The button that is meant by a finger which came down [at] this point and went nowhere, or null: then it is for what is there. */
+    fun minusAt(at: Offset): Minus? = meant(at)?.minus
+
+    /**
+     * A finger came down [at] this point, while the Home is changed, and went nowhere: whether it meant a button, whose tile is
+     * for [remove] then. Who touches one twice means it both times, and not the next tile, which is under the finger as soon
+     * as the dock or an open folder has closed up: the second touch does nothing, whatever is there by then.
+     */
+    fun press(at: Offset, remove: (Minus) -> Unit): Boolean {
+        val (there, then) = came
+        if (took?.let { then - it.second < TWICE && (there - it.first).getDistance() <= REACH.value * unit } == true) return true
+        val minus = minusAt(at) ?: return false
+        took = there to clock()
+        remove(minus)
+        return true
+    }
+
     override fun take(at: Offset): Boolean {
-        val page = page() ?: return false
+        came = at to clock()
         if (state.sizing == null && arcs.isEmpty()) return false
-        val there = there(page, home, state.sizing, arcs)
-        val taken = nearest(at, there, REACH.value * unit) ?: return false
-        val (tile, grip) = taken
-        val far = (there.getValue(taken) - at).getDistance()
-        val near = far <= NEAR.value * unit
+        val meant = meant(at) ?: return false
+        val (tile, grip) = meant.grip ?: return false
+        val near = meant.far <= NEAR.value * unit
         // Under the last row there are the buttons of a Home that is being changed: there a finger has only what it is on. The
         // lowest dots are that near to them, and a finger that means one comes down as often below its middle as above.
         if (!near && at.y > grid.top + home.shape.rows * grid.cellH) return false
-        // Something else may be nearer: the button that takes a tile away or, for an arc, the middle of a tile. In a dense grid a
-        // finger that means a widget of one cell comes down within the reach of its arc.
-        fun nearer(to: Offset) = (to - at).getDistance() < far
-        if (state.editing && home.tiles.any { it.page == page && it.id != state.sizing && nearer(minus(it)) }) return false
-        if (tile.id != state.sizing && home.tiles.any { it.page == page && nearer(grid.cells(it).center) }) return false
         val stretch = Stretch(home, tile, grip, sizesOf(tile) ?: return false, grid.cellW, grid.cellH)
         held = Held(tile, stretch, state.sizing, at, near)
         if (around != tile.id) begin(tile)
@@ -618,7 +671,9 @@ private const val SMOOTH = 24
  */
 @Composable
 internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (Int) -> Float) {
-    val theme = LocalTheme.current
+    // Of the theme on a turned Home too: what a finger can take is of the accent, with a rim that is far from it. On the
+    // veil of that Home the rim would be as dark as the photo is.
+    val theme = LocalTheme.current.own
     val keys = remember { FocusRequester() }
     LaunchedEffect(framed) { if (framed != null) keys.requestFocus() }
     // The line lies on the wallpaper: over a photo the accent may be lost there. Told when the frame comes, and not again at
@@ -644,7 +699,11 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (I
     )
 }
 
-/** What says that a widget can have another size: a stroke along the curve of the corner that is [at] there. The finger that takes it is told in [SizeFrame]. */
+/**
+ * What says that a widget can have another size: a stroke along the curve of the corner that is [at] there, in the two
+ * colours of the button that takes the widget away. The accent is for what is chosen, which has the frame. The finger that
+ * takes it is told in [SizeFrame].
+ */
 @Composable
 internal fun BoxScope.Arc(round: Dp, at: Grip) {
     val theme = LocalTheme.current
@@ -653,8 +712,8 @@ internal fun BoxScope.Arc(round: Dp, at: Grip) {
         Modifier.matchParentSize().padding(WIDGET_ROOM - APART).graphicsLayer { }.drawBehind {
             val path = Path()
             for (point in arcAt(size, at, (round + APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-            drawPath(path, theme.sheet, style = Stroke((ARC + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawPath(path, theme.accent, style = Stroke(ARC.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((ARC + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, theme.ink, style = Stroke(ARC.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         },
     )
 }
@@ -662,6 +721,27 @@ internal fun BoxScope.Arc(round: Dp, at: Grip) {
 /** How thick an arc is, and how long at the least on either side of its middle. */
 private val ARC = 4.dp
 private val LEAST = 11.dp
+
+/** The thread around a widget with nothing behind it: how thick it is, and how much there is of it. */
+private val THREAD = 1.dp
+private const val THIN = 0.22f
+
+/**
+ * How large a widget is that has nothing behind it, while the Home is changed: a thread where the edge of its pane would be,
+ * in the colour of the names of the apps. Without it nobody sees what its [Arc] is the corner of. One that has a pane has
+ * no need of it, nor one with the frame around it: it is there while [seen], and comes and goes as those panes do.
+ */
+@Composable
+internal fun Modifier.thread(round: Dp, seen: Boolean): Modifier {
+    val theme = LocalTheme.current
+    val corner = theme.look.glass.corner
+    val there = animateFloatAsState(if (seen) 1f else 0f, tween(Motion.STAND), label = "thread")
+    return drawWithCache {
+        val edge = Squircle(round, corner).createOutline(size, layoutDirection, this)
+        val line = Stroke(THREAD.toPx())
+        onDrawBehind { if (there.value > 0f) drawOutline(edge, theme.onWallpaper, THIN * there.value, line) }
+    }
+}
 
 /** So many on a side of the screen can ask for the touch: Android gives an app 200 dp of each, and nothing higher than those. */
 private const val GIVEN = 4

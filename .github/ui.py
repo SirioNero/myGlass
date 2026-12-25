@@ -2,6 +2,7 @@
 """ui.py tap|hold "text" ["other text"...]: touches the first thing on the emulator's screen with that text.
 ui.py has "text" ["other text"...]: only says whether one of them is there.
 ui.py settle seconds: waits for Android to be calm, no longer than that.
+ui.py cutout: gives the emulator the cutout of its phone, and its status bar.
 
 preview-release.py uses its functions."""
 import html
@@ -47,10 +48,50 @@ def settle(most):
     print(f"{'Calm' if calm == 3 else 'Still busy'} after {time.monotonic() - begun:.0f} s: {busy:.0%} of the processor", flush=True)
 
 
+# How high the status bar of this phone is at least, in pixels, with the cutout in it: without one it has some 60.
+BAR = 100
+
+
+def bar():
+    """How high the status bar is, in pixels, or 0 if Android doesn't say."""
+    said = re.search(r"statusBars m?[Ff]rame=\[0,0\]\[\d+,(\d+)\]", adb("shell", "dumpsys window | grep statusBars"))
+    return int(said[1]) if said else 0
+
+
+def cutout():
+    """The cutout of this phone, and with it how high its status bar is: under a low one every Home has other cells. The
+    emulator tells Android by itself as soon as it has started, and it is lost if `adb root` closes adb just then. Said
+    here, the bar may look for the cutout before there is one, and stay low with its clock cut. It looks again when it is
+    told of its own half again, and with Android 17 only when something of Android itself changes: here the gestures at
+    the bottom, which every run wants. If that is of no use it has neither, and is low but whole."""
+    phone, system = (f"com.android.{part}.emulation.pixel_7" for part in ("internal", "systemui"))
+    again = (system, "com.android.internal.systemui.navbar.gestural")
+    adb("shell", f"cmd overlay enable-exclusive --category {phone}")
+    for times in range(1, 5):
+        time.sleep(1)
+        for one in again:
+            adb("shell", f"cmd overlay enable-exclusive --category {one}")
+        time.sleep(1)
+        high, end = bar(), time.monotonic() + 3
+        while 0 < high < BAR and time.monotonic() < end:
+            time.sleep(0.5)
+            high = bar()
+        if high >= BAR or not high:
+            break
+        for one in again:
+            adb("shell", f"cmd overlay disable {one}")
+    print(f"The status bar is {high or '?'} px high, asked {times} times", flush=True)
+    if high < BAR:
+        print(f"::warning title=Status bar::It is {high or '?'} px high, and a phone with a cutout has {BAR} or more: every Home here "
+              "has other cells, and its pictures are not to be laid beside those of another run", flush=True)
+
+
 def main():
     how, wanted = sys.argv[1], sys.argv[2:]
     if how == "settle":
         return settle(float(wanted[0]))
+    if how == "cutout":
+        return cutout()
     seen = list(nodes())
     for text in wanted:
         for names, box in seen:

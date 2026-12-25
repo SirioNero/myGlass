@@ -27,6 +27,8 @@
     <string name="widget_settings">Impostazioni del widget</string>
     <string name="edit_home">Modifica Home</string>
     <string name="home_locked">Sblocca la Home</string>
+    <!-- The button of a tile while the Home is changed, for a screen reader or a voice: it is known by what it takes away. -->
+    <string name="take_away">Togli %1$s</string>
     <string name="remove_home">Rimuovi dalla Home</string>
     <string name="remove_dock">Rimuovi dal dock</string>
     <string name="add_home">Aggiungi alla Home</string>
@@ -197,8 +199,10 @@
     <string name="page_developer">Opzioni sviluppatore</string>
     <!-- The rest of the pages. -->
     <string name="make_your_own">Crea il tuo</string>
-    <string name="make_your_own_detail">Testi, anelli, orologi, foto, app: li metti dove vuoi tu. Oppure parti da uno di quelli qui sotto.</string>
+    <string name="make_your_own_detail">Testi, anelli, orologi, foto, app: li metti dove vuoi tu.</string>
     <string name="create_widget">Nuovo widget</string>
+    <string name="widgets_ready">Già pronti</string>
+    <string name="widgets_ready_detail">Un tocco e sono sulla Home.</string>
     <string name="paste">Incolla</string>
     <string name="open_file">Apri un file</string>
     <string name="not_a_widget">Questo non è un widget di myGlass</string>
@@ -320,6 +324,8 @@
     <string name="ink_plain">Semplice</string>
     <string name="ink_palette">Tanti colori</string>
     <string name="icon_shape">Forma</string>
+    <string name="icon_style">Stile</string>
+    <string name="icon_ink">Colore del disegno</string>
     <string name="icon_shape_glass">Con questa forma le icone di vetro sono rotonde: il vetro non si taglia così.</string>
     <string name="shape_rounded">Arrotondata</string>
     <string name="shape_circle">Cerchio</string>
@@ -363,6 +369,8 @@
     <string name="page_no_room">Le altre pagine non hanno posto per quello che c’è in questa: prima sposta o togli qualcosa.</string>
     <string name="wallpaper">Sfondo</string>
     <string name="theme_wallpaper">Quello del tema</string>
+    <string name="own_photo">Una tua foto</string>
+    <string name="put_back">Rimetti</string>
     <string name="every_theme">Con tutti i temi</string>
     <string name="every_theme_detail">La stessa foto dietro a ognuno.</string>
     <string name="adjust">Regola</string>

@@ -3,9 +3,7 @@ package io.github.sirionero.myglass.home
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Bitmap
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -26,10 +24,12 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
@@ -48,22 +48,26 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
+import io.github.sirionero.myglass.glass.drawTile
+import io.github.sirionero.myglass.glass.drawTileEdge
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
-import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
@@ -126,6 +130,25 @@ private fun minisOn(shape: IconShape) = Minis.on(round = (shape.onGlass.radius ?
 /** The slab of a folder is glass as that of an icon of glass is, also in the themes where the icons are pictures. */
 private fun slabPane(size: Dp, shape: IconShape): Pane = Pane.Icon.copy(radius = size * (shape.onGlass.radius ?: 0.5f))
 
+/**
+ * What the slab of a folder in the dock is made of, where a pane would lie on a pane: a hint of the ink, flat, as under an
+ * icon that has glass elsewhere.
+ */
+internal val Theme.folderTile: Color get() = home.hint
+
+/**
+ * That tile, with the thread of light that the icons beside it have on their edge where they are pictures: without it a folder
+ * would seem switched off among them, in a dark dock. Those of glass have none on that pane, and neither has the folder then.
+ * There is as much of both as is [seen].
+ */
+internal fun DrawScope.drawFolderTile(theme: Theme, at: Offset, size: Size, radius: Float, seen: Float = 1f) {
+    val corner = theme.look.glass.corner
+    drawTile(theme.folderTile.run { copy(alpha = alpha * seen) }, at, size, radius, corner)
+    if (theme.look.icons == IconLook.Glass) return
+    val stops = IconArt.LIGHT.map { (part, white) -> part to Color.White.copy(alpha = white / 255f) }.toTypedArray()
+    drawTileEdge(Brush.linearGradient(*stops, start = at, end = at + Offset(size.width * 0.75f, size.height)), at, size, radius, corner, 0.7.dp.toPx(), seen)
+}
+
 /** How large the picture of an app or of a folder is in the cells of its [tile], of this [size]: as [picture] says it, in dp. */
 internal fun faceOf(tile: Tile, size: DpSize, icon: Dp, names: Boolean): DpSize = when {
     !tile.large -> DpSize(icon, icon)
@@ -133,20 +156,30 @@ internal fun faceOf(tile: Tile, size: DpSize, icon: Dp, names: Boolean): DpSize 
     else -> DpSize(size.width - WIDGET_ROOM * 2, size.height - WIDGET_ROOM * 2)
 }
 
-/** A closed folder: the pane that it is, and where the first of its apps are on it in small. */
+/**
+ * A closed folder: the pane that it is, and where the first of its apps are on it in small. In the dock it is [flat]: a tile
+ * ([Theme.folderTile]), and no pane. One that is [large] is as large as a widget, and not as an icon.
+ */
 @Immutable
-data class Slab(val pane: Pane, val minis: Minis) {
+data class Slab(val pane: Pane, val minis: Minis, val flat: Boolean = false, val large: Boolean = false) {
+    /** The pane to begin from when it opens: that of the dock under a tile has no edge there, nor a shadow. */
+    val opens: Pane get() = if (flat) pane.copy(relief = 0f, lift = 0.dp, drop = 0.dp) else pane
+
+    /** Its glass on a Home of this [theme]: its shadow is that of the icons beside it, or of the widgets. */
+    fun glass(theme: Theme): GlassLook = theme.home.run { if (large) look.glass else small }
+
     companion object {
         /** One as large as an [icon], in the shape of the icons; or a [large] one of this [size], in pixels, with [count] apps, which is a pane like those of the widgets. */
-        fun of(large: Boolean, size: IntSize, count: Int, icon: Dp, shape: IconShape): Slab =
-            if (large) Slab(Pane.Card, Minis.large(size.height.toFloat() / size.width, count)) else Slab(slabPane(icon, shape), minisOn(shape))
+        fun of(large: Boolean, size: IntSize, count: Int, icon: Dp, shape: IconShape, docked: Boolean = false): Slab =
+            if (large) Slab(Pane.Card, Minis.large(size.height.toFloat() / size.width, count), large = true) else Slab(slabPane(icon, shape), minisOn(shape), docked)
     }
 }
 
 /**
  * A folder that is closed: a slab of glass of this [size], with the first of its [apps] on it in small. It has the shape of
  * the icons, unless it is [large]. The small icons are one picture, made away from the main thread: at rest a folder costs
- * one pane and one picture, as an icon of glass does. Those of an [arrival] go to their places first, and are then [arrived].
+ * one pane and one picture, as an icon of glass does; in the dock, which is a pane already, it is [flat] and costs none.
+ * Those of an [arrival] go to their places first, and are then [arrived].
  */
 @Composable
 fun FolderIcon(
@@ -155,6 +188,7 @@ fun FolderIcon(
     icon: Dp,
     large: Boolean,
     modifier: Modifier = Modifier,
+    flat: Boolean = false,
     arrival: Arrival? = null,
     arrived: (Arrival) -> Unit = {},
 ) {
@@ -162,8 +196,10 @@ fun FolderIcon(
     val pixels = with(LocalDensity.current) { IntSize(size.width.roundToPx(), size.height.roundToPx()) }
     val slab = remember(pixels, icon, large, apps.size, shape) { Slab.of(large, pixels, apps.size, icon, shape) }
     val art = rememberMinis(apps, slab.minis, pixels, icon, shape)
-    // The light draws the glass again, and not what is on it.
-    Box(modifier.size(size).glass(slab.pane).graphicsLayer { }) {
+    val theme = LocalTheme.current
+    // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
+    val ground = if (flat) Modifier.drawBehind { drawFolderTile(theme, Offset.Zero, this.size, slab.pane.radius.toPx()) } else Modifier.glass(slab.pane, slab.glass(theme)).graphicsLayer { }
+    Box(modifier.size(size).then(ground)) {
         if (arrival == null) Canvas(Modifier.fillMaxSize()) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
     }
 }
@@ -178,7 +214,7 @@ private class Coming(val from: Rect, val to: Rect, val icon: ImageBitmap, val in
 
 /**
  * The apps of the [arrival] over those that were in the folder before, each on its way from where it was. The picture with
- * [all] of them comes out from under them when they are nearly there, with the shadows that go with it, and is what stays.
+ * [all] of them comes out from under them when they are nearly there, and is what stays.
  */
 @Composable
 private fun Arriving(
@@ -192,7 +228,7 @@ private fun Arriving(
     all: State<ImageBitmap?>,
     arrived: (Arrival) -> Unit,
 ) {
-    val theme = LocalTheme.current
+    val theme = LocalTheme.current.home
     val context = LocalContext.current
     val density = LocalDensity.current
     val rest = remember(arrival) { apps.filter { it.key !in arrival.from } }
@@ -202,8 +238,8 @@ private fun Arriving(
         apps.mapIndexedNotNull { index, app ->
             val from = arrival.from[app.key] ?: return@mapIndexedNotNull null
             // It was on the screen a moment ago: it is there.
-            val art = Shaped.now(context, app, theme.look.icons, with(density) { icon.roundToPx() }, shape) ?: return@mapIndexedNotNull null
-            Coming(from, minis.square(index), art.asImageBitmap(), if (theme.look.icons == IconLook.Glass) ColorFilter.tint(theme.iconInk(app.key)) else null)
+            val art = Shaped.now(context, app, theme.look.icons, theme.iconPlates, with(density) { icon.roundToPx() }, shape) ?: return@mapIndexedNotNull null
+            Coming(from, minis.square(index), art.asImageBitmap(), if (theme.look.icons == IconLook.Glass) ColorFilter.tint(theme.icons.iconInk(app.key)) else null)
         }
     }
     val way = remember(arrival) { mutableFloatStateOf(0f) }
@@ -236,7 +272,7 @@ private fun Arriving(
  */
 @Composable
 internal fun rememberMinis(apps: List<AppEntry>, minis: Minis, size: IntSize, icon: Dp, shape: IconShape): State<ImageBitmap?> {
-    val theme = LocalTheme.current
+    val theme = LocalTheme.current.home
     val context = LocalContext.current
     val wanted = minisOf(apps, minis, size, icon, shape, theme, LocalDensity.current)
     val art = remember(theme.look, shape, wanted.size, wanted.side) { mutableStateOf(MinisArt.now(wanted)) }
@@ -269,13 +305,12 @@ private object MinisArt {
     suspend fun make(context: Context, wanted: Wanted, theme: Theme): ImageBitmap {
         val look = wanted.look.icons
         // The same pictures that the Home and the open folder have, so that they are all there by the time it opens.
-        val icons = wanted.apps.map { Shaped.icon(context, it, look, wanted.side, wanted.shape) }
-        val inks = if (look == IconLook.Glass) wanted.apps.map { theme.iconInk(it.key).toArgb() } else null
-        val glass = wanted.look.glass
-        val plate = theme.ink.copy(alpha = if (wanted.look.dark) 0.14f else 0.08f).toArgb()
-        val shadow = Color(hexToArgb(glass.shadow) ?: 0).copy(alpha = glass.shade * 0.8f).toArgb()
+        val icons = wanted.apps.map { Shaped.icon(context, it, look, theme.iconPlates, wanted.side, wanted.shape) }
+        val inks = if (look == IconLook.Glass) wanted.apps.map { theme.icons.iconInk(it.key).toArgb() } else null
+        // The drawings were made for the glass of the theme: on a veil they lie on its colour, or dark ones would be lost there.
+        val plate = if (inks != null && theme.icons !== theme) theme.tile.toArgb() else null
         return withContext(Dispatchers.Default) {
-            val on = On(plate, shadow, wanted.shape, context.resources.displayMetrics.density / wanted.side)
+            val on = On(plate, plate ?: theme.folderTile.toArgb(), wanted.shape)
             val all = together(icons, inks, wanted.minis, wanted.size, on)
             // It goes to the graphics memory now, and not in the frame that shows it.
             all.prepareToDraw()
@@ -283,35 +318,24 @@ private object MinisArt {
         }.also { made.put(wanted, it) }
     }
 
-    /** What the small icons lie on, and their shape. [dp] is one of an icon that is large, as a part of its side. */
-    private class On(val plate: Int, val shadow: Int, val shape: IconShape, val dp: Float)
+    /** The plate that each of the small icons lies on, if there is one, the tile of the [last] place, and the shape of them all. */
+    private class On(val plate: Int?, val last: Int, val shape: IconShape)
 
     /**
-     * The [icons] in small, each in its place. Those of glass are drawings in these [inks], and each lies on a plate: a
-     * pane for each would cost more than the folder. The others have there the shadow that they have when they are large,
-     * as much smaller as they are. Those that aren't alone are in the last place together, in smaller still, as in a folder
-     * that is in this one.
+     * The [icons] in small, each in its place, right on the slab: nine little frames in a pane are the busiest thing of a
+     * Home, and what each has under it in the open folder comes as it opens. Those of glass are drawings in these [inks].
+     * Those that aren't alone are in the last place together, in smaller still, as in a folder that is in this one.
      */
     private fun together(icons: List<Bitmap>, inks: List<Int>?, minis: Minis, size: IntSize, on: On): Bitmap {
         val out = createBitmap(size.width, size.height)
         val canvas = Canvas(out)
         val small = minis.side * size.width
-        val dp = on.dp * small
         val points = on.shape.points(small)
         val outline = Path()
         outline.moveTo(points[0], points[1])
         for (i in 2 until points.size step 2) outline.lineTo(points[i], points[i + 1])
         outline.close()
-        val plate = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = on.plate }
-        val shade = Path(outline)
-        shade.transform(Matrix().apply {
-            setScale(1f - 2 * dp / small, 1f - dp / small)
-            postTranslate(dp, 4 * dp)
-        })
-        val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = on.shadow
-            maskFilter = BlurMaskFilter(7 * dp, BlurMaskFilter.Blur.NORMAL)
-        }
+        val tile = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = on.plate ?: on.last }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         fun at(place: Int, draw: Canvas.() -> Unit) {
             val corner = minis.middle(place) * size.width.toFloat() - Offset(small / 2, small / 2)
@@ -320,13 +344,13 @@ private object MinisArt {
         icons.take(minis.alone).forEachIndexed { index, icon ->
             if (inks != null) paint.colorFilter = PorterDuffColorFilter(inks[index], PorterDuff.Mode.SRC_IN)
             at(index) {
-                if (inks != null) drawPath(outline, plate) else drawPath(shade, shadow)
+                if (on.plate != null) drawPath(outline, tile)
                 drawBitmap(halved(icon, ceil(small).toInt()), null, RectF(0f, 0f, small, small), paint)
             }
         }
         val others = icons.drop(minis.alone)
         if (others.isNotEmpty()) at(minis.alone) {
-            drawPath(outline, plate)
+            drawPath(outline, tile)
             val side = ceil(small).toInt()
             drawBitmap(together(others, inks?.drop(minis.alone), minisOn(on.shape), IntSize(side, side), on), 0f, 0f, null)
         }
@@ -337,11 +361,13 @@ private object MinisArt {
 /**
  * Under an app that another one is held over, the slab of the folder that the two would make. It comes out from behind the
  * icon as [push] goes, while the icon gets smaller on it; at rest it isn't there, and nothing is drawn for it. [at] is where
- * the icon is in the window. While it is [away] there is no icon: it is on its way there from a folder that it was in.
+ * the icon is in the window. While it is [away] there is no icon: it is on its way there from a folder that it was in. In the
+ * dock it is [flat], as the folder will be.
  */
 @Composable
-fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolean>, at: () -> Offset): Modifier {
-    val glass = LocalTheme.current.look.glass
+fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolean>, flat: Boolean, at: () -> Offset): Modifier {
+    val theme = LocalTheme.current
+    val glass = theme.home.small
     val pane = slabPane(size, Shaped.shape(LocalContext.current, LocalTheme.current.look.icons))
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
@@ -351,7 +377,9 @@ fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolea
         if (large <= 1f) return@drawWithContent drawContent()
         val out = Size(this.size.width * large, this.size.height * large)
         val corner = Offset((this.size.width - out.width) / 2, (this.size.height - out.height) / 2)
-        if (backdrop != null) {
+        if (flat) {
+            drawFolderTile(theme, corner, out, (pane.radius * large).toPx())
+        } else if (backdrop != null) {
             drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane.copy(radius = pane.radius * large), corner, at() + corner, out) }
         }
         scale(2f - large) { this@drawWithContent.drawContent() }

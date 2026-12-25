@@ -38,6 +38,9 @@ class Planes {
      */
     var bare by mutableStateOf(false)
 
+    /** The page that is there has a plane only at its foot, under what is chosen on it, and draws that itself: the bar at the top is over the wallpaper. */
+    var low by mutableStateOf(false)
+
     /** Whether one is there to be seen. */
     val seen: Boolean get() = asked > 0 && !bare
 
@@ -57,9 +60,11 @@ val LocalPlanes = staticCompositionLocalOf { Planes() }
  * by then. It is for who hosts the page to draw, and not for the page, which slides as it comes: the plane only fades
  * in, in [coming] milliseconds, and out in [going]; from one page to the next it stays as it is. A rectangle and no
  * shader, with a layer of its own: on its way only what the layer is told changes, and nothing is drawn again.
+ *
+ * @param whole nothing of what is under it is to be seen, not even that hint: it covers another page, and not the wallpaper
  */
 @Composable
-fun Plane(there: Boolean, coming: Int = Motion.OVER, going: Int = Motion.OVER) {
+fun Plane(there: Boolean, coming: Int = Motion.OVER, going: Int = Motion.OVER, whole: Boolean = false) {
     if (PageGround != Under.Plane) return
     val planes = LocalPlanes.current
     val come = remember { Animatable(if (there) 1f else 0f) }
@@ -75,6 +80,6 @@ fun Plane(there: Boolean, coming: Int = Motion.OVER, going: Int = Motion.OVER) {
                 alpha = if (planes.bare) 0f else come.value
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
-            .background(LocalTheme.current.plane),
+            .background(LocalTheme.current.run { if (whole) plane.copy(alpha = 1f) else plane }),
     )
 }

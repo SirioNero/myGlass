@@ -92,6 +92,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.glass.darkBehind
 import io.github.sirionero.myglass.search.Extent
 import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MostUsed
@@ -269,6 +270,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
                         .focusProperties { canFocus = sheet.wanted }
                         .focusRequester(focus)
                         .onFocusChanged { caret.value = it.isFocused },
+                    brief = stringResource(R.string.search),
                     glyph = Glyph.Search,
                     keyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Go),
                     actions = KeyboardActions(onGo = {
@@ -318,7 +320,8 @@ private fun Modifier.onUntaken(sheet: Sheet, touched: Density.(at: Float) -> Uni
  */
 @Composable
 private fun Veil(sheet: Sheet) {
-    val most = if (LocalTheme.current.wallpaperIsLight) Motion.VEIL_LIGHT else Motion.VEIL
+    // Its panes are there to be read: on a turned Home that is as much of a veil as they cover.
+    val most = LocalTheme.current.run { darkBehind(wallpaperIsLight, veils?.let { reads }) }
     Spacer(
         Modifier
             .fillMaxSize()
@@ -501,7 +504,8 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands) {
 private fun IconsAhead(apps: List<AppEntry>, iconSize: Dp) {
     val context = LocalContext.current
     val look = LocalTheme.current.look.icons
+    val plates = LocalTheme.current.iconPlates
     val shape = Shaped.shape(context, look)
     val side = with(LocalDensity.current) { iconSize.roundToPx() }
-    LaunchedEffect(apps, look, side, shape) { for (app in apps) Shaped.icon(context, app, look, side, shape) }
+    LaunchedEffect(apps, look, plates, side, shape) { for (app in apps) Shaped.icon(context, app, look, plates, side, shape) }
 }

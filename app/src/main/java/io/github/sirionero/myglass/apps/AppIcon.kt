@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +29,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
@@ -45,58 +47,73 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.LocalUnder
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.Under
+import io.github.sirionero.myglass.ui.squircle
 
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
  * What an app asked to have on the Home is drawn in the same way, with the [badge] of its app on it: it is part of the
- * picture, and nothing more to lay out or to draw. [flat] is for one on a pane, small beside a line of words, as in a
- * menu: there it has no glass of its own and casts no shadow.
+ * picture, and nothing more to lay out or to draw. [flat] is one on a pane, or on the plane of a page: there it has no
+ * glass of its own and casts no shadow. Who draws a pane with glass() and puts an icon on it says so. [seen] is as in
+ * [Named], and counts for the tile that one of glass has when it is flat: in a folder that is closed there is none.
  */
 @Composable
-fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boolean = true, flat: Boolean = false) {
+fun AppIcon(
+    app: AppEntry,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    badge: Boolean = true,
+    flat: Boolean = LocalUnder.current != Under.Wallpaper,
+    seen: (() -> Float)? = null,
+) {
     val theme = LocalTheme.current
     val context = LocalContext.current
     val look = theme.look.icons
+    val plates = theme.iconPlates
     val shape = Shaped.shape(context, look)
     val side = with(LocalDensity.current) { size.roundToPx() }
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
-    var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, side, shape, badge)?.asImageBitmap()) }
-    LaunchedEffect(app, look, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, side, shape, badge).asImageBitmap() }
+    var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, plates, side, shape, badge)?.asImageBitmap()) }
+    // An old one may be on the plate of the theme before: it stays until it is drawn on that of this one, and doesn't go and come back.
+    LaunchedEffect(app, look, plates, side, shape, badge) {
+        val drawn = Shaped.icon(context, app, look, plates, side, shape, badge)
+        if (art?.asAndroidBitmap() !== drawn) art = drawn.asImageBitmap()
+    }
     // And the state before lets go of its picture. What a layer has read to be drawn, Compose has until something leaves
     // the screen, though the layer itself is gone, as that of an icon of glass is with a theme that has none.
     DisposableEffect(app, look, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
-        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
-        if (look == IconLook.Glass) Modifier.background(theme.ink.copy(alpha = 0.09f), RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
+        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is. Where the
+        // drawing has the colours of the theme on a veil, that tile is what it is read on, and is always there.
+        if (look == IconLook.Glass) Modifier.tile(theme.tile, squircle(size * (shape.radius ?: 0.5f)), seen.takeIf { theme.icons === theme }) else Modifier
     } else if (look == IconLook.Glass) {
-        // The light draws the glass again, and not the drawing on it.
-        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f))).graphicsLayer { }
+        // The light draws the glass again, and not the drawing on it. On a turned Home it is that of the drawing, see Theme.icons.
+        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.icons.small).graphicsLayer { }
     } else {
-        val shade = hexToArgb(theme.look.glass.shadow) ?: 0
-        // The same shadow the glass casts, for an icon that is a picture. What draws it is made once for the
+        val shade = hexToArgb(theme.small.shadow) ?: 0
+        // The same shadow that the glass under an icon casts, for one that is a picture. What draws it is made once for the
         // icon and its theme, not at every draw.
         Modifier.drawWithCache {
             val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
-            paint.color = Color(shade).copy(alpha = theme.look.glass.shade * 0.8f).run { android.graphics.Color.argb(alpha, red, green, blue) }
-            val r = (size * IconArt.RADIUS).toPx()
-            val left = 1.dp.toPx()
-            val top = 4.dp.toPx()
-            val wide = this.size.width - 2.dp.toPx()
-            val high = this.size.height - 1.dp.toPx()
-            // The first shape as it always was; the others by their outline, over the same place.
-            val outline = if (shape == IconShape.Squircle) null else android.graphics.Path().apply {
-                val points = shape.points(1f)
-                moveTo(left + points[0] * wide, top + points[1] * high)
-                for (i in 2 until points.size step 2) lineTo(left + points[i] * wide, top + points[i + 1] * high)
-                close()
-            }
+            paint.color = Color(shade).copy(alpha = theme.small.shade).run { android.graphics.Color.argb(alpha, red, green, blue) }
+            val wide = this.size.width
+            val high = this.size.height
+            val top = 3.dp.toPx()
             // Blurred once, in a picture that all the icons of this size draw in their colour: see Shade.
-            val cast = Shade.of(Shade.Of(this.size.width, this.size.height, r, 7.dp.toPx(), shape), android.graphics.RectF(left, top, left + wide, top + high)) { canvas, blurred ->
-                if (outline == null) canvas.drawRoundRect(left, top, left + wide, top + high, r, r, blurred) else canvas.drawPath(outline, blurred)
+            val cast = Shade.of(Shade.Of(wide, high, 10.dp.toPx(), shape), android.graphics.RectF(0f, top, wide, top + high)) { canvas, blurred ->
+                val points = shape.points(1f)
+                val outline = android.graphics.Path().apply {
+                    moveTo(points[0] * wide, top + points[1] * high)
+                    for (i in 2 until points.size step 2) lineTo(points[i] * wide, top + points[i + 1] * high)
+                    close()
+                }
+                canvas.drawPath(outline, blurred)
             }
             onDrawBehind { drawIntoCanvas { it.nativeCanvas.drawBitmap(cast.picture, cast.x, cast.y, paint) } }
         }
@@ -107,7 +124,7 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
                 drawImage(
                     it,
                     dstSize = IntSize(this.size.width.toInt(), this.size.height.toInt()),
-                    colorFilter = if (look == IconLook.Glass) ColorFilter.tint(theme.iconInk(app.key)) else null,
+                    colorFilter = if (look == IconLook.Glass) ColorFilter.tint(theme.icons.iconInk(app.key)) else null,
                     filterQuality = FilterQuality.Medium,
                 )
             }
@@ -115,7 +132,13 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     }
 }
 
-/** An app with its name under it. [icon] is for the icon alone, and [seen] is as in [Named]. */
+/** A flat tile of this [colour] under a drawing. How much of it there is, [seen], is as in [Named], and read only as it is drawn. */
+private fun Modifier.tile(colour: Color, shape: Shape, seen: (() -> Float)?): Modifier = if (seen == null) background(colour, shape) else drawWithCache {
+    val outline = shape.createOutline(this.size, layoutDirection, this)
+    onDrawBehind { drawOutline(outline, colour, alpha = seen()) }
+}
+
+/** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] is as in [Named]. */
 @Composable
 fun AppWithName(
     app: AppEntry,
@@ -125,7 +148,7 @@ fun AppWithName(
     onGlass: Boolean = false,
     icon: Modifier = Modifier,
     seen: (() -> Float)? = null,
-) = Named(app.label, names, modifier, onGlass, seen) { AppIcon(app, size, icon) }
+) = Named(app.label, names, modifier, onGlass, seen) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen) }
 
 /**
  * A [picture] with its [name] under it, as an app and a folder are on the Home. [seen] says how much of the name there is
@@ -184,31 +207,32 @@ object Shaped {
     private var worn: IconShape? = null
     private var watching = false
 
-    private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean) = "${app.art}|$look|$side|$shape${if (badge) "" else "|bare"}"
+    private fun name(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean) =
+        IconName(app.art, plates, "$look|$side|$shape${if (badge) "" else "|bare"}")
 
     /** The shape of the icons in a look: read while something is composed, it is composed again when another is chosen. */
     fun shape(context: Context, look: IconLook): IconShape = context.myGlass.store.iconShape.let { if (look == IconLook.Glass) it.onGlass else it }
 
     /** An icon that is ready, or null. */
-    fun now(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap? =
-        if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, side, badge) else icons.get(name(app, look, side, shape, badge))
+    fun now(context: Context, app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean = true): Bitmap? =
+        if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, plates, side, badge) else icons.now(name(app, look, plates, side, shape, badge))
 
     /** Called on the main thread; the drawing is done away from it. */
-    suspend fun icon(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap {
+    suspend fun icon(context: Context, app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean = true): Bitmap {
         // One shape at a time: those of the shape before are of no use to anybody. With the first shape back too, whose
         // icons are not kept here. The shape as it was chosen, and not as it is cut here: one that is a circle on glass
         // has its icons in both, where the theme of the day and that of the night draw them in the two ways.
         val chosen = context.myGlass.store.iconShape
         if (chosen != worn) ofOtherShapes(icons.snapshot().keys, chosen).forEach { icons.remove(it) }
         worn = chosen
-        if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side, badge)
+        if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, plates, side, badge)
         watch(context)
-        return icons.icon(name(app, look, side, shape, badge)) { context.myGlass.apps.draw(app, look, side, shape, badge) }
+        return icons.icon(name(app, look, plates, side, shape, badge)) { context.myGlass.apps.draw(app, look, plates, side, shape, badge) }
     }
 
     /** As [apps] does for the icons it keeps: off the screen, those that the Home doesn't have as it is go. */
-    fun spare(apps: Apps, looks: Set<IconLook>) {
-        apps.unused(icons.snapshot().keys, looks).forEach { icons.remove(it) }
+    fun spare(apps: Apps, looks: Set<IconLook>, plates: Set<Plates>) {
+        apps.unused(icons.snapshot().keys, looks, plates).forEach { icons.remove(it) }
     }
 
     /** As Apps does for the icons it keeps: an app that changes takes its own with it. */

@@ -11,21 +11,21 @@ class ShadeTest {
 
     @Test
     fun `the picture of a shadow holds the shape and all of its blur`() {
-        // An icon of 58 dp in the emulator, where a dp is 2.625 pixels: the shadow is 1 dp in at the sides and 4 dp down.
-        val room = shadeRoom(2.625f, 10.5f, 149.375f, 162.5f, 18.375f)
-        val out = spread(18.375f)
-        assertTrue(room.x <= 2.625f - out)
-        assertTrue(room.y <= 10.5f - out)
-        assertTrue(room.x + room.width >= 149.375f + out)
-        assertTrue(room.y + room.height >= 162.5f + out)
+        // An icon of 64 dp in the emulator, where a dp is 2.625 pixels: the shadow is 3 dp down, and blurred by 10.
+        val room = shadeRoom(0f, 7.875f, 168f, 175.875f, 26.25f)
+        val out = spread(26.25f)
+        assertTrue(room.x <= 0f - out)
+        assertTrue(room.y <= 7.875f - out)
+        assertTrue(room.x + room.width >= 168f + out)
+        assertTrue(room.y + room.height >= 175.875f + out)
     }
 
     @Test
     fun `it is not much larger than that`() {
-        val room = shadeRoom(2.625f, 10.5f, 149.375f, 162.5f, 18.375f)
-        val out = spread(18.375f)
-        assertTrue(room.width <= 149.375f - 2.625f + 2 * out + 4)
-        assertTrue(room.height <= 162.5f - 10.5f + 2 * out + 4)
+        val room = shadeRoom(0f, 7.875f, 168f, 175.875f, 26.25f)
+        val out = spread(26.25f)
+        assertTrue(room.width <= 168f + 2 * out + 4)
+        assertTrue(room.height <= 168f + 2 * out + 4)
     }
 
     @Test
@@ -38,10 +38,15 @@ class ShadeTest {
 
     @Test
     fun `an icon that has no size yet has a picture all the same`() {
-        // Before it is measured an icon is nothing wide, and its shadow, which is narrower, less than nothing.
-        val room = shadeRoom(2.625f, 10.5f, -2.625f, -2.625f, 18.375f)
+        // Before it is measured an icon is nothing wide, and so is its shadow.
+        val room = shadeRoom(0f, 7.875f, 0f, 7.875f, 26.25f)
         assertTrue(room.width > 0)
         assertTrue(room.height > 0)
-        assertTrue(room.x <= -2.625f - spread(18.375f))
+        assertTrue(room.x <= -spread(26.25f))
+        // Nor would one that came out less than nothing wide, as a shadow narrower than its icon did.
+        val less = shadeRoom(2.625f, 10.5f, -2.625f, -2.625f, 18.375f)
+        assertTrue(less.width > 0)
+        assertTrue(less.height > 0)
+        assertTrue(less.x <= -2.625f - spread(18.375f))
     }
 }

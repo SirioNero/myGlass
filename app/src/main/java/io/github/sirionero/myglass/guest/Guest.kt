@@ -168,13 +168,17 @@ data class Backing(val inked: Boolean, val cover: Float)
  *
  * A widget with a ground of its own, with lines of another colour, or that could not be looked at ([tone] is null) is
  * seen as well as it was: behind it the pane is the theme's, as all the others.
+ *
+ * On a Home that is turned the others are one [veil] of the colour of the writing, which covers so much: so is this one, also
+ * for such a widget, but where only the glass of the theme shows black lines, or white ones.
  */
-fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, thin: Float): Backing {
-    if (tone == null || tone.cover >= STILL_BARE || !tone.white && !tone.black) return Backing(false, thin)
+fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, thin: Float, veil: Float? = null): Backing {
+    if (tone == null || tone.cover >= STILL_BARE || !tone.white && !tone.black) return Backing(veil != null, veil ?: thin)
     val inked = if (tone.white) ink < glass else ink > glass
     val dark = minOf(ink, glass)
     val thick = if (tone.white) UNDER_WHITE.firstOrNull { contrast(1f, 1f - (1f - dark) * it / 100) >= READ } ?: UNDER_WHITE.last else UNDER_BLACK
-    return Backing(inked, if (tone.lostOver(ground, has = true)) maxOf(thin, thick / 100f) else thin)
+    val least = if (inked && veil != null) veil else thin
+    return Backing(inked, if (tone.lostOver(ground, has = true)) maxOf(least, thick / 100f) else least)
 }
 
 /** The tone of a picture, from its points, [across] in a row, as Android gives them: alpha, red, green, blue in one number. */

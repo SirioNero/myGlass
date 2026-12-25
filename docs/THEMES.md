@@ -11,10 +11,12 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
     "wallpaper": "monokai.webp",
     "ink": "#F8F8F2",
     "accent": "#A6E22E",
+    "plane": "#1B1C17",
     "palette": ["#66D9EF", "#A6E22E", "#E6DB74", "#FD971F", "#F92672", "#AE81FF"],
     "system": ["#A6E22E", "#F92672", "#66D9EF"],
     "icons": "glass",
     "iconInk": "palette",
+    "plate": "#42433A",
     "glass": { "tint": "#3A3B33", "cover": 0.42 }
 }
 ```
@@ -26,10 +28,12 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 | `dark` | Tells Android whether text on the wallpaper is light |
 | `wallpaper` | A file in `assets/wallpapers`. A shared theme uses one of the built-in ones |
 | `ink`, `accent` | Text and drawings; the colour that stands out |
+| `plane` | What the pages lie on, such as Look. Without it, the colour of the glass (see below) |
 | `palette` | Up to nine colours, for glass icons and for widgets (`p1`, `p2`, ...) |
 | `system` | Up to three colours for the rest of the phone: Android builds its palette from the first (see below) |
 | `icons` | `colour` (the app's own icon) or `glass` (its drawing on a pane) |
 | `iconInk` | What glass icons are drawn with: `ink`, `accent` or `palette` |
+| `plate` | What the old icons lie on where icons have their own colours. Without it, a colour that goes with the glass (see below) |
 
 Outside myGlass, Android builds the palette of the whole phone from one colour, the first that myGlass's
 wallpaper gives it. That is, in this order: the accent the user picked by hand; else the most present colour
@@ -57,18 +61,41 @@ of glass: the same from side to side, a thread of light on its edge, a wide and 
 | `shade` | no shadow | half the `shadow` colour at the outline of the pane, some three quarters of it right underneath | 0.14 |
 
 `tint` and `shadow` are colours. `corner` is the shape of the corners: 2 is a circle, 2.6 the default,
-higher starts the curve earlier. With no `tint` the glass is white. What is there to be read on, the pages, the
-menus and the questions, is `tint` with all but a hint of the wallpaper hidden, if `ink` stands out from it by 4.5
+higher starts the curve earlier. With no `tint` the glass is white. What is there to be read on, the menus, the
+questions and the pages, is `tint` with all but a hint of the wallpaper hidden, if `ink` stands out from it by 4.5
 to 1; on a glass that only shines through, white under white text, it would not be read: then they are nearly
 black, or white, whichever `ink` stands out from (`GlassTheme.sheet`).
+
+A page has no glass: it covers the whole screen, and what is on it lies flat on a plane. In a light theme that is
+the colour of the glass. In a dark one the glass has to be seen on a dark Home, so it is lighter than the night
+around it, and a whole screen of it is a washed out grey: there `plane` says a colour of its own, nearly black and
+of the hue of the wallpaper's darkest part. It covers 0.92 of the wallpaper too, which no slider moves, and the
+icons of Android's bars go dark or light with it. One that `ink` doesn't stand out from by 4.5 to 1 is left aside,
+and the page has the colour of the glass (`GlassTheme.page`). Menus, questions, an open folder, the field of the search
+and what it finds float: they are half way between that colour and that of the glass (`GlassTheme.floating`).
+
+An icon from before Android's adaptive icons is a picture with an outline of its own, which can't be cut to the shape of
+the others: with `colour` icons it is drawn at 0.72 of its size on a plate of that shape. The plate is one opaque colour:
+`plate`, or white in a light theme and, in a dark one, the hue of `tint` with a lightness of 0.22 and a saturation of 0.22
+at the most (as HSL counts them). A step lighter than the dock is right: seen as a tile, and not the brightest thing of the
+Home. Where less than a quarter of a drawing stands out from its plate, by 2 to 1 and lighter than a dark one, by 1.5 to 1
+and darker than a light one, the drawing goes on the other plate: white in a dark theme, the dark one just said in a light
+theme. Over a photo that turns the Home around, a light theme has a plate that is nearly grey there, of a lightness of 0.28,
+and a dark theme a white one. The rules are in `theme/Plates.kt`. One that is a tile or a disc of one colour already, with no
+hole in it, has no plate: that colour goes on to the edge. Nor has a tile that shades, has a frame or is a picture: it is made
+as large as the shape (`apps/Ground.kt`).
 
 `relief` is how deep the edge of a pane is, and with it how wide: at 0 the edge is three tenths of the bevel
 its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. The themes of myGlass go from 0
 (Paper) to 0.30 (Lagoon); the slider of the relief in Look adds up to 1.2 to it, so at its end any theme has
 panes with a deep bevel. The thread of light is 0.7 dp wide: all of `rim` where the edge faces the light, a
 glint at the corner opposite, and around the rest what `outline` says (Amber, black on black, has 0.45 of it;
-Paper, which is flat, 0.50). The shadow is half of `shade` at the outline of a pane and fades to nothing
-within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn.
+Paper, which is flat, 0.50). On a Home that a dark photo turns around it is 0.30 at the least: over a photo that is
+nearly black the glass is as dark as the photo, and a closed folder is told by that line alone. The shadow is half
+of `shade` at the outline of a pane and fades to nothing
+within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn. Its colour is for the
+wallpaper of the theme: over a photo, or that wallpaper made darker, it is black, as deep as it was. A blue one
+would be a glow there.
 
 Up to 0.4.0 a pane was a cushion, and a theme that said nothing of them had `relief` 0.75, `rim` 0.80 and
 `shade` 0.40: a file that leaves them out has a sheet now. So has a theme that says those very numbers, if it was
@@ -110,6 +137,11 @@ The first three come first in the app, the others after them in the order of the
 - a field the app does not know: the app would skip it without a word, so a misspelt one would be lost;
 - a wallpaper that is missing, or over 120 KB;
 - an id that another theme has;
+- the plane of the pages: `ink` has to stand out from it by 7 to 1 whatever the wallpaper, and a flat button, which
+  is `ink` at 9% over it, by 1.15 (on one that is all black, 1.16). In a dark theme it has to be nearly black, in a
+  light one the colour of the glass;
+- the plate of the old icons: white in a light theme, and in a dark one with a brightness from 0.12 to 0.30, and by 1.1 to 1
+  from the pane of an open folder, which is `tint` at 0.92 over the wallpaper: on the same colour an old icon has no tile;
 - the three `system` colours. The first is the one that counts, and it must be a strong colour: Android throws
   away one that is nearly grey and turns the phone to its own blue. No colour may be in two themes. In a light
   theme the first must not be near that blue (`#1B6EF3`), or the theme would seem not to reach the phone; Light
