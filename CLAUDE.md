@@ -643,7 +643,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
   di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` e `0.4.0-home.json` sono la Home che la
   Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che
-  diventano quelli di adesso. Dalla 0.4.0 ci sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva
+  diventano quelli di adesso, e salta una versione uscita già con questi, che non ha niente da rinnovare. Dalla 0.4.0 ci
+  sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva
   dove il file non dice niente (`unsaid/`): un valore di partenza cambiato cambia, aggiornando, quello che nessuno ha
   toccato. Dopo ogni Release si aggiungono i suoi (vedi "Quando esce una Release").
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
@@ -1143,7 +1144,9 @@ Difetti noti:
       `published-photo-after-*.png`, da guardare una accanto all'altra), `photo-settings` (come `published-settings`),
       `photo-used` (l'elenco delle app, la ricerca, il menu di un'app, la cartella, il menu del widget dell'altra app,
       Aspetto e la Home in modifica si aprono uno dopo l'altro, e da ognuno si torna col gesto Indietro: una foto di
-      ognuno, `published-photo-list.png`, `-found`, `-menu`, `-folder`, `-guest-menu`, `-look` e `-edit`).
+      ognuno, `published-photo-list.png`, `-found`, `-menu`, `-folder`, `-guest-menu`, `-look` e `-edit`. Se il gesto non
+      arriva si riapre quello che era aperto e se ne fa un altro, una volta sola, e l'esito lo dice: due di fila no, o un
+      posto che ne vuole due passerebbe. Senza la cartella o il widget dell'altra app è `not seen`).
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
@@ -1198,7 +1201,8 @@ Difetti noti:
     senza corse).
     Dopo quella corsa si aggiungono i file di quella versione a quelli che i test rileggono: su un ramo suo,
     `.claude/compiti/saved.sh v0.5.0` (il tag della Release) li scrive col codice di quel tag. Se salva qualcosa che la
-    versione prima non salvava non scrive niente e dice cosa: ogni cosa vuole un valore in `Saved.kt`, lì accanto.
+    versione prima non salvava non scrive niente e dice cosa: ogni cosa vuole un valore in `Saved.kt`, lì accanto. La Home
+    (`0.5.0-home.json`) la prende da quella corsa, che per questo vuole il gruppo `published`: se non c'è lo dice.
   - Quando i controlli stavano tutti in un emulatore solo, dei widget delle altre app si è tolto per il tempo: il
     force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
     Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
