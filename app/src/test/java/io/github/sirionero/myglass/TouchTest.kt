@@ -2,7 +2,9 @@ package io.github.sirionero.myglass
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputScope
+import io.github.sirionero.myglass.home.GripTouch
 import io.github.sirionero.myglass.home.TileTouch
+import io.github.sirionero.myglass.home.gripGestures
 import io.github.sirionero.myglass.home.guestGestures
 import io.github.sirionero.myglass.home.tileGestures
 import org.junit.Assert.assertEquals
@@ -68,5 +70,36 @@ class TouchTest {
         // Held it has its menu, and one that goes on turns the page: it is not lifted at once, as while the Home is changed.
         assertEquals(false to listOf("let go", "hold", "lift", "drag", "drop"), told(true) { stay(); move(0f, 30f); up() })
         assertEquals(false to emptyList<String>(), told(true) { move(30f, 0f); move(30f, 0f); up() })
+    }
+
+    /** How fast a side of a widget is left by a finger that takes it at (500, 500), in pixels a second. */
+    private fun left(how: Fingers.() -> Unit): Offset? {
+        var left: Offset? = null
+        Fingers {
+            gripGestures(object : GripTouch {
+                override fun take(at: Offset) = true
+                override fun pull(way: Offset) = Unit
+                override fun leave(speed: Offset) { left = speed }
+                override fun tap() = Unit
+                override fun giveUp() = Unit
+                override fun aside(at: Offset) = false
+            })
+        }.run { down(500f, 500f); how() }
+        return left
+    }
+
+    private fun Fingers.moves(x: Float, y: Float) = repeat(12) { move(x, y, after = 8) }
+
+    @Test
+    fun `a side of a widget goes on as fast as the finger that left it, whenever Android says that it did`() {
+        // At 120 moves a second, 8 pixels each and as many downwards the other way.
+        for (after in listOf(1L, 4L, 8L, 16L)) {
+            val speed = checkNotNull(left { moves(8f, -4f); up(after = after) })
+            assertEquals("said $after ms later", 1000f, speed.x, 1f)
+            assertEquals(-500f, speed.y, 1f)
+        }
+        assertEquals("it had stopped before", Offset.Zero, left { moves(8f, -4f); up(after = 60) })
+        assertEquals("a stroke that is all told at once", Offset(1500f, 0f), left { move(30f, 0f, after = 16); up(after = 4) })
+        assertEquals("a tap", null, left { move(5f, 0f); up() })
     }
 }

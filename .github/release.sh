@@ -203,12 +203,16 @@ sign() {
 }
 
 check() {
-  local file=$WORK/$APK tag code certificate
+  local file=$WORK/$APK tag code certificate said
   read_version
   read_apk "$file" || fail "$APK can't be read, or its signature is not valid."
   [ "$APK_PACKAGE" = "$PACKAGE" ] ||
     fail "The package is $APK_PACKAGE instead of $PACKAGE: this is not the release variant."
   [ "$APK_DEBUGGABLE" = 0 ] || fail "$APK is debuggable: this is not the release variant."
+  # What it asks of Android, and what the other apps can reach in it: no more and no less than .github/apk_guard.txt.
+  said=$(python3 .github/apk_guard.py "$file") || fail "${said:-.github/apk_guard.py did not get to its end: the error is above.}"
+  [ -n "$said" ] || fail ".github/apk_guard.py ended without a word on $APK: look at what is broken in it."
+  echo "$said"
   [ "$APK_NAME" = "$NAME" ] || fail "$APK has versionName $APK_NAME, but app/build.gradle.kts says $NAME."
   [ "$APK_CODE" = "$CODE" ] ||
     fail "$APK has versionCode $APK_CODE instead of $CODE: look at versionCodeOf in app/build.gradle.kts."

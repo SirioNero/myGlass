@@ -87,7 +87,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val context = LocalContext.current
     val app = context.myGlass
     val entry = menu.app
-    val spec = menu.tile?.widget
+    val spec = menu.tile?.toEdit
     val look = LocalTheme.current.look.icons
     val shape = Shaped.shape(context, look)
     // With the icon of each, read as it would be on the Home: until the menu goes they are drafts, kept nowhere.

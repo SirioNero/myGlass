@@ -995,12 +995,14 @@ Difetti noti:
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e venti i gruppi, 16
-    minuti e mezzo; il 24, quando dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24. `look` fino
+    minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
+    minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
     `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
     fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `folders-seen` e `memory` fino a 9, `start`, `folders`,
-    `pins-seen` e `shape-pages` fino a 8, `resize` fino a 7 e mezzo, `resize-seen` fino a 6, `published` 3 (4 se la versione
-    pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
+    `pins-seen` e `shape-pages` fino a 8, `resize` fino a 7 e mezzo, `resize-seen` fino a 6 e mezzo, `published` 3 (4 se
+    la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e
+    mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -1072,6 +1074,11 @@ Difetti noti:
   (fatta dalla pagina di GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova
   dei secret. I controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release
   prima); ogni errore dice cosa fare.
+- **Cosa può l'APK**: `.github/apk_guard.txt` ha i permessi, i componenti esportati, quelli chiusi che hanno un permesso (è
+  così che un'app prende notifiche, schermo o VPN, senza un `uses-permission`) e le app che myGlass vede (`<queries>`), anche
+  delle librerie, uno per riga col suo perché. Ogni Preview della release e ogni Release lo confrontano con l'APK: di più,
+  di meno o senza protezione è rosso. L'elenco cambia solo con un commit che dice perché; un permesso in più, o uno di
+  quegli accessi, col sì dell'utente, `INTERNET` mai.
 - I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
   Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
   passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa

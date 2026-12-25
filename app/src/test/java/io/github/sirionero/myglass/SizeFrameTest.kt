@@ -3,22 +3,31 @@ package io.github.sirionero.myglass
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
+import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.home.CELL_ROOM
+import io.github.sirionero.myglass.home.Glide
 import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.Grip
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeState
 import io.github.sirionero.myglass.home.Nudge
+import io.github.sirionero.myglass.home.PAGE_SIDE
 import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.Screen
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.SizeFrame
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.arcAt
 import io.github.sirionero.myglass.home.atEdges
+import io.github.sirionero.myglass.home.cells
 import io.github.sirionero.myglass.home.dotAt
 import io.github.sirionero.myglass.home.gripGestures
 import io.github.sirionero.myglass.home.nearest
 import io.github.sirionero.myglass.home.place
+import io.github.sirionero.myglass.home.roughly
 import io.github.sirionero.myglass.home.sizes
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +38,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** The frame around a widget, from the finger that takes a side of it to the Home that is saved. */
 class SizeFrameTest {
@@ -92,6 +104,35 @@ class SizeFrameTest {
     }
 
     @Test
+    fun `an arc is along the corner that a finger takes there, and long enough to be seen on one that is hardly round`() {
+        fun List<Offset>.long() = zipWithNext { one, next -> (next - one).getDistance() }.sum()
+        for (size in listOf(Size(44f, 44f), Size(44f, 63f), Size(370f, 197f))) for (radius in listOf(2f, 6f, 12f, 22f, 32f, 62f)) {
+            val outline = squirclePoints(size.width, size.height, radius, 2.6f, 200).toList().chunked(2) { (x, y) -> Offset(x, y) }.let { it + it.first() }
+            for (grip in listOf(Grip.TopLeft, Grip.TopRight, Grip.BottomLeft, Grip.BottomRight)) {
+                val arc = arcAt(size, grip, radius, 2.6f, 11f)
+                val which = "$grip of $size, $radius round"
+                val middle = arc[arc.size / 2]
+                assertEquals(which, 0f, (middle - dotAt(Rect(Offset.Zero, size), grip, radius, 2.6f)).getDistance(), 0.1f)
+                assertEquals("$which: as long on one side as on the other", arc.take(arc.size / 2 + 1).long(), arc.drop(arc.size / 2).long(), 0.1f)
+                assertTrue("$which: ${arc.long()} long", arc.long() > 21.9f)
+                // Every point of it is on the edge.
+                for (point in arc) {
+                    val far = outline.zipWithNext { from, to ->
+                        val way = to - from
+                        val part = if (way == Offset.Zero) 0f else (((point - from).x * way.x + (point - from).y * way.y) / way.getDistanceSquared()).coerceIn(0f, 1f)
+                        (from + way * part - point).getDistance()
+                    }.min()
+                    assertEquals("$which: $point", 0f, far, 0.1f)
+                }
+            }
+        }
+        // On one that is round it ends before the sides begin, and is as long as the curve lets it be.
+        val round = arcAt(Size(370f, 197f), Grip.BottomRight, 32f, 2.6f, 11f)
+        assertEquals(30f, round.long(), 1f)
+        assertTrue(round.all { it.x < 370f && it.y < 197f })
+    }
+
+    @Test
     fun `a finger takes the nearest of what it can reach`() {
         val dots = mapOf("a" to Offset(100f, 100f), "b" to Offset(130f, 100f))
         assertEquals("a", nearest(Offset(110f, 110f), dots, 24f))
@@ -137,6 +178,99 @@ class SizeFrameTest {
         pass()
         assertEquals("to its cells", from.copy(right = from.right + 100f), frame.edge)
         assertEquals("the frame stays, for the other sides", "w", state.sizing)
+    }
+
+    /** The pane of the widget on the screen, for one that [glide] takes there: composed, and then placed. */
+    private fun seen(glide: Glide): Rect {
+        compose()
+        val home = state.trial ?: saved
+        val cells = grid.cells(home.tiles.first { it.id == "w" })
+        glide.to(cells, frame.glides, state.sizing == "w")
+        val off = glide.here()
+        return cells.deflate(7f).run { Rect(left + off.left, top + off.top, right + off.right, bottom + off.bottom) }
+    }
+
+    @Test
+    fun `the widget goes with the finger as its frame does, whatever cells it has by then`() {
+        val glide = frame.glide("w")
+        edit()
+        val from = seen(glide)
+        assertEquals(Rect(7f, 107f, 193f, 293f), from)
+        frame.take(arc)
+        val sizes = mutableListOf<Int>()
+        for (way in (0..190) + (190 downTo 70)) {
+            frame.pull(Offset(way.toFloat(), way / 10f))
+            val pane = seen(glide)
+            assertEquals("$way", Rect(7f, 107f, 193f + way, 293f + way / 10f), pane)
+            assertEquals("the line is around it", frame.edge.deflate(2f), pane)
+            if (tried!!.w != sizes.lastOrNull()) sizes += tried!!.w
+        }
+        assertEquals("past two cells, and back", listOf(2, 3, 4, 3), sizes)
+        frame.leave(Offset(300f, 0f))
+        var last = seen(glide)
+        assertEquals("from where the finger left it", from.right + 70f, last.right, 0.01f)
+        repeat(200) {
+            pass(1)
+            val now = seen(glide)
+            assertTrue("$last, then $now", now.right - last.right in -4f..8f)
+            assertEquals("with the line around it", frame.edge.deflate(2f), now)
+            last = now
+        }
+        assertEquals("to its cells", from.copy(right = from.right + 100f), last)
+    }
+
+    @Test
+    fun `a widget that the frame leaves goes on by itself, from where the finger had it`() {
+        val glide = frame.glide("w")
+
+        /** From where it was [last] seen to where its place is, with no jump on the way. */
+        fun goes(last: Float, to: Float) {
+            assertTrue("the frame is not around it any more", state.sizing != "w")
+            var right = seen(glide).right
+            assertEquals(last, right, 0.01f)
+            repeat(200) {
+                pass(1)
+                val now = seen(glide).right
+                assertTrue("$right, then $now", now - right in -8f..8f)
+                right = now
+            }
+            assertEquals(to, right, 0f)
+        }
+        // Android takes the finger back, or the user goes Home: back to the cells it had.
+        for (ends in listOf<() -> Unit>({ frame.giveUp() }, { state.home() })) {
+            edit()
+            assertEquals(193f, seen(glide).right, 0f)
+            assertTrue(frame.take(arc))
+            frame.pull(Offset(80f, 0f))
+            assertEquals(273f, seen(glide).right, 0.01f)
+            ends()
+            goes(273f, 193f)
+        }
+        // Left there, and another widget chosen before it has got to its new ones: the frame is around that one.
+        saved = HomeLayout(saved.tiles + Tile("other", widget = WidgetSpec(w = 2, h = 2), col = 2, row = 4, w = 2, h = 2))
+        edit()
+        frame.take(arc)
+        frame.pull(Offset(60f, 0f))
+        seen(glide)
+        frame.leave(Offset.Zero)
+        seen(glide)
+        pass(3)
+        val last = seen(glide).right
+        assertTrue("$last", last in 254f..292f)
+        assertTrue(frame.choose(saved.tiles.first { it.id == "other" }))
+        goes(last, 293f)
+    }
+
+    @Test
+    fun `a frame has only its own widget with it`() {
+        edit()
+        frame.take(arc)
+        compose()
+        frame.pull(Offset(30f, 0f))
+        // One that hasn't heard yet that the frame has left it for this one.
+        val other = frame.glide("other")
+        other.to(Rect(200f, 500f, 400f, 700f), goes = false, led = true)
+        assertEquals(Rect.Zero, other.here())
     }
 
     @Test
@@ -250,7 +384,7 @@ class SizeFrameTest {
         assertFalse("then it is for the widget", frame.choose(widget))
         assertFalse("an app has no size to choose", frame.choose(app))
         compose()
-        assertEquals(setOf(Grip.Top, Grip.TopLeft, Grip.TopRight, Grip.Left, Grip.Right, Grip.BottomLeft, Grip.Bottom, Grip.BottomRight), frame.there(0, saved, "w", emptySet()).keys.map { it.second }.toSet())
+        assertEquals(setOf(Grip.Top, Grip.TopLeft, Grip.TopRight, Grip.Left, Grip.Right, Grip.BottomLeft, Grip.Bottom, Grip.BottomRight), frame.there(0, saved, "w", emptyMap()).keys.map { it.second }.toSet())
 
         // Only touched, a dot is nothing but a dot; beside it, on the widget, the touch is for that.
         frame.take(arc)
@@ -293,11 +427,26 @@ class SizeFrameTest {
         assertTrue(frame.take(arc + Offset(0f, 400f)))
         frame.giveUp()
         assertFalse("the buttons of a Home that is changed are there", frame.take(arc + Offset(0f, 420f)))
+        assertTrue(frame.unlocked)
         locked = true
         compose()
         assertFalse(frame.take(arc + Offset(0f, 400f)))
         assertFalse(frame.choose(widget))
         assertEquals(emptyList<Nudge>(), frame.nudges(widget))
+        assertFalse("and by a name nothing goes away", frame.unlocked)
+    }
+
+    @Test
+    fun `in the last row a finger that is on a dot has it, though the buttons begin there`() {
+        saved = HomeLayout(listOf(widget.copy(row = 4)))
+        edit()
+        assertTrue(frame.choose(widget))
+        // The rows end at 700. The line of the frame is at 695, and the middle of the lowest dot on it.
+        for ((under, taken) in mapOf(-26f to false, -23f to true, 0f to true, 4f to true, 9f to true, 13f to true, 15f to false, 23f to false)) {
+            compose()
+            assertEquals("$under under its middle", taken, frame.take(Offset(100f, 695f + under)))
+            frame.giveUp()
+        }
     }
 
     @Test
@@ -305,16 +454,29 @@ class SizeFrameTest {
         // Under one another on the right: the frame is around the highest, and Android counts from the lowest.
         val home = HomeLayout(List(3) { Tile("w$it", widget = WidgetSpec(w = 2, h = 2), col = 2, row = 2 * it, w = 2, h = 2) })
         frame.measured(home, false, grid, cells, 1f, 2f)
-        val arcs = setOf("w0", "w1", "w2")
+        val arcs = List(3) { "w$it" to Grip.BottomRight }.toMap()
         fun asked(framed: String?) = atEdges(frame.there(0, home, framed, arcs), framed, 30f..370f, 24f).keys.map { (tile, grip) -> tile.id to grip }.toSet()
-        assertEquals("each arc", arcs.map { it to Grip.BottomRight }.toSet(), asked(null))
+        assertEquals("each arc", arcs.toList().toSet(), asked(null))
         // On the left there is nothing near enough: two columns are between that side and the widget.
         val dots = setOf("w0" to Grip.TopRight, "w0" to Grip.Right, "w0" to Grip.BottomRight)
         assertEquals("the dots, and as many arcs as there is still room for", dots + ("w1" to Grip.BottomRight), asked("w0"))
         // As wide as the page it has them on both.
         val across = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 4, h = 2), w = 4, h = 2)))
         frame.measured(across, false, grid, cells, 1f, 2f)
-        assertEquals(6, atEdges(frame.there(0, across, "w", emptySet()), "w", 30f..370f, 24f).size)
+        assertEquals(6, atEdges(frame.there(0, across, "w", emptyMap()), "w", 30f..370f, 24f).size)
+    }
+
+    @Test
+    fun `at the end of the page the arc is where the widget can go from, and there a finger has it`() {
+        saved = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 1, h = 1), col = 3, row = 5)))
+        edit()
+        assertEquals(mapOf("w" to Grip.BottomLeft), frame.arcs(true))
+        // Its cell is from (300, 600) to (400, 700), and there the line of its frame from 305 to 395.
+        assertFalse(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomRight, 32f, 2f)))
+        assertTrue(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomLeft, 32f, 2f)))
+        frame.pull(Offset(-80f, 0f))
+        frame.leave(Offset.Zero)
+        assertEquals(Place(0, 2, 5, 2, 1), widget.place)
     }
 
     @Test
@@ -327,6 +489,28 @@ class SizeFrameTest {
         state.editing = false
         frame.choose(widget)
         assertTrue("it has none when the Home is only used", frame.take(arc + Offset(12f, 0f)))
+    }
+
+    @Test
+    fun `in a dense grid a finger in the middle of a small widget is for the widget, and one on its arc is for the arc`() {
+        val around = listOf(Offset.Zero) + List(8) { (it * PI / 4).toFloat().let { way -> Offset(cos(way), sin(way)) } }
+        for ((shape, wide, high) in listOf(Triple(Shape(6, 8), 411f, 891f), Triple(Shape(5, 7), 360f, 780f), Triple(Shape(6, 8), 360f, 780f))) {
+            val cells = shape.roughly(wide, high)
+            val grid = Grid(PAGE_SIDE, 38f, cells.cellW, cells.cellH, high, 92f, 40f, CELL_ROOM, shape.cols, cells.cellW)
+            // A widget with others like it all around.
+            val home = HomeLayout(List(9) { Tile("w$it", widget = WidgetSpec(w = 1, h = 1), col = 1 + it % 3, row = 2 + it / 3) }, shape = shape)
+            frame.measured(home, false, grid, cells, 1f, 2.6f)
+            state.editing = true
+            for ((held, arc) in frame.there(0, home, null, frame.arcs(true))) {
+                val middle = grid.cells(held.first).center
+                for (way in around) {
+                    assertFalse("$shape on $wide: 12 dp from the middle, by $way", frame.take(middle + way * 12f))
+                    assertTrue("$shape on $wide: 12 dp from the arc, by $way", frame.take(arc + way * 12f))
+                    assertEquals(held.first.id, state.sizing)
+                    frame.giveUp()
+                }
+            }
+        }
     }
 
     @Test
@@ -348,7 +532,14 @@ class SizeFrameTest {
         assertEquals(listOf(Nudge.Narrower, Nudge.Taller, Nudge.Shorter), frame.nudges(widget))
         edit()
         frame.take(arc + Offset(200f, 0f))
-        assertFalse("with a finger on it there is no need", frame.says(widget))
+        assertTrue("and as long as the frame is around it", frame.says(widget))
+        frame.leave(Offset.Zero)
+        compose()
+        assertTrue(frame.says(widget))
+        state.unframe()
+        assertFalse("then it is a widget as the others", frame.says(widget))
+        assertTrue(frame.choose(widget))
+        assertTrue("the frame has come: what size it has now", frame.says(widget))
     }
 
     @Test
@@ -373,7 +564,7 @@ class SizeFrameTest {
         assertEquals(1 to 2, widget.run { w to h })
         assertFalse("another key is for something else", frame.arrow(Key.Enter))
         // While a finger has a side of it they do nothing, and nothing else hears of them.
-        assertTrue(frame.take(frame.there(0, saved, "w", emptySet()).entries.first { it.key.second == Grip.BottomRight }.value))
+        assertTrue(frame.take(frame.there(0, saved, "w", emptyMap()).entries.first { it.key.second == Grip.BottomRight }.value))
         pushed(Key.DirectionRight)
         assertEquals(1 to 2, widget.run { w to h })
     }
@@ -400,6 +591,59 @@ class SizeFrameTest {
             assertFalse(left)
         }
         assertEquals(3, widget.w)
+        assertEquals(1, saves)
+    }
+
+    @Test
+    fun `a finger that rests on the screen is not in the way of the one that takes a side`() {
+        edit()
+        touched {
+            down(350f, 450f)
+            move(0f, 5f, after = 600)
+            assertTrue("it is for what is there", left)
+            down(arc.x, arc.y, finger = 2)
+            assertFalse(left)
+            move(55f, 0f, finger = 2)
+            assertFalse(left)
+            assertEquals(3, tried?.w)
+            move(0f, 40f)
+            assertFalse(left)
+            assertEquals("the side is not in its hands", 3 to 2, tried?.run { w to h })
+            up(finger = 2)
+            assertFalse(left)
+            assertEquals(3, widget.w)
+            move(0f, 40f)
+            assertFalse("nothing under it hears of it any more", left)
+            compose()
+            // And the one that goes back to the frame has it again.
+            down(arc.x + 100f, arc.y, finger = 2)
+            move(-60f, 0f, finger = 2)
+            assertEquals(2, tried?.w)
+            up(finger = 2)
+            up()
+            assertFalse(left)
+        }
+        assertEquals(2 to 2, saves to widget.w)
+    }
+
+    @Test
+    fun `one that stays when the side is left does nothing to what is there, until it has gone too`() {
+        edit()
+        Fingers { gripGestures(frame) }.run {
+            down(arc.x, arc.y)
+            down(350f, 450f, finger = 2)
+            move(55f, 0f)
+            up()
+            assertEquals(3, widget.w)
+            move(-90f, 0f, finger = 2)
+            assertFalse("the page would turn by all that it has gone since it came", left)
+            up(finger = 2)
+            assertFalse(left)
+            down(350f, 450f)
+            assertTrue("then a finger is for what is there again", left)
+            up()
+            assertTrue(left)
+        }
         assertEquals(1, saves)
     }
 

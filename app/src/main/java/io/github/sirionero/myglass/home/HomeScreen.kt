@@ -216,7 +216,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             settings.home,
             sizes = { tile, cells -> tile.sizes(cells, tile.guest?.let { guests.live[it.id] }?.let(guests::wants)) },
             save = { store.changeHome(it) },
-            page = { pager.currentPage.takeUnless { pager.isScrollInProgress || unfold.wanted } },
+            page = { pager.currentPage.takeUnless { pager.isScrollInProgress || unfold.wanted || state.carried != null } },
             tick = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) },
         )
     }
@@ -302,8 +302,9 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.unframe()
         }
     }
-    // What comes over the Home takes the frame away, and so does a page that turns.
-    LaunchedEffect(pager, sheet) { snapshotFlow { sheet.out || unfold.away || covered || pager.isScrollInProgress }.collect { if (it) state.unframe() } }
+    // What comes over the Home takes the frame away, and so does a page that turns. Not from a finger that has a side of it:
+    // pulled past the last one, the pages come back for a moment longer, and take any touch for their own.
+    LaunchedEffect(pager, sheet) { snapshotFlow { sheet.out || unfold.away || covered || pager.isScrollInProgress && state.trial == null }.collect { if (it) state.unframe() } }
     // To the page of what was just added. The pager is only asked: a scroll would have to be waited for, a finger could end
     // it, and on a page that was not there a moment ago it ends before it begins. What adds a tile covers the Home, which
     // is on that page by the time it is seen again.
@@ -430,7 +431,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
                     }
                 }
             }
-            FrameOn(frame, framed?.id) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
+            FrameOn(frame, framed?.id, framed?.let(grid::cells)) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
         }
         OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
     }
@@ -474,7 +475,7 @@ private fun Pages(
     plan: Plan,
     grid: Grid,
     framed: String?,
-    arcs: Set<String>,
+    arcs: Map<String, Grip>,
     pager: PagerState,
     state: HomeState,
     hands: Hands,
@@ -513,11 +514,11 @@ private fun Pages(
                     val corner = plan.corner(tile).zIndex(if (tile.id == framed) 1f else 0f)
                     if (tile.guest != null) {
                         val hidden by remember(tile.id) { derivedStateOf { state.carried?.tile?.id == tile.id } }
-                        GuestTile(tile, corner, plan.size(tile), grid.cells(tile), state, hands.frame, tile.id == framed, tile.id in arcs, hidden, remove = { hands.remove(tile, Origin.Page) }) { bounds ->
+                        GuestTile(tile, corner, plan.size(tile), grid.cells(tile), state, hands.frame, tile.id == framed, arcs[tile.id], hidden, remove = { hands.remove(tile, Origin.Page) }) { bounds ->
                             hands.on({ tile }, Origin.Page, bounds)
                         }
                     } else {
-                        TileBox(tile, entry, look, language, corner, plan.size(tile), plan.icon, names, live, state, hands, painter, cells = grid.cells(tile), framed = tile.id == framed, arc = tile.id in arcs)
+                        TileBox(tile, entry, look, language, corner, plan.size(tile), plan.icon, names, live, state, hands, painter, cells = grid.cells(tile), framed = tile.id == framed, arc = arcs[tile.id])
                     }
                 }
             }
@@ -607,8 +608,8 @@ private fun minusOf(tile: Tile, size: DpSize, iconSize: Dp, names: Boolean): DpO
 /**
  * A tile that can be touched; while editing it trembles and has a button to take it away. It is [from] a page, from the
  * dock, or from the folder that is open, which gives [seen] for the names of its apps. On a page it is in its [cells] of
- * the screen, and goes to others when a widget needs these; one that is [framed] is still, with only the frame around it,
- * and one with an [arc] can have another size.
+ * the screen, and goes to others when a widget needs these; one that is [framed] doesn't tremble, with only the frame
+ * around it, and goes with that; and one that can have another size has an [arc] in that corner.
  */
 @Composable
 internal fun TileBox(
@@ -628,7 +629,7 @@ internal fun TileBox(
     seen: (() -> Float)? = null,
     cells: Rect = Rect.Zero,
     framed: Boolean = false,
-    arc: Boolean = false,
+    arc: Grip? = null,
 ) {
     val inside = from is Origin.In
     if (!inside) Count.tile()
@@ -652,7 +653,7 @@ internal fun TileBox(
     } else {
         null
     }
-    val glide = rememberGlide(cells, hands.frame)
+    val glide = rememberGlide(tile.id, cells, hands.frame, framed)
     val sizes = if (tile.widget != null) sizeActions(tile, hands.frame) else null
     val said = if (tile.widget != null) stringResource(R.string.size_said, tile.w, tile.h) else ""
     // What is under its icon when an app is held over it, or what its icon is by then, if it is a folder.
@@ -694,18 +695,12 @@ internal fun TileBox(
                     scaleY = given
                     transformOrigin = TransformOrigin(0.5f, middle)
                 }
-                // On its way to the cells of another size it is stretched from those it had: it is laid out in the new ones.
-                val off = glide.off
-                if (off.width != 0f || off.height != 0f) {
-                    scaleX = 1f + off.width / this.size.width
-                    scaleY = 1f + off.height / this.size.height
-                    transformOrigin = TransformOrigin(0f, 0f)
-                }
+                stretch(glide.off)
             },
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
         TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen)
-        if (arc && !framed) Arc(tile.round)
+        if (arc != null && !framed) Arc(tile.round, arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
             val theme = LocalTheme.current

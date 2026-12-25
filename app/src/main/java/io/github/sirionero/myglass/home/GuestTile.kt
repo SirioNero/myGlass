@@ -48,7 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
@@ -100,7 +99,7 @@ fun GuestTile(
     state: HomeState,
     frame: SizeFrame,
     framed: Boolean,
-    arc: Boolean,
+    arc: Grip?,
     hidden: Boolean,
     remove: () -> Unit,
     touch: (() -> Rect) -> TileTouch,
@@ -121,7 +120,7 @@ fun GuestTile(
     val trying by remember { derivedStateOf { state.trial != null } }
     var place by remember { mutableStateOf(cells) }
     if (!trying) place = cells
-    val glide = rememberGlide(cells, frame)
+    val glide = rememberGlide(tile.id, cells, frame, framed)
     val sizes = sizeActions(tile, frame)
     val said = stringResource(R.string.size_said, tile.w, tile.h)
     val all = touch { bounds }
@@ -158,20 +157,14 @@ fun GuestTile(
             .graphicsLayer {
                 alpha = if (hidden) 0f else 1f
                 rotationZ = (tremble?.value ?: 0f) * 1.5f / maxOf(tile.w, tile.h)
-                // As in TileBox: from the cells it had to those of its new size.
-                val off = glide.off
-                if (off.width != 0f || off.height != 0f) {
-                    scaleX = 1f + off.width / this.size.width
-                    scaleY = 1f + off.height / this.size.height
-                    transformOrigin = TransformOrigin(0f, 0f)
-                }
+                stretch(glide.off)
             }
             // Not as one thing: what is in the widget can be reached piece by piece, and the tile has its own actions.
             .semantics {
                 contentDescription = label
                 if (lost) onClick(putBack) { now.tap(Offset.Zero); true }
                 onLongClick { now.hold(Offset.Zero); true }
-                customActions = listOf(CustomAccessibilityAction(takeAway) { remove(); true }) + sizes()
+                customActions = listOfNotNull(CustomAccessibilityAction(takeAway) { remove(); true }.takeIf { frame.unlocked }) + sizes()
                 if (frame.says(tile)) stateDescription = said
             },
     ) {
@@ -206,7 +199,7 @@ fun GuestTile(
                 }
             }
         }
-        if (arc && !framed) Arc(tile.round)
+        if (arc != null && !framed) Arc(tile.round, arc)
         if (state.editing && !framed) {
             Box(
                 Modifier
@@ -251,7 +244,7 @@ private fun paneBehind(guest: Guest, guests: Guests, place: Rect): Pane? {
 }
 
 /** How light the wallpaper is, from 0 for black to 1 for white, under a [place] on the screen, or all of it for none. */
-private fun Backdrop.lightUnder(place: Rect): Float {
+internal fun Backdrop.lightUnder(place: Rect): Float {
     if (place.isEmpty) return light
     // Its blurred copy is the wallpaper in small: there are few points to read.
     val across = soft.width / width.toFloat()
@@ -303,7 +296,11 @@ private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifi
                 }
             }
             .onSizeChanged { guests.sized(id, it.width / density, it.height / density) },
-        update = { box -> if (back >= 0) guests.show(id, box, stamp) { state.guestScroll = it } },
+        update = { box ->
+            // The Home goes from left to right for everyone. What is in here goes the way the phone is read, as its app means it.
+            box.layoutDirection = configuration.layoutDirection
+            if (back >= 0) guests.show(id, box, stamp) { state.guestScroll = it }
+        },
         onRelease = { guests.hide(id, it) },
     )
 }

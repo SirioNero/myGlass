@@ -34,6 +34,7 @@ import zlib
 from contextlib import contextmanager
 from pathlib import Path
 
+import apk_guard
 import ui
 from ui import adb, settle
 
@@ -405,7 +406,13 @@ def say_homes():
 def install(apk=None):
     """The APK, or another one, over the one that is there, if there is one. Then another app is opened first, as when an
     update comes from a store: with the Home on the screen Android 17 may start it again from the APK that is going away.
-    It ends there, before any code of myGlass, and Android asks again which Home to use."""
+    It ends there, before any code of myGlass, and Android asks again which Home to use.
+
+    Not this version if it asks of Android, or opens to the other apps, anything but what .github/apk_guard.txt says: the
+    Release would not let it out."""
+    refused = "" if apk else apk_guard.refused(APK)
+    if refused:
+        raise Wrong(refused)
     if adb("shell", "pm", "path", APP).strip():
         adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
         if not until(lambda: front() == "com.android.settings", 20):
@@ -1403,12 +1410,14 @@ def host_scroll():
         beside = centre(find("Cerca"))[1]
         touch("swipe", *((960, beside, 120, beside) if back else (120, beside, 960, beside)), 1500)
         time.sleep(2)
+        page()
+        mirrored = scroll_mirrored((left + right) // 2, there, tile.get("page", 0))
         # Held on its list, it has the menu of every tile, and goes away from there.
         held(page, lambda: centre(lists()[0]))
         saves(lambda: tap("Rimuovi dalla Home"), lambda saved: not guest_tile(saved, tile["id"]), "a Home without the widget of the messages")
         if not until(lambda: set(kept()) == {guest["id"]}, 15):
             raise Wrong(f"the tile of the messages is gone, but Android keeps for myGlass {kept()}")
-        return f"{label}, {cells[0]} × {cells[1]}: the list went from {first} to {now}, and a swipe to the side on it turned the page"
+        return f"{label}, {cells[0]} × {cells[1]}: the list went from {first} to {now}, and a swipe to the side on it turned the page. {mirrored}"
     except (Wrong, Unseen):
         # To understand it: what Android wrote of the messages, of the widgets and of what crashed, since this began.
         (OUT / "host-scroll-log.txt").write_text(written(since, r"(?i)messaging|bugle|InboundSms|AndroidRuntime *:| DEBUG *:|RemoteViews|AppWidget| myGlass *:"))
@@ -1424,6 +1433,40 @@ def host_scroll():
         except (Wrong, Unseen, ValueError):
             pass
         leave(MESSAGES[1])
+
+
+def scroll_mirrored(middle, there, page):
+    """For a phone in a language that is written from the right an app lays its widget out from there, and so it is on this
+    Home too, which goes from left to right for everyone. The widget is that of the messages, on the screen now, with its
+    [middle] so far across: at the end of each of its rows there is the time of the message, as wide as it is written."""
+    def times():
+        rows = [node for node in ui.dump() if node.get("package") == MESSAGES[1] and re.fullmatch(r"\d\d?:\d\d.*", node.get("text", ""))]
+        return [centre(list(map(int, re.findall(r"\d+", node["bounds"]))))[0] for node in rows]
+
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    usual = times()
+    if not usual or min(usual) < middle:
+        raise Unseen(f"the times of the messages are at {usual} across, with the middle of their widget at {middle}: they are not where its rows end")
+    try:
+        # Android makes the Home anew for it. myGlass has no words of that language: they are the English ones.
+        language("he-IL")
+        if not wait("Search", within=40):
+            raise Unseen(f"in another language the Home did not come back. On the screen: {words()}")
+        if not on_screen(there, 20):
+            y = centre(find("Search"))[1]
+            for _ in range(page):
+                touch("swipe", 960, y, 120, y, 1500)
+                time.sleep(2)
+        if not until(times, 30):
+            raise Unseen(f"in another language the widget of the messages did not come back with its list. On the screen: {words()}")
+        picture("host-scroll-mirrored")
+        now = times()
+        if not now or max(now) > middle:
+            raise Wrong(f"in a language written from the right the rows of the messages still end on the right, with their times at {now}: see host-scroll-mirrored.png")
+    finally:
+        language("it-IT")
+        wait("Cerca", within=40)
+    return f"In a language written from the right its rows end on the left: at {now} across, where they were at {usual}"
 
 
 def host_relaunch():
@@ -7286,7 +7329,7 @@ def resize_moves():
     """The page of the measures records a finger that takes the corner of a widget and goes about with it, without getting
     past half a cell, and then a cell down. Twice, and the second time it goes about for longer: what is worked out for a
     Home that begins to be changed, and for the cell, is the same in both, and there must be nothing for each step of the
-    finger. No shader is made for a frame."""
+    finger, not even in the widget that goes with it. No shader is made for a frame."""
     home()
     saved, before = settings(), laid()
     box, y = find(BATTERY), centre(find("Cerca"))[1]
@@ -7324,8 +7367,9 @@ def resize_moves():
         return numbers
 
     few, many = recorded(1), recorded(13)
-    if few[4] or many[4] or many[1] > few[1] + 2:
-        raise Wrong(f"a finger that goes about with the corner of a widget makes the Home be worked out again, or shaders be made. {'; '.join(said_so)}")
+    # The widget that goes with the finger is one of the tiles.
+    if few[4] or many[4] or many[1] > few[1] + 2 or many[2] > few[2] + 2:
+        raise Wrong(f"a finger that goes about with the corner of a widget makes the Home be worked out again, or tiles of it, or shaders be made. {'; '.join(said_so)}")
     if many[0] <= few[0]:
         raise Unseen(f"what the finger did for longer was not drawn. {'; '.join(said_so)}")
     return "; ".join(said_so)
@@ -7357,12 +7401,37 @@ def shaded(photo, shade):
     return photo[:8] + chunk(*pieces[0]) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
+def goes_along(box, ground):
+    """A finger takes the lower corner of a widget with a pane, in this box and three columns wide, in and up by less than
+    half a cell, and then past it, where the widget has a column less; and each time it stands still. The pane has to end
+    where the line of the frame is: 5 dp from that line there is one colour inside, and another one outside. Then Android
+    takes the touch away."""
+    left, top, right, bottom = box
+    cell, up = (right - left) // 3, (bottom - top) // 8
+    corner = dots(box)["bottom right"]
+    ways = cell * 2 // 5, cell * 2 // 3
+
+    def there(number):
+        snap(f"resize-seen-{ground}-app-held-{number}")
+        line = right - dp(5) - ways[number - 1]
+        # Beside the dot in the middle of that side, above it and below.
+        for part in (0.3, 0.65):
+            y = round(top + (bottom - up - top) * part)
+            row = pixels((line - dp(5), y, line + dp(5) + 1, y + 1))[0]
+            apart = sum(abs(one - other) for one, other in zip(row[:3], row[-4:-1]))
+            if apart < 100:
+                raise Wrong(f"{ground}: a finger has the corner of the widget {ways[number - 1]} points in from where it was, and the pane does not end where the line is: at {line}, {y} there is {row[:3].hex()} inside and {row[-4:-1].hex()} outside")
+
+    carry(corner, *((corner[0] - way, corner[1] - up) for way in ways), at=there, held=0, end="CANCEL")
+
+
 def resize_seen():
     """Pictures of the arcs and of the frame, for whoever looks at them: around a widget as wide as the page, around one of
     a single cell and around one of another app; and with a finger that has a corner and stands still on its way. Under a
     light theme, a dark one and the one with white panels, over a light photo and over a dark one, there with a light theme
     too. What is counted is that there are an arc for each widget and the dots of each frame, and that the rim of a dot is
-    of another colour than the dot: only so it is seen over any photo."""
+    of another colour than the dot: only so it is seen over any photo. And under the two light themes, where the widget of
+    the other app has a pane, that the pane goes with the finger."""
     need_guest()
     home()
     first = settings()
@@ -7404,6 +7473,8 @@ def resize_seen():
                 if min(rims.values()) < RINGED:
                     raise Wrong(f"{ground}: around {name} the rim of the dots is too near to the colour of the dots, and a dot like that is lost on some photo: { {dot: round(far, 1) for dot, far in rims.items()} }, of {RINGED}. It should be of the colour of the panels of the theme, as it was drawn")
                 least = min(least, *rims.values())
+                if short == "app" and ground in ("light", PAPER):
+                    goes_along(boxes[name], ground)
             left, top, right, bottom = boxes[BIG_CLOCK]
             x, y = dots(boxes[BIG_CLOCK])["bottom right"]
             # A cell and a third to the left, and less than half of one up: the widget has three columns, and the frame is
@@ -7694,7 +7765,7 @@ def grouped():
             found[next(reversed(found))][1].append(step)
     for at, (ready, checks) in enumerate(found.values()):
         if not at:
-            checks.insert(0, ("install", "the release installs", prepare))
+            checks.insert(0, ("install", "the release is as .github/apk_guard.txt says, and installs", prepare))
         elif FROM_PUBLISHED not in ready:
             ready.insert(0, ("the release installs", prepare))
     return found
@@ -7774,6 +7845,8 @@ def together(out, names):
 
 
 def main():
+    # Before any check, and also when the workflow asks for the groups: it has not built anything yet.
+    apk_guard.prove()
     if sys.argv[1:2] == ["groups"]:
         return asked(" ".join(sys.argv[2:]).split())
     if sys.argv[1:2] == ["together"] and len(sys.argv) > 2:

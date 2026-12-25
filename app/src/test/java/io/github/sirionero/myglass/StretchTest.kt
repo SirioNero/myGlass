@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.home.Sizes
 import io.github.sirionero.myglass.home.Step
 import io.github.sirionero.myglass.home.Stretch
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.arc
 import io.github.sirionero.myglass.home.grips
 import io.github.sirionero.myglass.home.nudged
 import io.github.sirionero.myglass.home.place
@@ -196,12 +197,36 @@ class StretchTest {
     }
 
     @Test
+    fun `the arc is in a corner that goes somewhere, and that is the one below on the right if it does`() {
+        fun arc(tile: Tile, sizes: Sizes = Sizes(1..4, 1..6)) = HomeLayout(listOf(tile)).arc(tile, sizes)
+        assertEquals(Grip.BottomRight, arc(widget("w", 1, 2, 2, 2)))
+        assertEquals("at the end of the page it gets larger from the other side", Grip.BottomLeft, arc(widget("w", 3, 5, 1, 1)))
+        assertEquals("as one of another app there, as small as it can be", Grip.BottomLeft, arc(widget("w", 2, 4, 2, 2), Sizes(2..4, 2..6)))
+        assertEquals("a bar in the last row that can only be higher", Grip.TopRight, arc(widget("w", 0, 5, 4, 1), Sizes(4..4, 1..3)))
+        assertEquals("and in the first one", Grip.BottomRight, arc(widget("w", 0, 0, 4, 1), Sizes(4..4, 1..3)))
+        // Wherever it is, however large, whatever it can have: there is an arc if there is another size, and it does something.
+        for (sizes in listOf(Sizes(1..4, 1..6), Sizes(2..3, 1..2), Sizes(4..4, 1..6), Sizes(1..4, 1..1), Sizes(2..2, 2..2))) {
+            for (w in sizes.wide) for (h in sizes.tall) for (col in 0..4 - w) for (row in 0..6 - h) {
+                val tile = widget("w", col, row, w, h)
+                val home = HomeLayout(listOf(tile))
+                val arc = home.arc(tile, sizes)
+                assertEquals("$tile, $sizes", home.stretches(tile, sizes), arc != null)
+                if (arc == null) continue
+                val held = home.held("w", arc, sizes)
+                assertTrue("$tile, $sizes, $arc", listOf(Step(1, 0), Step(-1, 0), Step(0, 1), Step(0, -1)).any(held::reaches))
+                assertTrue("over the button that takes it away", arc != Grip.TopLeft)
+            }
+        }
+    }
+
+    @Test
     fun `on a full page a widget of one cell has no other size, and a larger one can only get smaller`() {
         val shape = Shape(3, 4, 3)
         val apps = (0 until 12).map { app("a$it", it % 3, it / 3) }
         val full = HomeLayout(listOf(widget("w", 1, 1, 1, 1)) + apps.filter { it.col != 1 || it.row != 1 }, shape = shape)
         assertEquals(emptySet<Grip>(), full.grips(full.tiles.first(), full.any))
         assertFalse(full.stretches(full.tiles.first(), full.any))
+        assertNull("and no arc", full.arc(full.tiles.first(), full.any))
         val large = HomeLayout(listOf(widget("w", 0, 0, 2, 2)) + apps.filter { it.col > 1 || it.row > 1 }, shape = shape)
         assertEquals(Grip.entries.toSet(), large.grips(large.tiles.first(), large.any))
         assertSame(large, large.held("w", Grip.Right).left(300f, 0f))
