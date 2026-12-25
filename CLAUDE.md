@@ -832,9 +832,7 @@ Difetti noti:
       contatto), `pin-places` (scritta a mano accanto alle app: portata su un'app fa una cartella e si apre da lì; il suo
       menu dice di che app è, non la disinstalla, e la toglie dalla cartella; portata giù è l'ultima del dock, e si apre da
       lì), `pin-stays` (dopo un force-stop e dopo un aggiornamento c'è, disegnata com'era, e Android la conta ancora),
-      `pin-found` (la ricerca la trova per nome, senza cercare nei contatti, e la apre), `pin-off` (tolta quella persona
-      dalla rubrica, che per questo spegne la scorciatoia, l'icona nel dock è grigia e sbiadita subito, senza che myGlass
-      riparta; con la persona di nuovo lì la rubrica la riaccende, e ha i suoi colori), `pin-measure` (una Home scritta
+      `pin-found` (la ricerca la trova per nome, senza cercare nei contatti, e la apre), `pin-measure` (una Home scritta
       a mano, 6×8 con cinque cose in un dock da sei, che si apre sulla seconda pagina, piena, e dopo ha una pagina vuota
       aggiunta a mano; niente di quello che c'era prima, nemmeno `pins.json`: chiesta dalla rubrica va nella prima cella
       della pagina vuota e non sposta niente, e tornando col tasto Home la Home è lì; c'è nel disegno della Home in
@@ -848,6 +846,8 @@ Difetti noti:
       mano, e lasciata dove c'era la galleria è lì col suo nome, Android la conta, un tocco la apre), `pin-removed`
       (scritte a mano come le porta una copia: una seconda azione della stessa app, che Android fissa quando gli si chiede,
       e una che nessuna app ha, che se ne va da sola; tolta la prima dal suo menu, Android conta solo la seconda),
+      `pin-off` (Android la spegne mentre la Home è lì, perché la schermata di Impostazioni a cui è scritta accanto non c'è
+      più: l'icona nel dock è grigia e sbiadita subito, senza che myGlass riparta, e riaccesa ha di nuovo i suoi colori),
       `pin-app-gone` (quella chiesta dalla rubrica, tolta dal menu, non è più nemmeno di Android; rimessa, e spenta la
       rubrica, che per Android è come disinstallarla, lascia la Home da sola), `pin-grid` (cinque colonne scelte nella
       scheda "Griglia" con un'azione sulla Home: niente si sposta e Android conta le stesse; la copia che segue le porta
