@@ -5741,7 +5741,7 @@ def folder_mirrored():
     # myGlass has no words of that language: they are the English ones.
     small, others = "Folder Tools, 2 apps", (f"Folder Tutte quante, {count} apps", "Folder, 4 apps")
     try:
-        language("ar-EG")
+        language("he-IL")
         if not wait(small, *others, within=40):
             raise Unseen(f"in another language the Home did not come back with its folders. On the screen: {words()}")
         box = find(small)
