@@ -424,7 +424,7 @@ class SizeFrame(
         drop()
         settle(held.tile)
         // On a small widget the dots leave little of it to touch: beside them, and on it, the tap is for the widget.
-        val spec = held.tile.widget
+        val spec = held.tile.toEdit
         if (spec != null && held.before == held.tile.id && !held.near && grid.cells(held.tile).deflate(grid.room).contains(held.at)) {
             state.sizing = null
             state.screen = Screen.Editor(spec, held.tile.id)

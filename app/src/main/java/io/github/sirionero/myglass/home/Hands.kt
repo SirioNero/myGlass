@@ -232,7 +232,7 @@ class Hands(
 
         override fun tap(at: Offset) {
             val touched = tile()
-            val spec = touched.widget
+            val spec = touched.toEdit
             when {
                 touched.folder != null -> {
                     // It opens also while the Home is edited: what is in it can be moved and taken away too.

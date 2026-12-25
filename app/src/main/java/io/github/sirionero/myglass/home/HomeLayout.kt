@@ -43,6 +43,12 @@ data class Tile(
 
     /** A folder over four cells, where its first apps open with a touch. */
     val large: Boolean get() = folder != null && w >= LARGE && h >= LARGE
+
+    /**
+     * A widget of myGlass as its editor opens it: as large as it is on the Home. Its file may say another size, where the
+     * page was smaller than that when it was added, or another measure of the Home has made it smaller since.
+     */
+    val toEdit: WidgetSpec? get() = widget?.copy(w = w, h = h)
 }
 
 /** What the dock calls a folder: this, and its id. The key of an app has a slash in it, and no colon before that. */
@@ -174,15 +180,17 @@ data class HomeLayout(
     fun remove(id: String): HomeLayout = copy(tiles = tiles.filter { it.id != id }).tidy()
 
     /**
-     * Saves an edited widget over the one it came from, making room if it grew. What the menu was told of its pane was
-     * about the ground it had: another one is a later choice, and so is what the user does in the editor to a glass that
-     * the menu had taken away. Else that glass would be on the page of the editor, and not on the Home.
+     * Saves an edited widget over the one it came from. It has the cells it had, whatever its file says: how large it is a
+     * finger says on the Home, and nothing around it moves. What the menu was told of its pane was about the ground it had:
+     * another one is a later choice, and so is what the user does in the editor to a glass that the menu had taken away.
+     * Else that glass would be on the page of the editor, and not on the Home.
      */
     fun replace(id: String, widget: WidgetSpec): HomeLayout {
         val old = tiles.firstOrNull { it.id == id } ?: return this
         val was = old.widget?.base
         val chosenAgain = was != null && (was.ground != widget.base.ground || old.panel == Panel.Off && was.ground == Ground.Glass && was != widget.base)
-        return put(old.copy(widget = widget, w = widget.w, h = widget.h, panel = if (chosenAgain) Panel.Auto else old.panel), old.page, old.col, old.row)
+        val now = old.copy(widget = widget.copy(w = old.w, h = old.h), panel = if (chosenAgain) Panel.Auto else old.panel)
+        return copy(tiles = tiles.map { if (it.id == id) now else it })
     }
 
     fun toDock(app: String, at: Int): HomeLayout = toDock(Tile(id = inDock(app), app = app), at)
