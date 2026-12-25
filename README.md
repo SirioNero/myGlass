@@ -31,8 +31,7 @@ that carries the theme's colours to the rest of the phone. **No root, no ADB, no
 - **"Add to Home screen"**, in a browser or in another app, reaches myGlass: a site, a contact, a widget. And the
   actions of an app can be carried to the Home from its menu.
 - **One search for everything**: apps, pages of Android's settings, actions inside your apps, sums and measures, the
-  apps of F-Droid you don't have yet and, if you allow it, your files and contacts. It opens with the keyboard ready,
-  and has the screen to itself. What you type is not saved.
+  apps of F-Droid you don't have yet and, if you allow it, your files and contacts. What you type is not saved.
 - **The whole phone**: lock screen, quick settings, Settings and apps with dynamic colours follow the theme.
 - **Everything in one file**: the Home, your widgets, themes, photos and choices, to keep or to take to another phone.
 
@@ -125,8 +124,7 @@ rete.**
 - **"Aggiungi a schermata Home"**, in un browser o in un'altra app, arriva a myGlass: un sito, un contatto, un widget.
   E le azioni di un'app si portano sulla Home dal suo menu.
 - **Una ricerca sola per tutto**: app, pagine delle Impostazioni, azioni dentro le app, conti e misure, le app di
-  F-Droid che non hai ancora e, se lo permetti, i tuoi file e i tuoi contatti. Si apre con la tastiera già pronta, e ha
-  lo schermo tutto per sé. Quello che scrivi non viene salvato.
+  F-Droid che non hai ancora e, se lo permetti, i tuoi file e i tuoi contatti. Quello che scrivi non viene salvato.
 - **Tutto il telefono**: blocco schermo, impostazioni rapide, Impostazioni e app con colori dinamici seguono il tema.
 - **Tutto in un file**: la Home, i tuoi widget, i temi, le foto e le scelte, da conservare o da portare su un altro
   telefono.
