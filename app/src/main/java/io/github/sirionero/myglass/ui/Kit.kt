@@ -665,7 +665,8 @@ fun Field(
                     Spacer(Modifier.width(9.dp))
                 }
                 Box(Modifier.weight(1f)) {
-                    if (value.text.isEmpty()) Say(hint, colour = theme.ink.copy(alpha = ON_QUIET), lines = 1)
+                    // A little further on than what is written will be, or the caret would be over its first letter.
+                    if (value.text.isEmpty()) Say(hint, colour = theme.ink.copy(alpha = ON_QUIET), modifier = Modifier.padding(start = 3.dp), lines = 1)
                     inner()
                 }
                 signs?.invoke()
