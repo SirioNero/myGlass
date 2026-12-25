@@ -807,8 +807,7 @@ Difetti noti:
     né blocchi. I controlli, per gruppo (`STEPS`), ognuno su un emulatore suo dove myGlass è appena installata:
     - `start`: `install`, `first-run`, `first-run-home` (Aspetto della prima volta c'è in ogni Home che Android apre,
       finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home), `search-themes` (foto dei
-      risultati della ricerca, anche di quello che trova delle altre app, con la tastiera e senza, e della sua pagina, con un
-      tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
+      risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
       `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
       pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
       `chosen-later` (myGlass chiusa da Android, `am kill`, mentre il suo selettore di file è davanti: la copia è lo stesso
@@ -993,12 +992,14 @@ Difetti noti:
       copertina, e si apre nel lettore; accesi anche i file, una registrazione e un vocale di una chat sono lì, e la canzone
       non c'è due volte; il tasto Vai su una parola che trova solo lei apre la riga del web), `chats` (le conversazioni
       dell'amica stanno sotto "Conversazioni", ognuna una volta, e non in "Dentro le app"; quella che Android tiene solo per
-      una notifica si apre con un tocco, un'altra col tasto Vai; e la foto data per indirizzo non la chiede nessuno: lo dice
-      il log dell'amica), `sources-off` (spente dalla pagina, conversazioni e canzoni non ci sono già al primo sguardo dopo
-      averla chiusa, e una canzone è di nuovo un file; riaccese ci sono tutte), `quiet-log` (in quello che myGlass ha scritto
-      nel log da quando è installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di
-      prima, né un nome o un titolo trovato). Visti cadere tutti e quattro su un ramo di prova, ognuno per il suo difetto: il
-      tasto Vai che sceglie anche una canzone, la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
+      una notifica si apre con un tocco, un'altra col tasto Vai; e la foto data per indirizzo myGlass non la chiede: lo dice
+      il log dell'amica, dove con Android 17 si vede che la chiede il launcher di serie), `sources-off` (spente dalla pagina,
+      conversazioni e canzoni non ci sono già al primo sguardo dopo averla chiusa, e una canzone è di nuovo un file; riaccese
+      ci sono tutte), `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
+      tastiera e senza, sotto Chiaro, Scuro e Carta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è
+      installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un
+      titolo trovato). Visti cadere su un ramo di prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone,
+      la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato

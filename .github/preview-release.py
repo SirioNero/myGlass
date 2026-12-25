@@ -5515,13 +5515,10 @@ def search_most():
 
 
 def search_themes():
-    """Pictures, to be looked at: all that is found for some letters, what is found of other apps, with the keyboard and
-    without, and the page that says where, on a light, a dark and a white ground. What it looks in is allowed here by the
-    short way: how a person does it is for other steps."""
+    """Pictures, to be looked at: all that is found for some letters, and the page that says where, on a light, a dark
+    and a white ground. What it looks in is allowed here by the short way: how a person does it is for other steps."""
     a_person()
     some_files()
-    some_songs()
-    a_friend()
     folder, slow = os.path.dirname(LOOKS), "settings {} secure long_press_timeout {}"
     adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; appops set --uid {APP} MANAGE_EXTERNAL_STORAGE allow")
     adb("shell", f"cat > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS}; chcon $(stat -c %C {folder}) {LOOKS}",
@@ -5539,14 +5536,7 @@ def search_themes():
             picture(f"search-themes-{id}-more")
             go(on(OPTIONS), "Cosa trova")
             picture(f"search-themes-{id}-options")
-            look_for("prova", IN_CHATS, *CHATTING, read=False)
-            picture(f"search-themes-{id}-typed")
-            begin_to_scroll(find("prova"))
-            if not wait(PERSON, IN_MUSIC, SONG, within=20):
-                raise Unseen(f"there is not somebody and a song. On the screen: {words()}")
-            picture(f"search-themes-{id}-others")
     finally:
-        adb("uninstall", FRIENDLY)
         adb("shell", slow.format("put", usual) if usual.isdigit() else slow.format("delete", ""))
         wears(was)
 
@@ -6233,8 +6223,8 @@ def music_files():
 def chats():
     """The conversations of the friend are under their own name, and not among what the apps do. Each is there once: the
     one that is published three times, the one whose picture is far too large, and the one that Android only keeps, which a
-    touch opens. Go on the keyboard opens one too. The picture that is only an address is asked of nobody: myGlass would
-    have to read all of it, and the friend would know that somebody types."""
+    touch opens. Go on the keyboard opens one too. The picture that is only an address is not asked for by myGlass, that
+    would have to read all of it, while the friend would know that somebody types. With Android 17 its own Home asks."""
     before = running()
     look_for("prova", IN_CHATS, *CHATTING)
     rows = {name: sum(name in names for names, _ in screen()) for name in CHATTING}
@@ -6250,7 +6240,7 @@ def chats():
     look_for("zoe", IN_CHATS, CHATTING[0], read=False)
     picture("chats-typed")
     go(lambda: touch("keyevent", "KEYCODE_ENTER"), f"Chat with {CHATTING[0]}", fault=Wrong)
-    asked = re.findall(r"The picture \d+ is asked for by .*", adb("shell", "logcat", "-d", "-s", "Friend"))
+    asked = re.findall(rf"The picture \d+ is asked for by {re.escape(APP)}\s*$", adb("shell", "logcat", "-d", "-s", "Friend"), re.M)
     if asked:
         raise Wrong(f"the picture that is only an address was asked for: {asked}")
     if running() != before:
@@ -6278,6 +6268,26 @@ def sources_off():
     turned(IN_CHATS, "Chats", True)
     turned(IN_MUSIC, "Music", True)
     page_shut("prova", IN_CHATS, *CHATTING, IN_MUSIC, SONG)
+
+
+def sources_themes():
+    """Pictures, to be looked at: conversations, somebody of the address book, songs and files that are found for the same
+    word, with the keyboard and without, on a light, a dark and a white ground. The contacts are allowed by the short way."""
+    a_person()
+    adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS")
+    adb("shell", f"cat > {LOOKS}", input=json.dumps({"groups": {**looks(), "People": True}}))
+    was = settings().get("theme")
+    try:
+        for id in ("light", "dark", PAPER):
+            wears(id)
+            look_for("prova", IN_CHATS, *CHATTING, read=False)
+            picture(f"sources-themes-{id}-typed")
+            begin_to_scroll(find("prova"))
+            if not wait(PERSON, IN_MUSIC, SONG, IN_FILES, within=20):
+                raise Unseen(f"there is not somebody, a song and a file together. On the screen: {words()}")
+            picture(f"sources-themes-{id}-found")
+    finally:
+        wears(was)
 
 
 def quiet_log():
@@ -8431,6 +8441,7 @@ STEPS = [
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files, and Go on the keyboard never plays a song", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go", chats),
     ("sources-off", "a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back", sources_off),
+    ("sources-themes", "pictures of all that together, light, dark and on white panels", sources_themes),
     # The last one: it is about all that was typed before it.
     ("quiet-log", "nothing of what was typed, or found, is in what myGlass wrote in the log", quiet_log),
     group("phone", OPENED, A_GUEST),
