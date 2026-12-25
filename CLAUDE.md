@@ -722,9 +722,12 @@ Difetti noti:
       Home non più di 17 ancora in uso. In "Regola" l'immagine sotto le dita sta solo sulla scheda grafica: Android 17
       la conta con le altre, e lì sono 34 MB, Android 15 la dà a parte, e sono 24; il controllo la toglie dal conto e la
       guarda da sola, mai più grande dello schermo. E della pagina Misure legge la riga dello sfondo, che deve dire le
-      immagini che la Home tiene: `memory-measures.png`), `page-whole` (nelle sei foto di quel passaggio Aspetto è intero:
-      dove si vede il titolo si vede altrettanto la X, che sta all'altro capo della stessa riga. Prima di `using null` del
-      titolo c'era l'80% e della X niente), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
+      immagini che la Home tiene: `memory-measures.png`), `page-whole` (Aspetto è intero mentre viene, nelle tre foto di quel
+      passaggio, e mentre se ne va, in altre quattro prese con Android cento volte più lento, `page-whole-going-1…4.png`: a
+      sparire ci mette meno che a venire, e in quelle di prima a metà strada non lo si vedeva quasi mai. Dove si vede il
+      titolo si vede altrettanto la X, che sta all'altro capo della stessa riga: prima di `using null` del titolo c'era
+      l'80% e della X niente. Se da una delle due parti nessuna foto lo trova a metà strada è `not seen`, e dice quale),
+      `memory-folder` e `memory-guest` (con le cartelle, una aperta,
       e con un widget di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con
       un'altra app davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro
       il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
