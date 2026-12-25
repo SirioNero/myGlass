@@ -5416,6 +5416,11 @@ def row_of(text):
     return min((box for box in views(clickable="true") if box[0] <= x <= box[2] and box[1] <= y <= box[3]), key=lambda box: box[3] - box[1], default=find(text))
 
 
+def highest(text):
+    """Where this text is: the highest one, because an app that is on the phone is over one to download with its name."""
+    return min((box for names, box in screen() if len(box) == 4 and text in names), key=lambda box: box[1], default=None)
+
+
 def search_there(after, *texts, keyboard=True):
     """The search is as it was after something that must not close it: its field, and these texts."""
     time.sleep(1)
@@ -5440,14 +5445,17 @@ def search_gone(how, do, at):
     raise Wrong(f"{how}: the search is not closed, and the keyboard is {'there' if writing() else 'away'}. On the screen: {words()}")
 
 
-def keyboard_gone(how, do, *texts):
-    """What sends only the keyboard away: the search, or the list, is there with these texts."""
+def keyboard_gone(how, do, *texts, field=None):
+    """What sends only the keyboard away: the search, or the list, is there with these texts. The caret stays, and blinks:
+    where there is much to draw uiautomator finds no moment of rest, and under the [field] a finger takes it away first."""
     for _ in range(2):
         do()
         if until(lambda: not writing(), 8):
             break
     else:
         raise Wrong(f"{how}: the keyboard is still there. On the screen: {words()}")
+    if field:
+        begin_to_scroll(field)
     search_there(how, *texts, keyboard=False)
 
 
@@ -5513,8 +5521,7 @@ def focus_open():
     begin_to_scroll(field)
     if not wait(CLOCK[0], OF_ANDROID, within=25):
         raise Wrong(f"{BOTH_KINDS} did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
-    # The highest of those with that name: among the apps to download there is another one.
-    clock = min((box for names, box in screen() if CLOCK[0] in names), key=lambda box: box[1])
+    clock = highest(CLOCK[0])
     if clock[3] > find(OF_ANDROID)[1]:
         raise Wrong(f"the app that was found is not over the rest: {CLOCK[0]} at {clock}, {OF_ANDROID} at {find(OF_ANDROID)}")
     picture("focus-open-found")
@@ -5576,12 +5583,13 @@ def focus_close():
     begin_to_scroll(field)
     if not wait(CLOCK[0], within=25):
         raise Unseen(f"{BOTH_KINDS} did not find {CLOCK[0]}. On the screen: {words()}")
+    clock = centre(highest(CLOCK[0]))
     for _ in range(2):
-        on(CLOCK[0])()
+        touch("swipe", *clock * 2, 60)
         if until(lambda: front() not in (APP, None), 15):
             break
-    else:
-        raise Unseen(f"touched, {CLOCK[0]} did not open. On the screen: {words()}")
+    if front() != CLOCK[1]:
+        raise Unseen(f"touched, {CLOCK[0]} did not open. In front: {front()}. On the screen: {words()}")
     back()
     if not on_screen(lambda: find("Cerca") == at and not find(FIELD), 20):
         raise Wrong(f"back from the app that was found there is not the Home. In front: {front()}. On the screen: {words()}")
@@ -5680,14 +5688,17 @@ def focus_list():
     all_apps("With the keyboard sent away")
     write()
     type_in(BOTH_KINDS)
-    if not wait(BOTH_KINDS, CLOCK[0], OF_ANDROID, within=25):
+    begin_to_scroll(field)
+    if not wait(BOTH_KINDS, CLOCK[0], OF_ANDROID, CLEAR, within=25):
         raise Wrong(f"{BOTH_KINDS}, written in the list, did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
     if find(CALENDAR[0]):
         raise Wrong(f"with {BOTH_KINDS} written in the list, {CALENDAR[0]} is still there")
+    clear = centre(find(CLEAR))
     picture("focus-list-found")
-    keyboard_gone("Back with something written in the list", back, BOTH_KINDS, CLOCK[0])
     write()
-    go(on(CLEAR), FIELD, fault=Wrong)
+    keyboard_gone("Back with something written in the list", back, BOTH_KINDS, CLOCK[0], field=field)
+    write()
+    go(lambda: touch("swipe", *clear * 2, 60), FIELD, fault=Wrong)
     all_apps(f"With {CLEAR} touched")
     if not writing():
         raise Wrong(f"{CLEAR} was touched in the list, and the keyboard went away")
@@ -5709,10 +5720,15 @@ def focus_list():
     all_apps(f"Back from Android's question, with {CLEAR} touched,")
 
 
+# The panes of glass drawn while the search opens and then stands there: 2 or 3 in every run. One that was drawn again each
+# time that the caret blinks would make twenty more.
+STILL = 6
+
+
 def focus_still():
     """The search is opened with a touch, and stands still with nothing written in it, while the page of the measures
     records. All that changes then is the caret, which blinks twice a second, also here where nothing else moves: the Home
-    is not worked out again for it, nor for the keyboard that comes, and no shader is made."""
+    is not worked out again for it, nor for the keyboard that comes, no shader is made, and the glass is not drawn again."""
     opened_more(4)
     home()
     at, there = centre(find("Cerca")), False
@@ -5732,7 +5748,7 @@ def focus_still():
     go(record, "Dieci secondi di Home", fault=Wrong, within=30)
     frames, homes, tiles, panes, shaders = measured()
     said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
-    if homes > 1 or tiles > 1 or shaders:
+    if homes > 1 or tiles > 1 or shaders or panes > STILL:
         raise Wrong(f"with the search open and still, myGlass did what it should not. {said_so}")
     if not there or frames < 4:
         raise Unseen(f"the search was not seen to open, or not to stand there with its caret, while it was measured. {said_so}")
