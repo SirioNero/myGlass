@@ -1,0 +1,68 @@
+# Compito: un tema scuro sopra una foto, e gli ultimi disordini
+
+Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` (il vetro sopra una foto, `clearOver`, la Home
+girata, come sta un widget sulla Home) e `.claude/compiti/estetica.md`, capitoli 1, 2 e 9.
+
+- Ramo `feature/dark-veil`, gemello `feature/dark-veil-try`, da `origin/main`, **dopo che la 0.5.0 è uscita**.
+- L'utente: «Ci sono troppi vetri anche dove non servono»; «I vetri servono per mettere in rilievo qualcosa, dove serve..no che ogni
+  riquadro deve avere un vetro». Con Chiaro sopra una foto scura è fatto. Con **Scuro sulla stessa foto**, che è quello che vede chi
+  ha "Segui il telefono" quando viene sera, Batteria e Oggi sono ancora due lastre d'ardesia piene.
+- Tuoi: `glass/Cover.kt`, `widget/Stand.kt`, `home/Stands.kt`, `ui/Theme.kt`, `ui/LookScreen.kt` (la scheda di un tema),
+  `ui/WallpaperEditor.kt` (il gruppo "Sfondo"), `widget/Editor.kt` (la cornice della parte scelta), i test, gli script, `CLAUDE.md`,
+  `docs/THEMES.md`. Non tuoi: lo shader, le icone, la ricerca, la cornice sulla Home.
+
+## Cosa fare
+
+1. **D1, il velo anche per i temi scuri.** È la cosa che conta.
+   - Com'è: `clearOver` dice che il vetro del file di Scuro non si legge dove la foto ha una luce, e lo porta al 92% (`PLANE`):
+     da `#414957` a `#464B55`. `veilOver` non dice niente, perché i nomi sulla foto sono chiari come le scritte del tema: la Home
+     non è girata. Così dock e «Cerca», che stanno sul buio, restano vetro, e i due widget, che stanno sul tramonto, sono fogli.
+   - Come deve essere: quando un tema scuro sta sopra una foto (`!onItsOwn`) e il suo vetro lì non si legge, al posto del foglio
+     un velo **del colore della sua pagina** (`page`: in Scuro `#12161C`), con le scritte dei nomi, coperto il meno che basta, da 30%
+     a passi di 5: la stessa regola della Home girata (`veilOver`, `inked`), con un altro colore. Uno solo per tutta la Home: dock,
+     «Cerca», cartelle, campo, risultati, e la lastra che arriva sotto un widget.
+   - I conti del direttore artistico, da rifare sulle foto: al 35% il bianco va da 5,0 a 7,4:1 e l'anello `#FF9A5C` a 3,8:1; al 40%
+     le scritte all'86% arrivano a 4,6:1. L'anello resta nel suo colore, dove si legge.
+   - Un tema chiaro sopra una foto chiara è lo stesso caso allo specchio: si guarda se il foglio lì pesa altrettanto, e se sì vale
+     la stessa regola; se no si dice perché.
+   - Chi ha mosso "Trasparenza" decide lui, come adesso. Sullo sfondo suo un tema non cambia di un punto: foto prima e dopo uguali.
+   - Le tessere delle icone vecchie, le icone di vetro, i distintivi e l'ombra seguono, come fanno già sulla Home girata.
+   - `Theme.home` / `Theme.own` / `veils` ci sono: si riusa quello che c'è, e il conto resta in un punto solo. Se una regola nuova ne
+     rende inutile una vecchia, la vecchia se ne va.
+2. **D6 (c), la scheda di un tema dice la verità anche in mezzo**: un anello di 26 dp e un numero tra y 58 e 86, le icone a y 98 e
+   125, e la lastra solo dove `stands` la mette. Le schede restano disegni: nessuno shader in più, e le loro immagini se ne vanno
+   con loro (`Backdrop.free`).
+3. **D9, la cornice della parte scelta nell'editor è quella della Home**: 4 dp più fuori per lato, filo 1,5 dp senza alone, punto da
+   5 dp nell'accento con 2 dp di `theme.sheet`; dove l'accento si perde sulla foto, il colore dei nomi all'85% (`accentLines`). La
+   presa segue il punto. Il disegno del punto e dell'arco è uno solo, in un file solo (`home/SizeFrame.kt` ha `drawDot`).
+4. **D13, "Sfondo" in Aspetto**: il testo in alto accanto alla miniatura, e sotto di lui i due tasti uno sull'altro (40 dp, 8 tra i
+   due); coi caratteri grandi, dove non ci stanno, sotto come ora. Il gruppo si accorcia di circa 56 dp.
+5. **Un po' di colore sulla Home girata.** Con Chiaro sopra una foto scura l'accento non si legge quasi mai (`#0F62C8` stacca 2,1:1
+   attorno all'anello della batteria; servono 3 per un segno, 4,5 per una scritta), e tutto diventa bianco, anche l'anello di un
+   widget fatto a mano. Un campo facoltativo nel file di un tema, l'accento per quando la Home è girata, che `veiled` e `stands`
+   provano prima di passare al bianco: per Chiaro `#6FB0FF` (5,4:1 nell'anello, 5,7 sotto «VENERDÌ», 6,9 sotto la data: conti da
+   rifare sulla foto). Un accento scelto dall'utente resta il suo. Prima un foglio, bianco contro azzurro, al direttore artistico: se
+   il bianco è più bello si lascia, e si scrive perché.
+6. Quello che è finito in `estetica.md`, capitolo 9, dalle correzioni di `look-3.md`, `look-4.md` e `clean-edit.md`: una voce alla
+   volta, ognuna col suo commit; quello che non vale la pena si dice, e si toglie da lì.
+
+## Regole
+
+- Movimenti e fotogrammi: `measures`, `folder-moves`, `resize-moves` e `shape-panes` uguali o meglio. Il conto si fa quando cambiano
+  tema o sfondo, fuori dal main thread, mai mentre si disegna. Gli shader restano 8.
+- Contrasto: 4,5:1 le scritte piccole, 3:1 il resto, sul punto peggiore della foto, luci piccole comprese (l'intervallo che scarta un
+  punto su cento, quello del velo della Home girata).
+- Niente permessi, dipendenze, richieste di rete.
+
+## Prove
+
+- Test puri: Scuro, Monokai, Ambra, Laguna e Velluto sopra una foto scura con una luce, sopra una a mezza luce e sopra una chiara;
+  Chiaro e Carta sopra una chiara; un tema importato senza `plane`; "Trasparenza" mossa.
+- Debug `look` e `themes`: ogni Home di un tema sul suo sfondo è uguale a prima, punto per punto; le foto `laid-home-*` e `turned-*`
+  prima e dopo, su un foglio.
+- Release: `home look folders-seen resize-seen published-photo`, con Android 15; `look` e `published-photo` anche con la 17.
+
+## Consegna
+
+- Fogli prima e dopo: Scuro e Monokai sopra la foto dell'utente finta (`published-photo` ne ha una), di sera e di giorno.
+- Una riga in `docs/releases/` per la versione in cui entra. `CLAUDE.md` e `estetica.md` aggiornati.

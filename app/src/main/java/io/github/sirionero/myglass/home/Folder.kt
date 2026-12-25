@@ -20,15 +20,30 @@ data class Folder(
     /** With [app] after the others. One that is there already stays where it is. */
     fun with(app: String): Folder = if (app in apps) this else copy(apps = apps + app)
 
-    /** With [app], one of its own, in another place: after [to] of the others. */
-    fun moved(app: String, to: Int): Folder {
-        if (app !in apps) return this
+    /**
+     * With [app], one of its own, in another place: after [to] of the others that are [seen]. Those of a profile that is
+     * locked are not, and nobody counts them: it goes right before the one that is seen after it, and with none after it
+     * it is the last of all.
+     */
+    fun moved(app: String, to: Int, seen: (String) -> Boolean = { true }): Folder {
+        if (app !in apps || to == apps.filter { it == app || seen(it) }.indexOf(app)) return this
         val rest = apps - app
-        return copy(apps = rest.take(to.coerceIn(0, rest.size)) + app + rest.drop(to.coerceIn(0, rest.size)))
+        val next = rest.filter(seen).getOrNull(to.coerceAtLeast(0))
+        val at = if (next == null) rest.size else rest.indexOf(next)
+        return copy(apps = rest.take(at) + app + rest.drop(at))
     }
 
     /** Under the name that the user writes. With nothing written it is called as it was before they wrote one. */
-    fun named(text: String?): Folder = copy(name = text?.trim()?.take(LONGEST_NAME)?.trim()?.ifEmpty { null })
+    fun named(text: String?): Folder = copy(name = text?.let { asName(it.trim()) }?.trim()?.ifEmpty { null })
+}
+
+/**
+ * What is written, or pasted, for the name of a folder, as it is kept: on one line, which is all that is seen of it, with a
+ * space for each new line; and cut where it is too long, though never through a sign that takes two places, as most emoji do.
+ */
+fun asName(text: String): String {
+    val line = String(CharArray(minOf(text.length, LONGEST_NAME)) { at -> text[at].let { if (it.isISOControl() || it == '\u2028' || it == '\u2029') ' ' else it } })
+    return if (text.length > LONGEST_NAME && line.last().isHighSurrogate()) line.dropLast(1) else line
 }
 
 /**

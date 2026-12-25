@@ -93,8 +93,8 @@ private enum class Picking { Part, Tap }
 
 /**
  * Where a widget is made: above, the widget itself, to touch, drag and stretch; below, the choices for
- * what is selected, or for the whole widget when nothing is. It can be as large as a [page] of the Home, in cells
- * of the size of [cell], and no larger: one that was made for more cells is shown as large as the Home has it.
+ * what is selected, or for the whole widget when nothing is. It is in cells of the size of [cell], and as large as the
+ * Home has it, never more than a [page]: how large that is a finger says there, on the widget itself.
  */
 @Composable
 fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, page: IntSize, save: (WidgetSpec) -> Unit, close: () -> Unit) {
@@ -185,7 +185,7 @@ fun Editor(start: WidgetSpec, live: Live, apps: List<AppEntry>, cell: DpSize, pa
                         if (kind == PartKind.Photo) pickPhoto()
                     }
                 }
-                WidgetCard(spec, page) { step, to -> change(step, to) }
+                WidgetCard(spec) { step, to -> change(step, to) }
             } else {
                 PartCard(part, chosen, ::edit, pickApp = { picking = it }, pickPhoto = ::pickPhoto, apps = apps)
                 OrderCard(
@@ -363,14 +363,11 @@ private fun AddCard(add: (PartKind) -> Unit) = Card {
 }
 
 @Composable
-private fun WidgetCard(spec: WidgetSpec, page: IntSize, change: (String, WidgetSpec) -> Unit) = Card {
+private fun WidgetCard(spec: WidgetSpec, change: (String, WidgetSpec) -> Unit) = Card {
     val theme = LocalTheme.current
     val base = spec.base
     fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
     GroupTitle(stringResource(R.string.the_widget))
-    // As many cells as a page of the Home has: one made for a larger Home is here as large as this one has it.
-    Stepper(stringResource(R.string.width), spec.w.coerceAtMost(page.width), 1..page.width) { change("w", spec.copy(w = it)) }
-    Stepper(stringResource(R.string.height), spec.h.coerceAtMost(page.height), 1..page.height) { change("h", spec.copy(h = it)) }
     Say(stringResource(R.string.background), Type.Small, theme.soft)
     Chips {
         for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none, Ground.Auto to R.string.ground_auto)) {

@@ -1,0 +1,130 @@
+# Compito: la Home mentre si modifica, pulita, e tutto insieme
+
+Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` e, in `.claude/compiti/estetica.md`, il
+capitolo 2 e le voci V9 ed E31.
+
+- Ramo `feature/clean-edit`, gemello `feature/clean-edit-try`. Nasce da `origin/main` e riunisce `origin/feature/resize`, poi
+  `origin/feature/clean-icons` (che ha già dentro `origin/feature/clean-pages`). Quei rami hanno ancora chi corregge piccole
+  cose: si riuniscono di nuovo alla fine, e ogni volta che il coordinatore ne unisce uno in `main`.
+- È il ramo da cui nasce la 0.5.0: qui si vede per la prima volta tutto insieme. Quello che non torna perché due rami dicono due
+  cose diverse è compito tuo; quello che è sbagliato in un ramo solo si scrive nel resoconto, con file e riga.
+- L'utente: «I vetri servono per mettere in rilievo qualcosa, dove serve..no che ogni riquadro deve avere un vetro»; «sa da
+  vecchio»; «lo vorrei più simile» all'iPhone.
+- Tuoi: `home/HomeScreen.kt` (il meno, la barra), `home/GuestTile.kt` (il meno, il filo), `home/Gestures.kt` solo per il tocco
+  del meno, `MainActivity.kt` solo per il punto 3, `Settings.kt` solo per E31, i test, gli script, le due lingue, `CLAUDE.md`.
+
+## 1. Riunire
+
+Dove si toccano, provato unendo a mano (25 dicembre):
+- `home/GuestTile.kt`: di `clean-pages` resta `theme.under(...)` per il vetro dietro al widget, di `resize` resta `told`.
+- `widget/Editor.kt`: la scheda del widget è il `Block(...)` di `clean-pages` senza i due `Stepper` di larghezza e altezza e
+  senza `page`; del commento in cima restano tutte e due le frasi.
+- `home/SizeFrame.kt` (`FrameOn`, `Arc`): la linea, i puntini e gli archi hanno i colori del tema anche su una Home girata:
+  `LocalTheme.current.own` al posto di `LocalTheme.current`. Guardalo su una foto scura sotto Chiaro.
+- `home/TileMenu.kt`: «Ridimensiona» ha il segno nuovo delle icone e la regola di `resize` (`hands.frame.stretches`).
+- `CLAUDE.md`: tengono tutti e due i paragrafi; dopo, rileggilo intero dove parla di widget, icone e Home in modifica.
+
+## 2. La Home mentre si modifica (V9)
+
+1. **Il meno.** Un disco piatto di 22 dp del colore del piano (su una Home girata, di quello della Home), un filo di 1 dp del
+   testo al 16%, il segno di 12 dp nel tratto degli altri segni. Niente vetro e niente ombra: oggi sono quindici vetri sopra
+   sedici. Resta con l'angolo sull'angolo di quello che toglie.
+2. **Il suo tocco.** Un dito fermo entro 24 dp dal centro di un meno è suo, tranne dove un puntino della cornice, un arco o il
+   centro di un riquadro sono più vicini (`SizeFrame.take` fa già questi conti: la stessa regola, in un punto solo). Un dito che
+   da lì si muove porta via il riquadro, come oggi. In una griglia 6×8 le icone si devono ancora poter prendere.
+3. **Il suo nome.** TalkBack e Voice Access dicono «Togli %s» / "Remove %s" col nome di quello che va via, non «−».
+4. **Un filo per chi non ha lastra.** Solo in modifica, un widget senza niente dietro (di myGlass o di un'altra app) ha un filo di
+   1 dp del colore dei nomi delle app al 22%, con la curva dei riquadri: si capisce quanto è grande, e l'arco che lo ridimensiona
+   sta su un angolo che si vede. Dentro la cornice non c'è: c'è lei. Viene e va con la modifica, con la dissolvenza delle altre cose.
+5. **La barra.** «Widget», Aspetto e «Pagine e griglia» in una capsula sola di vetro, coi segni senza un fondo loro (come quella
+   sopra l'editor), e «Fine» pieno d'accento accanto. Coi caratteri al 200% in 360 dp «Fine» resta intero, come oggi (`spelled`).
+   I puntini della cornice nell'ultima riga restano sopra la barra e si prendono come adesso.
+
+Regole: niente si ricompone mentre un dito trascina (`measures`, `resize-moves`), nessuno shader nuovo, e nella Home in modifica i
+vetri disegnati scendono: dì da quanti a quanti (`GlassCount`).
+
+## 3. Due cose piccole
+
+- **La pagina della prima volta** si chiude da sola se Android chiude myGlass mentre davanti c'è un'altra app e poi si torna col
+  tasto Home: `away` in `MainActivity.kt` riparte da `false` nella `MainActivity` rifatta. Con uno stato salvato chi torna viene
+  da fuori. `chosen-later` ha già tutto quello che serve per provarlo.
+- **E31**, l'ombra di Chiaro sopra una foto: due righe e un test. Sulla Home girata è già nera (`veiled`): non due regole.
+
+## 4. La ricerca a fuoco, se è pronta
+
+Vale per chi corregge, prima delle corse intere: **se in `.claude/STATO.md` (su `origin/main`), alla voce `feature/focus`, c'è
+scritto che è finita**, si riunisce anche `origin/feature/focus`, e la 0.5.0 esce con lei. Se non c'è scritto, niente: sarà la
+0.6.0. Provato unendo a mano (25 dicembre), i conflitti veri sono pochi:
+- `search/Pages.kt`: solo gli import (resta `OverHome`, se ne va `LocalTheme`).
+- `CLAUDE.md` e `.github/preview.sh`: restano tutte e due le parti; i tempi dei gruppi si riscrivono da `timings.txt`.
+- Quello che si unisce da solo e poi non torna: `search/Marks.kt` (`MarkIcon` non ha più `width`: il `width = 2.6f` di `ToFetch` se
+  ne va, e i segni del campo hanno il tratto di tutti gli altri); in `.github/preview-release.py` `recorded` tocca ancora «Apri»
+  accanto a Misure, e la riga adesso è `tap("Misure")`, come in `resize-moves`; `home/Library.kt` (`plates` in `IconsAhead`,
+  `OverHome` attorno alla ricerca).
+- **Da guardare sulle foto**: con Chiaro sopra una foto scura (il telefono dell'utente) la ricerca aperta è della Home girata,
+  velo scuro e scritte bianche: il campo, «Più usate», il vetro dei risultati, il menu di un'app. Lo stesso con Carta, e con
+  Scuro sopra una foto chiara.
+- Poi i gruppi `focus` e `search` con Android 15 e 17, e `library` nel debug.
+
+## Prove
+
+- Nel debug `only` prende un gruppo solo alla volta (`look`, `library` o `themes`): con due la corsa si ferma subito. Nella release
+  se ne possono dire quanti se ne vuole.
+- `start`, `home`, `shape`, `shape-seen`, `shape-panes`, `resize`, `resize-seen`, `guests`, `folders`, `look`; nel debug `look` e
+  `library`. Foto prima e dopo della Home in modifica sotto Chiaro, Scuro, Carta e Monokai, Chiaro sopra una foto scura, coi
+  caratteri al 200%, e una 6×8 piena.
+- Un difetto dei controlli da togliere prima delle corse intere (chi corregge): `open_folder` in `.github/preview-release.py`. Su
+  una macchina lenta il suo tocco di 60 ms è passato per un dito fermo, al posto della cartella è venuto il suo menu («Separa»)
+  e `folder-themes` è caduto (corsa 51807956175; rifatto sullo stesso commit passava, 51812403325). Il tocco che apre va dentro
+  `no_hold()`, che c'è già e fa proprio questo: Android per quel momento conta fermo solo un dito che sta giù sei secondi. Così
+  non si allenta niente: che un tocco apra la cartella lo si pretende ancora.
+- Alla fine, con `main` e i tre rami riuniti un'ultima volta, la Preview intera del debug e quella della release con Android 15 e
+  17: è quello che diventa la 0.5.0.
+
+## Per chi corregge (coordinatore, 25 dicembre 2026)
+
+Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa0921e, e non ha trovato difetti.
+
+- **Adesso**: quello che blocca, quello che vedrebbe chi ha il tema Chiaro sopra una foto scura, e quello che si corregge in poche
+  righe. Il resto va in `estetica.md`, "Dopo la 0.5.0", con le misure e i file: non si perde, e non ferma la versione.
+- **Quando riunisci i rami**: `feature/clean-pages` e `feature/clean-icons` hanno le loro correzioni in arrivo tra le 19:00 e le
+  19:30 UTC. Prima si guarda se sono finite (in fondo ai loro appunti: `look3/correzioni-note.md`, `icons/correzioni-note.md`
+  nello scratchpad), poi si uniscono, e dopo si guardano di nuovo i posti che toccano tutti e tre: `ui/Kit.kt`, `home/TileMenu.kt`,
+  `ui/LookScreen.kt`, `glass/Cover.kt`, `.github/preview-release.py`.
+- **Riunendo, un numero va detto uguale in due posti**: `feature/clean-pages` fa scegliere il velo della Home girata da un intervallo
+  di luci che scarta un punto su cento e non uno su dieci (una lampada dietro «Cerca» prima non contava); `feature/clean-icons` ha
+  lo stesso conto per la pagina «Regola», in `glass/PhotoLights.kt`. Se i due non scartano lo stesso, in «Regola» le icone non sono
+  più quelle della Home. Lo dice una prova sola per tutti e due. In `veiled` (`glass/Cover.kt`) i due hanno corretto la stessa
+  ombra, quella di un tema scuro sopra una foto chiara: vale 0,08 (`BY_DAY` di `clean-icons`), con `frost` 1 di `clean-pages`.
+- **L'unione con le pagine corrette è già pronta: `feature/clean-edit-next`** (84bd58e0: `feature/clean-edit` a d134ad5b, con dentro
+  tutte le icone, e `feature/clean-pages` a f43b3796 con tutte le sue correzioni). Build verde. Le corse intere sono partite alle
+  18:50 UTC: il debug sul ramo, la release con Android 15 su `feature/clean-edit-next-try`.
+  - Chi rilegge guarda quel codice, e le foto di quelle corse appena ci sono; fin lì quelle di 8f030adb.
+  - Chi corregge parte da lì (`git merge --ff-only origin/feature/clean-edit-next` su `feature/clean-edit`) e non riunisce da capo.
+    Se `feature/clean-pages` o `feature/clean-icons` sono andati avanti, si prende solo quello che manca.
+  - Sistemati a mano, da riguardare: `veiled` in `glass/Cover.kt`; `hint` e `tile` in `ui/Theme.kt`; `PhotoLights.lights` scarta un
+    punto su cento come `Backdrop.gleams` (`LayTest`); "Regola" passa anche il cursore della sfocatura; `UnlistedIcon` in
+    `guest/Offers.kt` prende le placche del tema.
+- **L'aggiornamento dalla 0.4.0** (`feature/from-0.4.0`, `feature/from-0.4.0-photo`: solo prove) lo unisce il coordinatore dopo. Se
+  trova un difetto dell'app è scritto qui sotto, e si corregge in questo ramo.
+- **Trovate da chi ha guardato l'aggiornamento** (Chiaro sopra una foto quasi nera, `published-photo-after-*.png`), decise, da fare
+  in questo ramo:
+  - **il filo attorno al velo** (A1): dove la foto è quasi nera il velo ha la sua stessa luce, e una cartella chiusa si riconosce solo
+    dal filo, che lontano dalla luce è l'8% di bianco: sembra interrotto. In `veiled` (`glass/Cover.kt`), dove i nomi sono chiari:
+    `outline = maxOf(glass.outline, 0.30f)`. Confronto in `art-a/work/folder-lines.png` e `dock-lines.png` nello scratchpad: com'è,
+    0,20, 0,30, 0,45; vale il terzo. Una prova in `CoverTest`, e la riga "Filo di luce" di `estetica.md`. La cornice di un widget e la
+    barra di "Modifica Home" lo seguono da sole: si guardano.
+  - **la data sopra l'orologio grande** (A3) è un'etichetta di 14,7 dp, uguale al «VENERDÌ» di Oggi che sta più in basso, e nella
+    0.4.0 era una riga di 25. In `assets/widgets/1-clock.json`, la prima parte: `y` 0.13, `h` 0.10 (circa 18 dp; finisce sempre a
+    0,23, e l'ora non si muove). `docs/WIDGETS.md`, dove dice `h` 0.08 dei titoli: la data sopra un orologio è più grande. Va fatto
+    adesso: dopo la Release la copia di quella Home vorrebbe un file in più in `widgets/before/`.
+- **Due cose piccole trovate fuori da qui**, da fare in questo ramo:
+  - la foto dei widget pronti (`gallery-more` del debug, che va anche nella pagina del progetto) si ferma ogni volta in un punto
+    diverso, a volte con un nome tagliato dal bordo: in `.github/preview.sh` lo scorrimento diventa un dito che si ferma prima di
+    alzarsi. È una riga, già provata: `git cherry-pick 5d18c44b` (ramo `try/readme-photos`).
+  - un'icona vecchia con una sfumatura o tanti colori, di vetro, è un quadrato bianco senza niente dentro (5 su 206 di quelle vere di
+    F-Droid: pMetro, Phone Saver, A2DP Volume…; era così anche nella 0.4.0). In `cutOut` (`apps/CutOut.kt`, il ramo senza fondo) il
+    colore più presente è quello del disegno, quello che «risalta» passa il 70% e la sagoma si riempie tutta. Provato con le icone vere:
+    oltre il 70% il disegno è l'altra parte, `FAINT + (1 - FAINT) * (1 - rise(…))`. Foglio `apps/glass-blank.png` nello scratchpad
+    (com'è, adesso, corretto), conti in `apps/tools/`. Con la sua prova.
+- **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto: debug, release con Android 15 e con Android 17.

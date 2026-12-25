@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.ON_DARK
 import io.github.sirionero.myglass.glass.ON_LIGHT
+import io.github.sirionero.myglass.glass.accentLines
 import io.github.sirionero.myglass.glass.accentReads
 import io.github.sirionero.myglass.glass.bare
 import io.github.sirionero.myglass.glass.brightness
@@ -482,6 +483,34 @@ class CoverTest {
         assertEquals(0.45f, behind(0.4f..0.6f).shift(1f, 0.9f), 0.001f)
         assertEquals(behind(0.4f..0.6f).shift(1f, 0.9f), behind(0.4f..0.6f).shift(0f, 0.9f), 0.001f)
         assertEquals(0f, behind(0.4f..0.6f).shift(0.5f, 0.9f), 0.001f)
+    }
+
+    @Test
+    fun `a thin line on a photo is in one colour around all of a Home, the accent where that is seen, and the other only where that one is lost`() {
+        val parts = (0..20).map { it / 20f }
+        fun names(whole: Float) = if (whole > 0.58f) ON_LIGHT else ON_DARK
+        for (theme in themes) {
+            val accent = hexToArgb(theme.accent)!!
+            for (whole in parts) for (under in parts) {
+                val where = "${theme.id}: a photo of $whole, $under there"
+                val inAccent = accentLines(accent, names(whole), whole, under)
+                val first = contrast(brightness(accent), whole) >= 3f
+                val seen = contrast(brightness(accent), under)
+                val other = contrast(brightness(names(whole)), under)
+                if ((if (first) seen else other) >= 2f) assertEquals(where, first, inAccent)
+                // Never lost where one of the two isn't.
+                assertTrue(where, (if (inAccent) seen else other) >= min(2f, max(seen, other)))
+            }
+        }
+        // The blue of the light theme over a dark photo: white around all of its widgets, also where the blue would just do.
+        val blue = hexToArgb(theme("light").accent)!!
+        assertTrue(contrast(brightness(blue), 0.08f) > 3f)
+        for (under in listOf(0.08f, 0.13f, 0.2f, 0.3f)) assertFalse("$under", accentLines(blue, ON_DARK, 0.13f, under))
+        // Over the lamp that is in it white is lost, and the blue isn't.
+        assertTrue(accentLines(blue, ON_DARK, 0.13f, 0.9f))
+        // Over a light photo it is blue around all of them, also where that is a little darker and the blue is just under what a sign has.
+        assertTrue(contrast(brightness(blue), 0.7f) < 3f)
+        for (under in listOf(0.65f, 0.7f, 0.78f, 0.9f)) assertTrue("$under", accentLines(blue, ON_LIGHT, 0.78f, under))
     }
 
     @Test
