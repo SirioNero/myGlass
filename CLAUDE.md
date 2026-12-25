@@ -283,6 +283,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     come lì le icone di vetro (`Theme.tile`): un velo del colore del testo (`Theme.hint`), il 9% su un vetro scuro e il 6% su
     uno chiaro, dove col 9% dei tasti era una scatola grigia. Una tessera ha il contorno che lì avrebbe il vetro (`drawTile` in
     `glass/Squircle.kt`, e `squircle`): con un arco di cerchio le icone del dock sono più tonde di quelle della pagina.
+    Quella di una cartella, tra icone a colori, ha anche il loro filo di luce (`drawFolderTile`, coi numeri di `IconArt.LIGHT`):
+    senza, in un dock scuro, sembra spenta. Tra icone di vetro no: lì non ce l'ha nessuna.
   - Aperta (`OpenFolder.kt`) è composta sopra la Home, che sotto non si ricompone. Tutto il movimento è `Unfold.open`, letto
     solo dove si disegna: un vetro solo, dalla lastra al pannello, e le icone piccole che diventano quelle grandi. Mentre si
     chiude i tocchi sono già della Home: il pannello le passa dietro (`zIndex`), e quello che disegna lo mostra un altro
@@ -477,6 +479,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     aggiunge chiedendolo va nel primo posto libero e non sposta niente, e si aggiunge anche a una Home bloccata
     ("Aggiungi alla Home" dall'elenco delle app e, per TalkBack, da un'azione; "Aggiungi" nel pannello di quello che
     chiede un'app, `PinActivity`).
+  - Dove sta il menu di un riquadro (`home/Beside.kt`, pura, con test in ogni misura della Home): 6 dp (`MENU_APART`) dopo quello
+    che se ne vede, cioè il fondo del nome o della lastra (`seen`), e non dopo la cella, che sotto un nome va avanti altri 23 dp:
+    così copre le icone della riga dopo da prima che comincino, e non ne resta fuori una striscia. Di quello che sta sulle
+    pagine non passa sopra il dock: se sotto non ci sta si apre sopra l'icona. Solo uno troppo lungo per tutti e due i lati ci
+    passa, perché l'altra scelta è coprire quello che si tiene. La domanda prima di togliere una cartella (`LeavingFolder`) sta
+    al centro, larga 320 dp al più, e coi caratteri grandi ha i due tasti uno sotto l'altro.
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home, e un file di widget può dire fino a quella
     della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`): l'editor riceve la misura (`page`) per
     disegnarlo com'è lì.
