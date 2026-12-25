@@ -867,7 +867,7 @@ Difetti noti:
       quelle due fonti), `search-most` (la ricerca si apre con le app più usate, anche se sono solo due, e nient'altro;
       l'elenco tirato su non le ha).
     - `focus`, la ricerca in focus, che niente ha più davanti o dietro: `focus-open` (toccando "Cerca", anche due volte
-      in fretta, o appena myGlass è di nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e
+      in fretta, o appena la Home è di nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e
       nessun'altra app; un'app trovata sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta
       lascia la Home com'era, senza tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira
       giù, dal velo, dal campo e dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa
