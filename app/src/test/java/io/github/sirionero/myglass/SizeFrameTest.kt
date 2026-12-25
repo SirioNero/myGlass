@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.key.Key
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.Grip
@@ -348,6 +349,33 @@ class SizeFrameTest {
         edit()
         frame.take(arc + Offset(200f, 0f))
         assertFalse("with a finger on it there is no need", frame.says(widget))
+    }
+
+    @Test
+    fun `the arrows of a keyboard are for the widget in the frame, as far as it can go`() {
+        fun pushed(key: Key) {
+            assertTrue(frame.arrow(key))
+            compose()
+        }
+        edit()
+        assertFalse("there is no frame", frame.arrow(Key.DirectionRight))
+        state.sizing = "w"
+        compose()
+        pushed(Key.DirectionRight)
+        assertEquals(3 to 2, widget.run { w to h })
+        listOf(Key.DirectionDown, Key.DirectionLeft, Key.DirectionLeft).forEach(::pushed)
+        assertEquals(1 to 3, widget.run { w to h })
+        saves = 0
+        pushed(Key.DirectionLeft)
+        assertEquals("no less than a cell", 1 to 3, widget.run { w to h })
+        assertEquals(0, saves)
+        pushed(Key.DirectionUp)
+        assertEquals(1 to 2, widget.run { w to h })
+        assertFalse("another key is for something else", frame.arrow(Key.Enter))
+        // While a finger has a side of it they do nothing, and nothing else hears of them.
+        assertTrue(frame.take(frame.there(0, saved, "w", emptySet()).entries.first { it.key.second == Grip.BottomRight }.value))
+        pushed(Key.DirectionRight)
+        assertEquals(1 to 2, widget.run { w to h })
     }
 
     /** What the frame does with the fingers that Compose tells of. */

@@ -143,7 +143,7 @@ fun HomeLayout.grips(tile: Tile, sizes: Sizes): Set<Grip> {
     }
 }
 
-/** A cell more, or less, for who doesn't drag: by a name, from a screen reader or by voice, or with the keys. */
+/** A cell more, or less, for who doesn't drag: by a name, from a screen reader or by voice, or with the arrows of a keyboard. */
 enum class Nudge(val wide: Int, val tall: Int) { Wider(1, 0), Narrower(-1, 0), Taller(0, 1), Shorter(0, -1) }
 
 /**
