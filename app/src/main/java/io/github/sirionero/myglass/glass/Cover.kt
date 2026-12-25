@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -158,6 +159,9 @@ class Mark(
         fun pane(behind: Float) = behind + (tint - behind) * cover
         return Mark(kind, pane(soft.start)..pane(soft.endInclusive), colour, accent, alpha, body * smaller, weight, soft, stays)
     }
+
+    /** How far that pane takes what is behind this from the light that the wallpaper has there: of two, one that does so less is seen less. */
+    fun shift(tint: Float, cover: Float): Float = cover * abs(tint - (soft.start + soft.endInclusive) / 2)
 }
 
 /**

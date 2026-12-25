@@ -137,11 +137,13 @@ dark {"photos": {}, "lays": {"dark": {"x": 0.3, "y": 0.35, "zoom": 1.8}}, "iconS
 amber {"photos": {"amber": "two.png"}, "lays": {"two.png": {"x": 0.28, "blur": 0.7}}, "iconShape": "hexagon"}
 CHOSEN
   # The light theme over the same photo, as it is and then made dark: there the pane that a widget needs is a veil with the
-  # white writing of that Home on it, and not a white sheet, which would be the brightest thing there.
-  chosen '{"photos": {"light": "one.png"}, "lays": {}, "iconShape": "squircle"}'
+  # white writing of that Home on it, and not a white sheet, which would be the brightest thing there. And a dark theme
+  # over the dark one: its own glass, written on in white too, and not a white veil.
+  chosen '{"photos": {"light": "one.png", "dark": "one.png"}, "lays": {}, "iconShape": "squircle"}'
   show --es theme light; shot laid-home-light 4
   chosen '{"lays": {"one.png": {"dark": 0.3}}}'
   show --es theme light; shot laid-home-light-dark 4
+  show --es theme dark; shot laid-home-dark-dark 4
   # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'

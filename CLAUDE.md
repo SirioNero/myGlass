@@ -448,8 +448,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     lastra che arriva la segue: è del colore del testo del tema (`Stand.inked`), con quelle stesse scritte sopra. Il foglio
     bianco di un tema chiaro sotto un widget bianco sarebbe la cosa più chiara della Home, con le scritte capovolte. Copre
     il meno che basta, dal 45 all'85%, perché ogni parte passi la sua soglia di un decimo (`inked` in `glass/Cover.kt`), e
-    non quanto il vetro del tema. È una sola per una fila, nella tinta in cui la peggiore delle scritte si legge meglio. Se
-    una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il vetro del tema, per cui quei colori sono
+    non quanto il vetro del tema. È una sola per una fila, nella tinta in cui la peggiore delle scritte si legge meglio. Ma
+    dove non si legge nessuna delle due le scritte non si voltano contro i nomi delle app per un soffio: solo se la lastra
+    che andrebbe con loro si vedrebbe molto più dell'altra (`MUCH` in `Stand.kt`; `Mark.shift`, quanto una lastra sposta la
+    luce della foto). Se no su una foto a mezza luce, con la Home scritta in bianco, arrivano fogli bianchi sotto un tema
+    chiaro e veli bianchi sotto uno scuro (foto `laid-home-light-dark.png` e `laid-home-dark-dark.png` del debug). Se una
+    parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il vetro del tema, per cui quei colori sono
     disegnati. Non vale sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`), né per un widget con un fondo suo, il
     dock e "Cerca".
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
@@ -638,8 +642,8 @@ Difetti noti:
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
     Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
-    Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche; la forma
-    scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
+    Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
+    Scuro sopra la foto scurita, dove è il suo vetro; la forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
     `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
     (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
     sono.

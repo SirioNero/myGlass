@@ -476,6 +476,15 @@ class CoverTest {
     }
 
     @Test
+    fun `a pane changes a photo by as much as it covers, and by nothing where it is as bright`() {
+        fun behind(soft: ClosedFloatingPointRange<Float>) = Mark(Mark.Kind.Writing, 0f..1f, soft = soft)
+        assertEquals(0.225f, behind(0.4f..0.6f).shift(1f, 0.45f), 0.001f)
+        assertEquals(0.45f, behind(0.4f..0.6f).shift(1f, 0.9f), 0.001f)
+        assertEquals(behind(0.4f..0.6f).shift(1f, 0.9f), behind(0.4f..0.6f).shift(0f, 0.9f), 0.001f)
+        assertEquals(0f, behind(0.4f..0.6f).shift(0.5f, 0.9f), 0.001f)
+    }
+
+    @Test
     fun `the pane that comes under a widget is the glass of the theme, or a sheet where that would not be read`() {
         for (theme in themes) {
             assertEquals(theme.id, theme.glass.cover, theme.coverOver(drawnWith.getValue(theme.id)), 0f)
