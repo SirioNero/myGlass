@@ -7818,16 +7818,20 @@ def in_cells():
 
 
 def drawn_faces(cells):
-    """How much of the middle of each of these icons is of another colour than most of it, from 0 to 1. Not its outline, which
-    the light is on, and round it is the photo."""
+    """How much of the middle of each of these icons is of another colour than most of it, and how much of what is well inside
+    its drawing is where two colours meet, both from 0 to 1. Not its outline, which the light is on, and round it is the photo."""
     rows, found = pixels((0, 0, 1080, 2400)), {}
+    point = lambda x, y: rows[y][x * 4:x * 4 + 3]
+    apart = lambda one, other: max(abs(a - b) for a, b in zip(one, other))
     for name, box in cells:
         (x, y), reach = icon_in(box), round(0.68 * (box[2] - box[0]) * 0.36)
-        points = [tuple(rows[b][a * 4:a * 4 + 3]) for b in range(y - reach, y + reach, 2) for a in range(x - reach, x + reach, 2)]
-        near = [tuple(part >> 4 for part in point) for point in points]
+        points = [point(a, b) for b in range(y - reach, y + reach, 2) for a in range(x - reach, x + reach, 2)]
+        near = [tuple(part >> 4 for part in one) for one in points]
         most = max(set(near), key=near.count)
         ground = points[near.index(most)]
-        found[name] = sum(max(abs(one - other) for one, other in zip(point, ground)) > 40 for point in points) / len(points)
+        inside = [(a, b) for reach in [round(0.68 * (box[2] - box[0]) / 4)] for b in range(y - reach, y + reach) for a in range(x - reach, x + reach)]
+        meet = sum(max(apart(point(a, b), point(a + 1, b)), apart(point(a, b), point(a, b + 1))) > 24 for a, b in inside)
+        found[name] = sum(apart(one, ground) > 40 for one in points) / len(points), meet / len(inside)
     return found
 
 
@@ -7854,9 +7858,10 @@ def real_dock(has):
 def real_looks():
     """Pictures of the Home of somebody with real apps, under every look: the first page, a full one, a folder closed and
     open, the list of the apps. Whether they are well drawn is for whoever looks at them. What is asked here is that in
-    each icon something is seen: a tile of one colour alone says nothing of its app."""
+    each icon something is seen: a tile of one colour alone says nothing of its app, and neither does a drawing that in
+    its own colours has something inside, and on glass is a blank."""
     first = settings()
-    laid_out, blank, where = real_home(first), [], {}
+    laid_out, blank, where, inside = real_home(first), [], {}, {}
     try:
         for name, id, more in REAL_LOOKS:
             start_with({**first, **more, "theme": id, "home": laid_out})
@@ -7870,7 +7875,10 @@ def real_looks():
             picture(f"apps-{name}-icons")
             cells = in_cells()
             where[name] = {"cells": cells, "tiles": [tile.get("app") or tile["folder"]["name"] for tile in laid_out["tiles"] if tile.get("page") == 1]}
-            blank += [f"{icon} ({share:.1%}) in {name}" for icon, share in drawn_faces(cells).items() if share < HARDLY_DRAWN]
+            faces = drawn_faces(cells)
+            inside[name] = {icon: meet for icon, (_, meet) in faces.items()}
+            blank += [f"{icon} ({share:.1%}) in {name}" for icon, (share, _) in faces.items() if share < HARDLY_DRAWN]
+            blank += [f"{icon} in {name}, where nothing is left of what it has inside" for icon, meet in inside[name].items() if meet < 0.003 and inside["light"].get(icon, 0) > 0.01]
             open_folder("Tutte insieme", 12)
             picture(f"apps-{name}-folder")
             touch("keyevent", "KEYCODE_BACK")
