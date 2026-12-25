@@ -133,9 +133,6 @@ class MainActivity : ComponentActivity() {
         super.dump(prefix, fd, writer, args)
         Runtime.getRuntime().gc()
         writer.println("${prefix}myGlass keeps " + Held.now().entries.joinToString("; ") { (kind, those) -> "${kind.name.lowercase()} ${those.count} of ${those.bytes} bytes" })
-        val cached = myGlass.apps.cachedPictures() + io.github.sirionero.myglass.apps.Shaped.cachedPictures() +
-            io.github.sirionero.myglass.apps.Shade.cachedPictures() + io.github.sirionero.myglass.home.cachedMinis()
-        for (line in Held.told(cached)) writer.println("${prefix}myGlass has $line")
     }
 
     private fun bars(light: Boolean) {
@@ -186,7 +183,6 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
             withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
         }
         shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null), backdrop, photo)
-        android.util.Log.i("myGlass", "probe: theme ${look.id} on the screen, with ${home.screen} over the Home")
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
     // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
@@ -247,11 +243,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
     if (screen == null) return
     DisposableEffect(Unit) {
         covering.intValue++
-        android.util.Log.i("myGlass", "probe: a screen comes over the Home")
-        onDispose {
-            covering.intValue--
-            android.util.Log.i("myGlass", "probe: a screen over the Home is gone")
-        }
+        onDispose { covering.intValue-- }
     }
     // Takes the touches that nothing on it wants: they must not reach the Home behind.
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {

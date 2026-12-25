@@ -31,8 +31,6 @@ internal object Shade {
     // The Home, the list of the apps, a widget, the screens that show a few icons: each has a size of its own.
     private val made = LruCache<Of, Cast>(8)
 
-    fun cachedPictures(): Collection<Bitmap> = made.snapshot().values.map { it.picture }
-
     /** The shadow that is [within] these bounds before it is blurred, as [draw] draws it with the paint that blurs. */
     fun of(wanted: Of, within: RectF, draw: (Canvas, Paint) -> Unit): Cast = made.get(wanted) ?: run {
         val room = shadeRoom(within.left, within.top, within.right, within.bottom, wanted.soft)
@@ -42,7 +40,7 @@ internal object Shade {
         draw(canvas, Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = BlurMaskFilter(wanted.soft, BlurMaskFilter.Blur.NORMAL) })
         // It goes to the graphics memory now, and not in the frame that shows it.
         picture.prepareToDraw()
-        Cast(picture.held(Keeps.Icons, "shade $wanted"), room.x.toFloat(), room.y.toFloat()).also { made.put(wanted, it) }
+        Cast(picture.held(Keeps.Icons), room.x.toFloat(), room.y.toFloat()).also { made.put(wanted, it) }
     }
 }
 

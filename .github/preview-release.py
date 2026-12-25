@@ -3009,6 +3009,9 @@ SEEN = (
     (6, 8, 6, PAPER, "glass", 0.7, "small", False),
     # And one with the size that nobody chose, which is what whoever only asks for more columns gets.
     (6, 8, 6, "light", "colour", 1.0, "usual", False),
+    # And one with a size that its rows have no room for: the icons are as large as the card says that they can be there,
+    # and the dock is no higher than those need.
+    (3, 8, 3, "light", "colour", 1.3, "usual", False),
 )
 
 
@@ -3034,7 +3037,7 @@ def shape_seen():
             if len(here) != cols * (rows - 2) + 1 or len(below) != dock:
                 raise Wrong(f"{name}: a page of {cols} by {rows} is full under a widget of two rows, and over the search there are {len(here)} things; in a dock of {dock} there are {len(below)}")
             said.append(f"{cols}x{rows}")
-            # The same Home drawn in small, once under each theme.
+            # The same Home drawn in small: once under each theme, and the one where the choice of the size ends earlier.
             if (cols, id) in ((3, "light"), (5, "dark"), (6, PAPER)):
                 grid_card()
                 picture(f"{name}-card")
@@ -3431,21 +3434,9 @@ def keeps(where):
     """What myGlass says that it keeps, by what it is for: {the kind: (how many pictures, megabytes)}, and a line in
     memory.txt. It is asked through its activity, which sends the garbage collector round first: what comes after is
     lighter than it would be for a person, so this is asked last."""
-    dumped = adb("shell", "dumpsys", "activity", APP)
-    said = re.search(r"myGlass keeps (.+)", dumped)
+    said = re.search(r"myGlass keeps (.+)", adb("shell", "dumpsys", "activity", APP))
     if not said:
         raise Unseen("myGlass does not say what pictures it keeps")
-    (OUT / f"kept-{where}.txt").write_text("\n".join(re.findall(r"myGlass has (.+)", dumped)) + "\n")
-    loose = re.findall(r"myGlass has Icons LOOSE (.+)", dumped)
-    if loose:
-        print(f"{where}: {len(loose)} icons that nothing keeps on purpose", flush=True)
-    if loose and where.startswith("one-look") and len(list(OUT.glob("heap-*"))) < 3:
-        import gzip
-        there = f"/data/local/tmp/{where}.hprof"
-        print(adb("shell", "am", "dumpheap", "-g", running(), there), flush=True)
-        time.sleep(12)
-        (OUT / f"heap-{where}.hprof.gz").write_bytes(gzip.compress(adb("exec-out", "cat", there, binary=True)))
-        adb("shell", "rm", "-f", there)
     kept = {kind: (int(many), int(size) / 1048576) for kind, many, size in re.findall(r"(\w+) (\d+) of (\d+) bytes", said[1])}
     line = f"{where:<16}keeps " + "; ".join(f"{kind} {many} of {size:.1f} MB" for kind, (many, size) in kept.items())
     print(line, flush=True)
@@ -3699,37 +3690,39 @@ def memory_guest():
     return f"on the graphics card {before:.1f} MB before the widget, and {after:.1f} with it on the screen"
 
 
-def quickly(name, theme):
-    """Probe: a theme, and the Home button a moment after."""
+def theme_in_a_hurry(name, theme):
+    """A theme touched in Aspetto, and the Home button a moment after. Aspetto is gone before the wallpaper of that theme is
+    read, and the theme comes on the Home when nothing else is to leave the screen after it: what the icons of glass had
+    drawn stayed then, each of them (see AppIcon), and not where the theme comes first. That was seen by chance, on the
+    machines that were slow."""
     global seen
-    for pause in (0.15, 0.4, 0.8, 1.5):
-        x, y = centre(find(name))
-        seen = None
-        adb("shell", f"input swipe {x} {y} {x} {y} 60 & sleep {pause}; input keyevent KEYCODE_HOME; wait")
-        if until(lambda: theme_of(settings()) == theme):
-            print(f"{name}, and the Home button {pause} s after", flush=True)
-            return home()
+    for moment in (0.15, 0.4, 0.8):
         look()
-    raise Unseen(f"{name} could not be chosen so quickly")
+        box = find(name)
+        if not box:
+            raise Unseen(f"{name} is not on the screen, but: {words()}")
+        x, y = centre(box)
+        seen = None
+        adb("shell", f"input swipe {x} {y} {x} {y} 60 & sleep {moment}; input keyevent KEYCODE_HOME; wait")
+        if until(lambda: theme_of(settings()) == theme):
+            return home()
+    raise Unseen(f"with the Home button right after it, the theme {theme} is not in settings.json: Aspetto was gone before the finger was on it")
 
 
-def tried_icons(two, one, quick=False):
+def tried_icons(own, two, one):
     """A theme whose icons are of glass, tried and left: its icons were drawn, and are kept with those of the theme in
-    use. How many icons myGlass keeps then, and how many once another app has been in front for a while. The names are
-    those of the two lines in memory.txt."""
+    use. How many icons myGlass keeps before, how many then, and how many once another app has been in front for a while.
+    The names are those of the three lines in memory.txt."""
     mine = theme_of(settings())
     name = {"light": "Chiaro", "dark": "Scuro"}.get(mine)
     if not name:
         raise Unseen(f"the theme is {mine}, and this was written for the light one and the dark one")
+    before = keeps(own)["icons"][0]
     look()
     saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
     home()
-    look()
-    if quick:
-        quickly(name, mine)
-    else:
-        saves(lambda: tap(name), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
-        home()
+    theme_in_a_hurry(name, mine)
+    # The theme has its wallpaper to read first.
     time.sleep(5)
     both = keeps(two)["icons"][0]
     adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
@@ -3739,7 +3732,7 @@ def tried_icons(two, one, quick=False):
     with_one = keeps(one)["icons"][0]
     home()
     leave("com.android.settings")
-    return both, with_one
+    return before, both, with_one
 
 
 def own_wallpaper(name):
@@ -3782,7 +3775,7 @@ def memory_wallpaper():
     # The icons of a theme that was only tried go when the Home leaves the screen. They used to go only when Android
     # said that nothing of myGlass is to be seen, which it does not say to the wallpaper of the phone: 48 of 48 stayed
     # here then (Android 15), and 32 of 50 in memory-away, where the wallpaper is not myGlass's.
-    both, one = tried_icons("wallpaper-two", "wallpaper-one")
+    own, both, one = tried_icons("wallpaper-own", "wallpaper-two", "wallpaper-one")
     # The wallpaper is on the screen behind every app. If it drew on the graphics card, Android would never tell myGlass
     # that nothing of it is to be seen, and all that the Home drew would stay there.
     drawing = weighed["wallpaper-away"]["drawing"]
@@ -3795,14 +3788,14 @@ def memory_wallpaper():
     # six runs. Where the box was before, the minutes of the clock were in it, and it was from 60 to 64 as they changed.
     if light < 15:
         raise Wrong(f"the lock screen is black where the wallpaper of the theme is to be seen ({light:.0f} of 255, and it is 31 with it): see memory-wallpaper-lock.png")
-    if one >= both:
-        raise Wrong(f"with myGlass as the wallpaper it keeps {one} icons with another app in front, and {both} before: those of a theme that was"
-                    f" tried and left, whose icons are drawn in another way, were to go")
+    if one >= both or one > own:
+        raise Wrong(f"with myGlass as the wallpaper it keeps {one} icons with another app in front, {both} before, and {own} before a theme was"
+                    f" tried and left: those of that theme, whose icons are drawn in another way, were to go")
     still = "nothing of it draws there then" if drawing else "Android does not say what draws there then"
     return (f"on the graphics card {before:.1f} MB before the wallpaper was myGlass's, {after:.1f} after, {again:.1f} in a process that starts with it,"
             f" and {away:.1f} with another app in front (of {AWAY}; {still}); behind the lock screen it is {light:.0f} of 255 light, and as the"
             f" screen comes on {', '.join(waking)} (memory-wallpaper-lock-wake-1…3.png, to be looked at); of {both} icons kept after a theme"
-            f" with other icons was tried, {one} with another app in front")
+            f" with other icons was tried, {one} with another app in front, and {own} before that theme")
 
 
 def memory_use():
@@ -3850,16 +3843,7 @@ def memory_use():
 def memory_away():
     """With another app in front for a while, and then with the Home back: what is not on the screen, and is made again
     in a moment, is not to be held meanwhile."""
-    # Probe: the Home of memory-use.
-    count = many_folders()
-    saved = settings()
-    saved["home"]["tiles"].append(MADE)
-    start_with(saved)
     home()
-    app_list()
-    home()
-    open_folder("Tutte quante", count)
-    go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca")
     _, before, _ = weigh("home")
     adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
     if not until(lambda: front() == "com.android.settings", 20):
@@ -3870,21 +3854,14 @@ def memory_away():
     _, back, _ = weigh("home-again")
     leave("com.android.settings")
     # A theme whose icons are of glass, tried and left: with nothing of myGlass on the screen its icons go.
-    both, one = tried_icons("two-looks", "one-look")
-    # Probe: the Home button right after the theme, so that it is on the screen once Aspetto is gone; and the same with
-    # the pictures let go by what showed them.
-    for again in range(2, 5):
-        tried_icons(f"two-looks-{again}", f"one-look-{again}", quick=True)
-    adb("shell", "touch", SETTINGS.replace("settings.json", "let-go"))
-    for again in range(5, 9):
-        tried_icons(f"two-looks-{again}", f"one-look-{again}", quick=again < 8)
+    own, both, one = tried_icons("own-look", "two-looks", "one-look")
     if away > AWAY:
         raise Wrong(f"with another app in front {away:.1f} MB on the graphics card, and {AWAY} is the most ({before:.1f} on the Home before): see memory-away.txt")
-    if one >= both:
-        raise Wrong(f"myGlass keeps {one} icons with another app in front, and {both} before: those of a theme that was tried and left, whose"
-                    f" icons are drawn in another way, were to go")
+    if one >= both or one > own:
+        raise Wrong(f"myGlass keeps {one} icons with another app in front, {both} before, and {own} before a theme was tried and left: those of"
+                    f" that theme, whose icons are drawn in another way, were to go")
     return (f"on the graphics card {before:.1f} MB on the Home, {away:.1f} with another app in front (of {AWAY}), and {back:.1f} on the Home again;"
-            f" of {both} icons kept after a theme with other icons was tried, {one} with another app in front")
+            f" of {both} icons kept after a theme with other icons was tried, {one} with another app in front, and {own} before that theme")
 
 
 def memory_theme():
@@ -6266,7 +6243,12 @@ STEPS = [
     ("memory-wallpaper", "and when it is the wallpaper of the phone too", memory_wallpaper),
     # Five minutes, which no other group has room for.
     group("memory-long", OPENED),
+    ("memory-use", "what five minutes of use leave on the graphics card", memory_use),
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
+    ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
+    ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
+    ("memory-second", "nor that of the Home of the icon, which Android ends when the Home button opens another", memory_second),
+    ("memory-follow", "with a theme for the day and another for the night, the icons of both stay while another app is in front", memory_follow),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
@@ -6297,7 +6279,7 @@ STEPS = [
     ("shape-memory", "what the graphics card has with a full Home of 6 by 8, in the card of the grid and with the pages all together; the wallpapers drawn there go, and the icons of the sizes that were tried", shape_memory),
     ("shape-restart", "grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen", shape_restart),
     group("shape-seen", OPENED),
-    ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
+    ("shape-seen", "pictures of a full Home of 3 by 4, 3 by 8, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
     ("shape-looks", "pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large", shape_looks),
     # In a group of its own: with the pictures above it took longer than a group is meant to.
     group("shape-panes", OPENED),

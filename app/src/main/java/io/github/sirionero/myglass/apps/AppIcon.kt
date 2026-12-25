@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,8 +70,8 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
     var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, side, shape, badge)?.asImageBitmap()) }
     LaunchedEffect(app, look, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, side, shape, badge).asImageBitmap() }
-    // Probe: with this file there, the picture goes with what showed it.
-    androidx.compose.runtime.DisposableEffect(app, look, side, shape, badge) { onDispose { if (java.io.File(context.filesDir, "let-go").exists()) art = null } }
+    // And the state before lets go of its picture. What a layer has read to be drawn, Compose has until something leaves
+    // the screen, though the layer itself is gone, as that of an icon of glass is with a theme that has none.
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
         if (look == IconLook.Glass) Modifier.background(theme.ink.copy(alpha = 0.09f), RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
@@ -191,8 +192,6 @@ object Shaped {
     /** The shape of the icons in a look: read while something is composed, it is composed again when another is chosen. */
     fun shape(context: Context, look: IconLook): IconShape = context.myGlass.store.iconShape.let { if (look == IconLook.Glass) it.onGlass else it }
 
-    fun cachedPictures(): Collection<Bitmap> = icons.snapshot().values
-
     /** An icon that is ready, or null. */
     fun now(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap? =
         if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, side, badge) else icons.get(name(app, look, side, shape, badge))
@@ -210,7 +209,7 @@ object Shaped {
         val name = name(app, look, side, shape, badge)
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val art = context.myGlass.apps.draw(app, look, side, shape, badge)
-            icons.put(name, art.held(Keeps.Icons, "shaped $name"))
+            icons.put(name, art.held(Keeps.Icons))
             // It goes to the graphics memory now, and not in the frame that shows it.
             art.prepareToDraw()
             art

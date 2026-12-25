@@ -34,7 +34,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -251,8 +250,6 @@ private fun minisOf(apps: List<AppEntry>, minis: Minis, size: IntSize, icon: Dp,
 /** Once off the screen, those of a look that is none of [looks], or made from icons as large as none of [sides], go, as the icons do. */
 internal fun spareMinis(looks: Set<IconLook>, sides: Set<Int>) = MinisArt.spare(looks, sides)
 
-internal fun cachedMinis() = MinisArt.cachedPictures()
-
 /** The small icons of the folders. The last few are kept: a Home that is made again finds them. */
 private object MinisArt {
     /** On a slab of this [size], from icons of this [side], in pixels. */
@@ -261,8 +258,6 @@ private object MinisArt {
     private val made = LruCache<Wanted, ImageBitmap>(12)
 
     fun now(wanted: Wanted): ImageBitmap? = made.get(wanted)
-
-    fun cachedPictures(): Collection<Bitmap> = made.snapshot().values.map { it.asAndroidBitmap() }
 
     fun spare(looks: Set<IconLook>, sides: Set<Int>) {
         made.snapshot().keys.filter { it.look.icons !in looks || (sides.isNotEmpty() && it.side !in sides) }.forEach { made.remove(it) }
@@ -281,7 +276,7 @@ private object MinisArt {
             val all = together(icons, inks, wanted.minis, wanted.size, on)
             // It goes to the graphics memory now, and not in the frame that shows it.
             all.prepareToDraw()
-            all.held(Keeps.Icons, "minis ${wanted.apps.size} of ${wanted.look.id} on ${wanted.size} from ${wanted.side} alone ${wanted.minis.alone}").asImageBitmap()
+            all.held(Keeps.Icons).asImageBitmap()
         }.also { made.put(wanted, it) }
     }
 

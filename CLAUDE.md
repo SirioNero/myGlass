@@ -121,6 +121,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     prima icona chiesta se ne vanno quelle che con lei nessuno chiede più (`ofOtherShapes`, accanto alle altre), e solo
     quelle: sul vetro cerchio, goccia ed esagono sono lo stesso cerchio, e dall'una all'altra le icone restano. Con un tema
     di giorno e uno di notte ci sono quelle a colori e quelle sul vetro: ognuna va con la sua forma.
+  - Un'icona che non si disegna più com'era lascia andare da sé la sua immagine (`onDispose` in `AppIcon`). Quello che un
+    livello ha letto per disegnarsi Compose lo tiene, anche quando il livello non c'è più, finché qualcosa non lascia lo
+    schermo (`SnapshotStateObserver`: letto nei sorgenti, e visto in un heap dell'emulatore), e un'icona di vetro ha un
+    livello suo, che con un tema senza vetro se ne va. Toccato un tema e subito il tasto Home, il tema arriva col suo
+    sfondo quando Aspetto non c'è già più, e nient'altro va via dopo: di un tema provato restavano tutte le icone della
+    Home e dell'elenco, una per ogni posto in cui stavano (39 immagini dove erano 20).
   - Lo sfondo della Home (`Backdrop`) è di chi lo ha fatto, `Root`: quando un altro prende il suo posto, o quella Home
     se ne va, gli dice di lasciare le sue immagini (`Backdrop.free`: al loro posto un pixel solo; e `Glazier.forget`).
     Lo stesso fanno gli altri che ne hanno uno loro: ogni scheda di tema in Aspetto e i disegni della Home in piccolo
@@ -153,6 +159,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
+    La riga delle pagine in "Pagine e griglia" sfuma ai bordi con un livello suo, alto quanto lei (`fadeSides` in
+    `ui/PagesCard.kt`): lì quello che si disegna a parte passa da 0,8 a 5,5 MB, finché quella scheda è aperta.
     Le miniature dei file e le facce dei contatti della ricerca (`search/Files.kt`, `search/People.kt`: fino a 80 e 40
     immagini piccole) c'erano già, restano finché quella fonte è accesa, e la pagina Misure non le conta.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
@@ -243,7 +251,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     tutto. Sono risparmiate (`sparedPins`, `PinRecord.spared`): ancora fissate per Android, tenute qui col nome e il
     disegno, non mostrate né cercate, finché una copia che le nomina le rimette sulla Home o Android non le ha più. Senza,
     una Home rifatta da capo toglieva ad Android per sempre ogni sito di quella di prima, e nessuna copia lo riportava.
-  - Nomi e id non vanno mai nel log: possono essere quelli di una persona.
+  - Nomi e id non vanno mai nel log: possono essere quelli di una persona. Per questo di un file dell'utente che non si
+    legge o non si salva (`settings.json`, `search.json`, `opened.json`, `pins.json`, una copia) ci va solo il tipo
+    dell'errore: il suo messaggio porta un pezzo del file, o il suo nome (`LogTest`).
   - Il nome: un'app ne dà uno corto e uno lungo. Sotto l'icona va il corto, a meno che non sia solo il lungo tagliato a
     tot lettere, come fa la rubrica ("Calogero Pr…"): allora il lungo, che la Home taglia da sé dove non ci sta
     (`pinLabel`). Dove c'è posto, nella domanda, il lungo (`Pinned.name`); la ricerca la trova con tutti e due.
@@ -263,7 +273,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     tasto Home, `first`), e la Home la mostra quando torna in vista (`Pins.arrive`, `back`, `arrived`): un fotogramma dopo
     il tasto Home, che la manda alla pagina che apre. Non c'è un numero massimo di pagine: se quella davanti è piena va
     nella prima dopo che ha posto, anche una vuota aggiunta a mano, o in una nuova. Vale anche per una Home bloccata (vedi
-    il blocco, più sotto). Se l'utente se ne va la domanda finisce lì (`onStop`).
+    il blocco, più sotto). Se l'utente se ne va la domanda finisce lì (`onStop`). Di una Home che non c'è più `Seat` dice
+    ancora l'ultima pagina, ma non la trattiene con la sua finestra (`Hands.leave`).
     Lì sotto lo sfondo della Home non c'è, e dove ha un colore forte nel pannello era una macchia: il suo vetro copre
     quasi tutto (`SHEET`). La finestra segue l'app che chiede, anche quando è in orizzontale: il pannello non è mai più
     largo di 420 dp (`WIDE`). "Aggiungi" vale solo mezzo secondo dopo il primo fotogramma del pannello (`SEEN`): un'app
@@ -309,7 +320,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     un'altra app (una cartella fatta sopra di lui, rimasta poi con quella sola): chi esce accanto ne prende un altro
     (`remade`), perché due riquadri con lo stesso id se ne vanno insieme quando se ne toglie uno.
     Scegliere un'altra pagina per il tasto Home non sposta niente e non fa dimenticare niente: quello che dal dock è già
-    uscito resta accanto alla pagina che ce l'ha (`own`), e la pagina scelta si ritrova tanti passi dopo la sua.
+    uscito resta accanto alla pagina che ce l'ha (`own`), e quando un dock più grande lo ha ripreso torna accanto alla
+    stessa la volta dopo (`wasOut`; se era quella che la Home apriva non si scrive niente, e va accanto a quella che la
+    Home apre allora). Lì è scritto anche il posto che una misura gli ha dato sulle pagine: chi è uscito dal
+    dock e non è più in quel posto lo ha spostato una mano, e resta dov'è. La pagina scelta si ritrova tanti passi dopo la
+    sua. Una sola cosa andando e tornando può cambiare: se la pagina che la Home apre l'aveva aggiunta una misura, e l'altra
+    non ce l'ha, la Home apre quella prima di lei, e resta su quella.
   - `fitted`, che `readSettings` chiama sempre: una Home scritta fuori dalla sua misura, o con una misura che non si può
     scegliere, ci rientra senza perdere niente. "Tutto in un file" ridà la Home con la sua misura. La 0.3.0 una copia con
     una misura, o un'altra scelta nuova, la rifiuta come fatta da una versione più nuova e non cambia niente: legge
@@ -322,9 +338,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - `fit` (`home/Fit.kt`): dove sta tutto su uno schermo, per una misura. Le icone vanno dal 70 al 130% di quello che
     sceglierebbe myGlass, uguali nelle pagine e nel dock, e non si toccano né coprono un nome (`FitTest`): in un dock con
     più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi. Fin dove la
-    grandezza scelta le cambia ancora lo dice `largest`: il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
-    quattro colonne, prima del 100%), e sotto c'è scritto perché; la grandezza scelta prima resta salvata, e torna con
-    una griglia che la lascia fare.
+    grandezza scelta le fa crescere lo dice `largest`; oltre, il dock si alza ancora e toglie altezza alle righe, e in
+    certe misure le icone tornano più piccole. Per questo il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
+    quattro colonne, prima del 100%), e sotto c'è scritto perché; e la Home, come il suo disegno in piccolo, usa la più
+    piccola tra quella e la grandezza salvata, che resta quella scelta e torna con una griglia che la lascia fare.
   - I nomi hanno tre grandezze (`Lettering`): attorno a un'icona col suo nome la densità ha un `fontScale` suo
     (`LocalLettering`, `lettered` in `home/HomeScreen.kt`), così niente altro cambia misura.
   - Si sceglie in Aspetto, scheda "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
@@ -502,8 +519,8 @@ Difetti noti:
 - Dopo un ripristino di Android su un telefono nuovo le scorciatoie di un'app non ancora reinstallata lasciano la Home,
   come le sue icone: finché l'app non c'è Android non le dà (`apps/Pins.kt`, `settle`).
 - Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
-- Se `settings.json` non si legge, nel log va l'errore com'è, con un pezzo del file: lì ci sono gli id delle scorciatoie
-  e i testi dei widget (`SettingsStore.read` in `Settings.kt`). Una copia che non si legge lascia solo il tipo dell'errore.
+- Con più icone uscite da un dock rimpicciolito, se una mano sposta o toglie la prima, o toglie un'app dal dock, un dock di
+  nuovo grande non riprende neanche le altre: restano sulle pagine (`sure` in `home/HomeLayout.kt`). Non si perde niente.
 
 ## Build
 
@@ -578,8 +595,8 @@ Difetti noti:
       notifiche è grande mezzo schermo, e dove lo si guardava prima cambiava la misura con le sue cifre. Tre foto prese
       mentre lo schermo si accende, `memory-wallpaper-lock-wake-1…3.png`, sono solo da guardare: uno sfondo che
       arrivasse dopo il blocco schermo si vedrebbe lì, con l'orologio sul niente. E anche qui, dove Android non dice a
-      myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: 48 e
-      30, e senza `onStop` 48 e 48).
+      myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: di 48 ne
+      restano 20, e senza `onStop` tutte e 48).
     - `memory-long`, che con quelli sopra passerebbe i 12 minuti: `memory-use` (cinque giri di una persona sulla Home:
       l'elenco, le pagine, una cartella, un altro tema; dopo il quinto non più di 40 MB, erano 56. E quello che un giro
       lascia, che un giorno di giri ammucchia: di quello che è ancora in uso, cioè tutto meno il "to spare", non più di
@@ -587,8 +604,10 @@ Difetti noti:
       perché il "to spare" va e viene di 0,6, una texture, e dopo il primo giro di più. Con l'ombra delle icone sfocata
       a ogni grandezza erano 2,5, 2,8 e 1,6 del primo conto e 2,0, 2,0 e 1,1 del secondo: l'ultima di quelle corse, col
       confronto di prima, il quinto giro contro il primo e 1,5 al più, passava), `memory-away` (con un'altra app
-      davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno: lo
-      dice myGlass stessa, riga `myGlass keeps` di `dumpsys activity`), `memory-photo` (una foto di 1600 × 1200 in un
+      davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno, e non
+      ne restano più di quante erano prima di provarlo: lo dice myGlass stessa, riga `myGlass keeps` di `dumpsys
+      activity`. Il tema di prima lo rimette in fretta, col tasto Home un momento dopo, `theme_in_a_hurry`: è l'ordine in
+      cui restavano, e che una macchina lenta dava da sé), `memory-photo` (una foto di 1600 × 1200 in un
       widget scritto a mano in `settings.json` si vede, ed è tenuta grande quanto si disegna e non intera),
       `memory-theme` (un altro tema scelto in Aspetto, aperto dall'icona di myGlass con la Home com'è: dello sfondo del
       tema lasciato non resta niente, e `myGlass keeps` dice ancora 2 immagini di sfondo. Senza `Backdrop.free` erano 4,
@@ -601,7 +620,7 @@ Difetti noti:
       di prova: con uno sfondo tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0, e col
       codice di prima
       `memory-follow` 43 icone dove erano 45 (per due sole: quelle tolte ma ancora disegnate restano vive, e la riga
-      `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 10. In una corsa
+      `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 11. In una corsa
       intera `memory.txt` è uno solo: le righe di `memory`, poi quelle di `memory-long`, di `shape-pages` e di `pins`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
@@ -647,9 +666,10 @@ Difetti noti:
       `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
       sullo schermo).
     - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
-      icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, e il suo disegno in Aspetto), `shape-looks` (la Home in
-      modifica con la sua barra, cinque pagine insieme con una cartella piccola e una grande, le scelte sotto e il menu
-      di una Home bloccata: sotto Chiaro, sotto Carta e coi caratteri del telefono al 200%).
+      icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, una 3×8 con una grandezza salvata che lì non ci sta, e
+      il suo disegno in Aspetto), `shape-looks` (la Home in modifica con la sua barra, cinque pagine insieme con una
+      cartella piccola e una grande, le scelte sotto e il menu di una Home bloccata: sotto Chiaro, sotto Carta e coi
+      caratteri del telefono al 200%).
     - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-editor` (nel suo editor un widget di
       myGlass arriva a sei celle di larghezza in una Home di sei colonne, e non oltre; in una di tre non gliene viene
       offerta una quarta), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
@@ -726,8 +746,8 @@ Difetti noti:
       nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
       che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
-      la Home. `pins` dura fino a 8 minuti e mezzo, `pins-actions` fino a 9 con Android 15 e 10 e mezzo con Android 17,
-      dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 8 (24 dicembre 2026; `pins` e
+      la Home. `pins` dura fino a 10 minuti, `pins-actions` fino a 9 e mezzo con Android 15 e 10 e mezzo con Android 17,
+      dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 8 (24 e 25 dicembre 2026; `pins` e
       `pins-seen` anche con Android 17).
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
@@ -766,12 +786,12 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti e sedici i gruppi, 19
-    minuti e mezzo; 24 quando c'erano altre corse, e dieci gruppi hanno aspettato una macchina, fino a 9 minuti.
-    `search` fino a 12, `look` fino a 11 e mezzo, `shape`, `phone` e `home` fino a 9
-    e mezzo, `folders-seen`, `shape-seen` e `pins-actions` fino a 9, `pins` fino a 8 e mezzo, `guests`, `start`,
-    `folders`, `shape-panes` e `pins-seen` fino a 8, `shape-pages` 5, `published` 3 (4 se la versione pubblicata
-    conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e diciotto i gruppi, 15
+    minuti e mezzo; il 24, quando c'erano altre corse e dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24.
+    `search` fino a 12, `look` fino a 11 e mezzo, `memory-long` fino a 11, `pins` e `guests` fino a 10, `shape`, `phone`,
+    `home`, `shape-panes` e `pins-actions` fino a 9 e mezzo, `folders-seen`, `shape-seen` e `memory` fino a 9, `start`,
+    `folders`, `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle
+    altre app). Uno dopo l'altro gli stessi controlli vorrebbero quasi due ore e mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è

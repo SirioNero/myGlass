@@ -234,14 +234,12 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         val name = name(app, look, side, badge)
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val art = draw(app, look, side, IconShape.Squircle, badge)
-            icons.put(name, art.held(Keeps.Icons, "icon $name"))
+            icons.put(name, art.held(Keeps.Icons))
             // It goes to the graphics memory now, and not in the frame that shows it.
             art.prepareToDraw()
             art
         }
     }
-
-    fun cachedPictures(): Collection<Bitmap> = icons.snapshot().values
 
     fun iconNow(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap? = icons.get(name(app, look, side, badge))
 
@@ -306,7 +304,7 @@ fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> 
  * day and another for the night, of both. The phone goes from one to the other by itself, and a Home that comes back
  * as it does is not to wait for its icons.
  */
-fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
+fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons)
 
 /**
  * What the name of an icon says after what the icon is of, which may have anything in it: its look, its side in pixels
