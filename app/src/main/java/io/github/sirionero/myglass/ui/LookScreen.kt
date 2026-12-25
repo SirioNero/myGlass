@@ -535,7 +535,7 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
     }
     // The theme as the Home has it there: over a photo its glass may cover more, and what lies on it be in another ink.
     val drawn = remember(theme, backdrop, settings.photos[theme.id], settings.tunings[theme.id]) {
-        backdrop?.let { Theme(settings.readable(theme, it.lights), if (settings.photos[theme.id] != null) it.light else null, it.lights, settings.clear(theme.id)) }
+        backdrop?.let { Theme(settings.readable(theme, it.lights), if (settings.photos[theme.id] != null) it.light else null, it.gleams, settings.clear(theme.id)) }
     }
     val clock = remember(drawn, measure) { drawn?.let { on -> backdrop?.let { clockOn(it, on, measure) } } }
     Column(

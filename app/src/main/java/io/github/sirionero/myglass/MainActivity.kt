@@ -202,7 +202,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
         } else {
             withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
         }
-        shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.lights, settings.clear(look.id)), backdrop, photo)
+        shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.gleams, settings.clear(look.id)), backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
     // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had

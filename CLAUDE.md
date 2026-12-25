@@ -503,8 +503,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   tinta, e il vetro del tema con le sue scritte sarebbe un foglio al 92%, la cosa più chiara di una Home scura. Lì dock,
   «Cerca» coi punti delle pagine, tasti quieti di "Modifica Home", cartelle chiuse, grandi e aperte, campo e tasto sopra
   l'elenco delle app e riquadri dei risultati sono un velo solo: vetro del colore del testo del tema, con sopra la tinta dei
-  nomi. Copre dal 30% in su, il meno che lascia leggere quelle scritte dovunque sulla foto (`veilOver` e `veiled` in
-  `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Menu, domande, schede che galleggiano e pagine
+  nomi. Copre dal 30% in su, il meno che lascia leggere quelle scritte sulla foto dove è più scura e dove è più chiara
+  (`veilOver` e `veiled` in `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Della foto lì si lascia
+  fuori un centesimo per capo (`Backdrop.gleams`) e non il decimo di `Backdrop.lights`: una lampada in una foto scura non è la
+  foto, ma può stare proprio dietro «Cerca», e la scritta bianca ci restava a 2,2:1. Sopra una luce più piccola di quel
+  centesimo si legge ancora un po' meno di quanto dovrebbe. Menu, domande, schede che galleggiano e pagine
   restano del tema; «Fine» e «Salva» restano nell'accento, e un'icona di vetro tiene il suo disco chiaro (sul velo,
   `Theme.tile`: un disegno scuro lì sopra si perderebbe).
   - È un tema come gli altri, `Theme.home` (`ui/Theme.kt`), calcolato una volta per un tema e il suo sfondo, mai a ogni
