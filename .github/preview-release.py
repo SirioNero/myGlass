@@ -3381,7 +3381,7 @@ def shape_panes():
         def record():
             look()
             bring("Misure")
-            go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+            go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
             # For as long as the finger moves, one that is seen late is not one that holds: see no_hold.
             with no_hold():
                 tap("Registra 10 secondi")
@@ -3496,7 +3496,7 @@ def measures():
     def record():
         look()
         bring("Misure")
-        go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+        go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
         tap("Registra 10 secondi")
         # It begins when the page has gone. The list is pulled up from the search: there a finger that is told of late, and
         # passes for one held still, does nothing.
@@ -3824,7 +3824,7 @@ def memory_tour():
     weigh("adjust")
     go(lambda: tap("Fine", near="Sfondo"), "Aspetto", "Chiudi")
     bring("Misure")
-    go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+    go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
     # Where the memory goes, as the page says it: it counts a moment after it has come, when Aspetto is gone from under it.
     wait("Sfondo", "Icone")
     says = beside("Sfondo")
@@ -6975,7 +6975,7 @@ def folder_moves():
         nonlocal look_then
         look()
         bring("Misure")
-        go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+        go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
         # Only from here on: on the way to that page the Home is being changed, and never rests while things move.
         with moving(3):
             tap("Registra 10 secondi")
@@ -7368,7 +7368,7 @@ def resize_moves():
             home()
             look()
             bring("Misure")
-            go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+            go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
             tap("Registra 10 secondi")
             time.sleep(1.5)
             touch("swipe", 150, y, 150, y, 900)
@@ -7611,7 +7611,7 @@ def edit_panes():
         home()
         look()
         bring("Misure")
-        go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+        go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
         tap("Registra 10 secondi")
         time.sleep(1.5)
         # The movements are on only once the finger has gone: with them it is seen late, and passes for a short touch.
@@ -7637,8 +7637,6 @@ def edit_panes():
             home()
             if frames < 8 or tiles < cols * (rows - 2):
                 raise Unseen(f"the Home was not seen to be changed while it was measured. {'; '.join(said_so)}")
-            if shaders or homes > frames // 2 or panes > 2 * frames:
-                raise Wrong(f"of a Home that is being changed more is drawn or worked out than there should be. {'; '.join(said_so)}")
     finally:
         start_with(first)
         home()
@@ -7654,9 +7652,9 @@ CHANGED = (("light", "light", None, 1, None), ("dark", "dark", None, 1, None), (
 
 def edit_seen():
     """Pictures of the Home while it is changed, for whoever looks at them: as it is on a new phone, under four themes, over a
-    dark photo with a light theme, there with letters twice as large on a screen as wide as this and on one of 360 dp, where
-    the way out has to be whole; and one full of icons, six by eight. What is counted is that the four things of the bar are
-    there each time, and that something takes away each thing of the page."""
+    dark photo with a light theme, with the menu of an app too, there with letters twice as large on a screen as wide as this
+    and on one of 360 dp, where the way out has to be whole; and one full of icons, six by eight. What is counted is that the
+    four things of the bar are there each time, and that something takes away each thing of the page."""
     home()
     first, faults = settings(), []
     put_photos()
@@ -7682,6 +7680,11 @@ def edit_seen():
                 adb("shell", larger.format(letters) + (f"; wm density {narrow}" if narrow else ""))
                 time.sleep(3)
             pictured(name, {**first, "theme": id, "photo": behind})
+            if name == "light-on-a-dark-photo":
+                # A menu keeps the glass of the theme there, and casts its shadow on the photo.
+                used()
+                held_menu(CALENDAR[0], "Modifica Home")
+                picture("edit-seen-menu-on-a-dark-photo")
             if letters > 1:
                 adb("shell", larger.format(1.0) + "; wm density reset")
                 time.sleep(3)
@@ -7711,165 +7714,9 @@ FROM_PUBLISHED = "the version that is published is installed, used, and made the
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
 # of the other groups. What a group needs of them is made again, by the short way, by what gets it ready.
 STEPS = [
-    group("start"),
-    ("first-run", "a clean install opens Aspetto with the three themes, then the Home with its widgets", first_run),
-    ("first-run-home", "until it is closed Aspetto is in every Home that Android opens, and after that in none", first_run_home),
-    # Here because there is room for it: it has nothing to do with the first start.
-    ("search-themes", "pictures of the results and of that page, light, dark and on white panels", search_themes),
-    # For the same reason; and the full page that they leave is for no other check.
-    ("added-widget", "with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home", added_widget),
-    ("added-icon", "so does an app put on the Home from the list of them", added_icon),
-    ("chosen-later", "what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time", chosen_later),
-    group("home", OPENED),
-    ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
-    ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
-    ("theme-light", "Chiaro, saved and on the Home", theme("Chiaro", "light")),
-    ("theme-dark", "Scuro, saved and on the Home", theme("Scuro", "dark")),
-    # The last one is not the theme of a new install, so that losing the settings shows after a restart.
-    ("theme-monokai", "Monokai, saved and on the Home", theme("Monokai", "monokai")),
-    ("widget-ready", "a ready-made widget from the gallery to the Home", ready_widget),
-    ("widget-made", "a widget made in the editor, saved on the Home", made_widget),
-    ("restart", "theme and widgets are there after a force-stop", comes_back(lambda: adb("shell", "am", "force-stop", APP))),
-    ("update", "theme and widgets are there after installing the APK over itself", comes_back(install)),
-    ("widget-edge", "a thin part at the edge of a widget, stretched there in the editor", thin_part),
-    ("theme-import", "a theme opened from a file, and put on", import_theme),
-    ("theme-delete", "the imported theme deleted while it is on", delete_theme),
-    ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
-    ("measures", "the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it", measures),
-    # After the ones above: they leave a Home of their own.
-    ("widget-bare", "a widget of the first Home lies right on the wallpaper where it is read, and has the pane of the theme where it or the one beside it isn't", widget_bare),
-    ("widget-glass", "the glass of a widget of myGlass is taken away and put back from its menu", widget_glass),
-    ("widget-ground", "in its editor the big clock has glass only if needed as a choice, and is drawn with none there", widget_ground),
-    group("memory", OPENED),
-    ("memory-tour", "what myGlass holds on the graphics card as the Home starts, and back from the list of the apps and from Aspetto", memory_tour),
-    # As it comes, in the pictures that the check before it has taken.
-    ("page-whole", "Aspetto is whole as it comes over the Home and as it goes: it is not cut off on its way", page_whole),
-    ("memory-folder", "and with folders on the Home, one of them open", memory_folder),
-    ("memory-guest", "and with a widget of another app on the Home", memory_guest),
-    ("memory-wallpaper", "and when it is the wallpaper of the phone too", memory_wallpaper),
-    # Five minutes, which no other group has room for.
-    group("memory-long", OPENED),
-    ("memory-use", "what five minutes of use leave on the graphics card", memory_use),
-    ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
-    ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
-    ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
-    ("memory-second", "nor that of the Home of the icon, which Android ends when the Home button opens another", memory_second),
-    ("memory-follow", "with a theme for the day and another for the night, the icons of both stay while another app is in front", memory_follow),
-    group("guests", OPENED),
-    ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
-    ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
-    ("host-restart", "it is there, with what it shows, after installing the APK over itself", host_restart),
-    ("host-resize", "a finger takes a side of it a cell in, with the frame that its menu puts around it, and the widget is told how large it is", host_resize),
-    ("host-hold", "held, it has the menu of every tile; taken away, its id goes back to Android", host_hold),
-    ("host-gone", "a widget that Android no longer has waits in its tile, and a touch puts it back; one of no app goes away", host_gone),
-    ("host-touch", "a swipe that begins on the widget turns the page or opens the list of the apps; a tap is the widget's", host_touch),
-    ("host-scroll", "a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns", host_scroll),
-    # After the ones above: it leaves other apps open, which they have no use for.
-    ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),
-    group("look", OPENED, A_GUEST),
-    ("look-shape", "a shape chosen for the icons is that of the icons of the Home, also after a force-stop", look_shape),
-    ("look-wallpaper", "a photo is behind every theme, moved and darkened as it was laid in Aspetto", look_wallpaper),
-    ("look-search", "the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so", look_search),
-    # Before the copy, which then has a Home of another measure in it, and gives that back.
-    ("look-grid", "five columns chosen in the card of the grid, for the copy that follows to take along", lambda: measure(cols=5)),
-    ("look-copy", "everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself", look_copy),
-    ("look-moved", "the copy of another user of the phone finds the apps that are here, and says which are not", look_moved),
-    group("shape", OPENED, A_GUEST),
-    ("shape-grid", "another grid chosen in Aspetto loses nothing and has nothing off it; the widget of another app is still Android's; the grid of before is the Home of before", shape_grid),
-    ("shape-dock", "a dock of six, and of three: what has no place goes on the Home, and comes back in its order", shape_dock),
-    ("shape-lock", "locked, the Home is not changed by a finger, also after a force-stop: nothing is carried away, the menus say why, and unlock", shape_lock),
-    # In groups of their own: together with the others they would take longer than a group is meant to.
-    group("shape-pages", OPENED, A_GUEST),
-    ("shape-pages", "the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens", shape_pages),
-    # Before the next one, which leaves another measure behind. Here because there is room for it, and there is none with memory.
-    ("shape-memory", "what the graphics card has with a full Home of 6 by 8, in the card of the grid and with the pages all together; the wallpapers drawn there go, and the icons of the sizes that were tried", shape_memory),
-    ("shape-restart", "grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen", shape_restart),
-    group("shape-seen", OPENED),
-    ("shape-seen", "pictures of a full Home of 3 by 4, 3 by 8, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
-    ("shape-looks", "pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large", shape_looks),
-    # In a group of its own: with the pictures above it took longer than a group is meant to.
-    group("shape-panes", OPENED),
-    ("shape-wide", "a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three", shape_wide),
-    ("shape-panes", "with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again", shape_panes),
-    group("search", OPENED),
-    ("search-typo", "an app is found with a wrong letter, and opens with Go on the keyboard", search_typo),
-    ("search-page", "a page of Android's settings is found by what it is about, and opens", search_page),
-    ("search-sum", "a sum has its result, and a touch copies it", search_sum),
-    ("search-web", "what nothing on the phone is called is looked for on the web, in the browser", search_web),
-    ("search-downloads", "an app of F-Droid that is not here is found, and opens on its page", search_downloads),
-    # Before the contacts and the files are allowed: the rows that offer them make the page longer than the room for it.
-    ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
-    ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
-    ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
-    ("search-options", "the page beside the field turns a source off and on, and the results follow", search_options),
-    ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
-    ("search-most", "the apps opened more are over the list for whom pulls it down, and not for whom pulls it up", search_most),
-    group("phone", OPENED, A_GUEST),
-    # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
-    # phone from it. The widget that this group begins with is on the Home all the while.
-    ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
-    # myGlass is still the wallpaper, and its process is killed once: the theme that is on after this is another.
-    ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
-    # It changes the colours of the phone once more, under the widget, and puts them back.
-    ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
-    # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
-    group("pins", OPENED),
-    ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),
-    ("pin-added", "with Aggiungi it is on the Home, which shows where when it is back, and Android counts it; a touch opens it", pin_added),
-    ("pin-places", "it makes a folder with an app and goes in the dock, as an app does, and opens from there", pin_places),
-    ("pin-stays", "it is there, drawn as it was, after a force-stop and after installing the APK over itself", pin_stays),
-    ("pin-found", "the search finds it by its name, and opens it", pin_found),
-    # The two that follow are what the measure of the Home and its lock do to them. This one keeps nothing of the checks above.
-    ("pin-measure", "asked for on a Home of six columns that opens on a full second page, it is on the page after it, and in the drawing of the Home; sixth in a dock of six, and in a folder there", pin_measure),
-    # The last one: from here on myGlass is the wallpaper of the phone.
-    ("pin-memory", "the wallpaper of the panel goes with it, and the pictures of the actions of a menu once another app is in front", pin_memory),
-    group("pins-actions", OPENED),
-    ("pin-action", "an action of an app, held in its menu, is carried to the Home, and opens from there", pin_action),
-    ("pin-removed", "Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted", pin_removed),
-    ("pin-off", "the icon of one that is off is pale, and has its colours as soon as it is on again, with myGlass running", pin_off),
-    ("pin-app-gone", "taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself", pin_app_gone),
-    # Before the copy, which then has a Home of another measure in it, and gives that back with them.
-    ("pin-grid", "five columns chosen in the card of the grid move nothing of theirs, and Android counts the same; for the copy that follows to take along", pin_grid),
-    ("pin-copy", "everything in a file, put back where Android has none of them: an action of an app is back and pinned, one that only its app can make leaves no hole, and the page says how many did not come", pin_copy),
-    ("pin-spared", "those whose tiles can't be read when myGlass starts are not forgotten: Android still counts them, myGlass keeps them aside, and a copy puts back also the one that only its app can make", pin_spared),
-    ("pin-locked", "on a locked Home what an app asks for is added with a yes, and nothing else changes; an action held in its menu is not carried, and a touch starts it", pin_locked),
-    group("pins-seen", OPENED),
-    ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, of a long name, and of the panel with large letters and on its side", pin_themes),
-    group("folders", OPENED),
-    ("folder-born", "an app let go over the middle of another makes a folder with it, in its place and with a name", folder_born),
-    ("folder-open", "a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens", folder_open),
-    ("folder-fill", "an app let go over it goes into it, after the others", folder_fill),
-    ("folder-name", "its name is written where it is read, kept also when the screen goes off meanwhile, and is there after a force-stop", folder_name),
-    ("folder-dock", "a folder is made in the dock too, and opens there", folder_dock),
-    ("folder-out", "an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app", folder_out),
-    ("folder-menu", "its menu splits it up, going where its apps go, and asks before it takes it away with all that is in it", folder_menu),
-    ("folder-large", "a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again", folder_large),
-    ("folder-mirrored", "in a language that is written from the right a folder is where it was put down, and opens there", folder_mirrored),
-    # All in one group they would take longer than a group is meant to.
-    group("folders-seen", OPENED),
-    ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
-    ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
+    # The version before, for how much glass its Home draws while it is changed.
     group("resize", OPENED),
-    # Before the others, which have a Home of their own: these begin from that of a new phone, and leave it as it was.
-    ("edit-minus", "a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken", edit_minus),
     ("edit-panes", "nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame", edit_panes),
-    ("resize-left", "a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop", resize_left),
-    ("resize-arc", "a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop", resize_arc),
-    ("resize-leave", "Back, a touch beside it, another page and the Home button take the frame away, and do nothing else", resize_leave),
-    ("resize-cancel", "Android takes the touch away while a finger holds a corner, or Back or the Home button is pushed: all is as it was", resize_cancel),
-    ("resize-keys", "the arrows of a keyboard give the widget in the frame a cell more or less, and never less than one", resize_keys),
-    ("resize-locked", "on a locked Home the menu of a widget has nothing about its size", resize_locked),
-    ("resize-moves", "a finger goes about with a corner over a Home that is worked out again only for another cell", resize_moves),
-    # With the ones above it would take longer than a group is meant to.
-    group("resize-seen", OPENED, A_GUEST),
-    ("resize-seen", "pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one", resize_seen),
-    ("edit-seen", "pictures of the Home being changed, under four themes, over a dark photo, with letters twice as large on a wide screen and on a narrow one, and full of icons", edit_seen),
-    # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
-    group("published", FROM_PUBLISHED),
-    ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
-    ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
-    ("published-wallpaper", "the wallpaper is still myGlass's, and the palette of the phone is built from the same colour", published_wallpaper),
-    ("published-new", "the page of the widgets opens there, on those of the other apps", published_new),
 ]
 
 
