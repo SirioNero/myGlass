@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.apps
 
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 /**
  * What an icon has along a frame a little inside its edge, which is where a ground of its own is seen.
@@ -99,8 +100,8 @@ internal fun fullTile(pixels: IntArray, side: Int): FullTile? {
 /**
  * The [pixels] of a square of [side] by [side] with a tile in the middle of it, from [left] and [top] to [right] and [bottom], and the
  * tile gone on to the edges of the square. Past each side of it, and past the line and the shadow that it has there, every point is
- * as the nearest one in it: one that shades goes on shading. Where a drawing comes to that side it would be drawn out in stripes:
- * there what is past it stays as it was.
+ * as the nearest one in it: one that shades goes on shading, and a round corner goes on from its curve. Where a drawing comes to
+ * that side it would be drawn out in stripes: there what is past it stays as it was.
  */
 internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int, bottom: Int): IntArray {
     val thin = (right - left) * 3 / 100 + 1
@@ -135,11 +136,35 @@ internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int
         }
         return steps < 2 || steps == 2 && apart(before, after) > 2 * SAME
     }
-    val fromLeft = if (even(high) { it * side + wide.first }) wide.first else 0
-    val toRight = if (even(high) { it * side + wide.last }) wide.last else side - 1
-    val fromTop = if (even(wide) { high.first * side + it }) high.first else 0
-    val toBottom = if (even(wide) { high.last * side + it }) high.last else side - 1
-    return IntArray(pixels.size) { pixels[(it / side).coerceIn(fromTop, toBottom) * side + (it % side).coerceIn(fromLeft, toRight)] }
+    val atLeft = even(high) { it * side + wide.first }
+    val atRight = even(high) { it * side + wide.last }
+    val atTop = even(wide) { high.first * side + it }
+    val atBottom = even(wide) { high.last * side + it }
+    val across = (if (atLeft) wide.first else 0)..(if (atRight) wide.last else side - 1)
+    val down = (if (atTop) high.first else 0)..(if (atBottom) high.last else side - 1)
+    /** How round is a corner between two sides that go on: that says its first point that is all there, on the way from it to the middle. */
+    fun round(on: Boolean, x: Int, y: Int, right: Int, down: Int): Float {
+        val most = if (on) wide.count() / 8 else 0
+        val free = (0..most).firstOrNull { pixels[(y + it * down) * side + x + it * right] ushr 24 >= WHOLE } ?: 0
+        // From the corner of a square to the circle in it. One that is hardly round has nothing past the line.
+        return (free * 3.414f).takeIf { it > 2 * thin } ?: 0f
+    }
+    val rounds = floatArrayOf(
+        round(atLeft && atTop, left, top, 1, 1),
+        round(atRight && atTop, right - 1, top, -1, 1),
+        round(atLeft && atBottom, left, bottom - 1, 1, -1),
+        round(atRight && atBottom, right - 1, bottom - 1, -1, -1),
+    )
+    return IntArray(pixels.size) {
+        val x = (it % side).coerceIn(across)
+        val y = (it / side).coerceIn(down)
+        val round = rounds[(if (2 * x > left + right) 1 else 0) + if (2 * y > top + bottom) 2 else 0]
+        // From the middle of its circle, where it has one.
+        val dx = x - x.toFloat().coerceIn(left + round, right - 1 - round)
+        val dy = y - y.toFloat().coerceIn(top + round, bottom - 1 - round)
+        val past = if (round == 0f || dx == 0f || dy == 0f) 0f else 1f - (round - thin) / hypot(dx, dy)
+        if (past <= 0f) pixels[y * side + x] else pixels[(y - dy * past).roundToInt() * side + (x - dx * past).roundToInt()]
+    }
 }
 
 /**

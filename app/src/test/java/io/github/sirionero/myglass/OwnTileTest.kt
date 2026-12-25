@@ -187,6 +187,31 @@ class OwnTileTest {
     }
 
     @Test
+    fun `a round corner of a tile goes on from its curve, and nothing is left of its line`() {
+        val side = 100
+        val line = 0xFF000000.toInt()
+        /** How far a point is inside a tile from 10 to 90 whose corners are a quarter of it. */
+        fun inside(x: Int, y: Int) = 20 - hypot(maxOf(abs(x - 49.5f) - 20, 0f), maxOf(abs(y - 49.5f) - 20, 0f))
+        fun tile(drawn: (Int, Int) -> Boolean = { _, _ -> false }) = IntArray(side * side) {
+            val x = it % side
+            val y = it / side
+            if (inside(x, y) < 0) 0 else if (inside(x, y) < 1.5f || drawn(x, y)) line else 0xFF800000.toInt() or (y * 2 shl 8)
+        }
+        val gone = goneOn(tile(), side, 10, 10, 90, 90)
+        // It shades from its top down: as far out as it goes, no point is of another colour than what is near it.
+        for (at in gone.indices) {
+            val green = gone[at] shr 8 and 0xFF
+            assertEquals("at ${at % side}, ${at / side}", 0xFF80 to 0, (gone[at] ushr 16) to (gone[at] and 0xFF))
+            assertTrue("at ${at % side}, ${at / side}: $green", green in 26..172 && abs(green - (at / side).coerceIn(13, 86) * 2) < 14)
+        }
+        // Where a drawing comes to one of its two sides it stays as it was.
+        val drawn = tile { x, y -> x < 40 && y in 45..54 }
+        val stays = goneOn(drawn, side, 10, 10, 90, 90)
+        assertEquals(listOf(0, 0, line), listOf(0 to 13, 12 to 13, 14 to 17).map { (x, y) -> stays[y * side + x] })
+        assertEquals("on the other side it goes on", 0xFF, stays[side - 1] ushr 24)
+    }
+
+    @Test
     fun `a tile of two or three bands goes on with them, and a drawing that comes to its side does not`() {
         val side = 100
         val red = 0xFFB71C1C.toInt()
