@@ -7,6 +7,7 @@ are for the emulator of the run and for nothing else, and the job that asks for 
 Another one, or another version: its row here, with what the index says of it (tools/fdroid/make_list.py reads that)."""
 import hashlib
 import http.client
+import os
 import re
 import sys
 import time
@@ -52,8 +53,11 @@ NEW = [
     ("io.homeassistant.companion.android.minimal", 25506, "61d96f4bcfb1f890aa10dd66dbeba55ffcdea8d98be56989360dbbffd0e81f49", "the house: six widgets that ask what to show"),
 ]
 APPS = OLD + NEW
-# F-Droid, one of its mirrors, and where it keeps the versions that are no longer the newest.
-FROM = "https://f-droid.org/repo", "https://ftp.fau.de/fdroid/repo", "https://f-droid.org/archive"
+# F-Droid, the mirrors that make_list.py knows too, and where it keeps the versions that are no longer the newest.
+FROM = ("https://f-droid.org/repo", "https://plug-mirror.rcac.purdue.edu/fdroid/repo", "https://mirror.fcix.net/fdroid/repo",
+        "https://ftp.fau.de/fdroid/repo", "https://f-droid.org/archive")
+# F-Droid answers 502, or nothing, to one in five of those who ask for this much: they are asked again, after so many seconds.
+PAUSES = 0, 10, 30, 60
 # None of them is as large as this.
 MOST = 80 << 20
 
@@ -67,19 +71,21 @@ def get(folder, package, code, sha256):
     apk, wrong = folder / f"{package}.apk", []
     if right(apk, sha256):
         return None
-    for repo in FROM:
-        try:
-            ask = urllib.request.Request(f"{repo}/{package}_{code}.apk", headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(ask, timeout=60) as answer:
-                came = answer.read(MOST + 1)
-        except (OSError, http.client.HTTPException) as error:
-            wrong.append(f"{repo}: {error}")
-            continue
-        if hashlib.sha256(came).hexdigest() == sha256:
-            apk.write_bytes(came)
-            return None
-        wrong.append(f"{repo}: {len(came)} bytes, with another SHA-256")
-    return f"{package} {code} did not come. {'; '.join(wrong)}"
+    for pause in PAUSES:
+        time.sleep(pause)
+        for repo in FROM:
+            try:
+                ask = urllib.request.Request(f"{repo}/{package}_{code}.apk", headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(ask, timeout=40) as answer:
+                    came = answer.read(MOST + 1)
+            except (OSError, http.client.HTTPException) as error:
+                wrong.append(f"{repo}: {error}")
+                continue
+            if hashlib.sha256(came).hexdigest() == sha256:
+                apk.write_bytes(came)
+                return None
+            wrong.append(f"{repo}: {len(came)} bytes, with another SHA-256")
+    return f"{package} {code} did not come. {'; '.join(wrong[-len(FROM):])}"
 
 
 def main():
@@ -98,6 +104,10 @@ def main():
     for why in wrong:
         # Not red: the groups that want them say it of their checks.
         print("::warning title=real apps::" + re.sub(r"[%\r\n]+", " ", why))
+    if "GITHUB_OUTPUT" in os.environ:
+        # Only a cache with all of them is kept: one of a name is never written again.
+        with open(os.environ["GITHUB_OUTPUT"], "a") as file:
+            file.write(f"fetched={'yes' if had < len(APPS) and not wrong else 'no'}\n")
 
 
 if __name__ == "__main__":

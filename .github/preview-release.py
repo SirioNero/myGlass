@@ -7760,6 +7760,8 @@ REAL_DOCK = "io.homeassistant.companion.android.minimal", "de.schildbach.oeffi",
 MAKE_ACTIONS = "org.fossify.notes", "org.oxycblt.auxio", "com.beemdevelopment.aegis", "ws.xsoh.etar"
 # Of the drawing of an icon, less than this of its middle is of another colour than the rest: nothing is seen in it.
 HARDLY_DRAWN = 0.03
+# So many of them can be missing, when F-Droid doesn't answer, before there is nothing to try.
+FEW = 6
 
 
 def real_apps_in():
@@ -7767,8 +7769,9 @@ def real_apps_in():
     Android, as if somebody had said yes to it. And the two photos are put where those chosen for behind the Home are."""
     apks = [REAL / f"{package}.apk" for package, *_ in real_apps.APPS]
     missing = [apk.stem for apk in apks if not apk.exists()]
-    if missing:
+    if len(missing) > FEW:
         raise NoStart(f"the workflow brought no APK of {', '.join(missing)}")
+    apks = [apk for apk in apks if apk.exists()]
     how = "-g", "--bypass-low-target-sdk-block"
     done = subprocess.run(["adb", "install-multi-package", *how, *map(str, apks)], capture_output=True, text=True, timeout=300)
     if "Success" not in done.stdout:
@@ -7778,9 +7781,11 @@ def real_apps_in():
             if "Success" not in one.stdout:
                 print(f"{apk.stem}: {(one.stdout + one.stderr).strip()[-300:]}", flush=True)
     there = adb("shell", "pm", "list", "packages").split()
-    missing = [apk.stem for apk in apks if f"package:{apk.stem}" not in there]
+    refused = [apk.stem for apk in apks if f"package:{apk.stem}" not in there]
+    if refused:
+        raise NoStart(f"Android did not install {', '.join(refused)}")
     if missing:
-        raise NoStart(f"Android did not install {', '.join(missing)}")
+        print(f"::warning title=real apps::Without {', '.join(missing)}, which did not come", flush=True)
     settle(90)
     put_photos()
 
@@ -7830,14 +7835,18 @@ def real_home(first):
     has = real_icons()
     icon = lambda package: has[package][0]
     tiles = [dict(tile) for tile in first["home"]["tiles"] if not tile.get("page")]
-    for tile, package in zip((tile for tile in tiles if tile.get("app")), REAL_FIRST):
+    for tile, package in zip((tile for tile in tiles if tile.get("app")), (package for package in REAL_FIRST if package in has)):
         tile["app"] = icon(package)
     old, others = ([icon(package) for package, *_ in some if package in has] for some in (real_apps.OLD, real_apps.NEW))
     rest = [app for app in others if app.split("/")[0] not in REAL_FIRST] + [app for app in others if app.split("/")[0] in REAL_FIRST]
     # Three rows of the panel of a folder: old ones and new ones, one beside the other.
     many = [app for pair in zip(old[:6], others[:6]) for app in pair]
     full = icons_page(old + rest[:22 - len(old)], 1, (("Tutte insieme", many), ("Vecchie", old[6:10])))
-    return first["home"] | {"tiles": tiles + full, "dock": [icon(package) for package in REAL_DOCK]}
+    return first["home"] | {"tiles": tiles + full, "dock": real_dock(has)}
+
+
+def real_dock(has):
+    return [has[package][0] for package in REAL_DOCK if package in has]
 
 
 def real_looks():
@@ -7894,7 +7903,7 @@ def real_menus():
     runs. What is asked is that its menu has as many as Android has of it, four at the most."""
     first = settings()
     has = real_icons()
-    for package in MAKE_ACTIONS:
+    for package in (package for package in MAKE_ACTIONS if package in has):
         adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", has[package][0].split("#")[0])
         time.sleep(6)
         snap(f"apps-open-{package.split('.')[-1]}", 3)
@@ -7903,7 +7912,7 @@ def real_menus():
     many = {package: actions_of(package) for package in has}
     (OUT / "apps-actions.txt").write_text("".join(f"{package}: {', '.join(ids) or 'none'}\n" for package, ids in many.items()))
     with_some = [package for package in has if many[package]]
-    laid_out = first["home"] | {"tiles": icons_page([has[package][0] for package in with_some], 0), "dock": [has[package][0] for package in REAL_DOCK]}
+    laid_out = first["home"] | {"tiles": icons_page([has[package][0] for package in with_some], 0), "dock": real_dock(has)}
     said_so, wrong = [], []
     try:
         for look, id, more, some in (("night", "light", {"photo": "night.png"}, with_some), ("dark", "dark", {}, with_some)):
@@ -7934,7 +7943,9 @@ def real_actions():
     first = settings()
     has = real_icons()
     camera, podcasts = "net.sourceforge.opencamera", "de.danoeh.antennapod"
-    laid_out = first["home"] | {"tiles": icons_page([has[camera][0], has[podcasts][0]], 0), "dock": [has[package][0] for package in REAL_DOCK]}
+    if camera not in has or podcasts not in has:
+        raise Unseen(f"{camera} or {podcasts} did not come")
+    laid_out = first["home"] | {"tiles": icons_page([has[camera][0], has[podcasts][0]], 0), "dock": real_dock(has)}
     try:
         start_with({**first, "theme": "light", "photo": "night.png", "home": laid_out})
         home()
@@ -8006,7 +8017,8 @@ REAL_WIDGETS = (
 )
 # What is pushed in the settings that a widget opens before it is on the Home, and on the first pages of an app: the first of
 # these that is there and was not pushed yet. Before them, for an app, what is to be chosen in them.
-GOES_ON = ("Save", "SAVE", "OK", "Ok", "Done", "DONE", "Confirm", "CONFIRM", "Add widget", "Apply", "Create", "Next", "Skip", "SKIP", "Got it", "Close", "Continue", "Allow", "While using the app")
+GOES_ON = ("Salva", "SALVA", "Save", "SAVE", "OK", "Ok", "Fatto", "FATTO", "Done", "DONE", "Conferma", "CONFERMA", "Confirm", "CONFIRM", "Aggiungi widget", "Add widget", "Applica", "Apply",
+           "Crea", "Create", "Avanti", "AVANTI", "Next", "NEXT", "Salta", "SALTA", "Skip", "SKIP", "Ho capito", "Got it", "Continua", "Continue", "Consenti", "Allow", "Mentre usi l'app", "Chiudi", "Close")
 CHOOSES = {"org.isoron.uhabits": ("Camminare",), "com.omgodse.notally": ("Spesa",), "org.dmfs.tasks": ("Local",)}
 # What there is to show in them: made up.
 APPOINTMENTS = ("Riunione", 1), ("Palestra", 4), ("Cena da Marta", 9), ("Dentista", 26), ("Treno per Torino", 31), ("Colloquio a scuola", 50), ("Compleanno di Luca", 74), ("Bollo auto", 98)
@@ -8046,7 +8058,7 @@ def goes_through(package, name, done, within=60):
             continue
         found = its_things(package, name)
         snap(f"{name}-{len(pushed) + still + 1}", 2)
-        way = next(((text, node["box"]) for text in (*CHOOSES.get(package, ()), *GOES_ON) if text not in pushed or text in ("Next", "NEXT")
+        way = next(((text, node["box"]) for text in (*CHOOSES.get(package, ()), *GOES_ON) if text not in pushed or text in ("Avanti", "AVANTI", "Next", "NEXT")
                     for node in found if text in (node.get("text"), node.get("content-desc")) and node.get("enabled") != "false"), None)
         if not way:
             still += 1
@@ -8076,10 +8088,12 @@ def real_things():
     # These have first pages, or something to fetch or to look for, before their widgets have anything to show.
     has = real_icons()
     for package, long in (("de.kaffeemitkoffein.tinyweatherforecastgermany", 25), ("org.isoron.uhabits", 20), ("ch.blinkenlights.android.vanilla", 10), ("org.oxycblt.auxio", 10)):
+        if package not in has:
+            continue
         adb("shell", "am", "start", "-W", "-n", has[package][0].split("#")[0])
         goes_through(package, f"apps-first-{package.split('.')[-1]}", lambda: False, long)
         home()
-    for package in ("com.omgodse.notally", "it.feio.android.omninotes.foss"):
+    for package in (package for package in ("com.omgodse.notally", "it.feio.android.omninotes.foss") if package in has):
         for number, (title, text) in enumerate(JOTTED):
             adb("shell", f"am start -W -a android.intent.action.SEND -t text/plain -p {package} --es android.intent.extra.SUBJECT {shlex.quote(title)} --es android.intent.extra.TEXT {shlex.quote(text)}")
             if number:

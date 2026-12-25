@@ -252,7 +252,7 @@ jobs:
 
       # For the groups that try the Home with real apps. The APK of each is kept only if it is the one that the list has the
       # SHA-256 of, also when it comes from the cache; they run in the emulator of this job, which has no secrets.
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         if: startsWith(matrix.group, 'apps')
         with:
           path: ${{ runner.temp }}/apps
@@ -260,8 +260,15 @@ jobs:
           restore-keys: real-apps-
 
       - name: The real apps, from the cache or from F-Droid
+        id: real
         if: startsWith(matrix.group, 'apps')
         run: python3 .github/real_apps.py "$REAL_APPS"
+
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.real.outputs.fetched == 'yes'
+        with:
+          path: ${{ runner.temp }}/apps
+          key: real-apps-${{ hashFiles('.github/real_apps.py') }}
 
       - name: Enable KVM
         run: |
