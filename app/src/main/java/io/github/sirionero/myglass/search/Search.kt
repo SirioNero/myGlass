@@ -1,10 +1,11 @@
 package io.github.sirionero.myglass.search
 
+import android.Manifest
 import android.content.Context
-import android.content.pm.LauncherApps
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Process
+import android.provider.Settings
 import android.util.Log
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.myGlass
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -40,6 +42,7 @@ class Search private constructor(private val context: Context) {
     val people = People(context, scope)
     val stores = Stores(context)
     private val downloads = Shelf(scope, { Locale.getDefault().language }) { listed() }
+    private val quick = Shortcuts(context, ::again)
 
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
@@ -56,7 +59,6 @@ class Search private constructor(private val context: Context) {
 
     /** What F-Droid says of those that are installed, by their package. */
     private var told: Map<String, Named<Listed>> = emptyMap()
-    @Volatile private var actions: List<Named<Found.Action>> = emptyList()
     @Volatile private var pages: List<Named<Found.Page>> = emptyList()
     @Volatile private var numbers = Locale.getDefault().let { it to Numbers(it) }
 
@@ -69,10 +71,30 @@ class Search private constructor(private val context: Context) {
     private var named: Any? = null
     private var warming: Job? = null
     private var resting: Job? = null
-    private val state = MutableStateFlow(false)
+    private val state = MutableStateFlow(0)
 
-    /** False until everything was read the first time: whoever typed before that has to look again. */
-    val ready: StateFlow<Boolean> get() = state
+    /**
+     * Zero until everything was read the first time, and then another number each time that more is there at once: whoever
+     * typed before that has to look again.
+     */
+    val ready: StateFlow<Int> get() = state
+
+    init {
+        // What the user turns off is thrown away at once, wherever that is done.
+        scope.launch { choices.now.collect { now -> for (group in Group.entries) source(group).memory?.turn(group in now) } }
+    }
+
+    /**
+     * All that there is to know of a source but what it finds: who has to allow it, what it keeps in the memory, and
+     * whether it is allowed now. Here a new one is written, and then where it finds something ([now] or [slow]).
+     */
+    internal fun source(group: Group): Source = when (group) {
+        Group.Sums, Group.Apps, Group.Pages, Group.Web, Group.Stores -> Source()
+        Group.Actions -> Source(memory = quick.actions)
+        Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
+        Group.Files -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.all) { files.allowed }
+        Group.Downloads -> Source(memory = downloads)
+    }
 
     /**
      * Gets ready what takes a moment, when the list of the apps is open and before anything is typed. What changed
@@ -87,7 +109,7 @@ class Search private constructor(private val context: Context) {
                 val list = apps.all.value ?: return@launch
                 val now = list to context.resources.configuration.locales
                 coroutineScope {
-                    part { actions = everyAction(list) }
+                    part { quick.read(list) }
                     part { web = context.webSearch() }
                     if (now != named) {
                         part { pages = context.phonePages() }
@@ -96,8 +118,10 @@ class Search private constructor(private val context: Context) {
                     }
                 }
                 // Code that runs for the first time is slow: better here than under the first letter.
-                if (!state.value) repeat(30) { for (typed in listOf("warm up", "3,5 km in mi")) now(typed, list, Group.entries.toSet()) }
-                state.value = true
+                if (state.value == 0) {
+                    repeat(30) { for (typed in listOf("warm up", "3,5 km in mi")) now(typed, list, Group.entries.toSet()) }
+                    state.value = 1
+                }
                 if (now != named) part { more(list) }.join()
                 named = now
             } while (apps.all.value !== list)
@@ -108,11 +132,19 @@ class Search private constructor(private val context: Context) {
     private fun CoroutineScope.part(work: () -> Unit) =
         launch { runCatching(work).onFailure { Log.w("myGlass", "The search does without one of its sources: ${it.javaClass.simpleName}") } }
 
+    /** One of those that are there at once was turned on. Before the first time that all is read there is nothing to do. */
+    private fun again() {
+        val now = synchronized(this) { warming } ?: return
+        scope.launch(Dispatchers.IO) {
+            now.join()
+            part { quick.read(known.of) }.join()
+            state.update { it + 1 }
+        }
+    }
+
     /** Somebody types: the long lists, those that are [on], are read if they changed since the last time. */
     fun begin(on: Set<Group>) {
-        if (Group.Files in on) files.refresh()
-        if (Group.People in on) people.refresh()
-        if (Group.Downloads in on) downloads.refresh()
+        for (group in on) source(group).memory?.refresh()
     }
 
     /** Nobody is looking for anything: after a minute the long lists leave the memory to others. */
@@ -121,9 +153,7 @@ class Search private constructor(private val context: Context) {
         resting?.cancel()
         resting = scope.launch {
             delay(60_000)
-            files.drop()
-            people.drop()
-            downloads.drop()
+            for (group in Group.entries) source(group).memory?.drop()
         }
     }
 
@@ -143,7 +173,7 @@ class Search private constructor(private val context: Context) {
         return buildList {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
             add(Section(Group.Apps, (if (home.isEmpty()) names.names else names.names + shortcuts.names).find(wanted, guess = true) { much(it.app) }))
-            if (Group.Actions in on && longer) add(Section(Group.Actions, actions.find(wanted) { much(it.app) }.take(MOST)))
+            if (Group.Actions in on && longer) add(Section(Group.Actions, quick.actions.all.find(wanted) { much(it.app) }.take(MOST)))
             if (Group.Pages in on && longer) add(Section(Group.Pages, pages.find(wanted).take(MOST)))
         }.filter { it.rows.isNotEmpty() }
     }
@@ -247,23 +277,6 @@ class Search private constructor(private val context: Context) {
     }.getOrNull()?.takeIf { it != app.label }
 
     private fun place(app: AppEntry) = "${app.component.className} ${app.info?.applicationInfo?.sourceDir}"
-
-    /** The quick actions of every app. Android gives them only to the default Home. */
-    private fun everyAction(list: List<AppEntry>): List<Named<Found.Action>> {
-        val launcher = context.getSystemService(LauncherApps::class.java)
-        if (!launcher.hasShortcutHostPermission()) return emptyList()
-        val query = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC)
-        return list.groupBy { it.user }.flatMap { (user, of) ->
-            val byPackage = of.groupBy { it.component.packageName }
-            // Not those of a profile that is locked.
-            runCatching { launcher.getShortcuts(query, user) }.getOrNull().orEmpty().filter { it.isEnabled }.mapNotNull { one ->
-                val same = byPackage[one.`package`] ?: return@mapNotNull null
-                val app = same.firstOrNull { it.component == one.activity } ?: same.first()
-                val name = (one.shortLabel ?: one.longLabel)?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                Named(Found.Action(name, app, one), name, listOfNotNull(one.longLabel?.toString()), inside = app.label)
-            }
-        }
-    }
 
     companion object {
         /** The most rows that a group gives, when all of them are asked for. */

@@ -86,8 +86,8 @@ private val ROW_SIDE = 10.dp
 private val ROW_GAP = 12.dp
 private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
-/** What the slow sources found for the words [of]; it is [whole] when all of them have answered, and [Search.ready] was true. */
-private class Tail(val of: String, val found: Answers<Found>, val whole: Boolean)
+/** What the slow sources that were [on] found for the words [of]; it is [whole] when all of them have answered, and everything had been read. */
+private class Tail(val of: String, val on: Set<Group>, val found: Answers<Found>, val whole: Boolean)
 
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
 private class Shown(var typed: String, var first: Group?)
@@ -121,17 +121,18 @@ fun SearchResults(
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
     val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
     val last = remember(typed, on, ready, stores) { search.last(typed, on) }
-    var tail by remember { mutableStateOf(Tail("", Answers(emptyList()), false)) }
+    var tail by remember { mutableStateOf(Tail("", emptySet(), Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
-        gather(search.slow(typed, on), last, PATIENCE) { tail = Tail(typed, it, false) }
-        tail = Tail(typed, tail.found, ready)
+        gather(search.slow(typed, on), last, PATIENCE) { tail = Tail(typed, on, it, false) }
+        tail = Tail(typed, on, tail.found, ready > 0)
     }
     // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
-    val under = remember(tail, last) {
+    val under = remember(tail, last, on) {
         val ofNow = { old: Section<Found> -> last.firstOrNull { it.group == old.group } ?: old }
-        Answers(tail.found.first.map(ofNow), tail.found.late.map(ofNow))
+        val found = tail.found.without(tail.on - on)
+        Answers(found.first.map(ofNow), found.late.map(ofNow))
     }
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, under.all, all = answered) { it.byGo }

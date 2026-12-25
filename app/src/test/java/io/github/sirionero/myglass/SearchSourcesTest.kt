@@ -1,0 +1,84 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.search.Answers
+import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.Section
+import io.github.sirionero.myglass.search.Shelf
+import io.github.sirionero.myglass.search.without
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
+
+/** What the sources of the search keep, and what is left of it when one of them is turned off. */
+class SearchSourcesTest {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val read = AtomicInteger()
+
+    @After
+    fun end() = scope.cancel()
+
+    @Test
+    fun `a source that is turned off has nothing left, and reads nothing`() = runBlocking {
+        val thrown = AtomicInteger()
+        val shelf = Shelf(scope, { "same" }, { thrown.incrementAndGet() }) { listOf("a", "b").also { read.incrementAndGet() } }
+        shelf.refresh()
+        assertEquals(listOf("a", "b"), shelf.all())
+        assertEquals(0, thrown.get())
+        shelf.turn(false)
+        // What was kept with the list went with it, as the pictures of its rows.
+        assertEquals(1, thrown.get())
+        assertEquals(emptyList<String>(), shelf.all())
+        assertEquals(1, read.get())
+        shelf.turn(true)
+        assertEquals(listOf("a", "b"), shelf.all())
+        assertEquals(2, read.get())
+    }
+
+    @Test
+    fun `what was being read when the source was turned off is not kept`() = runBlocking {
+        val begun = CountDownLatch(1)
+        val end = CountDownLatch(1)
+        val shelf = Shelf(scope, { "same" }) {
+            begun.countDown()
+            end.await()
+            listOf("read ${read.incrementAndGet()}")
+        }
+        shelf.refresh()
+        begun.await()
+        shelf.turn(false)
+        end.countDown()
+        assertEquals(emptyList<String>(), shelf.all())
+        // On again it has to be read again, and is not what came too late.
+        shelf.refresh()
+        assertEquals(listOf("read 2"), shelf.all())
+    }
+
+    @Test
+    fun `a list that nobody uses is dropped, and is back with the next search`() = runBlocking {
+        val shelf = Shelf(scope, { "same" }) { listOf("read ${read.incrementAndGet()}") }
+        assertEquals(listOf("read 1"), shelf.all())
+        // It has not changed: the one that is there serves.
+        shelf.refresh()
+        assertEquals(listOf("read 1"), shelf.all())
+        shelf.drop()
+        assertEquals(listOf("read 2"), shelf.all())
+    }
+
+    @Test
+    fun `the rows of a source that is turned off go at once`() {
+        fun rows(vararg groups: Group) = groups.map { Section(it, listOf(it.name)) }
+        fun Answers<String>.said() = first.map { it.group } to late.map { it.group }
+        val found = Answers(rows(Group.People, Group.Web, Group.Stores), rows(Group.Files, Group.Downloads))
+        assertSame(found, found.without(emptySet()))
+        assertEquals(listOf(Group.People, Group.Web, Group.Stores) to listOf(Group.Downloads), found.without(setOf(Group.Files)).said())
+        assertEquals(listOf(Group.Web) to listOf(Group.Files, Group.Downloads), found.without(setOf(Group.People, Group.Stores)).said())
+    }
+}

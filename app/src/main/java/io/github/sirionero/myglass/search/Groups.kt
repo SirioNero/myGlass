@@ -33,6 +33,10 @@ class Answers<out T>(val first: List<Section<T>>, val late: List<Section<T>> = e
 fun <T> Answers<T>.then(arrived: List<Section<T>>): Answers<T> =
     Answers(first, late.then(arrived.filter { one -> first.none { it.group == one.group } }))
 
+/** What is left of it when nobody looks any more in the places that are [off]: their rows go at once, and not with the next letter. */
+fun <T> Answers<T>.without(off: Set<Group>): Answers<T> =
+    if (off.isEmpty()) this else Answers(first.filter { it.group !in off }, late.filter { it.group !in off })
+
 /** What is on the pane, one thing under the other. */
 sealed interface Piece<out T> {
     class Rows<out T>(val section: Section<T>) : Piece<T>

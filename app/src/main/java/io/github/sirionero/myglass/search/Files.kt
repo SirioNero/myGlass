@@ -19,8 +19,8 @@ import kotlinx.coroutines.withContext
 
 /** The files of the phone, from the list that Android keeps of them. */
 class Files(private val context: Context, scope: CoroutineScope) {
-    private val shelf = Shelf(scope, ::stamp, ::read)
     private val pictures = LruCache<Long, Bitmap>(80)
+    internal val all = Shelf(scope, ::stamp, pictures::evictAll, ::read)
 
     /**
      * Whether Android lets myGlass see the files. With the Storage Scopes of GrapheneOS it says yes, and then lists
@@ -28,14 +28,7 @@ class Files(private val context: Context, scope: CoroutineScope) {
      */
     val allowed: Boolean get() = Environment.isExternalStorageManager()
 
-    fun refresh() = shelf.refresh()
-
-    fun drop() {
-        shelf.drop()
-        pictures.evictAll()
-    }
-
-    suspend fun find(wanted: Wanted, most: Int, goOn: () -> Unit): List<Filed> = shelf.all().find(wanted, most, goOn)
+    suspend fun find(wanted: Wanted, most: Int, goOn: () -> Unit): List<Filed> = all.all().find(wanted, most, goOn)
 
     /** Changes with every file that comes, goes or changes. */
     private fun stamp(): String = MediaStore.getExternalVolumeNames(context).sorted().joinToString { volume ->
