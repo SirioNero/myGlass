@@ -441,8 +441,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     che c'è lì sulla Home: i due colori sono lontani tra loro, e così uno dei due si vede su qualunque foto. Un punto blu
     con un bordo scuro su una foto scura si perde. Il filo il bordo non ce l'ha: su una foto dove l'accento è sotto 3 a 1
     ha il colore dei nomi delle app, all'85% (`accentLines` in `glass/Cover.kt`, pura, con test). Lo si decide quando la
-    cornice arriva, da quanto è chiara tutta la foto, perché sia lo stesso attorno a ogni widget, e da quanto lo è lì sotto,
-    se lì si perderebbe. Sullo sfondo suo un tema ci tiene l'accento.
+    cornice arriva, da quanto è chiara tutta la foto, perché sia lo stesso attorno a ogni widget; uno solo ne ha un altro se
+    lì sotto quello si perderebbe (meno di 2 a 1). Sullo sfondo suo un tema ci tiene l'accento.
   - L'arco è lungo quanto la curva del suo angolo, e mai meno di 22 dp: con "Angoli" quasi a zero va avanti sui due lati
     (`arcAt`).
   - Un widget di un'altra app sa la sua misura (`OPTION_APPWIDGET_SIZES`) quando il dito si alza, o quando si ferma per un
