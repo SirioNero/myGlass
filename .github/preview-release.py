@@ -2541,7 +2541,7 @@ def look_search():
         raise Unseen(f"where to search was already chosen: {looks()}")
     look()
     bring("Ricerca")
-    go(lambda: find("Cosa trova") or tap("Apri", near="Ricerca"), "Cosa trova", fault=Wrong)
+    go(lambda: find("Cosa trova") or tap("Ricerca"), "Cosa trova", fault=Wrong)
     no = lambda: views(resource_id="com.android.permissioncontroller:id/permission_deny_button")
     page = lambda: views(package="com.android.settings", checkable="true")
     answers = ("Contatti", no, lambda: touch("swipe", *centre(no()[0]) * 2, 60)), ("File", page, lambda: touch("keyevent", "KEYCODE_BACK"))
@@ -3283,7 +3283,7 @@ def shape_panes():
         def record():
             look()
             bring("Misure")
-            go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+            go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
             # For as long as the finger moves, one that is seen late is not one that holds: see no_hold.
             with no_hold():
                 tap("Registra 10 secondi")
@@ -3345,7 +3345,7 @@ def shape_panes():
 def licenses():
     look()
     bring("Licenze")
-    go(lambda: tap("Apri", near="Licenze") if find("Apri") else tap("Licenze"), "Licenze", "AGPL-3.0", "OFL-1.1", "Apache-2.0")
+    go(lambda: tap("Licenze"), "Licenze", "AGPL-3.0", "OFL-1.1", "Apache-2.0")
     for label, line in (("OFL-1.1", "This Font Software"), ("Apache-2.0", "January 2004"), ("AGPL-3.0", "19 November 2007")):
         for _ in range(2):
             tap(label)
@@ -3398,7 +3398,7 @@ def measures():
     def record():
         look()
         bring("Misure")
-        go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+        go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
         tap("Registra 10 secondi")
         # It begins when the page has gone. The list is pulled up from the search: there a finger that is told of late, and
         # passes for one held still, does nothing.
@@ -3702,7 +3702,7 @@ def memory_tour():
     weigh("adjust")
     go(lambda: tap("Fine", near="Sfondo"), "Aspetto", "Chiudi")
     bring("Misure")
-    go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+    go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
     # Where the memory goes, as the page says it: it counts a moment after it has come, when Aspetto is gone from under it.
     wait("Sfondo", "Icone")
     says = beside("Sfondo")
@@ -6752,7 +6752,7 @@ def folder_moves():
     def record():
         look()
         bring("Misure")
-        go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+        go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
         # Only from here on: on the way to that page the Home is being changed, and never rests while things move.
         with moving(3):
             tap("Registra 10 secondi")

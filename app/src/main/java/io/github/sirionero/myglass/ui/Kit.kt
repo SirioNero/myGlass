@@ -541,8 +541,16 @@ fun Line(
     trailing()
 }
 
+/** A row that is the way to another page: all of it is touched, and the sign at its end says that it goes on elsewhere. */
+@Composable
+fun WayLine(title: String, detail: String? = null, go: () -> Unit) =
+    Line(title, detail, Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = go)) {
+        // The sign of what opens, turned to the side; it ends where the lines of the page do, and not the square it is drawn in.
+        GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 8.dp).graphicsLayer { rotationZ = -90f })
+    }
+
 /** Whether the rows written here touch, with only a line between two: then one that says much keeps some room over and under it. */
-private val LocalTouching = staticCompositionLocalOf { false }
+internal val LocalTouching = staticCompositionLocalOf { false }
 
 /**
  * The rows of one list, one under the other. On a plane they touch, and who writes them puts a [Hairline] between two;

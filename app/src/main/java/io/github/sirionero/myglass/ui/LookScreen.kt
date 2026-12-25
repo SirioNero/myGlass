@@ -314,14 +314,33 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
 
     Section(stringResource(R.string.more))
 
-    Block {
-        Line(stringResource(R.string.search_options), stringResource(R.string.search_options_detail)) {
-            Chip(stringResource(R.string.open), false, onClick = search)
-        }
+    // What is touched once, or never: one list, whether a row opens here or is the way to another page.
+    Rows {
+        WayLine(stringResource(R.string.search_options), stringResource(R.string.search_options_detail), search)
+        Hairline()
+        BackupFold(dark)
+        Hairline()
+        ExchangeFold(settings, themes, dark)
+        Hairline()
+        WayLine(stringResource(R.string.measures), stringResource(R.string.measures_detail), measures)
+        Hairline()
+        WayLine(stringResource(R.string.licenses), stringResource(R.string.licenses_detail), licenses)
     }
 
-    BackupFold(dark)
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Say("myGlass ${BuildConfig.VERSION_NAME}", Type.Small, theme.softOn(LocalUnder.current))
+    }
+}
 
+/** The theme that is on given to somebody else, or one of somebody else's taken. */
+@Composable
+private fun ExchangeFold(settings: Settings, themes: List<GlassTheme>, dark: Boolean) {
+    val context = LocalContext.current
+    val app = context.myGlass
+    val store = app.store
+    val theme = LocalTheme.current
+    val id = theme.look.id
+    val language = LocalConfiguration.current.locales[0].language
     Fold(stringResource(R.string.exchange)) {
         Say(stringResource(R.string.exchange_detail), Type.Small, theme.soft)
         val wrong = stringResource(R.string.not_a_theme)
@@ -351,22 +370,6 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
                 Chip(stringResource(R.string.delete), false, glyph = Glyph.Trash) { store.change { it.deleted(id) } }
             }
         }
-    }
-
-    Block {
-        Line(stringResource(R.string.measures), stringResource(R.string.measures_detail)) {
-            Chip(stringResource(R.string.open), false, onClick = measures)
-        }
-    }
-
-    Block {
-        Line(stringResource(R.string.licenses), stringResource(R.string.licenses_detail)) {
-            Chip(stringResource(R.string.open), false, onClick = licenses)
-        }
-    }
-
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Say("myGlass ${BuildConfig.VERSION_NAME}", Type.Small, theme.softOn(LocalUnder.current))
     }
 }
 
