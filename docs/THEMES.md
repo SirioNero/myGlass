@@ -77,7 +77,7 @@ A theme is drawn for its own wallpaper, and over that one its panes are exactly 
 of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass.
 There a pane is one of two things, with nothing in between. It stays the glass of the file as long as, where the
 photo is farthest from its colour, `ink` stands out from it by 4.5 to 1, `accent` by 2.1, and it is still of its
-own colour: a light glass, with dark text, has four fifths of the brightness of its `tint` where the photo is
+own colour: a light glass, with dark text, has 0.85 of the brightness of its `tint` where the photo is
 darkest (a photo counts as dark from a brightness of 0.2 down, and less and less up to 0.5, from where the glass
 has only to be no darker than the photo); a dark glass the same in a mirror, where the photo is brightest. Else
 it is a sheet: `tint` covers 0.92 of what is behind it, as it does under the pages, and as it does where the

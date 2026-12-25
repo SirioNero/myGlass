@@ -22,7 +22,7 @@ private const val KEPT = 0.6f
  * has this much of the brightness of its own colour. It can be read on long before, and there it is a grey: milk in
  * water.
  */
-private const val LIGHT = 0.8f
+private const val LIGHT = 0.85f
 
 /** A picture is a dark one from here down, */
 private const val DARK = 0.2f

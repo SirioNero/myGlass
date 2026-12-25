@@ -299,7 +299,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   scurito, è una cosa o l'altra, senza passi in mezzo (`clearOver` in `glass/Cover.kt`, pura, con test; la chiede
   `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo, `Backdrop.lights`). Resta
   il vetro del file finché, dove la foto è più lontana dal suo colore, scritte (4.5:1) e accento (2.1:1) si leggono e il
-  riquadro è ancora del suo colore: uno chiaro, con le scritte scure, ha quattro quinti della luce del suo colore dove
+  riquadro è ancora del suo colore: uno chiaro, con le scritte scure, ha almeno 0,85 della luce del suo colore dove
   la foto è più scura, uno scuro lo stesso allo specchio. Se no è un foglio: il colore del vetro al 92%
   (`GlassLook.PLANE`, lo stesso del piano delle pagine), che è anche dove finisce il cursore "Trasparenza". Un vetro che
   copre quanto basta per leggere è un grigio a metà: per questo non c'è.
