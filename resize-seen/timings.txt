@@ -1,0 +1,9 @@
+resize-seen
+     69 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     24 s  before its checks, a widget of another app is put on the Home
+    252 s  resize-seen
+    127 s  edit-seen
+      3 s  the logs, at the end
+    469 s  all of resize-seen: 731 s before the 1200 s after which no other check starts
