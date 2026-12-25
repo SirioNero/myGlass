@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.home
 import android.content.Context
 import android.view.View
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -13,6 +14,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.Seat
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Kinds
 import io.github.sirionero.myglass.ui.Motion
@@ -99,12 +101,35 @@ class Hands(
     private var near: String? = null
     private var waiting: Job? = null
 
-    private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key }
+    /** Where this Home is, for what is put on it while another app is in front. */
+    private val seat = Seat({ page() }, { state.grid })
+
+    init {
+        apps.pins.seat = seat
+        // What an app has put on the Home, with a yes of the user, while it was in front: the Home is on its page when they
+        // come back, as for an app added from the list. A frame after it is back: the Home button, that brought it, has
+        // set it on its way to the page that it opens by then, and what is asked last is where it stays. A Home that is
+        // not in view has no frames: by the time it does, the one that was there has gone to that page, and nothing is
+        // left to say.
+        scope.launch {
+            apps.pins.returned.collect {
+                withFrameNanos { }
+                apps.pins.arrived()?.let { state.show = it }
+            }
+        }
+    }
+
+    /** An app, or what an app put on the Home, which is an icon as they are. */
+    private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key } ?: apps.pins.entries.value[key]
 
     private fun fresh() = UUID.randomUUID().toString()
 
     /** An app opens from its icon, which Android wants to know in this view. */
-    fun launch(app: AppEntry, icon: Rect?) = apps.launch(app, icon?.toAndroid(), view, ::showLook)
+    fun launch(app: AppEntry, icon: Rect?) {
+        // Of two Homes, the one that was last used.
+        apps.pins.seat = seat
+        apps.launch(app, icon?.toAndroid(), view, ::showLook)
+    }
 
     /** What the icon of myGlass itself does, wherever it is touched: the themes, here, over what is there. */
     private fun showLook() {
@@ -229,6 +254,69 @@ class Hands(
         }
 
         override fun giveUp() = letGo()
+    }
+
+    /**
+     * The touches of an action in the menu of its app, read as the icon that [read] gives, or not yet. A tap [start]s it.
+     * Held and then moved it is in the fingers as an icon of the Home is, to be put down on a page, in the dock or in a
+     * folder. The menu it came out of, a row of which is where the finger is, is [hidden] and not closed: what is under a
+     * finger stays where it is until the finger leaves, or the touch ends there.
+     */
+    fun action(read: () -> AppEntry?, bounds: () -> Rect, start: () -> Unit, hidden: () -> Unit) = object : TileTouch {
+        /** Whether this touch took it: not one that has no picture yet, in the first moment of its menu. */
+        private var taken = false
+
+        override fun tap(at: Offset) = start()
+
+        override fun hold(at: Offset) {
+            // Nothing says that it can be carried where it can't.
+            if (!store.settings.value.locked) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+
+        override fun lift(at: Offset) {
+            val row = bounds()
+            // On a Home that is locked nothing is carried onto it either, as nothing is picked up there: put down, it would
+            // move what is under it, or make a folder of it. The menu stays, with the line that unlocks.
+            val entry = read().takeUnless { store.settings.value.locked }
+            taken = entry != null && !row.isEmpty
+            if (entry == null || row.isEmpty) return
+            letGo()
+            apps.pins.lift(entry)
+            hidden()
+            // Of an app in a folder: the folder closes, and what was behind it is where the action can go.
+            unfold.close()
+            state.editing = true
+            scope.launch { kinds = learnt() }
+            // An icon of the Home in its cell, with the middle of its picture under the finger.
+            val size = grid.size(1, 1)
+            val middle = iconBox(Rect(Offset.Zero, size), grid.icon, grid.room.takeIf { shown.names }).center
+            state.carried = Carried(Tile(id = fresh(), app = entry.key), row.topLeft + at - middle, size, Origin.Menu, shown.names, hold = middle)
+        }
+
+        override fun drag(by: Offset) {
+            val carried = state.carried ?: return
+            carried.at += by
+            feel()
+        }
+
+        override fun drop() {
+            if (!taken) return
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            putDown()
+            state.menu = null
+        }
+
+        override fun giveUp() {
+            if (!taken) return
+            letGo()
+            state.menu = null
+        }
+    }
+
+    /** An action of an app on the Home, for whom doesn't carry it there: as an app added from the list. */
+    fun addAction(entry: AppEntry) {
+        apps.pins.lift(entry)
+        addToHome(entry)
     }
 
     /**

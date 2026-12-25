@@ -308,6 +308,35 @@ class HomeShapeTest {
     }
 
     @Test
+    fun `two that come out of the dock together are two tiles`() {
+        // The last of the dock comes out of it, and its tile has the id that is made for that app there.
+        val full = "abcde".foldIndexed(HomeLayout(shape = Shape(4, 6, 5))) { at, home, name -> home.toDock(key("$name"), at) }
+        val four = full.reshaped(Shape(4, 6, 4))
+        val out = four.tiles.single()
+        assertEquals(key("e") to Place(0, 0, 0), out.app to out.place)
+        // Another app is left on it, and the two are a folder: the same tile. Then the first one goes back to the dock, which
+        // has a place again, and the tile is the other app alone, where the measure had put the first.
+        val folder = four.add(app("g")).let { it.landed(it.tiles.single { one -> one.id == "g" }, Origin.Page, Landing.Into(out.id), fresh()) }
+        assertEquals(listOf(key("e"), key("g")), folder.tiles.single().folder?.apps)
+        val home = folder.fromDock(key("d")).landed(Tile(id = "in the fingers", app = key("e")), Origin.In(out.id), Landing.InDock(3), fresh())
+        check(home)
+        assertEquals(listOf(key("a"), key("b"), key("c"), key("e")), home.dock)
+        assertEquals(listOf(Tile(id = out.id, app = key("g"))), home.tiles)
+        // A place less in the dock: both come out, the first one for the second time. It is not given the id it had then.
+        val three = home.reshaped(Shape(4, 6, 3))
+        check(three)
+        assertEquals(home.things(), three.things())
+        assertEquals(listOf(key("a"), key("b"), key("c")), three.dock)
+        assertEquals(setOf(key("e"), key("g")), three.tiles.map { it.app }.toSet())
+        assertEquals("the tile that was there is the same one", key("g"), three.tiles.single { it.id == out.id }.app)
+        assertEquals(home, three.reshaped(Shape(4, 6, 4)))
+        // Out of a dock that had a place for both they come as any two apps do, to the same places.
+        val again = three.reshaped(Shape(6, 8, 6)).reshaped(Shape(4, 6, 3))
+        check(again)
+        assertEquals(three.tiles.map { it.app to it.place }, again.tiles.map { it.app to it.place })
+    }
+
+    @Test
     fun `a page added by hand stays, empty as it is`() {
         val one = HomeLayout().add(app("a")).withPage()
         check(one)

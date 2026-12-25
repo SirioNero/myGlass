@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -24,8 +26,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -34,13 +39,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.guest.Cells
@@ -54,11 +68,17 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.readable
+import io.github.sirionero.myglass.ui.rememberPush
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-class Choice(val text: String, val glyph: Glyph?, val run: () -> Unit)
+/**
+ * Something to do, in a menu. What [isAction] of an app has its own icon in place of a [glyph]: the [action] as it would
+ * be on the Home, where it can be carried from here. Its name is there first, and its picture a moment later.
+ */
+class Choice(val text: String, val glyph: Glyph?, val isAction: Boolean = false, val action: AppEntry? = null, val run: () -> Unit)
 
 @Composable
 fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
@@ -66,8 +86,25 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val app = context.myGlass
     val entry = menu.app
     val spec = menu.tile?.widget
-    val shortcuts by produceState<List<ShortcutInfo>>(emptyList(), entry) {
-        value = if (entry == null) emptyList() else withContext(Dispatchers.IO) { app.apps.shortcuts(entry) }
+    val look = LocalTheme.current.look.icons
+    val shape = Shaped.shape(context, look)
+    // With the icon of each, read as it would be on the Home: until the menu goes they are drafts, kept nowhere.
+    val shortcuts by produceState<List<Pair<ShortcutInfo, AppEntry?>>>(emptyList(), entry) {
+        if (entry == null) return@produceState
+        val all = withContext(Dispatchers.IO) { app.apps.shortcuts(entry) }
+        if (all.isEmpty()) return@produceState
+        // By their names at once, as the menu has always had them: their pictures take a moment more to read.
+        value = all.map { it to null }
+        val icons = app.apps.pins.drafts(all)
+        try {
+            value = all.zip(icons)
+            // Drawn also as large as on the Home, away from here: one that is picked up is in the fingers at once.
+            val side = hands.grid.icon.roundToInt()
+            if (side > 1) for (icon in icons) if (icon != null) Shaped.icon(context, icon, look, side, shape)
+            awaitCancellation()
+        } finally {
+            app.apps.pins.done(icons)
+        }
     }
     // On a Home that is locked the menu keeps what doesn't change it, and has a line that unlocks: it is why the rest isn't there.
     val locked = app.store.settings.value.locked
@@ -75,7 +112,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         fun change(choice: Choice) {
             if (!locked) add(choice)
         }
-        for (one in shortcuts) add(Choice((one.shortLabel ?: one.id).toString(), null) { app.apps.start(one) })
+        for ((one, icon) in shortcuts) add(Choice((one.shortLabel ?: one.id).toString(), null, true, icon) { app.apps.start(one) })
         if (spec != null) change(Choice(stringResource(R.string.edit_widget), Glyph.Edit) { state.screen = Screen.Editor(spec, menu.tile.id) })
         // A widget of another app: what it lets the Home do with it.
         val held = menu.tile
@@ -119,12 +156,13 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
                 Origin.Page -> R.string.remove_home
                 Origin.Dock -> R.string.remove_dock
                 is Origin.In -> R.string.folder_out
+                Origin.Menu -> R.string.remove_home
             }
             change(Choice(stringResource(away), Glyph.Minus) { hands.remove(held, from) })
         }
         if (entry != null) addAll(aboutApp(entry))
     }
-    MenuCard(menu.anchor, choices, screen) { state.menu = null }
+    MenuCard(menu.anchor, choices, screen, hands) { state.menu = null }
 }
 
 /** Where an app can be put, for whom doesn't carry it there: into one of the folders, or in a new one with another app that is in view. */
@@ -165,22 +203,34 @@ fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
     }
 }
 
+/** What there is to know of an app, and to do with it. Of a shortcut, the app it comes from: that one is not uninstalled from here. */
 @Composable
 fun aboutApp(entry: AppEntry): List<Choice> {
     val apps = LocalContext.current.myGlass.apps
-    val own = entry.info.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM == 0
+    val pin = entry.pin
+    if (pin != null) return listOf(Choice(stringResource(R.string.pin_app_info, pin.from), Glyph.Info) { apps.details(entry) })
+    val own = entry.info?.applicationInfo?.let { it.flags and ApplicationInfo.FLAG_SYSTEM == 0 } == true
     return buildList {
         add(Choice(stringResource(R.string.app_info), Glyph.Info) { apps.details(entry) })
         if (own) add(Choice(stringResource(R.string.uninstall), Glyph.Trash) { apps.uninstall(entry) })
     }
 }
 
-/** The menu grows out of what was held, on the side where there is room. One that is longer than the screen scrolls. */
+/** A menu from which nothing is carried away. */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) {
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, close)
+
+/**
+ * The menu grows out of what was held, on the side where there is room. One that is longer than the screen scrolls. With
+ * the [hands] of the Home, the actions in it can be carried there.
+ */
+@Composable
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, close: () -> Unit) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
     val open = remember { Animatable(0f) }
+    // An action has gone into the fingers: the menu is not seen any more, but it is there until they let go.
+    var away by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { open.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f)) }
     val width = with(density) { 250.dp.toPx() }
     val gap = with(density) { 10.dp.toPx() }
@@ -191,7 +241,7 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
     Box(
         Modifier
             .fillMaxSize()
-            .graphicsLayer { alpha = open.value.coerceIn(0f, 1f) }
+            .graphicsLayer { alpha = if (away) 0f else open.value.coerceIn(0f, 1f) }
             .background(Color.Black.copy(alpha = if (theme.look.dark) 0.34f else 0.14f))
             .pointerInput(Unit) { detectTapGestures { close() } },
     )
@@ -203,7 +253,7 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
                 val s = 0.7f + 0.3f * open.value
                 scaleX = s
                 scaleY = s
-                alpha = open.value.coerceIn(0f, 1f)
+                alpha = if (away) 0f else open.value.coerceIn(0f, 1f)
                 transformOrigin = TransformOrigin(((anchor.center.x - x) / width).coerceIn(0f, 1f), if (below) 0f else 1f)
             }
             .glass(readable(Pane.Card.copy(radius = 24.dp, bevel = 14.dp)))
@@ -212,21 +262,74 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
             .verticalScroll(rememberScrollState()),
     ) {
         for (choice in choices) {
+            val action = choice.action
+            val start = {
+                close()
+                choice.run()
+            }
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .press {
-                        close()
-                        choice.run()
-                    }
+                    // The same from its first frame to its last: a row that changed when its picture comes would lose the touch that is on it.
+                    .then(if (choice.isAction && hands != null) Modifier.carried(action, hands, start, close) { away = true } else Modifier.press(onClick = start))
                     .height(48.dp)
                     .padding(horizontal = 18.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Say(choice.text, lines = 1, modifier = Modifier.weight(1f))
-                if (choice.glyph != null) GlyphIcon(choice.glyph, theme.soft, size = 20.dp)
+                when {
+                    // Whose it is the menu says already: it is the one of that app. Flat, as what is on a pane; and
+                    // moved to have its middle where the signs of the other rows have theirs, which are smaller.
+                    action != null -> AppIcon(action, ACTION, Modifier.offset(x = (ACTION - 20.dp) / 2), badge = false, flat = true)
+                    choice.isAction -> Spacer(Modifier.size(ACTION))
+                    choice.glyph != null -> GlyphIcon(choice.glyph, theme.soft, size = 20.dp)
+                }
             }
         }
     }
+}
+
+/** The icon of an action in a menu, and how small its row gets under a finger: as the other rows do, see Modifier.press. */
+private val ACTION = 28.dp
+private const val ROW_GIVES = 0.94f
+
+/**
+ * A row of a menu that is an [action] of an app, which is null until it is read as an icon. A tap [start]s it, as it
+ * does for the other rows; held and then moved it goes into the fingers, to be put on the Home, and the menu goes
+ * [away]. For whom doesn't touch the screen that way, the row says that there is a second thing to do with it, which puts
+ * it on the Home.
+ */
+@Composable
+private fun Modifier.carried(action: AppEntry?, hands: Hands, start: () -> Unit, close: () -> Unit, away: () -> Unit): Modifier {
+    val spot = remember { Placed() }
+    val push = rememberPush(ROW_GIVES)
+    val icon by rememberUpdatedState(action)
+    val starts by rememberUpdatedState(start)
+    val closes by rememberUpdatedState(close)
+    val leaves by rememberUpdatedState(away)
+    val touch = remember(hands) { hands.action({ icon }, { spot.bounds }, { starts() }) { leaves() } }
+    val add = stringResource(R.string.add_home)
+    return this
+        .onPlaced { spot.there = it }
+        .graphicsLayer {
+            scaleX = push.scale
+            scaleY = push.scale
+        }
+        .semantics(mergeDescendants = true) {
+            role = Role.Button
+            onClick {
+                starts()
+                true
+            }
+            customActions = listOf(
+                CustomAccessibilityAction(add) {
+                    val read = icon ?: return@CustomAccessibilityAction false
+                    hands.addAction(read)
+                    closes()
+                    true
+                },
+            )
+        }
+        .pointerInput(hands) { tileGestures({ false }, touch) { push } }
 }

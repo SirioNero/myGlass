@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.os.UserHandle
 import android.util.LruCache
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,18 +51,26 @@ import io.github.sirionero.myglass.ui.Type
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose. */
+/**
+ * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
+ * What an app asked to have on the Home is drawn in the same way, with the [badge] of its app on it: it is part of the
+ * picture, and nothing more to lay out or to draw. [flat] is for one on a pane, small beside a line of words, as in a
+ * menu: there it has no glass of its own and casts no shadow.
+ */
 @Composable
-fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
+fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boolean = true, flat: Boolean = false) {
     val theme = LocalTheme.current
     val context = LocalContext.current
     val look = theme.look.icons
     val shape = Shaped.shape(context, look)
     val side = with(LocalDensity.current) { size.roundToPx() }
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
-    var art by remember(app, look, side, shape) { mutableStateOf(Shaped.now(context, app, look, side, shape)?.asImageBitmap()) }
-    LaunchedEffect(app, look, side, shape) { if (art == null) art = Shaped.icon(context, app, look, side, shape).asImageBitmap() }
-    val ground = if (look == IconLook.Glass) {
+    var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, side, shape, badge)?.asImageBitmap()) }
+    LaunchedEffect(app, look, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, side, shape, badge).asImageBitmap() }
+    val ground = if (flat) {
+        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
+        if (look == IconLook.Glass) Modifier.background(theme.ink.copy(alpha = 0.09f), RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
+    } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it.
         Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f))).graphicsLayer { }
     } else {
@@ -171,26 +181,25 @@ object Shaped {
     private var kept: IconShape? = null
     private var watching = false
 
-    private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape) = "${app.key}|$look|$side|$shape"
+    private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean) = "${app.art}|$look|$side|$shape${if (badge) "" else "|bare"}"
 
     /** The shape of the icons in a look: read while something is composed, it is composed again when another is chosen. */
     fun shape(context: Context, look: IconLook): IconShape = context.myGlass.store.iconShape.let { if (look == IconLook.Glass) it.onGlass else it }
 
     /** An icon that is ready, or null. */
-    fun now(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape): Bitmap? =
-        if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, side) else icons.get(name(app, look, side, shape))
+    fun now(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap? =
+        if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, side, badge) else icons.get(name(app, look, side, shape, badge))
 
     /** Called on the main thread; the drawing is done away from it. */
-    suspend fun icon(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape): Bitmap {
-        if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side)
+    suspend fun icon(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap {
+        if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side, badge)
         watch(context)
         // One shape at a time: those of the shape before are of no use to anybody.
         if (shape != kept) icons.evictAll()
         kept = shape
-        val name = name(app, look, side, shape)
+        val name = name(app, look, side, shape, badge)
         return icons.get(name) ?: withContext(Dispatchers.Default) {
-            val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
-            val art = if (look == IconLook.Glass) IconArt.glyph(drawable, side, shape) else IconArt.colour(drawable, side, shape)
+            val art = context.myGlass.apps.draw(app, look, side, shape, badge)
             icons.put(name, art)
             // It goes to the graphics memory now, and not in the frame that shows it.
             art.prepareToDraw()

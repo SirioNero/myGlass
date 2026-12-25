@@ -14,6 +14,9 @@ sealed interface Origin {
 
     /** An app, out of the folder with this id. */
     data class In(val folder: String) : Origin
+
+    /** An action of an app, out of its menu: until it is put down it is nowhere on the Home. */
+    data object Menu : Origin
 }
 
 /** Where the tile in the user's fingers goes if they let it go. */

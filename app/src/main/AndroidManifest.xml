@@ -70,6 +70,26 @@
             </intent-filter>
         </activity>
 
+        <!-- What an app asks to have on the Home, a shortcut or a widget: Android brings the question to the default
+             Home, which answers it over the app that asked. With this, the apps offer "Add to Home screen" at all.
+             Not exported: it is Android that opens it, and no app can ask in the name of another. -->
+        <activity
+            android:name=".PinActivity"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="assetsPaths|keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:screenOrientation="behind"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MyGlass.Over">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".system.GlassWallpaper"
             android:exported="true"

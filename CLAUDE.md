@@ -131,6 +131,74 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un'app lasciata su una cartella, o su un'altra app, va al suo posto piccolo da dove il dito l'ha lasciata: `Hands.land`
     scrive la Home e insieme dice da dove viene ogni icona (`HomeState.arrival`, un `Arrival`), e fino all'arrivo la
     disegna `Arriving` in `FolderIcon.kt`.
+- Quello che le app chiedono di mettere sulla Home (`apps/Pin.kt`, pura, con test; `apps/Pins.kt`; `PinActivity.kt`): un
+  sito o una web app di Vanadium, un contatto, una conversazione, e le azioni di un'app portate fuori dal suo menu.
+  Android le chiama scorciatoie fissate, e `Pins` è il solo punto che gliene parla.
+  - Sulla Home è un'icona come quelle delle app, dovunque stia un'app (riquadro, dock, cartella), perché la sua chiave è
+    scritta come quella di un'app: `pacchetto/shortcut:id#profilo` (`pinKey`). Chi dalla chiave ricava il pacchetto o il
+    profilo li legge giusti; chi deve sapere che non è un'app chiede `isPin`, o `AppEntry.pin`: `follow`, la regola dei 2
+    secondi in `MainActivity`, `Backup`, `Apps.launch`. Chi mostra le icone della Home le prende da `iconsByKey`
+    (`home/Pinned.kt`), app e scorciatoie insieme.
+  - Android è quello che le conosce, e le dà solo alla Home predefinita. Ogni volta gli si dicono TUTTE quelle che la
+    Home tiene di un'app (`toPin`: `pinShortcuts` non aggiunge, sostituisce), e quelle che dopo non ha più lasciano la
+    Home (`lostPins`: l'app le ha tolte, o non c'è più). Di un profilo chiuso non si sa niente e non si tocca niente.
+    Quando myGlass non è la Home predefinita restano dove sono, col nome e il disegno tenuti in `files/pins.json` e
+    `files/pins/` (non in `settings.json`, che una copia porta su telefoni dove nessuna app le ha fatte), e un tocco dice
+    perché non si aprono. Il sì dell'utente, la Home che cambia e il conto con Android passano per un lucchetto solo
+    (`Pins.lock`): nessuno ne trova una da una parte e non dall'altra.
+  - Ad Android si dice di lasciarne una solo quando la si vede andare via dalla Home. Quelle che all'avvio sono in
+    `pins.json` e non sulla Home nessuno le ha tolte: sono andate via con un `settings.json` che non si è letto, o non
+    tutto. Sono risparmiate (`sparedPins`, `PinRecord.spared`): ancora fissate per Android, tenute qui col nome e il
+    disegno, non mostrate né cercate, finché una copia che le nomina le rimette sulla Home o Android non le ha più. Senza,
+    una Home rifatta da capo toglieva ad Android per sempre ogni sito di quella di prima, e nessuna copia lo riportava.
+  - Nomi e id non vanno mai nel log: possono essere quelli di una persona.
+  - Il nome: un'app ne dà uno corto e uno lungo. Sotto l'icona va il corto, a meno che non sia solo il lungo tagliato a
+    tot lettere, come fa la rubrica ("Calogero Pr…"): allora il lungo, che la Home taglia da sé dove non ci sta
+    (`pinLabel`). Dove c'è posto, nella domanda, il lungo (`Pinned.name`); la ricerca la trova con tutti e due.
+    Android non mette limiti a quello che un'app dice di una scorciatoia: qui il nome sotto l'icona è di 60 segni al più,
+    quello lungo e il messaggio di una spenta di 200, su una riga sola (`said` in `Pin.kt`). Per chi non vede, sulla Home
+    si chiama "nome, app" (`AppEntry.said` in `home/Pinned.kt`): è così che la conoscono anche i controlli della Preview.
+  - Il disegno: quello che dà Android, tenuto com'è prima di ogni tema (`Flat`: un'icona adattiva su tutte le 108 unità,
+    da tagliare a ogni forma), e disegnato da `IconArt` come ogni icona, anche di vetro. Il distintivo è l'icona
+    dell'app, piccola in basso a destra e nella stessa forma, dentro l'immagine (`IconArt.badged`, `IconShape.badge`): non
+    un nodo in più. Una che la sua app ha spento è sbiadita, e un tocco dice perché. Un disegno che Android non ha
+    potuto dare (un profilo appena chiuso, una Home che non è più quella del telefono) non è una scorciatoia senza
+    disegno: resta quello di prima, e alla prossima occhiata si chiede di nuovo (`flat` dà un `Result`).
+  - Un'app chiede (`PinActivity`, che apre Android: non è esportata, e nessuna app può chiedere al posto di un'altra): una
+    finestra trasparente sopra l'app, col pannello di vetro del tema e dentro lo sfondo della Home, perché quello che c'è
+    dietro una finestra nessuna app lo può leggere. Con "Aggiungi" va nel primo posto libero dalla pagina che la Home ha
+    davanti (`Seat`; se Android ha avviato myGlass solo per chiedere e una Home non c'è ancora, dalla pagina che apre il
+    tasto Home, `first`), e la Home la mostra quando torna in vista (`Pins.arrive`, `back`, `arrived`): un fotogramma dopo
+    il tasto Home, che la manda alla pagina che apre. Non c'è un numero massimo di pagine: se quella davanti è piena va
+    nella prima dopo che ha posto, anche una vuota aggiunta a mano, o in una nuova. Vale anche per una Home bloccata (vedi
+    il blocco, più sotto). Se l'utente se ne va la domanda finisce lì (`onStop`).
+    Lì sotto lo sfondo della Home non c'è, e dove ha un colore forte nel pannello era una macchia: il suo vetro copre
+    quasi tutto (`SHEET`). La finestra segue l'app che chiede, anche quando è in orizzontale: il pannello non è mai più
+    largo di 420 dp (`WIDE`). "Aggiungi" vale solo mezzo secondo dopo il primo fotogramma del pannello (`SEEN`): un'app
+    sceglie lei quando chiedere, e un dito già in arrivo su qualcosa di suo cadrebbe sul sì. Quello che è stato letto
+    per la domanda è una bozza, e si lascia in qualunque modo il pannello se ne vada; ognuno lascia solo la sua,
+    riconosciuta dal timbro (`Pins.forget`), o un'app che chiede due volte la stessa cosa si vedrebbe togliere la
+    seconda dalla prima.
+  - Un widget chiesto da un'app passa da `Guests.add` senza aprire le sue impostazioni, come nel launcher di Android
+    (`PinWidgetFlowHandler`): l'app sa già cosa deve mostrare, e lo dice al widget quando riceve il suo id. Nel pannello
+    c'è l'anteprima che l'app manda con la domanda, se la manda (`EXTRA_APPWIDGET_PREVIEW`). Quante celle prende si conta
+    sulle celle che la Home ha misurato (`Seat.grid`) o, se non c'è ancora una Home, su quelle che la sua misura ha su
+    questo schermo (`Shape.roughly` in `home/Fit.kt`, con test): mai su una griglia 4×6 data per buona.
+  - Il disegno tenuto in `pins` è grande quanto l'icona più grande che una Home possa avere (`LARGEST_ICON` in
+    `home/Fit.kt`: 66 dp per il 130% che si può scegliere), e la Home in piccolo di "Griglia" (`HomeSketch`) le disegna
+    come le altre icone (`iconsByKey`).
+  - Le azioni nel menu di un'app (`TileMenu`) hanno la loro icona, che arriva un momento dopo il nome: la riga è la
+    stessa dal primo fotogramma, o perderebbe il tocco che ha sopra. Un tocco le avvia; tenute e mosse vanno in mano
+    (`Hands.action`, `Origin.Menu`), e il menu resta composto, invisibile, finché il dito non si alza. Finché non sono
+    sulla Home sono bozze (`Pins.drafts`), di cui non si tiene niente; per chi non trascina, la riga ha un'azione in più
+    per TalkBack, "Aggiungi alla Home". Lì l'icona è piatta (`AppIcon(flat = true)`): niente vetro sul vetro del menu,
+    niente ombra, e il centro dove lo hanno i segni delle altre righe.
+  - "Tutto in un file" porta la chiave e basta. Dove Android non ce l'ha non lascia buchi, è contata a parte dalle app
+    (`pinsLost`), e la risposta dice quante non sono arrivate e che si rimettono dalla loro app, non che è tutto come
+    nella copia. Quelle che Android ha, o darebbe (le azioni scritte nel manifest di un'app che c'è), tornano al loro
+    posto (`Here.pins`). Quando myGlass non è la Home del telefono Android non risponde (`Pins.hosts`): quelle che qui
+    non si tengono già restano fuori, e domanda e risposta dicono che arrivano quando lo sarà, non che non ci sono.
+    Nella chiave c'è l'id che le ha dato la sua app, che può dire di cosa è: l'indirizzo di un sito, chi è un contatto.
 - Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
@@ -145,6 +213,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     apre. Di ognuno si ricorda dov'era (`was`), e la Home di ogni misura si rifà da lì: la misura di prima ridà la Home di
     prima, qualunque altra ci sia stata in mezzo (`HomeShapeTest` prova tutte le coppie di misure, e catene a caso).
     Quello che una mano ha spostato dopo resta dove la mano l'ha messo, e così ciò che trova il suo posto preso (`sure`).
+    Chi esce dal dock ha un id fatto dal suo posto lì e dalla sua app; uno già uscito può avere ormai quell'id per
+    un'altra app (una cartella fatta sopra di lui, rimasta poi con quella sola): chi esce accanto ne prende un altro
+    (`remade`), perché due riquadri con lo stesso id se ne vanno insieme quando se ne toglie uno.
     Scegliere un'altra pagina per il tasto Home non sposta niente e non fa dimenticare niente: quello che dal dock è già
     uscito resta accanto alla pagina che ce l'ha (`own`), e la pagina scelta si ritrova tanti passi dopo la sua.
   - `fitted`, che `readSettings` chiama sempre: una Home scritta fuori dalla sua misura, o con una misura che non si può
@@ -179,7 +250,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     un'icona resta sotto il dito: in mano ha la cella di una pagina, messa attorno al disegno che aveva lì (`lifted`).
   - Il blocco (`Settings.locked`): `Hands.lift` non prende in mano niente, un tocco lungo sullo sfondo non apre la
     modifica, e il menu di un riquadro (`TileMenu`) resta senza le voci che cambierebbero la Home; l'ultima riga dice
-    cosa fa, "Sblocca la Home", ed è così che si capisce perché le altre non ci sono.
+    cosa fa, "Sblocca la Home", ed è così che si capisce perché le altre non ci sono. Le azioni di un'app in quel menu
+    ci sono ancora, e un tocco le avvia; tenute e mosse non vanno in mano (`Hands.action`): lasciate sulla Home
+    sposterebbero quello che hanno sotto, o ne farebbero una cartella. Il blocco ferma le dita, non i sì: quello che si
+    aggiunge chiedendolo va nel primo posto libero e non sposta niente, e si aggiunge anche a una Home bloccata
+    ("Aggiungi alla Home" dall'elenco delle app e, per TalkBack, da un'azione; "Aggiungi" nel pannello di quello che
+    chiede un'app, `PinActivity`).
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home: l'editor riceve la misura (`page`), e un
     file di widget può dire fino a quella della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`).
 - Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
@@ -324,13 +400,18 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 
 Il lavoro in corso, coi compiti pronti per gli agenti, è in `.claude/STATO.md`.
 
-Numeretti delle notifiche; i widget che un'app chiede di mettere sulla Home da sé (`LauncherApps.PinItemRequest`).
+Numeretti delle notifiche.
 
 Difetti noti:
 - Ripristinando un backup su un telefono nuovo, le icone delle app non ancora reinstallate spariscono dalla Home
   dopo 2 secondi (`MainActivity.kt`). "Tutto in un file" dice prima quante sono.
 - Una foto tolta dallo sfondo o da un widget resta nella cartella dell'app (`files/photos`).
 - Con due icone dello stesso pacchetto, un cambio di icona può far seguire quella sbagliata (`apps/Follow.kt`).
+- Dopo un ripristino di Android su un telefono nuovo le scorciatoie di un'app non ancora reinstallata lasciano la Home,
+  come le sue icone: finché l'app non c'è Android non le dà (`apps/Pins.kt`, `settle`).
+- Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
+- Se `settings.json` non si legge, nel log va l'errore com'è, con un pezzo del file: lì ci sono gli id delle scorciatoie
+  e i testi dei widget (`SettingsStore.read` in `Settings.kt`). Una copia che non si legge lascia solo il tipo dell'errore.
 
 ## Build
 
@@ -453,6 +534,54 @@ Difetti noti:
       per il motore che li dice da sé è solo una guardia), `host-relaunch` (i colori del telefono cambiano mentre quel
       widget è sullo schermo: la Home resta quella, sulla stessa pagina, e il widget è ancora lui, stesso id, disegnato
       di nuovo coi colori nuovi).
+    - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
+      "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
+      non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno
+      il tasto Home col pannello aperto, dopo il quale Android non ha più l'activity della domanda),
+      `pin-added` (con "Aggiungi" è sulla Home, nella pagina dopo quella piena, e Android la conta; tornando col tasto
+      Home, coi movimenti accesi come su un telefono, la Home è su quella pagina; un tocco apre la scheda di quel
+      contatto), `pin-places` (scritta a mano accanto alle app: portata su un'app fa una cartella e si apre da lì; il suo
+      menu dice di che app è, non la disinstalla, e la toglie dalla cartella; portata giù è l'ultima del dock, e si apre da
+      lì), `pin-stays` (dopo un force-stop e dopo un aggiornamento c'è, disegnata com'era, e Android la conta ancora),
+      `pin-found` (la ricerca la trova per nome, senza cercare nei contatti, e la apre), `pin-measure` (una Home scritta
+      a mano, 6×8 con cinque cose in un dock da sei, che si apre sulla seconda pagina, piena, e dopo ha una pagina vuota
+      aggiunta a mano; niente di quello che c'era prima, nemmeno `pins.json`: chiesta dalla rubrica va nella prima cella
+      della pagina vuota e non sposta niente, e tornando col tasto Home la Home è lì; c'è nel disegno della Home in
+      "Griglia", `pin-measure-card.png`; portata giù tra due del dock è la sesta, e si apre da lì; dal dock su un'app
+      della pagina piena fa una cartella al posto di quella).
+    - `pins-actions`: `pin-action` (le azioni di Impostazioni nel suo menu, con le loro icone; una tenuta e mossa va in
+      mano, e lasciata dove c'era la galleria è lì col suo nome, Android la conta, un tocco la apre), `pin-removed`
+      (scritte a mano come le porta una copia: una seconda azione della stessa app, che Android fissa quando gli si chiede,
+      e una che nessuna app ha, che se ne va da sola; tolta la prima dal suo menu, Android conta solo la seconda),
+      `pin-app-gone` (quella chiesta dalla rubrica, tolta dal menu, non è più nemmeno di Android; rimessa, e spenta la
+      rubrica, che per Android è come disinstallarla, lascia la Home da sola), `pin-grid` (cinque colonne scelte nella
+      scheda "Griglia" con un'azione sulla Home: niente si sposta e Android conta le stesse; la copia che segue le porta
+      con sé), `pin-copy` (tutto in un file con un
+      contatto e un'azione sulla Home, rimesso su una Home che non li ha e ha la misura di sempre, dove Android non ne
+      tiene nessuno, come su un altro telefono, e per questo senza `pins.json`: la domanda dice che una non arriva,
+      contata a parte dalle app; l'azione torna al suo posto, nella misura della copia, e Android la fissa di nuovo, il
+      contatto non lascia buchi, e la risposta dice quante
+      non sono arrivate e da dove si rimettono, non che è tutto come nella copia), `pin-spared` (il contatto chiesto di
+      nuovo, e i riquadri delle due scritti in `settings.json` in modo che non si leggano: myGlass parte senza, Android
+      le conta ancora tutte e due, `pins.json` le tiene da parte coi loro disegni, e la copia di prima, a cui stavolta non
+      manca niente, le rimette al loro posto: anche il contatto, che nessuno potrebbe rifare, e che si apre),
+      `pin-locked` (la Home bloccata, scritto a mano: il contatto chiesto dalla rubrica si aggiunge con "Aggiungi", in un
+      posto libero, e il resto non cambia; la Home resta bloccata e non entra in modifica; il suo menu ha "Sblocca la
+      Home" e niente che la cambi; un'azione di Impostazioni tenuta e mossa nel menu non va in mano, il menu resta, e un
+      tocco la avvia; la riga del menu sblocca).
+    - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
+      una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
+      Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde; poi la Home con le icone a colori
+      tonde, a goccia e a esagono, dove il distintivo sporge da un bordo che non c'è; un contatto col nome più lungo che
+      la rubrica lascia passare, che taglia a 30 lettere, nel pannello e sotto l'icona; il pannello coi caratteri più
+      grandi che Android ha, e sopra la rubrica in orizzontale: queste ultime solo se la rubrica ci arriva, e la riga del
+      controllo dice quali ci sono). Un widget nell'emulatore non lo chiede
+      nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
+      che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
+      la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
+      la Home. `pins` dura fino a 8 minuti e mezzo, `pins-actions` fino a 9 con Android 15 e 10 e mezzo con Android 17,
+      dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 8 (24 dicembre 2026; `pins` e
+      `pins-seen` anche con Android 17).
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
       `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
@@ -490,11 +619,12 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti i gruppi, da 15 a 17
-    minuti: `look` fino a 11 e mezzo, `search` fino a 11, `shape`, `phone` e `home` fino a 9 e mezzo, `folders-seen` e
-    `shape-seen` fino a 9, `guests`, `start`, `folders` e `shape-panes` fino a 8, `shape-pages` 5, `published` 3 (4 se
-    la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli ne vorrebbero più
-    di 90.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 24 dicembre 2026, con tutti e sedici i gruppi, 19
+    minuti e mezzo; 24 quando c'erano altre corse, e dieci gruppi hanno aspettato una macchina, fino a 9 minuti.
+    `search` fino a 12, `look` fino a 11 e mezzo, `shape`, `phone` e `home` fino a 9
+    e mezzo, `folders-seen`, `shape-seen` e `pins-actions` fino a 9, `pins` fino a 8 e mezzo, `guests`, `start`,
+    `folders`, `shape-panes` e `pins-seen` fino a 8, `shape-pages` 5, `published` 3 (4 se la versione pubblicata
+    conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
@@ -526,13 +656,18 @@ Difetti noti:
     force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
     Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
     prima di `system-colours`; ora il posto per rimetterli c'è.
-  - Tre cose dell'emulatore (Android 15) da sapere. Quello che si scrive in un campo si manda una lettera per comando
+  - Quattro cose dell'emulatore (Android 15). Quello che si scrive in un campo si manda una lettera per comando
     (`type_in`): quelle di un solo `input text` hanno tutte l'ora della prima, e Android butta quelle vecchie di 10
     secondi. E col cursore che lampeggia lo schermo non è mai fermo per `uiautomator`: prima di leggerlo un dito muove
     l'elenco, e la tastiera se ne va (`begin_to_scroll`). Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
     ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
-    `[...]` (`keep_log`). Il widget del suo Calendario cade da solo appena ha un evento da mostrare, in qualsiasi
-    Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve a provare niente.
+    `[...]` (`keep_log`). La finestra della tastiera resta al suo posto da due a quattro secondi dopo che non si vede
+    più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
+    (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
+    pagina in più della Home in modifica così non girava, tre corse su cinque il 24 dicembre 2026: ora quel dito viene
+    prima che la ricerca scenda (`preview.sh`). Il widget del suo Calendario cade da solo appena ha un evento da
+    mostrare, in qualsiasi Home (un `Long` convertito a `Int` in `CalendarAppWidgetService`, visto nel log): non serve
+    a provare niente.
   - Nell'emulatore le animazioni delle app sono spente (lo fa da sé l'azione che lo avvia): un movimento di Compose è
     già finito al suo primo fotogramma. Uno che lì si interrompe, e su un telefono non porta da nessuna parte, nella
     Preview arriva lo stesso: così `widget-ready` passava anche quando la Home non andava alla pagina del widget. Un
