@@ -5465,6 +5465,15 @@ def two_touches(at):
     return round(downs[-1] - float(said.split()[0]) * 1000)
 
 
+def at_edge(*steps):
+    """A finger where Android's way back begins, on the left edge of the screen and over the keyboard, by steps: what it
+    does, and how far from the edge. All from one command: of a finger that rests there for a quarter of a second Android
+    thinks that it is there for something else."""
+    global seen
+    seen = None
+    adb("shell", "; ".join(f"input motionevent {what} {x} {dp(400)}" for what, x in steps))
+
+
 def soon(gap):
     """That the second of two touches did something is a fault only if it came as soon as a person's: Android gives 300 ms,
     and the first had been seen to a moment before they began to be counted here."""
@@ -5579,7 +5588,9 @@ def focus_close():
 def focus_stays():
     """What must not close it, nor take its keyboard away for good: a touch that has missed something by little, a finger
     that thinks better of pulling it down, one that goes up, Go with nothing written, Back that closes the menu of an app.
-    And who touches outside twice has the Home, and has opened nothing there."""
+    Who touches outside twice has the Home, and has opened nothing there. And from Android 17 on Back is a finger from the
+    edge of the screen: with nothing written the keyboard begins to leave under it, and the search goes with that only if
+    the finger is let go there, and not if it takes itself back to the edge."""
     opened_more(2)
     home()
     button, dock = find("Cerca"), docked()[0]
@@ -5620,7 +5631,21 @@ def focus_stays():
     except Wrong:
         soon(gap)
         raise
-    return f"the second of two touches came {gap} ms after the first was over"
+    said_so = f"the second of two touches came {gap} ms after the first was over"
+    if int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0) < 37:
+        return said_so
+    search_alone(MOST_OPENED)
+    at_edge(("DOWN", 2), ("MOVE", 60), ("MOVE", 160), ("MOVE", 300))
+    (OUT / "focus-stays-gesture.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    at_edge(("MOVE", 120), ("MOVE", 4), ("UP", 4))
+    search_there("After Android's way back was begun, and taken back,", FIELD, MOST_OPENED)
+    at_edge(("DOWN", 2), ("MOVE", 60), ("MOVE", 160), ("MOVE", 300), ("UP", 300))
+    if not on_screen(lambda: find("Cerca") == button and not find(FIELD), 15):
+        # With the keyboard still there Android has not seen it as its way back at all.
+        raise (Unseen if writing() else Wrong)(f"after Android's way back, from the edge, there is not the Home. On the screen: {words()}")
+    if front() != APP:
+        raise Wrong(f"Android's way back closed the search, and then something else: in front there is {front()}")
+    return f"{said_so}; Android's way back from the edge was begun and taken back, and then let go"
 
 
 def focus_list():
