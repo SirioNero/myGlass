@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +29,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
@@ -42,8 +42,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -75,7 +77,7 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     DisposableEffect(app, look, plates, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
-        if (look == IconLook.Glass) Modifier.background(theme.tile, RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
+        if (look == IconLook.Glass) Modifier.tile(theme.tile, size, size * (shape.radius ?: 0.5f)) else Modifier
     } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
         Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.small).graphicsLayer { }
@@ -115,6 +117,19 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
         }
     }
 }
+
+/**
+ * A flat tile of this [colour], as large as an icon, [side], for what has a pane with this [radius] elsewhere and lies on one
+ * here: with the curve of that pane.
+ */
+@Composable
+internal fun Modifier.tile(colour: Color, side: Dp, radius: Dp): Modifier {
+    val glass = LocalTheme.current.look.glass
+    return background(colour, remember(side, radius, glass.corner) { glass.tileShape(side, radius) })
+}
+
+/** The outline of such a tile: each theme has a curve of its own for its panes, and a round one is round in all of them. */
+internal fun GlassLook.tileShape(side: Dp, radius: Dp): Shape = Squircle(radius, if (radius > side * 0.46f) 2f else corner)
 
 /** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] is as in [Named]. */
 @Composable

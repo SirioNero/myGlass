@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.apps.tileShape
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
@@ -161,6 +162,10 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                     painter.draw(it.nativeCanvas, this, back, of, STILL_LIGHT, pane, at, at, size)
                 }
 
+                /** A tile where the Home has one in place of a pane, on another. */
+                fun flat(colour: Color, at: Offset, size: Size, radius: Dp) =
+                    translate(at.x, at.y) { drawOutline(theme.look.glass.tileShape(size.minDimension.toDp(), radius).createOutline(size, layoutDirection, this), colour) }
+
                 fun picture(key: String, at: Offset, side: Float) {
                     val art = arts[key] ?: return
                     drawImage(
@@ -223,13 +228,13 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val face = faceOf(tile, DpSize(cell.width.toDp(), cell.height.toDp()), fit.icon.dp, names).let { Size(it.width.toPx(), it.height.toPx()) }
                             val corner = at + Offset((cell.width - face.width) / 2, if (names) room else (cell.height - face.height) / 2)
                             val slab = Slab.of(tile.large, IntSize(face.width.roundToInt(), face.height.roundToInt()), keys.size, fit.icon.dp, cut)
-                            if (docked) drawRoundRect(theme.folderTile, corner, face, CornerRadius(slab.pane.radius.toPx())) else glass(slab.pane, corner, face, slab.glass(lies))
+                            if (docked) flat(theme.folderTile, corner, face, slab.pane.radius) else glass(slab.pane, corner, face, slab.glass(lies))
                             for (index in 0 until minOf(keys.size, slab.minis.seen)) {
                                 val square = slab.minis.square(index)
                                 if (square.width <= 0f) continue
                                 val side = square.width * face.width
                                 // As on the Home, where drawings made for the glass of the theme lie on its colour if the folder is a veil.
-                                if (look == IconLook.Glass && lies !== theme) drawRoundRect(lies.tile, corner + square.topLeft * face.width, Size(side, side), CornerRadius(side * (cut.radius ?: 0.5f)))
+                                if (look == IconLook.Glass && lies !== theme) flat(lies.tile, corner + square.topLeft * face.width, Size(side, side), (side * (cut.radius ?: 0.5f)).toDp())
                                 picture(keys[index], corner + square.topLeft * face.width, side)
                             }
                             if (names) name(folder.name?.length ?: 7, at.x + cell.width / 2, corner.y + face.height + NAME_GAP.dp.toPx(), cell.width, ink)
@@ -239,7 +244,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val corner = at + Offset((cell.width - icon) / 2, if (names) room else (cell.height - icon) / 2)
                             if (look == IconLook.Glass) {
                                 val round = icon * (cut.radius ?: 0.5f)
-                                if (docked) drawRoundRect(lies.tile, corner, Size(icon, icon), CornerRadius(round)) else glass(Pane.Icon.copy(radius = round.toDp()), corner, Size(icon, icon), theme.small)
+                                if (docked) flat(lies.tile, corner, Size(icon, icon), round.toDp()) else glass(Pane.Icon.copy(radius = round.toDp()), corner, Size(icon, icon), theme.small)
                             } else if (key !in arts) {
                                 // Its picture is on its way.
                                 drawRoundRect(ink.copy(alpha = 0.16f), corner, Size(icon, icon), CornerRadius(icon * IconArt.RADIUS))
