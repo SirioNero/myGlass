@@ -1,17 +1,12 @@
 package io.github.sirionero.myglass.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,24 +19,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
@@ -102,9 +86,9 @@ fun ColumnScope.GridChoices(settings: Settings, front: Front, size: MutableFloat
         HomeSketch(small, settings, moved ?: front.page.coerceIn(0, home.pages - 1), { size.floatValue }, Modifier.align(Alignment.CenterHorizontally).clearAndSetSemantics { contentDescription = said })
     }
 
-    Count(stringResource(R.string.grid_columns), shape.cols, Shape.COLS) { n -> store.changeHome { it.reshaped(it.shape.copy(cols = n)) } }
-    Count(stringResource(R.string.grid_rows), shape.rows, Shape.ROWS) { n -> store.changeHome { it.reshaped(it.shape.copy(rows = n)) } }
-    Count(stringResource(R.string.grid_dock), shape.dock, Shape.DOCK) { n -> store.changeHome { it.reshaped(it.shape.copy(dock = n)) } }
+    Stepper(stringResource(R.string.grid_columns), shape.cols, Shape.COLS) { n -> store.changeHome { it.reshaped(it.shape.copy(cols = n)) } }
+    Stepper(stringResource(R.string.grid_rows), shape.rows, Shape.ROWS) { n -> store.changeHome { it.reshaped(it.shape.copy(rows = n)) } }
+    Stepper(stringResource(R.string.grid_dock), shape.dock, Shape.DOCK) { n -> store.changeHome { it.reshaped(it.shape.copy(dock = n)) } }
     // Something had no room where it was: where it is now, and that it isn't lost.
     if (home.was.isNotEmpty()) Say(stringResource(R.string.grid_moved), Type.Small, theme.soft)
 
@@ -120,13 +104,12 @@ fun ColumnScope.GridChoices(settings: Settings, front: Front, size: MutableFloat
         Say(stringResource(R.string.names_size), Type.Small, theme.soft)
         Chips {
             for ((one, name) in listOf(Lettering.Small to R.string.names_small, Lettering.Usual to R.string.names_usual, Lettering.Large to R.string.names_large)) {
-                val chosen = settings.lettering == one
-                Chip(stringResource(name), chosen, Modifier.semantics { selected = chosen }) { store.change { it.copy(lettering = one) } }
+                Chip(stringResource(name), settings.lettering == one, choice = true) { store.change { it.copy(lettering = one) } }
             }
         }
-        Toggle(stringResource(R.string.names_dock), null, settings.dockNames) { on -> store.change { it.copy(dockNames = on) } }
+        SwitchLine(stringResource(R.string.names_dock), null, settings.dockNames) { on -> store.change { it.copy(dockNames = on) } }
     }
-    Toggle(stringResource(R.string.locked), stringResource(R.string.locked_detail), settings.locked) { on -> store.change { it.copy(locked = on) } }
+    SwitchLine(stringResource(R.string.locked), stringResource(R.string.locked_detail), settings.locked) { on -> store.change { it.copy(locked = on) } }
 }
 
 /** The size of the icons where a finger has it: who draws the Home in small follows it, and the Home has it when the finger is lifted. */
@@ -179,48 +162,3 @@ private fun IconSize(size: MutableFloatState, most: Largest, settle: (Float) -> 
         Say(stringResource(if (most.dock) R.string.icon_size_dock else R.string.icon_size_most), Type.Small, LocalTheme.current.soft)
     }
 }
-
-/** A number to choose, one step at a time. Who can't see it hears it when it changes, and with its name when it is touched. */
-@Composable
-private fun Count(title: String, value: Int, range: IntRange, change: (Int) -> Unit) = Line(title) {
-    val theme = LocalTheme.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        for (step in listOf(-1, 1)) {
-            if (step == 1) {
-                Say(
-                    "$value",
-                    Type.Head,
-                    modifier = Modifier.width(38.dp).semantics {
-                        contentDescription = "$title: $value"
-                        liveRegion = LiveRegionMode.Polite
-                    },
-                    align = TextAlign.Center,
-                )
-            }
-            val can = value + step in range
-            Box(
-                Modifier
-                    .press(enabled = can) { change(value + step) }
-                    .semantics { contentDescription = "$title ${if (step < 0) "−" else "+"}" }
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(theme.ink.copy(alpha = 0.09f)),
-                Alignment.Center,
-            ) { GlyphIcon(if (step < 0) Glyph.Minus else Glyph.Plus, theme.ink.copy(alpha = if (can) 1f else 0.3f), size = 18.dp) }
-        }
-    }
-}
-
-/** A switch that says whether it is on to who can't see it. */
-@Composable
-private fun Toggle(title: String, detail: String?, on: Boolean, change: (Boolean) -> Unit) = Box(
-    Modifier.clearAndSetSemantics {
-        contentDescription = title
-        toggleableState = ToggleableState(on)
-        role = Role.Switch
-        onClick {
-            change(!on)
-            true
-        }
-    },
-) { SwitchLine(title, detail, on, change) }

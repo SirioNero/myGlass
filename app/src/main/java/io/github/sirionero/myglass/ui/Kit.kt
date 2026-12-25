@@ -69,10 +69,12 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -564,13 +566,24 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
     }
 }
 
+/** A number to choose, one step at a time. Who can't see it hears it when it changes, and with its name when it is touched. */
 @Composable
 fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) = Line(title, style = Named) {
     val theme = LocalTheme.current
     // The number is no wider than what the room for a finger leaves it, on both sides: as much as there was, in all.
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((Finger - ButtonHeight) / 2)) {
         for (step in listOf(-1, 1)) {
-            if (step == 1) Say("$value", Type.Head, modifier = Modifier.width(38.dp - (Finger - ButtonHeight)), align = TextAlign.Center)
+            if (step == 1) {
+                Say(
+                    "$value",
+                    Type.Head,
+                    modifier = Modifier.width(38.dp - (Finger - ButtonHeight)).semantics {
+                        contentDescription = "$title: $value"
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                    align = TextAlign.Center,
+                )
+            }
             val can = value + step in range
             Box(
                 Modifier
