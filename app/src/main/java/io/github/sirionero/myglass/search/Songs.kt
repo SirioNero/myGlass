@@ -49,16 +49,25 @@ class Songs(private val list: List<Filed>) {
     /**
      * The first [most] that [wanted] finds: those that are called so, those of who is, those of a record that is, and then
      * those that have all the words only in more than one of these, or in the names of the file and of its folder. Among
-     * those as good as each other the newest are first. When nothing is found the little words that were typed don't count,
-     * and then one of the others may have a mistake. [goOn] is called now and then, and stops the search by throwing.
+     * those as good as each other the newest are first. When nothing is found the little words that were typed don't count.
+     * [goOn] is called now and then, and stops the search by throwing.
      */
     fun find(wanted: Wanted, most: Int, goOn: () -> Unit = {}): List<Filed> {
         if (wanted.whole.length < 2) return emptyList()
         val telling = wanted.telling
         return best(most, goOn) { file, song -> level(file, song, wanted) }
             .ifEmpty { if (telling === wanted) emptyList() else best(most, goOn) { file, song -> level(file, song, telling) } }
-            .ifEmpty { best(most, goOn) { file, song -> if (song.names.nearly(telling.starts.filterNot { has(file, song, it) })) 0 else -1 } }
     }
+
+    /**
+     * The same, but when nothing is found one of the words may have a mistake. Only if what was typed is nowhere among all
+     * the [files] either: "conto" is right in "Conto corrente.pdf", and who types it is not after "Canto".
+     */
+    internal inline fun findNearly(wanted: Wanted, most: Int, noinline goOn: () -> Unit = {}, files: () -> List<Filed>): List<Filed> =
+        find(wanted, most, goOn).ifEmpty { if (files().find(wanted, 1, goOn = goOn).isEmpty()) nearly(wanted.telling, most, goOn) else emptyList() }
+
+    internal fun nearly(wanted: Wanted, most: Int, goOn: () -> Unit): List<Filed> =
+        best(most, goOn) { file, song -> if (song.names.nearly(wanted.starts.filterNot { has(file, song, it) })) 0 else -1 }
 
     /** The first [most] by their [level], from 0 up: those with less are not what is looked for. */
     private inline fun best(most: Int, goOn: () -> Unit, level: (Filed, Song) -> Int): List<Filed> {

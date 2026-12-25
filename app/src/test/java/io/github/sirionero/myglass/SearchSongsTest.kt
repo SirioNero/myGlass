@@ -38,7 +38,7 @@ class SearchSongsTest {
 
     /** As they are in the list of all the files, which says nothing of who made them. */
     private fun files(of: List<Filed>) = of.map { Filed(it.id, it.name, it.folder, it.type, it.changed, it.media) }
-    private fun songs(typed: String, most: Int = 10) = Songs(songs).find(Wanted(typed), most).map { it.id }
+    private fun songs(typed: String, most: Int = 10, files: List<Filed> = files(songs)) = Songs(songs).findNearly(Wanted(typed), most) { files }.map { it.id }
 
     @Test
     fun `a song is what Android calls music, and says who made it or is with the music`() {
@@ -104,6 +104,21 @@ class SearchSongsTest {
     }
 
     @Test
+    fun `a word that is right in the name of a file has no mistake for a song`() {
+        val sung = Songs(listOf(song(1, "a.mp3", record, "Canto", "Coro"), song(2, "b.mp3", record, "Belle", "Coro"), song(3, "c.mp3", record, "Frattura", "Coro")))
+        val papers = listOf("Conto corrente.pdf", "Bolletta.pdf", "Fattura 12.pdf").mapIndexed { i, name -> Filed(10L + i, name, download, "application/pdf", 0) }
+        fun found(typed: String, files: List<Filed>) = sung.findNearly(Wanted(typed), 10) { files }.map { it.id }
+        for ((typed, id) in mapOf("conto" to 1L, "bolle" to 2L, "fattura" to 3L)) {
+            assertEquals(typed, listOf(id), found(typed, emptyList()))
+            assertEquals(typed, emptyList<Long>(), found(typed, papers))
+        }
+        // It is asked of the files only where it matters.
+        assertEquals(listOf(1L), sung.findNearly(Wanted("canto"), 10) { error("nobody has to wait for them") }.map { it.id })
+        // Together with another word it is nowhere: there it is a mistake.
+        assertEquals(listOf(1L), found("coro conto", papers))
+    }
+
+    @Test
     fun `no song is lost, and none is there twice`() {
         val more = songs + listOf(
             song(11, "AUD-20261225-WA0001.mp3", notes, "Buon Natale", "Coro di prova", "Feste"),
@@ -123,7 +138,7 @@ class SearchSongsTest {
         for (wanted in typed.map(::Wanted)) {
             val before = files.find(wanted, 100)
             val now = files.find(wanted, 100, apart)
-            val sung = apart.find(wanted, 100).map { it.id }
+            val sung = apart.findNearly(wanted, 100) { files }.map { it.id }
             for (file in before) assertTrue("${wanted.typed}: ${file.name}", (file in now) != (file.id in sung))
             assertTrue("${wanted.typed}: ${now.map { it.name }}", before.containsAll(now))
         }
@@ -147,7 +162,7 @@ class SearchSongsTest {
     @Test
     fun `another letter stops the search among the songs`() {
         var asked = 0
-        assertTrue(runCatching { Songs(songs).find(Wanted("onde"), 10) { asked++; error("stop") } }.isFailure)
+        assertTrue(runCatching { Songs(songs).findNearly(Wanted("onde"), 10, { asked++; error("stop") }) { emptyList() } }.isFailure)
         assertEquals(1, asked)
     }
 
