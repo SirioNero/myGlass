@@ -17,6 +17,7 @@ the groups run side by side and one can be tried alone:
                                                       under previews, made one
 One of the groups, published, begins from the version of myGlass that is out, and puts this one over it.
 """
+import ast
 import io
 import json
 import os
@@ -6959,8 +6960,23 @@ def grouped():
     return found
 
 
+def twice():
+    """The names that this script gives to two things. Two branches that add the same one join without a conflict, and the
+    thing further down is there for both: the check that means the other one breaks, in a group that nobody may have run."""
+    given = []
+    for part in ast.parse(Path(__file__).read_text()).body:
+        if isinstance(part, (ast.FunctionDef, ast.ClassDef)):
+            given.append(part.name)
+        elif isinstance(part, ast.Assign):
+            given += [name.id for target in part.targets for name in ast.walk(target) if isinstance(name, ast.Name)]
+    return sorted({name for name in given if given.count(name) > 1})
+
+
 def asked(names):
     """For the workflow, which gives an emulator to each: the groups with these names, or all of them."""
+    if twice():
+        print(f"::error title=preview-release.py::The script gives one name to two things: {', '.join(twice())}", file=sys.stderr)
+        sys.exit(1)
     known = list(grouped())
     unknown = [name for name in names if name not in known]
     if unknown:
