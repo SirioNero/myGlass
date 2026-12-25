@@ -318,7 +318,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Chat -> Touched(searching, one, best, one.name, one.app.label, stringResource(R.string.find_open_chat)) {
             val side = with(LocalDensity.current) { MARK.roundToPx() }
             val photo by produceState(search.quick.photoNow(one)?.asImageBitmap(), one) { if (value == null) value = search.quick.photo(one, side)?.asImageBitmap() }
-            photo?.let { Picture(it, CircleShape) } ?: Initials(one.name)
+            photo?.let { Picture(it, CircleShape) } ?: Initials(one.name, Mark.Write)
         }
         is Found.Page -> {
             // What it opens the name of its group has said already: here only who can't see it hears it.
@@ -342,7 +342,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                 },
             ) {
                 val face by produceState(search.people.faceNow(person)?.asImageBitmap(), person) { if (value == null) value = search.people.face(person)?.asImageBitmap() }
-                face?.let { Picture(it, CircleShape) } ?: Initials(person.name)
+                face?.let { Picture(it, CircleShape) } ?: Initials(person.name, Mark.Person)
             }
         }
         is Found.Document -> {

@@ -61,12 +61,14 @@ internal fun MarkTile(mark: Mark) {
     Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { MarkIcon(mark, theme.ink) }
 }
 
-/** Two letters, for who has no photo. */
+/** Two letters, for who has no photo, or the [mark] of what it is where the name has none, as a number. */
 @Composable
-internal fun Initials(name: String) {
+internal fun Initials(name: String, mark: Mark) {
     val theme = LocalTheme.current
-    val letters = remember(name) { wordsOf(name).split(' ').filter { it.isNotEmpty() }.let { it.take(1) + it.drop(1).takeLast(1) }.joinToString("") { it.take(1).uppercase() } }
-    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.12f), CircleShape), Alignment.Center) { Say(letters, Type.Body, lines = 1) }
+    val letters = remember(name) { initials(name) }
+    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.12f), CircleShape), Alignment.Center) {
+        if (letters.isEmpty()) MarkIcon(mark, theme.ink) else Say(letters, Type.Body, lines = 1)
+    }
 }
 
 /**

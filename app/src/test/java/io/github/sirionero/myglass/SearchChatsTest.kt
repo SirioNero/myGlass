@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.search.Shortcut
+import io.github.sirionero.myglass.search.initials
 import io.github.sirionero.myglass.search.ownPicture
 import io.github.sirionero.myglass.search.sorted
 import org.junit.Assert.assertEquals
@@ -107,6 +108,17 @@ class SearchChatsTest {
         assertEquals(emptyList<String>(), actions(shortcut("a")))
         assertEquals("Zoe Prova", shortcut("a", "Zoe", " Zoe\n Prova ").whole)
         assertEquals("Zoe", shortcut("a", " Zoe ").whole)
+    }
+
+    @Test
+    fun `who has no photo has the letters of the name, and a number has none`() {
+        assertEquals("ZP", initials("Zoe Prova"))
+        assertEquals("ZP", initials(" zoe maria  prova "))
+        assertEquals("E", initials("Élise"))
+        assertEquals("ZI", initials("Zoe, Ines, +39 333 123 4567"))
+        assertEquals("ZP", initials("Zoe 2 Prova"))
+        assertEquals("Z", initials("2 Zoe 3"))
+        for (none in listOf("+39 333 123 4567", "4040", "", " ", "🌊", "🌊 12", "…", "-")) assertEquals(none, "", initials(none))
     }
 
     @Test
