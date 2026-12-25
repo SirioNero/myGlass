@@ -595,8 +595,8 @@ Difetti noti:
       notifiche è grande mezzo schermo, e dove lo si guardava prima cambiava la misura con le sue cifre. Tre foto prese
       mentre lo schermo si accende, `memory-wallpaper-lock-wake-1…3.png`, sono solo da guardare: uno sfondo che
       arrivasse dopo il blocco schermo si vedrebbe lì, con l'orologio sul niente. E anche qui, dove Android non dice a
-      myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: 48 e
-      30, e senza `onStop` 48 e 48).
+      myGlass che non si vede più, le icone di un tema provato e lasciato se ne vanno con un'altra app davanti: di 48 ne
+      restano 20, e senza `onStop` tutte e 48).
     - `memory-long`, che con quelli sopra passerebbe i 12 minuti: `memory-use` (cinque giri di una persona sulla Home:
       l'elenco, le pagine, una cartella, un altro tema; dopo il quinto non più di 40 MB, erano 56. E quello che un giro
       lascia, che un giorno di giri ammucchia: di quello che è ancora in uso, cioè tutto meno il "to spare", non più di
@@ -604,8 +604,10 @@ Difetti noti:
       perché il "to spare" va e viene di 0,6, una texture, e dopo il primo giro di più. Con l'ombra delle icone sfocata
       a ogni grandezza erano 2,5, 2,8 e 1,6 del primo conto e 2,0, 2,0 e 1,1 del secondo: l'ultima di quelle corse, col
       confronto di prima, il quinto giro contro il primo e 1,5 al più, passava), `memory-away` (con un'altra app
-      davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno: lo
-      dice myGlass stessa, riga `myGlass keeps` di `dumpsys activity`), `memory-photo` (una foto di 1600 × 1200 in un
+      davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno, e non
+      ne restano più di quante erano prima di provarlo: lo dice myGlass stessa, riga `myGlass keeps` di `dumpsys
+      activity`. Il tema di prima lo rimette in fretta, col tasto Home un momento dopo, `theme_in_a_hurry`: è l'ordine in
+      cui restavano, e che una macchina lenta dava da sé), `memory-photo` (una foto di 1600 × 1200 in un
       widget scritto a mano in `settings.json` si vede, ed è tenuta grande quanto si disegna e non intera),
       `memory-theme` (un altro tema scelto in Aspetto, aperto dall'icona di myGlass con la Home com'è: dello sfondo del
       tema lasciato non resta niente, e `myGlass keeps` dice ancora 2 immagini di sfondo. Senza `Backdrop.free` erano 4,
