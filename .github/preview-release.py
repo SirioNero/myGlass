@@ -7235,8 +7235,10 @@ def resize_moves():
 
 
 # What the frame and the arcs are looked at on: a name for the pictures, a theme, and a photo behind it in place of its
-# own wallpaper, made of the one of photo.py: a light one, and a dark one.
-GROUNDS = (("light", "light", None), ("dark", "dark", None), (PAPER, PAPER, None), ("on-a-light-photo", "light", "pale.png"), ("on-a-dark-photo", "dark", "night.png"))
+# own wallpaper, made of the one of photo.py: a light one, and a dark one. The last is where the line of the frame is
+# seen the least: the accent of a light theme over a dark photo.
+GROUNDS = (("light", "light", None), ("dark", "dark", None), (PAPER, PAPER, None), ("on-a-light-photo", "light", "pale.png"), ("on-a-dark-photo", "dark", "night.png"),
+           ("light-on-a-dark-photo", "light", "night.png"))
 ONE = "Una cella"
 
 
@@ -7258,8 +7260,8 @@ def shaded(photo, shade):
 def resize_seen():
     """Pictures of the arcs and of the frame, for whoever looks at them: around a widget as wide as the page, around one of
     a single cell and around one of another app; and with a finger that has a corner and stands still on its way. Under a
-    light theme, a dark one and the one with white panels, over a light photo and over a dark one. What is counted is only
-    that there are an arc for each widget and the dots of each frame."""
+    light theme, a dark one and the one with white panels, over a light photo and over a dark one, there with a light theme
+    too. What is counted is only that there are an arc for each widget and the dots of each frame."""
     need_guest()
     home()
     first = settings()
