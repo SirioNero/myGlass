@@ -583,19 +583,20 @@ class CoverTest {
     }
 
     @Test
-    fun `a thin line on a photo is seen, in the accent where that is, and in one colour on a photo that the accent is lost on`() {
+    fun `a thin line on a photo is in one colour around all of a Home, the accent where that is seen, and the other only where that one is lost`() {
         val parts = (0..20).map { it / 20f }
         fun names(whole: Float) = if (whole > 0.58f) ON_LIGHT else ON_DARK
         for (theme in themes) {
             val accent = hexToArgb(theme.accent)!!
             for (whole in parts) for (under in parts) {
+                val where = "${theme.id}: a photo of $whole, $under there"
                 val inAccent = accentLines(accent, names(whole), whole, under)
+                val first = contrast(brightness(accent), whole) >= 3f
                 val seen = contrast(brightness(accent), under)
                 val other = contrast(brightness(names(whole)), under)
-                // As much as a sign has to be, wherever one of the two is.
-                assertTrue("${theme.id}: a photo of $whole, $under there", (if (inAccent) seen else other) >= min(3f, max(seen, other)))
-                // Where both are, the one that is seen on the photo as a whole.
-                if (seen >= 3f && other >= 3f) assertEquals("${theme.id}: a photo of $whole, $under there", contrast(brightness(accent), whole) >= 3f, inAccent)
+                if ((if (first) seen else other) >= 2f) assertEquals(where, first, inAccent)
+                // Never lost where one of the two isn't.
+                assertTrue(where, (if (inAccent) seen else other) >= min(2f, max(seen, other)))
             }
         }
         // The blue of the light theme over a dark photo: white around all of its widgets, also where the blue would just do.
@@ -604,6 +605,9 @@ class CoverTest {
         for (under in listOf(0.08f, 0.13f, 0.2f, 0.3f)) assertFalse("$under", accentLines(blue, ON_DARK, 0.13f, under))
         // Over the lamp that is in it white is lost, and the blue isn't.
         assertTrue(accentLines(blue, ON_DARK, 0.13f, 0.9f))
+        // Over a light photo it is blue around all of them, also where that is a little darker and the blue is just under what a sign has.
+        assertTrue(contrast(brightness(blue), 0.7f) < 3f)
+        for (under in listOf(0.65f, 0.7f, 0.78f, 0.9f)) assertTrue("$under", accentLines(blue, ON_LIGHT, 0.78f, under))
     }
 
     @Test

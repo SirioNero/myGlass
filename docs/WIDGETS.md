@@ -21,7 +21,8 @@ its box, so a widget keeps its look at any size.
 
 `w` and `h` are the cells that it takes when it is put on the Home, 2 by 2 if they are not there. Then its size is changed
 with a finger, from one cell to a whole page: hold the Home, and drag the arc in the corner of the widget; or touch the
-widget, and drag one of the dots around it. What is beside it makes room on the same page. A ready-made one that was only
+widget, and drag one of the dots around it. What is beside it makes room on the same page. From then on it is the Home that
+says how large it is: the editor opens it in the cells it has there, and leaves it in them. A ready-made one that was only
 given another size is still a ready-made one: when a new version draws it better, it is renewed in the size it has.
 
 **Base**: `ground`, `colour`, `clear` (0 opaque, 1 clear), `radius` in dp, `relief` (times that of the theme: 0 is a flat
