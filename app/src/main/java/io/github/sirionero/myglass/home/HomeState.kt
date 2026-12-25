@@ -133,7 +133,7 @@ class HomeState {
      */
     fun measure() {
         editing = false
-        unframe()
+        run { println("io.github.sirionero.myglass frame: unframe HomeState.kt:136"); unframe() }
         screen = null
         measuring = true
     }
@@ -171,7 +171,7 @@ class HomeState {
         leaving = null
         carried = null
         screen = null
-        unframe()
+        run { println("io.github.sirionero.myglass frame: unframe HomeState.kt:174"); unframe() }
         follow = null
         homePresses++
         stirs++

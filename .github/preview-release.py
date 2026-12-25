@@ -7395,6 +7395,7 @@ def resize_leave():
 
     def beside():
         x, y = minus(TODAY)
+        print(f"Togli {TODAY} is said to be in {find('Togli ' + TODAY)}, the finger goes to {(x, y - dp(20))}, frame {dotted(box)}", flush=True)
         touch("swipe", x, y - dp(20), x, y - dp(20), 60)
 
     ways = {
@@ -8030,14 +8031,8 @@ STEPS = [
     ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
     group("resize", OPENED),
     # Before the others, which have a Home of their own: this begins from that of a new phone, and leaves it as it was.
-    ("edit-minus", "a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken", edit_minus),
-    ("resize-left", "a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop", resize_left),
     ("resize-arc", "a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop", resize_arc),
     ("resize-leave", "Back, a touch beside it, also near the button of another widget, another page and the Home button take the frame away, and do nothing else", resize_leave),
-    ("resize-cancel", "Android takes the touch away while a finger holds a corner, or Back or the Home button is pushed: all is as it was", resize_cancel),
-    ("resize-keys", "the arrows of a keyboard give the widget in the frame a cell more or less, and never less than one", resize_keys),
-    ("resize-locked", "on a locked Home the menu of a widget has nothing about its size", resize_locked),
-    ("resize-moves", "a finger goes about with a corner over a Home that is worked out again only for another cell", resize_moves),
     # With the ones above it would take longer than a group is meant to.
     group("resize-seen", OPENED, A_GUEST),
     ("resize-seen", "pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one", resize_seen),

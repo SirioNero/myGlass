@@ -263,7 +263,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         hands.grid = grid
         frame.around(framed, home)
         // It is no more, or Android says nothing of it for now.
-        if (framed == null && state.sizing != null) state.unframe()
+        if (framed == null && state.sizing != null) run { println("io.github.sirionero.myglass frame: unframe HomeScreen.kt:266"); state.unframe() }
     }
     Stands(home, grid, state, live)
     val sheet = remember(density) {
@@ -288,7 +288,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         onStopOrDispose {
             sheet.shut()
             unfold.shut()
-            state.unframe()
+            run { println("io.github.sirionero.myglass frame: unframe HomeScreen.kt:291"); state.unframe() }
             state.listed = null
             state.menu = null
             state.filing = null
@@ -316,12 +316,12 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     LaunchedEffect(settings.locked) {
         if (settings.locked) {
             state.editing = false
-            state.unframe()
+            run { println("io.github.sirionero.myglass frame: unframe HomeScreen.kt:319"); state.unframe() }
         }
     }
     // What comes over the Home takes the frame away, and so does a page that turns. Not from a finger that has a side of it:
     // pulled past the last one, the pages come back for a moment longer, and take any touch for their own.
-    LaunchedEffect(pager, sheet) { snapshotFlow { sheet.out || unfold.away || covered || pager.isScrollInProgress && state.trial == null }.collect { if (it) state.unframe() } }
+    LaunchedEffect(pager, sheet) { snapshotFlow { sheet.out || unfold.away || covered || pager.isScrollInProgress && state.trial == null }.collect { if (it) run { println("io.github.sirionero.myglass frame: unframe HomeScreen.kt:324"); state.unframe() } } }
     // To the page of what was just added. The pager is only asked: a scroll would have to be waited for, a finger could end
     // it, and on a page that was not there a moment ago it ends before it begins. What adds a tile covers the Home, which
     // is on that page by the time it is seen again.
@@ -368,7 +368,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         when {
             // Back to the size that it had, with the finger still there; and only then out of the frame.
             state.trial != null -> frame.giveUp()
-            state.sizing != null -> state.unframe()
+            state.sizing != null -> run { println("io.github.sirionero.myglass frame: unframe HomeScreen.kt:371"); state.unframe() }
             state.menu != null -> state.menu = null
             state.listed != null -> state.listed = null
             state.filing != null -> state.filing = null
@@ -480,7 +480,7 @@ private fun EditBar(state: HomeState, wide: Dp) {
         }
         PillButton(done, main = true) {
             state.editing = false
-            state.unframe()
+            run { println("io.github.sirionero.myglass frame: unframe HomeScreen.kt:483"); state.unframe() }
         }
     }
 }

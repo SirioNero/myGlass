@@ -376,6 +376,7 @@ class SizeFrame(
 
     /** The first tap on a widget puts the frame around it. False where it is already, or has no other size: then the tap is for something else. */
     fun choose(tile: Tile): Boolean {
+        println("io.github.sirionero.myglass frame: choose ${tile.id} sizing=${state.sizing}")
         if (locked || state.sizing == tile.id || !stretches(tile)) return false
         state.sizing = tile.id
         return true
@@ -383,6 +384,7 @@ class SizeFrame(
 
     /** The Home is on the screen, as [home], and [tile] is what has the frame on it, or nothing. */
     fun around(tile: Tile?, home: HomeLayout) {
+        if (tile?.id != around) println("io.github.sirionero.myglass frame: around ${tile?.id} was $around sizing=${state.sizing}")
         named = this.home.takeUnless { locked }
         val sizes = tile?.let(::sizesOf)
         if (tile == null || sizes == null) {
@@ -474,7 +476,9 @@ class SizeFrame(
     fun press(at: Offset, remove: (Minus) -> Unit): Boolean {
         val (there, then) = came
         if (took?.let { then - it.second < TWICE && (there - it.first).getDistance() <= REACH.value * unit } == true) return true
+        println("io.github.sirionero.myglass frame: press $at sizing=${state.sizing} around=$around " + minuses().map { it.tile.id + " " + it.at + " " + (it.at - at).getDistance() }.filter { it.substringAfterLast(' ').toFloat() < 200f })
         val minus = minusAt(at) ?: return false
+        println("io.github.sirionero.myglass frame: removes ${minus.tile.id}")
         took = there to clock()
         remove(minus)
         return true
@@ -482,6 +486,7 @@ class SizeFrame(
 
     override fun take(at: Offset): Boolean {
         came = at to clock()
+        println("io.github.sirionero.myglass frame: take $at sizing=${state.sizing} around=$around page=${page()} meant=${meant(at)?.minus?.tile?.id}")
         if (state.sizing == null && arcs.isEmpty()) return false
         val meant = meant(at) ?: return false
         val (tile, grip) = meant.grip ?: return false
@@ -583,6 +588,7 @@ class SizeFrame(
     }
 
     override fun aside(at: Offset): Boolean {
+        println("io.github.sirionero.myglass frame: aside $at sizing=${state.sizing} around=$around page=${page()}")
         val tile = state.sizing?.let { id -> home.tiles.firstOrNull { it.id == id } } ?: return false
         if (tile.page == page() && grid.cells(tile).contains(at)) return false
         state.sizing = null
