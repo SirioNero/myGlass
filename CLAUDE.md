@@ -1216,9 +1216,11 @@ Difetti noti:
 
       Il 25 dicembre 2026 `apps` e `apps-menus` duravano da 8 e mezzo a 11 minuti e mezzo, `apps-offers` 7 e mezzo,
       `apps-widgets` da 13 a 14, `apps-sizes` da 16 a 18: due passano i 12 di `ROOM`, e la corsa lo dice, ma non allungano
-      quelle senza di loro. Con Android 15 e 17 gli esiti erano gli stessi, e due erano `FAIL` per un difetto vero, che finché
-      non è corretto resta: `apps-looks` (di vetro pMetro e Notally sono un quadrato pieno) e `apps-sizes` (Auxio dice di
-      poter essere alto una cella, e qui ne resta due).
+      quelle senza di loro. Con Android 15 e 17 gli esiti erano gli stessi. Quel giorno due controlli sono caduti per un
+      difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un quadrato pieno) e
+      `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno trovati le foto:
+      dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo (`apps-where.json`, nei risultati,
+      dice dove sta ognuna), perché una ne sposta altre: chieste ad Android più nitide, una era finita sull'altra placca.
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
     `log.txt`, quello che Android ha scritto di myGlass, e quello che scrive chi disegna per le app (etichetta `HWUI`,
