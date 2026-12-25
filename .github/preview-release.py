@@ -3436,7 +3436,10 @@ def keeps(where):
     if not said:
         raise Unseen("myGlass does not say what pictures it keeps")
     (OUT / f"kept-{where}.txt").write_text("\n".join(re.findall(r"myGlass has (.+)", dumped)) + "\n")
-    if where in ("two-looks", "one-look", "later-away"):
+    loose = re.findall(r"myGlass has Icons LOOSE (.+)", dumped)
+    if loose:
+        print(f"{where}: {len(loose)} icons that nothing keeps on purpose", flush=True)
+    if loose and where.startswith("one-look") and len(list(OUT.glob("heap-*"))) < 3:
         import gzip
         there = f"/data/local/tmp/{where}.hprof"
         print(adb("shell", "am", "dumpheap", "-g", running(), there), flush=True)
@@ -3841,11 +3844,8 @@ def memory_away():
     leave("com.android.settings")
     # A theme whose icons are of glass, tried and left: with nothing of myGlass on the screen its icons go.
     both, one = tried_icons("two-looks", "one-look")
-    home()
-    words()
-    keeps("later-home")
-    off_screen("later-away")
-    home()
+    for again in range(2, 9):
+        tried_icons(f"two-looks-{again}", f"one-look-{again}")
     if away > AWAY:
         raise Wrong(f"with another app in front {away:.1f} MB on the graphics card, and {AWAY} is the most ({before:.1f} on the Home before): see memory-away.txt")
     if one >= both:
