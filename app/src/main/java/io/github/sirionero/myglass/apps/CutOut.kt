@@ -14,33 +14,38 @@ fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
     val ground = most(frameOf(pixels, side))
     val filled = behind != null || ground ushr 24 >= 0x80
     val from = if (filled) ground else most(pixels.filter { it ushr 24 >= 0x80 })
-    val stands = settled(IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }, side) { pixels[it] ushr 24 >= 0x80 }
-    val farthest = pixels.indices.maxOf { if (pixels[it] ushr 24 >= 0x80) stands[it] else 0 }.coerceAtLeast(96)
-
     fun there(at: Int) = pixels[at] ushr 24 >= 0x80
-    // On a background what stands out is the drawing. On nothing all of it is, and there can be something on it.
-    val up = FloatArray(pixels.size) { if (filled) rise(stands[it] / farthest.toFloat()) else 1f }
-    val bright = if (filled) onBlock(pixels, side) { there(it) && up[it] > 0.5f } else details(stands, side, farthest, ::there)
+    val apart = IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }
+    // On nothing all of it is there, and there can be something on it. On a background what stands out is the drawing.
+    val bright = if (!filled) details(apart, side, 96, ::there) else {
+        val stands = cleared(apart, side, 96, ::there)
+        val farthest = farthest(stands, 96, ::there)
+        val up = FloatArray(pixels.size) { rise(stands[it] / farthest.toFloat()) }
+        onBlock(pixels, side) { there(it) && up[it] > 0.5f }?.let { on -> FloatArray(up.size) { up[it] * on[it] } } ?: up
+    }
     for (i in pixels.indices) {
         val opacity = pixels[i] ushr 24
-        pixels[i] = ((opacity * up[i] * (bright?.get(i) ?: 1f)).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
+        pixels[i] = ((opacity * (bright?.get(i) ?: 1f)).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
     }
 }
 
 /**
- * How bright each point is of an outline with something on it, from how far it [stands] from the colour the outline has most of,
- * and the [farthest] of them: the outline faint, and the details bright. Null when there is nothing on what is [there].
+ * How bright each point is of an outline with something on it: the outline faint, and the details bright. Each of them is so far
+ * [apart] from the colour that the outline has most of, and the farthest counts as at [least] so much. Null when there is nothing
+ * on what is [there].
  */
-private fun details(stands: IntArray, side: Int, farthest: Int, there: (Int) -> Boolean): FloatArray? {
-    val seen = stands.indices.count(there).coerceAtLeast(1)
-    // Where nearly all of it stands out, the colour it has most of is that of the drawing, on a ground of many: the drawing
-    // is the other part, or the whole tile would be bright, with nothing in it.
-    fun out(at: Int) = stands[at] > farthest * 0.45f
-    val nearlyAll = stands.indices.count { there(it) && out(it) } > seen * 70 / 100
-    val drawing = BooleanArray(stands.size) { there(it) && out(it) != nearlyAll }
-    // The eyes of a robot, or a word on a card, are no more than a few points in a hundred. So are the crumbs of an old icon.
-    val count = drawing.count { it }
-    if (count < seen * 2 / 100 || count < seen * 5 / 100 && !together(drawing, side)) return null
+private fun details(apart: IntArray, side: Int, least: Int, there: (Int) -> Boolean): FloatArray? {
+    val seen = apart.indices.count(there)
+    val out = standOut(apart, least, there).count { it }
+    // Where nearly all of it stands out, the colour it has most of is that of the drawing, on a ground of many: the drawing is the
+    // other part, or the whole tile would be bright, with nothing in it.
+    val nearlyAll = out > seen * 70 / 100
+    val stands = cleared(apart, side, least, there)
+    if ((if (nearlyAll) seen - out else out) < seen * 5 / 100) {
+        val left = standOut(stands, least, there)
+        if (!isDrawing(BooleanArray(left.size) { there(it) && left[it] != nearlyAll }, side, there)) return null
+    }
+    val farthest = farthest(stands, least, there)
     return FloatArray(stands.size) {
         val up = rise(stands[it] / farthest.toFloat())
         FAINT + (1f - FAINT) * (if (nearlyAll) 1f - up else up)
@@ -48,17 +53,17 @@ private fun details(stands: IntArray, side: Int, farthest: Int, there: (Int) -> 
 }
 
 /**
- * Whether [points] of a square lie together, as those of a drawing do: one in ten has another on each of its four sides. In a
- * small icon a drawing has none like that, and what is there is taken as it is.
+ * Whether so few [points] are drawn on what is [there], and are not the crumbs of an old icon: the eyes of a robot, or a word on a
+ * card, are two in a hundred. Those of a drawing are inside its outline, where crumbs lie along it; and they lie together, one
+ * in ten with another on each of its four sides, but for a small icon, where a drawing can have none like that.
  */
-private fun together(points: BooleanArray, side: Int): Boolean {
-    if (side < 100) return true
-    var within = 0
-    for (y in 1 until side - 1) for (x in 1 until side - 1) {
-        val at = y * side + x
-        if (points[at] && points[at - 1] && points[at + 1] && points[at - side] && points[at + side]) within++
+private fun isDrawing(points: BooleanArray, side: Int, there: (Int) -> Boolean): Boolean {
+    /** How many of the points have one of these on each of their four sides. */
+    fun within(these: (Int) -> Boolean) = points.indices.count {
+        points[it] && it % side in 1 until side - 1 && it / side in 1 until side - 1 && these(it - 1) && these(it + 1) && these(it - side) && these(it + side)
     }
-    return within >= points.count { it } * 0.10f
+    val inside = within(there)
+    return inside >= points.indices.count(there) * 2 / 100 && (side < 100 || within { points[it] } >= inside * 0.10f)
 }
 
 /**
@@ -80,9 +85,8 @@ private fun onBlock(pixels: IntArray, side: Int, block: (Int) -> Boolean): Float
     if (all.isEmpty()) return null
     val colour = commonest(all.map { pixels[it] })
     if (all.count { apart(pixels[it], colour) <= 8 } < all.size * 0.55f) return null
-    val stands = settled(IntArray(pixels.size) { apart(pixels[it], colour) }, side) { inside[it] }
     // On one colour a grey that is near to it is a line too, as on a white sheet.
-    val bright = details(stands, side, all.maxOf { stands[it] }.coerceAtLeast(48)) { inside[it] } ?: return null
+    val bright = details(IntArray(pixels.size) { apart(pixels[it], colour) }, side, 48) { inside[it] } ?: return null
     return FloatArray(pixels.size) { if (inside[it]) bright[it] else FAINT }
 }
 
@@ -108,6 +112,25 @@ private fun isFull(side: Int, block: (Int) -> Boolean): Boolean {
     }
     // Each point was counted twice, in its row and in its column. The rows and the columns that have some are as many as the box has.
     return points > 0 && gaps <= points * 0.08f && points / 2 >= rows * columns * 0.60f
+}
+
+/** The farthest of the points that are [there], from how far each [stands] from the colour that is taken as the ground: at [least] so much. */
+private fun farthest(stands: IntArray, least: Int, there: (Int) -> Boolean): Int =
+    stands.indices.maxOf { if (there(it)) stands[it] else 0 }.coerceAtLeast(least)
+
+/** Which of the points that are [there] stand out: it takes a good part of the way to the [farthest] of them. */
+private fun standOut(stands: IntArray, least: Int, there: (Int) -> Boolean): BooleanArray {
+    val from = farthest(stands, least, there) * 0.45f
+    return BooleanArray(stands.size) { there(it) && stands[it] > from }
+}
+
+/**
+ * How far each point [stands], without the crumbs, see [settled]. Where more than an eighth of what stands out would go with them
+ * the drawing is of lines that thin, words on a sheet or a web, and all of it stays.
+ */
+private fun cleared(stands: IntArray, side: Int, least: Int, there: (Int) -> Boolean): IntArray {
+    val out = standOut(stands, least, there).count { it }
+    return settled(stands, side, there).takeIf { values -> standOut(values, least, there).count { it } >= out * 0.875f } ?: stands
 }
 
 /**
@@ -151,6 +174,15 @@ internal fun groundBehind(back: IntArray, front: IntArray): IntArray? =
 internal fun fills(pixels: IntArray, side: Int): Boolean {
     val (left, top, right, bottom) = boxOf(pixels, side) ?: return false
     return maxOf(right - left, bottom - top) > side * 0.80f
+}
+
+/**
+ * What a drawing in a square of [side] by [side] ARGB [pixels] is scaled by to be no longer than [most] of them either way: 1 if
+ * it isn't already.
+ */
+internal fun within(pixels: IntArray, side: Int, most: Float): Float {
+    val (left, top, right, bottom) = boxOf(pixels, side) ?: return 1f
+    return minOf(1f, most / maxOf(right - left, bottom - top))
 }
 
 /** How opaque an outline is under its details. Fainter, a drawing with a few of them would be lost on a light glass. */

@@ -467,14 +467,29 @@ Le 25 correzioni dello scettico della lista sono tutte dentro le voci; le 15 con
 
 Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami della 0.5.0, e che non la ferma. In ordine.
 
-1. **I segni accanto a una parola non crescono coi caratteri** (A3 di `feature/clean-icons`, 25 dicembre). Al 200% il lucchetto di
+1. **Scuro sopra una foto scura ha due lastre piene** (D1 di `feature/clean-pages`, 25 dicembre): Batteria e Oggi vanno da `#414957` a
+   `#464B55`, coperte al 92%, mentre dock e «Cerca» sono vetro, e Chiaro sulla stessa foto ha un velo al 35%. In `widget/Stand.kt`
+   (`stands`) e `glass/Cover.kt` (`veilOver`): un velo del colore della pagina (`page`, `#12161C`) con le scritte dei nomi, coperto il
+   meno che basta, da 30% a passi di 5. Qui 35-40%: bianco da 5,0 a 7,4:1, anello `#FF9A5C` a 3,8, scritte all'86% a 4,6. Il compito è
+   `look-5.md`, punto 1.
+2. **I segni accanto a una parola non crescono coi caratteri** (A3 di `feature/clean-icons`, 25 dicembre). Al 200% il lucchetto di
    «Sblocca la Home», il cestino, la casa e il più sono la metà delle maiuscole che hanno accanto. Una misura sola in
    `ui/Glyphs.kt`: lato e tratto per `fontScale.coerceIn(1f, 1.5f)`; la usano `SIGN` e `ACTION` in `home/TileMenu.kt`, `PillGlyph`
    e il segno da 17 dp in `ui/Kit.kt` (conta anche nella larghezza), la lente di «Cerca» in `home/HomeScreen.kt`, la casa sotto le
    pagine in `ui/PagesCard.kt`. I segni da soli in un cerchio restano così. Si riguardano `shape-looks`, `edit-large.png`,
    `laid-large.png`.
-2. **Galleria di vetro è troppo grande** (A6): riempie la lastra fino al bordo, e la montagna è tagliata dalla curva. In `drawing()` di
+3. **Galleria di vetro è troppo grande** (A6): riempie la lastra fino al bordo, e la montagna è tagliata dalla curva. In `drawing()` di
    `apps/IconArt.kt`: se dopo `cutOut` il disegno supera 0,80 del lato, il fondo dell'icona fa parte della figura; si disegna la
    sagoma al 30%, larga 0,66 e al centro, e sopra il disegno intero nella stessa misura, tagliato da lei.
-3. **Briciole nelle icone vecchie di vetro** (A4): nel Calendario restano trattini di 1-2 px. In `cutOut()` una mediana 3×3 prima del
+4. **Briciole nelle icone vecchie di vetro** (A4): nel Calendario restano trattini di 1-2 px. In `cutOut()` una mediana 3×3 prima del
    conto dei dettagli. La rampa 0,30 / 0,20 non si abbassa.
+5. **Le schede dei temi non hanno i widget di mezzo** (D6 c; ora e data vere ci sono): Monokai promette due vetri dove la Home ne ha
+   quattro. In `ThemeCard` di `ui/LookScreen.kt`: un anello di 26 dp e un numero tra y 58 e 86, le icone a y 98 e 125, e la lastra dove
+   `stands` la mette (`clockOn` chiede già di Oggi, per il colore della data). `look-5.md`, punto 2.
+6. **La cornice della parte scelta nell'editor non è quella della Home** (D9): filo di 1,8 dp con un alone di 3,4 al 25% di nero, che
+   tocca le lettere, e pallino bianco di 8,6. In `widget/Editor.kt` (`Stage`): 4 dp più fuori per lato, filo 1,5 dp senza alone, punto
+   come `drawDot` di `home/SizeFrame.kt` (accento 5 dp, bordo `theme.sheet` 2 dp); dove l'accento si perde, il colore dei nomi all'85%
+   (`accentLines`). La presa segue il punto. `look-5.md`, punto 3.
+7. **"Sfondo" in Aspetto è alto 343 dp per dire poco** (D13): due righe a metà altezza accanto a una miniatura di 76×169 dp, e i due tasti
+   sotto. In `WallpaperCard` di `ui/WallpaperEditor.kt`: il testo in alto accanto alla miniatura e sotto di lui i due tasti uno
+   sull'altro (40 dp, 8 tra i due); coi caratteri grandi, dove non ci stanno, sotto come ora. Circa 56 dp in meno. `look-5.md`, punto 4.

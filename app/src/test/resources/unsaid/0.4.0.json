@@ -1,0 +1,278 @@
+{
+    "said": {
+        "tunings": {
+            "a": {}
+        },
+        "lays": {
+            "a": {}
+        },
+        "imported": [
+            {
+                "id": "a",
+                "name": {
+                    "en": "A"
+                },
+                "dark": true,
+                "wallpaper": "dark.webp",
+                "ink": "#FFFFFF",
+                "accent": "#00FF00"
+            }
+        ],
+        "home": {
+            "tiles": [
+                {
+                    "id": "a",
+                    "app": "org.example.a/org.example.a.Main#0"
+                },
+                {
+                    "id": "b",
+                    "widget": {
+                        "parts": [
+                            {
+                                "kind": "text"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "id": "c",
+                    "guest": {
+                        "provider": "org.example.c/org.example.c.Widget#0"
+                    }
+                },
+                {
+                    "id": "d",
+                    "folder": {
+                        "apps": [
+                            "org.example.a/org.example.a.Main#0",
+                            "org.example.b/org.example.b.Main#0"
+                        ]
+                    }
+                }
+            ],
+            "dock": [
+                "folder:e"
+            ],
+            "dockFolders": {
+                "e": {
+                    "apps": [
+                        "org.example.a/org.example.a.Main#0",
+                        "org.example.b/org.example.b.Main#0"
+                    ]
+                }
+            },
+            "was": {
+                "a": {
+                    "page": 0,
+                    "col": 0
+                }
+            },
+            "wasOut": {
+                "a": {
+                    "page": 0,
+                    "col": 0
+                }
+            }
+        }
+    },
+    "read": {
+        "theme": "dark",
+        "follow": false,
+        "day": "light",
+        "night": "dark",
+        "tunings": {
+            "a": {
+                "clear": 0.5,
+                "frost": 0.5,
+                "relief": 0.5,
+                "accent": null
+            }
+        },
+        "photos": {},
+        "photo": null,
+        "lays": {
+            "a": {
+                "x": 0.5,
+                "y": 0.5,
+                "zoom": 1.0,
+                "blur": 0.0,
+                "dark": 0.0
+            }
+        },
+        "icons": null,
+        "iconInk": null,
+        "iconShape": "squircle",
+        "names": true,
+        "lettering": "usual",
+        "dockNames": false,
+        "iconSize": 1.0,
+        "locked": false,
+        "tilt": true,
+        "imported": [
+            {
+                "id": "a",
+                "name": {
+                    "en": "A"
+                },
+                "dark": true,
+                "wallpaper": "dark.webp",
+                "ink": "#FFFFFF",
+                "accent": "#00FF00",
+                "palette": [],
+                "system": [],
+                "icons": "colour",
+                "iconInk": "ink",
+                "glass": {
+                    "tint": "#FFFFFF",
+                    "cover": 0.3,
+                    "frost": 0.88,
+                    "vivid": 1.35,
+                    "relief": 0.75,
+                    "rim": 0.8,
+                    "bend": 1.0,
+                    "split": 0.05,
+                    "corner": 2.6,
+                    "shadow": "#000000",
+                    "shade": 0.4
+                }
+            }
+        ],
+        "home": {
+            "tiles": [
+                {
+                    "id": "a",
+                    "app": "org.example.a/org.example.a.Main#0",
+                    "widget": null,
+                    "guest": null,
+                    "folder": null,
+                    "page": 0,
+                    "col": 0,
+                    "row": 0,
+                    "w": 1,
+                    "h": 1
+                },
+                {
+                    "id": "b",
+                    "app": null,
+                    "widget": {
+                        "name": {},
+                        "w": 2,
+                        "h": 2,
+                        "base": {
+                            "ground": "glass",
+                            "colour": null,
+                            "clear": null,
+                            "radius": 30.0,
+                            "relief": 1.0
+                        },
+                        "parts": [
+                            {
+                                "kind": "text",
+                                "x": 0.1,
+                                "y": 0.1,
+                                "w": 0.8,
+                                "h": 0.3,
+                                "text": "",
+                                "measure": "battery",
+                                "colour": "ink",
+                                "alpha": 1.0,
+                                "weight": 500,
+                                "align": "start",
+                                "lines": 1,
+                                "thick": 0.5,
+                                "seconds": false,
+                                "app": "",
+                                "photo": "",
+                                "tap": ""
+                            }
+                        ],
+                        "texts": {}
+                    },
+                    "guest": null,
+                    "folder": null,
+                    "page": 0,
+                    "col": 0,
+                    "row": 0,
+                    "w": 1,
+                    "h": 1
+                },
+                {
+                    "id": "c",
+                    "app": null,
+                    "widget": null,
+                    "guest": {
+                        "id": 0,
+                        "provider": "org.example.c/org.example.c.Widget#0",
+                        "panel": "auto"
+                    },
+                    "folder": null,
+                    "page": 0,
+                    "col": 0,
+                    "row": 0,
+                    "w": 1,
+                    "h": 1
+                },
+                {
+                    "id": "d",
+                    "app": null,
+                    "widget": null,
+                    "guest": null,
+                    "folder": {
+                        "apps": [
+                            "org.example.a/org.example.a.Main#0",
+                            "org.example.b/org.example.b.Main#0"
+                        ],
+                        "name": null,
+                        "kind": null
+                    },
+                    "page": 0,
+                    "col": 0,
+                    "row": 0,
+                    "w": 1,
+                    "h": 1
+                }
+            ],
+            "dock": [
+                "folder:e"
+            ],
+            "dockFolders": {
+                "e": {
+                    "apps": [
+                        "org.example.a/org.example.a.Main#0",
+                        "org.example.b/org.example.b.Main#0"
+                    ],
+                    "name": null,
+                    "kind": null
+                }
+            },
+            "shape": {
+                "cols": 4,
+                "rows": 6,
+                "dock": 4
+            },
+            "kept": [],
+            "first": 0,
+            "was": {
+                "a": {
+                    "page": 0,
+                    "col": 0,
+                    "row": 0,
+                    "w": 1,
+                    "h": 1
+                }
+            },
+            "wasOut": {
+                "a": {
+                    "page": 0,
+                    "col": 0,
+                    "row": 0,
+                    "w": 1,
+                    "h": 1
+                }
+            }
+        },
+        "ready": false,
+        "welcome": false,
+        "faintRead": false
+    }
+}

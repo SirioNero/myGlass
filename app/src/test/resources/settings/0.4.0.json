@@ -1,0 +1,1006 @@
+{
+    "theme": "monokai",
+    "follow": true,
+    "day": "mio",
+    "night": "velvet",
+    "tunings": {
+        "monokai": {
+            "clear": 0.7,
+            "frost": 0.3,
+            "relief": 0.8,
+            "accent": "#C3A6FF"
+        },
+        "mio": {
+            "clear": 0.2
+        }
+    },
+    "photos": {
+        "monokai": "7a1d2c44-0b8e-4f6e-8a5d-5b0f4b1f7c22.webp"
+    },
+    "photo": "c0ffee00-1111-4222-8333-444455556666.webp",
+    "lays": {
+        "c0ffee00-1111-4222-8333-444455556666.webp": {
+            "x": 0.3,
+            "y": 0.65,
+            "zoom": 2.5,
+            "blur": 0.4,
+            "dark": 0.2
+        },
+        "mio": {
+            "zoom": 1.5
+        }
+    },
+    "icons": "colour",
+    "iconInk": "ink",
+    "iconShape": "hexagon",
+    "names": false,
+    "lettering": "small",
+    "dockNames": true,
+    "iconSize": 1.15,
+    "locked": true,
+    "tilt": false,
+    "imported": [
+        {
+            "id": "mio",
+            "name": {
+                "en": "Mine",
+                "it": "Mio"
+            },
+            "dark": false,
+            "wallpaper": "light.webp",
+            "ink": "#101820",
+            "accent": "#C2185B",
+            "palette": [
+                "#C2185B",
+                "#00796B",
+                "#F57C00"
+            ],
+            "system": [
+                "#C2185B",
+                "#00796B"
+            ],
+            "icons": "glass",
+            "iconInk": "accent",
+            "glass": {
+                "tint": "#F4E9FF",
+                "cover": 0.4,
+                "frost": 0.6,
+                "vivid": 1.1,
+                "relief": 0.5,
+                "rim": 0.9,
+                "bend": 0.7,
+                "split": 0.1,
+                "corner": 3.2,
+                "shadow": "#201030",
+                "shade": 0.25
+            }
+        },
+        {
+            "id": "altro",
+            "name": {
+                "en": "Another"
+            },
+            "dark": true,
+            "wallpaper": "dark.webp",
+            "ink": "#FFFFFF",
+            "accent": "#00FF00",
+            "iconInk": "palette"
+        }
+    ],
+    "home": {
+        "tiles": [
+            {
+                "id": "an-app",
+                "app": "org.example.notes/org.example.notes.Main#0"
+            },
+            {
+                "id": "a-widget",
+                "widget": {
+                    "name": {
+                        "it": "Di tutto",
+                        "en": "A bit of everything"
+                    },
+                    "w": 4,
+                    "h": 3,
+                    "base": {
+                        "ground": "colour",
+                        "colour": "#0A3D62",
+                        "clear": 0.4,
+                        "radius": 12.0,
+                        "relief": 1.6
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.05,
+                            "y": 0.04,
+                            "w": 0.6,
+                            "h": 0.2,
+                            "text": "{WEEKDAY} {date}\nÈ quasi Natale 🎄",
+                            "colour": "accent",
+                            "alpha": 0.75,
+                            "weight": 700,
+                            "align": "end",
+                            "lines": 3,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "ring",
+                            "x": 0.7,
+                            "y": 0.05,
+                            "w": 0.25,
+                            "h": 0.33,
+                            "measure": "storage",
+                            "colour": "p2",
+                            "thick": 0.3
+                        },
+                        {
+                            "kind": "bar",
+                            "x": 0.05,
+                            "y": 0.3,
+                            "w": 0.6,
+                            "h": 0.06,
+                            "measure": "year",
+                            "colour": "#FFB347",
+                            "thick": 1.0
+                        },
+                        {
+                            "kind": "dial",
+                            "x": 0.7,
+                            "y": 0.4,
+                            "w": 0.25,
+                            "h": 0.33,
+                            "seconds": true,
+                            "tap": "alarms"
+                        },
+                        {
+                            "kind": "month",
+                            "x": 0.05,
+                            "y": 0.4,
+                            "w": 0.4,
+                            "h": 0.5,
+                            "weight": 300
+                        },
+                        {
+                            "kind": "app",
+                            "x": 0.5,
+                            "y": 0.45,
+                            "w": 0.15,
+                            "h": 0.2,
+                            "app": "org.example.notes/org.example.notes.Main#0"
+                        },
+                        {
+                            "kind": "photo",
+                            "x": 0.5,
+                            "y": 0.7,
+                            "w": 0.2,
+                            "h": 0.25,
+                            "thick": 0.2,
+                            "photo": "3f0c1d6a-8f3e-4a55-9b1c-2d6b7f0a9e11.webp",
+                            "tap": "url:https://example.org/?a=1&b=2"
+                        },
+                        {
+                            "kind": "shape",
+                            "x": 0.75,
+                            "y": 0.8,
+                            "w": 0.1,
+                            "h": 0.1,
+                            "tap": "torch"
+                        },
+                        {
+                            "kind": "pane",
+                            "x": 0.87,
+                            "y": 0.8,
+                            "w": 0.1,
+                            "h": 0.1,
+                            "tap": "app:org.example.maps/org.example.maps.Main#10"
+                        }
+                    ]
+                },
+                "col": 1,
+                "w": 4,
+                "h": 3
+            },
+            {
+                "id": "a-site",
+                "app": "org.example.browser/shortcut:a-site#0",
+                "row": 1
+            },
+            {
+                "id": "a-bare-one",
+                "widget": {
+                    "name": {
+                        "it": "Senza fondo"
+                    },
+                    "base": {
+                        "ground": "none"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "h": 0.15,
+                            "text": "Today",
+                            "align": "centre"
+                        },
+                        {
+                            "kind": "ring",
+                            "y": 0.3,
+                            "h": 0.07
+                        },
+                        {
+                            "kind": "bar",
+                            "y": 0.39,
+                            "h": 0.07,
+                            "measure": "storage"
+                        },
+                        {
+                            "kind": "ring",
+                            "y": 0.48,
+                            "h": 0.07,
+                            "measure": "hour"
+                        },
+                        {
+                            "kind": "bar",
+                            "y": 0.57,
+                            "h": 0.07,
+                            "measure": "day"
+                        },
+                        {
+                            "kind": "ring",
+                            "y": 0.66,
+                            "h": 0.07,
+                            "measure": "week"
+                        },
+                        {
+                            "kind": "bar",
+                            "y": 0.75,
+                            "h": 0.07,
+                            "measure": "month"
+                        },
+                        {
+                            "kind": "ring",
+                            "y": 0.84,
+                            "h": 0.07,
+                            "measure": "year"
+                        }
+                    ],
+                    "texts": {
+                        "it": {
+                            "Today": "Oggi"
+                        }
+                    }
+                },
+                "row": 3,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "a-large-folder",
+                "folder": {
+                    "apps": [
+                        "org.example.chess/org.example.chess.Main#0",
+                        "org.example.cards/org.example.cards.Main#0",
+                        "org.example.cards/shortcut:new/game #2#0"
+                    ],
+                    "name": "Giochi di casa ♟",
+                    "kind": "games"
+                },
+                "col": 2,
+                "row": 3,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "a-folder",
+                "folder": {
+                    "apps": [
+                        "org.example.mail/org.example.mail.Main#0",
+                        "org.example.mail/org.example.mail.Main#10"
+                    ],
+                    "name": "Posta"
+                },
+                "col": 4,
+                "row": 6
+            },
+            {
+                "id": "at-work",
+                "app": "org.example.mail/org.example.mail.Main#10",
+                "page": 1
+            },
+            {
+                "id": "a-person",
+                "app": "org.example.contacts/shortcut:contact/7#home#10",
+                "page": 1,
+                "col": 1
+            },
+            {
+                "id": "bare-guest",
+                "guest": {
+                    "id": 19,
+                    "provider": "org.example.notes/org.example.notes.Pinned#10",
+                    "panel": "off"
+                },
+                "page": 1,
+                "col": 2,
+                "w": 2
+            },
+            {
+                "id": "waits",
+                "guest": {
+                    "provider": "org.example.gone/org.example.gone.Old#0"
+                },
+                "page": 1,
+                "col": 4
+            },
+            {
+                "id": "a-guest",
+                "guest": {
+                    "id": 17,
+                    "provider": "org.example.weather/org.example.weather.Now#0"
+                },
+                "page": 1,
+                "row": 1,
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "on-glass",
+                "guest": {
+                    "id": 18,
+                    "provider": "org.example.music/org.example.music.Player#0",
+                    "panel": "on"
+                },
+                "page": 1,
+                "row": 3,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "for-games",
+                "folder": {
+                    "apps": [
+                        "org.example.games.one/org.example.games.one.Main#0",
+                        "org.example.games.two/org.example.games.two.Main#0"
+                    ],
+                    "kind": "games"
+                },
+                "page": 2
+            },
+            {
+                "id": "for-music",
+                "folder": {
+                    "apps": [
+                        "org.example.music.one/org.example.music.one.Main#0",
+                        "org.example.music.two/org.example.music.two.Main#0"
+                    ],
+                    "kind": "music"
+                },
+                "page": 2,
+                "col": 1
+            },
+            {
+                "id": "for-video",
+                "folder": {
+                    "apps": [
+                        "org.example.video.one/org.example.video.one.Main#0",
+                        "org.example.video.two/org.example.video.two.Main#0"
+                    ],
+                    "kind": "video"
+                },
+                "page": 2,
+                "col": 2
+            },
+            {
+                "id": "for-photos",
+                "folder": {
+                    "apps": [
+                        "org.example.photos.one/org.example.photos.one.Main#0",
+                        "org.example.photos.two/org.example.photos.two.Main#0"
+                    ],
+                    "kind": "photos"
+                },
+                "page": 2,
+                "col": 3
+            },
+            {
+                "id": "for-news",
+                "folder": {
+                    "apps": [
+                        "org.example.news.one/org.example.news.one.Main#0",
+                        "org.example.news.two/org.example.news.two.Main#0"
+                    ],
+                    "kind": "news"
+                },
+                "page": 2,
+                "row": 1
+            },
+            {
+                "id": "for-maps",
+                "folder": {
+                    "apps": [
+                        "org.example.maps.one/org.example.maps.one.Main#0",
+                        "org.example.maps.two/org.example.maps.two.Main#0"
+                    ],
+                    "kind": "maps"
+                },
+                "page": 2,
+                "col": 1,
+                "row": 1
+            },
+            {
+                "id": "for-messages",
+                "folder": {
+                    "apps": [
+                        "org.example.messages.one/org.example.messages.one.Main#0",
+                        "org.example.messages.two/org.example.messages.two.Main#0"
+                    ],
+                    "kind": "messages"
+                },
+                "page": 2,
+                "col": 2,
+                "row": 1
+            },
+            {
+                "id": "for-social",
+                "folder": {
+                    "apps": [
+                        "org.example.social.one/org.example.social.one.Main#0",
+                        "org.example.social.two/org.example.social.two.Main#0"
+                    ],
+                    "kind": "social"
+                },
+                "page": 2,
+                "col": 3,
+                "row": 1
+            },
+            {
+                "id": "for-people",
+                "folder": {
+                    "apps": [
+                        "org.example.people.one/org.example.people.one.Main#0",
+                        "org.example.people.two/org.example.people.two.Main#0"
+                    ],
+                    "kind": "people"
+                },
+                "page": 2,
+                "row": 2
+            },
+            {
+                "id": "for-internet",
+                "folder": {
+                    "apps": [
+                        "org.example.internet.one/org.example.internet.one.Main#0",
+                        "org.example.internet.two/org.example.internet.two.Main#0"
+                    ],
+                    "kind": "internet"
+                },
+                "page": 2,
+                "col": 1,
+                "row": 2
+            },
+            {
+                "id": "for-tools",
+                "folder": {
+                    "apps": [
+                        "org.example.tools.one/org.example.tools.one.Main#0",
+                        "org.example.tools.two/org.example.tools.two.Main#0"
+                    ],
+                    "kind": "tools"
+                },
+                "page": 2,
+                "col": 2,
+                "row": 2
+            },
+            {
+                "id": "for-work",
+                "folder": {
+                    "apps": [
+                        "org.example.work.one/org.example.work.one.Main#0",
+                        "org.example.work.two/org.example.work.two.Main#0"
+                    ],
+                    "kind": "work"
+                },
+                "page": 2,
+                "col": 3,
+                "row": 2
+            },
+            {
+                "id": "ready-made-1-clock",
+                "widget": {
+                    "name": {
+                        "en": "Big clock",
+                        "it": "Orologio grande"
+                    },
+                    "w": 4,
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.055,
+                            "y": 0.07,
+                            "w": 0.7,
+                            "h": 0.6,
+                            "text": "{time}",
+                            "weight": 300,
+                            "tap": "alarms"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.065,
+                            "y": 0.71,
+                            "h": 0.14,
+                            "text": "{weekday} {date}",
+                            "alpha": 0.78,
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "page": 3,
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "ready-made-2-battery",
+                "widget": {
+                    "name": {
+                        "en": "Battery",
+                        "it": "Batteria"
+                    },
+                    "parts": [
+                        {
+                            "kind": "ring",
+                            "x": 0.17,
+                            "y": 0.17,
+                            "w": 0.66,
+                            "h": 0.66,
+                            "colour": "accent"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.27,
+                            "y": 0.41,
+                            "w": 0.46,
+                            "h": 0.18,
+                            "text": "{battery}",
+                            "weight": 600,
+                            "align": "centre"
+                        }
+                    ]
+                },
+                "page": 4,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "ready-made-3-date",
+                "widget": {
+                    "name": {
+                        "en": "Today",
+                        "it": "Oggi"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.11,
+                            "w": 0.78,
+                            "h": 0.1,
+                            "text": "{WEEKDAY}",
+                            "colour": "accent",
+                            "weight": 700,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "y": 0.2,
+                            "w": 0.78,
+                            "h": 0.42,
+                            "text": "{day}",
+                            "weight": 400,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.11,
+                            "y": 0.7,
+                            "w": 0.78,
+                            "h": 0.17,
+                            "text": "{month} {year}",
+                            "alpha": 0.75,
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "page": 3,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "ready-made-4-dial",
+                "widget": {
+                    "name": {
+                        "en": "Clock with hands",
+                        "it": "Orologio con lancette"
+                    },
+                    "parts": [
+                        {
+                            "kind": "dial",
+                            "x": 0.08,
+                            "y": 0.08,
+                            "w": 0.84,
+                            "h": 0.84,
+                            "tap": "alarms"
+                        }
+                    ]
+                },
+                "page": 3,
+                "col": 2,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "ready-made-5-month",
+                "widget": {
+                    "name": {
+                        "en": "Month",
+                        "it": "Mese"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "y": 0.08,
+                            "h": 0.1,
+                            "text": "{MONTH}",
+                            "colour": "accent",
+                            "weight": 700,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "month",
+                            "x": 0.08,
+                            "y": 0.22,
+                            "w": 0.84,
+                            "h": 0.7,
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "page": 4,
+                "col": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "ready-made-6-rings",
+                "widget": {
+                    "name": {
+                        "en": "Time rings",
+                        "it": "Anelli del tempo"
+                    },
+                    "w": 4,
+                    "parts": [
+                        {
+                            "kind": "ring",
+                            "x": 0.045,
+                            "y": 0.13,
+                            "w": 0.33,
+                            "h": 0.74,
+                            "measure": "year",
+                            "colour": "p1",
+                            "thick": 0.42
+                        },
+                        {
+                            "kind": "ring",
+                            "x": 0.095,
+                            "y": 0.24,
+                            "w": 0.23,
+                            "h": 0.52,
+                            "measure": "month",
+                            "colour": "p2",
+                            "thick": 0.6
+                        },
+                        {
+                            "kind": "ring",
+                            "x": 0.145,
+                            "y": 0.35,
+                            "w": 0.13,
+                            "measure": "day",
+                            "colour": "p3",
+                            "thick": 1.0
+                        },
+                        {
+                            "kind": "shape",
+                            "x": 0.44,
+                            "y": 0.245,
+                            "w": 0.022,
+                            "h": 0.05,
+                            "colour": "p1",
+                            "thick": 1.0
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.485,
+                            "y": 0.21,
+                            "w": 0.46,
+                            "h": 0.12,
+                            "text": "{year}",
+                            "weight": 600
+                        },
+                        {
+                            "kind": "shape",
+                            "x": 0.44,
+                            "y": 0.475,
+                            "w": 0.022,
+                            "h": 0.05,
+                            "colour": "p2",
+                            "thick": 1.0
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.485,
+                            "y": 0.44,
+                            "w": 0.46,
+                            "h": 0.12,
+                            "text": "{month}",
+                            "weight": 600
+                        },
+                        {
+                            "kind": "shape",
+                            "x": 0.44,
+                            "y": 0.705,
+                            "w": 0.022,
+                            "h": 0.05,
+                            "colour": "p3",
+                            "thick": 1.0
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.485,
+                            "y": 0.67,
+                            "w": 0.46,
+                            "h": 0.12,
+                            "text": "{weekday} {day}",
+                            "weight": 600
+                        }
+                    ]
+                },
+                "page": 3,
+                "row": 4,
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "ready-made-7-countdown",
+                "widget": {
+                    "name": {
+                        "en": "Countdown",
+                        "it": "Conto alla rovescia"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "y": 0.09,
+                            "h": 0.46,
+                            "text": "{until:12-25}",
+                            "weight": 300
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.11,
+                            "y": 0.58,
+                            "w": 0.78,
+                            "h": 0.13,
+                            "text": "giorni a Natale",
+                            "colour": "accent",
+                            "weight": 600
+                        },
+                        {
+                            "kind": "bar",
+                            "x": 0.11,
+                            "y": 0.81,
+                            "w": 0.78,
+                            "h": 0.06,
+                            "measure": "year",
+                            "colour": "accent",
+                            "thick": 1.0
+                        }
+                    ]
+                },
+                "page": 4,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "ready-made-8-phone",
+                "widget": {
+                    "name": {
+                        "en": "Phone",
+                        "it": "Telefono"
+                    },
+                    "w": 4,
+                    "h": 1,
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.045,
+                            "y": 0.17,
+                            "w": 0.27,
+                            "h": 0.2,
+                            "text": "Batteria",
+                            "alpha": 0.7
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.045,
+                            "y": 0.38,
+                            "w": 0.27,
+                            "h": 0.42,
+                            "text": "{battery}",
+                            "weight": 600
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.375,
+                            "y": 0.17,
+                            "w": 0.27,
+                            "h": 0.2,
+                            "text": "Memoria",
+                            "alpha": 0.7
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.375,
+                            "y": 0.38,
+                            "w": 0.27,
+                            "h": 0.42,
+                            "text": "{storage}",
+                            "weight": 600
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.705,
+                            "y": 0.17,
+                            "w": 0.27,
+                            "h": 0.2,
+                            "text": "Sveglia",
+                            "alpha": 0.7,
+                            "tap": "alarms"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.705,
+                            "y": 0.38,
+                            "w": 0.27,
+                            "h": 0.42,
+                            "text": "{alarm}",
+                            "weight": 600,
+                            "tap": "alarms"
+                        }
+                    ]
+                },
+                "page": 3,
+                "row": 6,
+                "w": 4
+            },
+            {
+                "id": "ready-made-9-torch",
+                "widget": {
+                    "name": {
+                        "en": "Torch",
+                        "it": "Torcia"
+                    },
+                    "w": 1,
+                    "h": 1,
+                    "base": {
+                        "radius": 20.0
+                    },
+                    "parts": [
+                        {
+                            "kind": "shape",
+                            "x": 0.3,
+                            "y": 0.26,
+                            "w": 0.4,
+                            "h": 0.4,
+                            "colour": "accent",
+                            "thick": 1.0,
+                            "tap": "torch"
+                        },
+                        {
+                            "kind": "text",
+                            "y": 0.74,
+                            "h": 0.17,
+                            "text": "Torcia",
+                            "weight": 600,
+                            "align": "centre",
+                            "tap": "torch"
+                        }
+                    ]
+                },
+                "page": 3,
+                "col": 4,
+                "row": 6
+            },
+            {
+                "id": "cc3afbe4-6ba7-314d-9640-ce66c9d061a2",
+                "app": "org.example.music/org.example.music.Main#0",
+                "page": 1,
+                "col": 4,
+                "row": 1
+            }
+        ],
+        "dock": [
+            "org.example.phone/org.example.phone.Main#0",
+            "folder:in-the-dock",
+            "org.example.browser/shortcut:another-site#0",
+            "org.example.maps/org.example.maps.Main#0",
+            "org.example.calendar/org.example.calendar.Main#10"
+        ],
+        "dockFolders": {
+            "in-the-dock": {
+                "apps": [
+                    "org.example.camera/org.example.camera.Main#0",
+                    "org.example.gallery/org.example.gallery.Main#0"
+                ],
+                "name": "Foto",
+                "kind": "photos"
+            }
+        },
+        "shape": {
+            "cols": 5,
+            "rows": 7,
+            "dock": 5
+        },
+        "kept": [
+            5
+        ],
+        "first": 1,
+        "was": {
+            "a-widget": {
+                "page": 0,
+                "col": 2,
+                "w": 4,
+                "h": 3
+            },
+            "a-folder": {
+                "page": 0,
+                "col": 5,
+                "row": 7
+            },
+            "ready-made-2-battery": {
+                "page": 3,
+                "col": 4,
+                "w": 2,
+                "h": 2
+            },
+            "ready-made-5-month": {
+                "page": 3,
+                "col": 4,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            "ready-made-7-countdown": {
+                "page": 3,
+                "col": 4,
+                "row": 4,
+                "w": 2,
+                "h": 2
+            },
+            "cc3afbe4-6ba7-314d-9640-ce66c9d061a2": {
+                "page": -1,
+                "col": 5
+            }
+        },
+        "wasOut": {
+            "cc3afbe4-6ba7-314d-9640-ce66c9d061a2": {
+                "page": 1,
+                "col": 4,
+                "row": 1
+            }
+        }
+    },
+    "ready": true,
+    "welcome": true,
+    "faintRead": true
+}

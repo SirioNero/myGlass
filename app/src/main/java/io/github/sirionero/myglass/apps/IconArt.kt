@@ -326,10 +326,16 @@ object IconArt {
         } else {
             val own = tileOf(icon, side)
             if (own != null) {
-                // The drawing alone: its tile was in place of the glass.
-                cutOut(own.pixels, large(side))
-                whole.middleOf(own.pixels, large(side))
-                return pictured(whole, cut)
+                // The drawing alone, and no larger than those of the others: its tile was in place of the glass.
+                val large = large(side)
+                cutOut(own.pixels, large)
+                val tile = createBitmap(large, large)
+                tile.setPixels(own.pixels, 0, large, 0, 0, large, large)
+                val size = (large * within(own.pixels, large, side * DRAWING)).roundToInt()
+                val from = (side - size) / 2
+                canvas.drawBitmap(tile, null, Rect(from, from, from + size, from + size), Paint(Paint.FILTER_BITMAP_FLAG))
+                tile.recycle()
+                return whole
             }
             draw(icon, canvas, side, OLD)
         }
@@ -349,7 +355,7 @@ object IconArt {
         val pixels = IntArray(side * side)
         drawing.getPixels(pixels, 0, side, 0, 0, side, side)
         if (!fills(pixels, side)) return drawing
-        val from = (side * (1f - PICTURE) / 2f).roundToInt()
+        val from = (side * (1f - DRAWING) / 2f).roundToInt()
         val small = side - 2 * from
         val picture = createBitmap(small, small)
         val canvas = Canvas(picture)
@@ -442,8 +448,8 @@ object IconArt {
     /** How large an old icon is drawn on its plate, or on glass, as a part of the side: beside the others it looks as large as they do. */
     private const val OLD = 0.72f
 
-    /** How large the picture is that a drawing makes with its ground, as a part of the side of its glass: see [pictured]. */
-    private const val PICTURE = 0.66f
+    /** How large the drawings of the others are on glass, at the most, as a part of its side: so is that of a tile, and what is [pictured]. */
+    private const val DRAWING = 0.66f
 
     /** What a drawing leaves free along the edge of its glass, as a part of the side. */
     const val RIM = 0.04f

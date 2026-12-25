@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.cutOut
 import io.github.sirionero.myglass.apps.fills
 import io.github.sirionero.myglass.apps.groundBehind
+import io.github.sirionero.myglass.apps.within
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.softenPixels
 import io.github.sirionero.myglass.glass.squirclePoints
@@ -92,9 +93,20 @@ class PixelsTest {
     }
 
     @Test
+    fun `so few are no detail where they lie along the edge of an icon`() {
+        /** How opaque a card of a thousand points is on glass, with a row of forty of another colour on it. */
+        fun card(row: Int): Int {
+            val pixels = icon { x, y -> if (x !in 4..43 || y !in 10..34) 0 else if (y == row) 0xFFFFFFFF else 0xFF204060 }
+            cutOut(pixels, side)
+            return pixels.opacity(24, 24)
+        }
+        assertEquals("inside it is a line, along its edge it is where two colours meet", listOf(76, 255, 255), listOf(11, 10, 34).map(::card))
+    }
+
+    @Test
     fun `so few details are a drawing when they lie together, and not the crumbs of an old icon`() {
         val side = 120
-        /** A card of 80 by 80 points with three in a hundred of another colour: how many are bright on glass, and how many faint. */
+        /** A card of 80 by 80 points with less than five in a hundred of another colour: how many are bright on glass, and how many faint. */
         fun card(drawn: (Int, Int) -> Boolean): Pair<Int, Int> {
             val pixels = IntArray(side * side) {
                 val x = it % side - 20
@@ -104,9 +116,9 @@ class PixelsTest {
             cutOut(pixels, side)
             return pixels.count { it ushr 24 == 255 } to pixels.count { it ushr 24 == 76 }
         }
-        // A square of 14 by 14 points, but for its corners; and a hundred grains of two by three.
+        // A square of 14 by 14 points, but for its corners; and fifty grains of two by three.
         assertEquals(192 to 80 * 80 - 192, card { x, y -> x in 33..46 && y in 33..46 })
-        assertEquals("the card is whole", 80 * 80 to 0, card { x, y -> x % 8 in 3..4 && y % 8 in 3..5 })
+        assertEquals("the card is whole", 80 * 80 to 0, card { x, y -> x % 8 in 3..4 && y % 16 in 3..5 })
     }
 
     @Test
@@ -192,6 +204,36 @@ class PixelsTest {
     }
 
     @Test
+    fun `lines one point wide are the drawing where there is little else`() {
+        val side = 168
+        // Words on a sheet, as an old icon of 192 points has them when it is made smaller.
+        val sheet = IntArray(side * side) {
+            val x = it % side
+            val y = it / side
+            if (x !in 28..139 || y !in 28..139) 0 else if (y % 8 == 0 && x in 36..131) 0xFF302010.toInt() else 0xFFE8D0A0.toInt()
+        }
+        cutOut(sheet, side)
+        assertEquals("a line, and the sheet", 255 to 76, sheet[64 * side + 80] ushr 24 to (sheet[68 * side + 80] ushr 24))
+    }
+
+    @Test
+    fun `where the threads between its squares close, the ground of a game is still told from them`() {
+        val side = 168
+        val colours = listOf(0xFFE02020, 0xFF40C020, 0xFFF0A020, 0xFF20A0F0)
+        // Ten by ten squares of eleven points and one between them, on black, which a fifth of them have none on.
+        fun there(x: Int, y: Int) = x in 24..143 && y in 24..143
+        fun free(x: Int, y: Int) = ((x - 24) / 12 + (y - 24) / 12 * 2) % 5 == 0
+        val game = IntArray(side * side) {
+            val x = it % side
+            val y = it / side
+            val thread = (x - 24) % 12 == 11 || (y - 24) % 12 == 11
+            if (!there(x, y)) 0 else if (thread || free(x, y)) 0xFF000000.toInt() else colours[((x - 24) / 12 + (y - 24) / 12) % 4].toInt()
+        }
+        cutOut(game, side)
+        for (y in 29..143 step 12) for (x in 29..143 step 12) assertEquals("at $x, $y", if (free(x, y)) 76 else 255, game[y * side + x] ushr 24)
+    }
+
+    @Test
     fun `a drawing has two levels, whatever greys its icon has`() {
         /** An icon that goes from its ground to white in as many steps as it is wide, from its left edge to the right one. */
         fun shades(filled: Boolean): List<Int> {
@@ -265,6 +307,16 @@ class PixelsTest {
         assertFalse("nothing at all", fills(IntArray(side * side), side))
         // A trace of its ground, that nobody sees, doesn't count.
         assertFalse(fills(IntArray(side * side) { if (it % side in 30..69 && it / side in 30..69) 0xFFFFFFFF.toInt() else 0x20FFFFFF }, side))
+    }
+
+    @Test
+    fun `a drawing larger than the others is made as large as they are, and no other`() {
+        val side = 200
+        fun drawn(x: IntRange, y: IntRange) = IntArray(side * side) { if (it % side in x && it / side in y) 0xFFFFFFFF.toInt() else 0x20FFFFFF }
+        assertEquals(1f, within(drawn(60..139, 90..109), side, 111f), 0f)
+        assertEquals("by its longer side", 111f / 160, within(drawn(20..179, 90..109), side, 111f), 0.0001f)
+        assertEquals(111f / 200, within(drawn(90..109, 0..199), side, 111f), 0.0001f)
+        assertEquals("nothing at all", 1f, within(IntArray(side * side), side, 111f), 0f)
     }
 
     @Test
