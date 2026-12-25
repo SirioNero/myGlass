@@ -5,20 +5,25 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.home.CELL_ROOM
 import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.Grip
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeState
 import io.github.sirionero.myglass.home.Nudge
+import io.github.sirionero.myglass.home.PAGE_SIDE
 import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.Screen
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.SizeFrame
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.atEdges
+import io.github.sirionero.myglass.home.cells
 import io.github.sirionero.myglass.home.dotAt
 import io.github.sirionero.myglass.home.gripGestures
 import io.github.sirionero.myglass.home.nearest
 import io.github.sirionero.myglass.home.place
+import io.github.sirionero.myglass.home.roughly
 import io.github.sirionero.myglass.home.sizes
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +34,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** The frame around a widget, from the finger that takes a side of it to the Home that is saved. */
 class SizeFrameTest {
@@ -342,6 +350,28 @@ class SizeFrameTest {
         state.editing = false
         frame.choose(widget)
         assertTrue("it has none when the Home is only used", frame.take(arc + Offset(12f, 0f)))
+    }
+
+    @Test
+    fun `in a dense grid a finger in the middle of a small widget is for the widget, and one on its arc is for the arc`() {
+        val around = listOf(Offset.Zero) + List(8) { (it * PI / 4).toFloat().let { way -> Offset(cos(way), sin(way)) } }
+        for ((shape, wide, high) in listOf(Triple(Shape(6, 8), 411f, 891f), Triple(Shape(5, 7), 360f, 780f), Triple(Shape(6, 8), 360f, 780f))) {
+            val cells = shape.roughly(wide, high)
+            val grid = Grid(PAGE_SIDE, 38f, cells.cellW, cells.cellH, high, 92f, 40f, CELL_ROOM, shape.cols, cells.cellW)
+            // A widget with others like it all around.
+            val home = HomeLayout(List(9) { Tile("w$it", widget = WidgetSpec(w = 1, h = 1), col = 1 + it % 3, row = 2 + it / 3) }, shape = shape)
+            frame.measured(home, false, grid, cells, 1f, 2.6f)
+            state.editing = true
+            for ((held, arc) in frame.there(0, home, null, frame.arcs(true))) {
+                val middle = grid.cells(held.first).center
+                for (way in around) {
+                    assertFalse("$shape on $wide: 12 dp from the middle, by $way", frame.take(middle + way * 12f))
+                    assertTrue("$shape on $wide: 12 dp from the arc, by $way", frame.take(arc + way * 12f))
+                    assertEquals(held.first.id, state.sizing)
+                    frame.giveUp()
+                }
+            }
+        }
     }
 
     @Test

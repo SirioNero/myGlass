@@ -357,7 +357,11 @@ class SizeFrame(
         // Under the last row there are the buttons of a Home that is being changed: there a finger has only what it is on. The
         // lowest dots are that near to them, and a finger that means one comes down as often below its middle as above.
         if (!near && at.y > grid.top + home.shape.rows * grid.cellH) return false
-        if (state.editing && home.tiles.any { it.page == page && it.id != state.sizing && (minus(it) - at).getDistance() < far }) return false
+        // Something else may be nearer: the button that takes a tile away or, for an arc, the middle of a tile. In a dense grid a
+        // finger that means a widget of one cell comes down within the reach of its arc.
+        fun nearer(to: Offset) = (to - at).getDistance() < far
+        if (state.editing && home.tiles.any { it.page == page && it.id != state.sizing && nearer(minus(it)) }) return false
+        if (tile.id != state.sizing && home.tiles.any { it.page == page && nearer(grid.cells(it).center) }) return false
         val stretch = Stretch(home, tile, grip, sizesOf(tile) ?: return false, grid.cellW, grid.cellH)
         held = Held(tile, stretch, state.sizing, at, near)
         if (around != tile.id) begin(tile)
