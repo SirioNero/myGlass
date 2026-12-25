@@ -16,9 +16,12 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    unisce `main`. Vedi "La 0.6.0".
 3. **Insieme**, su un ramo suo: `look-5.md` (`feature/dark-veil`, `wf_ec0f1635-301`), il velo scuro anche coi temi scuri.
    Va in `main` dopo `focus-next`; se è pronto in tempo entra nella 0.6.0.
-4. **Poi**, in quest'ordine: la ricerca dentro le altre app (`search-apps.md`, parti 2, 3 e 4), la tappa 2 di `focus`,
-   quello che è rimasto in `estetica.md` ("Dopo la 0.5.0", punti 8, 9 e da 11 a 24, e la parte 2: E2, E3, E6, E14, E24), i
-   pallini (`dots.md`).
+4. **Le cose piccole** (`look-6.md`), divise in due rami da `main`: «Le mani» in `feature/undo` (`wf_61fc2f6f-596`: «Annulla», il menu
+   che dice di chi è, la cartella aperta, la cornice), partite il 25 dicembre alle 21:20 UTC; «Gli occhi» in `feature/small-looks`
+   (cursori, Aspetto, caratteri grandi, widget delle altre app, icone) partono quando hanno finito le due squadre delle app vere,
+   che toccano gli stessi file. Poi si uniscono in `feature/small-things`, corsa intera, e in `main` dopo `dark-veil`.
+5. **Poi**, in quest'ordine: la ricerca dentro le altre app (`search-apps.md`, parti 2, 3 e 4), la tappa 2 di `focus`, quello che è
+   rimasto in `estetica.md` (E2, E3, E14), i pallini (`dots.md`).
 
 ## La 0.5.0
 
@@ -59,17 +62,18 @@ progetto. Cosa porta è in `docs/releases/v0.5.0.md`.
   (c3e41437). Si sta unendo alla `main` della 0.5.0 in **`feature/focus-next`** (`wf_a3b75590-5b8`): come, è scritto in
   fondo a `focus.md`. Poi la tappa 2 («Cerca» diventa il campo).
 - **`feature/search-sources`** (`search-apps.md`, parte 1, `wf_3ee3c7af-e6d`): le fonti in un punto solo, la musica tra i
-  file, le conversazioni, l'app finta `tools/friend` per le prove. Contiene `focus`. Scritta (c2e7f798), in prova: poi due
-  revisori e chi corregge. Quando `focus-next` è in `main` lo si unisce qui dentro.
+  file, le conversazioni, l'app finta `tools/friend` per le prove. Contiene `focus`. Scritta (7479f74c), verde con Android 15 e 17;
+  la rileggono in tre, poi chi corregge ci unisce `focus-next` (o `main`, quando ce l'ha).
 - Unendoli a `main`: i conflitti sono in `.github/preview-release.py`, `.github/preview.sh`, `preview.yml`, `CLAUDE.md`,
   `search/Marks.kt`, `search/Pages.kt` (resta `OverHome`), `search/Results.kt`, `ui/Glyphs.kt`; nello script, `recorded` tocca
   «Misure» con `tap("Misure")`. Poi una corsa intera sul codice unito, e le novità in `docs/releases/v0.6.0.md`.
 - La pagina del progetto: si toglie il revert f1865645, che nasconde la frase sulla ricerca a fuoco.
-- **App vere** (`wf_6e61347a-c53`, `try/real-apps`; correzioni in `feature/real-apps-fixes`, `wf_0c7db0fe-214`): provata
-  su app di F-Droid con Android 15 e 17. Le correzioni che cambiano di più quello che si vede sono già nella 0.5.0 (icone
-  sfocate, tessera nella tessera, quadrati vuoti, segni dei menu, un widget che non si poteva fare più basso). Quello che
-  resta è in `estetica.md`, "Dopo la 0.5.0", dal punto 20. I gruppi `apps…` della Preview scaricano app da F-Droid:
-  entrano in `main` dopo la 0.5.0, e partono solo se chiamati per nome.
+- **App vere** (`wf_6e61347a-c53`, `try/real-apps`; correzioni in `feature/real-apps-fixes`, `wf_0c7db0fe-214`): provata su 29 app
+  di F-Droid con Android 15 e 17. 17 difetti: le correzioni che cambiano di più quello che si vede sono già nella 0.5.0 (icone
+  sfocate, tessera nella tessera, quadrati vuoti, segni dei menu, un widget che non si poteva fare più basso), le altre in
+  `look-6.md`, voci 8 e 9. I gruppi `apps apps-menus apps-widgets apps-sizes apps-offers` della Preview scaricano app da F-Droid
+  (accettate solo con lo SHA-256 scritto in `.github/real_apps.py`): entrano in `main` dopo la 0.5.0, e partono solo se chiamati
+  per nome. Con `try/browser-0.5` i conflitti sono in `preview-release.py`, `preview.yml` e `CLAUDE.md` (l'elenco `BY_NAME`).
 - **Il gruppo `browser`** della Preview (`try/browser-0.5`, `try/real-browser`): parte solo se chiamato per nome, scarica
   350 MB da altri; si lancia prima di ogni Release. Unendolo, `as_given` in `preview-release.py` deve sapere che l'icona
   di un sito con una tessera sua ora riempie la forma.
