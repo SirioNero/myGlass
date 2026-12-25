@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass.home
 
+import android.content.Context
+import android.provider.Settings.Secure
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -31,11 +33,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -106,6 +110,7 @@ import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.rememberPush
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
@@ -126,11 +131,12 @@ private const val ALL_SEEN = 12
 /**
  * Every app of the phone, in alphabetical order, and the field to look for one, or for anything else. It is there all
  * the time, out of the window when it is closed, where nothing of it is drawn, touched or lit; and [sheet] moves its two
- * parts, the field and what is found, without composing them again.
+ * parts, the field and what is found, without composing them again. [asked] says whether the menu of an app is over it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: Hands) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
+fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: Hands, asked: () -> Boolean) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
+    val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
     val quiet = keyboardAway()
     val window = LocalWindowInfo.current
@@ -148,6 +154,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     val grid = rememberLazyGridState()
     val found = rememberLazyListState()
     val focus = remember { FocusRequester() }
+    val menu by rememberUpdatedState(asked)
     val searching = rememberSearching(
         apps,
         active = { sheet.out },
@@ -161,21 +168,21 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
         // The keyboard leaves with the list, or when a finger takes hold of it. From the search alone it leaves once the
-        // finger takes that away, as one that goes up from there moves nothing; and if in the end the finger leaves it
-        // there, with nothing written yet, the caret is back, and the keyboard with it.
+        // finger takes that away, as one that goes up from there moves nothing.
         var left = true
-        var back = false
-        snapshotFlow { (!sheet.wanted || sheet.held && (!sheet.focus || sheet.open < 1f)) to sheet.held }.collect { (leaves, held) ->
-            if (leaves && !left) {
-                back = back || caret.value
-                quiet()
-            }
+        snapshotFlow { !sheet.wanted || sheet.held && (!sheet.focus || sheet.open < 1f) }.collect { leaves ->
+            if (leaves && !left) quiet()
             left = leaves
-            if (!sheet.wanted) back = false
-            if (back && !leaves && !held) {
-                back = false
-                if (sheet.focus && query.text.isBlank()) focus.requestFocus()
-            }
+        }
+    }
+    LaunchedEffect(sheet, searching) {
+        // With nothing written yet the search alone is of no use without its keyboard. Whatever has sent that away, a finger
+        // or something that came over the search, once that is gone the caret is back, and the keyboard with it. Not at once:
+        // what was touched there may be opening a window of another app, and until then the keyboard would only flash.
+        snapshotFlow { window.isWindowFocused && !sheet.held && !menu() && !searching.covered }.collectLatest { free ->
+            if (!free) return@collectLatest
+            delay(Motion.KEYBOARD_BACK)
+            if (sheet.focus && sheet.wanted && query.text.isBlank()) focus.requestFocus()
         }
     }
     LaunchedEffect(sheet) {
@@ -183,7 +190,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
         // use without it, and goes with it.
         snapshotFlow { sheet.focus && sheet.wanted }.collectLatest { alone ->
             if (!alone) return@collectLatest
-            val gone = KeyboardGone()
+            val gone = KeyboardGone(context::keyboard)
             snapshotFlow { Triple(coming.getBottom(density), ime.getBottom(density), caret.value && window.isWindowFocused) }.collect { (to, now, writing) ->
                 if (gone.look(to, now, writing) && query.text.isBlank()) sheet.close()
             }
@@ -191,10 +198,10 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     }
     LaunchedEffect(sheet) {
         // What was written goes with it: also when the other of the two, the list or the search alone, is asked for before
-        // this one is all gone.
+        // this one is all gone, and when a screen of another density has made the sheet again, closed.
         var was: Boolean? = null
         snapshotFlow { if (sheet.out) sheet.focus else null }.collect { now ->
-            if (was != null && now != was) query = TextFieldValue()
+            if (now == null || was != null && now != was) query = TextFieldValue()
             was = now
             if (now == null) {
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
@@ -231,6 +238,10 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
                 ListedApp(it, iconSize, hands)
             }
             if (query.text.isNotBlank()) {
+                DisposableEffect(sheet) {
+                    sheet.found = true
+                    onDispose { sheet.found = false }
+                }
                 SearchResults(searching, query.text, apps, cols, found, around(UNDER_PANE), { field.intValue }, extent) { ListedApp(it, iconSize, hands) }
             }
         }
@@ -432,6 +443,9 @@ private fun ContentDrawScope.fading(top: Float, scrolled: Boolean) {
     drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), top, end), Offset(0f, top), size.copy(height = end - top), blendMode = BlendMode.DstIn)
     drawIntoCanvas { it.restore() }
 }
+
+/** The keyboard that Android writes with now, whichever it is. */
+private fun Context.keyboard(): String? = runCatching { Secure.getString(contentResolver, Secure.DEFAULT_INPUT_METHOD) }.getOrNull()
 
 @Composable
 private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands) {

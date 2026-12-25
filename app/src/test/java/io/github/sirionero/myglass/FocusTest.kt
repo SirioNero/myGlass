@@ -11,7 +11,9 @@ import org.junit.Test
 
 /** What closes the search alone, and what must not. */
 class FocusTest {
-    private val gone = KeyboardGone()
+    /** The keyboard that Android has. */
+    private var keyboard: String? = "one"
+    private val gone = KeyboardGone { keyboard }
 
     /** How many times it said that the keyboard has gone, going through these heights on its way [to] somewhere. */
     private fun told(to: Int, vararg heights: Int, writing: Boolean = true) = heights.count { gone.look(to, it, writing) }
@@ -81,6 +83,43 @@ class FocusTest {
         assertEquals(0, told(500, 800, 600, 500))
         assertEquals("less than a quarter of this one", 0, told(0, 500, 450, 400))
         assertEquals(1, told(0, 370, 100, 0))
+    }
+
+    @Test
+    fun `the first one away for another to come has not gone`() {
+        up()
+        // The key for that, or the one that listens: Android has the other already, and takes this one away at once.
+        keyboard = "another"
+        assertEquals("the first is away", 0, told(0, 0, 0))
+        assertEquals("the other comes", 0, told(700, 0, 300, 700))
+        assertEquals("and Android's way back is for that one", 1, told(0, 690, 640, 300, 0))
+    }
+
+    @Test
+    fun `nor if this one goes down as they always do`() {
+        up()
+        keyboard = "another"
+        assertEquals(0, told(0, 790, 500, 200, 0))
+        assertEquals("sent back while it is still coming, the other has gone", 0, told(700, 0, 300))
+        assertEquals(1, told(0, 290, 200, 0))
+    }
+
+    @Test
+    fun `nor when the other was chosen in a window of Android`() {
+        up()
+        assertEquals("the list of the keyboards is in front", 0, told(800, 800, writing = false))
+        keyboard = "another"
+        assertEquals("this window is in front again before the first one is away", 0, told(800, 800))
+        assertEquals(0, told(0, 0))
+        assertEquals("the other comes, and is the one that goes back", 0, told(700, 0, 700))
+        assertEquals(1, told(0, 700, 300, 0))
+    }
+
+    @Test
+    fun `one that is not known goes as any other`() {
+        keyboard = null
+        up()
+        assertEquals(1, told(0, 0))
     }
 
     private fun touch(at: Float, written: Boolean = false, keyboard: Boolean = true) = untaken(at, ends = 300f, strip = 24f, written, keyboard)

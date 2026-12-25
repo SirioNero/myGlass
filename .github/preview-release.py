@@ -5122,8 +5122,8 @@ def published_new():
     return "the Home was still locked, and its menu unlocked it" if was else None
 
 
-# The search, in the field over the list of the apps. What it remembers beside settings.json: where it looks, and how
-# much each app is opened.
+# The search, from its button on the Home; its field in the list of the apps is for focus_list. What it remembers beside
+# settings.json: where it looks, and how much each app is opened.
 LOOKS = f"/data/user/0/{APP}/files/search.json"
 COUNTED = f"/data/user/0/{APP}/no_backup/opened.json"
 # What is there to be found: somebody in the address book, a text with something to read in it, a picture.
@@ -5167,8 +5167,8 @@ def begin_to_scroll(field):
 
 
 def look_for(typed, *texts, within=20, read=True):
-    """The list of the apps, from the search of the Home, with these words typed in its field; and what must be found.
-    Not to [read] is for what still needs the keyboard."""
+    """The search, from its button on the Home, with these words typed in its field; and what must be found. Not to [read]
+    is for what still needs the keyboard."""
     home()
     go(lambda: find("Cerca") and tap("Cerca"), FIELD)
     field = find(FIELD)
@@ -5776,13 +5776,17 @@ def focus_close():
 def focus_stays():
     """What must not close it, nor take its keyboard away for good: a touch that has missed something by little, a finger
     that thinks better of pulling it down, one that goes up, Go with nothing written, the notifications pulled down over
-    it, with which the keyboard goes as it does with Back, and Back that closes the menu of an app.
+    it, under which Android leaves the keyboard where it is, and the menu of an app, which sends it away: with Back that
+    menu is closed, and the keyboard is there again.
     Who touches outside twice has the Home, and has opened nothing there. And from Android 17 on Back is a finger from the
     edge of the screen: with nothing written the keyboard begins to leave under it, and the search goes with that only if
     the finger is let go there, and not if it takes itself back to the edge."""
+    global seen
     opened_more(2)
     home()
-    button, dock = find("Cerca"), docked()[0]
+    button, behind = find("Cerca"), find(CALENDAR[0])
+    if not behind:
+        raise Unseen(f"{CALENDAR[0]} is not on the Home. On the screen: {words()}")
     search_alone(MOST_OPENED)
     apps, title = under(MOST_OPENED), find(MOST_OPENED)
     here = lambda *at: touch("swipe", *at * 2, 60)
@@ -5812,15 +5816,16 @@ def focus_stays():
     time.sleep(2)
     (OUT / "focus-stays-shade.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
     adb("shell", "cmd statusbar collapse")
-    search_there("With the notifications pulled down and gone again", FIELD, MOST_OPENED, keyboard=False)
+    seen = None
+    search_there("With the notifications pulled down and gone again", FIELD, MOST_OPENED)
     home()
     search_alone(MOST_OPENED)
     go(lambda: find(apps[0]) and tap(apps[0], ms=900), "Informazioni app")
     picture("focus-stays-menu")
     back()
-    search_there("With the menu of an app closed", FIELD, MOST_OPENED, keyboard=False)
-    # The keyboard is away, and an app of the dock lies under the finger.
-    gap = two_touches(centre(dock))
+    search_there("With the menu of an app closed", FIELD, MOST_OPENED)
+    # Over the keyboard, and under the finger there is the icon of an app of the Home.
+    gap = two_touches((centre(behind)[0], behind[1] + dp(16)))
     try:
         if not on_screen(lambda: find("Cerca") == button and not find(FIELD), 12):
             raise Wrong(f"with two quick touches outside there is not the Home. On the screen: {words()}")
@@ -5846,6 +5851,39 @@ def focus_stays():
     if front() != APP:
         raise Wrong(f"Android's way back closed the search, and then something else: in front there is {front()}")
     return f"{said_so}; Android's way back from the edge was begun and taken back, and then let go"
+
+
+def focus_keyboards():
+    """Another keyboard in the place of the first, as with the key that goes from one to the other, or the one that listens:
+    for a moment there is none on the screen, and the search with nothing written in it is there all the same, for that one.
+    And with the first one back, Android's way back is for it again, and closes the search."""
+    ids, now = adb("shell", "ime", "list", "-a", "-s").split(), lambda: adb("shell", "settings get secure default_input_method").strip()
+    first = now()
+    others = [id for id in ids if id != first]
+    if first not in ids or not others:
+        raise Unseen(f"this emulator has only one keyboard to write with: {first}, of {ids}")
+
+    def takes(id):
+        global seen
+        said, seen = adb("shell", f"ime enable {id}; ime set {id}").strip(), None
+        if not until(lambda: now() == id, 10):
+            raise Unseen(f"Android did not take the keyboard {id}, but has {now()}: {said}")
+        # Until the first one is off the screen, and the other is there.
+        time.sleep(4)
+
+    home()
+    at = find("Cerca")
+    search_alone()
+    try:
+        takes(others[0])
+        (OUT / "focus-keyboards-other.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        search_there("With another keyboard in the place of the first", FIELD, keyboard=False)
+        takes(first)
+        search_there("With the first keyboard back", FIELD)
+    finally:
+        adb("shell", f"ime set {first}")
+    search_gone("One Back after another keyboard was there", back, at)
+    return f"the other one is {others[0]}"
 
 
 def focus_list():
@@ -5911,8 +5949,8 @@ def focus_list():
 def focus_forgets():
     """Under the field there are the apps opened more and nothing else, and they are what there is now, also for whom is
     already there: one that is taken off the phone goes at once, and all of them once they are forgotten, on the page that
-    says where to look. That page comes from the sign in the field, and leaves the search open behind it. Turned off is for
-    Android the same as uninstalled."""
+    says where to look. That page comes from the sign in the field, and leaves the search open behind it, with its keyboard
+    once it is closed. Turned off is for Android the same as uninstalled."""
     opened_more(4)
     search_alone(MOST_OPENED)
     there, app = under(MOST_OPENED), settings()["home"]["dock"][3].split("/")[0]
@@ -5931,7 +5969,7 @@ def focus_forgets():
     else:
         raise Wrong(f"touched, Dimentica is still there. On the screen: {words()}")
     go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
-    search_there("With the page that says where to look closed", FIELD, keyboard=False)
+    search_there("With the page that says where to look closed", FIELD)
     if find(MOST_OPENED):
         raise Wrong(f"they were forgotten, and under {MOST_OPENED} there is still: {under(MOST_OPENED)}")
 
@@ -8433,6 +8471,7 @@ STEPS = [
     ("focus-open", "the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
     ("focus-stays", "a touch that has missed something, a finger that thinks better of it, Go, the notifications pulled down and the menu of an app don't close it; two touches outside open nothing", focus_stays),
+    ("focus-keyboards", "another keyboard in the place of the first doesn't close it, and Back still does", focus_keyboards),
     ("focus-list", "in the list pulled up the same words find the same, Back leaves the list, and so does Android's question", focus_list),
     ("focus-forgets", "the apps opened more are under the field as long as there are any: one taken off the phone goes at once, and all of them when they are forgotten on the page that says where to look", focus_forgets),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),

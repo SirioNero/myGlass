@@ -52,6 +52,12 @@ object Motion {
      */
     const val KEYBOARD_GONE = 0.75f
 
+    /**
+     * The keyboard comes back so long after what had sent it away is gone, in milliseconds. By then Android has said if it
+     * is for the window of another app that this went.
+     */
+    const val KEYBOARD_BACK = 120L
+
     /** Under the last thing that the search alone has: a touch that has missed it by so little doesn't close it. */
     val SearchStrip = 24.dp
 
