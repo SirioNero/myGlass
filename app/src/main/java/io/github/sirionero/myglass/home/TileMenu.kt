@@ -61,6 +61,7 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
+import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
@@ -204,7 +205,7 @@ fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
             .padding(16.dp),
     ) {
         Card(Modifier.align(Alignment.BottomCenter).pointerInput(Unit) { detectTapGestures { } }) {
-            Say(stringResource(R.string.folder_remove, look.name), Type.Head)
+            GroupTitle(stringResource(R.string.folder_remove, look.name))
             Say(stringResource(R.string.folder_remove_detail), Type.Small, theme.soft)
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(stringResource(R.string.cancel), Modifier.weight(1f, fill = false), onClick = close)

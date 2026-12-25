@@ -73,6 +73,7 @@ import io.github.sirionero.myglass.ui.Chips
 import io.github.sirionero.myglass.ui.Exchange
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.Glyph
+import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.RoundButton
@@ -344,7 +345,7 @@ private fun snap(value: Float, step: Float): Float = (value / step).roundToInt()
 
 @Composable
 private fun AddCard(add: (PartKind) -> Unit) = Card {
-    Say(stringResource(R.string.add), Type.Head)
+    GroupTitle(stringResource(R.string.add))
     Chips {
         for ((kind, name) in listOf(
             PartKind.Text to R.string.part_text,
@@ -366,7 +367,7 @@ private fun WidgetCard(spec: WidgetSpec, page: IntSize, change: (String, WidgetS
     val theme = LocalTheme.current
     val base = spec.base
     fun ground(step: String, to: Base) = change("base/$step", spec.copy(base = to))
-    Say(stringResource(R.string.the_widget), Type.Head)
+    GroupTitle(stringResource(R.string.the_widget))
     // As many cells as a page of the Home has: one made for a larger Home is here as large as this one has it.
     Stepper(stringResource(R.string.width), spec.w.coerceAtMost(page.width), 1..page.width) { change("w", spec.copy(w = it)) }
     Stepper(stringResource(R.string.height), spec.h.coerceAtMost(page.height), 1..page.height) { change("h", spec.copy(h = it)) }
@@ -400,7 +401,7 @@ private fun PartCard(
     apps: List<AppEntry>,
 ) = Card {
     val theme = LocalTheme.current
-    Say(stringResource(nameOf(part.kind)), Type.Head)
+    GroupTitle(stringResource(nameOf(part.kind)))
     when (part.kind) {
         PartKind.Text -> {
             var text by remember(index) { mutableStateOf(TextFieldValue(part.text, TextRange(part.text.length))) }
