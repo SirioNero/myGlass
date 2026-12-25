@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass.home
 
+import android.content.Context
+import android.provider.Settings.Secure
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -131,6 +133,7 @@ private const val ALL_SEEN = 12
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: Hands) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
+    val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
     val quiet = keyboardAway()
     val window = LocalWindowInfo.current
@@ -183,7 +186,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
         // use without it, and goes with it.
         snapshotFlow { sheet.focus && sheet.wanted }.collectLatest { alone ->
             if (!alone) return@collectLatest
-            val gone = KeyboardGone()
+            val gone = KeyboardGone(context::keyboard)
             snapshotFlow { Triple(coming.getBottom(density), ime.getBottom(density), caret.value && window.isWindowFocused) }.collect { (to, now, writing) ->
                 if (gone.look(to, now, writing) && query.text.isBlank()) sheet.close()
             }
@@ -432,6 +435,9 @@ private fun ContentDrawScope.fading(top: Float, scrolled: Boolean) {
     drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), top, end), Offset(0f, top), size.copy(height = end - top), blendMode = BlendMode.DstIn)
     drawIntoCanvas { it.restore() }
 }
+
+/** The keyboard that Android writes with now, whichever it is. */
+private fun Context.keyboard(): String? = runCatching { Secure.getString(contentResolver, Secure.DEFAULT_INPUT_METHOD) }.getOrNull()
 
 @Composable
 private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands) {
