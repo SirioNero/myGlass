@@ -110,7 +110,7 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(SCREEN, home.screen?.word)
-        outState.putInt(PRESSES, home.homePresses)
+        outState.putInt(PRESSES, home.opening(myGlass.store.settings.value))
     }
 
     /** Android's answer about a widget of another app, or the widget's own once it is set up. */
@@ -262,10 +262,10 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
             // to nothing for what goes, and cuts it there, at its right and at its bottom.
             transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None using null },
             // The same in every process, as a class is not: what was on a screen when Android ended myGlass, and the button
-            // that a file is chosen for, are found again by this and by the presses of the Home button.
+            // that a file is chosen for, are found again by this and by the presses of the Home button there had been.
             contentKey = { it?.word },
             label = "screen",
-        ) { screen -> key(remember { home.homePresses }) { Box(fades()) { Over(screen, home, settings, dark, live, covering) } } }
+        ) { screen -> key(remember { home.opens(screen) }) { Box(fades()) { Over(screen, home, settings, dark, live, covering) } } }
         val window = LocalContext.current.activity()?.window
         if (home.measuring && window != null) {
             Measuring(window) {

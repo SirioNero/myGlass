@@ -2369,7 +2369,10 @@ def ended_behind():
 def chosen_later():
     """What is chosen in Android's selector of files comes to myGlass also when Android has ended it meanwhile: the copy
     of everything is in the file that was asked for, and a theme is put on. And the page is there again, with the button
-    that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it."""
+    that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it.
+
+    And a copy is read from the page of the first time by who has left it for another app, where the copy was looked for,
+    and is back with the Home button: the page has stayed, and what is chosen after that is for the same one."""
     global pid
     lost = []
     home()
@@ -2396,10 +2399,36 @@ def chosen_later():
         lost.append(f"the theme of the file is not put on, but {theme_of(settings())}")
     if not wait("Aspetto", "Chiudi", OPEN_FILE, within=20):
         lost.append(f"the page is not there again. On the screen: {words()}")
+
+    if any(copies()):
+        copy = adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()[0].rpartition("/")[2]
+        adb("shell", f"cat > {SETTINGS}", input=json.dumps(settings() | {"theme": "dark", "welcome": True}))
+        pid = ""
+        adb("shell", "am", "force-stop", APP)
+        launch()
+        themes("With settings.json as the first time")
+        # The Home button closes that page where it is in front: it is not touched before the page is stopped behind the
+        # other app. And twice: what it opens the first time may be another MainActivity than the icon did.
+        stopped = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
+        for _ in range(2):
+            stops = stopped()
+            adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+            if not until(lambda: front() == "com.android.settings" and stopped() > stops, 20):
+                raise Unseen(f"Android's settings did not come over the page of the first time. In front: {front()}")
+            touch("keyevent", "KEYCODE_HOME")
+            themes("Back from another app with the Home button")
+        unfold(COPY, "Importa")
+        pick_file("Importa", copy)
+        ended_behind()
+        tap(copy)
+        if not wait("Annulla", "Sostituisci", within=40):
+            lost.append(f"the copy that was chosen on the page of the first time, found again with the Home button, is not read. On the screen: {words()}")
+        picture("chosen-later-first")
+        leave("com.android.settings")
     pid = running()
     if lost:
         raise Wrong(f"with myGlass ended behind Android's selector, what was chosen there is lost: {'; '.join(lost)}")
-    return f"a copy of {copies()[0] // 1024} KB, and the theme {THEME['id']}"
+    return f"a copy of {copies()[0] // 1024} KB, the theme {THEME['id']}, and that copy read from the page of the first time"
 
 
 # What can be chosen in Aspetto besides the theme.
@@ -3597,6 +3626,10 @@ RISES = 172
 # Of a title, what is less than this much there was not seen: in twelve pictures of the Home with no page over it the
 # rule found up to 0.14 of one, which is the numbers of the clock behind it.
 HARDLY = 0.25
+# How many times slower than on a phone the page goes for page_whole, which looks at it on its way: it fades out in 160 ms.
+# Thirty times slower, as in memory_tour, it is there in the first picture and all but gone in the second, some three
+# seconds later: of the seven runs of 25 December 2026 one alone saw it half way.
+SLOWLY = 100
 
 
 def drawn_there(raw, rest, box, lower=0):
@@ -3623,26 +3656,46 @@ def page_whole():
     """A page that comes over the Home, and one that goes, is whole all the way: it is only paler, and a little lower as
     it comes. What lays it out would by itself let it grow from the upper left corner of the screen, and shrink back
     there, and cut off what is outside meanwhile: so it was in all the versions until 0.4.0, each time that Aspetto
-    opened. In the pictures of memory_tour, where the title of the page is seen the X on the same line is seen as much."""
+    opened. Where the title of the page is seen the X on the same line is seen as much: in the pictures of memory_tour, and
+    in four more as it goes, taken here with its movements slower than there. A way on which no picture has the page there
+    in part was not seen, whatever the other says."""
     if "rest" not in on_its_way:
         raise Unseen("memory-tour did not get as far as a page that moves")
     rest, title, cross = on_its_way["rest"]
-    said, cut, half = [], [], False
-    for way in ("look-moving", "back-moving"):
-        for step, raw in enumerate(on_its_way.get(way, []), 1):
+    look()
+    at, going = centre(find("Chiudi")), []
+    with moving(SLOWLY):
+        touch("swipe", *at * 2, 60)
+        for _ in range(4):
+            going.append(adb("exec-out", "screencap", binary=True))
+            time.sleep(1)
+        # The Home comes back for longer than the page goes, and nothing else can be asked meanwhile.
+        time.sleep(18)
+    for step, raw in enumerate(going, 1):
+        (OUT / f"page-whole-going-{step}.png").write_bytes(packed(raw))
+    home()
+    numbered = lambda name, pictures: [(f"{name}-{step}", raw) for step, raw in enumerate(pictures, 1)]
+    ways = {"comes": numbered("memory-look-moving", on_its_way["look-moving"]),
+            "goes": numbered("memory-back-moving", on_its_way.get("back-moving", [])) + numbered("page-whole-going", going)}
+    said, cut, unseen = [], [], []
+    for way, pictures in ways.items():
+        half = False
+        for name, raw in pictures:
             lower = max(range(0, RISES, 2), key=lambda down: drawn_there(raw, rest, title, down))
             left, right = drawn_there(raw, rest, title, lower), drawn_there(raw, rest, cross, lower)
             if left < HARDLY:
                 continue
             half = half or left < 0.97 or lower > 0
-            said.append(f"{way}-{step} {left:.2f} and {right:.2f}")
+            said.append(f"{name} {left:.2f} and {right:.2f}")
             if right < left / 2:
-                cut.append(f"memory-{way}-{step}.png")
+                cut.append(f"{name}.png")
+        if not half:
+            unseen.append(way)
     what = f"of the title of Aspetto and of the X beside it there is, from 0 to 1: {'; '.join(said) or 'nothing in any picture'}"
     if cut:
         raise Wrong(f"the page is cut off on its way: {what}. See {', '.join(cut)}")
-    if not half:
-        raise Unseen(f"in no picture the page is half way: {what}")
+    if unseen:
+        raise Unseen(f"in no picture the page is half way as it {' nor as it '.join(unseen)}: {what}")
     return what
 
 
@@ -6809,7 +6862,7 @@ STEPS = [
     # For the same reason; and the full page that they leave is for no other check.
     ("added-widget", "with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home", added_widget),
     ("added-icon", "so does an app put on the Home from the list of them", added_icon),
-    ("chosen-later", "what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, and a theme", chosen_later),
+    ("chosen-later", "what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, a theme, and a copy on the page of the first time", chosen_later),
     group("home", OPENED),
     ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
     ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
@@ -6832,7 +6885,7 @@ STEPS = [
     ("widget-ground", "in its editor the big clock has glass only if needed as a choice, and is drawn with none there", widget_ground),
     group("memory", OPENED),
     ("memory-tour", "what myGlass holds on the graphics card as the Home starts, and back from the list of the apps and from Aspetto", memory_tour),
-    # In the pictures that the check before it has taken: it costs no time.
+    # As it comes, in the pictures that the check before it has taken.
     ("page-whole", "Aspetto is whole as it comes over the Home and as it goes: it is not cut off on its way", page_whole),
     ("memory-folder", "and with folders on the Home, one of them open", memory_folder),
     ("memory-guest", "and with a widget of another app on the Home", memory_guest),

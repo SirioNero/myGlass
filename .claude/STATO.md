@@ -10,52 +10,71 @@ sono quelle della sessione del coordinatore. Il limite d'uso dell'abbonamento è
 fermato gli agenti a metà: per questo ognuno spinge spesso e tiene i suoi appunti in un file mentre lavora, e un Workflow si
 riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fermo e fino a quando.
 
-1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **tagliata**, `release/v0.4.0`. In `main`
-   ci sono `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`, `fix/before-0.4.0`, `docs/readme-0.4`.
-   Le prove finali e il link sono sotto, "La 0.4.0". Esce col vetro di prima e senza il lavoro sulla memoria.
-2. **La versione dopo**: il vetro solo dove serve (`feature/clean-look`) e la memoria (`perf/memory`, **in `main` dal 25
-   dicembre**). Si uniscono su `feature/look-and-memory`. Se è pronto in tempo ci va anche `feature/resize`. Vedi "In corso".
-3. **Poi**, in quest'ordine: `feature/focus` (la ricerca a fuoco, `focus.md`: due tappe), l'aspetto parte 2 (`estetica.md`), la
-   ricerca dentro le altre app (`search-apps.md`, parti 0–4), i pallini (`dots.md`). Plancia e Xonos hanno i loro compiti e non
-   aspettano myGlass.
+1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **pubblicata dall'utente il 25 dicembre
+   2026 alle 13:28 UTC**, sul commit b715fa1. Vedi "La 0.4.0".
+2. **La versione dopo, la 0.5.0**: il vetro solo dove serve, la memoria (**in `main` dal 25 dicembre**), i widget tirati per gli
+   angoli. Si uniscono in quest'ordine: `feature/look-and-memory`, `feature/resize`, `feature/clean-pages`; poi V9. Se
+   `feature/focus` è pronto in tempo ci va anche lui, se no è la 0.6.0. Le foto del README vanno rifatte. Vedi "In corso".
+3. **Poi**, in quest'ordine: la tappa 2 di `focus`, il resto dell'aspetto parte 2 (`estetica.md`: E2, E3, E6, E10, E11, E14, E18,
+   E24), la ricerca dentro le altre app (`search-apps.md`, parti 0–4), i pallini (`dots.md`).
 
 ## La 0.4.0
 
-- Prima del taglio: un revisore su `fix/before-0.4.0` e `docs/readme-0.4` (niente da correggere, quattro cose piccole).
-- Il commit da taggare è b715fa1 (`release/v0.4.0`). Corse: Build 51753685653; Preview intera della release 51753733521, 86 ok,
-  0 FAIL, 0 not seen, `crash.txt` vuoto; prova della Release a mano 51753736141 (0.4.0, versionCode 400, stesso certificato
-  della 0.3.0). Con Android 17: la corsa intera 51752452054 su 6913614 (86 ok), e su b715fa1 i due gruppi toccati dall'ultima
-  correzione (`fix/late-row`: la domanda di una copia compariva prima di una delle sue righe), 51754742374, tutti ok.
-- Non provato da nessuno: un sito aggiunto da un browser vero, un widget chiesto da un'app. Lo prova l'utente con Vanadium
-  ("Aggiungi a schermata Home"): chiederglielo, era una sua segnalazione ("le scorciatoie dal browser non si vedono").
-- **Dopo che l'utente ha pubblicato**: `bash .claude/compiti/check-release.sh v0.4.0`, e la Preview `only=published` su `main`
-  (la riga di `published-home` dice da quale versione a quale, e cosa non ha tenuto).
-- Il link per pubblicare è stato dato all'utente il 25 dicembre alle 08:45 UTC; le note, in italiano e inglese, sono lì dentro.
+- **Pubblicata** il 25 dicembre 2026 alle 13:28 UTC (tag `v0.4.0` su b715fa1, corsa della Release 51792413893 verde). L'APK che
+  prende Obtainium, controllato: 4680394 byte, SHA-256 `966e9c8f…386f5`, versionCode 400, stesso certificato di sempre
+  (`e477a479…cc31`), gli stessi permessi della 0.3.0, niente `INTERNET`, non debuggable.
+- Prima: Build 51753685653; Preview intera della release 51753733521, 86 ok; prova della Release a mano 51753736141; Android 17
+  51752452054 e 51754742374. Esce col vetro di prima e senza il lavoro sulla memoria.
+- Dopo: la Preview `only=published` su `main` (51792988854) prova l'aggiornamento da questa versione a quella di adesso.
+- Da chiedere all'utente: com'è andato «Aggiungi a schermata Home» in Vanadium, che nell'emulatore non si può provare.
+- `check-release.sh` vuole androguard: qui è in un ambiente a parte nella scratchpad (`apkvenv`).
 
 ## In corso
 
-- **`feature/clean-look`** (`estetica.md` capitolo 2, `look-2.md`): i primi due sviluppatori hanno finito il 24, il terzo
-  («consegna») è partito il 25 alle 06:20 UTC: `main` dentro, `auto` a tutti i widget di serie, la regola dei gemelli, i dati, i
-  fogli prima e dopo. Poi, nello stesso Workflow: il direttore artistico sulle foto vere, tre revisori, uno scettico, le
-  correzioni. Poi il coordinatore guarda le foto, rilegge, unisce, e manda all'utente i fogli "con e senza".
+Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `wf_…` servono a riprenderli.
+
+- **`feature/clean-look`** (`estetica.md` capitolo 2, `look-2.md`): **finito** il 25 dicembre alle 11:52 UTC, a 77ad43d2. Le
+  correzioni del direttore artistico e dei revisori sono tutte dentro; Build, Preview di debug e Preview intera della release
+  (101 ok) verdi. Guardato dal coordinatore: due vetri sulla Home in otto temi su nove, pagine senza schede. I fogli prima e
+  dopo sono nella scratchpad, `look2/fogli-finali/`. Entra in `main` con il ramo qui sotto.
   Punti da toccare se l'utente cambia idea: `ground` nei file dei widget, `PageGround` in `ui/Plane.kt` (pagine), `RENEWS` in
   `widget/Stock.kt` (l'orologio nuovo al posto del vecchio nei widget mai modificati: consigliato, l'utente non ha detto di
   no). Da dire nelle note: un tema importato che non diceva rilievo, bordo e ombra prende il foglio sottile, come quelli di
-  serie.
-- **`feature/look-and-memory`** (Workflow `wf_a251888b-81d`, partito il 25 alle 10:10 UTC): uno sviluppatore unisce i due rami
-  e corregge le cose piccole trovate da chi ha riletto la memoria (la pagina che si vede tagliata mentre si apre; una
-  scorciatoia spenta che resta a colori; il file scelto che si perde se Android chiude myGlass nel frattempo), poi un revisore.
-  Quando anche `feature/clean-look` ha finito, si riunisce una volta ancora e si unisce in `main`.
-- **`feature/resize`** (`resize.md`, riscritto il 25; Workflow `wf_fd3a5a7f-0ff`): parte da `feature/clean-look`. Uno
-  sviluppatore, tre revisori e il direttore artistico, uno scettico, le correzioni.
+  serie; «Trasparenza» tutta a sinistra copre più di prima.
+- **`feature/look-and-memory`** (`wf_a251888b-81d`): i due rami insieme, più la pagina che si vedeva tagliata mentre si apre,
+  la scorciatoia spenta che restava a colori, il file scelto che si perdeva se Android chiudeva myGlass nel frattempo. Alle
+  11:43 aveva dentro anche l'ultimo `clean-look`; mancano le ultime corse e il revisore. Poi si rilegge e si unisce in `main`.
+- **`feature/clean-pages`** (`look-3.md`, `wf_aa1b957a-d68`, partito alle 11:58): gli ultimi vetri di troppo. Con un tema chiaro
+  sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
+  Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure.
+- **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): cornice, arco, azioni e controlli scritti; `look-and-memory` già
+  dentro; mancano le corse, tre revisori col direttore artistico, uno scettico, le correzioni. Dopo di lui V9 di
+  `estetica.md`: in modifica il meno piatto e un filo attorno ai widget nudi.
+- **`feature/focus`** (`focus.md`, `wf_e90e7a82-65a`, partito alle 12:10): solo la tappa 1, da `feature/look-and-memory`. La
+  tappa 2 (il tasto che diventa il campo) è un altro giro, dopo.
 - **La memoria**, in `main`: riletta, 98 controlli su 98 con Android 15, i gruppi della memoria e delle scorciatoie anche con
   la 17, le foto di debug uguali a quelle di prima. **I 582 MB di immagini visti sul telefono dell'utente non sono né spiegati
   né riprodotti nell'emulatore**: lo dirà solo una foto della pagina Misure fatta sul telefono con la versione nuova, che ora
   dice dove vanno (sfondo, icone, foto, il resto). Se al ritorno sulla Home le icone tardano si vede solo su un telefono.
-- **Plancia** (`plancia-door.md`, ramo `feature/myglass-door` nel suo repository) e **Xonos** (`xonos-myglass.md`, ramo
-  `claude/myglass-ricerca`): partiti il 25 alle 08:20 UTC, un Workflow solo: chi scrive, chi rilegge, uno scettico per Plancia,
-  chi corregge. Sui rami e basta: in tutti e due un push su `main` pubblica subito una versione. Poi il coordinatore rilegge
-  il diff (di Plancia ogni riga di `build.yml`) e chiede all'utente il sì per unire.
+- **Xonos** (`xonos-myglass.md`, ramo `claude/myglass-ricerca`, d3ae203): finito, riletto anche dal coordinatore. Non serve a
+  niente finché myGlass non cerca nelle app di musica: si unisce allora, alzando prima la sua versione (la 0.1.59 è già uscita:
+  senza, la corsa su `main` è rossa). All'utente si dà il link `compare/main...claude/myglass-ricerca`. Da chiedergli allora:
+  se chiude Xonos o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta; succede già oggi,
+  si corregge con una riga, ma tocca anche i casi senza myGlass.
+- **Plancia** (`plancia-door.md`, ramo `feature/myglass-door`, cb0af54 del 25 dicembre alle 12:56): **finito e corretto**, corsa
+  35 (51788461668) verde, niente pubblicato. Riletti dal coordinatore: ogni riga di `build.yml` (un lavoro `test` senza segreti
+  davanti a `build`, la chiave solo per un push su `main`, il certificato controllato prima di pubblicare, azioni fissate allo
+  SHA), il provider, chi può chiamare, dove va il token. I tre difetti che bloccavano sono chiusi: nomi in russo e greco in
+  lettere latine, nomi composti, gruppi e scene con un garage dentro.
+  **Si unisce insieme alla versione di myGlass che lo usa** (parte 2 di `search-apps.md`), non prima: un push sul suo `main`
+  pubblica subito, e senza l'altra metà i suoi interruttori non servono a niente. Allora si chiede all'utente il sì, e JUnit
+  (139 prove già scritte, che senza non girano su GitHub).
+  Da dire all'utente allora: una luce chiamata solo «Cancello» o «Garage» si comanda (di solito è una lampada); se è il relè che
+  apre, va chiamata «Relè cancello». Uno script o un pulsante dal nome qualunque che apre il cancello si comanda col secondo
+  interruttore. Cose di Plancia viste e non toccate: il backup di Android porta con sé il token; il token va a chi risponde a
+  quell'indirizzo anche in `http`; l'APK consigliato è quello di debug.
+- **`feature/apk-guard`** (`search-apps.md` parte 0, `wf_18fc505c-9bc`, partito il 25 alle 13): i permessi e i componenti
+  esportati dell'APK in una lista nel repository, e un confronto che ferma la Preview e la Release se cambia qualcosa.
 
 ## Cosa ha deciso l'utente
 
@@ -181,7 +200,7 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
 - Foto affiancate: `python3 .claude/compiti/sheet.py uscita.png larghezza-di-ogni-foto foto…` (serve Pillow).
 - Rami già uniti o di prova che solo l'utente può cancellare dalla pagina dei rami (facoltativo): `*-try*`, `chore/colours-*`,
   `chore/preview-groups-*`, `release/v0.2.0`, `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`,
-  `fix/before-0.4.0`, `fix/late-row`, `docs/readme-0.4`, `feature/clean-look-before`, `design/audit`, e i rispettivi
+  `fix/before-0.4.0`, `fix/late-row`, `docs/readme-0.4`, `perf/memory`, `feature/clean-look-before`, `design/audit`, e i rispettivi
   `ci/preview-…`.
 
 ## Difetti e idee in attesa

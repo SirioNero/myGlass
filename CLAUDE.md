@@ -534,11 +534,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   delle due.
 - Android può chiudere myGlass anche mentre un suo selettore di file è davanti, e rifarla per darle quello che è stato
   scelto. Lo prende solo il tasto che lo ha chiesto, e Compose lo riconosce da dove sta: per questo `MainActivity` si fa
-  tenere da Android quale schermata era aperta e quante volte è stato premuto il tasto Home (`HomeState.again`), e la
-  schermata è detta con una parola che non cambia (`Screen.word`), non con la sua classe, che in ogni processo ha un altro
-  numero. Senza, un tema o una copia scelti così si perdevano senza una riga, e di "Tutto in un file" restava un file
-  vuoto (visto nell'emulatore, con Android 15 e 17). Quello che era rimasto di una pagina chiusa col tasto Home non va a
-  una aperta dopo. L'editor non torna: di quello che ci si stava facendo Android non ha niente.
+  tenere da Android quale schermata era aperta e quante volte era stato premuto il tasto Home quando si è aperta
+  (`HomeState.again`), e la schermata è detta con una parola che non cambia (`Screen.word`), non con la sua classe, che in
+  ogni processo ha un altro numero. Senza, un tema o una copia scelti così si perdevano senza una riga, e di "Tutto in un
+  file" restava un file vuoto (visto nell'emulatore, con Android 15 e 17). Quello che era rimasto di una pagina chiusa col
+  tasto Home non va a una aperta dopo. Il numero è quello di quando si è aperta (`opens`) e non quello di adesso: il tasto
+  Home non chiude la pagina della prima volta a chi ci torna da un'altra app, dove magari cercava la sua copia, e coi due
+  numeri diversi la copia scelta dopo si perdeva ancora. L'editor non torna: di quello che ci si stava facendo Android non
+  ha niente.
 - myGlass è nell'elenco delle app e nella ricerca, come le altre. La sua icona (elenco, Home, dock, tocco di un
   widget) non si avvia come un'altra app, che sarebbe una seconda `MainActivity` in un task suo: apre Aspetto nella
   Home dove è stata toccata (`Apps.launch`, `apps/Itself.kt`). Vale nel profilo in cui gira myGlass: in un altro
@@ -666,6 +669,8 @@ Difetti noti:
 - Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
 - Con più icone uscite da un dock rimpicciolito, se una mano sposta o toglie la prima, o toglie un'app dal dock, un dock di
   nuovo grande non riprende neanche le altre: restano sulle pagine (`sure` in `home/HomeLayout.kt`). Non si perde niente.
+- Se Android chiude myGlass mentre un widget di un'altra app ha davanti le sue impostazioni, dopo quel widget non è sulla
+  Home e niente lo dice: va aggiunto di nuovo (`adding` in `guest/Guests.kt` sta solo in memoria; letto, non provato).
 
 ## Build
 
@@ -720,8 +725,9 @@ Difetti noti:
       `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
       pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
       `chosen-later` (myGlass chiusa da Android, `am kill`, mentre il suo selettore di file è davanti: la copia è lo stesso
-      nel file scelto, un tema aperto da un file è messo, e la pagina è di nuovo lì. Con quello delle foto non si prova:
-      lascia vedere myGlass dietro, e chi si vede Android non lo chiude).
+      nel file scelto, un tema aperto da un file è messo, e la pagina è di nuovo lì; e dalla pagina della prima volta,
+      lasciata per un'altra app e ritrovata col tasto Home, la copia scelta è letta, `chosen-later-first.png`. Con quello
+      delle foto non si prova: lascia vedere myGlass dietro, e chi si vede Android non lo chiude).
     - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
@@ -754,9 +760,13 @@ Difetti noti:
       Home non più di 17 ancora in uso. In "Regola" l'immagine sotto le dita sta solo sulla scheda grafica: Android 17
       la conta con le altre, e lì sono 34 MB, Android 15 la dà a parte, e sono 24; il controllo la toglie dal conto e la
       guarda da sola, mai più grande dello schermo. E della pagina Misure legge la riga dello sfondo, che deve dire le
-      immagini che la Home tiene: `memory-measures.png`), `page-whole` (nelle sei foto di quel passaggio Aspetto è intero:
-      dove si vede il titolo si vede altrettanto la X, che sta all'altro capo della stessa riga. Prima di `using null` del
-      titolo c'era l'80% e della X niente), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
+      immagini che la Home tiene: `memory-measures.png`), `page-whole` (Aspetto è intero mentre viene e mentre se ne va:
+      nelle sei foto di quel passaggio, e in altre quattro della chiusura con Android cento volte più lento,
+      `page-whole-going-1…4.png`, perché a sparire ci mette meno che a venire, e nelle prime a metà strada non lo si vedeva
+      quasi mai. Dove si vede il titolo si vede altrettanto la X, che sta all'altro capo della stessa riga: prima di
+      `using null` del titolo c'era l'80% e della X niente. Se mentre viene, o mentre se ne va, nessuna foto lo trova a metà
+      strada è `not seen`, e dice quale delle due. Visto cadere su un ramo di prova col taglio rimesso solo in chiusura: del
+      titolo l'87 e il 42%, della X niente), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
       e con un widget di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con
       un'altra app davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro
       il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
@@ -770,7 +780,7 @@ Difetti noti:
       lascia, che un giorno di giri ammucchia: di quello che è ancora in uso, cioè tutto meno il "to spare", non più di
       0,5 MB oltre il primo giro, dove due corse sono uguali entro 0,1; e di tutto non più di 1,2 oltre il secondo,
       perché il "to spare" va e viene di 0,6, una texture, e dopo il primo giro di più. Un foglio di lettere in più non
-      conta, solo se è proprio quello, `sheets_more`: in due corse su cinque ce n'era uno per un paio di giri. Con l'ombra
+      conta, solo se è proprio quello, `sheets_more`: in due corse su nove ce n'era uno per un paio di giri. Con l'ombra
       delle icone sfocata a ogni grandezza erano 2,5, 2,8 e 1,6 del primo conto e 2,0, 2,0 e 1,1 del secondo: l'ultima di quelle corse, col
       confronto di prima, il quinto giro contro il primo e 1,5 al più, passava), `memory-away` (con un'altra app
       davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno, e non
