@@ -174,7 +174,7 @@ private fun said(json: JsonElement, of: SerialDescriptor, at: String = ""): Set<
 @OptIn(ExperimentalSerializationApi::class)
 private val SerialDescriptor.simple get() = serialName.removeSuffix("?").substringAfterLast('.')
 
-/** Which can't be in the file: a Home has one shape of the icons and one size of the names, and what comes out of the dock is as large as an icon. */
+/** Which can't be in the file: a Home has one shape of the icons (their words are all in IconShapeTest) and one size of the names, and what comes out of the dock is as large as an icon. */
 private fun isNever(one: String) = one.startsWith("IconShape ") || one.startsWith("Lettering ") || one == "home.wasOut.w" || one == "home.wasOut.h"
 
 private fun <T> missing(how: KSerializer<T>, one: T, plain: T = one): Set<String> {
