@@ -364,7 +364,8 @@ done
 looks
 
 show --es theme light --es screen gallery; shot gallery 3
-swipe 540 1900 540 600 1500; shot gallery-more 2
+# The page stops at the same point in every run, with no name cut by its edges: it is one of the pictures of the README.
+carry gallery-more 540,1900 540,1200 540,579; shot gallery-more 2
 adb shell input keyevent KEYCODE_HOME; sleep 1
 
 # The editor: a part touched, dragged, a new one added, saved on the Home.
