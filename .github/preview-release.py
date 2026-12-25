@@ -8446,10 +8446,10 @@ def real_glass():
         within, beside = lights((left + dp(9), rows[0], left + dp(13), rows[1]), (left, rows[0], left + dp(4), rows[1]))
         return beside - within
 
-    def menu(package):
+    def menu(package, more=""):
         """What its menu says of the pane, which is left open."""
         held(lambda: turn_to(tiles[package].get("page", 0)), lambda: centre(guest["boxes"][f"real-{package}"]), Wrong)
-        picture(f"apps-glass-menu-{in_short(package)}")
+        picture(f"apps-glass-menu-{in_short(package)}{more}")
         return [row for row in (GLASS, NO_GLASS) if find(row)]
 
     try:
@@ -8468,15 +8468,19 @@ def real_glass():
         if said_so != {agenda: [NO_GLASS], calendar: [], battery: [GLASS]}:
             raise Wrong(f"of a pane the menus say {said_so}: that of the agenda should take it away, that of the calendar, which has a ground of its own, say nothing, and that of the battery put one there")
         saves(lambda: tap(GLASS), lambda saved: chosen(battery) == "on", f"the battery after {GLASS}")
-        time.sleep(4)
+        if not until(lambda: darker(battery) > 0.3, 20):
+            raise Wrong(f"after {GLASS} there is no pane behind the battery: its edge is {darker(battery):.2f} darker than what is beside it")
         picture("apps-glass-one-cell")
-        if menu(battery) != [NO_GLASS]:
+        if menu(battery, "-paned") != [NO_GLASS]:
             raise Wrong(f"there is a pane behind the battery, and its menu has no {NO_GLASS}: {words()}")
-        saves(lambda: tap(NO_GLASS), lambda saved: chosen(battery) == "auto", f"the battery after {NO_GLASS}")
+        # Its white disc is lines to who looks for them, and one that has a pane keeps it for longer: what is saved is that it has none.
+        saves(lambda: tap(NO_GLASS), lambda saved: chosen(battery) != "on", f"the battery after {NO_GLASS}")
+        if not until(lambda: abs(darker(battery)) < 0.1, 20):
+            raise Wrong(f"after {NO_GLASS} there is still a pane behind the battery: its edge is {darker(battery):.2f} darker than what is beside it")
     finally:
         start_with({**first, "home": guest["placed"]})
         home()
-    return f"the edge of the agenda is {min(was):.2f} darker than what is beside it, and stays so; the calendar has no pane to put behind it, and the battery has"
+    return f"the edge of the agenda is {min(was):.2f} darker than what is beside it, and stays so; the calendar has no pane to put behind it; the battery has, and one that was put there is gone when it is taken away"
 
 
 def in_dp(raw):
