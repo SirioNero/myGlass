@@ -20,10 +20,14 @@ fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
     if (!filled) {
         val seen = pixels.count { it ushr 24 >= 0x80 }.coerceAtLeast(1)
         val details = pixels.indices.count { pixels[it] ushr 24 >= 0x80 && stands[it] > farthest * 0.45f }
-        val hasDetails = details in seen * 5 / 100..seen * 70 / 100
+        val hasDetails = details >= seen * 5 / 100
+        // Where nearly all of it stands out, the colour it has most of is that of the drawing, on a ground of many: the drawing
+        // is the other part, or the whole tile would be bright, with nothing in it.
+        val drawing = details > seen * 70 / 100
         for (i in pixels.indices) {
             val opacity = pixels[i] ushr 24
-            val bright = if (hasDetails) FAINT + (1f - FAINT) * rise(stands[i] / farthest.toFloat()) else 1f
+            val up = rise(stands[i] / farthest.toFloat())
+            val bright = if (hasDetails) FAINT + (1f - FAINT) * (if (drawing) 1f - up else up) else 1f
             pixels[i] = ((opacity * bright).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
         }
         return

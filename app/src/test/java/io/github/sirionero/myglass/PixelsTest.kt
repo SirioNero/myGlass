@@ -70,6 +70,22 @@ class PixelsTest {
     }
 
     @Test
+    fun `an icon that has most of the colour of its drawing, on a ground of many, still has the drawing in it`() {
+        // A tile that goes from blue to red with a white square on it, a quarter of it: there is less of any other colour.
+        val pixels = icon { x, y ->
+            when {
+                x !in 8..39 || y !in 8..39 -> 0
+                x in 16..31 && y in 16..31 -> 0xFFFFFFFF
+                else -> ((x + y) * 255L / (2 * side - 2)).let { 0xFF003C00 or (it shl 16) or (255 - it) }
+            }
+        }
+        cutOut(pixels, side)
+        assertEquals("the drawing", 255, pixels.opacity(24, 24))
+        assertEquals("what it lies on is faint, and still there", listOf(76, 76, 76), listOf(8 to 8, 15 to 24, 39 to 39).map { (x, y) -> pixels.opacity(x, y) })
+        assertEquals(0, pixels.opacity(1, 1))
+    }
+
+    @Test
     fun `what is one point wide in an old icon is no detail of it, unless the icon is a small one`() {
         /** A card with a square on it, a line of two points, a thread and some points, on nothing; and how opaque each of its points is on glass. */
         fun card(side: Int): (Int, Int) -> Int {
