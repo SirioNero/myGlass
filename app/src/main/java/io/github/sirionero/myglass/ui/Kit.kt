@@ -69,6 +69,7 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -83,16 +84,19 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.glass
 
 @Composable
@@ -221,6 +225,21 @@ fun RoundButton(glyph: Glyph, label: String, modifier: Modifier = Modifier, size
     ) { GlyphIcon(glyph, colour ?: theme.ink) }
 }
 
+/** How the word of a [PillButton] is written, how far it is from the ends, and what there is before it. */
+private val PillWord = Type.Body.copy(fontWeight = FontWeight.SemiBold)
+private val PillSide = 18.dp
+private val PillGlyph = 20.dp
+private val PillGap = 8.dp
+
+/** How wide a [PillButton] is with all of its word in sight: for who has only its sign to show where that is too much. */
+@Composable
+fun pillWide(text: String, glyph: Boolean = false): Dp {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val word = remember(measurer, text) { with(density) { measurer.measure(text, PillWord, softWrap = false, maxLines = 1).size.width.toDp() } }
+    return word + PillSide * 2 + if (glyph) PillGlyph + PillGap else 0.dp
+}
+
 /** A capsule, flat: filled with the accent for the one thing to do here, and quiet for the rest. */
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, main: Boolean = false, onClick: () -> Unit) {
@@ -231,15 +250,15 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
             .finger(Modifier.press(onClick = onClick))
             .height(ButtonHeight)
             .then(if (main) Modifier.clip(CircleShape).background(theme.accent) else Modifier.quiet())
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = PillSide),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) {
-            GlyphIcon(glyph, ink, size = 20.dp)
-            Spacer(Modifier.width(8.dp))
+            GlyphIcon(glyph, ink, size = PillGlyph)
+            Spacer(Modifier.width(PillGap))
         }
-        Say(text, Type.Body.copy(fontWeight = FontWeight.SemiBold), ink, lines = 1)
+        Say(text, PillWord, ink, lines = 1)
     }
 }
 
@@ -247,7 +266,8 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
  * A choice among a few, or something small to do.
  *
  * @param choice it is one of a few choices, and [chosen] is whether it is the one made: who has the screen read aloud is
- *   told. Not for something to do that is only coloured as [chosen]: of that, "selected" would be a wrong thing to hear
+ *   told. Not for something to do that is only coloured as [chosen]: of that, "selected" would be a wrong thing to hear,
+ *   and what its colour says is said by its [modifier]
  */
 @Composable
 fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Glyph? = null, choice: Boolean = false, onClick: () -> Unit) {
@@ -337,7 +357,7 @@ fun Window(height: Dp, modifier: Modifier = Modifier, content: @Composable BoxSc
                 .clearAndSetSemantics { }
                 .drawWithContent {
                     drawContent()
-                    drawRoundRect(line, cornerRadius = CornerRadius(WindowRadius.toPx()), style = Stroke(1.dp.toPx()))
+                    drawEdge(WindowRadius, line, 1.dp)
                 }
                 .clip(WindowShape)
                 .then(BehindElement(LocalBackdrop.current)),
@@ -639,22 +659,32 @@ fun Field(
     )
 }
 
-/** The theme's colours to choose from. [chosen] is written as in a widget's file. */
+/**
+ * The theme's colours to choose from. [chosen] is written as in a widget's file. Read aloud, one that is something in the
+ * theme is called that, and the others by which one of these they are: how it is written in a file says nothing there.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Swatches(names: List<String>, chosen: String?, pick: (String) -> Unit) {
     val theme = LocalTheme.current
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (name in names) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        names.forEachIndexed { at, name ->
             val colour = theme.named(name)
+            val said = when (name) {
+                "theme" -> stringResource(R.string.as_theme)
+                "ink" -> stringResource(R.string.colour_of_text)
+                "accent" -> stringResource(R.string.accent)
+                else -> stringResource(R.string.colour_among, at + 1, names.size)
+            }
             Box(
                 Modifier
-                    .press { pick(name) }
-                    .semantics {
-                        contentDescription = name
-                        selected = name == chosen
-                    }
-                    .size(40.dp)
+                    .finger(
+                        Modifier.press { pick(name) }.semantics {
+                            contentDescription = said
+                            selected = name == chosen
+                        },
+                    )
+                    .size(ButtonHeight)
                     .drawBehind {
                         drawCircle(colour, size.minDimension * 0.36f)
                         drawCircle(theme.ink.copy(alpha = 0.25f), size.minDimension * 0.36f, style = Stroke(1.dp.toPx()))

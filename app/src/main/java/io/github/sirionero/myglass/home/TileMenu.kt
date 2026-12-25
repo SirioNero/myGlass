@@ -13,14 +13,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -36,9 +34,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -49,7 +49,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
@@ -57,11 +57,11 @@ import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
-import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
+import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
@@ -116,15 +116,12 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         }
         for ((one, icon) in shortcuts) add(Choice((one.shortLabel ?: one.id).toString(), null, true, icon) { app.apps.start(one) })
         if (spec != null) change(Choice(stringResource(R.string.edit_widget), Glyph.Edit) { state.screen = Screen.Editor(spec, menu.tile.id) })
-        // A widget of another app: what it lets the Home do with it.
+        // Another size, for whatever widget can have one; and of that of another app, what it lets the Home do with it.
         val held = menu.tile
         val guest = held?.guest
         val info = guest?.let { app.guests.live[it.id] }
-        val grid = state.grid
+        if (held != null && hands.frame.stretches(held)) change(Choice(stringResource(R.string.resize), Glyph.Widget) { hands.frame.choose(held) })
         if (held != null && guest != null && info != null) {
-            if (grid != null && app.guests.wants(info).resizable(Cells(held.w, held.h), grid)) {
-                change(Choice(stringResource(R.string.resize), Glyph.Widget) { state.sizing = held.id })
-            }
             val behind = app.guests.behind[guest.id]
             if (behind != null) {
                 change(
@@ -138,7 +135,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             }
         }
         // A widget of myGlass, but one that is all a colour: the glass under it is there, or isn't, as the user wants it.
-        val stand = held?.let { state.stands[it.id] }
+        val stand = held?.let { state.stands.all[it.id] }
         if (held != null && spec != null && stand != null && spec.base.ground != Ground.Colour) {
             val there = stand.paned(spec.base)
             change(
@@ -205,7 +202,7 @@ fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
             .padding(16.dp),
     ) {
         Card(Modifier.align(Alignment.BottomCenter).pointerInput(Unit) { detectTapGestures { } }) {
-            Say(stringResource(R.string.folder_remove, look.name), Type.Head)
+            GroupTitle(stringResource(R.string.folder_remove, look.name))
             Say(stringResource(R.string.folder_remove_detail), Type.Small, theme.soft)
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(stringResource(R.string.cancel), Modifier.weight(1f, fill = false), onClick = close)
@@ -247,23 +244,33 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
     // An action has gone into the fingers: the menu is not seen any more, but it is there until they let go.
     var away by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { open.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f)) }
-    val width = with(density) { 250.dp.toPx() }
     val gap = with(density) { 10.dp.toPx() }
-    val height = with(density) { (choices.size * 48 + 12).dp.toPx() }.coerceAtMost(screen.height - gap * 9)
-    val below = anchor.bottom + gap + height < screen.height - gap * 4
+    // Wider for larger letters, as far as there is screen.
+    val width = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
     val x = (anchor.center.x - width / 2).coerceIn(gap * 1.4f, (screen.width - width - gap * 1.4f).coerceAtLeast(gap * 1.4f))
-    val y = if (below) anchor.bottom + gap else (anchor.top - gap - height).coerceAtLeast(gap * 4)
+    var below by remember { mutableStateOf(true) }
     Box(
         Modifier
             .fillMaxSize()
-            .graphicsLayer { alpha = if (away) 0f else open.value.coerceIn(0f, 1f) }
+            .graphicsLayer {
+                alpha = if (away) 0f else open.value.coerceIn(0f, 1f)
+                // One colour, and as large as the screen: made paler as it is drawn, not in a picture of its own first.
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
             .background(Color.Black.copy(alpha = if (theme.look.dark) 0.34f else 0.14f))
             .pointerInput(Unit) { detectTapGestures { close() } },
     )
     Column(
         Modifier
-            .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
-            .width(250.dp)
+            .layout { measurable, _ ->
+                // How high it is its rows say: one that needs two lines for its words is higher than the others.
+                val wide = width.roundToInt()
+                val menu = measurable.measure(Constraints(minWidth = wide, maxWidth = wide, maxHeight = (screen.height - gap * 9).roundToInt()))
+                val fits = anchor.bottom + gap + menu.height < screen.height - gap * 4
+                val y = if (fits) anchor.bottom + gap else (anchor.top - gap - menu.height).coerceAtLeast(gap * 4)
+                below = fits
+                layout(menu.width, menu.height) { menu.place(x.roundToInt(), y.roundToInt()) }
+            }
             .graphicsLayer {
                 val s = 0.7f + 0.3f * open.value
                 scaleX = s
@@ -272,7 +279,6 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
                 transformOrigin = TransformOrigin(((anchor.center.x - x) / width).coerceIn(0f, 1f), if (below) 0f else 1f)
             }
             .glass(readable(Pane.Card.copy(radius = 24.dp, bevel = 14.dp)))
-            .heightIn(max = with(density) { height.toDp() })
             .padding(vertical = 6.dp)
             .verticalScroll(rememberScrollState()),
     ) {
@@ -287,12 +293,12 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
                     .fillMaxWidth()
                     // The same from its first frame to its last: a row that changed when its picture comes would lose the touch that is on it.
                     .then(if (choice.isAction && hands != null) Modifier.carried(action, hands, start, close) { away = true } else Modifier.press(onClick = start))
-                    .height(48.dp)
-                    .padding(horizontal = 18.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 18.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Say(choice.text, lines = 1, modifier = Modifier.weight(1f))
+                Say(choice.text, lines = 2, modifier = Modifier.weight(1f))
                 when {
                     // Whose it is the menu says already: it is the one of that app. Flat, as what is on a pane; and
                     // moved to have its middle where the signs of the other rows have theirs, which are smaller.
@@ -304,6 +310,10 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
         }
     }
 }
+
+/** How wide a menu is, and how much wider it gets for larger letters. */
+private val WIDE = 250.dp
+private val WIDEST = 320.dp
 
 /** The icon of an action in a menu, and how small its row gets under a finger: as the other rows do, see Modifier.press. */
 private val ACTION = 28.dp

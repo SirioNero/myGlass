@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -87,6 +88,8 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
         open = !open
         if (open) scope.launch {
             delay(FOLDING + 30L)
+            // As below: a frame that came late would leave the card as short as it was, and nothing would move.
+            withFrameNanos { }
             show()
         }
     }
@@ -113,7 +116,8 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
             ) {
                 GroupTitle(title, Modifier.weight(1f))
                 if (now != null) Say(now, Type.Small, theme.soft, lines = 1)
-                GlyphIcon(Glyph.Fold, theme.soft, Modifier.graphicsLayer { rotationZ = turned })
+                // Its sign ends where the lines of the page do, and not the square it is drawn in.
+                GlyphIcon(Glyph.Fold, theme.soft, Modifier.offset(x = 5.5.dp).graphicsLayer { rotationZ = turned })
             }
             AnimatedVisibility(
                 open,

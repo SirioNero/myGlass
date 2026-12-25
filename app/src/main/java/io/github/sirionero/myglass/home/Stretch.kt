@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass.home
 
+import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.guest.Wants
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -8,7 +10,7 @@ import kotlin.math.sign
 
 /**
  * How the size of a widget is changed: which of its sides and corners a finger can take, how far each goes, and the Home
- * that comes of it. Only the rules: what is seen of them is in Frame.kt.
+ * that comes of it. Only the rules: what is seen of them is in SizeFrame.kt.
  */
 
 /** A side of a widget, or a corner, which are two sides together: where it is from the middle, to the right and down. */
@@ -23,8 +25,18 @@ enum class Grip(val right: Int, val down: Int) {
     BottomRight(1, 1),
 }
 
-/** The sizes that a widget can have, in cells: one of myGlass up to a whole page, one of another app as that says. */
+/** The sizes that a widget can have, in cells. */
 data class Sizes(val wide: IntRange, val tall: IntRange)
+
+/**
+ * The sizes that this can have on a page of these [cells]: one of myGlass up to all of it, one of another app as that
+ * [wants]. Null for what is not a widget, and for one of which nothing is known now.
+ */
+fun Tile.sizes(cells: CellGrid, wants: Wants?): Sizes? = when {
+    widget != null -> Sizes(1..cells.cols, 1..cells.rows)
+    guest != null && wants != null -> Sizes(wants.widths(w, cells), wants.heights(h, cells))
+    else -> null
+}
 
 /** How far something has gone, in cells, to the right and down. */
 data class Step(val right: Int, val down: Int)
@@ -69,8 +81,9 @@ class Stretch(private val home: HomeLayout, private val tile: Tile, val grip: Gr
     fun reaches(step: Step): Boolean = reached.getOrPut(step) {
         val place = place(step)
         val moves = (step.right == 0 || grip.right != 0) && (step.down == 0 || grip.down != 0)
-        moves && place.w in sizes.wide && place.h in sizes.tall && home(step) != null &&
-            (step.right != 0 && reaches(step.copy(right = step.right - step.right.sign)) || step.down != 0 && reaches(step.copy(down = step.down - step.down.sign)))
+        moves && place.w in sizes.wide && place.h in sizes.tall &&
+            (step.right != 0 && reaches(step.copy(right = step.right - step.right.sign)) || step.down != 0 && reaches(step.copy(down = step.down - step.down.sign))) &&
+            home(step) != null
     }
 
     /**

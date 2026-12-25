@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,17 +41,18 @@ import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.largest
 import io.github.sirionero.myglass.home.rememberSmall
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Stand
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
  * Where the Home is seen from while its measure is chosen: how large its [screen] is, and which [page] was in front.
- * [turn] asks it for another page: that one, when what was on it is on another. [stands] is what each widget of it has
- * under it, as the Home has worked it out.
+ * [live] is what its widgets show now, and [stands] what each of them has under it, as the Home has worked it out. [turn]
+ * asks it for another page: that one, when what was on it is on another.
  */
 @Immutable
-data class Front(val screen: DpSize, val page: Int, val turn: (Int) -> Unit = {}, val stands: Map<String, Stand> = emptyMap())
+data class Front(val screen: DpSize, val page: Int, val live: State<Live>, val stands: Map<String, Stand>, val turn: (Int) -> Unit)
 
 /** How wide the Home is drawn where its measure is chosen. */
 private val SKETCH = 132.dp
@@ -86,7 +88,7 @@ fun ColumnScope.GridChoices(settings: Settings, front: Front, size: MutableFloat
     if (drawn) {
         val small = rememberSmall(settings, front.screen, SKETCH)
         val said = stringResource(R.string.grid_seen, shape.cols, shape.rows, shape.dock)
-        HomeSketch(small, settings, moved ?: front.page.coerceIn(0, home.pages - 1), front.stands, { size.floatValue }, Modifier.align(Alignment.CenterHorizontally).clearAndSetSemantics { contentDescription = said })
+        HomeSketch(small, settings, moved ?: front.page.coerceIn(0, home.pages - 1), front.stands, front.live, { size.floatValue }, Modifier.align(Alignment.CenterHorizontally).clearAndSetSemantics { contentDescription = said })
     }
 
     Stepper(stringResource(R.string.grid_columns), shape.cols, Shape.COLS) { n -> store.changeHome { it.reshaped(it.shape.copy(cols = n)) } }

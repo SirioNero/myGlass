@@ -20,12 +20,14 @@ import android.widget.Toast
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.SettingsStore
+import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.home.LARGEST_ICON
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.ui.Keeps
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +70,7 @@ import kotlin.math.roundToInt
  * @param drawn whether it has a picture of its own, in the folder beside the file
  * @param whole whether that picture is on all the 108 units of an adaptive icon, to be cut to any shape; one that isn't
  * has its own outline, as the icon of an old app
- * @param stamp another one each time the picture is
+ * @param stamp another one each time the picture is, or is drawn another way: see [pinTurned]
  * @param name its longer name, where it has another one than the [label] under its icon
  * @param spared whether it is kept though the Home doesn't hold it, and is seen nowhere: see [sparedPins]
  */
@@ -180,6 +182,16 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
      */
     private fun show() = synchronized(shown) {
         shown.value = (kept.value.orEmpty() + carried.value).mapNotNull { (key, record) -> entry(key, record)?.let { key to it } }.toMap()
+    }
+
+    /**
+     * What the icons of the shortcuts are kept under ([pinArt]), of those pictures that somebody may still ask for: on the
+     * Home, in a menu or in a question, in the fingers. One that is spared is seen nowhere.
+     */
+    internal fun arts(): Set<String> = buildSet {
+        for ((key, record) in kept.value.orEmpty()) if (!record.spared) add(pinArt(key, record.stamp))
+        for ((key, draft) in drafts) add(pinArt(key, draft.record.stamp))
+        for ((key, record) in carried.value) add(pinArt(key, record.stamp))
     }
 
     private fun held(keys: List<String>): Set<String> = keys.filterTo(LinkedHashSet(), ::isPin)
@@ -317,7 +329,9 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
             val asked = flat(info)
             return save(key, Draft(PinRecord(label, from, off, changed(info, asked), stamp = stamp(null), name = name), asked.getOrNull()))
         }
-        val still = before.copy(label = label, from = from, off = off, changed = info.lastChangedTimestamp, name = name)
+        // Turned off or on again it is another icon, though its picture is the same: what has drawn it draws it again.
+        val turned = if (pinTurned(before.off, off)) stamp(before) else before.stamp
+        val still = before.copy(label = label, from = from, off = off, changed = info.lastChangedTimestamp, stamp = turned, name = name)
         if (before.changed == still.changed && (!still.drawn || picture(key).exists())) return still
         // Android could not be asked now: the picture of before stays, with its time, and it is asked for again.
         val flat = flat(info).getOrElse { return still.copy(changed = before.changed) }
@@ -458,6 +472,8 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
                         val off = if (info.isEnabled) null else pinOff(info.disabledMessage)
                         val asked = flat(info)
                         val flat = asked.getOrNull()
+                        // It stays here for as long as the draft does.
+                        flat?.bitmap?.held(Keeps.Icons)
                         val record = PinRecord(label, from, off, changed(info, asked), flat != null, flat?.whole == true, stamp(drafts[key]?.record ?: kept.value?.get(key)), name)
                         drafts[key] = Draft(record, flat)
                         made[key] = record.stamp

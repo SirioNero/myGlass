@@ -17,6 +17,12 @@
     <string name="add">Add</string>
     <string name="edit_widget">Edit widget</string>
     <string name="resize">Resize</string>
+    <!-- The size of a widget by name, for a screen reader or a voice, and what it is after that: "3 by 2" cells. -->
+    <string name="size_wider">Wider</string>
+    <string name="size_narrower">Narrower</string>
+    <string name="size_taller">Taller</string>
+    <string name="size_shorter">Shorter</string>
+    <string name="size_said">%1$d by %2$d</string>
     <string name="add_glass">Add glass behind it</string>
     <string name="remove_glass">Remove the glass</string>
     <string name="widget_settings">Widget settings</string>
@@ -219,6 +225,7 @@
     <string name="relief">Relief</string>
     <string name="text_hint">Write here</string>
     <string name="placeholders">Put in, always up to date</string>
+    <string name="in_the_text">In the text</string>
     <string name="weight">Weight</string>
     <string name="thin">Thin</string>
     <string name="light_weight">Light</string>
@@ -249,6 +256,8 @@
     <string name="choose_app">Choose an app</string>
     <string name="choose_photo">Choose a photo</string>
     <string name="colour">Colour</string>
+    <string name="colour_of_text">Text colour</string>
+    <string name="colour_among">Colour %1$d of %2$d</string>
     <string name="thickness">Thickness</string>
     <string name="opacity">Opacity</string>
     <string name="on_tap">When tapped</string>
@@ -390,6 +399,19 @@
     <string name="measure_unknown">Android can’t say</string>
     <string name="measure_memory">Memory in use</string>
     <string name="measure_memory_value">%1$s MB, %2$s of them pictures</string>
+    <string name="measure_wallpaper">Wallpaper</string>
+    <string name="measure_icons">Icons</string>
+    <string name="measure_photos">Photos in widgets</string>
+    <plurals name="measure_kept_value">
+        <item quantity="one">%1$s MB, %2$s picture</item>
+        <item quantity="other">%1$s MB, %2$s pictures</item>
+    </plurals>
+    <string name="measure_rest">The rest</string>
+    <plurals name="measure_rest_value">
+        <item quantity="one">%1$s MB, like %2$s full screen</item>
+        <item quantity="other">%1$s MB, like %2$s full screens</item>
+    </plurals>
+    <string name="measure_rest_detail">What Android counts as pictures and myGlass doesn’t keep: windows and layers, the widgets of other apps, what the graphics card sets aside. Android’s count can be five minutes old.</string>
     <string name="measure_taken">Ten seconds of the Home</string>
     <string name="measure_still">Nothing has moved in these ten seconds.</string>
     <string name="measure_frames">Frames drawn</string>

@@ -19,6 +19,11 @@ its box, so a widget keeps its look at any size.
 }
 ```
 
+`w` and `h` are the cells that it takes when it is put on the Home, 2 by 2 if they are not there. Then its size is changed
+with a finger, from one cell to a whole page: hold the Home, and drag the arc in the corner of the widget; or touch the
+widget, and drag one of the dots around it. What is beside it makes room on the same page. A ready-made one that was only
+given another size is still a ready-made one: when a new version draws it better, it is renewed in the size it has.
+
 **Base**: `ground`, `colour`, `clear` (0 opaque, 1 clear), `radius` in dp, `relief` (times that of the theme: 0 is a flat
 pane with no lens, 1 the pane of the theme, more a deeper edge; under a theme whose glass is flat, like Paper, it does
 nothing). `ground` is what is under the widget:
@@ -67,6 +72,10 @@ and map addresses only).
 **Placeholders**: `{time}` `{hour}` `{minute}` `{second}` `{weekday}` `{day}` `{month}` `{year}` `{date}` `{week}`
 `{battery}` `{alarm}` `{storage}` `{until:12-25}` (days to a date, every year) or `{until:2027-06-01}` (once).
 `{WEEKDAY}` gives capitals, `{weekday:3}` and `{month:3}` the short name.
+
+A ready-made one that is on a Home, and that nobody has changed, follows its file: when a version draws it otherwise it
+becomes that, where it is and as large as it is. So does one that comes later as an older version had it, with a copy of
+everything or as a file somebody shares. One that was changed, by one part or by one number, stays as it is.
 
 The ready-made ones keep to a few things, so that they look like one family on a Home:
 

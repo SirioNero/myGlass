@@ -80,6 +80,7 @@ class Hands(
     private val haptics: HapticFeedback,
     private val state: HomeState,
     val unfold: Unfold,
+    val frame: SizeFrame,
     private val scope: CoroutineScope,
     private val page: () -> Int,
 ) {
@@ -118,6 +119,17 @@ class Hands(
                 apps.pins.arrived()?.let { state.show = it }
             }
         }
+    }
+
+    /**
+     * This Home is no more: where it was is still said, until another one is in its place, but not by itself. It would be
+     * kept for that, with the window that it had.
+     */
+    fun leave() {
+        if (apps.pins.seat !== seat) return
+        val last = page()
+        val cells = state.grid
+        apps.pins.seat = Seat({ last }, { cells })
     }
 
     /** An app, or what an app put on the Home, which is an icon as they are. */
@@ -190,7 +202,7 @@ class Hands(
     /** What a tap [at] this point of a widget that is [size] large would act on. */
     private fun part(tile: Tile, spec: WidgetSpec, at: Offset, size: Size): Part? {
         // The widget is drawn inside its cells, with a little room around it, and further in on a pane that came under it.
-        val room = grid.room + spec.base.inset(state.stands[tile.id]?.came == true) * context.resources.displayMetrics.density
+        val room = grid.room + spec.base.inset(state.stands.all[tile.id]?.came == true) * context.resources.displayMetrics.density
         val x = (at.x - room) / (size.width - 2 * room)
         val y = (at.y - room) / (size.height - 2 * room)
         return spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }
@@ -227,7 +239,11 @@ class Hands(
                     val one = if (state.editing) null else alone(touched, at, bounds(), named)
                     if (one == null) unfold.open(touched.id) else launch(one.first, one.second)
                 }
-                state.editing && spec != null -> state.screen = Screen.Editor(spec, touched.id)
+                // The first tap puts the frame around it, and the next one opens the editor.
+                spec != null && (state.editing || state.sizing == touched.id) -> if (!frame.choose(touched)) {
+                    state.unframe()
+                    state.screen = Screen.Editor(spec, touched.id)
+                }
                 state.editing -> Unit
                 spec != null -> part(touched, spec, at, bounds().size)?.let { Taps.run(context, it.tap, apps.all.value.orEmpty(), ::showLook) }
                 else -> app(touched.app)?.let { launch(it, iconBox(bounds(), grid.icon, grid.room.takeIf { named })) }
@@ -236,6 +252,7 @@ class Hands(
 
         override fun hold(at: Offset) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            state.unframe()
             state.menu = Menu(bounds(), app(tile().app), tile(), from)
         }
 
@@ -247,6 +264,7 @@ class Hands(
             if (box.isEmpty) return
             // What another finger had stays where it was, and nothing waits for it any more.
             letGo()
+            state.unframe()
             state.menu = null
             state.editing = true
             if (tile().app != null) scope.launch { kinds = learnt() }

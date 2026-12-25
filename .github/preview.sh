@@ -29,6 +29,15 @@ shot() {
   echo "shot $1 after $try"
 }
 show() { adb shell am start -W -n $main "$@" > /dev/null; }
+# What myGlass holds at this point, in memory.txt: what Android says of the process, and what the library that draws for
+# it says that it keeps on the graphics card.
+weigh() {
+  {
+    echo "=== $1"
+    adb shell dumpsys meminfo $app | grep -E "Native Heap|Dalvik Heap|Gfx dev|Other dev|EGL mtrack|GL mtrack|Graphics:|TOTAL PSS|Views:|Activities:"
+    adb shell dumpsys gfxinfo $app | sed -n '/^Pipeline=/,/^Total GPU memory usage/p; /^Total GPU memory usage/{n;p}'
+  } >> $out/memory.txt
+}
 swipe() { adb shell input swipe "$@"; }
 # The list of the apps over the Home, and its picture: its name, then the swipe that opens it. The emulator has lost a
 # swipe now and then: said in the log, and tried once more. The search of the Home says that the list is not over it:
@@ -127,6 +136,14 @@ paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"x": 0.7, "zoom": 1.
 dark {"photos": {}, "lays": {"dark": {"x": 0.3, "y": 0.35, "zoom": 1.8}}, "iconShape": "drop"}
 amber {"photos": {"amber": "two.png"}, "lays": {"two.png": {"x": 0.28, "blur": 0.7}}, "iconShape": "hexagon"}
 CHOSEN
+  # The light theme over the same photo, as it is and then made dark: there the pane that a widget needs is a veil with the
+  # white writing of that Home on it, and not a white sheet, which would be the brightest thing there. And a dark theme
+  # over the dark one: its own glass, written on in white too, and not a white veil.
+  chosen '{"photos": {"light": "one.png", "dark": "one.png"}, "lays": {}, "iconShape": "squircle"}'
+  show --es theme light; shot laid-home-light 4
+  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
+  show --es theme light; shot laid-home-light-dark 4
+  show --es theme dark; shot laid-home-dark-dark 4
   # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
@@ -191,11 +208,12 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
 if [ "$ONLY" = look ]; then
   looks
   adb logcat -d -b crash > $out/crash.txt
-  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those.
+  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
+  # what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
   # Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
   # HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
   # the frames that came late).
-  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
+  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
   adb shell pidof $app > $out/alive.txt
   exit 0
 fi
@@ -203,6 +221,7 @@ for theme in light dark monokai; do
   show --es theme $theme
   shot home-$theme 4
 done
+weigh "the Home, after three themes"
 
 # The themes after the first three: the Home, the list of apps and Look of each, and no more, so that one added
 # tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
@@ -224,6 +243,7 @@ if [ ${#row[@]} -gt 0 ]; then
   shot look-row-chosen 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
 fi
+weigh "after the Home, the list of the apps and Aspetto of every other theme"
 if [ "$ONLY" = themes ]; then
   adb logcat -d -b crash > $out/crash.txt
   adb shell pidof $app > $out/alive.txt
@@ -256,13 +276,17 @@ carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 3
 carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
+weigh "after the list of the apps, a page turned while the Home is edited, and the search, opened and closed"
 # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
 # the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
-show --es theme monokai --es screen measures; shot measures 3
+# The emulator has no graphics card, and Android counts no memory of pictures there: the page is told a number, as large
+# as one that a phone has shown, so that the line of what myGlass does not keep is in the picture too.
+show --es theme monokai --es screen measures --ei graphics 582; shot measures 3
 ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
 swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
 for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
 shot measured 2
+weigh "on the page of the measures"
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 if [ "$ONLY" = library ]; then
   adb logcat -d -b crash > $out/crash.txt
@@ -356,7 +380,7 @@ for theme in $others; do
 done
 
 adb logcat -d -b crash > $out/crash.txt
-adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
+adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt
 exit 0

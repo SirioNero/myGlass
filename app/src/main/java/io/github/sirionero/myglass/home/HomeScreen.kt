@@ -39,6 +39,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -56,7 +57,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -84,13 +85,17 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
@@ -104,6 +109,8 @@ import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.MARK
+import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Count
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
@@ -114,10 +121,12 @@ import io.github.sirionero.myglass.ui.RoundButton
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.pillWide
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.WIDGET_ICON
 import io.github.sirionero.myglass.widget.WidgetView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -131,6 +140,10 @@ import kotlin.math.roundToInt
 
 val WIDGET_ROOM = CELL_ROOM.dp
 private val MARGIN = PAGE_SIDE.dp
+
+/** On the bar of a Home that is being changed: how far it is from the sides of the screen, and its buttons from each other. */
+private val BAR_SIDE = 12.dp
+private val BAR_GAP = 10.dp
 
 /** How large the names under the icons are written, of what they would be: on the Home, in its dock, in an open folder. */
 val LocalLettering = staticCompositionLocalOf { 1f }
@@ -150,12 +163,22 @@ private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp,
 }
 
 /**
- * The Home. What changes at every frame, under a finger or by itself, is given here as something to read ([live], the
- * sheet, the pager, a carried tile) and is read only where things are placed and drawn: this is composed again when the
- * Home itself changes, and never while something moves.
+ * The Home, whose columns go from left to right whatever way the phone is read: where a finger puts something is where it
+ * is seen. The list of the apps goes the way of the phone.
  */
 @Composable
-fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live: State<Live>) = BoxWithConstraints(Modifier.fillMaxSize()) {
+fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live: State<Live>) {
+    val way = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Home(settings, state, apps, live, way) }
+}
+
+/**
+ * The Home. What changes at every frame, under a finger or by itself, is given here as something to read ([live], the
+ * sheet, the pager, a carried tile, the frame of a widget) and is read only where things are placed and drawn: this is
+ * composed again when the Home itself changes, and never while something moves.
+ */
+@Composable
+private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, live: State<Live>, way: LayoutDirection) = BoxWithConstraints(Modifier.fillMaxSize()) {
     Count.home()
     val context = LocalContext.current
     val store = context.myGlass.store
@@ -163,7 +186,8 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val haptics = LocalHapticFeedback.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    val home = settings.home
+    // While a finger holds a side of a widget, the Home that there is if it lets go now.
+    val home = state.trial ?: settings.home
     val byKey = iconsByKey(apps)
     // Read here for all the tiles: the rest of what Android can change in there is nothing to them.
     val language = LocalConfiguration.current.locales[0].language
@@ -184,25 +208,51 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     // The page that the Home button opens, and Back when there is nothing else to go back from.
     val first by rememberUpdatedState(home.first)
     val unfold = remember { Unfold(scope) }
-    val hands = remember(context, view) { Hands(context, view, haptics, state, unfold, scope) { pager.currentPage } }
+    val guests = context.myGlass.guests
+    val frame = remember(context, view) {
+        SizeFrame(
+            state,
+            scope,
+            settings.home,
+            sizes = { tile, cells -> tile.sizes(cells, tile.guest?.let { guests.live[it.id] }?.let(guests::wants)) },
+            save = { store.changeHome(it) },
+            page = { pager.currentPage.takeUnless { pager.isScrollInProgress || unfold.wanted } },
+            tick = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) },
+        )
+    }
+    val hands = remember(context, view) { Hands(context, view, haptics, state, unfold, frame, scope) { pager.currentPage } }
+    DisposableEffect(hands) { onDispose { hands.leave() } }
     val painter = rememberPanePainter()
     val looks = remember(home, byKey, language) { looksOf(home, byKey, context.resources) }
     val shown = remember(home, byKey, looks, settings.names, dockNames) {
         fun here(tile: Tile) = if (tile.folder != null) tile.id in looks else tile.app == null || tile.app in byKey
         Shown(home.tiles.filter(::here), home.docked.filter(::here), settings.names, dockNames)
     }
-    // Before what is under it is composed: an open folder asks where it is on the Home.
+    // Before what is under it is composed: an open folder asks where it is on the Home, and a widget what sizes it can have.
     hands.shown = shown
+    frame.measured(settings.home, settings.locked, grid, cells, density.density, LocalTheme.current.look.glass.corner)
+    frame.minus = { tile ->
+        val at = minusOf(tile, plan.size(tile), plan.icon, settings.names)
+        with(density) { grid.cells(tile).topLeft + Offset((at.x + MINUS / 2).toPx(), (at.y + MINUS / 2).toPx()) }
+    }
+    val arcs = remember(settings.home, settings.locked, state.editing, cells, guests.live.toMap()) { frame.arcs(state.editing) }
+    val framed = state.sizing?.let { id -> home.tiles.firstOrNull { it.id == id && (it.widget != null || it.guest?.id in guests.live) } }
     SideEffect {
+        // Once off the screen, the icons of another size go: these are the sizes of this Home, with that of an action that
+        // the search has found, and what they come from besides the screen.
+        val sides = with(density) { setOf(grid.icon.roundToInt(), WIDGET_ICON.roundToPx(), MARK.roundToPx()) }
+        context.myGlass.apps.sides.seen(sides, listOf(shape, settings.iconSize, settings.lettering, dockNames))
         state.grid = cells
         hands.grid = grid
+        frame.around(framed, home)
+        // It is no more, or Android says nothing of it for now.
+        if (framed == null && state.sizing != null) state.unframe()
     }
     Stands(home, grid, state, live)
     val sheet = remember(density) {
         with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx()) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
     }
-    val sizing = state.sizing?.let { id -> home.tiles.firstOrNull { it.id == id && it.guest != null } }
-    val guests = remember(home) { home.tiles.any { it.guest != null } }
+    val hosts = remember(home) { home.tiles.any { it.guest != null } }
 
     // The themes, the widgets, the editor: a page of ours that comes over the Home and over the list.
     val over = state.over(settings) != null
@@ -221,6 +271,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         onStopOrDispose {
             sheet.shut()
             unfold.shut()
+            state.unframe()
             state.listed = null
             state.menu = null
             state.filing = null
@@ -245,7 +296,14 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         }
     }
     // Locked from where it was being changed: it isn't any more.
-    LaunchedEffect(settings.locked) { if (settings.locked) state.editing = false }
+    LaunchedEffect(settings.locked) {
+        if (settings.locked) {
+            state.editing = false
+            state.unframe()
+        }
+    }
+    // What comes over the Home takes the frame away, and so does a page that turns.
+    LaunchedEffect(pager, sheet) { snapshotFlow { sheet.out || unfold.away || covered || pager.isScrollInProgress }.collect { if (it) state.unframe() } }
     // To the page of what was just added. The pager is only asked: a scroll would have to be waited for, a finger could end
     // it, and on a page that was not there a moment ago it ends before it begins. What adds a tile covers the Home, which
     // is on that page by the time it is seen again.
@@ -290,7 +348,9 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     BackHandler(enabled = true) {
         state.stirs++
         when {
-            sizing != null -> state.sizing = null
+            // Back to the size that it had, with the finger still there; and only then out of the frame.
+            state.trial != null -> frame.giveUp()
+            state.sizing != null -> state.unframe()
             state.menu != null -> state.menu = null
             state.listed != null -> state.listed = null
             state.filing != null -> state.filing = null
@@ -322,8 +382,12 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         val room = with(density) { MARGIN.toPx() }
         Rect(0f, bars.getTop(density) + room, constraints.maxWidth.toFloat(), constraints.maxHeight - bars.getBottom(density) - room)
     }
-    // A folder that is open is over the Home, and behind it as soon as it goes back.
-    Box(Modifier.fillMaxSize()) {
+    // Whether the bar of a Home that is being changed has room for the whole word of its first button.
+    val widgets = stringResource(R.string.widgets)
+    val spelled = pillWide(widgets, glyph = true) + pillWide(stringResource(R.string.done)) + ButtonHeight * 2 + BAR_GAP * 3 + BAR_SIDE * 2 < maxWidth
+    // A folder that is open is over the Home, and behind it as soon as it goes back. The finger that changes the size of a
+    // widget is read here, on what is always there: the widget, its frame and all that makes room for it come and go.
+    Box(Modifier.fillMaxSize().pointerInput(frame) { gripGestures(frame) }) {
         Stage(
             sheet,
             cover = { maxOf(cover.value, unfold.open) },
@@ -331,13 +395,14 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             skip = { down ->
                 // A list in the widget of another app scrolls by itself; a tile is being moved; and a finger that comes from
                 // the very edge is Android's: it takes the touch away a moment later, and the list would only flash.
-                down.uptimeMillis == state.guestScroll || state.editing || state.carried != null ||
+                down.uptimeMillis == state.guestScroll || state.editing || state.carried != null || state.trial != null ||
                     down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
             },
             busy = { state.menu != null || state.editing || state.carried != null },
-            list = { if (ready) Library(apps, sheet, plan.icon, shape.cols, hands) },
+            list = { if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) } },
         ) {
-            Pages(home, settings.names, language, byKey, looks, plan, pager, state, hands, painter, live)
+            Pages(home, settings.names, language, byKey, looks, plan, grid, framed?.id, arcs, pager, state, hands, painter, live)
+            if (state.editing || framed != null) FrameEdges(frame, settings.home, { pager.currentPage.takeUnless { covered || unfold.wanted } }, framed?.id, arcs, wide)
 
             AnimatedVisibility(!state.editing, Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
                 SearchPill(pager, home.pages) { sheet.open(search = true) }
@@ -353,14 +418,19 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             ) {
                 // Words only on what adds and on the way out: with four of them written out, the last one was cut on a
                 // screen less than 387 dp wide, and with letters at 130% on any. Where even two are too much, with the
-                // largest letters on a narrow screen, it is the first that gets shorter: the way out is always whole.
-                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PillButton(stringResource(R.string.widgets), Modifier.weight(1f, fill = false), Glyph.Plus) { state.screen = Screen.Gallery }
+                // largest letters on a narrow screen, what adds is only a sign too: the way out is always whole.
+                Row(Modifier.padding(horizontal = BAR_SIDE), horizontalArrangement = Arrangement.spacedBy(BAR_GAP)) {
+                    val add = { state.screen = Screen.Gallery }
+                    if (spelled) PillButton(widgets, glyph = Glyph.Plus, onClick = add) else RoundButton(Glyph.Plus, widgets, onClick = add)
                     RoundButton(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
                     RoundButton(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
-                    PillButton(stringResource(R.string.done), main = true) { state.editing = false }
+                    PillButton(stringResource(R.string.done), main = true) {
+                        state.editing = false
+                        state.unframe()
+                    }
                 }
             }
+            FrameOn(frame) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
         }
         OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
     }
@@ -372,8 +442,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     state.listed?.let { menu -> ListedMenu(menu, hands, screen, added = sheet::close) { state.listed = null } }
     state.filing?.let { menu -> FilingMenu(menu, state, hands, looks, byKey, screen) }
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
-    if (sizing != null) GuestSize(sizing, cells, resize = { w, h -> store.changeHome { it.resized(sizing.id, w, h) } }) { state.sizing = null }
-    if (guests) GuestsOnScreen()
+    if (hosts) GuestsOnScreen()
 }
 
 /** The finger feels a page that it has turned, in the moment when the next one takes its place. */
@@ -403,6 +472,9 @@ private fun Pages(
     byKey: Map<String, AppEntry>,
     looks: Map<String, FolderLook>,
     plan: Plan,
+    grid: Grid,
+    framed: String?,
+    arcs: Set<String>,
     pager: PagerState,
     state: HomeState,
     hands: Hands,
@@ -437,13 +509,15 @@ private fun Pages(
                 val look = looks[tile.id]
                 if (tile.folder != null && look == null) continue
                 key(tile.id) {
+                    // The one in the frame lies over those that make room for it.
+                    val corner = plan.corner(tile).zIndex(if (tile.id == framed) 1f else 0f)
                     if (tile.guest != null) {
                         val hidden by remember(tile.id) { derivedStateOf { state.carried?.tile?.id == tile.id } }
-                        GuestTile(tile, plan.corner(tile).size(plan.size(tile)), plan.size(tile), state, hidden, remove = { hands.remove(tile, Origin.Page) }) { bounds ->
+                        GuestTile(tile, corner, plan.size(tile), grid.cells(tile), state, hands.frame, tile.id == framed, tile.id in arcs, hidden, remove = { hands.remove(tile, Origin.Page) }) { bounds ->
                             hands.on({ tile }, Origin.Page, bounds)
                         }
                     } else {
-                        TileBox(tile, entry, look, language, plan.corner(tile), plan.size(tile), plan.icon, names, live, state, hands, painter)
+                        TileBox(tile, entry, look, language, corner, plan.size(tile), plan.icon, names, live, state, hands, painter, cells = grid.cells(tile), framed = tile.id == framed, arc = tile.id in arcs)
                     }
                 }
             }
@@ -520,9 +594,21 @@ private fun ListedMenu(menu: Menu, hands: Hands, screen: Size, added: () -> Unit
     MenuCard(menu.anchor, listOf(add) + aboutApp(entry), screen, close)
 }
 
+/** The button that takes a tile away, and where it is on one, from the corner of its cells. */
+private val MINUS = 26.dp
+
+private fun minusOf(tile: Tile, size: DpSize, iconSize: Dp, names: Boolean): DpOffset {
+    val whole = tile.widget != null || tile.guest != null || tile.large
+    val left = if (whole) 0.dp else (size.width - iconSize) / 2 - 11.dp
+    val top = if (whole) 0.dp else if (names || size.height > size.width) 0.dp else (size.height - iconSize) / 2 - 11.dp
+    return DpOffset(left, top.coerceAtLeast(0.dp))
+}
+
 /**
  * A tile that can be touched; while editing it trembles and has a button to take it away. It is [from] a page, from the
- * dock, or from the folder that is open, which gives [seen] for the names of its apps.
+ * dock, or from the folder that is open, which gives [seen] for the names of its apps. On a page it is in its [cells] of
+ * the screen, and goes to others when a widget needs these; one that is [framed] is still, with only the frame around it,
+ * and one with an [arc] can have another size.
  */
 @Composable
 internal fun TileBox(
@@ -540,6 +626,9 @@ internal fun TileBox(
     painter: PanePainter,
     from: Origin = Origin.Page,
     seen: (() -> Float)? = null,
+    cells: Rect = Rect.Zero,
+    framed: Boolean = false,
+    arc: Boolean = false,
 ) {
     val inside = from is Origin.In
     if (!inside) Count.tile()
@@ -552,7 +641,7 @@ internal fun TileBox(
     val face = faceOf(tile, size, iconSize, names)
     val middle = if (tile.widget == null && names) (WIDGET_ROOM + face.height / 2) / size.height else 0.5f
     val wide = face.width / iconSize
-    val tremble = if (state.editing) {
+    val tremble = if (state.editing && !framed) {
         val phase = remember(tile.id) { (tile.id.hashCode() and 0xFF) / 255f }
         rememberInfiniteTransition(label = "edit").animateFloat(
             -1f,
@@ -563,6 +652,9 @@ internal fun TileBox(
     } else {
         null
     }
+    val glide = rememberGlide(cells, hands.frame)
+    val sizes = if (tile.widget != null) sizeActions(tile, hands.frame) else null
+    val said = if (tile.widget != null) stringResource(R.string.size_said, tile.w, tile.h) else ""
     // What is under its icon when an app is held over it, or what its icon is by then, if it is a folder.
     val slab = remember(hands, tile.id) { hands.slab(tile.id) }
     val away = remember(hands, tile.id) { derivedStateOf { hands.unfold.folder == tile.id } }
@@ -573,6 +665,7 @@ internal fun TileBox(
     }
     Box(
         corner
+            .gliding(glide)
             .size(size)
             .onPlaced { spot.there = it }
             .semantics(mergeDescendants = true) {
@@ -584,6 +677,8 @@ internal fun TileBox(
                 if (look != null && look.opens.isNotEmpty()) {
                     customActions = look.apps.zip(look.opens) { app, words -> CustomAccessibilityAction(words) { hands.launch(app, null); true } }
                 }
+                if (sizes != null) customActions = sizes()
+                if (hands.frame.says(tile)) stateDescription = said
             }
             .pointerInput(touch) {
                 tileGestures({ state.editing }, touch) { at -> push.takeIf { hands.answers(now, at, this.size.toSize()) } }
@@ -599,22 +694,29 @@ internal fun TileBox(
                     scaleY = given
                     transformOrigin = TransformOrigin(0.5f, middle)
                 }
+                // On its way to the cells of another size it is stretched from those it had: it is laid out in the new ones.
+                val off = glide.off
+                if (off.width != 0f || off.height != 0f) {
+                    scaleX = 1f + off.width / this.size.width
+                    scaleY = 1f + off.height / this.size.height
+                    transformOrigin = TransformOrigin(0f, 0f)
+                }
             },
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
         TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen)
-        if (state.editing) {
+        if (arc && !framed) Arc(tile.round)
+        // One in the frame has a dot of it where the button is on the others.
+        if (state.editing && !framed) {
             val theme = LocalTheme.current
-            val whole = tile.widget != null || tile.large
-            val left = if (whole) 0.dp else (size.width - iconSize) / 2 - 11.dp
-            val top = if (whole) 0.dp else if (names || size.height > size.width) 0.dp else (size.height - iconSize) / 2 - 11.dp
+            val at = minusOf(tile, size, iconSize, names)
             Box(
                 Modifier
-                    .offset(left, top.coerceAtLeast(0.dp))
+                    .offset(at.x, at.y)
                     .press { hands.remove(tile, from) }
                     .semantics { contentDescription = "−" }
                     .then(if (seen != null) Modifier.graphicsLayer { alpha = seen() } else Modifier)
-                    .size(26.dp)
+                    .size(MINUS)
                     .glass(Pane.Pill.copy(radius = 13.dp, bevel = 5.dp, cover = 0.8f, lift = 8.dp, drop = 2.dp)),
                 Alignment.Center,
             ) { GlyphIcon(Glyph.Minus, theme.ink, size = 16.dp, width = 2.6f) }
@@ -648,9 +750,14 @@ private fun TileLook(
     when {
         spec != null -> {
             // Not in sight until the Home has said how it stands, a moment after it is made: without, it would change its
-            // colours under the eyes, and jump into the pane that it gets.
-            val stand = state.stands[tile.id]
-            WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).alpha(if (stand == null) 0f else 1f), stand ?: Stand.before(spec.base, tile.panel))
+            // colours under the eyes. Then it comes: with no layer for all of it, which would cut the shadow of its pane.
+            val stand = state.stands.on(scenery())[tile.id]
+            val there = animateFloatAsState(if (stand == null) 0f else 1f, tween(Motion.STAND), label = "widget")
+            val coming = Modifier.graphicsLayer {
+                alpha = there.value
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
+            WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).then(coming), stand ?: Stand.before(spec.base, tile.panel))
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> CompositionLocalProvider(LocalDensity provides lettered()) {

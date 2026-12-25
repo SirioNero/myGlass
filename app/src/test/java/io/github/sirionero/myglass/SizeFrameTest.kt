@@ -1,0 +1,403 @@
+package io.github.sirionero.myglass
+
+import androidx.compose.runtime.BroadcastFrameClock
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.home.Grid
+import io.github.sirionero.myglass.home.Grip
+import io.github.sirionero.myglass.home.HomeLayout
+import io.github.sirionero.myglass.home.HomeState
+import io.github.sirionero.myglass.home.Nudge
+import io.github.sirionero.myglass.home.Place
+import io.github.sirionero.myglass.home.Screen
+import io.github.sirionero.myglass.home.SizeFrame
+import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.dotAt
+import io.github.sirionero.myglass.home.gripGestures
+import io.github.sirionero.myglass.home.nearest
+import io.github.sirionero.myglass.home.place
+import io.github.sirionero.myglass.home.sizes
+import io.github.sirionero.myglass.widget.WidgetSpec
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The frame around a widget, from the finger that takes a side of it to the Home that is saved. */
+class SizeFrameTest {
+    /** A widget of two cells by two in the corner of a page, and an app beside it. A cell is 100 by 100, and a dp is a pixel. */
+    private var saved = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 2, h = 2), w = 2, h = 2), Tile("a", app = "a/.A#0", col = 2)))
+    private var saves = 0
+    private var ticks = 0
+    private var page: Int? = 0
+    private var locked = false
+    private var time = 1_000_000_000L
+    private val frames = BroadcastFrameClock()
+    private val state = HomeState()
+    private val grid = Grid(0f, 100f, 100f, 100f, 1000f, 100f, 60f, 7f, 4, 100f)
+    private val cells = CellGrid(100f, 100f, 7f, 4, 6)
+    private val frame = SizeFrame(
+        state,
+        CoroutineScope(Dispatchers.Unconfined + frames),
+        saved,
+        sizes = { tile, cells -> tile.sizes(cells, null) },
+        save = { how -> saved = how(saved); saves++ },
+        page = { page },
+        tick = { ticks++ },
+        clock = { time },
+    )
+
+    /** What the Home does each time it is composed. */
+    private fun compose() {
+        val home = state.trial ?: saved
+        frame.measured(saved, locked, grid, cells, 1f, 2f)
+        frame.arcs(state.editing)
+        frame.around(state.sizing?.let { id -> home.tiles.firstOrNull { it.id == id } }, home)
+    }
+
+    private fun edit() {
+        state.editing = true
+        compose()
+    }
+
+    /** The Home on the screen after as many frames, 8 milliseconds apart. */
+    private fun pass(count: Int = 200) = repeat(count) {
+        time += 8_000_000
+        frames.sendFrame(time)
+    }
+
+    private val widget get() = saved.tiles.first { it.id == "w" }
+    private val app get() = saved.tiles.first { it.id == "a" }
+    private val tried get() = state.trial?.tiles?.first { it.id == "w" }
+
+    /** The corner of the widget below on the right, where its arc is: its box is from 7 to 193, and the line 2 farther out. */
+    private val arc = dotAt(Rect(5f, 105f, 195f, 295f), Grip.BottomRight, 32f, 2f)
+
+    @Test
+    fun `a dot is in the middle of its side, or on the curve of its corner`() {
+        val box = Rect(100f, 200f, 300f, 300f)
+        assertEquals(Offset(200f, 200f), dotAt(box, Grip.Top, 30f, 2f))
+        assertEquals(Offset(100f, 250f), dotAt(box, Grip.Left, 30f, 2f))
+        // With 2 the corner is a quarter of a circle.
+        val corner = dotAt(box, Grip.BottomRight, 30f, 2f)
+        assertEquals(30f, (corner - Offset(270f, 270f)).getDistance(), 0.01f)
+        assertEquals("as far from one side as from the other", 300f - corner.x, 300f - corner.y, 0.01f)
+    }
+
+    @Test
+    fun `a finger takes the nearest of what it can reach`() {
+        val dots = mapOf("a" to Offset(100f, 100f), "b" to Offset(130f, 100f))
+        assertEquals("a", nearest(Offset(110f, 110f), dots, 24f))
+        assertEquals("b", nearest(Offset(120f, 110f), dots, 24f))
+        assertNull(nearest(Offset(100f, 125f), dots, 24f))
+        assertNull(nearest(Offset(100f, 100f), emptyMap<String, Offset>(), 24f))
+    }
+
+    @Test
+    fun `from the arc of a widget its corner goes with the finger, and is saved where the finger leaves it`() {
+        assertFalse("there is no arc while the Home is only used", frame.take(arc))
+        edit()
+        assertTrue(frame.take(arc))
+        assertEquals("the frame is around it", "w", state.sizing)
+        assertSame("and nothing has changed", saved, state.trial)
+        compose()
+        val from = frame.edge
+        assertEquals(Rect(5f, 105f, 195f, 295f), from)
+
+        frame.pull(Offset(30f, 0f))
+        assertEquals("point by point", from.copy(right = from.right + 30f), frame.edge)
+        assertEquals(2, tried?.w)
+        assertEquals(0, ticks)
+        frame.pull(Offset(60f, 0f))
+        assertEquals("past half a cell it has that one", 3, tried?.w)
+        assertEquals("and what is in it, too", 3, tried?.widget?.w)
+        assertEquals("the finger feels it", 1, ticks)
+        compose()
+        assertEquals("the side is still under the finger", from.copy(right = from.right + 60f), frame.edge)
+        assertEquals("the app has made room", 3 to 0, state.trial!!.tiles.first { it.id == "a" }.let { it.col to it.row })
+        assertEquals("nothing is saved on the way", 0, saves)
+
+        frame.pull(Offset(20f, 0f))
+        assertSame("a finger that goes back finds everything as it was", saved, state.trial)
+        frame.pull(Offset(70f, 0f))
+        frame.leave(Offset.Zero)
+        assertEquals(1, saves)
+        assertNull(state.trial)
+        assertEquals(Place(0, 0, 0, 3, 2), widget.place)
+        assertEquals(3, app.col)
+        compose()
+        assertEquals("from where the finger left it", from.right + 70f, frame.edge.right, 0.01f)
+        pass()
+        assertEquals("to its cells", from.copy(right = from.right + 100f), frame.edge)
+        assertEquals("the frame stays, for the other sides", "w", state.sizing)
+    }
+
+    @Test
+    fun `a side that can go no farther gives in a little, and comes back`() {
+        edit()
+        frame.take(arc)
+        compose()
+        val from = frame.edge
+        // The page ends two cells from there.
+        frame.pull(Offset(900f, 0f))
+        compose()
+        val far = frame.edge.right - from.right - 200f
+        assertTrue("$far", far > 10f && far <= 20f)
+        frame.leave(Offset(5000f, 0f))
+        compose()
+        pass()
+        assertEquals(from.right + 200f, frame.edge.right, 0.01f)
+        assertEquals(4, widget.w)
+    }
+
+    @Test
+    fun `a corner that has to leave one side for the other doesn't jump there`() {
+        // Three cells are free: there is room for a column more, or for a row more, and not for both.
+        val apps = (0 until 21).filter { it / 4 > 1 || it % 4 > 1 }.map { Tile("a$it", app = "a$it/.A#0", col = it % 4, row = it / 4) }
+        saved = HomeLayout(apps + widget)
+        edit()
+        frame.take(arc)
+        compose()
+        var last = frame.edge
+        val sizes = mutableListOf(2 to 2)
+        val way = List(60) { Offset(it + 1f, 0f) } + List(90) { Offset(60f, it + 1f) }
+        for (at in way) {
+            frame.pull(at)
+            compose()
+            val now = frame.edge
+            assertTrue("at $at from $last to $now", now.right - last.right in -1.1f..1.1f && now.bottom - last.bottom in -1.1f..1.1f)
+            val size = tried!!.run { w to h }
+            if (size != sizes.last()) sizes += size
+            pass(1)
+            last = frame.edge
+        }
+        assertEquals(listOf(2 to 2, 3 to 2, 2 to 3), sizes)
+        pass()
+        val gone = frame.edge.right - 195f
+        assertTrue("the side that it left gives in a little: $gone", gone in 10f..20f)
+        assertEquals("the other is with the finger", 295f + 90f, frame.edge.bottom, 0.01f)
+    }
+
+    @Test
+    fun `it goes on as fast as the finger that leaves it`() {
+        edit()
+        frame.take(arc)
+        compose()
+        frame.pull(Offset(80f, 0f))
+        compose()
+        val from = frame.edge.right
+        frame.leave(Offset(800f, 0f))
+        compose()
+        pass(1)
+        // At 800 pixels a second, 8 milliseconds are 6: the spring slows it, and doesn't stop it.
+        assertTrue("${frame.edge.right - from}", frame.edge.right - from in 3f..7f)
+        pass()
+        assertEquals(295f, frame.edge.right, 0.01f)
+    }
+
+    @Test
+    fun `a touch that is taken away leaves everything as it was`() {
+        val before = saved
+        edit()
+        frame.take(arc)
+        frame.pull(Offset(100f, 100f))
+        assertEquals(3, tried?.h)
+        frame.giveUp()
+        assertNull(state.trial)
+        assertNull("it had no frame before", state.sizing)
+        assertSame(before, saved)
+        assertEquals(0, saves)
+
+        frame.choose(widget)
+        compose()
+        frame.take(arc)
+        frame.pull(Offset(100f, 100f))
+        frame.giveUp()
+        assertEquals("it had one", "w", state.sizing)
+        assertSame(before, saved)
+    }
+
+    @Test
+    fun `the Home that goes back takes it out of the finger's hands`() {
+        for (goes in listOf<() -> Unit>({ frame.giveUp() }, { state.home() })) {
+            state.editing = true
+            compose()
+            frame.take(arc)
+            frame.pull(Offset(100f, 0f))
+            goes()
+            // The finger is still there, and has nothing any more.
+            frame.pull(Offset(200f, 0f))
+            assertNull(state.trial)
+            frame.leave(Offset.Zero)
+            assertNull(state.trial)
+            assertEquals(0, saves)
+            assertEquals(2, widget.w)
+        }
+    }
+
+    @Test
+    fun `a tap puts the frame around a widget, and the next one opens it`() {
+        edit()
+        assertTrue(frame.choose(widget))
+        assertEquals("w", state.sizing)
+        assertFalse("then it is for the widget", frame.choose(widget))
+        assertFalse("an app has no size to choose", frame.choose(app))
+        compose()
+        assertEquals(setOf(Grip.Top, Grip.TopLeft, Grip.TopRight, Grip.Left, Grip.Right, Grip.BottomLeft, Grip.Bottom, Grip.BottomRight), frame.there(0, saved, "w", emptySet()).keys.map { it.second }.toSet())
+
+        // Only touched, a dot is nothing but a dot; beside it, on the widget, the touch is for that.
+        frame.take(arc)
+        frame.tap()
+        assertNull(state.screen)
+        assertNull(state.trial)
+        assertEquals("w", state.sizing)
+        frame.take(arc - Offset(18f, 0f))
+        frame.tap()
+        assertEquals(Screen.Editor(widget.widget!!, "w"), state.screen)
+        assertNull(state.sizing)
+        assertEquals(0, saves)
+    }
+
+    @Test
+    fun `a tap beside the frame closes it`() {
+        edit()
+        frame.choose(widget)
+        assertFalse("on the widget it is for the widget", frame.aside(Offset(100f, 200f)))
+        assertEquals("w", state.sizing)
+        assertFalse("while the Home is changed it is also for what is there", frame.aside(Offset(350f, 150f)))
+        assertNull(state.sizing)
+        state.editing = false
+        frame.choose(widget)
+        assertTrue("and while it is only used it does nothing else", frame.aside(Offset(350f, 150f)))
+        assertNull(state.sizing)
+        assertFalse(frame.aside(Offset(350f, 150f)))
+    }
+
+    @Test
+    fun `there is nothing to take on a page that turns, under the last row, or on a Home that is locked`() {
+        edit()
+        page = null
+        assertFalse(frame.take(arc))
+        page = 1
+        assertFalse(frame.take(arc))
+        page = 0
+        saved = HomeLayout(listOf(widget.copy(row = 4)))
+        compose()
+        assertTrue(frame.take(arc + Offset(0f, 400f)))
+        frame.giveUp()
+        assertFalse("the buttons of a Home that is changed are there", frame.take(arc + Offset(0f, 420f)))
+        locked = true
+        compose()
+        assertFalse(frame.take(arc + Offset(0f, 400f)))
+        assertFalse(frame.choose(widget))
+        assertEquals(emptyList<Nudge>(), frame.nudges(widget))
+    }
+
+    @Test
+    fun `a finger that is nearer to the button that takes a tile away wants that`() {
+        edit()
+        frame.minus = { if (it.id == "a") arc + Offset(20f, 0f) else Offset.Infinite }
+        assertFalse(frame.take(arc + Offset(12f, 0f)))
+        assertTrue(frame.take(arc + Offset(8f, 0f)))
+        frame.giveUp()
+        state.editing = false
+        frame.choose(widget)
+        assertTrue("it has none when the Home is only used", frame.take(arc + Offset(12f, 0f)))
+    }
+
+    @Test
+    fun `by a name it gets a cell more, and it is said`() {
+        compose()
+        assertEquals("there is nothing above it and nothing on its left", Nudge.entries, frame.nudges(widget))
+        assertFalse(frame.says(widget))
+        assertTrue(frame.nudge(widget, Nudge.Wider))
+        assertEquals(3 to 2, widget.run { w to h })
+        assertEquals("what is around makes room as for a finger", 3, app.col)
+        assertTrue(frame.says(widget))
+        compose()
+        assertTrue("and goes there before the eyes", frame.glides)
+        compose()
+        assertFalse(frame.glides)
+        assertTrue(frame.nudge(widget, Nudge.Wider))
+        compose()
+        assertFalse("all of the page", frame.nudge(widget, Nudge.Wider))
+        assertEquals(listOf(Nudge.Narrower, Nudge.Taller, Nudge.Shorter), frame.nudges(widget))
+        edit()
+        frame.take(arc + Offset(200f, 0f))
+        assertFalse("with a finger on it there is no need", frame.says(widget))
+    }
+
+    /** What the frame does with the fingers that Compose tells of. */
+    private fun touched(how: Fingers.() -> Unit) = Fingers { gripGestures(frame) }.how()
+
+    @Test
+    fun `nothing else hears of a finger that has a side, nor of any other`() {
+        edit()
+        touched {
+            down(arc.x, arc.y)
+            assertFalse(left)
+            move(55f, 0f)
+            assertFalse(left)
+            assertEquals(3, tried?.w)
+            down(350f, 450f, finger = 2)
+            assertFalse(left)
+            move(0f, 30f, finger = 2)
+            assertFalse(left)
+            up(finger = 2)
+            assertFalse(left)
+            up()
+            assertFalse(left)
+        }
+        assertEquals(3, widget.w)
+        assertEquals(1, saves)
+    }
+
+    @Test
+    fun `any other finger is for what is there`() {
+        edit()
+        touched {
+            down(350f, 450f)
+            assertTrue(left)
+            move(0f, 30f)
+            assertTrue(left)
+            up()
+            assertTrue(left)
+        }
+        frame.choose(widget)
+        // One that goes on turns the page or opens the list: those take the frame away by themselves.
+        touched { down(350f, 450f); move(30f, 0f); up() }
+        assertEquals("w", state.sizing)
+        touched { down(350f, 450f); up(); assertTrue(left) }
+        assertNull(state.sizing)
+        state.editing = false
+        frame.choose(widget)
+        touched { down(350f, 450f); assertTrue(left); up(after = 600); assertTrue("held, it is not a tap", left) }
+        assertEquals("w", state.sizing)
+        touched { down(350f, 450f); up(); assertFalse("only for the frame", left) }
+        assertNull(state.sizing)
+    }
+
+    @Test
+    fun `Android can take the finger back at any moment`() {
+        val before = saved
+        edit()
+        touched { down(arc.x, arc.y); move(80f, 80f); assertEquals(3, tried?.h); cancel() }
+        assertNull(state.trial)
+        assertSame(before, saved)
+        assertEquals(0, saves)
+        frame.choose(widget)
+        // Not even a tap.
+        touched { down(arc.x - 18f, arc.y); cancel() }
+        assertNull(state.screen)
+        touched { down(350f, 450f); cancel() }
+        assertEquals("w", state.sizing)
+        compose()
+        pass()
+        assertEquals(195f, frame.edge.right, 0.01f)
+    }
+}

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,8 +49,6 @@ import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
@@ -67,6 +66,9 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
     var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, side, shape, badge)?.asImageBitmap()) }
     LaunchedEffect(app, look, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, side, shape, badge).asImageBitmap() }
+    // And the state before lets go of its picture. What a layer has read to be drawn, Compose has until something leaves
+    // the screen, though the layer itself is gone, as that of an icon of glass is with a theme that has none.
+    DisposableEffect(app, look, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
         if (look == IconLook.Glass) Modifier.background(theme.ink.copy(alpha = 0.09f), RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
@@ -78,9 +80,8 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
         // The same shadow the glass casts, for an icon that is a picture. What draws it is made once for the
         // icon and its theme, not at every draw.
         Modifier.drawWithCache {
-            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
             paint.color = Color(shade).copy(alpha = theme.look.glass.shade * 0.8f).run { android.graphics.Color.argb(alpha, red, green, blue) }
-            paint.maskFilter = android.graphics.BlurMaskFilter(7.dp.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
             val r = (size * IconArt.RADIUS).toPx()
             val left = 1.dp.toPx()
             val top = 4.dp.toPx()
@@ -93,11 +94,11 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
                 for (i in 2 until points.size step 2) lineTo(left + points[i] * wide, top + points[i + 1] * high)
                 close()
             }
-            onDrawBehind {
-                drawIntoCanvas {
-                    if (outline == null) it.nativeCanvas.drawRoundRect(left, top, left + wide, top + high, r, r, paint) else it.nativeCanvas.drawPath(outline, paint)
-                }
+            // Blurred once, in a picture that all the icons of this size draw in their colour: see Shade.
+            val cast = Shade.of(Shade.Of(this.size.width, this.size.height, r, 7.dp.toPx(), shape), android.graphics.RectF(left, top, left + wide, top + high)) { canvas, blurred ->
+                if (outline == null) canvas.drawRoundRect(left, top, left + wide, top + high, r, r, blurred) else canvas.drawPath(outline, blurred)
             }
+            onDrawBehind { drawIntoCanvas { it.nativeCanvas.drawBitmap(cast.picture, cast.x, cast.y, paint) } }
         }
     }
     Box(modifier.size(size).then(ground)) {
@@ -178,7 +179,9 @@ object Shaped {
     private val icons = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8 / 1024).toInt()) {
         override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount / 1024 + 1
     }
-    private var kept: IconShape? = null
+
+    /** The shape that was chosen when what is kept here was last looked through. */
+    private var worn: IconShape? = null
     private var watching = false
 
     private fun name(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean) = "${app.art}|$look|$side|$shape${if (badge) "" else "|bare"}"
@@ -192,19 +195,20 @@ object Shaped {
 
     /** Called on the main thread; the drawing is done away from it. */
     suspend fun icon(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap {
+        // One shape at a time: those of the shape before are of no use to anybody. With the first shape back too, whose
+        // icons are not kept here. The shape as it was chosen, and not as it is cut here: one that is a circle on glass
+        // has its icons in both, where the theme of the day and that of the night draw them in the two ways.
+        val chosen = context.myGlass.store.iconShape
+        if (chosen != worn) ofOtherShapes(icons.snapshot().keys, chosen).forEach { icons.remove(it) }
+        worn = chosen
         if (shape == IconShape.Squircle) return context.myGlass.apps.icon(app, look, side, badge)
         watch(context)
-        // One shape at a time: those of the shape before are of no use to anybody.
-        if (shape != kept) icons.evictAll()
-        kept = shape
-        val name = name(app, look, side, shape, badge)
-        return icons.get(name) ?: withContext(Dispatchers.Default) {
-            val art = context.myGlass.apps.draw(app, look, side, shape, badge)
-            icons.put(name, art)
-            // It goes to the graphics memory now, and not in the frame that shows it.
-            art.prepareToDraw()
-            art
-        }
+        return icons.icon(name(app, look, side, shape, badge)) { context.myGlass.apps.draw(app, look, side, shape, badge) }
+    }
+
+    /** As [apps] does for the icons it keeps: off the screen, those that the Home doesn't have as it is go. */
+    fun spare(apps: Apps, looks: Set<IconLook>) {
+        apps.unused(icons.snapshot().keys, looks).forEach { icons.remove(it) }
     }
 
     /** As Apps does for the icons it keeps: an app that changes takes its own with it. */
