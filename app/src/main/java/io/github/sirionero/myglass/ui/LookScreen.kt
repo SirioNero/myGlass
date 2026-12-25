@@ -57,7 +57,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -245,7 +247,10 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
             tune { it.copy(accent = hex.takeIf { one -> one != plain.accent }) }
         }
         var other by rememberSaveable { mutableStateOf(false) }
-        Chips { Chip(stringResource(R.string.other_colour), other, glyph = Glyph.Edit) { other = !other } }
+        val opens = Modifier.semantics {
+            if (other) collapse { other = false; true } else expand { other = true; true }
+        }
+        Chips { Chip(stringResource(R.string.other_colour), other, opens, glyph = Glyph.Edit) { other = !other } }
         if (other) {
             var hex by remember(id) { mutableStateOf(TextFieldValue(tuning.accent.orEmpty())) }
             Field(hex, "#RRGGBB", keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)) {

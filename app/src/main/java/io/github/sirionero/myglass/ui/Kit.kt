@@ -264,7 +264,8 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
  * A choice among a few, or something small to do.
  *
  * @param choice it is one of a few choices, and [chosen] is whether it is the one made: who has the screen read aloud is
- *   told. Not for something to do that is only coloured as [chosen]: of that, "selected" would be a wrong thing to hear
+ *   told. Not for something to do that is only coloured as [chosen]: of that, "selected" would be a wrong thing to hear,
+ *   and what its colour says is said by its [modifier]
  */
 @Composable
 fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Glyph? = null, choice: Boolean = false, onClick: () -> Unit) {

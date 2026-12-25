@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -416,11 +417,15 @@ private fun PartCard(
             }
             Say(stringResource(R.string.placeholders), Type.Small, theme.soft)
             Chips {
-                for (one in PLACEHOLDERS) Chip(stringResource(placeholderName(one)), "{$one}" in part.text) {
-                    val at = text.selection
-                    val new = text.text.replaceRange(at.min, at.max, "{$one}")
-                    text = TextFieldValue(new, TextRange(at.min + one.length + 2))
-                    edit("") { p -> p.copy(text = new) }
+                val there = stringResource(R.string.in_the_text)
+                for (one in PLACEHOLDERS) {
+                    val used = "{$one}" in part.text
+                    Chip(stringResource(placeholderName(one)), used, Modifier.semantics { if (used) stateDescription = there }) {
+                        val at = text.selection
+                        val new = text.text.replaceRange(at.min, at.max, "{$one}")
+                        text = TextFieldValue(new, TextRange(at.min + one.length + 2))
+                        edit("") { p -> p.copy(text = new) }
+                    }
                 }
             }
             Say(stringResource(R.string.weight), Type.Small, theme.soft)

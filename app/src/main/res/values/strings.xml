@@ -219,6 +219,7 @@
     <string name="relief">Relief</string>
     <string name="text_hint">Write here</string>
     <string name="placeholders">Put in, always up to date</string>
+    <string name="in_the_text">In the text</string>
     <string name="weight">Weight</string>
     <string name="thin">Thin</string>
     <string name="light_weight">Light</string>
