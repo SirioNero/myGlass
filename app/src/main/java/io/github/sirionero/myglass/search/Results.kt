@@ -72,7 +72,7 @@ import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 
 /** The slow sources are shown together: this is how long the first of them wait for the others. */
 private const val PATIENCE = 150L
@@ -221,14 +221,15 @@ fun KeyboardLeaves(scrolled: InteractionSource) {
 
 /**
  * The apps opened more, for whom opens the search before anything is written: a row of them at most, from the first column
- * on, and none before one was opened. Who shows them has them there all the time, and they change only while nobody is
- * [looking] for anything: they come in with the search, and nothing is composed for it.
+ * on, and none before one was opened. Who shows them has them there all the time, and as a rule they change only while
+ * nobody is [looking] for anything ([mostShown]): they come in with the search, and nothing is composed for it.
  */
 @Composable
 fun MostUsed(searching: Searching, apps: List<AppEntry>, cols: Int, looking: () -> Boolean, modifier: Modifier = Modifier, app: @Composable (AppEntry) -> Unit) {
     var most by remember { mutableStateOf(emptyList<AppEntry>()) }
     LaunchedEffect(searching, apps, cols) {
-        snapshotFlow(looking).collectLatest { now -> if (!now) searching.search.most(cols, apps).collect { most = it } }
+        val there = apps.mapTo(HashSet()) { it.key }
+        combine(snapshotFlow(looking), searching.search.most(cols, apps)) { now, all -> mostShown(most, all, now) { it.key in there } }.collect { most = it }
     }
     Box(modifier) { if (most.isNotEmpty()) OnWallpaper(stringResource(R.string.find_most), most.map { Found.App(it) }, cols, null, app) }
 }
