@@ -211,7 +211,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     }
     Stands(home, grid, state, live)
     val sheet = remember(density) {
-        with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx()) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
+        with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx(), stir = { state.stirs++ }) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
     }
     val sizing = state.sizing?.let { id -> home.tiles.firstOrNull { it.id == id && it.guest != null } }
     val guests = remember(home) { home.tiles.any { it.guest != null } }

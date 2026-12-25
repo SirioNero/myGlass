@@ -71,10 +71,11 @@ fun eased(value: Float, most: Float = 0.03f): Float = if (value <= 1f) maxOf(val
 /**
  * The list of the apps, as something a finger moves. All that moves is in [open], which is read only where things are
  * placed and drawn: nothing is composed again while a finger or a spring moves it. What is read elsewhere, [out],
- * [wanted] and [typing], changes once for each opening.
+ * [wanted] and [typing], changes once for each opening. [focus] can change with every step of a finger.
  *
- * [up] and [down] are the two ways in pixels, [flick] the speed in pixels a second. [tick] is felt by the finger when
- * what it does has changed what will happen.
+ * [up] and [down] are the two ways in pixels, [flick] the speed in pixels a second. [stir] is told each time that it sets
+ * off by itself, also with no finger on the screen. [tick] is felt by the finger when what it does has changed what will
+ * happen.
  */
 @Stable
 class Sheet(
@@ -83,12 +84,24 @@ class Sheet(
     val down: Float,
     private val flick: Float,
     private val clock: () -> Long = System::nanoTime,
+    private val stir: () -> Unit = {},
     private val tick: () -> Unit = {},
 ) {
     /** From 0, closed, to 1; a little over it for a moment when it arrives with a rush. */
     var open by mutableFloatStateOf(0f)
         private set
     var from by mutableStateOf(From.Below)
+        private set
+
+    /**
+     * What is out is the search and nothing else, and not the list of the apps. The way it came in says so, and it stays
+     * so until it is closed: on its way out nothing is laid out again.
+     */
+    var focus by mutableStateOf(false)
+        private set
+
+    /** When the search was last asked to open or to close without a finger, in the time of the touches. */
+    var asked = 0L
         private set
 
     /** Some of it is on the screen, even a little. */
@@ -140,6 +153,8 @@ class Sheet(
         val to = dragged(before, by, up, down, only)
         open = to.open
         from = to.from
+        // From the closed Home, where it can still change its mind.
+        if (only == null) focus = open > 0f && from == From.Above
         out = out || open > 0f
         tell(open > 0.5f)
         return along(to) - along(before)
@@ -150,19 +165,51 @@ class Sheet(
         if (!held) return
         val to = opens(Pulled(open, from), speed, flick)
         tell(to)
-        if (to && from == From.Above) typing = true
-        go(to, if (from == From.Below) -speed / up else speed / down)
+        if (to && from == From.Above) {
+            typing = true
+            focus = true
+        }
+        // The search in its place has nothing under it that could go on by itself, as the apps of the list do: thrown up
+        // from there it would all jump.
+        val still = to && focus && open >= 1f
+        go(to, if (still) 0f else if (from == From.Below) -speed / up else speed / down)
     }
 
-    /** Opens it without a finger; to [search], as if it had been pulled down. */
-    fun open(search: Boolean) {
-        if (open <= 0f) from = if (search) From.Above else From.Below
-        if (search) typing = true
+    /** Opens it without a finger; to [search], as if it had been pulled down, and to [type] with the keyboard. */
+    fun open(search: Boolean, type: Boolean = search) {
+        val does = held || !wanted
+        // The other one is still going away, and is let go there: this one comes from the closed Home, as it always does.
+        // One that is open stays what it is.
+        if (!wanted && focus != search) {
+            moving?.cancel()
+            place(0f)
+        }
+        if (open <= 0f) {
+            from = if (search) From.Above else From.Below
+            focus = search
+        }
+        if (type) typing = true
+        if (does && search && focus) asked = clock() / 1_000_000
         go(true, speed)
     }
 
     fun close() {
-        if (wanted || out) go(false, speed)
+        if (!wanted && !out) return
+        if (focus && (held || wanted)) asked = clock() / 1_000_000
+        go(false, speed)
+    }
+
+    /**
+     * Open at once and in its place, with nothing to see on the way there: who was sent away from it to a page of Android
+     * finds it as it was. To [search] or with all the apps, and to [type] with the keyboard.
+     */
+    fun reopen(search: Boolean, type: Boolean) {
+        moving?.cancel()
+        held = false
+        wanted = true
+        typing = type
+        focus = search
+        place(1f)
     }
 
     /** Closed at once, with nothing to see: what covers the screen now is not the Home. */
@@ -189,10 +236,12 @@ class Sheet(
         open = end
         from = From.Below
         out = end > 0f
+        if (!out) focus = false
     }
 
     private fun go(to: Boolean, at: Float) {
         moving?.cancel()
+        stir()
         held = false
         wanted = to
         out = true

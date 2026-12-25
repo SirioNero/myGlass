@@ -23,6 +23,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.random.Random
 
 /** The list of the apps goes with the finger, and when it is let go it ends where the finger meant. */
 class SheetTest {
@@ -124,7 +125,11 @@ class SheetTest {
         private val scope = CoroutineScope(Dispatchers.Unconfined + frames)
         private var time = 1_000_000_000L
         var ticks = 0
-        val sheet = Sheet(scope, up, down, flick, { time }) { ticks++ }
+        var stirs = 0
+        val sheet = Sheet(scope, up, down, flick, { time }, { stirs++ }) { ticks++ }
+
+        /** In the time of the touches. */
+        val now get() = time / 1_000_000
 
         fun frame() {
             time += 8_000_000L
@@ -156,8 +161,8 @@ class SheetTest {
         fun asked(apps: ScrollableState) = SemanticsConfiguration().apply { scrollsAlone(apps, scope) }
     }
 
-    private fun open() = Bench().also {
-        it.sheet.open(false)
+    private fun open(search: Boolean = false) = Bench().also {
+        it.sheet.open(search)
         it.settle()
     }
 
@@ -394,5 +399,295 @@ class SheetTest {
         left(10f)
         assertEquals(From.Below, sheet.from)
         assertTrue(abs(sheet.open - (1f - 10f / up)) < 1e-5f)
+    }
+
+    @Test
+    fun `touched or pulled down it is the search alone, and pulled up all the apps`() = with(Bench()) {
+        assertFalse(sheet.focus)
+        sheet.open(true)
+        assertTrue(sheet.focus)
+        settle()
+        assertTrue("in its place too", sheet.focus && sheet.from == From.Below)
+        sheet.shut()
+        sheet.open(false)
+        assertFalse(sheet.focus)
+        settle()
+        assertFalse(sheet.focus)
+        sheet.shut()
+        sheet.take()
+        assertFalse("not before the finger has gone one way", sheet.focus)
+        sheet.drag(3f)
+        assertTrue(sheet.focus)
+        sheet.drag(0.7f * down)
+        sheet.letGo(0f)
+        assertTrue(sheet.focus)
+        settle()
+        assertTrue(sheet.focus)
+        sheet.shut()
+        sheet.take()
+        repeat(7) {
+            sheet.drag(-0.1f * up)
+            assertFalse(sheet.focus)
+        }
+        sheet.letGo(0f)
+        settle()
+        assertFalse(sheet.focus)
+    }
+
+    @Test
+    fun `a finger that changes its mind through the closed Home changes that too`() = with(Bench()) {
+        sheet.take()
+        sheet.drag(40f)
+        assertTrue(sheet.focus)
+        sheet.drag(-40f)
+        assertFalse("there is nothing out", sheet.focus)
+        sheet.drag(-30f)
+        assertFalse(sheet.focus)
+        sheet.drag(60f)
+        assertTrue(sheet.focus)
+        sheet.drag(-30f)
+        sheet.letGo(5000f)
+        assertTrue("thrown down from the very Home, after it had come from above", sheet.wanted && sheet.focus && sheet.typing)
+        settle()
+        assertTrue(sheet.focus)
+    }
+
+    @Test
+    fun `it stays the search on its way out, and is nothing once it is closed`() = with(open(search = true)) {
+        sheet.close()
+        repeat(5) { frame() }
+        assertTrue("${sheet.open}", sheet.open in 0.05f..0.95f)
+        assertTrue(sheet.focus)
+        sheet.take()
+        sheet.drag(0.1f * up)
+        assertTrue("nor does a finger change it there", sheet.focus)
+        sheet.drag(9f * up)
+        assertEquals(0f, sheet.open, 0f)
+        sheet.drag(-0.2f * up)
+        assertTrue("not even through the closed Home: it is the same one", sheet.focus)
+        sheet.letGo(5000f)
+        settle()
+        assertFalse(sheet.focus || sheet.out)
+        sheet.open(true)
+        settle()
+        sheet.shut()
+        assertFalse(sheet.focus)
+    }
+
+    @Test
+    fun `asked for while the other one is going away, that one is closed and it begins from there`() {
+        for (search in listOf(true, false)) with(open(search = !search)) {
+            sheet.close()
+            repeat(60) { if (sheet.open > 0.2f) frame() }
+            assertTrue("${sheet.open}", sheet.open in 0.01f..0.2f)
+            assertEquals(!search, sheet.focus)
+            sheet.open(search)
+            assertEquals("from the closed Home", 0f, sheet.open, 0f)
+            assertEquals(search, sheet.focus)
+            assertEquals(if (search) From.Above else From.Below, sheet.from)
+            var last = 0f
+            repeat(4) {
+                frame()
+                assertTrue("standing still, and then on its way: $last ${sheet.open}", sheet.open >= last)
+                last = sheet.open
+            }
+            settle()
+            assertEquals(1f, sheet.open, 0f)
+            assertEquals(search, sheet.focus)
+        }
+    }
+
+    @Test
+    fun `asked for while it is going away itself, it comes back from where it is`() {
+        for (search in listOf(true, false)) with(open(search)) {
+            sheet.close()
+            repeat(5) { frame() }
+            val there = sheet.open
+            assertTrue("$there", there > 0.1f)
+            sheet.open(search)
+            assertEquals(there, sheet.open, 1e-5f)
+            assertEquals(search, sheet.focus)
+            settle()
+            assertEquals(1f, sheet.open, 0f)
+        }
+    }
+
+    @Test
+    fun `one that is open stays what it is, whatever is asked for`() {
+        for (search in listOf(true, false)) with(open(search)) {
+            sheet.open(!search)
+            assertEquals(search, sheet.focus)
+            assertEquals(1f, sheet.open, 0f)
+            settle()
+            assertEquals(search, sheet.focus)
+        }
+    }
+
+    @Test
+    fun `opened to search but not to type, it asks for no keyboard`() = with(Bench()) {
+        sheet.open(true, type = false)
+        assertTrue(sheet.focus && sheet.wanted)
+        assertFalse(sheet.typing)
+        settle()
+        assertFalse(sheet.typing)
+    }
+
+    @Test
+    fun `opened again at once it is in its place, by the door and with the keyboard it had`() {
+        for (search in listOf(true, false)) for (type in listOf(true, false)) with(Bench()) {
+            sheet.reopen(search, type)
+            assertEquals(1f, sheet.open, 0f)
+            assertTrue(sheet.wanted && sheet.out && !sheet.held)
+            assertEquals(search, sheet.focus)
+            assertEquals(type, sheet.typing)
+            assertEquals("nothing is on its way", 0, settle())
+            assertEquals(0, stirs)
+            // From there it is as any other.
+            sheet.take()
+            sheet.drag(0.7f * up)
+            sheet.letGo(0f)
+            settle()
+            assertEquals(0f, sheet.open, 0f)
+            assertFalse(sheet.focus)
+        }
+    }
+
+    @Test
+    fun `it knows when it was asked for the search without a finger, and for nothing else`() = with(Bench()) {
+        assertEquals(0L, sheet.asked)
+        frame()
+        sheet.open(true)
+        val opened = now
+        assertEquals(opened, sheet.asked)
+        settle()
+        sheet.open(true)
+        assertEquals("it was open already", opened, sheet.asked)
+        sheet.take()
+        sheet.drag(50f)
+        sheet.letGo(0f)
+        settle()
+        assertEquals("a finger that moves it is not asking", opened, sheet.asked)
+        frame()
+        sheet.close()
+        val closed = now
+        assertTrue(closed > opened)
+        assertEquals(closed, sheet.asked)
+        frame()
+        sheet.close()
+        assertEquals("it was going away already", closed, sheet.asked)
+        settle()
+        sheet.take()
+        sheet.drag(0.8f * down)
+        sheet.letGo(0f)
+        settle()
+        sheet.take()
+        sheet.drag(0.8f * up)
+        sheet.letGo(0f)
+        settle()
+        sheet.reopen(search = true, type = true)
+        sheet.shut()
+        assertEquals("nor is one that is just there, or gone", closed, sheet.asked)
+        sheet.open(false)
+        settle()
+        sheet.close()
+        settle()
+        assertEquals("nor the list of the apps, whoever sends for it", closed, sheet.asked)
+        sheet.reopen(search = true, type = true)
+        sheet.take()
+        sheet.drag(50f)
+        sheet.close()
+        assertEquals("taken from under a finger it did something", now, sheet.asked)
+    }
+
+    @Test
+    fun `whoever draws it is told each time that it sets off`() = with(Bench()) {
+        sheet.take()
+        sheet.drag(-0.7f * up)
+        assertEquals(0, stirs)
+        sheet.letGo(0f)
+        assertEquals(1, stirs)
+        settle()
+        assertEquals("once", 1, stirs)
+        sheet.close()
+        assertEquals(2, stirs)
+        settle()
+        sheet.close()
+        assertEquals("there is nothing to close", 2, stirs)
+        sheet.open(true)
+        assertEquals(3, stirs)
+        sheet.shut()
+        assertEquals(3, stirs)
+    }
+
+    @Test
+    fun `the search in its place goes nowhere with a finger that goes up, not even thrown`() = with(open(search = true)) {
+        sheet.take()
+        assertEquals(0f, sheet.drag(-200f), 0f)
+        assertEquals(1f, sheet.open, 0f)
+        sheet.letGo(-20_000f)
+        assertTrue(sheet.wanted)
+        settle { assertEquals("not a pixel", 1f, sheet.open, 0f) }
+        assertEquals(1f, sheet.open, 0f)
+        // Pulled away a little and thrown back it has a way to go, and goes it with the finger's speed.
+        sheet.take()
+        sheet.drag(0.2f * up)
+        sheet.letGo(-3000f)
+        frame()
+        assertEquals(24f, (sheet.open - 0.8f) * up, 6f)
+        settle()
+        assertEquals(1f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `the list, whose apps go on by themselves, keeps its rush there`() = with(open()) {
+        sheet.take()
+        sheet.letGo(-20_000f)
+        var most = 0f
+        settle { most = maxOf(most, sheet.open) }
+        assertTrue("$most", most > 1.005f)
+        assertEquals(1f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `whatever is done to it, it is somewhere, and closed it is nothing`() {
+        val ends = IntArray(3)
+        repeat(3000) { seed ->
+            val random = Random(seed)
+            with(Bench()) {
+                val said = mutableListOf<String>()
+                fun done(what: String) {
+                    said += what
+                    val so = "$seed: $said, open ${sheet.open}, focus ${sheet.focus}, typing ${sheet.typing}, wanted ${sheet.wanted}, held ${sheet.held}, out ${sheet.out}"
+                    assertTrue(so, sheet.open in 0f..1.03f)
+                    if (!sheet.out) assertTrue(so, sheet.open == 0f && !sheet.focus && !sheet.typing && !sheet.wanted)
+                    if (sheet.typing) assertTrue(so, sheet.wanted)
+                    if (sheet.wanted) assertTrue(so, sheet.out)
+                }
+                repeat(40) {
+                    val far = (random.nextFloat() - 0.5f) * 2 * random.nextInt(1, 900)
+                    val fast = (random.nextFloat() - 0.5f) * 2 * random.nextInt(1, 20_000)
+                    when (random.nextInt(13)) {
+                        0 -> sheet.take().also { done("take") }
+                        1, 2, 3 -> sheet.drag(far).also { done("drag $far") }
+                        4 -> sheet.letGo(fast).also { done("let go $fast") }
+                        5 -> random.nextBoolean().let { search -> sheet.open(search).also { done("open $search") } }
+                        6 -> sheet.close().also { done("close") }
+                        7 -> if (random.nextInt(4) == 0) sheet.shut().also { done("shut") }
+                        8 -> if (random.nextInt(4) == 0) random.nextBoolean().let { search -> sheet.reopen(search, random.nextBoolean()).also { done("reopen $search") } }
+                        9 -> scroll(far).also { done("scroll $far") }
+                        10 -> left(far).also { done("left $far") }
+                        11 -> fling(fast).also { done("fling $fast") }
+                        else -> repeat(random.nextInt(1, 30)) { frame().also { done("frame") } }
+                    }
+                }
+                // The finger is lifted, and all of it comes to an end.
+                sheet.letGo(0f)
+                settle()
+                done("end")
+                assertTrue("$seed: $said, ${sheet.open}", sheet.open == (if (sheet.wanted) 1f else 0f) && sheet.out == sheet.wanted && !sheet.held)
+                ends[if (!sheet.out) 0 else if (sheet.focus) 1 else 2]++
+            }
+        }
+        assertTrue("closed, the search, the list: ${ends.toList()}", ends.all { it > 300 })
     }
 }
