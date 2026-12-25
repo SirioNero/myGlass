@@ -3485,7 +3485,7 @@ def of_process(info):
 # 27.7): a picture as large as the screen, which is what these are here to find, is far from both. Once all of a start had
 # 2 more: the sheet of the letters (see sheets_more) was of 4 and not of 2. The library makes it for a screen of 1080 by
 # 1920 when the process draws before Android has told it of the true one.
-# On the way through the list of the apps, Aspetto and its pages, and back on the Home: from 25.1 to 27.5 found at the
+# On the way through the list of the apps, Aspetto and its pages, and back on the Home: from 25.1 to 27.7 found at the
 # most, always where Aspetto is going away, and up to 6 of them are sheets of letters. From 25.9 to 28.7 while every tile
 # of the Home had its glass, and 51.3 before.
 TOUR = 33
@@ -3774,9 +3774,9 @@ def memory_tour():
 # from 13.2 to 21.1 found on 25 December 2026, and a fifth more.
 SHAPED = 25
 # All that is there at those three places, with what is to spare: from 27.9 to 31.1 found at the last of them, where a
-# person has been in Aspetto and has tried four sizes of the icons, and a fifth more. The pictures there are the same to
-# 0.1: what changes is what was made to draw into and is to spare, which Android takes away in its own time. It was from
-# 35.9 to 37.3 while every tile of the Home had its glass.
+# person has been in Aspetto and has tried four sizes of the icons, and a fifth more. What is in use there is the same to
+# 0.1: what changes is what is to spare, which Android takes away in its own time. It was from 35.9 to 37.3 while every
+# tile of the Home had its glass.
 TRIED = 37
 # Of the icons, what may be there after something was tried and left that was not there before, in megabytes: the shadow
 # under an icon is a picture too, one for each size it was drawn in, and the last eight stay. The largest are 0.06 each.
