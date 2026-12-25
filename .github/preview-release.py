@@ -1182,7 +1182,7 @@ def host_resize():
     is saved when it leaves. A touch beside the frame closes it, and does nothing else."""
     need_guest()
     guest_page()
-    box = find(guest["label"])
+    box = Theirs(find(guest["label"]))
     before, told = laid(), [told_size(guest["id"])]
     page, col, row, wide, tall = before[guest["tile"]]
     if tall < 2 or not told[0]:
@@ -1216,7 +1216,7 @@ def host_resize():
     cell = high * 160 / dp(160)
     if not told[1] or told[1] != told[2] or told[1][0] != told[0][0] or abs(told[0][1] - told[1][1] - cell) > 2:
         raise Wrong(f"Android was told that the widget is {told[0]} dp, with the finger still there {told[1]}, and after {told[2]}: a cell is {cell:.0f} dp high")
-    smaller = [box[0], box[1], box[2], box[3] - high]
+    smaller = Theirs((box[0], box[1], box[2], box[3] - high))
     # On a side of a single cell there are only the corners.
     if not until(lambda: {"bottom left", "bottom right"} <= dotted(smaller) <= set(dots(smaller)) - {"left", "right"}, 15):
         raise Wrong(f"around a widget that is a cell high now the frame has dots on {sorted(dotted(smaller))}")
@@ -7151,11 +7151,17 @@ def folder_moves():
 
 # The size of a widget, which a finger changes by its corners and its sides.
 
+class Theirs(list):
+    """The box of a tile with the widget of another app: its corners are no more than a quarter of its shorter side round."""
+
+
 def dots(box):
     """Where the dots of the frame around a tile in this [box] can be, by the side or the corner that they are on: the line
-    of the frame is 5 dp inside it, and its corners are 32 dp round, the way that the theme bends them."""
+    of the frame is 5 dp inside it, and its corners are 32 dp round, the way that the theme bends them. Around what is drawn
+    7 dp inside the box the line is 2 dp out, and as much rounder."""
     theme = json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())
-    inside, bent = dp(5), round(dp(32) * (1 - 0.5 ** (1 / theme["glass"].get("corner", 2.6))))
+    drawn_in = min(dp(30), (min(box[2] - box[0], box[3] - box[1]) - 2 * dp(7)) / 4) if isinstance(box, Theirs) else dp(30)
+    inside, bent = dp(5), round((drawn_in + dp(2)) * (1 - 0.5 ** (1 / theme["glass"].get("corner", 2.6))))
     left, top, right, bottom = box[0] + inside, box[1] + inside, box[2] - inside, box[3] - inside
     across = {"left": (left, left + bent), "": ((left + right) // 2,) * 2, "right": (right, right - bent)}
     down = {"top": (top, top + bent), "": ((top + bottom) // 2,) * 2, "bottom": (bottom, bottom - bent)}
@@ -8423,7 +8429,7 @@ def real_sizes():
                     was = now.get("w", 1), now.get("h", 1)
                     if way == "large" and was == (tile.get("w", 1), tile.get("h", 1)):
                         continue
-                    box = [left, top, left + wide * was[0], top + high * was[1]]
+                    box = Theirs((left, top, left + wide * was[0], top + high * was[1]))
                     touch("swipe", *centre(box) * 2, 60)
                     until(lambda: dotted(box), 8)
                     there = dotted(box)

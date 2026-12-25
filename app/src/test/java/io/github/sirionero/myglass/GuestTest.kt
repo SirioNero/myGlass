@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.guest.backing
+import io.github.sirionero.myglass.guest.guestRound
 import io.github.sirionero.myglass.guest.leftover
 import io.github.sirionero.myglass.guest.lost
 import io.github.sirionero.myglass.guest.providerKey
@@ -81,6 +82,18 @@ class GuestTest {
         assertEquals(174f, grid.width(2), 0.01f)
         assertEquals(96f, grid.height(1), 0.01f)
         assertTrue(CellGrid(5f, 5f, 7f, COLS, ROWS).width(1) > 0f)
+    }
+
+    @Test
+    fun `one of a single cell is as round as the torch beside it, and a larger one as any other pane`() {
+        fun round(w: Int, h: Int) = guestRound(grid.width(w), grid.height(h))
+        val torch = GlassJson.decodeFromString<WidgetSpec>(File("src/main/assets/widgets/9-torch.json").readText())
+        assertEquals(torch.base.radius, round(1, 1), 0f)
+        assertEquals(30f, round(2, 2), 0f)
+        assertEquals(30f, round(4, 2), 0f)
+        assertEquals("a quarter of its height", 24f, round(4, 1), 0f)
+        // In the densest grid one cell is 48 dp wide: it is still a tile, and not a disc.
+        assertEquals(12f, guestRound(48f, 72f), 0f)
     }
 
     @Test

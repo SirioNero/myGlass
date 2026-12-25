@@ -113,6 +113,16 @@ class CellGrid(val cellW: Float, val cellH: Float, val room: Float, val cols: In
 }
 
 /**
+ * How round the corners of a widget of another app are, in dp, where it has this much room: as those of any other pane, but
+ * no more than a quarter of its shorter side. So one of a single cell is as the torch of myGlass is beside it, which has 20
+ * in its file, and not a barrel. Whatever follows its edge reads it here: its pane, what it shows, its thread, arc and frame.
+ */
+fun guestRound(w: Float, h: Float): Float = minOf(ROUND, minOf(w, h) / 4)
+
+/** As round as Pane.Card is. */
+private const val ROUND = 30f
+
+/**
  * What a picture is like, for where it can be shown: how much of it is there, from 0 for nothing to 1 for all of it,
  * how light that is, from 0 for black to 1 for white, and how light its [lines] are. Beside an icon a text is the least
  * of what is there, but it is what has to be read, and it is nearly all outline: the lines are told by the outlines.

@@ -7,6 +7,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.guest.Guest
+import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.home.CELL_ROOM
 import io.github.sirionero.myglass.home.Glide
 import io.github.sirionero.myglass.home.Grid
@@ -132,6 +134,33 @@ class SizeFrameTest {
         val round = arcAt(Size(370f, 197f), Grip.BottomRight, 32f, 2.6f, 11f)
         assertEquals(30f, round.long(), 1f)
         assertTrue(round.all { it.x < 370f && it.y < 197f })
+    }
+
+    @Test
+    fun `around a widget of another app the frame and the arc are as round as that is in the cells it has`() {
+        val clock = Tile("w", guest = Guest(7, "a.clock/.W#0"))
+        val frame = SizeFrame(state, CoroutineScope(Dispatchers.Unconfined + frames), saved, { tile, cells -> tile.sizes(cells, Wants(40f, 40f, resize = 3)) }, { }, { 0 }, { }, { time })
+        fun corner(home: HomeLayout) = frame.there(0, home, null, mapOf("w" to Grip.BottomRight)).values.single()
+        fun compose() {
+            val home = state.trial ?: HomeLayout(listOf(clock))
+            frame.measured(HomeLayout(listOf(clock)), false, grid, cells, 1f, 2f)
+            frame.arcs(true)
+            frame.around(state.sizing?.let { id -> home.tiles.first { it.id == id } }, home)
+        }
+        state.editing = true
+        compose()
+        // Of a cell of 100 it has 86, and a quarter of that is its corner. The line is 2 farther out.
+        assertEquals(dotAt(Rect(5f, 105f, 95f, 195f), Grip.BottomRight, 23.5f, 2f), corner(HomeLayout(listOf(clock))))
+        assertEquals("one of two cells by two as any other pane", dotAt(Rect(5f, 105f, 195f, 295f), Grip.BottomRight, 32f, 2f), corner(HomeLayout(listOf(clock.copy(w = 2, h = 2)))))
+        assertTrue(frame.take(corner(HomeLayout(listOf(clock)))))
+        assertEquals(23.5f, frame.round, 0f)
+        frame.pull(Offset(80f, 80f))
+        assertEquals("with the finger still there", 32f, frame.round, 0f)
+        compose()
+        frame.pull(Offset(10f, 10f))
+        assertEquals("and back", 23.5f, frame.round, 0f)
+        frame.giveUp()
+        assertEquals(23.5f, frame.round, 0f)
     }
 
     @Test

@@ -53,6 +53,7 @@ import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.drawTile
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.guest.guestRound
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.IconLook
@@ -205,7 +206,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             } else {
                                 // With nothing under it only this says how much room it takes.
                                 val line = Stroke(with(density) { 1.dp.toPx() })
-                                translate(corner.x, corner.y) { drawOutline(Squircle(Pane.Card.radius).createOutline(inside.size, layoutDirection, this), theme.onWallpaper.copy(alpha = 0.22f), style = line) }
+                                val round = guestRound(inside.width.toDp().value, inside.height.toDp().value).dp
+                                translate(corner.x, corner.y) { drawOutline(Squircle(round).createOutline(inside.size, layoutDirection, this), theme.onWallpaper.copy(alpha = 0.22f), style = line) }
                             }
                             // Where its first words would be. On a pane of the colour of the text they are of the colour of the glass.
                             val colour = if (under == null) theme.onWallpaper else if (under.tint == null) theme.ink else theme.named("theme")
