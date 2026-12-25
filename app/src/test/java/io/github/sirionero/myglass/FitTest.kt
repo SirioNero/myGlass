@@ -14,6 +14,7 @@ import io.github.sirionero.myglass.home.roughly
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.roundToInt
 
 /** How large the cells, the icons and the dock of the Home are, for a measure of it and a screen. */
 class FitTest {
@@ -28,6 +29,13 @@ class FitTest {
     private fun on(screen: List<Float> = phone, shape: Shape = Shape(), size: Float = 1f, name: Float = this.name, dockNames: Boolean = false) =
         fit(screen[0], screen[1], screen[2], screen[3], shape, size, name, dockNames)
 
+    private fun most(shape: Shape, screen: List<Float> = phone, name: Float = this.name, dockNames: Boolean = false) =
+        largest(screen[0], screen[1], screen[2], screen[3], shape, name, dockNames)
+
+    /** As the Home is, and its drawing, when this size is saved: no larger than it can be there. */
+    private fun seen(shape: Shape, size: Float, screen: List<Float> = phone, name: Float = this.name, dockNames: Boolean = false) =
+        on(screen, shape, minOf(size, most(shape, screen, name, dockNames).size), name, dockNames)
+
     @Test
     fun `without a choice everything is where it always was`() {
         for (screen in screens.dropLast(1)) for (names in listOf(name, 0f)) {
@@ -40,11 +48,15 @@ class FitTest {
             val cellH = (searchTop - 6f - top) / 6
             val icon = minOf(cellW * 0.68f, cellH * 0.66f, 66f)
             assertEquals("$screen", Fit(top, cellW, cellH, icon, searchTop, dockTop, 92f, cellW), on(screen, name = names))
+            assertEquals("$screen: nothing is in the way of that", on(screen, name = names), seen(Shape(), 1f, screen, names))
         }
         // On a screen so low the name under an icon had no room for all of itself: there the icon leaves it some.
         val low = on(screens.last())
         assertTrue("${low.icon}", low.icon < minOf(low.cellW * 0.68f, low.cellH * 0.66f) && low.icon > 40f)
         assertEquals(low.cellH, 7f + low.icon + 6f + name, 0.01f)
+        val here = seen(Shape(), 1f, screens.last())
+        assertEquals("the choice ends before that there, and nothing is seen of it", low.icon, here.icon, 0.01f)
+        assertEquals(low.copy(icon = here.icon), here)
     }
 
     @Test
@@ -96,7 +108,6 @@ class FitTest {
 
     @Test
     fun `the size of the icons is chosen up to where it still changes them`() {
-        fun most(shape: Shape, screen: List<Float> = phone, name: Float = this.name, dockNames: Boolean = false) = largest(screen[0], screen[1], screen[2], screen[3], shape, name, dockNames)
         // As it always was, and wherever nothing is in the way: all of it.
         assertEquals(Largest(1.3f, false), most(Shape()))
         assertEquals(Largest(1.3f, false), most(Shape(3, 4, 3)))
@@ -111,6 +122,7 @@ class FitTest {
         // Whatever the screen, the measure and the names: nothing is larger beyond it, and a step before it something is smaller.
         var dock = 0
         var grid = 0
+        var one = 0
         val sizes = (70..130).map { it / 100f }
         for (screen in screens) for (shape in all) for (letters in Lettering.entries) for (names in 0..2) {
             val name = if (names == 0) 0f else this.name * letters.times
@@ -118,13 +130,58 @@ class FitTest {
             val what = "$screen $shape $name ${names == 2}: $found"
             val icons = sizes.associateWith { on(screen, shape, it, name, names == 2).icon }
             assertTrue(what, found.size in sizes)
-            assertEquals(what, icons.values.max(), icons.getValue(found.size), 0.01f)
-            for (size in sizes) if (size < found.size) assertTrue("$what at $size", icons.getValue(size) < icons.getValue(found.size) - 0.01f)
-            val fit = on(screen, shape, found.size, name, names == 2)
+            // A finger stops at the size that myGlass would choose from a hundredth further: where they could be so much larger, it ends there.
+            assertTrue(what, found.size != 1.01f)
+            val end = if (found.size == 1f && icons.getValue(1.01f) > icons.getValue(1f) + 0.01f) 1.01f.also { one++ } else found.size
+            assertEquals(what, icons.values.max(), icons.getValue(end), 0.01f)
+            for (size in sizes) if (size < end) assertTrue("$what at $size", icons.getValue(size) < icons.getValue(end) - 0.01f)
+            // And up to there each step makes them larger.
+            for ((size, next) in sizes.zipWithNext()) if (next <= end) assertTrue("$what at $next", icons.getValue(next) > icons.getValue(size))
+            val fit = on(screen, shape, end, name, names == 2)
             assertEquals(what, found.dock, shape.dock > shape.cols && fit.icon > fit.dockW - 8.02f)
             if (found.size < 1.3f) if (found.dock) dock++ else grid++
         }
-        assertTrue("$dock $grid", dock > 100 && grid > 100)
+        assertTrue("$dock $grid $one", dock > 100 && grid > 100 && one > 10)
+    }
+
+    @Test
+    fun `a size chosen in a Home that had room for it is here the largest there is, and the dock doesn't grow for it`() {
+        // Eight rows of three. Beyond the end of the choice the dock is higher, for icons that have no room; and they are smaller for that.
+        val eight = Shape(3, 8, 3)
+        assertEquals(Largest(1.04f, false), most(eight))
+        val (end, beyond) = on(shape = eight, size = 1.04f) to on(shape = eight, size = 1.3f)
+        assertEquals(listOf(61, 95), listOf(end.icon, end.dockH).map { it.roundToInt() })
+        assertEquals(listOf(59, 112), listOf(beyond.icon, beyond.dockH).map { it.roundToInt() })
+        assertEquals(end, seen(eight, 1.3f))
+        // Up to there it is as large as it was chosen, and in a Home with room for it all of it is there again.
+        assertEquals(on(shape = eight, size = 0.9f), seen(eight, 0.9f))
+        assertEquals(on(size = 1.3f), seen(Shape(), 1.3f))
+        // On a low screen, with large names in the dock too, five dp of each icon and thirty of the dock.
+        val large = name * Lettering.Large.times
+        val low = seen(Shape(3, 6, 3), 1.3f, screens.last(), large, true)
+        val before = on(screens.last(), Shape(3, 6, 3), 1.3f, large, true)
+        assertTrue("$low, and not $before", low.icon > before.icon + 4.8f && low.dockH < before.dockH - 29f)
+        val rows = seen(Shape(3, 7, 3), 1.3f, screens.last(), large, true)
+        assertEquals("as high as it always was", 92f, rows.dockH, 0.01f)
+        // Where the end would be a hundredth over what myGlass would choose, it is that.
+        assertEquals(1f, most(Shape(3, 7, 3), screens[1], large).size)
+        // Whatever the screen, the measure and the names: what is saved beyond the end changes nothing, and nothing would be larger without that.
+        var worse = 0
+        for (screen in screens) for (shape in all) for (letters in Lettering.entries) for (names in 0..2) {
+            val name = if (names == 0) 0f else this.name * letters.times
+            val found = most(shape, screen, name, names == 2)
+            val what = "$screen $shape $name ${names == 2}: $found"
+            val here = on(screen, shape, found.size, name, names == 2)
+            for (size in (70..130 step 5).map { it / 100f }) {
+                val fit = seen(shape, size, screen, name, names == 2)
+                val alone = on(screen, shape, size, name, names == 2)
+                assertEquals("$what, saved $size", if (size < found.size) alone else here, fit)
+                // Less than a dp of it, where the choice ends a hundredth before.
+                assertTrue("$what, saved $size: $fit, and not $alone", fit.icon >= alone.icon - (if (found.size == 1f) 0.7f else 0.01f) && fit.dockH <= alone.dockH)
+                if (fit.icon > alone.icon + 1f || fit.dockH < alone.dockH - 1f) worse++
+            }
+        }
+        assertTrue("$worse", worse > 1000)
     }
 
     @Test
@@ -158,7 +215,7 @@ class FitTest {
         for (shape in all) for (screen in screens) {
             val (width, height, statusBar, navigation) = screen
             val rough = shape.roughly(width, height)
-            val seen = on(screen, shape)
+            val seen = on(screen, shape, minOf(1f, most(shape, screen).size))
             assertEquals("$shape", shape.cols to shape.rows, rough.cols to rough.rows)
             // As wide as they are, whatever the bars of Android; and nearly as high, whatever they are.
             assertEquals("$shape $screen", seen.cellW, rough.cellW, 0.001f)

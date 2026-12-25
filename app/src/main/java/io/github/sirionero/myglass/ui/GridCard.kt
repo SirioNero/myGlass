@@ -51,6 +51,7 @@ import io.github.sirionero.myglass.home.ICON_SIZES
 import io.github.sirionero.myglass.home.Largest
 import io.github.sirionero.myglass.home.Lettering
 import io.github.sirionero.myglass.home.NAME_HIGH
+import io.github.sirionero.myglass.home.NEARLY
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.largest
 import io.github.sirionero.myglass.home.rememberSmall
@@ -168,7 +169,7 @@ private fun IconSize(size: MutableFloatState, most: Largest, settle: (Float) -> 
         if (most.size > ICON_SIZES.start) {
             // All of it has the size that myGlass would choose in its middle; a part of it still stops there, as near as it is.
             Slider(title, now, ICON_SIZES.start, most.size, middle = whole) { to ->
-                size.floatValue = if (!whole && abs(to - 1f) < 0.015f) 1f else (to * 100).roundToInt() / 100f
+                size.floatValue = if (!whole && abs(to - 1f) < NEARLY) 1f else (to * 100).roundToInt() / 100f
                 if (!held) done(size.floatValue)
             }
         } else {

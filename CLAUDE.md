@@ -245,7 +245,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     tutto. Sono risparmiate (`sparedPins`, `PinRecord.spared`): ancora fissate per Android, tenute qui col nome e il
     disegno, non mostrate né cercate, finché una copia che le nomina le rimette sulla Home o Android non le ha più. Senza,
     una Home rifatta da capo toglieva ad Android per sempre ogni sito di quella di prima, e nessuna copia lo riportava.
-  - Nomi e id non vanno mai nel log: possono essere quelli di una persona.
+  - Nomi e id non vanno mai nel log: possono essere quelli di una persona. Per questo di un file dell'utente che non si
+    legge o non si salva (`settings.json`, `search.json`, `opened.json`, `pins.json`, una copia) ci va solo il tipo
+    dell'errore: il suo messaggio porta un pezzo del file, o il suo nome (`LogTest`).
   - Il nome: un'app ne dà uno corto e uno lungo. Sotto l'icona va il corto, a meno che non sia solo il lungo tagliato a
     tot lettere, come fa la rubrica ("Calogero Pr…"): allora il lungo, che la Home taglia da sé dove non ci sta
     (`pinLabel`). Dove c'è posto, nella domanda, il lungo (`Pinned.name`); la ricerca la trova con tutti e due.
@@ -312,7 +314,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     un'altra app (una cartella fatta sopra di lui, rimasta poi con quella sola): chi esce accanto ne prende un altro
     (`remade`), perché due riquadri con lo stesso id se ne vanno insieme quando se ne toglie uno.
     Scegliere un'altra pagina per il tasto Home non sposta niente e non fa dimenticare niente: quello che dal dock è già
-    uscito resta accanto alla pagina che ce l'ha (`own`), e la pagina scelta si ritrova tanti passi dopo la sua.
+    uscito resta accanto alla pagina che ce l'ha (`own`), e quando un dock più grande lo ha ripreso torna accanto alla
+    stessa la volta dopo (`wasOut`; se era quella che la Home apriva non si scrive niente, e va accanto a quella che la
+    Home apre allora). Lì è scritto anche il posto che una misura gli ha dato sulle pagine: chi è uscito dal
+    dock e non è più in quel posto lo ha spostato una mano, e resta dov'è. La pagina scelta si ritrova tanti passi dopo la
+    sua. Una sola cosa andando e tornando può cambiare: se la pagina che la Home apre l'aveva aggiunta una misura, e l'altra
+    non ce l'ha, la Home apre quella prima di lei, e resta su quella.
   - `fitted`, che `readSettings` chiama sempre: una Home scritta fuori dalla sua misura, o con una misura che non si può
     scegliere, ci rientra senza perdere niente. "Tutto in un file" ridà la Home con la sua misura. La 0.3.0 una copia con
     una misura, o un'altra scelta nuova, la rifiuta come fatta da una versione più nuova e non cambia niente: legge
@@ -325,9 +332,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - `fit` (`home/Fit.kt`): dove sta tutto su uno schermo, per una misura. Le icone vanno dal 70 al 130% di quello che
     sceglierebbe myGlass, uguali nelle pagine e nel dock, e non si toccano né coprono un nome (`FitTest`): in un dock con
     più posti che colonne i posti sono più stretti, e il dock si alza per le icone grandi e per i nomi. Fin dove la
-    grandezza scelta le cambia ancora lo dice `largest`: il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
-    quattro colonne, prima del 100%), e sotto c'è scritto perché; la grandezza scelta prima resta salvata, e torna con
-    una griglia che la lascia fare.
+    grandezza scelta le fa crescere lo dice `largest`; oltre, il dock si alza ancora e toglie altezza alle righe, e in
+    certe misure le icone tornano più piccole. Per questo il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
+    quattro colonne, prima del 100%), e sotto c'è scritto perché; e la Home, come il suo disegno in piccolo, usa la più
+    piccola tra quella e la grandezza salvata, che resta quella scelta e torna con una griglia che la lascia fare.
   - I nomi hanno tre grandezze (`Lettering`): attorno a un'icona col suo nome la densità ha un `fontScale` suo
     (`LocalLettering`, `lettered` in `home/HomeScreen.kt`), così niente altro cambia misura.
   - Si sceglie in Aspetto, scheda "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
@@ -505,8 +513,8 @@ Difetti noti:
 - Dopo un ripristino di Android su un telefono nuovo le scorciatoie di un'app non ancora reinstallata lasciano la Home,
   come le sue icone: finché l'app non c'è Android non le dà (`apps/Pins.kt`, `settle`).
 - Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
-- Se `settings.json` non si legge, nel log va l'errore com'è, con un pezzo del file: lì ci sono gli id delle scorciatoie
-  e i testi dei widget (`SettingsStore.read` in `Settings.kt`). Una copia che non si legge lascia solo il tipo dell'errore.
+- Con più icone uscite da un dock rimpicciolito, se una mano sposta o toglie la prima, o toglie un'app dal dock, un dock di
+  nuovo grande non riprende neanche le altre: restano sulle pagine (`sure` in `home/HomeLayout.kt`). Non si perde niente.
 
 ## Build
 
@@ -650,9 +658,10 @@ Difetti noti:
       `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
       sullo schermo).
     - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
-      icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, e il suo disegno in Aspetto), `shape-looks` (la Home in
-      modifica con la sua barra, cinque pagine insieme con una cartella piccola e una grande, le scelte sotto e il menu
-      di una Home bloccata: sotto Chiaro, sotto Carta e coi caratteri del telefono al 200%).
+      icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, una 3×8 con una grandezza salvata che lì non ci sta, e
+      il suo disegno in Aspetto), `shape-looks` (la Home in modifica con la sua barra, cinque pagine insieme con una
+      cartella piccola e una grande, le scelte sotto e il menu di una Home bloccata: sotto Chiaro, sotto Carta e coi
+      caratteri del telefono al 200%).
     - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-editor` (nel suo editor un widget di
       myGlass arriva a sei celle di larghezza in una Home di sei colonne, e non oltre; in una di tre non gliene viene
       offerta una quarta), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano

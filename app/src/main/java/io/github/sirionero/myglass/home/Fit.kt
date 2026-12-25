@@ -8,6 +8,9 @@ import kotlin.math.roundToInt
 /** How large the icons can be made: so much of what myGlass would choose for them. */
 val ICON_SIZES = 0.7f..1.3f
 
+/** Nearer than this to what myGlass would choose, a finger that chooses the size has that: it stops there by itself. */
+const val NEARLY = 0.015f
+
 /** The names under the icons, in the three sizes they can have: so many times the usual one. */
 @Serializable
 enum class Lettering(val times: Float) {
@@ -50,7 +53,8 @@ data class Fit(val top: Float, val cellW: Float, val cellH: Float, val icon: Flo
  * The Home of this [shape] on a screen so wide and so high, between the bars of Android.
  *
  * An icon is as large as myGlass would choose, which is what it always was, times [size]; but never so large that two
- * of them touch, on a page or in the dock, nor that the [name] under it has no room left: then it is as large as it can be.
+ * of them touch, on a page or in the dock, nor that the [name] under it has no room left. Who draws a Home asks for no
+ * more than the [largest] size it can have: for a larger one the dock is higher all the same, and the pages have less room.
  *
  * @param name how high the name under an icon is, or 0 where there are none
  * @param dockNames whether the icons of the dock have theirs: then the dock is higher by as much
@@ -91,15 +95,21 @@ fun Shape.roughly(width: Float, height: Float): CellGrid =
 data class Largest(val size: Float, val dock: Boolean)
 
 /**
- * The size from which the icons of this Home are as large as they can be, in hundredths as it is chosen: a larger one
- * changes nothing of them, and who chooses has nothing to choose beyond it. It is [ICON_SIZES]'s end where nothing is in
- * the way. Where something is, two of them would touch on a page, or one would have no room left over its name; or the
- * dock has more places than a page has columns, and they are narrower than the icons could be on the pages.
+ * The size at which the icons of this Home are the largest they can be, in hundredths as it is chosen. It is
+ * [ICON_SIZES]'s end where nothing is in the way. Where something is, two of them would touch on a page, or one would have
+ * no room left over its name; or the dock has more places than a page has columns, and they are narrower than the icons
+ * could be on the pages.
+ *
+ * Beyond it they don't grow, and where the rows are what is in the way they are smaller again: the dock goes on growing,
+ * and takes that from the pages. So who chooses has nothing to choose beyond it; and a larger size that was chosen
+ * before, in a Home with room for it, stays saved, and is drawn here as this one.
  */
 fun largest(width: Float, height: Float, statusBar: Float, navigation: Float, shape: Shape, name: Float = 0f, dockNames: Boolean = false): Largest {
     val sizes = ((ICON_SIZES.start * 100).roundToInt()..(ICON_SIZES.endInclusive * 100).roundToInt()).map { it / 100f }
     val fits = sizes.map { fit(width, height, statusBar, navigation, shape, it, name, dockNames) }
     val most = fits.maxOf { it.icon }
     val first = fits.indexOfFirst { it.icon >= most - 0.01f }
-    return Largest(sizes[first], fits[first].dockW < fits[first].cellW && fits[first].icon > fits[first].dockW - BETWEEN - 0.02f)
+    // One hundredth over what myGlass would choose a finger can't be: there the choice ends with that.
+    val size = sizes[first].let { if (it > 1f && it - 1f < NEARLY) 1f else it }
+    return Largest(size, fits[first].dockW < fits[first].cellW && fits[first].icon > fits[first].dockW - BETWEEN - 0.02f)
 }
