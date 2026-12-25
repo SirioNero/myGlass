@@ -73,5 +73,38 @@ scritto che è finita**, si riunisce anche `origin/feature/focus`, e la 0.5.0 es
 - `start`, `home`, `shape`, `shape-seen`, `shape-panes`, `resize`, `resize-seen`, `guests`, `folders`, `look`; nel debug `look` e
   `library`. Foto prima e dopo della Home in modifica sotto Chiaro, Scuro, Carta e Monokai, Chiaro sopra una foto scura, coi
   caratteri al 200%, e una 6×8 piena.
+- Un difetto dei controlli da togliere prima delle corse intere (chi corregge): `open_folder` in `.github/preview-release.py`. Su
+  una macchina lenta il suo tocco di 60 ms è passato per un dito fermo, al posto della cartella è venuto il suo menu («Separa»)
+  e `folder-themes` è caduto (corsa 51807956175; rifatto sullo stesso commit passava, 51812403325). Il tocco che apre va dentro
+  `no_hold()`, che c'è già e fa proprio questo: Android per quel momento conta fermo solo un dito che sta giù sei secondi. Così
+  non si allenta niente: che un tocco apra la cartella lo si pretende ancora.
 - Alla fine, con `main` e i tre rami riuniti un'ultima volta, la Preview intera del debug e quella della release con Android 15 e
   17: è quello che diventa la 0.5.0.
+
+## Per chi corregge (coordinatore, 25 dicembre 2026)
+
+Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa0921e, e non ha trovato difetti.
+
+- **Adesso**: quello che blocca, quello che vedrebbe chi ha il tema Chiaro sopra una foto scura, e quello che si corregge in poche
+  righe. Il resto va in `estetica.md`, "Dopo la 0.5.0", con le misure e i file: non si perde, e non ferma la versione.
+- **Quando riunisci i rami**: `feature/clean-pages` e `feature/clean-icons` hanno le loro correzioni in arrivo tra le 19:00 e le
+  19:30 UTC. Prima si guarda se sono finite (in fondo ai loro appunti: `look3/correzioni-note.md`, `icons/correzioni-note.md`
+  nello scratchpad), poi si uniscono, e dopo si guardano di nuovo i posti che toccano tutti e tre: `ui/Kit.kt`, `home/TileMenu.kt`,
+  `ui/LookScreen.kt`, `glass/Cover.kt`, `.github/preview-release.py`.
+- **Riunendo, un numero va detto uguale in due posti**: `feature/clean-pages` fa scegliere il velo della Home girata da un intervallo
+  di luci che scarta un punto su cento e non uno su dieci (una lampada dietro «Cerca» prima non contava); `feature/clean-icons` ha
+  lo stesso conto per la pagina «Regola», in `glass/PhotoLights.kt`. Se i due non scartano lo stesso, in «Regola» le icone non sono
+  più quelle della Home. Lo dice una prova sola per tutti e due. In `veiled` (`glass/Cover.kt`) i due hanno corretto la stessa
+  ombra, quella di un tema scuro sopra una foto chiara: vale 0,08 (`BY_DAY` di `clean-icons`), con `frost` 1 di `clean-pages`.
+- **L'aggiornamento dalla 0.4.0** (`feature/from-0.4.0`, `feature/from-0.4.0-photo`: solo prove) lo unisce il coordinatore dopo. Se
+  trova un difetto dell'app è scritto qui sotto, e si corregge in questo ramo.
+- **Due cose piccole trovate fuori da qui**, da fare in questo ramo:
+  - la foto dei widget pronti (`gallery-more` del debug, che va anche nella pagina del progetto) si ferma ogni volta in un punto
+    diverso, a volte con un nome tagliato dal bordo: in `.github/preview.sh` lo scorrimento diventa un dito che si ferma prima di
+    alzarsi. È una riga, già provata: `git cherry-pick 5d18c44b` (ramo `try/readme-photos`).
+  - un'icona vecchia con una sfumatura o tanti colori, di vetro, è un quadrato bianco senza niente dentro (5 su 206 di quelle vere di
+    F-Droid: pMetro, Phone Saver, A2DP Volume…; era così anche nella 0.4.0). In `cutOut` (`apps/CutOut.kt`, il ramo senza fondo) il
+    colore più presente è quello del disegno, quello che «risalta» passa il 70% e la sagoma si riempie tutta. Provato con le icone vere:
+    oltre il 70% il disegno è l'altra parte, `FAINT + (1 - FAINT) * (1 - rise(…))`. Foglio `apps/glass-blank.png` nello scratchpad
+    (com'è, adesso, corretto), conti in `apps/tools/`. Con la sua prova.
+- **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto: debug, release con Android 15 e con Android 17.

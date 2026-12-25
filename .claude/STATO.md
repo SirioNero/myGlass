@@ -16,9 +16,9 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    widget tirati per gli angoli (**in `main` anche loro**), gli ultimi vetri, icone e segni puliti. `feature/clean-pages` e
    `feature/clean-icons` si uniscono in `main` in quest'ordine, uno alla volta, quando la loro squadra ha finito; intanto
    **`feature/clean-edit`** (`clean-edit.md`, `wf_e965233f-df6`, partito alle 15:41) li ha già tutti insieme, coi conflitti
-   risolti, e ci aggiunge la Home in modifica pulita (V9): la 0.5.0 nasce da lì. Se `feature/focus` è pronto in tempo ci va anche
-   lui (punto 4 di `clean-edit.md`: si guarda qui se è finito), se no è la 0.6.0. Prima di preparare la versione: l'elenco di
-   F-Droid (rifatto il 25 alle 15:34: uguale a quello in `main`, niente da copiare), la pagina del progetto (`readme-0.5.md`:
+   risolti, e ci aggiunge la Home in modifica pulita (V9): la 0.5.0 nasce da lì. **La ricerca a fuoco non ci entra** (deciso il 25
+   dicembre alle 18:00: ha ancora correzioni da fare): è la 0.6.0, con `feature/search-sources`. Prima di preparare la versione:
+   l'elenco di F-Droid (rifatto il 25 alle 15:34: uguale a quello in `main`, niente da copiare), la pagina del progetto (`readme-0.5.md`:
    testo e foto), `docs/releases/v0.5.0.md`, `versionName`, la Release a mano (ora ha anche il guardiano dell'APK, che con la
    0.4.0 già uscita non si può provare finché non si alza la versione). Vedi "In corso".
 3. **Poi**, in quest'ordine: la ricerca dentro le altre app (`search-apps.md`: la parte 1 è cominciata), la tappa 2 di `focus`, il
@@ -33,9 +33,12 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
   51752452054 e 51754742374. Esce col vetro di prima e senza il lavoro sulla memoria.
 - Dopo: l'aggiornamento da questa versione a `main` col vetro nuovo è provato (Preview `only=published` 51794203521, 4 ok): ogni
   cosa al suo posto, i widget di serie mai toccati prendono il disegno nuovo, quello fatto a mano resta.
-- Da chiedere all'utente: com'è andato «Aggiungi a schermata Home» in Vanadium. Intanto lo si prova nell'emulatore con un altro
-  Chromium (`try/real-browser`, `wf_9187b9e6-449`, partito il 25 alle 15:55): il gruppo `browser` parte solo se chiamato per
-  nome, e il ramo non è fatto per `main` finché il coordinatore non decide se tenerlo.
+- Da chiedere all'utente: com'è andato «Aggiungi a schermata Home» in Vanadium. Nell'emulatore, con Cromite (Chromium 153), va: un
+  sito e una web app, con Android 15 e 17 (`try/real-browser`, 1721190a, `wf_9187b9e6-449`). Il gruppo `browser` parte solo se
+  chiamato per nome (scarica 350 MB da altri): si unisce in `main` dopo la 0.5.0, e si lancia prima di ogni Release. Controllato
+  anche da uno scettico: niente da correggere in myGlass. Il nome della voce nel menu («Install and create shortcut») si è visto
+  solo in Cromite, in inglese: in Vanadium non si sa. Chiedere due volte lo stesso sito fa due icone, come in ogni Home. Con le
+  icone di `feature/clean-icons` si prova su `try/browser-0.5`: l'icona di un sito con una tessera sua dovrebbe arrivare ai bordi.
 - **La pagina della Release è uscita senza una riga di novità**: il testo del link non è arrivato. Da adesso le novità stanno in
   `docs/releases/vX.Y.Z.md` e il workflow Release le mette sulla pagina se è vuota, dopo l'APK (`feature/release-notes`,
   `wf_2f7fb919-de5`, **in `main`** dal 25 dicembre alle 17:11 UTC; riletto, 147 casi provati contro un GitHub locale; la prima
@@ -61,12 +64,22 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   Piccola cosa vista e non fatta: se Android chiude myGlass mentre si è in un'altra app, tornando col tasto Home la pagina della
   prima volta si chiude da sola (`away` è falso nella `MainActivity` rifatta: vero in `onCreate` con uno stato salvato).
 - **`feature/clean-icons`** (`look-4.md`, `wf_793c62e9-971`, partito alle 13:42): icone a colori, icone di vetro, segni, placca
-  delle icone vecchie nel colore del tema. Il direttore artistico ha fissato i numeri. Parte da `feature/clean-pages`. In fondo al
-  compito c'è quello che ha deciso il coordinatore: la placca di Scuro `#3D4959`, e `feature/clean-icons-turned` (a953830a, un
-  commit solo) da unire in questo ramo.
+  delle icone vecchie nel colore del tema. Il direttore artistico ha fissato i numeri. Parte da `feature/clean-pages`. **Scritto e
+  provato** (f1133e26, 25 dicembre 17:22): Build 51819436287; release intera con Android 15 51812185851, 113 ok su 113; debug
+  intera 51812183581; `look pins-seen folders-seen memory` con Android 17 51817843294, 14 ok. Il codice è riletto dal coordinatore
+  riga per riga, senza difetti; adesso lo guardano un revisore e il direttore artistico. A `memory-use` restano meno di 3 MB di
+  margine (37,1 su 40): il più viene da `feature/resize`. I due segni della ricerca (voce 27) sono in `focus.md`.
+- **`feature/clean-edit`** (`clean-edit.md`, `wf_e965233f-df6`): la Home in modifica pulita, coi due rami qui sotto e `main` già
+  dentro. **Scritto e provato** (4fa0921e, 25 dicembre 17:47): Build 51824234952; release con Android 15, dieci gruppi, 66 ok su
+  66, 51824247788; debug `library` 51824250319 e `look` 51821681179. Riletto dal coordinatore, che ha guardato anche una
+  sessantina di foto: niente da correggere. Poi un revisore e il direttore artistico su tutta l'app, le correzioni, e le corse
+  intere: il suo ultimo commit è la 0.5.0.
 - **`feature/clean-pages`** (`look-3.md`, `wf_aa1b957a-d68`, partito alle 11:58): gli ultimi vetri di troppo. Con un tema chiaro
   sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
-  Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure.
+  Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure. **Scritto e
+  provato** (1a788c3a, poi `main` unito in 20a0fa66): release intera 51816046784, debug `look` 51816049221, `look` e altri con
+  Android 17 51819034348. Riletto dal coordinatore riga per riga, senza difetti. I due revisori hanno finito (18:19 UTC), niente
+  che blocchi; correzioni in corso: cosa entra nella 0.5.0 e cosa dopo è in fondo a `look-3.md`.
 - **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): **finito, in `main`** dal 25 dicembre (2eff9e5f alle 16:00 UTC, e le due
   ultime correzioni, 34aac8d4, alle 17:11). La misura di un widget, di myGlass o di un'altra app, si cambia tirando angoli e
   lati. Riletto da quattro, da uno scettico e riga per riga dal coordinatore; ultime corse su 34aac8d4: release intera con
@@ -77,7 +90,8 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   TalkBack.
 - **`feature/focus`** (`focus.md`, `wf_e90e7a82-65a`, partito alle 12:10): solo la tappa 1, da `feature/look-and-memory`. La
   tappa 2 (il tasto che diventa il campo) è un altro giro, dopo. Alle 17:10 la prima stesura c'è (b4bd8573), due revisori su
-  tre hanno risposto, niente che blocchi; poi lo scettico e le correzioni. **Non è ancora finita.**
+  tre hanno risposto, niente che blocchi; poi lo scettico e le correzioni (cosa devono fare in più: `focus.md`, "Per chi corregge
+  la tappa 1"). **Non è ancora finita.**
 - **La memoria**, in `main`: riletta, 98 controlli su 98 con Android 15, i gruppi della memoria e delle scorciatoie anche con
   la 17, le foto di debug uguali a quelle di prima. **I 582 MB di immagini visti sul telefono dell'utente non sono né spiegati
   né riprodotti nell'emulatore**: lo dirà solo una foto della pagina Misure fatta sul telefono con la versione nuova, che ora
@@ -104,7 +118,18 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   VPN), `sharedUserId` e `<queries>`; `.github/apk_guard.py` lo confronta con l'APK in ogni Preview della release e in ogni
   Release. Riletto dal coordinatore, verde sugli APK della 0.3.0 e della 0.4.0, rosso su cinque cose in più e due in meno.
 - **`feature/search-sources`** (`search-apps.md` parte 1, `wf_3ee3c7af-e6d`, partito alle 15:33 da `feature/focus`): le fonti in
-  un punto solo, la musica tra i file, le conversazioni, l'app finta `tools/friend`. Si unisce dopo la 0.5.0.
+  un punto solo, la musica tra i file, le conversazioni, l'app finta `tools/friend`. Si unisce dopo la 0.5.0. Riletta dal
+  coordinatore (47252510), senza difetti. Contiene la prima stesura di `focus`: le correzioni di quello vanno riportate qui.
+- **L'aggiornamento dalla 0.4.0** (`wf_d113ad32-af7`): `feature/from-0.4.0` (85df10d3: file scritti dal codice della 0.4.0, riletti
+  dai test; dopo ogni Release si rifanno con `.claude/compiti/saved.sh`) e `feature/from-0.4.0-photo` (80395510: il gruppo
+  `published-photo`, Chiaro sopra una foto scura; 7 ok su 7 con Android 15, 51826958222, e con la 17, 51826960459). Solo prove:
+  nessuna riga dell'app. Si uniscono in `main` dopo `feature/clean-edit`.
+- **La pagina del progetto** (`docs/readme-0.5`, `readme-0.5.md`, `wf_88def09e-4cb`): testo riletto, dieci foto nella disposizione
+  del direttore artistico. Alla fine, quando si unisce: `git revert 22104592` (parla della ricerca a fuoco; con la 0.6.0 si toglie
+  il revert) e le foto rifatte dalle ultime corse intere con `.claude/compiti/readme-photos.py`, che dice come. La foto dei widget
+  sempre uguale vuole una riga in `.github/preview.sh` (`try/readme-photos`, 5d18c44b).
+- **App vere di F-Droid** (`try/real-apps` e `-17`, `wf_6e61347a-c53`, partito alle 17:47): icone, menu e widget di app che la gente
+  usa, nell'emulatore. Dice cosa va corretto prima della 0.5.0 e cosa dopo.
 
 ## Cosa ha deciso l'utente
 
@@ -232,7 +257,9 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
 - Rami già uniti o di prova che solo l'utente può cancellare dalla pagina dei rami (facoltativo): `*-try*`, `chore/colours-*`,
   `chore/preview-groups-*`, `release/v0.2.0`, `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`,
   `fix/before-0.4.0`, `fix/late-row`, `docs/readme-0.4`, `perf/memory`, `feature/clean-look-before`, `feature/clean-look`, `feature/look-and-memory`, `feature/look-and-memory-before` (app rotta apposta: mai in `main`), `design/audit`,
-  `feature/apk-guard`, `feature/apk-guard-try`, e i rispettivi `ci/preview-…`.
+  `feature/apk-guard`, `feature/apk-guard-try`, `feature/resize`, `feature/release-notes`, `feature/clean-icons-turned`,
+  `feature/clean-edit-before`, `feature/clean-edit-before-0.4.0`, `try/real-browser`, `try/real-browser-17`, e i rispettivi
+  `ci/preview-…`.
 
 ## Difetti e idee in attesa
 
