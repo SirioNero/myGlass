@@ -231,9 +231,15 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     // Before what is under it is composed: an open folder asks where it is on the Home, and a widget what sizes it can have.
     hands.shown = shown
     frame.measured(settings.home, settings.locked, grid, cells, density.density, LocalTheme.current.look.glass.corner)
-    frame.minus = { tile ->
-        val at = minusOf(tile, plan.size(tile), plan.icon, settings.names)
-        with(density) { grid.cells(tile).topLeft + Offset((at.x + MINUS / 2).toPx(), (at.y + MINUS / 2).toPx()) }
+    frame.minuses = {
+        val folder = unfold.folder.takeIf { unfold.wanted }
+        val open = hands.opened
+        when {
+            state.carried != null -> emptyList()
+            folder == null -> grid.minusesOn(pager.currentPage.takeUnless { pager.isScrollInProgress }, shown, density)
+            open == null -> emptyList()
+            else -> grid.minusesIn(folder, open, looks[folder]?.apps.orEmpty().map { it.key }, hands.scrolled(), density)
+        }
     }
     val arcs = remember(settings.home, settings.locked, state.editing, cells, guests.live.toMap()) { frame.arcs(state.editing) }
     val framed = state.sizing?.let { id -> home.tiles.firstOrNull { it.id == id && (it.widget != null || it.guest?.id in guests.live) } }
@@ -488,8 +494,10 @@ private fun Pages(
         pager,
         Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .pointerInput(hands) {
                 detectTapGestures(
+                    // The button of a tile reaches farther than its cells.
+                    onTap = { hands.press(it) },
                     onLongPress = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         // A Home that is locked isn't changed: a menu says so, and has the way out of it.

@@ -74,7 +74,7 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** From so far away a finger takes a dot of the frame, or an arc: half of what a finger needs. Nearer than [NEAR] it is on it. */
+/** From so far away a finger takes a dot of the frame, or an arc, and means a button: half of what a finger needs. Nearer than [NEAR] it is on it. */
 private val REACH = 24.dp
 private val NEAR = 14.dp
 
@@ -288,8 +288,8 @@ class SizeFrame(
 
     private var arcs: Map<String, Grip> = emptyMap()
 
-    /** Where the middle of the button is that takes a tile away while the Home is changed: a finger that is nearer to that wants that. */
-    var minus: (Tile) -> Offset = { Offset.Infinite }
+    /** The buttons of the tiles that are in view, and stay where they are, for as long as the Home is changed. */
+    var minuses: () -> List<Minus> = { emptyList() }
 
     /**
      * Whether what changes its place on the Home goes there before the eyes: for a size that is tried, for one that is given
@@ -420,22 +420,46 @@ class SizeFrame(
         }
     }
 
+    /** What a finger is nearest to, and how [far]: something of the frame, or an arc, or else the button of a tile. */
+    private class Meant(val far: Float, val grip: Pair<Tile, Grip>? = null, val minus: Minus? = null)
+
+    /**
+     * What a finger means that comes down [at] this point, of all that lies over the tiles while the Home is changed: the
+     * nearest that it can reach. It is told here for both who ask, [take] and [minusAt], and so nothing is of both.
+     *
+     * An arc and a button leave the finger to a tile whose middle is nearer still: in a dense grid one that means a widget of
+     * one cell comes down within the reach of its arc, and one that means a small icon within that of its button.
+     */
+    private fun meant(at: Offset): Meant? {
+        fun far(to: Offset) = (to - at).getDistance()
+        val reach = REACH.value * unit
+        val page = page()
+        val there = if (page == null) emptyMap() else there(page, home, state.sizing, arcs)
+        val tiles = if (state.editing) minuses() else emptyList()
+        // One in the frame has a dot where the button is on the others, and still has it when a tap beside it closes the frame.
+        val minus = tiles.filter { it.tile.id != state.sizing && it.tile.id != around }.minByOrNull { far(it.at) }
+        val grip = nearest(at, there, reach)?.takeIf { minus == null || far(there.getValue(it)) <= far(minus.at) }
+        val meant = when {
+            grip != null -> Meant(far(there.getValue(grip)), grip = grip)
+            minus != null && far(minus.at) <= reach -> Meant(far(minus.at), minus = minus)
+            else -> return null
+        }
+        if (grip != null && grip.first.id == state.sizing) return meant
+        val middles = tiles.map { it.middle } + home.tiles.filter { it.page == page }.map { grid.cells(it).center }
+        return meant.takeIf { middles.none { middle -> far(middle) < meant.far } }
+    }
+
+    /** The button that is meant by a finger which came down [at] this point and went nowhere, or null: then it is for what is there. */
+    fun minusAt(at: Offset): Minus? = meant(at)?.minus
+
     override fun take(at: Offset): Boolean {
-        val page = page() ?: return false
         if (state.sizing == null && arcs.isEmpty()) return false
-        val there = there(page, home, state.sizing, arcs)
-        val taken = nearest(at, there, REACH.value * unit) ?: return false
-        val (tile, grip) = taken
-        val far = (there.getValue(taken) - at).getDistance()
-        val near = far <= NEAR.value * unit
+        val meant = meant(at) ?: return false
+        val (tile, grip) = meant.grip ?: return false
+        val near = meant.far <= NEAR.value * unit
         // Under the last row there are the buttons of a Home that is being changed: there a finger has only what it is on. The
         // lowest dots are that near to them, and a finger that means one comes down as often below its middle as above.
         if (!near && at.y > grid.top + home.shape.rows * grid.cellH) return false
-        // Something else may be nearer: the button that takes a tile away or, for an arc, the middle of a tile. In a dense grid a
-        // finger that means a widget of one cell comes down within the reach of its arc.
-        fun nearer(to: Offset) = (to - at).getDistance() < far
-        if (state.editing && home.tiles.any { it.page == page && it.id != state.sizing && nearer(minus(it)) }) return false
-        if (tile.id != state.sizing && home.tiles.any { it.page == page && nearer(grid.cells(it).center) }) return false
         val stretch = Stretch(home, tile, grip, sizesOf(tile) ?: return false, grid.cellW, grid.cellH)
         held = Held(tile, stretch, state.sizing, at, near)
         if (around != tile.id) begin(tile)

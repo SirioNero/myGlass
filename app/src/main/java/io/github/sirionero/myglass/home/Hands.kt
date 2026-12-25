@@ -174,6 +174,13 @@ class Hands(
         }
     }
 
+    /** A finger came down [at] this point of the Home, while it is changed, and went nowhere: the tile whose button it meant goes, if it meant one ([SizeFrame.minusAt]). */
+    fun press(at: Offset): Boolean {
+        val minus = frame.minusAt(at) ?: return false
+        remove(minus.tile, minus.from)
+        return true
+    }
+
     fun takeAway(tile: Tile, from: Origin) = store.changeHome { if (from == Origin.Dock) it.fromDock(tile.entry) else it.remove(tile.id) }
 
     fun split(folder: String) = spread { it.split(folder, page(), ::fresh) }
@@ -249,6 +256,8 @@ class Hands(
                 else -> app(touched.app)?.let { launch(it, iconBox(bounds(), grid.icon, grid.room.takeIf { named })) }
             }
         }
+
+        override fun press(at: Offset) = this@Hands.press(bounds().topLeft + at)
 
         override fun hold(at: Offset) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)

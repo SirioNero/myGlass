@@ -174,6 +174,7 @@ fun GuestTile(
                     { guests.letGo(id) },
                     object : TileTouch {
                         override fun tap(at: Offset) = now.tap(at)
+                        override fun press(at: Offset) = now.press(at)
                         override fun hold(at: Offset) = now.hold(at)
                         override fun lift(at: Offset) = now.lift(at)
                         override fun drag(by: Offset) = now.drag(by)

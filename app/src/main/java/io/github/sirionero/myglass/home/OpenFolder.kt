@@ -227,7 +227,8 @@ private fun Unfolding(
                     paneTitle = look.name
                     dismiss { unfold.close(); true }
                 }
-                .pointerInput(Unit) { detectTapGestures { } },
+                // What is on the glass and on no app is for nothing, but for a button beside it.
+                .pointerInput(hands) { detectTapGestures { hands.press(panel.value.topLeft + it) } },
         ) {
             FolderName(id, look, unfold, Modifier.follows(from, panel, unfold))
             val view = opened.view
@@ -441,7 +442,7 @@ private fun Inside(
 ) {
     val unfold = hands.unfold
     val from = remember(id) { Origin.In(id) }
-    val tile = remember(id, app.key) { Tile(id = "$id/${app.key}", app = app.key) }
+    val tile = remember(id, app.key) { inside(id, app.key) }
     val place by remember(index, lifted) { derivedStateOf { placeOf(index, lifted, unfold.gap) } }
     val corner = animateIntOffsetAsState(opened.corner(place).round(), Motion.makeRoom(IntOffset(1, 1)), label = "place")
     val before = stringResource(R.string.folder_before)
