@@ -248,11 +248,10 @@ object IconArt {
             } else if (full != null) {
                 fill(out, icon, full, cut)
             } else {
-                // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says.
+                // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says: in the one size
+                // that it is looked at in, or it would be on one plate on the Home and on the other in the search.
                 draw(icon, canvas, side, OLD)
-                val pixels = IntArray(side * side)
-                out.getPixels(pixels, 0, side, 0, 0, side, side)
-                val plate = plates.under(pixels)
+                val plate = plates.under(seen)
                 canvas.drawColor(plate, PorterDuff.Mode.DST_OVER)
                 plated = if (plate == plates.usual) Plated.Usual else Plated.Other
             }
