@@ -59,10 +59,12 @@ Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md` (regole 
 
 ## Per chi corregge la tappa 1 (coordinatore, 25 dicembre 2026, 17:25 UTC)
 
-- **Due segni che mancano ancora**, decisi dal direttore artistico per `look-4.md` (voce 27) e lasciati a questo ramo: «Mostra la
-  cartella», nel menu di un file trovato (`search/Pages.kt`), ha il segno della cartella (`Glyph.Folder`) e non la lente, che
-  dice "cerca"; e dove resta un segno sulle app da scaricare è solo la freccia, `M12 5V18M6.5 12.5L12 18L17.5 12.5`, senza il
-  vassoio, che a 12 dp si impasta. Se correggendo il distintivo se ne va del tutto, il secondo non serve.
+- **Due segni che mancano ancora**, decisi dal direttore artistico per `look-4.md` (voce 27, corretta il 25 alle 17:41) e lasciati
+  a questo ramo: «Mostra la cartella», nel menu di un file trovato (`search/Pages.kt`), ha il segno di una cartella di file, quella
+  con la linguetta che la ricerca ha già (`Mark.Folder` in `search/Marks.kt`), e non la lente, che dice "cerca"; non
+  `Glyph.Folder`, che è una cartella di app. Una riga di menu vuole un `Glyph`: il disegno resta uno solo, in un punto. E dove
+  resta un segno sulle app da scaricare è solo la freccia, `M12 5V18M6.5 12.5L12 18L17.5 12.5`, senza il vassoio, che a 12 dp si
+  impasta: se correggendo il distintivo se ne va del tutto, non serve.
 - **La stessa correzione anche in `feature/search-sources`**: quella del controllo `focus-stays`, che dopo aver chiuso la tendina
   delle notifiche non rileggeva lo schermo. Tu la fai qui; di là la porta il coordinatore, unendo.
 - **Quando riunisci `main`** può avere già `feature/clean-pages` e `feature/clean-icons`. Quello che cambia per la ricerca:
