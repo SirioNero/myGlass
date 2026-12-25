@@ -14,6 +14,10 @@ import java.io.File
 internal fun published(): Map<String, String> =
     File("src/test/resources/settings").listFiles().orEmpty().associate { it.nameWithoutExtension to it.readText() }.also { assertTrue(it.size > 1) }
 
+/** The same settings in the copy that each version made of them, "Everything in one file": from 0.4.0 on. */
+internal fun copies(): Map<String, ByteArray> =
+    File("src/test/resources/copies").listFiles().orEmpty().associate { it.nameWithoutExtension to it.readBytes() }.also { assertTrue(it.isNotEmpty()) }
+
 /**
  * What each version read where its file says nothing, from 0.4.0 on: one of each thing that is saved, with nothing chosen,
  * as it is "said" in a file and as it is "read" from there, with a value in every field.
