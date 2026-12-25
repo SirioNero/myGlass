@@ -32,7 +32,7 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 
 Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `wf_…` servono a riprenderli.
 
-- **Il vetro solo dove serve** (`feature/clean-look`) **e la memoria** (`perf/memory`): **in `main`** dal 25 dicembre alle 13:41
+- **Il vetro solo dove serve** (`feature/clean-look`) **e la memoria** (`perf/memory`): **in `main`** dal 25 dicembre alle 13:40
   UTC (ddea400a), con `feature/look-and-memory`, che ci aggiunge la pagina che si apre intera, la scorciatoia spenta che cambia
   subito e il file scelto che arriva anche se Android ha chiuso myGlass nel frattempo. Riletto dal coordinatore e da un
   revisore; ultime corse su d68d68e3: Android 15 `start memory look` 51789950370, Android 17 `start memory` 51791562989; le
@@ -44,7 +44,7 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   serie; «Trasparenza» tutta a sinistra copre più di prima.
   Piccola cosa vista e non fatta: se Android chiude myGlass mentre si è in un'altra app, tornando col tasto Home la pagina della
   prima volta si chiude da sola (`away` è falso nella `MainActivity` rifatta: vero in `onCreate` con uno stato salvato).
-- **`feature/clean-icons`** (`look-4.md`, `wf_793c62e9-971`, partito alle 13:50): icone a colori, icone di vetro, segni, placca
+- **`feature/clean-icons`** (`look-4.md`, `wf_793c62e9-971`, partito alle 13:42): icone a colori, icone di vetro, segni, placca
   delle icone vecchie nel colore del tema. Il direttore artistico fissa prima i numeri. Parte da `feature/clean-pages`.
 - **`feature/clean-pages`** (`look-3.md`, `wf_aa1b957a-d68`, partito alle 11:58): gli ultimi vetri di troppo. Con un tema chiaro
   sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
