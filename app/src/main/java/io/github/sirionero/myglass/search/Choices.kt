@@ -12,8 +12,11 @@ data class Choices(
     /** The package of the store where apps to download are opened, if one was chosen. */
     val store: String? = null,
 ) {
-    /** Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START]. */
-    operator fun contains(group: Group): Boolean = groups[group.name] ?: (group in FROM_THE_START)
+    /**
+     * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for the
+     * music: the songs are files, and go with them until somebody says otherwise.
+     */
+    operator fun contains(group: Group): Boolean = groups[group.name] ?: if (group == Group.Music) Group.Files in this else group in FROM_THE_START
 
     fun with(group: Group, on: Boolean) = copy(groups = groups + (group.name to on))
 }

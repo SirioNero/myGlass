@@ -28,17 +28,17 @@ class SearchSourcesTest {
     @Test
     fun `a source that is turned off has nothing left, and reads nothing`() = runBlocking {
         val thrown = AtomicInteger()
-        val shelf = Shelf(scope, { "same" }, { thrown.incrementAndGet() }) { listOf("a", "b").also { read.incrementAndGet() } }
+        val shelf = Shelf(scope, { "same" }, emptyList(), { thrown.incrementAndGet() }) { listOf("a", "b").also { read.incrementAndGet() } }
         shelf.refresh()
-        assertEquals(listOf("a", "b"), shelf.all())
+        assertEquals(listOf("a", "b"), shelf.now())
         assertEquals(0, thrown.get())
         shelf.turn(false)
         // What was kept with the list went with it, as the pictures of its rows.
         assertEquals(1, thrown.get())
-        assertEquals(emptyList<String>(), shelf.all())
+        assertEquals(emptyList<String>(), shelf.now())
         assertEquals(1, read.get())
         shelf.turn(true)
-        assertEquals(listOf("a", "b"), shelf.all())
+        assertEquals(listOf("a", "b"), shelf.now())
         assertEquals(2, read.get())
     }
 
@@ -46,7 +46,7 @@ class SearchSourcesTest {
     fun `what was being read when the source was turned off is not kept`() = runBlocking {
         val begun = CountDownLatch(1)
         val end = CountDownLatch(1)
-        val shelf = Shelf(scope, { "same" }) {
+        val shelf = Shelf(scope, { "same" }, emptyList()) {
             val number = read.incrementAndGet()
             begun.countDown()
             end.await()
@@ -56,21 +56,21 @@ class SearchSourcesTest {
         begun.await()
         shelf.turn(false)
         end.countDown()
-        assertEquals(emptyList<String>(), shelf.all())
+        assertEquals(emptyList<String>(), shelf.now())
         // On again it has to be read again, and is not what came too late.
         shelf.refresh()
-        assertEquals(listOf("read 2"), shelf.all())
+        assertEquals(listOf("read 2"), shelf.now())
     }
 
     @Test
     fun `a list that nobody uses is dropped, and is back with the next search`() = runBlocking {
-        val shelf = Shelf(scope, { "same" }) { listOf("read ${read.incrementAndGet()}") }
-        assertEquals(listOf("read 1"), shelf.all())
+        val shelf = Shelf(scope, { "same" }, emptyList()) { listOf("read ${read.incrementAndGet()}") }
+        assertEquals(listOf("read 1"), shelf.now())
         // It has not changed: the one that is there serves.
         shelf.refresh()
-        assertEquals(listOf("read 1"), shelf.all())
+        assertEquals(listOf("read 1"), shelf.now())
         shelf.drop()
-        assertEquals(listOf("read 2"), shelf.all())
+        assertEquals(listOf("read 2"), shelf.now())
     }
 
     @Test

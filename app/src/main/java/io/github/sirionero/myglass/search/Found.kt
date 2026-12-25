@@ -37,9 +37,15 @@ sealed interface Found {
         override val id get() = "${person.id}"
     }
 
-    data class Document(val file: Filed) : Found {
+    /** Whatever is a [file] of the phone. */
+    sealed interface OfFile : Found {
+        val file: Filed
         override val id get() = "${file.id}"
     }
+
+    data class Document(override val file: Filed) : OfFile
+
+    data class Tune(override val file: Filed, val song: Song) : OfFile
 
     /** An app that is not on the phone. */
     data class Download(val app: Listed) : Found {
@@ -62,5 +68,6 @@ sealed interface Found {
 internal val Found.byGo: Boolean
     get() = when (this) {
         is Found.Document -> !file.plays
+        is Found.Tune -> false
         is Found.Sum, is Found.App, is Found.Action, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web, is Found.InStore -> true
     }

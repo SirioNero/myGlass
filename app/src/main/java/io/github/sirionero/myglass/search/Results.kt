@@ -281,6 +281,7 @@ private val Group.title: Int
         Group.Actions -> R.string.find_actions
         Group.Pages -> R.string.find_pages
         Group.People -> R.string.find_people
+        Group.Music -> R.string.find_music
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
         Group.Web -> R.string.find_web
@@ -342,13 +343,11 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(
                 searching, one, best, file.name, listOf(file.folder.name, day).filter { it.isNotEmpty() }.joinToString(" · "),
                 stringResource(if (file.isApp) R.string.find_show_folder else R.string.find_open_file), hold = true,
-            ) {
-                val side = with(LocalDensity.current) { MARK.roundToPx() }
-                val picture by produceState(search.files.pictureNow(file)?.asImageBitmap(), file) {
-                    if (value == null && file.hasPicture) value = search.files.picture(file, side)?.asImageBitmap()
-                }
-                picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark)
-            }
+            ) { Seen(search.files, file) }
+        }
+        is Found.Tune -> {
+            val of = listOfNotNull(one.song.artist, one.song.album).joinToString(" · ") { it.text }.ifEmpty { one.file.folder.name }
+            Touched(searching, one, best, one.song.title.text, of, stringResource(R.string.find_open_song), hold = true) { Seen(search.files, one.file) }
         }
         is Found.Download -> {
             val opens = if (home == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_open_in, home.name)
@@ -369,7 +368,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
 /** So that the name of who looks for it is still seen after it. */
 private fun String.short(): String = if (length <= 24) this else take(23).trimEnd() + "…"
 
-private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/")
+private val Filed.hasPicture: Boolean get() = type.startsWith("image/") || type.startsWith("video/") || song != null
 
 private val Filed.mark: Mark
     get() = when {
@@ -379,6 +378,16 @@ private val Filed.mark: Mark
         isApp || "zip" in type || "compressed" in type -> Mark.Parcel
         else -> Mark.Paper
     }
+
+/** The picture of a [file], as soon as it is there; until then, and if it has none, the mark of what it is. */
+@Composable
+private fun Seen(files: Files, file: Filed) {
+    val side = with(LocalDensity.current) { MARK.roundToPx() }
+    val picture by produceState(files.pictureNow(file)?.asImageBitmap(), file) {
+        if (value == null && file.hasPicture) value = files.picture(file, side)?.asImageBitmap()
+    }
+    picture?.let { Picture(it, RoundedCornerShape(12.dp)) } ?: MarkTile(file.mark)
+}
 
 @Composable
 private fun Picture(image: ImageBitmap, shape: Shape) = Image(image, null, Modifier.size(MARK).clip(shape), contentScale = ContentScale.Crop)

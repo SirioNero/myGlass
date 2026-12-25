@@ -41,7 +41,7 @@ class Search private constructor(private val context: Context) {
     val files = Files(context, scope)
     val people = People(context, scope)
     val stores = Stores(context)
-    private val downloads = Shelf(scope, { Locale.getDefault().language }) { listed() }
+    private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList()) { listed() }
     private val quick = Shortcuts(context, ::again)
 
     /** The apps of [of], as they are found. */
@@ -92,6 +92,7 @@ class Search private constructor(private val context: Context) {
         Group.Sums, Group.Apps, Group.Pages, Group.Web, Group.Stores -> Source()
         Group.Actions -> Source(memory = quick.actions)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
+        Group.Music -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.songs) { files.allowed }
         Group.Files -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.all) { files.allowed }
         Group.Downloads -> Source(memory = downloads)
     }
@@ -208,17 +209,25 @@ class Search private constructor(private val context: Context) {
             } else if (call != null) {
                 add { Section(Group.People, listOf(call)) }
             }
+            if (Group.Music in on && longer) {
+                add {
+                    withContext(Dispatchers.Default) {
+                        val job = currentCoroutineContext()
+                        Section(Group.Music, files.songs(wanted, MOST) { job.ensureActive() }.mapNotNull { one -> one.song?.let { Found.Tune(one, it) } })
+                    }
+                }
+            }
             if (Group.Files in on && longer) {
                 add {
                     withContext(Dispatchers.Default) {
                         val job = currentCoroutineContext()
-                        Section(Group.Files, files.find(wanted, MOST) { job.ensureActive() }.map { Found.Document(it) })
+                        Section(Group.Files, files.find(wanted, MOST, apart = Group.Music in on) { job.ensureActive() }.map { Found.Document(it) })
                     }
                 }
             }
             // Who types a sum is not after an app.
             if (Group.Downloads in on && wanted.tells && amount(typed) == null) {
-                add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.all().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
+                add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.now().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
             }
         }
     }

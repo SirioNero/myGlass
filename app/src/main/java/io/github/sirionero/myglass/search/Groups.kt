@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Pages, People, Files, Downloads, Web, Stores }
+enum class Group { Sums, Apps, Actions, Pages, People, Music, Files, Downloads, Web, Stores }
 
 /** The rows of a [group], the best first. */
 class Section<out T>(val group: Group, val rows: List<T>)

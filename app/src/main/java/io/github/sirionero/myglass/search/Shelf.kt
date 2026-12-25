@@ -22,12 +22,18 @@ interface Memory {
 /**
  * A long list, read away from the screen and kept while somebody looks for something. [stamp] says cheaply whether it
  * changed. A letter that is typed may stop waiting for it, but not the reading: the next letter needs it too. When the
- * list goes, what was kept [with] it has to go too.
+ * list goes, what was kept [with] it has to go too, and when its source is off there is [nothing] in it.
  */
-class Shelf<T>(private val scope: CoroutineScope, private val stamp: () -> Any?, private val with: () -> Unit = {}, private val read: () -> List<T>) : Memory {
-    private var list: List<T>? = null
+class Shelf<T : Any>(
+    private val scope: CoroutineScope,
+    private val stamp: () -> Any?,
+    private val nothing: T,
+    private val with: () -> Unit = {},
+    private val read: () -> T,
+) : Memory {
+    private var list: T? = null
     private var of: Any? = null
-    private var reading: Deferred<List<T>>? = null
+    private var reading: Deferred<T>? = null
     private var on = true
 
     /** Reads it again if it changed: until then the one that is there serves. */
@@ -37,9 +43,9 @@ class Shelf<T>(private val scope: CoroutineScope, private val stamp: () -> Any?,
         start()
     }
 
-    /** Whoever is still looking for something here when it was turned off finds nothing. */
-    suspend fun all(): List<T> = synchronized(this) {
-        if (!on) return emptyList()
+    /** The list, as soon as it is read. */
+    suspend fun now(): T = synchronized(this) {
+        if (!on) return nothing
         list?.let { return it }
         start()
     }.await()
@@ -60,9 +66,9 @@ class Shelf<T>(private val scope: CoroutineScope, private val stamp: () -> Any?,
     }
 
     @Synchronized
-    private fun start(): Deferred<List<T>> = reading?.takeIf { it.isActive } ?: scope.async(Dispatchers.IO) { take() }.also { reading = it }
+    private fun start(): Deferred<T> = reading?.takeIf { it.isActive } ?: scope.async(Dispatchers.IO) { take() }.also { reading = it }
 
-    private suspend fun take(): List<T> {
+    private suspend fun take(): T {
         val now = stamp()
         synchronized(this) { list?.takeIf { of == now } }?.let { return it }
         val fresh = read()

@@ -81,6 +81,7 @@
     <string name="find_actions">Inside your apps</string>
     <string name="find_pages">Android settings</string>
     <string name="find_people">Contacts</string>
+    <string name="find_music">Music</string>
     <string name="find_files">Files</string>
     <string name="find_downloads">To download</string>
     <string name="find_web">On the web</string>
@@ -96,6 +97,7 @@
     <string name="find_write_number">Write to %1$s</string>
     <string name="find_open_contact">Open the contact</string>
     <string name="find_open_file">Open the file</string>
+    <string name="find_open_song">Open in the player</string>
     <string name="find_show_folder">Show its folder</string>
     <string name="find_no_app">No app on this phone opens it</string>
     <string name="find_open_in">Open in %1$s</string>
@@ -106,7 +108,7 @@
     <string name="find_in_store">Search “%1$s” in %2$s</string>
     <string name="find_in_store_detail">Opens its search</string>
     <string name="find_in_store_empty">Its search opens empty: the words are copied, to paste there</string>
-    <string name="find_also_files">Search the files too</string>
+    <string name="find_also_files">Search files and music too</string>
     <string name="find_also_files_detail">Android opens its page, where you allow it</string>
     <string name="find_also_people">Search the contacts too</string>
     <string name="find_also_people_detail">Android asks you first</string>
@@ -122,6 +124,7 @@
     <string name="search_sums">Sums and measures</string>
     <string name="search_sums_detail">12*7, 15% of 80, 3.5 km in miles</string>
     <string name="search_people_detail">Name, nickname, company, number. Android asks whether myGlass may read them.</string>
+    <string name="search_music_detail">The songs among the files, by title, artist and album. They open in your player.</string>
     <string name="search_files_detail">By name and folder. Android opens its page: allow myGlass there.</string>
     <string name="search_refused">Android does not allow it yet: turn it on to ask again</string>
     <string name="search_downloads">Apps to download</string>

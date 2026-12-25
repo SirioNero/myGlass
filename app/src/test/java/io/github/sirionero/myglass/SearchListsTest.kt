@@ -496,9 +496,22 @@ class SearchListsTest {
 
     @Test
     fun `files and people are looked for only when somebody wants them`() {
-        assertEquals(Group.entries - Group.Files - Group.People, on(Choices()))
+        assertEquals(Group.entries - Group.Files - Group.People - Group.Music, on(Choices()))
         assertTrue(Group.Files in Choices().with(Group.Files, true))
         assertFalse(Group.Web in Choices().with(Group.Web, false))
+    }
+
+    @Test
+    fun `the music goes with the files until somebody says otherwise`() {
+        val files = Choices().with(Group.Files, true)
+        assertTrue(Group.Music in files)
+        assertFalse(Group.Music in files.with(Group.Files, false))
+        assertFalse(Group.Music in files.with(Group.Music, false))
+        assertTrue(Group.Files in files.with(Group.Music, false))
+        assertTrue(Group.Music in Choices().with(Group.Music, true))
+        assertFalse(Group.Files in Choices().with(Group.Music, true))
+        // As the version before this one wrote it, for who had turned the files on.
+        assertTrue(Group.Music in choices("""{"groups": {"Files": true}}"""))
     }
 
     private fun on(choices: Choices) = Group.entries.filter { it in choices }
