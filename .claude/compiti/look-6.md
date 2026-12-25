@@ -58,6 +58,14 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
    - **Il lato si decide una volta** (punto 19): quando arrivano le azioni di un'app, che sono righe in più, il menu oggi può saltare
      sopra l'icona. Si contano anche quelle che stanno arrivando (Android dice quante sono prima dei disegni).
    - **Un filo tra le azioni dell'app e le voci di myGlass** (E24), `Hairline`, solo se ci sono tutte e due.
+   - **I lati del menu stanno sulle linee tra le colonne** (aggiunta del 25 dicembre, 21:50 UTC: il direttore artistico, guardando le app
+     vere). Oggi è largo 256 dp attorno all'icona, e di fianco lascia fuori una striscia delle icone che copre e pezzi dei loro nomi
+     («s F…», «Tiny»): sopra una foto scura, con un menu chiaro, è la cosa che si nota di più. È largo il numero minimo di colonne intere
+     che fa almeno 232 dp per la grandezza dei caratteri, al più tutta la griglia; sono quelle che lasciano l'icona più al centro, e a
+     parità quelle dal lato da cui si legge. Su 411 dp: con 4 colonne ne prende 3 (282 dp), con 3 fa 250, con 5 fa 300, con 6 fa 250;
+     su 360 dp con 4 colonne 243. Una voce che non ci sta va su due righe, come oggi. Regola pura accanto a `beside`, con test in ogni
+     misura della Home. Nella cartella aperta le colonne sono quelle del pannello; dal dock e per un widget, quelle della pagina.
+     Prima e dopo: `/tmp/claude-0/s/152947695241/scratchpad/aw/menu-three-cells.png`.
 3. **La cartella aperta ha i margini uguali** (punto 13): 28 dp sopra il titolo, sotto i nomi e ai lati; oggi 26, 39 e 29.
 4. **I cursori sono larghi quanto le scritte** (punto 14): il binario comincia dove comincia il titolo, il centro del pomello arriva a
    12 dp dai capi. Dove va un dito e cosa succede non cambia di un punto oltre quello.
@@ -76,8 +84,17 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
    - uno con l'intestazione su niente (punto 20, Agenda Todo sotto Chiaro: la data e i tasti sono bianchi sul chiaro). La regola è
      scritta lì, provata su otto widget: `Tone` a fasce di 40 dp;
    - la lastra dietro uno di una cella ha il raggio al massimo di 22 dp (punto 21);
-   - «Dalle tue app» (punto 23): le anteprime che sono un'immagine hanno gli angoli dei riquadri, e l'icona di un'app ha la forma
-     scelta anche se quell'app non è nell'elenco.
+     Lo stesso raggio, meno il margine, ritaglia il widget che c'è dentro, e il riquadro mentre lo si tiene in mano: il minore tra 32 dp e
+     0,28 del lato corto;
+   - «Dalle tue app» (punto 23): le anteprime che sono un'immagine hanno gli angoli dei riquadri, rimpiccioliti come lei (32 dp per la
+     larghezza disegnata diviso quella vera). L'icona di un'app che non è nell'elenco è già a posto (1273adfb). E le anteprime
+     **cominciano tutte sulla linea della pagina**, a 24 dp, e non ognuna al centro della sua colonna; al centro restano solo quelle col
+     fondo scuro dietro (`staged`). Vale anche nel pannello di un'app che chiede un widget. Prima e dopo: `scratchpad/aw/offers-aligned.png`;
+   - **«Metti un vetro dietro» solo dove serve**: su 17 widget veri a 13 fa soltanto una cornice attorno a un pannello che ha già il suo
+     fondo, ed è il vetro «dove non serve» di cui parla l'utente. La voce c'è se il vetro c'è già, se la Home lo metterebbe da sé, se
+     l'utente ha già scelto per quel widget, o se il widget copre meno di 0,65 del suo riquadro (`tone.cover` sotto `STILL_BARE`).
+     Regola pura in `guest/Guest.kt`, con test, insieme al tono a fasce. Un vetro già messo non se ne va. Il menu è `home/TileMenu.kt`,
+     che è di «Le mani»: qui una riga sola, che si unisce alla fine.
 9. **Le icone**: il filo sotto un distintivo si vede anche su un'icona scura (punto 22); sotto un tema chiaro una vecchia va sulla placca
    scura solo se sulla bianca non si legge (punto 24). E quello che le icone vere hanno mostrato, in fondo a questo file: prima guarda
    in `origin/feature/real-apps-fixes` se chi le corregge lo ha già fatto.
@@ -125,11 +142,23 @@ Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnat
   `fullTile`, opacità nuova = (opacità − 0,30) / 0,70. Non provata: va guardata su tutte e 61 (AnotherMonitor può perderne metà).
 - **Nel menu di un'app un'azione a colori sta su una tessera bianca** (Open Camera: un tondo di 17 dp su una tessera di 24): lì un disegno
   con un contorno suo va senza placca, grande 24 dp interi. La placca resta sulla Home. Da guardare anche sotto Scuro.
-- **Tre che nessuno ha provato a correggere** (appunti in `…/apps/note.md`, W2, W7 e W11): con una forma tonda una tessera di un colore
-  solo ingrandita di un quinto perde la punta del disegno (la coda di wallabag: lì senza ingrandirla, se il disegno esce); di vetro
-  DiskUsage è mezza piena e mezza sbiadita, perché una sfumatura passa per un dettaglio (dettaglio è solo quello che comincia e finisce
-  di netto); un'azione sulla Home ha un pezzo del segno sotto il distintivo dell'app (Queue di AntennaPod: il segno un poco più piccolo
-  e più in alto a sinistra, quando il distintivo ne copre una parte). Ognuna solo se sulle 285 icone vere ne migliora più di quante ne
-  peggiora.
+- **Un disco col bordo di un colore solo riempie la forma** (`apps/Ground.kt`, accanto a `ownTile` e `fullTile`; 25 dicembre, 21:50
+  UTC). Oggi sta piccolo su una placca, mentre un disco tutto di un colore la riempie già: lo stesso tipo di icona trattato in due modi.
+  Sono 22 delle 285, e si vedono anche sopra una foto scura (Öffi nel dock, «Settings» e «Gallery» di Open Camera). È un disco se il suo
+  riquadro è quadrato entro l'8%, dentro 0,95 del raggio è pieno almeno al 98,5%, oltre 1,06 c'è al più il 4%, e nell'anello tra 0,90 e
+  0,955 almeno il 60% dei punti è entro 28 livelli da un solo colore. Quel colore riempie la forma; sopra, il disco a 0,90 del lato,
+  tagliato a 0,955 del raggio per togliere orlo e ombra, o intero se fuori dal tondo sporge più del 2%. Provata sulle immagini: 19
+  meglio, 3 pari, nessuna peggio (`scratchpad/aw/discs-before-after-90.png` e `discs-wider.png`, conti in `aw/disc4.py`). **Insieme al
+  filo del distintivo** (punto 22), o quello azzurro di Open Camera si perde sull'azzurro: il filo resta spesso 0,010 del lato, bianco al
+  40% dove l'icona attorno ha una luminanza sotto 0,5, scuro com'è ora dove è più chiara. Così va a posto da sé anche la voce qui sopra.
+- **Con una forma tonda una tessera di un colore solo perde la punta del disegno** (W2: 19 delle 76, non solo la coda di wallabag). Con
+  cerchio, goccia ed esagono conta come disegno quello che dista più di 90 livelli dal colore della tessera (con 40 si rimpiccioliscono
+  per niente quelle con un'ombra lunga). Se ingrandita 1,2 volte ne cade fuori più dello 0,4%, a 1,1; se ne resta fuori più dello 0,2%, a
+  1,0. Sul cerchio: 16 meglio, 2 pari, una peggio (`aw/w2-round-b.png`, `aw/w2b.py`); goccia ed esagono sono da provare.
+- **Un'azione sulla Home ha un pezzo del segno sotto il distintivo** (W11, Queue di AntennaPod). Solo per un segno di un colore solo, e solo
+  se più del 2% dei suoi punti finisce sotto il distintivo (che comincia a 0,607 del lato): a 0,8 della sua grandezza, col centro a 0,44
+  del lato da sinistra e dall'alto. Calcolata, non provata.
+- **Di vetro DiskUsage è mezza piena e mezza sbiadita** (W7): dettaglio è solo quello che comincia e finisce di netto; dove il colore cambia
+  poco alla volta la sagoma resta piena. Non provata: solo se sulle 285 ne migliora più di quante ne peggiora.
 - Le prove con le app vere sono il gruppo `apps apps-menus apps-widgets apps-offers` del ramo `try/real-apps` (o di `main`, quando ci
   sarà): lanciale all'inizio e alla fine per le voci 2, 8 e 9.
