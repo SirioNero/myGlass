@@ -3514,6 +3514,64 @@ def packed(raw):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
+# What memory_tour saw of Aspetto on its way over the Home and off it, for page_whole: three pictures of the screen for each
+# of the two ways, as screencap gives them; and the page at rest, with where its title is and the X at the other end of
+# the same line.
+on_its_way = {}
+# How much lower a page begins as it comes, in pixels: a fourteenth of the screen.
+RISES = 172
+# Of a title, what is less than this much there was not seen: in twelve pictures of the Home with no page over it the
+# rule found up to 0.14 of one, which is the numbers of the clock behind it.
+FAINT = 0.25
+
+
+def drawn_there(raw, rest, box, lower=0):
+    """How much of what the page has in this box when it is at [rest] is there in the picture [raw], where the page is so
+    many pixels [lower]: from 0 for none of it to 1 for all of it. Asked of the points that are light there and of those
+    that are dark: a page that is pale has them nearer to each other, and one that is cut off has them alike."""
+    wide, high = struct.unpack("<II", rest[:8])
+    start = len(rest) - wide * high * 4
+    light = lambda picture, at: 0.2126 * picture[at] + 0.7152 * picture[at + 1] + 0.0722 * picture[at + 2]
+    points = [start + (y * wide + x) * 4 for y in range(box[1], box[3], 3) for x in range(box[0], box[2], 3)]
+    there = [light(rest, at) for at in points]
+    middle = (min(there) + max(there)) / 2
+
+    def between(picture, by):
+        sides = [], []
+        for at, was in zip(points, there):
+            sides[was > middle].append(light(picture, at + by * wide * 4))
+        return sum(sides[1]) / len(sides[1]) - sum(sides[0]) / len(sides[0])
+
+    return between(raw, lower) / between(rest, 0)
+
+
+def page_whole():
+    """A page that comes over the Home, and one that goes, is whole all the way: it is only paler, and a little lower as
+    it comes. What lays it out would by itself let it grow from the upper left corner of the screen, and shrink back
+    there, and cut off what is outside meanwhile: so it was in all the versions until 0.4.0, each time that Aspetto
+    opened. In the pictures of memory_tour, where the title of the page is seen the X on the same line is seen as much."""
+    if "rest" not in on_its_way:
+        raise Unseen("memory-tour did not get as far as a page that moves")
+    rest, title, cross = on_its_way["rest"]
+    said, cut, half = [], [], False
+    for way in ("look-moving", "back-moving"):
+        for step, raw in enumerate(on_its_way.get(way, []), 1):
+            lower = max(range(0, RISES, 2), key=lambda down: drawn_there(raw, rest, title, down))
+            left, right = drawn_there(raw, rest, title, lower), drawn_there(raw, rest, cross, lower)
+            if left < FAINT:
+                continue
+            half = half or left < 0.97 or lower > 0
+            said.append(f"{way}-{step} {left:.2f} and {right:.2f}")
+            if right < left / 2:
+                cut.append(f"memory-{way}-{step}.png")
+    what = f"of the title of Aspetto and of the X beside it there is, from 0 to 1: {'; '.join(said) or 'nothing in any picture'}"
+    if cut:
+        raise Wrong(f"the page is cut off on its way: {what}. See {', '.join(cut)}")
+    if not half:
+        raise Unseen(f"in no picture the page is half way: {what}")
+    return what
+
+
 def behind_lock(name):
     """How light the lock screen is where it shows nothing but the wallpaper of the phone, from 0 to 255, and a picture
     of it. And the same as the screen comes on, in three pictures taken one after the other, [name]-wake-1 to 3, each with
@@ -3587,12 +3645,22 @@ def memory_tour():
         at = centre(find(text))
         with moving(30):
             touch("swipe", *at * 2, 60)
-            # Three pictures of the way, to be looked at: the page is half there in them, over the Home or what is left of it.
-            for step in "123":
-                (OUT / f"memory-{stage}-{step}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+            # Three pictures of the way, to be looked at, and for page_whole: the page is half there in them, over the Home
+            # or what is left of it.
+            on_its_way[stage] = []
+            for _ in range(3):
+                on_its_way[stage].append(adb("exec-out", "screencap", binary=True))
+                time.sleep(1)
+            for step, raw in enumerate(on_its_way[stage], 1):
+                (OUT / f"memory-{stage}-{step}.png").write_bytes(packed(raw))
             time.sleep(10)
-        if text == "Aspetto" and not wait("Aspetto", "Chiudi"):
-            raise Unseen(f"Aspetto did not open while things moved. On the screen: {words()}")
+        if text == "Aspetto":
+            if not wait("Aspetto", "Chiudi"):
+                raise Unseen(f"Aspetto did not open while things moved. On the screen: {words()}")
+            # The title, and not the button of the Home behind it, which is called the same: the one beside the X.
+            cross = find("Chiudi")
+            title = min((box for names, box in screen() if "Aspetto" in names), key=lambda box: abs(centre(box)[1] - centre(cross)[1]))
+            on_its_way["rest"] = adb("exec-out", "screencap", binary=True), title, cross
         weigh(stage)
     home()
     kept = keeps("tour")
@@ -6591,6 +6659,8 @@ STEPS = [
     ("widget-ground", "in its editor the big clock has glass only if needed as a choice, and is drawn with none there", widget_ground),
     group("memory", OPENED),
     ("memory-tour", "what myGlass holds on the graphics card as the Home starts, and back from the list of the apps and from Aspetto", memory_tour),
+    # In the pictures that the check before it has taken: it costs no time.
+    ("page-whole", "Aspetto is whole as it comes over the Home and as it goes: it is not cut off on its way", page_whole),
     ("memory-folder", "and with folders on the Home, one of them open", memory_folder),
     ("memory-guest", "and with a widget of another app on the Home", memory_guest),
     ("memory-wallpaper", "and when it is the wallpaper of the phone too", memory_wallpaper),
