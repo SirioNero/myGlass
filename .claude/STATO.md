@@ -12,13 +12,18 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 
 1. **La 0.5.0**: pronta, in `release/v0.5.0` (286ee7dc). Il link per pubblicarla è stato dato all'utente il 25 dicembre,
    verso le 21 UTC: si aspetta che la pubblichi. Vedi "La 0.5.0".
-2. **La 0.6.0**: la ricerca a fuoco e le fonti in un punto solo. Tutti e due i rami partono da prima della 0.5.0: per primo si
-   unisce `main`. Vedi "La 0.6.0".
+2. **La 0.6.0**: la ricerca a tutto schermo (`feature/focus-next`), le fonti in un punto solo (`feature/search-sources`), il velo di
+   sera, le cose piccole. Entrano in `main` in quest'ordine, ognuna riletta dal coordinatore. Vedi "La 0.6.0".
 3. **Insieme**, su un ramo suo: `look-5.md` (`feature/dark-veil`, `wf_ec0f1635-301`), il velo scuro anche coi temi scuri.
    Va in `main` dopo `focus-next`; se è pronto in tempo entra nella 0.6.0.
-4. **Poi**, in quest'ordine: la ricerca dentro le altre app (`search-apps.md`, parti 2, 3 e 4), la tappa 2 di `focus`,
-   quello che è rimasto in `estetica.md` ("Dopo la 0.5.0", punti 8, 9 e da 11 a 24, e la parte 2: E2, E3, E6, E14, E24), i
-   pallini (`dots.md`).
+4. **Le cose piccole** (`look-6.md`), divise in tre rami da `main`, partiti il 25 dicembre tra le 21:20 e le 21:45 UTC: «Le mani» in
+   `feature/undo` (`wf_61fc2f6f-596`: «Annulla», il menu che dice di chi è, la cartella aperta, la cornice); «Gli occhi» in
+   `feature/small-looks` (`wf_395e2ceb-aff`: i widget delle altre app, i cursori, Aspetto, i caratteri grandi, l'alone dei nomi, e le
+   prove con le app vere); «Le icone» in `feature/real-apps-fixes` (`wf_0c7db0fe-214`, ultima tappa: cosa fare è in cima a `look-4.md`).
+   Poi si uniscono in `feature/small-things`, corsa intera, e in `main` dopo `dark-veil`.
+5. **Poi**: appena `focus-next` è in `main`, la tappa 2 della ricerca (`feature/focus-travel`: «Cerca» diventa il campo; cosa è cambiato
+   da quando il compito è stato scritto è in fondo a `focus.md`); e insieme, perché tocca altri file, la ricerca dentro le altre app
+   (`search-apps.md`, parti 2, 3 e 4). Dopo, quello che è rimasto in `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
 
 ## La 0.5.0
 
@@ -55,21 +60,26 @@ progetto. Cosa porta è in `docs/releases/v0.5.0.md`.
 
 ## La 0.6.0
 
-- **`feature/focus`** (`focus.md`, `wf_e90e7a82-65a`): la tappa 1 della ricerca a fuoco. Finita, corretta e riletta
-  (c3e41437). Si sta unendo alla `main` della 0.5.0 in **`feature/focus-next`** (`wf_a3b75590-5b8`): come, è scritto in
-  fondo a `focus.md`. Poi la tappa 2 («Cerca» diventa il campo).
+- **`feature/focus-next`** (`focus.md`, `wf_a3b75590-5b8`): la tappa 1 della ricerca a tutto schermo, unita al codice della 0.5.0. A
+  32af23f0 è verde con Android 15 e 17 (`focus`, `search`, `home`, `published-photo`, il debug); il coordinatore l'ha letta tutta e chi
+  l'ha riletta nel codice non ha trovato niente da correggere nell'app. Manca il direttore artistico, poi le corse intere. Unendola si
+  tiene il `README.md` di `main`, che senza un conflitto prenderebbe le righe del ramo:
+  `git merge --no-ff --no-commit origin/feature/focus-next && git checkout origin/main -- README.md`.
 - **`feature/search-sources`** (`search-apps.md`, parte 1, `wf_3ee3c7af-e6d`): le fonti in un punto solo, la musica tra i
-  file, le conversazioni, l'app finta `tools/friend` per le prove. Contiene `focus`. Scritta (c2e7f798), in prova: poi due
-  revisori e chi corregge. Quando `focus-next` è in `main` lo si unisce qui dentro.
+  file, le conversazioni, l'app finta `tools/friend` per le prove. Contiene `focus`. Scritta (7479f74c), verde con Android 15 e 17,
+  riletta da tre e da uno scettico: ora si corregge (cosa, è in fondo a `search-apps.md`), poi chi corregge ci unisce `focus-next` (o
+  `main`, quando ce l'ha).
 - Unendoli a `main`: i conflitti sono in `.github/preview-release.py`, `.github/preview.sh`, `preview.yml`, `CLAUDE.md`,
   `search/Marks.kt`, `search/Pages.kt` (resta `OverHome`), `search/Results.kt`, `ui/Glyphs.kt`; nello script, `recorded` tocca
   «Misure» con `tap("Misure")`. Poi una corsa intera sul codice unito, e le novità in `docs/releases/v0.6.0.md`.
-- La pagina del progetto: si toglie il revert f1865645, che nasconde la frase sulla ricerca a fuoco.
-- **App vere** (`wf_6e61347a-c53`, `try/real-apps`; correzioni in `feature/real-apps-fixes`, `wf_0c7db0fe-214`): provata
-  su app di F-Droid con Android 15 e 17. Le correzioni che cambiano di più quello che si vede sono già nella 0.5.0 (icone
-  sfocate, tessera nella tessera, quadrati vuoti, segni dei menu, un widget che non si poteva fare più basso). Quello che
-  resta è in `estetica.md`, "Dopo la 0.5.0", dal punto 20. I gruppi `apps…` della Preview scaricano app da F-Droid:
-  entrano in `main` dopo la 0.5.0, e partono solo se chiamati per nome.
+- La pagina del progetto (`README.md`) dice solo quello che c'è nella versione pubblicata: unendo `focus-next` e `search-sources` in
+  `main` si tiene il README di `main`, e le loro righe tornano quando si prepara la 0.6.0: sono in f62af8e8 (`focus-next`) e nei
+  commit che toccano `README.md` in `search-sources`.
+- **App vere** (`try/real-apps`, finito e riletto da due): myGlass con 29 app di F-Droid, Android 15 e 17. 17 difetti, niente che
+  fermi la 0.5.0: gli otto che si vedono di più sono già corretti lì, gli altri sono in `look-6.md`, voci 8 e 9. I gruppi `apps
+  apps-menus apps-widgets apps-sizes apps-offers` scaricano app da F-Droid (accettate solo con lo SHA-256 scritto in
+  `.github/real_apps.py`) e partono solo se chiamati per nome: entrano in `main` con «Gli occhi». Con `try/browser-0.5` i conflitti
+  sono in `preview-release.py`, `preview.yml` e `CLAUDE.md` (l'elenco `BY_NAME`).
 - **Il gruppo `browser`** della Preview (`try/browser-0.5`, `try/real-browser`): parte solo se chiamato per nome, scarica
   350 MB da altri; si lancia prima di ogni Release. Unendolo, `as_given` in `preview-release.py` deve sapere che l'icona
   di un sito con una tessera sua ora riempie la forma.

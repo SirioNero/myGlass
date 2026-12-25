@@ -795,10 +795,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
     dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
-    dove sullo sfondo si scrive in scuro, che di più sarebbe solo grigio; 34% dove si scrive in bianco, ma 12% dove i vetri
-    di una Home girata coprono dal 40% in su, o sopra un tramonto vetro e sfondo sarebbero della stessa tinta. Nessun'altra
-    app, né da vedere né per TalkBack. Tirando su la Home c'è l'elenco, col campo in cima: lì niente tastiera finché non si
-    tocca il campo, niente "Più usate" e niente velo. Passando da una porta all'altra quello che era scritto se ne va.
+    dove sullo sfondo si scrive in scuro, che di più sarebbe solo grigio; 34% dove si scrive in bianco; ma 12% dove il velo di
+    una Home girata toglie alla foto quasi un quarto della sua luce o di più, come sopra un tramonto: lì, col 34%, vetro e
+    sfondo sarebbero della stessa tinta. Conta com'è metà della foto (`Backdrop.half`) e non quanto copre il velo: una lampada
+    in una notte lo vuole spesso, ma la foto è quasi nera, e lì il vetro si vede perché è lei a scurirsi. Nessun'altra app, né
+    da vedere né per TalkBack. Tirando su la Home c'è l'elenco, col campo in cima: lì niente tastiera finché non si tocca il
+    campo, niente "Più usate" e niente velo. Passando da una porta all'altra quello che era scritto se ne va.
   - Mentre qualcuno la guarda, la riga "Più usate" non cambia ordine e non ne prende altre: perde solo le app che il
     telefono non ha più, e tutte se le si fa dimenticare. Se era vuota, come per chi apre la ricerca appena myGlass è
     partita, le prende quando si sanno (`mostShown` in `search/Often.kt`, con test).
@@ -847,38 +849,53 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     con la X le toglierebbe quello che sta scorrendo e la lascerebbe a metà strada.
   - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
     `Search.slow` (contatti, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
-    risponde entro 150 ms sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a tutto, anche sotto le proposte,
-    nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di quello che è sullo schermo si
-    sposta sotto il dito, e nessuna riga dice di aspettare.
+    risponde entro 150 ms, o entro mezzo secondo dove un elenco è ancora da leggere (la prima ricerca, quella dopo un minuto
+    di riposo, una fonte appena accesa: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a
+    tutto, anche sotto le proposte, nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di
+    quello che è sullo schermo si sposta sotto il dito, e nessuna riga dice di aspettare. Sotto la pagina "Ricerca", dove
+    nessuno vede le righe, va al suo posto anche chi tarda (`among`).
   - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
     abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
-    riga che suona, una canzone o una registrazione, non la sceglie e non la evidenzia mai: passa a quella dopo. Una riga
-    di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`. `SearchSpeedTest` guarda quanto ci mette
-    una lettera.
+    riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la
+    tastiera e basta, e non apre quella che ha sotto, che nessuno ha chiesto. Una riga di un tipo nuovo lo deve dire in
+    `Found.byGo`, che è un `when` senza `else`. `SearchSpeedTest` guarda quanto ci mette una lettera.
   - Quello che c'è da sapere di una fonte sta in un punto solo, `Search.source` (un `when` senza `else`): chi la deve
     permettere e come glielo si chiede (`Asking`: nessuno, una domanda di Android, una sua pagina), cosa tiene in memoria
     (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
     posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
-    `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`).
+    `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`), con quello che trova. Del
+    permesso lì non si scrive: finché manca lo dice `Sources.asks`, nella pagina e nelle proposte in fondo ai risultati.
     Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
-    non chiedono niente a nessuno, e la musica, che finché non la si tocca segue i file: una che manca in `search.json`, o
-    che questa versione non conosce, non accende mai niente. I nomi di `Group` sono in quel file: non si cambiano. Spenta,
-    una fonte butta quello che teneva, e le sue righe se ne vanno subito (`Shelf.turn`, `without`).
+    non chiedono niente a nessuno, e due che vanno con un'altra finché non le si tocca: la musica coi file, e le
+    conversazioni con "Dentro le app", dove stavano fino alla 0.5.0. Una che manca in `search.json`, o che questa versione non
+    conosce, non accende mai niente. I nomi di `Group` sono in quel file: non si cambiano. Spenta, una fonte non chiede niente
+    ad Android, nemmeno all'avvio (chi legge aspetta il file: `Remembered.known`), butta quello che teneva, e le sue righe se
+    ne vanno subito (`Shelf.turn`, `without`).
   - Le canzoni (`Songs.kt`, pura, con test) si trovano per titolo, artista, album, e per i nomi del file e della cartella.
     Vengono da `MediaStore.Audio.Media`, che con l'accesso a tutti i file si legge intero, con gli stessi numeri dei file,
     e senza `READ_MEDIA_AUDIO`; senza quell'accesso ci sono solo suonerie, sveglie e avvisi (visto nell'emulatore, con
     Android 15 e 17). Per Android è musica tutto quello che non sta nelle cartelle di suonerie, registrazioni e simili,
     anche un vocale arrivato in una chat: qui è una canzone solo se sta in `Music/` o se dice chi l'ha fatta (`isSong`), e
-    il resto resta tra i file. Dove una canzone non dice il suo album Android mette il nome della cartella. Con la musica
-    spenta e i file accesi le canzoni sono file.
+    il resto resta tra i file. Dove una canzone non dice il suo album Android mette il nome della cartella, e a una che non
+    sta in nessuna quello della radice, "0" o il numero della scheda: non si mostrano (`Tags`). Con la musica spenta e i file
+    accesi le canzoni sono file.
+    Accese tutte e due, dai file va via solo quella che la Musica trova con le stesse parole: "love" è in mylovesong.mp3, ma
+    non è una parola di quella canzone, e tolta anche da lì non si troverebbe più. Un errore si perdona solo se quello che è
+    scritto non c'è nemmeno tra i file (`findNearly`). Una canzone ha la nota anche tra i file; il resto che si sente, una
+    registrazione o un vocale, ha un'onda.
   - Le conversazioni (`Chats.kt`, pura, con test; `Shortcuts.kt`) sono le scorciatoie che dicono in che posto dell'app
     portano (`LocusId`), o che Android tiene da parte per una notifica (`FLAG_MATCH_CACHED`: spesso ci sono solo lì), o che
     hanno la categoria delle conversazioni. Ognuna c'è una volta, anche se la sua app la pubblica in due modi, come fa
     Telegram, e non sta anche in "Dentro le app". Si trovano per nome: di quello che c'è scritto Android non dice niente.
+    Una che c'è solo perché Android la tiene ancora si mostra finché la sua app ne pubblica un'altra, o qualcosa che ha una
+    categoria (`sorted`). Telegram toglie ogni chat che ha un messaggio, e lascia quelle per condividere: così ci sono tutte. Con
+    un codice suo non lascia che "Nuovo messaggio", e di un'app bloccata Android 17 dà solo quello che tiene: allora non si
+    vede il nome di nessuno (letto nei sorgenti, e provato con l'amica).
     La foto si disegna fuori dal main thread, una alla volta, grande quanto la riga. Una data solo per indirizzo non si
-    chiede, e al suo posto ci sono le iniziali (`pictureBy` in `apps/Pin.kt`): Android la leggerebbe intera qui dentro, 576 MB per una di
-    12.000 × 12.000 punti (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno
-    scrive. Signal, Telegram e Messaggi non fanno così (letto nei loro sorgenti).
+    chiede (`pictureBy` in `apps/Pin.kt`): Android la leggerebbe intera qui dentro, 576 MB per una di 12.000 × 12.000 punti
+    (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno scrive. Signal, Telegram e
+    Messaggi non fanno così (letto nei loro sorgenti). Al suo posto ci sono le iniziali, solo di parole che cominciano con
+    una lettera (`initials` in `Names.kt`): chi si chiama come un numero di telefono ha un segno.
   - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
     l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
@@ -894,8 +911,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     un'app e cosa vogliono dire: "bici" trova chi dice "bicycle", solo a parola intera. Una parola che manca è una riga lì.
   - Le app aperte di più vengono prima. Il conto è in `no_backup/opened.json` (`apps/Opened.kt`), fuori da
     `settings.json` e dai backup; dove cercare è in `files/search.json`, che va anche in "Tutto in un file".
-  - File e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei risultati;
-    allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
+  - File, musica e contatti sono spenti finché qualcuno non li accende, dalla pagina "Ricerca" o dall'ultima riga dei
+    risultati; allora Android chiede (`MANAGE_EXTERNAL_STORAGE`, sulla sua pagina, e `READ_CONTACTS`), e tornando indietro la
     ricerca è com'era. Senza permesso la fonte non c'è, e basta: quando Android lo toglie chiude myGlass, che riparte
     senza. Un APK apre la sua cartella: installarlo vorrebbe un altro permesso.
   - Le app da scaricare sono in `assets/fdroid.tsv` (tutte quelle di F-Droid, 5140 il 23 dicembre 2026, 251 KB
@@ -981,7 +998,7 @@ Difetti noti:
     tools/friend`), col catalogo di versioni e il wrapper di myGlass, senza R8, firmato con la stessa chiave usa e getta. I
     controlli la installano loro (`a_friend`), e nel log scrive chi le chiede qualcosa (etichetta `Friend`). Per adesso ha
     delle conversazioni: una pubblicata tre volte, una con una foto enorme data per indirizzo, una che Android tiene solo per
-    una notifica.
+    una notifica. E fa come Telegram, anche col suo codice, se glielo si dice (`friend_says`).
   - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
     rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
     release e 45 nel debug, sotto i 45 e i 60 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
@@ -1186,19 +1203,24 @@ Difetti noti:
       17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
       (`show_ime_with_hard_keyboard`).
     - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
-      pagina "Ricerca", passando dalla pagina di Android: una canzone scritta dallo script si trova da chi l'ha fatta, con la
-      copertina, e si apre nel lettore; accesi anche i file, una registrazione e un vocale di una chat sono lì, e la canzone
-      non c'è due volte; il tasto Vai su una parola che trova solo lei apre la riga del web), `chats` (le conversazioni
-      dell'amica stanno sotto "Conversazioni", ognuna una volta, e non in "Dentro le app"; quella che Android tiene solo per
-      una notifica si apre con un tocco, un'altra col tasto Vai; e la foto data per indirizzo myGlass non la chiede: lo dice
-      il log dell'amica, dove con Android 17 si vede che la chiede il launcher di serie), `sources-off` (spente dalla pagina,
-      conversazioni e canzoni non ci sono già al primo sguardo dopo averla chiusa, e una canzone è di nuovo un file; riaccese
-      ci sono tutte), `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
-      tastiera e senza, sotto Chiaro, Scuro e Carta), `chats-home` (la conversazione con la foto data per indirizzo, scritta a
-      mano sulla Home, e nel menu dell'amica: la foto non la chiede nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è
-      installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un
-      titolo trovato). Visti cadere su un ramo di prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone,
-      la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
+      pagina "Ricerca", che dice del permesso solo finché manca, `music-files-page.png`, passando dalla pagina di Android: una
+      canzone scritta dallo script si trova da chi l'ha fatta, con la copertina, sta sopra la riga del web anche se il suo
+      elenco è stato letto con la pagina aperta, e si apre nel lettore; a una che non sta in nessuna cartella non si dà un
+      album, e di una che non dice niente di sé c'è solo il nome; accesi anche i file, una registrazione e un vocale di una
+      chat sono lì, e nessuna canzone c'è due volte; il tasto Vai con una canzone in cima abbassa la tastiera, e non apre né
+      lei né la riga che ha sotto), `chats` (le conversazioni dell'amica stanno sotto "Conversazioni", ognuna una volta, e non
+      in "Dentro le app"; quella che Android tiene solo per una notifica si apre con un tocco, un'altra col tasto Vai; e la
+      foto data per indirizzo myGlass non la chiede: lo dice il log dell'amica, dove con Android 17 si vede che la chiede il
+      launcher di serie. Poi l'amica fa come Telegram, che non pubblica nessuna conversazione: chi ha scritto c'è ancora, e
+      nessuno quando lì c'è un codice), `sources-off` (spente dalla pagina, conversazioni e canzoni non ci sono già al primo
+      sguardo dopo averla chiusa, e una canzone è di nuovo un file; riaccese ci sono tutte), `sources-themes` (foto:
+      conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la tastiera e senza, sotto Chiaro, Scuro e
+      Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, con la pagina "Ricerca"), `chats-home` (la
+      conversazione con la foto data per indirizzo, scritta a mano sulla Home, e nel menu dell'amica: la foto non la chiede
+      nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è installata, qualunque
+      parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un titolo trovato). Visti
+      cadere su un ramo di prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone, la foto chiesta lo
+      stesso, le conversazioni che restano, le lettere nel log.
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
