@@ -78,10 +78,13 @@ private fun least(tint: Float, darkest: Float): Float =
  * From how dark to how bright a picture is ([brightness]), but for a tenth of it at each end: a lamp or a shadow isn't the
  * picture. Under one thing that is to be read on it less is left [out], one point in so many: there every point counts.
  */
-fun lights(pixels: IntArray, out: Int = 10): ClosedFloatingPointRange<Float> {
-    val sorted = FloatArray(pixels.size) { brightness(pixels[it]) }.apply { sort() }
-    val gone = sorted.size / out
-    return sorted[gone]..sorted[sorted.size - 1 - gone]
+fun lights(pixels: IntArray, out: Int = 10): ClosedFloatingPointRange<Float> = lightsOf(FloatArray(pixels.size) { brightness(pixels[it]) }, out)
+
+/** The same for points that are known by how bright they are, and are put in order here. */
+fun lightsOf(points: FloatArray, out: Int = 10): ClosedFloatingPointRange<Float> {
+    points.sort()
+    val gone = points.size / out
+    return points[gone]..points[points.size - 1 - gone]
 }
 
 /** What a picture has in it is about this root of the light it gives. */

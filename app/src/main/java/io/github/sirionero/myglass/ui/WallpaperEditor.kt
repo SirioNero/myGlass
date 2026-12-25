@@ -68,6 +68,7 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.PhotoLights
 import io.github.sirionero.myglass.glass.SHARP_ENOUGH
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.halved
@@ -78,7 +79,6 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.system.Place
-import io.github.sirionero.myglass.theme.luminance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -234,10 +234,14 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
 
         // The names are in the colour the Home will have them in, without waiting for the finger to be lifted.
         val light by remember(id, photo, screen) {
-            derivedStateOf { sheet?.let { Theme(now.look, it.light(lay.part(it.size, screen)) * (1f - shade(lay.dark))).wallpaperIsLight } }
+            derivedStateOf { sheet?.let { Theme(now.look, it.lit.light(lay.part(it.size, screen)) * (1f - shade(lay.dark))).wallpaperIsLight } }
         }
+        // And the icons are as it will have them: a photo can turn that Home, and what lies on it with it.
+        val lights by remember(id, photo, screen) { derivedStateOf { sheet?.let { it.lit.lights(lay.part(it.size, screen), lay.dark) } } }
         val plain = photo == null && lay == Lay()
-        val theme = remember(now, light, plain) { light.takeUnless { plain }?.let { Theme(now.look, if (it) 1f else 0f) } ?: now }
+        val theme = remember(now, light, lights, plain) {
+            light.takeUnless { plain }?.let { Theme(now.look, if (it) 1f else 0f, lights, settings.clear(id)) } ?: now
+        }
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names
         CompositionLocalProvider(LocalTheme provides theme) {
@@ -250,8 +254,10 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                     PillButton(stringResource(R.string.done), main = true, onClick = ::leave)
                 }
                 Box(Modifier.fillMaxWidth().weight(1f)) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                        for (one in apps) AppWithName(one, 58.dp, names, Modifier.weight(1f))
+                    OnHome {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                            for (one in apps) AppWithName(one, 58.dp, names, Modifier.weight(1f))
+                        }
                     }
                     val there by animateFloatAsState(if (moving) 0f else 1f, tween(180), label = "there")
                     Card(
@@ -288,15 +294,15 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
 /** A whole picture, ready to be moved about under the fingers, and how light it is here and there. */
 private class Sheet(bitmap: Bitmap) {
     val size = Size(bitmap.width.toFloat(), bitmap.height.toFloat())
-    private val across = 40
-    private val down = (across * bitmap.height / bitmap.width).coerceIn(1, 400)
-    private val lights = FloatArray(across * down)
+    val lit: PhotoLights
     private val kept: Bitmap
     val image: ImageBitmap
 
     init {
-        val small = Bitmap.createScaledBitmap(bitmap, across, down, true)
-        for (i in lights.indices) lights[i] = luminance(small.getPixel(i % across, i / across))
+        val across = 40
+        val down = (across * bitmap.height / bitmap.width).coerceIn(1, 400)
+        val small = Bitmap.createScaledBitmap(halved(bitmap, across), across, down, true)
+        lit = PhotoLights(size, IntArray(across * down).also { small.getPixels(it, 0, across, 0, 0, across, down) }, across)
         // In the memory of the graphics card, and nowhere else.
         val there = bitmap.copy(Bitmap.Config.HARDWARE, false)
         if (there != null) bitmap.recycle()
@@ -306,15 +312,6 @@ private class Sheet(bitmap: Bitmap) {
 
     /** Lets the picture go. What was drawn with it stays as it is; it can't be drawn again. */
     fun free() = kept.recycle()
-
-    /** How light a part of it is, from 0 to 1. */
-    fun light(part: Rect): Float {
-        val columns = (part.left / size.width * across).toInt().coerceIn(0, across - 1)..(part.right / size.width * across).toInt().coerceIn(0, across - 1)
-        val rows = (part.top / size.height * down).toInt().coerceIn(0, down - 1)..(part.bottom / size.height * down).toInt().coerceIn(0, down - 1)
-        var sum = 0f
-        for (y in rows) for (x in columns) sum += lights[y * across + x]
-        return sum / (columns.count() * rows.count())
-    }
 }
 
 /** Draws a part of a picture over all there is to draw on. */
