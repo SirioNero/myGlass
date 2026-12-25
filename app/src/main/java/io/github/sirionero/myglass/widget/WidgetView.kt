@@ -69,6 +69,7 @@ import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.glass.STILL_LIGHT
+import io.github.sirionero.myglass.glass.drawTile
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.glass.inSight
@@ -341,7 +342,7 @@ private fun DrawScope.drawPart(
         PartKind.Month -> drawMonth(at, box, part, colour, theme, live, measurer)
         PartKind.Shape -> drawRoundRect(colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
         PartKind.Pane -> if (tile != null) {
-            drawRoundRect(if (part.colour == "ink") tile else colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
+            drawTile(if (part.colour == "ink") tile else colour, at, box, box.minDimension / 2 * part.thick, theme.look.glass.corner)
         } else if (backdrop != null) {
             val pane = Pane.Pill.copy(
                 radius = (box.minDimension / 2 * part.thick).toDp(),
@@ -354,7 +355,7 @@ private fun DrawScope.drawPart(
             val picture = pictures[part.app]
             if (theme.look.icons == IconLook.Glass) {
                 if (tile != null) {
-                    drawRoundRect(tile, square.topLeft, square.size, CornerRadius(side * (shape.radius ?: 0.5f)))
+                    drawTile(tile, square.topLeft, square.size, side * (shape.radius ?: 0.5f), theme.look.glass.corner)
                 } else if (backdrop != null) {
                     val pane = Pane.Icon.copy(radius = (side * (shape.radius ?: 0.5f)).toDp())
                     drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, theme.small, light, pane, square.topLeft, origin + square.topLeft, square.size) }

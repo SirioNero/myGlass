@@ -275,7 +275,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     nove riquadri in un vetro erano la cosa più fitta della Home. La tessera che un disegno ha nella cartella aperta arriva
     coi nomi (`seen`, letto solo mentre si disegna). La tengono l'ultimo posto di una grande, dove ci sono più app insieme, e
     i disegni su una Home girata, che si leggono sul colore del tema. Nel dock, che è già un vetro, è una tessera piatta,
-    come lì le icone di vetro (`Theme.tile`), con la curva dei vetri del tema (`tileShape` in `apps/AppIcon.kt`).
+    come lì le icone di vetro (`Theme.tile`). Una tessera ha il contorno che lì avrebbe il vetro (`drawTile` in
+    `glass/Squircle.kt`, e `squircle`): con un arco di cerchio le icone del dock sono più tonde di quelle della pagina.
   - Aperta (`OpenFolder.kt`) è composta sopra la Home, che sotto non si ricompone. Tutto il movimento è `Unfold.open`, letto
     solo dove si disegna: un vetro solo, dalla lastra al pannello, e le icone piccole che diventano quelle grandi. Mentre si
     chiude i tocchi sono già della Home: il pannello le passa dietro (`zIndex`), e quello che disegna lo mostra un altro

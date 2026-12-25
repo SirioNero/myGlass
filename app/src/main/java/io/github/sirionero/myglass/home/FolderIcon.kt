@@ -12,6 +12,7 @@ import android.graphics.RectF
 import android.util.LruCache
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -33,7 +34,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
@@ -55,12 +54,11 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.Shaped
-import io.github.sirionero.myglass.apps.tile
-import io.github.sirionero.myglass.apps.tileShape
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
+import io.github.sirionero.myglass.glass.drawTile
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.held
@@ -73,6 +71,7 @@ import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.springTo
+import io.github.sirionero.myglass.ui.squircle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
@@ -184,7 +183,7 @@ fun FolderIcon(
     val art = rememberMinis(apps, slab.minis, pixels, icon, shape)
     val theme = LocalTheme.current
     // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
-    val ground = if (flat) Modifier.tile(theme.folderTile, icon, slab.pane.radius) else Modifier.glass(slab.pane, slab.glass(theme)).graphicsLayer { }
+    val ground = if (flat) Modifier.background(theme.folderTile, squircle(slab.pane.radius)) else Modifier.glass(slab.pane, slab.glass(theme)).graphicsLayer { }
     Box(modifier.size(size).then(ground)) {
         if (arrival == null) Canvas(Modifier.fillMaxSize()) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
     }
@@ -354,19 +353,14 @@ fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolea
     val pane = slabPane(size, Shaped.shape(LocalContext.current, LocalTheme.current.look.icons))
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current
-    val density = LocalDensity.current
-    // As large as the icon: it is drawn larger as the icon gives way.
-    val tile = if (!flat) null else remember(pane.radius, size, glass.corner, density) {
-        with(density) { glass.tileShape(size, pane.radius).createOutline(Size(size.toPx(), size.toPx()), LayoutDirection.Ltr, this) }
-    }
     return drawWithContent {
         if (away.value) return@drawWithContent
         val large = push.scale
         if (large <= 1f) return@drawWithContent drawContent()
         val out = Size(this.size.width * large, this.size.height * large)
         val corner = Offset((this.size.width - out.width) / 2, (this.size.height - out.height) / 2)
-        if (tile != null) {
-            scale(large) { drawOutline(tile, theme.folderTile) }
+        if (flat) {
+            drawTile(theme.folderTile, corner, out, (pane.radius * large).toPx(), glass.corner)
         } else if (backdrop != null) {
             drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane.copy(radius = pane.radius * large), corner, at() + corner, out) }
         }

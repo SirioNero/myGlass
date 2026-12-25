@@ -43,10 +43,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Pane
-import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
-import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -55,6 +53,7 @@ import io.github.sirionero.myglass.ui.LocalUnder
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.Under
+import io.github.sirionero.myglass.ui.squircle
 
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
@@ -87,7 +86,7 @@ fun AppIcon(
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is. On a veil that tile
         // is what the drawing is read on, and is always there.
-        if (look == IconLook.Glass) Modifier.tile(theme.tile, size, size * (shape.radius ?: 0.5f), seen.takeIf { theme.own === theme }) else Modifier
+        if (look == IconLook.Glass) Modifier.tile(theme.tile, squircle(size * (shape.radius ?: 0.5f)), seen.takeIf { theme.own === theme }) else Modifier
     } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
         Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.small).graphicsLayer { }
@@ -128,23 +127,11 @@ fun AppIcon(
     }
 }
 
-/**
- * A flat tile of this [colour], as large as an icon, [side], for what has a pane with this [radius] elsewhere and lies on one
- * here: with the curve of that pane. [seen] is as in [Named].
- */
-@Composable
-internal fun Modifier.tile(colour: Color, side: Dp, radius: Dp, seen: (() -> Float)? = null): Modifier {
-    val glass = LocalTheme.current.look.glass
-    val shape = remember(side, radius, glass.corner) { glass.tileShape(side, radius) }
-    if (seen == null) return background(colour, shape)
-    return drawWithCache {
-        val outline = shape.createOutline(this.size, layoutDirection, this)
-        onDrawBehind { drawOutline(outline, colour, alpha = seen()) }
-    }
+/** A flat tile of this [colour] under a drawing. How much of it there is, [seen], is as in [Named], and read only as it is drawn. */
+private fun Modifier.tile(colour: Color, shape: Shape, seen: (() -> Float)?): Modifier = if (seen == null) background(colour, shape) else drawWithCache {
+    val outline = shape.createOutline(this.size, layoutDirection, this)
+    onDrawBehind { drawOutline(outline, colour, alpha = seen()) }
 }
-
-/** The outline of such a tile: each theme has a curve of its own for its panes, and a round one is round in all of them. */
-internal fun GlassLook.tileShape(side: Dp, radius: Dp): Shape = Squircle(radius, if (radius > side * 0.46f) 2f else corner)
 
 /** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] is as in [Named]. */
 @Composable

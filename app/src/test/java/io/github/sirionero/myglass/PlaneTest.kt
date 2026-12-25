@@ -179,7 +179,7 @@ class PlaneTest {
         assertTrue("${thin.veils}", thin.veils!! < 0.3f)
         assertTrue("${thick.veils}", thick.veils!! > 0.5f)
         assertEquals(0.3f, thin.reads, 0f)
-        assertEquals(thick.veils!!, thick.reads, 0f)
+        assertEquals(thick.veils, thick.reads, 0f)
         // At its ends, a sheet and no glass at all.
         assertEquals(GlassLook.PLANE, Theme(light, 0.2f, night, clear = 0f).veils!!, 0.001f)
         assertEquals(0f, Theme(light, 0.2f, night, clear = 1f).veils!!, 0.001f)

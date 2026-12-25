@@ -43,7 +43,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -82,11 +81,11 @@ import androidx.compose.ui.zIndex
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.Shaped
-import io.github.sirionero.myglass.apps.tileShape
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
+import io.github.sirionero.myglass.glass.drawTile
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -318,10 +317,7 @@ private fun Panel(from: Rect, panel: State<Rect>, slab: Slab, gone: Boolean, pai
         // The shadow of what is as small as an icon is lighter: it becomes that of a pane on the way.
         val its = if (shade == glass.shade || open >= 1f) glass else glass.copy(shade = between(shade, glass.shade, open.coerceAtLeast(0f)))
         drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, its, light.value, pane, now.topLeft, now.topLeft, now.size) }
-        if (slab.flat && open < 1f) {
-            val tile = glass.tileShape(now.size.minDimension.toDp(), pane.radius).createOutline(now.size, layoutDirection, this)
-            translate(now.left, now.top) { drawOutline(tile, theme.folderTile, alpha = (1f - open).coerceAtMost(1f)) }
-        }
+        if (slab.flat && open < 1f) drawTile(theme.folderTile.run { copy(alpha = alpha * (1f - open).coerceAtMost(1f)) }, now.topLeft, now.size, pane.radius.toPx(), glass.corner)
     }
 }
 
