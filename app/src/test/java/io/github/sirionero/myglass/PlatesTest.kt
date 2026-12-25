@@ -38,7 +38,7 @@ class PlatesTest {
             "paper" to ("#FFFFFF" to "#383838"),
             "sunrise" to ("#FFFFFF" to "#383838"),
             "dune" to ("#FFFFFF" to "#443B2C"),
-            "dark" to ("#333D4B" to "#FFFFFF"),
+            "dark" to ("#3D4959" to "#FFFFFF"),
             "velvet" to ("#45305A" to "#FFFFFF"),
             "lagoon" to ("#1D4757" to "#FFFFFF"),
             "monokai" to ("#42433A" to "#FFFFFF"),

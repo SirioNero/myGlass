@@ -375,8 +375,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   per le icone a colori, di vetro e per le cartelle piccole (`Theme.small`). Niente lucidi, niente rilievi.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
     placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
-    il file può dire (`plate`, `docs/THEMES.md`), un'altra ancora su una Home girata. Dove meno del 30% del disegno stacca
-    di 1,5:1, e dalla parte giusta (il nero sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta.
+    il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta, un'altra ancora su
+    una Home girata. Dove meno del 30% del disegno stacca di 1,5:1, e dalla parte giusta (il nero sta a quasi 2:1 da un
+    grigio scuro, e lì si perde), la placca è quella opposta.
     Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
     disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Tra le icone dell'emulatore non ce n'è
