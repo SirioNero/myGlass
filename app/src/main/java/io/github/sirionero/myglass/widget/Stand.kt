@@ -2,6 +2,8 @@ package io.github.sirionero.myglass.widget
 
 import io.github.sirionero.myglass.glass.Bare
 import io.github.sirionero.myglass.glass.Mark
+import io.github.sirionero.myglass.glass.ON_DARK
+import io.github.sirionero.myglass.glass.ON_LIGHT
 import io.github.sirionero.myglass.glass.accentReads
 import io.github.sirionero.myglass.glass.bare
 import io.github.sirionero.myglass.glass.brightness
@@ -47,6 +49,12 @@ data class Stand(
     /** Whether there is a pane under a widget with this ground, its own or the one that came. */
     fun paned(base: Base): Boolean = came || !bare && (base.ground == Ground.Glass || base.ground == Ground.Colour)
 
+    /**
+     * The same with another theme or another wallpaper, until it is said how it stands there: what it has under it is
+     * still there, or its parts would move twice, but of the glass of now; and no colour is left of those before.
+     */
+    fun meanwhile(): Stand = copy(cover = null, colours = emptyList(), inked = false)
+
     companion object {
         /** As the page of the widgets shows one: with glass only where it is needed, on that glass. */
         fun shown(base: Base): Stand = Stand(came = base.ground == Ground.Auto)
@@ -58,6 +66,12 @@ data class Stand(
             Ground.None, Ground.Auto -> Stand(came = panel == Panel.On)
         }
     }
+}
+
+/** How the widgets of a Home stand, each by the id of its tile, and on what that was [said]: the theme and the wallpaper of then. */
+data class Standing(val all: Map<String, Stand> = emptyMap(), private val said: Any? = null) {
+    /** The same on those that there are [now]. The Home shows them in the very frame they come in, before anyone has looked at a widget there. */
+    fun on(now: Any?): Map<String, Stand> = if (now == said) all else all.mapValues { it.value.meanwhile() }
 }
 
 /** What each kind of part is to whoever says whether a widget is read. A kind that isn't here is one nobody can tell. */
@@ -190,6 +204,9 @@ class Asked(
     val coloured: Boolean get() = base.ground == Ground.Colour || base.ground == Ground.Glass && base.colour != null
 }
 
+/** From this many times on one pane is seen much more than another ([Mark.shift]). */
+private const val MUCH = 1.5f
+
 /**
  * How each widget of a Home stands, by its id. One with glass only where it is needed has it where [bare] says it isn't
  * read without; any but one on a colour has it, or doesn't, where the user chose so. With nothing under it the text is
@@ -205,7 +222,9 @@ class Asked(
  * The pane that comes is the glass of the theme. But on a wallpaper that isn't the one [drawn] for that theme, a dark
  * photo under a light theme or the reverse, what lies on it is written in the other colour, and there the pane is of the
  * colour of the text ([inked]) with that same writing on it: a white sheet under one of three white widgets would be the
- * brightest thing on that Home. The same for all of a row.
+ * brightest thing on that Home. The same for all of a row. What is read in neither colour may be nearer to one by a hair:
+ * it is turned from that of the names only if the pane that goes with theirs would be seen much more ([MUCH]). Else on a
+ * Home written in white a photo in half light brings white sheets under a light theme, and white veils under a dark one.
  */
 fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true): Map<String, Stand> {
     /** How it is written is said for one with nothing under it, or on a pane that is inked. */
@@ -225,9 +244,18 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true): 
 
     /** What is written on the pane that comes under all of these, and how much it covers, when it is of the colour of the text: or null, when it is the glass of the theme. */
     fun veil(those: List<Asked>): Pair<Int, Float>? {
-        val ink = inkOver(those.map { it.marks }, names)
-        if (drawn || isLight(ink) == isLight(text)) return null
-        return ink to those.maxOf { inked(it.marks, ink, brightness(text), it.smaller) ?: return null }
+        if (drawn) return null
+        val ink = if (isLight(text)) ON_LIGHT else ON_DARK
+        val tint = brightness(text)
+        val cover = those.maxOf { inked(it.marks, ink, tint, it.smaller) ?: return null }
+        val nearer = isLight(inkOver(those.map { it.marks }, names)) == isLight(ink)
+        val named = isLight(names) == isLight(ink)
+        if (nearer == named || those.all { read.getValue(it).reads }) return if (nearer) ink to cover else null
+        val glass = those.maxOf { it.cover }
+        val ofGlass = those.sumOf { one -> one.marks.sumOf { it.shift(one.tint, glass).toDouble() } }
+        val ofVeil = those.sumOf { one -> one.marks.sumOf { it.shift(tint, cover).toDouble() } }
+        val veiled = if (named) ofVeil <= ofGlass * MUCH else ofGlass > ofVeil * MUCH
+        return if (veiled) ink to cover else null
     }
     val all = widgets.map { asked ->
         val row = if (asked.base.ground == Ground.Auto) together(asked) else listOf(asked)

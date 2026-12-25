@@ -22,7 +22,11 @@ import android.view.View
 import android.widget.Toast
 import androidx.compose.runtime.Immutable
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
+import io.github.sirionero.myglass.ui.Keeps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -61,7 +65,7 @@ class AppEntry private constructor(
         this(key, ComponentName(packageName, ""), user, label, null, pin, edition)
 
     /** What its picture is kept under, once drawn: another one when a shortcut has another picture. */
-    internal val art: String get() = if (pin == null) key else "$key|${pin.stamp}"
+    internal val art: String get() = if (pin == null) key else pinArt(key, pin.stamp)
 
     override fun equals(other: Any?) = other is AppEntry && key == other.key && label == other.label && edition == other.edition && pin == other.pin
 
@@ -92,6 +96,9 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     }
     private val reload = Channel<Unit>(Channel.CONFLATED)
     private val editions = ConcurrentHashMap<String, Int>()
+
+    /** How large the icons of the Home are, as it says itself. */
+    internal val sides = IconSides()
 
     /** What [profiles] said when the apps were read, or null if something could not be read. */
     @Volatile
@@ -223,16 +230,8 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
      * The icon as the theme wants it, [side] pixels wide: see IconArt. That of a shortcut has the [badge] of its app,
      * but where the app is said beside it.
      */
-    suspend fun icon(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap {
-        val name = name(app, look, side, badge)
-        return icons.get(name) ?: withContext(Dispatchers.Default) {
-            val art = draw(app, look, side, IconShape.Squircle, badge)
-            icons.put(name, art)
-            // It goes to the graphics memory now, and not in the frame that shows it.
-            art.prepareToDraw()
-            art
-        }
-    }
+    suspend fun icon(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap =
+        icons.icon(name(app, look, side, badge)) { draw(app, look, side, IconShape.Squircle, badge) }
 
     fun iconNow(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap? = icons.get(name(app, look, side, badge))
 
@@ -246,6 +245,22 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     /** The picture that Android has for the icon of an app. */
     internal fun drawable(app: AppEntry): Drawable = app.info?.getIcon(0) ?: context.packageManager.defaultActivityIcon
+
+    /**
+     * With nothing of myGlass on the screen, the icons that the Home doesn't have as it is now go: of a look that is none
+     * of [looks], which are the ones in use, or of another size, or of a picture that a shortcut has no more. A theme or a
+     * size that was only tried may never be chosen again, and they are drawn again if it is.
+     */
+    fun spare(looks: Set<IconLook>) {
+        unused(icons.snapshot().keys, looks).forEach { icons.remove(it) }
+    }
+
+    /**
+     * Those that go of the icons with these [names], here and where [Shaped] keeps them. The names are read before the
+     * shortcuts are asked about: one that is drawn meanwhile for a menu is in none of the two, or in both.
+     */
+    internal fun unused(names: Set<String>, looks: Set<IconLook>): Set<String> =
+        (ofOtherLooks(names, looks) + ofOtherSides(names, sides.now) + ofOldPins(names, pins.arts())).toSet()
 
     /** Phone, messages, browser and camera, for the first dock. */
     fun everyday(): List<AppEntry> {
@@ -264,6 +279,86 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
     /** The apps of the first Home, above its [dock]: see [firstApps]. */
     fun first(dock: List<AppEntry>): List<AppEntry> = firstApps(list.value.orEmpty(), dock, context.packageName) { it.key }
+}
+
+/**
+ * The icon that is kept with this [name], or that it is kept with once it is drawn, away from the main thread. The Home and
+ * the list of the apps ask for the same ones in the same moment: of two that were drawn one is kept, and is for both.
+ */
+internal suspend fun LruCache<String, Bitmap>.icon(name: String, draw: () -> Bitmap): Bitmap = get(name) ?: withContext(Dispatchers.Default) {
+    val drawn = get(name) ?: draw()
+    val art = synchronized(this@icon) { get(name) ?: drawn.also { put(name, it.held(Keeps.Icons)) } }
+    // It goes to the graphics memory now, and not in the frame that shows it.
+    art.prepareToDraw()
+    art
+}
+
+/**
+ * Of the icons that are kept, by their [names], those of none of these [looks]. A name says its look between two bars,
+ * wherever in it: what the icon is of comes before, in one part or in more, and after it the size, the shape, and what
+ * else there is to say of that icon.
+ */
+fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> {
+    val said = looks.map { it.toString() }
+    return names.filter { name -> name.split('|').none { it in said } }
+}
+
+/**
+ * The looks that the icons have without anybody choosing again: that of the theme in use, or, where one theme is for the
+ * day and another for the night, of both. The phone goes from one to the other by itself, and a Home that comes back
+ * as it does is not to wait for its icons.
+ */
+fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
+
+/**
+ * What the name of an icon says after what the icon is of, which may have anything in it: its look, its side in pixels
+ * and, for one that [Shaped] keeps, its shape.
+ */
+private fun ending(name: String): List<String> = name.removeSuffix("|bare").split('|').let { it.takeLast(if (it.last().toIntOrNull() != null) 2 else 3) }
+
+/**
+ * How large the icons of the Home are, in pixels, for whoever lets go of those of another size. A Home may be on more
+ * than one screen with the same measure, as on a phone that folds, and its icons are as large as each has room for: those
+ * of the last two stay, as those of the day and of the night do. Another measure begins anew.
+ */
+class IconSides {
+    private var measure: Any? = null
+    private var screens = emptyList<Set<Int>>()
+
+    /** All those that the Home may ask for as it is; none until there has been a Home. */
+    val now: Set<Int> get() = screens.flatten().toSet()
+
+    /** A Home of this [measure], with all that makes its icons as large as they are but the screen, has icons of these [sides]. */
+    fun seen(sides: Set<Int>, measure: Any) {
+        val before = if (measure == this.measure) screens.filter { it != sides } else emptyList()
+        screens = (listOf(sides) + before).take(2)
+        this.measure = measure
+    }
+}
+
+/**
+ * Of the icons that are kept, by their [names], those as large as none of these [sides]. Where none are said, because no
+ * Home has been on the screen yet, nobody knows how large they are to be: all of them stay.
+ */
+fun ofOtherSides(names: Collection<String>, sides: Set<Int>): List<String> =
+    if (sides.isEmpty()) emptyList() else names.filter { ending(it).getOrNull(1)?.toIntOrNull() !in sides }
+
+/**
+ * Of the icons that are kept, by their [names], those of a shortcut that are drawn from none of these pictures, [arts]
+ * ([pinArt]). Every time that the menu of an app opens, the pictures of its actions are read again and are others; those
+ * of the menu before are asked for by nobody.
+ */
+fun ofOldPins(names: Collection<String>, arts: Set<String>): List<String> = names.filter { name -> isPin(name) && arts.none { name.startsWith("$it|") } }
+
+/**
+ * Of the icons that [Shaped] keeps, by their [names], those that nobody asks for with the shape [chosen]: the icons have
+ * one shape at a time. The first shape is not kept there: with that one they all go. An icon on glass is cut as the glass
+ * is ([IconShape.onGlass]), and for a circle, a drop and a hexagon that is the same circle: from one of those to another
+ * its icons are still the ones to draw.
+ */
+fun ofOtherShapes(names: Collection<String>, chosen: IconShape): List<String> = names.filter { name ->
+    val said = ending(name)
+    said.last() != (if (said.first() == IconLook.Glass.toString()) chosen.onGlass else chosen).toString()
 }
 
 /** For whoever has touched something that Android then did not open. */

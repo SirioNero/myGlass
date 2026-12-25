@@ -12,25 +12,30 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.ui.Measured
-import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
 
-/** What covers the Home. */
-sealed interface Screen {
-    data object Look : Screen
-    data object Gallery : Screen
+/** What covers the Home. Its [word] says which it is, the same one every time that myGlass runs. */
+sealed class Screen(val word: String) {
+    data object Look : Screen("look")
+    data object Gallery : Screen("gallery")
 
     /** The pages of the Home all together, and its measure: opened from the Home while it is changed. */
-    data object Pages : Screen
+    data object Pages : Screen("pages")
 
     /** Opened from [Look], and goes back to it. */
-    data object Licenses : Screen
+    data object Licenses : Screen("licenses")
 
     /** How fluid the Home is, in numbers. Opened from [Look] too, and by itself when it has measured it. */
-    data object Measures : Screen
+    data object Measures : Screen("measures")
 
     /** [tile] is the widget being changed, or null for a new one. */
-    data class Editor(val spec: WidgetSpec, val tile: String?) : Screen
+    data class Editor(val spec: WidgetSpec, val tile: String?) : Screen("editor")
+
+    companion object {
+        /** The screen of a [word], to open it again. Not the editor, which would come back without what was being made there. */
+        fun of(word: String?): Screen? = listOf(Look, Gallery, Pages, Licenses, Measures).firstOrNull { it.word == word }
+    }
 }
 
 /** The menu of an app, a widget or a folder, beside what was held, and where that is [from]. */
@@ -71,9 +76,10 @@ class HomeState {
 
     /**
      * How each widget of myGlass stands where it is, by the id of its tile: whether it has a pane under it, and the
-     * colours that are read there ([Stands]). Whole, and another one only when something in it is different.
+     * colours that are read there ([Stands]). Whole, and another one only when something in it is different. It was said
+     * of a theme and a wallpaper: who draws them asks how they stand on those that there are ([Standing.on]).
      */
-    var stands by mutableStateOf<Map<String, Stand>>(emptyMap())
+    var stands by mutableStateOf(Standing())
 
     /** What has just gone into a folder, until it is in its place there. */
     var arrival by mutableStateOf<Arrival?>(null)
@@ -91,7 +97,10 @@ class HomeState {
     /** The page that the Home is asked for: the one that was in front, where another measure or another order of the pages has taken it. */
     var turn by mutableStateOf<Int?>(null)
 
-    /** Counts the presses of the Home button, which bring everything back to the first page. */
+    /**
+     * Counts the presses of the Home button, which bring everything back to the first page. Each of them closes the screen
+     * that was open: what was left as it was on one of before is not for one that is opened after.
+     */
     var homePresses by mutableStateOf(0)
 
     /** Counts what sets the Home in motion without a finger on it: the Home button, and going back. */
@@ -128,6 +137,16 @@ class HomeState {
     fun unframe() {
         trial = null
         sizing = null
+    }
+
+    /**
+     * As it was when Android ended myGlass, by the word of the screen that was open and the [presses] there had been. It
+     * does it to have its memory, also while a selector of files that was opened from here is in front; then it makes the
+     * Home again to give it what was chosen, and only the button that asked for it can take it.
+     */
+    fun again(word: String?, presses: Int) {
+        screen = Screen.of(word)
+        homePresses = presses
     }
 
     /** What covers the Home now. With nothing opened, the themes of the first time until they are closed. */

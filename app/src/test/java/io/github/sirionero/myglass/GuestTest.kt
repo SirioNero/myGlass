@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.guest.Backing
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.CellGrid
@@ -402,6 +403,17 @@ class GuestTest {
             }
         }
         assertEquals("a theme that hides still more", 0.95f, backing(whiteLines, 1f, 0.2f, 0.97f, thin = 0.95f).cover, 0f)
+    }
+
+    @Test
+    fun `under white lines a pane covers no more than it takes to read them on the whitest wallpaper`() {
+        fun cover(dark: Float) = backing(whiteLines, ground = 1f, glass = 1f, ink = dark, thin = 0.2f).cover
+        // The darker the pane, the less: black asks for the least there is, and a grey for all of it.
+        assertEquals(0.72f, cover(0f), 0f)
+        assertEquals(0.85f, cover(0.4f), 0f)
+        val covers = (0..8).map { cover(it / 20f) }
+        assertEquals(covers.sorted(), covers)
+        for (dark in listOf(0f, 0.1f, 0.2f, 0.25f)) assertTrue("$dark", contrast(1f, 1f - (1f - dark) * cover(dark)) >= 6f)
     }
 
     @Test

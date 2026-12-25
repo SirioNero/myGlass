@@ -121,6 +121,17 @@ class Hands(
         }
     }
 
+    /**
+     * This Home is no more: where it was is still said, until another one is in its place, but not by itself. It would be
+     * kept for that, with the window that it had.
+     */
+    fun leave() {
+        if (apps.pins.seat !== seat) return
+        val last = page()
+        val cells = state.grid
+        apps.pins.seat = Seat({ last }, { cells })
+    }
+
     /** An app, or what an app put on the Home, which is an icon as they are. */
     private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key } ?: apps.pins.entries.value[key]
 
@@ -191,7 +202,7 @@ class Hands(
     /** What a tap [at] this point of a widget that is [size] large would act on. */
     private fun part(tile: Tile, spec: WidgetSpec, at: Offset, size: Size): Part? {
         // The widget is drawn inside its cells, with a little room around it, and further in on a pane that came under it.
-        val room = grid.room + spec.base.inset(state.stands[tile.id]?.came == true) * context.resources.displayMetrics.density
+        val room = grid.room + spec.base.inset(state.stands.all[tile.id]?.came == true) * context.resources.displayMetrics.density
         val x = (at.x - room) / (size.width - 2 * room)
         val y = (at.y - room) / (size.height - 2 * room)
         return spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }

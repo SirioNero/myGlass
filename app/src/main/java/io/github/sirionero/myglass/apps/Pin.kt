@@ -18,6 +18,9 @@ fun isPin(key: String): Boolean {
     return slash > 0 && key.startsWith(MARK, slash + 1)
 }
 
+/** What the icons drawn from a picture of a shortcut are kept under: its key, and the [stamp] of that picture. */
+fun pinArt(key: String, stamp: Long): String = "$key|$stamp"
+
 /** A shortcut, as its key says it: whose it is, the id that app gave it, and the number Android has for its profile. */
 data class Pin(val packageName: String, val id: String, val profile: Long)
 
@@ -81,6 +84,13 @@ fun pinName(short: CharSequence?, long: CharSequence?): String? = said(long, TEL
 
 /** Why a shortcut that its app has turned off doesn't open, in the words of the app, which may be none. */
 fun pinOff(message: CharSequence?): String = said(message, TELLING).orEmpty()
+
+/**
+ * Whether a shortcut is drawn another way than before from the picture it has: it is paler while its app has it turned off.
+ * What is said of that, [before] and [now], is as [pinOff] gives it, and null while it opens; said in other words, it is
+ * drawn as it was.
+ */
+fun pinTurned(before: String?, now: String?): Boolean = (before == null) != (now == null)
 
 /** The profile a key is in, as it is written there. */
 private fun profile(key: String): String = key.substringAfterLast('#', "")

@@ -1,6 +1,10 @@
 package io.github.sirionero.myglass.widget
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,9 +16,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -38,6 +44,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -63,19 +70,25 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.glass.inSight
 import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.glass.sampleFor
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.DisplayFont
+import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.LocalTheme
+import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.TextFont
 import io.github.sirionero.myglass.ui.Theme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import java.time.format.TextStyle as DayStyle
 import java.time.temporal.WeekFields
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -101,25 +114,46 @@ fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stan
 
 /**
  * The same for one that stays, on the Home: what it shows is read while it is drawn, and a minute that passes composes
- * nothing. The Home says how it stands there: what it has under it, and the colours that are read.
+ * nothing. The Home says how it stands there: what it has under it, and the colours that are read. With a pane its parts
+ * are further in than without, and they would jump there: it fades from one into the other.
  */
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand()) {
     val theme = LocalTheme.current
-    val backdrop = LocalBackdrop.current
-    val light = LocalLight.current
     val painter = rememberPanePainter()
     val measurer = rememberTextMeasurer(cacheSize = 48)
     val shape = Shaped.shape(LocalContext.current, theme.look.icons)
-    val pictures = rememberPictures(spec, theme.look.icons, shape)
+    // How large the widget is, in pixels, for whoever reads its photos. Nothing that is composed reads it.
+    val room = remember { mutableStateOf(IntSize.Zero) }
+    val pictures = rememberPictures(spec, theme.look.icons, shape) { room.value }
+    val measured = modifier.onSizeChanged { room.value = it }
+    updateTransition(stand, label = "stand").Crossfade(measured, tween(Motion.STAND), contentKey = { it.paned(spec.base) }) {
+        Drawn(spec, live, it, theme, measurer, pictures, shape, painter)
+    }
+}
+
+/** A widget on its pane, or without one. */
+@Composable
+private fun Drawn(
+    spec: WidgetSpec,
+    live: State<Live>,
+    stand: Stand,
+    theme: Theme,
+    measurer: TextMeasurer,
+    pictures: Map<String, ImageBitmap>,
+    shape: IconShape,
+    painter: PanePainter,
+) {
+    val backdrop = LocalBackdrop.current
+    val light = LocalLight.current
     val place = remember { Place() }
     val pane = spec.base.pane(theme, stand)
     val inset = spec.base.inset(stand.came).dp
-    val layered = remember(spec.parts) { spec.parts.layered() }
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
-    Box(modifier.onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane).graphicsLayer { } else Modifier)) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize().padding(inset)) {
             // Out of sight, on another page or behind the list of the apps, it keeps what it showed: it reads nothing
             // that changes, and is not drawn again.
@@ -129,17 +163,38 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
             }
             val now = place.live ?: return@Canvas
             val origin = place.origin + Offset(inset.toPx(), inset.toPx())
-            spec.parts.forEachIndexed { at, part ->
-                val given = stand.colours.getOrNull(at)
-                val told = when {
-                    given != null -> Color(given)
-                    // Right on the wallpaper it is written like the names of the apps, until the Home says what is read there.
-                    pane == null && part.colour == "ink" && at !in layered -> theme.onWallpaper
-                    else -> Color.Unspecified
-                }
-                drawPart(part, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, told)
-            }
+            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin)
         }
+    }
+}
+
+/**
+ * All that a widget shows, on a canvas as large as the room that its parts have, which is at [origin] on the wallpaper:
+ * in the colours that it takes there, as it [stand]s.
+ */
+internal fun DrawScope.drawWidget(
+    spec: WidgetSpec,
+    stand: Stand,
+    live: Live,
+    theme: Theme,
+    measurer: TextMeasurer,
+    pictures: Map<String, ImageBitmap>,
+    shape: IconShape,
+    painter: PanePainter,
+    backdrop: Backdrop?,
+    light: Offset,
+    origin: Offset,
+) {
+    val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
+    spec.parts.forEachIndexed { at, part ->
+        val given = stand.colours.getOrNull(at)
+        val told = when {
+            given != null -> Color(given)
+            // Right on the wallpaper it is written like the names of the apps, until the Home says what is read there.
+            !stand.paned(spec.base) && part.colour == "ink" && at !in layered -> theme.onWallpaper
+            else -> Color.Unspecified
+        }
+        drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told)
     }
 }
 
@@ -178,30 +233,47 @@ private class Place {
     }
 }
 
-/** The icons and photos a widget shows, read once. */
+/** The icon of an app is asked for this large in a widget, whatever place it has there. */
+internal val WIDGET_ICON = 72.dp
+
+/**
+ * The icons and photos a widget shows, read once. A photo is read as large as its largest place in the widget, which has
+ * so many pixels of [room] when it is laid out: its file is as large as a widget that takes the whole page would need,
+ * and most photos are in a corner of a small one.
+ */
 @Composable
-private fun rememberPictures(spec: WidgetSpec, look: IconLook, shape: IconShape): Map<String, ImageBitmap> {
+private fun rememberPictures(spec: WidgetSpec, look: IconLook, shape: IconShape, room: () -> IntSize): Map<String, ImageBitmap> {
     val app = LocalContext.current.myGlass
     val installed by app.apps.all.collectAsState()
     val pictures = remember(look, shape) { mutableStateMapOf<String, ImageBitmap>() }
-    val side = with(LocalDensity.current) { 72.dp.roundToPx() }
-    val wanted = spec.parts.mapNotNull {
-        when (it.kind) {
-            PartKind.App -> it.app
-            PartKind.Photo -> it.photo
-            else -> null
-        }.takeUnless { name -> name.isNullOrEmpty() }
-    }.distinct()
+    val side = with(LocalDensity.current) { WIDGET_ICON.roundToPx() }
+    val wanted = spec.parts.mapNotNull { part -> part.app.takeIf { part.kind == PartKind.App && it.isNotEmpty() } }.distinct()
     LaunchedEffect(wanted, look, shape, installed) {
         for (name in wanted) {
             if (name in pictures) continue
-            val entry = installed?.firstOrNull { it.key == name }
-            val picture = when {
-                entry != null -> Shaped.icon(app, entry, look, side, shape)
-                name.contains('/') -> null
-                else -> withContext(Dispatchers.IO) { BitmapFactory.decodeFile(app.photo(name).path) }
+            val entry = installed?.firstOrNull { it.key == name } ?: continue
+            pictures[name] = Shaped.icon(app, entry, look, side, shape).asImageBitmap()
+        }
+    }
+    // The places of each photo, as parts of the widget.
+    val photos = spec.parts.filter { it.kind == PartKind.Photo && it.photo.isNotEmpty() && '/' !in it.photo }.groupBy({ it.photo }) { Size(it.w, it.h) }
+    // How large each file is, and by how much smaller it was read.
+    val files = remember { mutableMapOf<String, IntSize>() }
+    val read = remember(pictures) { mutableMapOf<String, Int>() }
+    LaunchedEffect(photos, pictures) {
+        snapshotFlow(room).collectLatest { all ->
+            if (all.width <= 0 || all.height <= 0) return@collectLatest
+            for ((name, places) in photos) {
+                val file = app.photo(name).path
+                val whole = files.getOrPut(name) {
+                    withContext(Dispatchers.IO) { BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { BitmapFactory.decodeFile(file, it) }.run { IntSize(outWidth, outHeight) } }
+                }
+                val shrink = sampleFor(whole.width, whole.height, ceil(places.maxOf { it.width } * all.width).toInt(), ceil(places.maxOf { it.height } * all.height).toInt())
+                if (read[name] == shrink) continue
+                val picture = withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file, BitmapFactory.Options().apply { inSampleSize = shrink }) } ?: continue
+                read[name] = shrink
+                pictures[name] = picture.held(Keeps.Photos).asImageBitmap()
             }
-            if (picture != null) pictures[name] = picture.asImageBitmap()
         }
     }
     return pictures

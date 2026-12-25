@@ -1,9 +1,13 @@
 package io.github.sirionero.myglass.glass
 
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -47,3 +51,7 @@ class Squircle(private val radius: Dp, private val corner: Float = 2.6f) : Shape
         return Outline.Generic(path)
     }
 }
+
+/** A line around what is cut to a [Squircle] of this radius: along that curve, which an arc of a circle leaves at the corners. */
+fun DrawScope.drawEdge(radius: Dp, colour: Color, wide: Dp) =
+    drawOutline(Squircle(radius).createOutline(size, layoutDirection, this), colour, style = Stroke(wide.toPx()))

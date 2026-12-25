@@ -73,6 +73,10 @@ and map addresses only).
 `{battery}` `{alarm}` `{storage}` `{until:12-25}` (days to a date, every year) or `{until:2027-06-01}` (once).
 `{WEEKDAY}` gives capitals, `{weekday:3}` and `{month:3}` the short name.
 
+A ready-made one that is on a Home, and that nobody has changed, follows its file: when a version draws it otherwise it
+becomes that, where it is and as large as it is. So does one that comes later as an older version had it, with a copy of
+everything or as a file somebody shares. One that was changed, by one part or by one number, stays as it is.
+
 The ready-made ones keep to a few things, so that they look like one family on a Home:
 
 - glass only where it is needed (`auto`), but for the torch: it is a button, and its glass is what says so;

@@ -226,6 +226,7 @@
     <string name="relief">Rilievo</string>
     <string name="text_hint">Scrivi qui</string>
     <string name="placeholders">Inserisci, sempre aggiornato</string>
+    <string name="in_the_text">Nel testo</string>
     <string name="weight">Spessore</string>
     <string name="thin">Sottile</string>
     <string name="light_weight">Leggero</string>
@@ -256,6 +257,8 @@
     <string name="choose_app">Scegli un’app</string>
     <string name="choose_photo">Scegli una foto</string>
     <string name="colour">Colore</string>
+    <string name="colour_of_text">Colore del testo</string>
+    <string name="colour_among">Colore %1$d di %2$d</string>
     <string name="thickness">Spessore</string>
     <string name="opacity">Opacità</string>
     <string name="on_tap">Al tocco</string>
@@ -397,6 +400,19 @@
     <string name="measure_unknown">Android non lo dice</string>
     <string name="measure_memory">Memoria in uso</string>
     <string name="measure_memory_value">%1$s MB, %2$s di immagini</string>
+    <string name="measure_wallpaper">Sfondo</string>
+    <string name="measure_icons">Icone</string>
+    <string name="measure_photos">Foto nei widget</string>
+    <plurals name="measure_kept_value">
+        <item quantity="one">%1$s MB, %2$s immagine</item>
+        <item quantity="other">%1$s MB, %2$s immagini</item>
+    </plurals>
+    <string name="measure_rest">Il resto</string>
+    <plurals name="measure_rest_value">
+        <item quantity="one">%1$s MB, come %2$s schermo intero</item>
+        <item quantity="other">%1$s MB, come %2$s schermi interi</item>
+    </plurals>
+    <string name="measure_rest_detail">Quello che Android conta tra le immagini e myGlass non tiene: finestre e livelli, i widget delle altre app, quello che la scheda grafica mette da parte. Il conto di Android può essere di cinque minuti fa.</string>
     <string name="measure_taken">Dieci secondi di Home</string>
     <string name="measure_still">In questi dieci secondi non si è mosso niente.</string>
     <string name="measure_frames">Fotogrammi disegnati</string>

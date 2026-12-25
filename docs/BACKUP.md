@@ -51,6 +51,9 @@ place of what is here now", and nothing on the phone changes until the answer is
 - An app that isn't there leaves no hole on the Home: neither its icon nor its widget is put back. The question says how
   many there are, to install them first, and the answer that they were left out. An app of a profile that is closed keeps
   its place.
+- A ready-made widget that nobody has changed, in the copy of a version that had it otherwise, becomes the one that this
+  version has as soon as it is on the Home, as it does after an update: its place and its size are those of the copy. One
+  that was changed comes back as it was.
 - A folder comes back with its name and with those of its apps that are there. With only one of them it is that app, in
   the place of the folder; with none it isn't put back.
 - What an app put on the Home, a site, a contact, a conversation, is written there as an app is, with `shortcut:` and
