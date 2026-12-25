@@ -3,9 +3,7 @@ package io.github.sirionero.myglass.home
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Bitmap
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -69,7 +67,6 @@ import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
-import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Keeps
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
@@ -203,7 +200,7 @@ private class Coming(val from: Rect, val to: Rect, val icon: ImageBitmap, val in
 
 /**
  * The apps of the [arrival] over those that were in the folder before, each on its way from where it was. The picture with
- * [all] of them comes out from under them when they are nearly there, with the shadows that go with it, and is what stays.
+ * [all] of them comes out from under them when they are nearly there, and is what stays.
  */
 @Composable
 private fun Arriving(
@@ -293,12 +290,10 @@ private object MinisArt {
         // The same pictures that the Home and the open folder have, so that they are all there by the time it opens.
         val icons = wanted.apps.map { Shaped.icon(context, it, look, theme.iconPlates, wanted.side, wanted.shape) }
         val inks = if (look == IconLook.Glass) wanted.apps.map { theme.own.iconInk(it.key).toArgb() } else null
-        val glass = wanted.look.glass
         // The drawings were made for the glass of the theme: on a veil they lie on its colour, or dark ones would be lost there.
-        val plate = if (inks != null && theme.own !== theme) theme.tile.toArgb() else theme.ink.copy(alpha = if (wanted.look.dark) 0.14f else 0.08f).toArgb()
-        val shadow = Color(hexToArgb(glass.shadow) ?: 0).copy(alpha = glass.shade * 0.8f).toArgb()
+        val plate = if (inks != null && theme.own !== theme) theme.tile.toArgb() else null
         return withContext(Dispatchers.Default) {
-            val on = On(plate, shadow, wanted.shape, context.resources.displayMetrics.density / wanted.side)
+            val on = On(plate, plate ?: theme.folderTile.toArgb(), wanted.shape)
             val all = together(icons, inks, wanted.minis, wanted.size, on)
             // It goes to the graphics memory now, and not in the frame that shows it.
             all.prepareToDraw()
@@ -306,35 +301,24 @@ private object MinisArt {
         }.also { made.put(wanted, it) }
     }
 
-    /** What the small icons lie on, and their shape. [dp] is one of an icon that is large, as a part of its side. */
-    private class On(val plate: Int, val shadow: Int, val shape: IconShape, val dp: Float)
+    /** The plate that each of the small icons lies on, if there is one, the tile of the [last] place, and the shape of them all. */
+    private class On(val plate: Int?, val last: Int, val shape: IconShape)
 
     /**
-     * The [icons] in small, each in its place. Those of glass are drawings in these [inks], and each lies on a plate: a
-     * pane for each would cost more than the folder. The others have there the shadow that they have when they are large,
-     * as much smaller as they are. Those that aren't alone are in the last place together, in smaller still, as in a folder
-     * that is in this one.
+     * The [icons] in small, each in its place, right on the slab: nine little frames in a pane are the busiest thing of a
+     * Home, and what each has under it in the open folder comes as it opens. Those of glass are drawings in these [inks].
+     * Those that aren't alone are in the last place together, in smaller still, as in a folder that is in this one.
      */
     private fun together(icons: List<Bitmap>, inks: List<Int>?, minis: Minis, size: IntSize, on: On): Bitmap {
         val out = createBitmap(size.width, size.height)
         val canvas = Canvas(out)
         val small = minis.side * size.width
-        val dp = on.dp * small
         val points = on.shape.points(small)
         val outline = Path()
         outline.moveTo(points[0], points[1])
         for (i in 2 until points.size step 2) outline.lineTo(points[i], points[i + 1])
         outline.close()
-        val plate = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = on.plate }
-        val shade = Path(outline)
-        shade.transform(Matrix().apply {
-            setScale(1f - 2 * dp / small, 1f - dp / small)
-            postTranslate(dp, 4 * dp)
-        })
-        val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = on.shadow
-            maskFilter = BlurMaskFilter(7 * dp, BlurMaskFilter.Blur.NORMAL)
-        }
+        val tile = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = on.plate ?: on.last }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         fun at(place: Int, draw: Canvas.() -> Unit) {
             val corner = minis.middle(place) * size.width.toFloat() - Offset(small / 2, small / 2)
@@ -343,13 +327,13 @@ private object MinisArt {
         icons.take(minis.alone).forEachIndexed { index, icon ->
             if (inks != null) paint.colorFilter = PorterDuffColorFilter(inks[index], PorterDuff.Mode.SRC_IN)
             at(index) {
-                if (inks != null) drawPath(outline, plate) else drawPath(shade, shadow)
+                if (on.plate != null) drawPath(outline, tile)
                 drawBitmap(halved(icon, ceil(small).toInt()), null, RectF(0f, 0f, small, small), paint)
             }
         }
         val others = icons.drop(minis.alone)
         if (others.isNotEmpty()) at(minis.alone) {
-            drawPath(outline, plate)
+            drawPath(outline, tile)
             val side = ceil(small).toInt()
             drawBitmap(together(others, inks?.drop(minis.alone), minisOn(on.shape), IntSize(side, side), on), 0f, 0f, null)
         }

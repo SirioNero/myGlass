@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
@@ -59,10 +60,18 @@ import io.github.sirionero.myglass.ui.Under
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
  * What an app asked to have on the Home is drawn in the same way, with the [badge] of its app on it: it is part of the
  * picture, and nothing more to lay out or to draw. [flat] is one on a pane, or on the plane of a page: there it has no
- * glass of its own and casts no shadow. Who draws a pane with glass() and puts an icon on it says so.
+ * glass of its own and casts no shadow. Who draws a pane with glass() and puts an icon on it says so. [seen] is as in
+ * [Named], and counts for the tile that one of glass has when it is flat: in a folder that is closed there is none.
  */
 @Composable
-fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boolean = true, flat: Boolean = LocalUnder.current != Under.Wallpaper) {
+fun AppIcon(
+    app: AppEntry,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    badge: Boolean = true,
+    flat: Boolean = LocalUnder.current != Under.Wallpaper,
+    seen: (() -> Float)? = null,
+) {
     val theme = LocalTheme.current
     val context = LocalContext.current
     val look = theme.look.icons
@@ -76,8 +85,9 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     // the screen, though the layer itself is gone, as that of an icon of glass is with a theme that has none.
     DisposableEffect(app, look, plates, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
-        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
-        if (look == IconLook.Glass) Modifier.tile(theme.tile, size, size * (shape.radius ?: 0.5f)) else Modifier
+        // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is. On a veil that tile
+        // is what the drawing is read on, and is always there.
+        if (look == IconLook.Glass) Modifier.tile(theme.tile, size, size * (shape.radius ?: 0.5f), seen.takeIf { theme.own === theme }) else Modifier
     } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
         Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.small).graphicsLayer { }
@@ -120,12 +130,17 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
 
 /**
  * A flat tile of this [colour], as large as an icon, [side], for what has a pane with this [radius] elsewhere and lies on one
- * here: with the curve of that pane.
+ * here: with the curve of that pane. [seen] is as in [Named].
  */
 @Composable
-internal fun Modifier.tile(colour: Color, side: Dp, radius: Dp): Modifier {
+internal fun Modifier.tile(colour: Color, side: Dp, radius: Dp, seen: (() -> Float)? = null): Modifier {
     val glass = LocalTheme.current.look.glass
-    return background(colour, remember(side, radius, glass.corner) { glass.tileShape(side, radius) })
+    val shape = remember(side, radius, glass.corner) { glass.tileShape(side, radius) }
+    if (seen == null) return background(colour, shape)
+    return drawWithCache {
+        val outline = shape.createOutline(this.size, layoutDirection, this)
+        onDrawBehind { drawOutline(outline, colour, alpha = seen()) }
+    }
 }
 
 /** The outline of such a tile: each theme has a curve of its own for its panes, and a round one is round in all of them. */
@@ -141,7 +156,7 @@ fun AppWithName(
     onGlass: Boolean = false,
     icon: Modifier = Modifier,
     seen: (() -> Float)? = null,
-) = Named(app.label, names, modifier, onGlass, seen) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper) }
+) = Named(app.label, names, modifier, onGlass, seen) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen) }
 
 /**
  * A [picture] with its [name] under it, as an app and a folder are on the Home. [seen] says how much of the name there is
