@@ -69,7 +69,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - L'elenco è composto una volta, quando la Home è ferma; da chiuso è fuori dallo schermo. Così anche "Più usate": con la
     ricerca in focus si piazza lei e non la griglia, e niente si compone.
   - Il cursore che lampeggia non ridisegna nessun vetro: il testo di un campo Compose lo tiene già su un livello suo
-    (contato: 3 vetri in 25 fotogrammi, quelli dell'apertura). Lo guarda `focus-still`.
+    (contato: 2 vetri in 25 fotogrammi, quelli dell'apertura). Lo guarda `focus-still`.
 - Frequenza dello schermo (`ui/Rates.kt`, con test): myGlass chiede la più alta mentre un dito tocca e per il secondo
   dopo; il resto del tempo niente, e una Home ferma non disegna. Dove lo schermo ha solo frequenze fisse Android
   accetta un numero e non "alta", e lo lascia cadere nei fotogrammi in cui qualcosa cambia posizione, perché Compose
@@ -687,7 +687,8 @@ Difetti noti:
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
     Misure, e la ricerca in focus, vuota e con quello che trova, sotto Chiaro, Scuro, Carta e Monokai, sopra una foto di
-    tono opposto, col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
+    tono opposto, col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`),
+    `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
     Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
     Scuro sopra la foto scurita, dove è il suo vetro; la forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
     `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
@@ -866,26 +867,26 @@ Difetti noti:
       che hanno trovato è sullo schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora
       quelle due fonti), `search-most` (la ricerca si apre con le app più usate, anche se sono solo due, e nient'altro;
       l'elenco tirato su non le ha).
-    - `focus`, la ricerca in focus, che niente ha più davanti o dietro: `focus-open` (toccando "Cerca", anche due volte
-      in fretta, o appena la Home è di nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e
-      nessun'altra app; un'app trovata sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta
-      lascia la Home com'era, senza tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira
-      giù, dal velo, dal campo e dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa
-      di scritto prima se ne va solo quella; e la Home tornando da un'app trovata), `focus-stays` (quello che non deve
-      chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo vuoto, le
-      notifiche tirate giù e rimandate su, Indietro che chiude il menu di un'app; due tocchi svelti fuori, sopra
-      un'icona del dock, non aprono niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la
-      lascia dov'è, lasciato andare la chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta:
-      nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di
-      Android per i contatti), `focus-still` (la pagina Misure registra mentre la ricerca è aperta e ferma, col cursore
-      che lampeggia: la Home non si ricompone, non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura,
-      al più 6), `focus-scrolls` (lo stesso mentre un dito fa scorrere su e giù quello che si è trovato, con lo schermo
-      più grande perché non ci stia tutto: il vetro del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e
-      `-2.png` sono due momenti di quello scorrimento). I due tocchi vicini vengono da un comando solo, e quanto è
-      passato lo dice `dumpsys input`: se è più di quello che Android dà a chi tocca due volte il controllo è
-      `not seen`. Le strisciate sono a passi (`stroke`): di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine.
-      L'emulatore con Android 17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo
-      gruppo la chiede intera (`show_ime_with_hard_keyboard`).
+    - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
+      nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
+      sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
+      tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira giù, dal velo, dal campo e
+      dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa di scritto prima se ne va
+      solo quella; e la Home tornando da un'app trovata), `focus-stays` (quello che non deve chiuderla: un tocco che ha
+      mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo vuoto, le notifiche tirate giù e
+      rimandate su, Indietro che chiude il menu di un'app; due tocchi svelti fuori, sopra un'icona del dock, non aprono
+      niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la
+      chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta: nell'elenco le stesse parole trovano le
+      stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di Android per i contatti), `focus-still` (la
+      pagina Misure registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non si ricompone,
+      non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso
+      mentre un dito fa scorrere su e giù quello che si è trovato, con lo schermo più grande perché non ci stia tutto:
+      il vetro del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e `-2.png` sono due momenti di quello
+      scorrimento). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice `dumpsys input`: se è più
+      di quello che Android dà a chi tocca due volte il controllo è `not seen`. Le strisciate sono a passi (`stroke`):
+      di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine. L'emulatore con Android 17 dice di avere una
+      tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
+      (`show_ime_with_hard_keyboard`).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
@@ -990,13 +991,13 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e diciotto i gruppi, 15
-    minuti e mezzo e 17 e mezzo; il 24, quando dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24. `look` fino
-    a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `folders-seen` e `memory` fino a 9, `start`, `folders`,
-    `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno
-    dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con diciotto gruppi, 15 minuti e
+    mezzo e 17 e mezzo, e con tutti e diciannove 18; il 24, quando dieci gruppi hanno aspettato una macchina, fino a 9
+    minuti, 24. `look` fino a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12
+    (e mezzo, quando `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests`
+    e `shape-seen` fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `focus`, `folders-seen` e `memory` fino a
+    9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i
+    widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
