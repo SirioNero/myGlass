@@ -485,7 +485,29 @@ vengono fuori nomi e foto che l'utente aveva nascosto. Decisi tutti e due come p
   stavano lì dentro, e chi ha spento quella voce le aveva spente: in `contains`, se la chiave manca, `Group.Chats -> Group.Actions in
   this`. Con un file vuoto restano accese. Un test col file che scriveva la 0.4.0 (`{"groups":{"Actions":false}}`).
 - **Un'app bloccata dall'utente** (Android 17 QPR2, «Blocco app») non dà scorciatoie alla Home, tranne quelle tenute per una notifica, che
-  arrivano con `FLAG_MATCH_CACHED` senza altri segni proprio perché nessuno le mostri. Quindi una conversazione che Android tiene
-  soltanto (né dynamic né manifest) vale solo se la stessa app, nella stessa risposta, ne pubblica ancora almeno una. Lo stesso toglie le
-  chat di un'app chiusa con un suo codice, che non ne pubblica più. Regola pura, col suo test; il prezzo, un'app che toglie tutte le sue
-  e le lascia solo alle notifiche, si accetta. Niente permesso `LOCK_APPS`.
+  arrivano con `FLAG_MATCH_CACHED` senza altri segni proprio perché nessuno le mostri. **Regola cambiata alle 22:20**: quella di prima («la
+  stessa app ne pubblica ancora almeno una») toglieva dalle conversazioni tutto Telegram, sempre. Telegram pubblica la chat di chi scrive,
+  manda la notifica e la ritira subito: per una Home è sempre e solo tenuta. Quello che lascia pubblicato, `compose` e `did3_…`, non ha
+  né LocusId né la categoria di Android, e per `isChat` non è una conversazione. La regola giusta l'ha provata lo scettico coi casi veri
+  (Telegram libero, col suo codice, bloccato da Android; Signal libero e bloccato): **una conversazione che Android tiene soltanto vale
+  se la stessa app, nella stessa risposta, pubblica ancora (dynamic o manifest) una conversazione oppure una scorciatoia con almeno una
+  categoria**. I `did3_` ne hanno una loro; con un codice resta solo `compose`, che non ne ha. Regola pura; nel test le tre forme vere di
+  Telegram. L'amica ne pubblica una fatta come le sue, o il controllo `chats` resta verde con la regola sbagliata. Niente permesso
+  `LOCK_APPS`.
+
+**Dal coordinatore, 25 dicembre, 22:20 UTC: dopo lo scettico.** Quello che ha confermato si corregge come dice lui, con queste scelte:
+- **Una canzone non si perde** (V1): `Songs.level` resta com'è; dai File si tolgono solo le canzoni che la Musica ha davvero trovato con
+  quelle parole, non tutte. Il test che resta: ogni file trovato con la Musica spenta, con la Musica accesa è in uno dei due gruppi, e in
+  uno solo.
+- **La Musica perdona un errore solo se la parola giusta non c'è da nessuna parte tra i file** (il suo punto 1): «conto» non deve mettere
+  «Canto» sopra «Conto corrente.pdf». Va insieme alla regola del tasto Vai: da sola, una delle due fa un danno.
+- **Da spenta non si legge niente** (punto 2): con «Dentro le app» e «Conversazioni» spente ad Android non si chiede niente; con la sola
+  «Conversazioni» spenta non si chiede quello che tiene soltanto.
+- **Le righe della pagina «Ricerca»** (A4): il permesso solo quando manca davvero, per tutte e tre, Contatti, File e Musica.
+- **Le iniziali** (A6): solo da parole che cominciano con una lettera; se non ce ne sono, il fumetto per una conversazione e la figura per
+  un contatto.
+- **La nota e l'onda** (A3): una canzone ha la nota dovunque stia, se si sa che è una canzone; l'onda è di una registrazione.
+- **Appena dato il permesso** (A5): la prima ricerca può aspettare un po' di più chi non ha ancora letto i suoi elenchi, se costa poco; se
+  no si lascia, e si scrive tra le cose da guardare sul telefono.
+- **Chiaro sopra una foto scura e i caratteri al 200%** (A8) si guardano prima di unire: è il telefono dell'utente.
+- **V3**: si toglie la frase, dallo script e da CLAUDE.md; la metà del controllo che guarda davvero resta.
