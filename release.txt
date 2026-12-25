@@ -1,0 +1,16 @@
+== The guard as it is: it ends with 0 and hands over: sha256=1e6d36a7d2b29cb2fa85ed38d26dc4168685488b0bf0ccdcf1c5f77a7cce63ba
+The APK is as .github/apk_guard.txt says, no more and no less.
+## myGlass 0.4.0
+- Package `io.github.sirionero.myglass`, versionCode 400
+- SHA-256 of the certificate: `ea4afe7c3a5b0512467e927e3ba5419678641cad5b2ece03b2dc674b673bd163`
+- SHA-256 of myGlass.apk: `1e6d36a7d2b29cb2fa85ed38d26dc4168685488b0bf0ccdcf1c5f77a7cce63ba`
+- **First Release.** Every later one must have this certificate: keep a copy of the key somewhere safe.
+- Run by hand: nothing was published
+sha256=1e6d36a7d2b29cb2fa85ed38d26dc4168685488b0bf0ccdcf1c5f77a7cce63ba
+== An empty guard: it ends with 1 and hands over: 
+(error) title=Release stopped::.github/apk_guard.py ended without a word on myGlass.apk: look at what is broken in it.
+== One without its last lines: it ends with 1 and hands over: 
+(error) title=Release stopped::.github/apk_guard.py ended without a word on myGlass.apk: look at what is broken in it.
+== One that finds nothing: it ends with 1 and hands over: 
+(error) title=apk_guard.py::With <uses-permission name="a.VIBRATE"/></manifest> for </manifest> it says “”, and it should “Only in the APK: uses-permission a.VIBRATE”
+(error) title=Release stopped::.github/apk_guard.py did not get to its end: the error is above.
