@@ -208,7 +208,7 @@ fun LeavingFolder(look: FolderLook, leave: () -> Unit, close: () -> Unit) {
             Say(stringResource(R.string.folder_remove, look.name), Type.Head)
             Say(stringResource(R.string.folder_remove_detail), Type.Small, theme.soft)
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(stringResource(R.string.cancel), onClick = close)
+                PillButton(stringResource(R.string.cancel), Modifier.weight(1f, fill = false), onClick = close)
                 PillButton(stringResource(R.string.remove), main = true) {
                     close()
                     leave()

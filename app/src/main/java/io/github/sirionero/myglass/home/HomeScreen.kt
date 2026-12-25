@@ -336,9 +336,10 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                 exit = fadeOut() + slideOutVertically { it / 2 },
             ) {
                 // Words only on what adds and on the way out: with four of them written out, the last one was cut on a
-                // screen less than 387 dp wide, and with letters at 130% on any.
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PillButton(stringResource(R.string.widgets), glyph = Glyph.Plus) { state.screen = Screen.Gallery }
+                // screen less than 387 dp wide, and with letters at 130% on any. Where even two are too much, with the
+                // largest letters on a narrow screen, it is the first that gets shorter: the way out is always whole.
+                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PillButton(stringResource(R.string.widgets), Modifier.weight(1f, fill = false), Glyph.Plus) { state.screen = Screen.Gallery }
                     RoundButton(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
                     RoundButton(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
                     PillButton(stringResource(R.string.done), main = true) { state.editing = false }

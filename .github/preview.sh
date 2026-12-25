@@ -172,10 +172,14 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
     unfold "A modo tuo" Trasparenza; shot read-$theme-look 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done 3<<< $'light dark\ndark light'
-  # With letters and display as large as Android makes them, the card that lays the wallpaper is taller than its place: it
-  # scrolls down to its last button, and the one that ends is always in sight.
+  # With letters and display as large as Android makes them: the bar of the Home that is being changed, whole on a screen
+  # that is 320 dp wide now, and the top of Look.
   adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
-  show --es theme dark --es screen look; sleep 3
+  show --es theme dark --es screen edit; shot edit-large 4
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  show --es theme dark --es screen look; shot look-large 4
+  # There the card that lays the wallpaper is taller than its place: it scrolls down to its last button, and the one that
+  # ends is always in sight.
   # The page is much longer, too: the card of the wallpaper is some screens down.
   for try in $(seq 8); do ui has Regola > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
   reach Regola; shot laid-large 4
