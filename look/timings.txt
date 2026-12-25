@@ -1,0 +1,13 @@
+look
+     64 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     30 s  before its checks, a widget of another app is put on the Home
+     41 s  look-shape
+     89 s  look-wallpaper
+     53 s  look-search
+     26 s  look-grid
+    151 s  look-copy
+     62 s  look-moved
+      6 s  the logs, at the end
+    525 s  all of look: 675 s before the 1200 s after which no other check starts

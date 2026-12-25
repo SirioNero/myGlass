@@ -1,0 +1,70 @@
+Before: another wallpaper, the light theme
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Scegli “Home e blocco schermo”: Android prende i colori del telefono dallo sfondo. | Imposta
+  colours from a wallpaper since the card was first read: nothing
+  System UI: mSystemColors={0=[WallpaperColors: ff343e65 ff100f19 ffadc1e4 ff2f5269 ff524637 ff231e24 ff3c332e ffa8a298 ffc7c5c3 ff000000 h: 6]}; mMainWallpaperColor=ff485a8c; mAcceptColorEvents=true; mThemeStyle=TONAL_SPOT
+  Android's setting: null
+  system_accent1_500 and system_neutral2_500: #ff6076ac #ff757780
+  a Home made since the check began: 0
+The wallpaper set from the card, the light theme: Android built from it at once
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | In uso. Con questo tema sono quasi quelli di serie. | Colori tenui | In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”). | Apri | Ho capito
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9
+  System UI: mSystemColors={0=[WallpaperColors: ff1f7ae0 fffe9171 ff66aee9 h: 1]}; mMainWallpaperColor=ff1f7ae0; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android's setting: {"android.theme.customization.color_both":"1","android.theme.customization.color_source":"home_wallpaper","_applied_timestamp":1798198291699}
+  system_accent1_500 and system_neutral2_500: #ff5878ab #ff74777f
+  a Home made since the check began: 0
+Monokai chosen, Aspetto still open
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | Android li prende al più tardi al prossimo blocco dello schermo. | Colori tenui | In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”). | Apri | Ho capito | Tema scuro, telefono in modalità chiara | Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella. | Segui il telefono | Modalità chiara o scura
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9
+  System UI: mSystemColors={0=[WallpaperColors: ff1f7ae0 fffe9171 ff66aee9 h: 1]}; mMainWallpaperColor=ff1f7ae0; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android's setting: {"android.theme.customization.color_both":"1","android.theme.customization.color_source":"home_wallpaper","_applied_timestamp":1798198291699}
+  system_accent1_500 and system_neutral2_500: #ff5878ab #ff74777f
+  a Home made since the check began: 0
+The dark theme with the accent #C3A6FF, Aspetto still open
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | Android li prende al più tardi al prossimo blocco dello schermo. | Colori tenui | In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”). | Apri | Ho capito | Tema scuro, telefono in modalità chiara | Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella. | Segui il telefono | Modalità chiara o scura
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9
+  System UI: mSystemColors={0=[WallpaperColors: ff1f7ae0 fffe9171 ff66aee9 h: 1]}; mMainWallpaperColor=ff1f7ae0; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android's setting: {"android.theme.customization.color_both":"1","android.theme.customization.color_source":"home_wallpaper","_applied_timestamp":1798198291699}
+  system_accent1_500 and system_neutral2_500: #ff5878ab #ff74777f
+  a Home made since the check began: 0
+Aspetto closed: Android built from the accent when the screen went off
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | In uso. | Colori tenui | In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”). | Apri | Ho capito | Tema scuro, telefono in modalità chiara | Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella. | Segui il telefono | Modalità chiara o scura
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9; ffc3a6ff ffff8a50 ff20618c; ffc3a6ff ffff8a50 ff20618c
+  System UI: mSystemColors={0=[WallpaperColors: ffc3a6ff ffff8a50 ff20618c h: 2]}; mMainWallpaperColor=ffc3a6ff; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android's setting: {"android.theme.customization.color_both":"1","android.theme.customization.color_source":"home_wallpaper","_applied_timestamp":1798198366446}
+  system_accent1_500 and system_neutral2_500: #ff806da8 #ff7a757f
+  a Home made since the check began: 0
+Monokai with a photo as its wallpaper, Aspetto still open
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | Android li prende al più tardi al prossimo blocco dello schermo. | Colori tenui | In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”). | Apri | Ho capito | Tema scuro, telefono in modalità chiara | Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella. | Segui il telefono | Modalità chiara o scura
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9; ffc3a6ff ffff8a50 ff20618c; ffc3a6ff ffff8a50 ff20618c
+  System UI: mSystemColors={0=[WallpaperColors: ffc3a6ff ffff8a50 ff20618c h: 2]}; mMainWallpaperColor=ffc3a6ff; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android's setting: {"android.theme.customization.color_both":"1","android.theme.customization.color_source":"home_wallpaper","_applied_timestamp":1798198366446}
+  system_accent1_500 and system_neutral2_500: #ff806da8 #ff7a757f
+  a Home made since the check began: 0
+Aspetto closed: Android built from the photo when the screen went off
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | In uso. | Colori tenui | In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”). | Apri | Ho capito | Tema scuro, telefono in modalità chiara | Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella. | Segui il telefono | Modalità chiara o scura
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9; ffc3a6ff ffff8a50 ff20618c; ffc3a6ff ffff8a50 ff20618c; ff13a5a1 fff0c42e ffa6e22d; ff13a5a1 fff0c42e ffa6e22d
+  System UI: mSystemColors={0=[WallpaperColors: ff13a5a1 fff0c42e ffa6e22d h: 2]}; mMainWallpaperColor=ff13a5a1; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android's setting: {"android.theme.customization.color_both":"1","android.theme.customization.color_source":"home_wallpaper","_applied_timestamp":1798198494388}
+  system_accent1_500 and system_neutral2_500: #ff288481 #ff6f7978
+  a Home made since the check began: 0
+A more vivid variant written in Android's setting
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | In uso. | Tema scuro, telefono in modalità chiara | Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella. | Segui il telefono | Modalità chiara o scura
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9; ffc3a6ff ffff8a50 ff20618c; ffc3a6ff ffff8a50 ff20618c; ff13a5a1 fff0c42e ffa6e22d; ff13a5a1 fff0c42e ffa6e22d
+  System UI: mSystemColors={0=[WallpaperColors: ff13a5a1 fff0c42e ffa6e22d h: 2]}; mMainWallpaperColor=ff13a5a1; mAcceptColorEvents=false; mThemeStyle=VIBRANT
+  Android's setting: {"android.theme.customization.color_source":"home_wallpaper","android.theme.customization.color_both":"1","android.theme.customization.theme_style":"VIBRANT"}
+  system_accent1_500 and system_neutral2_500: #ff008582 #ff697b79
+  a Home made since the check began: 0
+Another colour than the wallpaper's written in Android's setting
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | In Sfondo e stile è scelto un altro colore: scegli lì quelli dello sfondo. | Apri | Tema scuro, telefono in modalità chiara | Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella. | Segui il telefono | Modalità chiara o scura
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9; ffc3a6ff ffff8a50 ff20618c; ffc3a6ff ffff8a50 ff20618c; ff13a5a1 fff0c42e ffa6e22d; ff13a5a1 fff0c42e ffa6e22d
+  System UI: mSystemColors={0=[WallpaperColors: ff13a5a1 fff0c42e ffa6e22d h: 2]}; mMainWallpaperColor=ff13a5a1; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android's setting: {"android.theme.customization.color_source":"preset","android.theme.customization.system_palette":"B3261E","android.theme.customization.accent_color":"B3261E"}
+  system_accent1_500 and system_neutral2_500: #ffad6258 #ff857370
+  a Home made since the check began: 0
+Android's setting as it was
+  the card: Su tutto il telefono | Fuori da myGlass cambiano i colori: impostazioni rapide, Impostazioni e le app che seguono i colori del telefono. Le forme restano quelle di Android. | Home predefinita | Sfondo di myGlass | Sulla Home e sul blocco schermo. | Colori di sistema | In uso. | Colori tenui | In Sfondo e stile cerca una variante più viva dei colori (per esempio “Vivace”). | Apri | Ho capito | Tema scuro, telefono in modalità chiara | Fuori da myGlass conta la modalità del telefono: le Impostazioni seguono quella. | Segui il telefono | Modalità chiara o scura
+  colours from a wallpaper since the card was first read: ff1f7ae0 fffe9171 ff66aee9; ffc3a6ff ffff8a50 ff20618c; ffc3a6ff ffff8a50 ff20618c; ff13a5a1 fff0c42e ffa6e22d; ff13a5a1 fff0c42e ffa6e22d
+  System UI: mSystemColors={0=[WallpaperColors: ff13a5a1 fff0c42e ffa6e22d h: 2]}; mMainWallpaperColor=ff13a5a1; mAcceptColorEvents=false; mThemeStyle=TONAL_SPOT
+  Android's setting: {"android.theme.customization.color_both":"1","android.theme.customization.color_source":"home_wallpaper","_applied_timestamp":1798198494388}
+  system_accent1_500 and system_neutral2_500: #ff288481 #ff6f7978
+  a Home made since the check began: 0
