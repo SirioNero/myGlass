@@ -382,13 +382,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
     disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Non se ha un buco (`noHoles`): un anello, o
-    un disco col disegno tagliato fuori, diventerebbe una tessera vuota. Tra le icone dell'emulatore non ce n'è nessuna:
-    quanto uguale dev'essere la cornice è da rivedere con app vere.
+    un disco col disegno tagliato fuori, diventerebbe una tessera vuota. Tra le icone dell'emulatore non ce n'è nessuna. Di
+    285 vecchie di app di F-Droid (25 dicembre 2026) sono tessere 78, e sei non lo sono solo per il buco; altre 17 hanno la
+    cornice uguale dall'80 al 90%, e stanno su una placca: se anche loro sono tessere è da decidere guardandole.
   - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
-    dettagli: in un colore solo una scala di grigi è una macchia. Quello che è largo un punto solo se ne va, ma non da
-    un'icona piccola, dove lo sono le lancette di un orologio (`settled`). Un disegno che arriva ai bordi, come le colline
-    della Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro, grande come i disegni delle altre (`pictured`).
+    dettagli: in un colore solo una scala di grigi è una macchia. Quello che è largo un punto solo se ne va (`settled`), ma non
+    da un'icona piccola, dove lo sono le lancette di un orologio, né dove è più di un ottavo dei dettagli: righe scritte su un
+    foglio, una ragnatela. Un disegno che arriva ai bordi, come le colline della Galleria, ha con sé il suo fondo: è un
+    quadretto in mezzo al vetro, grande come i disegni delle altre (`pictured`). Quello di una tessera vecchia è intero, e
+    basta che non sia più grande di loro (`within`). Nell'emulatore niente di questo si vede, tranne la Galleria e le briciole:
+    si prova con le icone di app vere.
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne
