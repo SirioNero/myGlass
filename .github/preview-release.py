@@ -2691,13 +2691,17 @@ def look_copy():
     """Everything out to a file and back in from it. In between it is another myGlass: another theme, no photo, a Home
     without most of its things, nothing chosen for the search. What comes back is all as it was, the photo too, and the
     widget of another app is the one Android has. A file cut short changes nothing. The contacts and the files that the
-    copy looks in are not allowed here, as on another phone: Android is not asked by itself, and their page says so."""
+    copy looks in are not allowed here, as on another phone: Android is not asked by itself, and their page says so. It
+    also has on a place to search that this version does not know, as a copy of a later one may: nothing is on for that."""
     need_guest()
     home()
     before, places, folder = settings(), looks(), SETTINGS.rpartition("/")[0] + "/photos"
     photo = before.get("photo")
     if not photo or before.get("iconShape") != DROP[1] or not places:
         raise Unseen(f"there is no photo, no shape or no place to search to take along: {photo}, {before.get('iconShape')}, {places}")
+    places["Someday"] = True
+    old = running()
+    restart(lambda: adb("shell", f"kill -STOP {old}; cat > {LOOKS}; kill -9 {old}", input=json.dumps({"groups": places})))
     look()
     unfold(COPY, "Esporta")
     # Android asks where to keep it, and under which name.
@@ -2765,6 +2769,8 @@ def look_copy():
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     if not on_screen(lambda: refused() == 2):
         raise Wrong(f"files and contacts are on in the copy and not allowed here, and the page of the search says so {refused()} times. On the screen: {words()}")
+    if turned_on(IN_APPS, IN_CHATS, "Contatti", IN_MUSIC, IN_FILES) != [IN_APPS, IN_CHATS]:
+        raise Wrong(f"with the copy of a later version there is on: {turned_on(IN_APPS, IN_CHATS, 'Contatti', IN_MUSIC, IN_FILES)}")
     return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
 
 
@@ -5128,6 +5134,8 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 NOTHING = "qwz"
 ON_WEB = f"Cerca “{NOTHING}” sul web"
 MOST_OPENED = "Più usate"
+# The row at the end of what is found, that asks Android for the files.
+MORE_FILES = "Cerca anche file e musica"
 # The signs at the end of the field: what takes away all that is written, there when something is, and the page that says
 # where to look.
 CLEAR, OPTIONS = "Cancella", "Impostazioni della ricerca"
@@ -5378,10 +5386,10 @@ def search_files():
     listed = adb("shell", "content query --uri content://media/external/file --projection _display_name:media_type")
     if f"_display_name={sent}, media_type=0" not in listed:
         raise Unseen(f"Android has not {sent} as a file and no picture: {re.findall(rf'.*{re.escape(sent)}.*', listed)}")
-    look_for("bolle", "Cerca anche nei file")
+    look_for("bolle", MORE_FILES)
     switch = lambda **more: views(package="com.android.settings", checkable="true", **more)
     for _ in range(2):
-        on("Cerca anche nei file")()
+        on(MORE_FILES)()
         if until(switch, 20):
             break
     else:
@@ -5452,7 +5460,7 @@ def search_taken_back():
     look_for("cal", PERSON, TEXT)
     for line in (f"appops set --uid {APP} MANAGE_EXTERNAL_STORAGE deny", f"pm revoke {APP} android.permission.READ_CONTACTS"):
         restart(lambda: adb("shell", line))
-    offers = "Cerca anche nei contatti", "Cerca anche nei file"
+    offers = "Cerca anche nei contatti", MORE_FILES
     look_for("caled", CALENDAR[0], *offers)
     picture("search-taken-back-found")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
@@ -5507,10 +5515,13 @@ def search_most():
 
 
 def search_themes():
-    """Pictures, to be looked at: all that is found for some letters, and the page that says where, on a light, a dark
-    and a white ground. What it looks in is allowed here by the short way: how a person does it is for other steps."""
+    """Pictures, to be looked at: all that is found for some letters, what is found of other apps, with the keyboard and
+    without, and the page that says where, on a light, a dark and a white ground. What it looks in is allowed here by the
+    short way: how a person does it is for other steps."""
     a_person()
     some_files()
+    some_songs()
+    a_friend()
     folder, slow = os.path.dirname(LOOKS), "settings {} secure long_press_timeout {}"
     adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; appops set --uid {APP} MANAGE_EXTERNAL_STORAGE allow")
     adb("shell", f"cat > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS}; chcon $(stat -c %C {folder}) {LOOKS}",
@@ -5528,7 +5539,14 @@ def search_themes():
             picture(f"search-themes-{id}-more")
             go(on(OPTIONS), "Cosa trova")
             picture(f"search-themes-{id}-options")
+            look_for("prova", IN_CHATS, *CHATTING, read=False)
+            picture(f"search-themes-{id}-typed")
+            begin_to_scroll(find("prova"))
+            if not wait(PERSON, IN_MUSIC, SONG, within=20):
+                raise Unseen(f"there is not somebody and a song. On the screen: {words()}")
+            picture(f"search-themes-{id}-others")
     finally:
+        adb("uninstall", FRIENDLY)
         adb("shell", slow.format("put", usual) if usual.isdigit() else slow.format("delete", ""))
         wears(was)
 
@@ -5792,7 +5810,7 @@ def focus_stays():
     search_there("After Go with nothing written", FIELD, MOST_OPENED)
     type_in(NOTHING)
     # The last of the rows, once all have answered.
-    last = "Cerca anche nei file"
+    last = MORE_FILES
     if not wait(NOTHING, ON_WEB, last, within=25):
         raise Unseen(f"{NOTHING} was typed, and there are not only the row of the web and the two that offer more. On the screen: {words()}")
     here(540, row_of(last)[3] + dp(16))
@@ -6062,6 +6080,219 @@ def focus_scrolls():
     if steps < STEPS_SEEN or not climb or not all(map(recording, pictures)):
         raise Unseen(f"what was found was not seen to scroll while it was measured (focus-scrolls-1.png, focus-scrolls-2.png). {said_so}")
     return said_so
+
+
+# What the search finds that is of other apps: the songs of the phone, and the conversations that an app tells Android
+# about. No app of the emulator has any, so there is the friend (tools/friend): the Preview compiles it, and signs it with
+# the key of the myGlass that it tries.
+
+FRIEND = Path(os.environ.get("FRIEND", "friend.apk"))
+FRIENDLY = "io.github.sirionero.myglass.friend"
+IN_APPS, IN_CHATS, IN_MUSIC, IN_FILES = "Dentro le app", "Conversazioni", "Musica", "File"
+# Its conversations. The first is published three times over, the second with a picture that is far too large, and the
+# third is only kept by Android, for a notification. And what it does that is no conversation.
+CHATTING = "Zoe Prova", "Olmo Prova", "Ines Prova"
+DOING = "New note"
+# A song, who made it, whom nothing else here is called, and its record; the file that it is in; what a song is called that
+# says nothing of itself; and what only sounds like one, a recording and a voice in the folder of a chat.
+SONG, MAKER, RECORD, SONG_FILE = "Onde corte", "Zufoli di Prova", "Primo album", "onde.mp3"
+NO_WORDS = "Pioggia in prova"
+VOICES = "Intervista in prova.mp3", "Vocale in prova.mp3"
+# For the friend, for the voice, and for the log.
+FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
+
+
+def a_friend():
+    """The friend is on the phone, and has told Android about its conversations, as an app of messages does when it is
+    opened. Of one it then takes back what it had told, and Android only keeps it."""
+    done = subprocess.run(["adb", "install", "-r", "-g", str(FRIEND)], capture_output=True, text=True, timeout=120)
+    if "Success" not in done.stdout:
+        raise Unseen(f"Android refused the friend: {(done.stdout + done.stderr).strip()[-300:]}")
+    adb("shell", "am", "start", "-W", "-n", f"{FRIENDLY}/.FriendActivity")
+    last = lambda: re.search(r"ShortcutInfo \{id=ines, flags=\S+ \[(\S*)", adb("shell", "dumpsys", "shortcut"))
+    if not until(lambda: last() and "Dyn" not in last()[1], 40):
+        raise Unseen(f"the friend did not take back one of its conversations. Android has of it: {actions_of(FRIENDLY)}")
+
+
+def mp3(title="", maker="", record="", cover=b""):
+    """Two seconds in which nothing is heard, and at their beginning what a song says of itself, if it says anything."""
+    def frame(kind, content):
+        return kind + struct.pack(">I", len(content)) + bytes(2) + content
+
+    words = b"".join(frame(kind, b"\1" + said.encode("utf-16")) for kind, said in ((b"TIT2", title), (b"TPE1", maker), (b"TALB", record)) if said)
+    if cover:
+        words += frame(b"APIC", b"\0image/png\0\3\0" + cover)
+    head = b"ID3\3\0\0" + bytes(len(words) >> by & 127 for by in (21, 14, 7, 0)) + words if words else b""
+    # 128 kbit a second and 44100 samples: four bytes that say so for each 417, and in the others nothing, which is silence.
+    return head + (b"\xff\xfb\x90\x00" + bytes(413)) * 78
+
+
+def some_songs():
+    """A song with its cover, one that says nothing of itself, and what only sounds like one, which Android has among its
+    music too if it is in the folder of a chat."""
+    with tempfile.TemporaryDirectory() as folder:
+        cover, file = Path(folder) / "cover.png", Path(folder) / "song.mp3"
+        flat_picture(cover, 300, 300, [(MOST, 60), (REST, 40)])
+        for path, said in {
+            f"/sdcard/Music/Zufoli/{SONG_FILE}": (SONG, MAKER, RECORD, cover.read_bytes()),
+            f"/sdcard/Music/{NO_WORDS}.mp3": (),
+            f"/sdcard/Recordings/{VOICES[0]}": (),
+            f"{FRIENDS_MEDIA}/{VOICES[1]}": (),
+        }.items():
+            file.write_bytes(mp3(*said))
+            adb("shell", f"mkdir -p {shlex.quote(os.path.dirname(path))}")
+            adb("push", str(file), path)
+    adb("shell", "content call --uri content://media --method scan_volume --arg external_primary")
+    listed = lambda: adb("shell", "content query --uri content://media/external/file --projection title")
+    if not until(lambda: all(f"title={title}" in listed() for title in (SONG, NO_WORDS, *(voice[:-4] for voice in VOICES))), 30):
+        raise Unseen("Android's list of the files does not have all the songs that were put there")
+
+
+def turned(place, group, wanted):
+    """The switch of this place, on the page that says where to search, touched until what is saved has it on or off."""
+    bring(place)
+    for _ in range(2):
+        tap(place)
+        if until(lambda: looks().get(group) == wanted, 8):
+            return
+    raise Wrong(f"{place} was turned {'on' if wanted else 'off'}, and what is saved is {looks()}")
+
+
+def turned_on(*places):
+    """Those of these places on that page, all of them in sight, that have their switch on."""
+    on = views(package=APP, checkable="true", checked="true")
+    at = {place: centre(find(place)) for place in places if find(place)}
+    if len(at) < len(places):
+        raise Unseen(f"on the page there is not all of {', '.join(places)}. On the screen: {words()}")
+    return [place for place, (x, y) in at.items() if any(box[0] <= x <= box[2] and box[1] <= y <= box[3] for box in on)]
+
+
+def page_shut(typed, *texts):
+    """That page closed, and under it the search with these letters in its field and what it finds for them now."""
+    go(lambda: find("Chiudi") and tap("Chiudi"), typed, *texts, fault=Wrong)
+
+
+def music_files():
+    """The music alone is turned on, on the page that says where to search, and allowed on Android's page for the files. A
+    song is found by who made it, with its name, that and its record, and a touch opens the player. Then the files are
+    turned on too, with no more questions: what only sounds is among them, and a song is not there a second time. Go on
+    the keyboard, for a word that finds that song and nothing else, does not play it: it opens the row of the web."""
+    maker = MAKER.split()[0].lower()
+    some_songs()
+    look_for(maker, MORE_FILES)
+    if find(SONG):
+        raise Wrong("a song is found before anybody has allowed the files")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    bring(IN_MUSIC)
+    switch = lambda **more: views(package="com.android.settings", checkable="true", **more)
+    for _ in range(2):
+        tap(IN_MUSIC)
+        if until(switch, 20):
+            break
+    else:
+        raise Wrong(f"{IN_MUSIC} was turned on, and Android's page about the files is not there. In front: {front()}. On the screen: {words()}")
+    for _ in range(2):
+        if switch(checked="false"):
+            touch("swipe", *centre(switch(checked="false")[0]) * 2, 60)
+        if until(lambda: switch(checked="true"), 12):
+            break
+    else:
+        raise Unseen(f"the switch of Android's page did not turn. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_BACK")
+    if not wait("Cosa trova", IN_MUSIC, IN_FILES, within=25) or turned_on(IN_MUSIC, IN_FILES) != [IN_MUSIC] or looks() != {"Music": True}:
+        raise Wrong(f"the music was allowed, and it is not the only one of the two that is on: {looks()}. On the screen: {words()}")
+    page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}")
+    if find(IN_FILES):
+        raise Wrong(f"only the music is on, and there are files. On the screen: {words()}")
+    picture("music-files-found")
+    player = who_opens("-a", "android.intent.action.VIEW", "-t", "audio/mpeg", "-d", "content://media/external_primary/audio/media/1")
+    opens("In the results", "music-files-open", on(SONG), player)
+
+    look_for("prova", IN_MUSIC, SONG, NO_WORDS)
+    if any(map(find, VOICES)):
+        raise Wrong(f"what somebody recorded or said is among the songs. On the screen: {words()}")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_FILES, "Files", True)
+    if front() != APP:
+        raise Wrong(f"the files were allowed already, and with them turned on {front()} is in front")
+    page_shut("prova", IN_MUSIC, SONG, NO_WORDS, IN_FILES, *VOICES)
+    if find(SONG_FILE) or find(f"{NO_WORDS}.mp3"):
+        raise Wrong(f"a song is there twice, among the files too. On the screen: {words()}")
+    picture("music-files-apart")
+
+    look_for(maker, IN_MUSIC, SONG, read=False)
+    picture("music-files-typed")
+    adb("shell", "am", "force-stop", player)
+    opens("With Go on the keyboard and only a song found", "music-files-go", lambda: touch("keyevent", "KEYCODE_ENTER"), browser())
+    if adb("shell", "pidof", player).strip():
+        raise Wrong(f"Go on the keyboard opened {player}")
+    return f"A song opens in {player}"
+
+
+def chats():
+    """The conversations of the friend are under their own name, and not among what the apps do. Each is there once: the
+    one that is published three times, the one whose picture is far too large, and the one that Android only keeps, which a
+    touch opens. Go on the keyboard opens one too. The picture that is only an address is asked of nobody: myGlass would
+    have to read all of it, and the friend would know that somebody types."""
+    before = running()
+    look_for("prova", IN_CHATS, *CHATTING)
+    rows = {name: sum(name in names for names, _ in screen()) for name in CHATTING}
+    if set(rows.values()) != {1} or find("Zoe P.") or find(IN_APPS):
+        raise Wrong(f"each conversation is to be there once, by its whole name and only as a conversation: {rows}. On the screen: {words()}")
+    picture("chats-found")
+    look_for(DOING.lower(), IN_APPS, DOING)
+    if find(IN_CHATS):
+        raise Wrong(f"{DOING} is something that the friend does, and there are conversations. On the screen: {words()}")
+    picture("chats-doing")
+    look_for("ines", IN_CHATS, CHATTING[2])
+    go(on(CHATTING[2]), f"Chat with {CHATTING[2]}", fault=Wrong)
+    look_for("zoe", IN_CHATS, CHATTING[0], read=False)
+    picture("chats-typed")
+    go(lambda: touch("keyevent", "KEYCODE_ENTER"), f"Chat with {CHATTING[0]}", fault=Wrong)
+    asked = re.findall(r"The picture \d+ is asked for by .*", adb("shell", "logcat", "-d", "-s", "Friend"))
+    if asked:
+        raise Wrong(f"the picture that is only an address was asked for: {asked}")
+    if running() != before:
+        raise Wrong(f"the process of myGlass was {before}, and is {running()}")
+
+
+def sources_off():
+    """A source turned off on that page has its rows gone from under it, at the first look after the page is closed. The
+    conversations are not among what the apps do either; a song is a file again. Turned on once more they are all back, and
+    the search was never left."""
+    look_for("prova", IN_CHATS, *CHATTING, IN_MUSIC, SONG)
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_CHATS, "Chats", False)
+    turned(IN_MUSIC, "Music", False)
+    picture("sources-off-page")
+    page_shut("prova")
+    left = [text for text in (IN_CHATS, *CHATTING, IN_APPS, IN_MUSIC, SONG) if find(text)]
+    if left:
+        raise Wrong(f"with the conversations and the music turned off, there is still {', '.join(left)}")
+    # By what it is called as a file: who made the other song is known only while the music is on.
+    if not wait(IN_FILES, f"{NO_WORDS}.mp3"):
+        raise Wrong(f"with the music off a song is not among the files. On the screen: {words()}")
+    picture("sources-off-found")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_CHATS, "Chats", True)
+    turned(IN_MUSIC, "Music", True)
+    page_shut("prova", IN_CHATS, *CHATTING, IN_MUSIC, SONG)
+
+
+def quiet_log():
+    """Nothing of what was typed in the checks before this one, and none of the names and titles that it found, is in the
+    log on any line that myGlass has written since it is on the phone, whatever part of it wrote it."""
+    who = adb("shell", "stat", "-c", "%u", f"/data/user/0/{APP}").strip()
+    lines = adb("shell", "logcat", "-d", "-b", "main,system,events,crash", f"--uid={who}").splitlines()
+    written = [line for line in lines if re.match(r"\d\d-\d\d ", line)]
+    if len(written) < 20:
+        raise Unseen(f"the log has only {len(written)} lines of myGlass, whose number is {who}")
+    secret = {MAKER.split()[0], "prova", DOING, *(name.split()[0] for name in CHATTING), SONG, RECORD, NO_WORDS, *(voice.split()[0] for voice in VOICES)}
+    told = [line for line in written if re.search(rf"\b({'|'.join(map(re.escape, secret))})\b", line, re.I)]
+    if told:
+        (OUT / "quiet-log-told.txt").write_text("\n".join(told))
+        raise Wrong(f"{len(told)} lines of the {len(written)} that myGlass wrote have something that was typed or found: see quiet-log-told.txt")
+    return f"{len(written)} lines of myGlass, and none has any of {len(secret)} words"
 
 
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
@@ -8085,6 +8316,7 @@ def group(name, *ready):
 # What gets a group ready, with the words for it when it goes wrong.
 OPENED = "myGlass is started for the first time, and Aspetto closed", opened
 A_GUEST = "a widget of another app is put on the Home", a_guest
+A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
 # In place of the install of this version.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
 
@@ -8194,6 +8426,12 @@ STEPS = [
     ("focus-forgets", "the apps opened more are under the field as long as there are any: one taken off the phone goes at once, and all of them when they are forgotten on the page that says where to look", focus_forgets),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     ("focus-scrolls", "what is found scrolls under a finger on a pane that stays as it is: that is not drawn again, nor the Home worked out", focus_scrolls),
+    group("sources", OPENED, A_FRIEND),
+    ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files, and Go on the keyboard never plays a song", music_files),
+    ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go", chats),
+    ("sources-off", "a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back", sources_off),
+    # The last one: it is about all that was typed before it.
+    ("quiet-log", "nothing of what was typed, or found, is in what myGlass wrote in the log", quiet_log),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
