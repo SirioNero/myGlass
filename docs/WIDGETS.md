@@ -10,19 +10,34 @@ its box, so a widget keeps its look at any size.
 {
     "name": { "en": "Countdown", "it": "Conto alla rovescia" },
     "w": 2, "h": 2,
-    "base": { "ground": "glass", "radius": 30 },
+    "base": { "ground": "auto" },
     "parts": [
-        { "kind": "text", "x": 0.10, "y": 0.09, "w": 0.80, "h": 0.46, "text": "{until:12-25}", "weight": 300 },
-        { "kind": "text", "x": 0.11, "y": 0.58, "w": 0.78, "h": 0.13, "text": "days to Christmas", "colour": "accent" }
+        { "kind": "text", "x": 0.026, "y": 0.12, "w": 0.95, "h": 0.48, "text": "{until:12-25}", "weight": 300 },
+        { "kind": "text", "x": 0.046, "y": 0.62, "w": 0.95, "h": 0.09, "text": "days to Christmas", "weight": 600, "colour": "accent" }
     ],
     "texts": { "it": { "days to Christmas": "giorni a Natale" } }
 }
 ```
 
-**Base**: `ground` (`glass`, `colour`, `none`, `auto`), `colour`, `clear` (0 opaque, 1 clear), `radius` in dp, `relief`.
-With `auto` the widget lies right on the wallpaper where all of it can be read there, and has the glass of the theme
-under it where it can't: then its parts are laid out 16 dp further in on every side, and of the base only `radius`
-and `relief` count. A version that doesn't know `auto` reads `glass`.
+**Base**: `ground`, `colour`, `clear` (0 opaque, 1 clear), `radius` in dp, `relief` (times that of the theme: 0 is a flat
+pane with no lens, 1 the pane of the theme, more a deeper edge; under a theme whose glass is flat, like Paper, it does
+nothing). `ground` is what is under the widget:
+
+| `ground` | |
+| --- | --- |
+| `auto` | Nothing where all of it can be read right on the wallpaper, the glass of the theme where it can't |
+| `glass` | A pane of glass, always: what is meant to be pushed, or to stand out wherever it is |
+| `colour` | A plain colour |
+| `none` | Nothing, whatever the wallpaper |
+
+Glass lifts something off the wallpaper where that is needed: it is not the frame of every widget, so `auto` is what a
+widget should have unless there is a reason. What `auto` calls read is 4.5 to 1 for writing, 3 to 1 for writing of 24 dp
+or more, for rings, bars, dials and shapes. A colour that isn't read there gives way to that of the text; but if the
+widget has two colours or more, they tell one thing from another, and it asks for the pane instead. Two widgets as high
+as each other, side by side on the same rows, have the pane together, also when only one needs it. When it comes, the
+parts are laid out 16 dp further in on every side, and of the base only `radius` and `relief` count: so draw them right
+up to the box. From the menu of a widget on the Home the pane can be put or taken away all the same. A version that
+doesn't know `auto` reads `glass`.
 
 **Parts**
 
@@ -44,11 +59,16 @@ and map addresses only).
 `{battery}` `{alarm}` `{storage}` `{until:12-25}` (days to a date, every year) or `{until:2027-06-01}` (once).
 `{WEEKDAY}` gives capitals, `{weekday:3}` and `{month:3}` the short name.
 
-The ready-made ones keep to a few things, so that they look like one family on a Home: the curve of every other
-pane (`radius` 30, which is what a base has when it says none; less only for a widget of one cell); three
-weights, 300 for a number as large as its widget, 600 for titles and small numbers, 500 for the rest; a title,
-where there is one, in the accent, and nothing made fainter with `alpha`; and about a tenth of a small widget free
-on every side. On a Home what is written in the accent stays in the accent only if it stands out 4.5 to 1 from what
-it lies on, its glass or the wallpaper, in every widget there: if one doesn't, all of them are in the colour of the
-text. `relief` is times
-the theme's: 0 is a flat pane with no lens, 1 the pane of the theme, more a deeper edge.
+The ready-made ones keep to a few things, so that they look like one family on a Home:
+
+- glass only where it is needed (`auto`), but for the torch: it is a button, and its glass is what says so;
+- the curve of every other pane when it comes (`radius` 30, which is what a base has when it says none; less only for a
+  widget of one cell);
+- the weights: 300 for a number as large as its widget, 400 for the one in a ring, 600 for titles and small numbers, 500
+  for the rest;
+- a title, where there is one, in the accent and `h` 0.08 in a widget two cells high, and nothing made fainter with
+  `alpha`. On a Home what is written in the accent stays in the accent only if it stands out 4.5 to 1 from what it lies
+  on, its glass or the wallpaper, in every widget there: if one doesn't, all of them are in the colour of the text;
+- what is written begins 8 dp in, in line with the icons under it: `x` 0.046 in a widget two cells wide, 0.022 in one of
+  four, and a little less for a number as large as its widget, whose digits have room of their own beside them. Try the
+  longest it can be, in both languages, bare and on the pane: "September 2026", "100%".
