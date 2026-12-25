@@ -217,7 +217,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     un'altra app (una cartella fatta sopra di lui, rimasta poi con quella sola): chi esce accanto ne prende un altro
     (`remade`), perché due riquadri con lo stesso id se ne vanno insieme quando se ne toglie uno.
     Scegliere un'altra pagina per il tasto Home non sposta niente e non fa dimenticare niente: quello che dal dock è già
-    uscito resta accanto alla pagina che ce l'ha (`own`), e la pagina scelta si ritrova tanti passi dopo la sua.
+    uscito resta accanto alla pagina che ce l'ha (`own`), e quando un dock più grande lo ha ripreso torna accanto alla
+    stessa la volta dopo (`wasOut`). Lì è scritto anche il posto che una misura gli ha dato sulle pagine: chi è uscito dal
+    dock e non è più in quel posto lo ha spostato una mano, e resta dov'è. La pagina scelta si ritrova tanti passi dopo la
+    sua. Una sola cosa andando e tornando può cambiare: se la pagina che la Home apre l'aveva aggiunta una misura, e l'altra
+    non ce l'ha, la Home apre quella prima di lei, e resta su quella.
   - `fitted`, che `readSettings` chiama sempre: una Home scritta fuori dalla sua misura, o con una misura che non si può
     scegliere, ci rientra senza perdere niente. "Tutto in un file" ridà la Home con la sua misura. La 0.3.0 una copia con
     una misura, o un'altra scelta nuova, la rifiuta come fatta da una versione più nuova e non cambia niente: legge

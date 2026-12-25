@@ -30,6 +30,9 @@ class HomeShapeTest {
     private fun HomeLayout.at(id: String): Place? = tiles.firstOrNull { it.id == id }?.place
     private fun HomeLayout.places(): Map<String, Place> = tiles.associate { it.id to it.place }
 
+    /** What is on the pages, and where, as it is seen: the tile of an app may be another one when it has come out of the dock again. */
+    private fun HomeLayout.seen(): List<Pair<String, Place>> = tiles.map { (it.app ?: it.id) to it.place }.sortedBy { "$it" }
+
     /** Whether a page is one that a measure added: no hand keeps it, and nothing on it was there before. In a Home as a measure leaves it. */
     private fun HomeLayout.added(page: Int): Boolean = page !in kept && tiles.none { it.page == page && (was[it.id]?.page ?: page) == page }
 
@@ -39,6 +42,24 @@ class HomeShapeTest {
     /** All that a Home has, wherever it is: each app as many times as it has an icon, and each widget and folder. */
     private fun HomeLayout.things(): List<String> =
         (tiles + docked).flatMap { tile -> tile.apps + listOfNotNull(tile.widget?.let { "widget ${tile.id}" }, tile.guest?.let { "guest ${tile.id}" }, tile.folder?.let { "folder ${tile.id}" }) }.sorted()
+
+    /**
+     * Where [home], which no measure has touched yet, has to have what its dock has no more place for in [other]: in its turn,
+     * from the page that the Home opens on, each in the first place that is free once everything else is where it goes.
+     */
+    private fun checkOut(home: HomeLayout, other: HomeLayout, what: String) {
+        val (out, rest) = other.tiles.partition { other.was[it.id]?.page == DOCKED }
+        val turns = out.sortedBy { other.was.getValue(it.id).col }
+        assertEquals(what, home.dock.drop(other.shape.dock), turns.map { it.entry })
+        val opens = (0 until other.pages).filter { !other.added(it) }[home.first]
+        val cells = (0 until other.shape.rows).flatMap { row -> (0 until other.shape.cols).map { col -> col to row } }
+        val there = rest.toMutableList()
+        for (tile in turns) {
+            val free = generateSequence(opens) { it + 1 }.flatMap { page -> cells.map { (col, row) -> Place(page, col, row) } }
+            assertEquals("$what: $tile", free.first { (page, col, row) -> there.none { it.covers(page, col, row, 1, 1) } }, tile.place)
+            there += tile
+        }
+    }
 
     private fun check(home: HomeLayout, what: String = "") {
         val cells = HashSet<Triple<Int, Int, Int>>()
@@ -83,7 +104,7 @@ class HomeShapeTest {
         val home = HomeLayout().add(app("a"))
         assertEquals(Shape(4, 6, 4), home.shape)
         val text = GlassJson.encodeToString(HomeLayout.serializer(), home)
-        for (word in listOf("shape", "kept", "first", "was")) assertFalse("$word in $text", "\"$word\"" in text)
+        for (word in listOf("shape", "kept", "first", "was", "wasOut")) assertFalse("$word in $text", "\"$word\"" in text)
         val other = home.reshaped(Shape(5, 7, 5)).withPage().opening(1)
         assertEquals(other, GlassJson.decodeFromString(HomeLayout.serializer(), GlassJson.encodeToString(HomeLayout.serializer(), other)))
         assertEquals(Shape(5, 7, 5), other.shape)
@@ -121,7 +142,7 @@ class HomeShapeTest {
         assertEquals(mapOf("a" to Place(0, 5, 2), "b" to Place(0, 2, 3), "c" to Place(0, 4, 2), "w" to Place(1, 0, 0, 6, 1), "d" to Place(1, 0, 1)), tame.places().filterKeys { it.length == 1 })
         assertEquals("pqr".map { key("$it") }, tame.dock)
         assertEquals("five more on the first page", 5 + 3, tame.tiles.count { it.page == 0 })
-        assertEquals(emptyMap<String, Place>(), tame.was)
+        assertEquals(emptyMap<String, Place>() to emptyMap<String, Place>(), tame.was to tame.wasOut)
         assertTrue(tame.fitted() === tame)
         // As it is, but for one thing only: that one is put right, and the rest stays.
         assertEquals(good.copy(first = 0), good.copy(first = 9).fitted())
@@ -295,16 +316,79 @@ class HomeShapeTest {
         assertEquals(3, other.tiles.count { it.id !in listOf("x", "y") })
         // Another page chosen for the Home button since: they come back into the dock all the same,
         val chosen = small.opening(0)
-        assertEquals(home.opening(0), chosen.reshaped(Shape(4, 6, 6)))
-        // and in another measure they stay by the page they went to.
+        val six = chosen.reshaped(Shape(4, 6, 6))
+        assertEquals(home.opening(0), six.copy(wasOut = emptyMap()))
+        assertEquals("with the page that they were by", List(3) { Place(1, 0) }, six.docked.drop(3).map { six.wasOut[it.id] })
+        assertEquals(six, chosen.reshaped(Shape(3, 4, 3)).reshaped(Shape(4, 6, 6)))
+        // and in another measure they stay by the page they went to: also when the dock had them all in between.
         assertEquals(small.places(), chosen.reshaped(Shape(5, 7, 3)).places())
         assertEquals(chosen, chosen.reshaped(Shape(5, 7, 3)).reshaped(Shape(4, 6, 3)))
-        assertEquals(home.opening(0), chosen.reshaped(Shape(3, 4, 3)).reshaped(Shape(4, 6, 6)))
-        // The next time they come out of it, that is onto the page that the Home opens by then.
-        val again = chosen.reshaped(Shape(4, 6, 6)).reshaped(Shape(4, 6, 3))
-        check(again)
-        assertEquals(listOf(Place(0, 1, 0), Place(0, 2, 0), Place(0, 3, 0)), again.tiles.filter { it.id !in listOf("x", "y") }.map { it.place })
-        assertEquals(small.tiles.map { it.id }, again.tiles.map { it.id })
+        assertEquals(chosen, six.reshaped(Shape(4, 6, 3)))
+        assertEquals(chosen, chosen.reshaped(Shape(3, 4, 5)).reshaped(Shape(6, 8, 6)).reshaped(Shape(4, 6, 3)))
+        // That page goes, and a new one comes in its turn: they come out by the one that the Home opens, as those that were never out.
+        val gone = six.remove("y").add(app("n"), 1).reshaped(Shape(4, 6, 3))
+        check(gone)
+        assertEquals(listOf(Place(0, 1, 0), Place(0, 2, 0), Place(0, 3, 0)), gone.tiles.filter { it.id !in listOf("x", "n") }.map { it.place })
+    }
+
+    @Test
+    fun `what the dock has no more place for goes from the page that opens on, in its turn, after everything else`() {
+        for (from in all) {
+            val home = full(from, Random(from.hashCode() + 2))
+            for (to in all.filter { it.dock < from.dock }) checkOut(home, home.reshaped(to), "$from to $to")
+        }
+    }
+
+    @Test
+    fun `what comes out of the dock again goes where it was, also when something else was put beside it`() {
+        // The page that opens is full, and there is another one. Two of six have no place in a dock of four: on a page between the two.
+        var home = HomeLayout(shape = Shape(4, 6, 6))
+        repeat(24) { home = home.add(app("a$it")) }
+        home = "abcdef".fold(home.add(app("z"), 1)) { dock, name -> dock.toDock(key("$name"), 9) }
+        val four = home.reshaped(Shape(4, 6, 4))
+        assertEquals(listOf(Place(1, 0, 0), Place(1, 1, 0)), "ef".map { name -> four.tiles.single { it.app == key("$name") }.place })
+        assertEquals(Place(2, 0, 0), four.at("z"))
+        // An app from the list, while that page is in front: right after them. Without them it has the page for itself.
+        val more = four.add(app("new"), 1)
+        assertEquals(Place(1, 2, 0), more.at("new"))
+        for (between in listOf(Shape(4, 6, 6), Shape(4, 6, 5), Shape(5, 7, 6), Shape(3, 4, 6), Shape(5, 7, 4))) {
+            val back = more.reshaped(between).reshaped(Shape(4, 6, 4))
+            check(back, "$between")
+            assertEquals("$between and back", more.seen(), back.seen())
+            assertEquals("$between and back", more.dock, back.dock)
+        }
+        // What had come out with nothing beside it, and nothing chosen since, has nothing to remember.
+        assertEquals(home, four.reshaped(Shape(4, 6, 6)))
+    }
+
+    @Test
+    fun `what came out of the dock and a hand has moved stays where the hand put it, wherever that is`() {
+        val start = HomeLayout(shape = Shape(4, 6, 5)).put(app("x"), 0, 0, 0).put(app("y"), 1, 0, 0)
+        val home = "abcde".fold(start) { home, name -> home.toDock(key("$name"), 9) }
+        val four = home.reshaped(Shape(4, 6, 4))
+        val out = four.tiles.single { it.app == key("e") }.id
+        assertEquals(Place(0, 1, 0), four.at(out))
+        // The first free place of the other page is one that a measure would give it there; and so is any other.
+        for (place in listOf(Place(1, 1, 0), Place(1, 0, 1), Place(1, 3, 5), Place(0, 2, 0))) {
+            val moved = four.move(out, place.page, place.col, place.row)
+            val five = moved.reshaped(Shape(4, 6, 5))
+            check(five, "$place")
+            assertEquals("$place", place, five.at(out))
+            assertEquals("$place", "abcd".map { key("$it") }, five.dock)
+            assertEquals("$place", moved.seen(), five.reshaped(Shape(4, 6, 4)).seen())
+        }
+        // Also when everything before it is taken since, and a measure would give it that place now.
+        val behind = four.move(out, 0, 2, 0).add(app("n"))
+        assertEquals(Place(0, 1, 0), behind.at("n"))
+        assertEquals(Place(0, 2, 0), behind.reshaped(Shape(4, 6, 5)).at(out))
+        // Put back where it was, it is as if nobody had touched it.
+        assertEquals(home.dock, four.move(out, 1, 1, 0).move(out, 0, 1, 0).reshaped(Shape(4, 6, 5)).dock)
+        // Of two that came out, the one that was not moved is in the dock again.
+        val three = home.reshaped(Shape(4, 6, 3))
+        val one = three.move(three.tiles.single { it.app == key("e") }.id, 1, 1, 0).reshaped(Shape(4, 6, 5))
+        check(one)
+        assertEquals("abcd".map { key("$it") }, one.dock)
+        assertEquals(Place(1, 1, 0), one.tiles.single { it.app == key("e") }.place)
     }
 
     @Test
@@ -470,6 +554,7 @@ class HomeShapeTest {
     @Test
     fun `whatever is done to it the Home can be drawn, and a measure and back leaves it as it was`() {
         var reshapes = 0
+        var outs = 0
         repeat(100) { seed ->
             val random = Random(seed)
             var home = full(all.random(random), random)
@@ -540,32 +625,26 @@ class HomeShapeTest {
                 val other = all.random(random)
                 val away = home.reshaped(other)
                 check(away, "$what, then $other")
-                val back = away.reshaped(home.shape)
-                // What had come out of the dock, and in the other measure is all in it again, comes out onto the page that the Home
-                // opens: another one, if another was chosen since. That is the Home that comes back then, whichever measure took them in.
-                val taken = home.tiles.any { it.entry in away.dock && it.entry !in home.dock } && away.was.values.none { it.page == DOCKED }
-                val known = if (taken) home.reshaped(home.shape.copy(dock = Shape.DOCK.last)).reshaped(home.shape) else home
-                // Everything else is where it was, on its page among the others.
-                fun HomeLayout.others(): Map<String, Place> {
-                    val others = tiles.filter { it.entry !in away.dock || it.entry in home.dock }
-                    val pages = (others.map { it.page } + kept).distinct().sorted()
-                    return others.associate { it.id to it.place.copy(page = pages.indexOf(it.page)) }
+                if (home.was.isEmpty() && home.wasOut.isEmpty() && home.dock.size > other.dock) {
+                    checkOut(home, away, "$what, then $other")
+                    outs++
                 }
-                assertEquals("$what, then $other and back", home.others(), known.others())
-                assertEquals("$what, then $other and back", known.places(), back.places())
-                assertEquals("$what, then $other and back", listOf(known.dock, known.kept, known.shape), listOf(back.dock, back.kept, back.shape))
+                // Everything is where it was, what the dock has no place for here too: also when the other measure had it all in the dock.
+                val back = away.reshaped(home.shape)
+                assertEquals("$what, then $other and back", home.seen(), back.seen())
+                assertEquals("$what, then $other and back", listOf(home.dock, home.kept, home.shape), listOf(back.dock, back.kept, back.shape))
                 // The page that opens is the same one. One that a measure added goes with the page before it: where the other
                 // measure adds fewer of them it is the last one that there is, and that one it stays.
-                val own = (known.first downTo 0).firstOrNull { !back.added(it) }
-                val opens = if (own == null) known.first else {
+                val own = (home.first downTo 0).firstOrNull { !back.added(it) }
+                val opens = if (own == null) home.first else {
                     val there = (0 until away.pages).filter { !away.added(it) }[(0 until own).count { !back.added(it) }]
-                    minOf(known.first, own + (there + 1 until away.pages).takeWhile { away.added(it) }.size)
+                    minOf(home.first, own + (there + 1 until away.pages).takeWhile { away.added(it) }.size)
                 }
                 assertEquals("$what, then $other and back: the page that opens", opens, back.first)
-                assertEquals("$what, then $other and back", known.copy(tiles = back.tiles, was = back.was, first = back.first), back)
-                assertEquals("$what, then $other and another", known.reshaped(all[step]).places(), away.reshaped(all[step]).places())
+                assertEquals("$what, then $other and back", home.copy(tiles = back.tiles, was = back.was, wasOut = back.wasOut, first = back.first), back)
+                assertEquals("$what, then $other and another", home.reshaped(all[step]).seen(), away.reshaped(all[step]).seen())
             }
         }
-        assertTrue("$reshapes", reshapes > 300)
+        assertTrue("$reshapes, $outs", reshapes > 300 && outs > 100)
     }
 }
