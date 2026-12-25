@@ -174,12 +174,8 @@ class Hands(
         }
     }
 
-    /** A finger came down [at] this point of the Home, while it is changed, and went nowhere: the tile whose button it meant goes, if it meant one ([SizeFrame.minusAt]). */
-    fun press(at: Offset): Boolean {
-        val minus = frame.minusAt(at) ?: return false
-        remove(minus.tile, minus.from)
-        return true
-    }
+    /** A finger came down [at] this point of the Home, while it is changed, and went nowhere: the tile whose button it meant goes, if it meant one ([SizeFrame.press]). */
+    fun press(at: Offset): Boolean = frame.press(at) { remove(it.tile, it.from) }
 
     fun takeAway(tile: Tile, from: Origin) = store.changeHome { if (from == Origin.Dock) it.fromDock(tile.entry) else it.remove(tile.id) }
 

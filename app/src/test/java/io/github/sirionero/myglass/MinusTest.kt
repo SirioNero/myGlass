@@ -48,6 +48,7 @@ class MinusTest {
     private val state = HomeState().apply { editing = true }
     private var page: Int? = 0
     private var saved = HomeLayout()
+    private var time = 0L
     private val frame = SizeFrame(
         state,
         CoroutineScope(Dispatchers.Unconfined + BroadcastFrameClock()),
@@ -56,6 +57,7 @@ class MinusTest {
         save = { saved = it(saved) },
         page = { page },
         tick = { },
+        clock = { time },
     )
 
     /** All the ways to go from a point, one after another. */
@@ -81,6 +83,15 @@ class MinusTest {
 
     /** What a finger takes away that comes down [at] this point and stays there. */
     private fun gone(at: Offset): String? = frame.minusAt(at)?.tile?.id
+
+    /** A finger that comes down [at] this point so many milliseconds [after] the last one, and leaves: whether it meant a button, and the app that it took away. */
+    private fun tap(at: Offset, after: Long): Pair<Boolean, String?> {
+        var gone: String? = null
+        time += after * 1_000_000
+        assertFalse(frame.take(at))
+        time += 80 * 1_000_000
+        return frame.press(at) { gone = it.tile.app } to gone
+    }
 
     @Test
     fun `it is on the corner of what it takes away, whatever that is`() {
@@ -182,6 +193,35 @@ class MinusTest {
         frame.around(null, home)
         assertEquals("w", gone(beside))
         assertEquals("a6", gone(minus("a6").at - Offset(20f, 0f)))
+    }
+
+    @Test
+    fun `who touches one twice means it both times, and not the next, which is under the finger at once`() {
+        for (places in 4..6) for (entry in listOf("d0/.A#0", "d${places - 1}/.A#0")) {
+            val which = "$entry, of $places in the dock"
+            val home = HomeLayout(listOf(app(9, 4)), dock = List(places) { "d$it/.A#0" }, shape = Shape(4, 6, places))
+            lay(home)
+            val at = frame.minuses().first { it.tile.app == entry }.at
+            assertEquals(which, true to entry, tap(at, after = 1_000))
+            // The others spread out in the dock, and the button of the one beside it is within reach of the same finger.
+            lay(home.fromDock(entry))
+            val next = frame.minusAt(at)?.tile?.app
+            assertNotNull(which, next)
+            assertEquals("$which: a double tap", true to null, tap(at + Offset(3f, 4f), after = 200))
+            assertEquals("$which: later it is for that one", true to next, tap(at, after = 20))
+            assertEquals("$which: and elsewhere for what is there, however soon", true to "a9/.A#0", tap(minus("a9").at, after = 50))
+        }
+        // In an open folder the next one comes to the very same place.
+        val apps = List(6) { "x$it/.A#0" }
+        val grid = lay(HomeLayout(listOf(Tile("f", folder = Folder(apps)))))
+        val open = grid.openedOf(6, Rect(Offset(0f, 40f), Size(411f, 800f)), 66f, 14f)
+        page = null
+        frame.minuses = { grid.minusesIn("f", open, apps, 0f, Density(1f)) }
+        val at = frame.minuses().first().at
+        assertEquals(true to "x0/.A#0", tap(at, after = 1_000))
+        frame.minuses = { grid.minusesIn("f", open, apps.drop(1), 0f, Density(1f)) }
+        assertEquals("x1/.A#0", frame.minusAt(at)?.tile?.app)
+        assertEquals("a double tap in a folder", true to null, tap(at, after = 200))
     }
 
     @Test
