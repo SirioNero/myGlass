@@ -243,7 +243,8 @@ private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found
         // As under the names of the apps: a photo may have any colour behind it.
         val halo = Shadow((if (colour.red > 0.5f) Color.Black else Color.White).copy(alpha = 0.55f), Offset(0f, 1f), 7f)
         val style = Type.Small.copy(fontWeight = FontWeight.SemiBold, shadow = halo)
-        Say(title, style, colour, Modifier.padding(horizontal = 12.dp).semantics { heading() }, lines = 1)
+        // In line with the names of the groups on the pane.
+        Say(title, style, colour, Modifier.padding(horizontal = EDGE + ROW_SIDE).semantics { heading() }, lines = 1)
         Icons(rows, cols, best, app)
     }
 
