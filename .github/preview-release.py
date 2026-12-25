@@ -8307,6 +8307,66 @@ def real_offers():
     return f"{len(offering)} of the real apps offer widgets; {number} pictures"
 
 
+# Which of the real apps ask the Home for something, and what is pushed in them to get there: the first of these words, or
+# of the next ones, that is on the screen.
+ASK = (
+    ("com.w2sv.wifiwidget", "widget", (r"pin (the )?widget|aggiungi (il )?widget|add (the )?widget|fissa.*",)),
+    ("org.fossify.notes", "shortcut", (r"altre opzioni|more options", r"crea scorciatoia|create shortcut|aggiungi scorciatoia.*", r"ok|crea|create")),
+)
+
+
+def real_asks():
+    """A real app asks the Home for its widget, and another for a shortcut to one of its notes: the panel of myGlass comes
+    up over each, and with Aggiungi what was asked is there."""
+    first = settings()
+    start_with({**first, "theme": "light", "photo": "night.png"})
+    has, said_so, none = real_icons(), [], []
+    for package, what, words_there in ASK:
+        if package not in has:
+            none.append(f"{package} did not come")
+            continue
+        before = {tile["id"] for tile in settings()["home"]["tiles"]}
+        adb("shell", "am", "start", "-W", "-n", has[package][0].split("#")[0])
+        time.sleep(5)
+        end, pushed = time.monotonic() + 90, []
+        while time.monotonic() < end and not find(ADD):
+            found = its_things(package, f"apps-asks-{what}")
+            snap(f"apps-asks-{what}-{len(pushed) + 1}", 2)
+            way = next(((name, node["box"]) for step in reversed(words_there) for node in found if node.get("enabled") != "false"
+                        for name in (node.get("text"), node.get("content-desc")) if name and re.fullmatch(step, name.strip(), re.I)), None)
+            if not way:
+                # Its first pages, or what it asks.
+                way = next(((text, node["box"]) for text in GOES_ON for node in found if text in (node.get("text"), node.get("content-desc")) and node.get("enabled") != "false"), None)
+            if not way:
+                break
+            pushed.append(way[0])
+            touch("swipe", *centre(way[1]) * 2, 60)
+            on_screen(lambda: find(ADD), 4)
+        if front() != APP or not find(ADD):
+            none.append(f"{package} did not ask: pushed {pushed}, in front {front()}, on the screen {words()}")
+            touch("keyevent", "KEYCODE_HOME")
+            leave(package)
+            home()
+            continue
+        picture(f"apps-asks-{what}-panel")
+        # A touch in the first half second is not a yes.
+        time.sleep(1)
+        tap(ADD)
+        came = lambda: [tile for tile in settings()["home"]["tiles"] if tile["id"] not in before]
+        if not until(came, 25):
+            raise Wrong(f"with {ADD} the {what} of {package} is not on the Home. On the screen: {words()}")
+        leave(package)
+        touch("keyevent", "KEYCODE_HOME")
+        on_screen(lambda: front() == APP and find("Cerca"), 15)
+        picture(f"apps-asks-{what}-home")
+        said_so.append(f"{package}, after {', '.join(pushed)}: {came()[0]}")
+    start_with(first)
+    home()
+    if none:
+        raise Unseen("; ".join(none + said_so))
+    return "; ".join(said_so)
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -8501,6 +8561,7 @@ STEPS = [
     ("apps-lists", "a list inside one of them scrolls, and the list of the apps stays closed", real_list),
     group("apps-offers", OPENED, REAL_APPS),
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
+    ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
 ]
 
 
