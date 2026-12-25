@@ -72,8 +72,8 @@ class PixelsTest {
         assertEquals(side * 0.04f, points.min(), 0.01f)
         assertEquals(side * 0.96f, points.max(), 0.01f)
         assertFalse("the corner of a landscape goes", inside(points, side * 0.08f, side * 0.92f))
-        // An icon that is not adaptive is drawn at 0.80 of the side.
-        for (x in listOf(0.10f, 0.90f)) for (y in listOf(0.10f, 0.90f)) assertTrue(inside(points, side * x, side * y))
+        // An icon that is not adaptive is drawn at 0.72 of the side.
+        for (x in listOf(0.14f, 0.86f)) for (y in listOf(0.14f, 0.86f)) assertTrue(inside(points, side * x, side * y))
     }
 
     @Test

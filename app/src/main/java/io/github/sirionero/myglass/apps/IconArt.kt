@@ -213,7 +213,7 @@ object IconArt {
             draw(icon.foreground, canvas, side, BLEED)
         } else {
             // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says.
-            draw(icon, canvas, side, 0.72f)
+            draw(icon, canvas, side, OLD)
             val pixels = IntArray(side * side)
             out.getPixels(pixels, 0, side, 0, 0, side, side)
             canvas.drawColor(plates.under(pixels), PorterDuff.Mode.DST_OVER)
@@ -267,7 +267,7 @@ object IconArt {
             draw(icon.background, canvas, side, BLEED)
             draw(icon.foreground, canvas, side, BLEED)
         } else {
-            draw(icon, canvas, side, 0.80f)
+            draw(icon, canvas, side, OLD)
         }
         val pixels = IntArray(side * side)
         whole.getPixels(pixels, 0, side, 0, 0, side, side)
@@ -318,6 +318,9 @@ object IconArt {
     /** How wide the thread of light on the outline of an icon is, as a part of its side: half of it is seen. */
     private const val THREAD = 0.022f
 
-    /** What a drawing leaves free along the edge of its glass, as a part of the side. More would cut old square icons. */
+    /** How large an old icon is drawn on its plate, or on glass, as a part of the side: beside the others it looks as large as they do. */
+    private const val OLD = 0.72f
+
+    /** What a drawing leaves free along the edge of its glass, as a part of the side. */
     const val RIM = 0.04f
 }
