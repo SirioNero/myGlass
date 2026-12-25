@@ -5328,10 +5328,11 @@ def opened_more(count):
 
 
 def under(text):
-    """What is under these words on the screen, by its names, from the left and row after row."""
+    """What is under these words on the screen, by its names, from the left and row after row. Each name once: an app says
+    its own on all of its place, and has it written there too."""
     title = find(text)
     there = [(box[1], box[0], "/".join(sorted(names))) for names, box in screen() if title and names and len(box) == 4 and box[1] > centre(title)[1]]
-    return [name for _, _, name in sorted(there)]
+    return list(dict.fromkeys(name for _, _, name in sorted(there)))
 
 
 def search_alone(*texts, fault=Wrong):
