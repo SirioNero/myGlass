@@ -8436,10 +8436,11 @@ def real_asks():
         came = lambda: [tile for tile in settings()["home"]["tiles"] if tile["id"] not in before]
         if not until(came, 25):
             raise Wrong(f"with {ADD} the {what} of {package} is not on the Home. On the screen: {words()}")
-        leave(package)
+        # The first time that the Home is back it is on the page of what was added.
         touch("keyevent", "KEYCODE_HOME")
         on_screen(lambda: front() == APP and find("Cerca"), 15)
         picture(f"apps-asks-{what}-home")
+        leave(package)
         said_so.append(f"{package}, after {', '.join(pushed)}: {came()[0]}")
     start_with(first)
     home()
