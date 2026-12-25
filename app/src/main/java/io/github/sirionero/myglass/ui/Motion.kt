@@ -39,6 +39,29 @@ object Motion {
     /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */
     const val FIELD_THERE = 0.6f
 
+    /**
+     * How dark it gets behind the search alone, once it is open: over a wallpaper that is written on in white, and over a
+     * light one, which with more than this would only be grey. The wallpaper says it and not the theme, which can have a
+     * photo of the other kind behind it.
+     */
+    const val VEIL = 0.34f
+    const val VEIL_LIGHT = 0.08f
+
+    /**
+     * How much of the keyboard is still there when it has gone for good: Android's way back takes it down by a tenth as
+     * soon as a finger begins it, and brings it back if that goes no farther.
+     */
+    const val KEYBOARD_GONE = 0.75f
+
+    /**
+     * The keyboard comes back so long after what had sent it away is gone, in milliseconds. By then Android has said if it
+     * is for the window of another app that this went.
+     */
+    const val KEYBOARD_BACK = 120L
+
+    /** Under the last thing that the search alone has: a touch that has missed it by so little doesn't close it. */
+    val SearchStrip = 24.dp
+
     /** How much smaller the Home is by then, as something farther away. */
     const val HOME_BACK = 0.06f
 

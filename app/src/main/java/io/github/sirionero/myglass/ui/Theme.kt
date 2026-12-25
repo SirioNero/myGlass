@@ -118,9 +118,12 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     /** The glass of a pane as small as an icon, with a lighter shadow ([GlassLook.SMALL]). Worked out once for the theme, and not at every draw. */
     val small = look.glass.run { copy(shade = shade * GlassLook.SMALL) }
 
-    /** What marks the row of what is found that Go opens: the accent, or on a veil, where that is dark on dark, a hint of the ink; and what is said small on it. */
-    val marked = if (veil == null) accent.copy(alpha = 0.16f) else ink.copy(alpha = GlassLook.QUIET)
-    val softMarked = if (veil == null) soft else ink
+    /**
+     * What is found that Go opens lies on a hint of the ink, and has no colour of its own. With what says less written as [soft]
+     * as elsewhere it would be the row that is read the least: there it is paler by little, and on a veil not at all.
+     */
+    val marked = ink.copy(alpha = 0.1f)
+    val softMarked = if (veil == null) ink.copy(alpha = PALER) else ink
 
     /** How much a pane with lines to read on it covers at the least. */
     val reads = veil?.least ?: Pane.READ

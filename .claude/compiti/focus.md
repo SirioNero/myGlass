@@ -30,7 +30,7 @@ Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md` (regole 
   tre punti: ripetili nel resoconto, perché il direttore artistico li confermi o li cambi.
   1. L'altezza del campo è quella di `Field` (circa 46 dp, raggio 23: `ui/Kit.kt:309-334`), non i 44 di E37: il campo è
      uno solo per le due porte, ed è lo stesso `Field` delle pagine.
-  2. Il velo è scuro secondo lo SFONDO (34% di nero dove `Theme.wallpaperIsLight` è falso, 14% dove è vero:
+  2. Il velo è scuro secondo lo SFONDO (34% di nero dove `Theme.wallpaperIsLight` è falso, 8% dove è vero:
      `ui/Theme.kt:30-35`) e non secondo il tema, come è l'ombra dei menu (`theme.look.dark`, `home/TileMenu.kt:142` e
      `:189`). Sopra il velo stanno nomi scritti col colore da sfondo ("Più usate", le app trovate) e le icone della barra
      di stato, che seguono lo sfondo (`MainActivity.kt:163`): con una foto di tono opposto al tema l'ombra del tema li
@@ -172,7 +172,7 @@ Tutto quello che si vede è funzione di un numero solo, `open` dello `Sheet`, da
   dell'elenco); a `HOME_GONE` (0,25: 50 dp) non c'è più ed è fuori dalla finestra, come oggi. La "Cerca" vera è invisibile
   finché il vetro è in giro.
 - **Lo sfondo**: la parte sfocata è `open`, com'è oggi. Sopra, il velo: `open ×` 34% di nero dove le scritte sullo sfondo
-  sono chiare, 14% dove sono scure.
+  sono chiare, 8% dove sono scure.
 - **Sotto il campo**: niente fino a 0,85; da lì compare, appeso al campo (spostato in giù di quanto il campo è lontano dal
   suo posto).
 - La barra di stato resta com'è.
@@ -726,7 +726,7 @@ questi punti, e per ognuno: cosa fare, in parole che l'utente possa seguire; cos
 e nome) e cosa proveresti per primo.
 
 Tappa 1:
-1. Il velo: 34% e 14% sul suo sfondo e su una foto; il vetro in luce sopra il velo, bello o sbagliato; Carta. I nomi
+1. Il velo: 34% e 8% sul suo sfondo e su una foto; il vetro in luce sopra il velo, bello o sbagliato; Carta. I nomi
    delle app sul velo e le scritte nel riquadro con una foto di tono opposto al tema.
 2. Indietro a campo vuoto, col gesto: "appoggia il dito sul bordo e trascina senza lasciare: la ricerca resta; torna al
    bordo e lascia: tutto com'era; rifallo lasciando: si chiude una volta sola, insieme alla tastiera". E quando la

@@ -3,7 +3,6 @@ package io.github.sirionero.myglass.search
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.LINE
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
@@ -37,10 +37,9 @@ enum class Mark(val path: String) {
     Note("M9.5 17.2V6.5L18 4.8V15.2M9.5 17.2A2.2 2.2 0 1 1 5.1 17.2A2.2 2.2 0 1 1 9.5 17.2M18 15.2A2.2 2.2 0 1 1 13.6 15.2A2.2 2.2 0 1 1 18 15.2"),
     Parcel("M12 4L19 7.8V16.2L12 20L5 16.2V7.8ZM5 7.8L12 11.6L19 7.8M12 11.6V20"),
     Person("M12 5A3.6 3.6 0 1 1 12 12.2A3.6 3.6 0 1 1 12 5M5 19.5C5.6 16.6 8.4 15 12 15C15.6 15 18.4 16.6 19 19.5"),
-    Folder("M4.5 6.5H9.8L11.8 8.8H19.5V18.5H4.5Z"),
+    Folder(Glyph.Files.path),
     Globe("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M4 12H20M12 4C8.4 8 8.4 16 12 20C15.6 16 15.6 8 12 4"),
     Bag("M6 8.5H18L19 20H5ZM9 8.5V7.5A3 3 0 0 1 15 7.5V8.5"),
-    Fetch("M12 4V14.5M7.8 10.3L12 14.5L16.2 10.3M5 16.5V19.5H19V16.5"),
 }
 
 @Composable
@@ -62,24 +61,21 @@ internal fun MarkTile(mark: Mark) {
     Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { MarkIcon(mark, theme.ink) }
 }
 
-/** Two letters on a colour of the theme, for who has no photo. */
+/** Two letters, for who has no photo. */
 @Composable
 internal fun Initials(name: String) {
     val theme = LocalTheme.current
     val letters = remember(name) { wordsOf(name).split(' ').filter { it.isNotEmpty() }.let { it.take(1) + it.drop(1).takeLast(1) }.joinToString("") { it.take(1).uppercase() } }
-    Box(Modifier.size(MARK).background(theme.accent.copy(alpha = 0.22f), CircleShape), Alignment.Center) { Say(letters, Type.Body, lines = 1) }
+    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.12f), CircleShape), Alignment.Center) { Say(letters, Type.Body, lines = 1) }
 }
 
-/** An app that is not here yet: its first letter, with the sign that it can be fetched. Its icon is not in the list. */
+/**
+ * An app that is not here yet: its first letter, as its icon is not in the list. It is as quiet as the marks of the other rows:
+ * that it can be downloaded the name of its group says.
+ */
 @Composable
 internal fun ToFetch(name: String) {
     val theme = LocalTheme.current
     val letter = remember(name) { wordsOf(name).trim().take(1).uppercase() }
-    val colour = theme.palette[Math.floorMod(name.hashCode(), theme.palette.size)]
-    Box(Modifier.size(MARK)) {
-        Box(Modifier.size(MARK).background(colour.copy(alpha = 0.24f), RoundedCornerShape(12.dp)), Alignment.Center) { Say(letter, Type.Head, lines = 1) }
-        Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).background(theme.accent, CircleShape), Alignment.Center) {
-            MarkIcon(Mark.Fetch, theme.onAccent, size = 12.dp)
-        }
-    }
+    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { Say(letter, Type.Head, lines = 1) }
 }

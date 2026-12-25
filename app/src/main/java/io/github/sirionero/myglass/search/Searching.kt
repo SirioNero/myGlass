@@ -44,14 +44,22 @@ class Searching internal constructor(
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
+    /** Either of them is over the search. */
+    internal val covered: Boolean get() = options || held != null
+
     /** Whoever has opened something over the results in the meantime is busy with that. */
-    internal val onGo = Go<Found>(typed) { if (!options && held == null) run(it) }
+    internal val onGo = Go<Found>(typed) { if (!covered) run(it) }
 
-    /** The words that were typed, and whether the page that says where to look was open, when a page of Android came. */
-    private var before: Pair<String, Boolean>? = null
+    /**
+     * What there was when a page of Android came: the words that were [typed], whether the search was there [alone] or with
+     * all the apps, and whether the page that says where to look was open.
+     */
+    private class Before(val typed: String, val alone: Boolean, val page: Boolean)
 
-    internal fun left(typed: String) {
-        before = typed to options
+    private var before: Before? = null
+
+    internal fun left(typed: String, alone: Boolean) {
+        before = Before(typed, alone, options)
     }
 
     /** The Home button was pressed, here or on that page: nothing is to come back, and nothing to open by itself. */
@@ -61,12 +69,12 @@ class Searching internal constructor(
     }
 
     /** The screen is back: if that was for a permission, so is the search, as it was left. */
-    internal fun back(again: (typed: String, type: Boolean) -> Unit) {
-        val (typed, page) = before ?: return
+    internal fun back(again: (typed: String, alone: Boolean, type: Boolean) -> Unit) {
+        val was = before ?: return
         before = null
         sources.look()
-        again(typed, !page)
-        options = page
+        again(was.typed, was.alone, !was.page)
+        options = was.page
     }
 
     /** Opens the best of what was found. As long as something better may still come, that is a moment later. */
@@ -105,22 +113,24 @@ class Searching internal constructor(
 
 /**
  * The search for a list of the apps, where [open] is what touching one of them does. While the list is [active], open or
- * on its way, what the search needs is got ready; after that the memory it takes is given back. [typed] is what is
- * written in the field; [again] opens the list once more with those words, to type others or not, for whom comes back
- * from the page where Android was asked for a permission.
+ * on its way, what the search needs is got ready; after that the memory it takes is given back. [alone] says whether it is
+ * the search with nothing else, and [typed] what is written in the field; [again] opens the same once more with those
+ * words, to type others or not, for whom comes back from the page where Android was asked for a permission.
  */
 @Composable
 fun rememberSearching(
     apps: List<AppEntry>,
     active: () -> Boolean,
+    alone: () -> Boolean,
     typed: () -> String,
-    again: (typed: String, type: Boolean) -> Unit,
+    again: (typed: String, alone: Boolean, type: Boolean) -> Unit,
     open: (AppEntry) -> Unit,
 ): Searching {
     val context = LocalContext.current
     val sources = rememberSources(active)
     val list by rememberUpdatedState(apps)
     val words by rememberUpdatedState(typed)
+    val door by rememberUpdatedState(alone)
     val opens by rememberUpdatedState(open)
     val reopens by rememberUpdatedState(again)
     val searching = remember(context, sources) { Searching(context, sources, { words() }) { opens(it) } }
@@ -139,14 +149,14 @@ fun rememberSearching(
         }
     }
     DisposableEffect(searching) {
-        sources.leaving = { searching.left(words()) }
+        sources.leaving = { searching.left(words(), door()) }
         val home = Consumer<Intent> { searching.stay() }
         val activity = context.activity() as? OnNewIntentProvider
         activity?.addOnNewIntentListener(home)
         onDispose { activity?.removeOnNewIntentListener(home) }
     }
     LifecycleResumeEffect(searching) {
-        searching.back { typed, type -> reopens(typed, type) }
+        searching.back { typed, alone, type -> reopens(typed, alone, type) }
         onPauseOrDispose { }
     }
     return searching
