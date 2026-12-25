@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.place
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Renewed
@@ -90,6 +91,18 @@ class StockTest {
         val after = HomeLayout(tiles = listOf(old)).renewed(stock).tiles.single()
         assertEquals(old.copy(widget = now.getValue("1-clock.json").spoken("en")), after)
         assertEquals(Panel.Off, after.panel)
+    }
+
+    @Test
+    fun `one that only got another size is still that one, and keeps the size`() {
+        val clock = home.named("Orologio grande")
+        val small = checkNotNull(home.stretched(clock.id, clock.place.copy(w = clock.w - 1, h = 1)))
+        val after = small.renewed(stock).named("Orologio grande")
+        assertEquals(clock.place.copy(w = clock.w - 1, h = 1), after.place)
+        assertEquals(now.getValue("1-clock.json").spoken("it").copy(w = clock.w - 1, h = 1), after.widget)
+        // One that was changed too is somebody's own, whatever its size.
+        val changed = small.replace(clock.id, checkNotNull(small.named("Orologio grande").widget).copy(base = clock.widget!!.base.copy(radius = 12f)))
+        assertEquals(12f, changed.renewed(stock).named("Orologio grande").widget!!.base.radius, 0f)
     }
 
     @Test
