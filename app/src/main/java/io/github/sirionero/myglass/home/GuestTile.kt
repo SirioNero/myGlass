@@ -250,7 +250,7 @@ private fun paneBehind(guest: Guest, guests: Guests, place: Rect): Pane? {
 }
 
 /** How light the wallpaper is, from 0 for black to 1 for white, under a [place] on the screen, or all of it for none. */
-private fun Backdrop.lightUnder(place: Rect): Float {
+internal fun Backdrop.lightUnder(place: Rect): Float {
     if (place.isEmpty) return light
     // Its blurred copy is the wallpaper in small: there are few points to read.
     val across = soft.width / width.toFloat()

@@ -430,7 +430,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
                     }
                 }
             }
-            FrameOn(frame, framed?.id) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
+            FrameOn(frame, framed?.id, framed?.let(grid::cells)) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
         }
         OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
     }

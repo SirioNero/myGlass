@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -52,7 +54,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.accentLines
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.guest.CellGrid
@@ -77,6 +81,9 @@ private val APART = 2.dp
 private val LINE = 1.5.dp
 private val DOT = 5.dp
 private val RIM = 2.dp
+
+/** How much there is of that line where it has the colour of the names of the apps, which is farther from a photo than an accent. */
+private const val PALE = 0.85f
 
 /** How much farther than it can go a side is pulled, at the most. */
 private val GIVE = 20.dp
@@ -530,12 +537,12 @@ class SizeFrame(
     fun says(tile: Tile): Boolean = state.sizing == tile.id || said == tile.id
 
     /**
-     * All that there is of the frame, in the colour of the [accent] and with a [rim] around its dots, which is of that of the
-     * pages of the theme, as around the arcs. Those two are far from each other, and so one of them is far from whatever is
-     * behind: a blue dot alone is lost on a dark photo. The page that it is on may be on its way out, and the frame with it:
-     * [turned] says how far.
+     * All that there is of the frame: a line in its [colour], and dots in that of the [accent] with a [rim] around them,
+     * which is of that of the pages of the theme, as around the arcs. Those two are far from each other, and so one of them
+     * is far from whatever is behind: a blue dot alone is lost on a dark photo. The page that it is on may be on its way
+     * out, and the frame with it: [turned] says how far.
      */
-    fun draw(scope: DrawScope, accent: Color, rim: Color, turned: (Int) -> Float) = with(scope) {
+    fun draw(scope: DrawScope, colour: Color, accent: Color, rim: Color, turned: (Int) -> Float) = with(scope) {
         val there = line.seen.coerceIn(0f, 1f)
         // First of all, and then nothing else is asked for: who turns the pages would have it drawn again to show nothing.
         if (there <= 0f) return@with
@@ -545,7 +552,7 @@ class SizeFrame(
         path.moveTo(at.left + points[0], at.top + points[1])
         for (i in 2 until points.size step 2) path.lineTo(at.left + points[i], at.top + points[i + 1])
         path.close()
-        drawPath(path, accent, there, Stroke(LINE.toPx(), join = StrokeJoin.Round))
+        drawPath(path, colour, there, Stroke(LINE.toPx(), join = StrokeJoin.Round))
         for ((grip, dot) in dots) {
             val large = there * dot.seen * if (grip == grasped) 1f + 0.35f * firm.seen else 1f
             if (large > 0f) drawDot(dotAt(at, grip, round, corner), large, accent, rim)
@@ -563,17 +570,29 @@ private const val SMOOTH = 24
 
 /**
  * The frame, over all that there is on the Home: the last row of a page ends where the buttons of a Home that is being
- * changed begin, and they would cut the lowest dots. [turned] says how far from its place a page is, to the right.
+ * changed begin, and they would cut the lowest dots. [turned] says how far from its place a page is, to the right. What is
+ * [framed] is in these [cells] of the screen.
  *
  * When something comes to be [framed] the arrows of a keyboard are for it, and as long as it is: without a frame a keyboard
  * doesn't stop here. It is only the keys that go there: a screen reader finds nothing here, and has the size among what can
  * be done with the widget.
  */
 @Composable
-internal fun FrameOn(frame: SizeFrame, framed: String?, turned: (Int) -> Float) {
+internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (Int) -> Float) {
     val theme = LocalTheme.current
     val keys = remember { FocusRequester() }
     LaunchedEffect(framed) { if (framed != null) keys.requestFocus() }
+    // The line lies on the wallpaper: over a photo the accent may be lost there. Told when the frame comes, and not again at
+    // each size that a finger tries, nor when it goes.
+    val backdrop = LocalBackdrop.current
+    var line by remember { mutableStateOf(theme.accent) }
+    DisposableEffect(framed, theme, backdrop) {
+        if (cells != null) {
+            val accent = theme.onItsOwn || backdrop == null || accentLines(theme.accent.toArgb(), theme.onWallpaper.toArgb(), backdrop.light, backdrop.lightUnder(cells))
+            line = if (accent) theme.accent else theme.onWallpaper.copy(alpha = PALE)
+        }
+        onDispose { }
+    }
     Spacer(
         Modifier
             .fillMaxSize()
@@ -582,7 +601,7 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, turned: (Int) -> Float) 
             .focusProperties { canFocus = framed != null }
             .focusTarget()
             .graphicsLayer { }
-            .drawBehind { frame.draw(this, theme.accent, theme.sheet, turned) },
+            .drawBehind { frame.draw(this, line, theme.accent, theme.sheet, turned) },
     )
 }
 
