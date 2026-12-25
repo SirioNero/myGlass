@@ -5262,10 +5262,10 @@ def photo_used():
         """What it finds is over the dark photo too: neither its field nor the pane under it is a light sheet. Each is looked
         at where nothing is written on it, and beside it there is the photo, darker by the veil that the search has there."""
         look_for("cal", CALENDAR[0])
-        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Dentro le app", "Impostazioni di Android", "Da scaricare", "Sul web"))), None)
+        (x, y), title = centre(find("cal")), next(filter(None, map(find, ("Dentro le app", "Impostazioni di Android", "Da scaricare", on_web("cal")))), None)
         if not title:
             raise Unseen(f"cal found nothing that goes on the pane. On the screen: {words()}")
-        # Between the name of a group and that of the store, at the end of the same line.
+        # Between the name of a group and that of the store, at the end of the same line; and after the words of the web.
         on_it = {"the field": (x, y - 12, x + 160, y + 12), "what is found": (680, title[1], 790, title[3])}
         found = lights(*on_it.values(), *((2, box[1], 18, box[3]) for box in on_it.values()))
         each = list(zip(on_it, found, found[len(on_it):]))
@@ -5294,9 +5294,16 @@ COUNTED = f"/data/user/0/{APP}/no_backup/opened.json"
 PEOPLE = "content://com.android.contacts"
 PERSON, NUMBER = "Calogero Prova", "055 123456"
 TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "Calendario scuola.png"
+
+
+def on_web(typed):
+    """The row that looks for these words on the web: there is one, with no name of a group over it."""
+    return f"Cerca “{typed}” sul web"
+
+
 # What no app, no page and no file is called: only the web can have it.
 NOTHING = "qwz"
-ON_WEB = f"Cerca “{NOTHING}” sul web"
+ON_WEB = on_web(NOTHING)
 MOST_OPENED = "Più usate"
 # The signs at the end of the field: what takes away all that is written, there when something is, and the page that says
 # where to look.
@@ -5405,7 +5412,7 @@ def search_sum():
 
 
 def search_web():
-    look_for(NOTHING, "Sul web", ON_WEB)
+    look_for(NOTHING, ON_WEB)
     picture("search-web-found")
     opens("In the results", "search-web-open", on(ON_WEB), browser())
 
@@ -5432,18 +5439,18 @@ def came_late():
     """On a screen at rest, whether the apps to download are under the row of the web. They are when they answered after
     the search had stopped waiting for them: what comes then goes under what is there, so that nothing moves under a
     finger. That is how the app means it, and then nothing came in over the others."""
-    apps, web = find("Da scaricare"), find("Sul web")
+    apps, web = find("Da scaricare"), find(on_web("pdf"))
     return bool(apps and web and apps[1] > web[1])
 
 
 def top_typed():
     """What search-top looks at, once. False if there was nothing to look at, as the apps to download came late one of
     the two times that their letters were typed."""
-    look_for("pdf", "Da scaricare", "Sul web")
+    look_for("pdf", "Da scaricare", on_web("pdf"))
     if came_late():
         return False
     field = find("pdf")
-    box = 40, find("Da scaricare")[1], 1040, find("Sul web")[1]
+    box = 40, find("Da scaricare")[1], 1040, find(on_web("pdf"))[1]
     rest = in_sight(box)
     touch("swipe", *centre(field) * 2, 60)
     if not until(writing, 15):
@@ -5464,7 +5471,7 @@ def top_typed():
     # screen at rest says which, and it is the fault unless that row is read over them there.
     away = far()
     begin_to_scroll(field)
-    wait("Da scaricare", "Sul web", within=20)
+    wait("Da scaricare", on_web("pdf"), within=20)
     if not came_late():
         raise Wrong(f"with the keyboard there, the apps to download are not under the field: {away:.0f} apart from where they are without it")
     return False

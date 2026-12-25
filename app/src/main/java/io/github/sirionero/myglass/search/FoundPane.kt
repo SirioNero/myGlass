@@ -42,10 +42,9 @@ import io.github.sirionero.myglass.ui.Under
 import io.github.sirionero.myglass.ui.fadingOut
 import io.github.sirionero.myglass.ui.readable
 
-/** The pane that what is found lies on: how round it is, how far from its outline its rows are, and what is over the first. */
+/** The pane that what is found lies on: how round it is, and how far from its outline its rows are. */
 internal val ROUND = 24.dp
 internal val EDGE = 6.dp
-internal val OVER = 10.dp
 
 /** How far it is from the apps over it, or from the field where there are none. */
 private val UNDER_APPS = 12.dp
@@ -160,7 +159,7 @@ internal fun AppsOverPane(
 /** The room around the rows, in a list as large as the screen: what is [around] their pane, and the margins of that. */
 private class Room(private val around: PaddingValues, private val extent: Extent, private val density: Density) : PaddingValues {
     override fun calculateLeftPadding(layoutDirection: LayoutDirection) = around.calculateLeftPadding(layoutDirection) + EDGE
-    override fun calculateTopPadding() = with(density) { extent.top.toDp() } + OVER
+    override fun calculateTopPadding() = with(density) { extent.top.toDp() } + EDGE
     override fun calculateRightPadding(layoutDirection: LayoutDirection) = around.calculateRightPadding(layoutDirection) + EDGE
     override fun calculateBottomPadding() = around.calculateBottomPadding() + EDGE
 }
@@ -200,7 +199,7 @@ private fun Modifier.onPane(list: LazyListState, extent: Extent, around: Padding
         Snapshot.withoutReadObservation {
             val seen = list.layoutInfo.visibleItemsInfo
             val last = seen.lastOrNull()
-            val ends = if (last == null) 0 else OVER.roundToPx() + last.offset + last.size + EDGE.roundToPx()
+            val ends = if (last == null) 0 else last.offset + last.size + 2 * EDGE.roundToPx()
             extent.holds(
                 rows = ends,
                 more = list.canScrollForward || list.canScrollBackward,

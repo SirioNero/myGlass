@@ -158,15 +158,23 @@ fun SearchResults(
     KeyboardLeaves(list.interactionSource)
 
     val offered = if (typed.trim().length < 3 || !tail.whole) emptyList() else listOf(Group.People, Group.Files).filter { sources.offers(it) }
+    // Whether there are more of its rows, for who asks for them.
+    fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > shown.few(section.group)
     val rows: LazyListScope.() -> Unit = {
         for ((at, section) in rest.withIndex()) item(key = section.group, contentType = "group") {
             val slow = section.group > Group.Pages
-            // The first is as far from the outline of the pane as each of the others from what is over it.
-            Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = if (at == 0) 20.dp - OVER else 20.dp)) {
-                Heading(section.group, home)
-                val few = shown.few(section.group)
-                val more = section.group != Group.Stores && section.group !in all && section.rows.size > few
-                val some = if (more) section.rows.take(few) else section.rows
+            val title = section.group.title
+            val over = when {
+                // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
+                at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
+                // The row that shows the others is a word, with room of its own under it.
+                others(rest[at - 1]) -> 8.dp
+                else -> 20.dp
+            }
+            Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over)) {
+                if (title != null) Heading(section.group, title, home)
+                val more = others(section)
+                val some = if (more) section.rows.take(shown.few(section.group)) else section.rows
                 for ((number, one) in some.withIndex()) key(one.id) {
                     if (number > 0) Hair(seen = one != best && some[number - 1] != best)
                     FoundRow(searching, one, one == best, home)
@@ -260,10 +268,10 @@ private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Heading(group: Group, home: Store?) =
+private fun Heading(group: Group, title: Int, home: Store?) =
     FlowRow(Modifier.fillMaxWidth().padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp), Arrangement.SpaceBetween) {
         val soft = LocalTheme.current.soft
-        Say(stringResource(group.title), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 1)
+        Say(stringResource(title), Type.Small.copy(fontWeight = FontWeight.Medium), soft, Modifier.padding(end = 10.dp).semantics { heading() }, lines = 1)
         if (group == Group.Downloads) {
             val store = home?.name ?: "f-droid.org"
             val opens = stringResource(R.string.find_opens, store)
@@ -283,7 +291,8 @@ private fun More(show: () -> Unit) = Box(
     Alignment.CenterStart,
 ) { Say(stringResource(R.string.find_more), Type.Small.copy(fontWeight = FontWeight.Medium), lines = 1) }
 
-private val Group.title: Int
+/** What is said over the rows of a group. Not over that of the web, which is one and says it itself. */
+private val Group.title: Int?
     get() = when (this) {
         Group.Sums -> R.string.find_sums
         Group.Apps -> R.string.find_apps
@@ -292,7 +301,7 @@ private val Group.title: Int
         Group.People -> R.string.find_people
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
-        Group.Web -> R.string.find_web
+        Group.Web -> null
         Group.Stores -> R.string.find_stores
     }
 
