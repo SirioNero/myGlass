@@ -428,7 +428,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un widget di un'altra app sa la sua misura (`OPTION_APPWIDGET_SIZES`) quando il dito si alza, o quando si ferma per un
     terzo di secondo: mai a ogni cella che passa.
   - Vicino a un lato dello schermo un dito che va verso il centro è "Indietro": i punti e gli archi che sono lì chiedono
-    quel tocco per sé, finché ci sono (`FrameEdges`).
+    quel tocco per sé, finché ci sono (`FrameEdges`). Android ne lascia a un'app 200 dp per lato, contati dal basso: prima
+    i punti della cornice, poi gli archi (`atEdges`).
   - Per chi non trascina il widget ha quattro azioni, "Più largo", "Più stretto", "Più alto", "Più basso", solo quelle
     possibili (`nudged`); poi dice la misura che ha.
 - La Home va da sinistra a destra anche con una lingua che si legge da destra (`HomeScreen`): il dito, la griglia e le

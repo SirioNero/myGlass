@@ -523,10 +523,22 @@ internal fun BoxScope.Arc(round: Dp) {
 
 private val ARC = 4.dp
 
+/** So many on a side of the screen can ask for the touch: Android gives an app 200 dp of each, and nothing higher than those. */
+private const val GIVEN = 4
+
+/**
+ * Of what there is to take, all that lies, with its [reach] around it, past these [sides] of the screen, where a finger
+ * that goes inwards is Android's. The dots of the widget that is [framed] first: there may be more than Android gives.
+ */
+internal fun atEdges(there: Map<Pair<Tile, Grip>, Offset>, framed: String?, sides: ClosedFloatingPointRange<Float>, reach: Float): Map<Pair<Tile, Grip>, Offset> {
+    val all = there.entries.sortedByDescending { it.key.first.id == framed }
+    return (all.filter { it.value.x - reach < sides.start }.take(GIVEN) + all.filter { it.value.x + reach > sides.endInclusive }.take(GIVEN)).associate { it.toPair() }
+}
+
 /**
  * A finger that comes down near a side of the screen and goes inwards is Android's, and means Back. What there is to take
- * on the [page] in view asks for that touch where it is so near: as much as a finger needs, which is little enough for
- * Android to give it, and only while it is there. Under something else, when there is no page in view, it is Back again.
+ * on the [page] in view asks for that touch where it is so near: as much as a finger needs, and only while it is there.
+ * Under something else, when there is no page in view, it is Back again.
  */
 @Composable
 internal fun FrameEdges(frame: SizeFrame, home: HomeLayout, page: () -> Int?, framed: String?, arcs: Set<String>, width: Float) {
@@ -537,8 +549,7 @@ internal fun FrameEdges(frame: SizeFrame, home: HomeLayout, page: () -> Int?, fr
     val right = gestures.getRight(density, LayoutDirection.Ltr)
     if (left <= 0 && right <= 0) return
     val reach = with(density) { REACH.toPx() }
-    for ((what, middle) in frame.there(page, home, framed, arcs)) {
-        if (middle.x - reach >= left && middle.x + reach <= width - right) continue
+    for ((what, middle) in atEdges(frame.there(page, home, framed, arcs), framed, left.toFloat()..width - right, reach)) {
         key(what.first.id, what.second) {
             with(density) { Spacer(Modifier.offset((middle.x - reach).toDp(), (middle.y - reach).toDp()).size(REACH * 2).systemGestureExclusion()) }
         }

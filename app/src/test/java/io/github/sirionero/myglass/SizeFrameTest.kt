@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.SizeFrame
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.atEdges
 import io.github.sirionero.myglass.home.dotAt
 import io.github.sirionero.myglass.home.gripGestures
 import io.github.sirionero.myglass.home.nearest
@@ -296,6 +297,23 @@ class SizeFrameTest {
         assertFalse(frame.take(arc + Offset(0f, 400f)))
         assertFalse(frame.choose(widget))
         assertEquals(emptyList<Nudge>(), frame.nudges(widget))
+    }
+
+    @Test
+    fun `near a side of the screen the frame has the touch before the arcs do`() {
+        // Under one another on the right: the frame is around the highest, and Android counts from the lowest.
+        val home = HomeLayout(List(3) { Tile("w$it", widget = WidgetSpec(w = 2, h = 2), col = 2, row = 2 * it, w = 2, h = 2) })
+        frame.measured(home, false, grid, cells, 1f, 2f)
+        val arcs = setOf("w0", "w1", "w2")
+        fun asked(framed: String?) = atEdges(frame.there(0, home, framed, arcs), framed, 30f..370f, 24f).keys.map { (tile, grip) -> tile.id to grip }.toSet()
+        assertEquals("each arc", arcs.map { it to Grip.BottomRight }.toSet(), asked(null))
+        // On the left there is nothing near enough: two columns are between that side and the widget.
+        val dots = setOf("w0" to Grip.TopRight, "w0" to Grip.Right, "w0" to Grip.BottomRight)
+        assertEquals("the dots, and as many arcs as there is still room for", dots + ("w1" to Grip.BottomRight), asked("w0"))
+        // As wide as the page it has them on both.
+        val across = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 4, h = 2), w = 4, h = 2)))
+        frame.measured(across, false, grid, cells, 1f, 2f)
+        assertEquals(6, atEdges(frame.there(0, across, "w", emptySet()), "w", 30f..370f, 24f).size)
     }
 
     @Test
