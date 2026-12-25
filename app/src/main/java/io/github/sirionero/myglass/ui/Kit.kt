@@ -244,12 +244,13 @@ fun pillWide(text: String, glyph: Boolean = false): Dp {
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, main: Boolean = false, onClick: () -> Unit) {
     val theme = LocalTheme.current
-    val ink = if (main) theme.onAccent else theme.ink
+    // The one thing to do is of the full accent on the bar of a turned Home too.
+    val ink = if (main) theme.own.onAccent else theme.ink
     Row(
         modifier
             .finger(Modifier.press(onClick = onClick))
             .height(ButtonHeight)
-            .then(if (main) Modifier.clip(CircleShape).background(theme.accent) else Modifier.quiet())
+            .then(if (main) Modifier.clip(CircleShape).background(theme.own.accent) else Modifier.quiet())
             .padding(horizontal = PillSide),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -408,18 +409,18 @@ private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifie
 }
 
 /**
- * A pane of the theme's glass as it is now, on the wallpaper: what the sliders of the glass change is seen on it at
+ * A pane of the glass that the Home has now, on the wallpaper: what the sliders of the glass change is seen on it at
  * once. Only where the page has a plane: on the wallpaper the cards of the page are that glass.
  */
 @Composable
 fun GlassNow() {
     if (LocalUnder.current != Under.Plane) return
-    Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card)) }
+    Window(104.dp) { Box(Modifier.size(160.dp, 72.dp).glass(Pane.Card, LocalTheme.current.home.look.glass)) }
 }
 
 /** A pane to read long texts on: strong colours behind it stay a hint ([Pane.toRead]). */
 @Composable
-fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover).copy(tint = pane.tint ?: sheet) }
+fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover, reads).copy(tint = pane.tint ?: sheet) }
 
 /** What a slider or a plus and minus is about: small beside what it sets, and as dark as any text, to be found. */
 private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)

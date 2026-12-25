@@ -162,8 +162,8 @@ fun FolderIcon(
     val pixels = with(LocalDensity.current) { IntSize(size.width.roundToPx(), size.height.roundToPx()) }
     val slab = remember(pixels, icon, large, apps.size, shape) { Slab.of(large, pixels, apps.size, icon, shape) }
     val art = rememberMinis(apps, slab.minis, pixels, icon, shape)
-    // The light draws the glass again, and not what is on it.
-    Box(modifier.size(size).glass(slab.pane).graphicsLayer { }) {
+    // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
+    Box(modifier.size(size).glass(slab.pane, LocalTheme.current.home.look.glass).graphicsLayer { }) {
         if (arrival == null) Canvas(Modifier.fillMaxSize()) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
     }
 }
@@ -192,7 +192,7 @@ private fun Arriving(
     all: State<ImageBitmap?>,
     arrived: (Arrival) -> Unit,
 ) {
-    val theme = LocalTheme.current
+    val theme = LocalTheme.current.home
     val context = LocalContext.current
     val density = LocalDensity.current
     val rest = remember(arrival) { apps.filter { it.key !in arrival.from } }
@@ -203,7 +203,7 @@ private fun Arriving(
             val from = arrival.from[app.key] ?: return@mapIndexedNotNull null
             // It was on the screen a moment ago: it is there.
             val art = Shaped.now(context, app, theme.look.icons, with(density) { icon.roundToPx() }, shape) ?: return@mapIndexedNotNull null
-            Coming(from, minis.square(index), art.asImageBitmap(), if (theme.look.icons == IconLook.Glass) ColorFilter.tint(theme.iconInk(app.key)) else null)
+            Coming(from, minis.square(index), art.asImageBitmap(), if (theme.look.icons == IconLook.Glass) ColorFilter.tint(theme.own.iconInk(app.key)) else null)
         }
     }
     val way = remember(arrival) { mutableFloatStateOf(0f) }
@@ -236,7 +236,7 @@ private fun Arriving(
  */
 @Composable
 internal fun rememberMinis(apps: List<AppEntry>, minis: Minis, size: IntSize, icon: Dp, shape: IconShape): State<ImageBitmap?> {
-    val theme = LocalTheme.current
+    val theme = LocalTheme.current.home
     val context = LocalContext.current
     val wanted = minisOf(apps, minis, size, icon, shape, theme, LocalDensity.current)
     val art = remember(theme.look, shape, wanted.size, wanted.side) { mutableStateOf(MinisArt.now(wanted)) }
@@ -267,9 +267,10 @@ private object MinisArt {
         val look = wanted.look.icons
         // The same pictures that the Home and the open folder have, so that they are all there by the time it opens.
         val icons = wanted.apps.map { Shaped.icon(context, it, look, wanted.side, wanted.shape) }
-        val inks = if (look == IconLook.Glass) wanted.apps.map { theme.iconInk(it.key).toArgb() } else null
+        val inks = if (look == IconLook.Glass) wanted.apps.map { theme.own.iconInk(it.key).toArgb() } else null
         val glass = wanted.look.glass
-        val plate = theme.ink.copy(alpha = if (wanted.look.dark) 0.14f else 0.08f).toArgb()
+        // The drawings were made for the glass of the theme: on a veil they lie on its colour, or dark ones would be lost there.
+        val plate = if (inks != null && theme.own !== theme) theme.own.sheet.toArgb() else theme.ink.copy(alpha = if (wanted.look.dark) 0.14f else 0.08f).toArgb()
         val shadow = Color(hexToArgb(glass.shadow) ?: 0).copy(alpha = glass.shade * 0.8f).toArgb()
         return withContext(Dispatchers.Default) {
             val on = On(plate, shadow, wanted.shape, context.resources.displayMetrics.density / wanted.side)
@@ -338,7 +339,7 @@ private object MinisArt {
  */
 @Composable
 fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolean>, at: () -> Offset): Modifier {
-    val glass = LocalTheme.current.look.glass
+    val glass = LocalTheme.current.home.look.glass
     val pane = slabPane(size, Shaped.shape(LocalContext.current, LocalTheme.current.look.icons))
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current

@@ -73,8 +73,8 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
         if (look == IconLook.Glass) Modifier.background(theme.ink.copy(alpha = 0.09f), RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
     } else if (look == IconLook.Glass) {
-        // The light draws the glass again, and not the drawing on it.
-        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f))).graphicsLayer { }
+        // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
+        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.look.glass).graphicsLayer { }
     } else {
         val shade = hexToArgb(theme.look.glass.shadow) ?: 0
         // The same shadow the glass casts, for an icon that is a picture. What draws it is made once for the
@@ -107,7 +107,7 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
                 drawImage(
                     it,
                     dstSize = IntSize(this.size.width.toInt(), this.size.height.toInt()),
-                    colorFilter = if (look == IconLook.Glass) ColorFilter.tint(theme.iconInk(app.key)) else null,
+                    colorFilter = if (look == IconLook.Glass) ColorFilter.tint(theme.own.iconInk(app.key)) else null,
                     filterQuality = FilterQuality.Medium,
                 )
             }

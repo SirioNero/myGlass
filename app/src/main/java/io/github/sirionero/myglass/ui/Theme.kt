@@ -1,27 +1,55 @@
 package io.github.sirionero.myglass.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.glass.PALER
+import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.veilOver
+import io.github.sirionero.myglass.glass.veiled
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
+import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.luminance
+import io.github.sirionero.myglass.theme.tuned
 import io.github.sirionero.myglass.theme.writingOn
 import kotlin.math.abs
 
-/** A theme ready to draw with. */
+/**
+ * A theme ready to draw with.
+ *
+ * What lies on the Home has the ink of the Home, and what covers it has that of the theme. Nearly always they are one; where
+ * they are not, over a wallpaper of the other side than the one the theme was drawn for, what is drawn on the Home asks for
+ * its [home], and what is of the theme wherever it is, as an icon of glass, for its [own].
+ */
 @Immutable
-class Theme(val look: GlassTheme, wallpaperLight: Float? = null) {
+class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, picture: ClosedFloatingPointRange<Float>?, clear: Float, private val veil: Veil?) {
+    /**
+     * @param wallpaperLight how light the wallpaper is, or null for the one the theme was drawn for, as it was drawn,
+     * @param picture and from how dark to how bright it goes, for whoever draws a Home on it
+     * @param clear where the user has the slider of the transparency
+     */
+    constructor(look: GlassTheme, wallpaperLight: Float? = null, picture: ClosedFloatingPointRange<Float>? = null, clear: Float = Tuning().clear) :
+        this(look, wallpaperLight, picture, clear, null)
+
+    /** What a turned Home is drawn on: a veil, for a theme of its [own], which covers this much at [least] where there are lines to read. */
+    private class Veil(val own: Theme, val least: Float)
+
     val ink = colour(look.ink)
-    val soft = ink.copy(alpha = 0.74f)
+
+    /** The same for what says less. */
+    val soft = ink.copy(alpha = if (veil == null) 0.74f else PALER)
     val accent = colour(look.accent)
     val palette = look.palette.map(::colour).ifEmpty { listOf(accent) }
 
@@ -48,6 +76,31 @@ class Theme(val look: GlassTheme, wallpaperLight: Float? = null) {
     /** Whether that ground is a light one: then what Android draws over it, in its bars, is dark. */
     val planeIsLight = luminance(look.sheet) > 0.5f
 
+    /** How much a pane with lines to read on it covers at the least. */
+    val reads = veil?.least ?: Pane.READ
+
+    /** This theme as it was drawn, for what has its colours or its glass also on a veil: the icons of glass, the widgets, the thing to do. */
+    val own: Theme = veil?.own ?: this
+
+    /**
+     * This theme for what lies on the Home: the same, as long as the names of the apps are read in a colour of the side of its
+     * text. Else the Home is turned, and all of it is one veil of the colour of the text with the writing of the names on it
+     * ([veilOver]), which covers more or less as the user wants the glass. Worked out once for a theme and its wallpaper.
+     */
+    val home: Theme = if (wallpaperLight == null || picture == null || veil != null) this else {
+        val names = onWallpaper.toArgb()
+        veilOver(picture, names, ink.toArgb())?.let { cover ->
+            val veiled = look.veiled(picture, names, cover).tuned(Tuning(clear = clear))
+            Theme(veiled, wallpaperLight, null, clear, Veil(this, maxOf(cover, veiled.glass.cover)))
+        } ?: this
+    }
+
+    /** How much the veil of a turned Home covers, or null for a Home that isn't. */
+    val veils: Float? = if (home === this && veil == null) null else home.look.glass.cover
+
+    /** The glass of a pane that is under a widget: that of the Home, if it is of the colour of the text ([inked]), and else that of the theme. */
+    fun under(inked: Boolean): GlassLook = (if (inked) home else own).look.glass
+
     /** What is written right on the ground, and not on a button: the ink, but on the wallpaper a photo may need the other colour. */
     fun on(under: Under): Color = if (under == Under.Wallpaper) onWallpaper else ink
 
@@ -73,6 +126,14 @@ class Theme(val look: GlassTheme, wallpaperLight: Float? = null) {
 }
 
 val LocalTheme = staticCompositionLocalOf<Theme> { error("No theme") }
+
+/** Around what lies on the Home: it is drawn with the ink of the Home ([Theme.home]). */
+@Composable
+fun OnHome(content: @Composable () -> Unit) = CompositionLocalProvider(LocalTheme provides LocalTheme.current.home, content = content)
+
+/** Around what covers the Home, where it is written in something that lies on it: it is as the theme was drawn. */
+@Composable
+fun OverHome(content: @Composable () -> Unit) = CompositionLocalProvider(LocalTheme provides LocalTheme.current.own, content = content)
 
 val TextFont = FontFamily(
     Font(R.font.text_regular, FontWeight.Normal),

@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import androidx.compose.ui.graphics.toArgb
+import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -8,6 +9,7 @@ import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.Under
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -17,6 +19,7 @@ import kotlin.math.roundToInt
 /**
  * The ground of the pages: the colour of the glass of a theme, over all but a hint of the wallpaper. A page has no pane
  * to make up for a wallpaper that is too dark or too bright, so what is written on the plane has to be read over any.
+ * And the ink of what lies on the Home, where the wallpaper has turned it ([Theme.home]).
  */
 class PlaneTest {
     private val themes = File("src/main/assets/themes").listFiles().orEmpty()
@@ -85,6 +88,63 @@ class PlaneTest {
         }
         // And a light one with dark glass a light one.
         assertTrue(Theme(themes.first { it.id == "light" }.copy(glass = GlassLook(tint = "#101010"))).planeIsLight)
+    }
+
+    /** A dark photo, a light one, and how light each is in all. */
+    private val night = 0.1f..0.35f
+    private val day = 0.6f..0.9f
+
+    @Test
+    fun `as long as the names of the apps are of the side of the text the Home is drawn with the very same theme`() {
+        for (theme in themes) {
+            // Over the wallpaper it was drawn for, and over a photo of the same side.
+            val same = if (theme.dark) Theme(theme, 0.2f, night) else Theme(theme, 0.75f, day)
+            for (drawn in listOf(Theme(theme), Theme(theme, null, if (theme.dark) night else day), same)) {
+                assertSame(theme.id, drawn, drawn.home)
+                assertSame(theme.id, drawn, drawn.own)
+                assertEquals(theme.id, null, drawn.veils)
+                assertEquals(theme.id, Pane.READ, drawn.reads, 0f)
+                assertEquals(theme.id, theme.glass, drawn.under(inked = true))
+            }
+        }
+    }
+
+    @Test
+    fun `on a turned Home what lies on it has its ink, and what covers it that of the theme`() {
+        for (theme in themes) {
+            val drawn = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
+            val home = drawn.home
+            assertTrue(theme.id, home !== drawn)
+            assertEquals(theme.id, drawn.onWallpaper, home.ink)
+            assertEquals(theme.id, drawn.ink, home.sheet)
+            assertEquals(theme.id, drawn.onWallpaper, home.onWallpaper)
+            // The same on the wallpaper and on the glass: a title doesn't change colour with what is under it.
+            assertEquals(theme.id, home.on(Under.Wallpaper), home.on(Under.Glass))
+            // And the way back, for the icons of glass and for a page that is written in the list of the apps.
+            assertSame(theme.id, drawn, home.own)
+            assertSame(theme.id, home, home.home)
+            assertEquals(theme.id, home.veils, drawn.veils)
+            // A folder that opens is on as much glass as it was: where there is more to read there is no more of it.
+            assertEquals(theme.id, home.look.glass.cover, home.reads, 0f)
+            assertEquals(theme.id, home.look.glass, drawn.under(inked = true))
+            assertEquals(theme.id, theme.glass, drawn.under(inked = false))
+        }
+    }
+
+    @Test
+    fun `the slider of the transparency moves the veil too, and what is to be read keeps the least it needs`() {
+        val light = themes.first { it.id == "light" }
+        val plain = Theme(light, 0.2f, night).home
+        val thin = Theme(light, 0.2f, night, clear = 0.8f).home
+        val thick = Theme(light, 0.2f, night, clear = 0.2f).home
+        assertEquals(0.3f, plain.veils!!, 0f)
+        assertTrue("${thin.veils}", thin.veils!! < 0.3f)
+        assertTrue("${thick.veils}", thick.veils!! > 0.5f)
+        assertEquals(0.3f, thin.reads, 0f)
+        assertEquals(thick.veils!!, thick.reads, 0f)
+        // At its ends, a sheet and no glass at all.
+        assertEquals(GlassLook.PLANE, Theme(light, 0.2f, night, clear = 0f).veils!!, 0.001f)
+        assertEquals(0f, Theme(light, 0.2f, night, clear = 1f).veils!!, 0.001f)
     }
 
     @Test

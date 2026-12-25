@@ -91,6 +91,7 @@ import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.OnHome
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
@@ -132,7 +133,8 @@ fun OpenFolder(
     // and the app would stay in the air.
     val id = hands.unfold.folder ?: (out?.from as? Origin.In)?.folder ?: return
     val tile = home.tile(id)
-    key(id) { Kept(id, tile?.apps.orEmpty(), looks[id], tile?.large == true, out?.tile?.app, language, grid, free, cell, iconSize, painter, live, state, hands) }
+    // It is the glass that lies on the Home, larger: with the ink of the Home on it, as on the closed folder.
+    key(id) { OnHome { Kept(id, tile?.apps.orEmpty(), looks[id], tile?.large == true, out?.tile?.app, language, grid, free, cell, iconSize, painter, live, state, hands) } }
 }
 
 /**

@@ -110,6 +110,7 @@ import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
+import io.github.sirionero.myglass.ui.OnHome
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.RoundButton
 import io.github.sirionero.myglass.ui.Push
@@ -510,7 +511,7 @@ private fun InHand(carried: Carried, entry: AppEntry?, look: FolderLook?, iconSi
                 scaleX = Motion.HELD
                 scaleY = Motion.HELD
             },
-    ) { TileLook(carried.tile, entry, look, size, iconSize, carried.named, state, live, seen = remember(name) { { name.value } }) }
+    ) { OnHome { TileLook(carried.tile, entry, look, size, iconSize, carried.named, state, live, seen = remember(name) { { name.value } }) } }
 }
 
 /** The menu of an app in the list of all of them. */
