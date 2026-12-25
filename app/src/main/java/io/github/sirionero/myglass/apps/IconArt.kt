@@ -10,10 +10,12 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
+import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
@@ -285,6 +287,38 @@ object IconArt {
         cutOut(pixels, side)
         whole.setPixels(pixels, 0, side, 0, 0, side, side)
         return whole
+    }
+
+    /**
+     * The drawing of an [icon] that is a sign, white on nothing, cut where it ends and [long] on its longer side. One with a
+     * drawing that Android can colour, [mono], says itself that it is; the others are looked at, see [signOf]. Null for a picture.
+     */
+    fun sign(icon: Drawable, mono: Drawable?, long: Int): Bitmap? {
+        // Two or three times as large as it will be, for most of them: the ground is around it.
+        val side = long * 4
+        val whole = createBitmap(side, side)
+        val canvas = Canvas(whole)
+        if (mono != null) {
+            draw(mono, canvas, side, BLEED)
+            whiten(whole)
+        } else if (icon is AdaptiveIconDrawable) {
+            draw(icon.background, canvas, side, BLEED)
+            draw(icon.foreground, canvas, side, BLEED)
+        } else {
+            draw(icon, canvas, side, 1f)
+        }
+        val pixels = IntArray(side * side)
+        whole.getPixels(pixels, 0, side, 0, 0, side, side)
+        val sign = if (mono != null) pixels else signOf(pixels, side) ?: return null
+        val (left, top, right, bottom) = boxOf(sign, side) ?: return null
+        whole.setPixels(sign, 0, side, 0, 0, side, side)
+        val scale = long.toFloat() / maxOf(right - left, bottom - top)
+        val wide = ((right - left) * scale).roundToInt().coerceAtLeast(1)
+        val high = ((bottom - top) * scale).roundToInt().coerceAtLeast(1)
+        val out = createBitmap(wide, high)
+        val alone = halved(Bitmap.createBitmap(whole, left, top, right - left, bottom - top), wide)
+        Canvas(out).drawBitmap(alone, null, Rect(0, 0, wide, high), Paint(Paint.FILTER_BITMAP_FLAG))
+        return out
     }
 
     private fun draw(what: Drawable?, canvas: Canvas, side: Int, scale: Float) {

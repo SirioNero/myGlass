@@ -1,7 +1,5 @@
 package io.github.sirionero.myglass.apps
 
-import kotlin.math.abs
-
 /**
  * Turns an icon that has no drawing of its own into one: white pixels, as opaque as they stand out.
  *
@@ -12,15 +10,7 @@ import kotlin.math.abs
  */
 fun cutOut(pixels: IntArray, side: Int) {
     // The background is what the icon has most of along a frame a little inside its edge.
-    val inset = side / 8
-    val frame = ArrayList<Int>()
-    for (i in inset until side - inset) {
-        frame += pixels[inset * side + i]
-        frame += pixels[(side - 1 - inset) * side + i]
-        frame += pixels[i * side + inset]
-        frame += pixels[i * side + side - 1 - inset]
-    }
-    val ground = most(frame)
+    val ground = most(frameOf(pixels, side))
     val filled = ground ushr 24 >= 0x80
     val from = if (filled) ground else most(pixels.filter { it ushr 24 >= 0x80 })
     val farthest = pixels.maxOf { if (it ushr 24 >= 0x80) apart(it, from) else 0 }.coerceAtLeast(96)
@@ -41,15 +31,6 @@ fun cutOut(pixels: IntArray, side: Int) {
         pixels[i] = ((opacity * rise(apart(pixels[i], from) / farthest.toFloat())).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
     }
 }
-
-/** The colour there is most of, taking close ones as the same. */
-private fun most(colours: List<Int>): Int = colours.groupingBy { it and 0xFFF0F0F0.toInt() }.eachCount().maxByOrNull { it.value }?.key ?: 0
-
-private fun apart(a: Int, b: Int): Int = maxOf(
-    abs((a shr 16 and 0xFF) - (b shr 16 and 0xFF)),
-    abs((a shr 8 and 0xFF) - (b shr 8 and 0xFF)),
-    abs((a and 0xFF) - (b and 0xFF)),
-)
 
 /** How opaque an outline is under its details. Fainter, a drawing with a few of them would be lost on a light glass. */
 private const val FAINT = 0.30f
