@@ -1121,7 +1121,8 @@ Difetti noti:
       cambia niente; oltre, il widget ha una colonna in più e quello accanto va nel posto più vicino della stessa pagina,
       col dito ancora giù e niente di salvato finché non si alza; una cartella non ha l'arco; il secondo tocco apre
       l'editor), tutti e due anche dopo un force-stop, `resize-leave` (Indietro, un tocco
-      fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro; sotto una cartella aperta non c'è niente da
+      fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro, anche un tocco a 20 dp dal tasto che toglie un
+      altro widget; sotto una cartella aperta non c'è niente da
       prendere), `resize-cancel` (Android che si riprende il tocco, Indietro e il tasto Home col dito ancora giù lasciano
       tutto com'era), `resize-keys` (le frecce di una tastiera, con la cornice: una cella in più o in meno, mai meno di una;
       è quello che fanno le azioni di TalkBack, che `uiautomator` non dice), `resize-locked` (in una Home bloccata il menu di
