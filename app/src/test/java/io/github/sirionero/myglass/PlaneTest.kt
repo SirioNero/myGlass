@@ -1,7 +1,10 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.toArgb
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.PhotoLights
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -146,6 +149,26 @@ class PlaneTest {
             assertEquals(theme.id, home.look.glass.cover, home.reads, 0f)
             assertEquals(theme.id, home.look.glass, drawn.under(inked = true))
             assertEquals(theme.id, theme.glass, drawn.under(inked = false))
+        }
+    }
+
+    @Test
+    fun `where a photo is moved a theme is told in steps how light it is, and what lies there is as on the Home`() {
+        /** A photo as the page has it, half as dark as this and half as bright as that. */
+        fun told(photo: ClosedFloatingPointRange<Float>): ClosedFloatingPointRange<Float> {
+            val pixels = IntArray(100) { (0xFF shl 24) or (0x010101 * ((if (it < 50) photo.start else photo.endInclusive) * 255).roundToInt()) }
+            return PhotoLights(Size(10f, 10f), pixels, 10).lights(Rect(0f, 0f, 10f, 10f), 0f)
+        }
+        for (theme in themes) for (dark in 0..9) for (bright in dark..9) {
+            val photo = dark / 9f..bright / 9f
+            for (light in listOf(0f, 1f)) {
+                val home = Theme(theme, light, photo).home
+                val page = Theme(theme, light, told(photo)).home
+                assertEquals("${theme.id} over $photo", home.iconPlates, page.iconPlates)
+                assertEquals("${theme.id} over $photo", home.onWallpaper, page.onWallpaper)
+                assertEquals("${theme.id} over $photo", home.icons.ink, page.icons.ink)
+                assertEquals("${theme.id} over $photo", home.veils ?: -1f, page.veils ?: -1f, 0.051f)
+            }
         }
     }
 

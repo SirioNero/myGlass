@@ -122,6 +122,7 @@ import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.WordGlyph
 import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.pillWide
 import io.github.sirionero.myglass.ui.press
@@ -468,7 +469,7 @@ private fun EditBar(state: HomeState, wide: Dp) {
             val add = { state.screen = Screen.Gallery }
             if (spelled) {
                 Row(Modifier.finger(Modifier.press(onClick = add)).height(ButtonHeight).padding(horizontal = BAR_WORD), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                    GlyphIcon(Glyph.Plus, theme.ink, size = 20.dp, line = BOLD_LINE)
+                    WordGlyph(Glyph.Plus, theme.ink, 20.dp, BOLD_LINE)
                     Say(widgets, Type.Body.copy(fontWeight = FontWeight.SemiBold), theme.ink, lines = 1)
                 }
             } else {
@@ -835,7 +836,7 @@ private fun SearchPill(pager: PagerState, pages: Int, open: () -> Unit) {
                 }
             }
         } else {
-            GlyphIcon(Glyph.Search, theme.ink, size = 16.dp)
+            WordGlyph(Glyph.Search, theme.ink, 16.dp)
         }
         Say(stringResource(R.string.search), Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink)
     }

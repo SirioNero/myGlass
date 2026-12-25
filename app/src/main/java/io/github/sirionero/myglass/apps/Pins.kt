@@ -495,12 +495,13 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     }
 
     /**
-     * One of the drafts as a sign, to be beside those of a menu: its drawing alone, white, and as large as they look. Null for one
-     * that is a picture, and for one that has none of its own.
+     * One of the drafts as a sign, to be beside those of a menu: its drawing alone, white, and as large as they look, [times] as
+     * large as they are said ([io.github.sirionero.myglass.ui.besideWords]). Null for one that is a picture, and for one that has
+     * none of its own.
      */
-    suspend fun sign(app: AppEntry): ImageBitmap? {
+    suspend fun sign(app: AppEntry, times: Float): ImageBitmap? {
         val mono = (drafts[app.key]?.flat ?: return null).mono
-        val long = (SIGN * context.resources.displayMetrics.density).roundToInt()
+        val long = (SIGN * times * context.resources.displayMetrics.density).roundToInt()
         return withContext(Dispatchers.Default) {
             runCatching { drawable(app.key)?.let { IconArt.sign(it, mono, long) } }.getOrNull()?.held(Keeps.Icons)?.asImageBitmap()
         }

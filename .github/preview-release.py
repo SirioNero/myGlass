@@ -3604,7 +3604,9 @@ HELD = 17
 AWAY = 20
 # After five rounds of a person on the Home: from 34.1 to 35.1 found in eighteen runs, and 36.1 in one, with a second sheet
 # of letters; 55.7 before. A picture as large as the screen that stays is 44.0 at the least: this is about half way
-# between the two.
+# between the two. It was 36.1 once the pages had their plane, and 37.1 once the plate of an old icon was not the same in every
+# theme: those drawn on the plate of a theme that was tried, 10 icons of 1.0 MB in all, stay with the others until the Home
+# leaves the screen, where memory-away has them gone. So 39.1 with a second sheet of letters, and that is no fault.
 USED = 40
 # What a round leaves behind, which a day of them goes on adding. Of what something still uses, which is all that is
 # there but what is to spare, the fifth round has no more than the first: from -0.1 to 0.1 found, and 2.5, 2.8 and 1.6
