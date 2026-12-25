@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """photo.py > photo.png: a picture to try as the wallpaper, as a person's own would be. Hills one behind the other, a low
 sun and its light on the water: made of numbers here, so it is nobody's. Wider than it is high, as most photos are, with
-things in it to see whether they are sharp and where they are, and light and dark enough for names to be lost on it."""
+things in it to see whether they are sharp and where they are, and light and dark enough for names to be lost on it.
+
+photo.py lamp > lamp.png: a night with one lamp in it, half as large as the screen of the emulator. The lamp takes 3.5% of
+it, and is right behind the way into search: what is written there has to be read, though all the rest is dark."""
 import math
 import random
 import struct
@@ -45,8 +48,21 @@ def land(x, y):
     return mix(sky, (255, 226, 170), 0.75 * math.exp(-far / 170))
 
 
+def lamp():
+    """The night with a lamp in it, and how wide and high it is."""
+    wide, high, middle, large, lines = 540, 1200, (270, 1017), 85, []
+    for y in range(high):
+        line = bytearray(b"\0")
+        for x in range(wide):
+            far = math.hypot(x - middle[0], y - middle[1]) - large
+            shine = 1 if far < 0 else 0.35 * math.exp(-far / 40)
+            line += bytes(int(c) for c in mix(mix((12, 18, 34), (34, 38, 54), y / high), (255, 226, 170), shine))
+        lines.append(bytes(line))
+    return lines, wide, high
+
+
 rows = []
-for y in range(HIGH):
+for y in range(HIGH if sys.argv[1:] != ["lamp"] else 0):
     row = bytearray(b"\0")
     ripple = (y - SHORE) * 0.05
     for x in range(WIDE):
@@ -65,6 +81,8 @@ def chunk(kind, data):
     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
 
+if sys.argv[1:] == ["lamp"]:
+    rows, WIDE, HIGH = lamp()
 sys.stdout.buffer.write(
     b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", WIDE, HIGH, 8, 2, 0, 0, 0))
     + chunk(b"IDAT", zlib.compress(b"".join(rows), 6)) + chunk(b"IEND", b"")

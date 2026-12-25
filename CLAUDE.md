@@ -764,7 +764,8 @@ Difetti noti:
     Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
     Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
     Scuro sopra la foto scurita, dove è il suo vetro; le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una
-    cartella aperta, l'elenco, i risultati, la modifica, la pagina Widget e l'editor; queste due anche sullo sfondo di Scuro
+    cartella aperta, l'elenco, i risultati, la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una
+    lampada accesa proprio dietro «Cerca»; queste due pagine anche sullo sfondo di Scuro
     e di Carta, `gallery-*` e `editor-*`; la forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica
     e Aspetto coi caratteri più grandi che ci siano:
     `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
