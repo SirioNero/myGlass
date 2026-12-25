@@ -8631,11 +8631,11 @@ STEPS = [
     # From here on, only when they are named: see BY_NAME.
     group("apps", OPENED, REAL_APPS),
     ("apps-looks", "pictures of the Home with real apps, their folder and the list of them, under seven looks: in each icon something is seen", real_looks),
+    ("apps-search", "the search finds the real apps by name, by what they are for and by their actions", real_search),
+    ("apps-measures", "while the list with all of them moves, the Home under it is not worked out again and no shader is made", measures),
     group("apps-menus", OPENED, REAL_APPS),
     ("apps-menus", "the menus of the real apps have their actions; pictures of each", real_menus),
     ("apps-actions", "their actions are carried to the Home; pictures of them there, under the same looks", real_actions),
-    ("apps-search", "the search finds the real apps by name, by what they are for and by their actions", real_search),
-    ("apps-measures", "while the list with all of them moves, the Home under it is not worked out again and no shader is made", measures),
     group("apps-widgets", OPENED, REAL_APPS, REAL_THINGS),
     ("apps-widgets", "the widgets of the real apps are put on the Home, through their settings; pictures of them on three grounds", real_widgets),
     group("apps-sizes", OPENED, REAL_APPS, REAL_THINGS, REAL_PUT),
