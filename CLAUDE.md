@@ -1101,13 +1101,12 @@ Difetti noti:
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con venti gruppi, 16
     minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
-    minuti, 24. `look` fino
-    a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `focus`, `folders-seen` e `memory` fino a 9, `start`,
-    `folders`, `pins-seen` e `shape-pages` fino a 8, `resize` fino a 7 e mezzo, `resize-seen` fino a 6 e mezzo,
-    `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli
-    vorrebbero due ore e mezza.
+    minuti, 24. `look` fino a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12
+    (e mezzo, quando `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`,
+    `guests` e `shape-seen` fino a 10, `focus`, `shape`, `phone` e `shape-panes` fino a 9 e mezzo (`focus` con Android 17
+    fino a 10 e mezzo), `folders-seen` e `memory` fino a 9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8,
+    `resize` fino a 7 e mezzo, `resize-seen` fino a 6 e mezzo, `published` 3 (4 se la versione pubblicata conosce i widget
+    delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
