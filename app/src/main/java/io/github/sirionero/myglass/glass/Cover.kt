@@ -165,6 +165,9 @@ class Mark(
         fun pane(behind: Float) = behind + (tint - behind) * cover
         return Mark(kind, pane(soft.start)..pane(soft.endInclusive), colour, accent, alpha, body * smaller, weight, soft, stays)
     }
+
+    /** The same in another [accent], if it is in that of the theme and not there to go with something else in the widget. */
+    fun turned(accent: Int): Mark = if (this.accent && !stays) Mark(kind, under, accent, true, alpha, body, weight, soft) else this
 }
 
 /**
@@ -313,14 +316,16 @@ private const val LINED = 0.30f
 /**
  * This theme as what lies on a Home with this [veil] is drawn with: the glass is the veil, and the text is of the colour of
  * the [names]. Its accent stays if a sign in it is seen there, wherever on that [picture], and else is of the colour of the
- * names too. Its shadow is that of any theme over a picture that isn't its own; over a light one it is as faint as a light
- * theme has it: that of a dark theme is for a night, and by day the shadows would be what is seen first. And over a dark one
- * its line is seen all around ([LINED]). The old icons have another plate only where the Home is turned.
+ * names too; on a turned Home it is the one that the theme has for that ([GlassTheme.turnedAccent]), if it has one. Its shadow
+ * is that of any theme over a picture that isn't its own; over a light one it is as faint as a light theme has it: that of a
+ * dark theme is for a night, and by day the shadows would be what is seen first. And over a dark one its line is seen all
+ * around ([LINED]). The old icons have another plate only where the Home is turned.
  *
  * All that shows through is blurred: a theme lets a little of its own wallpaper through as it is, which has no lines, and of a
  * photo the edge of a roof or a branch would run under the names of the dock.
  */
 fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, veil: Veil): GlassTheme {
+    val accent = turnedAccent.takeIf { veil.turned } ?: accent
     val sign = Mark(Mark.Kind.Sign, picture, hexToArgb(accent) ?: 0, stays = true).on(brightness(veil.tint), veil.cover)
     val light = isLight(names)
     return copy(

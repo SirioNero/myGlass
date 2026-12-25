@@ -228,14 +228,17 @@ class Asked(
  *   it has to: beside a dock and folders that are all that veil, one of the glass of the theme would be the only sheet. And
  *   so is a glass that its file gives it, if it is only that ([Asked.plain]). The glass of the theme is left where something
  *   isn't read on a veil
+ * @param accent the one that the theme has for a turned Home ([io.github.sirionero.myglass.theme.GlassTheme.turnedAccent]), if
+ *   this is one: what is in the accent is in this, right on the wallpaper and on the veil
  */
-fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Veil? = null): Map<String, Stand> {
+fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Veil? = null, accent: Int? = null): Map<String, Stand> {
     /** How it is written is said for one with nothing under it, or on the veil. */
-    class One(val asked: Asked, val how: Bare, val lost: Boolean, val pane: Boolean, val tint: Float, val cover: Float, val inked: Boolean)
-    val read = widgets.associateWith { bare(it.marks, names) }
+    class One(val asked: Asked, val marks: List<Mark>, val how: Bare, val lost: Boolean, val pane: Boolean, val tint: Float, val cover: Float, val inked: Boolean)
+    val home = widgets.associateWith { asked -> if (accent == null) asked.marks else asked.marks.map { it.turned(accent) } }
+    val read = widgets.associateWith { bare(home.getValue(it), names) }
 
     /** Whether it is read with nothing under it, in a colour that it may have there. */
-    fun Asked.reads(): Boolean = (if (drawn) read.getValue(this) else written(marks, names)).reads
+    fun Asked.reads(): Boolean = (if (drawn) read.getValue(this) else written(home.getValue(this), names)).reads
 
     /** This one, those beside it, those beside them and so on, as long as it is the Home that says. */
     fun together(first: Asked): List<Asked> {
@@ -251,7 +254,7 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
     /** How bright the veil is that comes under all of these, and how much it covers: or null, when it is the glass of the theme. */
     fun veil(those: List<Asked>): Pair<Float, Float>? {
         val tint = brightness((veils ?: return null).tint)
-        return tint to those.maxOf { inked(it.marks, names, tint, it.smaller, veils.cover) ?: return null }
+        return tint to those.maxOf { inked(home.getValue(it), names, tint, it.smaller, veils.cover) ?: return null }
     }
     val all = widgets.map { asked ->
         val row = if (asked.base.ground == Ground.Auto) together(asked) else listOf(asked)
@@ -264,23 +267,24 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
         val those = if (lost) row else listOf(asked)
         val veil = if (pane && (!asked.grounded || asked.plain)) veil(those) else null
         if (veil == null) {
-            One(asked, read.getValue(asked), lost, pane, asked.tint, those.maxOf { it.cover }, inked = false)
+            One(asked, if (pane) asked.marks else home.getValue(asked), read.getValue(asked), lost, pane, asked.tint, those.maxOf { it.cover }, inked = false)
         } else {
             val (tint, cover) = veil
-            One(asked, written(asked.marks.map { it.on(tint, cover, asked.smaller) }, names), lost, pane, tint, cover, inked = true)
+            val marks = home.getValue(asked)
+            One(asked, marks, written(marks.map { it.on(tint, cover, asked.smaller) }, names), lost, pane, tint, cover, inked = true)
         }
     }
     fun One.apart() = pane && asked.coloured
-    val accent = all.all { it.apart() || accentReads(it.asked.marks, it.tint, if (it.pane) it.cover else null) }
+    val accented = all.all { it.apart() || accentReads(it.marks, it.tint, if (it.pane) it.cover else null) }
     return all.associate { one ->
-        val colours = one.asked.marks.mapIndexed { at, mark ->
+        val colours = one.marks.mapIndexed { at, mark ->
             when {
                 // Said, and not left to its file: with no pane under it, there the colour of the text is that of the names.
                 mark.stays -> mark.colour
                 mark.kind == Mark.Kind.Aside || mark.kind == Mark.Kind.Unknown -> null
-                one.pane && !one.inked -> if (mark.accented && !accent && !one.apart()) text else null
-                mark.colour == null || mark.accented && !accent || !one.how.kept[at] -> one.how.ink
-                else -> null
+                one.pane && !one.inked -> if (mark.accented && !accented && !one.apart()) text else null
+                mark.colour == null || mark.accented && !accented || !one.how.kept[at] -> one.how.ink
+                else -> accent.takeIf { mark.accent }
             }
         }
         val came = one.pane && (!one.asked.grounded || one.inked)

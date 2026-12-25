@@ -556,6 +556,43 @@ class StandTest {
     }
 
     @Test
+    fun `on a turned Home what is in the accent is in the one that the theme has for it, if that is seen there`() {
+        val blue = named.getValue("accent")
+        val azure = hexToArgb("#7CB7FF")!!
+        fun ring(under: ClosedFloatingPointRange<Float>) = Mark(Mark.Kind.Sign, under, blue, accent = true)
+        fun date(under: ClosedFloatingPointRange<Float>) = Mark(Mark.Kind.Writing, under, blue, accent = true, body = 15f)
+        fun here(vararg widgets: Asked, accent: Int? = azure) = stands(widgets.toList(), ON_DARK, navy, drawn = false, veils = byNight, accent = accent)
+        fun colours(vararg marks: Mark, accent: Int? = azure) = here(asked(Ground.Auto, *marks), accent = accent).getValue("one").colours
+
+        // Right on the photo, and on the veil: where the blue of a light theme is lost there is some colour, and not only white.
+        for (over in listOf(0.1f..0.25f, 0f..0.5f)) {
+            assertEquals("$over", listOf<Int?>(ON_DARK, ON_DARK), colours(ring(over), writing(over), accent = null))
+            assertEquals("$over", listOf<Int?>(azure, ON_DARK), colours(ring(over), writing(over)))
+        }
+        // It is judged as the accent is: writing asks for more than a ring, on all the Home; and what isn't seen is white.
+        assertEquals(listOf<Int?>(azure, azure, ON_DARK), colours(ring(dark), date(dark), writing(dark)))
+        assertEquals(listOf<Int?>(azure, ON_DARK, ON_DARK), colours(ring(0f..0.3f), date(0f..0.6f), writing(0f..0.3f)))
+        val light = asked(Ground.None, writing(0.35f..0.4f), ring(0.35f..0.4f), panel = Panel.Off, spot = Spot(1, 0, 0, 2, 2))
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), here(light.let { Asked("one", Base(), it.spot, it.panel, it.marks, 1f, 0.3f) }).getValue("one").colours)
+
+        // Beside other colours that tell one thing from another it is that one of them.
+        val rings = listOf("#FFD166", "#7FD8BE").map { Mark(Mark.Kind.Sign, dark, hexToArgb(it)) }
+        assertEquals(listOf<Int?>(null, null, azure), colours(*rings.toTypedArray(), ring(dark)))
+
+        // On the glass of the theme and on a ground of a colour the accent is the theme's own, which goes with those.
+        val glass = Asked("glass", Base(ground = Ground.Glass, clear = 0.08f), Spot(1, 0, 0, 2, 2), Panel.Auto, listOf(ring(dark), date(dark)), tint = 1f, cover = 0.92f)
+        val coloured = Asked("coloured", Base(ground = Ground.Colour, colour = "#FFFFFF"), Spot(2, 0, 0, 2, 2), Panel.Auto, listOf(ring(dark), date(dark)), tint = 1f, cover = 0.92f)
+        val all = here(glass, coloured, asked(Ground.Auto, date(dark)))
+        for (id in listOf("glass", "coloured")) assertEquals(id, listOf<Int?>(null, null), all.getValue(id).colours)
+        assertEquals(listOf<Int?>(azure), all.getValue("one").colours)
+
+        // Two parts that go together stay as their file has them: white writing on a shape in the accent.
+        val spec = WidgetSpec(base = Base(ground = Ground.Auto), parts = listOf(shape("accent"), said("#FFFFFF")))
+        val marks = spec.marks({ if (spec.parts[it].text.isBlank()) null else 1f }, named::getValue) { Seen(0f..0.3f, body = 15f) }
+        assertEquals(listOf<Int?>(blue, white), here(Asked("one", spec.base, Spot(0, 0, 0, 2, 2), Panel.Auto, marks, tint = 1f, cover = 0.92f)).getValue("one").colours)
+    }
+
+    @Test
     fun `a Home with no widgets has nothing to say`() {
         assertTrue(stands(emptyList(), ON_DARK, text).isEmpty())
     }

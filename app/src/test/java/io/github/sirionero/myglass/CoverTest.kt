@@ -25,6 +25,7 @@ import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
+import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.iconPlates
 import io.github.sirionero.myglass.theme.tuned
@@ -706,11 +707,26 @@ class CoverTest {
     @Test
     fun `the accent stays on that veil where a sign in it is seen, and else has the colour of the names`() {
         val light = theme("light")
-        fun accent(colour: String, over: ClosedFloatingPointRange<Float>) = light.copy(accent = colour).veiled(over, ON_DARK, light.turnedVeil(0.4f)).accent
+        fun accent(colour: String, over: ClosedFloatingPointRange<Float>) = light.copy(accent = colour, turnedAccent = null).veiled(over, ON_DARK, light.turnedVeil(0.4f)).accent
         // The blue of the light theme is lost on a dark veil; an orange is seen there, and no longer over a photo in half light.
         assertEquals("#F6F8FA", accent(light.accent, 0.1f..0.3f))
         assertEquals("#FF9A5C", accent("#FF9A5C", 0.1f..0.3f))
         assertEquals("#F6F8FA", accent("#FF9A5C", 0.1f..0.9f))
+    }
+
+    @Test
+    fun `the accent that a theme has for a turned Home is seen on its veil, whatever the photo, and is only of that Home`() {
+        val some = themes.filter { it.turnedAccent != null }
+        assertEquals(listOf("light"), some.map { it.id })
+        for (theme in some) for (picture in pictures) {
+            val names = theme.turned()
+            val veil = theme.veilOver(picture, names)!!
+            assertEquals("${theme.id}, $picture", theme.turnedAccent, theme.veiled(picture, names, veil).accent)
+            // Where the user has the glass much clearer it is judged as any accent.
+            if (picture.endInclusive > 0.7f) assertEquals("${theme.id}, $picture", argbToHex(names), theme.veiled(picture, names, veil.copy(cover = 0.1f)).accent)
+            val straight = Veil(theme.page, 0.5f, turned = false)
+            assertTrue("${theme.id}, $picture", theme.veiled(picture, theme.straight(), straight).accent != theme.turnedAccent)
+        }
     }
 
     @Test
