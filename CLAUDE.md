@@ -175,8 +175,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
-    Le miniature dei file e le facce dei contatti della ricerca (`search/Files.kt`, `search/People.kt`: fino a 80 e 40
-    immagini piccole) c'erano già, restano finché quella fonte è accesa, e la pagina Misure non le conta.
+    Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`: fino a 80 tra miniature dei file e
+    copertine, 40 facce dei contatti e 40 foto delle conversazioni) se ne vanno un minuto dopo che la si è chiusa, o quando
+    la loro fonte si spegne, e la pagina Misure non le conta.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
@@ -414,37 +415,56 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`): l'editor riceve la misura (`page`) per
     disegnarlo com'è lì.
 - La misura di un widget, di myGlass o di un'altra app, si cambia trascinandolo, mai coi numeri: con la Home in modifica
-  dall'arco che ha nell'angolo in basso a destra, o dai punti della cornice, che arriva con un tocco sul widget o con
-  "Ridimensiona" nel suo menu. L'editor non la cambia: un widget nuovo è di due celle per due finché un dito non lo tira.
-  Una cartella no: ha le sue due misure, dal menu.
+  dall'arco che ha in un angolo, o dai punti della cornice, che arriva con un tocco sul widget o con "Ridimensiona" nel suo
+  menu. L'editor non la cambia: un widget nuovo è di due celle per due finché un dito non lo tira, e uno che c'è si apre
+  grande com'è sulla Home (`toEdit`) e salvandolo resta così, coi vicini fermi (`replace`), anche se il suo file dice
+  un'altra misura: succede a chi lo ha messo in una griglia più stretta di lui. Una cartella no: ha le sue due misure, dal
+  menu.
   - Le regole sono pure, con test, in `home/Stretch.kt`: da dove si prende (`grips`: un lato che non può andare da nessuna
-    parte non ha il punto), le misure che può avere (`Sizes`: uno di myGlass da una cella a tutta la pagina, uno di
+    parte non ha il punto; `arc`: l'arco è in basso a destra o, dove quell'angolo non può andare da nessuna parte, in un
+    altro che può), le misure che può avere (`Sizes`: uno di myGlass da una cella a tutta la pagina, uno di
     un'altra app quelle che dichiara, `Wants`), fin dove arriva il lato preso (`Stretch`). Quello che si vede mentre il
     dito trascina (`HomeState.trial`) è la Home che si avrà lasciando lì, calcolata sempre da quella di quando è sceso e
     mai da quella provata prima: se torna indietro ogni cosa è dov'era. Si salva una volta, quando il dito si alza; un
     tocco che Android si riprende, Indietro e il tasto Home non lasciano niente.
   - Quello che c'è intorno fa posto come quando si posa un riquadro, ma nella stessa pagina (`HomeLayout.stretched`): se uno
     solo non ci troverebbe più posto, il lato si ferma prima. In un'altra griglia, e tornando a quella di prima, il widget
-    ha la misura che gli ha dato la mano, e chi gli ha fatto posto resta dove è andato.
+    ha la misura che gli ha dato la mano, e chi gli ha fatto posto resta dove è andato. Spesso ci resta anche quello che
+    aveva spostato la griglia e nessuna mano: vedi i difetti noti.
   - `home/SizeFrame.kt` è la cornice: un nodo solo, sopra le pagine e sopra i tasti di una Home in modifica, che
     cominciano dove finisce l'ultima riga. Il dito lo legge il riquadro più esterno della Home (`gripGestures`), che c'è
-    sempre: widget e vicini vanno e vengono. A ogni punto del dito si ridisegna la cornice e basta; la Home si ricompone
-    una volta quando il widget prende altre celle, e chi cambia posto ci va con una molla letta solo dove si piazza e si
-    disegna (`Glide`), dove quello che mostra si tende.
+    sempre: widget e vicini vanno e vengono. Può prendere un lato ogni dito che scende, anche con un altro già appoggiato;
+    da lì nessun dito è per quello che c'è sotto finché non si è alzato l'ultimo, o la pagina salterebbe.
+  - Il widget va col dito insieme alla sua cornice, punto per punto: ha le celle che avrebbe lasciando lì, e da quelle è
+    piazzato e teso fin dove sono i suoi lati (`Glide`, `stretch`), letti solo dove si piazza e si disegna. La Home si
+    ricompone una volta quando il widget prende altre celle, e i vicini ci vanno con una molla. Si tende la lastra e non lo
+    spazio che ha attorno: il suo bordo resta 2 dp dentro il filo. Con lei si tende quello che il widget mostra, di mezza
+    cella al più. Se la cornice se ne va a metà strada il widget va avanti da solo, da dove lo si vedeva.
+  - Un punto e un arco si prendono da 24 dp dal loro centro. Sotto l'ultima riga, dove ci sono i tasti, solo da 14 (`NEAR`):
+    il punto in basso è lì a 5 dp da loro, e un dito che mira a lui scende tante volte sotto il centro quante sopra. Un
+    arco lascia al widget il dito che è più vicino al centro di un riquadro: in una griglia fitta uno di una cella si
+    prende per spostarlo.
   - Punti e archi sono nell'accento del tema e hanno attorno un bordo del colore delle sue pagine (`sheet`), non di quello
     che c'è lì sulla Home: i due colori sono lontani tra loro, e così uno dei due si vede su qualunque foto. Un punto blu
-    con un bordo scuro su una foto scura si perde.
+    con un bordo scuro su una foto scura si perde. Il filo il bordo non ce l'ha: su una foto dove l'accento è sotto 3 a 1
+    ha il colore dei nomi delle app, all'85% (`accentLines` in `glass/Cover.kt`, pura, con test). Lo si decide quando la
+    cornice arriva, da quanto è chiara tutta la foto, perché sia lo stesso attorno a ogni widget; uno solo ne ha un altro se
+    lì sotto quello si perderebbe (meno di 2 a 1). Sullo sfondo suo un tema ci tiene l'accento.
+  - L'arco è lungo quanto la curva del suo angolo, e mai meno di 22 dp: con "Angoli" quasi a zero va avanti sui due lati
+    (`arcAt`).
   - Un widget di un'altra app sa la sua misura (`OPTION_APPWIDGET_SIZES`) quando il dito si alza, o quando si ferma per un
     terzo di secondo: mai a ogni cella che passa.
   - Vicino a un lato dello schermo un dito che va verso il centro è "Indietro": i punti e gli archi che sono lì chiedono
     quel tocco per sé, finché ci sono (`FrameEdges`). Android ne lascia a un'app 200 dp per lato, contati dal basso: prima
     i punti della cornice, poi gli archi (`atEdges`).
   - Per chi non trascina il widget ha quattro azioni, "Più largo", "Più stretto", "Più alto", "Più basso", solo quelle
-    possibili (`nudged`); poi dice la misura che ha. Con una tastiera le stesse le fanno le frecce, quando la cornice c'è:
-    prende lei i tasti (`FrameOn`, `focusTarget` e non `focusable`, che per TalkBack sarebbe un riquadro vuoto grande
-    quanto lo schermo).
+    possibili (`nudged`); la misura che ha la dice appena la cornice c'è, e dopo ogni cambio (`says`). Con una tastiera le
+    stesse le fanno le frecce, quando la cornice c'è: prende lei i tasti (`FrameOn`, `focusTarget` e non `focusable`, che
+    per TalkBack sarebbe un riquadro vuoto grande quanto lo schermo). In una Home bloccata queste azioni non ci sono, né
+    quella che toglie il widget di un'altra app (`unlocked`).
 - La Home va da sinistra a destra anche con una lingua che si legge da destra (`HomeScreen`): il dito, la griglia e le
-  cartelle contano da sinistra. L'elenco delle app e le pagine vanno come il telefono.
+  cartelle contano da sinistra. L'elenco delle app e le pagine vanno come il telefono, e così dentro il suo riquadro il
+  widget di un'altra app (`GuestBox`).
 - Lo sfondo della Home: la foto di un tema (`photos` in `settings.json`) o quella dietro a tutti (`photo`), e per ogni
   immagine come sta sullo schermo (`lays`, col nome della foto, o con l'id del tema per il suo sfondo): il punto al
   centro, l'ingrandimento, la sfocatura, lo scurimento (`glass/Lay.kt`, pura, con test). Chi lo mostra chiede
@@ -615,9 +635,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
     curva e resta coi suoi angoli: così anche nel launcher di serie.
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
-  solo trova app, azioni dentro le app, pagine delle Impostazioni, conti e misure, contatti, file, app da scaricare, e per
-  il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si chiede di non
-  impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
+  solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, musica, file,
+  app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla tastiera si
+  chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
     dietro lo sfondo sfocato e scurito (`Veil`: 34% di nero dove sullo sfondo si scrive in bianco, 14% dove si scrive in
@@ -644,12 +664,41 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     fino a 24 dp sotto l'ultima cosa che c'è (`untaken`), e il secondo di due tocchi svelti non tocca niente
     (`touchedTwice` in `home/Stage.kt`): aprirebbe un'app della Home che sta tornando. Nell'elenco Indietro a campo vuoto
     toglie la tastiera e basta, e un tocco a vuoto non fa niente.
-  - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, pagine.
-    `Search.slow` (contatti, file, app da scaricare) lavora su altri thread, si ferma alla lettera dopo, e quello che
-    trova va sotto quello che c'è già (`gather` e `then` in `Groups.kt`): niente si sposta sotto il dito. L'ordine è
-    quello di `Group`. Lo è anche per il tasto Vai, che apre il risultato evidenziato: se subito non c'è niente aspetta
-    che abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è
-    sempre. `SearchSpeedTest` guarda quanto ci mette una lettera.
+  - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
+    `Search.slow` (contatti, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
+    risponde entro 150 ms sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a tutto, anche sotto le proposte,
+    nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di quello che è sullo schermo si
+    sposta sotto il dito, e nessuna riga dice di aspettare.
+  - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
+    abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
+    riga che suona, una canzone o una registrazione, non la sceglie e non la evidenzia mai: passa a quella dopo. Una riga
+    di un tipo nuovo lo deve dire in `Found.byGo`, che è un `when` senza `else`. `SearchSpeedTest` guarda quanto ci mette
+    una lettera.
+  - Quello che c'è da sapere di una fonte sta in un punto solo, `Search.source` (un `when` senza `else`): chi la deve
+    permettere e come glielo si chiede (`Asking`: nessuno, una domanda di Android, una sua pagina), cosa tiene in memoria
+    (`Memory`: quando si rilegge, quando si butta) e se adesso è permessa. Per farne una: un valore di `Group`, al suo
+    posto tra i risultati; la riga in `Search.source`; dove trova, in `now` o in `slow`; la sua riga (`Found`, con `byGo`,
+    `Searching.run`, `FoundRow` in `Results.kt`); il titolo e l'interruttore (`ui/SearchScreen.kt`).
+    Senza che nessuno l'abbia scritto sono accese solo quelle di una lista chiusa (`FROM_THE_START` in `Choices.kt`), che
+    non chiedono niente a nessuno, e la musica, che finché non la si tocca segue i file: una che manca in `search.json`, o
+    che questa versione non conosce, non accende mai niente. I nomi di `Group` sono in quel file: non si cambiano. Spenta,
+    una fonte butta quello che teneva, e le sue righe se ne vanno subito (`Shelf.turn`, `without`).
+  - Le canzoni (`Songs.kt`, pura, con test) si trovano per titolo, artista, album, e per i nomi del file e della cartella.
+    Vengono da `MediaStore.Audio.Media`, che con l'accesso a tutti i file si legge intero, con gli stessi numeri dei file,
+    e senza `READ_MEDIA_AUDIO`; senza quell'accesso ci sono solo suonerie, sveglie e avvisi (visto nell'emulatore, con
+    Android 15 e 17). Per Android è musica tutto quello che non sta nelle cartelle di suonerie, registrazioni e simili,
+    anche un vocale arrivato in una chat: qui è una canzone solo se sta in `Music/` o se dice chi l'ha fatta (`isSong`), e
+    il resto resta tra i file. Dove una canzone non dice il suo album Android mette il nome della cartella. Con la musica
+    spenta e i file accesi le canzoni sono file.
+  - Le conversazioni (`Chats.kt`, pura, con test; `Shortcuts.kt`) sono le scorciatoie che dicono in che posto dell'app
+    portano (`LocusId`), o che Android tiene da parte per una notifica (`FLAG_MATCH_CACHED`: spesso ci sono solo lì), o che
+    hanno la categoria delle conversazioni. Ognuna c'è una volta, anche se la sua app la pubblica in due modi, come fa
+    Telegram, e non sta anche in "Dentro le app". Si trovano per nome: di quello che c'è scritto Android non dice niente.
+    La foto si disegna fuori dal main thread, una alla volta, grande quanto la riga. Una data solo per indirizzo non si
+    chiede, e al suo posto ci sono le iniziali (`ownPicture`): Android la leggerebbe intera qui dentro, 576 MB per una di
+    12.000 × 12.000 punti (visto nell'emulatore), e la sua app saprebbe che la sua riga è sullo schermo mentre qualcuno
+    scrive. Signal, Telegram e Messaggi non fanno così (letto nei loro sorgenti).
+  - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
     l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
     (`guess`): iniziali, pezzi di parola, un errore da quattro lettere. In un elenco lungo (pagine, azioni, contatti,
@@ -696,6 +745,10 @@ Difetti noti:
 - Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
 - Con più icone uscite da un dock rimpicciolito, se una mano sposta o toglie la prima, o toglie un'app dal dock, un dock di
   nuovo grande non riprende neanche le altre: restano sulle pagine (`sure` in `home/HomeLayout.kt`). Non si perde niente.
+- Dopo aver scelto un'altra griglia, spostare un'icona o cambiare la misura di un widget fa dimenticare di solito dov'erano
+  anche le cose che quella griglia aveva spostato e nessuna mano ha toccato: tornando a quella di prima restano dove sono,
+  col loro posto libero (sempre `sure`: rifà i posti con la misura nuova del widget, e crede spostato a mano chi non è dove
+  andrebbe adesso). Non si perde niente, e se il widget riprende la sua misura prima di cambiare griglia tornano tutte.
 - Se Android chiude myGlass mentre un widget di un'altra app ha davanti le sue impostazioni, dopo quel widget non è sulla
   Home e niente lo dice: va aggiunto di nuovo (`adding` in `guest/Guests.kt` sta solo in memoria; letto, non provato).
 
@@ -737,6 +790,12 @@ Difetti noti:
     installa senza Gradle e solo se lo SHA-256 è quello di `build` (le foto di debug sono un gruppo solo); `publish`,
     il solo che scrive nel repository, mette tutto in un commit. Un gruppo che fallisce o si ferma non ferma gli altri
     e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`.
+  - Con la release `build` compila anche "l'amica", `tools/friend/`: un'app che c'è solo negli emulatori, e che dà alla
+    ricerca quello che le danno le app degli altri, fatto bene e fatto male. È un progetto Gradle suo (`./gradlew -p
+    tools/friend`), col catalogo di versioni e il wrapper di myGlass, senza R8, firmato con la stessa chiave usa e getta. I
+    controlli la installano loro (`a_friend`), e nel log scrive chi le chiede qualcosa (etichetta `Friend`). Per adesso ha
+    delle conversazioni: una pubblicata tre volte, una con una foto enorme data per indirizzo, una che Android tiene solo per
+    una notifica.
   - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
     rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
     release e 45 nel debug, sotto i 45 e i 60 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
@@ -748,7 +807,8 @@ Difetti noti:
     né blocchi. I controlli, per gruppo (`STEPS`), ognuno su un emulatore suo dove myGlass è appena installata:
     - `start`: `install`, `first-run`, `first-run-home` (Aspetto della prima volta c'è in ogni Home che Android apre,
       finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home), `search-themes` (foto dei
-      risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
+      risultati della ricerca, anche di quello che trova delle altre app, con la tastiera e senza, e della sua pagina, con un
+      tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
       `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
       pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
       `chosen-later` (myGlass chiusa da Android, `am kill`, mentre il suo selettore di file è davanti: la copia è lo stesso
@@ -845,7 +905,8 @@ Difetti noti:
       che chiudono la ricerca, col widget lì sotto: il secondo non è suo, e la sua app non si apre), `host-scroll` (il widget
       con l'elenco delle conversazioni dei Messaggi dell'emulatore, a cui lo script fa arrivare dodici SMS con
       `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app resta chiuso, e di lato
-      uno scorrimento che parte sulla lista gira pagina; se non passa, `host-scroll-log.txt` ha quello che Android ha
+      uno scorrimento che parte sulla lista gira pagina; poi con myGlass in ebraico la lista è impaginata da destra, come la
+      vuole la sua app, `host-scroll-mirrored.png`; se non passa, `host-scroll-log.txt` ha quello che Android ha
       scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
     - `look`, che comincia con un widget di un'altra app sulla Home: `look-shape` (una forma scelta per le icone le
       taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
@@ -856,7 +917,8 @@ Difetti noti:
       nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e
       niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
       intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
-      quello che Android ha), `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
+      quello che Android ha; una fonte della ricerca che questa versione non conosce torna anche lei, e non accende niente),
+      `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
       che qui non ci sono, rimessa dalla pagina della prima volta: le icone trovano le loro app, la domanda dice quante ne
       mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata, anche quando il tema della
       copia è arrivato).
@@ -926,6 +988,17 @@ Difetti noti:
       tocca due volte il controllo è `not seen`. Le strisciate sono a passi (`stroke`): di uno `swipe` l'emulatore ogni
       tanto dice all'app solo la fine. L'emulatore con Android 17 dice di avere una tastiera fisica, e quella di Android
       lì è solo una striscia: questo gruppo la chiede intera (`show_ime_with_hard_keyboard`).
+    - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
+      pagina "Ricerca", passando dalla pagina di Android: una canzone scritta dallo script si trova da chi l'ha fatta, con la
+      copertina, e si apre nel lettore; accesi anche i file, una registrazione e un vocale di una chat sono lì, e la canzone
+      non c'è due volte; il tasto Vai su una parola che trova solo lei apre la riga del web), `chats` (le conversazioni
+      dell'amica stanno sotto "Conversazioni", ognuna una volta, e non in "Dentro le app"; quella che Android tiene solo per
+      una notifica si apre con un tocco, un'altra col tasto Vai; e la foto data per indirizzo non la chiede nessuno: lo dice
+      il log dell'amica), `sources-off` (spente dalla pagina, conversazioni e canzoni non ci sono già al primo sguardo dopo
+      averla chiusa, e una canzone è di nuovo un file; riaccese ci sono tutte), `quiet-log` (in quello che myGlass ha scritto
+      nel log da quando è installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di
+      prima, né un nome o un titolo trovato). Visti cadere tutti e quattro su un ramo di prova, ognuno per il suo difetto: il
+      tasto Vai che sceglie anche una canzone, la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
@@ -1017,14 +1090,17 @@ Difetti noti:
       tutto com'era), `resize-keys` (le frecce di una tastiera, con la cornice: una cella in più o in meno, mai meno di una;
       è quello che fanno le azioni di TalkBack, che `uiautomator` non dice), `resize-locked` (in una Home bloccata il menu di
       un widget non ha niente della misura), `resize-moves`
-      (la pagina Misure registra un dito che va in giro con l'angolo di un widget, una volta poco e una a lungo: la Home si
-      ricompone lo stesso numero di volte, e non nasce nessuno shader). Lo script riconosce la cornice dai suoi punti,
+      (la pagina Misure registra un dito che va in giro con l'angolo di un widget, una volta poco e una a lungo: la Home e i
+      riquadri si ricompongono lo stesso numero di volte, anche il widget che va col dito, e non nasce nessuno shader). Lo
+      script riconosce la cornice dai suoi punti,
       cerchi pieni nell'accento del tema (`dotted`), e l'arco da quanto accento ha nel mezzo (`arced`).
     - `resize-seen`, con un widget di un'altra app: foto degli archi, della cornice attorno a un widget largo quanto la
       pagina, a uno di una cella e a quello dell'altra app, e di un angolo sotto un dito fermo a metà strada, sotto Chiaro,
-      Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo si vede meno. Lo script
-      guarda che il bordo dei punti sia lontano dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o
-      più dal colore delle pagine, e mai oltre 3,7 da quello delle scritte).
+      Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo è chiaro e non blu.
+      Sotto Chiaro e Carta il widget dell'altra app ha una lastra, e un dito gli tiene l'angolo prima e dopo mezza cella
+      (`…-app-held-1.png` e `-2.png`): lo script guarda che la lastra finisca dove c'è il filo (`goes_along`). Guarda anche
+      che il bordo dei punti sia lontano dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o più dal
+      colore delle pagine, e mai oltre 3,7 da quello delle scritte).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
@@ -1068,7 +1144,8 @@ Difetti noti:
     quel gruppo e il suo nome qui sopra. Un nome dato a due cose dello script ferma la corsa prima che cominci, e dice
     quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Può contare su quello che i controlli prima di lui hanno lasciato in quel
     gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne comincia uno nuovo
-    (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home):
+    (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`:
+    l'amica installata, con le sue conversazioni):
     costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
     fine.
   - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
@@ -1131,7 +1208,10 @@ Difetti noti:
   la firma, la controlla e pubblica solo `myGlass.apk`, quello che prende Obtainium. Se la Release del tag c'è già
   (fatta dalla pagina di GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova
   dei secret. I controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release
-  prima); ogni errore dice cosa fare.
+  prima); ogni errore dice cosa fare. Le novità di una versione stanno in `docs/releases/vX.Y.Z.md`, in italiano e in
+  inglese: se sulla pagina della Release non c'è scritto niente ce le mette il workflow, dopo l'APK; un testo scritto
+  dall'utente resta il suo, com'è. Senza quel file la corsa a mano si ferma, quella di un tag avvisa e l'APK esce lo
+  stesso.
 - **Cosa può l'APK**: `.github/apk_guard.txt` ha i permessi, i componenti esportati, quelli chiusi che hanno un permesso (è
   così che un'app prende notifiche, schermo o VPN, senza un `uses-permission`) e le app che myGlass vede (`<queries>`), anche
   delle librerie, uno per riga col suo perché. Ogni Preview della release e ogni Release lo confrontano con l'APK: di più,

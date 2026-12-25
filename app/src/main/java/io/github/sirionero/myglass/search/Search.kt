@@ -162,7 +162,6 @@ class Search private constructor(private val context: Context) {
     /** What is found at once, in the same frame as the letter, in the sources that are [on]. */
     fun now(typed: String, list: List<AppEntry>, on: Set<Group>): List<Section<Found>> {
         val wanted = Wanted(typed)
-        Log.i("myGlass", "TRY: looking for $typed")
         // An app installed a moment ago has its own name, and the rest from the next time.
         val names = known.takeIf { it.of == list } ?: Known(list, list.map { Named(Found.App(it), it.label) }).also { known = it }
         val opened = apps.opened.now.value
@@ -177,7 +176,7 @@ class Search private constructor(private val context: Context) {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
             add(Section(Group.Apps, (if (home.isEmpty()) names.names else names.names + shortcuts.names).find(wanted, guess = true) { much(it.app) }))
             if (Group.Actions in on && longer) add(Section(Group.Actions, quick.actions.all.find(wanted) { much(it.app) }.take(MOST)))
-            if (longer) add(Section(Group.Chats, quick.chats.all.find(wanted) { much(it.app) }.take(MOST)))
+            if (Group.Chats in on && longer) add(Section(Group.Chats, quick.chats.all.find(wanted) { much(it.app) }.take(MOST)))
             if (Group.Pages in on && longer) add(Section(Group.Pages, pages.find(wanted).take(MOST)))
         }.filter { it.rows.isNotEmpty() }
     }

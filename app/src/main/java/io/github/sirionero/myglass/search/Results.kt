@@ -135,7 +135,7 @@ fun SearchResults(
         Answers(found.first.map(ofNow), found.late.map(ofNow))
     }
     val answered = tail.of == typed && tail.whole
-    val best = firstOf(now, under.all, all = answered) { true }
+    val best = firstOf(now, under.all, all = answered) { it.byGo }
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
@@ -455,11 +455,13 @@ private fun Do(mark: Mark, label: String, run: () -> Unit) {
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
 
-/** A place where the search does not look yet: Android has to allow it, and it can be told not to ask again. */
+/** A place where the search does not look yet: Android may have to allow it, and it can be told not to ask again. */
 @Composable
 private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
     val theme = LocalTheme.current
     val files = group == Group.Files
+    // The music comes with the files, as long as nobody has said anything of it.
+    val music = Group.Music.name !in sources.choices.groups
     Row(
         Modifier.weight(1f).press { sources.turn(group, true) }.heightIn(min = 58.dp).padding(vertical = 8.dp),
         Arrangement.spacedBy(ROW_GAP),
@@ -467,8 +469,8 @@ private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().
     ) {
         MarkTile(if (files) Mark.Folder else Mark.Person)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Say(stringResource(if (files) R.string.find_also_files else R.string.find_also_people))
-            Say(stringResource(if (files) R.string.find_also_files_detail else R.string.find_also_people_detail), Type.Small, theme.soft)
+            Say(stringResource(if (!files) R.string.find_also_people else if (music) R.string.find_also_files else R.string.find_also_only_files))
+            if (sources.asks(group)) Say(stringResource(if (files) R.string.find_also_files_detail else R.string.find_also_people_detail), Type.Small, theme.soft)
         }
     }
     val no = stringResource(R.string.find_no_offer)

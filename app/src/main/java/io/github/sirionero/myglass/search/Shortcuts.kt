@@ -40,7 +40,7 @@ class Shortcuts(private val context: Context, private val again: () -> Unit) {
 
         override fun turn(on: Boolean) {
             synchronized(this) {
-                if (on == this.on || !on) return
+                if (on == this.on) return
                 this.on = on
                 all = emptyList()
                 with()
@@ -94,6 +94,7 @@ class Shortcuts(private val context: Context, private val again: () -> Unit) {
     private fun key(chat: Found.Chat) = "${chat.id} ${chat.shortcut.lastChangedTimestamp}"
 
     private fun draw(shortcut: ShortcutInfo, side: Int): Bitmap? {
+        if (!ownPicture(shortcut.toString())) return null
         val picture = launcher.getShortcutIconDrawable(shortcut, context.resources.displayMetrics.densityDpi) ?: return null
         val out = createBitmap(side, side)
         val canvas = Canvas(out)

@@ -5134,8 +5134,8 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 NOTHING = "qwz"
 ON_WEB = f"Cerca “{NOTHING}” sul web"
 MOST_OPENED = "Più usate"
-# The row at the end of what is found, that asks Android for the files.
-MORE_FILES = "Cerca anche file e musica"
+# The row at the end of what is found, that turns the files on, and what it says once somebody has chosen about the music.
+MORE_FILES, FILES_TOO = "Cerca anche file e musica", "Cerca anche nei file"
 # The signs at the end of the field: what takes away all that is written, there when something is, and the page that says
 # where to look.
 CLEAR, OPTIONS = "Cancella", "Impostazioni della ricerca"
@@ -6098,7 +6098,7 @@ DOING = "New note"
 SONG, MAKER, RECORD, SONG_FILE = "Onde corte", "Zufoli di Prova", "Primo album", "onde.mp3"
 NO_WORDS = "Pioggia in prova"
 VOICES = "Intervista in prova.mp3", "Vocale in prova.mp3"
-# For the friend, for the voice, and for the log.
+# The folder that Android gives the friend for what its chats receive: there is the voice.
 FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
 
 
@@ -6143,9 +6143,10 @@ def some_songs():
             adb("shell", f"mkdir -p {shlex.quote(os.path.dirname(path))}")
             adb("push", str(file), path)
     adb("shell", "content call --uri content://media --method scan_volume --arg external_primary")
-    listed = lambda: adb("shell", "content query --uri content://media/external/file --projection title")
-    if not until(lambda: all(f"title={title}" in listed() for title in (SONG, NO_WORDS, *(voice[:-4] for voice in VOICES))), 30):
-        raise Unseen("Android's list of the files does not have all the songs that were put there")
+    titles = {f"title={title}" for title in (SONG, NO_WORDS, *(voice[:-4] for voice in VOICES))}
+    listed = lambda: set(re.findall(r"title=.*", adb("shell", "content query --uri content://media/external/file --projection title")))
+    if not until(lambda: titles <= listed(), 30):
+        raise Unseen(f"Android's list of the files does not have {', '.join(titles - listed())}, that was put there")
 
 
 def turned(place, group, wanted):
@@ -6201,7 +6202,7 @@ def music_files():
     touch("keyevent", "KEYCODE_BACK")
     if not wait("Cosa trova", IN_MUSIC, IN_FILES, within=25) or turned_on(IN_MUSIC, IN_FILES) != [IN_MUSIC] or looks() != {"Music": True}:
         raise Wrong(f"the music was allowed, and it is not the only one of the two that is on: {looks()}. On the screen: {words()}")
-    page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}")
+    page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}", FILES_TOO)
     if find(IN_FILES):
         raise Wrong(f"only the music is on, and there are files. On the screen: {words()}")
     picture("music-files-found")
