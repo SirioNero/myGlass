@@ -6204,7 +6204,8 @@ def music_files():
     """The music alone is turned on, on the page that says where to search, and allowed on Android's page for the files. A
     song is found by who made it, with its name, that and its record, and a touch opens the player. Then the files are
     turned on too, with no more questions: what only sounds is among them, and a song is not there a second time. Go on
-    the keyboard, for a word that finds that song and nothing else, does not play it: it opens the row of the web."""
+    the keyboard, with that song at the top, neither plays it nor opens the row of the web under it: the keyboard goes, and
+    what was found is there."""
     maker = MAKER.split()[0].lower()
     some_songs()
     look_for(maker, MORE_FILES)
@@ -6249,11 +6250,13 @@ def music_files():
     picture("music-files-apart")
 
     look_for(maker, IN_MUSIC, SONG, read=False)
+    field = find(maker)
     picture("music-files-typed")
     adb("shell", "am", "force-stop", player)
-    opens("With Go on the keyboard and only a song found", "music-files-go", lambda: touch("keyevent", "KEYCODE_ENTER"), browser())
-    if adb("shell", "pidof", player).strip():
-        raise Wrong(f"Go on the keyboard opened {player}")
+    keyboard_gone("Go on the keyboard, with a song at the top", lambda: touch("keyevent", "KEYCODE_ENTER"), maker, IN_MUSIC, SONG, "Sul web", field=field)
+    picture("music-files-go")
+    if front() != APP or adb("shell", "pidof", player).strip():
+        raise Wrong(f"Go on the keyboard, with a song at the top, opened something. In front: {front()}. The process of {player}: {adb('shell', 'pidof', player).strip() or 'none'}")
     return f"A song opens in {player}"
 
 
@@ -8478,7 +8481,7 @@ STEPS = [
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     ("focus-scrolls", "what is found scrolls under a finger on a pane that stays as it is: that is not drawn again, nor the Home worked out", focus_scrolls),
     group("sources", OPENED, A_FRIEND),
-    ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files, and Go on the keyboard never plays a song", music_files),
+    ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go", chats),
     ("sources-off", "a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back", sources_off),
     ("sources-themes", "pictures of all that together, light, dark and on white panels", sources_themes),

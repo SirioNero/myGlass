@@ -64,14 +64,15 @@ private const val OFFERS = 2
 fun offers(typed: String, may: (Group) -> Boolean): List<Group> = if (typed.trim().length < 3) emptyList() else OFFERED.filter(may).take(OFFERS)
 
 /**
- * The best of what was found, which "Go" opens and which is marked for that: the first of what is there at once, that is
- * [now]; if nothing is, the first of what came [later], by the order of the groups and not by who came first. Until [all] have
- * answered that is not known: somebody of the address book may still be on the way, and the row of the web is there already.
- * A row that ["Go" may not open][may] is passed over, as if it was not there.
+ * The best of what was found, which "Go" opens and which is marked for that: the first row of all, by the order of the groups
+ * and not by who came first. What is there [now] comes before what came [later], and when there is none it is not known until
+ * [all] have answered: somebody of the address book may still be on the way, and the row of the web is there already. When
+ * it is a row that ["Go" may not open][may] there is no best: whoever sees that one at the top is after it, and not after
+ * what is under it.
  */
 fun <T : Any> firstOf(now: List<Section<T>>, later: List<Section<T>>, all: Boolean, may: (T) -> Boolean): T? {
-    fun List<Section<T>>.best() = firstNotNullOfOrNull { it.rows.firstOrNull(may) }
-    return now.best() ?: if (all) later.sortedBy { it.group }.best() else null
+    fun List<Section<T>>.first() = firstNotNullOfOrNull { it.rows.firstOrNull() }
+    return (now.first() ?: if (all) later.sortedBy { it.group }.first() else null)?.takeIf(may)
 }
 
 /**

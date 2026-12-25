@@ -434,16 +434,15 @@ class SearchListsTest {
     }
 
     @Test
-    fun `the best is never one that Go may not open`() {
+    fun `when Go may not open the first of all there is no best`() {
         val later = listOf(section(Group.Web, "w"), section(Group.Files, "f", "g"), section(Group.People, "p"))
-        assertEquals("g", firstOf(emptyList(), later, all = true) { it !in listOf("p", "f") })
-        assertEquals("w", firstOf(emptyList(), later, all = true) { it == "w" })
-        assertNull(firstOf(emptyList(), later, all = true) { false })
-        // Nor of what is there at once: then what comes later is waited for.
+        assertEquals("p", firstOf(emptyList(), later, all = true) { it == "p" })
+        assertNull(firstOf(emptyList(), later, all = true) { it != "p" })
+        assertNull(firstOf(emptyList(), later.dropLast(1), all = true) { it != "f" })
+        // So with what is there at once, whatever comes later.
         val now = listOf(section(Group.Apps, "a"), section(Group.Pages, "s"))
-        assertEquals("s", firstOf(now, later, all = false) { it != "a" })
-        assertNull(firstOf(now, later, all = false) { it !in listOf("a", "s") })
-        assertEquals("p", firstOf(now, later, all = true) { it !in listOf("a", "s") })
+        assertEquals("a", firstOf(now, later, all = true) { it == "a" })
+        for (all in listOf(false, true)) assertNull(firstOf(now, later, all) { it != "a" })
     }
 
     @Test
