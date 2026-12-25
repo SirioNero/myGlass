@@ -1165,7 +1165,10 @@ def host_restart():
 
 
 def host_resize():
-    """From its menu, the size of the widget: a cell less or more, within what the widget says it can be."""
+    """From its menu the frame around the widget, on a Home that is only used; and a finger that takes the side below a
+    cell up, within what the widget says it can be. The tile is drawn there while the finger is still on it, and the
+    widget is told how large it is as soon as that finger rests: once, whatever it went through on the way. What is saved
+    is saved when it leaves. A touch beside the frame closes it, and does nothing else."""
     need_guest()
     guest_page()
     box = find(guest["label"])
@@ -1176,32 +1179,49 @@ def host_resize():
         kept()
         says = re.search(rf"cmp:ComponentInfo\{{{re.escape(guest['provider'].split('#')[0])}\}}\}}\s*\n([^\n]*)", (OUT / "appwidget.txt").read_text())
         raise Unseen(f"the menu of this widget has no Ridimensiona: no other size fits these cells. Android says of it: {says[1].strip() if says else 'nothing'}")
-    go(lambda: tap("Ridimensiona"), "Fine")
-    # The plus and the minus are drawn 40 dp wide, and have room for a finger.
-    room = finger_room(*(name for name in ("Altezza −", "Altezza +", "Larghezza −", "Larghezza +") if find(name)))
-    # Smaller, if it can be: that moves no other tile.
-    can = {node.get("content-desc") for node in ui.dump() if node.get("enabled") == "true"}
-    steps = [name for name in ("Altezza −", "Larghezza −", "Altezza +", "Larghezza +") if name in can]
-    if not steps:
-        raise Wrong(f"the card of the size has nothing to touch. On the screen: {words()}")
-    side, by = ("h" if steps[0].startswith("Altezza") else "w"), (1 if steps[0].endswith("+") else -1)
-    was = guest_tile().get(side, 1)
-    # Not one cell exactly: a touch that only seemed lost counts twice.
-    saves(lambda: tap(steps[0]), lambda saved: ((guest_tile(saved) or {}).get(side, 1) - was) * by > 0, f"the widget after {steps[0]}")
-    picture("host-resize-card")
-    for _ in range(2):
-        if find("Fine"):
-            tap("Fine")
-        if on_screen(lambda: find("Cerca") and find(guest["label"]) and not find("Fine")):
-            break
-    else:
-        raise Wrong(f"the card of the size did not close. On the screen: {words()}")
-    now = find(guest["label"])
-    grew = (now[3] - now[1]) - (box[3] - box[1]) if side == "h" else (now[2] - now[0]) - (box[2] - box[0])
-    if grew * by <= 0:
-        raise Wrong(f"{steps[0]} is saved, but the tile on the screen went from {box} to {now}")
+    framed(guest["label"], box, lambda: tap("Ridimensiona"))
+    picture("host-resize-frame")
+    before, told = laid(), [told_size(guest["id"])]
+    page, col, row, wide, tall = before[guest["tile"]]
+    if tall < 2 or not told[0]:
+        raise Unseen(f"the widget is saved {wide} by {tall} cells, and Android was told that it is {told[0]} dp: there is no cell to take from it")
+    high = (box[3] - box[1]) // tall
+    below = dots(box)["bottom"]
+    meanwhile = []
+
+    def rests(_):
+        snap("host-resize-held")
+        until(lambda: told_size(guest["id"]) != told[0])
+        told.append(told_size(guest["id"]))
+        meanwhile.append(laid())
+
+    carry(below, (below[0], below[1] - high), at=rests, held=0)
+    after = {**before, guest["tile"]: (page, col, row, wide, tall - 1)}
+    if not until(lambda: laid() == after):
+        raise Wrong(f"a finger took the side below of the widget a cell up, and the Home is saved as {laid()}: it should be {after}")
+    if meanwhile != [before]:
+        raise Wrong(f"with the finger still there the Home was saved already, as {meanwhile}")
+    told.append(told_size(guest["id"]))
+    cell = high * 160 / dp(160)
+    if not told[1] or told[1] != told[2] or told[1][0] != told[0][0] or abs(told[0][1] - told[1][1] - cell) > 2:
+        raise Wrong(f"Android was told that the widget is {told[0]} dp, with the finger still there {told[1]}, and after {told[2]}: a cell is {cell:.0f} dp high")
+    smaller = [box[0], box[1], box[2], box[3] - high]
+    # On a side of a single cell there are only the corners.
+    if not until(lambda: {"bottom left", "bottom right"} <= dotted(smaller) <= set(dots(smaller)) - {"left", "right"}, 15):
+        raise Wrong(f"around a widget that is a cell high now the frame has dots on {sorted(dotted(smaller))}")
+    picture("host-resize-done")
+    # Where there is nothing: under the last row, beside the search.
+    y = centre(find("Cerca"))[1]
+    touch("swipe", 150, y, 150, y, 60)
+    if not until(lambda: not dotted(smaller)):
+        raise Wrong("a touch beside the frame did not close it")
+    if not on_screen(lambda: find("Cerca") and find(guest["label"]) and not find("Fine")):
+        raise Wrong(f"the touch that closed the frame did something else too. On the screen: {words()}")
+    seen_now = find(guest["label"])
+    if off(seen_now, smaller) > 4:
+        raise Wrong(f"the widget is a cell less high, and the tile on the screen went from {box} to {seen_now}")
     drawn("Resized")
-    return f"{steps[0]}: from {was} to {guest_tile().get(side, 1)} cells, and on the screen from {box} to {now}; touched over {room}"
+    return f"from {tall} to {tall - 1} cells, and on the screen from {box} to {seen_now}; Android was told {told[0]} dp, and with the finger still there {told[1]}"
 
 
 def host_hold():
@@ -5395,23 +5415,26 @@ def icon_in(box):
     return (left + right) // 2, (top + bottom) // 2 if alone else round(top + dp(7) + 0.34 * (right - left))
 
 
-def carry(start, *stops, at=lambda number: None):
+def carry(start, *stops, at=lambda number: None, held=1.2, end="UP"):
     """A finger that holds what is at the first point until it can be carried, takes it to each of the others, and stands
     still there while [at] is done with the number of the stop. It leaves from the last. It says three times where it has
-    got to: of one that was somewhere else a moment ago Android tells the app where it will be, a little farther on."""
+    got to: of one that was somewhere else a moment ago Android tells the app where it will be, a little farther on.
+
+    What goes with the finger at once, as the side of a widget does, doesn't have to be [held]. The [end] can also be
+    CANCEL: Android takes the touch away."""
     def finger(what, where):
         touch("motionevent", what, *where)
         time.sleep(0.2)
 
     finger("DOWN", start)
-    time.sleep(1.2)
+    time.sleep(held)
     for number, stop in enumerate(stops, 1):
         for where in (tuple((a + b) // 2 for a, b in zip(start, stop)), stop, stop, stop):
             finger("MOVE", where)
         time.sleep(1)
         at(number)
         start = stop
-    finger("UP", start)
+    finger(end, start)
     time.sleep(1.5)
 
 
@@ -5856,6 +5879,407 @@ def folder_moves():
     return said_so
 
 
+# The size of a widget, which a finger changes by its corners and its sides.
+
+def dots(box):
+    """Where the dots of the frame around a tile in this [box] can be, by the side or the corner that they are on: the line
+    of the frame is 5 dp inside it, and its corners are 32 dp round, the way that the theme bends them."""
+    theme = json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())
+    inside, bent = dp(5), round(dp(32) * (1 - 0.5 ** (1 / theme["glass"].get("corner", 2.6))))
+    left, top, right, bottom = box[0] + inside, box[1] + inside, box[2] - inside, box[3] - inside
+    across = {"left": (left, left + bent), "": ((left + right) // 2,) * 2, "right": (right, right - bent)}
+    down = {"top": (top, top + bent), "": ((top + bottom) // 2,) * 2, "bottom": (bottom, bottom - bent)}
+    # On a corner both sides are bent.
+    return {f"{high} {side}".strip(): (across[side][bool(high)], down[high][bool(side)]) for high in down for side in across if high or side}
+
+
+def accents(box):
+    """How much of the middle of each of those is in the accent of the theme now, from 0 to 1. A dot is there with all of
+    it. The arc of a widget that has no frame, a stroke that passes there, with some seven tenths."""
+    accent = bytes.fromhex(json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())["accent"][1:])
+    raw = adb("exec-out", "screencap", binary=True)
+    if len(raw) < 1000:
+        raise Unseen("the emulator gives no picture")
+    wide, high = struct.unpack("<II", raw[:8])
+    start, reach, found = len(raw) - wide * high * 4, dp(3), {}
+    for name, (x, y) in dots(box).items():
+        around = [start + (b * wide + a) * 4 for b in range(y - reach, y + reach + 1) for a in range(x - reach, x + reach + 1) if 0 <= a < wide and 0 <= b < high]
+        found[name] = sum(all(abs(raw[at + i] - accent[i]) <= 10 for i in range(3)) for at in around) / max(1, len(around))
+    return found
+
+
+def dotted(box):
+    """The dots of the frame around a tile in this box that are there."""
+    return {name for name, share in accents(box).items() if share > 0.9}
+
+
+def arced(box):
+    """Whether a tile in this box has an arc in its corner, below on the right, and no frame."""
+    shares = accents(box)
+    return 0.4 < shares.pop("bottom right") < 0.9 and max(shares.values()) < 0.4
+
+
+def framed(name, box, touch_it, *wanted):
+    """Puts the frame around a widget, which is known by its dots, and says where these are: [wanted] ones, or some. Twice
+    if the touch is lost, but not on a widget that has it already: the next touch on that one opens its editor."""
+    for _ in range(2):
+        touch_it()
+        if until(lambda: dotted(box) >= set(wanted or ("bottom left", "bottom right")), 20):
+            return dotted(box)
+        if on_screen(lambda: find("Salva"), 3):
+            raise Wrong(f"the touch that should put the frame around {name} opened its editor")
+    raise Wrong(f"there is no frame around {name}: in the accent there is {accents(box)}. On the screen: {words()}")
+
+
+def off(box, wanted):
+    """How far a box is from where it should be, by the side that is farthest."""
+    return max(abs(one - other) for one, other in zip(box, wanted)) if box else 10000
+
+
+def told_size(id):
+    """How large Android was last told that a widget is drawn, in dp: wide, high. It writes it down with the widget, a
+    moment later; what dumpsys says of the widgets has it not."""
+    for tag in re.findall(r"<w [^>]*>", adb("shell", "abx2xml /data/system/users/0/appwidgets.xml -")):
+        of = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
+        if int(of.get("id", "0"), 16) == id and "min_width" in of:
+            return tuple(int(of[side], 16) for side in ("min_width", "min_height"))
+    return None
+
+
+def named_tile(name, saved=None):
+    """The tile of the widget of myGlass with this name, as it is saved, or None."""
+    return next((tile for tile in (saved or settings()).get("home", {}).get("tiles", []) if ((tile.get("widget") or {}).get("name") or {}).get("it") == name), None)
+
+
+def laid(saved=None):
+    """Where everything on the pages is saved, and how large: {its id: (page, column, row, cells across, cells down)}."""
+    return {tile["id"]: (tile.get("page", 0), tile.get("col", 0), tile.get("row", 0), tile.get("w", 1), tile.get("h", 1))
+            for tile in (saved or settings()).get("home", {}).get("tiles", [])}
+
+
+def resize_left():
+    """A touch on a widget as wide as the page, while the Home is changed, puts the frame around it, and a finger takes its
+    left side a cell in. It begins where, with the navigation by gestures, a finger that goes inwards is Android's, and
+    means Back: so it does as long as there is no frame, and the Home is no longer being changed. With the frame the
+    widget gets narrower, its right side stays where it was, and the Home is still being changed. So it is after a
+    force-stop."""
+    if adb("shell", "settings get secure navigation_mode").strip() != "2":
+        raise Unseen("this emulator is not navigated by gestures")
+    home()
+    first, clock = laid(), named_tile(BIG_CLOCK)
+    if not clock or first[clock["id"]] != (0, 0, 0, 4, 2):
+        raise Unseen(f"{BIG_CLOCK} is not across the top of the first page, but: {clock}")
+    box = find(BIG_CLOCK)
+    wide = (box[2] - box[0]) // 4
+    left = dots(box)["left"]
+    inwards = left[0] + wide, left[1]
+    edit()
+    carry(left, inwards, held=0)
+    if not on_screen(lambda: find("Cerca") and not find("Fine")) or laid() != first:
+        raise Unseen(f"without the frame a finger from the side of the screen inwards did not mean Back: this emulator can't tell. On the screen: {words()}")
+    edit()
+    there = framed(BIG_CLOCK, box, lambda: tap(BIG_CLOCK), "left")
+    picture("resize-left-frame")
+    carry(left, inwards, held=0, at=lambda _: snap("resize-left-held"))
+    after = {**first, clock["id"]: (0, 1, 0, 3, 2)}
+    if not until(lambda: laid() == after):
+        raise Wrong(f"a finger took the left side of {BIG_CLOCK} a cell in, and the Home is saved as {laid()}: it should be {after}")
+    if not find("Fine"):
+        raise Wrong(f"the finger on the left side of {BIG_CLOCK} was Back too. On the screen: {words()}")
+    picture("resize-left-done")
+    used()
+    restart()
+    home(fault=Wrong)
+    wanted = [box[0] + wide, *box[1:]]
+    if laid() != after or off(find(BIG_CLOCK), wanted) > 4:
+        raise Wrong(f"after a force-stop {BIG_CLOCK} is saved as {laid().get(clock['id'])}, and is drawn in {find(BIG_CLOCK)} and not in {wanted}")
+    return f"with dots on {len(there)} sides and corners of it, from {box} to {wanted}, also after a force-stop; without the frame the same finger was Back"
+
+
+# The page that the next ones begin from: what is on it, and where. Under two widgets a row of icons, and a large folder.
+RESIZED = {"resize-battery": (0, 0, 0, 2, 2), "resize-today": (0, 2, 0, 2, 2), **{f"resize-app-{col}": (0, col, 2, 1, 1) for col in range(4)}, "resize-folder": (0, 0, 3, 2, 2)}
+
+
+def resize_home(saved):
+    """The Home with that page, in what is saved."""
+    battery, today, apps = named_tile(BATTERY, saved), named_tile(TODAY, saved), looks_apps(saved)
+    if not battery or not today or len(apps) < 4:
+        raise Unseen(f"the Home has not {BATTERY}, {TODAY} and four apps: {laid(saved)}")
+    what = {f"resize-app-{col}": {"app": app} for col, app in enumerate(apps[:4])}
+    what["resize-folder"] = {"folder": {"apps": apps[:4], "name": "Insieme"}}
+    # As they are on a new phone, whatever was done to them before.
+    what |= {id: {"widget": {**tile["widget"], "w": 2, "h": 2}} for id, tile in (("resize-battery", battery), ("resize-today", today))}
+    return saved["home"] | {"tiles": [{"id": id, "page": page, "col": col, "row": row, "w": w, "h": h, **what[id]} for id, (page, col, row, w, h) in RESIZED.items()]}
+
+
+def resize_arc():
+    """Each widget of a Home that is being changed has an arc in its corner, and a folder, which has its two sizes in its
+    menu, has none. A finger takes the arc and drags at once. Less than half a cell farther everything is where it was.
+    Past that the widget has another column, and the one beside it has gone to the nearest place with room for it, before
+    the eyes: nothing is saved until the finger leaves. So it is after a force-stop. The widget is one of three cells for
+    its editor too, which opens with the second touch."""
+    first = settings()
+    start_with({**first, "home": resize_home(first)})
+    home()
+    box, other, folder = find(BATTERY), find(TODAY), find(said("Insieme", 4))
+    if laid() != RESIZED or not box or not other or not folder:
+        raise Unseen(f"the Home that was written is not there. It is saved as {laid()}, and on the screen there are: {words()}")
+    wide, high = (box[2] - box[0]) // 2, (box[3] - box[1]) // 2
+    edit()
+    picture("resize-arcs")
+    if not until(lambda: arced(box) and arced(other), 15):
+        raise Wrong(f"while the Home is changed two widgets should have an arc in their corner. In the accent there is, of {BATTERY}, {accents(box)}, and of {TODAY} {accents(other)}")
+    if max(accents(folder).values()) > 0.4:
+        raise Wrong(f"a folder has something to change its size by: {accents(folder)}")
+    x, y = dots(box)["bottom right"]
+    meanwhile = []
+
+    def held(number):
+        snap(("resize-arc-less", "resize-arc-held")[number - 1])
+        meanwhile.append(laid())
+
+    carry((x, y), (x + wide * 4 // 10, y), (x + wide * 8 // 10, y), at=held, held=0)
+    after = {**RESIZED, "resize-battery": (0, 0, 0, 3, 2), "resize-today": (0, 2, 3, 2, 2)}
+    if not until(lambda: laid() == after):
+        raise Wrong(f"the corner of {BATTERY} was taken past half a cell to the right, and the Home is saved as {laid()}: it should be {after}")
+    if meanwhile != [RESIZED, RESIZED]:
+        raise Wrong(f"with the finger still there the Home was saved already, as {meanwhile}")
+    if named_tile(BATTERY)["widget"].get("w") != 3:
+        raise Wrong(f"{BATTERY} has three cells across, and the widget itself says {named_tile(BATTERY)['widget'].get('w')}")
+    wider, below = [box[0], box[1], box[2] + wide, box[3]], [other[0], other[1] + 3 * high, other[2], other[3] + 3 * high]
+    if not until(lambda: dotted(wider) == set(dots(wider)), 15):
+        raise Wrong(f"let go, the frame around {BATTERY} should have its eight dots on the new cells. In the accent there is {accents(wider)}")
+    picture("resize-arc-done")
+    used()
+    restart()
+    home(fault=Wrong)
+    if laid() != after or off(find(BATTERY), wider) > 6 or off(find(TODAY), below) > 6:
+        raise Wrong(f"after a force-stop the Home is saved as {laid()}, and the two widgets are drawn in {find(BATTERY)} and {find(TODAY)}, and not in {wider} and {below}")
+    edit()
+    framed(BATTERY, wider, lambda: tap(BATTERY))
+    go(on(BATTERY), "Salva", "Aggiungi", fault=Wrong)
+    go(lambda: touch("keyevent", "KEYCODE_BACK"), "Fine", fault=Wrong)
+    used()
+    return f"{BATTERY} from {box} to {wider}, and {TODAY} from {other} to {below}, also after a force-stop"
+
+
+def resize_leave():
+    """What takes the frame away, and nothing else with it. Back, and a touch where there is nothing: the Home is still
+    being changed. Another page: the frame is not there any more on the first. The Home button, of a frame that came from
+    the menu of the widget, on a Home that was only used."""
+    home()
+    before, box = laid(), find(BATTERY)
+    if before.get("resize-battery") != (0, 0, 0, 3, 2) or not box:
+        raise Unseen(f"the Home is not the one that resize-arc leaves: {before}")
+    # A row that has nothing in it, the last one.
+    empty = box[1] + (box[3] - box[1]) // 2 * 11 // 2
+
+    def turned():
+        for start, end in ((960, 120), (120, 960)):
+            touch("swipe", start, empty, end, empty, 1500)
+            time.sleep(1)
+            if not on_screen(lambda: bool(find(BATTERY)) == (start < end), 10):
+                raise Unseen(f"the page of the Home did not turn. On the screen: {words()}")
+
+    ways = {
+        "Back": lambda: touch("keyevent", "KEYCODE_BACK"),
+        "a touch where there is nothing": lambda: touch("swipe", 540, empty, 540, empty, 60),
+        "another page": turned,
+    }
+    for name, leave_it in ways.items():
+        edit()
+        framed(BATTERY, box, lambda: tap(BATTERY))
+        leave_it()
+        if not until(lambda: arced(box), 15):
+            raise Wrong(f"after {name} there should be the arc of {BATTERY} again, and no frame. In the accent there is {accents(box)}")
+        if not find("Fine") or laid() != before:
+            raise Wrong(f"{name}, which takes the frame away, did something else too. The Home is saved as {laid()}, and on the screen there are: {words()}")
+    used()
+    go(lambda: tap(BATTERY, ms=900), "Ridimensiona", "Modifica widget", fault=Wrong)
+    framed(BATTERY, box, lambda: tap("Ridimensiona"))
+    if find("Fine"):
+        raise Wrong(f"Ridimensiona in the menu of {BATTERY} began to change the Home. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_HOME")
+    if not until(lambda: max(accents(box).values()) < 0.4, 15) or not find("Cerca") or laid() != before:
+        raise Wrong(f"after the Home button there is something of the frame, or something else than the Home. In the accent there is {accents(box)}, and on the screen: {words()}")
+    return f"{', '.join(ways)}, and the Home button"
+
+
+def resize_cancel():
+    """The finger has taken the corner of a widget a cell down, and the icons have made room for it, when Android takes
+    the touch away; or when Back is pushed, or the Home button. All is where it was, and nothing is saved."""
+    home()
+    before, box = laid(), find(BATTERY)
+    if before.get("resize-battery") != (0, 0, 0, 3, 2) or not box:
+        raise Unseen(f"the Home is not the one that resize-arc leaves: {before}")
+    x, y = dots(box)["bottom right"]
+    lower = y + (box[3] - box[1]) // 2
+
+    def pushed(key):
+        def push(_):
+            snap(f"resize-cancel-{key.lower()}")
+            touch("keyevent", f"KEYCODE_{key}")
+            time.sleep(1.5)
+        return push
+
+    ways = {"Android took the touch away": (lambda _: None, "CANCEL", True), "Back was pushed": (pushed("BACK"), "UP", True), "the Home button was pushed": (pushed("HOME"), "UP", False)}
+    for name, (at, end, changing) in ways.items():
+        edit()
+        if not until(lambda: arced(box), 15):
+            raise Wrong(f"{BATTERY} has no arc in its corner. In the accent there is {accents(box)}")
+        carry((x, y), (x, lower), at=at, held=0, end=end)
+        if not on_screen(lambda: bool(find("Fine")) == changing and (changing or find("Cerca"))):
+            raise Wrong(f"{name} with the corner of {BATTERY} under a finger, and the Home should {'still' if changing else 'no longer'} be changed. On the screen: {words()}")
+        if not until(lambda: not dotted(box)) or laid() != before:
+            raise Wrong(f"{name} with the corner of {BATTERY} under a finger: there are dots on {sorted(dotted(box))}, and the Home is saved as {laid()}. It was {before}")
+        used()
+        if off(find(BATTERY), box) > 2 or not find(said("Insieme", 4)):
+            raise Wrong(f"{name} with the corner of {BATTERY} under a finger: it was drawn in {box}, and is in {find(BATTERY)}. On the screen: {words()}")
+    return ", ".join(ways)
+
+
+def resize_locked():
+    """On a locked Home the menu of a widget has nothing about its size, and says why."""
+    saved = settings()
+    if not named_tile(BATTERY, saved):
+        raise Unseen(f"{BATTERY} is not on the Home: {laid(saved)}")
+    start_with({**saved, "locked": True})
+    try:
+        home()
+        go(lambda: tap(BATTERY, ms=900), LOCKED, fault=Wrong)
+        changing = [text for text in ("Ridimensiona", "Modifica widget", "Modifica Home", "Rimuovi dalla Home") if find(text)]
+        picture("resize-locked-menu")
+        if changing:
+            raise Wrong(f"the menu of a widget of a locked Home has {' and '.join(changing)}")
+    finally:
+        start_with(saved)
+        home()
+
+
+def resize_moves():
+    """The page of the measures records a finger that takes the corner of a widget and goes about with it, without getting
+    past half a cell, and then a cell down. Twice, and the second time it goes about for longer: what is worked out for a
+    Home that begins to be changed, and for the cell, is the same in both, and there must be nothing for each step of the
+    finger. No shader is made for a frame."""
+    home()
+    saved, before = settings(), laid()
+    box, y = find(BATTERY), centre(find("Cerca"))[1]
+    if before.get("resize-battery") != (0, 0, 0, 3, 2) or not box:
+        raise Unseen(f"the Home is not the one that resize-arc leaves: {before}")
+    high = (box[3] - box[1]) // 2
+    x, down = dots(box)["bottom right"]
+    said_so = []
+
+    def recorded(steps):
+        about = [(x - (n % 3) * high // 12, down + (1 + n % 5) * high // 16) for n in range(steps)]
+        finger = [("DOWN", (x, down)), *(("MOVE", at) for at in about), *[("MOVE", (x, down + high))] * 3, ("UP", (x, down + high))]
+        line = "; ".join(f"input motionevent {what} {at[0]} {at[1]}; sleep 0.2" for what, at in finger)
+
+        def record():
+            home()
+            look()
+            bring("Misure")
+            go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+            tap("Registra 10 secondi")
+            time.sleep(1.5)
+            touch("swipe", 150, y, 150, y, 900)
+            time.sleep(1.2)
+            adb("shell", line)
+
+        go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+        numbers = measured()
+        taller = laid().get("resize-battery") == (0, 0, 0, 3, 3)
+        start_with(saved)
+        home()
+        frames, homes, tiles, panes, shaders = numbers
+        said_so.append(f"{steps} steps: {frames} frames, the Home worked out {homes} times and its tiles {tiles}, {panes} panes, {shaders} shaders")
+        if not taller:
+            raise Unseen(f"while it was recorded the finger did not take the corner a cell down. {'; '.join(said_so)}")
+        return numbers
+
+    few, many = recorded(1), recorded(13)
+    if few[4] or many[4] or many[1] > few[1] + 2:
+        raise Wrong(f"a finger that goes about with the corner of a widget makes the Home be worked out again, or shaders be made. {'; '.join(said_so)}")
+    if many[0] <= few[0]:
+        raise Unseen(f"what the finger did for longer was not drawn. {'; '.join(said_so)}")
+    return "; ".join(said_so)
+
+
+# What the frame and the arcs are looked at on: a name for the pictures, a theme, and a photo behind it in place of its
+# own wallpaper, made of the one of photo.py: a light one, and a dark one.
+GROUNDS = (("light", "light", None), ("dark", "dark", None), (PAPER, PAPER, None), ("on-a-light-photo", "light", "pale.png"), ("on-a-dark-photo", "dark", "night.png"))
+ONE = "Una cella"
+
+
+def shaded(photo, shade):
+    """That PNG with another of its lights for each, as [shade] says: its rows are as photo.py writes them."""
+    pieces, at = [], 8
+    while at < len(photo):
+        size, kind = struct.unpack(">I4s", photo[at:at + 8])
+        pieces.append((kind, photo[at + 8:at + 8 + size]))
+        at += size + 12
+    wide = struct.unpack(">I", pieces[0][1][:4])[0] * 3 + 1
+    rows = zlib.decompress(b"".join(data for kind, data in pieces if kind == b"IDAT"))
+    table = bytes(shade(n) for n in range(256))
+    rows = b"".join(rows[at:at + 1] + rows[at + 1:at + wide].translate(table) for at in range(0, len(rows), wide))
+    chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return photo[:8] + chunk(*pieces[0]) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+def resize_seen():
+    """Pictures of the arcs and of the frame, for whoever looks at them: around a widget as wide as the page, around one of
+    a single cell and around one of another app; and with a finger that has a corner and stands still on its way. Under a
+    light theme, a dark one and the one with white panels, over a light photo and over a dark one. What is counted is only
+    that there are an arc for each widget and the dots of each frame."""
+    need_guest()
+    home()
+    first = settings()
+    clock, battery, theirs, apps = named_tile(BIG_CLOCK, first), named_tile(BATTERY, first), guest_tile(first), looks_apps(first)
+    if not clock or not battery or not theirs or len(apps) < 6:
+        raise Unseen(f"the Home has not {BIG_CLOCK}, {BATTERY}, the widget of another app and six apps: {laid(first)}")
+    # Around the one of a single cell there is room on every side.
+    tiles = [
+        {**clock, "page": 0, "col": 0, "row": 0},
+        {"id": "seen-one", "widget": {**battery["widget"], "w": 1, "h": 1, "name": {"it": ONE, "en": ONE}}, "col": 1, "row": 3},
+        {**theirs, "page": 0, "col": 0, "row": 4, "w": 3, "h": 2},
+        *({"id": f"seen-app-{number}", "app": app, "col": col, "row": row} for number, (app, (col, row)) in enumerate(zip(apps, ((0, 2), (3, 2), (0, 3), (3, 3), (3, 4), (3, 5))))),
+    ]
+    photo = subprocess.run([sys.executable, ".github/photo.py"], capture_output=True, timeout=120).stdout
+    folder = f"/data/user/0/{APP}/files/photos"
+    for name, shade in (("pale.png", lambda n: 255 - (255 - n) * 2 // 5), ("night.png", lambda n: n * 3 // 10)):
+        adb("shell", f"mkdir -p {folder}; chmod 755 {folder}; cat > {folder}/{name}; chmod 644 {folder}/{name}", input=shaded(photo, shade), binary=True)
+    names = BIG_CLOCK, ONE, guest["label"]
+    said_so = []
+    try:
+        for ground, id, behind in GROUNDS:
+            start_with({**first, "theme": id, "photo": behind, "home": {**first["home"], "tiles": tiles}})
+            home()
+            if not on_screen(lambda: all(map(find, names))):
+                raise Unseen(f"the three widgets are not all on the page: {words()}")
+            boxes = {name: find(name) for name in names}
+            edit()
+            picture(f"resize-seen-{ground}-arcs")
+            if not until(lambda: all(map(arced, boxes.values())), 15):
+                raise Wrong(f"{ground}: not all of the three widgets have an arc in their corner. In the accent there is {[accents(box)['bottom right'] for box in boxes.values()]}")
+            every = set(dots(boxes[BIG_CLOCK]))
+            for name, short in ((ONE, "one"), (guest["label"], "app"), (BIG_CLOCK, "wide")):
+                wanted = every if name != ONE else {dot for dot in every if " " in dot}
+                there = framed(name, boxes[name], on(name), *wanted)
+                if there != wanted:
+                    raise Wrong(f"{ground}: around {name} there are dots on {sorted(there)}, and not on {sorted(wanted)}")
+                picture(f"resize-seen-{ground}-{short}")
+            left, top, right, bottom = boxes[BIG_CLOCK]
+            x, y = dots(boxes[BIG_CLOCK])["bottom right"]
+            # A cell and a third to the left, and less than half of one up: the widget has three columns, and the frame is
+            # where the finger is.
+            carry((x, y), (x - (right - left) // 3, y - (bottom - top) // 6), at=lambda _: snap(f"resize-seen-{ground}-held"), held=0, end="CANCEL")
+            said_so.append(ground)
+    finally:
+        start_with(first)
+        home()
+    return f"{len(said_so)} grounds: {', '.join(said_so)}"
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -5903,7 +6327,7 @@ STEPS = [
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
     ("host-restart", "it is there, with what it shows, after installing the APK over itself", host_restart),
-    ("host-resize", "its menu gives it another size, within what the widget allows", host_resize),
+    ("host-resize", "a finger takes a side of it a cell in, with the frame that its menu puts around it, and the widget is told how large it is", host_resize),
     ("host-hold", "held, it has the menu of every tile; taken away, its id goes back to Android", host_hold),
     ("host-gone", "a widget that Android no longer has waits in its tile, and a touch puts it back; one of no app goes away", host_gone),
     ("host-touch", "a swipe that begins on the widget turns the page or opens the list of the apps; a tap is the widget's", host_touch),
@@ -5988,6 +6412,17 @@ STEPS = [
     group("folders-seen", OPENED),
     ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
     ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
+    group("resize", OPENED),
+    # Before the others, which have a Home of their own.
+    ("resize-left", "a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop", resize_left),
+    ("resize-arc", "a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop", resize_arc),
+    ("resize-leave", "Back, a touch beside it, another page and the Home button take the frame away, and do nothing else", resize_leave),
+    ("resize-cancel", "Android takes the touch away while a finger holds a corner, or Back or the Home button is pushed: all is as it was", resize_cancel),
+    ("resize-locked", "on a locked Home the menu of a widget has nothing about its size", resize_locked),
+    ("resize-moves", "a finger goes about with a corner over a Home that is worked out again only for another cell", resize_moves),
+    # With the ones above it would take longer than a group is meant to.
+    group("resize-seen", OPENED, A_GUEST),
+    ("resize-seen", "pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one", resize_seen),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
