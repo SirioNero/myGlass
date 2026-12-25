@@ -74,3 +74,9 @@ La 0.5.0 aspetta questo ramo: prima quello che si vede sul telefono dell'utente,
   mediana sulle icone vecchie di vetro), A6 (Galleria di vetro). Stanno in `estetica.md`, "Dopo la 0.5.0".
 - L'unione con `main`: se quando finisci `feature/clean-pages` non è ancora in `main`, unisci la sua testa. Le corse intere una
   volta sola, sull'ultimo commit.
+
+**Dal coordinatore, 19:25 UTC.** Le due correzioni nate dalle icone vere (9d34c381, 431ad053) sono rilette, buone, e già in
+`feature/clean-edit-next` (d068526c), unite a mano con quella dei disegni oltre il 70%: `cutOut` conta i dettagli prima di togliere le
+briciole, e i test sono verdi. La corsa intera della release su `feature/clean-icons-try` (51835261574) l'ha fermata il coordinatore:
+era un doppione, le corse intere si fanno una volta sola su `feature/clean-edit-next`, e le venti macchine servono alla 0.5.0. Non va
+rilanciata. Basta la prova con le app vere (`try/clean-icons-apps`): quella finita, il lavoro è finito e si consegna.
