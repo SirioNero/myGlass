@@ -6,8 +6,9 @@
 #   sign      version  again, for check
 #             sign     signs that APK, and no other
 #             check    the APK that is about to go out
-#   publish   publish  puts it on the Release of the tag
-# Whatever is wrong stops the run before anything is published, with a line that says what to do.
+#   publish   publish  puts it on the Release of the tag, and then what is new, if nothing is written on the page
+# Whatever is wrong stops the run before anything is published, with a line that says what to do. Only what is new, a
+# text in docs/releases/vX.Y.Z.md, never stops a tag: whatever is wrong with it is a warning.
 set -euo pipefail
 
 readonly PACKAGE=io.github.sirionero.myglass
@@ -20,6 +21,11 @@ fail() {
   local text=$*
   echo "::error title=Release stopped::${text//'%'/%25}" >&2
   exit 1
+}
+
+warn() {
+  local text=$*
+  echo "::warning title=Release notes::${text//'%'/%25}" >&2
 }
 
 # A tag publishes; a run by hand does everything else.
@@ -124,6 +130,16 @@ check_certificate() {
   [ "$tag" = none ] || [ "$APK_CERTIFICATE" = "$certificate" ] ||
     fail "The certificate is $APK_CERTIFICATE but $tag has $certificate: phones would refuse the update." \
       "Put the key that signed $tag in the KEYSTORE_ secrets."
+}
+
+# What is new in the version of the tag $1, for the page of its Release: NOTES is the file, and NOTES_LENGTH how many
+# characters it has. A file that isn't there has none, and so has one with nothing but spaces.
+read_notes() {
+  NOTES=docs/releases/$1.md
+  NOTES_LENGTH=0
+  [ -f "$NOTES" ] || return 0
+  # Not with -Rs, which reads in pieces and breaks the letters that fall between two of them.
+  NOTES_LENGTH=$(jq -n --rawfile text "$NOTES" '$text | if test("\\S") then length else 0 end') || NOTES_LENGTH=0
 }
 
 version() {
@@ -242,9 +258,10 @@ drop_draft() {
 }
 
 publish() {
-  local file=$WORK/$APK tag=$GITHUB_REF_NAME api=repos/$GITHUB_REPOSITORY list release id url asset
+  local file=$WORK/$APK tag=$GITHUB_REF_NAME api=repos/$GITHUB_REPOSITORY list create release id url asset
   publishing || fail "Only a tag publishes."
   take_over "$file"
+  read_notes "$tag"
   # Newest first; one that is already public comes before a draft.
   list=$(releases)
   list=$(jq --arg tag "$tag" '[.[] | select(.tag_name == $tag)] | sort_by(.draft)' <<<"$list")
@@ -256,8 +273,14 @@ publish() {
   if [ -z "$release" ]; then
     # Without its tag, GitHub would make one on the default branch.
     gh api "$api/git/ref/tags/$tag" >/dev/null || fail "The tag $tag is gone: push it again."
-    release=$(gh api "$api/releases" -f tag_name="$tag" -f name="myGlass ${tag#v}" \
-      -F draft=true -F prerelease=false -F generate_release_notes=true) || fail "GitHub did not create the Release $tag."
+    create=("$api/releases" -f tag_name="$tag" -f name="myGlass ${tag#v}" -F draft=true -F prerelease=false)
+    if [ "$NOTES_LENGTH" = 0 ]; then
+      release=$(gh api "${create[@]}" -F generate_release_notes=true)
+    else
+      # Should GitHub not take the text, the APK goes out all the same: the page begins without one, and the end of
+      # this tries again.
+      release=$(gh api "${create[@]}" -F body=@"$NOTES") || release=$(gh api "${create[@]}")
+    fi || fail "GitHub did not create the Release $tag."
     DRAFT=$api/releases/$(jq .id <<<"$release")
     trap drop_draft EXIT
   fi
@@ -275,6 +298,18 @@ publish() {
       "again."
   trap - EXIT
   echo "Published: $(jq -r .html_url <<<"$release")" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The APK is out, and from here on nothing stops the run. What is on the page now is in the last answer: a text that
+  # somebody wrote there, even while this was running, is theirs and stays as it is.
+  if [ "$NOTES_LENGTH" != 0 ] && jq -e '.body // "" | test("\\S") | not' <<<"$release" >/dev/null; then
+    # The tag goes along, as in `gh release edit`.
+    if timeout 60 gh api -X PATCH "$api/releases/$id" -f tag_name="$tag" -F body=@"$NOTES" >/dev/null; then
+      echo "Nothing was written on its page: now it has the text of $NOTES."
+    else
+      warn "Nothing is written on $(jq -r .html_url <<<"$release"), and GitHub did not take the text of $NOTES:" \
+        "open that page, Edit, and paste it there."
+    fi
+  fi
 }
 
 case ${1:-} in
