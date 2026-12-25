@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.apps
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * What an icon has along a frame a little inside its edge, which is where a ground of its own is seen.
@@ -174,6 +175,60 @@ internal fun goneOn(pixels: IntArray, side: Int, left: Int, top: Int, right: Int
         val past = if (round == 0f || dx == 0f || dy == 0f) 0f else 1f - (round - thin) / hypot(dx, dy)
         if (past <= 0f) pixels[y * side + x] else pixels[(y - dy * past).roundToInt() * side + (x - dx * past).roundToInt()]
     }
+}
+
+/**
+ * An old icon that is a disc: on a plate it would be a disc on a tile. Its middle is at [x] and [y] and it is [wide], in parts of the
+ * side of the icon and without its shadow. [colour] is what there is most of along its rim, and it is [even] when hardly anything
+ * else is there: then that can go on past it. What is beside the disc, as a small robot, goes [past] it.
+ */
+internal class Disc(val x: Float, val y: Float, val wide: Float, val colour: Int, val even: Boolean, val past: Boolean)
+
+/**
+ * The icon of [side] by [side] ARGB [pixels] as a [Disc]; null for one that isn't. A disc is as wide as high, all there, and there is
+ * next to nothing around it.
+ */
+internal fun discOf(pixels: IntArray, side: Int): Disc? {
+    fun whole(at: Int) = pixels[at] ushr 24 >= WHOLE
+    var left = side
+    var top = side
+    var right = -1
+    var bottom = -1
+    for (at in pixels.indices) if (whole(at)) {
+        left = minOf(left, at % side)
+        right = maxOf(right, at % side)
+        top = minOf(top, at / side)
+        bottom = at / side
+    }
+    val wide = right - left + 1
+    val high = bottom - top + 1
+    if (minOf(wide, high) < side * 0.6f || abs(wide - high) > side * 0.06f) return null
+    val x = (left + right) / 2f
+    val y = (top + bottom) / 2f
+    val radius = (wide + high) / 4f
+    var inside = 0
+    var missing = 0
+    var outside = 0
+    var past = 0
+    val rim = ArrayList<Int>()
+    for (at in pixels.indices) {
+        val dx = at % side - x
+        val dy = at / side - y
+        val far = sqrt(dx * dx + dy * dy) / radius
+        if (far < 0.95f) {
+            inside++
+            if (!whole(at)) missing++
+        } else if (far > 1.06f) {
+            outside++
+            if (whole(at)) past++
+        }
+        // A little in from its edge, that can have a line along it.
+        if (far > 0.90f && far < 0.955f) rim += pixels[at]
+    }
+    if (missing > inside * 0.015f || past > outside * 0.04f) return null
+    val colour = commonest(rim)
+    val even = rim.count { apart(it, colour) <= SAME } >= rim.size * 0.64f
+    return Disc((x + 0.5f) / side, (y + 0.5f) / side, 2 * radius / side, colour, even, past > outside * 0.02f)
 }
 
 /**

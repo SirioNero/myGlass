@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.cutOut
+import io.github.sirionero.myglass.apps.discOf
 import io.github.sirionero.myglass.apps.fullTile
 import io.github.sirionero.myglass.apps.goneOn
 import io.github.sirionero.myglass.apps.groundOf
@@ -112,6 +113,34 @@ class OwnTileTest {
         assertNull("a sheet, narrow and high", ownTile(icon { x, y -> if (abs(x) < 50 && abs(y) < 75) 0xFF1A237E else 0 }, side))
         assertNull("a photo", ownTile(icon { x, y -> 0xFF000000 or ((x + 90).toLong() shl 16) or (y + 90).toLong() }, side))
         assertNull("half of one colour and half of another", ownTile(icon { x, y -> if (disc(x, y) < 0) 0 else if (y < 0) 0xFF00897B else 0xFFD84315 }, side))
+    }
+
+    @Test
+    fun `a disc is told from a tile, a ring and a figure, and is even when its rim is of one colour`() {
+        /** A disc with a line along its edge and a shadow under it, and in it at each point the colour that is there. */
+        fun round(colour: (Float, Float) -> Long) = icon { x, y ->
+            val in_ = disc(x, y)
+            if (in_ >= 2) colour(x, y) else if (in_ >= 0) 0xFF000000 else if (in_ > -4) ((4 + in_) * 15).toLong() shl 24 else 0
+        }
+        val green = 0xFF2E7D32
+        val plain = discOf(round { x, y -> if (hypot(x, y) < 60) 0xFFFFFFFF else green }, side)!!
+        // Its last point that is all there is 74.5 from the middle: it is 150 wide, and what there is under it is not of it.
+        assertEquals(listOf(84, 84, 150), listOf(plain.x, plain.y, plain.wide).map { (it * side).roundToInt() })
+        assertEquals("not the line along its edge", green.toInt(), plain.colour)
+        assertTrue("one with another in it", plain.even && !plain.past)
+        assertTrue("one with a letter that comes to its rim", discOf(round { x, y -> if (abs(x) < 20) 0xFFFFFFFF else green }, side)!!.even)
+        assertFalse("one that shades", discOf(round { _, y -> 0xFF400000 or ((y + 90).toLong() shl 8) }, side)!!.even)
+        assertFalse("half of one colour and half of another", discOf(round { _, y -> if (y < 0) green else 0xFFD84315 }, side)!!.even)
+        val beside = discOf(icon { x, y -> if (abs(x - 55) < 12 && abs(y - 55) < 12) 0xFFFFC107 else if (disc(x, y) >= 0) green else 0 }, side)!!
+        assertTrue("one with a small sign beside it", beside.even && beside.past)
+
+        assertNull("nothing", discOf(IntArray(side * side), side))
+        assertNull("a tile", discOf(shadowed { _, _ -> green }, side))
+        assertNull("a ring", discOf(icon { x, y -> if (abs(hypot(x, y) - 60) > 14) 0 else green }, side))
+        assertNull("one with a hole", discOf(icon { x, y -> if (disc(x, y) < 0 || hypot(x, y) < 12) 0 else green }, side))
+        assertNull("one that is hardly there", discOf(icon { x, y -> if (disc(x, y) < 0) 0 else 0x802E7D32 }, side))
+        assertNull("an egg", discOf(icon { x, y -> if (hypot(x / 67, y / 75) < 1) green else 0 }, side))
+        assertNull("a small one in a corner", discOf(icon { x, y -> if (hypot(x - 40, y - 40) < 40) green else 0 }, side))
     }
 
     /** A tile with a shadow under it, and at each point of it the colour that is there. */

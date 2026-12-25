@@ -242,11 +242,14 @@ object IconArt {
             val seen = pixelsOf(icon, LOOKED)
             val own = tileOf(icon, side, seen)
             val full = if (own == null) fullTile(seen, LOOKED) else null
+            val disc = if (own == null && full == null) discOf(seen, LOOKED) else null
             if (own != null) {
                 out.middleOf(own.pixels, large(side))
                 canvas.drawColor(own.colour, PorterDuff.Mode.DST_OVER)
             } else if (full != null) {
                 fill(out, icon, full, cut)
+            } else if (disc != null && (disc.even || cut == IconShape.Circle && !disc.past)) {
+                lay(out, icon, disc, cut)
             } else {
                 // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says: in the one size
                 // that it is looked at in, or it would be on one plate on the Home and on the other in the search.
@@ -296,6 +299,24 @@ object IconArt {
         }
         // Round corners can be rounder than those of the shape.
         canvas.drawColor(tile.colour, PorterDuff.Mode.DST_OVER)
+    }
+
+    /**
+     * Fills [out] with an old [icon] that is a [disc], see [Disc]. A round shape is as large as the disc, and the line that it has along
+     * its rim is past that. In the others the disc is a little smaller, without that line and its shadow, and its colour goes on.
+     */
+    private fun lay(out: Bitmap, icon: Drawable, disc: Disc, cut: IconShape) {
+        val side = out.width
+        val canvas = Canvas(out)
+        val round = cut == IconShape.Circle || cut == IconShape.Drop
+        val wide = if (round && !disc.past) FULL else DISC
+        val size = side * wide / disc.wide
+        val x = side / 2f - disc.x * size
+        val y = side / 2f - disc.y * size
+        icon.setBounds(x.roundToInt(), y.roundToInt(), (x + size).roundToInt(), (y + size).roundToInt())
+        icon.draw(canvas)
+        if (disc.even && !disc.past) mask(canvas, side, outline(IconShape.Circle, side.toFloat(), side * (1 - wide * RIMLESS) / 2))
+        canvas.drawColor(disc.colour, PorterDuff.Mode.DST_OVER)
     }
 
     /** The points of an old icon, all of it, [side] pixels wide. */
@@ -497,6 +518,12 @@ object IconArt {
 
     /** And in a square shape if its sides go on: as large as that of one colour, see [tileOf], with room around its drawing. */
     private const val FULL_EVEN = 0.96f
+
+    /** How wide an old icon is that is a disc, as a part of the side of a shape that is not round: around it there is its own colour. */
+    private const val DISC = 0.90f
+
+    /** And how much of it is left without its rim. */
+    private const val RIMLESS = 0.955f
 
     /** An old icon is looked at this large to know what it is: as large as the finest that Android has of it. */
     private const val LOOKED = 192
