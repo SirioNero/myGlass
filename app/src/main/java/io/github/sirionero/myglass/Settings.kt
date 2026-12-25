@@ -215,7 +215,9 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
     } catch (_: java.io.FileNotFoundException) {
         Settings()
     } catch (e: Exception) {
-        Log.w("myGlass", "The settings can't be read, starting again", e)
+        // The log has the kind of the error alone, here and wherever a file of the user's is read or saved: its own words
+        // come with a piece of the file, where there are names of people, addresses of sites and what the widgets say.
+        Log.w("myGlass", "The settings can't be read, starting again: ${e.javaClass.simpleName}")
         setAside(file.baseFile, move = true)
         Settings()
     }
@@ -228,7 +230,7 @@ class SettingsStore(context: Context, scope: CoroutineScope) {
             file.finishWrite(out)
         } catch (e: Exception) {
             if (out != null) file.failWrite(out)
-            Log.w("myGlass", "The settings can't be saved", e)
+            Log.w("myGlass", "The settings can't be saved: ${e.javaClass.simpleName}")
         }
     }
 }

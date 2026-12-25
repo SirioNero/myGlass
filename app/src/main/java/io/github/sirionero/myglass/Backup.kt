@@ -176,6 +176,7 @@ private fun HomeLayout.sound(): HomeLayout {
         // Where the things that a measure moved were before: of those that are here, and on a page that is.
         was = was.filter { (id, place) -> good.any { it.id == id } && (place.page == DOCKED || place.page in pages) }
             .mapValues { (_, place) -> if (place.page == DOCKED) place else place.copy(page = pages.indexOf(place.page)) },
+        wasOut = wasOut.filterValues { it.page in pages }.mapValues { (_, place) -> place.copy(page = pages.indexOf(place.page)) },
     )
     val pagesDone = loose.fold(empty) { home, tile -> home.add(tile) }
     return docked.distinctBy { it.entry }.take(shape.dock).fold(pagesDone) { home, tile ->

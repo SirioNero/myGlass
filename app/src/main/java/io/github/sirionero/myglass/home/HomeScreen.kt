@@ -171,7 +171,9 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         // The names have their room also where the Home doesn't show them: in an open folder they are always there.
         val name = Type.Label.fontSize.toDp().value * settings.lettering.times * NAME_HIGH
         val bars = WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value
-        Plan(fit(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, settings.iconSize, name, dockNames), shape.cols, dockNames)
+        // A size chosen in a Home that had room for it is here the largest there is: where the choice ends, in the card of the grid.
+        val most = remember(maxWidth, maxHeight, bars, shape, name, dockNames) { largest(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, name, dockNames).size }
+        Plan(fit(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, minOf(settings.iconSize, most), name, dockNames), shape.cols, dockNames)
     }
     val grid = remember(plan, density) { plan.inPixels(density) }
     val cells = remember(plan, shape) { CellGrid(plan.cellW.value, plan.cellH.value, WIDGET_ROOM.value, shape.cols, shape.rows) }
