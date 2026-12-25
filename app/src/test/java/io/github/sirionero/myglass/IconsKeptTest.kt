@@ -1,0 +1,187 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.IconSides
+import io.github.sirionero.myglass.apps.iconLooks
+import io.github.sirionero.myglass.apps.ofOldPins
+import io.github.sirionero.myglass.apps.ofOtherLooks
+import io.github.sirionero.myglass.apps.ofOtherShapes
+import io.github.sirionero.myglass.apps.ofOtherSides
+import io.github.sirionero.myglass.apps.pinArt
+import io.github.sirionero.myglass.apps.pinKey
+import io.github.sirionero.myglass.theme.GlassTheme
+import io.github.sirionero.myglass.theme.IconLook
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class IconsKeptTest {
+    private val phone = "org.phone/org.phone.Main#0"
+    private val notes = "org.notes/org.notes.Start#0"
+    private val glass = setOf(IconLook.Glass)
+    private val colour = setOf(IconLook.Colour)
+
+    @Test
+    fun `off the screen only the icons of the look in use stay`() {
+        val names = listOf("$phone|Colour|180", "$phone|Glass|180", "$notes|Glass|126", "$notes|Colour|126")
+        assertEquals(listOf("$phone|Colour|180", "$notes|Colour|126"), ofOtherLooks(names, glass))
+        assertEquals(listOf("$phone|Glass|180", "$notes|Glass|126"), ofOtherLooks(names, colour))
+    }
+
+    @Test
+    fun `an icon cut to another shape says its look one place earlier`() {
+        val names = listOf("$phone|Colour|180|Circle", "$phone|Glass|180|Circle", "$notes|Glass|126|Drop")
+        assertEquals(listOf("$phone|Colour|180|Circle"), ofOtherLooks(names, glass))
+    }
+
+    @Test
+    fun `with one look in use nothing goes`() {
+        val names = listOf("$phone|Glass|180", "$notes|Glass|126", "$notes|Glass|180")
+        assertEquals(emptyList<String>(), ofOtherLooks(names, glass))
+    }
+
+    @Test
+    fun `a name that says no look goes`() {
+        assertEquals(listOf("180"), ofOtherLooks(listOf("180", "$phone|Glass|180"), glass))
+    }
+
+    @Test
+    fun `with two looks in use the icons of both stay`() {
+        val names = listOf("$phone|Colour|180", "$phone|Glass|180", "$notes|Glass|126|Circle", "$notes|Colour|126|Drop")
+        assertEquals(emptyList<String>(), ofOtherLooks(names, setOf(IconLook.Colour, IconLook.Glass)))
+    }
+
+    @Test
+    fun `a name says its look wherever it is, with more said before it and after it`() {
+        // As a shortcut that an app asked to have on the Home is kept: a part more for its picture, and one for the icon
+        // without the sign of its app.
+        val names = listOf("$phone|Glass|126|bare", "$phone|Glass|126|Circle|bare", "$notes/pin#0|77|Glass|180", "$notes/pin#0|77|Glass|180|Drop|bare")
+        assertEquals(emptyList<String>(), ofOtherLooks(names, glass))
+        assertEquals(names, ofOtherLooks(names, colour))
+    }
+
+    private fun theme(id: String, icons: IconLook) =
+        GlassTheme(id, mapOf("en" to id), dark = id == "night", wallpaper = "$id.webp", ink = "#FFFFFF", accent = "#00FF00", icons = icons)
+
+    private val themes = listOf(theme("day", IconLook.Colour), theme("night", IconLook.Glass), theme("other", IconLook.Glass))
+
+    @Test
+    fun `the icons have the look of the theme in use`() {
+        assertEquals(colour, Settings(theme = "day").iconLooks(themes))
+        assertEquals(glass, Settings(theme = "night").iconLooks(themes))
+        // The two themes for the day and the night are of no account until the phone is followed.
+        assertEquals(colour, Settings(theme = "day", day = "day", night = "night").iconLooks(themes))
+    }
+
+    @Test
+    fun `with a theme by day and another by night the icons have the looks of both`() {
+        val followed = Settings(theme = "other", follow = true, day = "day", night = "night")
+        assertEquals(setOf(IconLook.Colour, IconLook.Glass), followed.iconLooks(themes))
+        // Two themes whose icons are drawn in the same way have one look.
+        assertEquals(glass, followed.copy(day = "other").iconLooks(themes))
+    }
+
+    @Test
+    fun `a look chosen by hand is the one of every theme`() {
+        val followed = Settings(follow = true, day = "day", night = "night", icons = IconLook.Colour)
+        assertEquals(colour, followed.iconLooks(themes))
+    }
+
+    @Test
+    fun `off the screen the icons of a size that the Home has not go`() {
+        val site = pinArt(pinKey("org.web", "a|b#1", 0), 77)
+        val home = listOf("$phone|Colour|158", "$phone|Glass|158|Circle", "$notes|Colour|189", "$site|Colour|158", "$site|Glass|158|Drop")
+        // Tried in Aspetto, drawn there in small, in a list of another page, bare in a menu.
+        val others = listOf("$phone|Colour|205", "$phone|Glass|205|Circle", "$notes|Colour|79", "$phone|Colour|116|Drop", "$site|Glass|74|bare", "$site|Glass|74|Circle|bare")
+        assertEquals(others, ofOtherSides(home + others, setOf(158, 189)))
+        // The number in the name of a shortcut, or in its picture's, is not a size.
+        assertEquals(listOf("$site|Colour|158"), ofOtherSides(listOf("$site|Colour|158"), setOf(77)))
+    }
+
+    @Test
+    fun `before there has been a Home no size is of another`() {
+        assertEquals(emptyList<String>(), ofOtherSides(listOf("$phone|Colour|158", "$phone|Glass|205|Circle"), IconSides().now))
+    }
+
+    @Test
+    fun `a size that was tried is no longer one of the Home`() {
+        val sides = IconSides()
+        sides.seen(setOf(158, 189), "4 by 6")
+        assertEquals(setOf(158, 189), sides.now)
+        sides.seen(setOf(205, 189), "4 by 6, larger icons")
+        sides.seen(setOf(110, 189), "4 by 6, smaller icons")
+        assertEquals(setOf(110, 189), sides.now)
+        // Said again at every turn, it is one and the same.
+        sides.seen(setOf(158, 189), "4 by 6")
+        sides.seen(setOf(158, 189), "4 by 6")
+        assertEquals(setOf(158, 189), sides.now)
+    }
+
+    @Test
+    fun `a phone that folds has the icons of its two screens, and of no third one`() {
+        val sides = IconSides()
+        sides.seen(setOf(158, 189), "4 by 6")
+        sides.seen(setOf(173, 189), "4 by 6")
+        assertEquals(setOf(158, 173, 189), sides.now)
+        sides.seen(setOf(158, 189), "4 by 6")
+        assertEquals(setOf(158, 173, 189), sides.now)
+        sides.seen(setOf(140, 189), "4 by 6")
+        assertEquals(setOf(140, 158, 189), sides.now)
+        // Another measure, on whichever of them: those of the one before are of no use on either.
+        sides.seen(setOf(120, 189), "5 by 7")
+        assertEquals(setOf(120, 189), sides.now)
+    }
+
+    @Test
+    fun `the icons of a shortcut go with the picture they were drawn from, and those of the apps are not looked at`() {
+        val site = pinKey("org.web", "a|b#1", 0)
+        val action = pinKey("org.notes", "new", 0)
+        val shown = listOf("${pinArt(site, 77)}|Glass|158", "${pinArt(site, 77)}|Glass|189|Drop", "$notes|Glass|158", "$phone|Colour|158|Circle")
+        // Of the picture before this one, or of an action whose menu has gone.
+        val gone = listOf("${pinArt(site, 7)}|Glass|158", "${pinArt(site, 771)}|Glass|158", "${pinArt(action, 78)}|Glass|74|bare", "${pinArt(action, 78)}|Glass|158|Drop")
+        assertEquals(gone, ofOldPins(shown + gone, setOf(pinArt(site, 77))))
+        assertEquals(shown.take(2) + gone, ofOldPins(shown + gone, emptySet()))
+        assertEquals(emptyList<String>(), ofOldPins(shown + gone, setOf(pinArt(site, 7), pinArt(site, 77), pinArt(site, 771), pinArt(action, 78))))
+    }
+
+    /** What an icon is kept under with this shape chosen, 180 pixels wide: on glass it is cut as the glass is. */
+    private fun worn(of: String, look: IconLook, shape: IconShape) = "$of|$look|180|${if (look == IconLook.Glass) shape.onGlass else shape}"
+
+    @Test
+    fun `back to the first shape the icons of the shape that was left go`() {
+        val names = listOf("$phone|Colour|180|Circle", "$phone|Glass|180|Circle", "$notes|Colour|126|Drop", "$notes|Glass|74|Circle|bare")
+        assertEquals(names, ofOtherShapes(names, IconShape.Squircle))
+    }
+
+    @Test
+    fun `a circle, a drop and a hexagon have the same icons on glass, and they stay`() {
+        val circles = listOf("$phone|Glass|180|Circle", "$notes|Glass|126|Circle", "$phone|Glass|74|Circle|bare", "$notes/pin#0|77|Glass|180|Circle")
+        for (chosen in listOf(IconShape.Circle, IconShape.Drop, IconShape.Hexagon)) assertEquals(emptyList<String>(), ofOtherShapes(circles, chosen))
+        // A square is another shape on glass too.
+        assertEquals(circles, ofOtherShapes(circles, IconShape.Square))
+    }
+
+    @Test
+    fun `the icons that are pictures go with their shape, also from a drop to a hexagon`() {
+        val drops = listOf("$phone|Colour|180|Drop", "$notes|Colour|126|Drop", "$phone|Colour|74|Drop|bare", "$notes/pin#0|77|Colour|180|Drop")
+        assertEquals(emptyList<String>(), ofOtherShapes(drops, IconShape.Drop))
+        assertEquals(drops, ofOtherShapes(drops, IconShape.Hexagon))
+        // By day they are pictures and by night on glass: each kind by its own shape.
+        assertEquals(drops, ofOtherShapes(drops + "$phone|Glass|180|Circle", IconShape.Hexagon))
+        // The circle of a picture is not the one of the glass under a drop.
+        assertEquals(listOf("$phone|Colour|180|Circle"), ofOtherShapes(listOf("$phone|Colour|180|Circle", "$phone|Glass|180|Circle"), IconShape.Drop))
+    }
+
+    @Test
+    fun `from any shape to any other the icons that go are those that are not asked for again`() {
+        for (was in IconShape.entries) for (chosen in IconShape.entries) {
+            val names = IconLook.entries.map { worn(phone, it, was) }
+            val asked = IconLook.entries.map { worn(phone, it, chosen) }
+            assertEquals("$was, then $chosen", names - asked.toSet(), ofOtherShapes(names, chosen))
+        }
+    }
+
+    @Test
+    fun `with no icons kept in a shape there are none to let go`() {
+        for (chosen in IconShape.entries) assertEquals(emptyList<String>(), ofOtherShapes(emptyList(), chosen))
+    }
+}

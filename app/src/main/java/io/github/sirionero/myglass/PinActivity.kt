@@ -43,6 +43,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -244,6 +245,9 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
         }
     }
     val (theme, backdrop) = glass ?: return@BoxWithConstraints
+    // As large as the screen, and nobody else's: it goes with the panel. The shaders, which are those of the Home too, would
+    // look through it until a Home draws again.
+    DisposableEffect(backdrop) { onDispose { backdrop.free() } }
     val what = wanted ?: return@BoxWithConstraints
     LaunchedEffect(Unit) { up.animateTo(1f, Motion.Settle) }
     LaunchedEffect(Unit) {
@@ -258,7 +262,11 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = if (behind) 0f else up.value.coerceIn(0f, 1f) }
+                // Each thing on it paler, as the screens of the Home come and go, and not first a picture as large as the screen.
+                .graphicsLayer {
+                    alpha = if (behind) 0f else up.value.coerceIn(0f, 1f)
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                }
                 .background(Color.Black.copy(alpha = if (theme.look.dark) 0.44f else 0.3f))
                 .pointerInput(Unit) { detectTapGestures { leave() } }
                 .statusBarsPadding()

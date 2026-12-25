@@ -120,6 +120,17 @@ class Hands(
         }
     }
 
+    /**
+     * This Home is no more: where it was is still said, until another one is in its place, but not by itself. It would be
+     * kept for that, with the window that it had.
+     */
+    fun leave() {
+        if (apps.pins.seat !== seat) return
+        val last = page()
+        val cells = state.grid
+        apps.pins.seat = Seat({ last }, { cells })
+    }
+
     /** An app, or what an app put on the Home, which is an icon as they are. */
     private fun app(key: String?): AppEntry? = apps.all.value?.firstOrNull { it.key == key } ?: apps.pins.entries.value[key]
 
