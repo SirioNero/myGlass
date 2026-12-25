@@ -656,6 +656,8 @@ Difetti noti:
 - Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
 - Con più icone uscite da un dock rimpicciolito, se una mano sposta o toglie la prima, o toglie un'app dal dock, un dock di
   nuovo grande non riprende neanche le altre: restano sulle pagine (`sure` in `home/HomeLayout.kt`). Non si perde niente.
+- Se Android chiude myGlass mentre un widget di un'altra app ha davanti le sue impostazioni, dopo quel widget non è sulla
+  Home e niente lo dice: va aggiunto di nuovo (`adding` in `guest/Guests.kt` sta solo in memoria; letto, non provato).
 
 ## Build
 
@@ -758,7 +760,7 @@ Difetti noti:
       lascia, che un giorno di giri ammucchia: di quello che è ancora in uso, cioè tutto meno il "to spare", non più di
       0,5 MB oltre il primo giro, dove due corse sono uguali entro 0,1; e di tutto non più di 1,2 oltre il secondo,
       perché il "to spare" va e viene di 0,6, una texture, e dopo il primo giro di più. Un foglio di lettere in più non
-      conta, solo se è proprio quello, `sheets_more`: in due corse su cinque ce n'era uno per un paio di giri. Con l'ombra
+      conta, solo se è proprio quello, `sheets_more`: in due corse su nove ce n'era uno per un paio di giri. Con l'ombra
       delle icone sfocata a ogni grandezza erano 2,5, 2,8 e 1,6 del primo conto e 2,0, 2,0 e 1,1 del secondo: l'ultima di quelle corse, col
       confronto di prima, il quinto giro contro il primo e 1,5 al più, passava), `memory-away` (con un'altra app
       davanti non più di 20 MB; e le icone di un tema provato e lasciato, disegnate in un altro modo, se ne vanno, e non
