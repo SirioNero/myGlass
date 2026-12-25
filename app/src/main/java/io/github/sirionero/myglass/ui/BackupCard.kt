@@ -39,13 +39,10 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.over
 import io.github.sirionero.myglass.pinsLost
 import io.github.sirionero.myglass.readBackup
-import io.github.sirionero.myglass.search.Choices
-import io.github.sirionero.myglass.search.Search
 import io.github.sirionero.myglass.search.search
 import io.github.sirionero.myglass.unpack
 import io.github.sirionero.myglass.writeBackup
 import io.github.sirionero.myglass.writeWhole
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
@@ -144,9 +141,6 @@ fun BackupFold(dark: Boolean) {
 
 private const val ZIP = "application/zip"
 
-/** What the search looks for, once it was read and after all that was asked of it: it takes one change at a time. */
-private suspend fun Search.chosen(): Choices = CompletableDeferred<Choices>().also { now -> choices.change { it.also(now::complete) } }.await()
-
 /**
  * False when the file couldn't be written, or not all of it. Then the one that Android made for it isn't left there,
  * where it would look like a good one: but never is one deleted that had something in it, a copy of another day.
@@ -155,7 +149,7 @@ private suspend fun MyGlass.saveAll(to: Uri): Boolean = withContext(Dispatchers.
     val new = size(to) == 0L
     runCatching {
         val settings = store.settings.value
-        val looked = search.chosen()
+        val looked = search.choices.known()
         // Also over a longer file, of which nothing must be left at the end.
         writeWhole(File(cacheDir, "copy.zip"), { checkNotNull(contentResolver.openOutputStream(to, "wt")) }) {
             writeBackup(it, settings, looked, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, Instant.now(), number(Process.myUserHandle()), ::photo)
@@ -206,7 +200,7 @@ private suspend fun MyGlass.putBack(copy: Backup): List<Said> = withContext(NonC
     copy.search?.let { new ->
         search.choices.change { new }
         // When this one is answered, that one is saved.
-        search.chosen()
+        search.choices.known()
     }
     withContext(Dispatchers.IO) { store.flush() }
     // Android may not have the widgets of other apps that the copy names, or has them for a Home that is gone.

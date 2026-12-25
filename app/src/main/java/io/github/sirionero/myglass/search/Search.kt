@@ -107,11 +107,13 @@ class Search private constructor(private val context: Context) {
         resting?.cancel()
         if (warming?.isActive == true) return
         warming = scope.launch(Dispatchers.IO) {
+            // Before the file is read all of them seem to be on, and what somebody has turned off would be asked for.
+            choices.known()
             do {
                 val list = apps.all.value ?: return@launch
                 val now = list to context.resources.configuration.locales
                 coroutineScope {
-                    part { quick.read(list) }
+                    part { quick.read(list, choices.now.value) }
                     part { web = context.webSearch() }
                     if (now != named) {
                         part { pages = context.phonePages() }
@@ -139,7 +141,7 @@ class Search private constructor(private val context: Context) {
         val now = synchronized(this) { warming } ?: return
         scope.launch(Dispatchers.IO) {
             now.join()
-            part { quick.read(known.of) }.join()
+            part { quick.read(known.of, choices.now.value) }.join()
             state.update { it + 1 }
         }
     }
