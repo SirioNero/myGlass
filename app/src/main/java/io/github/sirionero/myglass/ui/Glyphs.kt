@@ -62,7 +62,7 @@ enum class Glyph(val path: String) {
     ),
 
     /** One of files, with its tab: [Folder] is one of apps. */
-    Files("M4.5 6.5H9.8L11.8 8.8H19.5V18.5H4.5Z"),
+    Files("M6.5 5.75H9.2A2 2 0 0 1 10.7 6.4L11.7 7.55A2 2 0 0 0 13.2 8.2H17.5A2 2 0 0 1 19.5 10.2V16.5A2 2 0 0 1 17.5 18.5H6.5A2 2 0 0 1 4.5 16.5V7.75A2 2 0 0 1 6.5 5.75"),
 
     /** The apps of a folder, each on its own again. */
     Split(
