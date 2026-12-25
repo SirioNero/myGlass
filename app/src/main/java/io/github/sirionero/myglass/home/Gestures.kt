@@ -9,6 +9,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToDown
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -95,21 +97,22 @@ suspend fun PointerInputScope.tileGestures(editing: () -> Boolean, touch: TileTo
  * The gestures of a tile with the widget of another app in it. The widget is a view of Android inside the tile, and a
  * touch goes to it first: its buttons work, its lists scroll, and the tile only watches. A finger that stays down for
  * a long press is taken from the widget with [letGo], and from then on the touch is the tile's alone, as in
- * [tileGestures]. While the Home is edited the widget hears of no touch at all.
+ * [tileGestures]. While the Home is edited the widget hears of no touch at all, nor while it is [framed]: it is a thing
+ * with a size then, and the rest of the tile is as ever.
  *
  * The tile reads the touch on its way down to the widget, which is the only place where it can keep it from it.
  */
-suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, letGo: () -> Unit, touch: TileTouch) = awaitEachGesture {
+suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, framed: () -> Boolean, letGo: () -> Unit, touch: TileTouch) = awaitEachGesture {
     // A page that is still turning has taken the touch already: then it is not for the tile.
     val down = awaitFirstDown(pass = PointerEventPass.Initial)
     val atOnce = editing()
-    if (atOnce) {
-        down.consume()
-    } else {
+    val deaf = atOnce || framed()
+    if (deaf) down.consume()
+    if (!atOnce) {
         // The same touch on its way back up, after the widget: taken, so that the page under the tile doesn't count
         // a long press of its own.
         val back = awaitPointerEvent(PointerEventPass.Main).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
-        val theirs = back.isConsumed
+        val theirs = !deaf && back.isConsumed
         back.consume()
         val held = try {
             withTimeout(viewConfiguration.longPressTimeoutMillis) {
@@ -141,13 +144,15 @@ suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, letGo: () ->
     var way = Offset.Zero
     while (true) {
         val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
-        if (change == null) {
+        if (change == null || (atOnce && !lifted && change.isConsumed)) {
             if (lifted) touch.giveUp()
             return@awaitEachGesture
         }
         if (change.changedToUpIgnoreConsumed()) {
+            // As in [tileGestures]: Android took the touch away, nobody let go.
+            val lost = change.isConsumed
             change.consume()
-            if (lifted) touch.drop() else if (atOnce) touch.tap(change.position)
+            if (lifted) { if (lost) touch.giveUp() else touch.drop() } else if (atOnce) touch.tap(change.position)
             return@awaitEachGesture
         }
         val step = change.positionChangeIgnoreConsumed()
@@ -161,6 +166,83 @@ suspend fun PointerInputScope.guestGestures(editing: () -> Boolean, letGo: () ->
         }
         // Neither the widget nor the page hears of the touch any more.
         change.consume()
+    }
+}
+
+/** What a finger can do to the frame around a widget: see [gripGestures]. */
+interface GripTouch {
+    /** Whether there is something of it there to take hold of: then the finger has it. */
+    fun take(at: Offset): Boolean
+
+    /** The finger has gone so far from where it came down. */
+    fun pull(way: Offset)
+
+    /** The finger is gone, and was as fast as this, in pixels a second. */
+    fun leave(speed: Offset)
+
+    /** It has done nothing but touch what it took. */
+    fun tap()
+    fun giveUp()
+
+    /** A tap on something else: whether it was only for the frame, to close it, and what is there must not hear of it. */
+    fun aside(at: Offset): Boolean
+}
+
+/**
+ * The gestures of the frame around a widget, and of the arcs that bring it. They are asked for here before what is under
+ * them gets the touch: a dot of the frame lies half over a tile and half over the next one. What is taken goes with the
+ * finger from its first step, with nothing to wait for: there is nothing else that the finger can mean there.
+ *
+ * Any finger can take it, also beside another that rests on the screen. Once one has, none of them is for what is there
+ * until the last has gone: with one that stays longer the page would jump by all that this has moved meanwhile.
+ *
+ * This is on something that is always there and never changes, whatever comes and goes on the Home while a finger is down.
+ */
+suspend fun PointerInputScope.gripGestures(touch: GripTouch) = awaitEachGesture {
+    val first = awaitFirstDown(pass = PointerEventPass.Initial)
+    // Whether the first may be a tap on something else, the finger that has a side, and whether that has only touched it.
+    var taps = true
+    var holds: Pace? = null
+    var still = true
+    var ours = false
+    var event = currentEvent
+    while (true) {
+        val held = holds
+        if (held == null) {
+            event.changes.firstOrNull { it.changedToDown() && touch.take(it.position) }?.let {
+                holds = Pace(it)
+                still = true
+                ours = true
+            }
+        } else {
+            val change = event.changes.firstOrNull { it.id == held.down.id }
+            if (change == null || change.isConsumed) {
+                // Android took the touch away: nobody let go.
+                touch.giveUp()
+                holds = null
+            } else {
+                val way = change.position - held.down.position
+                still = still && way.getDistance() <= viewConfiguration.touchSlop
+                if (change.changedToUp()) {
+                    if (still) touch.tap() else touch.leave(held.leaving(change, way))
+                    holds = null
+                } else {
+                    held.add(change)
+                    touch.pull(way)
+                }
+            }
+        }
+        if (!ours && taps) {
+            // Only watched: a finger that goes on, or stays, is for what is there.
+            val change = event.changes.firstOrNull { it.id == first.id && !it.isConsumed }
+            taps = change != null && (change.position - first.position).getDistance() <= viewConfiguration.touchSlop &&
+                change.uptimeMillis - first.uptimeMillis < viewConfiguration.longPressTimeoutMillis
+            if (change != null && taps && change.changedToUp() && touch.aside(first.position)) change.consume()
+        }
+        // All the fingers: another one would meanwhile lift a tile, or turn the page.
+        if (ours) event.changes.forEach { it.consume() }
+        if (event.changes.none { it.pressed }) return@awaitEachGesture
+        event = awaitPointerEvent(PointerEventPass.Initial)
     }
 }
 
@@ -231,7 +313,7 @@ suspend fun AwaitPointerEventScope.verticalDrag(
         if (change.changedToUpIgnoreConsumed()) {
             val other = event.changes.firstOrNull { it.pressed }
             if (other == null) {
-                if (taken) onDragEnd(pace.leaving(change, way.y))
+                if (taken) onDragEnd(pace.leaving(change, way).y)
                 return
             }
             finger = other.id
@@ -243,10 +325,11 @@ suspend fun AwaitPointerEventScope.verticalDrag(
 }
 
 /**
- * How fast a finger is when it leaves, up and down: what a list that scrolls would say of it, too. That measure wants
- * three places where the finger has been to say anything, and a stroke as short as a flick, or told late, can have two.
+ * How fast a finger is when it leaves: what a list that scrolls would say of it, too. That measure wants three places
+ * where the finger has been to say anything, and a stroke as short as a flick, or told late, can have two. Where it
+ * leaves is not one of them: that is the last place once more, a little later, as if it had stopped there.
  */
-private class Pace(private val down: PointerInputChange) {
+private class Pace(val down: PointerInputChange) {
     private val tracker = VelocityTracker()
     private var places = 0
     private var last = 0L
@@ -273,12 +356,12 @@ private class Pace(private val down: PointerInputChange) {
         last = time
     }
 
-    /** [way] is all that it has done, up or down. */
-    fun leaving(up: PointerInputChange, way: Float): Float = when {
-        places < 3 -> way * 1000 / (up.uptimeMillis - down.uptimeMillis).coerceAtLeast(1)
+    /** In pixels a second. [way] is all that it has done. */
+    fun leaving(up: PointerInputChange, way: Offset): Offset = when {
+        places < 3 -> way * 1000f / (up.uptimeMillis - down.uptimeMillis).coerceAtLeast(1).toFloat()
         // It had stopped before it left.
-        up.uptimeMillis - last > STOPPED -> 0f
-        else -> tracker.calculateVelocity().y
+        up.uptimeMillis - last > STOPPED -> Offset.Zero
+        else -> tracker.calculateVelocity().let { Offset(it.x, it.y) }
     }
 
     private companion object {

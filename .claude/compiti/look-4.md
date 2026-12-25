@@ -51,6 +51,8 @@ Per chi rilegge e per chi corregge: queste due cose non sono più da discutere.
   la prova dei temi di serie con lei.
 - **Le icone di vetro disegnate nel colore del testo vanno con la Home girata** (voce 10): `feature/clean-icons-turned` si unisce
   in `feature/clean-icons`. Su una Home girata tutto quello che è vetro è un velo solo, e tessere bianche accanto a un dock scuro
-  sarebbero di nuovo la cosa più chiara dello schermo. Quelle nell'accento o a più colori restano sul vetro del tema.
+  sarebbero di nuovo la cosa più chiara dello schermo. Quelle nell'accento o a più colori restano sul vetro del tema. Le foto
+  (Preview 51806302941, `turned-*` e `shape-widget-paper-dark.png`) il coordinatore le ha viste: vanno bene così. Lì «Oggi» è
+  nudo accanto a una Batteria sul velo perché lo script scrive quella Batteria col vetro voluto dal suo file: non è un difetto.
 - «Mostra la cartella» col segno della cartella, e il distintivo di un'app da scaricare che è solo la freccia, li fa chi lavora
   alla ricerca, non questo ramo.

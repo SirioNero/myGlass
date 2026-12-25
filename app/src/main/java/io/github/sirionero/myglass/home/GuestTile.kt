@@ -11,17 +11,14 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,16 +31,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -51,15 +48,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.sirionero.myglass.R
@@ -69,8 +66,6 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.guest.Behind
-import io.github.sirionero.myglass.guest.CellGrid
-import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Guests
 import io.github.sirionero.myglass.guest.backing
@@ -78,13 +73,10 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.luminance
-import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
-import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
-import io.github.sirionero.myglass.ui.Stepper
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.press
 import java.util.Objects
@@ -95,14 +87,19 @@ private val PANE_EDGE = 8.dp
 
 /**
  * A tile with the widget of another app in it. What it shows is drawn by Android, in a view of its own; around it
- * the tile is as the others: it trembles while the Home is edited, and has the same button to take it away.
+ * the tile is as the others: it trembles while the Home is edited, and has the same button to take it away. It is in its
+ * [cells] of the screen; [framed] and [arc] are what they are for the other widgets.
  */
 @Composable
 fun GuestTile(
     tile: Tile,
-    modifier: Modifier,
+    corner: Modifier,
     size: DpSize,
+    cells: Rect,
     state: HomeState,
+    frame: SizeFrame,
+    framed: Boolean,
+    arc: Grip?,
     hidden: Boolean,
     remove: () -> Unit,
     touch: (() -> Rect) -> TileTouch,
@@ -119,23 +116,29 @@ fun GuestTile(
     val putBack = stringResource(R.string.guest_put_back)
     val takeAway = stringResource(R.string.remove_home)
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    // On its page, and so on the screen while its page is the one in sight: the wallpaper doesn't move with the pages.
-    var place by remember { mutableStateOf(Rect.Zero) }
+    // While a size is tried its pane is the one it had, as those of the other widgets are: none comes or goes under the finger.
+    val trying by remember { derivedStateOf { state.trial != null } }
+    var place by remember { mutableStateOf(cells) }
+    if (!trying) place = cells
+    val glide = rememberGlide(tile.id, cells, frame, framed)
+    val sizes = sizeActions(tile, frame)
+    val said = stringResource(R.string.size_said, tile.w, tile.h)
     val all = touch { bounds }
     val now by rememberUpdatedState(
         object : TileTouch by all {
             // A tap on the widget itself never comes here: it is the widget's.
             override fun tap(at: Offset) {
                 val grid = state.grid ?: return
-                when {
-                    info == null -> if (lost) context.activity()?.let { guests.putBack(it, tile, grid) }
-                    state.editing && guests.wants(info).resizable(Cells(tile.w, tile.h), grid) -> state.sizing = tile.id
+                if (info != null) {
+                    if (state.editing) frame.choose(tile)
+                } else if (lost) {
+                    context.activity()?.let { guests.putBack(it, tile, grid) }
                 }
             }
         },
     )
     val id by rememberUpdatedState(guest.id)
-    val tremble = if (state.editing) {
+    val tremble = if (state.editing && !framed) {
         val phase = remember(tile.id) { (tile.id.hashCode() and 0xFF) / 255f }
         rememberInfiniteTransition(label = "edit").animateFloat(
             -1f,
@@ -147,19 +150,22 @@ fun GuestTile(
         null
     }
     Box(
-        modifier
-            .onPlaced { place = Rect(it.positionInParent(), it.size.toSize()) }
+        corner
+            .gliding(glide)
+            .size(size)
             .onGloballyPositioned { bounds = it.boundsInWindow() }
             .graphicsLayer {
                 alpha = if (hidden) 0f else 1f
                 rotationZ = (tremble?.value ?: 0f) * 1.5f / maxOf(tile.w, tile.h)
+                stretch(glide.off)
             }
             // Not as one thing: what is in the widget can be reached piece by piece, and the tile has its own actions.
             .semantics {
                 contentDescription = label
                 if (lost) onClick(putBack) { now.tap(Offset.Zero); true }
                 onLongClick { now.hold(Offset.Zero); true }
-                customActions = listOf(CustomAccessibilityAction(takeAway) { remove(); true })
+                customActions = listOfNotNull(CustomAccessibilityAction(takeAway) { remove(); true }.takeIf { frame.unlocked }) + sizes()
+                if (frame.says(tile)) stateDescription = said
             },
     ) {
         // The button below is not inside this: while the Home is edited no touch goes past here.
@@ -167,6 +173,7 @@ fun GuestTile(
             Modifier.matchParentSize().pointerInput(tile.id) {
                 guestGestures(
                     { state.editing },
+                    { state.sizing == tile.id },
                     { guests.letGo(id) },
                     object : TileTouch {
                         override fun tap(at: Offset) = now.tap(at)
@@ -183,7 +190,8 @@ fun GuestTile(
             if (there) {
                 val pane = paneBehind(guest, guests, place)
                 if (pane != null) Box(inside.glass(pane, theme.under(pane.tint != null)))
-                GuestBox(guest.id, guests, state, inside, if (pane != null) PANE_EDGE else 0.dp)
+                val told = if (framed) frame.told?.takeIf { it.w != tile.w || it.h != tile.h } else null
+                GuestBox(guest.id, guests, state, inside, if (pane != null) PANE_EDGE else 0.dp, told)
             } else {
                 Column(inside.glass(Pane.Card).padding(8.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                     Say(label, Type.Label, theme.ink, lines = 2, align = TextAlign.Center)
@@ -191,7 +199,8 @@ fun GuestTile(
                 }
             }
         }
-        if (state.editing) {
+        if (arc != null && !framed) Arc(tile.round, arc)
+        if (state.editing && !framed) {
             Box(
                 Modifier
                     .press(onClick = remove)
@@ -235,7 +244,7 @@ private fun paneBehind(guest: Guest, guests: Guests, place: Rect): Pane? {
 }
 
 /** How light the wallpaper is, from 0 for black to 1 for white, under a [place] on the screen, or all of it for none. */
-private fun Backdrop.lightUnder(place: Rect): Float {
+internal fun Backdrop.lightUnder(place: Rect): Float {
     if (place.isEmpty) return light
     // Its blurred copy is the wallpaper in small: there are few points to read.
     val across = soft.width / width.toFloat()
@@ -249,9 +258,13 @@ private fun Backdrop.lightUnder(place: Rect): Float {
     return (points.sumOf { luminance(it).toDouble() } / points.size).toFloat()
 }
 
-/** The view that Android fills, [edge] in from that of its tile and cut to the corners of one. */
+/**
+ * The view that Android fills, [edge] in from that of its tile and cut to the corners of one. While the widget has been
+ * [told] of other cells than those it is given it stays as large as those are, and what it shows is stretched as it is
+ * drawn: to hear of every size that a finger only passes by would cost it more than all the rest.
+ */
 @Composable
-private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifier, edge: Dp) {
+private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifier, edge: Dp, told: Place?) {
     val corner = LocalTheme.current.look.glass.corner
     val shape = remember(corner, edge) { Squircle(Pane.Card.radius - edge, corner) }
     val density = LocalDensity.current.density
@@ -269,8 +282,25 @@ private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifi
         modifier = modifier
             .padding(edge)
             .clip(shape)
+            .layout { measurable, constraints ->
+                val grid = state.grid.takeIf { told != null }
+                val wide = if (grid == null || told == null) constraints.maxWidth else (grid.width(told.w).dp - edge * 2).roundToPx().coerceAtLeast(1)
+                val high = if (grid == null || told == null) constraints.maxHeight else (grid.height(told.h).dp - edge * 2).roundToPx().coerceAtLeast(1)
+                val view = measurable.measure(Constraints.fixed(wide, high))
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    view.placeWithLayer(0, 0) {
+                        scaleX = constraints.maxWidth / wide.toFloat()
+                        scaleY = constraints.maxHeight / high.toFloat()
+                        transformOrigin = TransformOrigin(0f, 0f)
+                    }
+                }
+            }
             .onSizeChanged { guests.sized(id, it.width / density, it.height / density) },
-        update = { box -> if (back >= 0) guests.show(id, box, stamp) { state.guestScroll = it } },
+        update = { box ->
+            // The Home goes from left to right for everyone. What is in here goes the way the phone is read, as its app means it.
+            box.layoutDirection = configuration.layoutDirection
+            if (back >= 0) guests.show(id, box, stamp) { state.guestScroll = it }
+        },
         onRelease = { guests.hide(id, it) },
     )
 }
@@ -298,27 +328,5 @@ fun GuestsOnScreen() {
     LifecycleStartEffect(guests) {
         guests.listen(true)
         onStopOrDispose { guests.listen(false) }
-    }
-}
-
-/**
- * The size of a widget of another app, a cell at a time and only as far as the widget allows. It lies away from the
- * tile, which changes under the eyes; the Home makes room for it as it grows.
- */
-@Composable
-fun GuestSize(tile: Tile, grid: CellGrid, resize: (Int, Int) -> Unit, close: () -> Unit) {
-    val guest = tile.guest ?: return
-    val guests = LocalContext.current.myGlass.guests
-    val wants = guests.live[guest.id]?.let(guests::wants) ?: return
-    val widths = wants.widths(tile.w, grid)
-    val heights = wants.heights(tile.h, grid)
-    val high = tile.row + tile.h / 2f < grid.rows / 2f
-    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { close() } }.statusBarsPadding().navigationBarsPadding().padding(16.dp)) {
-        Card(Modifier.align(if (high) Alignment.BottomCenter else Alignment.TopCenter).pointerInput(Unit) { detectTapGestures { } }) {
-            Say(guests.label(guest), Type.Head, modifier = Modifier.semantics { heading() }, lines = 1)
-            if (widths.first < widths.last) Stepper(stringResource(R.string.width), tile.w, widths) { resize(it, tile.h) }
-            if (heights.first < heights.last) Stepper(stringResource(R.string.height), tile.h, heights) { resize(tile.w, it) }
-            PillButton(stringResource(R.string.done), Modifier.align(Alignment.End), main = true, onClick = close)
-        }
     }
 }
