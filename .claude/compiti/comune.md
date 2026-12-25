@@ -36,10 +36,12 @@ risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo
 Contesto: myGlass è sul telefono vero dell'utente (GrapheneOS, navigazione a gesti) dalla 0.1.0. Il suo giudizio sulla
 prima versione: "un passo indietro" rispetto al launcher di serie; "deve essere qualcosa di super migliorativo al livello
 di prestazioni e design". Priorità: fluidità e movimenti, poi le cose che si possono cambiare e quelle che il launcher di
-serie ha e myGlass no. La 0.3.0 (elenco che segue il dito, widget delle altre app, ricerca globale, foto e forme) è
-pubblicata dal 24 dicembre 2026, dal ramo `release/v0.3.0`: non toccarlo. `main` è la 0.4.0 che cresce. Le cartelle (`home/Folder.kt`, `Unfold.kt`,
-`FolderIcon.kt`, `OpenFolder.kt`, `Landing.kt`, `Hands.kt`; in `CLAUDE.md` la voce "Cartelle") sono in `main` dal 24
-dicembre: il tuo compito dice da dove partire.
+serie ha e myGlass no. Ha poi detto: "L'aspetto non è ancora pulito come l'iPhone, lo vorrei più simile", "I vetri servono per
+mettere in rilievo qualcosa, dove serve.. no che ogni riquadro deve avere un vetro". Sul suo telefono c'è il tema Chiaro sopra
+una foto scura: è il primo caso da guardare. La 0.4.0 (cartelle, griglia a scelta, siti e azioni sulla Home) è pubblicata dal
+25 dicembre 2026, dal ramo `release/v0.4.0`: non toccarlo, e nemmeno `release/v0.5.0`, che è pronto (vetro solo dove serve,
+widget tirati per gli angoli). `main` è la 0.6.0 che cresce: la ricerca a tutto schermo, e quella dentro le altre app. Il tuo
+compito dice da dove partire.
 
 Cose imparate con le cartelle, da non riscoprire:
 - Un nodo che un dito tiene non deve uscire dalla composizione: Compose gli manda un annullamento, che per `tileGestures` è
