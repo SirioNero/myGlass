@@ -6318,8 +6318,10 @@ def sources_themes():
         for id in ("light", "dark", PAPER):
             wears(id)
             look_for("prova", IN_CHATS, *CHATTING, read=False)
+            # As long as it is known: with the caret there, after the picture the screen may not rest enough to be read again.
+            field = find("prova")
             picture(f"sources-themes-{id}-typed")
-            begin_to_scroll(find("prova"))
+            begin_to_scroll(field)
             if not wait(PERSON, IN_MUSIC, SONG, IN_FILES, within=20):
                 raise Unseen(f"there is not somebody, a song and a file together. On the screen: {words()}")
             picture(f"sources-themes-{id}-found")
