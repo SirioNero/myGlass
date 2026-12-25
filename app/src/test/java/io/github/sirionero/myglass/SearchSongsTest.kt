@@ -142,11 +142,11 @@ class SearchSongsTest {
         val typed = pieces + words.flatMap { one -> words.map { "$one di $it" } } + listOf("onde del mare", "onde e il mare", "mp3", "marcheti")
         assertTrue("${typed.size}", typed.size > 1000)
         for (wanted in typed.map(::Wanted)) {
-            val before = files.find(wanted, 100)
-            val now = files.find(wanted, 100, apart)
+            val before = files.find(wanted, 100).associate { it.id to it.name }
+            val now = files.find(wanted, 100, apart).associate { it.id to it.name }
             val sung = apart.findNearly(wanted, 100) { files }.map { it.id }
-            for (file in before) assertTrue("${wanted.typed}: ${file.name}", (file in now) != (file.id in sung))
-            assertTrue("${wanted.typed}: ${now.map { it.name }}", before.containsAll(now))
+            for ((id, name) in before) assertTrue("${wanted.typed}: $name", (id in now) != (id in sung))
+            assertTrue("${wanted.typed}: ${now.values}", before.keys.containsAll(now.keys))
         }
     }
 
@@ -163,6 +163,22 @@ class SearchSongsTest {
         // Who doesn't look for the music has them as files, as ever.
         assertEquals(listOf(1L), files.find(Wanted("onde"), 10).map { it.id })
         assertEquals(songs.map { it.id }, files.find(Wanted("mp3"), 10).map { it.id })
+    }
+
+    @Test
+    fun `a song is known as one also among the files, and a recording is not one`() {
+        val voice = Filed(9, "PTT-20261225-WA0001.opus", notes, "audio/ogg", 990, 2)
+        val files = listOf(voice, Filed(8, "copertina.jpg", record, "image/jpeg", 0, 1)) + files(songs)
+        fun sings(typed: String, songs: Songs?) = files.find(Wanted(typed), 10, songs).single().sings
+        // Wherever it is, when the songs are looked for too: then it says what it is, and has its picture.
+        assertTrue(sings("rack07", Songs(songs)))
+        assertEquals("Il vento", files.find(Wanted("rack07"), 10, Songs(songs)).single().song?.title?.text)
+        assertFalse(sings("ptt", Songs(songs)))
+        // When they are not, only one that is with the music is known to be a song.
+        assertTrue(sings("onde", null))
+        assertFalse(sings("rack07", null))
+        assertFalse(sings("ptt", null))
+        assertFalse(sings("copertina", null))
     }
 
     @Test

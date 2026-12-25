@@ -386,7 +386,7 @@ private val Filed.mark: Mark
     get() = when {
         type.startsWith("image/") -> Mark.Picture
         type.startsWith("video/") -> Mark.Film
-        type.startsWith("audio/") -> Mark.Note
+        plays -> if (sings) Mark.Note else Mark.Wave
         isApp || "zip" in type || "compressed" in type -> Mark.Parcel
         else -> Mark.Paper
     }

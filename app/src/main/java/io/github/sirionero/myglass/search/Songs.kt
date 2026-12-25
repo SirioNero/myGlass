@@ -19,7 +19,7 @@ private const val NOBODY = "<unknown>"
  * put among the documents. Nobody has written in those who made them. Out of the folder for the music a song has to say it.
  */
 fun isSong(music: Boolean, recording: Boolean, path: String, artist: String?): Boolean =
-    music && !recording && (path.startsWith("Music/", ignoreCase = true) || artist != null)
+    music && !recording && (path.startsWith(MUSIC, ignoreCase = true) || artist != null)
 
 /** Makes the songs out of what Android knows of them. On the disk the folders that hold all the others are called as these [roots]. */
 class Tags(private val roots: Set<String> = emptySet()) {
@@ -44,9 +44,10 @@ class Tags(private val roots: Set<String> = emptySet()) {
 /** The songs of the phone, the newest first. */
 class Songs(private val list: List<Filed>) {
     /** Android gives a file the same number here and among all the files. */
-    private val ids = list.mapTo(HashSet()) { it.id }
+    private val byId = list.associateBy { it.id }
 
-    operator fun contains(file: Filed): Boolean = file.id in ids
+    /** This [file] as the song that it is; null if it is none. */
+    operator fun get(file: Filed): Filed? = byId[file.id]
 
     /**
      * The first [most] that [wanted] finds: those that are called so, those of who is, those of a record that is, and then
