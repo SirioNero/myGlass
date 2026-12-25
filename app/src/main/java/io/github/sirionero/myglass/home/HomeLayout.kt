@@ -132,15 +132,38 @@ data class HomeLayout(
             w = w,
             h = h,
         )
-        val others = tiles.filter { it.id != tile.id }
-        val (moved, still) = others.partition { it.covers(placed.page, placed.col, placed.row, w, h) }
+        return around(placed) { one, settled -> firstFree(one.w, one.h, Spot(one.page + 1, 0, 0), settled) }?.tidy() ?: this
+    }
+
+    /**
+     * With [placed] where it is, and what was there as near as there is room on the page. Where there is none it goes where
+     * [otherwise] says; and where that says nothing, there is no such Home.
+     */
+    private inline fun around(placed: Tile, otherwise: (Tile, List<Tile>) -> Spot?): HomeLayout? {
+        val others = tiles.filter { it.id != placed.id }
+        val (moved, still) = others.partition { it.covers(placed.page, placed.col, placed.row, placed.w, placed.h) }
         val settled = (still + placed).toMutableList()
         // The largest first: a widget has fewer places to go than an icon.
         for (one in moved.sortedWith(compareByDescending<Tile> { it.w * it.h }.thenBy { it.row }.thenBy { it.col })) {
-            val spot = nearest(one, settled) ?: firstFree(one.w, one.h, Spot(one.page + 1, 0, 0), settled)
+            val spot = nearest(one, settled) ?: otherwise(one, settled) ?: return null
             settled += one.copy(page = spot.page, col = spot.col, row = spot.row)
         }
-        return copy(tiles = settled).tidy()
+        return copy(tiles = settled)
+    }
+
+    /**
+     * With the widget [id] over other cells of its page: what it comes to cover makes room as for anything that is put
+     * there, but on the same page. To change the size of a widget sends nothing out of sight: where one of the others would
+     * have no place left there is no such Home, and neither is there off the grid. Whatever doesn't move is as it was.
+     */
+    fun stretched(id: String, to: Place): HomeLayout? {
+        val old = tiles.firstOrNull { it.id == id && (it.widget != null || it.guest != null) } ?: return null
+        if (old.place == to) return this
+        if (to.page != old.page || !to.fits(shape)) return null
+        // One of myGlass says its size in its file too: the editor goes by that.
+        val now = old.at(to).copy(widget = old.widget?.copy(w = to.w, h = to.h))
+        val settled = around(now) { _, _ -> null }?.tiles?.associateBy { it.id } ?: return null
+        return copy(tiles = tiles.map { settled.getValue(it.id) })
     }
 
     fun move(id: String, page: Int, col: Int, row: Int): HomeLayout {
