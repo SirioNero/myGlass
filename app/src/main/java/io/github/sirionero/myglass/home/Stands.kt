@@ -28,6 +28,7 @@ import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
+import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.fit
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.longest
@@ -147,7 +148,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                 val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
                 Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
             }
-            stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn)
+            Standing(stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn), scenery)
         }
     }
 }

@@ -47,6 +47,12 @@ data class Stand(
     /** Whether there is a pane under a widget with this ground, its own or the one that came. */
     fun paned(base: Base): Boolean = came || !bare && (base.ground == Ground.Glass || base.ground == Ground.Colour)
 
+    /**
+     * The same with another theme or another wallpaper, until it is said how it stands there: what it has under it is
+     * still there, or its parts would move twice, but of the glass of now; and no colour is left of those before.
+     */
+    fun meanwhile(): Stand = copy(cover = null, colours = emptyList(), inked = false)
+
     companion object {
         /** As the page of the widgets shows one: with glass only where it is needed, on that glass. */
         fun shown(base: Base): Stand = Stand(came = base.ground == Ground.Auto)
@@ -58,6 +64,12 @@ data class Stand(
             Ground.None, Ground.Auto -> Stand(came = panel == Panel.On)
         }
     }
+}
+
+/** How the widgets of a Home stand, each by the id of its tile, and on what that was [said]: the theme and the wallpaper of then. */
+data class Standing(val all: Map<String, Stand> = emptyMap(), private val said: Any? = null) {
+    /** The same on those that there are [now]. The Home shows them in the very frame they come in, before anyone has looked at a widget there. */
+    fun on(now: Any?): Map<String, Stand> = if (now == said) all else all.mapValues { it.value.meanwhile() }
 }
 
 /** What each kind of part is to whoever says whether a widget is read. A kind that isn't here is one nobody can tell. */

@@ -16,6 +16,7 @@ import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.beds
 import io.github.sirionero.myglass.widget.inset
@@ -471,6 +472,17 @@ class StandTest {
             assertEquals("$panel", Stand(bare = panel == Panel.Off, lost = true), Stand.before(Base(ground = Ground.Glass), panel))
             assertEquals("$panel", Stand(lost = true), Stand.before(Base(ground = Ground.Colour), panel))
         }
+    }
+
+    @Test
+    fun `with another theme what a widget has under it stays until it is said how it stands there, and no colour does`() {
+        val veiled = Stand(came = true, cover = 0.6f, colours = listOf(ON_DARK, null), lost = true, inked = true)
+        val bared = Stand(bare = true, colours = listOf(ON_DARK), lost = true)
+        val home = Standing(mapOf("veiled" to veiled, "bared" to bared), listOf("dark", 1))
+        assertEquals(home.all, home.on(listOf("dark", 1)))
+        assertEquals(mapOf("veiled" to Stand(came = true, lost = true), "bared" to Stand(bare = true, lost = true)), home.on(listOf("light", 1)))
+        // One that nobody has spoken of yet isn't there on any.
+        assertNull(home.on(listOf("light", 1))["new"])
     }
 
     @Test

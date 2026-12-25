@@ -646,7 +646,7 @@ private fun TileLook(
         spec != null -> {
             // Not in sight until the Home has said how it stands, a moment after it is made: without, it would change its
             // colours under the eyes, and jump into the pane that it gets.
-            val stand = state.stands[tile.id]
+            val stand = state.stands.on(scenery())[tile.id]
             WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).alpha(if (stand == null) 0f else 1f), stand ?: Stand.before(spec.base, tile.panel))
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))

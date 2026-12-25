@@ -50,6 +50,7 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
 import io.github.sirionero.myglass.ui.LicensesScreen
@@ -243,12 +244,13 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, shape.cols, shape.rows)
         // The page that was in front when the measure of the Home is chosen, wherever it is afterwards.
         val turn = remember(home) { { page: Int -> home.turn = page } }
+        val scenery = scenery()
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands, turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
-            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands, turn)) { home.screen = null }
+            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn)) { home.screen = null }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,

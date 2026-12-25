@@ -137,7 +137,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             }
         }
         // A widget of myGlass, but one that is all a colour: the glass under it is there, or isn't, as the user wants it.
-        val stand = held?.let { state.stands[it.id] }
+        val stand = held?.let { state.stands.all[it.id] }
         if (held != null && spec != null && stand != null && spec.base.ground != Ground.Colour) {
             val there = stand.paned(spec.base)
             change(
