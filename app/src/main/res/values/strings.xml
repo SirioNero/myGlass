@@ -128,7 +128,7 @@
     <string name="search_sums">Sums and measures</string>
     <string name="search_sums_detail">12*7, 15% of 80, 3.5 km in miles</string>
     <string name="search_people_detail">Name, nickname, company, number. Android asks whether myGlass may read them.</string>
-    <string name="search_music_detail">The songs among the files, by title, artist and album. They open in your player.</string>
+    <string name="search_music_detail">The songs among the files, by title, artist and album. It needs the permission for the files.</string>
     <string name="search_files_detail">By name and folder. Android opens its page: allow myGlass there.</string>
     <string name="search_refused">Android does not allow it yet: turn it on to ask again</string>
     <string name="search_downloads">Apps to download</string>

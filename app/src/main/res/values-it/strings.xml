@@ -129,7 +129,7 @@
     <string name="search_sums">Conti e misure</string>
     <string name="search_sums_detail">12*7, 15% di 80, 3,5 km in miglia</string>
     <string name="search_people_detail">Nome, soprannome, azienda, numero. Android chiede se myGlass può leggerli.</string>
-    <string name="search_music_detail">Le canzoni tra i file, per titolo, artista e album. Si aprono nel tuo lettore.</string>
+    <string name="search_music_detail">Le canzoni tra i file, per titolo, artista e album. Serve il permesso dei file.</string>
     <string name="search_files_detail">Per nome e cartella. Android apre la sua pagina: lì permetti a myGlass di vederli.</string>
     <string name="search_refused">Android non lo permette ancora: accendi per chiederlo di nuovo</string>
     <string name="search_downloads">App da scaricare</string>
