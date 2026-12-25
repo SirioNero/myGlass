@@ -75,6 +75,12 @@ data class GlassLook(
          * in, or an icon that has glass elsewhere: flat, and no more than a hint.
          */
         const val QUIET = 0.09f
+
+        /**
+         * How much of the shadow of a pane there is under a small one, which is what an icon or a closed folder has, and
+         * under an icon that is a picture: they lie near the wallpaper, and many side by side.
+         */
+        const val SMALL = 0.5f
     }
 }
 

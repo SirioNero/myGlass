@@ -99,6 +99,9 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
      */
     val tile = if (veil == null) ink.copy(alpha = GlassLook.QUIET) else veil.own.plate
 
+    /** The glass of a pane as small as an icon, with a lighter shadow ([GlassLook.SMALL]). Worked out once for the theme, and not at every draw. */
+    val small = look.glass.run { copy(shade = shade * GlassLook.SMALL) }
+
     /** How much a pane with lines to read on it covers at the least. */
     val reads = veil?.least ?: Pane.READ
 

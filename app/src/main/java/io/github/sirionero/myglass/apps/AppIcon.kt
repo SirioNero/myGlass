@@ -78,27 +78,24 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
         // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
         Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.look.glass).graphicsLayer { }
     } else {
-        val shade = hexToArgb(theme.look.glass.shadow) ?: 0
-        // The same shadow the glass casts, for an icon that is a picture. What draws it is made once for the
+        val shade = hexToArgb(theme.small.shadow) ?: 0
+        // The same shadow that the glass under an icon casts, for one that is a picture. What draws it is made once for the
         // icon and its theme, not at every draw.
         Modifier.drawWithCache {
             val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
-            paint.color = Color(shade).copy(alpha = theme.look.glass.shade * 0.8f).run { android.graphics.Color.argb(alpha, red, green, blue) }
-            val r = (size * IconArt.RADIUS).toPx()
-            val left = 1.dp.toPx()
-            val top = 4.dp.toPx()
-            val wide = this.size.width - 2.dp.toPx()
-            val high = this.size.height - 1.dp.toPx()
-            // The first shape as it always was; the others by their outline, over the same place.
-            val outline = if (shape == IconShape.Squircle) null else android.graphics.Path().apply {
-                val points = shape.points(1f)
-                moveTo(left + points[0] * wide, top + points[1] * high)
-                for (i in 2 until points.size step 2) lineTo(left + points[i] * wide, top + points[i + 1] * high)
-                close()
-            }
+            paint.color = Color(shade).copy(alpha = theme.small.shade).run { android.graphics.Color.argb(alpha, red, green, blue) }
+            val wide = this.size.width
+            val high = this.size.height
+            val top = 3.dp.toPx()
             // Blurred once, in a picture that all the icons of this size draw in their colour: see Shade.
-            val cast = Shade.of(Shade.Of(this.size.width, this.size.height, r, 7.dp.toPx(), shape), android.graphics.RectF(left, top, left + wide, top + high)) { canvas, blurred ->
-                if (outline == null) canvas.drawRoundRect(left, top, left + wide, top + high, r, r, blurred) else canvas.drawPath(outline, blurred)
+            val cast = Shade.of(Shade.Of(wide, high, 10.dp.toPx(), shape), android.graphics.RectF(0f, top, wide, top + high)) { canvas, blurred ->
+                val points = shape.points(1f)
+                val outline = android.graphics.Path().apply {
+                    moveTo(points[0] * wide, top + points[1] * high)
+                    for (i in 2 until points.size step 2) lineTo(points[i] * wide, top + points[i + 1] * high)
+                    close()
+                }
+                canvas.drawPath(outline, blurred)
             }
             onDrawBehind { drawIntoCanvas { it.nativeCanvas.drawBitmap(cast.picture, cast.x, cast.y, paint) } }
         }
