@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.home
 
 import io.github.sirionero.myglass.apps.follow
+import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.widget.Ground
@@ -230,6 +231,16 @@ data class HomeLayout(
     /** Drops what belongs to apps that are no longer installed. */
     fun without(gone: (String) -> Boolean): HomeLayout =
         each { tile -> if (tile.app != null && gone(tile.app)) null else tile.holding(tile.folder?.apps.orEmpty().filterNot(gone)) }.tidy()
+
+    /**
+     * Without the apps that the phone no longer has: [there] are all those it has. The apps of a profile that is locked come back,
+     * and keep their places. Not the shortcuts, which are no icon of an app: Android says when one is gone, and
+     * [io.github.sirionero.myglass.apps.Pins] hears it.
+     */
+    fun withoutGone(there: Set<String>): HomeLayout {
+        val profiles = there.mapTo(HashSet()) { it.substringAfterLast('#') }
+        return without { !isPin(it) && it !in there && it.substringAfterLast('#') in profiles }
+    }
 
     /**
      * With every folder as a folder is, whatever its file says: one with less than two apps is that app, or isn't there, and

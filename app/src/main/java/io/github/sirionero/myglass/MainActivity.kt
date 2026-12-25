@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
-import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.Held
 import io.github.sirionero.myglass.glass.LocalBackdrop
@@ -236,9 +235,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
         app.store.changeHome { it.following(keys) }
         // Not at once: an app that changes its icon may switch the old one off a moment before the new one is on.
         delay(2_000)
-        val profiles = keys.map { it.substringAfterLast('#') }.toSet()
-        // Not the shortcuts, which are no icon of an app: Android says when one is gone, and Pins hears it.
-        app.store.changeHome { layout -> layout.without { !isPin(it) && it !in keys && it.substringAfterLast('#') in profiles } }
+        app.store.changeHome { it.withoutGone(keys) }
     }
 
     val seconds = settings.home.tiles.any { it.widget?.needsSeconds() == true } || (home.screen as? Screen.Editor)?.spec?.needsSeconds() == true
