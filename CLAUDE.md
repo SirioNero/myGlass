@@ -32,8 +32,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   dove il bordo guarda la luce (`rim`) e tutto intorno quanto dice `outline`; l'ombra è larga e leggera, e un vetro
   che non ne ha (`shade` 0) si disegna nel suo rettangolo. `relief` dice quanta parte dello smusso del pannello
   c'è: tre decimi a 0, tutto da 0,75 (`GlassLook.DEEP`, `cutOf` in `glass/Cut.kt`); i temi di myGlass stanno tra 0
-  e 0,30, e il cursore Rilievo ne aggiunge fino a 1,2: in fondo c'è di nuovo un rilievo. Un bottone su un pannello
-  non è un vetro suo (`LocalOnPane` in `ui/Kit.kt`, lo dice `Card`). In AGSL `pow` di un numero
+  e 0,30, e il cursore Rilievo ne aggiunge fino a 1,2: in fondo c'è di nuovo un rilievo. Dentro un vetro
+  niente è un vetro: né un bottone, né un'icona di vetro, né una cartella nel dock (`LocalUnder`, più sotto). In AGSL `pow` di un numero
   negativo non è definito, e `cast` è una parola riservata. Un `RuntimeShader` ricompila il testo ogni volta che
   se ne crea uno, e ogni cosa che gli si dice (numero, colore, sfondo) butta via il suo shader nativo, rifatto al
   disegno dopo: per questo tutti i pannelli si disegnano con 8 shader compilati all'avvio su un thread a parte
@@ -204,15 +204,25 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 355 a 494 dp), e la riga si apre sulla
   scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
   `ui/Page.kt`).
-- Le pagine che si leggono (Aspetto, Ricerca, Misure, Licenze) non hanno vetri: stanno su un piano, il colore del vetro
-  del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato, o quasi nero o bianco se su quel colore le scritte del tema
-  non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro bianco); lo stesso
-  colore hanno i menu e le domande (`readable`). Lo disegna chi ospita la pagina (`Plane` in
-  `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si dissolve soltanto, e
-  tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono il fondo, i
-  gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore dei titoli
-  (`Theme.on`) e le barre di Android (`Planes`: sopra un piano, chiare o scure lo dice il colore del vetro e non lo
-  sfondo). La pagina Widget e l'editor sono ancora sullo sfondo.
+- Le pagine (Aspetto, Ricerca, Misure, Licenze, Widget, Pagine e griglia) non hanno vetri: stanno su un piano, un colore
+  del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato. È il colore del vetro, o quasi nero o bianco se su quello le
+  scritte del tema non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro
+  bianco); un tema può dirne un altro per il piano (`plane`, `GlassTheme.page`). Lo dicono i temi scuri di serie, tranne
+  Ambra che è già nera: il loro vetro deve staccarsi da una Home quasi nera, e grande quanto lo schermo era un grigio
+  slavato. I menu e le domande galleggiano, e tengono il colore del vetro (`readable`). Il piano lo disegna chi ospita la
+  pagina (`Plane` in `ui/Plane.kt`: in `Root` e in `SearchPages`) e non la pagina, che arrivando scivola: il piano si
+  dissolve soltanto, e tra due pagine resta fermo. Un punto solo dice se le pagine hanno il piano, `PageGround`: lo seguono
+  il fondo, i gruppi, i margini (`pageSide`: 24 dp, e tutto comincia e finisce su una linea sola, anche la X), il colore
+  dei titoli (`Theme.on`) e le barre di Android (`Planes`: sopra un piano, chiare o scure lo dice il suo colore e non lo
+  sfondo).
+  - L'editor di un widget è metà e metà (`widget/Editor.kt`). Sopra c'è la Home: il suo sfondo nitido, il widget com'è lì, i
+    tasti in una capsula di vetro e «Salva». Sotto c'è il banco (`Bench`), un piano pieno: niente di nitido deve passare
+    dietro quello che si sceglie. Vetri ce ne sono due, il widget e la capsula. La barra di Android in basso segue il banco
+    (`Planes.low`).
+  - Nella pagina Widget l'unico vetro è quello dei widget (`widget/Gallery.kt`): ognuno è com'è sulla Home in quel punto dello
+    schermo, sul suo vetro se lì ne ha bisogno, se no nudo in una `Window` grande quanto lui. Lo si chiede una volta
+    (`standIn` in `home/Stands.kt`), per dove sta all'apertura o, se è più in basso, per il fondo dello schermo, dove
+    comparirà: mentre si scorre non cambia.
   - Cosa c'è sotto quello che si disegna ha tre stati (`Under`, in `LocalUnder`, `ui/Kit.kt`): lo sfondo, un piano, un
     vetro. Un tasto quieto è di vetro solo sullo sfondo. Lo dicono `Page` e `Card`; un vetro fatto con `.glass()` che
     ha dentro un tasto dice «sotto c'è un vetro» (`LocalUnder provides Under.Glass`), e `Field` ha `onGlass`, che dice
@@ -223,18 +233,24 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     righe di una lista sola stanno in `Rows`, con un `Hairline` tra due: lì si toccano, e ognuna tiene 8 dp sopra e
     sotto quello che dice.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
-    si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro). Un'immagine e nessuno shader; non si
-    tocca, e TalkBack non la legge.
+    si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro, un widget nudo). Un'immagine e nessuno shader;
+    non si tocca, e TalkBack non la legge.
+  - Una scelta fatta è neutra: `Chip` e forme sono piene del colore del testo (`Theme.picked`). L'accento pieno è della cosa
+    da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
+    fatto, nell'editor «Salva»; e di quello che è acceso: un interruttore, la parte piena di un cursore, il tema in uso.
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
     tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
     tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
   che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
   in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"). Una scelta
-  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in uno di questi gruppi; una pagina sua si
-  apre da una riga con "Apri", come le licenze. Il tema sullo schermo (`LocalTheme`) arriva dopo le impostazioni, con il
+  nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in uno di questi gruppi. "Altro" è una lista
+  sola: una riga che si apre lì è un `Fold`, una che porta a un'altra pagina, come le licenze, una `WayLine`. Il tema sullo schermo (`LocalTheme`) arriva dopo le impostazioni, con il
   suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
   (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
+  - La scheda di un tema (`ThemeCard`) è la sua Home com'è, con lo sfondo e le scelte che ha qui: il vetro c'è dove c'è sulla
+    Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), l'orologio è nudo dove si legge, con la stessa regola
+    dei widget (`clockOn`), e sopra una foto dell'altra parte c'è il velo (sotto).
 - Cartelle (`home/`): una cartella è un `Tile` con `folder`, sulle pagine come nel dock. Le regole sono pure, con test, e
   stanno in tre punti soli:
   - `HomeLayout.kt` con `Folder.kt`: tutto quello che ne cambia una. Con un'app sola è quell'app, allo stesso posto, e con
@@ -248,7 +264,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Il nome: quello scritto dall'utente è `name`; se no a cosa servono le sue prime due app (`kind`, da
     `ApplicationInfo.category` e da `AppKind`, in `search/Kinds.kt`), e la parola è nella lingua del telefono di adesso.
   - Chiusa (`FolderIcon.kt`) è un vetro e un'immagine sola con le prime nove app in piccolo, fatta una volta lontano dal
-    main thread: ferma costa come un'icona di vetro.
+    main thread: ferma costa come un'icona di vetro. Nel dock, che è già un vetro, è una tessera piatta, come lì le icone di
+    vetro (`Theme.tile`).
   - Aperta (`OpenFolder.kt`) è composta sopra la Home, che sotto non si ricompone. Tutto il movimento è `Unfold.open`, letto
     solo dove si disegna: un vetro solo, dalla lastra al pannello, e le icone piccole che diventano quelle grandi. Mentre si
     chiude i tocchi sono già della Home: il pannello le passa dietro (`zIndex`), e quello che disegna lo mostra un altro
@@ -424,6 +441,20 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   copre quanto basta per leggere è un grigio a metà: per questo non c'è.
   Il conto si fa quando cambiano tema o sfondo, mai a ogni fotogramma. Chi ha mosso "Trasparenza"
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
+- Quello che sta appoggiato sulla Home ha l'inchiostro della Home; quello che la copre ha quello del tema. Sopra una foto
+  dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro) la Home è girata: i nomi delle app hanno l'altra
+  tinta, e il vetro del tema con le sue scritte sarebbe un foglio al 92%, la cosa più chiara di una Home scura. Lì dock,
+  «Cerca» coi punti delle pagine, tasti quieti di "Modifica Home", cartelle chiuse, grandi e aperte, campo e tasto sopra
+  l'elenco delle app e riquadri dei risultati sono un velo solo: vetro del colore del testo del tema, con sopra la tinta dei
+  nomi. Copre dal 30% in su, il meno che lascia leggere quelle scritte dovunque sulla foto (`veilOver` e `veiled` in
+  `glass/Cover.kt`, pure, con test), e il cursore "Trasparenza" muove lui. Menu, domande, schede che galleggiano e pagine
+  restano del tema; «Fine» e «Salva» restano nell'accento, e un'icona di vetro tiene il suo disco chiaro (sul velo,
+  `Theme.tile`: un disegno scuro lì sopra si perderebbe).
+  - È un tema come gli altri, `Theme.home` (`ui/Theme.kt`), calcolato una volta per un tema e il suo sfondo, mai a ogni
+    fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
+    dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una
+    Home che non è girata si disegna con lo stesso oggetto di sempre: non un pixel in più (`PlaneTest`).
+  - Le foto `turned-*` del debug (gruppo `look`) sono quella Home sotto Chiaro, Carta e Scuro.
 - Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
   fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
   `HomeState.stands`. Mentre si tiene qualcosa in mano tutti restano com'erano, e non si calcola niente; sotto una pagina
@@ -451,15 +482,16 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Sopra una foto dell'altra parte (scura sotto un tema chiaro, o il contrario) le scritte nude hanno l'altra tinta, e la
     lastra che arriva la segue: è del colore del testo del tema (`Stand.inked`), con quelle stesse scritte sopra. Il foglio
     bianco di un tema chiaro sotto un widget bianco sarebbe la cosa più chiara della Home, con le scritte capovolte. Copre
-    il meno che basta, dal 45 all'85%, perché ogni parte passi la sua soglia di un decimo (`inked` in `glass/Cover.kt`), e
-    non quanto il vetro del tema. È una sola per una fila, nella tinta in cui la peggiore delle scritte si legge meglio. Ma
+    il meno che basta perché ogni parte passi la sua soglia di un decimo (`inked` in `glass/Cover.kt`), e non quanto il
+    vetro del tema: su una Home girata comincia dal velo del dock, che è lo stesso, e ce l'ha anche un widget il cui file
+    vuole il vetro e non dice né di che colore né quanto copre (la Torcia, `Asked.plain`). È una sola per una fila, nella tinta in cui la peggiore delle scritte si legge meglio. Ma
     dove non si legge nessuna delle due le scritte non si voltano contro i nomi delle app per un soffio: solo se la lastra
     che andrebbe con loro si vedrebbe molto più dell'altra (`MUCH` in `Stand.kt`; `Mark.shift`, quanto una lastra sposta la
     luce della foto). Se no su una foto a mezza luce, con la Home scritta in bianco, arrivano fogli bianchi sotto un tema
-    chiaro e veli bianchi sotto uno scuro (foto `laid-home-light-dark.png` e `laid-home-dark-dark.png` del debug). Se una
+    chiaro e veli bianchi sotto uno scuro (foto `laid-home-light-dark.png` e `laid-home-dark-dark.png` del debug). Questo
+    conto si fa solo dove la Home non è girata: su una girata la lastra che arriva è sempre il velo. Se una
     parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il vetro del tema, per cui quei colori sono
-    disegnati. Non vale sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`), né per un widget con un fondo suo, il
-    dock e "Cerca".
+    disegnati. Non vale sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`), né per un widget con un colore suo.
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
     ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
     chiede niente.
@@ -473,7 +505,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
     la tinta che lì si legge. Uno sfondo scelto dopo nell'editor conta più della scelta del menu, che torna "da sola"
     (`HomeLayout.replace`), e così un ritocco al vetro che il menu aveva tolto.
-  - Nell'editor un `auto` è sempre nudo, nella tinta dei nomi delle icone; nella pagina Widget è sulla sua lastra.
+  - Nell'editor un `auto` è sempre nudo, nella tinta dei nomi delle icone; nella pagina Widget è come sulla Home in quel
+    punto dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti
+    (`Base.tileOn` in `widget/WidgetView.kt`).
 - I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
   dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di
   file (`renewed` in `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata
@@ -654,7 +688,9 @@ Difetti noti:
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
     Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
     Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
-    Scuro sopra la foto scurita, dove è il suo vetro; la forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
+    Scuro sopra la foto scurita, dove è il suo vetro; le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una
+    cartella aperta, l'elenco, i risultati, la modifica, la pagina Widget e l'editor; queste due anche sullo sfondo di Scuro
+    e di Carta, `gallery-*` e `editor-*`; la forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
     `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
     (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
     sono.
@@ -771,8 +807,8 @@ Difetti noti:
       scritto di Messaggi e dei widget), `apps-open` (un'altra app si apre dal dock, dalla Home e dall'elenco).
     - `look`, che comincia con un widget di un'altra app sulla Home: `look-shape` (una forma scelta per le icone le
       taglia sulla Home, anche dopo un force-stop: si confrontano i quattro angoli di una), `look-wallpaper` (una foto
-      dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il vetro del tema chiaro
-      è chiaro abbastanza per le sue scritte), `look-search` (la pagina "Ricerca" si apre anche da Aspetto; contatti e
+      dietro a tutti i temi, ingrandita, spostata e scurita col dito in "Regola"; sopra di lei il dock del tema chiaro è un
+      velo, scuro abbastanza per le scritte bianche di quella Home, e la foto ci si vede ancora attraverso), `look-search` (la pagina "Ricerca" si apre anche da Aspetto; contatti e
       file accesi e poi negati ad Android restano spenti, e la pagina dice perché; un interruttore dice se è acceso a chi
       si fa leggere lo schermo), `look-grid` (cinque colonne scelte
       nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e

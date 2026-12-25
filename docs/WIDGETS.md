@@ -43,6 +43,10 @@ veil that the dock and the folders are on such a Home, and there a base that say
 `clear`, is it too. From the menu of a widget on the Home the pane can be put or taken away all the same. A version that
 doesn't know `auto` reads `glass`.
 
+Glass is never on glass. In a widget that has a pane under it, its own or the one that came, a part that is a `pane`, and an
+`app` whose icon the theme draws on glass, are flat tiles, with a hint of the colour of the text. Right on the wallpaper
+they are glass.
+
 With `none` what has a colour of its own keeps it, read or not, and only `ink` is in the colour that is read there. And
 whatever the ground, a part that lies on a `shape`, a `photo` or a `pane` of the same widget has the colour its file
 gives it, and so has the shape under it: those two were chosen to go together. It lies on the last one before it that is
