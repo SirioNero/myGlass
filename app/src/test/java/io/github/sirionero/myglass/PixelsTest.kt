@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.cutOut
+import io.github.sirionero.myglass.apps.fills
 import io.github.sirionero.myglass.apps.groundBehind
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.softenPixels
@@ -13,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.hypot
 
 class PixelsTest {
     private val side = 48
@@ -152,6 +154,22 @@ class PixelsTest {
         assertFalse("the corner of a landscape goes", inside(points, side * 0.08f, side * 0.92f))
         // An icon that is not adaptive is drawn at 0.72 of the side.
         for (x in listOf(0.14f, 0.86f)) for (y in listOf(0.14f, 0.86f)) assertTrue(inside(points, side * x, side * y))
+    }
+
+    @Test
+    fun `a drawing that goes on to the edges is told from one that leaves its ground free`() {
+        val side = 100
+        /** What is left on glass of an icon that is white where it is [drawn], on blue. */
+        fun left(drawn: (Int, Int) -> Boolean) = IntArray(side * side) { if (drawn(it % side, it / side)) 0xFFFFFFFF.toInt() else 0xFF2050A0.toInt() }.also { cutOut(it, side) }
+        // The frame that says which the ground is goes through both: a hill is less of it than the sky.
+        assertTrue("a landscape", fills(left { x, y -> y > 75 - x / 4 || hypot(x - 30f, y - 30f) < 12 }, side))
+        assertTrue("a pole, as high as the icon", fills(left { x, _ -> x in 45..55 }, side))
+        assertFalse("a disc", fills(left { x, y -> hypot(x - 49.5f, y - 49.5f) < 36 }, side))
+        assertFalse("eight tenths", fills(left { x, y -> x in 10..89 && y in 30..69 }, side))
+        assertTrue("and a little more", fills(left { x, y -> x in 10..90 && y in 30..69 }, side))
+        assertFalse("nothing at all", fills(IntArray(side * side), side))
+        // A trace of its ground, that nobody sees, doesn't count.
+        assertFalse(fills(IntArray(side * side) { if (it % side in 30..69 && it / side in 30..69) 0xFFFFFFFF.toInt() else 0x20FFFFFF }, side))
     }
 
     @Test

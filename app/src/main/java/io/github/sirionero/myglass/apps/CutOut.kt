@@ -68,8 +68,17 @@ private fun settled(values: IntArray, side: Int, there: (Int) -> Boolean): IntAr
 internal fun groundBehind(back: IntArray, front: IntArray): IntArray? =
     back.takeIf { front.count { it ushr 24 >= SEEN } <= front.size * 0.85f && back.all { it ushr 24 == 0xFF } }
 
+/**
+ * Whether a drawing goes on to the edges of its square of [side] by [side] ARGB [pixels], or nearly: it was made for its ground,
+ * as a landscape is, and alone it would be cut in the middle of nothing. Another leaves a good part of it free all around.
+ */
+internal fun fills(pixels: IntArray, side: Int): Boolean {
+    val (left, top, right, bottom) = boxOf(pixels, side) ?: return false
+    return maxOf(right - left, bottom - top) > side * 0.80f
+}
+
 /** How opaque an outline is under its details. Fainter, a drawing with a few of them would be lost on a light glass. */
-private const val FAINT = 0.30f
+internal const val FAINT = 0.30f
 
 /** Drops faint shadows and fills in what is clearly there. */
 private fun rise(part: Float): Float = ((part - 0.30f) / 0.20f).coerceIn(0f, 1f)
