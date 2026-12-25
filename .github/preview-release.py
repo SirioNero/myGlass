@@ -7542,9 +7542,11 @@ def edit_minus():
     ]
 
     def there():
-        """What is on the page and where, what is in the dock, and in the folder."""
+        """What is on the page and where, an app by its name, what is in the dock, and in the folder."""
         saved = settings()
-        return laid(saved), saved["home"].get("dock"), [tile["folder"]["apps"] for tile in saved["home"]["tiles"] if tile.get("folder")]
+        called = {tile["id"]: next((name for name, key in apps.items() if key == tile.get("app")), tile["id"]) for tile in saved["home"]["tiles"]}
+        return ({called[tile]: place for tile, place in laid(saved).items()}, saved["home"].get("dock"),
+                [tile["folder"]["apps"] for tile in saved["home"]["tiles"] if tile.get("folder")])
 
     def beside(name, way):
         x, y = minus(name)
@@ -7565,7 +7567,7 @@ def edit_minus():
         start_with({**first, "theme": "light", "home": {"tiles": tiles, "dock": [apps[contacts], apps[files], apps[options]], "shape": {"cols": 6, "rows": 8, "dock": 6}}})
         home()
         edit()
-        picture("edit-minus")
+        picture("edit-minus-each")
         room = finger_room(*(f"Togli {name}" for name in (BATTERY, "Insieme", *named)))
         places, dock, (inside,) = there()
         # Where there is nothing beside it, first from too far.
@@ -7592,7 +7594,9 @@ def edit_minus():
         picture("edit-minus-after")
         go(on(said("Insieme", 3)), f"Togli {files}", fault=Wrong)
         picture("edit-minus-folder")
+        # Out of a folder it goes on the Home, to the nearest cell that is free.
         inside.remove(apps[files])
+        places[files] = (0, 3, 4, 1, 1)
         should(lambda: beside(files, 18), (places, dock, [inside]), f"a touch 18 dp beside the button of {files}, in an open folder", 2)
     finally:
         start_with(first)
@@ -7637,7 +7641,9 @@ def edit_panes():
             home()
             if frames < 8 or tiles < cols * (rows - 2):
                 raise Unseen(f"the Home was not seen to be changed while it was measured. {'; '.join(said_so)}")
-            if shaders or homes > frames // 2 or panes > 2 * frames:
+            # The bar and the dock, once: one button of glass would be another in every frame. And each tile is worked out as the
+            # change begins, for the button that comes on it, and not for the trembling.
+            if shaders or homes > 5 or tiles > 3 * (cols * rows + dock) or panes > frames // 2:
                 raise Wrong(f"of a Home that is being changed more is drawn or worked out than there should be. {'; '.join(said_so)}")
     finally:
         start_with(first)
@@ -7655,8 +7661,8 @@ CHANGED = (("light", "light", None, 1, None), ("dark", "dark", None, 1, None), (
 def edit_seen():
     """Pictures of the Home while it is changed, for whoever looks at them: as it is on a new phone, under four themes, over a
     dark photo with a light theme, with the menu of an app too, there with letters twice as large on a screen as wide as this
-    and on one of 360 dp, where the way out has to be whole; and one full of icons, six by eight. What is counted is that the four things of the bar are
-    there each time, and that something takes away each thing of the page."""
+    and on one of 360 dp, where the way out has to be whole; and one full of icons, six by eight. What is counted is that the
+    four things of the bar are there each time, and that something takes away each thing of the page."""
     home()
     first, faults = settings(), []
     put_photos()
