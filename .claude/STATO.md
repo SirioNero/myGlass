@@ -37,9 +37,11 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
   Chromium (`try/real-browser`, `wf_9187b9e6-449`, partito il 25 alle 15:55): il gruppo `browser` parte solo se chiamato per
   nome, e il ramo non è fatto per `main` finché il coordinatore non decide se tenerlo.
 - **La pagina della Release è uscita senza una riga di novità**: il testo del link non è arrivato. Da adesso le novità stanno in
-  `docs/releases/vX.Y.Z.md` e il workflow Release le mette sulla pagina se è vuota (`feature/release-notes`, `wf_2f7fb919-de5`,
-  partito il 25 alle 15:50): da unire in `main` prima di preparare la 0.5.0. Il testo della 0.5.0 lo rivede il coordinatore alla
-  fine.
+  `docs/releases/vX.Y.Z.md` e il workflow Release le mette sulla pagina se è vuota, dopo l'APK (`feature/release-notes`,
+  `wf_2f7fb919-de5`, **in `main`** dal 25 dicembre alle 17:35 UTC; riletto, 147 casi provati contro un GitHub locale; la prima
+  volta vera sarà la 0.5.0). La pagina della 0.4.0 è ancora vuota: può riempirla solo l'utente, incollando
+  `docs/releases/v0.4.0.md`; nel testo della 0.5.0 c'è una riga che dice cosa aveva portato. Se nella 0.5.0 entra la ricerca a
+  fuoco va aggiunta a `docs/releases/v0.5.0.md`: lo fa il coordinatore, alla fine.
 - `check-release.sh` vuole androguard: qui è in un ambiente a parte nella scratchpad (`apkvenv`).
 
 ## In corso
