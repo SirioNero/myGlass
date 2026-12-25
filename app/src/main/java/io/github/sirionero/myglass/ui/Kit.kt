@@ -587,13 +587,19 @@ fun Hairline() {
 private class Knob(private val radius: Float, density: Density, spread: Dp, drop: Dp, dark: Float, half: Float) {
     private val soft = radius + with(density) { spread.toPx() }
     private val under = Offset(0f, with(density) { drop.toPx() })
-    private val shadow = Color.Black.copy(alpha = dark).let { black ->
-        val edge = (radius - with(density) { 1.dp.toPx() }) / soft
-        Brush.radialGradient(0f to black, edge to black, (edge + 1f) / 2 to Color.Black.copy(alpha = half), 1f to Color.Transparent, center = under, radius = soft)
+    private val edge = radius - with(density) { 1.dp.toPx() }
+
+    /**
+     * Two shadows, one over the other: a straight one that is [half] as dark as said when it is half way out, and one that
+     * ends there, for what is missing at the edge. One gradient with a bend in it would be the only one of its kind here.
+     */
+    private val shadows = listOf(soft to 2 * half, (edge + soft) / 2 to (dark - 2 * half) / (1 - 2 * half)).filter { it.second > 0f }.map { (end, most) ->
+        val black = Color.Black.copy(alpha = most)
+        end to Brush.radialGradient(0f to black, edge / end to black, 1f to Color.Transparent, center = under, radius = end)
     }
 
     fun draw(scope: DrawScope, at: Offset) = scope.translate(at.x, at.y) {
-        drawCircle(shadow, soft, under)
+        for ((end, shadow) in shadows) drawCircle(shadow, end, under)
         drawCircle(Color.White, radius, Offset.Zero)
     }
 }
