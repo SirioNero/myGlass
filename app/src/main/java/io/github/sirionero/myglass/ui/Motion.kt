@@ -39,6 +39,13 @@ object Motion {
     /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */
     const val FIELD_THERE = 0.6f
 
+    /**
+     * How dark it gets behind the search alone, once it is open: over a wallpaper that is written on in white, and over a
+     * light one. The wallpaper says it and not the theme, which can have a photo of the other kind behind it.
+     */
+    const val VEIL = 0.34f
+    const val VEIL_LIGHT = 0.14f
+
     /** How much smaller the Home is by then, as something farther away. */
     const val HOME_BACK = 0.06f
 

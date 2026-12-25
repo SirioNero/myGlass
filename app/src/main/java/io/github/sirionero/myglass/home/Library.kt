@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
@@ -38,6 +39,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -157,6 +159,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     }
 
     Box(Modifier.fillMaxSize().underPages(searching)) {
+        Veil(sheet)
         // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
         // that are written in it.
         UnderField(sheet, scrolled = { if (query.text.isBlank()) grid.canScrollBackward else found.canScrollBackward }) {
@@ -194,6 +197,25 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     KeyboardLeaves(grid.interactionSource)
     // They leave with the list, and not once it is gone: by then the Home is back, and they would be over it.
     SearchPages(searching, there = { sheet.wanted })
+}
+
+/**
+ * What the search alone has behind it, over the blurred wallpaper: as dark as the wallpaper lets it be, for the names that
+ * are written on it, and as the search is open. It is drawn once, and then only its layer changes. The panes of glass take
+ * what is behind them from the wallpaper, and stay as light as they were.
+ */
+@Composable
+private fun Veil(sheet: Sheet) {
+    val most = if (LocalTheme.current.wallpaperIsLight) Motion.VEIL_LIGHT else Motion.VEIL
+    Spacer(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                alpha = if (sheet.focus) most * sheet.open.coerceAtMost(1f) else 0f
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
+            .drawBehind { drawRect(Color.Black) },
+    )
 }
 
 /** How much there is to see of a list that comes from below, when it is so [open]. */
