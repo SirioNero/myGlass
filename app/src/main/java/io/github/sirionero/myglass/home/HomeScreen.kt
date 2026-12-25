@@ -474,7 +474,7 @@ private fun Pages(
     plan: Plan,
     grid: Grid,
     framed: String?,
-    arcs: Set<String>,
+    arcs: Map<String, Grip>,
     pager: PagerState,
     state: HomeState,
     hands: Hands,
@@ -513,11 +513,11 @@ private fun Pages(
                     val corner = plan.corner(tile).zIndex(if (tile.id == framed) 1f else 0f)
                     if (tile.guest != null) {
                         val hidden by remember(tile.id) { derivedStateOf { state.carried?.tile?.id == tile.id } }
-                        GuestTile(tile, corner, plan.size(tile), grid.cells(tile), state, hands.frame, tile.id == framed, tile.id in arcs, hidden, remove = { hands.remove(tile, Origin.Page) }) { bounds ->
+                        GuestTile(tile, corner, plan.size(tile), grid.cells(tile), state, hands.frame, tile.id == framed, arcs[tile.id], hidden, remove = { hands.remove(tile, Origin.Page) }) { bounds ->
                             hands.on({ tile }, Origin.Page, bounds)
                         }
                     } else {
-                        TileBox(tile, entry, look, language, corner, plan.size(tile), plan.icon, names, live, state, hands, painter, cells = grid.cells(tile), framed = tile.id == framed, arc = tile.id in arcs)
+                        TileBox(tile, entry, look, language, corner, plan.size(tile), plan.icon, names, live, state, hands, painter, cells = grid.cells(tile), framed = tile.id == framed, arc = arcs[tile.id])
                     }
                 }
             }
@@ -608,7 +608,7 @@ private fun minusOf(tile: Tile, size: DpSize, iconSize: Dp, names: Boolean): DpO
  * A tile that can be touched; while editing it trembles and has a button to take it away. It is [from] a page, from the
  * dock, or from the folder that is open, which gives [seen] for the names of its apps. On a page it is in its [cells] of
  * the screen, and goes to others when a widget needs these; one that is [framed] is still, with only the frame around it,
- * and one with an [arc] can have another size.
+ * and one that can have another size has an [arc] in that corner.
  */
 @Composable
 internal fun TileBox(
@@ -628,7 +628,7 @@ internal fun TileBox(
     seen: (() -> Float)? = null,
     cells: Rect = Rect.Zero,
     framed: Boolean = false,
-    arc: Boolean = false,
+    arc: Grip? = null,
 ) {
     val inside = from is Origin.In
     if (!inside) Count.tile()
@@ -705,7 +705,7 @@ internal fun TileBox(
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
         TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen)
-        if (arc && !framed) Arc(tile.round)
+        if (arc != null && !framed) Arc(tile.round, arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
             val theme = LocalTheme.current

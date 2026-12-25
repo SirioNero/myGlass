@@ -99,7 +99,7 @@ fun GuestTile(
     state: HomeState,
     frame: SizeFrame,
     framed: Boolean,
-    arc: Boolean,
+    arc: Grip?,
     hidden: Boolean,
     remove: () -> Unit,
     touch: (() -> Rect) -> TileTouch,
@@ -205,7 +205,7 @@ fun GuestTile(
                 }
             }
         }
-        if (arc && !framed) Arc(tile.round)
+        if (arc != null && !framed) Arc(tile.round, arc)
         if (state.editing && !framed) {
             Box(
                 Modifier

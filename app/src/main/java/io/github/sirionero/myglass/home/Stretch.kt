@@ -143,6 +143,15 @@ fun HomeLayout.grips(tile: Tile, sizes: Sizes): Set<Grip> {
     }
 }
 
+/** Where an arc can be: not in the corner with the button that takes a tile away. A side that goes has one of these at an end. */
+private val ARCS = listOf(Grip.BottomRight, Grip.BottomLeft, Grip.TopRight)
+
+/**
+ * The corner of [tile] with the arc that says that it can have another size, from which a finger gives it one: the one below
+ * on the right, or where that can't go anywhere another one. Null where there is no other size.
+ */
+fun HomeLayout.arc(tile: Tile, sizes: Sizes): Grip? = grips(tile, sizes).let { there -> ARCS.firstOrNull { it in there } }
+
 /** A cell more, or less, for who doesn't drag: by a name, from a screen reader or by voice, or with the arrows of a keyboard. */
 enum class Nudge(val wide: Int, val tall: Int) { Wider(1, 0), Narrower(-1, 0), Taller(0, 1), Shorter(0, -1) }
 

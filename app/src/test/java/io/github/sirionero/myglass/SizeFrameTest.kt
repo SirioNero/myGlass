@@ -258,7 +258,7 @@ class SizeFrameTest {
         assertFalse("then it is for the widget", frame.choose(widget))
         assertFalse("an app has no size to choose", frame.choose(app))
         compose()
-        assertEquals(setOf(Grip.Top, Grip.TopLeft, Grip.TopRight, Grip.Left, Grip.Right, Grip.BottomLeft, Grip.Bottom, Grip.BottomRight), frame.there(0, saved, "w", emptySet()).keys.map { it.second }.toSet())
+        assertEquals(setOf(Grip.Top, Grip.TopLeft, Grip.TopRight, Grip.Left, Grip.Right, Grip.BottomLeft, Grip.Bottom, Grip.BottomRight), frame.there(0, saved, "w", emptyMap()).keys.map { it.second }.toSet())
 
         // Only touched, a dot is nothing but a dot; beside it, on the widget, the touch is for that.
         frame.take(arc)
@@ -328,16 +328,29 @@ class SizeFrameTest {
         // Under one another on the right: the frame is around the highest, and Android counts from the lowest.
         val home = HomeLayout(List(3) { Tile("w$it", widget = WidgetSpec(w = 2, h = 2), col = 2, row = 2 * it, w = 2, h = 2) })
         frame.measured(home, false, grid, cells, 1f, 2f)
-        val arcs = setOf("w0", "w1", "w2")
+        val arcs = List(3) { "w$it" to Grip.BottomRight }.toMap()
         fun asked(framed: String?) = atEdges(frame.there(0, home, framed, arcs), framed, 30f..370f, 24f).keys.map { (tile, grip) -> tile.id to grip }.toSet()
-        assertEquals("each arc", arcs.map { it to Grip.BottomRight }.toSet(), asked(null))
+        assertEquals("each arc", arcs.toList().toSet(), asked(null))
         // On the left there is nothing near enough: two columns are between that side and the widget.
         val dots = setOf("w0" to Grip.TopRight, "w0" to Grip.Right, "w0" to Grip.BottomRight)
         assertEquals("the dots, and as many arcs as there is still room for", dots + ("w1" to Grip.BottomRight), asked("w0"))
         // As wide as the page it has them on both.
         val across = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 4, h = 2), w = 4, h = 2)))
         frame.measured(across, false, grid, cells, 1f, 2f)
-        assertEquals(6, atEdges(frame.there(0, across, "w", emptySet()), "w", 30f..370f, 24f).size)
+        assertEquals(6, atEdges(frame.there(0, across, "w", emptyMap()), "w", 30f..370f, 24f).size)
+    }
+
+    @Test
+    fun `at the end of the page the arc is where the widget can go from, and there a finger has it`() {
+        saved = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 1, h = 1), col = 3, row = 5)))
+        edit()
+        assertEquals(mapOf("w" to Grip.BottomLeft), frame.arcs(true))
+        // Its cell is from (300, 600) to (400, 700), and there the line of its frame from 305 to 395.
+        assertFalse(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomRight, 32f, 2f)))
+        assertTrue(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomLeft, 32f, 2f)))
+        frame.pull(Offset(-80f, 0f))
+        frame.leave(Offset.Zero)
+        assertEquals(Place(0, 2, 5, 2, 1), widget.place)
     }
 
     @Test
@@ -425,7 +438,7 @@ class SizeFrameTest {
         assertEquals(1 to 2, widget.run { w to h })
         assertFalse("another key is for something else", frame.arrow(Key.Enter))
         // While a finger has a side of it they do nothing, and nothing else hears of them.
-        assertTrue(frame.take(frame.there(0, saved, "w", emptySet()).entries.first { it.key.second == Grip.BottomRight }.value))
+        assertTrue(frame.take(frame.there(0, saved, "w", emptyMap()).entries.first { it.key.second == Grip.BottomRight }.value))
         pushed(Key.DirectionRight)
         assertEquals(1 to 2, widget.run { w to h })
     }

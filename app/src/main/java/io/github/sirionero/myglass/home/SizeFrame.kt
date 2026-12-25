@@ -214,7 +214,7 @@ class SizeFrame(
     private var unit = 1f
     private var corner = 2f
 
-    private var arcs: Set<String> = emptySet()
+    private var arcs: Map<String, Grip> = emptyMap()
 
     /** Where the middle of the button is that takes a tile away while the Home is changed: a finger that is nearer to that wants that. */
     var minus: (Tile) -> Offset = { Offset.Infinite }
@@ -276,9 +276,9 @@ class SizeFrame(
         tried = trial
     }
 
-    /** The widgets that have an arc, by the ids of their tiles: those that can have another size, while the Home is changed. */
-    fun arcs(editing: Boolean): Set<String> {
-        arcs = if (editing && !locked) home.tiles.filter { stretches(it) }.mapTo(mutableSetOf()) { it.id } else emptySet()
+    /** The widgets that have an arc, by the ids of their tiles, and in which corner: those that can have another size, while the Home is changed. */
+    fun arcs(editing: Boolean): Map<String, Grip> {
+        arcs = if (editing && !locked) buildMap { for (tile in home.tiles) sizesOf(tile)?.let { home.arc(tile, it) }?.let { put(tile.id, it) } } else emptyMap()
         return arcs
     }
 
@@ -339,9 +339,9 @@ class SizeFrame(
     }
 
     /** What there is to take on a [page], and the middle of each: the dots of the frame, and the arcs, which are the corner of a frame to come. */
-    internal fun there(page: Int, home: HomeLayout, framed: String?, arcs: Set<String>): Map<Pair<Tile, Grip>, Offset> = buildMap {
+    internal fun there(page: Int, home: HomeLayout, framed: String?, arcs: Map<String, Grip>): Map<Pair<Tile, Grip>, Offset> = buildMap {
         for (tile in home.tiles) if (tile.page == page) {
-            val grips = if (tile.id == framed) sizesOf(tile)?.let { home.grips(tile, it) } else if (tile.id in arcs) setOf(Grip.BottomRight) else null
+            val grips = if (tile.id == framed) sizesOf(tile)?.let { home.grips(tile, it) } else arcs[tile.id]?.let(::setOf)
             for (grip in grips.orEmpty()) put(tile to grip, dotAt(boxOf(tile), grip, (tile.round + APART).value * unit, corner))
         }
     }
@@ -558,17 +558,18 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, turned: (Int) -> Float) 
     )
 }
 
-/** What says that a widget can have another size: a stroke along the curve of its corner. The finger that takes it is told in [SizeFrame]. */
+/** What says that a widget can have another size: a stroke along the curve of the corner that is [at] there. The finger that takes it is told in [SizeFrame]. */
 @Composable
-internal fun BoxScope.Arc(round: Dp) {
+internal fun BoxScope.Arc(round: Dp, at: Grip) {
     val theme = LocalTheme.current
     val corner = theme.look.glass.corner
     Spacer(
         Modifier.matchParentSize().padding(WIDGET_ROOM - APART).graphicsLayer { }.drawBehind {
-            // The first quarter of the outline is that corner; its ends are left out, where it is nearly a side.
+            // The outline has a quarter for each corner. The ends of this one are left out, where it is nearly a side.
             val points = squirclePoints(size.width, size.height, (round + APART).toPx(), corner, SMOOTH)
+            val first = QUARTERS.indexOf(at) * (SMOOTH + 1)
             val path = Path()
-            for (step in SMOOTH / 6..SMOOTH - SMOOTH / 6) {
+            for (step in first + SMOOTH / 6..first + SMOOTH - SMOOTH / 6) {
                 if (path.isEmpty) path.moveTo(points[2 * step], points[2 * step + 1]) else path.lineTo(points[2 * step], points[2 * step + 1])
             }
             drawPath(path, theme.sheet, style = Stroke((ARC + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
@@ -578,6 +579,9 @@ internal fun BoxScope.Arc(round: Dp) {
 }
 
 private val ARC = 4.dp
+
+/** The corners as the outline of a pane goes around them: see [squirclePoints]. */
+private val QUARTERS = listOf(Grip.BottomRight, Grip.BottomLeft, Grip.TopLeft, Grip.TopRight)
 
 /** So many on a side of the screen can ask for the touch: Android gives an app 200 dp of each, and nothing higher than those. */
 private const val GIVEN = 4
@@ -597,7 +601,7 @@ internal fun atEdges(there: Map<Pair<Tile, Grip>, Offset>, framed: String?, side
  * Under something else, when there is no page in view, it is Back again.
  */
 @Composable
-internal fun FrameEdges(frame: SizeFrame, home: HomeLayout, page: () -> Int?, framed: String?, arcs: Set<String>, width: Float) {
+internal fun FrameEdges(frame: SizeFrame, home: HomeLayout, page: () -> Int?, framed: String?, arcs: Map<String, Grip>, width: Float) {
     val page = page() ?: return
     val density = LocalDensity.current
     val gestures = WindowInsets.systemGestures
