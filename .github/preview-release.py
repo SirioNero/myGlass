@@ -6566,26 +6566,49 @@ def sources_off():
     page_shut("prova", IN_CHATS, *CHATTING, IN_MUSIC, SONG)
 
 
+# What sources_themes looks at: the name of its pictures, the theme, the photo behind it, and how large the letters are.
+SOURCES_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
+              ("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+
+
 def sources_themes():
     """Pictures, to be looked at: conversations, somebody of the address book, songs and files that are found for the same
-    word, with the keyboard and without, on a light, a dark and a white ground. The contacts are allowed by the short way."""
+    word, with the keyboard and without, on a light, a dark and a white ground, and with the light theme over a dark photo.
+    There with letters twice as large too, where all that does not fit at once: it is scrolled, and so is the page that says
+    where to search. The contacts are allowed by the short way."""
     a_person()
     adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS")
     adb("shell", f"cat > {LOOKS}", input=json.dumps({"groups": {**looks(), "People": True}}))
-    was = settings().get("theme")
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
     try:
-        for id in ("light", "dark", PAPER):
-            wears(id)
-            look_for("prova", IN_CHATS, *CHATTING, read=False)
+        for name, id, behind, letters in SOURCES_ON:
+            large = letters > 1
+            if large:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            look_for("prova", IN_CHATS, *(() if large else CHATTING), read=False)
             # As long as it is known: with the caret there, after the picture the screen may not rest enough to be read again.
             field = find("prova")
-            picture(f"sources-themes-{id}-typed")
+            picture(f"sources-themes-{name}-typed")
             begin_to_scroll(field)
-            if not wait(PERSON, IN_MUSIC, SONG, IN_FILES, within=20):
+            if not large and not wait(PERSON, IN_MUSIC, SONG, IN_FILES, within=20):
                 raise Unseen(f"there is not somebody, a song and a file together. On the screen: {words()}")
-            picture(f"sources-themes-{id}-found")
+            picture(f"sources-themes-{name}-found")
+            if large:
+                with no_hold():
+                    for further in (SONG, VOICES[0]):
+                        bring(further)
+                        picture(f"sources-themes-{name}-{'song' if further == SONG else 'file'}")
+                    go(on(OPTIONS), "Cosa trova")
+                    bring(IN_MUSIC)
+                    picture(f"sources-themes-{name}-page")
     finally:
-        wears(was)
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
 
 
 def quiet_log():
@@ -8981,7 +9004,7 @@ STEPS = [
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
     ("sources-off", "a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back", sources_off),
-    ("sources-themes", "pictures of all that together, light, dark and on white panels", sources_themes),
+    ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
     ("chats-home", "a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it", chats_home),
     # The last one: it is about all that was typed before it.
     ("quiet-log", "nothing of what was typed, or found, is in what myGlass wrote in the log", quiet_log),
