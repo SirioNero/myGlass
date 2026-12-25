@@ -2642,7 +2642,7 @@ def look_copy():
     guest_page(fault=Wrong)
     drawn("After the copy was put back")
     app_list()
-    go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
     if not on_screen(lambda: refused() == 2):
         raise Wrong(f"files and contacts are on in the copy and not allowed here, and the page of the search says so {refused()} times. On the screen: {words()}")
     return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
@@ -4982,6 +4982,8 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 NOTHING = "qwz"
 ON_WEB = f"Cerca “{NOTHING}” sul web"
 MOST_OPENED = "Più usate"
+# The sign at the end of the field, which opens the page that says where to look.
+OPTIONS = "Impostazioni della ricerca"
 
 
 def type_in(text):
@@ -5276,11 +5278,11 @@ def refused():
 
 
 def search_options():
-    """The page that says where to look, from the button beside the field: the web turned off there is not in the results
-    any more, and is there again once it is turned on."""
+    """The page that says where to look, from the sign at the end of the field: the web turned off there is not in the
+    results any more, and is there again once it is turned on."""
     look_for(NOTHING, ON_WEB)
     for wanted in (False, True):
-        go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
+        go(on(OPTIONS), "Cosa trova", fault=Wrong)
         bring("Sul web")
         for _ in range(2):
             tap("Sul web")
@@ -5306,7 +5308,7 @@ def search_taken_back():
     offers = "Cerca anche nei contatti", "Cerca anche nei file"
     look_for("caled", CALENDAR[0], *offers)
     picture("search-taken-back-found")
-    go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova", fault=Wrong)
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
     if not on_screen(lambda: refused() == 2, 15):
         raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
 
@@ -5377,7 +5379,7 @@ def search_themes():
             touch("swipe", 540, 1900, 540, 700, 1500)
             time.sleep(1)
             picture(f"search-themes-{id}-more")
-            go(lambda: find("Ricerca") and tap("Ricerca"), "Cosa trova")
+            go(on(OPTIONS), "Cosa trova")
             picture(f"search-themes-{id}-options")
     finally:
         adb("shell", slow.format("put", usual) if usual.isdigit() else slow.format("delete", ""))
@@ -7237,7 +7239,7 @@ STEPS = [
     ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
     ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),
     ("search-files", "a file is found once Android's page allowed it, where the search was left; it opens, and shows its folder", search_files),
-    ("search-options", "the page beside the field turns a source off and on, and the results follow", search_options),
+    ("search-options", "the page that opens from the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),
     group("focus", OPENED),

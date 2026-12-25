@@ -105,6 +105,8 @@
     <string name="find_also_people">Search the contacts too</string>
     <string name="find_also_people_detail">Android asks you first</string>
     <string name="find_no_offer">Don’t offer it again</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>
     <string name="search_options_detail">Apps, files, people, apps to download, the web: choose what it finds</string>
     <string name="search_finds">What it finds</string>

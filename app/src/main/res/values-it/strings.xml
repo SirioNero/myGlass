@@ -107,6 +107,8 @@
     <string name="find_also_people">Cerca anche nei contatti</string>
     <string name="find_also_people_detail">Prima te lo chiede Android</string>
     <string name="find_no_offer">Non proporlo più</string>
+    <string name="search_clear">Cancella</string>
+    <string name="search_options_open">Impostazioni della ricerca</string>
     <string name="search_options">Ricerca</string>
     <string name="search_options_detail">App, file, persone, app da scaricare, web: scegli cosa trova</string>
     <string name="search_finds">Cosa trova</string>

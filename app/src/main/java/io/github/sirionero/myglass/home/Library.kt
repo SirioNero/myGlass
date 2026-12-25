@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -40,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -93,14 +91,16 @@ import io.github.sirionero.myglass.search.Extent
 import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MostUsed
 import io.github.sirionero.myglass.search.NotLearned
-import io.github.sirionero.myglass.search.SearchButton
+import io.github.sirionero.myglass.search.SearchOptions
 import io.github.sirionero.myglass.search.SearchPages
 import io.github.sirionero.myglass.search.SearchResults
 import io.github.sirionero.myglass.search.keyboardAway
 import io.github.sirionero.myglass.search.rememberSearching
 import io.github.sirionero.myglass.search.underPages
 import io.github.sirionero.myglass.ui.Field
+import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
+import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.rememberPush
@@ -230,17 +230,18 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
             }
         }
         IconsAhead(apps, iconSize)
-        Row(
-            Modifier.fieldComes(sheet) { bars.getTop(this) }.onSizeChanged { field.intValue = it.height }.statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 12.dp),
-            Arrangement.spacedBy(10.dp),
-            Alignment.CenterVertically,
-        ) {
+        Box(Modifier.fieldComes(sheet) { bars.getTop(this) }.onSizeChanged { field.intValue = it.height }.statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 12.dp)) {
+            // Nothing is written any more, and who wanted that goes on writing.
+            val clear = {
+                query = TextFieldValue()
+                focus.requestFocus()
+                keyboard?.show()
+            }
             NotLearned {
                 Field(
                     query,
                     stringResource(R.string.search_all),
                     Modifier
-                        .weight(1f)
                         // Closed, it can't be written in, whoever asks.
                         .focusProperties { canFocus = sheet.wanted }
                         .focusRequester(focus)
@@ -254,9 +255,12 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
                         if (written) searching.go()
                     }),
                     onGlass = true,
+                    signs = {
+                        if (query.text.isNotEmpty()) FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
+                        SearchOptions(searching)
+                    },
                 ) { query = it }
             }
-            SearchButton(searching)
         }
     }
     KeyboardLeaves(grid.interactionSource)

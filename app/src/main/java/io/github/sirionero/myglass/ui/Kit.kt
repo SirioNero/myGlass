@@ -617,6 +617,17 @@ fun Stepper(title: String, value: Int, range: IntRange, change: (Int) -> Unit) =
     }
 }
 
+/**
+ * A sign at the end of a [Field], for something that can be done there. It has all the width that a finger needs, and is no
+ * higher than what is written before it: the field is as high with it as without.
+ */
+@Composable
+fun FieldSign(label: String, onClick: () -> Unit, sign: @Composable (Color) -> Unit) = Box(
+    Modifier.finger(Modifier.press(onClick = onClick).semantics { contentDescription = label }).width(Finger),
+    Alignment.Center,
+) { sign(LocalTheme.current.ink.copy(alpha = ON_QUIET)) }
+
+/** Where something is written. At its end there may be [signs], each a [FieldSign]. */
 @Composable
 fun Field(
     value: TextFieldValue,
@@ -627,6 +638,7 @@ fun Field(
     keyboard: KeyboardOptions = KeyboardOptions.Default,
     actions: KeyboardActions = KeyboardActions.Default,
     onGlass: Boolean = false,
+    signs: (@Composable () -> Unit)? = null,
     change: (TextFieldValue) -> Unit,
 ) {
     val theme = LocalTheme.current
@@ -645,7 +657,7 @@ fun Field(
         keyboardOptions = keyboard,
         keyboardActions = actions,
         decorationBox = { inner ->
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = 14.dp, top = 13.dp, end = if (signs == null) 14.dp else 0.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
                     GlyphIcon(glyph, theme.ink.copy(alpha = ON_QUIET), size = 19.dp)
                     Spacer(Modifier.width(9.dp))
@@ -654,6 +666,7 @@ fun Field(
                     if (value.text.isEmpty()) Say(hint, colour = theme.ink.copy(alpha = ON_QUIET), lines = 1)
                     inner()
                 }
+                signs?.invoke()
             }
         },
     )
