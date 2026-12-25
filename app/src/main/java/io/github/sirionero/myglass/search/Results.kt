@@ -404,12 +404,17 @@ private fun Touched(
     val pressed by source.collectIsPressedAsState()
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val ground = theme.ink.copy(alpha = if (pressed) 0.14f else if (best) BEST else 0f)
+    // As with an app that is held: the keyboard goes, or the menu could open behind it.
+    val ask = {
+        quiet()
+        searching.held = Searching.Held(one, bounds)
+    }
     Row(
         Modifier
             .fillMaxWidth()
             .onGloballyPositioned { bounds = it.boundsInWindow() }
             .background(ground, RoundedCornerShape(ROUND - EDGE))
-            .combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ({ searching.held = Searching.Held(one, bounds) }) else null) {
+            .combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
                 if (one !is Found.Sum) quiet()
                 searching.run(one)
             }
