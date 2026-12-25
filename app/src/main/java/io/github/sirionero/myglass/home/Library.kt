@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -109,6 +110,7 @@ import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.rememberPush
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
@@ -129,11 +131,11 @@ private const val ALL_SEEN = 12
 /**
  * Every app of the phone, in alphabetical order, and the field to look for one, or for anything else. It is there all
  * the time, out of the window when it is closed, where nothing of it is drawn, touched or lit; and [sheet] moves its two
- * parts, the field and what is found, without composing them again.
+ * parts, the field and what is found, without composing them again. [asked] says whether the menu of an app is over it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: Hands) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
+fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: Hands, asked: () -> Boolean) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
     val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
     val quiet = keyboardAway()
@@ -152,6 +154,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     val grid = rememberLazyGridState()
     val found = rememberLazyListState()
     val focus = remember { FocusRequester() }
+    val menu by rememberUpdatedState(asked)
     val searching = rememberSearching(
         apps,
         active = { sheet.out },
@@ -165,21 +168,21 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
         // The keyboard leaves with the list, or when a finger takes hold of it. From the search alone it leaves once the
-        // finger takes that away, as one that goes up from there moves nothing; and if in the end the finger leaves it
-        // there, with nothing written yet, the caret is back, and the keyboard with it.
+        // finger takes that away, as one that goes up from there moves nothing.
         var left = true
-        var back = false
-        snapshotFlow { (!sheet.wanted || sheet.held && (!sheet.focus || sheet.open < 1f)) to sheet.held }.collect { (leaves, held) ->
-            if (leaves && !left) {
-                back = back || caret.value
-                quiet()
-            }
+        snapshotFlow { !sheet.wanted || sheet.held && (!sheet.focus || sheet.open < 1f) }.collect { leaves ->
+            if (leaves && !left) quiet()
             left = leaves
-            if (!sheet.wanted) back = false
-            if (back && !leaves && !held) {
-                back = false
-                if (sheet.focus && query.text.isBlank()) focus.requestFocus()
-            }
+        }
+    }
+    LaunchedEffect(sheet, searching) {
+        // With nothing written yet the search alone is of no use without its keyboard. Whatever has sent that away, a finger
+        // or something that came over the search, once that is gone the caret is back, and the keyboard with it. Not at once:
+        // what was touched there may be opening a window of another app, and until then the keyboard would only flash.
+        snapshotFlow { window.isWindowFocused && !sheet.held && !menu() && !searching.covered }.collectLatest { free ->
+            if (!free) return@collectLatest
+            delay(Motion.KEYBOARD_BACK)
+            if (sheet.focus && sheet.wanted && query.text.isBlank()) focus.requestFocus()
         }
     }
     LaunchedEffect(sheet) {

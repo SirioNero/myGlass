@@ -338,7 +338,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
                     down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
             },
             busy = { state.menu != null || state.editing || state.carried != null },
-            list = { if (ready) Library(apps, sheet, plan.icon, shape.cols, hands) },
+            list = { if (ready) Library(apps, sheet, plan.icon, shape.cols, hands) { state.listed != null } },
         ) {
             Pages(home, settings.names, language, byKey, looks, plan, pager, state, hands, painter, live)
 
