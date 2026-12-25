@@ -104,8 +104,9 @@ class Search private constructor(private val context: Context) {
         }
     }
 
-    /** One that fails leaves the others alone. */
-    private fun CoroutineScope.part(work: () -> Unit) = launch { runCatching(work).onFailure { Log.w("myGlass", "The search does without one of its sources", it) } }
+    /** One that fails leaves the others alone. Only the kind of its error is written: the words of it may have what somebody else has written. */
+    private fun CoroutineScope.part(work: () -> Unit) =
+        launch { runCatching(work).onFailure { Log.w("myGlass", "The search does without one of its sources: ${it.javaClass.simpleName}") } }
 
     /** Somebody types: the long lists, those that are [on], are read if they changed since the last time. */
     fun begin(on: Set<Group>) {
@@ -234,7 +235,7 @@ class Search private constructor(private val context: Context) {
         return try {
             context.assets.open("fdroid.tsv").bufferedReader().useLines { readListed(it, italian, Build.VERSION.SDK_INT, wanted) }
         } catch (e: IOException) {
-            Log.w("myGlass", "The list of the apps to download can't be read", e)
+            Log.w("myGlass", "The list of the apps to download can't be read: ${e.javaClass.simpleName}")
             emptyList()
         }
     }
