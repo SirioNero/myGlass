@@ -7887,9 +7887,8 @@ STEPS = [
     ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
     ("folder-themes", "pictures of folders closed, open and about to be made, light, dark, on white panels and of glass", folder_themes),
     group("resize", OPENED),
-    # Before the others, which have a Home of their own: these begin from that of a new phone, and leave it as it was.
+    # Before the others, which have a Home of their own: this begins from that of a new phone, and leaves it as it was.
     ("edit-minus", "a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken", edit_minus),
-    ("edit-panes", "nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame", edit_panes),
     ("resize-left", "a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop", resize_left),
     ("resize-arc", "a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop", resize_arc),
     ("resize-leave", "Back, a touch beside it, another page and the Home button take the frame away, and do nothing else", resize_leave),
@@ -7901,6 +7900,8 @@ STEPS = [
     group("resize-seen", OPENED, A_GUEST),
     ("resize-seen", "pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one", resize_seen),
     ("edit-seen", "pictures of the Home being changed, under four themes, over a dark photo, with letters twice as large on a wide screen and on a narrow one, and full of icons", edit_seen),
+    # The last one: its Homes are without the widget of the other app, which Android is told of.
+    ("edit-panes", "nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame", edit_panes),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
