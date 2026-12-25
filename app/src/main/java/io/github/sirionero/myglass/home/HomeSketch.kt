@@ -110,7 +110,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, iconSize: () -> Floa
     val bars = with(density) { WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value }
     val letter = with(density) { Type.Label.fontSize.toDp().value } * settings.lettering.times
     val dockNames = settings.names && settings.dockNames
-    // The icons are no larger than the Home can have them, as there. Worked out here, and not at each step of a finger.
+    // The Home has no larger icons than these, whatever size is saved. Worked out here, and not at each step of a finger.
     val most = remember(small.screen, bars, home.shape, letter, dockNames) {
         largest(small.screen.width.value, small.screen.height.value, bars.first, bars.second, home.shape, letter * NAME_HIGH, dockNames).size
     }
