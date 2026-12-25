@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -256,7 +257,11 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
     Box(
         Modifier
             .fillMaxSize()
-            .graphicsLayer { alpha = if (away) 0f else open.value.coerceIn(0f, 1f) }
+            .graphicsLayer {
+                alpha = if (away) 0f else open.value.coerceIn(0f, 1f)
+                // One colour, and as large as the screen: made paler as it is drawn, not in a picture of its own first.
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
             .background(Color.Black.copy(alpha = if (theme.look.dark) 0.34f else 0.14f))
             .pointerInput(Unit) { detectTapGestures { close() } },
     )

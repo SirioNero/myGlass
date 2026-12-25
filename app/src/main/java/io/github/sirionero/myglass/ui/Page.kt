@@ -1,5 +1,10 @@
 package io.github.sirionero.myglass.ui
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -19,10 +24,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -72,13 +83,41 @@ fun PageTop(title: String, close: () -> Unit) {
     }
 }
 
-/** What scrolls fades out at the top instead of being cut; and at the bottom, where it ends before the screen does. */
-fun Modifier.fadeTop(high: Dp, bottom: Dp = 0.dp): Modifier = this
-    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = high.toPx()), blendMode = BlendMode.DstIn)
-        if (bottom > 0.dp) {
-            drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - bottom.toPx()), blendMode = BlendMode.DstIn)
-        }
+/**
+ * How a screen of ours comes over what is under it, and goes, in so many milliseconds: each thing on it is drawn paler,
+ * as the Home is behind it. Faded as one, a screen on its way is first a picture of all of it on the graphics card, as
+ * large as the screen, and two of them when one screen goes as another comes; and the first frame of the way is the one
+ * that makes them.
+ */
+@OptIn(ExperimentalAnimationApi::class)
+@Composable
+fun AnimatedVisibilityScope.fades(coming: Int = Motion.OVER, going: Int = 160): Modifier {
+    val seen = transition.animateFloat({ tween(if (targetState == EnterExitState.Visible) coming else going) }, "seen") {
+        if (it == EnterExitState.Visible) 1f else 0f
     }
+    return Modifier.graphicsLayer {
+        alpha = seen.value
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+    }
+}
+
+/**
+ * What scrolls fades out at the top instead of being cut; and at the bottom, where it ends before the screen does. Only
+ * the strips where it fades are drawn apart, to be cut with a gradient: all of it drawn apart is a picture as large as
+ * the screen on the graphics card, for as long as the screen is open.
+ */
+fun Modifier.fadeTop(high: Dp, bottom: Dp = 0.dp): Modifier = drawWithContent {
+    val top = high.toPx()
+    val end = size.height - bottom.toPx()
+    clipRect(top = top, bottom = end) { this@drawWithContent.drawContent() }
+    fading(0f, top, listOf(Color.Transparent, Color.Black))
+    if (bottom > 0.dp) fading(end, size.height, listOf(Color.Black, Color.Transparent))
+}
+
+/** The content between [top] and [end], seen as much as the first and the last of [seen] say, from one to the other. */
+private fun ContentDrawScope.fading(top: Float, end: Float, seen: List<Color>) {
+    drawIntoCanvas { it.saveLayer(Rect(0f, top, size.width, end), Paint()) }
+    clipRect(top = top, bottom = end) { this@fading.drawContent() }
+    drawRect(Brush.verticalGradient(seen, top, end), Offset(0f, top), size.copy(height = end - top), blendMode = BlendMode.DstIn)
+    drawIntoCanvas { it.restore() }
+}

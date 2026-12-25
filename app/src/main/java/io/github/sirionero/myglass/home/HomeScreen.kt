@@ -39,6 +39,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -117,6 +118,7 @@ import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.WIDGET_ICON
 import io.github.sirionero.myglass.widget.WidgetView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -184,6 +186,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val first by rememberUpdatedState(home.first)
     val unfold = remember { Unfold(scope) }
     val hands = remember(context, view) { Hands(context, view, haptics, state, unfold, scope) { pager.currentPage } }
+    DisposableEffect(hands) { onDispose { hands.leave() } }
     val painter = rememberPanePainter()
     val looks = remember(home, byKey, language) { looksOf(home, byKey, context.resources) }
     val shown = remember(home, byKey, looks, settings.names, dockNames) {
@@ -193,6 +196,10 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     // Before what is under it is composed: an open folder asks where it is on the Home.
     hands.shown = shown
     SideEffect {
+        // Once off the screen, the icons of another size go: these are the sizes of this Home, and what they come from
+        // besides the screen.
+        val sides = setOf(grid.icon.roundToInt(), with(density) { WIDGET_ICON.roundToPx() })
+        context.myGlass.apps.sides.seen(sides, listOf(shape, settings.iconSize, settings.lettering, dockNames))
         state.grid = cells
         hands.grid = grid
     }
