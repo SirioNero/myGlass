@@ -171,4 +171,11 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
   widget, ricerca, aggiornamento dalla 0.4.0, foto. La corsa di debug 51831835552 no: provava 84bd58e0, dove l'emulatore si spegneva
   ancora. Quella intera su 358afff8 è 51837700276, partita alle 19:39; `look` e `themes` su e2316d12 sono 51836665246 e 51836667374;
   Android 17, tredici gruppi, su e2316d12: 51836324747.
+- **Due mani insieme, per fare prima** (19:50 UTC). R1, R2, R3, la riga di CLAUDE.md sulle sfumature con più di tre colori e lo spostamento
+  di `edit-panes` in `shape-panes` li fa già un altro sviluppatore, sul ramo **`feature/clean-edit-fixes`** (parte da 358afff8). Chi
+  corregge nel giro della revisione **non li rifà**: fa solo quello che chiede il direttore artistico, se è piccolo e sicuro o se blocca,
+  unisce quel ramo appena la sua Build è verde (`git fetch origin feature/clean-edit-fixes`), e lancia le ultime corse. Se alle 20:15
+  quel ramo non c'è ancora, li fa lui.
+- Quello che il direttore artistico chiede e non è né piccolo né sicuro va in `estetica.md`, "Dopo la 0.5.0": la versione esce stasera, e
+  una cosa cambiata all'ultimo si porta dietro tutte le prove.
 
