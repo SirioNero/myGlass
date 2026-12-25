@@ -37,7 +37,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -86,6 +85,7 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
+import io.github.sirionero.myglass.glass.drawTile
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.hexToArgb
@@ -314,7 +314,7 @@ private fun Panel(from: Rect, panel: State<Rect>, slab: Slab, gone: Boolean, pai
         val now = between(from, panel.value, open)
         val pane = slab.opens.towards(large, open, glass)
         drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, now.topLeft, now.topLeft, now.size) }
-        if (slab.flat && open < 1f) drawRoundRect(theme.folderTile.run { copy(alpha = alpha * (1f - open).coerceAtMost(1f)) }, now.topLeft, now.size, CornerRadius(pane.radius.toPx()))
+        if (slab.flat && open < 1f) drawTile(theme.folderTile.run { copy(alpha = alpha * (1f - open).coerceAtMost(1f)) }, now.topLeft, now.size, pane.radius.toPx(), glass.corner)
     }
 }
 

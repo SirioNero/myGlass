@@ -50,6 +50,7 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.drawEdge
+import io.github.sirionero.myglass.glass.drawTile
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
@@ -223,13 +224,13 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val face = faceOf(tile, DpSize(cell.width.toDp(), cell.height.toDp()), fit.icon.dp, names).let { Size(it.width.toPx(), it.height.toPx()) }
                             val corner = at + Offset((cell.width - face.width) / 2, if (names) room else (cell.height - face.height) / 2)
                             val slab = Slab.of(tile.large, IntSize(face.width.roundToInt(), face.height.roundToInt()), keys.size, fit.icon.dp, cut)
-                            if (docked) drawRoundRect(theme.folderTile, corner, face, CornerRadius(slab.pane.radius.toPx())) else glass(slab.pane, corner, face)
+                            if (docked) drawTile(theme.folderTile, corner, face, slab.pane.radius.toPx(), theme.look.glass.corner) else glass(slab.pane, corner, face)
                             for (index in 0 until minOf(keys.size, slab.minis.seen)) {
                                 val square = slab.minis.square(index)
                                 if (square.width <= 0f) continue
                                 val side = square.width * face.width
                                 // As on the Home, where drawings made for the glass of the theme lie on its colour if the folder is a veil.
-                                if (look == IconLook.Glass && lies !== theme) drawRoundRect(lies.tile, corner + square.topLeft * face.width, Size(side, side), CornerRadius(side * (cut.radius ?: 0.5f)))
+                                if (look == IconLook.Glass && lies !== theme) drawTile(lies.tile, corner + square.topLeft * face.width, Size(side, side), side * (cut.radius ?: 0.5f), theme.look.glass.corner)
                                 picture(keys[index], corner + square.topLeft * face.width, side)
                             }
                             if (names) name(folder.name?.length ?: 7, at.x + cell.width / 2, corner.y + face.height + NAME_GAP.dp.toPx(), cell.width, ink)
@@ -239,7 +240,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val corner = at + Offset((cell.width - icon) / 2, if (names) room else (cell.height - icon) / 2)
                             if (look == IconLook.Glass) {
                                 val round = icon * (cut.radius ?: 0.5f)
-                                if (docked) drawRoundRect(lies.tile, corner, Size(icon, icon), CornerRadius(round)) else glass(Pane.Icon.copy(radius = round.toDp()), corner, Size(icon, icon), theme.look.glass)
+                                if (docked) drawTile(lies.tile, corner, Size(icon, icon), round, theme.look.glass.corner) else glass(Pane.Icon.copy(radius = round.toDp()), corner, Size(icon, icon), theme.look.glass)
                             } else if (key !in arts) {
                                 // Its picture is on its way.
                                 drawRoundRect(ink.copy(alpha = 0.16f), corner, Size(icon, icon), CornerRadius(icon * IconArt.RADIUS))

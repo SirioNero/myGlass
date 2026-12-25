@@ -18,7 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -29,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -62,6 +60,7 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
+import io.github.sirionero.myglass.glass.drawTile
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.held
@@ -75,6 +74,7 @@ import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.springTo
+import io.github.sirionero.myglass.ui.squircle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
@@ -180,7 +180,7 @@ fun FolderIcon(
     val art = rememberMinis(apps, slab.minis, pixels, icon, shape)
     val theme = LocalTheme.current
     // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
-    val ground = if (flat) Modifier.background(theme.folderTile, RoundedCornerShape(slab.pane.radius)) else Modifier.glass(slab.pane, theme.home.look.glass).graphicsLayer { }
+    val ground = if (flat) Modifier.background(theme.folderTile, squircle(slab.pane.radius)) else Modifier.glass(slab.pane, theme.home.look.glass).graphicsLayer { }
     Box(modifier.size(size).then(ground)) {
         if (arrival == null) Canvas(Modifier.fillMaxSize()) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
     }
@@ -370,7 +370,7 @@ fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolea
         val out = Size(this.size.width * large, this.size.height * large)
         val corner = Offset((this.size.width - out.width) / 2, (this.size.height - out.height) / 2)
         if (flat) {
-            drawRoundRect(theme.folderTile, corner, out, CornerRadius((pane.radius * large).toPx()))
+            drawTile(theme.folderTile, corner, out, (pane.radius * large).toPx(), glass.corner)
         } else if (backdrop != null) {
             drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane.copy(radius = pane.radius * large), corner, at() + corner, out) }
         }

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +50,7 @@ import io.github.sirionero.myglass.ui.LocalUnder
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.ui.Under
+import io.github.sirionero.myglass.ui.squircle
 
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
@@ -73,7 +73,7 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     DisposableEffect(app, look, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
-        if (look == IconLook.Glass) Modifier.background(theme.tile, RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
+        if (look == IconLook.Glass) Modifier.background(theme.tile, squircle(size * (shape.radius ?: 0.5f))) else Modifier
     } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
         Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.look.glass).graphicsLayer { }
