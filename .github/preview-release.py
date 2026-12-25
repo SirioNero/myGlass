@@ -7353,7 +7353,7 @@ def resize_moves():
             home()
             look()
             bring("Misure")
-            go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+            go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
             tap("Registra 10 secondi")
             time.sleep(1.5)
             touch("swipe", 150, y, 150, y, 900)
