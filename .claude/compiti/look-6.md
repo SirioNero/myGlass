@@ -3,16 +3,22 @@
 Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` e `.claude/compiti/estetica.md`, capitoli 1, 2
 e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto a ogni voce.
 
-- Ramo `feature/small-things`, gemello `feature/small-things-try`, da `origin/main` (il codice della 0.5.0).
+- **Il lavoro è diviso in due**, perché tocca file diversi e si può fare insieme. Ognuno nel suo ramo, da `origin/main`; alla fine si
+  uniscono in `feature/small-things`, e lì si fa la corsa intera.
+  - **Le mani**, ramo `feature/undo` (gemello `feature/undo-try`): voci 1, 2, 3 e 5. Tuoi: `home/Undo.kt` (nuovo), `home/HomeState.kt`,
+    `home/Hands.kt`, `home/HomeScreen.kt` tranne `lettered`, `home/TileMenu.kt` (c'è anche `MenuCard`), `home/Beside.kt`,
+    `home/OpenFolder.kt`, `home/Unfold.kt`, `home/SizeFrame.kt`, `apps/Pin.kt`, `apps/Pins.kt`, `guest/Guests.kt`, un segno in
+    `ui/Glyphs.kt`.
+  - **Gli occhi**, ramo `feature/small-looks` (gemello `feature/small-looks-try`): voci 4, 6, 7, 8, 9 e 10. Tuoi: `ui/Kit.kt` (il
+    cursore), `ui/Fold.kt`, `WholePhoneCard` in `ui/LookScreen.kt`, `ui/PagesCard.kt`, `ui/WallpaperEditor.kt`, `system/Reach.kt`,
+    `home/GuestTile.kt`, `guest/Guest.kt`, `guest/Offers.kt`, `apps/IconArt.kt`, `apps/Ground.kt`, `apps/CutOut.kt`,
+    `apps/AppIcon.kt`, `theme/Plates.kt`, `lettered` in `home/HomeScreen.kt`, `halo` in `ui/Theme.kt`.
+  - Di tutti e due: i testi, i test, gli script della Preview, `CLAUDE.md`. Se serve un file dell'altro, scrivilo nel resoconto.
 - L'utente: «L'aspetto non è ancora pulito come l'iPhone, lo vorrei più simile»; «deve essere qualcosa di super migliorativo al
   livello di prestazioni e design». Usa Chiaro sopra una foto scura, i gesti, Android 17, 120 Hz.
 - Una voce, un commit, che si toglie da solo. Nell'ordine scritto: se il tempo finisce, resta fuori l'ultima.
-- Tuoi: `home/TileMenu.kt`, `home/Beside.kt`, `home/HomeState.kt`, `home/Hands.kt`, la barra di "Modifica Home" in
-  `home/HomeScreen.kt`, `home/OpenFolder.kt` e `home/Unfold.kt` (i margini), l'arco in `home/SizeFrame.kt`, `home/GuestTile.kt`,
-  `guest/*`, `ui/Kit.kt` (il cursore), `ui/Fold.kt`, `WholePhoneCard` in `ui/LookScreen.kt`, `ui/PagesCard.kt`, `ui/BackupCard.kt`,
-  `apps/IconArt.kt`, `apps/Ground.kt`, `apps/AppIcon.kt`, `theme/Plates.kt`, i testi, i test, gli script, `CLAUDE.md`.
-- Non tuoi: `search/*`, `home/Stage.kt`, `home/Library.kt` (li ha `feature/focus-next`); `glass/Cover.kt`, `widget/Stand.kt`,
-  `home/Stands.kt`, `ui/Theme.kt` oltre alla voce 10, la scheda di un tema e "Sfondo" in Aspetto, `widget/Editor.kt` (li ha
+- Di nessuno dei due: `search/*`, `home/Stage.kt`, `home/Library.kt`, `home/Sheet.kt` (li ha `feature/focus-next`); `glass/Cover.kt`,
+  `widget/Stand.kt`, `home/Stands.kt`, il resto di `ui/Theme.kt`, la scheda di un tema e "Sfondo" in Aspetto, `widget/Editor.kt` (li ha
   `feature/dark-veil`); lo shader.
 
 ## Cosa fare
@@ -25,11 +31,23 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
      dito. Con lui le parole nella barra stanno ancora con la regola di adesso (`pillWide`): su 360 dp e coi caratteri al 200%.
    - La regola è pura, con test (`home/Undo.kt`): le Home di prima, al più venti, solo in memoria. Si butta tutto quando la modifica
      finisce, quando la Home lascia lo schermo, e quando la Home cambia per mano di altri (una copia rimessa, un'app che se ne va,
-     quello che un'app chiede di aggiungere): una Home vecchia non deve mai portare via quello che è arrivato dopo.
+     quello che un'app chiede di aggiungere, un'altra griglia): una Home vecchia non deve mai portare via quello che è arrivato dopo.
+     Non serve andare a cercare chi altro la cambia: i passi sanno com'era la Home dopo l'ultima mossa fatta da una mano, e se quella
+     che c'è adesso è un'altra non valgono più. Chi la cambia con una mano passa da un punto solo in `Hands`, e una mossa è un passo
+     anche quando scrive due volte (la cartella che nasce e poi riceve la sua parola, `kind`).
+   - Quello che i passi tengono è di tutto il processo e non di una `MainActivity`, come i widget e le scorciatoie: sta in `MyGlass`.
    - **Il widget di un'altra app** torna ad Android (`leftover`, `Guests.tidy`) solo quando nessun passo lo tiene più: rimesso, è lo
-     stesso, con le sue scelte. Se myGlass finisce nel mezzo, all'avvio dopo gli id che nessuno usa tornano indietro come oggi.
+     stesso, con le sue scelte. Vale anche per `Guests.check`, che toglie da `live` quello che non è sulla Home, e per chi guarda
+     quando la Home cambia (`init`): devono guardare la Home **e** i passi. Se myGlass finisce nel mezzo, all'avvio dopo gli id che
+     nessuno usa tornano indietro come oggi.
    - **Una scorciatoia** (`Pins`): Android smette di tenerla quando la Home non l'ha più, e un sito tolto non lo rimette nessuno. Quindi
-     anche lei va detta ad Android solo quando i passi se ne vanno (`toPin`, `lostPins`, `settle`). È il caso da provare per primo.
+     anche lei va detta ad Android solo quando i passi se ne vanno (`toPin`, `lostPins`, `settle`), e fino ad allora restano la sua riga
+     in `pins.json` e il suo disegno; ma la ricerca non la trova (`onHome`). È il caso da provare per primo.
+     La trappola: se myGlass finisce mentre un passo la tiene, all'avvio dopo sarebbe «risparmiata» per sempre (`sparedPins`: in
+     `pins.json` e non sulla Home), cioè contata da Android e non mostrata a nessuno. Ma questa una mano l'ha tolta. Quindi la sua riga
+     lo dice (un campo nuovo di `PinRecord`, falso di partenza, scritto quando lascia la Home), e all'avvio si lascia andare.
+   - Rimessa una Home, si va alla pagina di quello che è tornato o si è mosso (`state.show`), se non è quella davanti.
+   - I dischi, la cornice e gli archi seguono la Home che è tornata; «Annulla» con un dito che tiene qualcosa non fa niente.
    - La domanda prima di togliere una cartella resta. Fuori dalla modifica (il menu di un'icona) non cambia niente.
    - TalkBack: "Annulla l'ultima modifica". E **dopo «Togli»** (punto 9) una frase, "Tolto: nome", detta come la misura di un widget dopo
      ogni cambio (`says` in `home/SizeFrame.kt`).
@@ -87,7 +105,7 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
 
 ## Consegna
 
-Ramo e commit, corse coi numeri, i fogli, cosa non è stato provato, e due righe per ogni voce scritte per l'utente (nel resoconto: le
+Rami e commit, corse coi numeri, i fogli, cosa non è stato provato, e due righe per ogni voce scritte per l'utente (nel resoconto: le
 novità della versione le scrive il coordinatore). `CLAUDE.md` aggiornato, e in `estetica.md`, capitolo 9, le voci fatte segnate come
 fatte col loro commit.
 
