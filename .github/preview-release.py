@@ -4808,20 +4808,41 @@ def to_page(saved, page):
     return False
 
 
-def published_used():
-    """Gets the group ready: the published version, installed on a new phone and used. Whatever goes wrong here says
-    nothing about this version: then there is nothing to begin from."""
+def all_otherwise(left):
+    """On the Home that is [left] everything is chosen otherwise than on a new phone. The last widget and the last app of the
+    first Home are on a second page, with a widget of the user's own, and the dock is in another order."""
+    left.update(CHOSEN)
+    tiles = left["home"]["tiles"]
+    widget = next((tile for tile in reversed(tiles) if (tile.get("widget") or {}).get("name")), None)
+    icon = next((tile for tile in reversed(tiles) if tile.get("app")), None)
+    if not widget or not icon or len(names(left, 0)) < 2:
+        raise Unseen(f"its first Home has not two widgets with a name and an app: {tiles}")
+    widget["page"] = icon["page"] = 1
+    tiles.append(MADE)
+    left["home"]["dock"].reverse()
+    left["home"]["shape"] = MEASURE
+    left["home"].update(PAGES)
+
+
+def published_used(group="published", choose=all_otherwise, wallpaper=True):
+    """Gets the group ready: the published version, installed on a new phone and used, as [choose] says. Whatever goes wrong
+    here says nothing about this version: then there is nothing to begin from. What it leaves beside the checks begins with
+    the name of the [group]."""
+    published.update(group=group)
     beside = PUBLISHED.with_suffix(".txt")
     name = beside.read_text().strip() if beside.exists() else "the workflow brought none"
     if not PUBLISHED.exists():
         raise NoStart(f"There is no published version to begin from: {name}")
     why = None
     try:
-        use_published(name)
+        left = use_published(name, choose)
+        if wallpaper:
+            published_behind(name)
+        leave_published(name, left)
     except (Wrong, Unseen) as error:
         why = str(error)
     # Asked here, in a file of its own: a crash of that version is not one of this.
-    why = "; ".join(filter(None, (why, health("published-crash.txt"))))
+    why = "; ".join(filter(None, (why, health(f"{group}-crash.txt"))))
     if why:
         raise NoStart(f"The published version, {name}, could not be got ready: {why}")
 
@@ -4865,7 +4886,9 @@ def published_guest(left):
     published["guest"] = kept()
 
 
-def use_published(name):
+def use_published(name, choose):
+    """Installs it, has all chosen on it that [choose] writes, and adds a folder and a widget of another app. Gives the
+    settings that it was left with."""
     published.update(version=f"{name} ({prepare(str(PUBLISHED))})", notes=[])
     launch()
 
@@ -4882,20 +4905,9 @@ def use_published(name):
     if not any(touch("keyevent", key) or closes() for key in ("KEYCODE_BACK", "KEYCODE_HOME") * 2):
         published["notes"].append(f"what {name} opens the first time was closed in its settings, and not with a key")
 
-    # Used: everything chosen otherwise; the last widget and the last app of the first Home on a second page, with a
-    # widget of the user's own; the dock in another order.
-    left = settings() | CHOSEN
+    left = settings()
     left.pop("welcome", None)
-    tiles = left["home"]["tiles"]
-    widget = next((tile for tile in reversed(tiles) if (tile.get("widget") or {}).get("name")), None)
-    icon = next((tile for tile in reversed(tiles) if tile.get("app")), None)
-    if not widget or not icon or len(names(left, 0)) < 2:
-        raise Unseen(f"its first Home has not two widgets with a name and an app: {tiles}")
-    widget["page"] = icon["page"] = 1
-    tiles.append(MADE)
-    left["home"]["dock"].reverse()
-    left["home"]["shape"] = MEASURE
-    left["home"].update(PAGES)
+    choose(left)
     start_with(left)
     # On its first page, or on the second where that version opens the one that was chosen.
     if not on_screen(lambda: any(all(map(find, names(left, page))) for page in (0, 1)), 30):
@@ -4916,8 +4928,11 @@ def use_published(name):
             published["notes"].append(f"{name} was left without {what}: {error}")
             left = json.loads(without)
             start_with(left)
+    return left
 
-    # Its wallpaper, on both screens. After the restarts: Android takes it away from an app that is stopped by force.
+
+def published_behind(name):
+    """Its wallpaper, on both screens. After the restarts: Android takes it away from an app that is stopped by force."""
     try:
         service = re.search(rf"{re.escape(APP)}/[\w.]+", adb("shell", "cmd package query-services --brief -a android.service.wallpaper.WallpaperService"))
         if not service:
@@ -4933,20 +4948,23 @@ def use_published(name):
         published.update(seed=system_ui()[0], palette=palette())
     except Unseen as unseen:
         published["no wallpaper"] = f"the wallpaper of {name} was not set: {unseen}"
+    quick_settings("published-before-quick")
 
-    # The Home as it is left: Android made it anew for the colours of the wallpaper.
+
+def leave_published(name, left):
+    """The Home as it is left: what each of its pages has and how it looks, and all that is saved. After a new wallpaper
+    Android has made it anew, for the colours."""
     published["pages"] = {}
     for page in (0, 1):
         if to_page(left, page):
-            picture(f"published-before-{page + 1}")
+            picture(f"{published['group']}-before-{page + 1}")
             published["pages"][page] = things(), colours()
         else:
             published["notes"].append(f"the page {page + 1} of the Home of {name} was not seen: on the screen there was {words()}")
     if not saves_again():
         raise Unseen("it did not write its settings when the Home was left again")
-    quick_settings("published-before-quick")
     published.update(settings=settings(), since=clock(), told=len(told()))
-    (OUT / "published-settings-before.json").write_text(json.dumps(published["settings"], indent=1, ensure_ascii=False))
+    (OUT / f"{published['group']}-settings-before.json").write_text(json.dumps(published["settings"], indent=1, ensure_ascii=False))
 
 
 def redrawn(theme):
@@ -4956,10 +4974,23 @@ def redrawn(theme):
         return name not in apk.namelist() or apk.read(name) != (Path("app/src/main") / name).read_bytes()
 
 
-def published_home():
+def same_colours(page, looked):
+    """The page of the Home that is on the screen has the colours that it [looked] in before the update: those of the same
+    theme."""
+    far = apart(colours(), looked)
+    if far > 30:
+        why = f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart"
+        if redrawn(CHOSEN["theme"]):
+            raise Unseen(f"{why}. But the wallpaper of {CHOSEN['theme']} was drawn again since: CHOSEN needs a theme whose wallpaper was not")
+        raise Wrong(why)
+    return (f"looks {far:.1f} apart"
+            + (f", which is worth a look: published-before-{page + 1}.png and published-after-{page + 1}.png" if far > 10 else ""))
+
+
+def published_home(alike=same_colours):
     """This version is put over the published one, and opened both ways there are: with the Home button, and from the
     icon, as the installer does. Each time there is the Home, with none of what opens the first time, and on both of
-    its pages the same things in the same places, in the colours of the same theme."""
+    its pages the same things in the same places; how they look is for [alike] to say."""
     try:
         restart(install)
     except Wrong as wrong:
@@ -4972,21 +5003,14 @@ def published_home():
     for page in sorted({tile.get("page", 0) for tile in published["settings"]["home"]["tiles"]}):
         if not to_page(published["settings"], page):
             raise Wrong(f"after the update the page {page + 1} of the Home did not come, with {', '.join(names(published['settings'], page))}. On the screen: {words()}")
-        picture(f"published-after-{page + 1}")
+        picture(f"{published['group']}-after-{page + 1}")
         if page not in published["pages"]:
             continue
         was, looked = published["pages"][page]
         gone = missing(was, things())
         if gone:
             raise Wrong(f"after the update the page {page + 1} of the Home has not {', '.join(gone)} where the published version had it. On the screen: {words()}")
-        far = apart(colours(), looked)
-        if far > 30:
-            why = f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart"
-            if redrawn(CHOSEN["theme"]):
-                raise Unseen(f"{why}. But the wallpaper of {CHOSEN['theme']} was drawn again since: CHOSEN needs a theme whose wallpaper was not")
-            raise Wrong(why)
-        found.append(f"page {page + 1} has its {len(was)} things where they were and looks {far:.1f} apart"
-                     + (f", which is worth a look: published-before-{page + 1}.png and published-after-{page + 1}.png" if far > 10 else ""))
+        found.append(f"page {page + 1} has its {len(was)} things where they were and {alike(page, looked)}")
     if published.get("guest"):
         # Its page is the last one, still on the screen.
         if not until(lambda: views(package=CLOCK[1]), 40):
@@ -5033,7 +5057,7 @@ def published_settings():
     if not saves_again():
         raise Unseen("this version did not write its settings when the Home was left")
     now = settings()
-    (OUT / "published-settings-after.json").write_text(json.dumps(now, indent=1, ensure_ascii=False))
+    (OUT / f"{published['group']}-settings-after.json").write_text(json.dumps(now, indent=1, ensure_ascii=False))
     was = json.loads(json.dumps(published["settings"]))
     switch = re.search(r"const val RENEWS = (true|false)", Path("app/src/main/java/io/github/sirionero/myglass/widget/Stock.kt").read_text())
     if not switch:
