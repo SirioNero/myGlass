@@ -102,11 +102,11 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
      */
     val plate = if (planeIsLight) sheet.copy(alpha = maxOf(look.glass.cover, Pane.READ)) else sheet
 
-    /**
-     * What an icon lies on where there is a pane under it already, and it has no glass of its own: a hint of the ink, or on
-     * the veil of a turned Home its [plate].
-     */
-    val tile = if (veil == null) ink.copy(alpha = GlassLook.QUIET) else veil.own.plate
+    /** A hint of the ink, for what lies on a pane without being a button: less of it on a light one, where with as much as a button has it is a grey box. */
+    val hint = ink.copy(alpha = if (planeIsLight) 0.06f else GlassLook.QUIET)
+
+    /** What an icon lies on where there is a pane under it already, and it has no glass of its own: a [hint], or on the veil of a turned Home its [plate]. */
+    val tile = if (veil == null) hint else veil.own.plate
 
     /** How much a pane with lines to read on it covers at the least. */
     val reads = veil?.least ?: Pane.READ

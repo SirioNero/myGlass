@@ -272,7 +272,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     `ApplicationInfo.category` e da `AppKind`, in `search/Kinds.kt`), e la parola è nella lingua del telefono di adesso.
   - Chiusa (`FolderIcon.kt`) è un vetro e un'immagine sola con le prime nove app in piccolo, fatta una volta lontano dal
     main thread: ferma costa come un'icona di vetro. Nel dock, che è già un vetro, è una tessera piatta, come lì le icone di
-    vetro (`Theme.tile`). Una tessera ha il contorno che lì avrebbe il vetro (`drawTile` in `glass/Squircle.kt`, e
+    vetro (`Theme.tile`): un velo del colore del testo (`Theme.hint`), il 9% su un vetro scuro e il 6% su uno chiaro, dove
+    col 9% dei tasti era una scatola grigia. Una tessera ha il contorno che lì avrebbe il vetro (`drawTile` in `glass/Squircle.kt`, e
     `squircle`): con un arco di cerchio le icone del dock sono più tonde di quelle della pagina.
   - Aperta (`OpenFolder.kt`) è composta sopra la Home, che sotto non si ricompone. Tutto il movimento è `Unfold.open`, letto
     solo dove si disegna: un vetro solo, dalla lastra al pannello, e le icone piccole che diventano quelle grandi. Mentre si

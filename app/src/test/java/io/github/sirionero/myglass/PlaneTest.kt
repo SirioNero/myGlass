@@ -175,7 +175,7 @@ class PlaneTest {
     fun `an icon that has no glass of its own on a pane lies on a hint of the ink, and on a veil on what its drawing was made for`() {
         for (theme in themes) {
             val drawn = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
-            assertEquals(theme.id, drawn.ink.copy(alpha = GlassLook.QUIET), drawn.tile)
+            assertEquals(theme.id, drawn.hint, drawn.tile)
             // On a dark veil a light one covers as the glass of an icon does, and shines no more than it. On a light one it is all there.
             val covers = if (theme.dark) 1f else maxOf(theme.glass.cover, Pane.READ)
             assertEquals(theme.id, drawn.sheet.copy(alpha = covers), drawn.plate)
@@ -188,6 +188,15 @@ class PlaneTest {
                 val seen = contrast(hexToArgb(ink)!!, over(drawn.sheet.toArgb(), veil, covers))
                 assertTrue("${theme.id}: a drawing in $ink is at $seen on its tile", seen >= ACCENT)
             }
+        }
+    }
+
+    @Test
+    fun `the hint that an icon lies on in the dock is seen, and is no grey box on a light glass`() {
+        for (theme in themes) for (drawn in listOf(Theme(theme), (if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)).home)) {
+            val glass = drawn.sheet.toArgb()
+            val seen = contrast(over(drawn.ink.toArgb(), glass, drawn.hint.alpha), glass)
+            assertTrue("${theme.id}: a tile is at $seen from its glass", if (drawn.planeIsLight) seen in 1.1..1.15 else seen in 1.15..1.4)
         }
     }
 
