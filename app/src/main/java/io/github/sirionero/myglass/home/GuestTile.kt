@@ -120,7 +120,7 @@ fun GuestTile(
     val trying by remember { derivedStateOf { state.trial != null } }
     var place by remember { mutableStateOf(cells) }
     if (!trying) place = cells
-    val glide = rememberGlide(cells, frame)
+    val glide = rememberGlide(tile.id, cells, frame, framed)
     val sizes = sizeActions(tile, frame)
     val said = stringResource(R.string.size_said, tile.w, tile.h)
     val all = touch { bounds }
@@ -157,13 +157,7 @@ fun GuestTile(
             .graphicsLayer {
                 alpha = if (hidden) 0f else 1f
                 rotationZ = (tremble?.value ?: 0f) * 1.5f / maxOf(tile.w, tile.h)
-                // As in TileBox: from the cells it had to those of its new size.
-                val off = glide.off
-                if (off.width != 0f || off.height != 0f) {
-                    scaleX = 1f + off.width / this.size.width
-                    scaleY = 1f + off.height / this.size.height
-                    transformOrigin = TransformOrigin(0f, 0f)
-                }
+                stretch(glide.off)
             }
             // Not as one thing: what is in the widget can be reached piece by piece, and the tile has its own actions.
             .semantics {

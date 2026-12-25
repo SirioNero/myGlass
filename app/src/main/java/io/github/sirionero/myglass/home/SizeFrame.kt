@@ -34,9 +34,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -139,32 +141,52 @@ internal fun <T> nearest(at: Offset, middles: Map<T, Offset>, reach: Float): T? 
 
 /**
  * How far the sides of something are from its place, while it goes there. It is read only where things are placed and
- * drawn, as all that moves.
+ * drawn, as all that moves. What a finger has by a side of it is led, and doesn't go by itself: [lead] says how far from
+ * its place it is then.
  */
 @Stable
-class Glide(private val scope: CoroutineScope, private val clock: () -> Long) {
-    var off by mutableStateOf(Rect.Zero)
-        private set
+class Glide(private val scope: CoroutineScope, private val clock: () -> Long, private val lead: (Rect) -> Rect = { Rect.Zero }) {
+    /** What is left of its own way there. */
+    private var left by mutableStateOf(Rect.Zero)
     private var speed = AnimationVector4D(0f, 0f, 0f, 0f)
     private var moving: Job? = null
-    private var place: Rect? = null
+    private var place by mutableStateOf<Rect?>(null)
+    private var led by mutableStateOf(false)
 
-    /** Its place is this one now. If it [goes] there it is seen where it was, and sets off from there. */
-    fun to(now: Rect, goes: Boolean) {
+    /** Where it was when it was last placed: from there it goes on by itself, when nothing leads it any more. */
+    private var seen = Rect.Zero
+
+    val off: Rect get() = place?.takeIf { led }?.let { left + lead(it) } ?: left
+
+    /** The same, for who places it there. */
+    internal fun here(): Rect = off.also { off -> place?.let { seen = it + off } }
+
+    /**
+     * Its place is this one now. If it [goes] there it is seen where it was, and sets off from there. As long as it is
+     * [led] it is seen where it is led to, whatever its place is.
+     */
+    fun to(now: Rect, goes: Boolean, led: Boolean = false) {
         val was = place
+        val before = this.led
         place = now
-        if (was == null || was == now) return
-        if (goes) push(was - now) else rest()
+        this.led = led
+        when {
+            led || was == null -> return
+            before -> (seen - now - left).let { if (it != Rect.Zero) push(it) }
+            was == now -> return
+            goes -> push(was - now)
+            else -> rest()
+        }
     }
 
     /** So much farther from its place than it is, all at once; as fast as it was, or as a finger [leaves] it. */
     fun push(by: Rect, leaves: Rect? = null) {
         moving?.cancel()
-        off += by
+        left += by
         if (leaves != null) speed = AnimationVector4D(leaves.left, leaves.top, leaves.right, leaves.bottom)
         moving = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            AnimationState(Rect.VectorConverter, off, speed, clock()).animateTo(Rect.Zero, Motion.makeRoom(Rect(0.5f, 0.5f, 0.5f, 0.5f)), sequentialAnimation = true) {
-                off = value
+            AnimationState(Rect.VectorConverter, left, speed, clock()).animateTo(Rect.Zero, Motion.makeRoom(Rect(0.5f, 0.5f, 0.5f, 0.5f)), sequentialAnimation = true) {
+                left = value
                 speed = velocityVector
             }
             rest()
@@ -173,15 +195,28 @@ class Glide(private val scope: CoroutineScope, private val clock: () -> Long) {
 
     fun rest() {
         moving?.cancel()
-        off = Rect.Zero
+        left = Rect.Zero
         speed = AnimationVector4D(0f, 0f, 0f, 0f)
     }
 }
 
-/** Placed where [glide] has got to. What it is stretched by meanwhile is for who draws it. */
+/** Placed where [glide] has got to. What it is stretched by meanwhile is for who draws it: [stretch]. */
 internal fun Modifier.gliding(glide: Glide): Modifier = layout { measurable, constraints ->
     val it = measurable.measure(constraints)
-    layout(it.width, it.height) { it.place(glide.off.left.roundToInt(), glide.off.top.roundToInt()) }
+    layout(it.width, it.height) { glide.here().let { off -> it.place(off.left.roundToInt(), off.top.roundToInt()) } }
+}
+
+/**
+ * Stretches a tile that is placed there from the size it is laid out in: its pane, and not the room around it, so that the
+ * sides of that are where [off] says they are.
+ */
+internal fun GraphicsLayerScope.stretch(off: Rect) {
+    if (off.width == 0f && off.height == 0f) return
+    val room = WIDGET_ROOM.toPx()
+    // Things are placed on whole pixels: the other two sides are not to tremble for that.
+    scaleX = 1f + (off.right - off.left.roundToInt()) / (size.width - room * 2)
+    scaleY = 1f + (off.bottom - off.top.roundToInt()) / (size.height - room * 2)
+    transformOrigin = TransformOrigin(room / size.width, room / size.height)
 }
 
 /** Something that comes and goes: how much of it there is, from 0 to 1. */
@@ -222,8 +257,10 @@ private class Shade(private val scope: CoroutineScope, private val clock: () -> 
  * frame that comes under it.
  *
  * While a finger holds a side the Home on the screen is [HomeState.trial], the one there will be if it lets go there; how
- * it is made is in Stretch.kt. It is saved once, when the finger leaves. All that changes at each step of the finger is
- * read only where the frame is drawn: the Home is composed again when the widget takes other cells, and not in between.
+ * it is made is in Stretch.kt. It is saved once, when the finger leaves. The widget goes with the finger, as its frame does:
+ * it is laid out in the cells it would have, and stretched from there to where its sides are. All that changes at each step
+ * of the finger is read only where those two are placed and drawn: the Home is composed again when the widget takes other
+ * cells, and not in between.
  *
  * @param home the Home that is saved, as it is seen: what a finger begins from
  * @param sizes the sizes that a tile can have on this screen, or null for one that has none to choose
@@ -281,21 +318,21 @@ class SizeFrame(
     /** The [home], for who has to ask again when it is another one: what can be done by name. Null when it is locked. */
     private var named by mutableStateOf(home.takeUnless { locked })
 
-    // What is seen: around which cells, on which page, how far the finger has pulled each side of it, and what is left of
-    // the way to there when it has let go.
+    // What is seen, of the frame and of the widget in it: around which cells, on which page, how far the finger has pulled
+    // each side, and what is left of the way to there when it has let go.
     private var around: String? = null
     private var on by mutableStateOf(-1)
     private var box by mutableStateOf(Rect.Zero)
     private var round = 0f
     private var pulled by mutableStateOf(Rect.Zero)
-    private val glide = glide()
+    private val glide = Glide(scope, clock)
     private val line = Shade(scope, clock)
     private val dots = Grip.entries.associateWith { Shade(scope, clock) }
     private var grasped by mutableStateOf<Grip?>(null)
     private val firm = Shade(scope, clock)
     private val path = Path()
 
-    /** Where the line lies now. To be read where it is drawn, and nowhere else. */
+    /** Where the line lies now. To be read where it is drawn, and where what is in it is: nowhere else. */
     internal val edge: Rect get() = box + pulled + glide.off
 
     /** How the Home is on this screen, said before it is composed: what is in it asks for this. [home] is the one that is saved. */
@@ -317,8 +354,8 @@ class SizeFrame(
         return arcs
     }
 
-    /** What takes a tile to other cells, or the frame. */
-    internal fun glide() = Glide(scope, clock)
+    /** What takes the tile with this [id] to other cells, or with the frame while that is around it. */
+    internal fun glide(id: String) = Glide(scope, clock) { cells -> if (id == around) edge - lineOf(cells) else Rect.Zero }
 
     private fun sizesOf(tile: Tile): Sizes? = cells?.let { sizes(tile, it) }
 
@@ -347,7 +384,9 @@ class SizeFrame(
         for ((grip, dot) in dots) dot.show(grip in there || grip == held?.stretch?.grip)
     }
 
-    private fun boxOf(tile: Tile) = grid.cells(tile).deflate(grid.room - APART.value * unit)
+    private fun lineOf(cells: Rect) = cells.deflate(grid.room - APART.value * unit)
+
+    private fun boxOf(tile: Tile) = lineOf(grid.cells(tile))
 
     /** The frame comes, where there was none or around something else. */
     private fun begin(tile: Tile) {
@@ -657,11 +696,14 @@ internal fun FrameEdges(frame: SizeFrame, home: HomeLayout, page: () -> Int?, fr
     }
 }
 
-/** Where a tile is on its way to its [cells] of the screen, when the size of a widget sends it to others. */
+/**
+ * Where the tile with this [id] is on its way to its [cells] of the screen, when the size of a widget sends it to others.
+ * The one that is [framed] is where its frame is, which a finger may have.
+ */
 @Composable
-internal fun rememberGlide(cells: Rect, frame: SizeFrame): Glide {
-    val glide = remember(frame) { frame.glide() }
-    SideEffect { glide.to(cells, frame.glides) }
+internal fun rememberGlide(id: String, cells: Rect, frame: SizeFrame, framed: Boolean): Glide {
+    val glide = remember(frame, id) { frame.glide(id) }
+    SideEffect { glide.to(cells, frame.glides, framed) }
     return glide
 }
 

@@ -607,8 +607,8 @@ private fun minusOf(tile: Tile, size: DpSize, iconSize: Dp, names: Boolean): DpO
 /**
  * A tile that can be touched; while editing it trembles and has a button to take it away. It is [from] a page, from the
  * dock, or from the folder that is open, which gives [seen] for the names of its apps. On a page it is in its [cells] of
- * the screen, and goes to others when a widget needs these; one that is [framed] is still, with only the frame around it,
- * and one that can have another size has an [arc] in that corner.
+ * the screen, and goes to others when a widget needs these; one that is [framed] doesn't tremble, with only the frame
+ * around it, and goes with that; and one that can have another size has an [arc] in that corner.
  */
 @Composable
 internal fun TileBox(
@@ -652,7 +652,7 @@ internal fun TileBox(
     } else {
         null
     }
-    val glide = rememberGlide(cells, hands.frame)
+    val glide = rememberGlide(tile.id, cells, hands.frame, framed)
     val sizes = if (tile.widget != null) sizeActions(tile, hands.frame) else null
     val said = if (tile.widget != null) stringResource(R.string.size_said, tile.w, tile.h) else ""
     // What is under its icon when an app is held over it, or what its icon is by then, if it is a folder.
@@ -694,13 +694,7 @@ internal fun TileBox(
                     scaleY = given
                     transformOrigin = TransformOrigin(0.5f, middle)
                 }
-                // On its way to the cells of another size it is stretched from those it had: it is laid out in the new ones.
-                val off = glide.off
-                if (off.width != 0f || off.height != 0f) {
-                    scaleX = 1f + off.width / this.size.width
-                    scaleY = 1f + off.height / this.size.height
-                    transformOrigin = TransformOrigin(0f, 0f)
-                }
+                stretch(glide.off)
             },
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.

@@ -8,6 +8,7 @@ import androidx.compose.ui.input.key.Key
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.home.CELL_ROOM
+import io.github.sirionero.myglass.home.Glide
 import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.Grip
 import io.github.sirionero.myglass.home.HomeLayout
@@ -177,6 +178,99 @@ class SizeFrameTest {
         pass()
         assertEquals("to its cells", from.copy(right = from.right + 100f), frame.edge)
         assertEquals("the frame stays, for the other sides", "w", state.sizing)
+    }
+
+    /** The pane of the widget on the screen, for one that [glide] takes there: composed, and then placed. */
+    private fun seen(glide: Glide): Rect {
+        compose()
+        val home = state.trial ?: saved
+        val cells = grid.cells(home.tiles.first { it.id == "w" })
+        glide.to(cells, frame.glides, state.sizing == "w")
+        val off = glide.here()
+        return cells.deflate(7f).run { Rect(left + off.left, top + off.top, right + off.right, bottom + off.bottom) }
+    }
+
+    @Test
+    fun `the widget goes with the finger as its frame does, whatever cells it has by then`() {
+        val glide = frame.glide("w")
+        edit()
+        val from = seen(glide)
+        assertEquals(Rect(7f, 107f, 193f, 293f), from)
+        frame.take(arc)
+        val sizes = mutableListOf<Int>()
+        for (way in (0..190) + (190 downTo 70)) {
+            frame.pull(Offset(way.toFloat(), way / 10f))
+            val pane = seen(glide)
+            assertEquals("$way", Rect(7f, 107f, 193f + way, 293f + way / 10f), pane)
+            assertEquals("the line is around it", frame.edge.deflate(2f), pane)
+            if (tried!!.w != sizes.lastOrNull()) sizes += tried!!.w
+        }
+        assertEquals("past two cells, and back", listOf(2, 3, 4, 3), sizes)
+        frame.leave(Offset(300f, 0f))
+        var last = seen(glide)
+        assertEquals("from where the finger left it", from.right + 70f, last.right, 0.01f)
+        repeat(200) {
+            pass(1)
+            val now = seen(glide)
+            assertTrue("$last, then $now", now.right - last.right in -4f..8f)
+            assertEquals("with the line around it", frame.edge.deflate(2f), now)
+            last = now
+        }
+        assertEquals("to its cells", from.copy(right = from.right + 100f), last)
+    }
+
+    @Test
+    fun `a widget that the frame leaves goes on by itself, from where the finger had it`() {
+        val glide = frame.glide("w")
+
+        /** From where it was [last] seen to where its place is, with no jump on the way. */
+        fun goes(last: Float, to: Float) {
+            assertTrue("the frame is not around it any more", state.sizing != "w")
+            var right = seen(glide).right
+            assertEquals(last, right, 0.01f)
+            repeat(200) {
+                pass(1)
+                val now = seen(glide).right
+                assertTrue("$right, then $now", now - right in -8f..8f)
+                right = now
+            }
+            assertEquals(to, right, 0f)
+        }
+        // Android takes the finger back, or the user goes Home: back to the cells it had.
+        for (ends in listOf<() -> Unit>({ frame.giveUp() }, { state.home() })) {
+            edit()
+            assertEquals(193f, seen(glide).right, 0f)
+            assertTrue(frame.take(arc))
+            frame.pull(Offset(80f, 0f))
+            assertEquals(273f, seen(glide).right, 0.01f)
+            ends()
+            goes(273f, 193f)
+        }
+        // Left there, and another widget chosen before it has got to its new ones: the frame is around that one.
+        saved = HomeLayout(saved.tiles + Tile("other", widget = WidgetSpec(w = 2, h = 2), col = 2, row = 4, w = 2, h = 2))
+        edit()
+        frame.take(arc)
+        frame.pull(Offset(60f, 0f))
+        seen(glide)
+        frame.leave(Offset.Zero)
+        seen(glide)
+        pass(3)
+        val last = seen(glide).right
+        assertTrue("$last", last in 254f..292f)
+        assertTrue(frame.choose(saved.tiles.first { it.id == "other" }))
+        goes(last, 293f)
+    }
+
+    @Test
+    fun `a frame has only its own widget with it`() {
+        edit()
+        frame.take(arc)
+        compose()
+        frame.pull(Offset(30f, 0f))
+        // One that hasn't heard yet that the frame has left it for this one.
+        val other = frame.glide("other")
+        other.to(Rect(200f, 500f, 400f, 700f), goes = false, led = true)
+        assertEquals(Rect.Zero, other.here())
     }
 
     @Test
