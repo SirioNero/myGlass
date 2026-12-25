@@ -67,8 +67,9 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** From so far away a finger takes a dot of the frame, or an arc: half of what a finger needs. */
+/** From so far away a finger takes a dot of the frame, or an arc: half of what a finger needs. Nearer than [NEAR] it is on it. */
 private val REACH = 24.dp
+private val NEAR = 14.dp
 
 /** How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. */
 private val APART = 2.dp
@@ -347,15 +348,18 @@ class SizeFrame(
 
     override fun take(at: Offset): Boolean {
         val page = page() ?: return false
-        // Under the last row there are the buttons of a Home that is being changed.
-        if (state.sizing == null && arcs.isEmpty() || at.y > grid.top + home.shape.rows * grid.cellH) return false
+        if (state.sizing == null && arcs.isEmpty()) return false
         val there = there(page, home, state.sizing, arcs)
         val taken = nearest(at, there, REACH.value * unit) ?: return false
         val (tile, grip) = taken
         val far = (there.getValue(taken) - at).getDistance()
+        val near = far <= NEAR.value * unit
+        // Under the last row there are the buttons of a Home that is being changed: there a finger has only what it is on. The
+        // lowest dots are that near to them, and a finger that means one comes down as often below its middle as above.
+        if (!near && at.y > grid.top + home.shape.rows * grid.cellH) return false
         if (state.editing && home.tiles.any { it.page == page && it.id != state.sizing && (minus(it) - at).getDistance() < far }) return false
         val stretch = Stretch(home, tile, grip, sizesOf(tile) ?: return false, grid.cellW, grid.cellH)
-        held = Held(tile, stretch, state.sizing, at, far < 2 * (DOT + RIM).value * unit)
+        held = Held(tile, stretch, state.sizing, at, near)
         if (around != tile.id) begin(tile)
         grasped = grip
         firm.show(true)

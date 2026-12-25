@@ -303,6 +303,19 @@ class SizeFrameTest {
     }
 
     @Test
+    fun `in the last row a finger that is on a dot has it, though the buttons begin there`() {
+        saved = HomeLayout(listOf(widget.copy(row = 4)))
+        edit()
+        assertTrue(frame.choose(widget))
+        // The rows end at 700. The line of the frame is at 695, and the middle of the lowest dot on it.
+        for ((under, taken) in mapOf(-26f to false, -23f to true, 0f to true, 4f to true, 9f to true, 13f to true, 15f to false, 23f to false)) {
+            compose()
+            assertEquals("$under under its middle", taken, frame.take(Offset(100f, 695f + under)))
+            frame.giveUp()
+        }
+    }
+
+    @Test
     fun `near a side of the screen the frame has the touch before the arcs do`() {
         // Under one another on the right: the frame is around the highest, and Android counts from the lowest.
         val home = HomeLayout(List(3) { Tile("w$it", widget = WidgetSpec(w = 2, h = 2), col = 2, row = 2 * it, w = 2, h = 2) })
