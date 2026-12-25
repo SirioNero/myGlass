@@ -38,7 +38,9 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
   chiamato per nome (scarica 350 MB da altri): si unisce in `main` dopo la 0.5.0, e si lancia prima di ogni Release. Controllato
   anche da uno scettico: niente da correggere in myGlass. Il nome della voce nel menu («Install and create shortcut») si è visto
   solo in Cromite, in inglese: in Vanadium non si sa. Chiedere due volte lo stesso sito fa due icone, come in ogni Home. Con le
-  icone di `feature/clean-icons` si prova su `try/browser-0.5`: l'icona di un sito con una tessera sua dovrebbe arrivare ai bordi.
+  icone di `feature/clean-icons` (`try/browser-0.5`, 51827103195, guardato) l'icona di un sito con una tessera sua arriva ai bordi,
+  come una web app: è il controllo che è rimasto indietro. Unendo il gruppo, `as_given` in `preview-release.py` deve sapere che una
+  così non è più larga 0,72 su una targa chiara, ma ingrandita finché la sua tessera riempie la forma.
 - **La pagina della Release è uscita senza una riga di novità**: il testo del link non è arrivato. Da adesso le novità stanno in
   `docs/releases/vX.Y.Z.md` e il workflow Release le mette sulla pagina se è vuota, dopo l'APK (`feature/release-notes`,
   `wf_2f7fb919-de5`, **in `main`** dal 25 dicembre alle 17:11 UTC; riletto, 147 casi provati contro un GitHub locale; la prima
@@ -123,7 +125,8 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
 - **L'aggiornamento dalla 0.4.0** (`wf_d113ad32-af7`): `feature/from-0.4.0` (85df10d3: file scritti dal codice della 0.4.0, riletti
   dai test; dopo ogni Release si rifanno con `.claude/compiti/saved.sh`) e `feature/from-0.4.0-photo` (80395510: il gruppo
   `published-photo`, Chiaro sopra una foto scura; 7 ok su 7 con Android 15, 51826958222, e con la 17, 51826960459). Solo prove:
-  nessuna riga dell'app. Si uniscono in `main` dopo `feature/clean-edit`.
+  nessuna riga dell'app. Si uniscono in `main` dopo `feature/clean-edit`. Il direttore artistico, guardando prima e dopo: niente che
+  blocchi; due numeri da correggere nell'app sono in `clean-edit.md`, il blu che diventa bianco è in `look-5.md`.
 - **La pagina del progetto** (`docs/readme-0.5`, `readme-0.5.md`, `wf_88def09e-4cb`): testo riletto, dieci foto nella disposizione
   del direttore artistico. Alla fine, quando si unisce: `git revert 22104592` (parla della ricerca a fuoco; con la 0.6.0 si toglie
   il revert) e le foto rifatte dalle ultime corse intere con `.claude/compiti/readme-photos.py`, che dice come. La foto dei widget
