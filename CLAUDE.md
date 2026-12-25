@@ -504,7 +504,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Le regole sono pure, con test, in `home/Stretch.kt`: da dove si prende (`grips`: un lato che non può andare da nessuna
     parte non ha il punto; `arc`: l'arco è in basso a destra o, dove quell'angolo non può andare da nessuna parte, in un
     altro che può), le misure che può avere (`Sizes`: uno di myGlass da una cella a tutta la pagina, uno di
-    un'altra app quelle che dichiara, `Wants`), fin dove arriva il lato preso (`Stretch`). Quello che si vede mentre il
+    un'altra app quelle che dichiara, `Wants`, dove una misura più piccola di 0 vuol dire fino a una cella: chi non ne dice
+    una ha già, da Android, quella con cui il widget nasce), fin dove arriva il lato preso (`Stretch`). Quello che si vede mentre il
     dito trascina (`HomeState.trial`) è la Home che si avrà lasciando lì, calcolata sempre da quella di quando è sceso e
     mai da quella provata prima: se torna indietro ogni cosa è dov'era. Si salva una volta, quando il dito si alza; un
     tocco che Android si riprende, Indietro e il tasto Home non lasciano niente.
