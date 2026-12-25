@@ -8036,7 +8036,7 @@ REAL_WIDGETS = (
 # these that is there and was not pushed yet. Before them, for an app, what is to be chosen in them.
 GOES_ON = ("Salva", "SALVA", "Save", "SAVE", "OK", "Ok", "Fatto", "FATTO", "Done", "DONE", "Conferma", "CONFERMA", "Confirm", "CONFIRM", "Aggiungi widget", "Add widget", "Applica", "Apply",
            "Crea widget", "Create widget", "Accetta", "ACCEPT", "Accept", "Crea", "Create", "Avanti", "AVANTI", "Next", "NEXT", "Salta", "SALTA", "Skip", "SKIP", "Ho capito", "Got it", "Continua", "Continue", "Consenti", "Allow", "Mentre usi l'app", "Chiudi", "Close")
-CHOOSES = {"org.isoron.uhabits": ("Camminare",), "com.omgodse.notally": ("Libri da leggere",), "org.fossify.notes": ("Append to the current note", "Append to current note", "Create a new note", "Create new note")}
+CHOOSES = {"org.isoron.uhabits": ("Camminare",), "com.omgodse.notally": ("Libri da leggere",), "org.fossify.notes": ("General note",)}
 # What there is to show in them: made up.
 APPOINTMENTS = ("Riunione", 1), ("Palestra", 4), ("Cena da Marta", 9), ("Dentista", 26), ("Treno per Torino", 31), ("Colloquio a scuola", 50), ("Compleanno di Luca", 74), ("Bollo auto", 98)
 JOTTED = ("Spesa", "Pane, latte, mele, caffè, detersivo"), ("Libri da leggere", "Il barone rampante. Lessico famigliare. Le città invisibili"), ("Idee per la casa", "Una mensola in cucina, la lampada del corridoio")
@@ -8358,11 +8358,12 @@ def real_offers():
     to_offers()
 
     def closed():
-        """The apps in view that were not opened yet. Beside the name of each is how many widgets it has."""
+        """The apps in view that were not opened yet. The name of each begins beside its icon, and how many widgets it has is
+        at the other end of the row: a preview has names and numbers too, and a tap there would add that widget."""
         things = [(name, tuple(box)) for names, box in screen() if len(box) == 4 for name in names]
-        many = [centre(box) for name, box in things if name.isdigit()]
-        return [(name, box) for name, box in things if not name.isdigit() and name not in opened and box[3] < 2150
-                and any(abs(y - centre(box)[1]) < 30 and x > box[2] for x, y in many)]
+        many = [centre(box)[1] for name, box in things if name.isdigit() and centre(box)[0] > 850]
+        return [(name, box) for name, box in things if not name.isdigit() and name not in opened and 150 < box[0] < 260 and box[3] < 2150
+                and any(abs(y - centre(box)[1]) < 30 for y in many)]
 
     opened, number, lines = [], 0, []
     end = time.monotonic() + 300
