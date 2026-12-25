@@ -170,7 +170,7 @@ fun GuestTile(
                 contentDescription = label
                 if (lost) onClick(putBack) { now.tap(Offset.Zero); true }
                 onLongClick { now.hold(Offset.Zero); true }
-                customActions = listOf(CustomAccessibilityAction(takeAway) { remove(); true }) + sizes()
+                customActions = listOfNotNull(CustomAccessibilityAction(takeAway) { remove(); true }.takeIf { frame.unlocked }) + sizes()
                 if (frame.says(tile)) stateDescription = said
             },
     ) {

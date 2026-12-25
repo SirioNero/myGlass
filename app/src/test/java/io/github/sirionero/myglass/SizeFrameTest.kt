@@ -293,11 +293,13 @@ class SizeFrameTest {
         assertTrue(frame.take(arc + Offset(0f, 400f)))
         frame.giveUp()
         assertFalse("the buttons of a Home that is changed are there", frame.take(arc + Offset(0f, 420f)))
+        assertTrue(frame.unlocked)
         locked = true
         compose()
         assertFalse(frame.take(arc + Offset(0f, 400f)))
         assertFalse(frame.choose(widget))
         assertEquals(emptyList<Nudge>(), frame.nudges(widget))
+        assertFalse("and by a name nothing goes away", frame.unlocked)
     }
 
     @Test

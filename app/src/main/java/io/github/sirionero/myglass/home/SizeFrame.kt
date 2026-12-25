@@ -479,6 +479,9 @@ class SizeFrame(
         return true
     }
 
+    /** Whether anything on the Home can be changed by a name: not while it is locked. To be read where a screen reader asks, as [nudges]. */
+    val unlocked: Boolean get() = named != null
+
     /** Which of them it can have now. To be read where a screen reader asks: it is another when the Home is. */
     fun nudges(tile: Tile): List<Nudge> {
         val home = named ?: return emptyList()
