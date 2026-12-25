@@ -328,23 +328,25 @@ private const val BEHIND = 0.34f
 /** over a light one, which with more than this would only be grey, */
 private const val BEHIND_BY_DAY = 0.08f
 
-/** and under a veil that covers as much as this, or more. */
-private const val BEHIND_THICK = 0.12f
-private const val THICK = 0.4f
+/** and over one that the veil of a turned Home takes a good part of the light from already. */
+private const val BEHIND_A_LITTLE = 0.12f
 
 /**
  * How dark it gets behind the search alone, once it is open. The wallpaper says it and not the theme, which can have a photo
- * of the other kind behind it: whether it is a [light] one. And so does the [veil] that the search lies on where the Home is
- * turned, by how much of the photo it covers ([veilOver]); null where that is glass of the theme. A thin one is over a photo
- * that is nearly black, and is seen on it because the photo gets darker than it. A thick one, over a dusk or a street by
- * night, is darker than most of the photo: with all that black behind it as well the two would be one tone, and nothing be
- * seen of the search but its thread of light. Nothing between the two: a fifth of black is too little for a thin one, and too
- * much for a thick one.
+ * of the other kind behind it: whether it is a [light] one. And where the Home is turned so does the veil that the search lies
+ * on, which covers this much of the photo ([veil], null where that is glass of the theme) and is as bright as its [tint].
+ * Veil and black both take from the light of the photo, and where the one takes as much as the other they are one tone, and
+ * nothing is seen of the search but its thread of light. Of a photo that is nearly black a veil takes hardly any: it is seen
+ * there because the photo gets darker than it. Of a dusk it takes a third or more, and is seen as the darker of the two, with
+ * only a little black behind it. Nothing between the two: a fifth of black is too little for the one, and too much for the other.
+ *
+ * It is what most of the photo is like that counts, the grey that [half] of it is darker than. How much the veil covers doesn't
+ * say it: a night with a lamp in it has a thick one, for what is written right on the lamp, and is nearly black all the same.
  */
-fun darkBehind(light: Boolean, veil: Float?): Float = when {
+fun darkBehind(light: Boolean, half: Float, veil: Float?, tint: Float): Float = when {
     light -> BEHIND_BY_DAY
-    veil == null || veil < THICK -> BEHIND
-    else -> BEHIND_THICK
+    veil != null && veil * (half - tint) > half * (BEHIND + BEHIND_A_LITTLE) / 2 -> BEHIND_A_LITTLE
+    else -> BEHIND
 }
 
 /**

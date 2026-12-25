@@ -92,6 +92,8 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.darkBehind
 import io.github.sirionero.myglass.search.Extent
 import io.github.sirionero.myglass.search.KeyboardLeaves
@@ -104,6 +106,7 @@ import io.github.sirionero.myglass.search.keyboardAway
 import io.github.sirionero.myglass.search.readAhead
 import io.github.sirionero.myglass.search.rememberSearching
 import io.github.sirionero.myglass.search.underPages
+import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Field
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
@@ -320,8 +323,9 @@ private fun Modifier.onUntaken(sheet: Sheet, touched: Density.(at: Float) -> Uni
  */
 @Composable
 private fun Veil(sheet: Sheet) {
+    val half = LocalBackdrop.current?.half ?: 0f
     // Its panes are there to be read: on a turned Home that is as much of a veil as they cover.
-    val most = LocalTheme.current.run { darkBehind(wallpaperIsLight, veils?.let { reads }) }
+    val most = LocalTheme.current.run { darkBehind(wallpaperIsLight, half, veils?.let { reads }, brightness(hexToArgb(look.glass.tint) ?: 0)) }
     Spacer(
         Modifier
             .fillMaxSize()
