@@ -509,9 +509,10 @@ Difetti noti:
       `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
       sullo schermo).
     - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
-      icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, e il suo disegno in Aspetto), `shape-looks` (la Home in
-      modifica con la sua barra, cinque pagine insieme con una cartella piccola e una grande, le scelte sotto e il menu
-      di una Home bloccata: sotto Chiaro, sotto Carta e coi caratteri del telefono al 200%).
+      icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, una 3×8 con una grandezza salvata che lì non ci sta, e
+      il suo disegno in Aspetto), `shape-looks` (la Home in modifica con la sua barra, cinque pagine insieme con una
+      cartella piccola e una grande, le scelte sotto e il menu di una Home bloccata: sotto Chiaro, sotto Carta e coi
+      caratteri del telefono al 200%).
     - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-editor` (nel suo editor un widget di
       myGlass arriva a sei celle di larghezza in una Home di sei colonne, e non oltre; in una di tre non gliene viene
       offerta una quarta), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano

@@ -3009,6 +3009,9 @@ SEEN = (
     (6, 8, 6, PAPER, "glass", 0.7, "small", False),
     # And one with the size that nobody chose, which is what whoever only asks for more columns gets.
     (6, 8, 6, "light", "colour", 1.0, "usual", False),
+    # And one with a size that its rows have no room for: the icons are as large as the card says that they can be there,
+    # and the dock is no higher than those need.
+    (3, 8, 3, "light", "colour", 1.3, "usual", False),
 )
 
 
@@ -3034,7 +3037,7 @@ def shape_seen():
             if len(here) != cols * (rows - 2) + 1 or len(below) != dock:
                 raise Wrong(f"{name}: a page of {cols} by {rows} is full under a widget of two rows, and over the search there are {len(here)} things; in a dock of {dock} there are {len(below)}")
             said.append(f"{cols}x{rows}")
-            # The same Home drawn in small, once under each theme.
+            # The same Home drawn in small: once under each theme, and the one where the choice of the size ends earlier.
             if (cols, id) in ((3, "light"), (5, "dark"), (6, PAPER)):
                 grid_card()
                 picture(f"{name}-card")
@@ -5478,7 +5481,7 @@ STEPS = [
     ("shape-pages", "the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens", shape_pages),
     ("shape-restart", "grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen", shape_restart),
     group("shape-seen", OPENED),
-    ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
+    ("shape-seen", "pictures of a full Home of 3 by 4, 3 by 8, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
     ("shape-looks", "pictures of the Home being changed, of its pages and of its lock, light, on white panels and with letters twice as large", shape_looks),
     # In a group of its own: with the pictures above it took longer than a group is meant to.
     group("shape-panes", OPENED),
