@@ -83,7 +83,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -584,10 +583,11 @@ private fun ThemeCard(theme: GlassTheme, name: String, first: OnCards?, chosen: 
     // The card is drawn 112 dp wide and 214 high, and is as wide as the row says: a dp of its own does the rest.
     val measure = remember(width, density.fontScale) { Density(width / CARD_WIDE, density.fontScale) }
     // Read as small as the card, and kept for as long as the card is there: choosing a theme or moving a slider
-    // composes the cards again and reads no wallpaper. All of it that the Home has, with what is out of the card.
+    // composes the cards again and reads no wallpaper. How light it is all of it says, as on the Home; what is kept of it is
+    // what the card shows, and what its widgets have behind them.
     val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], first?.home) {
         val home = first?.home ?: return@produceState
-        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), home.wide, home.high, with(measure) { 6.dp.toPx() }) }
+        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), home.wide, home.high, with(measure) { 6.dp.toPx() }, home.seen) }
     }
     // And no longer: when another is read in its place, or the card goes, it lets its pictures go ([Backdrop.free]). With
     // Aspetto gone the wallpapers of all its cards were still kept, until something read the screen again: what is kept
@@ -633,7 +633,7 @@ private fun ThemeCard(theme: GlassTheme, name: String, first: OnCards?, chosen: 
                     val said = stands ?: return@Canvas
                     val here = first ?: return@Canvas
                     val out = Offset(here.home.left.toFloat(), here.home.top.toFloat())
-                    translate(-out.x, -out.y) { drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(here.home.wide, here.home.high)) }
+                    translate(-out.x, -out.y) { drawImage(back.sharp.asImageBitmap(), dstOffset = back.part.topLeft, dstSize = back.part.size) }
                     fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float, glass: GlassLook, cover: Float? = null) = drawIntoCanvas {
                         val at = Offset(x.dp.toPx(), y.dp.toPx())
                         val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp, cover = cover)

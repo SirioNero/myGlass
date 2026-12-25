@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass.ui
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntRect
 import io.github.sirionero.myglass.home.CELL_ROOM
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.PAGE_SIDE
@@ -11,7 +12,10 @@ import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.atFirst
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** The card of a theme is drawn so many dp wide and high, of its own: how many pixels wide it is, the row of them says ([ThemeRow]). */
@@ -58,6 +62,16 @@ class FirstHome(stock: List<WidgetSpec>, width: Float, height: Float, statusBar:
                 (down(tile.row + tile.h) - CELL_ROOM) * times,
             )
         }
+    }
+
+    /** What a card needs of that Home: what it shows, and what is behind the widgets, which are asked how they stand there. */
+    val seen: IntRect = widgets.fold(IntRect(left, top, left + card, top + cardHigh)) { all, (_, box) ->
+        IntRect(
+            min(all.left, floor(box.left).toInt()).coerceAtLeast(0),
+            min(all.top, floor(box.top).toInt()).coerceAtLeast(0),
+            max(all.right, ceil(box.right).toInt()).coerceAtMost(wide),
+            max(all.bottom, ceil(box.bottom).toInt()).coerceAtMost(high),
+        )
     }
 
     /** What a card draws of them: each is a part of one, and has the colour that it has on that Home. */

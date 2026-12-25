@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntRect
 import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.place
 import io.github.sirionero.myglass.theme.GlassJson
@@ -55,6 +57,23 @@ class FirstHomeTest {
                 here.zip(seen[index]) { now, then -> assertEquals("$card: $here", then, now, 1f) }
             }
         }
+    }
+
+    @Test
+    fun `of the wallpaper a card needs what it shows and what is behind the widgets, and no more`() {
+        for ((width, height) in listOf(360f to 640f, 360f to 800f, 411.43f to 914.29f, 448f to 998f, 673f to 841f, 1280f to 800f)) for (card in listOf(200, 272, 294, 361)) {
+            val home = home(width, height, card, statusBar = 52.4f)
+            val seen = home.seen
+            val said = "$width by $height, $card"
+            assertTrue("$said: $seen", seen.left >= 0 && seen.top >= 0 && seen.right <= home.wide && seen.bottom <= home.high)
+            val shown = Rect(home.left.toFloat(), home.top.toFloat(), (home.left + card).toFloat(), (home.top + home.cardHigh).toFloat())
+            for (box in home.widgets.map { it.second } + shown) {
+                assertTrue("$said: $seen without $box", seen.left <= box.left && seen.top <= box.top && seen.right >= box.right && seen.bottom >= box.bottom)
+            }
+        }
+        // On a phone it is the card, to the pixel: a wallpaper as high as the Home would be a seventh more, nine times.
+        val home = home(411.43f, 914.29f, 272, statusBar = 52.4f)
+        assertEquals(IntRect(0, home.top, 272, home.top + home.cardHigh), home.seen)
     }
 
     @Test

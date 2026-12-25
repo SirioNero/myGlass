@@ -170,8 +170,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     della Home appena partita 5 KB, e tutti i livelli della finestra insieme sono 15 KB di comandi (`render nodes`).
     Diventa un'immagine grande quanto lui quando va disegnato a parte: un'`alpha`, un effetto, un modo di fusione
     (vedi sopra `fades`). myGlass i livelli non li conta: si vedono lì, nell'emulatore.
-  - Lasciati così: le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo (6 MB nell'emulatore, finché
-    Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
+  - Lasciati così: le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo, e solo il pezzo che mostrano
+    (`Backdrop.part`; quanto è chiaro lo dice tutto lo sfondo, come sulla Home): 5 MB nell'emulatore, finché
+    Aspetto è aperto; la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
     Le miniature dei file e le facce dei contatti della ricerca (`search/Files.kt`, `search/People.kt`: fino a 80 e 40

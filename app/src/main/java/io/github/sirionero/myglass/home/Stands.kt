@@ -205,13 +205,13 @@ private fun Backdrop.seenUnder(box: Rect): IntArray {
     val across = (box.right.toInt().coerceIn(left + 1, width) - left + STEP - 1) / STEP
     val down = (box.bottom.toInt().coerceIn(top + 1, height) - top + STEP - 1) / STEP
     // One that the user blurred has fewer pixels than the screen.
-    val wide = sharp.width / width.toFloat()
-    val high = sharp.height / height.toFloat()
+    val wide = sharp.width / part.width.toFloat()
+    val high = sharp.height / part.height.toFloat()
     val line = IntArray(sharp.width)
     val points = IntArray(across * down)
     for (y in 0 until down) {
-        sharp.getPixels(line, 0, sharp.width, 0, ((top + y * STEP) * high).toInt().coerceIn(0, sharp.height - 1), sharp.width, 1)
-        for (x in 0 until across) points[y * across + x] = line[((left + x * STEP) * wide).toInt().coerceIn(0, sharp.width - 1)]
+        sharp.getPixels(line, 0, sharp.width, 0, ((top - part.top + y * STEP) * high).toInt().coerceIn(0, sharp.height - 1), sharp.width, 1)
+        for (x in 0 until across) points[y * across + x] = line[((left - part.left + x * STEP) * wide).toInt().coerceIn(0, sharp.width - 1)]
     }
     return points
 }
