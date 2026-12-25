@@ -22,7 +22,6 @@ import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
-import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Live
@@ -35,6 +34,7 @@ import io.github.sirionero.myglass.widget.longest
 import io.github.sirionero.myglass.widget.marks
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
 import kotlin.math.max
@@ -46,27 +46,50 @@ private const val STEP = 4
 /** and one in so many is left out at each end: a speck isn't what the writing lies on. */
 private const val SPECKS = 50
 
+/** How long, in milliseconds, the theme and the wallpaper have to be the same before anything is worked out for a Home that a page of ours covers. */
+private const val RESTS = 150L
+
+/**
+ * What the widgets of a Home are seen on, and in which colours: its wallpaper, and all that is [said] by the theme of
+ * how one stands there. With the same, how deep the glass is or how the icons look changes nothing of it.
+ */
+internal data class Scenery(private val said: List<Any>, val backdrop: Backdrop)
+
+/** The one that is on the screen, or null while it has no wallpaper. */
+@Composable
+internal fun scenery(): Scenery? {
+    val theme = LocalTheme.current
+    val backdrop = LocalBackdrop.current ?: return null
+    return remember(theme, backdrop) {
+        val look = theme.look
+        Scenery(listOf(look.id, look.ink, look.accent, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), backdrop)
+    }
+}
+
 /** All that [Stands] goes by. */
-private data class Scene(val theme: Theme, val backdrop: Backdrop, val grid: Grid, val widgets: List<Tile>)
+private data class Scene(val scenery: Scenery, val grid: Grid, val widgets: List<Tile>)
 
 /**
  * Says how each widget of myGlass stands on this Home ([HomeState.stands]): which has a pane under it, and in which
  * colours it is read where it is. Worked out away from the main thread when the theme, the wallpaper, a widget or its
  * place change, and never while something is drawn. While something is in the user's fingers all of them stay as they
  * were when it was lifted: no pane comes or goes beside it, and there is nothing to work out for an icon that only moves.
+ * And while a page of ours covers the Home, where a theme is tried or a slider moved, it waits until that rests ([RESTS]).
  */
 @Composable
 internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<Live>) {
     val theme = LocalTheme.current
-    val backdrop = LocalBackdrop.current ?: return
+    val scenery = scenery() ?: return
+    val backdrop = scenery.backdrop
     val app = LocalContext.current.myGlass
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val widgets = remember(home) { home.tiles.filter { it.widget != null } }
-    val scene = Scene(theme, backdrop, grid, widgets)
+    val scene = Scene(scenery, grid, widgets)
     var settled by remember { mutableStateOf(scene) }
     if (state.carried == null) settled = scene
     LaunchedEffect(settled) {
+        if (state.over(app.store.settings.value) != null) delay(RESTS)
         val glass = theme.look.glass
         // The glass as the theme was drawn, whatever the user did to its transparency: a pane that comes is to be read on.
         val file = app.themes(app.store.settings.value).firstOrNull { it.id == theme.look.id }
