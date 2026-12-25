@@ -194,3 +194,7 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
     lancia la release intera con Android 17 su `feature/clean-edit-next-17`, e il debug in tre (`look`, `themes`, `library`) sui rami
     gemelli. Appena sono partite scrivi commit e numeri in `edit/correzioni-note.md` e consegna: non aspettare che finiscano, le guarda il
     coordinatore.
+  - **20:16 UTC**: il coordinatore ha riletto c9373c17, gli ha unito le tessere vecchie che riempiono la loro forma (2fb22d9f) e ha
+    fatto ripartire le corse finali su quel commit, **b3d55418**: release con Android 17 (51842029400), debug `look` (51842031709),
+    `themes` (51842033964), `library` (51842036440). Quelle su c9373c17 le ha fermate lui. Chi corregge ha finito: consegna, senza
+    lanciare altro.
