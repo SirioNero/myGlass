@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The steps of a release. The Release workflow (.github/workflows/release.yml) runs them on four machines:
-#   precheck  version  the version, the tag and the Release before this one
+#   precheck  version  the version, the tag, the Release before this one, and what is new
 #             key      the signing key in the secrets: it signs an empty APK
 #   build     built    the SHA-256 of the APK that Gradle left unsigned
 #   sign      version  again, for check
@@ -142,6 +142,22 @@ read_notes() {
   NOTES_LENGTH=$(jq -n --rawfile text "$NOTES" '$text | if test("\\S") then length else 0 end') || NOTES_LENGTH=0
 }
 
+# By hand there is still time to write it. With a tag the page is already public, and without its APK it would be worse.
+check_notes() {
+  local wrong todo
+  if [ "$NOTES_LENGTH" = 0 ]; then
+    wrong="Nothing is written in $NOTES"
+    todo="put there what is new in $NAME, in Italian and in English"
+  elif [ "$NOTES_LENGTH" -gt 125000 ]; then
+    wrong="$NOTES has $NOTES_LENGTH characters, and GitHub takes 125000 at most"
+    todo="make it shorter"
+  else
+    return 0
+  fi
+  publishing || fail "$wrong: $todo, then run this again."
+  warn "$wrong. If there is no text on https://github.com/$GITHUB_REPOSITORY/releases/tag/v$NAME, write it there."
+}
+
 version() {
   local list tag=
   read_version
@@ -159,7 +175,10 @@ version() {
   # By hand there is no tag, and the Release of this same version counts as the one before.
   find_previous "$list" "$tag"
   check_code "$CODE"
-  echo "Version $NAME, versionCode $CODE. Release before this one: $(cat "$WORK/previous")"
+  read_notes "v$NAME"
+  check_notes
+  echo "Version $NAME, versionCode $CODE. Release before this one: $(cat "$WORK/previous")." \
+    "What is new: $NOTES_LENGTH characters in $NOTES"
 }
 
 # Signs $1 as $2 with the key in the secrets. The passwords only travel in the environment, and the key is a
