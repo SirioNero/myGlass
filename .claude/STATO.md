@@ -216,9 +216,10 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
 
 - **Rilasci**: il token della sessione non può creare tag, Release, né cancellare rami (403). Si prepara `release/vX.Y.Z`, si
   lancia Release a mano (`actions/workflows/release.yml/dispatches`), poi l'utente pubblica dal link
-  `https://github.com/SirioNero/myGlass/releases/new?tag=vX.Y.Z&target=release%2FvX.Y.Z&title=…&body=…` (novità in italiano e
-  inglese già dentro). Il workflow allega `myGlass.apk`. Poi `bash .claude/compiti/check-release.sh vX.Y.Z` (certificato
-  `e477a479…cc31`, versionCode, permessi) e la Preview `only=published` su `main`.
+  `https://github.com/SirioNero/myGlass/releases/new?tag=vX.Y.Z&target=release%2FvX.Y.Z&title=…`, senza il testo
+  (`&body=…`): la pagina nasce vuota, e dopo `myGlass.apk` il workflow ci mette le novità da `docs/releases/vX.Y.Z.md`. Un testo
+  arrivato tagliato gli sembrerebbe dell'utente, e resterebbe così. Poi `bash .claude/compiti/check-release.sh vX.Y.Z` (quanto è
+  lungo il testo della pagina, certificato `e477a479…cc31`, versionCode, permessi) e la Preview `only=published` su `main`.
 - `versionCode` = maggiore*10000 + minore*100 + patch. La 0.2.0 non è mai uscita.
 - Le unioni in `main` le fa il coordinatore, dopo aver riletto il diff, con Build verde.
 - La Preview ferma la corsa precedente dello stesso ramo; per due insieme servono due rami (`<ramo>-try`). Android 17:
