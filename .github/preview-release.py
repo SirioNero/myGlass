@@ -1292,6 +1292,33 @@ def host_touch():
     leave(CLOCK[1])
 
 
+def host_twice():
+    """Who touches twice what closes the search wants the Home: the second touch is not for the widget that has come under
+    it. This one opens the clock with a touch, and Android's own view of it is not of myGlass: it has to be told that the
+    touch was taken."""
+    need_guest()
+    guest_page()
+    left, top, right, bottom = find(guest["label"])
+    # Over the keyboard, and far under what the search has.
+    x, y = (left + right) // 2, min((top + bottom) // 2, 1440)
+    if not max(top, 800) < y < bottom:
+        raise Unseen(f"the widget is not where the search has nothing: on the screen {(left, top, right, bottom)}")
+    # From this page, and not from the one that the Home button opens.
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    if not until(writing, 15):
+        raise Unseen("the search is open, and the keyboard did not come")
+    gap = two_touches((x, y))
+    if not on_screen(lambda: find("Cerca") and find(guest["label"]) and not find(FIELD), 15):
+        if front() != CLOCK[1]:
+            raise Unseen(f"two touches outside the search did not bring back the page of the widget. In front: {front()}. On the screen: {words()}")
+    time.sleep(3)
+    if front() == CLOCK[1]:
+        soon(gap)
+        leave(CLOCK[1])
+        raise Wrong("the second of two quick touches, the first of which closed the search, was the widget's: its app is open")
+    return f"the second came {gap} ms after the first was over"
+
+
 def host_scroll():
     """A list inside the widget of another app scrolls under the finger, and the list of the apps stays closed; to the
     side, a swipe that begins on the list turns the page of the Home; held, the list has the menu of every tile. The
@@ -7378,6 +7405,7 @@ STEPS = [
     ("host-hold", "held, it has the menu of every tile; taken away, its id goes back to Android", host_hold),
     ("host-gone", "a widget that Android no longer has waits in its tile, and a touch puts it back; one of no app goes away", host_gone),
     ("host-touch", "a swipe that begins on the widget turns the page or opens the list of the apps; a tap is the widget's", host_touch),
+    ("host-twice", "two quick touches that close the search with the widget under them open nothing", host_twice),
     ("host-scroll", "a list inside a widget scrolls under the finger, and the list of the apps stays closed; to the side, the page turns", host_scroll),
     # After the ones above: it leaves other apps open, which they have no use for.
     ("apps-open", "another app opens from the dock, from the Home and from the list of the apps", apps_open),

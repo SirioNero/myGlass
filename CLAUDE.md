@@ -804,7 +804,8 @@ Difetti noti:
       `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad Android:
       `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in `settings.json`, aspetta
       nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va), `host-touch` (uno scorrimento
-      che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget), `host-scroll` (il widget
+      che parte sul widget gira pagina o apre l'elenco delle app; un tocco è del widget), `host-twice` (due tocchi svelti
+      che chiudono la ricerca, col widget lì sotto: il secondo non è suo, e la sua app non si apre), `host-scroll` (il widget
       con l'elenco delle conversazioni dei Messaggi dell'emulatore, a cui lo script fa arrivare dodici SMS con
       `adb emu sms send`: la lista dentro il widget scorre sotto il dito e l'elenco delle app resta chiuso, e di lato
       uno scorrimento che parte sulla lista gira pagina; se non passa, `host-scroll-log.txt` ha quello che Android ha
