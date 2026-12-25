@@ -3619,10 +3619,11 @@ def widget_ground():
 # would not be in the file. It is written in its settings.json, as that version writes it when it is chosen on its
 # screens: their words and their places are those of that version, and this script goes with this one. A choice that is
 # new in this version can be added here at once: the published one does not know it and leaves it out, which the
-# check says, and from the next Release on it counts.
+# check says, and from the next Release on it counts. Its theme is far from the two of a new phone, and its wallpaper is
+# the same picture in both versions: over one that was drawn again since, the Home could not look as it did.
 CHOSEN = {
-    "theme": "monokai", "follow": True, "day": "monokai", "night": "light",
-    "tunings": {"monokai": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
+    "theme": "amber", "follow": True, "day": "amber", "night": "light",
+    "tunings": {"amber": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
     "icons": "glass", "iconInk": "palette", "iconShape": "drop", "names": False, "tilt": False, "imported": [THEME],
     # The lock too: until the last check nothing here changes the Home with a finger, and that one unlocks it first.
     "lettering": "large", "dockNames": True, "iconSize": 1.2, "locked": True,
@@ -3631,7 +3632,7 @@ CHOSEN = {
     "photos": {"light": "a-photo.webp"}, "photo": "one-for-all.webp",
     "lays": {
         "one-for-all.webp": {"x": 0.4, "y": 0.6, "zoom": 1.5, "blur": 0.2, "dark": 0.3},
-        "monokai": {"x": 0.7, "y": 0.2, "zoom": 2.5, "blur": 0.6, "dark": 0.1},
+        "amber": {"x": 0.7, "y": 0.2, "zoom": 2.5, "blur": 0.6, "dark": 0.1},
     },
     "faintRead": True,
 }
@@ -3883,6 +3884,13 @@ def use_published(name):
     (OUT / "published-settings-before.json").write_text(json.dumps(published["settings"], indent=1, ensure_ascii=False))
 
 
+def redrawn(theme):
+    """Whether the wallpaper of a built-in theme is another picture in this version than in the published one."""
+    name = "assets/wallpapers/" + json.loads(Path(f"app/src/main/assets/themes/{theme}.json").read_text())["wallpaper"]
+    with zipfile.ZipFile(PUBLISHED) as apk:
+        return name not in apk.namelist() or apk.read(name) != (Path("app/src/main") / name).read_bytes()
+
+
 def published_home():
     """This version is put over the published one, and opened both ways there are: with the Home button, and from the
     icon, as the installer does. Each time there is the Home, with none of what opens the first time, and on both of
@@ -3908,7 +3916,10 @@ def published_home():
             raise Wrong(f"after the update the page {page + 1} of the Home has not {', '.join(gone)} where the published version had it. On the screen: {words()}")
         far = apart(colours(), looked)
         if far > 30:
-            raise Wrong(f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart")
+            why = f"after the update the page {page + 1} of the Home has other colours than with the published version: {far:.0f} apart"
+            if redrawn(CHOSEN["theme"]):
+                raise Unseen(f"{why}. But the wallpaper of {CHOSEN['theme']} was drawn again since: CHOSEN needs a theme whose wallpaper was not")
+            raise Wrong(why)
         found.append(f"page {page + 1} has its {len(was)} things where they were and looks {far:.1f} apart"
                      + (f", which is worth a look: published-before-{page + 1}.png and published-after-{page + 1}.png" if far > 10 else ""))
     if published.get("guest"):
