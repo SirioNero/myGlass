@@ -295,6 +295,8 @@ def refused(apk):
 def main():
     if len(sys.argv) != 2:
         sys.exit("Usage: apk_guard.py app.apk")
+    # First of itself: a comparison that finds nothing any more would be a yes to every APK.
+    prove()
     wrong = refused(sys.argv[1])
     print(wrong or f"The APK is as .github/{LIST.name} says, no more and no less.")
     sys.exit(1 if wrong else 0)

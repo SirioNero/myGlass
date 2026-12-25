@@ -211,6 +211,7 @@ check() {
   [ "$APK_DEBUGGABLE" = 0 ] || fail "$APK is debuggable: this is not the release variant."
   # What it asks of Android, and what the other apps can reach in it: no more and no less than .github/apk_guard.txt.
   said=$(python3 .github/apk_guard.py "$file") || fail "${said:-.github/apk_guard.py did not get to its end: the error is above.}"
+  [ -n "$said" ] || fail ".github/apk_guard.py ended without a word on $APK: look at what is broken in it."
   echo "$said"
   [ "$APK_NAME" = "$NAME" ] || fail "$APK has versionName $APK_NAME, but app/build.gradle.kts says $NAME."
   [ "$APK_CODE" = "$CODE" ] ||
