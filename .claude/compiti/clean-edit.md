@@ -178,4 +178,19 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
   quel ramo non c'è ancora, li fa lui.
 - Quello che il direttore artistico chiede e non è né piccolo né sicuro va in `estetica.md`, "Dopo la 0.5.0": la versione esce stasera, e
   una cosa cambiata all'ultimo si porta dietro tutte le prove.
-
+- **Decisioni delle 20:05 UTC, dopo il direttore artistico. Valgono su tutto quello che c'è scritto sopra.**
+  - `feature/clean-edit-next` è a **5d08de3f**: ha già i tre difetti del revisore (`feature/clean-edit-fixes`, 207c0a94) e
+    `feature/real-apps-fixes` fino a d8d812c5 (A3, e i dettagli di un'icona vecchia sul vetro), riletti dal coordinatore. R1, R2, R3 e
+    A3 sono fatti, con la riga sui gradienti e `edit-panes` in fondo a `shape-panes`. Si parte da lì.
+  - Da fare adesso, in quest'ordine: **A1** (il menu parte da quello che si vede e non dalla cella, 6 dp, mai sopra il dock per quello che
+    sta sulle pagine, largo 256: il conto in una funzione pura, con la sua prova anche nella griglia più fitta), **A4** (`frost` di Laguna
+    a 0.92), **A6** (la domanda al centro, larga al più 320 dp). **A5** solo se ci arrivi entro le 20:15; se no va in `estetica.md`, "Dopo
+    la 0.5.0", con le voci di `later`.
+  - A2 (una tessera nella tessera) lo finisce chi lavora su `feature/real-apps-fixes`, e lo unisce il coordinatore se arriva in tempo:
+    non aspettarlo e non rifarlo.
+  - L'ultimo commit su `feature/clean-edit-next` **entro le 20:25 UTC** (in avanti, o con un'unione; mai a forza). In `main` unisce il
+    coordinatore.
+  - Le corse finali: la release intera con Android 15 è già partita su 5d08de3f (51840323640): non rilanciarla. Sul tuo ultimo commit
+    lancia la release intera con Android 17 su `feature/clean-edit-next-17`, e il debug in tre (`look`, `themes`, `library`) sui rami
+    gemelli. Appena sono partite scrivi commit e numeri in `edit/correzioni-note.md` e consegna: non aspettare che finiscano, le guarda il
+    coordinatore.
