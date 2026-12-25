@@ -87,7 +87,7 @@ private val ROW_GAP = 12.dp
 private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
 /** What the slow sources found for the words [of]; it is [whole] when all of them have answered, and [Search.ready] was true. */
-private class Tail(val of: String, val sections: List<Section<Found>>, val whole: Boolean)
+private class Tail(val of: String, val found: Answers<Found>, val whole: Boolean)
 
 /** What the page showed in the frame before: what was [typed], and the group that was [first]. */
 private class Shown(var typed: String, var first: Group?)
@@ -121,25 +121,28 @@ fun SearchResults(
     val home = remember(stores, sources.choices.store) { search.stores.home(sources.choices.store) }
     val now = remember(typed, apps, on, ready) { search.now(typed, apps, on) }
     val last = remember(typed, on, ready, stores) { search.last(typed, on) }
-    var tail by remember { mutableStateOf(Tail("", emptyList(), false)) }
+    var tail by remember { mutableStateOf(Tail("", Answers(emptyList()), false)) }
     var all by remember { mutableStateOf(emptySet<Group>()) }
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
         gather(search.slow(typed, on), last, PATIENCE) { tail = Tail(typed, it, false) }
-        tail = Tail(typed, tail.sections, ready)
+        tail = Tail(typed, tail.found, ready)
     }
     // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
-    val under = remember(tail, last) { tail.sections.map { old -> last.firstOrNull { it.group == old.group } ?: old } }
-    val answered = tail.of == typed
-    val best = firstOf(now, under, all = answered && tail.whole)
+    val under = remember(tail, last) {
+        val ofNow = { old: Section<Found> -> last.firstOrNull { it.group == old.group } ?: old }
+        Answers(tail.found.first.map(ofNow), tail.found.late.map(ofNow))
+    }
+    val answered = tail.of == typed && tail.whole
+    val best = firstOf(now, under.all, all = answered)
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
         onDispose { searching.onGo.forget() }
     }
     val icons = now.firstOrNull { it.group == Group.Apps }?.rows.orEmpty().take(APP_ROWS * cols)
-    val rest = (now + under).filter { it.group != Group.Apps }
-    val first = rest.firstOrNull()?.group
+    val pane = pieces(now.filter { it.group != Group.Apps }, under, offers(tail.of) { sources.offers(it) })
+    val first = (pane.firstOrNull() as? Piece.Rows)?.section?.group
     val before = remember { Shown(typed, first) }
     SideEffect {
         // Another letter is looked at from the top, in the same frame. And so is a group that comes in over the others while
@@ -150,13 +153,13 @@ fun SearchResults(
         if (letter || before.first != first && atTop) list.requestScrollToItem(0)
         before.typed = typed
         before.first = first
-        searching.onGo.found(typed, best, known = best != null || answered && tail.whole)
+        searching.onGo.found(typed, best, known = best != null || answered)
     }
     KeyboardLeaves(list.interactionSource)
 
-    val offered = if (typed.trim().length < 3 || !tail.whole) emptyList() else listOf(Group.People, Group.Files).filter { sources.offers(it) }
     val rows: LazyListScope.() -> Unit = {
-        for ((at, section) in rest.withIndex()) item(key = section.group, contentType = "group") {
+        for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
+            val section = piece.section
             val slow = section.group > Group.Pages
             // The first is as far from the outline of the pane as each of the others from what is over it.
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = if (at == 0) 20.dp - OVER else 20.dp)) {
@@ -172,16 +175,16 @@ fun SearchResults(
                     More { all += section.group }
                 }
             }
-        }
-        if (offered.isNotEmpty()) item(key = "offers") {
-            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (rest.isEmpty()) 0.dp else 12.dp)) {
-                for ((number, group) in offered.withIndex()) key(group) {
+        } else if (piece is Piece.Offers) item(key = "offers") {
+            Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp)) {
+                for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
                     Offer(group, sources)
                 }
             }
         }
-        if (now.isEmpty() && under.isEmpty() && answered) item(key = "none") {
+        // Only when nobody else is to answer: it would have to go again.
+        if (now.isEmpty() && under.all.isEmpty() && answered) item(key = "none") {
             Say(stringResource(R.string.find_none), modifier = Modifier.padding(horizontal = ROW_SIDE, vertical = 14.dp))
         }
     }

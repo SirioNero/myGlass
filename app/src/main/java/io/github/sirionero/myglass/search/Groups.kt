@@ -22,6 +22,44 @@ fun <T> List<Section<T>>.then(arrived: List<Section<T>>): List<Section<T>> =
     this + arrived.filter { one -> one.rows.isNotEmpty() && none { it.group == one.group } }.sortedBy { it.group }
 
 /**
+ * What the slow sources have found until now. The [first] of it was shown all together, with the rows that are always
+ * there; the rest came [late], when that was on the screen already.
+ */
+class Answers<out T>(val first: List<Section<T>>, val late: List<Section<T>> = emptyList()) {
+    val all: List<Section<T>> get() = first + late
+}
+
+/** What arrives now is late, and goes under what was late before it. */
+fun <T> Answers<T>.then(arrived: List<Section<T>>): Answers<T> =
+    Answers(first, late.then(arrived.filter { one -> first.none { it.group == one.group } }))
+
+/** What is on the pane, one thing under the other. */
+sealed interface Piece<out T> {
+    class Rows<out T>(val section: Section<T>) : Piece<T>
+
+    /** The places where the search does not look yet, and could. */
+    class Offers(val groups: List<Group>) : Piece<Nothing>
+}
+
+/**
+ * All that is on the pane, from its top: what there is [now], in the same frame as the letter, what the slow sources
+ * [found] in time, what is offered at the end of it, and only then what came late, in the order it came. So nothing that is on
+ * the screen moves, however long a source takes to answer.
+ */
+fun <T> pieces(now: List<Section<T>>, found: Answers<T>, offers: List<Group>): List<Piece<T>> = buildList {
+    for (section in now + found.first) add(Piece.Rows(section))
+    if (offers.isNotEmpty()) add(Piece.Offers(offers))
+    for (section in found.late) add(Piece.Rows(section))
+}
+
+/** The places that are offered, in this order, and how many of them at the same time. */
+private val OFFERED = listOf(Group.People, Group.Files)
+private const val OFFERS = 2
+
+/** What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. */
+fun offers(typed: String, may: (Group) -> Boolean): List<Group> = if (typed.trim().length < 3) emptyList() else OFFERED.filter(may).take(OFFERS)
+
+/**
  * The best of what was found: the first of what is there at once, that is [now]; if nothing is, the first of what came
  * [later], by the order of the groups and not by who came first. Until [all] have answered that is not known: somebody of
  * the address book may still be on the way, and the row of the web is there already.
@@ -74,7 +112,7 @@ class Go<T : Any>(private val typed: () -> String, private val open: (T) -> Unit
  * there. Who has not answered within [patience] is not waited for: what it finds goes under the rest when it comes.
  * Each time [show] has all there is until then. One that fails has found nothing.
  */
-suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section<T>>, patience: Long, show: (List<Section<T>>) -> Unit) = coroutineScope {
+suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section<T>>, patience: Long, show: (Answers<T>) -> Unit) = coroutineScope {
     val answers = asked.map { ask ->
         async {
             try {
@@ -88,13 +126,13 @@ suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section
     }
     withTimeoutOrNull(patience) { answers.awaitAll() }
     val (early, late) = answers.partition { it.isCompleted }
-    var shown = emptyList<Section<T>>().then(early.mapNotNull { it.await() } + last)
+    var shown = Answers(emptyList<Section<T>>().then(early.mapNotNull { it.await() } + last))
     show(shown)
     for (answer in late) launch {
         // Before what is shown is looked at: meanwhile another one may have come late too.
         val came = listOfNotNull(answer.await())
         val more = shown.then(came)
-        if (more.size > shown.size) {
+        if (more.late.size > shown.late.size) {
             shown = more
             show(shown)
         }

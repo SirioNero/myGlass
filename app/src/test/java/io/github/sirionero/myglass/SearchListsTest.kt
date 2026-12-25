@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.search.Answers
 import io.github.sirionero.myglass.search.AppKind
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Filed
@@ -7,6 +8,7 @@ import io.github.sirionero.myglass.search.Folder
 import io.github.sirionero.myglass.search.Go
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Person
+import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.downloads
@@ -17,7 +19,9 @@ import io.github.sirionero.myglass.search.installed
 import io.github.sirionero.myglass.search.meanings
 import io.github.sirionero.myglass.search.named
 import io.github.sirionero.myglass.search.numberIn
+import io.github.sirionero.myglass.search.offers
 import io.github.sirionero.myglass.search.people
+import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.readListed
 import io.github.sirionero.myglass.search.then
 import io.github.sirionero.myglass.search.wordsOf
@@ -362,14 +366,49 @@ class SearchListsTest {
             ),
             listOf(section(Group.Web, "w")),
             patience = 150,
-        ) { shown += it.said() }
+        ) { shown += it.all.said() }
         assertEquals(listOf("People[p] Downloads[d] Web[w]", "People[p] Downloads[d] Web[w] Files[f]"), shown)
+    }
+
+    private fun Piece<String>.said() = when (this) {
+        is Piece.Rows -> "${section.group}${section.rows}"
+        is Piece.Offers -> "offers$groups"
+    }
+
+    @Test
+    fun `nothing on the screen moves, whatever comes and however late`() = runBlocking {
+        val now = listOf(section(Group.Apps, "a"), section(Group.Pages, "s"))
+        val shown = ArrayList<List<String>>()
+        gather(
+            listOf(
+                { delay(300); section(Group.People, "p") },
+                { section(Group.Downloads, "d") },
+                { delay(200); section(Group.Files, "f") },
+                { delay(250); section(Group.Stores) },
+                { delay(400); section(Group.Downloads, "again") },
+            ),
+            listOf(section(Group.Web, "w")),
+            patience = 100,
+        ) { found -> shown += pieces(now, found, listOf(Group.People, Group.Files)).map { it.said() } }
+        // Also what is offered: a group that comes late goes under it, after those that came before.
+        assertEquals("Apps[a] Pages[s] Downloads[d] Web[w] offers[People, Files] Files[f] People[p]", shown.last().joinToString(" "))
+        assertEquals(3, shown.size)
+        for ((before, after) in shown.zipWithNext()) assertEquals(before, after.take(before.size))
+    }
+
+    @Test
+    fun `at most two places are offered, from three letters`() {
+        assertEquals(listOf(Group.People, Group.Files), offers("cal") { true })
+        assertEquals(listOf(Group.Files), offers("cal") { it != Group.People })
+        assertEquals(emptyList<Group>(), offers("ca ") { true })
+        assertEquals(emptyList<Group>(), offers("calendar") { false })
+        assertEquals("without any, there is no place for them", listOf("Web[w]"), pieces(emptyList(), Answers(listOf(section(Group.Web, "w"))), emptyList()).map { it.said() })
     }
 
     @Test
     fun `of two that are late neither is lost`() = runBlocking {
         val shown = ArrayList<String>()
-        gather(listOf({ delay(200); section(Group.People, "p") }, { delay(100); section(Group.Files, "f") }), emptyList(), patience = 20) { shown += it.said() }
+        gather(listOf({ delay(200); section(Group.People, "p") }, { delay(100); section(Group.Files, "f") }), emptyList(), patience = 20) { shown += it.all.said() }
         assertEquals(listOf("", "Files[f]", "Files[f] People[p]"), shown)
     }
 
@@ -428,14 +467,14 @@ class SearchListsTest {
     @Test
     fun `nothing is waited for when nothing is asked`() = runBlocking {
         val shown = ArrayList<String>()
-        gather(emptyList(), listOf(section(Group.Web, "w")), patience = 60_000) { shown += it.said() }
+        gather(emptyList(), listOf(section(Group.Web, "w")), patience = 60_000) { shown += it.all.said() }
         assertEquals(listOf("Web[w]"), shown)
     }
 
     @Test
     fun `another letter stops what was looked for`() = runBlocking {
         val shown = ArrayList<String>()
-        val job = launch { gather(listOf(suspend { awaitCancellation() }), listOf(section(Group.Web, "w")), patience = 50) { shown += it.said() } }
+        val job = launch { gather(listOf(suspend { awaitCancellation() }), listOf(section(Group.Web, "w")), patience = 50) { shown += it.all.said() } }
         delay(10)
         job.cancelAndJoin()
         delay(80)
