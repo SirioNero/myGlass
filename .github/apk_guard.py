@@ -27,26 +27,24 @@ COMPONENTS = "activity", "activity-alias", "service", "receiver", "provider"
 
 # The manifest as it is in an APK: pieces one after the other, first the strings, then the numbers of the attributes, then
 # the tags as they open and close. It is not taken from the text that aapt2 makes of it: there a string with a line break
-# in it can pass for a tag, and hide the one that it is in.
+# in it can pass for a tag, and hide the one that it is in. And only one made as aapt2 makes them is read: Android takes
+# others too, where the strings come again after a tag or an attribute is there twice, but it has rules of its own for
+# them, and what it finds there may not be what is found here.
+
+class Strange(Exception):
+    """A manifest that aapt2 doesn't write, with what is strange in it."""
+
 
 def strings_of(piece):
-    """The strings, in UTF-16 or in UTF-8. Before each one there is its length, in one unit, or in two if the first has
-    its highest bit; in UTF-8 there are two of them, in letters and in bytes."""
+    """The strings, in UTF-16. Before each one there is its length, in one unit, or in two if the first has its highest bit."""
     head, count, flags, start = struct.unpack_from("<2xH4xI4xII", piece)
-    utf8 = flags & 0x100
-
-    def length(at):
-        if utf8:
-            return ((piece[at] & 0x7F) << 8 | piece[at + 1], at + 2) if piece[at] & 0x80 else (piece[at], at + 1)
-        one, two = struct.unpack_from("<HH", piece, at)
-        return ((one & 0x7FFF) << 16 | two, at + 4) if one & 0x8000 else (one, at + 2)
-
+    if flags & 0x100:
+        raise Strange("its strings are in UTF-8")
     found = []
     for at in struct.unpack_from(f"<{count}I", piece, head):
-        long, at = length(start + at)
-        if utf8:
-            long, at = length(at)
-        found.append(piece[at:at + long].decode("utf-8", "replace") if utf8 else piece[at:at + 2 * long].decode("utf-16-le", "replace"))
+        one, two = struct.unpack_from("<HH", piece, start + at)
+        long, at = ((one & 0x7FFF) << 16 | two, start + at + 4) if one & 0x8000 else (one, start + at + 2)
+        found.append(piece[at:at + 2 * long].decode("utf-16-le", "replace"))
     return found
 
 
@@ -59,26 +57,34 @@ def value_of(kind, value, strings):
     return f"@{value:#x}" if kind == 0x01 else str(value)
 
 
-def manifest(apk):
+def manifest(data):
     """The tags, each inside the one that has it, with the attributes that count."""
-    data = ZipFile(apk).read("AndroidManifest.xml")
-    strings, numbers, tags, at = [], (), ElementTree.TreeBuilder(), 8
+    pieces, at = [], 8
     while at < len(data):
-        piece, head, size = struct.unpack_from("<HHI", data, at)
-        inside = at + head
-        if piece == 0x0001:
-            strings = strings_of(data[at:at + size])
-        elif piece == 0x0180:
-            numbers = struct.unpack_from(f"<{(size - head) // 4}I", data, inside)
-        elif piece == 0x0102:
-            tag, first, each, count = struct.unpack_from("<4xIHHH", data, inside)
-            said = [struct.unpack_from("<4xI7xBI", data, inside + first + each * n) for n in range(count)]
-            tags.start(strings[tag], {ATTRIBUTES[numbers[name]]: value_of(kind, value, strings)
-                                      for name, kind, value in said if name < len(numbers) and numbers[name] in ATTRIBUTES})
-        elif piece == 0x0103:
-            tag, = struct.unpack_from("<4xI", data, inside)
+        kind, head, size = struct.unpack_from("<HHI", data, at)
+        pieces.append((kind, head, data[at:at + size]))
+        at += max(size, 8)
+    kinds = [kind for kind, _, _ in pieces]
+    whole = struct.unpack_from("<HHI", data) == (0x0003, 8, len(data))
+    if not whole or kinds[:2] != [0x0001, 0x0180] or any(not 0x0100 <= kind <= 0x0104 for kind in kinds[2:]):
+        raise Strange("its pieces are not the strings, the numbers and then the tags")
+    (_, _, words), (_, head, numbers), *pieces = pieces
+    strings, numbers = strings_of(words), struct.unpack_from(f"<{(len(numbers) - head) // 4}I", numbers, head)
+    # Those of Android and of the app are as they are written. The others Android changes, as the resources of the app say.
+    if any(number >> 24 not in (0x01, 0x7F) for number in numbers):
+        raise Strange("it has attributes that are neither of Android nor of the app")
+    tags = ElementTree.TreeBuilder()
+    for kind, head, piece in pieces:
+        if kind == 0x0102:
+            tag, first, each, count = struct.unpack_from("<4xIHHH", piece, head)
+            said = [struct.unpack_from("<4xI7xBI", piece, head + first + each * n) for n in range(count)]
+            said = [(numbers[name], kind, value) for name, kind, value in said if name < len(numbers)]
+            if [number for number, _, _ in said] != sorted({number for number, _, _ in said}):
+                raise Strange("a tag has an attribute twice, or not in the order of the numbers")
+            tags.start(strings[tag], {ATTRIBUTES[number]: value_of(kind, value, strings) for number, kind, value in said if number in ATTRIBUTES})
+        elif kind == 0x0103:
+            tag, = struct.unpack_from("<4xI", piece, head)
             tags.end(strings[tag])
-        at += size
     return tags.close()
 
 
@@ -156,6 +162,37 @@ def differences(text, root):
     ) if things)
 
 
+# The proof, which makes the manifests that it wants.
+
+def compiled(root):
+    """The strings, the numbers and the tags of a manifest, as aapt2 writes them. Here every value is a string."""
+    numbers = sorted(ATTRIBUTES)
+    words = [ATTRIBUTES[number] for number in numbers]
+
+    def place(word):
+        if word not in words:
+            words.append(word)
+        return words.index(word)
+
+    def piece(kind, head, inside):
+        return struct.pack("<HHI", kind, 8 + len(head), 8 + len(head) + len(inside)) + head + inside
+
+    def tag(node):
+        has = sorted((place(key), place(value)) for key, value in node.items())
+        opens = struct.pack("<4xIHHH6x", place(node.tag), 20, 20, len(has)) + b"".join(struct.pack("<4xI4xHxBI", key, 8, 0x03, value) for key, value in has)
+        return piece(0x0102, bytes(8), opens) + b"".join(map(tag, node)) + piece(0x0103, bytes(8), struct.pack("<4xI", place(node.tag)))
+
+    tags = tag(root)
+    each = [struct.pack("<H", len(word)) + word.encode("utf-16-le") + bytes(2) for word in words]
+    starts = [sum(map(len, each[:n])) for n in range(len(each))]
+    strings = piece(0x0001, struct.pack("<5I", len(each), 0, 0, 28 + 4 * len(each), 0), struct.pack(f"<{len(each)}I", *starts) + b"".join(each))
+    return strings, piece(0x0180, b"", struct.pack(f"<{len(numbers)}I", *numbers)), tags
+
+
+def joined(*pieces, start=8):
+    return struct.pack("<HHI", 0x0003, start, 8 + sum(map(len, pieces))) + b"".join(pieces)
+
+
 def prove():
     """That the comparison sees what changes, and nothing where nothing does. The list and the manifest are made up here,
     and each time something in them is put in place of something else. Ends the script if it says another thing."""
@@ -219,14 +256,38 @@ def prove():
          "Only in the APK: queries mimeType=a/b scheme=a host=a.b, queries package=a.Friend, queries provider=a.notes"),
         ("# to find them", "", "In the list without a reason: uses-permission a.CONTACTS"),
     ):
-        said = differences(text.replace(was, now), ElementTree.fromstring(app.replace(was, now)))
+        said = differences(text.replace(was, now), manifest(joined(*compiled(ElementTree.fromstring(app.replace(was, now))))))
         if said != wanted or was not in text + app:
             sys.exit(f"::error title=apk_guard.py::With {now or 'nothing'} for {was or 'nothing'} it says “{said}”, and it should “{wanted}”")
+
+    # And that what aapt2 doesn't write is not read.
+    strings, numbers, tags = compiled(ElementTree.fromstring('<manifest><uses-permission name="a.ONE" permission="a.TWO"/></manifest>'))
+    first, = struct.unpack_from("<4xI", tags)
+    for what, strange in (
+        ("strings again after a tag", joined(strings, numbers, tags[:first], strings, tags[first:])),
+        ("numbers again after a tag", joined(strings, numbers, tags[:first], numbers, tags[first:])),
+        ("a beginning further on", joined(strings, numbers, tags, start=8 + len(strings))),
+        ("tags after its end", joined(strings, numbers) + tags),
+        ("strings in UTF-8", joined(strings[:16] + struct.pack("<I", 0x100) + strings[20:], numbers, tags)),
+        # The first two numbers are those of name and permission.
+        ("a permission that is of another package", joined(strings, numbers[:15] + b"\2" + numbers[16:], tags)),
+        ("an attribute twice", joined(strings, numbers[:8] + numbers[8:12] * 2 + numbers[16:], tags)),
+        ("attributes in another order", joined(strings, numbers[:8] + numbers[12:16] + numbers[8:12] + numbers[16:], tags)),
+    ):
+        try:
+            manifest(strange)
+        except Strange:
+            continue
+        sys.exit(f"::error title=apk_guard.py::It reads a manifest with {what}, and aapt2 writes none like that")
 
 
 def refused(apk):
     """Why this APK can't go out, in one line. Nothing if it is as the list says."""
-    wrong = differences(LIST.read_text(encoding="utf-8"), manifest(apk))
+    try:
+        wrong = differences(LIST.read_text(encoding="utf-8"), manifest(ZipFile(apk).read("AndroidManifest.xml")))
+    except Strange as why:
+        return (f"The manifest in the APK is not as aapt2 writes one: {why}. Android may find in it something else than this script does. "
+                "Look at what made it: if it is a newer aapt2, .github/apk_guard.py has to learn how it writes.")
     return wrong and (f"The APK is not as .github/{LIST.name} says. {wrong}. The list changes only in a commit that says why, "
                       "and a permission more wants the yes of the owner of myGlass first.")
 
