@@ -11,8 +11,8 @@ arriva alla pagina deve vedere la myGlass che installa.
 
 ## Le foto
 
-Vengono dalle corse intere del ramo della versione, quelle che il coordinatore indica: debug (`home-*`, `look-*`, `editor`,
-`laid-*`, `system-quick-*`) e release (`resize*`, `search-*`). Mai da una corsa più vecchia dell'ultimo cambiamento che si vede.
+Vengono dalle corse intere del ramo della versione, quelle che il coordinatore indica: debug (`home-*`, `editor`, `gallery-more`,
+`turned-light-dark`, `system-lock-lagoon`) e release (`resize-left-held`, `search-themes-light`). Mai da una corsa più vecchia dell'ultimo cambiamento che si vede.
 Ognuna si apre e si guarda prima di metterla: niente schermate a metà strada, niente tastiera che copre, niente finestre di
 Android sopra, l'ora 09:41 dove c'è.
 
@@ -21,11 +21,15 @@ Android sopra, l'ora 09:41 dove c'è.
 | `home-light.webp`, `home-dark.webp`, `home-monokai.webp` | la Home dei primi tre temi |
 | `themes.webp` | gli altri sei temi in fila (Ambra, Duna, Laguna, Carta, Alba, Velluto), fatta come quella di adesso |
 | `photo.webp` | una foto dietro a un tema |
-| `look.webp` | Aspetto dove si scelgono sfondo, forma delle icone e colore |
+| `lock-screen.webp`, **nuova** | il blocco schermo di Android con lo sfondo di un tema e l'ora nel suo colore |
 | `search.webp` | la ricerca con app, contatti, file e app da scaricare insieme (solo nomi finti: quelli che mette la Preview) |
 | `editor.webp` | l'editor di un widget com'è adesso, senza i numeri della misura |
-| `quick-settings.webp` | le impostazioni rapide di Android nei colori di un tema |
-| `resize.webp`, **nuova** | un widget tirato con un dito, con la cornice e i suoi punti: sta accanto a editor e impostazioni rapide, così anche l'ultima riga ha tre foto |
+| `widgets.webp`, **nuova** | alcuni dei widget pronti, nella pagina Widget |
+| `resize.webp`, **nuova** | un widget tirato con un dito, con la cornice e i suoi punti |
+
+La disposizione è del direttore artistico (25 dicembre): i primi tre temi; gli altri sei coi nomi sotto; il telefono di tutti i
+giorni (foto, ricerca, blocco schermo); i widget (pronti, editor, tirato). `look` e `quick-settings`, che c'erano prima, sono
+uscite. Le fa tutte `readme-photos.py`, qui accanto, da una corsa intera del debug e una della release: in cima dice come.
 
 Stesso formato di quelle che ci sono (webp, 720 × 1600; `themes.webp` 2140 × 756), leggere come loro (da 45 a 75 KB; `themes`
 quanto adesso). I testi alternativi in inglese dicono quello che si vede davvero.
