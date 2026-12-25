@@ -62,7 +62,7 @@ class SizeFrameTest {
         CoroutineScope(Dispatchers.Unconfined + frames),
         saved,
         sizes = { tile, cells -> tile.sizes(cells, null) },
-        save = { how -> saved = how(saved); saves++ },
+        save = { _, how -> saved = how(saved); saves++ },
         page = { page },
         tick = { ticks++ },
         clock = { time },
@@ -526,6 +526,12 @@ class SizeFrameTest {
         assertTrue(frame.says(widget))
         compose()
         assertTrue("and goes there before the eyes", frame.glides)
+        compose()
+        assertFalse(frame.glides)
+        // And so a Home that is put back as it was, once.
+        frame.goes()
+        compose()
+        assertTrue(frame.glides)
         compose()
         assertFalse(frame.glides)
         assertTrue(frame.nudge(widget, Nudge.Wider))

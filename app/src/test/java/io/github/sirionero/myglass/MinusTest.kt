@@ -54,7 +54,7 @@ class MinusTest {
         CoroutineScope(Dispatchers.Unconfined + BroadcastFrameClock()),
         saved,
         sizes = { tile, cells -> tile.sizes(cells, null) },
-        save = { saved = it(saved) },
+        save = { _, how -> saved = how(saved) },
         page = { page },
         tick = { },
         clock = { time },

@@ -139,7 +139,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             if (behind != null) {
                 change(
                     Choice(stringResource(if (behind.pane == null) R.string.add_glass else R.string.remove_glass), Glyph.Look) {
-                        app.store.changeHome { it.panelled(held.id, guest.panel.turned(behind.lost)) }
+                        hands.change(held.id) { it.panelled(held.id, guest.panel.turned(behind.lost)) }
                     },
                 )
             }
@@ -153,7 +153,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             val there = stand.paned(spec.base)
             change(
                 Choice(stringResource(if (there) R.string.remove_glass else R.string.add_glass), Glyph.Look) {
-                    app.store.changeHome {
+                    hands.change(held.id) {
                         // One that is still as it was published becomes what it is now, when its glass is taken away.
                         (if (there) it.renewed(app.renewed, held.id) else it).panelled(held.id, held.panel.turned(stand.lost))
                     }
@@ -167,7 +167,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             change(Choice(stringResource(R.string.rename), Glyph.Edit) { hands.unfold.open(held.id, naming = true) })
             if (from == Origin.Page) {
                 val other = !held.large
-                change(Choice(stringResource(if (other) R.string.folder_larger else R.string.folder_smaller), if (other) Glyph.Larger else Glyph.Smaller) { app.store.changeHome { it.grown(held.id, other) } })
+                change(Choice(stringResource(if (other) R.string.folder_larger else R.string.folder_smaller), if (other) Glyph.Larger else Glyph.Smaller) { hands.change(held.id) { it.grown(held.id, other) } })
             }
             change(Choice(stringResource(R.string.folder_split), Glyph.Split) { hands.split(held.id) })
         }

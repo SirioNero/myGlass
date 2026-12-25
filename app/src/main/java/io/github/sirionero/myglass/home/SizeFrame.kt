@@ -272,7 +272,7 @@ private class Shade(private val scope: CoroutineScope, private val clock: () -> 
  *
  * @param home the Home that is saved, as it is seen: what a finger begins from
  * @param sizes the sizes that a tile can have on this screen, or null for one that has none to choose
- * @param save changes the Home that is saved
+ * @param save changes the Home that is saved, for the tile with that id
  * @param page the page in view, or null while it turns, under a folder that is open and while a finger carries a tile over it:
  *  the touches are not for it
  * @param tick is felt by the finger when the widget takes other cells
@@ -283,7 +283,7 @@ class SizeFrame(
     private val scope: CoroutineScope,
     private var home: HomeLayout,
     private val sizes: (Tile, CellGrid) -> Sizes?,
-    private val save: ((HomeLayout) -> HomeLayout) -> Unit,
+    private val save: (String, (HomeLayout) -> HomeLayout) -> Unit,
     private val page: () -> Int?,
     private val tick: () -> Unit,
     private val clock: () -> Long = System::nanoTime,
@@ -305,7 +305,7 @@ class SizeFrame(
 
     /**
      * Whether what changes its place on the Home goes there before the eyes: for a size that is tried, for one that is given
-     * back, and for one that was given by name.
+     * back, for one that was given by name, and for a Home that is put back as it was.
      */
     var glides = false
         private set
@@ -546,7 +546,7 @@ class SizeFrame(
         val place = held.stretch.place(held.step)
         val id = held.tile.id
         // The Home may have changed under the finger: an app that is no more. Then it is that one that makes room.
-        if (place != held.tile.place) save { it.stretched(id, place) ?: it }
+        if (place != held.tile.place) save(id) { it.stretched(id, place) ?: it }
         drop()
         val most = Motion.Flick.value * unit
         val x = speed.x.coerceIn(-most, most)
@@ -592,10 +592,15 @@ class SizeFrame(
     /** A cell more or less for [tile], by a name: false where it can't have it any more. */
     fun nudge(tile: Tile, nudge: Nudge): Boolean {
         val to = sizesOf(tile)?.let { home.nudged(tile, nudge, it) } ?: return false
-        tried = true
+        goes()
         said = tile.id
-        save { it.stretched(tile.id, to) ?: it }
+        save(tile.id) { it.stretched(tile.id, to) ?: it }
         return true
+    }
+
+    /** The Home is about to be another one: what has another place on it goes there before the eyes. */
+    fun goes() {
+        tried = true
     }
 
     /**

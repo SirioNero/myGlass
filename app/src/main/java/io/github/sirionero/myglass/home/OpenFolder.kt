@@ -85,7 +85,6 @@ import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
-import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Field
@@ -229,7 +228,7 @@ private fun Unfolding(
                 // What is on the glass and on no app is for nothing, but for a button beside it.
                 .pointerInput(hands) { detectTapGestures { hands.press(panel.value.topLeft + it) } },
         ) {
-            FolderName(id, look, unfold, Modifier.follows(from, panel, unfold))
+            FolderName(id, look, hands, Modifier.follows(from, panel, unfold))
             val view = opened.view
             Box(
                 Modifier
@@ -378,10 +377,11 @@ private fun named(open: Float) = ((open - Motion.NAMES_FROM) / (1f - Motion.NAME
 
 /** The name of the folder: touched, it can be written. */
 @Composable
-private fun BoxScope.FolderName(id: String, look: FolderLook, unfold: Unfold, modifier: Modifier) =
+private fun BoxScope.FolderName(id: String, look: FolderLook, hands: Hands, modifier: Modifier) =
     Box(modifier.align(Alignment.TopCenter).fillMaxWidth().height(TITLE).padding(horizontal = 18.dp), Alignment.Center) {
+        val unfold = hands.unfold
         if (unfold.naming) {
-            NameField(id, look) { unfold.naming = false }
+            NameField(id, look, hands) { unfold.naming = false }
         } else {
             Say(
                 look.name,
@@ -395,13 +395,12 @@ private fun BoxScope.FolderName(id: String, look: FolderLook, unfold: Unfold, mo
 
 /** Where the name is written. It is kept when the field goes, however that happens; with nothing in it the folder is called after its apps again. */
 @Composable
-private fun NameField(id: String, look: FolderLook, done: () -> Unit) {
-    val store = LocalContext.current.myGlass.store
+private fun NameField(id: String, look: FolderLook, hands: Hands, done: () -> Unit) {
     val focus = remember { FocusRequester() }
     val before = remember { look.name }
     var name by remember { mutableStateOf(TextFieldValue(before, TextRange(0, before.length))) }
     DisposableEffect(id) {
-        onDispose { if (name.text.trim() != before) store.changeHome { it.named(id, name.text) } }
+        onDispose { if (name.text.trim() != before) hands.change(id) { it.named(id, name.text) } }
     }
     LaunchedEffect(Unit) { focus.requestFocus() }
     Field(
