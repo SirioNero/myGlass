@@ -39,7 +39,7 @@ PAGE = """<!doctype html>
 <script>
   const how = ["fullscreen", "standalone", "minimal-ui", "browser"].find(mode => matchMedia(`(display-mode: ${{mode}})`).matches);
   document.getElementById("how").textContent = how;
-  fetch(`/said?page={name}&how=${{how}}&seen=${{document.visibilityState}}&high=${{innerHeight}}&screen=${{screen.height}}`);
+  fetch(`/said?page={name}&how=${{how}}`);
   {more}
 </script>
 """

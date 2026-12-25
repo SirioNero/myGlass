@@ -6434,9 +6434,9 @@ def pin_themes():
 # network, so its group is only for who asks for it by name (BY_NAME). The two pages that it puts on the Home are ours, and
 # this machine gives them to it: see sites.py.
 BROWSER = "https://github.com/uazo/cromite/releases/latest/download/x64_ChromePublic.apk"
-# How its menu calls the row that asks for a place on the Home: “Add to Home screen”, or “Install app”. Then what is pushed
-# in its windows, for a site and for a web app, the last one first: that one may have for its title what is pushed in the one
-# before it.
+# How its menu calls the row that asks for a place on the Home: “Install and create shortcut” in Chromium 153, and “Add to
+# Home screen” or “Install app” before. Then what is pushed in its windows, for a shortcut and to install a web app, the last
+# one first: that one may have for its title what is pushed in the one before it.
 FOR_THE_HOME = r"(?i)home screen$|^install|schermata home$"
 AS_SITE, AS_APP = ("Add", "Create", "Create shortcut"), ("Add", "Install", "Create", "Create shortcut")
 # What a browser that was never opened may ask before it lets anybody in, by the answer that gives it the least.
@@ -6552,11 +6552,12 @@ def to_its_row(name):
         for _ in range(8):
             found = parts()
             row = next((node for node in found if node.get("package") == web["package"] and re.search(FOR_THE_HOME, node.get("text", ""))), None)
-            if row:
-                snap(f"{name}-menu", 3)
-                return touch("swipe", *centre(row["box"]) * 2, 60)
             now = [node["text"] for node in found if node.get("text")]
             lists = [node["box"] for node in found if node.get("scrollable") == "true"]
+            # One that the end of the list cuts is brought up, to be seen whole.
+            if row and (not lists or now == rows or row["box"][3] < lists[0][3]):
+                snap(f"{name}-menu", 3)
+                return touch("swipe", *centre(row["box"]) * 2, 60)
             if its_menu(found) or not lists or now == rows:
                 break
             rows, (left, top, right, bottom) = now, lists[0]
@@ -6812,16 +6813,17 @@ def browser_app():
         home()
     if said["how"] != "standalone" or bars:
         raise Unseen(f"“{label}” is on the Home and opens, and the browser gives it as {said['how']}, with {', '.join(bars) or 'no bar of its own'}")
-    return (f"“{label}”, a picture of {drawing[0][0]} px {'to be cut to any shape' if drawing[1] else 'with its own outline'}, opened as {said['how']}:"
-            f" the page is {said['high']} high on a screen of {said['screen']}")
+    return (f"“{label}”, a picture of {drawing[0][0]} px {'to be cut to any shape' if drawing[1] else 'with its own outline'}, opened as {said['how']},"
+            " without the bar of the browser")
 
 
 def browser_again():
-    """Both once more, one after the other and without going back to the Home between the two, with another name where the
-    browser lets it be written. The Home has them, and after a force-stop of myGlass it still does, drawn as they were, and
-    Android counts them. The search finds each by its name, and a touch there opens it."""
+    """Both once more, one after the other and without going back to the Home between the two, each with another name written
+    in the window of the browser. For the web app too it is that of a shortcut, as the one that installs it has no field for
+    the name. The Home has them, and after a force-stop of myGlass it still does, drawn as they were, and Android counts them.
+    The search finds each by its name, and a touch there opens it."""
     with browsing("browser-again"):
-        asked = [put_there("site", "browser-again-site", AS_SITE, "Lista della spesa"), put_there("app", "browser-again-app", AS_APP, "Piante da frutto")]
+        asked = [put_there("site", "browser-again-site", AS_SITE, "Lista della spesa"), put_there("app", "browser-again-app", AS_SITE, "Piante da frutto")]
         to_site("other")
         back_with("browser-again-home", *asked)
         mine = [of_app(label, web["label"]) for _, label, _ in asked]
@@ -6846,9 +6848,9 @@ def browser_again():
             typed = label.split()[-1][:5].lower()
             look_for(typed, label)
             picture(f"browser-again-found-{typed}")
-        opens_site("In the results of the search", "browser-again-open", on(asked[-1][1]), "app")
+        said = opens_site("In the results of the search", "browser-again-open", on(asked[-1][1]), "app")
         home()
-    return " and ".join(f"“{label}”" for _, label, _ in asked)
+    return " and ".join(f"“{label}”" for _, label, _ in asked) + f", the second opened as {said['how']}"
 
 
 # The folders. On the first Home of the emulator the icons are Calendario, Contatti, File and Galleria in a row, and
