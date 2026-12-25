@@ -254,7 +254,8 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
   # The page is much longer, too: the card of the wallpaper is some screens down.
   for try in $(seq 8); do ui has Regola > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
   reach Regola; shot laid-large 4
-  swipe 540 2100 540 900 1500; swipe 540 2100 540 900 1500; shot laid-large-end 2
+  # Beside the name of a slider, which is among what scrolls: the button isn't.
+  swipe 900 1590 900 700 1500; swipe 900 1590 900 700 1500; shot laid-large-end 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   chosen '{"photos": {}, "tunings": {}}'
