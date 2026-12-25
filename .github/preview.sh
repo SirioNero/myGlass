@@ -153,7 +153,7 @@ CHOSEN
   # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one
   # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
   # apps, what is found there, and the Home being changed. Then the page of the widgets and the editor of one, where a
-  # widget is seen as it is on that Home, on the plane of the theme and over that wallpaper.
+  # widget is seen as it is on that Home, on the plane of the theme and over that wallpaper, and the time in it chosen.
   # After those a theme over a photo of its own side on which its glass isn't read: a dark one over the dark photo and one
   # over that photo as it is, and a light one over a light photo with dark woods in it. No page there: they are the theme's.
   local first name with
@@ -190,6 +190,7 @@ print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
     show --es theme $theme --es screen gallery; shot $name-gallery 4
     adb shell input keyevent KEYCODE_HOME; sleep 1
     show --es theme $theme --es screen editor; shot $name-editor 4
+    adb shell input tap 420 785; shot $name-editor-part 1.5
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done 3<<'TURNED'
 turned-light light {"photos": {"light": "one.png"}, "lays": {}}
@@ -209,6 +210,8 @@ TURNED
     ui tap "Dalle tue app"; shot gallery-apps-$theme 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
     show --es theme $theme --es screen editor; shot editor-$theme 4
+    adb shell input tap 420 785; shot editor-part-$theme 1.5
+    adb shell input keyevent KEYCODE_BACK; sleep 1
     ui tap App; shot editor-apps-$theme 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
