@@ -7,7 +7,8 @@ name: Preview
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
 # are in checks.txt on that branch, and one that failed ends the run red. Those checks are in groups
 # (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names. One of
-# them, `published`, begins from the version that is published, and puts this one over it, as an update does.
+# them, `published`, begins from the version that is published, and puts this one over it, as an update does. Another,
+# `browser`, downloads a real browser: it runs only when `only` names it.
 #
 # Three kinds of job: build compiles the APK, once; an emulator for each group installs that APK, and runs no
 # Gradle; publish puts the results of all of them in one commit, whatever became of them. The APK goes from the
@@ -26,7 +27,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search phone pins pins-actions pins-seen folders folders-seen resize resize-seen published). debug: library, look or themes, only those pictures"
+        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search phone pins pins-actions pins-seen folders folders-seen resize resize-seen published; and browser, which runs only when it is named here). debug: library, look or themes, only those pictures"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
