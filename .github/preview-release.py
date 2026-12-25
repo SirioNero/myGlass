@@ -3479,13 +3479,16 @@ def of_process(info):
 
 
 # The most that myGlass may have on the graphics card, in megabytes, on the screen of the emulator: 1080 by 2400, where a
-# picture as large as the screen is 9.9. Each is what was found on 24 December 2026, once the largest things were gone,
-# and a fifth more. In twelve runs of that day, seven on Android 15 and five on 17, a place where nothing moves was the
-# same to 1.8 (the page of the measures, from 24.1 to 25.9) and one where a page is half way to 3.4 (from 24.3 to 27.7):
-# a picture as large as the screen, which is what these are here to find, is far from both.
-# On the way through the list of the apps, Aspetto and its pages, and back on the Home: from 25.9 to 28.7 found at the
-# most, 51.3 before.
-TOUR = 34
+# picture as large as the screen is 9.9. Each is what was found on 24 and 25 December 2026, once the largest things were
+# gone, and a fifth more. In twelve runs of the 24th, seven on Android 15 and five on 17, a place where nothing moves was
+# the same to 1.8 (the page of the measures, from 24.1 to 25.9) and one where a page is half way to 3.4 (from 24.3 to
+# 27.7): a picture as large as the screen, which is what these are here to find, is far from both. Once all of a start had
+# 2 more: the sheet of the letters (see sheets_more) was of 4 and not of 2. The library makes it for a screen of 1080 by
+# 1920 when the process draws before Android has told it of the true one.
+# On the way through the list of the apps, Aspetto and its pages, and back on the Home: from 25.1 to 27.5 found at the
+# most, always where Aspetto is going away, and up to 6 of them are sheets of letters. From 25.9 to 28.7 while every tile
+# of the Home had its glass, and 51.3 before.
+TOUR = 33
 # Of that, back on the Home, what something still uses, which is the wallpaper of the Home, the icons and the letters:
 # from 13.9 to 14.5 found, and as much before. A picture as large as the screen that stays is 9.9 more.
 HELD = 17
@@ -3493,8 +3496,9 @@ HELD = 17
 # myGlass as the wallpaper of the phone, where it was 51.2 before. While the wallpaper of a theme that was left could
 # stay (memory-theme), it was from 26.5 to 26.7 in five of the eight runs made until then.
 AWAY = 20
-# After five rounds of a person on the Home: from 34.3 to 35.1 found in fourteen runs, 55.7 before. A picture as large as
-# the screen that stays is 44.2 at the least: this is about half way between the two.
+# After five rounds of a person on the Home: from 34.1 to 35.1 found in eighteen runs, and 36.1 in one, with a second sheet
+# of letters; 55.7 before. A picture as large as the screen that stays is 44.0 at the least: this is about half way
+# between the two.
 USED = 40
 # What a round leaves behind, which a day of them goes on adding. Of what something still uses, which is all that is
 # there but what is to spare, the fifth round has no more than the first: from -0.1 to 0.1 found, and 2.5, 2.8 and 1.6
@@ -3767,10 +3771,13 @@ def memory_tour():
 
 
 # What something still uses with a full Home in its largest measure, in the card of the grid and with the pages all together:
-# from 16.0 to 20.9 found on 25 December 2026, twice each, and a fifth more. All that is there is not held to the ceiling of
-# the tour, but to the one of five rounds on the Home (USED): by the last of the three a person has been in Aspetto and has
-# tried four sizes of the icons, and of the 37.1 and 37.3 MB found there 20 were to spare, as after those rounds.
+# from 13.2 to 21.1 found on 25 December 2026, and a fifth more.
 SHAPED = 25
+# All that is there at those three places, with what is to spare: from 27.9 to 31.1 found at the last of them, where a
+# person has been in Aspetto and has tried four sizes of the icons, and a fifth more. The pictures there are the same to
+# 0.1: what changes is what was made to draw into and is to spare, which Android takes away in its own time. It was from
+# 35.9 to 37.3 while every tile of the Home had its glass.
+TRIED = 37
 # Of the icons, what may be there after something was tried and left that was not there before, in megabytes: the shadow
 # under an icon is a picture too, one for each size it was drawn in, and the last eight stay. The largest are 0.06 each.
 SHADOWS = 0.5
@@ -3833,9 +3840,8 @@ def shape_memory():
         home()
     way = {stage: weighed[stage]["card"] for stage in ("shape-6x8", "shape-card", "shape-pages")}
     most = max(way, key=way.get)
-    if way[most] > USED:
-        raise Wrong(f"on the graphics card {way[most]:.1f} MB at \"{most}\", and {USED} is the most, as after five rounds on the Home: memory.txt has"
-                    f" what is there at each place, by kind")
+    if way[most] > TRIED:
+        raise Wrong(f"on the graphics card {way[most]:.1f} MB at \"{most}\", and {TRIED} is the most: memory.txt has what is there at each place, by kind")
     used = {stage: weighed[stage]["card"] - weighed[stage]["spare"] for stage in way}
     most = max(used, key=used.get)
     if used[most] > SHAPED:
@@ -3850,7 +3856,7 @@ def shape_memory():
         raise Wrong(f"with another app in front myGlass keeps {away['icons'][0]} icons, {away['icons'][1]:.1f} MB, and it had {before['icons'][0]} of"
                     f" {before['icons'][1]:.1f} before other sizes were tried ({tried['icons'][0]} of {tried['icons'][1]:.1f} then): they were to go")
     return (f"in use on the graphics card {used['shape-6x8']:.1f} MB with a full Home of 6 by 8 and icons at 130%, {used['shape-card']:.1f} in the card"
-            f" of the grid, {used['shape-pages']:.1f} with the pages all together (of {SHAPED}; {way['shape-pages']:.1f} with what is to spare, of {USED});"
+            f" of the grid, {used['shape-pages']:.1f} with the pages all together (of {SHAPED}; {way['shape-pages']:.1f} with what is to spare, of {TRIED});"
             f" {before['icons'][0]} icons kept before five columns and two more sizes were tried, {tried['icons'][0]} of {tried['icons'][1]:.1f} MB after, and"
             f" {away['icons'][0]} of {away['icons'][1]:.1f} with another app in front")
 
