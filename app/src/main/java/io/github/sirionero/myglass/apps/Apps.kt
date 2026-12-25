@@ -304,7 +304,7 @@ fun ofOtherLooks(names: Collection<String>, looks: Set<IconLook>): List<String> 
  * day and another for the night, of both. The phone goes from one to the other by itself, and a Home that comes back
  * as it does is not to wait for its icons.
  */
-fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons)
+fun Settings.iconLooks(themes: List<GlassTheme>): Set<IconLook> = setOf(current(themes, dark = false).icons, current(themes, dark = true).icons)
 
 /**
  * What the name of an icon says after what the icon is of, which may have anything in it: its look, its side in pixels
