@@ -1403,12 +1403,14 @@ def host_scroll():
         beside = centre(find("Cerca"))[1]
         touch("swipe", *((960, beside, 120, beside) if back else (120, beside, 960, beside)), 1500)
         time.sleep(2)
+        page()
+        mirrored = scroll_mirrored((left + right) // 2, there, tile.get("page", 0))
         # Held on its list, it has the menu of every tile, and goes away from there.
         held(page, lambda: centre(lists()[0]))
         saves(lambda: tap("Rimuovi dalla Home"), lambda saved: not guest_tile(saved, tile["id"]), "a Home without the widget of the messages")
         if not until(lambda: set(kept()) == {guest["id"]}, 15):
             raise Wrong(f"the tile of the messages is gone, but Android keeps for myGlass {kept()}")
-        return f"{label}, {cells[0]} × {cells[1]}: the list went from {first} to {now}, and a swipe to the side on it turned the page"
+        return f"{label}, {cells[0]} × {cells[1]}: the list went from {first} to {now}, and a swipe to the side on it turned the page. {mirrored}"
     except (Wrong, Unseen):
         # To understand it: what Android wrote of the messages, of the widgets and of what crashed, since this began.
         (OUT / "host-scroll-log.txt").write_text(written(since, r"(?i)messaging|bugle|InboundSms|AndroidRuntime *:| DEBUG *:|RemoteViews|AppWidget| myGlass *:"))
@@ -1424,6 +1426,40 @@ def host_scroll():
         except (Wrong, Unseen, ValueError):
             pass
         leave(MESSAGES[1])
+
+
+def scroll_mirrored(middle, there, page):
+    """For a phone in a language that is written from the right an app lays its widget out from there, and so it is on this
+    Home too, which goes from left to right for everyone. The widget is that of the messages, on the screen now, with its
+    [middle] so far across: at the end of each of its rows there is the time of the message, as wide as it is written."""
+    def times():
+        rows = [node for node in ui.dump() if node.get("package") == MESSAGES[1] and re.fullmatch(r"\d\d?:\d\d.*", node.get("text", ""))]
+        return [centre(list(map(int, re.findall(r"\d+", node["bounds"]))))[0] for node in rows]
+
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    usual = times()
+    if not usual or min(usual) < middle:
+        raise Unseen(f"the times of the messages are at {usual} across, with the middle of their widget at {middle}: they are not where its rows end")
+    try:
+        # Android makes the Home anew for it. myGlass has no words of that language: they are the English ones.
+        language("he-IL")
+        if not wait("Search", within=40):
+            raise Unseen(f"in another language the Home did not come back. On the screen: {words()}")
+        if not on_screen(there, 20):
+            y = centre(find("Search"))[1]
+            for _ in range(page):
+                touch("swipe", 960, y, 120, y, 1500)
+                time.sleep(2)
+        if not until(times, 30):
+            raise Unseen(f"in another language the widget of the messages did not come back with its list. On the screen: {words()}")
+        picture("host-scroll-mirrored")
+        now = times()
+        if not now or max(now) > middle:
+            raise Wrong(f"in a language written from the right the rows of the messages still end on the right, with their times at {now}: see host-scroll-mirrored.png")
+    finally:
+        language("it-IT")
+        wait("Cerca", within=40)
+    return f"In a language written from the right its rows end on the left: at {now} across, where they were at {usual}"
 
 
 def host_relaunch():

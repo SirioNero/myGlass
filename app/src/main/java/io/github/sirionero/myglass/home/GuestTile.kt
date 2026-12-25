@@ -302,7 +302,11 @@ private fun GuestBox(id: Int, guests: Guests, state: HomeState, modifier: Modifi
                 }
             }
             .onSizeChanged { guests.sized(id, it.width / density, it.height / density) },
-        update = { box -> if (back >= 0) guests.show(id, box, stamp) { state.guestScroll = it } },
+        update = { box ->
+            // The Home goes from left to right for everyone. What is in here goes the way the phone is read, as its app means it.
+            box.layoutDirection = configuration.layoutDirection
+            if (back >= 0) guests.show(id, box, stamp) { state.guestScroll = it }
+        },
         onRelease = { guests.hide(id, it) },
     )
 }
