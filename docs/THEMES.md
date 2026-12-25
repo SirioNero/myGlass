@@ -67,11 +67,11 @@ glint at the corner opposite, and around the rest what `outline` says (Amber, bl
 Paper, which is flat, 0.50). The shadow is half of `shade` at the outline of a pane and fades to nothing
 within some 30 dp of a card, half of that of an icon; with `shade` 0 none is drawn.
 
-Up to 0.3.0 a pane was a cushion, and a theme that said nothing of them had `relief` 0.75, `rim` 0.80 and
+Up to 0.4.0 a pane was a cushion, and a theme that said nothing of them had `relief` 0.75, `rim` 0.80 and
 `shade` 0.40: a file that leaves them out has a sheet now. So has a theme that says those very numbers, if it was
-imported with 0.3.0 or shared from it: myGlass leaves out of what it writes what a theme would have anyway. Any
-other number is kept, and makes a finer line and a lighter shadow than it did, and the same bevel from a `relief`
-of 0.75 up. A file that says those three, imported again, has its bevel back: this version writes them down.
+imported with 0.4.0 or before, or shared from it: myGlass leaves out of what it writes what a theme would have
+anyway. Any other number is kept, and makes a finer line and a lighter shadow than it did, and the same bevel from
+a `relief` of 0.75 up. A file that says those three, imported again, has its bevel back: it is written down now.
 
 A theme is drawn for its own wallpaper, and over that one its panes are exactly as its file says. Over a photo
 of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass.

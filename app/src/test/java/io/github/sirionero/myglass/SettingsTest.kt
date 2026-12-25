@@ -207,7 +207,7 @@ class SettingsTest {
     }
 
     /**
-     * What a version saves, or shares, leaves out the numbers that are the same as its own defaults: up to 0.3.0 those
+     * What a version saves, or shares, leaves out the numbers that are the same as its own defaults: up to 0.4.0 those
      * of a cushion, 0.75 of relief, 0.80 of rim and 0.40 of shade.
      */
     @Test
