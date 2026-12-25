@@ -1,0 +1,422 @@
+Now: [1798222872171] 2026-12-25 18:21:12  Raw last reset: [1798222617180] 2026-12-25 18:16:57  Last reset: [1798222617180] 2026-12-25 18:16:57  Next reset: [1798309017180] 2026-12-26 18:16:57
+
+  Config:    Max icon dim: 252
+    Icon format: PNG
+    Icon quality: 100
+    saveDelayMillis: 3000
+    resetInterval: 86400000
+    maxUpdatesPerInterval: 10
+    maxShortcutsPerActivity: 15
+
+  Stats:
+    getHomeActivities(): count=1, total=0.0ms, avg=0.041ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+    Launcher permission check: count=244, total=2.3ms, avg=0.009ms, max calls/s=203 max dur/s=1.4ms max time=0.2ms
+    getPackageInfo(): count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+    getPackageInfo(SIG): count=52, total=29.0ms, avg=0.557ms, max calls/s=14 max dur/s=27.8ms max time=27.7ms
+    getApplicationInfo: count=41, total=0.4ms, avg=0.009ms, max calls/s=0 max dur/s=0.0ms max time=0.1ms
+    cleanupDanglingBitmaps: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+    getActivity+metadata: count=28, total=0.3ms, avg=0.011ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+    getInstalledPackages: count=1, total=0.8ms, avg=0.756ms, max calls/s=0 max dur/s=0.0ms max time=0.8ms
+    checkPackageChanges: count=1, total=201.6ms, avg=201.612ms, max calls/s=0 max dur/s=0.0ms max time=201.6ms
+    getApplicationResources: count=27, total=39.4ms, avg=1.459ms, max calls/s=6 max dur/s=18.8ms max time=18.5ms
+    resourceNameLookup: count=17, total=6.7ms, avg=0.395ms, max calls/s=0 max dur/s=0.0ms max time=4.6ms
+    getLauncherActivity: count=5, total=1.3ms, avg=0.257ms, max calls/s=0 max dur/s=0.0ms max time=1.0ms
+    checkLauncherActivity: count=231, total=37.6ms, avg=0.163ms, max calls/s=0 max dur/s=0.0ms max time=29.2ms
+    isActivityEnabled: count=22, total=1.5ms, avg=0.066ms, max calls/s=0 max dur/s=0.0ms max time=0.2ms
+    packageUpdateCheck: count=244, total=167.1ms, avg=0.685ms, max calls/s=0 max dur/s=0.0ms max time=163.3ms
+    asyncPreloadUserDelay: count=1, total=4.9ms, avg=4.913ms, max calls/s=0 max dur/s=0.0ms max time=4.9ms
+    getDefaultLauncher(): count=62, total=0.4ms, avg=0.006ms, max calls/s=33 max dur/s=0.2ms max time=0.0ms
+
+  #Failures: 0
+
+  User: 0  Known locales: en-US  Last app scan: [1798222625778] 2026-12-25 18:17:05
+      Last app scan FP: Android/sdk_phone64_x86_64/emu64x:17/CE2A.260420.051.A3/16571990:userdebug/test-keys
+      Restore from FP: null
+      Cached launcher: io.github.sirionero.myglass
+
+      Launcher: com.android.launcher3  Package user: 0  Owner user: 0
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: -1
+          Last package update time: 0
+
+
+      Launcher: io.github.sirionero.myglass  Package user: 0  Owner user: 0
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: -1
+          Last package update time: 0
+
+
+        Package: org.cromite.cromite  User: 0
+          Pinned: 7d5daf17-523d-4fef-beb5-e219d7117b48
+          Pinned: 2995f78e-f528-469b-98b1-32f569e5d7ca
+          Pinned: b1b16576-bfd8-420d-a5ed-036c59de3320
+
+      Launcher: com.android.systemui  Package user: 0  Owner user: 0
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: -1
+          Last package update time: 0
+
+
+      Package: com.android.contacts  UID: 10104
+        Calls: 0
+        Last known FG: 150837
+        Last reset: [1798222617180] 2026-12-25 18:16:57
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: 10734
+          Backup Allowed: true
+          Last package update time: 1798222612875
+
+        Shortcuts:
+          ShortcutInfo {id=shortcut-add-contact, flags=0x1a4 [ImManIc-rStr]
+            packageName=com.android.contacts
+            activity=ComponentInfo{com.android.contacts/com.android.contacts.activities.PeopleActivity}
+            shortLabel=Add contact, resId=2131821197[shortcut_add_contact]
+            longLabel=null, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798222629556
+            intents=[Intent { act=android.intent.action.INSERT dat=content://com.android.contacts/... flg=0x1000c000 cmp=com.android.contacts/.activities.ContactEditorActivity }/null]
+            extras=null
+            iconRes=2131230865[drawable/ic_add_contact_shortcut], bitmapPath=null, iconUri=null}
+        Total bitmap size: 0 (0 B)
+
+  Pending saves: Num=0 Executor=java.util.concurrent.ThreadPoolExecutor@1697234[Running, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 4]
+
+      Package: org.cromite.cromite  UID: 10157
+        Calls: 0
+        Last known FG: 268671
+        Last reset: [1798222617180] 2026-12-25 18:16:57
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: 801003708
+          Backup Allowed: false
+          Last package update time: 1798222672397
+
+        Shortcuts:
+          ShortcutInfo {id=b1b16576-bfd8-420d-a5ed-036c59de3320, flags=0x28a [PinIc-fIc-aStr]
+            packageName=org.cromite.cromite
+            activity=ComponentInfo{org.cromite.cromite/com.google.android.apps.chrome.Main}
+            shortLabel=Erbario, resId=0[null]
+            longLabel=Erbario, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798222788634
+            intents=[Intent { act=com.google.android.apps.chrome.webapps.WebappManager.ACTION_START_WEBAPP pkg=org.cromite.cromite }/PersistableBundle[{org.chromium.chrome.browser.is_icon_generated=false, org.chromium.chrome.browser.webapp_scope=http://localhost:8765/app/, org.chromium.chrome.browser.theme_color=-4698600, org.chromium.chrome.browser.webapp_short_name=Erbario, org.chromium.chrome.browser.webapp_source=7, org.chromium.chrome.browser.webapp_shortcut_version=3, org.chromium.chrome.browser.webapp_id=b1b16576-bfd8-420d-a5ed-036c59de3320, org.chromium.chrome.browser.webapp_display_mode=3, org.chromium.chrome.browser.background_color=-2338, org.chromium.chrome.browser.webapp_icon_adaptive=true, org.chromium.content_public.common.orientation=0, org.chromium.chrome.browser.webapp_icon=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
+, org.chromium.chrome.browser.webapp_name=Erbario del balcone, org.chromium.chrome.browser.webapp_mac=OUcSr1gSO0Sk5WlAgEhV9e5m0Z0Q7/LHyMU2zn1qQUM=
+, org.chromium.chrome.browser.webapp_url=http://localhost:8765/app/, org.chromium.chrome.browser.webapp_is_icon_trusted=true}]]
+            extras=null
+            iconRes=0[null], bitmapPath=/data/system_ce/0/shortcut_service/bitmaps/org.cromite.cromite/1798222788635.png, iconUri=null}
+            bitmap size=10646
+          ShortcutInfo {id=dynamic-new-incognito-tab-shortcut, flags=0x85 [DynIc-rStr]
+            packageName=org.cromite.cromite
+            activity=ComponentInfo{org.cromite.cromite/com.google.android.apps.chrome.Main}
+            shortLabel=New Incognito tab, resId=0[null]
+            longLabel=New Incognito tab, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798222820225
+            intents=[Intent { act=chromium.shortcut.action.OPEN_NEW_INCOGNITO_TAB pkg=org.cromite.cromite cmp=org.cromite.cromite/org.chromium.chrome.browser.LauncherShortcutActivity }/null]
+            extras=null
+            iconRes=2131297867[drawable/shortcut_incognito], bitmapPath=null, iconUri=null}
+          ShortcutInfo {id=2995f78e-f528-469b-98b1-32f569e5d7ca, flags=0x8a [PinIc-fStr]
+            packageName=org.cromite.cromite
+            activity=ComponentInfo{org.cromite.cromite/com.google.android.apps.chrome.Main}
+            shortLabel=Quaderno di casa, resId=0[null]
+            longLabel=Quaderno di casa, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798222753748
+            intents=[Intent { act=android.intent.action.VIEW dat=http://localhost:8765/... pkg=org.cromite.cromite }/PersistableBundle[{org.chromium.chrome.browser.webapp_source=8, org.chromium.chrome.browser.webapp_id=2995f78e-f528-469b-98b1-32f569e5d7ca, REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB=true}]]
+            extras=null
+            iconRes=0[null], bitmapPath=/data/system_ce/0/shortcut_service/bitmaps/org.cromite.cromite/1798222753748.png, iconUri=null}
+            bitmap size=1765
+          ShortcutInfo {id=new-tab-shortcut, flags=0x1a4 [ImManIc-rStr]
+            packageName=org.cromite.cromite
+            activity=ComponentInfo{org.cromite.cromite/com.google.android.apps.chrome.Main}
+            shortLabel=New tab, resId=2132020189[0_resource_name_obfuscated]
+            longLabel=null, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798222700845
+            intents=[Intent { act=chromium.shortcut.action.OPEN_NEW_TAB flg=0x1000c000 cmp=org.cromite.cromite/org.chromium.chrome.browser.LauncherShortcutActivity }/null]
+            extras=null
+            iconRes=2131297868[drawable/0_resource_name_obfuscated], bitmapPath=null, iconUri=null}
+          ShortcutInfo {id=7d5daf17-523d-4fef-beb5-e219d7117b48, flags=0x8a [PinIc-fStr]
+            packageName=org.cromite.cromite
+            activity=ComponentInfo{org.cromite.cromite/com.google.android.apps.chrome.Main}
+            shortLabel=Lista della spesa, resId=0[null]
+            longLabel=Lista della spesa, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798222871514
+            intents=[Intent { act=android.intent.action.VIEW dat=http://localhost:8765/... pkg=org.cromite.cromite }/PersistableBundle[{org.chromium.chrome.browser.webapp_source=8, org.chromium.chrome.browser.webapp_id=7d5daf17-523d-4fef-beb5-e219d7117b48, REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB=true}]]
+            extras=null
+            iconRes=0[null], bitmapPath=/data/system_ce/0/shortcut_service/bitmaps/org.cromite.cromite/1798222871512.png, iconUri=null}
+            bitmap size=1765
+        Total bitmap size: 14176 (14.18 kB)
+
+  Pending saves: Num=0 Executor=java.util.concurrent.ThreadPoolExecutor@399b07d[Running, pool size = 1, active threads = 0, queued tasks = 0, completed tasks = 14]
+
+      Package: com.android.settings  UID: 1000
+        Calls: 0
+        Last known FG: 268672
+        Last reset: [1798222617180] 2026-12-25 18:16:57
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: 37
+          Backup Allowed: true
+          Last package update time: 1798222613003
+
+        Shortcuts:
+          ShortcutInfo {id=manifest-shortcut-battery, flags=0x1a4 [ImManIc-rStr]
+            packageName=com.android.settings
+            activity=ComponentInfo{com.android.settings/com.android.settings.Settings}
+            shortLabel=Battery, resId=2132022633[power_usage_summary_title]
+            longLabel=null, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=2, timestamp=1798222638445
+            intents=[Intent { act=android.intent.action.POWER_USAGE_SUMMARY flg=0x1000c000 }/null]
+            extras=null
+            iconRes=2131231644[drawable/ic_shortcut_battery], bitmapPath=null, iconUri=null}
+          ShortcutInfo {id=manifest-shortcut-wifi, flags=0x1a4 [ImManIc-rStr]
+            packageName=com.android.settings
+            activity=ComponentInfo{com.android.settings/com.android.settings.Settings}
+            shortLabel=Wi‑Fi, resId=2132025534[wifi_settings]
+            longLabel=null, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798222638445
+            intents=[Intent { act=android.settings.WIFI_SETTINGS flg=0x1000c000 }/null]
+            extras=null
+            iconRes=2131231646[drawable/ic_shortcut_wireless], bitmapPath=null, iconUri=null}
+        Total bitmap size: 0 (0 B)
+
+  Pending saves: Num=0 Executor=java.util.concurrent.ThreadPoolExecutor@c893de0[Running, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 7]
+
+      Bitmap directories: 
+          Path: org.cromite.cromite/ has 3 files, size=14176 (14.18 kB)
+        Path: bitmaps/ has 0 files, size=0 (0 B)
+
+
+
