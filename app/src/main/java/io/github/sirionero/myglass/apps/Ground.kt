@@ -45,7 +45,7 @@ internal fun ownTile(pixels: IntArray, side: Int): OwnTile? {
  * a disc that its drawing is cut out of have all of their frame in one colour too: as a tile they would be that colour, with
  * nothing on it. What has another outline is no tile, and lies on a plate.
  */
-private fun noHoles(pixels: IntArray, side: Int): Boolean {
+internal fun noHoles(pixels: IntArray, side: Int): Boolean {
     val middle = (side - 1) / 2f
     var all = 0
     var there = 0

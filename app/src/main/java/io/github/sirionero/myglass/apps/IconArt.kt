@@ -290,8 +290,8 @@ object IconArt {
         line.color = Color.BLACK
         line.shader = LinearGradient(
             0f, 0f, side * 0.75f, side,
-            intArrayOf(Color.argb(88, 255, 255, 255), Color.argb(28, 255, 255, 255), Color.argb(44, 255, 255, 255)),
-            floatArrayOf(0f, 0.55f, 1f),
+            LIGHT.map { (_, white) -> Color.argb(white, 255, 255, 255) }.toIntArray(),
+            LIGHT.map { (at, _) -> at }.toFloatArray(),
             Shader.TileMode.CLAMP,
         )
         canvas.drawPath(outline, line)
@@ -441,6 +441,9 @@ object IconArt {
 
     /** How wide the thread of light on the outline of an icon is, as a part of its side: half of it is seen. */
     private const val THREAD = 0.022f
+
+    /** How much white there is along that thread, of 255, from the corner that the light comes from to the other side. */
+    val LIGHT = listOf(0f to 88, 0.55f to 28, 1f to 44)
 
     /** How much of the hair of dark under a badge is seen around it, as a part of the side of the icon. */
     private const val HAIR = 0.010f

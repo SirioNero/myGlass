@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.glass
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -66,6 +67,10 @@ private fun paneOutline(size: Size, radius: Float, corner: Float, at: Offset = O
 
 /** A flat tile where a pane would lie on a pane, with the outline that the pane has elsewhere, in a glass with this [corner]. */
 fun DrawScope.drawTile(colour: Color, at: Offset, size: Size, radius: Float, corner: Float) = drawPath(paneOutline(size, radius, corner, at), colour)
+
+/** A line of [light] on the edge of such a tile, so [wide] and all of it inside. */
+fun DrawScope.drawTileEdge(light: Brush, at: Offset, size: Size, radius: Float, corner: Float, wide: Float, alpha: Float) =
+    drawPath(paneOutline(Size(size.width - wide, size.height - wide), radius - wide / 2, corner, at + Offset(wide / 2, wide / 2)), light, alpha, Stroke(wide))
 
 /** A line around what is cut to a [Squircle] of this radius: along that curve, which an arc of a circle leaves at the corners. */
 fun DrawScope.drawEdge(radius: Dp, colour: Color, wide: Dp) =

@@ -161,15 +161,15 @@ val LocalLettering = staticCompositionLocalOf { 1f }
 
 /** Where everything on the Home lies: what [fit] says for its measure, and whether the icons of the dock have their names. */
 @Immutable
-private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean) {
-    constructor(fit: Fit, cols: Int, dockNames: Boolean) :
-        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames)
+private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp) {
+    constructor(fit: Fit, cols: Int, dockNames: Boolean, name: Float) :
+        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp)
 
     fun corner(tile: Tile): Modifier = Modifier.offset(MARGIN + cellW * tile.col, top + cellH * tile.row)
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
 
     fun inPixels(density: Density) = with(density) {
-        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx())
+        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx(), under.toPx())
     }
 }
 
@@ -211,7 +211,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         val bars = WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value
         // A size chosen in a Home that had room for it is here the largest there is: where the choice ends, in the card of the grid.
         val most = remember(maxWidth, maxHeight, bars, shape, name, dockNames) { largest(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, name, dockNames).size }
-        Plan(fit(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, minOf(settings.iconSize, most), name, dockNames), shape.cols, dockNames)
+        Plan(fit(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, minOf(settings.iconSize, most), name, dockNames), shape.cols, dockNames, name)
     }
     val grid = remember(plan, density) { plan.inPixels(density) }
     val cells = remember(plan, shape) { CellGrid(plan.cellW.value, plan.cellH.value, WIDGET_ROOM.value, shape.cols, shape.rows) }

@@ -283,6 +283,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     come lì le icone di vetro (`Theme.tile`): un velo del colore del testo (`Theme.hint`), il 9% su un vetro scuro e il 6% su
     uno chiaro, dove col 9% dei tasti era una scatola grigia. Una tessera ha il contorno che lì avrebbe il vetro (`drawTile` in
     `glass/Squircle.kt`, e `squircle`): con un arco di cerchio le icone del dock sono più tonde di quelle della pagina.
+    Quella di una cartella, tra icone a colori, ha anche il loro filo di luce (`drawFolderTile`, coi numeri di `IconArt.LIGHT`):
+    senza, in un dock scuro, sembra spenta. Tra icone di vetro no: lì non ce l'ha nessuna.
   - Aperta (`OpenFolder.kt`) è composta sopra la Home, che sotto non si ricompone. Tutto il movimento è `Unfold.open`, letto
     solo dove si disegna: un vetro solo, dalla lastra al pannello, e le icone piccole che diventano quelle grandi. Mentre si
     chiude i tocchi sono già della Home: il pannello le passa dietro (`zIndex`), e quello che disegna lo mostra un altro
@@ -366,9 +368,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     sulla Home sono bozze (`Pins.drafts`), di cui non si tiene niente; per chi non trascina, la riga ha un'azione in più
     per TalkBack, "Aggiungi alla Home". Nel menu quasi tutte sono un segno come quelli delle altre righe, il disegno solo,
     nel loro colore: lo è un'icona con lo strato monocromatico, o con un disegno di un colore solo su un fondo bianco o
-    grigio, come Android chiede alle azioni (`signOf` in `apps/Sign.kt`, pura, con test; `Pins.sign`). Le altre, e quelle in
-    dubbio, sono un'immagine (un contatto, una conversazione): l'icona di sempre a 24 dp, piatta (`AppIcon(flat = true)`),
-    attorno allo stesso centro. La colonna è di 20 dp in ogni riga, anche prima che ci sia qualcosa dentro.
+    grigio, come Android chiede alle azioni, o su niente se è tutto di un nero, un bianco o un grigio (`signOf` in
+    `apps/Sign.kt`, pura, con test; `Pins.sign`). Dove il fondo finisce, un disco ha la sua ombra, che non è disegno. Le altre,
+    e quelle in dubbio, sono un'immagine (un contatto, una conversazione): l'icona di sempre a 24 dp, piatta
+    (`AppIcon(flat = true)`), attorno allo stesso centro. La colonna è di 20 dp in ogni riga, anche prima che ci sia qualcosa
+    dentro.
   - "Tutto in un file" porta la chiave e basta. Dove Android non ce l'ha non lascia buchi, è contata a parte dalle app
     (`pinsLost`), e la risposta dice quante non sono arrivate e che si rimettono dalla loro app, non che è tutto come
     nella copia. Quelle che Android ha, o darebbe (le azioni scritte nel manifest di un'app che c'è), tornano al loro
@@ -397,11 +401,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
     dettagli: in un colore solo una scala di grigi è una macchia. Dove di un'icona senza fondo si stacca più del 70% il suo
     colore più presente è quello del disegno, su una tessera sfumata o di tanti colori: il disegno è l'altra parte, o l'icona
-    sarebbe un quadrato bianco vuoto. Quello che è largo un punto solo se ne va (`settled`), ma non da un'icona piccola, dove lo
-    sono le lancette di un orologio, né dove è più di un ottavo dei dettagli: righe scritte su un foglio, una ragnatela. Un
-    disegno che arriva ai bordi, come le colline della Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro,
-    grande come i disegni delle altre (`pictured`). Quello di una tessera vecchia è intero, e basta che non sia più grande di
-    loro (`within`). Nell'emulatore niente di questo si vede, tranne la Galleria e le briciole: si prova con le icone di app vere.
+    sarebbe un quadrato bianco vuoto. I dettagli contano dal 2%, gli occhi di un robot o una parola su una tessera; sotto il 5%
+    solo se stanno dentro il contorno e insieme (`isDrawing`), o sono le briciole di un'icona vecchia. Se quello che si stacca
+    dal fondo è un blocco solo, pieno e di un colore, come un foglio con le sue righe, si cercano dentro di lui (`onBlock`).
+    Quello che è largo un punto solo se ne va (`settled`), ma non da un'icona piccola, dove lo sono le lancette di un orologio,
+    né dove è più di un ottavo dei dettagli (`cleared`): righe scritte su un foglio, una ragnatela. Un disegno che arriva ai
+    bordi, come le colline della Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro, grande come i disegni
+    delle altre (`pictured`). Quello di una tessera vecchia è intero, e basta che non sia più grande di loro (`within`).
+    Nell'emulatore niente di questo si vede, tranne la Galleria e le briciole: si prova con le icone di app vere.
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne
@@ -472,6 +479,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     aggiunge chiedendolo va nel primo posto libero e non sposta niente, e si aggiunge anche a una Home bloccata
     ("Aggiungi alla Home" dall'elenco delle app e, per TalkBack, da un'azione; "Aggiungi" nel pannello di quello che
     chiede un'app, `PinActivity`).
+  - Dove sta il menu di un riquadro (`home/Beside.kt`, pura, con test in ogni misura della Home): 6 dp (`MENU_APART`) dopo quello
+    che se ne vede, cioè il fondo del nome o della lastra (`seen`), e non dopo la cella, che sotto un nome va avanti altri 23 dp:
+    così copre le icone della riga dopo da prima che comincino, e non ne resta fuori una striscia. Di quello che sta sulle
+    pagine non passa sopra il dock: se sotto non ci sta si apre sopra l'icona. Solo uno troppo lungo per tutti e due i lati ci
+    passa, perché l'altra scelta è coprire quello che si tiene. La domanda prima di togliere una cartella (`LeavingFolder`) sta
+    al centro, larga 320 dp al più, e coi caratteri grandi ha i due tasti uno sotto l'altro.
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home, e un file di widget può dire fino a quella
     della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`): l'editor riceve la misura (`page`) per
     disegnarlo com'è lì.
@@ -485,7 +498,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     il centro di un riquadro. Lo dice un posto solo, `SizeFrame.meant`, a cui chi legge un tocco chiede prima di farne altro
     (`TileTouch.press`, `Hands.press`). Un dito che si muove porta via il riquadro anche se è partito da lì: in 6×8 i tasti
     stanno a 62 dp l'uno dall'altro, e se quei 24 dp fossero del tasto un'icona non si prenderebbe quasi più.
-  - Il widget dentro la cornice non ha il tasto, e un tocco dove lo aveva fa andare via la cornice e basta.
+  - Il widget dentro la cornice non ha il tasto, e un tocco dove lo aveva fa andare via la cornice e basta. Così anche un tocco
+    accanto al tasto di un altro riquadro: finché c'è la cornice un tasto vale solo sul suo disco, da 14 dp (`NEAR`).
+  - Due tocchi di seguito sullo stesso tasto tolgono una cosa sola: nel dock e in una cartella aperta quella dopo arriva subito
+    sotto il dito, e il secondo tocco, se scende lì entro 300 ms da quando il primo l'ha tolta, non fa niente
+    (`SizeFrame.press`).
   - Un widget senza niente dietro, di myGlass o di un'altra app, ha un filo che dice quanto è grande (`thread` in
     `home/SizeFrame.kt`): 1 dp, il colore dei nomi delle app al 22%, la curva dei riquadri. Non quello dentro la cornice, che
     ha il suo. Chi ha una lastra non ne ha bisogno.
@@ -1014,7 +1031,10 @@ Difetti noti:
       tirato fino al bordo dello schermo, torna com'era, e una cella più in qua ne ha due), `shape-panes` (con le icone di vetro su una pagina piena 4×6 e 6×8, quanti vetri si disegnano
       mentre l'elenco si apre e una pagina gira: la Home non si ricompone e non nasce nessuno shader; i numeri sono nella
       riga del controllo. Il dito che gira pagina parte sullo sfondo, dove uno fermo comincia a modificare la Home: mentre
-      si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo).
+      si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo),
+      `edit-panes` (la pagina Misure registra una Home piena che trema, 4×6 e 6×8, sotto un tema con le icone a
+      colori: di vetro si disegnano la barra e il dock, una volta in quaranta fotogrammi, e non nasce nessuno shader. Coi
+      tasti di vetro erano 20 a ogni fotogramma, e 44 in 6×8).
     - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
@@ -1118,7 +1138,8 @@ Difetti noti:
       cambia niente; oltre, il widget ha una colonna in più e quello accanto va nel posto più vicino della stessa pagina,
       col dito ancora giù e niente di salvato finché non si alza; una cartella non ha l'arco; il secondo tocco apre
       l'editor), tutti e due anche dopo un force-stop, `resize-leave` (Indietro, un tocco
-      fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro; sotto una cartella aperta non c'è niente da
+      fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro, anche un tocco a 20 dp dal tasto che toglie un
+      altro widget; sotto una cartella aperta non c'è niente da
       prendere), `resize-cancel` (Android che si riprende il tocco, Indietro e il tasto Home col dito ancora giù lasciano
       tutto com'era), `resize-keys` (le frecce di una tastiera, con la cornice: una cella in più o in meno, mai meno di una;
       è quello che fanno le azioni di TalkBack, che `uiautomator` non dice), `resize-locked` (in una Home bloccata il menu di
@@ -1137,9 +1158,6 @@ Difetti noti:
       telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche col menu di un'app
       (`edit-seen-menu-on-a-dark-photo.png`) e coi caratteri al 200%, su uno schermo di 411 dp e su uno di 360, e una piena di
       icone in 6×8; in ognuna la barra ha le sue quattro cose, e ogni cosa della pagina e del dock ha il suo tasto.
-      `edit-panes` (la pagina Misure registra una Home piena che trema, 4×6 e 6×8, sotto un tema con le icone a
-      colori: di vetro si disegnano la barra e il dock, una volta in quaranta fotogrammi, e non nasce nessuno shader. Coi
-      tasti di vetro erano 20 a ogni fotogramma, e 44 in 6×8).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
@@ -1214,7 +1232,8 @@ Difetti noti:
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
     `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, `shape`, `phone`, `shape-panes`, `resize` e `resize-seen` fino a 9 e mezzo, `folders-seen` e `memory` fino a
+    fino a 10, `shape`, `phone`, `resize` e `resize-seen` fino a 9 e mezzo, `shape-panes` di solito 8 e mezzo con `edit-panes`,
+    che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `folders-seen` e `memory` fino a
     9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published-photo` 5, `published` 3 (4 se la versione
     pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e tre quarti.
     Con `published-photo` i gruppi sono ventuno, e GitHub dà venti macchine alla volta: in una corsa intera l'ultimo
@@ -1274,6 +1293,10 @@ Difetti noti:
     bassa chiede ancora: com'è andata lo dice la riga `The status bar is …` nel log del lavoro. La barra di Android 17
     riguarda la tacca solo quando cambia qualcosa di Android, non della sua interfaccia: `cutout` accende anche i gesti di
     navigazione, che ogni corsa vuole.
+  - Una sfumatura con più di tre colori (un `Brush` con quattro punti) fa morire l'emulatore della Preview mentre Aspetto è
+    sullo schermo: `The emulator does not answer any more`, in sei gruppi di due corse del 25 dicembre 2026, per l'ombra sotto
+    il pallino dei cursori. A un telefono vero non succede, ma qui dopo non si prova più niente: al più tre colori, o due
+    sfumature una sull'altra (`Knob` in `ui/Kit.kt`).
   - Nell'emulatore le animazioni delle app sono spente (lo fa da sé l'azione che lo avvia): un movimento di Compose è
     già finito al suo primo fotogramma. Uno che lì si interrompe, e su un telefono non porta da nessuna parte, nella
     Preview arriva lo stesso: così `widget-ready` passava anche quando la Home non andava alla pagina del widget. Un

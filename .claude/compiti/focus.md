@@ -886,3 +886,10 @@ e la tessera piatta, e qui c'è l'eccezione; O5 e O8 chiedevano due domande in p
 dell'elenco); O10 chiedeva che un menu sopra il focus non mettesse la sua ombra, e qui la mette (`TileMenu.kt` non è di
 questo compito: c'è la foto); M3 chiedeva che riquadro e "Più usate" consumassero i tocchi sulle parti vuote, e qui lo fa
 la fascia, per geometria.
+
+**Dal coordinatore, 25 dicembre, 19:55 UTC.** La corsa intera della release su `feature/focus-try` (51838503721, c3e41437) l'ha fermata
+il coordinatore, non è caduta: aveva 21 macchine su 20 mentre escono le ultime prove della 0.5.0. **Non rilanciarla stasera**: la tappa 1
+si unisce dopo la 0.5.0, e allora la corsa intera va comunque rifatta sul codice unito. Chi corregge consegna con quello che ha: la
+Build, la corsa di debug (51838501534) e i gruppi già verdi delle corse prima (51835460362, 51835462354); se un gruppo solo serve
+davvero a dire che una correzione è giusta, uno alla volta dopo le 21:15 UTC.
+

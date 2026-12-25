@@ -46,6 +46,8 @@ data class Grid(
     /** How many cells there are in a row; and how wide a place of the dock is, which is a cell or less. */
     val cols: Int,
     val dockW: Float,
+    /** How far under an icon its name ends, where it has one. */
+    val under: Float = 0f,
 ) {
     fun size(w: Int, h: Int) = Size(w * cellW, h * cellH)
 }
@@ -158,6 +160,9 @@ class Hands(
         state.listed = Menu(at, app, null)
     }
 
+    /** What a [menu] doesn't lie across, from the top of the screen: the dock, for one of what is on a page. */
+    fun floor(menu: Menu): Float? = grid.dockTop.takeIf { menu.from == Origin.Page }
+
     /** On the page in view, or on the first one after it that has room: the Home goes there. */
     fun addToHome(app: AppEntry) {
         val tile = Tile(id = fresh(), app = app.key)
@@ -174,12 +179,8 @@ class Hands(
         }
     }
 
-    /** A finger came down [at] this point of the Home, while it is changed, and went nowhere: the tile whose button it meant goes, if it meant one ([SizeFrame.minusAt]). */
-    fun press(at: Offset): Boolean {
-        val minus = frame.minusAt(at) ?: return false
-        remove(minus.tile, minus.from)
-        return true
-    }
+    /** A finger came down [at] this point of the Home, while it is changed, and went nowhere: the tile whose button it meant goes, if it meant one ([SizeFrame.press]). */
+    fun press(at: Offset): Boolean = frame.press(at) { remove(it.tile, it.from) }
 
     fun takeAway(tile: Tile, from: Origin) = store.changeHome { if (from == Origin.Dock) it.fromDock(tile.entry) else it.remove(tile.id) }
 
@@ -262,7 +263,9 @@ class Hands(
         override fun hold(at: Offset) {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             state.unframe()
-            state.menu = Menu(bounds(), app(tile().app), tile(), from)
+            // Beside what is seen of it; of one in the dock, over all of the dock.
+            val held = tile()
+            state.menu = Menu(bounds().let { if (from == Origin.Dock) it else grid.seen(held, it, named) }, app(held.app), held, from)
         }
 
         override fun lift(at: Offset) {
