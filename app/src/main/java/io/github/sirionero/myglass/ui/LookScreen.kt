@@ -46,12 +46,13 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -76,16 +78,23 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
-import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.clearOver
+import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.drawEdge
+import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
+import io.github.sirionero.myglass.guest.Panel
+import io.github.sirionero.myglass.home.SPECKS
+import io.github.sirionero.myglass.home.seenUnder
+import io.github.sirionero.myglass.home.softUnder
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
@@ -94,12 +103,19 @@ import io.github.sirionero.myglass.system.Reach
 import io.github.sirionero.myglass.system.faint
 import io.github.sirionero.myglass.system.reach
 import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
+import io.github.sirionero.myglass.widget.Asked
+import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Ground
+import io.github.sirionero.myglass.widget.Spot
+import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -455,14 +471,40 @@ private val RowGap = 14.dp
 private val CardMost = 126.dp
 private const val CARD_WIDE = 112f
 
-/** A theme as it really is: its wallpaper, seen through its glass. As many pixels wide as [width] says. */
+/** The clock on it: a line for the date and one for the time, where they begin and how large they are. */
+private val DateLine = DpRect(10.dp, 24.dp, 35.dp, 28.dp)
+private val TimeLine = DpRect(10.dp, 32.dp, 58.dp, 45.dp)
+
+/** How far in they are on a pane, where they have one. */
+private val ClockIn = 5.dp
+
+/**
+ * How that clock stands on a card, by the rule of the widgets of the Home ([stands]): with nothing under it where it is
+ * read there, in the colours that are read, and on a pane only where it isn't.
+ */
+private fun clockOn(backdrop: Backdrop, theme: Theme, density: Density): Stand {
+    fun line(at: DpRect, colour: Int?, body: Float): Mark {
+        val box = with(density) { at.toRect() }
+        return Mark(Mark.Kind.Writing, lights(backdrop.seenUnder(box), SPECKS), colour, colour != null, body = body, soft = lights(backdrop.softUnder(box)))
+    }
+    // As large as they are on the Home: the date is small there, and the time the largest thing of all.
+    val marks = listOf(line(DateLine, theme.accent.toArgb(), 14f), line(TimeLine, null, 100f))
+    val behind = marks.minOf { it.soft.start }..marks.maxOf { it.soft.endInclusive }
+    val cover = maxOf(theme.look.glass.cover, theme.look.coverOver(behind))
+    val asked = Asked("clock", Base(ground = Ground.Auto), Spot(0, 0, 0, 4, 2), Panel.Auto, marks, brightness(hexToArgb(theme.look.glass.tint) ?: 0), cover)
+    return stands(listOf(asked), theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils).getValue("clock")
+}
+
+/**
+ * The Home of a theme as it really is, on the wallpaper it has here: with glass where the Home has it, which is under the
+ * way into search and the dock, and nowhere else. As many pixels wide as [width] says.
+ */
 @Composable
 private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings: Settings, width: Int, choose: () -> Unit) {
     val app = LocalContext.current.myGlass
     val density = LocalDensity.current
     val now = LocalTheme.current
     val painter = rememberPanePainter()
-    val colours = remember(theme) { Theme(theme) }
     // The card is drawn 112 dp wide and 214 high, and is as wide as the row says: a dp of its own does the rest.
     val measure = remember(width, density.fontScale) { Density(width / CARD_WIDE, density.fontScale) }
     val w = with(measure) { CARD_WIDE.dp.roundToPx() }
@@ -479,9 +521,11 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
         val read = backdrop
         onDispose { read?.free() }
     }
-    val glass = remember(theme, backdrop, settings.photos[theme.id], settings.tunings[theme.id]) {
-        (backdrop?.let { settings.readable(theme, it.lights) } ?: theme).glass
+    // The theme as the Home has it there: over a photo its glass may cover more, and what lies on it be in another ink.
+    val drawn = remember(theme, backdrop, settings.photos[theme.id], settings.tunings[theme.id]) {
+        backdrop?.let { Theme(settings.readable(theme, it.lights), if (settings.photos[theme.id] != null) it.light else null, it.lights, settings.clear(theme.id)) }
     }
+    val clock = remember(drawn, measure) { drawn?.let { on -> backdrop?.let { clockOn(it, on, measure) } } }
     Column(
         Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {
             contentDescription = name
@@ -503,36 +547,47 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
             ) {
                 Canvas(Modifier.fillMaxSize()) {
                     val back = backdrop ?: return@Canvas
+                    val on = drawn ?: return@Canvas
+                    val stand = clock ?: return@Canvas
                     drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(w, h))
-                    fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float) = drawIntoCanvas {
+                    fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float, glass: GlassLook, tint: Color? = null, cover: Float? = null) = drawIntoCanvas {
                         val at = Offset(x.dp.toPx(), y.dp.toPx())
-                        val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp)
+                        val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp, tint, cover)
                         painter.draw(it.nativeCanvas, this, back, glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
                     }
-                    pane(10f, 22f, 92f, 44f, 12f)
-                    drawRoundRect(colours.ink, Offset(20.dp.toPx(), 33.dp.toPx()), Size(44.dp.toPx(), 12.dp.toPx()), CornerRadius(4.dp.toPx()))
-                    drawRoundRect(colours.accent, Offset(20.dp.toPx(), 50.dp.toPx()), Size(28.dp.toPx(), 5.dp.toPx()), CornerRadius(2.5.dp.toPx()))
-                    // The tiles are the icons, cut as the user has them: on glass, as far as glass can be cut.
-                    val cut = if ((settings.icons ?: theme.icons) == IconLook.Glass) settings.iconShape.onGlass else settings.iconShape
-                    for (i in 0 until 8) {
+                    if (stand.came) pane(8f, 17f, 96f, 36f, 11f, on.under(stand.inked), on.ink.takeIf { stand.inked }, stand.cover)
+                    fun line(of: DpRect, colour: Color) {
+                        val box = of.toRect().translate(if (stand.came) ClockIn.toPx() else 0f, 0f)
+                        drawRoundRect(colour, box.topLeft, box.size, CornerRadius(minOf(box.height / 2, 4.5.dp.toPx())))
+                    }
+                    line(DateLine, stand.colours[0]?.let { Color(it) } ?: on.accent)
+                    line(TimeLine, stand.colours[1]?.let { Color(it) } ?: on.ink)
+                    // The tiles are the icons, cut as the user has them: pictures, each of a colour of its own, or drawings on
+                    // glass, as far as glass can be cut. On the dock, which is a pane, those have no other under them.
+                    val onGlass = (settings.icons ?: theme.icons) == IconLook.Glass
+                    val cut = if (onGlass) settings.iconShape.onGlass else settings.iconShape
+                    fun icon(i: Int, y: Float, docked: Boolean = false) {
                         val x = 10f + (i % 4) * 24.7f
-                        val y = 78f + (i / 4) * 27f
-                        val round = cut.radius
+                        val outline = cut.outline(18.dp.toPx(), Offset(x.dp.toPx(), y.dp.toPx()))
+                        val own = on.palette[(if (docked) i + 3 else i) % on.palette.size]
                         when {
-                            cut == IconShape.Squircle -> pane(x, y, 18f, 18f, 5.4f)
-                            round != null -> pane(x, y, 18f, 18f, 18f * round)
-                            // No pane has this outline: one with its corners almost square, seen through it.
-                            else -> clipPath(cut.outline(18.dp.toPx(), Offset(x.dp.toPx(), y.dp.toPx()))) { pane(x, y, 18f, 18f, 1f) }
+                            !onGlass -> return drawPath(outline, own)
+                            docked -> drawPath(outline, on.home.tile)
+                            else -> pane(x, y, 18f, 18f, 18f * (cut.radius ?: 0.5f), on.look.glass)
                         }
                         // The dots are their drawings: in the colour the theme draws them with.
                         val dot = when (theme.iconInk) {
-                            IconInk.Ink -> colours.ink
-                            IconInk.Accent -> colours.accent
-                            IconInk.Palette -> colours.palette[i % colours.palette.size]
+                            IconInk.Ink -> on.ink
+                            IconInk.Accent -> on.accent
+                            IconInk.Palette -> own
                         }
                         drawCircle(dot, 3.6.dp.toPx(), Offset((x + 9).dp.toPx(), (y + 9).dp.toPx()))
                     }
-                    pane(8f, 176f, 96f, 29f, 11f)
+                    for (i in 0 until 8) icon(i, 78f + (i / 4) * 27f)
+                    // What lies on the Home has its ink here too.
+                    pane(42f, 163f, 28f, 9f, 4.5f, on.home.look.glass)
+                    pane(6f, 178f, 100f, 28f, 11f, on.home.look.glass)
+                    for (i in 0 until 4) icon(i, 183f, docked = true)
                 }
             }
         }

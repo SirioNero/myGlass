@@ -76,6 +76,12 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     /** Whether that ground is a light one: then what Android draws over it, in its bars, is dark. */
     val planeIsLight = luminance(look.sheet) > 0.5f
 
+    /**
+     * What an icon lies on where there is a pane under it already, and it has no glass of its own: a hint of the ink. On the
+     * veil of a turned Home it is of the colour that its drawing was made for, or a dark one would be lost there.
+     */
+    val tile = if (veil == null) ink.copy(alpha = GlassLook.QUIET) else veil.own.sheet
+
     /** How much a pane with lines to read on it covers at the least. */
     val reads = veil?.least ?: Pane.READ
 

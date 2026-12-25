@@ -69,6 +69,12 @@ data class GlassLook(
          * (`clearOver`).
          */
         const val PLANE = 0.92f
+
+        /**
+         * How much the ink covers of a plane, or of a pane, where there is something on it that can be pushed or written
+         * in, or an icon that has glass elsewhere: flat, and no more than a hint.
+         */
+        const val QUIET = 0.09f
     }
 }
 

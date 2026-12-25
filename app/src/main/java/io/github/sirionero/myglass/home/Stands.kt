@@ -45,7 +45,7 @@ import kotlin.math.min
 private const val STEP = 4
 
 /** and one in so many is left out at each end: a speck isn't what the writing lies on. */
-private const val SPECKS = 50
+internal const val SPECKS = 50
 
 /** How long, in milliseconds, the theme and the wallpaper have to be the same before anything is worked out for a Home that a page of ours covers. */
 private const val RESTS = 150L
@@ -155,7 +155,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
 }
 
 /** The wallpaper as it is seen under a box of the screen, one point every [STEP] pixels each way. */
-private fun Backdrop.seenUnder(box: Rect): IntArray {
+internal fun Backdrop.seenUnder(box: Rect): IntArray {
     // One picture from here to the end, whatever the main thread does with the wallpaper meanwhile.
     val sharp = sharp
     val left = box.left.toInt().coerceIn(0, width - 1)
@@ -175,7 +175,7 @@ private fun Backdrop.seenUnder(box: Rect): IntArray {
 }
 
 /** The same as a pane shows it: all the points that its blurred copy, which is small, has there. */
-private fun Backdrop.softUnder(box: Rect): IntArray {
+internal fun Backdrop.softUnder(box: Rect): IntArray {
     val soft = soft
     val across = soft.width / width.toFloat()
     val down = soft.height / height.toFloat()

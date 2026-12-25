@@ -5,6 +5,8 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
+import io.github.sirionero.myglass.theme.IconInk
+import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.ui.Under
@@ -132,6 +134,21 @@ class PlaneTest {
     }
 
     @Test
+    fun `an icon that has no glass of its own on a pane lies on a hint of the ink, and on a veil on what its drawing was made for`() {
+        for (theme in themes) {
+            val drawn = if (theme.dark) Theme(theme, 0.75f, day) else Theme(theme, 0.2f, night)
+            assertEquals(theme.id, drawn.ink.copy(alpha = GlassLook.QUIET), drawn.tile)
+            assertEquals(theme.id, drawn.sheet, drawn.home.tile)
+            // The drawings, in the colours that glass icons have in that theme, are seen there: more than on the veil itself.
+            val inks = if (theme.iconInk == IconInk.Palette) theme.palette else listOf(if (theme.iconInk == IconInk.Accent) theme.accent else theme.ink)
+            if (theme.icons == IconLook.Glass) for (ink in inks) {
+                val seen = contrast(hexToArgb(ink)!!, drawn.home.tile.toArgb())
+                assertTrue("${theme.id}: a drawing in $ink is at $seen on its tile", seen >= ACCENT)
+            }
+        }
+    }
+
+    @Test
     fun `the slider of the transparency moves the veil too, and what is to be read keeps the least it needs`() {
         val light = themes.first { it.id == "light" }
         val plain = Theme(light, 0.2f, night).home
@@ -162,5 +179,8 @@ class PlaneTest {
     private companion object {
         /** What small text needs to be read, as WCAG counts it. */
         const val SMALL_TEXT = 4.5
+
+        /** What the accent of a theme needs to be seen on its glass ([io.github.sirionero.myglass.glass.clearOver]), and so the drawings of its icons. */
+        const val ACCENT = 2.1
     }
 }

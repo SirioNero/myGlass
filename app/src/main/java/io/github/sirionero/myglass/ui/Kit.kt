@@ -98,6 +98,7 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.theme.GlassLook
 
 @Composable
 fun Say(
@@ -185,8 +186,8 @@ val RowHeight = 48.dp
 /** And one with a line under its title that says more, or that opens something. */
 val TallRowHeight = 56.dp
 
-/** What the ink covers of a pane where something on it can be pushed, or written in: flat, and no more than a hint. */
-private const val QUIET = 0.09f
+/** What the ink covers of a pane where something on it can be pushed, or written in. */
+private const val QUIET = GlassLook.QUIET
 
 /** How much of the ink what says less has on such a ground, as the hint of a field: with as little as [Theme.soft] it would be lost there. */
 private const val ON_QUIET = 0.86f
