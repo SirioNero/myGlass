@@ -430,6 +430,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
                     }
                 }
             }
+            FrameOn(frame) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
         }
         OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
     }
@@ -520,7 +521,6 @@ private fun Pages(
                     }
                 }
             }
-            FrameOn(page, hands.frame)
         }
     }
 }

@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.paneRadius
@@ -463,13 +462,15 @@ class SizeFrame(
     /** Whether [tile] has just got its size by a name. */
     fun says(tile: Tile): Boolean = said == tile.id
 
-    /** All that there is of the frame on a [page], in the colour of the [accent] and with a [rim] around its dots. */
-    fun draw(scope: DrawScope, page: Int, accent: Color, rim: Color) = with(scope) {
-        // Another page doesn't hear of it: it would be drawn again as this one is.
-        if (page != on) return@with
+    /**
+     * All that there is of the frame, in the colour of the [accent] and with a [rim] around its dots. The page that it is
+     * on may be on its way out, and the frame with it: [turned] says how far.
+     */
+    fun draw(scope: DrawScope, accent: Color, rim: Color, turned: (Int) -> Float) = with(scope) {
         val there = line.seen.coerceIn(0f, 1f)
+        // First of all, and then nothing else is asked for: who turns the pages would have it drawn again to show nothing.
         if (there <= 0f) return@with
-        val at = edge
+        val at = edge.translate(turned(on), 0f)
         val points = squirclePoints(at.width, at.height, round, corner, SMOOTH)
         path.rewind()
         path.moveTo(at.left + points[0], at.top + points[1])
@@ -491,11 +492,14 @@ class SizeFrame(
 /** In how many steps a corner is drawn: a thin line shows the steps that the edge of a pane doesn't. */
 private const val SMOOTH = 24
 
-/** The frame as it is on a [page], over what is there. */
+/**
+ * The frame, over all that there is on the Home: the last row of a page ends where the buttons of a Home that is being
+ * changed begin, and they would cut the lowest dots. [turned] says how far from its place a page is, to the right.
+ */
 @Composable
-internal fun FrameOn(page: Int, frame: SizeFrame) {
+internal fun FrameOn(frame: SizeFrame, turned: (Int) -> Float) {
     val theme = LocalTheme.current
-    Spacer(Modifier.zIndex(2f).fillMaxSize().graphicsLayer { }.drawBehind { frame.draw(this, page, theme.accent, theme.sheet) })
+    Spacer(Modifier.fillMaxSize().graphicsLayer { }.drawBehind { frame.draw(this, theme.accent, theme.sheet, turned) })
 }
 
 /** What says that a widget can have another size: a stroke along the curve of its corner. The finger that takes it is told in [SizeFrame]. */
