@@ -57,13 +57,16 @@ class GuestView(context: Context) : AppWidgetHostView(context) {
         setPadding(0, 0, 0, 0)
     }
 
-    /** Shows what the widget says it looks like, for the list to choose from: there is no widget behind it. */
-    fun preview(info: AppWidgetProviderInfo) {
+    /**
+     * Shows what the widget says it looks like, for the list to choose from: there is no widget behind it. An app that
+     * asks to have one on the Home may send what that very one will be [like].
+     */
+    fun preview(info: AppWidgetProviderInfo, like: RemoteViews? = null) {
         still = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         try {
             setAppWidget(0, info.clone().apply { initialLayout = info.previewLayout })
-            updateAppWidget(null)
+            updateAppWidget(like)
         } catch (e: RuntimeException) {
             broke("previewed", e)
         }

@@ -196,7 +196,11 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
 if [ "$ONLY" = look ]; then
   looks
   adb logcat -d -b crash > $out/crash.txt
-  adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | tail -300 > $out/log.txt
+  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those.
+  # Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
+  # HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
+  # the frames that came late).
+  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
   adb shell pidof $app > $out/alive.txt
   exit 0
 fi
@@ -248,14 +252,18 @@ sleep 1.5
 # comes down in 525. The second stop is where the Home has gone and the list has not come yet.
 carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
 carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
-carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
-adb shell input keyevent KEYCODE_HOME; sleep 1.5
-weigh "after the list of the apps and the search, opened and closed"
 # While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
-# from the edge of the screen, where Android's way back is.
+# from the edge of the screen, where Android's way back is. And before the search is pulled down, not after it: this
+# finger is where the keyboard of the search was, and here Android takes the window of the keyboard away from two to
+# four seconds after it stops drawing it. A finger that comes down there meanwhile is the keyboard's: myGlass never
+# hears of it, the page stays where it is, and only Android's log says why ("Touched window was removed: ...
+# InputMethod").
 show --es theme dark --es screen edit
 carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 3
+carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
+weigh "after the list of the apps, a page turned while the Home is edited, and the search, opened and closed"
 # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
 # the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
 # The emulator has no graphics card, and Android counts no memory of pictures there: the page is told a number, as large
@@ -359,7 +367,7 @@ for theme in $others; do
 done
 
 adb logcat -d -b crash > $out/crash.txt
-adb logcat -d | grep -E "myGlass|myglass|AndroidRuntime|RuntimeShader" | tail -300 > $out/log.txt
+adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt
 exit 0

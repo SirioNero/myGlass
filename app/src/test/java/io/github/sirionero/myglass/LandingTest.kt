@@ -11,14 +11,17 @@ import io.github.sirionero.myglass.home.Under
 import io.github.sirionero.myglass.home.cells
 import io.github.sirionero.myglass.home.docked
 import io.github.sirionero.myglass.home.landing
+import io.github.sirionero.myglass.home.lifted
+import io.github.sirionero.myglass.home.picture
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Where an app that is carried goes when it is let go: into a folder, to the place of another, into the dock. */
 class LandingTest {
     /** As on a phone 1080 wide, in pixels. */
-    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f)
+    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f, cols = 4, dockW = 245f)
 
     private fun app(id: String, col: Int = 0, row: Int = 0, page: Int = 0) = Tile(id, app = "app.$id/.Main#0", page = page, col = col, row = row)
     private val held = app("held")
@@ -85,6 +88,65 @@ class LandingTest {
         }
         assertEquals("a folder doesn't go into anything", Landing.InDock(0), at(p.x, p.y, folder))
         assertEquals("a widget doesn't stay there", 0, (at(p.x, p.y, widget) as Landing.On).spot.page)
+    }
+
+    @Test
+    fun `a dock with more places than the page has columns has them narrower`() {
+        // Three columns on the same screen, and six places in the dock: each is half a cell wide.
+        val narrow = grid.copy(cellW = 980f / 3, cols = 3, dockW = 980f / 6)
+        val six = (0 until 6).map { narrow.docked(it, 6) }
+        assertEquals(50f, six.first().left, 0.01f)
+        assertEquals(1030f, six.last().right, 0.01f)
+        for ((one, next) in six.zipWithNext()) assertEquals("side by side, none over another", one.right, next.left, 0.01f)
+        // Four of them are as far from each other as from the edges of the page.
+        val four = (0 until 4).map { narrow.docked(it, 4) }
+        val gap = four.first().left - 50f
+        assertTrue(gap > 1f)
+        for ((one, next) in four.zipWithNext()) assertEquals(gap, next.left - one.right, 0.01f)
+        assertEquals(gap, 1030f - four.last().right, 0.01f)
+    }
+
+    @Test
+    fun `let go over the dock, it is where it was let go`() {
+        val narrow = grid.copy(cellW = 980f / 3, cols = 3, dockW = 980f / 6)
+        val size = narrow.size(1, 1)
+        // A folder, which goes into nothing, with its middle there.
+        fun at(x: Float, dock: List<Tile>, tile: Tile = folder): Landing =
+            narrow.landing(tile, Offset(x - size.width / 2, narrow.dockTop + 10f), size, true, true, Under(0, emptyList(), dock))
+        // Five in a dock of six: with it there are six, side by side, and it is in the place it is over.
+        val five = (0 until 5).map { app("in$it") }
+        for (place in 0 until 6) assertEquals(Landing.InDock(place), at(narrow.docked(place, 6).center.x, five))
+        // Two, far apart: between them it is between them, and not after both as by the width of a place.
+        val two = five.take(2)
+        val (first, second) = (0 until 2).map { narrow.docked(it, 2).center.x }
+        assertEquals(Landing.InDock(1), at((first + second) / 2, two))
+        assertEquals(Landing.InDock(0), at(first - 60f, two))
+        assertEquals(Landing.InDock(2), at(second + 60f, two))
+        assertEquals("in an empty dock there is one place", Landing.InDock(0), at(900f, emptyList()))
+        // One of the dock, carried along it: the others are those it is counted among.
+        val own = Tile("own", folder = Folder(listOf("x/x#0", "z/z#0")))
+        val three = listOf(five[0], own, five[1])
+        val places = (0 until 3).map { narrow.docked(it, 3).center.x }
+        for (place in 0 until 3) assertEquals(Landing.InDock(place), at(places[place], three, own))
+    }
+
+    @Test
+    fun `taken out of the dock, an icon is still where it was`() {
+        // What is carried is as large as a cell of a page: wider than a place of this dock, and higher.
+        val narrow = grid.copy(cellW = 980f / 3, cellH = 405f, cols = 3, dockW = 980f / 6, icon = 140f)
+        for (home in listOf(grid, narrow, narrow.copy(cellH = 200f))) for (named in listOf(false, true)) for (index in 0 until 6) {
+            val place = home.docked(index, 6)
+            val cells = home.lifted(place, named)
+            val what = "$home $named $index"
+            assertEquals(what, home.cellW, cells.width, 0.01f)
+            assertEquals(what, home.cellH, cells.height, 0.01f)
+            val (was, now) = home.picture(held, place, named) to home.picture(held, cells, named)
+            for ((one, other) in listOf(was.left to now.left, was.top to now.top, was.right to now.right, was.bottom to now.bottom)) assertEquals(what, one, other, 0.01f)
+        }
+        // Under the corner of its place, as it was before, the icon went down with half of what a cell is higher than the dock.
+        val place = narrow.docked(0, 6)
+        assertEquals((405f - 240f) / 2, narrow.picture(held, Rect(place.topLeft, narrow.size(1, 1)), false).top - narrow.picture(held, place, false).top, 0.01f)
+        assertEquals((980f / 3 - 980f / 6) / 2, narrow.picture(held, Rect(place.topLeft, narrow.size(1, 1)), true).left - narrow.picture(held, place, true).left, 0.01f)
     }
 
     @Test

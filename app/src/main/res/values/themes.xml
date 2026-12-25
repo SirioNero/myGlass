@@ -4,4 +4,12 @@
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:windowSplashScreenBackground">@color/icon_ground</item>
     </style>
+
+    <!-- A window that leaves in view the app it is over: the panel that answers an app asking for a place on the Home.
+         What it shows comes and goes by itself, and the window has nothing to move. -->
+    <style name="Theme.MyGlass.Over">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

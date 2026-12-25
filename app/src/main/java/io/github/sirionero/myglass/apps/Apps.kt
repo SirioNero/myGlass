@@ -9,6 +9,7 @@ import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
@@ -41,19 +42,47 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * Read again as it was, it is the same: what shows it is not made again. [edition] is how many times its package has
  * changed, since an update can bring another icon and nothing else that is seen here.
+ *
+ * What an app asked to have on the Home is one too, for all that shows an icon and moves it: then it has no [info], and
+ * [pin] says what else there is to know of it. Its [component] has the package of its app, and no screen of it.
  */
 @Immutable
-class AppEntry(val info: LauncherActivityInfo, serial: Long, val label: String, private val edition: Int) {
-    val component: ComponentName = info.componentName
-    val user: UserHandle = info.user
+class AppEntry private constructor(
+    /** "package/class#profile": how the Home and the widgets remember it. For a shortcut, see [pinKey]. */
+    val key: String,
+    val component: ComponentName,
+    val user: UserHandle,
+    val label: String,
+    val info: LauncherActivityInfo?,
+    val pin: Pinned?,
+    private val edition: Int,
+) {
+    constructor(info: LauncherActivityInfo, serial: Long, label: String, edition: Int) :
+        this("${info.componentName.flattenToString()}#$serial", info.componentName, info.user, label, info, null, edition)
 
-    /** "package/class#profile": how the Home and the widgets remember it. */
-    val key: String = "${component.flattenToString()}#$serial"
+    /** A shortcut, by its [key]: the [edition] is that of its app, whose icon is in its badge. */
+    constructor(key: String, packageName: String, user: UserHandle, label: String, pin: Pinned, edition: Int) :
+        this(key, ComponentName(packageName, ""), user, label, null, pin, edition)
 
-    override fun equals(other: Any?) = other is AppEntry && key == other.key && label == other.label && edition == other.edition
+    /** What its picture is kept under, once drawn: another one when a shortcut has another picture. */
+    internal val art: String get() = if (pin == null) key else "$key|${pin.stamp}"
+
+    override fun equals(other: Any?) = other is AppEntry && key == other.key && label == other.label && edition == other.edition && pin == other.pin
 
     override fun hashCode() = key.hashCode()
 }
+
+/**
+ * What a shortcut on the Home is besides an icon with a name.
+ *
+ * @param id what its app calls it
+ * @param from the name of its app
+ * @param off why it doesn't open, when its app has turned it off, in the words of the app, which may be none; null
+ * while it opens
+ * @param stamp another one each time its picture changes
+ * @param name its name where there is room for all of it: the one under the icon may be a shorter one
+ */
+data class Pinned(val id: String, val from: String, val off: String?, val stamp: Long, val name: String)
 
 class Apps(private val context: Context, private val scope: CoroutineScope) {
     private val launcher = context.getSystemService(LauncherApps::class.java)
@@ -76,6 +105,12 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     val all: StateFlow<List<AppEntry>?> get() = list
     val opened = Opened(context, scope)
 
+    /** What the apps asked to have on the Home. */
+    val pins = Pins(context, this, scope)
+
+    /** How many times a package has changed since myGlass started. */
+    internal fun edition(packageName: String): Int = editions[packageName] ?: 0
+
     init {
         launcher.registerCallback(object : LauncherApps.Callback() {
             override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(packageName)
@@ -83,6 +118,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
             override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName)
             override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = changed(*packageNames)
             override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = changed(*packageNames)
+            override fun onShortcutsChanged(packageName: String, shortcuts: List<ShortcutInfo>, user: UserHandle) = pins.changed(packageName)
         })
         scope.launch(Dispatchers.IO) { for (ask in reload) list.value = read() }
         reload.trySend(Unit)
@@ -92,6 +128,8 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         packages.forEach { editions.merge(it, 1, Int::plus) }
         icons.snapshot().keys.filter { key -> packages.any { key.startsWith("$it/") } }.forEach(icons::remove)
         reload.trySend(Unit)
+        // An app that is gone takes its shortcuts with it.
+        pins.refresh()
     }
 
     /**
@@ -100,6 +138,7 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
      */
     fun refresh() {
         scope.launch(Dispatchers.IO) { if (known == null || profiles() != known) reload.trySend(Unit) }
+        pins.back()
     }
 
     /** All that the list depends on, besides the apps: the profiles, which are open, and the language of the names. */
@@ -138,10 +177,11 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
      * With [icon], the rectangle of its icon in the window of [view], the app grows out of it.
      */
     fun launch(app: AppEntry, icon: Rect?, view: View?, itself: () -> Unit) {
-        if (isThisApp(app)) return itself()
-        // Without the animation an app opens all the same.
+        if (app.pin == null && isThisApp(app)) return itself()
+        // Without the animation an app opens all the same. Not the key of a shortcut in the log: it may have a name in it.
         val options = if (icon == null || view == null) null else runCatching { reveal(icon, view) }
-            .onFailure { Log.w("myGlass", "${app.key} opens without its animation", it) }.getOrNull()
+            .onFailure { Log.w("myGlass", "${app.component.packageName} opens without its animation", it) }.getOrNull()
+        if (app.pin != null) return pins.start(app, icon, options)
         runCatching { launcher.startMainActivity(app.component, app.user, icon, options) }
             .onSuccess { opened.count(app) }
             .onFailure { Log.w("myGlass", "${app.key} can't be opened", it) }
@@ -169,9 +209,9 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         runCatching { context.startActivity(ask) }
     }
 
-    /** The quick actions of an app. Android gives them only to the default Home. */
+    /** The quick actions of an app. Android gives them only to the default Home. A shortcut has none of its own. */
     fun shortcuts(app: AppEntry): List<ShortcutInfo> = runCatching {
-        if (!launcher.hasShortcutHostPermission()) return emptyList()
+        if (app.pin != null || !launcher.hasShortcutHostPermission()) return emptyList()
         val query = LauncherApps.ShortcutQuery()
             .setPackage(app.component.packageName)
             .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC)
@@ -183,12 +223,14 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         runCatching { launcher.startShortcut(shortcut, null, null) }.onFailure(context::sayNotOpened)
     }
 
-    /** The icon as the theme wants it, [side] pixels wide: see IconArt. */
-    suspend fun icon(app: AppEntry, look: IconLook, side: Int): Bitmap {
-        val name = "${app.key}|$look|$side"
+    /**
+     * The icon as the theme wants it, [side] pixels wide: see IconArt. That of a shortcut has the [badge] of its app,
+     * but where the app is said beside it.
+     */
+    suspend fun icon(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap {
+        val name = name(app, look, side, badge)
         return icons.get(name) ?: withContext(Dispatchers.Default) {
-            val drawable = app.info.getIcon(0) ?: context.packageManager.defaultActivityIcon
-            val art = if (look == IconLook.Glass) IconArt.glyph(drawable, side) else IconArt.colour(drawable, side)
+            val art = draw(app, look, side, IconShape.Squircle, badge)
             icons.put(name, art.held(Keeps.Icons))
             // It goes to the graphics memory now, and not in the frame that shows it.
             art.prepareToDraw()
@@ -196,7 +238,18 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    fun iconNow(app: AppEntry, look: IconLook, side: Int): Bitmap? = icons.get("${app.key}|$look|$side")
+    fun iconNow(app: AppEntry, look: IconLook, side: Int, badge: Boolean = true): Bitmap? = icons.get(name(app, look, side, badge))
+
+    private fun name(app: AppEntry, look: IconLook, side: Int, badge: Boolean) = "${app.art}|$look|$side${if (badge) "" else "|bare"}"
+
+    /** Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. */
+    internal fun draw(app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean): Bitmap {
+        if (app.pin != null) return pins.draw(app, look, side, shape, badge)
+        return IconArt.of(drawable(app), look, side, shape)
+    }
+
+    /** The picture that Android has for the icon of an app. */
+    internal fun drawable(app: AppEntry): Drawable = app.info?.getIcon(0) ?: context.packageManager.defaultActivityIcon
 
     /**
      * With nothing of myGlass on the screen, the icons of a look that is none of [those], which are the ones in use, go:

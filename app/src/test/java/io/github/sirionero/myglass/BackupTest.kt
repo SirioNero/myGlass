@@ -1,6 +1,7 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.pinKey
 import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Panel
@@ -8,6 +9,9 @@ import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.FolderKind
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.LONGEST_NAME
+import io.github.sirionero.myglass.home.Lettering
+import io.github.sirionero.myglass.home.Place
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.search.Choices
 import io.github.sirionero.myglass.search.Group
@@ -264,7 +268,40 @@ class BackupTest {
         assertEquals(sound.tiles.map { it.page }.toSet(), (0 until sound.pages).toSet())
         val wild = Part(PartKind.Text, x = -4f, w = 90f, weight = 9000, lines = 0, alpha = -1f, thick = 7f, text = "x")
         val tamed = read(written(Settings(home = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 40, h = 0, parts = listOf(wild)))))))).settings.home.tiles.single().widget!!
-        assertEquals(listOf(4, 1, 900, 1, "x"), tamed.parts.single().let { listOf(tamed.w, tamed.h, it.weight, it.lines, it.text) })
+        assertEquals(listOf(WidgetSpec.WIDEST, 1, 900, 1, "x"), tamed.parts.single().let { listOf(tamed.w, tamed.h, it.weight, it.lines, it.text) })
+    }
+
+    @Test
+    fun `a copy made with a measure comes back with that measure`() {
+        fun copied(settings: Settings) = read(written(settings)).settings
+        val home = HomeLayout(
+            listOf(Tile("1", app = "a/b#0", col = 4, row = 6), Tile("2", widget = note, row = 1, w = 4, h = 2), Tile("3", app = "c/c#0", page = 1, col = 2)),
+            listOf("e/f#0", "a/b#0", "c/c#0", "d/d#0", "g/g#0"),
+            shape = Shape(5, 7, 5),
+        ).withPage().opening(1)
+        val chosen = all.copy(home = home, names = true, lettering = Lettering.Large, dockNames = true, iconSize = 1.3f, locked = true)
+        assertEquals(chosen, copied(chosen))
+        // With what another measure moved still remembered: the one of before gives the Home of before there too.
+        val small = home.reshaped(Shape(3, 4, 3))
+        assertEquals(listOf(4, 3), listOf(small.was.size, small.pages))
+        assertEquals(small, copied(all.copy(home = small)).home)
+        assertEquals(home, copied(all.copy(home = small)).home.reshaped(Shape(5, 7, 5)))
+        // A measure that nobody can choose is the nearest that can be, and everything is in it.
+        val odd = copied(all.copy(home = home.copy(shape = Shape(2, 99, 1), kept = setOf(-3, 40), first = 9, was = mapOf("1" to Place(8, 0, 0), "nobody" to Place(0, 0, 0))))).home
+        assertEquals(Shape(3, 8, 3), odd.shape)
+        assertEquals(setOf("1", "2", "3"), odd.tiles.map { it.id }.toSet())
+        for (tile in odd.tiles) {
+            assertTrue("$tile", tile.col >= 0 && tile.row >= 0 && tile.w >= 1 && tile.h >= 1 && tile.col + tile.w <= 3 && tile.row + tile.h <= 8)
+            assertTrue("$tile", odd.tiles.none { it.id != tile.id && it.covers(tile.page, tile.col, tile.row, tile.w, tile.h) })
+        }
+        assertEquals("the two pages with something, and the one that a hand added", listOf(3, setOf(2), 0), listOf(odd.pages, odd.kept, odd.first))
+        assertEquals(listOf("e/f#0", "a/b#0", "c/c#0"), odd.dock)
+        assertEquals(emptyMap<String, Place>(), odd.was)
+        // A version from before the measure reads a copy of the one it knows, when nothing else in it is new. A copy of
+        // another it refuses, as made by a newer version: it would have put everything on four columns and six rows.
+        val known = written(all).entries().getValue("settings.json").decodeToString()
+        for (word in listOf("shape", "kept", "first", "was", "lettering", "dockNames", "iconSize", "locked")) assertFalse(word, "\"$word\":" in known)
+        assertTrue("\"shape\":" in written(chosen).entries().getValue("settings.json").decodeToString())
     }
 
     @Test
@@ -288,8 +325,8 @@ class BackupTest {
         assertRefused("a folder with more apps than anybody has", written(Settings(home = crowd)))
     }
 
-    private fun here(vararg apps: String, widgets: Set<String> = setOf("c/d#0"), own: String = "0", profiles: Set<String> = setOf(own)) =
-        Here(own, profiles, apps.toSet(), widgets)
+    private fun here(vararg apps: String, widgets: Set<String> = setOf("c/d#0"), own: String = "0", profiles: Set<String> = setOf(own), pins: Set<String> = emptySet()) =
+        Here(own, profiles, apps.toSet(), widgets, pins)
 
     @Test
     fun `it says how many of its apps are not here, with an icon or a widget`() {
@@ -380,6 +417,83 @@ class BackupTest {
         val silent = read(written(Settings(home = home), profile = ""))
         assertEquals(home, silent.home(work))
         assertEquals(alone, silent.home(here("a/b#0", "work/w#0")))
+    }
+
+    @Test
+    fun `a shortcut comes back where Android has it, and the others are counted apart from the apps`() {
+        val site = pinKey("a", "site", 0)
+        val person = pinKey("gone", "contact/7#home", 0)
+        val action = pinKey("a", "new", 0)
+        val atWork = pinKey("work", "mail", 11)
+        val home = HomeLayout(dock = listOf("a/b#0", site))
+            .add(Tile("1", app = person)).add(Tile("2", folder = Folder(listOf(site, action, "a/b#0")))).add(Tile("3", app = atWork)).add(Tile("4", app = action))
+        val copy = read(written(Settings(home = home)))
+        assertEquals("written as an app is", home, copy.settings.home)
+        // On the phone it was made on Android has them all.
+        val same = here("a/b#0", pins = setOf(site, person, action), profiles = setOf("0", "11"))
+        assertEquals(home, copy.home(same))
+        assertEquals(0 to 0, copy.missing(same) to copy.pinsLost(same))
+        // On another one, with the app of two of them: one is an action of that app, that Android gives again. The site was
+        // made by the app on the other phone, and the app of the contact isn't here at all.
+        val other = here("a/b#0", pins = setOf(action), profiles = setOf("0", "11"))
+        val back = copy.home(other)
+        assertEquals("never the icon of its app in its place", listOf("a/b#0"), back.dock)
+        assertEquals(listOf(action, "a/b#0"), back.tile("2")?.folder?.apps)
+        assertEquals("the one of a profile that is closed waits", listOf(null, atWork, action), back.tiles.map { it.app })
+        assertEquals("to install an app doesn't bring them back", 0, copy.missing(other))
+        assertEquals(2, copy.pinsLost(other))
+        assertEquals("without any of them", 3, copy.pinsLost(here("a/b#0", profiles = setOf("0", "11"))))
+        // Another user of the phone: they are looked for in that profile, as the apps are.
+        val moved = pinKey("a", "site", 10)
+        val second = here("a/b#10", own = "10", pins = setOf(moved))
+        assertEquals(listOf("a/b#10", moved), copy.home(second).dock)
+        assertEquals(3, copy.pinsLost(second))
+        // Before the apps are known nothing is lost.
+        val early = here(widgets = emptySet(), profiles = setOf("0", "11"))
+        assertEquals(home, copy.home(early))
+        assertEquals(0, copy.pinsLost(early))
+    }
+
+    @Test
+    fun `a copy with a measure and with shortcuts comes back with both`() {
+        val site = pinKey("a", "site", 0)
+        val person = pinKey("gone", "contact/7#home", 0)
+        val action = pinKey("a", "new", 0)
+        // Six columns and eight rows, and a dock of six with two of them in it. A folder with two of them, at the edge of a
+        // page that four columns don't have; a page that a hand added; the Home opens on the second, and is locked.
+        val home = HomeLayout(dock = listOf("a/b#0", site, "c/c#0", person, "e/f#0", action), shape = Shape(6, 8, 6))
+            .put(Tile("1", app = "a/b#0"), 0, 0, 0).put(Tile("2", app = person), 0, 5, 7)
+            .put(Tile("3", folder = Folder(listOf(site, "c/c#0", person))), 1, 5, 0).put(Tile("4", app = action), 1, 0, 7)
+            .withPage().opening(1)
+        val chosen = all.copy(home = home, locked = true)
+        val copy = read(written(chosen))
+        assertEquals(chosen, copy.settings)
+        // On the phone it was made on Android has them all, and the Home is the one of the copy.
+        val same = here("a/b#0", "c/c#0", "e/f#0", pins = setOf(site, person, action))
+        assertEquals(home, copy.home(same))
+        assertEquals(chosen, copy.over(all, same))
+        assertEquals(0, copy.pinsLost(same))
+        // On another one Android gives the action of an app again, and the other two are counted. They leave no hole in the
+        // dock, the folder is the app that is left in it, in its place; and the measure, the page that a hand added, the
+        // one that the Home opens and the lock are those of the copy. Nothing else has moved.
+        val other = here("a/b#0", "c/c#0", "e/f#0", pins = setOf(action))
+        val back = copy.home(other)
+        assertEquals(2, copy.pinsLost(other))
+        assertEquals(listOf("a/b#0", "c/c#0", "e/f#0", action), back.dock)
+        assertEquals(listOf(Tile("1", app = "a/b#0"), Tile("3", app = "c/c#0", page = 1, col = 5), Tile("4", app = action, page = 1, row = 7)), back.tiles)
+        assertEquals(listOf(Shape(6, 8, 6), setOf(2), 1, 3), listOf(back.shape, back.kept, back.first, back.pages))
+        assertTrue(copy.over(all, other).locked)
+        // Made in a smaller measure, which had put three of the dock on the pages: those two are lost, and no more. The dock
+        // is not the one that the measure left, with a place free in it: what came out of it stays where it is, as what
+        // a hand has moved does, also when the dock has six places again. All of it is on the grid.
+        val small = read(written(all.copy(home = home.reshaped(Shape(3, 4, 3))))).home(other)
+        assertEquals(back.apps.sorted(), small.apps.sorted())
+        assertEquals(listOf(Shape(3, 4, 3), listOf("a/b#0", "c/c#0")), listOf(small.shape, small.dock))
+        val again = small.reshaped(Shape(6, 8, 6))
+        assertEquals(back.apps.sorted(), again.apps.sorted())
+        assertEquals(small.dock, again.dock)
+        assertTrue(small.tiles.all { it.col in 0..2 && it.row in 0..3 } && again.tiles.all { it.col in 0..5 && it.row in 0..7 })
+        for (some in listOf(small, again)) assertEquals(some.tiles.size, some.tiles.map { Triple(it.page, it.col, it.row) }.toSet().size)
     }
 
     @Test

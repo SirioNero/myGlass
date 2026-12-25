@@ -11,8 +11,11 @@ import io.github.sirionero.myglass.apps.AppEntry
 
 /** What each app of the phone is for: what it answers to, by its package, and what it says of itself. */
 class Kinds private constructor(private val answers: Map<String, Set<AppKind>>) {
-    operator fun get(app: AppEntry): Set<AppKind> =
-        answers[app.component.packageName].orEmpty() + listOfNotNull(BY_CATEGORY[app.info.applicationInfo.category])
+    /** A shortcut is for nothing that its app is for: a site is not a browser, for the name of a folder. */
+    operator fun get(app: AppEntry): Set<AppKind> {
+        val info = app.info ?: return emptySet()
+        return answers[app.component.packageName].orEmpty() + listOfNotNull(BY_CATEGORY[info.applicationInfo.category])
+    }
 
     companion object {
         /** Asks Android for the packages that answer to what every phone has an app for: it takes a moment. */

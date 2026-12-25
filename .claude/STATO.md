@@ -74,12 +74,43 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
      - `feature/pins` a 1fa0ca7: Build 51626271200; corsa intera 51626275291, 73 ok; i tre gruppi dei pin con Android
        17 (gemello), 11 ok. Nel manifest solo `PinActivity`, non esportata. Delle 17 voci della rilettura 14 corrette,
        due in parte (S5, O5), D6 e O4 lasciate. Un sito aggiunto da un browser vero non è provato: lo prova l'utente.
-     - In corso: un revisore per ramo rilegge SOLO le correzioni (nessuno le aveva rilette), e uno sviluppatore unisce
-       home-shape dentro pins (un conflitto solo, `home/TileMenu.kt`) e rifà Build e tutte le Preview sulla coppia.
+     - **20:20 UTC: `feature/home-shape` è in `main`** (9aa0acc), e anche `fix/search-top` (lo script di `search-top`
+       non cade più quando "Da scaricare" risponde tardi: riprova, tre volte al massimo; i filtri del log tengono le
+       righe `HWUI`). Le correzioni dei tre rami sono state rilette da un revisore ciascuna: nessuna blocca.
+       **Da correggere prima della 0.4.0**, su un ramo da `main` dopo che c'è anche pins: home-shape F1 (un dock
+       tornato grande e poi di nuovo piccolo non ridà sempre la Home di prima: nasce una pagina in più, niente si
+       perde; il test a caso non lo vede e CLAUDE.md promette il contrario), F2 piccolo (una grandezza delle icone
+       salvata oltre la fine del cursore); pins P1 (`Settings.kt:210` scrive nel log l'errore intero, con un pezzo
+       del file dove ora ci sono gli id delle scorciatoie: una riga), P2 (le scorciatoie "risparmiate" tornano solo
+       con una copia: la frase delle novità va detta giusta), P3 piccolo (nei menu scuri le azioni a colori sono
+       piastrelle bianche). I testi interi sono nei resoconti dei revisori (scratchpad della sessione,
+       `review/results/postfix_*.json`): se la sessione è un'altra, si rifanno leggendo i commit delle correzioni.
+     - **25 dicembre, 06:30 UTC: `feature/pins` è in `main`** (fb4dd71), provata insieme a home-shape: corsa intera
+       51664379430, 86 ok, 0 FAIL, 0 not seen. Dall'unione sono usciti e corretti: due riquadri con lo stesso id quando
+       due app escono insieme dal dock, un'azione che si poteva portare fuori dal menu con la Home bloccata, la misura
+       di un widget chiesto con un'altra griglia.
+     - In corso: `fix/before-0.4.0` (F1, F2, P1; P2 è una frase delle novità) e `docs/readme-0.4` (README, elenco di
+       F-Droid, note della versione). Poi: unione, `versionName` 0.4.0, corsa intera su `main`, `release/v0.4.0`, prova
+       della Release a mano, link per l'utente. Detto all'utente alle 06:30 UTC: due o tre ore.
+     - Partiti alle 06:45 UTC del 25, su Workflow: (1) `fix/before-0.4.0` + `docs/readme-0.4` + un revisore; (2) la
+       consegna del vetro nuovo su `feature/clean-look`; (3) `perf/memory` portato su `main` di adesso, pronto a entrare
+       appena `release/v0.4.0` è tagliato. Plancia e Xonos dopo la 0.4.0 (il limite d'uso è già scattato due volte: prima
+       quello che l'utente aspetta).
+     - `perf/memory`, piccoli da fare quando unisce `main`: P1 (`apps/AppIcon.kt:189-191`: tra Cerchio, Goccia ed
+       Esagono con le icone di vetro si buttano icone ancora buone), P2 (`memory-follow`: una Home che non segue il
+       telefono deve essere `FAIL`, non `not seen`), P3 (le durate della corsa intera in CLAUDE.md).
      - Poi il coordinatore unisce in `main` home-shape, poi pins, e fa preparare la 0.4.0 (`versionName`, README alle
        righe che dicono che le cartelle mancano, elenco di F-Droid rifatto, una corsa intera su `main`, la prova della
        Release a mano, il link per l'utente; dopo la pubblicazione `check-release.sh` e `only=published` su `main`).
-     - `perf/memory` è alla rilettura: entra nella 0.4.0 solo se è verde in tempo, se no nella versione dopo.
+     - `perf/memory` ha finito anche lui (19:40 UTC): è a c59a466, con `main` dentro. Build 51655672643 (440 test);
+       corsa intera 51651974606 su c203a32 (dopo c'è una riga di CLAUDE.md), 72 ok; `memory` e `memory-long` con
+       Android 17 sul gemello, 10 ok. Delle 12 voci della rilettura 10 corrette. **I 582 MB di immagini visti sul
+       telefono dell'utente non sono né spiegati né riprodotti nell'emulatore**: lo dirà solo una foto della pagina
+       Misure fatta sul telefono con la versione nuova. Un revisore sta rileggendo le sue correzioni.
+       Deciso dal coordinatore: **la 0.4.0 esce senza** (cartelle, forma della Home, scorciatoie: quello che l'utente
+       ha chiesto, già provato insieme); `perf/memory` entra in `main` dopo che `release/v0.4.0` è tagliato, unendo
+       prima `main` e rifacendo Build e Preview, ed esce con la versione dopo. Cambia chi tiene le immagini: se al
+       ritorno sulla Home le icone tardano si vede solo su un telefono.
   Plancia e Xonos non sono ancora partiti: dopo questi.
 - **Meno vetri** (dopo "Ci sono troppi vetri anche dove non servono"): **il progetto è arrivato il 24 dicembre alle 16:30
   UTC** (tre direttori artistici, un giudice, due scettici con 26 obiezioni, la versione definitiva).
@@ -93,21 +124,27 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
     i difetti confermati dalla rilettura (`look-revisione.md`). **Partita senza aspettare la risposta dell'utente**, sui
     valori consigliati: Home B, pagine B, e sì all'orologio nuovo al posto del vecchio nei widget mai modificati. Ogni
     risposta diversa cambia un punto solo: è la prima riga di `look-2.md`.
-  - Partiti alle 16:50 UTC: tre sviluppatori uno dopo l'altro sullo stesso ramo (le pagine; l'orologio e la lastra; i
-    dati, il resto e le foto prima e dopo per l'utente). Ognuno spinge a ogni voce: a che punto sono lo dice `git log
-    origin/feature/clean-look`. Poi una rilettura a parte, da lanciare quando hanno finito. Lo script di `search-top` (cade una volta su tre, voce
-    `prove-documenti/S1`) si corregge su un ramo suo, `fix/search-top`, da `main`.
+  - Il 24 sera due dei tre sviluppatori hanno finito, sul ramo `feature/clean-look` (f30a525, con home-shape dentro, senza
+    pins): «pagine» (E7, V1, V3, V5, V15, E4, E32, TalkBack, ombra del pomello) e «orologio» (E1, V2, V14, V6, V13). Build
+    51669599237, debug 51669603802, release `home look published` 51669600765: 27 ok. Il secondo si è fermato per il
+    limite d'uso prima del resoconto: i suoi appunti dicono che non manca niente. Il terzo («consegna») riparte il 25,
+    poi l'occhio del direttore artistico sulle foto vere, tre revisori, uno scettico e le correzioni.
+    Punti da toccare se l'utente cambia idea: `RENEWS` in `widget/Stock.kt` (terza domanda), `ground` nei tre file dei
+    widget, `PageGround` in `ui/Plane.kt` (pagine).
   - Deciso dal coordinatore, da dire nelle note della versione: un tema importato con la 0.3.0 che non diceva rilievo,
     bordo e ombra prende il foglio sottile, come i temi di serie (`shader/S5`).
-- **Le tre domande all'utente, senza risposta** (fatte il 24 dicembre coi tre fogli di prova: disegni, non l'app):
-  Home A com'è adesso, B vetro solo sotto i widget piccoli, C nessun vetro sotto i widget; pagine A con le schede di
-  vetro, B senza; e se l'aggiornamento deve mettere l'orologio nuovo al posto del vecchio a chi ha già la Home, solo nei
-  widget mai modificati. Consigliato: B, B, sì.
+- **La risposta dell'utente sul vetro (25 dicembre)**: «I vetri servono per mettere in rilievo qualcosa, dove serve.. no che
+  ogni riquadro deve avere un vetro». Quindi pagine senza schede di vetro, e sulla Home nessun widget ha il vetro per
+  abitudine: anche batteria e data ce l'hanno solo dove senza non si leggerebbero (`auto`), senza spaiare due gemelli
+  affiancati. L'orologio nuovo prende il posto del vecchio nei widget mai modificati (consigliato, l'utente non ha detto
+  di no).
 - Rami d'appoggio rimasti su origin (il coordinatore non può cancellarli): `feature/folders-try`,
   `feature/clean-look-try`, `feature/clean-look-before`, `feature/pins-try`, `perf/memory-try`, `design/audit`.
 
 ## Cosa ha deciso l'utente
 
+- **Il vetro mette in rilievo qualcosa, dove serve; non è la cornice di ogni riquadro** (25 dicembre, dopo "Ci sono troppi
+  vetri anche dove non servono"). Vale per ogni schermata nuova, anche quelle che verranno.
 - Priorità: fluidità e movimenti, poi più scelte. "Deve essere qualcosa di super migliorativo al livello di prestazioni e design".
 - Gesto verso il basso sulla Home: resta la ricerca. Niente `EXPAND_STATUS_BAR`, non richiederlo.
 - Sì ai due permessi facoltativi (file e contatti), spenti finché non li accende. Nessun altro permesso senza chiedere, mai
