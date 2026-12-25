@@ -378,6 +378,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - Le icone (`apps/IconArt.kt`: ognuna una volta, lontano dal main thread, mai mentre si va sullo schermo) hanno la luce del
   vetro: sul bordo un filo solo, 0,7 dp su un'icona di 64, e un'ombra larga e leggera, metà di quella di un riquadro, uguale
   per le icone a colori, di vetro e per le cartelle piccole (`Theme.small`). Niente lucidi, niente rilievi.
+  - Ad Android si chiedono alla densità che serve per quanto sono grandi da disegnare (`densityFor` in `apps/Density.kt`, pura,
+    con test): a quella del telefono una vecchia, che è di 48 dp, sarebbe stirata e sfocata. Né alla più fine che c'è:
+    rimpicciolita più di due volte un'icona della ricerca o un distintivo escono seghettati.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
     placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
     il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta, un'altra ancora su
