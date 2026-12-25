@@ -37,7 +37,32 @@ class PixelsTest {
         val pixels = icon { x, y -> if (x in 20..27 && y in 20..27) 0xFF101010 else if (x in 4..43 && y in 10..37) 0xFFF0F0F0 else 0 }
         cutOut(pixels, side)
         assertEquals(255, pixels.opacity(24, 24))
-        assertTrue(pixels.opacity(10, 15) in 80..130)
+        assertEquals("the outline is faint, and still there", 76, pixels.opacity(10, 15))
+        assertEquals(0, pixels.opacity(1, 1))
+    }
+
+    @Test
+    fun `a drawing has two levels, whatever greys its icon has`() {
+        /** An icon that goes from its ground to white in as many steps as it is wide, from its left edge to the right one. */
+        fun shades(filled: Boolean): List<Int> {
+            // The frame that says what the ground is lies a little inside the edge: above and below it there is the ground alone.
+            val pixels = icon { x, y ->
+                val grey = if (y in 12..35) 0xFF else 0
+                if (grey == 0) (if (filled || y in 8..39) 0xFF000000 else 0) else (x * 255L / (side - 1)).let { 0xFF000000 or (it shl 16) or (it shl 8) or it }
+            }
+            cutOut(pixels, side)
+            return (0 until side).map { pixels.opacity(it, 24) }
+        }
+        for (filled in listOf(true, false)) {
+            val faint = if (filled) 0 else 76
+            val across = shades(filled)
+            assertEquals("from the darkest to the brightest", across.sorted(), across)
+            assertEquals(faint, across.first())
+            assertEquals(255, across.last())
+            // A fifth of all the greys there can be is all that is neither.
+            val between = across.count { it != faint && it != 255 }
+            assertTrue("$between of $side are neither faint nor full", between <= side / 5)
+        }
     }
 
     @Test
