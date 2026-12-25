@@ -5733,6 +5733,42 @@ def folder_large():
     touch("keyevent", "KEYCODE_BACK")
 
 
+def folder_mirrored():
+    """For a phone in a language that is written from the right Android mirrors what an app lays out, and a finger is where
+    it is all the same. A tile has to be where it was put down, and to open there."""
+    count = many_folders()
+    language = lambda which: adb("shell", f"cmd locale set-app-locales {APP} --user 0 --locales {which}")
+    # myGlass has no words of that language: they are the English ones. Its numbers are written as ours.
+    small, others = "Folder Tools, 2 apps", (f"Folder Tutte quante, {count} apps", "Folder, 4 apps")
+    try:
+        language("he-IL")
+        if not wait(small, *others, within=40):
+            raise Unseen(f"in another language the Home did not come back with its folders. On the screen: {words()}")
+        box = find(small)
+        wide = box[2] - box[0]
+        taken = {round((find(name)[0] - dp(18)) / wide) for name in (small, *others)}
+        to = next(col for col in range(4) if col not in taken)
+        x, y = round(dp(18) + (to + 0.5) * wide), icon_in(box)[1]
+        carry(icon_in(box), (x, y), at=lambda stop: snap("folder-mirrored-carried"))
+        if not wait(small):
+            raise Wrong(f"the folder that was moved is no longer there. On the screen: {words()}")
+        now = icon_in(find(small))
+        snap("folder-mirrored")
+        if abs(now[0] - x) > wide // 2:
+            raise Wrong(f"in a language written from the right a folder was let go at {x}, and it is at {now[0]}: see folder-mirrored.png")
+        with moving(10):
+            touch("tap", *now)
+            for shot in (1, 2):
+                time.sleep(0.4)
+                (OUT / f"folder-mirrored-{shot}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        if not on_screen(lambda: not find(small) and not find("Search")):
+            raise Wrong(f"in a language written from the right the folder was touched, and did not open. On the screen: {words()}")
+    finally:
+        language("it-IT")
+        wait("Cerca", within=40)
+    home()
+
+
 def folder_themes():
     """Pictures of the folders closed, also a large one beside a widget; of one with many apps and of one with two open;
     and of one that would be made: under a light theme, a dark one, one with white panels and Monokai, and with round
@@ -5947,6 +5983,7 @@ STEPS = [
     ("folder-out", "an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app", folder_out),
     ("folder-menu", "its menu splits it up, going where its apps go, and asks before it takes it away with all that is in it", folder_menu),
     ("folder-large", "a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again", folder_large),
+    ("folder-mirrored", "in a language that is written from the right a folder is where it was put down, and opens there", folder_mirrored),
     # All in one group they would take longer than a group is meant to.
     group("folders-seen", OPENED),
     ("folder-moves", "it opens and closes over a Home that is not worked out again for it; and pictures of it on its way", folder_moves),
