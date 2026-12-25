@@ -144,16 +144,22 @@ internal fun faceOf(tile: Tile, size: DpSize, icon: Dp, names: Boolean): DpSize 
     else -> DpSize(size.width - WIDGET_ROOM * 2, size.height - WIDGET_ROOM * 2)
 }
 
-/** A closed folder: the pane that it is, and where the first of its apps are on it in small. In the dock it is [flat]: a tile ([Theme.folderTile]), and no pane. */
+/**
+ * A closed folder: the pane that it is, and where the first of its apps are on it in small. In the dock it is [flat]: a tile
+ * ([Theme.folderTile]), and no pane. One that is [large] is as large as a widget, and not as an icon.
+ */
 @Immutable
-data class Slab(val pane: Pane, val minis: Minis, val flat: Boolean = false) {
+data class Slab(val pane: Pane, val minis: Minis, val flat: Boolean = false, val large: Boolean = false) {
     /** The pane to begin from when it opens: that of the dock under a tile has no edge there, nor a shadow. */
     val opens: Pane get() = if (flat) pane.copy(relief = 0f, lift = 0.dp, drop = 0.dp) else pane
+
+    /** Its glass on a Home of this [theme]: its shadow is that of the icons beside it, or of the widgets. */
+    fun glass(theme: Theme): GlassLook = theme.home.run { if (large) look.glass else small }
 
     companion object {
         /** One as large as an [icon], in the shape of the icons; or a [large] one of this [size], in pixels, with [count] apps, which is a pane like those of the widgets. */
         fun of(large: Boolean, size: IntSize, count: Int, icon: Dp, shape: IconShape, docked: Boolean = false): Slab =
-            if (large) Slab(Pane.Card, Minis.large(size.height.toFloat() / size.width, count)) else Slab(slabPane(icon, shape), minisOn(shape), docked)
+            if (large) Slab(Pane.Card, Minis.large(size.height.toFloat() / size.width, count), large = true) else Slab(slabPane(icon, shape), minisOn(shape), docked)
     }
 }
 
@@ -180,7 +186,7 @@ fun FolderIcon(
     val art = rememberMinis(apps, slab.minis, pixels, icon, shape)
     val theme = LocalTheme.current
     // The light draws the glass again, and not what is on it. It is that of the Home in a hand too, which carries it over all.
-    val ground = if (flat) Modifier.background(theme.folderTile, RoundedCornerShape(slab.pane.radius)) else Modifier.glass(slab.pane, theme.home.look.glass).graphicsLayer { }
+    val ground = if (flat) Modifier.background(theme.folderTile, RoundedCornerShape(slab.pane.radius)) else Modifier.glass(slab.pane, slab.glass(theme)).graphicsLayer { }
     Box(modifier.size(size).then(ground)) {
         if (arrival == null) Canvas(Modifier.fillMaxSize()) { drawMinis(art.value) } else Arriving(arrival, apps, slab.minis, pixels, icon, large, shape, art, arrived)
     }
@@ -359,7 +365,7 @@ private object MinisArt {
 @Composable
 fun Modifier.slab(push: Push, size: Dp, painter: PanePainter, away: State<Boolean>, flat: Boolean, at: () -> Offset): Modifier {
     val theme = LocalTheme.current
-    val glass = theme.home.look.glass
+    val glass = theme.home.small
     val pane = slabPane(size, Shaped.shape(LocalContext.current, LocalTheme.current.look.icons))
     val backdrop = LocalBackdrop.current
     val light = LocalLight.current

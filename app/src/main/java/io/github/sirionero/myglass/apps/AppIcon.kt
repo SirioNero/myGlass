@@ -76,7 +76,7 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
         if (look == IconLook.Glass) Modifier.background(theme.tile, RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier
     } else if (look == IconLook.Glass) {
         // The light draws the glass again, and not the drawing on it. It is the glass that the drawing was made for, on a turned Home too.
-        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.look.glass).graphicsLayer { }
+        Modifier.glass(Pane.Icon.copy(radius = size * (shape.radius ?: 0.5f)), theme.own.small).graphicsLayer { }
     } else {
         val shade = hexToArgb(theme.small.shadow) ?: 0
         // The same shadow that the glass under an icon casts, for one that is a picture. What draws it is made once for the

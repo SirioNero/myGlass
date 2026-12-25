@@ -356,7 +356,7 @@ private fun DrawScope.drawPart(
                     drawRoundRect(tile, square.topLeft, square.size, CornerRadius(side * (shape.radius ?: 0.5f)))
                 } else if (backdrop != null) {
                     val pane = Pane.Icon.copy(radius = (side * (shape.radius ?: 0.5f)).toDp())
-                    drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, theme.look.glass, light, pane, square.topLeft, origin + square.topLeft, square.size) }
+                    drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, theme.small, light, pane, square.topLeft, origin + square.topLeft, square.size) }
                 }
                 if (picture != null) drawPicture(picture, square, ColorFilter.tint(theme.iconInk(part.app)))
             } else if (picture != null) {

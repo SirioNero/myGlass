@@ -300,6 +300,7 @@ private fun Outside(unfold: Unfold) {
 private fun Panel(from: Rect, panel: State<Rect>, slab: Slab, gone: Boolean, painter: PanePainter, unfold: Unfold) {
     val theme = LocalTheme.current
     val glass = theme.look.glass
+    val shade = slab.glass(theme).shade
     val backdrop = LocalBackdrop.current ?: return
     val light = LocalLight.current
     val large = readable(Pane.Card.copy(radius = 34.dp))
@@ -313,7 +314,9 @@ private fun Panel(from: Rect, panel: State<Rect>, slab: Slab, gone: Boolean, pai
         val open = unfold.open
         val now = between(from, panel.value, open)
         val pane = slab.opens.towards(large, open, glass)
-        drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, glass, light.value, pane, now.topLeft, now.topLeft, now.size) }
+        // The shadow of what is as small as an icon is lighter: it becomes that of a pane on the way.
+        val its = if (shade == glass.shade || open >= 1f) glass else glass.copy(shade = between(shade, glass.shade, open.coerceAtLeast(0f)))
+        drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, its, light.value, pane, now.topLeft, now.topLeft, now.size) }
         if (slab.flat && open < 1f) drawRoundRect(theme.folderTile.run { copy(alpha = alpha * (1f - open).coerceAtMost(1f)) }, now.topLeft, now.size, CornerRadius(pane.radius.toPx()))
     }
 }
