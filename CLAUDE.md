@@ -151,7 +151,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     tutto. Sono risparmiate (`sparedPins`, `PinRecord.spared`): ancora fissate per Android, tenute qui col nome e il
     disegno, non mostrate né cercate, finché una copia che le nomina le rimette sulla Home o Android non le ha più. Senza,
     una Home rifatta da capo toglieva ad Android per sempre ogni sito di quella di prima, e nessuna copia lo riportava.
-  - Nomi e id non vanno mai nel log: possono essere quelli di una persona.
+  - Nomi e id non vanno mai nel log: possono essere quelli di una persona. Per questo di un file dell'utente che non si
+    legge o non si salva (`settings.json`, `search.json`, `opened.json`, `pins.json`, una copia) ci va solo il tipo
+    dell'errore: il suo messaggio porta un pezzo del file, o il suo nome (`LogTest`).
   - Il nome: un'app ne dà uno corto e uno lungo. Sotto l'icona va il corto, a meno che non sia solo il lungo tagliato a
     tot lettere, come fa la rubrica ("Calogero Pr…"): allora il lungo, che la Home taglia da sé dove non ci sta
     (`pinLabel`). Dove c'è posto, nella domanda, il lungo (`Pinned.name`); la ricerca la trova con tutti e due.
@@ -415,8 +417,6 @@ Difetti noti:
 - Dopo un ripristino di Android su un telefono nuovo le scorciatoie di un'app non ancora reinstallata lasciano la Home,
   come le sue icone: finché l'app non c'è Android non le dà (`apps/Pins.kt`, `settle`).
 - Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
-- Se `settings.json` non si legge, nel log va l'errore com'è, con un pezzo del file: lì ci sono gli id delle scorciatoie
-  e i testi dei widget (`SettingsStore.read` in `Settings.kt`). Una copia che non si legge lascia solo il tipo dell'errore.
 
 ## Build
 

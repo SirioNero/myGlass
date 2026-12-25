@@ -40,7 +40,8 @@ class Remembered<T>(file: File, private val serial: KSerializer<T>, first: T, sc
     } catch (_: FileNotFoundException) {
         null
     } catch (e: Exception) {
-        Log.w("myGlass", "${file.baseFile.name} can't be read, starting again", e)
+        // Only the kind of the error: its own words come with a piece of the file, and that says which apps are opened.
+        Log.w("myGlass", "${file.baseFile.name} can't be read, starting again: ${e.javaClass.simpleName}")
         null
     }
 
@@ -51,7 +52,7 @@ class Remembered<T>(file: File, private val serial: KSerializer<T>, first: T, sc
             file.finishWrite(out)
         }.onFailure {
             file.failWrite(out)
-            Log.w("myGlass", "${file.baseFile.name} can't be saved", it)
+            Log.w("myGlass", "${file.baseFile.name} can't be saved: ${it.javaClass.simpleName}")
         }
     }
 
