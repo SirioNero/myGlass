@@ -127,10 +127,11 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     val searching = rememberSearching(
         apps,
         active = { sheet.out },
+        alone = { sheet.focus },
         typed = { query.text },
-        again = { typed, type ->
+        again = { typed, alone, type ->
             query = TextFieldValue(typed, TextRange(typed.length))
-            sheet.open(search = type)
+            sheet.reopen(alone, type)
         },
     ) { hands.launch(it, null) }
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
