@@ -6,6 +6,10 @@
 # Each line is a thing as the APK has it, also when it comes from a library; after the # who brings it, and why.
 # A line changes only in a commit that says why, and a permission more only if the owner of myGlass said yes to it.
 # android.permission.INTERNET is refused also if it is here.
+#
+# A component that is closed to the other apps (exported=false) is here too if it has a permission: with a service like that
+# an app gets the notifications, what is on the screen or the network of the whole phone, and no uses-permission says so.
+# One more wants the same yes.
 
 # What it asks of Android.
 uses-permission android.permission.REQUEST_DELETE_PACKAGES # myGlass: "Uninstall" in the menu of an app. Android asks the person

@@ -95,6 +95,12 @@ def is_exported(component):
     return said != "false"
 
 
+def permission_of(component, app):
+    """The permission that who comes in must have: its own or, if it doesn't say, that of the whole app. An alias has only
+    its own."""
+    return component.get("permission", "" if component.tag == "activity-alias" else app.get("permission", ""))
+
+
 def things_in(root):
     """What an APK with this manifest has, each thing in the words of the list."""
     found, app = set(), root.find("application")
@@ -102,13 +108,15 @@ def things_in(root):
         tag, has = thing.tag, dict(thing.attrib)
         if tag == "application":
             found |= {f"{tag} {flag}={has[flag]}" for flag in ("debuggable", "usesCleartextTraffic") if has.get(flag, "false") != "false"}
-        elif tag.startswith(("uses-permission", "permission")) or tag in COMPONENTS and is_exported(thing):
-            if tag in COMPONENTS and tag != "activity-alias":
-                # Without a permission of its own it has that of the whole app. An alias doesn't: it has to say it again.
-                has.setdefault("permission", app.get("permission", ""))
+        # A component with a permission counts also if it is closed: Android comes in all the same, and with a service that
+        # wants a permission of Android's an app gets the notifications, what is on the screen or all that goes through
+        # the network. It asks for none of them with a uses-permission.
+        elif tag.startswith(("uses-permission", "permission")) or tag in COMPONENTS and (is_exported(thing) or permission_of(thing, app)):
+            if tag in COMPONENTS:
+                has |= {"exported": "" if is_exported(thing) else "false", "permission": permission_of(thing, app)}
             if "protectionLevel" in has:
                 has["protectionLevel"] = LEVELS.get(has["protectionLevel"], has["protectionLevel"])
-            beside = ("maxSdkVersion", "protectionLevel", "permission", "readPermission", "writePermission")
+            beside = ("maxSdkVersion", "protectionLevel", "exported", "permission", "readPermission", "writePermission")
             found.add(one_line(" ".join([tag, has.get("name", "?"), *(f"{key}={has[key]}" for key in beside if has.get(key))])))
     return found
 
@@ -152,6 +160,7 @@ def prove():
         provider a.Notes permission=a.ANY readPermission=a.READ writePermission=a.WRITE # each to who may
         receiver a.Tools permission=a.DUMP # who measures it
         service a.Wallpaper permission=a.BIND # only Android opens it
+        service a.Ears exported=false permission=a.NOTES # it hears the notifications
         activity a.Home # everybody opens it
     """
     app = """<manifest>
@@ -159,6 +168,7 @@ def prove():
             <activity name="a.Home" exported="true"/>
             <activity name="a.Inside" exported="false"><intent-filter/></activity>
             <service name="a.Wallpaper" permission="a.BIND" exported="true"/>
+            <service name="a.Ears" permission="a.NOTES" exported="false"/>
             <receiver name="a.Tools" permission="a.DUMP" exported="true"/>
             <provider name="a.Notes" permission="a.ANY" readPermission="a.READ" writePermission="a.WRITE" exported="true"/>
             <provider name="a.Inside"><intent-filter/></provider>
@@ -178,10 +188,17 @@ def prove():
         ('Level="2"', 'Level="0"', "Changed: permission a.OWN (protectionLevel=signature in the list, protectionLevel=normal in the APK)"),
         ('permission="a.BIND" ', "", "Changed: service a.Wallpaper (permission=a.BIND in the list, nothing in the APK)"),
         # One that was closed: opened, or saying nothing, and then Android opens it for its filter.
-        ('exported="false"', 'exported="true"', "Only in the APK: activity a.Inside"),
-        ('exported="false"', "", "Only in the APK: activity a.Inside"),
+        ('exported="false"><', 'exported="true"><', "Only in the APK: activity a.Inside"),
+        ('exported="false"><', "><", "Only in the APK: activity a.Inside"),
+        # Closed, with a permission: one more, and one that is opened.
+        ("</application>", '<service name="a.Eyes" permission="a.SCREEN" exported="false"/></application>',
+         "Only in the APK: service a.Eyes exported=false permission=a.SCREEN"),
+        ('exported="false"/>', 'exported="true"/>',
+         "Changed: service a.Ears (exported=false permission=a.NOTES in the list, permission=a.NOTES in the APK)"),
+        # The permission of the whole app, which every component without one of its own has, but not an alias.
         ('debuggable="false">', 'permission="a.ALL"><activity-alias name="a.Door" exported="true"/>',
-         "Only in the APK: activity-alias a.Door. Changed: activity a.Home (nothing in the list, permission=a.ALL in the APK)"),
+         "Only in the APK: activity a.Inside exported=false permission=a.ALL, activity-alias a.Door, "
+         "provider a.Inside exported=false permission=a.ALL. Changed: activity a.Home (nothing in the list, permission=a.ALL in the APK)"),
         ('debuggable="false"', 'debuggable="true" usesCleartextTraffic="true"',
          "Only in the APK: application debuggable=true, application usesCleartextTraffic=true"),
         ("# to find them", "", "In the list without a reason: uses-permission a.CONTACTS"),
