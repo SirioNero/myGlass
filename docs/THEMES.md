@@ -80,7 +80,8 @@ at the most (as HSL counts them). A step lighter than the dock is right: seen as
 Home. Where less than 0.30 of a drawing stands out from its plate by 1.5 to 1, lighter than a dark one or darker than a
 light one, the drawing goes on the other plate: white in a dark theme, the dark one just said in a light theme. Over a
 photo that turns the Home around, a light theme has a plate that is nearly grey there, and a dark theme a white one. The
-rules are in `theme/Plates.kt`.
+rules are in `theme/Plates.kt`. One that is a tile or a disc of one colour already has no plate: that colour goes on to the
+edge (`apps/Ground.kt`).
 
 `relief` is how deep the edge of a pane is, and with it how wide: at 0 the edge is three tenths of the bevel
 its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. The themes of myGlass go from 0
