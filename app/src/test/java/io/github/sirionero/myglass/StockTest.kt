@@ -28,12 +28,20 @@ class StockTest {
     private fun HomeLayout.named(name: String) = tiles.first { it.widget?.name?.get("it") == name }
 
     @Test
-    fun `each widget kept as it was published still has a file of its name`() {
-        assertTrue(before.size >= 4)
+    fun `each widget kept as it was published still has a file of its name, and is another by now`() {
+        assertTrue(before.size >= 8)
         assertTrue(now.keys.containsAll(before.keys))
-        // And the big clock is one of them: the only one with glass where it is needed.
-        assertEquals(Ground.Glass, before.getValue("1-clock.json").base.ground)
-        assertEquals(Ground.Auto, now.getValue("1-clock.json").base.ground)
+        for ((name, was) in before) assertNotEquals(name, was, now.getValue(name))
+    }
+
+    @Test
+    fun `a ready-made widget has glass only where it is needed, but for the one that is a button`() {
+        for (name in before.keys) {
+            assertEquals(name, Ground.Glass, before.getValue(name).base.ground)
+            assertEquals(name, Ground.Auto, now.getValue(name).base.ground)
+        }
+        assertEquals(listOf("9-torch.json"), now.keys.filter { now.getValue(it).base.ground != Ground.Auto })
+        assertEquals(Ground.Glass, now.getValue("9-torch.json").base.ground)
     }
 
     @Test
