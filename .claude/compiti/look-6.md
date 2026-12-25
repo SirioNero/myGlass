@@ -61,8 +61,8 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
    - «Dalle tue app» (punto 23): le anteprime che sono un'immagine hanno gli angoli dei riquadri, e l'icona di un'app ha la forma
      scelta anche se quell'app non è nell'elenco.
 9. **Le icone**: il filo sotto un distintivo si vede anche su un'icona scura (punto 22); sotto un tema chiaro una vecchia va sulla placca
-   scura solo se sulla bianca non si legge (punto 24). E quello che hanno trovato i due che hanno riletto le icone vere: se c'è, è in
-   fondo a questo file.
+   scura solo se sulla bianca non si legge (punto 24). E quello che le icone vere hanno mostrato, in fondo a questo file: prima guarda
+   in `origin/feature/real-apps-fixes` se chi le corregge lo ha già fatto.
 10. **L'alone dei nomi, in un punto solo** (E30, `Theme.halo`): in dp e non in px, sotto un testo chiaro nero 55% di 2,7 dp, sotto uno
     scuro bianco 30% di 1,5 dp. Oggi è scritto due volte (`apps/AppIcon.kt` e la ricerca): la ricerca non la tocchi, dillo nel
     resoconto.
@@ -90,3 +90,20 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
 Ramo e commit, corse coi numeri, i fogli, cosa non è stato provato, e due righe per ogni voce scritte per l'utente (nel resoconto: le
 novità della versione le scrive il coordinatore). `CLAUDE.md` aggiornato, e in `estetica.md`, capitolo 9, le voci fatte segnate come
 fatte col loro commit.
+
+## Le icone vere: cosa resta (voce 9)
+
+Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnate col codice della 0.5.0. Fogli in
+`/tmp/claude-0/s/152947695241/scratchpad/art-apps/fogli/`, strumenti in `…/apps-fix/tools/` e `…/art-apps/tools/`.
+
+- **La forma taglia un pezzo del disegno** (`IconArt.fill`, `FULL` = 1,04): 1toX, HackersDiet, gli angoli di Agenda Todo. 1,04 è la misura
+  che ne rovina meno. La regola da fare: 0,96 con `goneOn`, solo dove vanno avanti tutti e quattro i lati **e** gli angoli toglierebbero
+  qualcosa (coi soli quattro lati FlashCards e Forró Lyrics peggiorano). 1toX e HackersDiet restano come sono.
+- **Un lato con due fasce di colore non va avanti** (`Ground.kt`, `goneOn`, `even`), con le forme tonde: uno spicchio di un altro colore in
+  DO Swimmer, PassAndroid, OPMT, e di più nell'icona di un sito fatta di una foto. Già provata: `even` accetta un salto netto lungo il
+  lato, o due se il colore prima del primo e quello dopo il secondo sono diversi; netto è fino a 2 × `near` + 2 punti. 18 tessere
+  cambiano su 61: 9 meglio, 8 pari, una un po' peggio.
+- **Di vetro resta una tessera nella tessera** (pMetro, LibreSpeed, Agenda Todo, Deine Rechte): togliere il fondo dal disegno di una
+  `fullTile`, opacità nuova = (opacità − 0,30) / 0,70. Non provata: va guardata su tutte e 61 (AnotherMonitor può perderne metà).
+- **Nel menu di un'app un'azione a colori sta su una tessera bianca** (Open Camera: un tondo di 17 dp su una tessera di 24): lì un disegno
+  con un contorno suo va senza placca, grande 24 dp interi. La placca resta sulla Home. Da guardare anche sotto Scuro.
