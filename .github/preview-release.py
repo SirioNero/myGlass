@@ -6318,7 +6318,7 @@ def a_friend():
 
 # What the friend has published when it is opened: as many apps do, as Telegram does, and as Telegram with a passcode of
 # its own. Each time there is also Ines, of whom Android has only what it keeps for her message.
-PUBLISHED = {
+FRIEND_TELLS = {
     None: {"zoe", "zoe-again", "zoe-too", "olmo", "note"},
     "telegram": {"note", "ines-share", "zoe-share"},
     "telegram-locked": {"note"},
@@ -6331,8 +6331,8 @@ def friend_says(like=None):
     adb("shell", "am", "start", "-W", "-n", f"{FRIENDLY}/.FriendActivity", *(["--es", "like", like] if like else []))
     signs = lambda: shortcuts_of(FRIENDLY)
     published = lambda: {id for id, sign in signs().items() if "Dyn" in sign}
-    if not until(lambda: published() == PUBLISHED[like] and "ines" in signs(), 40):
-        raise Unseen(f"the friend, as {like or 'many apps'}, did not publish {', '.join(sorted(PUBLISHED[like]))}. Android has of it: {signs()}")
+    if not until(lambda: published() == FRIEND_TELLS[like] and "ines" in signs(), 40):
+        raise Unseen(f"the friend, as {like or 'many apps'}, did not publish {', '.join(sorted(FRIEND_TELLS[like]))}. Android has of it: {signs()}")
 
 
 def mp3(title="", maker="", record="", cover=b""):
