@@ -63,8 +63,8 @@ class UndoTest {
         fun others(how: (HomeLayout) -> HomeLayout) = state.update(how)
     }
 
-    /** All that is seen of a Home: not in which order it is saved. */
-    private fun seen(home: HomeLayout) = home.copy(tiles = home.tiles.sortedBy { it.id })
+    /** All that is seen of a Home: not in which order it is saved, nor where another grid had something. */
+    private fun seen(home: HomeLayout) = home.copy(tiles = home.tiles.sortedBy { it.id }, was = emptyMap(), wasOut = emptyMap())
 
     @Test
     fun `one thing at a time, from the last, until it is the Home there was`() {
@@ -127,6 +127,18 @@ class UndoTest {
         assertFalse("another order", gone == kept.home)
         assertEquals("s", kept.undo.undo()?.at)
         assertEquals(site, kept.home.tile("s")?.app)
+        // Alone on the last page and carried to a new one after it, it is again where it was: the page that it left closes up. Only
+        // where another grid had it is forgotten, which nobody sees either, and comes back with what is seen.
+        val far = home.move("m", 1, 0, 5).reshaped(Shape(4, 4, 4))
+        val there = Kept(far)
+        there.undo.step("s") { it.remove("s") }
+        val alone = there.home
+        there.undo.step("m") { it.move("m", 2, 0, 3) }
+        assertEquals(seen(alone), seen(there.home))
+        assertEquals(listOf(Place(1, 0, 5), null), listOf(alone.was["m"], there.home.was["m"]))
+        assertEquals("s", there.undo.undo()?.at)
+        assertEquals(far, there.home)
+        assertNull(there.undo.undo())
     }
 
     @Test

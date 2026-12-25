@@ -537,7 +537,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     stavano. «Widget» è scritto finché ci sta con «Fine» intero, se no anche lui è solo il segno (`pillWide` misura le parole:
     mai un pezzo con tre puntini): scritto su uno schermo di 411 dp (a conti fatti fino ai caratteri al 130%, in inglese al
     115%), solo un segno su uno di 360 e coi caratteri al 200%: foto `edit-seen-*` della release, e `edit-large.png` del debug,
-    con uno schermo di 320. Sta dov'era «Cerca», e il punto più basso di una cornice non la tocca.
+    con uno schermo di 320. Le due parole prendono per prime il posto che vogliono, e i segni si dividono quello che resta
+    (`weight` in `BarSign`): coi conti in dp a una parola mancavano due punti, e bastano a farne «Fi…». Sta dov'era «Cerca», e
+    il punto più basso di una cornice non la tocca.
   - «Annulla» rimette la Home com'era prima dell'ultima cosa fatta da una mano, e toccato di nuovo com'era prima di quella
     ancora (`home/Undo.kt`, pura, con test di mosse a caso, e nel mezzo altri che la cambiano e il processo che finisce). Un
     passo è la Home di prima, tutta, e non la mossa al contrario. Chi la cambia con una mano passa da un punto solo
@@ -1204,9 +1206,10 @@ Difetti noti:
       che il bordo dei punti sia lontano dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o più da
       quello su cui si legge, e mai oltre 3,7 da quello delle scritte). `edit-seen`: foto della Home in modifica com'è su un
       telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche col menu di un'app
-      (`edit-seen-menu-on-a-dark-photo.png`), su uno schermo di 360 dp, e coi caratteri al 200% su uno di 411 e su uno di 360,
-      lì anche il menu (`edit-seen-menu-letters-200.png`), e una piena di icone in 6×8; in ognuna la barra ha le sue cinque
-      cose, e ogni cosa della pagina e del dock ha il suo tasto.
+      (`edit-seen-menu-on-a-dark-photo.png`), su uno schermo di 360 dp, e coi caratteri al 200% su uno di 411, su uno di 360,
+      lì anche il menu (`edit-seen-menu-letters-200.png`), e su uno di 320, il più stretto che ci sia, e una piena di icone in
+      6×8; in ognuna la barra ha le sue cinque cose, «Fine» è intero (`off_middle`: una parola tagliata non sta nel mezzo del
+      suo tasto), e ogni cosa della pagina e del dock ha il suo tasto.
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
