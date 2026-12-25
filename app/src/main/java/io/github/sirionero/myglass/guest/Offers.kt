@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -26,18 +25,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -47,7 +51,6 @@ import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.apps.plainText
 import io.github.sirionero.myglass.apps.rank
-import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
@@ -173,11 +176,12 @@ private fun OfferRow(offer: Offer, grid: CellGrid, add: (Cells) -> Unit) {
 
 /**
  * The widget as it says it looks: laid out as large as it will be on the Home, and made smaller to fit. Where the
- * app gives no such thing, or it can't be shown, the picture it gives, or its icon.
+ * app gives no such thing, or it can't be shown, the picture it gives, or its icon. Whichever it is, it begins where the
+ * lines of the page do.
  *
  * A widget made to lie on a wallpaper is drawn in white with nothing behind it, and on the page of a light theme it
  * would not be seen: a picture that would be lost there lies on a stage of the colour of the writing, which is the
- * colour that is seen on those pages.
+ * colour that is seen on those pages, and in the middle of that.
  *
  * @param like what the app sent with its question, when it is the app that asks to have this widget on the Home
  */
@@ -192,14 +196,17 @@ internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteVie
     val wide = if (staged) WIDE - 2 * EDGE else WIDE
     val high = if (staged) HIGH - 2 * EDGE else HIGH
     val stage = remember(corner) { Squircle(16.dp, corner) }
-    Box(Modifier.size(WIDE.dp, HIGH.dp).then(if (staged) Modifier.background(theme.ink.copy(alpha = STAGE), stage) else Modifier), Alignment.Center) {
+    val w = grid.width(cells.w)
+    val h = grid.height(cells.h)
+    Box(
+        Modifier.size(WIDE.dp, HIGH.dp).then(if (staged) Modifier.background(theme.ink.copy(alpha = STAGE), stage) else Modifier),
+        if (staged) Alignment.Center else Alignment.CenterStart,
+    ) {
         if (failed) {
-            Drawn(art?.picture, Modifier.size(wide.dp, high.dp))
+            if (art != null) Drawn(art, wide, high, w)
         } else {
-            val w = grid.width(cells.w)
-            val h = grid.height(cells.h)
             val scale = minOf(wide / w, high / h, 1f)
-            val squircle = remember(corner) { Squircle(Pane.Card.radius, corner) }
+            val squircle = remember(corner, w, h) { Squircle(guestRound(w, h).dp, corner) }
             AndroidView(
                 factory = { context ->
                     GuestView(context).apply {
@@ -214,11 +221,18 @@ internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteVie
                         }
                     }
                 },
-                modifier = Modifier.requiredSize(w.dp, h.dp).graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    shape = squircle
-                    clip = true
+                modifier = Modifier.layout { view, _ ->
+                    val whole = view.measure(Constraints.fixed(w.dp.roundToPx(), h.dp.roundToPx()))
+                    // It takes the room that it is seen in, and not that of the Home.
+                    layout((whole.width * scale).toInt(), (whole.height * scale).toInt()) {
+                        whole.placeWithLayer(0, 0) {
+                            scaleX = scale
+                            scaleY = scale
+                            transformOrigin = TransformOrigin(0f, 0f)
+                            shape = squircle
+                            clip = true
+                        }
+                    }
                 },
                 update = { if (it.broken) failed = true },
             )
@@ -226,8 +240,8 @@ internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteVie
     }
 }
 
-/** The picture that an app gives of its widget, or its icon, and the tone of it. */
-private class Art(val picture: Drawable, val tone: Tone?)
+/** The picture that an app gives of its widget, or its [icon], and the tone of it. */
+private class Art(val picture: Drawable, val icon: Boolean, val tone: Tone?)
 
 @Composable
 private fun rememberPicture(offer: Offer): Art? {
@@ -235,9 +249,10 @@ private fun rememberPicture(offer: Offer): Art? {
     val art by produceState<Art?>(null, offer.key) {
         val density = context.resources.displayMetrics.densityDpi
         value = withContext(Dispatchers.IO) {
-            runCatching { offer.info.loadPreviewImage(context, density) ?: offer.info.loadIcon(context, density) }.getOrNull()?.let { picture ->
+            val given = runCatching { offer.info.loadPreviewImage(context, density) }.getOrNull()
+            (given ?: runCatching { offer.info.loadIcon(context, density) }.getOrNull())?.let { picture ->
                 // Over the whole of the small copy: how much of a picture is air doesn't change with its proportions.
-                Art(picture, toneDrawn { picture.setBounds(0, 0, POINTS_W, POINTS_H); picture.draw(it) })
+                Art(picture, icon = given == null, toneDrawn { picture.setBounds(0, 0, POINTS_W, POINTS_H); picture.draw(it) })
             }
         }
     }
@@ -282,15 +297,24 @@ private fun UnlistedIcon(offer: Offer, size: Dp) {
     }
 }
 
-/** A picture of another app, whole and in its proportions. */
+/**
+ * A picture of another app, whole and in its proportions in so much room, in dp. One of a widget has the corners that this will
+ * have on the Home, where it is [across] wide, as small as the picture is of it. An icon has its own.
+ */
 @Composable
-private fun Drawn(picture: Drawable?, modifier: Modifier) = Canvas(modifier) {
-    if (picture == null) return@Canvas
-    val w = picture.intrinsicWidth.takeIf { it > 0 }?.toFloat() ?: size.width
-    val h = picture.intrinsicHeight.takeIf { it > 0 }?.toFloat() ?: size.height
-    val fit = minOf(size.width / w, size.height / h)
-    val left = (size.width - w * fit) / 2
-    val top = (size.height - h * fit) / 2
-    picture.setBounds(left.toInt(), top.toInt(), (left + w * fit).toInt(), (top + h * fit).toInt())
-    drawIntoCanvas { picture.draw(it.nativeCanvas) }
+private fun Drawn(art: Art, wide: Float, high: Float, across: Float) {
+    val density = LocalDensity.current.density
+    val corner = LocalTheme.current.look.glass.corner
+    val picture = art.picture
+    val w = picture.intrinsicWidth.takeIf { it > 0 }?.div(density) ?: wide
+    val h = picture.intrinsicHeight.takeIf { it > 0 }?.div(density) ?: high
+    val fit = minOf(wide / w, high / h)
+    val shape = remember(art, wide, across, corner) {
+        val scale = w * fit / across
+        if (art.icon) RectangleShape else Squircle((guestRound(across, h * fit / scale) * scale).dp, corner)
+    }
+    Canvas(Modifier.size((w * fit).dp, (h * fit).dp).clip(shape)) {
+        picture.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+        drawIntoCanvas { picture.draw(it.nativeCanvas) }
+    }
 }
