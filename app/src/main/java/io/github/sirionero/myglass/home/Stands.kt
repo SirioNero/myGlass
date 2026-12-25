@@ -71,7 +71,7 @@ internal fun scenery(): Scenery? {
     val backdrop = LocalBackdrop.current ?: return null
     return remember(theme, backdrop) {
         val look = theme.look
-        Scenery(listOf(look.id, look.ink, look.accent, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn, theme.veils ?: 0f), backdrop)
+        Scenery(listOf(look.id, look.ink, look.accent, look.turnedAccent ?: 0, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn, theme.veils ?: 0f), backdrop)
     }
 }
 
@@ -172,7 +172,8 @@ internal suspend fun standing(
             val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
             Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
         }
-        stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils)
+        val accent = if (theme.veils?.turned == true) theme.look.turnedAccent?.let(::hexToArgb) else null
+        stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils, accent)
     }
 }
 

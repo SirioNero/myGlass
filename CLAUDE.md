@@ -607,7 +607,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   `veilOver` in `glass/Cover.kt` (pura, con test; `Veil`, e `veiled` per il tema che se ne fa). I casi sono due:
   - La foto è dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro): la Home è girata. I nomi hanno l'altra
     tinta, e il vetro del tema con le sue scritte sarebbe un foglio, la cosa più chiara di una Home scura. Il velo è del colore
-    del testo del tema.
+    del testo del tema. Lì l'accento di un tema chiaro si perde, e tutto sarebbe bianco: un tema può averne un altro per quella
+    Home (`turnedAccent`; Chiaro, un azzurro che sul velo stacca 3 a 1 sopra qualunque foto), che prendono l'anello della
+    batteria e, dove stacca 4,5 a 1 in tutta la Home, il giorno e la data. Un accento scelto dall'utente resta il suo.
   - È della stessa parte, ma il vetro del tema non ci si legge dappertutto: Scuro sopra un tramonto. Il velo è del colore
     delle pagine del tema (`GlassTheme.page`), tra quelli che ha il più lontano dalle sue scritte, e quindi quello che copre
     meno: il 45% di `#12161C` dove prima c'erano fogli di ardesia al 92%. È lo stesso allo specchio, con un tema chiaro sopra

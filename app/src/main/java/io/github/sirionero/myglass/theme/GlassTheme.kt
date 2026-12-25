@@ -99,6 +99,11 @@ data class GlassTheme(
     /** Text and drawings. */
     val ink: String,
     val accent: String,
+    /**
+     * The accent on a Home that is turned, whose writing is of the other side than [ink]: that of a light theme is as a rule too
+     * dark to be seen over a dark photo. Without it, what isn't seen there in the [accent] is in the colour of the writing.
+     */
+    val turnedAccent: String? = null,
     /** What the pages lie on, for a theme whose night is darker than its glass. Without it, the colour of the glass ([page]). */
     val plane: String? = null,
     /** Colours for the drawings of glass icons and for widgets (p1, p2, ...). */
@@ -147,7 +152,7 @@ data class GlassTheme(
     fun problem(): String? = when {
         id.isBlank() -> "id is empty"
         name.isEmpty() -> "name is empty"
-        else -> (listOfNotNull(ink, accent, plane, iconPlate, glass.tint, glass.shadow) + palette + system)
+        else -> (listOfNotNull(ink, accent, turnedAccent, plane, iconPlate, glass.tint, glass.shadow) + palette + system)
             .firstOrNull { hexToArgb(it) == null }
             ?.let { "$it is not a colour" }
     }
@@ -175,8 +180,11 @@ private const val DEEPER = 1.2f
 
 fun GlassTheme.tuned(by: Tuning): GlassTheme {
     if (by.isNeutral) return this
+    val chosen = by.accent?.takeIf { hexToArgb(it) != null }
     return copy(
-        accent = by.accent?.takeIf { hexToArgb(it) != null } ?: accent,
+        accent = chosen ?: accent,
+        // The one that the user has chosen is theirs on any Home.
+        turnedAccent = turnedAccent.takeIf { chosen == null },
         glass = glass.copy(
             cover = around(by.clear, maxOf(GlassLook.PLANE, glass.cover), glass.cover, 0f),
             frost = around(by.frost, 0f, glass.frost, 1f),

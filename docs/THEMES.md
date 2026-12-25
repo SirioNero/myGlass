@@ -28,6 +28,7 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 | `dark` | Tells Android whether text on the wallpaper is light |
 | `wallpaper` | A file in `assets/wallpapers`. A shared theme uses one of the built-in ones |
 | `ink`, `accent` | Text and drawings; the colour that stands out |
+| `turnedAccent` | The accent on a Home that a photo of the other side turns around, dark under a light theme, where `accent` would be lost. Without it, what isn't seen there in `accent` is in the colour of the writing |
 | `plane` | What the pages lie on, such as Look, and what the glass of the Home is over a photo it isn't read on. Without it, the colour of the glass (see below) |
 | `palette` | Up to nine colours, for glass icons and for widgets (`p1`, `p2`, ...) |
 | `system` | Up to three colours for the rest of the phone: Android builds its palette from the first (see below) |
@@ -120,7 +121,8 @@ of the apps on it. Over a photo of the same side as the theme it is of the colou
 theme with no `plane` whose glass is a slate has a thicker one, for a slate is nearer to its text. Over one of the other
 side, dark under a light theme, it is of the colour of `ink`. It covers from 0.30 on, in steps of 0.05, as little as it
 takes for small writing to be read on the darkest and on the brightest of the photo, and never less than `cover` in the
-place of the glass. `accent` stays as long as a sign in it is seen there, by 3 to 1. The rule is `veilOver`, in the same
+place of the glass. `accent` stays as long as a sign in it is seen there, by 3 to 1; on a Home of the other side it is
+`turnedAccent`, if the theme has one and the user hasn't chosen an accent of their own. The rule is `veilOver`, in the same
 file. The transparency slider moves the veil too.
 
 ## The built-in themes
