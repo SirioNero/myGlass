@@ -13,11 +13,11 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 1. **La 0.4.0** (cartelle, misura della Home, scorciatoie e siti chiesti dalle app): **tagliata**, `release/v0.4.0`. In `main`
    ci sono `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`, `fix/before-0.4.0`, `docs/readme-0.4`.
    Le prove finali e il link sono sotto, "La 0.4.0". Esce col vetro di prima e senza il lavoro sulla memoria.
-2. **La versione dopo**: il vetro solo dove serve (`feature/clean-look`) e la memoria (`perf/memory`, **in `main` dal 25
-   dicembre**). Si uniscono su `feature/look-and-memory`. Se è pronto in tempo ci va anche `feature/resize`. Vedi "In corso".
-3. **Poi**, in quest'ordine: `feature/focus` (la ricerca a fuoco, `focus.md`: due tappe), l'aspetto parte 2 (`estetica.md`), la
-   ricerca dentro le altre app (`search-apps.md`, parti 0–4), i pallini (`dots.md`). Plancia e Xonos hanno i loro compiti e non
-   aspettano myGlass.
+2. **La versione dopo, la 0.5.0**: il vetro solo dove serve, la memoria (**in `main` dal 25 dicembre**), i widget tirati per gli
+   angoli. Si uniscono in quest'ordine: `feature/look-and-memory`, `feature/resize`, `feature/clean-pages`; poi V9. Se
+   `feature/focus` è pronto in tempo ci va anche lui, se no è la 0.6.0. Le foto del README vanno rifatte. Vedi "In corso".
+3. **Poi**, in quest'ordine: la tappa 2 di `focus`, il resto dell'aspetto parte 2 (`estetica.md`: E2, E3, E6, E10, E11, E14, E18,
+   E24), la ricerca dentro le altre app (`search-apps.md`, parti 0–4), i pallini (`dots.md`).
 
 ## La 0.4.0
 
@@ -34,28 +34,45 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 
 ## In corso
 
-- **`feature/clean-look`** (`estetica.md` capitolo 2, `look-2.md`): i primi due sviluppatori hanno finito il 24, il terzo
-  («consegna») è partito il 25 alle 06:20 UTC: `main` dentro, `auto` a tutti i widget di serie, la regola dei gemelli, i dati, i
-  fogli prima e dopo. Poi, nello stesso Workflow: il direttore artistico sulle foto vere, tre revisori, uno scettico, le
-  correzioni. Poi il coordinatore guarda le foto, rilegge, unisce, e manda all'utente i fogli "con e senza".
+Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `wf_…` servono a riprenderli.
+
+- **`feature/clean-look`** (`estetica.md` capitolo 2, `look-2.md`): **finito** il 25 dicembre alle 11:52 UTC, a 77ad43d2. Le
+  correzioni del direttore artistico e dei revisori sono tutte dentro; Build, Preview di debug e Preview intera della release
+  (101 ok) verdi. Guardato dal coordinatore: due vetri sulla Home in otto temi su nove, pagine senza schede. I fogli prima e
+  dopo sono nella scratchpad, `look2/fogli-finali/`. Entra in `main` con il ramo qui sotto.
   Punti da toccare se l'utente cambia idea: `ground` nei file dei widget, `PageGround` in `ui/Plane.kt` (pagine), `RENEWS` in
   `widget/Stock.kt` (l'orologio nuovo al posto del vecchio nei widget mai modificati: consigliato, l'utente non ha detto di
   no). Da dire nelle note: un tema importato che non diceva rilievo, bordo e ombra prende il foglio sottile, come quelli di
-  serie.
-- **`feature/look-and-memory`** (Workflow `wf_a251888b-81d`, partito il 25 alle 10:10 UTC): uno sviluppatore unisce i due rami
-  e corregge le cose piccole trovate da chi ha riletto la memoria (la pagina che si vede tagliata mentre si apre; una
-  scorciatoia spenta che resta a colori; il file scelto che si perde se Android chiude myGlass nel frattempo), poi un revisore.
-  Quando anche `feature/clean-look` ha finito, si riunisce una volta ancora e si unisce in `main`.
-- **`feature/resize`** (`resize.md`, riscritto il 25; Workflow `wf_fd3a5a7f-0ff`): parte da `feature/clean-look`. Uno
-  sviluppatore, tre revisori e il direttore artistico, uno scettico, le correzioni.
+  serie; «Trasparenza» tutta a sinistra copre più di prima.
+- **`feature/look-and-memory`** (`wf_a251888b-81d`): i due rami insieme, più la pagina che si vedeva tagliata mentre si apre,
+  la scorciatoia spenta che restava a colori, il file scelto che si perdeva se Android chiudeva myGlass nel frattempo. Alle
+  11:43 aveva dentro anche l'ultimo `clean-look`; mancano le ultime corse e il revisore. Poi si rilegge e si unisce in `main`.
+- **`feature/clean-pages`** (`look-3.md`, `wf_aa1b957a-d68`, partito alle 11:58): gli ultimi vetri di troppo. Con un tema chiaro
+  sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
+  Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure.
+- **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): cornice, arco, azioni e controlli scritti; `look-and-memory` già
+  dentro; mancano le corse, tre revisori col direttore artistico, uno scettico, le correzioni. Dopo di lui V9 di
+  `estetica.md`: in modifica il meno piatto e un filo attorno ai widget nudi.
+- **`feature/focus`** (`focus.md`, `wf_e90e7a82-65a`, partito alle 12:10): solo la tappa 1, da `feature/look-and-memory`. La
+  tappa 2 (il tasto che diventa il campo) è un altro giro, dopo.
 - **La memoria**, in `main`: riletta, 98 controlli su 98 con Android 15, i gruppi della memoria e delle scorciatoie anche con
   la 17, le foto di debug uguali a quelle di prima. **I 582 MB di immagini visti sul telefono dell'utente non sono né spiegati
   né riprodotti nell'emulatore**: lo dirà solo una foto della pagina Misure fatta sul telefono con la versione nuova, che ora
   dice dove vanno (sfondo, icone, foto, il resto). Se al ritorno sulla Home le icone tardano si vede solo su un telefono.
-- **Plancia** (`plancia-door.md`, ramo `feature/myglass-door` nel suo repository) e **Xonos** (`xonos-myglass.md`, ramo
-  `claude/myglass-ricerca`): partiti il 25 alle 08:20 UTC, un Workflow solo: chi scrive, chi rilegge, uno scettico per Plancia,
-  chi corregge. Sui rami e basta: in tutti e due un push su `main` pubblica subito una versione. Poi il coordinatore rilegge
-  il diff (di Plancia ogni riga di `build.yml`) e chiede all'utente il sì per unire.
+- **Xonos** (`xonos-myglass.md`, ramo `claude/myglass-ricerca`, d3ae203): finito, riletto anche dal coordinatore. Non serve a
+  niente finché myGlass non cerca nelle app di musica: si unisce allora, alzando prima la sua versione (la 0.1.59 è già uscita:
+  senza, la corsa su `main` è rossa). All'utente si dà il link `compare/main...claude/myglass-ricerca`. Da chiedergli allora:
+  se chiude Xonos o myCar e sale in auto molto più tardi, il menu aspetta che il server si fermi e riparta; succede già oggi,
+  si corregge con una riga, ma tocca anche i casi senza myGlass.
+- **Plancia** (`plancia-door.md`, ramo `feature/myglass-door`, `wf_fed9588b-17d`): la porta c'è, provata anche con un Home
+  Assistant vero su questo computer. I revisori hanno trovato tre difetti che bloccano (un cancello o un garage che si aprono
+  con un tocco solo: nomi scritti in altri alfabeti, nomi composti come «Torsummer», un gruppo che contiene un garage): si
+  stanno correggendo. Poi il coordinatore rilegge il diff, ogni riga di `build.yml`, e chiede all'utente il sì per unire (un
+  push su `main` pubblica subito) e per JUnit (116 test già scritti, che senza non girano su GitHub).
+  Per chi scrive il lato di myGlass: con `ready` e `count` = 0 chiedere `refresh` una volta; mostrare `value` anche quando c'è
+  uno `state` («Non si comanda da qui»).
+  Cose di Plancia viste e non toccate: il backup di Android porta con sé il token; il token va a chi risponde a
+  quell'indirizzo anche in `http`; l'APK consigliato è quello di debug.
 
 ## Cosa ha deciso l'utente
 
@@ -181,7 +198,7 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
 - Foto affiancate: `python3 .claude/compiti/sheet.py uscita.png larghezza-di-ogni-foto foto…` (serve Pillow).
 - Rami già uniti o di prova che solo l'utente può cancellare dalla pagina dei rami (facoltativo): `*-try*`, `chore/colours-*`,
   `chore/preview-groups-*`, `release/v0.2.0`, `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`,
-  `fix/before-0.4.0`, `fix/late-row`, `docs/readme-0.4`, `feature/clean-look-before`, `design/audit`, e i rispettivi
+  `fix/before-0.4.0`, `fix/late-row`, `docs/readme-0.4`, `perf/memory`, `feature/clean-look-before`, `design/audit`, e i rispettivi
   `ci/preview-…`.
 
 ## Difetti e idee in attesa

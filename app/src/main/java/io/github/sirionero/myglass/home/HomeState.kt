@@ -99,9 +99,14 @@ class HomeState {
 
     /**
      * Counts the presses of the Home button, which bring everything back to the first page. Each of them closes the screen
-     * that was open: what was left as it was on one of before is not for one that is opened after.
+     * that was opened: what was left as it was on one of before is not for one that is opened after, and each is known by
+     * how many there had been when it came ([opens]). Not by how many there are: the themes of the first time stay, the same
+     * ones, for who comes back to them from another app with that button.
      */
     var homePresses by mutableStateOf(0)
+
+    /** That number for each screen, by its word: of one that was opened twice, the last. */
+    private val opened = mutableMapOf<String, Int>()
 
     /** Counts what sets the Home in motion without a finger on it: the Home button, and going back. */
     var stirs by mutableIntStateOf(0)
@@ -139,8 +144,14 @@ class HomeState {
         sizing = null
     }
 
+    /** A [screen] comes over the Home: gives what it is known by for as long as it is there. */
+    fun opens(screen: Screen?): Int = homePresses.also { if (screen != null) opened[screen.word] = it }
+
+    /** What the screen that is over the Home now is known by; with none there, what one that came now would be. */
+    fun opening(settings: Settings): Int = over(settings)?.let { opened[it.word] } ?: homePresses
+
     /**
-     * As it was when Android ended myGlass, by the word of the screen that was open and the [presses] there had been. It
+     * As it was when Android ended myGlass, by the word of the screen that was open and the [presses] it was known by. It
      * does it to have its memory, also while a selector of files that was opened from here is in front; then it makes the
      * Home again to give it what was chosen, and only the button that asked for it can take it.
      */
