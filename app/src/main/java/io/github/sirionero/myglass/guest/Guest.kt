@@ -44,6 +44,13 @@ enum class Panel {
         val pane = !shows(lost)
         return if (pane == lost) Auto else if (pane) On else Off
     }
+
+    /**
+     * Whether the menu speaks of the pane at all: wherever there is one, or the user has said that there be none, and where
+     * the widget would be lost, or leaves so much of its tile free that a pane is seen as what it lies on. Around a widget
+     * that has a ground of its own it would only be a frame. Of one that can't be looked at, with no [tone], nobody knows.
+     */
+    fun offered(lost: Boolean, tone: Tone?): Boolean = this != Auto || lost || tone == null || tone.cover < STILL_BARE
 }
 
 /**

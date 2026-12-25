@@ -634,6 +634,20 @@ class GuestTest {
     }
 
     @Test
+    fun `the menu speaks of a pane where it is of use, and wherever there is one or somebody has chosen`() {
+        fun covering(cover: Float) = Tone(cover, 0.9f, 0.9f)
+        // Of 17 widgets of real apps these are the two that leave most of their tile free, and two with a ground of their own.
+        for (cover in listOf(0.54f, 0.63f)) assertTrue("$cover", Panel.Auto.offered(false, covering(cover)))
+        for (cover in listOf(0.66f, 0.99f)) {
+            assertFalse("$cover", Panel.Auto.offered(false, covering(cover)))
+            assertTrue("$cover: the Home has put it there by itself", Panel.Auto.offered(true, covering(cover)))
+            assertTrue("$cover: it is there, and can be taken away", Panel.On.offered(false, covering(cover)))
+            assertTrue("$cover: it was taken away, and can come back", Panel.Off.offered(false, covering(cover)))
+        }
+        assertTrue("nobody knows what it is like", Panel.Auto.offered(false, null))
+    }
+
+    @Test
     fun `the pane is chosen for one widget, and stays with it`() {
         val layout = HomeLayout().add(guest("g", 12)).add(guest("h", 13)).add(app("a"))
         val now = layout.panelled("h", Panel.On)

@@ -136,7 +136,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         if (held != null && hands.frame.stretches(held)) change(Choice(stringResource(R.string.resize), Glyph.Larger) { hands.frame.choose(held) })
         if (held != null && guest != null && info != null) {
             val behind = app.guests.behind[guest.id]
-            if (behind != null) {
+            if (behind != null && guest.panel.offered(behind.lost, app.guests.tones[guest.id])) {
                 change(
                     Choice(stringResource(if (behind.pane == null) R.string.add_glass else R.string.remove_glass), Glyph.Look) {
                         app.store.changeHome { it.panelled(held.id, guest.panel.turned(behind.lost)) }
