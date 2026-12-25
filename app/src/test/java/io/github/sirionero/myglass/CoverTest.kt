@@ -298,7 +298,7 @@ class CoverTest {
 
     /** The big clock as the first Home has it, with the wallpaper so dark and so bright under its date and under its digits. */
     private fun clock(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) = listOf(
-        Mark(Mark.Kind.Writing, date, argb(theme(of).accent), accent = true, body = 15.2f, weight = 600),
+        Mark(Mark.Kind.Writing, date, argb(theme(of).accent), accent = true, body = 19f, weight = 600),
         Mark(Mark.Kind.Writing, digits, body = 121.5f, weight = 300),
     )
 
@@ -429,18 +429,18 @@ class CoverTest {
     fun `the big clock is bare on the wallpapers it was drawn for, and has its pane further down`() {
         fun reads(of: String, date: ClosedFloatingPointRange<Float>, digits: ClosedFloatingPointRange<Float>) =
             bare(clock(of, date, digits), argb(theme(of).ink)).let { it.reads && it.ink == argb(theme(of).ink) && it.kept[0] }
-        assertTrue(reads("dark", 0.023f..0.183f, 0.047f..0.186f))
+        assertTrue(reads("dark", 0.022f..0.178f, 0.047f..0.186f))
         assertTrue(reads("lagoon", 0.048f..0.051f, 0.038f..0.268f))
-        assertTrue(reads("monokai", 0.108f..0.308f, 0.112f..0.307f))
+        assertTrue(reads("monokai", 0.108f..0.293f, 0.112f..0.307f))
         // Three rows down.
-        assertFalse(bare(clock("monokai", 0.183f..0.591f, 0.162f..0.547f), argb(theme("monokai").ink)).reads)
-        assertFalse(bare(clock("lagoon", 0.408f..0.458f, 0.289f..0.665f), argb(theme("lagoon").ink)).reads)
+        assertFalse(bare(clock("monokai", 0.178f..0.594f, 0.162f..0.547f), argb(theme("monokai").ink)).reads)
+        assertFalse(bare(clock("lagoon", 0.408f..0.474f, 0.289f..0.665f), argb(theme("lagoon").ink)).reads)
         // Velluto has a light streak where the box of the date goes on and the date is over: under it the clock would
-        // ask for its pane, and it isn't.
+        // ask for its pane, and it isn't. The date on its longest day comes near to it, as large as it is.
         assertFalse(bare(clock("velvet", 0.247f..0.958f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
-        assertTrue(bare(clock("velvet", 0.247f..0.368f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
+        assertTrue(bare(clock("velvet", 0.247f..0.421f, 0.251f..0.488f), argb(theme("velvet").ink)).reads)
         // On a light wallpaper the digits are read, and the date in the colour of the text: the blue alone isn't enough.
-        val light = bare(clock("light", 0.857f..0.974f, 0.842f..0.961f), argb(theme("light").ink))
+        val light = bare(clock("light", 0.858f..0.973f, 0.842f..0.961f), argb(theme("light").ink))
         assertTrue(light.reads)
         assertEquals(listOf(false, false), light.kept)
     }

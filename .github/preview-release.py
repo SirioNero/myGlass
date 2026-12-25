@@ -4547,7 +4547,7 @@ def widget_bare():
     if not to_page(saved, 1):
         raise Unseen(f"the page with the clock at the top did not come. On the screen: {words()}")
     high = "Orologio in alto"
-    date_of = lambda: begins(high, 0.145, 0.23, 0.5)
+    date_of = lambda: begins(high, 0.125, 0.23, 0.5)
     until(lambda: rim(high) < 0.02 and date_of(), 20)
     picture("widget-bare-upper")
     edge, date, digits, line = rim(high), date_of(), digits_of(high), dp(33)

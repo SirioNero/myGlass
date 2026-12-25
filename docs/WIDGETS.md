@@ -91,7 +91,8 @@ The ready-made ones keep to a few things, so that they look like one family on a
 - the weights: 300 for a number as large as its widget, 400 for the one in a ring, 600 for titles and small numbers, 500
   for the rest;
 - a title, where there is one, in the accent and `h` 0.08 in a widget two cells high, and nothing made fainter with
-  `alpha`. On a Home what is written in the accent stays in the accent only if it stands out 4.5 to 1 from what it lies
+  `alpha`. The date over the big clock is no title, and larger (`h` 0.10): it is the other half of what that widget says.
+  On a Home what is written in the accent stays in the accent only if it stands out 4.5 to 1 from what it lies
   on, its glass or the wallpaper, in every widget there: if one doesn't, all of them are in the colour of the text. A
   widget with a ground of its own colour is left out of that, both ways;
 - what is written begins 8 dp in, in line with the icons under it: `x` 0.046 in a widget two cells wide, 0.022 in one of
