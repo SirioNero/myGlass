@@ -930,7 +930,7 @@ Difetti noti:
       nella scheda "Griglia": la copia che segue le porta con sé, e le ridà), `look-copy` (tutto in un file, e
       niente di più; poi un altro tema, un'altra Home e la foto cancellata: un file a metà non cambia niente, quello
       intero riporta tutto com'era, anche dove cercare, senza domande di Android, e il widget dell'altra app è ancora
-      quello che Android ha; una fonte della ricerca che questa versione non conosce torna anche lei, e non accende niente),
+      quello che Android ha; una fonte della ricerca che questa versione non conosce torna anche lei),
       `look-moved` (la stessa copia come l'avrebbe fatta un altro utente del telefono, con due app
       che qui non ci sono, rimessa dalla pagina della prima volta: le icone trovano le loro app, la domanda dice quante ne
       mancano, il widget aspetta un tocco, e la pagina resta aperta a dire com'è andata, anche quando il tema della

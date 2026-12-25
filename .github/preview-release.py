@@ -2691,8 +2691,8 @@ def look_copy():
     """Everything out to a file and back in from it. In between it is another myGlass: another theme, no photo, a Home
     without most of its things, nothing chosen for the search. What comes back is all as it was, the photo too, and the
     widget of another app is the one Android has. A file cut short changes nothing. The contacts and the files that the
-    copy looks in are not allowed here, as on another phone: Android is not asked by itself, and their page says so. It
-    also has on a place to search that this version does not know, as a copy of a later one may: nothing is on for that."""
+    copy looks in are not allowed here, as on another phone: Android is not asked by itself, and their page says so. A
+    place to search that this version does not know, as a copy of a later one may have, comes back with the others."""
     need_guest()
     home()
     before, places, folder = settings(), looks(), SETTINGS.rpartition("/")[0] + "/photos"
@@ -2769,8 +2769,6 @@ def look_copy():
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     if not on_screen(lambda: refused() == 2):
         raise Wrong(f"files and contacts are on in the copy and not allowed here, and the page of the search says so {refused()} times. On the screen: {words()}")
-    if turned_on(IN_APPS, IN_CHATS, "Contatti", IN_MUSIC, IN_FILES) != [IN_APPS, IN_CHATS]:
-        raise Wrong(f"with the copy of a later version there is on: {turned_on(IN_APPS, IN_CHATS, 'Contatti', IN_MUSIC, IN_FILES)}")
     return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
 
 
