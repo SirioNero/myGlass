@@ -47,8 +47,9 @@ data class Grid(
     /** How many cells there are in a row; and how wide a place of the dock is, which is a cell or less. */
     val cols: Int,
     val dockW: Float,
-    /** How far under an icon its name ends, where it has one. */
+    /** How far under an icon its name ends, where it has one, and the [letters] of it, but for their tails. */
     val under: Float = 0f,
+    val letters: Float = under,
 ) {
     fun size(w: Int, h: Int) = Size(w * cellW, h * cellH)
 }

@@ -99,9 +99,16 @@ import io.github.sirionero.myglass.widget.Live
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.collectLatest
 
-/** The top of the glass, where the name of the folder is, and what is left around its apps. */
-private val TITLE = 66.dp
-private val EDGE = 14.dp
+/**
+ * What there is, to the eye, between the edge of the glass and what is on it, the same on every side: over the letters of
+ * the name of the folder, under those of its last apps, and beside the icons. No cell of them is nearer to its sides than the
+ * other, whatever its name takes of it.
+ */
+private val AROUND = 28.dp
+private val LEAST = 8.dp
+
+/** How high the capitals of a name are, of its size. They are in the middle of their line. */
+private const val CAPITALS = 0.7275f
 
 /** So near an edge of the apps in view, in cells, one that is carried there makes the others scroll. */
 private const val SCROLLS = 0.3f
@@ -120,7 +127,6 @@ fun OpenFolder(
     language: String,
     grid: Grid,
     free: Rect,
-    cell: DpSize,
     iconSize: Dp,
     painter: PanePainter,
     live: State<Live>,
@@ -134,7 +140,7 @@ fun OpenFolder(
     val tile = home.tile(id)
     val docked = home.docked.any { it.id == id }
     // It is the glass that lies on the Home, larger: with the ink of the Home on it, as on the closed folder.
-    key(id) { OnHome { Kept(id, tile?.apps.orEmpty(), looks[id], tile?.large == true, docked, out?.tile?.app, language, grid, free, cell, iconSize, painter, live, state, hands) } }
+    key(id) { OnHome { Kept(id, tile?.apps.orEmpty(), looks[id], tile?.large == true, docked, out?.tile?.app, language, grid, free, iconSize, painter, live, state, hands) } }
 }
 
 /**
@@ -152,7 +158,6 @@ private fun Kept(
     language: String,
     grid: Grid,
     free: Rect,
-    cell: DpSize,
     iconSize: Dp,
     painter: PanePainter,
     live: State<Live>,
@@ -174,7 +179,7 @@ private fun Kept(
     val closed = if (lifted >= 0 && !hands.unfold.wanted) look.apps - look.apps[lifted] else look.apps
     val shape = Shaped.shape(LocalContext.current, LocalTheme.current.look.icons)
     val slab = remember(large, docked, from.size, closed.size, iconSize, shape) { Slab.of(large, from.size.rounded(), closed.size, iconSize, shape, docked) }
-    Unfolding(id, look, now == null, slab, closed, lifted, from, language, grid, free, cell, iconSize, painter, live, state, hands)
+    Unfolding(id, look, now == null, slab, closed, lifted, from, language, grid, free, iconSize, painter, live, state, hands)
 }
 
 private class Before(var look: FolderLook? = null, var place: Rect? = null)
@@ -191,7 +196,6 @@ private fun Unfolding(
     language: String,
     grid: Grid,
     free: Rect,
-    cell: DpSize,
     iconSize: Dp,
     painter: PanePainter,
     live: State<Live>,
@@ -200,7 +204,10 @@ private fun Unfolding(
 ) {
     val unfold = hands.unfold
     val density = LocalDensity.current
-    val opened = remember(look.apps.size, grid, free, density) { with(density) { grid.openedOf(look.apps.size, free, TITLE.toPx(), EDGE.toPx()) } }
+    // Under the letters of its name there is as much as over them.
+    val title = with(density) { (AROUND * 2 + Type.Head.fontSize.toDp() * CAPITALS).toPx() }
+    val opened = remember(look.apps.size, grid, free, title) { with(density) { grid.openedOf(look.apps.size, free, title, AROUND.toPx(), LEAST.toPx()) } }
+    val cell = with(density) { opened.cell.toDpSize() }
     // An app more or less can take a row with it: the glass follows.
     val panel = animateRectAsState(opened.panel, Motion.makeRoom(Rect(0.5f, 0.5f, 0.5f, 0.5f)), label = "panel")
     val scroll = rememberScrollState()
@@ -228,7 +235,7 @@ private fun Unfolding(
                 // What is on the glass and on no app is for nothing, but for a button beside it.
                 .pointerInput(hands) { detectTapGestures { hands.press(panel.value.topLeft + it) } },
         ) {
-            FolderName(id, look, hands, Modifier.follows(from, panel, unfold))
+            FolderName(id, look, hands, Modifier.follows(from, panel, unfold).height(with(density) { opened.title.toDp() }))
             val view = opened.view
             Box(
                 Modifier
@@ -244,7 +251,7 @@ private fun Unfolding(
                     }
                     .verticalScroll(scroll),
             ) {
-                Box(Modifier.size(with(density) { view.width.toDp() }, cell.height * opened.rows)) {
+                Box(Modifier.size(with(density) { DpSize(view.width.toDp(), opened.tall.toDp()) })) {
                     look.apps.forEachIndexed { index, app -> key(app.key) { Inside(id, app, index, lifted, look.apps.size, minis.alone, opened, way, language, cell, iconSize, painter, live, state, hands) } }
                 }
             }
@@ -378,7 +385,7 @@ private fun named(open: Float) = ((open - Motion.NAMES_FROM) / (1f - Motion.NAME
 /** The name of the folder: touched, it can be written. */
 @Composable
 private fun BoxScope.FolderName(id: String, look: FolderLook, hands: Hands, modifier: Modifier) =
-    Box(modifier.align(Alignment.TopCenter).fillMaxWidth().height(TITLE).padding(horizontal = 18.dp), Alignment.Center) {
+    Box(modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 18.dp), Alignment.Center) {
         val unfold = hands.unfold
         if (unfold.naming) {
             NameField(id, look, hands) { unfold.naming = false }

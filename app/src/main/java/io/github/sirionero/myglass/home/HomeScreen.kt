@@ -167,15 +167,15 @@ val LocalLettering = staticCompositionLocalOf { 1f }
 
 /** Where everything on the Home lies: what [fit] says for its measure, and whether the icons of the dock have their names. */
 @Immutable
-private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp) {
+private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp, val letters: Dp) {
     constructor(fit: Fit, cols: Int, dockNames: Boolean, name: Float) :
-        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp)
+        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp, (NAME_GAP + name * NAME_STANDS).dp)
 
     fun corner(tile: Tile): Modifier = Modifier.offset(MARGIN + cellW * tile.col, top + cellH * tile.row)
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
 
     fun inPixels(density: Density) = with(density) {
-        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx(), under.toPx())
+        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx(), under.toPx(), letters.toPx())
     }
 }
 
@@ -455,7 +455,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             if (state.editing) Taken(state)
             FrameOn(frame, framed?.id, framed?.let(grid::cells)) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
         }
-        OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
+        OpenFolder(home, looks, language, grid, free, plan.icon, painter, live, state, hands)
     }
 
     state.carried?.let { InHand(it, byKey[it.tile.app], looks[it.tile.id], plan.icon, state, live) }
