@@ -26,7 +26,7 @@ nothing). `ground` is what is under the widget:
 | `ground` | |
 | --- | --- |
 | `auto` | Nothing where all of it can be read right on the wallpaper, the glass of the theme where it can't |
-| `glass` | A pane of glass, always: what is meant to be pushed, or to stand out wherever it is |
+| `glass` | A pane of glass, always: what is meant to be pushed, or to stand out wherever it is. A base that says nothing has it |
 | `colour` | A plain colour |
 | `none` | Nothing, whatever the wallpaper |
 
