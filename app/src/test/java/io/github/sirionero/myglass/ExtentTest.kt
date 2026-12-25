@@ -56,6 +56,12 @@ class ExtentTest {
     }
 
     @Test
+    fun `on a pane that is as low as it can be a third of it is still all there`() {
+        val low = extent(rows = 640, more = true, room = 120).apply { fades(gone = 200, rows = 640, most = 116) }
+        assertEquals(listOf(105, 315, 105), listOf(low.over, low.high, low.under))
+    }
+
+    @Test
     fun `with no rows there is no pane, and the apps are the last thing there is`() {
         val none = extent(rows = 0)
         assertEquals(0, none.high)
