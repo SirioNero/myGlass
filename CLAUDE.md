@@ -220,7 +220,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`remade`), perché due riquadri con lo stesso id se ne vanno insieme quando se ne toglie uno.
     Scegliere un'altra pagina per il tasto Home non sposta niente e non fa dimenticare niente: quello che dal dock è già
     uscito resta accanto alla pagina che ce l'ha (`own`), e quando un dock più grande lo ha ripreso torna accanto alla
-    stessa la volta dopo (`wasOut`). Lì è scritto anche il posto che una misura gli ha dato sulle pagine: chi è uscito dal
+    stessa la volta dopo (`wasOut`; se era quella che la Home apriva non si scrive niente, e va accanto a quella che la
+    Home apre allora). Lì è scritto anche il posto che una misura gli ha dato sulle pagine: chi è uscito dal
     dock e non è più in quel posto lo ha spostato una mano, e resta dov'è. La pagina scelta si ritrova tanti passi dopo la
     sua. Una sola cosa andando e tornando può cambiare: se la pagina che la Home apre l'aveva aggiunta una misura, e l'altra
     non ce l'ha, la Home apre quella prima di lei, e resta su quella.
@@ -417,6 +418,8 @@ Difetti noti:
 - Dopo un ripristino di Android su un telefono nuovo le scorciatoie di un'app non ancora reinstallata lasciano la Home,
   come le sue icone: finché l'app non c'è Android non le dà (`apps/Pins.kt`, `settle`).
 - Il menu di un'app nell'elenco di tutte non ha le sue azioni: le ha solo quello della sua icona sulla Home.
+- Con più icone uscite da un dock rimpicciolito, se una mano sposta o toglie la prima, o toglie un'app dal dock, un dock di
+  nuovo grande non riprende neanche le altre: restano sulle pagine (`sure` in `home/HomeLayout.kt`). Non si perde niente.
 
 ## Build
 

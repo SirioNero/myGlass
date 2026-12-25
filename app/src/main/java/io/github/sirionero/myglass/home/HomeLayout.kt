@@ -326,9 +326,10 @@ data class HomeLayout(
      * hand put it.
      *
      * Another page chosen for the Home button since ([opening]) takes nothing from that. What is out of the dock stays by
-     * the page it went to, and goes by the same one ([wasOut]) when it comes out again after a larger dock had it. A page
-     * that a measure added, and the Home opens, is no more where that measure is no more: then the Home opens the page it
-     * was added after, and that one it stays.
+     * the page it went to, and goes by the same one ([wasOut]) when it comes out again after a larger dock had it, unless
+     * that was the page that the Home opened: then it goes by the one that it opens now. A page that a measure added, and
+     * the Home opens, is no more where that measure is no more: then the Home opens the page it was added after, and that
+     * one it stays.
      */
     fun reshaped(to: Shape): HomeLayout = to.sound().let { if (it == shape) this else sure().remade(it) }
 
