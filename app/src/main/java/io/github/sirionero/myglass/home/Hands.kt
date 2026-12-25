@@ -157,14 +157,23 @@ class Hands(
     fun remove(tile: Tile, from: Origin) {
         when {
             tile.folder != null -> state.leaving = tile to from
-            from is Origin.In -> store.changeHome { it.takenOut(from.folder, tile.app.orEmpty(), page(), fresh()) }
+            from is Origin.In -> fresh().let { id -> spread { it.takenOut(from.folder, tile.app.orEmpty(), page(), id) } }
             else -> takeAway(tile, from)
         }
     }
 
     fun takeAway(tile: Tile, from: Origin) = store.changeHome { if (from == Origin.Dock) it.fromDock(tile.entry) else it.remove(tile.id) }
 
-    fun split(folder: String) = store.changeHome { it.split(folder, page(), ::fresh) }
+    fun split(folder: String) = spread { it.split(folder, page(), ::fresh) }
+
+    /** Puts apps of a folder on the Home. Those that have no room on the page in view are on another one: the Home goes there, once the folder is closed. */
+    private fun spread(how: (HomeLayout) -> HomeLayout) {
+        val before = store.settings.value.home
+        store.changeHome(how)
+        val gone = store.settings.value.home.beyond(page(), before) ?: return
+        unfold.close()
+        state.follow = gone.id
+    }
 
     /** What [tile], an app, can go into or make a folder with, for whom doesn't carry it there: every folder, and the other apps in view. */
     fun company(tile: Tile): List<Tile> {

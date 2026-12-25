@@ -288,6 +288,15 @@ data class HomeLayout(
         return apps.drop(1).fold(first) { home, app -> home.add(Tile(id = fresh(), app = app), from) }.tidy()
     }
 
+    /**
+     * The first of what is on this Home, and wasn't on the one [before], that isn't on the page [page]: where that one was in
+     * front, it is what went out of sight for want of room there. Null when all of it is there.
+     */
+    fun beyond(page: Int, before: HomeLayout): Tile? {
+        val old = before.tiles.mapTo(mutableSetOf()) { it.id }
+        return tiles.filter { it.id !in old && it.page != page }.minByOrNull { it.page }
+    }
+
     /** The ids that Android gave to the widgets of other apps on it. */
     val guests: Set<Int> get() = tiles.mapNotNullTo(mutableSetOf()) { tile -> tile.guest?.id?.takeIf { it != 0 } }
 

@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -253,6 +254,18 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         snapshotFlow { state.show?.let { id -> tiles.firstOrNull { it.id == id } } }.filterNotNull().collect {
             state.show = null
             pager.requestScrollToPage(it.page)
+        }
+    }
+    // The same for what has gone to another page in sight of the user: the page turns to it, once the folder it was in is
+    // back in its place. A frame later: until then the pager doesn't have a page that has just come. By itself, for a
+    // finger that stops it to stop only this.
+    LaunchedEffect(pager) {
+        snapshotFlow { state.follow?.takeIf { !unfold.away }?.let { id -> tiles.firstOrNull { it.id == id } } }.filterNotNull().collect {
+            state.follow = null
+            launch {
+                withFrameNanos { }
+                pager.animateScrollToPage(it.page, animationSpec = Motion.Page)
+            }
         }
     }
     // Near an edge, a carried tile turns the page.

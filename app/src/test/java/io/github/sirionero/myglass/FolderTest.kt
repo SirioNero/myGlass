@@ -223,6 +223,27 @@ class FolderTest {
     }
 
     @Test
+    fun `what a full page has no room for is on another one, and the Home is told which`() {
+        var next = 0
+        fun fresh() = "new${next++}"
+        assertNull("there is room", home.takenOut("f", key("y"), 0, fresh()).beyond(0, home))
+        assertNull(home.split("f", 0, ::fresh).beyond(0, home))
+        var full = HomeLayout().put(folder("f", "xyz"), 0, 1, 1)
+        repeat(COLS * ROWS - 1) { full = full.add(app("$it")) }
+        val out = full.takenOut("f", key("y"), 0, "out")
+        assertEquals("out" to 1, out.beyond(0, full)?.let { it.id to it.page })
+        val apart = full.split("f", 0, ::fresh)
+        assertEquals(key("y") to 1, apart.beyond(0, full)?.let { it.app to it.page })
+        // Room after it for one of the two that come out: the Home goes where the other is.
+        val less = full.remove("20")
+        assertEquals(key("z") to 1, less.split("f", 0, ::fresh).beyond(0, less)?.let { it.app to it.page })
+        // Out of the dock they go to the page in view, whichever it is, or after it.
+        val dock = full.add(app("last")).toDock(folder("d", "pqr"), 0)
+        assertNull(dock.split("d", 1, ::fresh).beyond(1, dock))
+        assertEquals(1, dock.split("d", 0, ::fresh).beyond(0, dock)?.page)
+    }
+
+    @Test
     fun `a folder can be large, and what it comes to cover makes room`() {
         fun HomeLayout.cells(id: String) = tile(id)!!.run { Spot(page, col, row) to (w to h) }
         val large = home.grown("f", true)

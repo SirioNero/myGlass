@@ -82,6 +82,9 @@ class HomeState {
     /** A tile just added: the Home goes to its page. */
     var show by mutableStateOf<String?>(null)
 
+    /** A tile that has just gone to another page before the eyes: the Home turns to it. */
+    var follow by mutableStateOf<String?>(null)
+
     /** The page that is in front: who draws the Home in small, to choose its measure, draws that one. */
     var page by mutableIntStateOf(0)
 
@@ -130,6 +133,7 @@ class HomeState {
         carried = null
         screen = null
         sizing = null
+        follow = null
         homePresses++
         stirs++
     }
