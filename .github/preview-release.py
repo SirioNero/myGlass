@@ -35,6 +35,7 @@ import zlib
 from contextlib import contextmanager
 from pathlib import Path
 
+import apk_guard
 import ui
 from ui import adb, settle
 
@@ -406,7 +407,13 @@ def say_homes():
 def install(apk=None):
     """The APK, or another one, over the one that is there, if there is one. Then another app is opened first, as when an
     update comes from a store: with the Home on the screen Android 17 may start it again from the APK that is going away.
-    It ends there, before any code of myGlass, and Android asks again which Home to use."""
+    It ends there, before any code of myGlass, and Android asks again which Home to use.
+
+    Not this version if it asks of Android, or opens to the other apps, anything but what .github/apk_guard.txt says: the
+    Release would not let it out."""
+    refused = "" if apk else apk_guard.refused(APK)
+    if refused:
+        raise Wrong(refused)
     if adb("shell", "pm", "path", APP).strip():
         adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
         if not until(lambda: front() == "com.android.settings", 20):
@@ -7698,7 +7705,7 @@ def grouped():
             found[next(reversed(found))][1].append(step)
     for at, (ready, checks) in enumerate(found.values()):
         if not at:
-            checks.insert(0, ("install", "the release installs", prepare))
+            checks.insert(0, ("install", "the release is as .github/apk_guard.txt says, and installs", prepare))
         elif FROM_PUBLISHED not in ready:
             ready.insert(0, ("the release installs", prepare))
     return found
@@ -7778,6 +7785,8 @@ def together(out, names):
 
 
 def main():
+    # Before any check, and also when the workflow asks for the groups: it has not built anything yet.
+    apk_guard.prove()
     if sys.argv[1:2] == ["groups"]:
         return asked(" ".join(sys.argv[2:]).split())
     if sys.argv[1:2] == ["together"] and len(sys.argv) > 2:
