@@ -3,7 +3,9 @@ package io.github.sirionero.myglass
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
+import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.home.CELL_ROOM
 import io.github.sirionero.myglass.home.Grid
@@ -17,6 +19,7 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.SizeFrame
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.arcAt
 import io.github.sirionero.myglass.home.atEdges
 import io.github.sirionero.myglass.home.cells
 import io.github.sirionero.myglass.home.dotAt
@@ -97,6 +100,35 @@ class SizeFrameTest {
         val corner = dotAt(box, Grip.BottomRight, 30f, 2f)
         assertEquals(30f, (corner - Offset(270f, 270f)).getDistance(), 0.01f)
         assertEquals("as far from one side as from the other", 300f - corner.x, 300f - corner.y, 0.01f)
+    }
+
+    @Test
+    fun `an arc is along the corner that a finger takes there, and long enough to be seen on one that is hardly round`() {
+        fun List<Offset>.long() = zipWithNext { one, next -> (next - one).getDistance() }.sum()
+        for (size in listOf(Size(44f, 44f), Size(44f, 63f), Size(370f, 197f))) for (radius in listOf(2f, 6f, 12f, 22f, 32f, 62f)) {
+            val outline = squirclePoints(size.width, size.height, radius, 2.6f, 200).toList().chunked(2) { (x, y) -> Offset(x, y) }.let { it + it.first() }
+            for (grip in listOf(Grip.TopLeft, Grip.TopRight, Grip.BottomLeft, Grip.BottomRight)) {
+                val arc = arcAt(size, grip, radius, 2.6f, 11f)
+                val which = "$grip of $size, $radius round"
+                val middle = arc[arc.size / 2]
+                assertEquals(which, 0f, (middle - dotAt(Rect(Offset.Zero, size), grip, radius, 2.6f)).getDistance(), 0.1f)
+                assertEquals("$which: as long on one side as on the other", arc.take(arc.size / 2 + 1).long(), arc.drop(arc.size / 2).long(), 0.1f)
+                assertTrue("$which: ${arc.long()} long", arc.long() > 21.9f)
+                // Every point of it is on the edge.
+                for (point in arc) {
+                    val far = outline.zipWithNext { from, to ->
+                        val way = to - from
+                        val part = if (way == Offset.Zero) 0f else (((point - from).x * way.x + (point - from).y * way.y) / way.getDistanceSquared()).coerceIn(0f, 1f)
+                        (from + way * part - point).getDistance()
+                    }.min()
+                    assertEquals("$which: $point", 0f, far, 0.1f)
+                }
+            }
+        }
+        // On one that is round it ends before the sides begin, and is as long as the curve lets it be.
+        val round = arcAt(Size(370f, 197f), Grip.BottomRight, 32f, 2.6f, 11f)
+        assertEquals(30f, round.long(), 1f)
+        assertTrue(round.all { it.x < 370f && it.y < 197f })
     }
 
     @Test

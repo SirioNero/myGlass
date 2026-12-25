@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -96,6 +97,33 @@ internal fun dotAt(box: Rect, grip: Grip, radius: Float, corner: Float): Offset 
         if (grip.right < 0) box.left + bent else if (grip.right > 0) box.right - bent else box.center.x,
         if (grip.down < 0) box.top + bent else if (grip.down > 0) box.bottom - bent else box.center.y,
     )
+}
+
+/**
+ * The arc in this corner of something so large, from end to end: along the curve, but for its ends, where that is nearly a
+ * side. Where the corner is hardly round there would be next to nothing of it, and it goes on along the two sides, to be
+ * [least] long at the least from its middle, which is where the dot of that corner would be.
+ */
+internal fun arcAt(size: Size, grip: Grip, radius: Float, corner: Float, least: Float): List<Offset> {
+    // Below on the right, where the outline begins; the other corners are the same in a mirror.
+    val outline = squirclePoints(size.width, size.height, radius, corner, SMOOTH)
+    fun half(steps: IntProgression, side: Offset): List<Offset> {
+        val way = mutableListOf<Offset>()
+        var long = 0f
+        for ((index, next) in (steps.map { Offset(outline[2 * it], outline[2 * it + 1]) } + side).withIndex()) {
+            val step = if (index == 0) 0f else (next - way.last()).getDistance()
+            if (index > SMOOTH / 3 && long + step > least) {
+                if (long < least) way += way.last() + (next - way.last()) * ((least - long) / step)
+                break
+            }
+            way += next
+            long += step
+        }
+        return way
+    }
+    val right = half(SMOOTH / 2 downTo 0, Offset(size.width, size.height / 2))
+    val below = half(SMOOTH / 2..SMOOTH, Offset(size.width / 2, size.height))
+    return (right.reversed() + below.drop(1)).map { Offset(if (grip.right > 0) it.x else size.width - it.x, if (grip.down > 0) it.y else size.height - it.y) }
 }
 
 /** Which of these a finger that comes down [at] this point takes, each [reach] around its middle: the nearest, if there is one. */
@@ -565,23 +593,17 @@ internal fun BoxScope.Arc(round: Dp, at: Grip) {
     val corner = theme.look.glass.corner
     Spacer(
         Modifier.matchParentSize().padding(WIDGET_ROOM - APART).graphicsLayer { }.drawBehind {
-            // The outline has a quarter for each corner. The ends of this one are left out, where it is nearly a side.
-            val points = squirclePoints(size.width, size.height, (round + APART).toPx(), corner, SMOOTH)
-            val first = QUARTERS.indexOf(at) * (SMOOTH + 1)
             val path = Path()
-            for (step in first + SMOOTH / 6..first + SMOOTH - SMOOTH / 6) {
-                if (path.isEmpty) path.moveTo(points[2 * step], points[2 * step + 1]) else path.lineTo(points[2 * step], points[2 * step + 1])
-            }
+            for (point in arcAt(size, at, (round + APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
             drawPath(path, theme.sheet, style = Stroke((ARC + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             drawPath(path, theme.accent, style = Stroke(ARC.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         },
     )
 }
 
+/** How thick an arc is, and how long at the least on either side of its middle. */
 private val ARC = 4.dp
-
-/** The corners as the outline of a pane goes around them: see [squirclePoints]. */
-private val QUARTERS = listOf(Grip.BottomRight, Grip.BottomLeft, Grip.TopLeft, Grip.TopRight)
+private val LEAST = 11.dp
 
 /** So many on a side of the screen can ask for the touch: Android gives an app 200 dp of each, and nothing higher than those. */
 private const val GIVEN = 4
