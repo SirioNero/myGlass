@@ -268,9 +268,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È un
     disegno, più fitto della Home; ma come stanno i suoi tre widget, la lastra e le tinte, non lo decide lei: lo sfondo è steso
     come su questo schermo, in piccolo (la scheda ne ha il mezzo), e lì si chiede a `standing`, la regola della Home, coi widget
-    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). Torna con la Home in otto temi su nove, a ogni
-    larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data è nell'accento
-    dove la Home la scrive nel colore del testo.
+    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). È anche sfocato quanto lei: di più, i nastri di
+    Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
+    su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
+    è nell'accento dove la Home la scrive nel colore del testo.
 - Cartelle (`home/`): una cartella è un `Tile` con `folder`, sulle pagine come nel dock. Le regole sono pure, con test, e
   stanno in tre punti soli:
   - `HomeLayout.kt` con `Folder.kt`: tutto quello che ne cambia una. Con un'app sola è quell'app, allo stesso posto, e con

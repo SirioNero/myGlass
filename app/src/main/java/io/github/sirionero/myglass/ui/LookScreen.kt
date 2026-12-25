@@ -584,10 +584,11 @@ private fun ThemeCard(theme: GlassTheme, name: String, first: OnCards?, chosen: 
     val measure = remember(width, density.fontScale) { Density(width / CARD_WIDE, density.fontScale) }
     // Read as small as the card, and kept for as long as the card is there: choosing a theme or moving a slider
     // composes the cards again and reads no wallpaper. How light it is all of it says, as on the Home; what is kept of it is
-    // what the card shows, and what its widgets have behind them.
+    // what the card shows, and what its widgets have behind them. It is blurred as that of the Home, in small: blurred more, the
+    // bands of Monokai pale behind the weekday, and what the Home writes in the ink had the accent here.
     val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], first?.home) {
         val home = first?.home ?: return@produceState
-        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), home.wide, home.high, with(measure) { 6.dp.toPx() }, home.seen) }
+        value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), home.wide, home.high, with(Density(home.times)) { 15.dp.toPx() }, home.seen) }
     }
     // And no longer: when another is read in its place, or the card goes, it lets its pictures go ([Backdrop.free]). With
     // Aspetto gone the wallpapers of all its cards were still kept, until something read the screen again: what is kept

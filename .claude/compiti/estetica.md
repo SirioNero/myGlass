@@ -474,7 +474,7 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
 4. Fatto nella 0.5.0 (6123b00e, 2edd355d): niente briciole nelle icone vecchie di vetro.
 5. Fatto dopo la 0.5.0 (e7cd4af6): le schede dei temi hanno l'anello e il giorno, con la lastra dove la mette la Home, e la data ha la
    tinta che avrebbe lì: lo si chiede alla regola della Home, per i tre widget nei loro posti veri. In otto temi su nove torna a ogni
-   larghezza della scheda; in Laguna in otto su diciannove, perché la cresta chiara dell'onda in piccolo si perde.
+   larghezza della scheda; in Laguna solo ad alcune, perché la cresta chiara dell'onda in piccolo si perde.
 6. Fatto dopo la 0.5.0 (0c4d9aa3): la cornice della parte scelta nell'editor è quella di un widget sulla Home.
 7. Fatto dopo la 0.5.0 (f6385c6e): "Sfondo" in Aspetto ha i due tasti accanto alla miniatura, ed è 52 dp più basso.
 8. **Un «Annulla» dopo il meno** (revisione di `feature/clean-edit`, 25 dicembre). Il meno toglie con un tocco solo, e solo per una
