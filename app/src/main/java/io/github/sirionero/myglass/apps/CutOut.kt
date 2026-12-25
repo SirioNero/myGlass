@@ -1,57 +1,49 @@
 package io.github.sirionero.myglass.apps
 
-import kotlin.math.abs
-
 /**
  * Turns an icon that has no drawing of its own into one: white pixels, as opaque as they stand out.
  *
  * On a filled background what stands out is what differs from it. On nothing, it is the icon's outline: if
- * there are details inside, the outline goes faint and the details stay bright. [pixels] is a square of
- * [side] by [side] ARGB pixels, changed in place.
+ * there are details inside, the outline goes faint and the details stay bright. Those are two levels, with little
+ * between them: in one colour on glass a drawing of many greys is a smear. [pixels] is a square of [side] by [side]
+ * ARGB pixels, changed in place. Where what is [behind] the drawing is known, each point is compared with that: a
+ * background can go from one colour to another, and a corner of it is no part of the drawing.
  */
-fun cutOut(pixels: IntArray, side: Int) {
+fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
     // The background is what the icon has most of along a frame a little inside its edge.
-    val inset = side / 8
-    val frame = ArrayList<Int>()
-    for (i in inset until side - inset) {
-        frame += pixels[inset * side + i]
-        frame += pixels[(side - 1 - inset) * side + i]
-        frame += pixels[i * side + inset]
-        frame += pixels[i * side + side - 1 - inset]
-    }
-    val ground = most(frame)
-    val filled = ground ushr 24 >= 0x80
+    val ground = most(frameOf(pixels, side))
+    val filled = behind != null || ground ushr 24 >= 0x80
     val from = if (filled) ground else most(pixels.filter { it ushr 24 >= 0x80 })
-    val farthest = pixels.maxOf { if (it ushr 24 >= 0x80) apart(it, from) else 0 }.coerceAtLeast(96)
+    fun stands(at: Int) = apart(pixels[at], if (behind != null) behind[at] else from)
+    val farthest = pixels.indices.maxOf { if (pixels[it] ushr 24 >= 0x80) stands(it) else 0 }.coerceAtLeast(96)
 
     if (!filled) {
         val seen = pixels.count { it ushr 24 >= 0x80 }.coerceAtLeast(1)
-        val details = pixels.count { it ushr 24 >= 0x80 && apart(it, from) > farthest * 0.45f }
+        val details = pixels.indices.count { pixels[it] ushr 24 >= 0x80 && stands(it) > farthest * 0.45f }
         val hasDetails = details in seen * 5 / 100..seen * 70 / 100
         for (i in pixels.indices) {
             val opacity = pixels[i] ushr 24
-            val bright = if (hasDetails) 0.40f + 0.60f * rise(apart(pixels[i], from) / farthest.toFloat()) else 1f
+            val bright = if (hasDetails) FAINT + (1f - FAINT) * rise(stands(i) / farthest.toFloat()) else 1f
             pixels[i] = ((opacity * bright).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
         }
         return
     }
     for (i in pixels.indices) {
         val opacity = pixels[i] ushr 24
-        pixels[i] = ((opacity * rise(apart(pixels[i], from) / farthest.toFloat())).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
+        pixels[i] = ((opacity * rise(stands(i) / farthest.toFloat())).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
     }
 }
 
-/** The colour there is most of, taking close ones as the same. */
-private fun most(colours: List<Int>): Int = colours.groupingBy { it and 0xFFF0F0F0.toInt() }.eachCount().maxByOrNull { it.value }?.key ?: 0
+/**
+ * What is behind each point of the drawing of an icon in two layers, for [cutOut]: the layer at the [back]. Null when it can't
+ * be told from that: the one in [front] covers nearly all of it, as a picture with a ground of its own does, or there are
+ * holes in it. Both are ARGB pixels.
+ */
+internal fun groundBehind(back: IntArray, front: IntArray): IntArray? =
+    back.takeIf { front.count { it ushr 24 >= SEEN } <= front.size * 0.85f && back.all { it ushr 24 == 0xFF } }
 
-private fun apart(a: Int, b: Int): Int = maxOf(
-    abs((a shr 16 and 0xFF) - (b shr 16 and 0xFF)),
-    abs((a shr 8 and 0xFF) - (b shr 8 and 0xFF)),
-    abs((a and 0xFF) - (b and 0xFF)),
-)
+/** How opaque an outline is under its details. Fainter, a drawing with a few of them would be lost on a light glass. */
+private const val FAINT = 0.30f
 
 /** Drops faint shadows and fills in what is clearly there. */
-private fun rise(part: Float): Float {
-    val t = ((part - 0.16f) / 0.50f).coerceIn(0f, 1f)
-    return t * t * (3 - 2 * t)
-}
+private fun rise(part: Float): Float = ((part - 0.30f) / 0.20f).coerceIn(0f, 1f)

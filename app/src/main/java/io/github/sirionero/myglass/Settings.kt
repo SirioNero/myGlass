@@ -94,9 +94,12 @@ data class Settings(
      * what is on it. Not where the user moved the slider of the transparency: there it is as they want it.
      */
     fun readable(look: GlassTheme, lights: ClosedFloatingPointRange<Float>): GlassTheme {
-        val touched = (tunings[look.id] ?: Tuning()).clear != Tuning().clear
+        val touched = clear(look.id) != Tuning().clear
         return if (touched || photos[look.id] == null) look else look.tuned(Tuning(clear = look.clearOver(lights)))
     }
+
+    /** Where the user has the slider of the transparency for a theme: in the middle, until it is moved. */
+    fun clear(theme: String): Float = (tunings[theme] ?: Tuning()).clear
 
     /**
      * Whether the theme on screen, with a glass that covers more to be [readable] or as it is, is the one to show now.

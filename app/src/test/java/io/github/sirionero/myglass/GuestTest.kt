@@ -431,6 +431,20 @@ class GuestTest {
     }
 
     @Test
+    fun `on a turned Home a pane put by hand is the veil that all that is glass there is`() {
+        // A light theme over a dark photo: its own glass has become a sheet, and its veil is dark.
+        fun pane(lines: Tone?, ground: Float = 0.2f) = backing(lines, ground, glass = 1f, ink = 0.1f, thin = 0.92f, veil = 0.35f)
+        val veil = Backing(inked = true, cover = 0.35f)
+        assertEquals(veil, pane(whiteLines))
+        assertEquals("a widget with a ground of its own", veil, pane(toneOf(picture(90, 0xFFFFFFFF.toInt()))))
+        assertEquals("one that can't be looked at", veil, pane(null))
+        // Black lines are lost there, and only the glass of the theme shows them.
+        assertEquals(Backing(inked = false, cover = 0.92f), pane(blackLines))
+        // Under one that is lost the veil covers as much as it always did there.
+        assertEquals(backing(whiteLines, 0.9f, 1f, 0.1f, thin = 0.3f), pane(whiteLines, ground = 0.9f))
+    }
+
+    @Test
     fun `on every theme the pane makes a widget seen that was lost, on any wallpaper`() {
         val files = File("src/main/assets/themes").listFiles().orEmpty().filter { it.extension == "json" }
         assertTrue(files.isNotEmpty())

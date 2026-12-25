@@ -64,6 +64,7 @@ carry() {
 }
 
 adb root; sleep 3; adb wait-for-device
+ui cutout
 adb shell settings put global window_animation_scale 0
 adb shell settings put system time_12_24 24
 adb shell settings put secure immersive_mode_confirmations confirmed
@@ -144,6 +145,57 @@ CHOSEN
   chosen '{"lays": {"one.png": {"dark": 0.3}}}'
   show --es theme light; shot laid-home-light-dark 4
   show --es theme dark; shot laid-home-dark-dark 4
+  # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies
+  # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one
+  # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
+  # apps, what is found there, and the Home being changed. Then the page of the widgets and the editor of one, where a
+  # widget is seen as it is on that Home, on the plane of the theme and over that wallpaper.
+  local first name with
+  first=$(adb shell cat $settings)
+  adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
+  while read -r -u 3 name theme with; do
+    chosen "$(python3 -c '
+import json, sys
+home = json.loads(sys.argv[1])["home"]
+widgets = [tile for tile in home["tiles"] if tile.get("widget")]
+apps = [tile["app"] for tile in home["tiles"] if tile.get("app")]
+widgets[1]["widget"]["base"] = {"ground": "glass"}
+home["tiles"] = widgets + [
+    {"id": "small", "folder": {"apps": apps[:5], "name": "Insieme"}, "row": 4},
+    {"id": "large", "folder": {"apps": apps, "name": "Grande"}, "col": 2, "row": 4, "w": 2, "h": 2},
+] + [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, col, row) in enumerate(zip(apps[5:], (1, 0, 1), (4, 5, 5)))]
+home["dockFolders"] = {"docked": {"apps": [home["dock"][1], *apps[:3]]}}
+home["dock"][1] = "folder:docked"
+print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
+    show --es theme $theme; shot turned-$name 4
+    ui tap Insieme; shot turned-$name-folder 3
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    pull turned-$name-list 540 1500 540 500 1500
+    ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot turned-$name-found 2
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    show --es theme $theme --es screen edit; shot turned-$name-edit 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+    show --es theme $theme --es screen gallery; shot turned-$name-gallery 4
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+    show --es theme $theme --es screen editor; shot turned-$name-editor 4
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done 3<<'TURNED'
+light light {"photos": {"light": "one.png"}, "lays": {}}
+light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+paper paper {"photos": {"paper": "one.png"}, "lays": {}}
+paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
+TURNED
+  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
+  # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
+  for theme in dark paper; do
+    show --es theme $theme --es screen gallery; shot gallery-$theme 4
+    ui tap "Dalle tue app"; shot gallery-apps-$theme 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+    show --es theme $theme --es screen editor; shot editor-$theme 4
+    ui tap App; shot editor-apps-$theme 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
   # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
@@ -195,12 +247,13 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
   show --es theme dark --es screen edit; shot edit-large 4
   adb shell input keyevent KEYCODE_HOME; sleep 2
   show --es theme dark --es screen look; shot look-large 4
-  # There the card that lays the wallpaper is taller than its place: it scrolls down to its last button, and the one that
-  # ends is always in sight.
+  # There the card that lays the wallpaper is taller than its place: what is chosen scrolls, and the button that takes it
+  # back is always in sight under it, whole, as is the one that ends over it.
   # The page is much longer, too: the card of the wallpaper is some screens down.
   for try in $(seq 8); do ui has Regola > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
   reach Regola; shot laid-large 4
-  swipe 540 2100 540 900 1500; swipe 540 2100 540 900 1500; shot laid-large-end 2
+  # Beside the name of a slider, which is among what scrolls: the button isn't.
+  swipe 900 1590 900 700 1500; swipe 900 1590 900 700 1500; shot laid-large-end 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   chosen '{"photos": {}, "tunings": {}}'

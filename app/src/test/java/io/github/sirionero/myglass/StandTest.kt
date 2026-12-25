@@ -116,6 +116,21 @@ class StandTest {
     }
 
     @Test
+    fun `what lies on the pane of a widget is told whether that is the glass of the theme, or of another colour`() {
+        val auto = Base(ground = Ground.Auto)
+        val glass = Base(ground = Ground.Glass)
+        assertTrue(Stand(came = true).themed(auto))
+        assertTrue(Stand(lost = true).themed(glass))
+        assertTrue(Stand(lost = true).themed(glass.copy(clear = 0.4f)))
+        // The veil of a turned Home, a colour that the file chose, and no pane at all.
+        assertFalse(Stand(came = true, inked = true).themed(auto))
+        assertFalse(Stand(lost = true).themed(glass.copy(colour = "p1")))
+        assertFalse(Stand(lost = true).themed(Base(ground = Ground.Colour)))
+        assertFalse(Stand().themed(auto))
+        assertFalse(Stand(bare = true).themed(glass))
+    }
+
+    @Test
     fun `a choice that is what the Home does by itself goes back to none`() {
         // What the menu does with what it is told: see GuestTest for the rule.
         val glass = stand(Ground.Glass, writing(dark))
@@ -412,6 +427,45 @@ class StandTest {
     }
 
     @Test
+    fun `on a turned Home the pane that comes is the veil of all that is glass there, and covers more only where it has to`() {
+        fun covers(far: Float, veil: Float) = stands(listOf(asked(Ground.Auto, writing(0f..far))), ON_DARK, navy, drawn = false, veils = veil).getValue("one")
+        val veiled = covers(0.45f, veil = 0.3f)
+        assertEquals(Stand(came = true, cover = 0.3f, colours = listOf(ON_DARK), lost = true, inked = true), veiled)
+        // The user wants more of it, or less: as the dock has it, as long as it is read.
+        assertEquals(0.6f, covers(0.45f, veil = 0.6f).cover)
+        assertEquals(0.92f, covers(0.45f, veil = 0.92f).cover)
+        val more = covers(0.9f, veil = 0.3f).cover!!
+        assertTrue("$more", more > 0.45f && more <= 0.85f)
+        // Where nothing is needed there is nothing there either.
+        assertFalse(stands(listOf(asked(Ground.Auto, writing(dark))), ON_DARK, navy, drawn = false, veils = 0.3f).getValue("one").came)
+        // Where the photo is nearer to the dark writing, too: with the dock and the folders on that veil, no white sheet for one.
+        val light = writing(0.45f..0.95f)
+        assertEquals(ON_LIGHT, bare(listOf(light), ON_DARK).ink)
+        assertFalse(photo(asked(Ground.Auto, light)).getValue("one").inked)
+        val there = stands(listOf(asked(Ground.Auto, light)), ON_DARK, navy, drawn = false, veils = 0.5f).getValue("one")
+        assertTrue("$there", there.came && there.inked && there.colours == listOf<Int?>(ON_DARK) && there.cover!! >= 0.5f)
+    }
+
+    @Test
+    fun `a glass that its file gives a widget is that veil too, unless the file says of what colour it is or how clear`() {
+        fun here(base: Base, vararg marks: Mark, panel: Panel = Panel.Auto) =
+            stands(listOf(Asked("one", base, Spot(0, 0, 0, 2, 2), panel, marks.toList(), tint = 1f, cover = 0.92f)), ON_DARK, navy, drawn = false, veils = 0.3f).getValue("one")
+        val glass = Base(ground = Ground.Glass)
+        val own = Stand(lost = true, colours = listOf(null))
+        assertEquals(Stand(came = true, cover = 0.3f, colours = listOf(ON_DARK), lost = true, inked = true), here(glass, writing(0f..0.4f)))
+        assertEquals(own, here(glass.copy(colour = "p1"), writing(0f..0.4f)))
+        assertEquals(own, here(glass.copy(clear = 0.5f), writing(0f..0.4f)))
+        assertEquals(own, here(Base(ground = Ground.Colour), writing(0f..0.4f)))
+        // Taken away by the user it is away, with the choice to have it back.
+        assertEquals(Stand(bare = true, lost = true, colours = listOf(ON_DARK)), here(glass, writing(dark), panel = Panel.Off))
+        // Colours that tell one thing from another were chosen for the glass of the theme: where one is lost on the veil, that stays.
+        val rings = listOf("#0F62C8", "#FF6F4A", "#1F4E8C").map { Mark(Mark.Kind.Sign, 0f..0.4f, hexToArgb(it)) }
+        assertEquals(Stand(lost = true, colours = listOf(null, null, null)), here(glass, *rings.toTypedArray()))
+        // The room it has inside is that of its file, whichever glass it is on.
+        assertEquals(0f, glass.inset(here(glass, writing(0f..0.4f)).came), 0f)
+    }
+
+    @Test
     fun `side by side they have one pane, of one colour, and it covers as much under each`() {
         val left = asked(Ground.Auto, writing(0f..0.6f), id = "left", cover = 0.92f)
         fun beside(vararg marks: Mark) = asked(Ground.Auto, *marks, id = "right", cover = 0.8f, spot = Spot(0, 2, 0, 2, 2))
@@ -514,11 +568,6 @@ class StandTest {
         assertEquals(mapOf("veiled" to Stand(came = true, lost = true), "bared" to Stand(bare = true, lost = true)), home.on(listOf("light", 1)))
         // One that nobody has spoken of yet isn't there on any.
         assertNull(home.on(listOf("light", 1))["new"])
-    }
-
-    @Test
-    fun `the page of the widgets shows one with glass where it is needed on its glass, and the others as they are`() {
-        for (ground in Ground.entries) assertEquals("$ground", Stand(came = ground == Ground.Auto), Stand.shown(Base(ground = ground)))
     }
 
     @Test

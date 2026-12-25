@@ -202,7 +202,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
         } else {
             withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
         }
-        shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null), backdrop, photo)
+        shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.lights, settings.clear(look.id)), backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
     // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
@@ -211,7 +211,8 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     // Under Android's bars there is the wallpaper, or the plane of a page, which is of the colour of the glass.
     val planes = remember { Planes() }
     val pale = if (planes.seen) theme.planeIsLight else theme.wallpaperIsLight
-    SideEffect { bars(pale, pale) }
+    val low = if (planes.low) theme.planeIsLight else pale
+    SideEffect { bars(pale, low) }
 
     val apps = installed.orEmpty()
     val locale = LocalConfiguration.current.locales[0]
@@ -352,8 +353,8 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
     }
 }
 
-/** Whether a page lies on a plane: those that are read and chosen on. The widgets and their editor are still on the wallpaper. */
-private val Screen?.onPlane: Boolean get() = this == Screen.Look || this == Screen.Pages || this == Screen.Licenses || this == Screen.Measures
+/** Whether a page lies on a plane: all of them but the editor of a widget, which has it only under what is chosen there. */
+private val Screen?.onPlane: Boolean get() = this != null && this !is Screen.Editor
 
 private fun tile(spec: WidgetSpec) = Tile(id = UUID.randomUUID().toString(), widget = spec, w = spec.w, h = spec.h)
 

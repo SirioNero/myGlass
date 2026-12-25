@@ -117,11 +117,11 @@ fun BackupFold(dark: Boolean) {
             if (lost.apps > 0) Say(stringResource(R.string.backup_missing, lost.apps), Type.Small, theme.soft)
             if (lost.pins > 0) Say(stringResource(if (lost.asked) R.string.backup_pins else R.string.backup_pins_unasked, lost.pins), Type.Small, theme.soft)
             Chips {
-                Chip(stringResource(R.string.cancel), false) {
+                PillButton(stringResource(R.string.cancel)) {
                     copy = null
                     scope.launch(Dispatchers.IO) { read.folder.deleteRecursively() }
                 }
-                Chip(stringResource(R.string.replace), true) {
+                PillButton(stringResource(R.string.replace), main = true) {
                     copy = null
                     scope.launch {
                         val how = app.putBack(read)

@@ -618,7 +618,9 @@ private const val SMOOTH = 24
  */
 @Composable
 internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (Int) -> Float) {
-    val theme = LocalTheme.current
+    // Of the theme on a turned Home too: what a finger can take is of the accent, with a rim that is far from it. On the
+    // veil of that Home the rim would be as dark as the photo is.
+    val theme = LocalTheme.current.own
     val keys = remember { FocusRequester() }
     LaunchedEffect(framed) { if (framed != null) keys.requestFocus() }
     // The line lies on the wallpaper: over a photo the accent may be lost there. Told when the frame comes, and not again at
@@ -647,7 +649,7 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (I
 /** What says that a widget can have another size: a stroke along the curve of the corner that is [at] there. The finger that takes it is told in [SizeFrame]. */
 @Composable
 internal fun BoxScope.Arc(round: Dp, at: Grip) {
-    val theme = LocalTheme.current
+    val theme = LocalTheme.current.own
     val corner = theme.look.glass.corner
     Spacer(
         Modifier.matchParentSize().padding(WIDGET_ROOM - APART).graphicsLayer { }.drawBehind {

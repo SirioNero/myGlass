@@ -2,12 +2,15 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.cutOut
+import io.github.sirionero.myglass.apps.groundBehind
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.softenPixels
 import io.github.sirionero.myglass.glass.squirclePoints
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,6 +28,29 @@ class PixelsTest {
     }
 
     @Test
+    fun `a drawing is cut out of a background that goes from one colour to another`() {
+        // From violet to orange, corner to corner, with a white square in the middle.
+        val back = icon { x, y -> ((x + y) * 255L / (2 * side - 2)).let { 0xFF000000 or (120 + it / 2 shl 16) or (60 + it / 2 shl 8) or (240 - it * 3 / 4) } }
+        val front = icon { x, y -> if (x in 16..31 && y in 16..31) 0xFFFFFFFF else 0 }
+        val both = icon { x, y -> if (front[y * side + x] != 0) 0xFFFFFFFF else back[y * side + x].toLong() and 0xFFFFFFFF }
+        fun left(pixels: IntArray) = pixels.indices.count { front[it] == 0 && pixels[it] ushr 24 > 0 }
+
+        val alone = both.clone().also { cutOut(it, side) }
+        assertTrue("compared with one colour, a corner of the background is part of the drawing", left(alone) > 0)
+        val cut = both.clone().also { cutOut(it, side, groundBehind(back, front)) }
+        assertEquals("nothing of the background is left", 0, left(cut))
+        for (i in cut.indices) if (front[i] != 0) assertEquals(255, cut[i] ushr 24)
+    }
+
+    @Test
+    fun `what is behind a drawing is not asked of a picture that covers it, nor of a background with holes`() {
+        val back = icon { _, _ -> 0xFF3060D0 }
+        assertSame(back, groundBehind(back, icon { x, y -> if (x in 8..39 && y in 8..39) 0xFFFFFFFF else 0 }))
+        assertNull("the picture has a ground of its own", groundBehind(back, icon { x, _ -> if (x > 4) 0xFFFFFFFF else 0 }))
+        assertNull("a disc, with nothing around it", groundBehind(icon { x, y -> if ((x - 24) * (x - 24) + (y - 24) * (y - 24) < 500) 0xFF3060D0 else 0 }, icon { _, _ -> 0 }))
+    }
+
+    @Test
     fun `an icon of one colour on nothing stays whole`() {
         val pixels = icon { x, y -> if (x in 8..39 && y in 8..39) 0xFF20A0F0 else 0 }
         cutOut(pixels, side)
@@ -37,7 +63,32 @@ class PixelsTest {
         val pixels = icon { x, y -> if (x in 20..27 && y in 20..27) 0xFF101010 else if (x in 4..43 && y in 10..37) 0xFFF0F0F0 else 0 }
         cutOut(pixels, side)
         assertEquals(255, pixels.opacity(24, 24))
-        assertTrue(pixels.opacity(10, 15) in 80..130)
+        assertEquals("the outline is faint, and still there", 76, pixels.opacity(10, 15))
+        assertEquals(0, pixels.opacity(1, 1))
+    }
+
+    @Test
+    fun `a drawing has two levels, whatever greys its icon has`() {
+        /** An icon that goes from its ground to white in as many steps as it is wide, from its left edge to the right one. */
+        fun shades(filled: Boolean): List<Int> {
+            // The frame that says what the ground is lies a little inside the edge: above and below it there is the ground alone.
+            val pixels = icon { x, y ->
+                val grey = if (y in 12..35) 0xFF else 0
+                if (grey == 0) (if (filled || y in 8..39) 0xFF000000 else 0) else (x * 255L / (side - 1)).let { 0xFF000000 or (it shl 16) or (it shl 8) or it }
+            }
+            cutOut(pixels, side)
+            return (0 until side).map { pixels.opacity(it, 24) }
+        }
+        for (filled in listOf(true, false)) {
+            val faint = if (filled) 0 else 76
+            val across = shades(filled)
+            assertEquals("from the darkest to the brightest", across.sorted(), across)
+            assertEquals(faint, across.first())
+            assertEquals(255, across.last())
+            // A fifth of all the greys there can be is all that is neither.
+            val between = across.count { it != faint && it != 255 }
+            assertTrue("$between of $side are neither faint nor full", between <= side / 5)
+        }
     }
 
     @Test
@@ -72,8 +123,8 @@ class PixelsTest {
         assertEquals(side * 0.04f, points.min(), 0.01f)
         assertEquals(side * 0.96f, points.max(), 0.01f)
         assertFalse("the corner of a landscape goes", inside(points, side * 0.08f, side * 0.92f))
-        // An icon that is not adaptive is drawn at 0.80 of the side.
-        for (x in listOf(0.10f, 0.90f)) for (y in listOf(0.10f, 0.90f)) assertTrue(inside(points, side * x, side * y))
+        // An icon that is not adaptive is drawn at 0.72 of the side.
+        for (x in listOf(0.14f, 0.86f)) for (y in listOf(0.14f, 0.86f)) assertTrue(inside(points, side * x, side * y))
     }
 
     @Test

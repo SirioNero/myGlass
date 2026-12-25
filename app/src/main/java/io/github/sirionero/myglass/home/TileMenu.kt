@@ -4,19 +4,19 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.ShortcutInfo
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -34,10 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
@@ -78,9 +81,13 @@ import kotlin.math.roundToInt
 
 /**
  * Something to do, in a menu. What [isAction] of an app has its own icon in place of a [glyph]: the [action] as it would
- * be on the Home, where it can be carried from here. Its name is there first, and its picture a moment later.
+ * be on the Home, where it can be carried from here, or, for nearly all of them, its drawing alone: a [sign] as those of the
+ * other rows. Its name is there first, and its picture a moment later.
  */
-class Choice(val text: String, val glyph: Glyph?, val isAction: Boolean = false, val action: AppEntry? = null, val run: () -> Unit)
+class Choice(val text: String, val glyph: Glyph?, val isAction: Boolean = false, val action: AppEntry? = null, val sign: ImageBitmap? = null, val run: () -> Unit)
+
+/** What Android says of an action of an app, and what was read of it: its icon, and that as a sign if it is one. */
+private class Action(val info: ShortcutInfo, val icon: AppEntry? = null, val sign: ImageBitmap? = null)
 
 @Composable
 fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
@@ -89,20 +96,21 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val entry = menu.app
     val spec = menu.tile?.toEdit
     val look = LocalTheme.current.look.icons
+    val plates = LocalTheme.current.home.iconPlates
     val shape = Shaped.shape(context, look)
     // With the icon of each, read as it would be on the Home: until the menu goes they are drafts, kept nowhere.
-    val shortcuts by produceState<List<Pair<ShortcutInfo, AppEntry?>>>(emptyList(), entry) {
+    val actions by produceState<List<Action>>(emptyList(), entry) {
         if (entry == null) return@produceState
         val all = withContext(Dispatchers.IO) { app.apps.shortcuts(entry) }
         if (all.isEmpty()) return@produceState
         // By their names at once, as the menu has always had them: their pictures take a moment more to read.
-        value = all.map { it to null }
+        value = all.map { Action(it) }
         val icons = app.apps.pins.drafts(all)
         try {
-            value = all.zip(icons)
+            value = all.zip(icons) { one, icon -> Action(one, icon, icon?.let { app.apps.pins.sign(it) }) }
             // Drawn also as large as on the Home, away from here: one that is picked up is in the fingers at once.
             val side = hands.grid.icon.roundToInt()
-            if (side > 1) for (icon in icons) if (icon != null) Shaped.icon(context, icon, look, side, shape)
+            if (side > 1) for (icon in icons) if (icon != null) Shaped.icon(context, icon, look, plates, side, shape)
             awaitCancellation()
         } finally {
             app.apps.pins.done(icons)
@@ -114,13 +122,13 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         fun change(choice: Choice) {
             if (!locked) add(choice)
         }
-        for ((one, icon) in shortcuts) add(Choice((one.shortLabel ?: one.id).toString(), null, true, icon) { app.apps.start(one) })
+        for (one in actions) add(Choice((one.info.shortLabel ?: one.info.id).toString(), null, true, one.icon, one.sign) { app.apps.start(one.info) })
         if (spec != null) change(Choice(stringResource(R.string.edit_widget), Glyph.Edit) { state.screen = Screen.Editor(spec, menu.tile.id) })
         // Another size, for whatever widget can have one; and of that of another app, what it lets the Home do with it.
         val held = menu.tile
         val guest = held?.guest
         val info = guest?.let { app.guests.live[it.id] }
-        if (held != null && hands.frame.stretches(held)) change(Choice(stringResource(R.string.resize), Glyph.Widget) { hands.frame.choose(held) })
+        if (held != null && hands.frame.stretches(held)) change(Choice(stringResource(R.string.resize), Glyph.Larger) { hands.frame.choose(held) })
         if (held != null && guest != null && info != null) {
             val behind = app.guests.behind[guest.id]
             if (behind != null) {
@@ -156,7 +164,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
                 val other = !held.large
                 change(Choice(stringResource(if (other) R.string.folder_larger else R.string.folder_smaller), if (other) Glyph.Larger else Glyph.Smaller) { app.store.changeHome { it.grown(held.id, other) } })
             }
-            change(Choice(stringResource(R.string.folder_split), Glyph.Widget) { hands.split(held.id) })
+            change(Choice(stringResource(R.string.folder_split), Glyph.Split) { hands.split(held.id) })
         }
         if (held?.app != null && from !is Origin.In && hands.company(held).isNotEmpty()) {
             change(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu })
@@ -170,7 +178,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
                 is Origin.In -> R.string.folder_out
                 Origin.Menu -> R.string.remove_home
             }
-            change(Choice(stringResource(away), Glyph.Minus) { hands.remove(held, from) })
+            change(Choice(stringResource(away), Glyph.Remove) { hands.remove(held, from) })
         }
         if (entry != null) addAll(aboutApp(entry))
     }
@@ -299,12 +307,15 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Say(choice.text, lines = 2, modifier = Modifier.weight(1f))
-                when {
-                    // Whose it is the menu says already: it is the one of that app. Flat, as what is on a pane; and
-                    // moved to have its middle where the signs of the other rows have theirs, which are smaller.
-                    action != null -> AppIcon(action, ACTION, Modifier.offset(x = (ACTION - 20.dp) / 2), badge = false, flat = true)
-                    choice.isAction -> Spacer(Modifier.size(ACTION))
-                    choice.glyph != null -> GlyphIcon(choice.glyph, theme.soft, size = 20.dp)
+                // As wide in every row, and before there is a picture in it.
+                if (choice.isAction || choice.glyph != null) Box(Modifier.size(SIGN), Alignment.Center) {
+                    when {
+                        choice.sign != null -> Image(choice.sign, null, contentScale = ContentScale.None, colorFilter = ColorFilter.tint(theme.soft))
+                        // Whose it is the menu says already: it is the one of that app. Flat, as what is on a pane; and a
+                        // little larger than a sign, around the same middle.
+                        action != null -> AppIcon(action, ACTION, Modifier.requiredSize(ACTION), badge = false, flat = true)
+                        choice.glyph != null -> GlyphIcon(choice.glyph, theme.soft, size = SIGN)
+                    }
                 }
             }
         }
@@ -315,8 +326,11 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
 private val WIDE = 250.dp
 private val WIDEST = 320.dp
 
-/** The icon of an action in a menu, and how small its row gets under a finger: as the other rows do, see Modifier.press. */
-private val ACTION = 28.dp
+/** The column of the signs in a menu, and the icon of an action that is a picture. */
+private val SIGN = 20.dp
+private val ACTION = 24.dp
+
+/** How small the row of an action gets under a finger: as the other rows do, see Modifier.press. */
 private const val ROW_GIVES = 0.94f
 
 /**

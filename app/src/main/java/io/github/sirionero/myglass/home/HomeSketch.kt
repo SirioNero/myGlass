@@ -50,9 +50,11 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.drawEdge
+import io.github.sirionero.myglass.glass.drawTile
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Type
@@ -111,6 +113,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
     val context = LocalContext.current
     val app = context.myGlass
     val theme = LocalTheme.current
+    // What lies on the Home has its ink here too, and its glass.
+    val lies = theme.home
     val density = LocalDensity.current
     val painter = rememberPanePainter()
     val home = settings.home
@@ -123,8 +127,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
     val docked = remember(home, byKey) { home.docked.filter { tile -> tile.folder?.apps?.any { it in byKey } ?: (tile.app in byKey) } }
     val side = with(density) { PICTURE.roundToPx() }
     val wanted = remember(on, docked) { (on + docked).flatMap { it.folder?.apps?.take(PEEK) ?: it.widget?.parts?.map(Part::app) ?: listOfNotNull(it.app) }.distinct() }
-    val arts by produceState(emptyMap<String, ImageBitmap>(), wanted, byKey, look, cut, side) {
-        value = wanted.mapNotNull { key -> byKey[key]?.let { key to Shaped.icon(context, it, look, side, cut).asImageBitmap() } }.toMap()
+    val arts by produceState(emptyMap<String, ImageBitmap>(), wanted, byKey, look, lies.iconPlates, cut, side) {
+        value = wanted.mapNotNull { key -> byKey[key]?.let { key to Shaped.icon(context, it, look, lies.iconPlates, side, cut).asImageBitmap() } }.toMap()
     }
     val bars = with(density) { WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value }
     val letter = with(density) { Type.Label.fontSize.toDp().value } * settings.lettering.times
@@ -154,8 +158,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                 val icon = fit.icon.dp.toPx()
                 val room = CELL_ROOM.dp.toPx()
 
-                fun glass(pane: Pane, at: Offset, size: Size) = drawIntoCanvas {
-                    painter.draw(it.nativeCanvas, this, back, theme.look.glass, STILL_LIGHT, pane, at, at, size)
+                fun glass(pane: Pane, at: Offset, size: Size, of: GlassLook = lies.look.glass) = drawIntoCanvas {
+                    painter.draw(it.nativeCanvas, this, back, of, STILL_LIGHT, pane, at, at, size)
                 }
 
                 fun picture(key: String, at: Offset, side: Float) {
@@ -177,8 +181,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                     drawRoundRect(colour.copy(alpha = 0.8f), Offset(middle - long / 2, top + (high * NAME_HIGH - thick) / 2), Size(long, thick), CornerRadius(thick / 2))
                 }
 
-                /** What is in a cell, or in so many of them, with its corner [at] this point. */
-                fun thing(tile: Tile, at: Offset, cell: Size, names: Boolean, ink: Color) {
+                /** What is in a cell, or in so many of them, with its corner [at] this point. What is [docked] lies on a pane already, and has no other. */
+                fun thing(tile: Tile, at: Offset, cell: Size, names: Boolean, ink: Color, docked: Boolean = false) {
                     val spec = tile.widget
                     val folder = tile.folder
                     val key = tile.app
@@ -186,7 +190,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                     when {
                         spec != null -> {
                             val stand = stands[tile.id] ?: Stand.before(spec.base, tile.panel)
-                            spec.base.pane(theme, stand)?.let { glass(it, inside.topLeft, inside.size) }
+                            spec.base.pane(theme, stand)?.let { glass(it, inside.topLeft, inside.size, theme.under(stand.inked)) }
                             val parts = inside.deflate(spec.base.inset(stand.came).dp.toPx())
                             if (parts.isEmpty) return
                             inset(parts.left, parts.top, size.width - parts.right, size.height - parts.bottom) {
@@ -197,7 +201,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val corner = inside.topLeft
                             val under = app.guests.behind[tile.guest.id]?.pane
                             if (under != null) {
-                                glass(under, corner, inside.size)
+                                glass(under, corner, inside.size, theme.under(under.tint != null))
                             } else {
                                 // With nothing under it only this says how much room it takes.
                                 val line = Stroke(with(density) { 1.dp.toPx() })
@@ -220,10 +224,14 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val face = faceOf(tile, DpSize(cell.width.toDp(), cell.height.toDp()), fit.icon.dp, names).let { Size(it.width.toPx(), it.height.toPx()) }
                             val corner = at + Offset((cell.width - face.width) / 2, if (names) room else (cell.height - face.height) / 2)
                             val slab = Slab.of(tile.large, IntSize(face.width.roundToInt(), face.height.roundToInt()), keys.size, fit.icon.dp, cut)
-                            glass(slab.pane, corner, face)
+                            if (docked) drawTile(theme.folderTile, corner, face, slab.pane.radius.toPx(), theme.look.glass.corner) else glass(slab.pane, corner, face, slab.glass(lies))
                             for (index in 0 until minOf(keys.size, slab.minis.seen)) {
                                 val square = slab.minis.square(index)
-                                if (square.width > 0f) picture(keys[index], corner + square.topLeft * face.width, square.width * face.width)
+                                if (square.width <= 0f) continue
+                                val side = square.width * face.width
+                                // As on the Home, where drawings made for the glass of the theme lie on its colour if the folder is a veil.
+                                if (look == IconLook.Glass && lies !== theme) drawTile(lies.tile, corner + square.topLeft * face.width, Size(side, side), side * (cut.radius ?: 0.5f), theme.look.glass.corner)
+                                picture(keys[index], corner + square.topLeft * face.width, side)
                             }
                             if (names) name(folder.name?.length ?: 7, at.x + cell.width / 2, corner.y + face.height + NAME_GAP.dp.toPx(), cell.width, ink)
                         }
@@ -231,7 +239,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val entry = byKey[key] ?: return
                             val corner = at + Offset((cell.width - icon) / 2, if (names) room else (cell.height - icon) / 2)
                             if (look == IconLook.Glass) {
-                                glass(Pane.Icon.copy(radius = (icon * (cut.radius ?: 0.5f)).toDp()), corner, Size(icon, icon))
+                                val round = icon * (cut.radius ?: 0.5f)
+                                if (docked) drawTile(lies.tile, corner, Size(icon, icon), round, theme.look.glass.corner) else glass(Pane.Icon.copy(radius = round.toDp()), corner, Size(icon, icon), theme.small)
                             } else if (key !in arts) {
                                 // Its picture is on its way.
                                 drawRoundRect(ink.copy(alpha = 0.16f), corner, Size(icon, icon), CornerRadius(icon * IconArt.RADIUS))
@@ -254,7 +263,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                 val left = 18.dp.toPx()
                 val gap = (size.width - left * 2 - docked.size * wide) / (docked.size + 1)
                 docked.forEachIndexed { index, tile ->
-                    thing(tile, Offset(left + gap * (index + 1) + wide * index, fit.dockTop.dp.toPx()), Size(wide, fit.dockH.dp.toPx()), dockNames, theme.ink)
+                    thing(tile, Offset(left + gap * (index + 1) + wide * index, fit.dockTop.dp.toPx()), Size(wide, fit.dockH.dp.toPx()), dockNames, lies.ink, docked = true)
                 }
             }
         }

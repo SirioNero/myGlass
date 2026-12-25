@@ -310,6 +310,8 @@
     <string name="ink_plain">Plain</string>
     <string name="ink_palette">Many colours</string>
     <string name="icon_shape">Shape</string>
+    <string name="icon_style">Style</string>
+    <string name="icon_ink">Colour of the drawing</string>
     <string name="icon_shape_glass">Glass icons are round with this shape: glass can’t be cut like this.</string>
     <string name="shape_rounded">Rounded</string>
     <string name="shape_circle">Circle</string>
@@ -353,6 +355,8 @@
     <string name="page_no_room">The other pages have no room for what is on this one: move or remove something first.</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="theme_wallpaper">The theme’s</string>
+    <string name="own_photo">A photo of yours</string>
+    <string name="put_back">Put back</string>
     <string name="every_theme">With every theme</string>
     <string name="every_theme_detail">The same photo behind each of them.</string>
     <string name="adjust">Adjust</string>

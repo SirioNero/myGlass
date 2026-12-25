@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sirionero.myglass.ui.LINE
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
@@ -43,11 +44,11 @@ enum class Mark(val path: String) {
 }
 
 @Composable
-fun MarkIcon(mark: Mark, colour: Color, modifier: Modifier = Modifier, size: Dp = 22.dp, width: Float = 1.7f) {
+fun MarkIcon(mark: Mark, colour: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) {
     val path = remember(mark) { PathParser().parsePathString(mark.path).toPath() }
     Canvas(modifier.size(size)) {
         val k = this.size.minDimension / 24f
-        scale(k, k, pivot = Offset.Zero) { drawPath(path, colour, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
+        scale(k, k, pivot = Offset.Zero) { drawPath(path, colour, style = Stroke(LINE.toPx() / k, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
     }
 }
 
@@ -78,7 +79,7 @@ internal fun ToFetch(name: String) {
     Box(Modifier.size(MARK)) {
         Box(Modifier.size(MARK).background(colour.copy(alpha = 0.24f), RoundedCornerShape(12.dp)), Alignment.Center) { Say(letter, Type.Head, lines = 1) }
         Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).background(theme.accent, CircleShape), Alignment.Center) {
-            MarkIcon(Mark.Fetch, theme.onAccent, size = 12.dp, width = 2.6f)
+            MarkIcon(Mark.Fetch, theme.onAccent, size = 12.dp)
         }
     }
 }

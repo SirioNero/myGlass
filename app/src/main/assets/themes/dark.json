@@ -5,9 +5,11 @@
     "wallpaper": "dark.webp",
     "ink": "#F4F7FA",
     "accent": "#FF9A5C",
+    "plane": "#12161C",
     "palette": ["#FF9A5C", "#5AB4F0", "#7FD8BE", "#C3A6FF", "#FFD166", "#FF7D8E"],
     "system": ["#FF8A4C", "#20618D", "#5AB4F0"],
     "icons": "colour",
+    "plate": "#333D4B",
     "glass": {
         "tint": "#3B4656", "cover": 0.30, "frost": 0.88, "vivid": 1.45,
         "relief": 0.12, "rim": 0.50, "outline": 0.12, "bend": 1.0, "split": 0.05, "corner": 2.6,

@@ -98,18 +98,31 @@ fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Sett
         if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> change { it.picked(theme, name) } } }
     }
     val photo = settings.photo(theme)
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         WallpaperNow(adjust)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(stringResource(R.string.choose_photo), photo != null, glyph = Glyph.Photo, choice = true) {
-                photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            }
-            Chip(stringResource(R.string.theme_wallpaper), photo == null, choice = true) { change { it.unpicked(theme) } }
-            Chip(stringResource(R.string.adjust), false, glyph = Glyph.Edit, onClick = adjust)
+        // What is there now, and whether it was moved, blurred or darkened; what can be done with it is under it.
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Say(stringResource(if (photo == null) R.string.theme_wallpaper else R.string.own_photo))
+            if (settings.lay(theme) != Lay()) Say(stringResource(R.string.your_way), Type.Small, LocalTheme.current.soft)
         }
     }
-    if (photo != null) {
+    val pick = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    Both(stringResource(R.string.choose_photo) to pick, stringResource(R.string.adjust) to adjust)
+    if (photo != null) Rows {
+        Line(stringResource(R.string.theme_wallpaper)) { Chip(stringResource(R.string.put_back), false) { change { it.unpicked(theme) } } }
+        Hairline()
         SwitchLine(stringResource(R.string.every_theme), stringResource(R.string.every_theme_detail), settings.shared != null) { on -> change { it.share(theme, on) } }
+    }
+}
+
+/** Two things to do that are worth as much, side by side and as wide as each other; or one under the other, where a word has no room. */
+@Composable
+private fun Both(vararg both: Pair<String, () -> Unit>) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val gap = 8.dp
+    if (both.maxOf { (word, _) -> pillWide(word) } <= (maxWidth - gap) / 2) {
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for ((word, run) in both) PillButton(word, Modifier.weight(1f), onClick = run) }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) { for ((word, run) in both) PillButton(word, Modifier.fillMaxWidth(), onClick = run) }
     }
 }
 
@@ -249,8 +262,9 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             // What it leaves empty is not the picture under it.
                             .pointerInput(Unit) { detectTapGestures { } },
                     ) {
-                        // With letters as large as Android makes them it can be taller than what there is under the title.
-                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // With letters as large as Android makes them it can be taller than what there is under the title: then
+                        // what is chosen scrolls, and the button that takes it all back stays under it, whole.
+                        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
                             Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
                                 val picture = sheet?.size
@@ -262,8 +276,8 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             val given by GlassWallpaper.colours.collectAsState()
                             val locked = remember(given) { Phone.wallpaperPlace(app).let { it == Place.Both || it == Place.Lock } }
                             Say(stringResource(if (locked) R.string.darken_detail_lock else R.string.darken_detail), Type.Small, theme.soft)
-                            Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
                         }
+                        Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
                     }
                 }
             }
