@@ -635,8 +635,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
   da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
-  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` è la Home che la Preview fa usare alla
-  versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che diventano quelli di adesso.
+  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` e `0.4.0-home.json` sono la Home che la
+  Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che
+  diventano quelli di adesso. Dalla 0.4.0 ci sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva
+  dove il file non dice niente (`unsaid/`): un valore di partenza cambiato cambia, aggiornando, quello che nessuno ha
+  toccato. Dopo ogni Release si aggiungono i suoi (vedi "Quando esce una Release").
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Uno scorrimento che aspetta (`scrollToItem`) un dito già giù lo rifiuta, e l'effetto che lo ha chiesto finisce lì per
   sempre: dove l'effetto deve restare si chiede e basta (`requestScrollToItem`), o si lancia a parte. Lo stesso per le
@@ -1171,6 +1174,9 @@ Difetti noti:
     non torna indietro): ci si unisce `main`. Quella corsa su `main` lascia l'APK pubblicato nella cache di Actions, dove
     lo trovano tutti i rami: GitHub conta ogni download, e così le prove non ne aggiungono (la cache scade dopo 7 giorni
     senza corse).
+    Dopo quella corsa si aggiungono i file di quella versione a quelli che i test rileggono: su un ramo suo,
+    `.claude/compiti/saved.sh v0.5.0` (il tag della Release) li scrive col codice di quel tag. Se salva qualcosa che la
+    versione prima non salvava non scrive niente e dice cosa: ogni cosa vuole un valore in `Saved.kt`, lì accanto.
   - Quando i controlli stavano tutti in un emulatore solo, dei widget delle altre app si è tolto per il tempo: il
     force-stop a parte (lo copre l'aggiornamento), le foto dei riquadri sotto Ambra e della scheda della misura sotto
     Carta, un riquadro che aspetta tolto col suo tasto in modifica. Provati nelle quattro corse del 23 dicembre 2026,
