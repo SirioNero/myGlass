@@ -63,19 +63,28 @@ enum class IconShape(val radius: Float?) {
 /**
  * Where the badge of a shortcut is on its icon, the small icon of the app it comes from: at the bottom right, in parts of
  * the side of the icon. Its [middle] is as far down as it is to the right, it is [size] wide, and has a [gap] of nothing
- * around it.
+ * around it, or none.
  */
 class BadgeSpot(val middle: Float, val size: Float, val gap: Float)
 
 /**
- * The badge on an icon of this shape. On a picture it hangs over the corner, as a thing that was put there. On [glass] it
- * is a drawing beside another, of the same colour, and stays inside the pane, away from the edge that takes the light:
- * farther in where the pane is round.
+ * The badge on an icon of this shape: all of it inside, close to the edge and as far from it on every side as the shape
+ * lets it be, so that the icon of a shortcut has the outline of the others. On a picture nothing is taken away for it. On
+ * [glass] it is a drawing beside another, of the same colour, and has a gap around it.
  */
-fun IconShape.badge(glass: Boolean): BadgeSpot = when {
-    !glass -> BadgeSpot(0.80f, 0.36f, 0.022f)
-    onGlass == IconShape.Circle -> BadgeSpot(0.725f, 0.24f, 0.02f)
-    else -> BadgeSpot(0.765f, 0.26f, 0.02f)
+fun IconShape.badge(glass: Boolean): BadgeSpot = if (glass) {
+    when (onGlass) {
+        IconShape.Squircle -> BadgeSpot(0.775f, 0.29f, 0.028f)
+        IconShape.Square -> BadgeSpot(0.79f, 0.29f, 0.028f)
+        else -> BadgeSpot(0.72f, 0.28f, 0.028f)
+    }
+} else {
+    when (this) {
+        IconShape.Squircle -> BadgeSpot(0.765f, 0.33f, 0f)
+        IconShape.Square -> BadgeSpot(0.78f, 0.33f, 0f)
+        IconShape.Circle, IconShape.Drop -> BadgeSpot(0.72f, 0.30f, 0f)
+        IconShape.Hexagon -> BadgeSpot(0.705f, 0.30f, 0f)
+    }
 }
 
 /** A square with a rounding of its own at each corner, as parts of its side: bottom right, bottom left, top left, top right. */
@@ -155,8 +164,9 @@ object IconArt {
 
     /**
      * The icon of a shortcut with the [mark] of its app on it, small, where [badge] says: drawn in the same look, and cut
-     * to the same shape. A little of the icon is taken away around it, so that it is a thing on the icon and not a part
-     * of its picture; on glass, where the two are drawings of one colour, a thin line goes round it too.
+     * to the same shape. Under one that is a picture there is a hair of dark, or it would be lost where both are white. On
+     * glass, where the two are drawings of one colour, it is a full tile of that colour, and the drawing of the app is a
+     * hole in it.
      */
     fun badged(icon: Drawn, mark: Drawable, look: IconLook, cut: IconShape, plates: Plates): Drawn {
         val glass = look == IconLook.Glass
@@ -164,27 +174,28 @@ object IconArt {
         val spot = cut.badge(glass)
         val side = icon.art.width
         val small = (side * spot.size).roundToInt().coerceAtLeast(1)
-        val at = side * spot.middle - small / 2f
-        val gap = side * spot.gap
+        val at = (side * spot.middle - small / 2f).roundToInt().toFloat()
+        val badge = of(mark, look, small, shape, plates)
+        val under = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (glass) {
+            under.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+            // The tile where there is nothing of the drawing: what was there goes.
+            val tile = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_OUT)
+            }
+            Canvas(badge.art).drawPath(outline(shape, small.toFloat()), tile)
+        } else {
+            under.color = Color.argb(31, 0, 0, 0)
+        }
+        val around = side * if (glass) spot.gap else HAIR
         val canvas = Canvas(icon.art)
         canvas.save()
-        canvas.translate(at - gap, at - gap)
-        canvas.drawPath(outline(shape, small + 2 * gap), Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+        canvas.translate(at - around, at - around)
+        canvas.drawPath(outline(shape, small + 2 * around), under)
         canvas.restore()
-        val badge = of(mark, look, small, shape, plates)
         canvas.drawBitmap(badge.art, at, at, null)
         badge.art.recycle()
-        if (glass) {
-            val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = side * 0.012f
-                color = Color.argb(118, 255, 255, 255)
-            }
-            canvas.save()
-            canvas.translate(at - gap / 2, at - gap / 2)
-            canvas.drawPath(outline(shape, small + gap), line)
-            canvas.restore()
-        }
         return Drawn(icon.art, icon.plated || badge.plated)
     }
 
@@ -317,6 +328,9 @@ object IconArt {
 
     /** How wide the thread of light on the outline of an icon is, as a part of its side: half of it is seen. */
     private const val THREAD = 0.022f
+
+    /** How much of the hair of dark under a badge is seen around it, as a part of the side of the icon. */
+    private const val HAIR = 0.010f
 
     /** How large an old icon is drawn on its plate, or on glass, as a part of the side: beside the others it looks as large as they do. */
     private const val OLD = 0.72f
