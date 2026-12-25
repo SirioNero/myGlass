@@ -82,8 +82,8 @@ fun IconShape.badge(glass: Boolean): BadgeSpot = if (glass) {
     }
 } else {
     when (this) {
-        IconShape.Squircle -> BadgeSpot(0.765f, 0.33f, 0f)
-        IconShape.Square -> BadgeSpot(0.78f, 0.33f, 0f)
+        IconShape.Squircle -> BadgeSpot(0.77f, 0.31f, 0f)
+        IconShape.Square -> BadgeSpot(0.785f, 0.31f, 0f)
         IconShape.Circle, IconShape.Drop -> BadgeSpot(0.72f, 0.30f, 0f)
         IconShape.Hexagon -> BadgeSpot(0.705f, 0.30f, 0f)
     }
@@ -289,13 +289,13 @@ object IconArt {
 
     /** Only the drawing, in white on nothing: the glass colours it. [cut] is the shape of that glass. */
     fun glyph(icon: Drawable, side: Int, cut: IconShape = IconShape.Squircle): Bitmap {
-        val out = drawing(icon, side)
-        // Some drawings go on past the edge, as a landscape does: they end where the glass takes the light.
+        val out = drawing(icon, side, cut)
+        // One that its app made for glass can go on past the edge: it ends where the glass takes the light.
         mask(Canvas(out), side, outline(cut, side.toFloat(), side * RIM))
         return out
     }
 
-    private fun drawing(icon: Drawable, side: Int): Bitmap {
+    private fun drawing(icon: Drawable, side: Int, cut: IconShape): Bitmap {
         (icon as? AdaptiveIconDrawable)?.monochrome?.let { mono ->
             val out = createBitmap(side, side)
             draw(mono, Canvas(out), side, BLEED)
@@ -319,14 +319,37 @@ object IconArt {
                 // The drawing alone: its tile was in place of the glass.
                 cutOut(own.pixels, large(side))
                 whole.middleOf(own.pixels, large(side))
-                return whole
+                return pictured(whole, cut)
             }
             draw(icon, canvas, side, OLD)
         }
         val pixels = pixels()
         cutOut(pixels, side, behind)
         whole.setPixels(pixels, 0, side, 0, 0, side, side)
-        return whole
+        return pictured(whole, cut)
+    }
+
+    /**
+     * The [drawing] as it is, but for one that [fills] its square, as a landscape does. Of that one the ground is a part: it is a
+     * small picture in the middle of the glass, of the shape of the icon and as large as the drawings of the others, faint where
+     * the ground was.
+     */
+    private fun pictured(drawing: Bitmap, cut: IconShape): Bitmap {
+        val side = drawing.width
+        val pixels = IntArray(side * side)
+        drawing.getPixels(pixels, 0, side, 0, 0, side, side)
+        if (!fills(pixels, side)) return drawing
+        val from = (side * (1f - PICTURE) / 2f).roundToInt()
+        val small = side - 2 * from
+        val picture = createBitmap(small, small)
+        val canvas = Canvas(picture)
+        canvas.drawColor(Color.argb((255 * FAINT).roundToInt(), 255, 255, 255))
+        canvas.drawBitmap(drawing, null, Rect(0, 0, small, small), Paint(Paint.FILTER_BITMAP_FLAG))
+        mask(canvas, small, outline(cut, small.toFloat()))
+        drawing.eraseColor(Color.TRANSPARENT)
+        Canvas(drawing).drawBitmap(picture, from.toFloat(), from.toFloat(), null)
+        picture.recycle()
+        return drawing
     }
 
     /**
@@ -408,6 +431,9 @@ object IconArt {
 
     /** How large an old icon is drawn on its plate, or on glass, as a part of the side: beside the others it looks as large as they do. */
     private const val OLD = 0.72f
+
+    /** How large the picture is that a drawing makes with its ground, as a part of the side of its glass: see [pictured]. */
+    private const val PICTURE = 0.66f
 
     /** What a drawing leaves free along the edge of its glass, as a part of the side. */
     const val RIM = 0.04f

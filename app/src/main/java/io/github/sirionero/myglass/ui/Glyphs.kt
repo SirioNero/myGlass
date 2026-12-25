@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -54,7 +55,11 @@ enum class Glyph(val path: String) {
     Larger("M13.5 4.5H19.5V10.5M19.5 4.5L13.5 10.5M10.5 19.5H4.5V13.5M4.5 19.5L10.5 13.5"),
     Smaller("M19.5 10.5H13.5V4.5M13.5 10.5L19.5 4.5M4.5 13.5H10.5V19.5M10.5 13.5L4.5 19.5"),
     Edit("M5 19L6 15L15.5 5.5L18.5 8.5L9 18Z"),
-    Folder("M7 4.5H17A2.5 2.5 0 0 1 19.5 7V17A2.5 2.5 0 0 1 17 19.5H7A2.5 2.5 0 0 1 4.5 17V7A2.5 2.5 0 0 1 7 4.5M9 9V9.1M15 9V9.1M9 15V15.1M15 15V15.1"),
+    Folder(
+        "M7 4.5H17A2.5 2.5 0 0 1 19.5 7V17A2.5 2.5 0 0 1 17 19.5H7A2.5 2.5 0 0 1 4.5 17V7A2.5 2.5 0 0 1 7 4.5" +
+            "M9.1 8.3A0.8 0.8 0 1 0 9.1 9.9A0.8 0.8 0 1 0 9.1 8.3M14.9 8.3A0.8 0.8 0 1 0 14.9 9.9A0.8 0.8 0 1 0 14.9 8.3" +
+            "M9.1 14.1A0.8 0.8 0 1 0 9.1 15.7A0.8 0.8 0 1 0 9.1 14.1M14.9 14.1A0.8 0.8 0 1 0 14.9 15.7A0.8 0.8 0 1 0 14.9 14.1",
+    ),
 
     /** The apps of a folder, each on its own again. */
     Split(
@@ -66,6 +71,22 @@ enum class Glyph(val path: String) {
 
     /** Away from where it is, but not from the phone: that is [Trash]. */
     Remove("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M8.5 12H15.5"),
+}
+
+/**
+ * How many times as large as it is said a sign is beside a word: larger letters have it larger with them, up to half as large
+ * again, from where it would be seen before the word. One that is alone, in a round button, stays as it is.
+ */
+internal fun besideWords(fontScale: Float): Float = fontScale.coerceIn(1f, 1.5f)
+
+@Composable
+fun besideWords(): Float = besideWords(LocalDensity.current.fontScale)
+
+/** A sign beside a word, which it grows with ([besideWords]), and its line with it. */
+@Composable
+fun WordGlyph(glyph: Glyph, colour: Color, size: Dp, line: Dp = LINE) {
+    val times = besideWords()
+    GlyphIcon(glyph, colour, size = size * times, line = line * times)
 }
 
 @Composable

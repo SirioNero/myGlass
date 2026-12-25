@@ -78,10 +78,13 @@ private fun least(tint: Float, darkest: Float): Float =
  * From how dark to how bright a picture is ([brightness]), but for a tenth of it at each end: a lamp or a shadow isn't the
  * picture. Under one thing that is to be read on it less is left [out], one point in so many: there every point counts.
  */
-fun lights(pixels: IntArray, out: Int = 10): ClosedFloatingPointRange<Float> {
-    val sorted = FloatArray(pixels.size) { brightness(pixels[it]) }.apply { sort() }
-    val gone = sorted.size / out
-    return sorted[gone]..sorted[sorted.size - 1 - gone]
+fun lights(pixels: IntArray, out: Int = 10): ClosedFloatingPointRange<Float> = lightsOf(FloatArray(pixels.size) { brightness(pixels[it]) }, out)
+
+/** The same for points that are known by how bright they are, and are put in order here. */
+fun lightsOf(points: FloatArray, out: Int = 10): ClosedFloatingPointRange<Float> {
+    points.sort()
+    val gone = points.size / out
+    return points[gone]..points[points.size - 1 - gone]
 }
 
 /** What a picture has in it is about this root of the light it gives. */
@@ -273,10 +276,15 @@ fun veilOver(picture: ClosedFloatingPointRange<Float>, names: Int, text: Int): F
     return inked(listOf(Mark(Mark.Kind.Writing, picture, alpha = PALER)), names, brightness(text), from = THINNEST / 100f)
 }
 
+/** How much shadow there is at the most on a turned Home that is light. */
+private const val BY_DAY = 0.08f
+
 /**
  * This theme as what lies on a turned Home is drawn with, where its veil covers this much ([veilOver]): the glass is of the
  * colour of the text, and the text of that of the [names]. Its accent stays if a sign in it is seen there, wherever on that
- * [picture], and else is of the colour of the names too. Its shadow is that of any theme over a picture that isn't its own.
+ * [picture], and else is of the colour of the names too. Its shadow is that of any theme over a picture that isn't its own;
+ * over a light one it is as faint as a light theme has it: that of a dark theme is for a night, and by day the shadows would
+ * be what is seen first.
  */
 fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cover: Float): GlassTheme {
     val veil = hexToArgb(ink) ?: 0
@@ -287,7 +295,7 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cove
         ink = argbToHex(names),
         accent = if (least(listOf(sign), names) >= 1f) accent else argbToHex(names),
         iconPlate = argbToHex(turnedPlates.usual),
-        glass = glass.copy(tint = argbToHex(veil), cover = cover),
+        glass = glass.copy(tint = argbToHex(veil), cover = cover, shade = if (light) glass.shade else minOf(glass.shade, BY_DAY)),
     )
 }
 

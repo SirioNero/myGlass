@@ -376,19 +376,24 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
     placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
     il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta, un'altra ancora su
-    una Home girata. Dove meno del 30% del disegno stacca di 1,5:1, e dalla parte giusta (il nero sta a quasi 2:1 da un
-    grigio scuro, e lì si perde), la placca è quella opposta.
+    una Home girata, più chiara del dock che c'è lì. Dove meno di un quarto del disegno stacca, e dalla parte giusta (il nero
+    sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta. Da una bianca stacca chi è a 1,5:1, da
+    una scura chi è a 2:1: un blu o un rosso su cui si legge il bianco lì non si perde, ma è spento.
     Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
-    disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Tra le icone dell'emulatore non ce n'è
-    nessuna: quanto uguale dev'essere la cornice è da rivedere con app vere.
+    disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Non se ha un buco (`noHoles`): un anello, o
+    un disco col disegno tagliato fuori, diventerebbe una tessera vuota. Tra le icone dell'emulatore non ce n'è nessuna:
+    quanto uguale dev'essere la cornice è da rivedere con app vere.
   - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
-    dettagli: in un colore solo una scala di grigi è una macchia.
+    dettagli: in un colore solo una scala di grigi è una macchia. Quello che è largo un punto solo se ne va, ma non da
+    un'icona piccola, dove lo sono le lancette di un orologio (`settled`). Un disegno che arriva ai bordi, come le colline
+    della Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro, grande come i disegni delle altre (`pictured`).
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne
-  hanno nessuno.
+  hanno nessuno. Accanto a una parola cresce con le lettere del telefono, linea compresa, fino a una volta e mezza
+  (`WordGlyph`, `besideWords`); da solo in un tasto tondo no.
 - Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
@@ -538,7 +543,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   fa la copia piccola (`Backdrop.soft`): così il vetro, il colore dei nomi e il vetro dietro ai widget delle altre app
   vanno con lo sfondo come si vede. Al blocco schermo e ai colori del telefono arriva la stessa parte della foto, nitida
   e con la sua luce (`Lay.spot`). In "Regola" (`ui/WallpaperEditor.kt`) lo muove la scheda grafica; la Home si rifà
-  quando il dito si alza.
+  quando il dito si alza. Le icone che lì stanno sulla foto sono come le avrà la Home, anche girata: quanto è chiara la foto
+  sotto il dito lo dice una sua copia piccola (`PhotoLights`), a ventesimi, o si ridisegnerebbero a ogni punto.
 - Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
   scurito, è una cosa o l'altra, senza passi in mezzo (`clearOver` in `glass/Cover.kt`, pura, con test; la chiede
   `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo, `Backdrop.lights`). Resta
@@ -551,7 +557,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
   Anche l'ombra è disegnata per il suo sfondo: lì è del colore che dice il tema, sopra una foto è nera, profonda com'era, per
   chiunque. Quella blu di Chiaro sopra una foto scura è un alone attorno a ogni vetro. La regola è una, in
-  `Settings.readable`: anche il velo di una Home girata (qui sotto) la prende da lì.
+  `Settings.readable`: anche il velo di una Home girata (qui sotto) prende da lì il colore dell'ombra.
 - Quello che sta appoggiato sulla Home ha l'inchiostro della Home; quello che la copre ha quello del tema. Sopra una foto
   dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro) la Home è girata: i nomi delle app hanno l'altra
   tinta, e il vetro del tema con le sue scritte sarebbe un foglio al 92%, la cosa più chiara di una Home scura. Lì dock,
@@ -562,7 +568,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro disegnata nella tinta delle scritte va
   con la Home, vetro e disegno (`Theme.icons`; dentro un widget, `Stand.ofHome`): col vetro del tema sarebbe la cosa più
   accesa dello schermo. Una nell'accento o nei colori della tavolozza tiene il vetro del tema, per cui quei colori sono scelti
-  (sul velo, `Theme.tile`).
+  (sul velo, `Theme.tile`). Su una Home girata chiara le ombre sono quelle leggere di un tema chiaro (`BY_DAY`).
   - È un tema come gli altri, `Theme.home` (`ui/Theme.kt`), calcolato una volta per un tema e il suo sfondo, mai a ogni
     fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
     dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una
@@ -813,8 +819,8 @@ Difetti noti:
     Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
     Scuro sopra la foto scurita, dove è il suo vetro; le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una
     cartella aperta, l'elenco, i risultati, la modifica, la pagina Widget e l'editor; queste due anche sullo sfondo di Scuro
-    e di Carta, `gallery-*` e `editor-*`; la forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica
-    e Aspetto coi caratteri più grandi che ci siano:
+    e di Carta, `gallery-*` e `editor-*`; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la forma scelta per
+    le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
     `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
     (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
     sono.
