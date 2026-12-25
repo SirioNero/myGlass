@@ -76,8 +76,9 @@ import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.flow.combine
 
-/** The slow sources are shown together: this is how long the first of them wait for the others. */
+/** The slow sources are shown together: this is how long the first of them wait for the others, and for one whose long list is still to be read. */
 private const val PATIENCE = 150L
+private const val READING = 500L
 
 /** How many rows of a group are there before somebody asks for the others, and how many of apps, which has no others. */
 private const val FEW = 3
@@ -130,7 +131,9 @@ fun SearchResults(
     var all by remember { mutableStateOf(emptySet<Group>()) }
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
-        gather(search.slow(typed, on), last, PATIENCE) { tail = Tail(typed, on, it, false) }
+        val patience = if (search.hasRead(on)) PATIENCE else READING
+        // The page that says where to look covers the rows, and what is turned on there may take longer to come.
+        gather(search.slow(typed, on), last, patience, seen = { !searching.options }) { tail = Tail(typed, on, it, false) }
         tail = Tail(typed, on, tail.found, ready > 0)
     }
     // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.

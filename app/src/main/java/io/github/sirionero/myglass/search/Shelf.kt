@@ -9,6 +9,9 @@ import kotlinx.coroutines.ensureActive
 
 /** What a source of the search keeps, and when it lets go of it. */
 interface Memory {
+    /** Whether there is something to look through already, or it still has to be read. */
+    val there: Boolean get() = true
+
     /** Somebody types, and the source is on: what changed since the last time is read again. */
     fun refresh()
 
@@ -35,6 +38,9 @@ class Shelf<T : Any>(
     private var of: Any? = null
     private var reading: Deferred<T>? = null
     private var on = true
+
+    @get:Synchronized
+    override val there: Boolean get() = !on || list != null
 
     /** Reads it again if it changed: until then the one that is there serves. */
     @Synchronized

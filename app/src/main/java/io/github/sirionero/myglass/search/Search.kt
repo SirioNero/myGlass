@@ -151,6 +151,9 @@ class Search private constructor(private val context: Context) {
         for (group in on) source(group).memory?.refresh()
     }
 
+    /** Whether the sources that are [on] have all been read. One that was just turned on has not, and none has after a rest. */
+    fun hasRead(on: Set<Group>): Boolean = on.all { source(it).memory?.there != false }
+
     /** Nobody is looking for anything: after a minute the long lists leave the memory to others. */
     @Synchronized
     fun rest() {

@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
+import io.github.sirionero.myglass.search.among
 import io.github.sirionero.myglass.search.downloads
 import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.firstOf
@@ -402,6 +403,24 @@ class SearchListsTest {
         assertEquals("Apps[a] Pages[s] Downloads[d] Web[w] offers[People, Files] Files[f] People[p]", shown.last().joinToString(" "))
         assertEquals(3, shown.size)
         for ((before, after) in shown.zipWithNext()) assertEquals(before, after.take(before.size))
+    }
+
+    @Test(timeout = 20_000)
+    fun `what comes while the rows are covered goes to its place`() = runBlocking {
+        val shown = ArrayList<Answers<String>>()
+        val late = late()
+        gather(
+            listOf({ late[1].await(); section(Group.Music, "m") }, { section(Group.Downloads, "d") }, { late[0].await(); section(Group.Files, "f") }),
+            listOf(section(Group.Web, "w")),
+            patience = 20,
+            seen = { shown.size < 2 },
+        ) { found ->
+            shown += found
+            late.getOrNull(shown.size - 1)?.complete(Unit)
+        }
+        assertEquals(listOf("Downloads[d] Web[w] | ", "Downloads[d] Web[w] | Files[f]", "Music[m] Downloads[d] Web[w] | Files[f]"), shown.map { "${it.first.said()} | ${it.late.said()}" })
+        // Of what is there already nothing comes a second time, nor a group without rows.
+        assertEquals("Music[m] Downloads[d] Web[w] Files[f]", shown.last().among(listOf(section(Group.Files, "again"), section(Group.Web, "again"), section(Group.People))).all.said())
     }
 
     @Test

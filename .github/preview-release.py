@@ -6241,10 +6241,13 @@ def music_files():
         raise Wrong(f"the music is allowed, and the page still says more of it than what it finds. On the screen: {words()}")
     picture("music-files-page")
     # Where a song does not say its record Android says the folder: of the one in none that is a number, which is not shown.
-    page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}", BARE_SONG, BARE_MAKER, FILES_TOO)
+    page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}", BARE_SONG, BARE_MAKER, "Sul web", FILES_TOO)
     if find(IN_FILES):
         raise Wrong(f"only the music is on, and there are files. On the screen: {words()}")
     picture("music-files-found")
+    # Their list was read for the first time under that page, where nobody sees that a row moves.
+    if centre(find(SONG))[1] > centre(find("Sul web"))[1]:
+        raise Wrong("the songs that were found while the page was open are under the row of the web, as if they had come late")
     player = who_opens("-a", "android.intent.action.VIEW", "-t", "audio/mpeg", "-d", "content://media/external_primary/audio/media/1")
     opens("In the results", "music-files-open", on(SONG), player)
 
