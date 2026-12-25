@@ -4722,7 +4722,7 @@ def renewed(tiles):
     return found
 
 
-def as_saved(widget):
+def stock_as_saved(widget):
     """A ready-made widget as a Home saves it: without what it would be anyway, which widget/WidgetSpec.kt says."""
     source = Path("app/src/main/java/io/github/sirionero/myglass/widget/WidgetSpec.kt").read_text()
 
@@ -4754,7 +4754,7 @@ def published_settings():
         if tile["id"] in stock:
             name, file = stock[tile["id"]]
             after = next((one.get("widget") for one in now.get("home", {}).get("tiles", []) if one.get("id") == tile["id"]), None)
-            if not after or lost(after, file) or lost({key: as_saved(file)[key] for key in ("name", "base", "parts")}, after):
+            if not after or lost(after, file) or lost({key: stock_as_saved(file)[key] for key in ("name", "base", "parts")}, after):
                 faults.append(f"the tile {tile['id']} had {name} as it was published, and has not the one of now: {json.dumps(after, ensure_ascii=False)[:300]}")
             # Where it is, its cells and its pane are compared below, with all the rest.
             del tile["widget"]
