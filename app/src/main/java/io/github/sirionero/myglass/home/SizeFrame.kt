@@ -675,17 +675,21 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (I
     )
 }
 
-/** What says that a widget can have another size: a stroke along the curve of the corner that is [at] there. The finger that takes it is told in [SizeFrame]. */
+/**
+ * What says that a widget can have another size: a stroke along the curve of the corner that is [at] there, in the two
+ * colours of the button that takes the widget away. The accent is for what is chosen, which has the frame. The finger that
+ * takes it is told in [SizeFrame].
+ */
 @Composable
 internal fun BoxScope.Arc(round: Dp, at: Grip) {
-    val theme = LocalTheme.current.own
+    val theme = LocalTheme.current
     val corner = theme.look.glass.corner
     Spacer(
         Modifier.matchParentSize().padding(WIDGET_ROOM - APART).graphicsLayer { }.drawBehind {
             val path = Path()
             for (point in arcAt(size, at, (round + APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-            drawPath(path, theme.sheet, style = Stroke((ARC + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawPath(path, theme.accent, style = Stroke(ARC.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((ARC + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, theme.ink, style = Stroke(ARC.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         },
     )
 }

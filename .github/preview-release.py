@@ -7027,10 +7027,9 @@ def dots(box):
     return {f"{high} {side}".strip(): (across[side][bool(high)], down[high][bool(side)]) for high in down for side in across if high or side}
 
 
-def accents(box):
-    """How much of the middle of each of those is in the accent of the theme now, from 0 to 1. A dot is there with all of
-    it. The arc of a widget that has no frame, a stroke that passes there, with some seven tenths."""
-    accent = bytes.fromhex(json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())["accent"][1:])
+def shares(box, colour):
+    """How much of the middle of each of those is of this colour, from 0 to 1."""
+    colour = bytes.fromhex(colour[1:])
     raw = adb("exec-out", "screencap", binary=True)
     if len(raw) < 1000:
         raise Unseen("the emulator gives no picture")
@@ -7038,8 +7037,24 @@ def accents(box):
     start, reach, found = len(raw) - wide * high * 4, dp(3), {}
     for name, (x, y) in dots(box).items():
         around = [start + (b * wide + a) * 4 for b in range(y - reach, y + reach + 1) for a in range(x - reach, x + reach + 1) if 0 <= a < wide and 0 <= b < high]
-        found[name] = sum(all(abs(raw[at + i] - accent[i]) <= 10 for i in range(3)) for at in around) / max(1, len(around))
+        found[name] = sum(all(abs(raw[at + i] - colour[i]) <= 10 for i in range(3)) for at in around) / max(1, len(around))
     return found
+
+
+def themed(what):
+    """This colour of the theme now, by its name there."""
+    return json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())[what]
+
+
+def accents(box):
+    """The same for the accent of the theme now. A dot of the frame is there with all of it."""
+    return shares(box, themed("accent"))
+
+
+def inks(box, ink=None):
+    """The same for what is written on the Home: the ink of the theme, or this one, if the photo behind the Home has turned
+    it. The arc of a widget that has no frame, a stroke that passes there, is there with some seven tenths of it."""
+    return shares(box, ink or themed("ink"))
 
 
 def dotted(box):
@@ -7067,10 +7082,14 @@ def ringed(box, names):
     return found
 
 
-def arced(box):
-    """Whether a tile in this box has an arc in its corner, below on the right, and no frame."""
-    shares = accents(box)
-    return 0.4 < shares.pop("bottom right") < 0.9 and max(shares.values()) < 0.4
+def arced(box, ink=None):
+    """Whether a tile in this box has an arc in its corner, below on the right, and no frame: that is of the accent."""
+    return 0.4 < inks(box, ink)["bottom right"] < 0.9 and max(accents(box).values()) < 0.4
+
+
+def arcs(box, ink=None):
+    """What there is of an arc and of a frame, for who reads why a check failed."""
+    return f"of the ink of the Home in its corners {({dot: round(share, 2) for dot, share in inks(box, ink).items() if ' ' in dot})}, and of the accent {({dot: round(share, 2) for dot, share in accents(box).items()})}"
 
 
 def framed(name, box, touch_it, *wanted):
@@ -7186,9 +7205,10 @@ def resize_arc():
     edit()
     picture("resize-arcs")
     if not until(lambda: arced(box) and arced(other), 15):
-        raise Wrong(f"while the Home is changed two widgets should have an arc in their corner. In the accent there is, of {BATTERY}, {accents(box)}, and of {TODAY} {accents(other)}")
-    if max(accents(folder).values()) > 0.4:
-        raise Wrong(f"a folder has something to change its size by: {accents(folder)}")
+        raise Wrong(f"while the Home is changed two widgets should have an arc in their corner. {BATTERY} has {arcs(box)}; {TODAY} {arcs(other)}")
+    # In a corner: below in the middle there is its name.
+    if max(accents(folder).values()) > 0.4 or max(share for dot, share in inks(folder).items() if " " in dot) > 0.4:
+        raise Wrong(f"a folder has something to change its size by: {arcs(folder)}")
     x, y = dots(box)["bottom right"]
     meanwhile = []
 
@@ -7249,7 +7269,7 @@ def resize_leave():
         framed(BATTERY, box, lambda: tap(BATTERY))
         leave_it()
         if not until(lambda: arced(box), 15):
-            raise Wrong(f"after {name} there should be the arc of {BATTERY} again, and no frame. In the accent there is {accents(box)}")
+            raise Wrong(f"after {name} there should be the arc of {BATTERY} again, and no frame. It has {arcs(box)}")
         if not find("Fine") or laid() != before:
             raise Wrong(f"{name}, which takes the frame away, did something else too. The Home is saved as {laid()}, and on the screen there are: {words()}")
     # A folder opens on a Home that is being changed too, and what is under it is not there for a finger: the arc of the
@@ -7267,8 +7287,8 @@ def resize_leave():
     if find("Fine"):
         raise Wrong(f"Ridimensiona in the menu of {BATTERY} began to change the Home. On the screen: {words()}")
     touch("keyevent", "KEYCODE_HOME")
-    if not until(lambda: max(accents(box).values()) < 0.4, 15) or not find("Cerca") or laid() != before:
-        raise Wrong(f"after the Home button there is something of the frame, or something else than the Home. In the accent there is {accents(box)}, and on the screen: {words()}")
+    if not until(lambda: max(accents(box).values()) < 0.4 and not arced(box), 15) or not find("Cerca") or laid() != before:
+        raise Wrong(f"after the Home button there is something of the frame, or something else than the Home. {BATTERY} has {arcs(box)}, and on the screen: {words()}")
     return f"{', '.join(ways)}, and the Home button"
 
 
@@ -7293,7 +7313,7 @@ def resize_cancel():
     for name, (at, end, changing) in ways.items():
         edit()
         if not until(lambda: arced(box), 15):
-            raise Wrong(f"{BATTERY} has no arc in its corner. In the accent there is {accents(box)}")
+            raise Wrong(f"{BATTERY} has no arc in its corner. It has {arcs(box)}")
         carry((x, y), (x, lower), at=at, held=0, end=end)
         if not on_screen(lambda: bool(find("Fine")) == changing and (changing or find("Cerca"))):
             raise Wrong(f"{name} with the corner of {BATTERY} under a finger, and the Home should {'still' if changing else 'no longer'} be changed. On the screen: {words()}")
@@ -7402,6 +7422,8 @@ def resize_moves():
 # seen the least: the accent of a light theme over a dark photo.
 GROUNDS = (("light", "light", None), ("dark", "dark", None), (PAPER, PAPER, None), ("on-a-light-photo", "light", "pale.png"), ("on-a-dark-photo", "dark", "night.png"),
            ("light-on-a-dark-photo", "light", "night.png"))
+# The photo turns that Home, and all that lies on it is written as the names of the apps are, in this.
+TURNED = {"light-on-a-dark-photo": "#F6F8FA"}
 ONE = "Una cella"
 # The least that the colours of a dot and of its rim have to be apart, as WCAG counts it. The accent of every theme is 4.6 or
 # more from its panels; from the ink of the theme, which is what the panes of a Home can be of, never more than 3.7.
@@ -7487,8 +7509,9 @@ def resize_seen():
             boxes = {name: find(name) for name in names}
             edit()
             picture(f"resize-seen-{ground}-arcs")
-            if not until(lambda: all(map(arced, boxes.values())), 15):
-                raise Wrong(f"{ground}: not all of the three widgets have an arc in their corner. In the accent there is {[accents(box)['bottom right'] for box in boxes.values()]}")
+            ink = TURNED.get(ground)
+            if not until(lambda: all(arced(box, ink) for box in boxes.values()), 15):
+                raise Wrong(f"{ground}: not all of the three widgets have an arc in their corner. {'; '.join(f'{name} has {arcs(box, ink)}' for name, box in boxes.items())}")
             every = set(dots(boxes[BIG_CLOCK]))
             for name, short in ((ONE, "one"), (guest["label"], "app"), (BIG_CLOCK, "wide")):
                 wanted = every if name != ONE else {dot for dot in every if " " in dot}

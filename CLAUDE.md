@@ -471,6 +471,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un widget senza niente dietro, di myGlass o di un'altra app, ha un filo che dice quanto è grande (`thread` in
     `home/SizeFrame.kt`): 1 dp, il colore dei nomi delle app al 22%, la curva dei riquadri. Non quello dentro la cornice, che
     ha il suo. Chi ha una lastra non ne ha bisogno.
+  - L'arco che dice che la misura di un widget si cambia (`Arc`, lì) ha i due colori del disco: il tratto in quello delle
+    scritte della Home, il bordo in quello delle pagine, anche dove una foto l'ha girata. L'accento pieno è di quello che si
+    è scelto, cioè della cornice, e di «Fine»: accanto alla Batteria un arco blu sembrava un altro pezzo del suo anello.
   - La barra (`EditBar` in `home/HomeScreen.kt`) è un vetro solo, con «Widget», Aspetto e «Pagine e griglia», e accanto
     «Fine», pieno d'accento. I due in mezzo sono solo un segno, col nome per chi non vede: con le scritte non ci stavano.
     «Widget» è scritto finché ci sta con «Fine» intero, se no anche lui è solo il segno (`pillWide` misura le parole: mai un
@@ -506,7 +509,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     il punto in basso è lì a 5 dp da loro, e un dito che mira a lui scende tante volte sotto il centro quante sopra. Un
     arco lascia al widget il dito che è più vicino al centro di un riquadro: in una griglia fitta uno di una cella si
     prende per spostarlo.
-  - Punti e archi sono nell'accento del tema e hanno attorno un bordo del colore su cui in quel tema si legge (`sheet`), non
+  - I punti sono nell'accento del tema e hanno attorno un bordo del colore su cui in quel tema si legge (`sheet`), non
     di quello che c'è lì sulla Home, anche se è girata (`Theme.own`): i due sono lontani tra loro, e così uno dei due si vede
     su qualunque foto. Un punto blu con un bordo scuro su una foto scura si perde. Il filo della cornice non ha bordo: su una
     foto dove l'accento è sotto 3 a 1 ha il colore dei nomi delle app, all'85% (`accentLines` in `glass/Cover.kt`, pura, con
@@ -1092,7 +1095,7 @@ Difetti noti:
       (la pagina Misure registra un dito che va in giro con l'angolo di un widget, una volta poco e una a lungo: la Home e i
       riquadri si ricompongono lo stesso numero di volte, anche il widget che va col dito, e non nasce nessuno shader). Lo
       script riconosce la cornice dai suoi punti,
-      cerchi pieni nell'accento del tema (`dotted`), e l'arco da quanto accento ha nel mezzo (`arced`).
+      cerchi pieni nell'accento del tema (`dotted`), e l'arco da quanto ha nel mezzo del colore delle scritte (`arced`).
     - `resize-seen`, con un widget di un'altra app: foto degli archi, della cornice attorno a un widget largo quanto la
       pagina, a uno di una cella e a quello dell'altra app, e di un angolo sotto un dito fermo a metà strada, sotto Chiaro,
       Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo è chiaro e non blu.
