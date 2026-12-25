@@ -132,6 +132,8 @@ Contati nel codice (`glass(`, le 24 chiamate di `Card`, `Fold`) e sulle foto; le
 
 ### Le tre domande all'utente
 
+> **Risposta del 25 dicembre**, con parole sue: «I vetri servono per mettere in rilievo qualcosa, dove serve.. no che ogni riquadro deve avere un vetro». Vale più dei consigli qui sotto: pagine **B**; Home: anche Batteria e Oggi `auto`, cioè col vetro solo dove senza non si leggono, e senza spaiare due gemelli affiancati (vale il verdetto più severo dei due); terza domanda **sì**. La prova è sulle foto vere, coi nove temi.
+
 1. **Home: A com'è adesso, B il vetro solo sotto i widget piccoli, C nessun vetro sotto i widget.** Consiglio **B**. A lascia la lastra più grande, il 21% dello schermo, sotto la sola scritta che non ne ha bisogno. C spaia i due gemelli e non si legge: senza lastra «Oggi» è a 2.8:1 in Scuro e a 2.2:1 in Monokai dove passa la fascia, la Batteria a 2.0:1 in Monokai.
 2. **Pagine: A con le schede di vetro, B senza schede.** Consiglio **B**, col piano al 92%.
 3. **La Home che ha già: l'aggiornamento mette l'orologio nuovo al posto del vecchio, solo nei widget mai modificati?** Consiglio **sì** (V13). Se no resta com'è, e il vetro lo toglie lui dal menu dell'orologio.

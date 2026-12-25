@@ -85,8 +85,13 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
        con una copia: la frase delle novità va detta giusta), P3 piccolo (nei menu scuri le azioni a colori sono
        piastrelle bianche). I testi interi sono nei resoconti dei revisori (scratchpad della sessione,
        `review/results/postfix_*.json`): se la sessione è un'altra, si rifanno leggendo i commit delle correzioni.
-     - In corso: uno sviluppatore ha unito home-shape dentro pins (ora bf4c5a1 o più avanti) e rifà Build e tutte le
-       Preview sulla coppia. Poi il coordinatore unisce pins in `main`.
+     - **25 dicembre, 06:30 UTC: `feature/pins` è in `main`** (fb4dd71), provata insieme a home-shape: corsa intera
+       51664379430, 86 ok, 0 FAIL, 0 not seen. Dall'unione sono usciti e corretti: due riquadri con lo stesso id quando
+       due app escono insieme dal dock, un'azione che si poteva portare fuori dal menu con la Home bloccata, la misura
+       di un widget chiesto con un'altra griglia.
+     - In corso: `fix/before-0.4.0` (F1, F2, P1; P2 è una frase delle novità) e `docs/readme-0.4` (README, elenco di
+       F-Droid, note della versione). Poi: unione, `versionName` 0.4.0, corsa intera su `main`, `release/v0.4.0`, prova
+       della Release a mano, link per l'utente. Detto all'utente alle 06:30 UTC: due o tre ore.
      - `perf/memory`, piccoli da fare quando unisce `main`: P1 (`apps/AppIcon.kt:189-191`: tra Cerchio, Goccia ed
        Esagono con le icone di vetro si buttano icone ancora buone), P2 (`memory-follow`: una Home che non segue il
        telefono deve essere `FAIL`, non `not seen`), P3 (le durate della corsa intera in CLAUDE.md).
@@ -115,21 +120,27 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
     i difetti confermati dalla rilettura (`look-revisione.md`). **Partita senza aspettare la risposta dell'utente**, sui
     valori consigliati: Home B, pagine B, e sì all'orologio nuovo al posto del vecchio nei widget mai modificati. Ogni
     risposta diversa cambia un punto solo: è la prima riga di `look-2.md`.
-  - Partiti alle 16:50 UTC: tre sviluppatori uno dopo l'altro sullo stesso ramo (le pagine; l'orologio e la lastra; i
-    dati, il resto e le foto prima e dopo per l'utente). Ognuno spinge a ogni voce: a che punto sono lo dice `git log
-    origin/feature/clean-look`. Poi una rilettura a parte, da lanciare quando hanno finito. Lo script di `search-top` (cade una volta su tre, voce
-    `prove-documenti/S1`) si corregge su un ramo suo, `fix/search-top`, da `main`.
+  - Il 24 sera due dei tre sviluppatori hanno finito, sul ramo `feature/clean-look` (f30a525, con home-shape dentro, senza
+    pins): «pagine» (E7, V1, V3, V5, V15, E4, E32, TalkBack, ombra del pomello) e «orologio» (E1, V2, V14, V6, V13). Build
+    51669599237, debug 51669603802, release `home look published` 51669600765: 27 ok. Il secondo si è fermato per il
+    limite d'uso prima del resoconto: i suoi appunti dicono che non manca niente. Il terzo («consegna») riparte il 25,
+    poi l'occhio del direttore artistico sulle foto vere, tre revisori, uno scettico e le correzioni.
+    Punti da toccare se l'utente cambia idea: `RENEWS` in `widget/Stock.kt` (terza domanda), `ground` nei tre file dei
+    widget, `PageGround` in `ui/Plane.kt` (pagine).
   - Deciso dal coordinatore, da dire nelle note della versione: un tema importato con la 0.3.0 che non diceva rilievo,
     bordo e ombra prende il foglio sottile, come i temi di serie (`shader/S5`).
-- **Le tre domande all'utente, senza risposta** (fatte il 24 dicembre coi tre fogli di prova: disegni, non l'app):
-  Home A com'è adesso, B vetro solo sotto i widget piccoli, C nessun vetro sotto i widget; pagine A con le schede di
-  vetro, B senza; e se l'aggiornamento deve mettere l'orologio nuovo al posto del vecchio a chi ha già la Home, solo nei
-  widget mai modificati. Consigliato: B, B, sì.
+- **La risposta dell'utente sul vetro (25 dicembre)**: «I vetri servono per mettere in rilievo qualcosa, dove serve.. no che
+  ogni riquadro deve avere un vetro». Quindi pagine senza schede di vetro, e sulla Home nessun widget ha il vetro per
+  abitudine: anche batteria e data ce l'hanno solo dove senza non si leggerebbero (`auto`), senza spaiare due gemelli
+  affiancati. L'orologio nuovo prende il posto del vecchio nei widget mai modificati (consigliato, l'utente non ha detto
+  di no).
 - Rami d'appoggio rimasti su origin (il coordinatore non può cancellarli): `feature/folders-try`,
   `feature/clean-look-try`, `feature/clean-look-before`, `feature/pins-try`, `perf/memory-try`, `design/audit`.
 
 ## Cosa ha deciso l'utente
 
+- **Il vetro mette in rilievo qualcosa, dove serve; non è la cornice di ogni riquadro** (25 dicembre, dopo "Ci sono troppi
+  vetri anche dove non servono"). Vale per ogni schermata nuova, anche quelle che verranno.
 - Priorità: fluidità e movimenti, poi più scelte. "Deve essere qualcosa di super migliorativo al livello di prestazioni e design".
 - Gesto verso il basso sulla Home: resta la ricerca. Niente `EXPAND_STATUS_BAR`, non richiederlo.
 - Sì ai due permessi facoltativi (file e contatti), spenti finché non li accende. Nessun altro permesso senza chiedere, mai
