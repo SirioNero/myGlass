@@ -649,17 +649,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     partita, le prende quando si sanno (`mostShown` in `search/Often.kt`, con test).
   - Quello che si trova sta in due posti, da tutte e due le porte (`search/Results.kt`, `search/FoundPane.kt`). Le app
     sono icone sullo sfondo, dove erano le più usate: due righe al più, senza "Mostra altri". Tutto il resto è una lista
-    sola su un vetro solo, alto quanto le sue righe e non più giù di 12 dp sopra la tastiera: oltre scorre lì dentro. Ma
-    almeno 120 dp li ha sempre: dove non ci stanno, coi caratteri più grandi, finisce dietro la tastiera. La
+    sola su un vetro solo, alto quanto le sue righe, che finisce almeno 12 dp sopra la tastiera: se sono di più scorrono lì
+    dentro. Ma 120 dp li ha sempre: dove non ci stanno, coi caratteri più grandi, finisce dietro la tastiera. La
     lista è grande quanto lo schermo, così un dito la muove anche da sotto un riquadro corto, e il vetro è un modificatore
     della lista: si misura insieme a lei, se no il suo bordo arriverebbe un fotogramma dopo le righe, e mentre scorre non
     cambia. Dove sta tutto lo dice `Extent` (con test). Sullo schermo le app stanno anche sopra un conto, che nell'ordine
     di `Group` viene prima: il tasto Vai apre lui. Dove le righe continuano oltre il bordo del vetro non sono tagliate a
-    metà parola: sfumano in una striscia di 28 dp al più, e non più di quanto c'è di nascosto (`Extent.fades`), così
+    metà parola: sfumano in una striscia di 28 dp al più, e mai più alta di quanto c'è di nascosto (`Extent.fades`), così
     arrivati in fondo se n'è andata da sé.
-  - Quello che sta all'inizio di una riga è nel colore del testo e di nessun altro, anche la lettera di un'app da
-    scaricare, che un segno suo non ce l'ha: lo dice già il nome del gruppo. Quello che apre il tasto Vai ha sotto un
-    fondo solo, app o riga che sia (`BEST`).
+  - I segni all'inizio delle righe sono nel colore del testo e di nessun altro, e così la lettera di un'app da scaricare,
+    senza un segno sopra: che si scarica lo dice già il nome del gruppo. Quello che apre il tasto Vai ha sotto lo stesso
+    fondo, app o riga che sia (`BEST`).
   - In fondo al campo (`signs` di `Field`) c'è il segno che apre la pagina "Ricerca" e, quando c'è scritto qualcosa, una X
     che lo cancella: cursore e tastiera restano, o tornano. La X non chiude.
   - In focus si chiude in quattro modi: tasto Home, Indietro, un tocco dove non c'è niente, tirando giù. Con qualcosa di
@@ -1149,14 +1149,14 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con venti gruppi, 16 minuti e
-    mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9 minuti,
-    24. `look` fino a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo,
-    quando `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e
-    `shape-seen` fino a 10, `shape`, `phone` e `shape-panes` fino a 9 e mezzo, `focus`, `folders-seen` e `memory` fino a 9,
-    `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `resize` e `sources` fino a 7 e mezzo, `resize-seen` fino a 6
-    e mezzo, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi
-    controlli vorrebbero due ore e mezza.
+    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con venti gruppi, 16
+    minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
+    minuti, 24. `look` fino a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12
+    (e mezzo, quando `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`,
+    `guests` e `shape-seen` fino a 10, `focus`, `shape`, `phone` e `shape-panes` fino a 9 e mezzo (`focus` con Android 17
+    fino a 10 e mezzo), `folders-seen` e `memory` fino a 9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8,
+    `resize` e `sources` fino a 7 e mezzo, `resize-seen` fino a 6 e mezzo, `published` 3 (4 se la versione pubblicata
+    conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
