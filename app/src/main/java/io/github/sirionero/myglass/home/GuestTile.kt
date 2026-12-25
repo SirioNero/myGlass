@@ -14,6 +14,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -188,6 +189,7 @@ fun GuestTile(
             if (there) {
                 val pane = paneBehind(guest, guests, place)
                 if (pane != null) Box(inside.glass(pane, theme.under(pane.tint != null)))
+                Spacer(inside.graphicsLayer { }.thread(tile.round, state.editing && !framed && pane == null))
                 val told = if (framed) frame.told?.takeIf { it.w != tile.w || it.h != tile.h } else null
                 GuestBox(guest.id, guests, state, inside, if (pane != null) PANE_EDGE else 0.dp, told)
             } else {
@@ -305,7 +307,7 @@ fun GuestLook(guest: Guest, modifier: Modifier) {
         Box(modifier.glass(Pane.Card))
     } else {
         val edge = if (pane != null) PANE_EDGE else 0.dp
-        val behind = if (pane != null) Modifier.glass(pane, LocalTheme.current.under(pane.tint != null)).padding(edge) else Modifier
+        val behind = if (pane != null) Modifier.glass(pane, LocalTheme.current.under(pane.tint != null)).padding(edge) else Modifier.thread(Pane.Card.radius, true)
         Box(modifier.then(behind).clip(remember(corner) { Squircle(Pane.Card.radius - edge, corner) }).drawBehind { drawIntoCanvas { it.nativeCanvas.drawPicture(picture) } })
     }
 }

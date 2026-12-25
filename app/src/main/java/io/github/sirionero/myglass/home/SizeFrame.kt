@@ -3,7 +3,9 @@ package io.github.sirionero.myglass.home
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.AnimationVector4D
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateTo
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -39,6 +42,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -58,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.accentLines
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.squirclePoints
@@ -688,6 +693,27 @@ internal fun BoxScope.Arc(round: Dp, at: Grip) {
 /** How thick an arc is, and how long at the least on either side of its middle. */
 private val ARC = 4.dp
 private val LEAST = 11.dp
+
+/** The thread around a widget with nothing behind it: how thick it is, and how much there is of it. */
+private val THREAD = 1.dp
+private const val THIN = 0.22f
+
+/**
+ * How large a widget is that has nothing behind it, while the Home is changed: a thread where the edge of its pane would be,
+ * in the colour of the names of the apps. Without it nobody sees what its [Arc] is the corner of. One that has a pane has
+ * no need of it, nor one with the frame around it: it is there while [seen], and comes and goes as those panes do.
+ */
+@Composable
+internal fun Modifier.thread(round: Dp, seen: Boolean): Modifier {
+    val theme = LocalTheme.current
+    val corner = theme.look.glass.corner
+    val there = animateFloatAsState(if (seen) 1f else 0f, tween(Motion.STAND), label = "thread")
+    return drawWithCache {
+        val edge = Squircle(round, corner).createOutline(size, layoutDirection, this)
+        val line = Stroke(THREAD.toPx())
+        onDrawBehind { if (there.value > 0f) drawOutline(edge, theme.onWallpaper, THIN * there.value, line) }
+    }
+}
 
 /** So many on a side of the screen can ask for the touch: Android gives an app 200 dp of each, and nothing higher than those. */
 private const val GIVEN = 4

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -697,7 +698,7 @@ internal fun TileBox(
             },
     ) {
         // The names of the dock are on its glass, as those in a folder are on the glass of that.
-        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen)
+        TileLook(tile, entry, look, size, iconSize, names, state, live, icon, onGlass = inside || from == Origin.Dock, seen, framed)
         if (arc != null && !framed) Arc(tile.round, arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
@@ -728,6 +729,7 @@ private fun TileLook(
     icon: Modifier = Modifier,
     onGlass: Boolean = false,
     seen: (() -> Float)? = null,
+    framed: Boolean = false,
 ) {
     val spec = tile.widget
     when {
@@ -740,7 +742,9 @@ private fun TileLook(
                 alpha = there.value
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
-            WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).then(coming), stand ?: Stand.before(spec.base, tile.panel))
+            val place = Modifier.size(size).padding(WIDGET_ROOM)
+            Spacer(place.graphicsLayer { }.thread(tile.round, state.editing && !framed && stand?.paned(spec.base) == false))
+            WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel))
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> CompositionLocalProvider(LocalDensity provides lettered()) {
