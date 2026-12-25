@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,13 +65,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -115,6 +120,7 @@ import io.github.sirionero.myglass.widget.Base
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.fill
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -205,13 +211,15 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
         }
         // And follows it when it becomes another: touched half out of sight, opened from a file, changed by the phone.
         LaunchedEffect(chosen, row) { show(chosen) }
+        // The time that it was when the page opened: a minute that passes draws none of the cards again.
+        val time = remember { Snapshot.withoutReadObservation { fill("{time}", front.live.value) } }
         Row(
             Modifier.requiredWidth(reach).horizontalScroll(scroll).padding(horizontal = RowEdge, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(RowGap),
         ) {
             themes.forEachIndexed { index, one ->
                 val look = one.tuned(settings.tunings[one.id] ?: Tuning())
-                ThemeCard(look, one.label(language), one.id == id, settings, row.wide) {
+                ThemeCard(look, one.label(language), time, one.id == id, settings, row.wide) {
                     choose(one)
                     scope.launch { show(index) }
                 }
@@ -483,16 +491,21 @@ private val RowGap = 14.dp
 private val CardMost = 126.dp
 private const val CARD_WIDE = 112f
 
-/** The clock on it: a line for the date and one for the time, where they begin and how large they are. */
-private val DateLine = DpRect(10.dp, 24.dp, 35.dp, 28.dp)
-private val TimeLine = DpRect(10.dp, 32.dp, 58.dp, 45.dp)
+/** The clock on it: a line for the date, and the time that it is, on the line at the bottom of its box, which is as wide as the widest time. */
+private val DateLine = DpRect(10.dp, 24.dp, 58.dp, 27.dp)
+private val TimeLine = DpRect(10.dp, 36.dp, 80.dp, 57.dp)
+private val TimeBody = 29.dp
+
+/** Where the widget of today has the day on that Home. It isn't drawn, but its accent has to be read there as that of the clock. */
+private val DayLine = DpRect(63.dp, 79.dp, 84.dp, 83.dp)
 
 /** How far in they are on a pane, where they have one. */
 private val ClockIn = 5.dp
 
 /**
  * How that clock stands on a card, by the rule of the widgets of the Home ([stands]): with nothing under it where it is
- * read there, in the colours that are read, and on a pane only where it isn't.
+ * read there, in the colours that are read, and on a pane only where it isn't. Its date is in the accent if all that is
+ * in it on that Home is read so: the day of the widget of today is asked for too.
  */
 private fun clockOn(backdrop: Backdrop, theme: Theme, density: Density): Stand {
     fun line(at: DpRect, colour: Int?, body: Float): Mark {
@@ -503,16 +516,17 @@ private fun clockOn(backdrop: Backdrop, theme: Theme, density: Density): Stand {
     val marks = listOf(line(DateLine, theme.accent.toArgb(), 14f), line(TimeLine, null, 100f))
     val behind = marks.minOf { it.soft.start }..marks.maxOf { it.soft.endInclusive }
     val cover = maxOf(theme.look.glass.cover, theme.look.coverOver(behind))
-    val asked = Asked("clock", Base(ground = Ground.Auto), Spot(0, 0, 0, 4, 2), Panel.Auto, marks, brightness(hexToArgb(theme.look.glass.tint) ?: 0), cover)
-    return stands(listOf(asked), theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils).getValue("clock")
+    fun asked(id: String, spot: Spot, marks: List<Mark>) = Asked(id, Base(ground = Ground.Auto), spot, Panel.Auto, marks, brightness(hexToArgb(theme.look.glass.tint) ?: 0), cover)
+    val both = listOf(asked("clock", Spot(0, 0, 0, 4, 2), marks), asked("today", Spot(0, 2, 2, 2, 2), listOf(line(DayLine, theme.accent.toArgb(), 14f))))
+    return stands(both, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils).getValue("clock")
 }
 
 /**
  * The Home of a theme as it really is, on the wallpaper it has here: with glass where the Home has it, which is under the
- * way into search and the dock, and nowhere else. As many pixels wide as [width] says.
+ * way into search and the dock, and nowhere else. As many pixels wide as [width] says, and with the [time] on it.
  */
 @Composable
-private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings: Settings, width: Int, choose: () -> Unit) {
+private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boolean, settings: Settings, width: Int, choose: () -> Unit) {
     val app = LocalContext.current.myGlass
     val density = LocalDensity.current
     val now = LocalTheme.current
@@ -538,6 +552,11 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
         backdrop?.let { Theme(settings.readable(theme, it.lights), if (settings.photos[theme.id] != null) it.light else null, it.gleams, settings.clear(theme.id), settings.frost(theme.id)) }
     }
     val clock = remember(drawn, measure) { drawn?.let { on -> backdrop?.let { clockOn(it, on, measure) } } }
+    // As the large clock of the Home writes it.
+    val writer = rememberTextMeasurer()
+    val digits = remember(writer, time, measure) {
+        writer.measure(time, TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.Light, fontSize = with(measure) { TimeBody.toSp() }, letterSpacing = (-0.02).em), density = measure)
+    }
     Column(
         Modifier.width(with(density) { width.toDp() }).press(onClick = choose).semantics(mergeDescendants = true) {
             contentDescription = name
@@ -567,13 +586,13 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
                         val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp, tint, cover)
                         painter.draw(it.nativeCanvas, this, back, glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
                     }
-                    if (stand.came) pane(8f, 17f, 96f, 36f, 11f, on.under(stand.inked), on.ink.takeIf { stand.inked }, stand.cover)
-                    fun line(of: DpRect, colour: Color) {
-                        val box = of.toRect().translate(if (stand.came) ClockIn.toPx() else 0f, 0f)
-                        drawRoundRect(colour, box.topLeft, box.size, CornerRadius(minOf(box.height / 2, 4.5.dp.toPx())))
-                    }
-                    line(DateLine, stand.colours[0]?.let { Color(it) } ?: on.accent)
-                    line(TimeLine, stand.colours[1]?.let { Color(it) } ?: on.ink)
+                    if (stand.came) pane(8f, 17f, 96f, 50f, 11f, on.under(stand.inked), on.ink.takeIf { stand.inked }, stand.cover)
+                    val further = if (stand.came) ClockIn.toPx() else 0f
+                    val date = DateLine.toRect().translate(further, 0f)
+                    drawRoundRect(stand.colours[0]?.let { Color(it) } ?: on.accent, date.topLeft, date.size, CornerRadius(date.height / 2))
+                    // A digit begins a little inside its own room: the line of the date and the first of them begin together.
+                    val from = Offset((TimeLine.left - 1.dp).toPx() + further, TimeLine.bottom.toPx() - digits.firstBaseline)
+                    drawText(digits, stand.colours[1]?.let { Color(it) } ?: on.ink, from)
                     // The tiles are the icons, cut as the user has them: pictures, each of a colour of its own, or drawings on
                     // glass, as far as glass can be cut. On the dock, which is a pane, those have no other under them.
                     val onGlass = (settings.icons ?: theme.icons) == IconLook.Glass
