@@ -876,7 +876,10 @@ Difetti noti:
       lasciato andare la chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta: nell'elenco le stesse
       parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di Android per i contatti),
       `focus-still` (la pagina Misure registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non
-      si ricompone, non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura). I due tocchi vicini vengono
+      si ricompone, non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo
+      stesso mentre un dito fa scorrere su e giù quello che si è trovato, con lo schermo più grande perché non ci stia
+      tutto: il vetro del riquadro non si ridisegna a ogni passo; `focus-scrolls-up.png` e `-down.png` sono due momenti di
+      quello scorrimento). I due tocchi vicini vengono
       da un comando solo, e quanto è passato lo dice `dumpsys input`: se è più di quello che Android dà a chi tocca due
       volte il controllo è `not seen`. Le strisciate sono a passi (`stroke`): di uno `swipe` l'emulatore ogni tanto dice
       all'app solo la fine.
