@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -90,6 +89,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.search.Extent
 import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MostUsed
 import io.github.sirionero.myglass.search.NotLearned
@@ -115,6 +115,9 @@ private val FADE = 26.dp
 /** Between a row of apps and the next. */
 private val GAP = 20.dp
 
+/** Between the pane of what is found and the keyboard, or the bar at the bottom. */
+private val UNDER_PANE = 12.dp
+
 /** More rows than any phone shows at once. */
 private const val ALL_SEEN = 12
 
@@ -134,9 +137,11 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     val ime = WindowInsets.ime
     val coming = WindowInsets.imeAnimationTarget
     var query by remember { mutableStateOf(TextFieldValue()) }
-    // Read by what waits for a touch, or for the keyboard, and never here.
+    // Read by what waits for a touch or for the keyboard, and as things are laid out: never here.
     val caret = remember { mutableStateOf(false) }
-    val high = remember { High() }
+    val field = remember { mutableIntStateOf(0) }
+    val most = remember { mutableIntStateOf(0) }
+    val extent = remember { Extent() }
     val under = below()
     val grid = rememberLazyGridState()
     val found = rememberLazyListState()
@@ -204,8 +209,8 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
             .semantics { if (sheet.focus) dismiss { sheet.close(); true } }
             .onUntaken(sheet) { at ->
                 val written = query.text.isNotBlank()
-                val ends = if (written) found.end else if (high.most > 0) under.calculateTopPadding().roundToPx() + high.most else high.field
-                when (untaken(at, ends.toFloat(), Motion.SearchStrip.toPx(), written, keyboard = coming.getBottom(this) > 0)) {
+                val last = if (written) extent.end else if (most.intValue > 0) under.calculateTopPadding().roundToPx() + most.intValue else 0
+                when (untaken(at, maxOf(field.intValue, last).toFloat(), Motion.SearchStrip.toPx(), written, keyboard = coming.getBottom(this) > 0)) {
                     Untaken.Nothing -> {}
                     Untaken.Keyboard -> quiet()
                     Untaken.Close -> sheet.close()
@@ -214,17 +219,19 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     ) {
         Veil(sheet)
         // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
-        // that are written in it.
-        UnderField(sheet, scrolled = { if (query.text.isBlank()) grid.canScrollBackward else found.canScrollBackward }) {
+        // that are written in it, which has a pane that cuts what is scrolled.
+        UnderField(sheet, scrolled = { query.text.isBlank() && grid.canScrollBackward }) {
             AllApps(sheet, apps, grid, iconSize, cols, hands) { !sheet.focus && query.text.isBlank() }
-            MostUsed(searching, apps, cols, looking = { sheet.focus }, Modifier.padding(under).onSizeChanged { high.most = it.height }.seen { sheet.focus && query.text.isBlank() }) {
+            MostUsed(searching, apps, cols, looking = { sheet.focus }, Modifier.padding(under).onSizeChanged { most.intValue = it.height }.seen { sheet.focus && query.text.isBlank() }) {
                 ListedApp(it, iconSize, hands)
             }
-            if (query.text.isNotBlank()) SearchResults(searching, query.text, apps, cols, found, around()) { ListedApp(it, iconSize, hands) }
+            if (query.text.isNotBlank()) {
+                SearchResults(searching, query.text, apps, cols, found, around(UNDER_PANE), { field.intValue }, extent) { ListedApp(it, iconSize, hands) }
+            }
         }
         IconsAhead(apps, iconSize)
         Row(
-            Modifier.fieldComes(sheet) { bars.getTop(this) }.onSizeChanged { high.field = it.height }.statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 12.dp),
+            Modifier.fieldComes(sheet) { bars.getTop(this) }.onSizeChanged { field.intValue = it.height }.statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 12.dp),
             Arrangement.spacedBy(10.dp),
             Alignment.CenterVertically,
         ) {
@@ -256,15 +263,6 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     // They leave with the list, and not once it is gone: by then the Home is back, and they would be over it.
     SearchPages(searching, there = { sheet.wanted })
 }
-
-/** How high they are as they were last laid out: the field, with all that is over it, and the row of the apps opened more, if there is one. */
-private class High {
-    var field = 0
-    var most = 0
-}
-
-/** Where the last of the rows in sight ends, on the screen that the list is as large as. */
-private val LazyListState.end: Int get() = layoutInfo.run { (visibleItemsInfo.lastOrNull()?.run { offset + size } ?: 0) - viewportStartOffset }
 
 /**
  * A touch on the search alone that nothing in here has taken, neither as it came nor as it left: how far down it was is
@@ -358,11 +356,14 @@ private fun UnderField(sheet: Sheet, scrolled: () -> Boolean, content: @Composab
     )
 }
 
-/** Where the keyboard is going, and not where it is at each frame of its way: the rows are laid out once for it. */
+/**
+ * Where the keyboard is going, and not where it is at each frame of its way: the rows are laid out once for it. What there
+ * is ends [over] it, or over the bar at the bottom.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun around() =
-    WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(18.dp, APPS_TOP, 18.dp, 28.dp)).asPaddingValues()
+private fun around(over: Dp = 28.dp) =
+    WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(18.dp, APPS_TOP, 18.dp, over)).asPaddingValues()
 
 /** Under the field, where all the apps begin too: for what doesn't scroll, and which the keyboard leaves as it is. */
 @Composable
