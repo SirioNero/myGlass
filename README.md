@@ -20,6 +20,12 @@ carries the theme's colours to the rest of the phone. **No root, no ADB, no netw
 - **Your own widgets**: text, rings, bars, clocks, a calendar, apps, photos and shapes, dragged and stretched
   with a finger. Nine ready-made ones to start from.
 - **The widgets of your apps** too, next to them on the Home, in the size you give them.
+- **Folders**, on the pages and in the dock: drop an app on another. They name themselves until you do, and a large
+  one opens its first apps with a single touch.
+- **A Home made to measure**: 3 to 6 columns, 4 to 8 rows, 3 to 6 places in the dock, the size of icons and names, the
+  order of the pages and the one that the Home button opens. Once it is as you like it, you can lock it.
+- **"Add to Home screen"**, in a browser or in another app, reaches myGlass: a site, a contact, a widget. And the
+  actions of an app can be carried to the Home from its menu.
 - **One search for everything**: apps, pages of Android's settings, actions inside your apps, sums and measures, the
   apps of F-Droid you don't have yet and, if you allow it, your files and contacts. What you type is not saved.
 - **The whole phone**: lock screen, quick settings, Settings and apps with dynamic colours follow the theme.
@@ -75,7 +81,7 @@ screen goes off, and only you can switch the phone between light and dark mode.
 ### Status
 
 An early version: every one is tried on emulators with Android 15 and 17, and then used on a real phone with
-GrapheneOS. Not here yet: folders, notification badges. Made with the help of Claude.
+GrapheneOS. Not here yet: notification badges. Made with the help of Claude.
 
 ### Make it yours
 
@@ -100,6 +106,12 @@ uno sfondo che porta i colori del tema nel resto del telefono. **Niente root, ni
 - **I tuoi widget**: testi, anelli, barre, orologi, calendario, app, foto e forme, da trascinare e allargare con
   un dito. Nove già pronti da cui partire.
 - **Anche i widget delle tue app**, accanto ai tuoi sulla Home, grandi quanto vuoi.
+- **Cartelle**, sulle pagine e nel dock: porta un'app su un'altra. Si danno un nome da sole finché non lo scrivi tu, e
+  in una grande le prime app si aprono con un tocco solo.
+- **Una Home su misura**: da 3 a 6 colonne, da 4 a 8 righe, da 3 a 6 posti nel dock, la grandezza di icone e nomi,
+  l'ordine delle pagine e quella che si apre col tasto Home. Quando è come la vuoi, la puoi bloccare.
+- **"Aggiungi a schermata Home"**, in un browser o in un'altra app, arriva a myGlass: un sito, un contatto, un widget.
+  E le azioni di un'app si portano sulla Home dal suo menu.
 - **Una ricerca sola per tutto**: app, pagine delle Impostazioni, azioni dentro le app, conti e misure, le app di
   F-Droid che non hai ancora e, se lo permetti, i tuoi file e i tuoi contatti. Quello che scrivi non viene salvato.
 - **Tutto il telefono**: blocco schermo, impostazioni rapide, Impostazioni e app con colori dinamici seguono il tema.
@@ -142,7 +154,7 @@ schermo, e il passaggio tra modalità chiara e scura lo puoi fare solo tu.
 ### A che punto è
 
 Una delle prime versioni: ognuna si prova su telefoni virtuali con Android 15 e 17, poi si usa su un telefono vero con
-GrapheneOS. Mancano ancora le cartelle e i numeretti delle notifiche. Fatto con l'aiuto di Claude.
+GrapheneOS. Mancano ancora i numeretti delle notifiche. Fatto con l'aiuto di Claude.
 
 ### Fallo tuo
 
