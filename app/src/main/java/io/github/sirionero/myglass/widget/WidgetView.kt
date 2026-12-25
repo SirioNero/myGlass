@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -258,14 +259,15 @@ internal val WIDGET_ICON = 72.dp
 private fun rememberPictures(spec: WidgetSpec, look: IconLook, plates: Plates, shape: IconShape, room: () -> IntSize): Map<String, ImageBitmap> {
     val app = LocalContext.current.myGlass
     val installed by app.apps.all.collectAsState()
-    val pictures = remember(look, plates, shape) { mutableStateMapOf<String, ImageBitmap>() }
+    val pictures = remember(look, shape) { mutableStateMapOf<String, ImageBitmap>() }
     val side = with(LocalDensity.current) { WIDGET_ICON.roundToPx() }
     val wanted = spec.parts.mapNotNull { part -> part.app.takeIf { part.kind == PartKind.App && it.isNotEmpty() } }.distinct()
     LaunchedEffect(wanted, look, plates, shape, installed) {
         for (name in wanted) {
-            if (name in pictures) continue
             val entry = installed?.firstOrNull { it.key == name } ?: continue
-            pictures[name] = Shaped.icon(app, entry, look, plates, side, shape).asImageBitmap()
+            // One on the plate of the theme before stays until it is drawn on that of this one, as on the Home.
+            val drawn = Shaped.icon(app, entry, look, plates, side, shape)
+            if (pictures[name]?.asAndroidBitmap() !== drawn) pictures[name] = drawn.asImageBitmap()
         }
     }
     // The places of each photo, as parts of the widget.

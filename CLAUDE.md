@@ -127,7 +127,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. Quelle vecchie
     su una placca che i temi in uso non hanno (`ofOtherPlates`, `Settings.iconPlates`): la placca è nel nome di un'icona
     solo se è sotto di lei (`IconName`, `Drawn.plated`), perché quelle adattive, che sono quasi tutte, sono la stessa
-    immagine in ogni tema e a ogni tema provato sarebbero da ridisegnare. E quelle di un disegno che una scorciatoia non ha
+    immagine in ogni tema, e quelle vecchie lo sono nei temi con la stessa placca, come i quattro chiari: col tema nel nome
+    a ogni tema provato sarebbero da ridisegnare. E quelle di un disegno che una scorciatoia non ha
     più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
     vanno con le loro icone (`spareMinis`).
@@ -376,6 +377,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
     il file può dire (`plate`, `docs/THEMES.md`), un'altra ancora su una Home girata. Dove meno del 30% del disegno stacca
     di 1,5:1, e dalla parte giusta (il nero sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta.
+    Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
     disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Tra le icone dell'emulatore non ce n'è
     nessuna: quanto uguale dev'essere la cornice è da rivedere con app vere.
@@ -1094,6 +1096,11 @@ Difetti noti:
   (fatta dalla pagina di GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova
   dei secret. I controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release
   prima); ogni errore dice cosa fare.
+- **Cosa può l'APK**: `.github/apk_guard.txt` ha i permessi, i componenti esportati, quelli chiusi che hanno un permesso (è
+  così che un'app prende notifiche, schermo o VPN, senza un `uses-permission`) e le app che myGlass vede (`<queries>`), anche
+  delle librerie, uno per riga col suo perché. Ogni Preview della release e ogni Release lo confrontano con l'APK: di più,
+  di meno o senza protezione è rosso. L'elenco cambia solo con un commit che dice perché; un permesso in più, o uno di
+  quegli accessi, col sì dell'utente, `INTERNET` mai.
 - I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
   Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
   passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa

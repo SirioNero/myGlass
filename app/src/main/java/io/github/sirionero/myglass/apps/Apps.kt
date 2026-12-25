@@ -286,17 +286,21 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
 
 /**
  * The name that an icon is kept with: of what it is, [art], and how it is [drawn], which is its look, its size and what else
- * there is to say of that. Only one with something in it that lies on a plate of the theme says these [plates] too, between
- * the two: on others it is another picture, while the rest stay from theme to theme. Which of the two an icon has is known
- * once it is drawn.
+ * there is to say of that. Only one with something in it that lies on a plate of the theme says so too, between the two: on
+ * another it is another picture, while the rest stay from theme to theme. One on the usual plate says no more than that, and
+ * is the same in all the themes that have it; one on the other says both of these [plates]. Which of the three names an icon
+ * has is known once it is drawn.
  */
-class IconName(art: String, plates: Plates, drawn: String) {
-    val plain = "$art|$drawn"
-    val plated = "$art|$plates|$drawn"
+class IconName(private val art: String, private val plates: Plates, private val drawn: String) {
+    fun of(plated: Plated): String = when (plated) {
+        Plated.No -> "$art|$drawn"
+        Plated.Usual -> "$art|${plates.first}|$drawn"
+        Plated.Other -> "$art|$plates|$drawn"
+    }
 }
 
 /** The icon that is kept with this [name], or null. */
-internal fun LruCache<String, Bitmap>.now(name: IconName): Bitmap? = get(name.plain) ?: get(name.plated)
+internal fun LruCache<String, Bitmap>.now(name: IconName): Bitmap? = Plated.entries.firstNotNullOfOrNull { get(name.of(it)) }
 
 /**
  * The icon that is kept with this [name], or that it is kept with once it is drawn, away from the main thread. The Home and
@@ -304,7 +308,7 @@ internal fun LruCache<String, Bitmap>.now(name: IconName): Bitmap? = get(name.pl
  */
 internal suspend fun LruCache<String, Bitmap>.icon(name: IconName, draw: () -> Drawn): Bitmap = now(name) ?: withContext(Dispatchers.Default) {
     val art = now(name) ?: draw().let { drawn ->
-        val under = if (drawn.plated) name.plated else name.plain
+        val under = name.of(drawn.plated)
         synchronized(this@icon) { get(under) ?: drawn.art.also { put(under, it.held(Keeps.Icons)) } }
     }
     // It goes to the graphics memory now, and not in the frame that shows it.
@@ -339,7 +343,7 @@ fun Settings.iconPlates(themes: List<GlassTheme>): Set<Plates> =
  * of may have anything in it, but ends with the number of a profile or of a picture.
  */
 fun ofOtherPlates(names: Collection<String>, plates: Set<Plates>): List<String> {
-    val said = plates.map { it.toString() }
+    val said = plates.flatMap { listOf(it.first, it.toString()) }
     return names.filter { name ->
         val on = name.removeSuffix("|bare").split('|').dropLast(ending(name).size).lastOrNull().orEmpty()
         on.startsWith(Plates.SAID) && on !in said
