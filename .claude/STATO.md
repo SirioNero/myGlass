@@ -14,8 +14,11 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    2026 alle 13:28 UTC**, sul commit b715fa1. Vedi "La 0.4.0".
 2. **La versione dopo, la 0.5.0**: il vetro solo dove serve e la memoria (**in `main` dal 25 dicembre**), i widget tirati per gli
    angoli. Si uniscono in quest'ordine, uno alla volta: `feature/resize`, `feature/clean-pages`, `feature/clean-icons`; poi V9.
-   `feature/apk-guard` quando è pronto. Se `feature/focus` è pronto in tempo ci va anche lui, se no è la 0.6.0. Le foto del README vanno rifatte. Vedi "In corso".
-3. **Poi**, in quest'ordine: la tappa 2 di `focus`, il resto dell'aspetto parte 2 (`estetica.md`: E2, E3, E6, E14, E24), la ricerca dentro le altre app (`search-apps.md`, parti 0–4), i pallini (`dots.md`).
+   Se `feature/focus` è pronto in tempo ci va anche lui, se no è la 0.6.0. Prima di preparare la versione: il workflow
+   **F-Droid list** a mano, le foto del README rifatte, `versionName`, la Release a mano (ora ha anche il guardiano dell'APK, che
+   con la 0.4.0 già uscita non si può provare finché non si alza la versione). Vedi "In corso".
+3. **Poi**, in quest'ordine: la ricerca dentro le altre app (`search-apps.md`: la parte 1 è cominciata), la tappa 2 di `focus`, il
+   resto dell'aspetto parte 2 (`estetica.md`: E2, E3, E6, E14, E24), i pallini (`dots.md`).
 
 ## La 0.4.0
 
@@ -24,7 +27,8 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
   (`e477a479…cc31`), gli stessi permessi della 0.3.0, niente `INTERNET`, non debuggable.
 - Prima: Build 51753685653; Preview intera della release 51753733521, 86 ok; prova della Release a mano 51753736141; Android 17
   51752452054 e 51754742374. Esce col vetro di prima e senza il lavoro sulla memoria.
-- Dopo: la Preview `only=published` su `main` (51792988854) prova l'aggiornamento da questa versione a quella di adesso.
+- Dopo: l'aggiornamento da questa versione a `main` col vetro nuovo è provato (Preview `only=published` 51794203521, 4 ok): ogni
+  cosa al suo posto, i widget di serie mai toccati prendono il disegno nuovo, quello fatto a mano resta.
 - Da chiedere all'utente: com'è andato «Aggiungi a schermata Home» in Vanadium, che nell'emulatore non si può provare.
 - `check-release.sh` vuole androguard: qui è in un ambiente a parte nella scratchpad (`apkvenv`).
 
@@ -49,9 +53,11 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
 - **`feature/clean-pages`** (`look-3.md`, `wf_aa1b957a-d68`, partito alle 11:58): gli ultimi vetri di troppo. Con un tema chiaro
   sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
   Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure.
-- **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): cornice, arco, azioni e controlli scritti; `look-and-memory` già
-  dentro; mancano le corse, tre revisori col direttore artistico, uno scettico, le correzioni. Dopo di lui V9 di
-  `estetica.md`: in modifica il meno piatto e un filo attorno ai widget nudi.
+- **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): fatto, riletto da quattro e da uno scettico (20 difetti, nessuno che
+  blocca), in correzione dalle 14:42. Unendolo con `feature/clean-pages`: in `home/SizeFrame.kt` (`FrameOn`, `Arc`)
+  `LocalTheme.current` diventa `LocalTheme.current.own`; `GuestTile.kt` e `Editor.kt` hanno conflitti già risolti in una prova
+  (note in scratchpad `resize/note.md`, 13:08 e 13:20). Dopo di lui V9 di `estetica.md`: in modifica il meno piatto e un filo
+  attorno ai widget nudi.
 - **`feature/focus`** (`focus.md`, `wf_e90e7a82-65a`, partito alle 12:10): solo la tappa 1, da `feature/look-and-memory`. La
   tappa 2 (il tasto che diventa il campo) è un altro giro, dopo.
 - **La memoria**, in `main`: riletta, 98 controlli su 98 con Android 15, i gruppi della memoria e delle scorciatoie anche con
@@ -75,8 +81,12 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   apre, va chiamata «Relè cancello». Uno script o un pulsante dal nome qualunque che apre il cancello si comanda col secondo
   interruttore. Cose di Plancia viste e non toccate: il backup di Android porta con sé il token; il token va a chi risponde a
   quell'indirizzo anche in `http`; l'APK consigliato è quello di debug.
-- **`feature/apk-guard`** (`search-apps.md` parte 0, `wf_18fc505c-9bc`, partito il 25 alle 13): i permessi e i componenti
-  esportati dell'APK in una lista nel repository, e un confronto che ferma la Preview e la Release se cambia qualcosa.
+- **Il guardiano dell'APK** (`feature/apk-guard`, `search-apps.md` parte 0): **in `main`** dal 25 dicembre alle 15:31 UTC
+  (a90d491). `.github/apk_guard.txt` ha permessi, componenti aperti, componenti chiusi con un permesso (notifiche, schermo,
+  VPN), `sharedUserId` e `<queries>`; `.github/apk_guard.py` lo confronta con l'APK in ogni Preview della release e in ogni
+  Release. Riletto dal coordinatore, verde sugli APK della 0.3.0 e della 0.4.0, rosso su cinque cose in più e due in meno.
+- **`feature/search-sources`** (`search-apps.md` parte 1, `wf_3ee3c7af-e6d`, partito alle 15:33 da `feature/focus`): le fonti in
+  un punto solo, la musica tra i file, le conversazioni, l'app finta `tools/friend`. Si unisce dopo la 0.5.0.
 
 ## Cosa ha deciso l'utente
 
