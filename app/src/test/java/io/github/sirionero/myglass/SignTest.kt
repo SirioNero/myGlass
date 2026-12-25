@@ -72,6 +72,47 @@ class SignTest {
         assertNull(signOf(icon { _, _ -> 0f }, side))
         // A drawing on nothing has no ground to be told from: it may be a picture.
         assertNull(signOf(IntArray(side * side) { if (it % side in 40..115 && it / side in 40..115) BLUE else 0 }, side))
+        assertNull("a grey disc, whose ground is all it has", signOf(icon(GREY, round = true) { _, _ -> 0f }, side))
+    }
+
+    /** What an app draws on nothing: so much of it at each point, from 0 to 1. */
+    private fun alone(ink: (Int, Int) -> Int, drawing: (Float, Float) -> Float) = IntArray(side * side) { at ->
+        val middle = (side - 1) / 2f
+        val opacity = (drawing(at % side - middle, at / side - middle) * 255 + 0.5f).toInt()
+        if (opacity == 0) 0 else (opacity shl 24) or (ink(at % side, at / side) and 0xFFFFFF)
+    }
+
+    @Test
+    fun `a drawing of one grey on nothing is a sign, as opaque as it was`() {
+        val plus = { x: Float, y: Float -> if (abs(y) < abs(x)) (22.5f - abs(x)).coerceIn(0f, 1f) * (3.7f - abs(y)).coerceIn(0f, 1f) else (22.5f - abs(y)).coerceIn(0f, 1f) * (3.7f - abs(x)).coerceIn(0f, 1f) }
+        // Wide as the icon, with a hole in it: along the frame there is all of its colour.
+        val holed = { x: Float, y: Float -> (71.5f - hypot(x, y)).coerceIn(0f, 1f) * (1f - square(20f)(x, y)) }
+        for (ink in listOf(BLACK, WHITE, GREY)) for ((name, drawing) in listOf("a plus" to plus, "a disc with a hole" to holed, "a square" to square(30f))) {
+            val icon = alone({ _, _ -> ink }, drawing)
+            val sign = signOf(icon, side)
+            assertNotNull("$name in ${"%08x".format(ink)}", sign)
+            for (at in icon.indices) assertEquals(icon[at] and OPAQUE or 0xFFFFFF, sign!![at])
+        }
+    }
+
+    @Test
+    fun `one of two greys on nothing may be a picture`() {
+        // The head of somebody without a face, on a disc that is too small to be a ground.
+        assertNull(signOf(alone({ x, y -> if (hypot(x - 77.5f, y - 65f) < 14f) WHITE else GREY }) { x, y -> (50f - hypot(x, y)).coerceIn(0f, 1f) }, side))
+        // A photo without colours.
+        assertNull(signOf(alone({ x, y -> OPAQUE or (x + y) / 2 * 0x010101 }, square(40f)), side))
+    }
+
+    @Test
+    fun `where a disc ends there is its shadow, and nothing of the sign`() {
+        val drawing = square(24f)
+        val icon = icon(WHITE, round = true, ink = { _, _ -> GREY }, drawing = drawing)
+        // Below the disc, two points of it that are half there and darker.
+        val disc = icon.clone()
+        for (y in 2 until side) for (x in 0 until side) if (disc[y * side + x] == 0 && disc[(y - 2) * side + x] != 0) icon[y * side + x] = 0xA0A6A6A6.toInt()
+        val sign = signOf(icon, side)!!
+        assertArrayEquals("no more than the square", intArrayOf(54, 54, 102, 102), boxOf(sign, side))
+        assertEquals(255, sign[77 * side + 77] ushr 24)
     }
 
     @Test
@@ -104,6 +145,8 @@ class SignTest {
         const val WHITE = 0xFFFFFFFF.toInt()
         const val GROUND = 0xFFF5F5F5.toInt()
         const val DARK = 0xFF202124.toInt()
+        const val GREY = 0xFF757575.toInt()
+        const val BLACK = 0xFF000000.toInt()
         const val BLUE = 0xFF3F51B5.toInt()
         const val RED = 0xFFDB4437.toInt()
     }

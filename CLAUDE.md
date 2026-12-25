@@ -366,9 +366,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     sulla Home sono bozze (`Pins.drafts`), di cui non si tiene niente; per chi non trascina, la riga ha un'azione in più
     per TalkBack, "Aggiungi alla Home". Nel menu quasi tutte sono un segno come quelli delle altre righe, il disegno solo,
     nel loro colore: lo è un'icona con lo strato monocromatico, o con un disegno di un colore solo su un fondo bianco o
-    grigio, come Android chiede alle azioni (`signOf` in `apps/Sign.kt`, pura, con test; `Pins.sign`). Le altre, e quelle in
-    dubbio, sono un'immagine (un contatto, una conversazione): l'icona di sempre a 24 dp, piatta (`AppIcon(flat = true)`),
-    attorno allo stesso centro. La colonna è di 20 dp in ogni riga, anche prima che ci sia qualcosa dentro.
+    grigio, come Android chiede alle azioni, o su niente se è tutto di un nero, un bianco o un grigio (`signOf` in
+    `apps/Sign.kt`, pura, con test; `Pins.sign`). Dove il fondo finisce, un disco ha la sua ombra, che non è disegno. Le altre,
+    e quelle in dubbio, sono un'immagine (un contatto, una conversazione): l'icona di sempre a 24 dp, piatta
+    (`AppIcon(flat = true)`), attorno allo stesso centro. La colonna è di 20 dp in ogni riga, anche prima che ci sia qualcosa
+    dentro.
   - "Tutto in un file" porta la chiave e basta. Dove Android non ce l'ha non lascia buchi, è contata a parte dalle app
     (`pinsLost`), e la risposta dice quante non sono arrivate e che si rimettono dalla loro app, non che è tutto come
     nella copia. Quelle che Android ha, o darebbe (le azioni scritte nel manifest di un'app che c'è), tornano al loro
