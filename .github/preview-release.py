@@ -5570,11 +5570,23 @@ def soon(gap):
         raise Unseen(f"the second touch came {gap} ms after the first was over: too late to be one of two")
 
 
+def at_once(at):
+    """A touch as soon as the window of myGlass, which has just started, can take one: Android says when. One that came too
+    soon all the same goes to nobody, and is done again. Whether the first was seen to do its work."""
+    there = f"dumpsys input | grep '{APP}/.*inputConfig=' | grep -qv NOT_VISIBLE"
+    said = adb("shell", f"for n in $(seq 80); do {there} && echo there && break; sleep 0.05; done; input tap {at[0]} {at[1]}")
+    if until(writing, 8):
+        return "there" in said
+    touch("tap", *at)
+    return False
+
+
 def focus_open():
     """Opened with a touch, and pulled down: its field, the keyboard, those opened more, and no other app. Who touches the
-    button twice has it all the same. An app that is found is where those were, over all the rest that is; and once what is
-    written is cleared, those opened more are back, and the keyboard with them. A finger that pulls the Home down only a
-    little leaves it there, and no keyboard comes."""
+    button twice has it all the same, and so has who touches it as soon as myGlass is back after its end: the list of the
+    apps, which the field is in, is worked out a moment after the Home. An app that is found is where those opened more
+    were, over all the rest that is; and once what is written is cleared, they are back, and the keyboard with them. A
+    finger that pulls the Home down only a little leaves it there, and no keyboard comes."""
     # The emulator of Android 17 has a keyboard of its own, and there Android's is only a bar at the bottom. For all the
     # checks of this group it is a whole one, as on a phone: half of what they look at is how it comes and goes.
     adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
@@ -5622,7 +5634,10 @@ def focus_open():
             raise Wrong(f"pulled down by {TOO_LITTLE} dp and let go, the Home is not as it was. On the screen: {words()}")
         if writing():
             raise Wrong(f"pulled down by {TOO_LITTLE} dp and let go, the Home has the keyboard over it")
-    return f"the second of two touches came {gap} ms after the first was over"
+    restart()
+    early = at_once(centre(button))
+    alone("With its button touched as soon as myGlass is back after its end")
+    return f"the second of two touches came {gap} ms after the first was over; the one as soon as myGlass was back {'opened it' if early else 'was lost, and done again'}"
 
 
 def focus_close():
@@ -7456,7 +7471,7 @@ STEPS = [
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the search opens with the apps opened more, also when they are only two, and nothing else; the list pulled up has none over it", search_most),
     group("focus", OPENED),
-    ("focus-open", "the search opened with a touch, or two, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
+    ("focus-open", "the search opened with a touch, or two, or one as soon as myGlass is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
     ("focus-stays", "a touch that has missed something, a finger that thinks better of it, Go, the notifications pulled down and the menu of an app don't close it; two touches outside open nothing", focus_stays),
     ("focus-list", "in the list pulled up the same words find the same, Back leaves the list, and so does Android's question", focus_list),

@@ -866,25 +866,26 @@ Difetti noti:
       che hanno trovato è sullo schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora
       quelle due fonti), `search-most` (la ricerca si apre con le app più usate, anche se sono solo due, e nient'altro;
       l'elenco tirato su non le ha).
-    - `focus`, la ricerca in focus, che niente ha più davanti o dietro: `focus-open` (toccando "Cerca", anche due volte in
-      fretta, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata sta sopra tutto il resto; la X
-      cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza tastiera), `focus-close` (Indietro, il
-      tasto Home, un tocco fuori e un dito che tira giù, dal velo, dal campo e dai risultati: ogni volta la Home con "Cerca"
-      dov'era, e senza tastiera; con qualcosa di scritto prima se ne va solo quella; e la Home tornando da un'app trovata),
-      `focus-stays` (quello che non deve chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che
-      va in su, Vai a campo vuoto, le notifiche tirate giù e rimandate su, Indietro che chiude il menu di un'app; due
-      tocchi svelti fuori, sopra un'icona del dock, non aprono niente; e con Android 17 il gesto Indietro dal bordo,
-      cominciato e ripreso, la lascia dov'è, lasciato andare la chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta: nell'elenco le stesse
-      parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di Android per i contatti),
-      `focus-still` (la pagina Misure registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non
-      si ricompone, non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo
-      stesso mentre un dito fa scorrere su e giù quello che si è trovato, con lo schermo più grande perché non ci stia
-      tutto: il vetro del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e `-2.png` sono due momenti di
-      quello scorrimento). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice `dumpsys input`: se
-      è più di quello che Android dà a chi tocca due volte il controllo è `not seen`. Le strisciate sono a passi
-      (`stroke`): di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine. L'emulatore con Android 17 dice di
-      avere una tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
-      (`show_ime_with_hard_keyboard`).
+    - `focus`, la ricerca in focus, che niente ha più davanti o dietro: `focus-open` (toccando "Cerca", anche due volte
+      in fretta, o appena myGlass è di nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e
+      nessun'altra app; un'app trovata sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta
+      lascia la Home com'era, senza tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira
+      giù, dal velo, dal campo e dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa
+      di scritto prima se ne va solo quella; e la Home tornando da un'app trovata), `focus-stays` (quello che non deve
+      chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo vuoto, le
+      notifiche tirate giù e rimandate su, Indietro che chiude il menu di un'app; due tocchi svelti fuori, sopra
+      un'icona del dock, non aprono niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la
+      lascia dov'è, lasciato andare la chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta:
+      nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di
+      Android per i contatti), `focus-still` (la pagina Misure registra mentre la ricerca è aperta e ferma, col cursore
+      che lampeggia: la Home non si ricompone, non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura,
+      al più 6), `focus-scrolls` (lo stesso mentre un dito fa scorrere su e giù quello che si è trovato, con lo schermo
+      più grande perché non ci stia tutto: il vetro del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e
+      `-2.png` sono due momenti di quello scorrimento). I due tocchi vicini vengono da un comando solo, e quanto è
+      passato lo dice `dumpsys input`: se è più di quello che Android dà a chi tocca due volte il controllo è
+      `not seen`. Le strisciate sono a passi (`stroke`): di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine.
+      L'emulatore con Android 17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo
+      gruppo la chiede intera (`show_ime_with_hard_keyboard`).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
