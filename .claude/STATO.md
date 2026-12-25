@@ -92,6 +92,10 @@ e fino a quando. Per questo ogni agente deve fare push spesso e scrivere i suoi 
      - In corso: `fix/before-0.4.0` (F1, F2, P1; P2 è una frase delle novità) e `docs/readme-0.4` (README, elenco di
        F-Droid, note della versione). Poi: unione, `versionName` 0.4.0, corsa intera su `main`, `release/v0.4.0`, prova
        della Release a mano, link per l'utente. Detto all'utente alle 06:30 UTC: due o tre ore.
+     - Partiti alle 06:45 UTC del 25, su Workflow: (1) `fix/before-0.4.0` + `docs/readme-0.4` + un revisore; (2) la
+       consegna del vetro nuovo su `feature/clean-look`; (3) `perf/memory` portato su `main` di adesso, pronto a entrare
+       appena `release/v0.4.0` è tagliato. Plancia e Xonos dopo la 0.4.0 (il limite d'uso è già scattato due volte: prima
+       quello che l'utente aspetta).
      - `perf/memory`, piccoli da fare quando unisce `main`: P1 (`apps/AppIcon.kt:189-191`: tra Cerchio, Goccia ed
        Esagono con le icone di vetro si buttano icone ancora buone), P2 (`memory-follow`: una Home che non segue il
        telefono deve essere `FAIL`, non `not seen`), P3 (le durate della corsa intera in CLAUDE.md).
