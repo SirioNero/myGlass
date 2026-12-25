@@ -372,7 +372,7 @@ private fun WidgetCard(spec: WidgetSpec, page: IntSize, change: (String, WidgetS
     Say(stringResource(R.string.background), Type.Small, theme.soft)
     Chips {
         for ((one, name) in listOf(Ground.Glass to R.string.ground_glass, Ground.Colour to R.string.ground_colour, Ground.None to R.string.ground_none, Ground.Auto to R.string.ground_auto)) {
-            Chip(stringResource(name), base.ground == one) { ground("", base.copy(ground = one, clear = null)) }
+            Chip(stringResource(name), base.ground == one, choice = true) { ground("", base.copy(ground = one, clear = null)) }
         }
     }
     if (base.ground == Ground.Auto) Say(stringResource(R.string.ground_auto_detail), Type.Small, theme.soft)
@@ -426,13 +426,13 @@ private fun PartCard(
             Say(stringResource(R.string.weight), Type.Small, theme.soft)
             Chips {
                 for ((weight, name) in listOf(100 to R.string.thin, 300 to R.string.light_weight, 400 to R.string.regular, 500 to R.string.medium, 600 to R.string.semibold, 700 to R.string.bold)) {
-                    Chip(stringResource(name), part.weight == weight) { edit("") { it.copy(weight = weight) } }
+                    Chip(stringResource(name), part.weight == weight, choice = true) { edit("") { it.copy(weight = weight) } }
                 }
             }
             Say(stringResource(R.string.alignment), Type.Small, theme.soft)
             Chips {
                 for ((align, name) in listOf(PartAlign.Start to R.string.left, PartAlign.Centre to R.string.centre, PartAlign.End to R.string.right)) {
-                    Chip(stringResource(name), part.align == align) { edit("") { it.copy(align = align) } }
+                    Chip(stringResource(name), part.align == align, choice = true) { edit("") { it.copy(align = align) } }
                 }
             }
             Stepper(stringResource(R.string.lines), part.lines, 1..8) { lines -> edit("") { it.copy(lines = lines) } }
@@ -441,7 +441,7 @@ private fun PartCard(
             for ((what, name) in listOf(
                 Measure.Battery to R.string.battery, Measure.Storage to R.string.storage, Measure.Hour to R.string.hour, Measure.Day to R.string.day,
                 Measure.Week to R.string.week, Measure.Month to R.string.month, Measure.Year to R.string.year,
-            )) Chip(stringResource(name), part.measure == what) { edit("") { it.copy(measure = what) } }
+            )) Chip(stringResource(name), part.measure == what, choice = true) { edit("") { it.copy(measure = what) } }
         }
         PartKind.Dial -> SwitchLine(stringResource(R.string.second_hand), null, part.seconds) { on -> edit("") { it.copy(seconds = on) } }
         PartKind.App -> {
@@ -471,13 +471,13 @@ private fun PartCard(
     Say(stringResource(R.string.on_tap), Type.Small, theme.soft)
     val link = part.tap.startsWith("url:")
     Chips {
-        Chip(stringResource(R.string.tap_nothing), part.tap.isEmpty()) { edit("") { it.copy(tap = "") } }
-        Chip(stringResource(R.string.tap_alarms), part.tap == "alarms") { edit("") { it.copy(tap = "alarms") } }
-        Chip(stringResource(R.string.tap_calendar), part.tap == "calendar") { edit("") { it.copy(tap = "calendar") } }
-        Chip(stringResource(R.string.tap_torch), part.tap == "torch") { edit("") { it.copy(tap = "torch") } }
+        Chip(stringResource(R.string.tap_nothing), part.tap.isEmpty(), choice = true) { edit("") { it.copy(tap = "") } }
+        Chip(stringResource(R.string.tap_alarms), part.tap == "alarms", choice = true) { edit("") { it.copy(tap = "alarms") } }
+        Chip(stringResource(R.string.tap_calendar), part.tap == "calendar", choice = true) { edit("") { it.copy(tap = "calendar") } }
+        Chip(stringResource(R.string.tap_torch), part.tap == "torch", choice = true) { edit("") { it.copy(tap = "torch") } }
         val target = apps.firstOrNull { part.tap == "app:${it.key}" }
-        Chip(target?.label ?: stringResource(R.string.tap_app), target != null) { pickApp(Picking.Tap) }
-        Chip(stringResource(R.string.tap_link), link) { edit("") { it.copy(tap = "url:") } }
+        Chip(target?.label ?: stringResource(R.string.tap_app), target != null, choice = true) { pickApp(Picking.Tap) }
+        Chip(stringResource(R.string.tap_link), link, choice = true) { edit("") { it.copy(tap = "url:") } }
     }
     if (link) {
         var address by remember(index) { mutableStateOf(TextFieldValue(part.tap.removePrefix("url:"))) }
