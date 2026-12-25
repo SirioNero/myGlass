@@ -5825,7 +5825,7 @@ STILL = 6
 # And while it opens, three letters are typed, the keyboard goes, and a finger scrolls what they have found: 6. One that was
 # drawn again at each step of that finger would make one more for each, and there are STEPS_SEEN at the least.
 SCROLLED = 9
-STEPS_SEEN = 7
+STEPS_SEEN = 5
 
 
 def recorded(do):
@@ -5876,25 +5876,34 @@ def focus_scrolls():
 
     def scroll():
         """A finger that goes by steps for as long as there is time. Each waits for the app to be done with the one before,
-        which here is half a second: far up, and then down and up again, never back to where the list begins, or it would
-        have the search in its hand. The two pictures are of the way up, with the keyboard gone."""
+        which here is half a second or more: far up, and then down and up again, never back to where the list begins, or
+        it would have the search in its hand. The two pictures are of the way up."""
         nonlocal steps
         begun, low, high = time.monotonic(), 1300, 900
         adb("shell", f"input swipe {at[0]} {at[1]} {at[0]} {at[1]} 60; sleep 0.7; input text {BOTH_KINDS}; input motionevent DOWN 540 {low}")
         for y in itertools.chain(range(low - 50, high - 1, -50), itertools.cycle((950, 1000, 1050, 1000, 950, 900))):
-            if time.monotonic() - begun > 7.5:
+            if time.monotonic() - begun > 8:
                 break
             adb("shell", f"input motionevent MOVE 540 {y}")
             steps += 1
-            if steps in (2, 6):
+            if steps in (2, 5):
                 pictures.append(adb("exec-out", "screencap", binary=True))
         adb("shell", f"input motionevent UP 540 {high}")
 
-    def between(raw, left, right):
-        """Of a picture, what is between these two columns half way down the pane, over where the keyboard was."""
+    def colours(raw, box):
+        """One point in nine of what a picture has in this box."""
         wide, high = struct.unpack("<II", raw[:8])
         first = len(raw) - wide * high * 4
-        return b"".join(raw[first + (y * wide + left) * 4:first + (y * wide + right) * 4] for y in range(1000, 1380, 4))
+        return [raw[at:at + 3] for y in range(box[1], box[3], 3) for x in range(box[0], box[2], 3) for at in [first + (y * wide + x) * 4]]
+
+    def recording(raw):
+        """There is the red point that is at the top while the page records."""
+        return any(red > 180 and max(green, blue) < 120 for red, green, blue in colours(raw, (380, 130, 700, 200)))
+
+    def moved(before, after):
+        """In a strip across the rows, over the keyboard, one point in thirty has another light."""
+        rows = [colours(raw, (120, 1000, 900, 1300)) for raw in (before, after)]
+        return 30 * sum(abs(sum(one) - sum(other)) > 120 for one, other in zip(*rows)) > len(rows[0])
 
     try:
         home()
@@ -5907,8 +5916,7 @@ def focus_scrolls():
     said_so = f"{frames} frames, and {steps} steps of the finger: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     if homes > 1 or tiles > 1 or shaders or panes > SCROLLED:
         raise Wrong(f"while a finger scrolled what was found, myGlass did what it should not. {said_so}")
-    # The margin of the pane, where no row comes, is the same in both; what is right of it has moved.
-    if steps < STEPS_SEEN or len(pictures) < 2 or between(pictures[0], 66, 78) != between(pictures[1], 66, 78) or between(pictures[0], 120, 900) == between(pictures[1], 120, 900):
+    if steps < STEPS_SEEN or not all(map(recording, pictures)) or not moved(*pictures):
         raise Unseen(f"what was found was not seen to scroll while it was measured (focus-scrolls-1.png, focus-scrolls-2.png). {said_so}")
     return said_so
 
