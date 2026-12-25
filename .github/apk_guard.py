@@ -18,6 +18,7 @@ NEVER = "android.permission.INTERNET"
 ATTRIBUTES = {
     0x01010003: "name", 0x01010006: "permission", 0x01010007: "readPermission", 0x01010008: "writePermission",
     0x01010009: "protectionLevel", 0x0101000B: "sharedUserId", 0x0101000F: "debuggable", 0x01010010: "exported",
+    0x01010018: "authorities", 0x01010026: "mimeType", 0x01010027: "scheme", 0x01010028: "host",
     0x01010271: "maxSdkVersion", 0x010104EC: "usesCleartextTraffic",
 }
 LEVELS = {"0": "normal", "1": "dangerous", "2": "signature"}
@@ -110,6 +111,11 @@ def things_in(root):
             # Two apps with the same key and the same sharedUserId have each the permissions of both.
             flags = "sharedUserId", "debuggable", "usesCleartextTraffic"
             found |= {f"{tag} {flag}={has[flag]}" for flag in flags if has.get(flag, "false") != "false"}
+        elif tag == "queries":
+            # The other apps that it sees, each time by what it asks for: an intent, a package or a provider.
+            for asked in thing:
+                words = (f"{part.tag if key in ('name', 'authorities') else key}={value}" for part in asked.iter() for key, value in part.items())
+                found.add(f"{tag} {' '.join(words) or '?'}")
         # A component with a permission counts also if it is closed: Android comes in all the same, and with a service that
         # wants a permission of Android's an app gets the notifications, what is on the screen or all that goes through
         # the network. It asks for none of them with a uses-permission.
@@ -164,6 +170,7 @@ def prove():
         service a.Wallpaper permission=a.BIND # only Android opens it
         service a.Ears exported=false permission=a.NOTES # it hears the notifications
         activity a.Home # everybody opens it
+        queries action=a.MAIN category=a.ICON # the apps with an icon
     """
     app = """<manifest>
         <application debuggable="false">
@@ -178,6 +185,7 @@ def prove():
         <permission name="a.OWN" protectionLevel="2"/>
         <uses-permission name="a.FILES" maxSdkVersion="32"/>
         <uses-permission name="a.CONTACTS"/>
+        <queries><intent><action name="a.MAIN"/><category name="a.ICON"/></intent></queries>
     </manifest>"""
     for was, now, wanted in (
         ("", "", ""),
@@ -204,6 +212,11 @@ def prove():
         ('debuggable="false"', 'debuggable="true" usesCleartextTraffic="true"',
          "Only in the APK: application debuggable=true, application usesCleartextTraffic=true"),
         ("<manifest>", '<manifest sharedUserId="a.family">', "Only in the APK: manifest sharedUserId=a.family"),
+        # The apps that it sees: all of them, and then some more in the other ways that there are.
+        ('<action name="a.MAIN"/>', '<action name="*"/>',
+         "Only in the APK: queries action=* category=a.ICON. Only in the list: queries action=a.MAIN category=a.ICON"),
+        ("</queries>", '<intent><data mimeType="a/b" scheme="a" host="a.b"/></intent><package name="a.Friend"/><provider authorities="a.notes"/></queries>',
+         "Only in the APK: queries mimeType=a/b scheme=a host=a.b, queries package=a.Friend, queries provider=a.notes"),
         ("# to find them", "", "In the list without a reason: uses-permission a.CONTACTS"),
     ):
         said = differences(text.replace(was, now), ElementTree.fromstring(app.replace(was, now)))

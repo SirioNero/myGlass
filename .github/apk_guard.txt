@@ -24,3 +24,12 @@ permission io.github.sirionero.myglass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION 
 activity io.github.sirionero.myglass.MainActivity # myGlass: the Home, which Android opens with the Home button and any launcher from its icon
 service io.github.sirionero.myglass.system.GlassWallpaper permission=android.permission.BIND_WALLPAPER # myGlass: the wallpaper of the phone. Only Android has that permission
 receiver androidx.profileinstaller.ProfileInstallReceiver permission=android.permission.DUMP # androidx.profileinstaller, which comes with Compose: the tools that measure an app write its profile through it. Only Android and adb have that permission, and who gets it from adb
+
+# The other apps that it sees, by what they answer to. An action like * would be nearly all of them, as with the permission
+# QUERY_ALL_PACKAGES.
+queries action=android.intent.action.MAIN category=android.intent.category.LAUNCHER # myGlass: the apps with an icon
+queries action=android.appwidget.action.APPWIDGET_UPDATE # myGlass: the apps with a widget for the Home
+queries action=android.intent.action.WEB_SEARCH # myGlass: who looks for words on the web, for the search
+queries action=android.settings.SYSTEM_UPDATE_SETTINGS # myGlass: a page of Android's settings that is in an app of its own, for the search
+queries action=android.settings.MANAGE_DEFAULT_APPS_SETTINGS # myGlass: another of those pages
+queries action=android.settings.EMERGENCY_SETTINGS # myGlass: another of those pages
