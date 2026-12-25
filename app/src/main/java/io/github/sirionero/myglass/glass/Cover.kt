@@ -284,6 +284,31 @@ fun veilOver(picture: ClosedFloatingPointRange<Float>, names: Int, text: Int): F
     return inked(listOf(Mark(Mark.Kind.Writing, picture, alpha = PALER)), names, brightness(text), from = THINNEST / 100f)
 }
 
+/** How dark it gets behind the search alone, for what is there to stand out: over a wallpaper that is written on in white, */
+private const val BEHIND = 0.34f
+
+/** over a light one, which with more than this would only be grey, */
+private const val BEHIND_BY_DAY = 0.08f
+
+/** and under a veil that covers as much as this, or more. */
+private const val BEHIND_THICK = 0.12f
+private const val THICK = 0.4f
+
+/**
+ * How dark it gets behind the search alone, once it is open. The wallpaper says it and not the theme, which can have a photo
+ * of the other kind behind it: whether it is a [light] one. And so does the [veil] that the search lies on where the Home is
+ * turned, by how much of the photo it covers ([veilOver]); null where that is glass of the theme. A thin one is over a photo
+ * that is nearly black, and is seen on it because the photo gets darker than it. A thick one, over a dusk or a street by
+ * night, is darker than most of the photo: with all that black behind it as well the two would be one tone, and nothing be
+ * seen of the search but its thread of light. Nothing between the two: a fifth of black is too little for a thin one, and too
+ * much for a thick one.
+ */
+fun darkBehind(light: Boolean, veil: Float?): Float = when {
+    light -> BEHIND_BY_DAY
+    veil == null || veil < THICK -> BEHIND
+    else -> BEHIND_THICK
+}
+
 /** How much shadow there is at the most on a turned Home that is light. */
 private const val BY_DAY = 0.08f
 

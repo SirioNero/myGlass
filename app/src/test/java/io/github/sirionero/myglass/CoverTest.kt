@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.glass.coverOver
+import io.github.sirionero.myglass.glass.darkBehind
 import io.github.sirionero.myglass.glass.inked
 import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
@@ -613,6 +614,34 @@ class CoverTest {
         assertEquals("#F6F8FA", theme("light").veiled(0.1f..0.3f, ON_DARK, 0.4f).accent)
         assertEquals("#FF9A5C", accent("#FF9A5C", 0.1f..0.3f))
         assertEquals("#F6F8FA", accent("#FF9A5C", 0.1f..0.9f))
+    }
+
+    @Test
+    fun `what is dark behind the search alone leaves its veil to be seen on more of a photo than the other black would`() {
+        fun seen(grey: Float) = grey.toDouble().let { 116 * Math.cbrt(linear(it)) - 16 }
+        // Of eleven greys of a photo, from its darkest to its brightest, how many are no longer told from what covers them.
+        fun lost(photo: ClosedFloatingPointRange<Float>, tint: Float, veil: Float, black: Float) = (0..10).count { step ->
+            val grey = photo.start + (photo.endInclusive - photo.start) * step / 10
+            kotlin.math.abs(seen(grey + (tint - grey) * veil) - seen(grey * (1 - black))) < 3
+        }
+        val veils = mutableSetOf<Float>()
+        for (drawn in themes.filter { !it.dark }) for (brightest in 2..16) {
+            val photo = 0.05f..brightest / 20f
+            val text = hexToArgb(drawn.ink)!!
+            val veil = veilOver(photo, ON_DARK, text)!!
+            val black = darkBehind(light = false, veil = veil)
+            val other = if (black == 0.34f) 0.12f else 0.34f
+            val ours = lost(photo, brightness(text), veil, black)
+            assertTrue("${drawn.id} over $photo, which a veil of $veil covers: $ours are lost with $black", ours < lost(photo, brightness(text), veil, other))
+            veils += veil
+        }
+        assertTrue("$veils", 0.3f in veils && veils.any { it >= 0.4f })
+    }
+
+    @Test
+    fun `over a light wallpaper there is hardly any dark behind the search, and under the glass of a theme as much as there can be`() {
+        for (veil in listOf(null, 0.3f, 0.5f, 0.92f)) assertEquals(0.08f, darkBehind(light = true, veil = veil), 0f)
+        assertEquals(0.34f, darkBehind(light = false, veil = null), 0f)
     }
 
     @Test

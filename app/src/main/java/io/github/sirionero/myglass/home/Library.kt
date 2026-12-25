@@ -92,6 +92,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.glass.darkBehind
 import io.github.sirionero.myglass.search.Extent
 import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MostUsed
@@ -319,7 +320,8 @@ private fun Modifier.onUntaken(sheet: Sheet, touched: Density.(at: Float) -> Uni
  */
 @Composable
 private fun Veil(sheet: Sheet) {
-    val most = if (LocalTheme.current.wallpaperIsLight) Motion.VEIL_LIGHT else Motion.VEIL
+    // Its panes are there to be read: on a turned Home that is as much of a veil as they cover.
+    val most = LocalTheme.current.run { darkBehind(wallpaperIsLight, veils?.let { reads }) }
     Spacer(
         Modifier
             .fillMaxSize()
