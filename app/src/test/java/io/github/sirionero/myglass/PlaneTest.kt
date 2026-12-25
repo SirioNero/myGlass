@@ -201,6 +201,24 @@ class PlaneTest {
     }
 
     @Test
+    fun `what is found and marked is read on a veil as the rest of what is found, whatever is behind it`() {
+        for (theme in themes) for (far in listOf(0.2f, 0.4f, 0.6f, 0.8f, 1f)) {
+            val behind = if (theme.dark) 1f - far..0.95f else 0.05f..far
+            val home = (if (theme.dark) Theme(theme, 0.75f, behind) else Theme(theme, 0.2f, behind)).home
+            val photo = (far * 255).roundToInt().let { if (theme.dark) 255 - it else it }.let { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }
+            val veil = over(home.sheet.toArgb(), photo, home.reads)
+            val row = over(home.marked.toArgb(), veil, home.marked.alpha)
+            val small = contrast(over(home.softMarked.toArgb(), row, home.softMarked.alpha), row)
+            assertTrue("${theme.id}: at $far the small line of the marked row is at $small", small >= SMALL_TEXT)
+        }
+        // Where the Home isn't turned it is marked in the accent, and what is said small there is as soft as anywhere.
+        for (theme in themes) Theme(theme).run {
+            assertEquals(accent.copy(alpha = 0.16f), marked)
+            assertEquals(soft, softMarked)
+        }
+    }
+
+    @Test
     fun `the slider of the transparency moves the veil too, and what is to be read keeps the least it needs`() {
         val light = themes.first { it.id == "light" }
         val plain = Theme(light, 0.2f, night).home
