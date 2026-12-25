@@ -392,9 +392,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
     disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Non se ha un buco (`noHoles`): un anello, o
-    un disco col disegno tagliato fuori, diventerebbe una tessera vuota. Tra le icone dell'emulatore non ce n'è nessuna. Di
-    285 vecchie di app di F-Droid (25 dicembre 2026) sono tessere 78, e sei non lo sono solo per il buco; altre 17 hanno la
-    cornice uguale dall'80 al 90%, e stanno su una placca: se anche loro sono tessere è da decidere guardandole.
+    un disco col disegno tagliato fuori, diventerebbe una tessera vuota.
+  - Nemmeno una tessera di più colori, sfumata, con una cornice, un'immagine (`fullTile`, lì accanto), o sarebbe una tessera
+    nella tessera: riempie la forma, e la riga che ha sul bordo resta fuori (`FULL`). Una forma tonda le taglierebbe gli angoli
+    del disegno: lì è più piccola (`FULL_ROUND`), e ogni suo lato, se non ci arriva un disegno, va avanti fino al bordo
+    (`goneOn`). Un disco, una figura, un foglio, una cornice vuota hanno un contorno loro, e stanno sulla placca. Cos'è
+    un'icona si guarda sempre in una grandezza sola (`LOOKED`), o sarebbe una tessera sulla Home e una figura nella ricerca. Di
+    285 vecchie di app di F-Droid (25 dicembre 2026) 76 sono tessere di un colore, 61 di più colori, e 148 stanno su una
+    placca; tra le icone dell'emulatore non ce n'è nessuna.
   - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
     dettagli: in un colore solo una scala di grigi è una macchia. Dove di un'icona senza fondo si stacca più del 70% il suo
