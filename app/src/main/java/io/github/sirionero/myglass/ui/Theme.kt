@@ -56,6 +56,9 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
     /** Text on the accent colour. */
     val onAccent = Color(writingOn(hexToArgb(look.accent) ?: 0))
 
+    /** Text on the colour of the text, where that is the ground: a choice that is made. */
+    val onInk = Color(writingOn(hexToArgb(look.ink) ?: 0))
+
     /** Names of the apps, which lie on the wallpaper and not on glass: a photo may need the other colour. */
     val onWallpaper = when {
         wallpaperLight == null -> ink

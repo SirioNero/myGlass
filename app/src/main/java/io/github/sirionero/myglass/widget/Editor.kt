@@ -583,7 +583,7 @@ private fun Colours(first: List<String>, chosen: String, pick: (String) -> Unit)
 @Composable
 private fun OrderCard(copy: () -> Unit, raise: (Int) -> Unit, delete: () -> Unit, done: () -> Unit) = Block {
     Chips {
-        Chip(stringResource(R.string.done), true, glyph = Glyph.Check, onClick = done)
+        Chip(stringResource(R.string.done), false, glyph = Glyph.Check, onClick = done)
         Chip(stringResource(R.string.duplicate), false, glyph = Glyph.Copy, onClick = copy)
         Chip(stringResource(R.string.forward), false, glyph = Glyph.Up) { raise(1) }
         Chip(stringResource(R.string.backward), false, glyph = Glyph.Down) { raise(-1) }

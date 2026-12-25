@@ -98,18 +98,31 @@ fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Sett
         if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> change { it.picked(theme, name) } } }
     }
     val photo = settings.photo(theme)
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         WallpaperNow(adjust)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(stringResource(R.string.choose_photo), photo != null, glyph = Glyph.Photo, choice = true) {
-                photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            }
-            Chip(stringResource(R.string.theme_wallpaper), photo == null, choice = true) { change { it.unpicked(theme) } }
-            Chip(stringResource(R.string.adjust), false, glyph = Glyph.Edit, onClick = adjust)
+        // What is there now, and whether it was moved, blurred or darkened; what can be done with it is under it.
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Say(stringResource(if (photo == null) R.string.theme_wallpaper else R.string.own_photo))
+            if (settings.lay(theme) != Lay()) Say(stringResource(R.string.your_way), Type.Small, LocalTheme.current.soft)
         }
     }
-    if (photo != null) {
+    val pick = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    Both(stringResource(R.string.choose_photo) to pick, stringResource(R.string.adjust) to adjust)
+    if (photo != null) Rows {
+        Line(stringResource(R.string.theme_wallpaper)) { Chip(stringResource(R.string.put_back), false) { change { it.unpicked(theme) } } }
+        Hairline()
         SwitchLine(stringResource(R.string.every_theme), stringResource(R.string.every_theme_detail), settings.shared != null) { on -> change { it.share(theme, on) } }
+    }
+}
+
+/** Two things to do that are worth as much, side by side and as wide as each other; or one under the other, where a word has no room. */
+@Composable
+private fun Both(vararg both: Pair<String, () -> Unit>) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val gap = 8.dp
+    if (both.maxOf { (word, _) -> pillWide(word) } <= (maxWidth - gap) / 2) {
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for ((word, run) in both) PillButton(word, Modifier.weight(1f), onClick = run) }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) { for ((word, run) in both) PillButton(word, Modifier.fillMaxWidth(), onClick = run) }
     }
 }
 

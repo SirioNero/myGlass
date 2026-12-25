@@ -272,7 +272,8 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
 }
 
 /**
- * A choice among a few, or something small to do.
+ * A choice among a few, or something small to do. The one made is filled with the ink, and never with the accent: that is
+ * of the thing to do here, which is a [PillButton].
  *
  * @param choice it is one of a few choices, and [chosen] is whether it is the one made: who has the screen read aloud is
  *   told. Not for something to do that is only coloured as [chosen]: of that, "selected" would be a wrong thing to hear,
@@ -281,13 +282,13 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
 @Composable
 fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Glyph? = null, choice: Boolean = false, onClick: () -> Unit) {
     val theme = LocalTheme.current
-    val ink = if (chosen) theme.onAccent else theme.ink
+    val ink = if (chosen) theme.onInk else theme.ink
     Row(
         modifier
             .finger(Modifier.press(onClick = onClick).then(if (choice) Modifier.semantics { selected = chosen } else Modifier))
             .defaultMinSize(minHeight = ButtonHeight)
             .clip(CircleShape)
-            .background(if (chosen) theme.accent else theme.ink.copy(alpha = QUIET))
+            .background(if (chosen) theme.picked else theme.ink.copy(alpha = QUIET))
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -297,9 +298,16 @@ fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Gl
             Spacer(Modifier.width(6.dp))
         }
         // With letters as large as Android makes them it can be wider than the page: it goes on, and isn't cut.
-        Say(text, Type.Small.copy(fontWeight = FontWeight.Medium), ink, lines = 2)
+        Box(contentAlignment = Alignment.Center) {
+            // As wide as when it is the one made, which is in heavier letters: a choice moves nothing of what is beside it.
+            if (choice && !chosen) Say(text, Picked, Color.Transparent, Modifier.clearAndSetSemantics { }, lines = 2)
+            Say(text, if (chosen) Picked else Named, ink, lines = 2)
+        }
     }
 }
+
+/** What a choice that is made is filled with, nearly all of the ink: the accent is of what there is to do, and of what is on. */
+internal val Theme.picked: Color get() = ink.copy(alpha = 0.88f)
 
 /** What the part that is shown lies on in [Segments]: paper on a light page, and on a dark one a little more light. */
 private val Theme.raised: Color get() = if (planeIsLight) sheet else ink.copy(alpha = 0.2f)
@@ -497,8 +505,18 @@ fun GlassNow() {
 @Composable
 fun readable(pane: Pane): Pane = LocalTheme.current.run { pane.toRead(look.glass.cover, reads).copy(tint = pane.tint ?: sheet) }
 
-/** What a slider or a plus and minus is about: small beside what it sets, and as dark as any text, to be found. */
+/** What a slider, a plus and minus or a few choices are about: small beside what they set, and as dark as any text, to be found. */
 private val Named = Type.Small.copy(fontWeight = FontWeight.Medium)
+
+/** And a choice that is made. */
+private val Picked = Type.Small.copy(fontWeight = FontWeight.SemiBold)
+
+/** One of the questions of a group that has more than one: what it is about right over its answers, and well under the one before. */
+@Composable
+fun Question(title: String, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Say(title, Named)
+    content()
+}
 
 @Composable
 fun Line(

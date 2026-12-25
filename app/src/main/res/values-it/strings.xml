@@ -308,6 +308,8 @@
     <string name="ink_plain">Semplice</string>
     <string name="ink_palette">Tanti colori</string>
     <string name="icon_shape">Forma</string>
+    <string name="icon_style">Stile</string>
+    <string name="icon_ink">Colore del disegno</string>
     <string name="icon_shape_glass">Con questa forma le icone di vetro sono rotonde: il vetro non si taglia così.</string>
     <string name="shape_rounded">Arrotondata</string>
     <string name="shape_circle">Cerchio</string>
@@ -351,6 +353,8 @@
     <string name="page_no_room">Le altre pagine non hanno posto per quello che c’è in questa: prima sposta o togli qualcosa.</string>
     <string name="wallpaper">Sfondo</string>
     <string name="theme_wallpaper">Quello del tema</string>
+    <string name="own_photo">Una tua foto</string>
+    <string name="put_back">Rimetti</string>
     <string name="every_theme">Con tutti i temi</string>
     <string name="every_theme_detail">La stessa foto dietro a ognuno.</string>
     <string name="adjust">Regola</string>

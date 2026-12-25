@@ -241,23 +241,30 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
 
     Block(stringResource(R.string.icons)) {
         IconsNow(settings)
-        Say(stringResource(R.string.icon_shape), Type.Small, theme.soft)
-        ShapeChoices(settings.iconShape) { shape -> store.change { it.copy(iconShape = shape) } }
-        // The glass is cut with one rounding for its four corners: it can't be a drop, or have six sides.
-        if (theme.look.icons == IconLook.Glass && settings.iconShape.radius == null) Say(stringResource(R.string.icon_shape_glass), Type.Small, theme.soft)
-        Chips {
-            Chip(stringResource(R.string.icons_colour), settings.icons == IconLook.Colour, choice = true) { store.change { it.copy(icons = IconLook.Colour) } }
-            Chip(stringResource(R.string.icons_glass), settings.icons == IconLook.Glass, choice = true) { store.change { it.copy(icons = IconLook.Glass) } }
-            Chip(stringResource(R.string.as_theme), settings.icons == null && settings.iconInk == null, choice = true) { store.change { it.copy(icons = null, iconInk = null) } }
+        Question(stringResource(R.string.icon_shape)) {
+            ShapeChoices(settings.iconShape) { shape -> store.change { it.copy(iconShape = shape) } }
+            // The glass is cut with one rounding for its four corners: it can't be a drop, or have six sides.
+            if (theme.look.icons == IconLook.Glass && settings.iconShape.radius == null) Say(stringResource(R.string.icon_shape_glass), Type.Small, theme.soft)
         }
-        if (theme.look.icons == IconLook.Glass) {
+        Question(stringResource(R.string.icon_style)) {
+            Chips {
+                Chip(stringResource(R.string.icons_colour), settings.icons == IconLook.Colour, choice = true) { store.change { it.copy(icons = IconLook.Colour) } }
+                Chip(stringResource(R.string.icons_glass), settings.icons == IconLook.Glass, choice = true) { store.change { it.copy(icons = IconLook.Glass) } }
+                Chip(stringResource(R.string.as_theme), settings.icons == null && settings.iconInk == null, choice = true) { store.change { it.copy(icons = null, iconInk = null) } }
+            }
+        }
+        if (theme.look.icons == IconLook.Glass) Question(stringResource(R.string.icon_ink)) {
             Chips {
                 for ((ink, name) in listOf(IconInk.Ink to R.string.ink_plain, IconInk.Accent to R.string.accent, IconInk.Palette to R.string.ink_palette)) {
                     Chip(stringResource(name), theme.look.iconInk == ink, choice = true) { store.change { it.copy(iconInk = ink) } }
                 }
             }
         }
-        SwitchLine(stringResource(R.string.names), null, settings.names) { on -> store.change { it.copy(names = on) } }
+        // Another thing than how they are drawn: apart from the rest, by a line.
+        Column {
+            Hairline()
+            SwitchLine(stringResource(R.string.names), null, settings.names) { on -> store.change { it.copy(names = on) } }
+        }
     }
 
     GridFold(settings, front)
@@ -421,15 +428,17 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
         Place.Lock -> R.string.wallpaper_lock
         Place.None -> R.string.be_wallpaper_detail
     }
-    Step(stringResource(R.string.be_wallpaper), stringResource(where), place == Place.Both || place == Place.Home, run = askWallpaper)
+    // One thing to do at a time is the thing to do: the first of these that isn't done.
+    val behind = place == Place.Both || place == Place.Home
+    Step(stringResource(R.string.be_wallpaper), stringResource(where), behind, main = isHome, run = askWallpaper)
     val colours = stringResource(R.string.system_colours)
     when (reached) {
         Reach.InUse -> Step(colours, stringResource(R.string.colours_in_use), true)
         Reach.AlmostStock -> Step(colours, stringResource(R.string.colours_almost_stock), true)
         Reach.Arriving -> Step(colours, stringResource(R.string.colours_arriving), false)
         Reach.Unsure -> Step(colours, stringResource(R.string.colours_unsure), false, R.string.open, main = false, run = openStyle)
-        Reach.Other -> Step(colours, stringResource(R.string.colours_other), false, R.string.open, run = openStyle)
-        Reach.FromLock -> Step(colours, stringResource(R.string.colours_from_lock), false, run = askWallpaper)
+        Reach.Other -> Step(colours, stringResource(R.string.colours_other), false, R.string.open, main = isHome && behind, run = openStyle)
+        Reach.FromLock -> Step(colours, stringResource(R.string.colours_from_lock), false, main = isHome && behind, run = askWallpaper)
         Reach.Grey -> Step(colours, stringResource(R.string.colours_grey), false)
         null -> Unit
     }
@@ -450,13 +459,13 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) =
     }
 }
 
-/** One thing read from the phone: as it should be, or with what to touch to get it there. */
+/** One thing read from the phone: as it should be, or with what to touch to get it there, which is of the accent if it is the [main] thing to do. */
 @Composable
 private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, run: (() -> Unit)? = null) =
     Line(title, detail) {
         when {
             done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, width = 2.4f)
-            run != null -> Chip(stringResource(button), main, onClick = run)
+            run != null -> PillButton(stringResource(button), main = main, onClick = run)
         }
     }
 

@@ -51,7 +51,7 @@ private val IconShape.label: Int
 private val ShapeDrawn = 48.dp * 0.86f
 
 /**
- * The shapes an icon can be cut to, each drawn as it is: the one in use is filled with the accent. The first begins and
+ * The shapes an icon can be cut to, each drawn as it is: the one in use is filled as any choice that is made. The first begins and
  * the last ends where all there is around them does, and a finger has more than that for each ([finger]).
  */
 @Composable
@@ -72,7 +72,7 @@ fun ShapeChoices(chosen: IconShape, pick: (IconShape) -> Unit) {
                     .size(ShapeDrawn)
                     .drawBehind {
                         val outline = shape.outline(size.minDimension)
-                        drawPath(outline, if (on) theme.accent else theme.ink.copy(alpha = 0.10f))
+                        drawPath(outline, if (on) theme.picked else theme.ink.copy(alpha = 0.10f))
                         if (!on) drawPath(outline, theme.ink.copy(alpha = 0.34f), style = Stroke(1.2.dp.toPx()))
                     },
             )
