@@ -239,10 +239,14 @@ object IconArt {
             draw(icon.background, canvas, side, BLEED)
             draw(icon.foreground, canvas, side, BLEED)
         } else {
-            val own = tileOf(icon, side)
+            val seen = pixelsOf(icon, LOOKED)
+            val own = tileOf(icon, side, seen)
+            val full = if (own == null) fullTile(seen, LOOKED) else null
             if (own != null) {
                 out.middleOf(own.pixels, large(side))
                 canvas.drawColor(own.colour, PorterDuff.Mode.DST_OVER)
+            } else if (full != null) {
+                fill(out, icon, full, cut)
             } else {
                 // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says.
                 draw(icon, canvas, side, OLD)
@@ -259,15 +263,48 @@ object IconArt {
         return Drawn(out, plated)
     }
 
-    /** An old icon that is a tile already, see [OwnTile]: so [large] that the edge of its tile, or most of it, is past that of the icon. */
-    private fun tileOf(icon: Drawable, side: Int): OwnTile? {
+    /**
+     * An old icon that is a tile already, see [OwnTile]: so [large] that the edge of its tile, or most of it, is past that of the
+     * icon. What it is was [seen] in one size, whatever its side is here, or it would be a tile on the Home and none in the search.
+     */
+    private fun tileOf(icon: Drawable, side: Int, seen: IntArray = pixelsOf(icon, LOOKED)): OwnTile? {
+        val colour = ownColour(seen, LOOKED) ?: return null
         val large = large(side)
-        val whole = createBitmap(large, large)
-        draw(icon, Canvas(whole), large, 1f)
-        val pixels = IntArray(large * large)
-        whole.getPixels(pixels, 0, large, 0, 0, large, large)
+        return ownTile(pixelsOf(icon, large), large, colour)
+    }
+
+    /**
+     * Fills [out] with an old [icon] that is a [tile], see [FullTile]. Of a square shape that is as large as the shape, and the line it
+     * has along its edge is past that. A round one would cut away what it has near its corners: there it is smaller, and what is at
+     * its sides goes on to the edge, see [goneOn].
+     */
+    private fun fill(out: Bitmap, icon: Drawable, tile: FullTile, cut: IconShape) {
+        val side = out.width
+        val canvas = Canvas(out)
+        val square = cut == IconShape.Squircle || cut == IconShape.Square
+        val size = side * (if (square) FULL else FULL_ROUND) / minOf(tile.right - tile.left, tile.bottom - tile.top)
+        val x = (side - (tile.left + tile.right) * size) / 2
+        val y = (side - (tile.top + tile.bottom) * size) / 2
+        icon.setBounds(x.roundToInt(), y.roundToInt(), (x + size).roundToInt(), (y + size).roundToInt())
+        icon.draw(canvas)
+        if (!square) {
+            val pixels = IntArray(side * side)
+            out.getPixels(pixels, 0, side, 0, 0, side, side)
+            val on = goneOn(pixels, side, (x + tile.left * size).roundToInt(), (y + tile.top * size).roundToInt(), (x + tile.right * size).roundToInt(), (y + tile.bottom * size).roundToInt())
+            out.setPixels(on, 0, side, 0, 0, side, side)
+        }
+        // Round corners can be rounder than those of the shape.
+        canvas.drawColor(tile.colour, PorterDuff.Mode.DST_OVER)
+    }
+
+    /** The points of an old icon, all of it, [side] pixels wide. */
+    private fun pixelsOf(icon: Drawable, side: Int): IntArray {
+        val whole = createBitmap(side, side)
+        draw(icon, Canvas(whole), side, 1f)
+        val pixels = IntArray(side * side)
+        whole.getPixels(pixels, 0, side, 0, 0, side, side)
         whole.recycle()
-        return ownTile(pixels, large)
+        return pixels
     }
 
     private fun large(side: Int) = (side * 1.2f).roundToInt()
@@ -450,6 +487,15 @@ object IconArt {
 
     /** How large an old icon is drawn on its plate, or on glass, as a part of the side: beside the others it looks as large as they do. */
     private const val OLD = 0.72f
+
+    /** How large an old icon is that is a tile, as a part of the side of a square shape: the line along its edge is past that of the shape. */
+    private const val FULL = 1.04f
+
+    /** And cut to a circle, a drop or a hexagon: larger, what it has near its corners would go. */
+    private const val FULL_ROUND = 0.86f
+
+    /** An old icon is looked at this large to know what it is: as large as the finest that Android has of it. */
+    private const val LOOKED = 192
 
     /** How large the drawings of the others are on glass, at the most, as a part of its side: so is that of a tile, and what is [pictured]. */
     private const val DRAWING = 0.66f
