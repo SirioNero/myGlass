@@ -69,6 +69,8 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier, badge: Boole
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
     var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, side, shape, badge)?.asImageBitmap()) }
     LaunchedEffect(app, look, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, side, shape, badge).asImageBitmap() }
+    // Probe: with this file there, the picture goes with what showed it.
+    androidx.compose.runtime.DisposableEffect(app, look, side, shape, badge) { onDispose { if (java.io.File(context.filesDir, "let-go").exists()) art = null } }
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is.
         if (look == IconLook.Glass) Modifier.background(theme.ink.copy(alpha = 0.09f), RoundedCornerShape(size * (shape.radius ?: 0.5f))) else Modifier

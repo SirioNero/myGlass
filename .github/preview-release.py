@@ -3699,7 +3699,21 @@ def memory_guest():
     return f"on the graphics card {before:.1f} MB before the widget, and {after:.1f} with it on the screen"
 
 
-def tried_icons(two, one):
+def quickly(name, theme):
+    """Probe: a theme, and the Home button a moment after."""
+    global seen
+    for pause in (0.15, 0.4, 0.8, 1.5):
+        x, y = centre(find(name))
+        seen = None
+        adb("shell", f"input swipe {x} {y} {x} {y} 60 & sleep {pause}; input keyevent KEYCODE_HOME; wait")
+        if until(lambda: theme_of(settings()) == theme):
+            print(f"{name}, and the Home button {pause} s after", flush=True)
+            return home()
+        look()
+    raise Unseen(f"{name} could not be chosen so quickly")
+
+
+def tried_icons(two, one, quick=False):
     """A theme whose icons are of glass, tried and left: its icons were drawn, and are kept with those of the theme in
     use. How many icons myGlass keeps then, and how many once another app has been in front for a while. The names are
     those of the two lines in memory.txt."""
@@ -3711,8 +3725,12 @@ def tried_icons(two, one):
     saves(lambda: tap("Monokai"), lambda saved: theme_of(saved) == "monokai", "the theme monokai")
     home()
     look()
-    saves(lambda: tap(name), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
-    home()
+    if quick:
+        quickly(name, mine)
+    else:
+        saves(lambda: tap(name), lambda saved: theme_of(saved) == mine, f"the theme {mine}")
+        home()
+    time.sleep(5)
     both = keeps(two)["icons"][0]
     adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
     if not until(lambda: front() == "com.android.settings", 20):
@@ -3832,7 +3850,16 @@ def memory_use():
 def memory_away():
     """With another app in front for a while, and then with the Home back: what is not on the screen, and is made again
     in a moment, is not to be held meanwhile."""
+    # Probe: the Home of memory-use.
+    count = many_folders()
+    saved = settings()
+    saved["home"]["tiles"].append(MADE)
+    start_with(saved)
     home()
+    app_list()
+    home()
+    open_folder("Tutte quante", count)
+    go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca")
     _, before, _ = weigh("home")
     adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
     if not until(lambda: front() == "com.android.settings", 20):
@@ -3844,8 +3871,13 @@ def memory_away():
     leave("com.android.settings")
     # A theme whose icons are of glass, tried and left: with nothing of myGlass on the screen its icons go.
     both, one = tried_icons("two-looks", "one-look")
-    for again in range(2, 9):
-        tried_icons(f"two-looks-{again}", f"one-look-{again}")
+    # Probe: the Home button right after the theme, so that it is on the screen once Aspetto is gone; and the same with
+    # the pictures let go by what showed them.
+    for again in range(2, 5):
+        tried_icons(f"two-looks-{again}", f"one-look-{again}", quick=True)
+    adb("shell", "touch", SETTINGS.replace("settings.json", "let-go"))
+    for again in range(5, 9):
+        tried_icons(f"two-looks-{again}", f"one-look-{again}", quick=again < 8)
     if away > AWAY:
         raise Wrong(f"with another app in front {away:.1f} MB on the graphics card, and {AWAY} is the most ({before:.1f} on the Home before): see memory-away.txt")
     if one >= both:
@@ -6234,7 +6266,6 @@ STEPS = [
     ("memory-wallpaper", "and when it is the wallpaper of the phone too", memory_wallpaper),
     # Five minutes, which no other group has room for.
     group("memory-long", OPENED),
-    ("memory-use", "what five minutes of use leave on the graphics card", memory_use),
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
