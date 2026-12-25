@@ -48,11 +48,15 @@ class FitTest {
             val cellH = (searchTop - 6f - top) / 6
             val icon = minOf(cellW * 0.68f, cellH * 0.66f, 66f)
             assertEquals("$screen", Fit(top, cellW, cellH, icon, searchTop, dockTop, 92f, cellW), on(screen, name = names))
+            assertEquals("$screen: nothing is in the way of that", on(screen, name = names), seen(Shape(), 1f, screen, names))
         }
         // On a screen so low the name under an icon had no room for all of itself: there the icon leaves it some.
         val low = on(screens.last())
         assertTrue("${low.icon}", low.icon < minOf(low.cellW * 0.68f, low.cellH * 0.66f) && low.icon > 40f)
         assertEquals(low.cellH, 7f + low.icon + 6f + name, 0.01f)
+        val here = seen(Shape(), 1f, screens.last())
+        assertEquals("the choice ends before that there, and nothing is seen of it", low.icon, here.icon, 0.01f)
+        assertEquals(low.copy(icon = here.icon), here)
     }
 
     @Test
