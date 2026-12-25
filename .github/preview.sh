@@ -135,9 +135,11 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
 }
 # The wallpaper of another theme, as a photo among those that myGlass keeps.
 as_photo() { adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/$1.webp'" < app/src/main/assets/wallpapers/$1.webp; }
-# The search pulled down, with nothing else on the screen: as it opens, and with what some letters find.
+# The search pulled down, with nothing else on the screen: as it opens, and with what some letters find. Where two others
+# are given, there are these first, for something that has only two rows.
 found() {
   pull $1 540 900 540 1700 1500
+  if [ -n "$2" ]; then adb shell input text "$2"; shot $1-few 2; adb shell input keyevent KEYCODE_DEL KEYCODE_DEL; fi
   adb shell input text "oro"; shot $1-found 2
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
 }
@@ -152,13 +154,13 @@ focuses() {
   chosen '{}'
   for theme in light dark paper monokai; do
     show --es theme $theme; sleep 3
-    found focus-$theme
+    found focus-$theme vp
   done
   while read -r -u 3 theme other; do
     as_photo $other
     chosen '{"photos": {"'$theme'": "'$other.webp'"}}'
     show --es theme $theme; sleep 4
-    found focus-$theme-photo
+    found focus-$theme-photo vp
   done 3<<< $'light dark\ndark light'
   chosen '{"photos": {}}'
   show --es theme dark; sleep 3
