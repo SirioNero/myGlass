@@ -350,7 +350,14 @@ class SizeFrameTest {
         assertEquals(listOf(Nudge.Narrower, Nudge.Taller, Nudge.Shorter), frame.nudges(widget))
         edit()
         frame.take(arc + Offset(200f, 0f))
-        assertFalse("with a finger on it there is no need", frame.says(widget))
+        assertTrue("and as long as the frame is around it", frame.says(widget))
+        frame.leave(Offset.Zero)
+        compose()
+        assertTrue(frame.says(widget))
+        state.unframe()
+        assertFalse("then it is a widget as the others", frame.says(widget))
+        assertTrue(frame.choose(widget))
+        assertTrue("the frame has come: what size it has now", frame.says(widget))
     }
 
     @Test

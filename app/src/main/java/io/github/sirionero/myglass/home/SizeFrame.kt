@@ -489,8 +489,8 @@ class SizeFrame(
         return Nudge.entries.filter { home.nudged(tile, it, sizes) != null }
     }
 
-    /** Whether [tile] has just got its size by a name. */
-    fun says(tile: Tile): Boolean = said == tile.id
+    /** Whether its size is said of [tile]: it is in the frame, which who can't see it has to hear of, or has just got it by a name. */
+    fun says(tile: Tile): Boolean = state.sizing == tile.id || said == tile.id
 
     /**
      * All that there is of the frame, in the colour of the [accent] and with a [rim] around its dots, which is of that of the
