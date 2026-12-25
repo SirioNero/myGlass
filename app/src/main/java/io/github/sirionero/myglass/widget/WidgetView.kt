@@ -200,6 +200,7 @@ internal fun DrawScope.drawWidget(
 ) {
     val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
     val tile = spec.base.tileOn(theme, stand)
+    val icons = if (stand.ofHome(spec.base)) theme.home.icons else theme
     spec.parts.forEachIndexed { at, part ->
         val given = stand.colours.getOrNull(at)
         val told = when {
@@ -208,7 +209,7 @@ internal fun DrawScope.drawWidget(
             !stand.paned(spec.base) && part.colour == "ink" && at !in layered -> theme.onWallpaper
             else -> Color.Unspecified
         }
-        drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile)
+        drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons)
     }
 }
 
@@ -307,6 +308,7 @@ private fun DrawScope.drawPart(
     origin: Offset,
     told: Color,
     tile: Color?,
+    icons: Theme,
 ) {
     val at = Offset(part.x * size.width, part.y * size.height)
     val box = Size(part.w * size.width, part.h * size.height)
@@ -357,12 +359,12 @@ private fun DrawScope.drawPart(
             val picture = pictures[part.app]
             if (theme.look.icons == IconLook.Glass) {
                 if (tile != null) {
-                    drawTile(tile, square.topLeft, square.size, side * (shape.radius ?: 0.5f), theme.look.glass.corner)
+                    drawTile(if (icons === theme) tile else icons.tile, square.topLeft, square.size, side * (shape.radius ?: 0.5f), theme.look.glass.corner)
                 } else if (backdrop != null) {
                     val pane = Pane.Icon.copy(radius = (side * (shape.radius ?: 0.5f)).toDp())
-                    drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, theme.small, light, pane, square.topLeft, origin + square.topLeft, square.size) }
+                    drawIntoCanvas { painter.draw(it.nativeCanvas, this, backdrop, icons.small, light, pane, square.topLeft, origin + square.topLeft, square.size) }
                 }
-                if (picture != null) drawPicture(picture, square, ColorFilter.tint(theme.iconInk(part.app)))
+                if (picture != null) drawPicture(picture, square, ColorFilter.tint(icons.iconInk(part.app)))
             } else if (picture != null) {
                 drawPicture(picture, square, null, part.alpha)
             }

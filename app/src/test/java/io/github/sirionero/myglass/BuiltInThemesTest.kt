@@ -133,6 +133,7 @@ class BuiltInThemesTest {
     /**
      * What the old icons lie on, which can't be cut to the shape of the others. On a dark Home a white plate is the brightest
      * thing there is, and one as dark as the wallpaper is not seen; on a light one it is as white as the icons of most apps.
+     * The pane of an open folder hides as much of a dark Home as a page: a plate of that colour leaves an old icon its thread alone.
      */
     @Test
     fun `the plate of the old icons is seen, and in a dark theme it doesn't shine`() {
@@ -141,6 +142,9 @@ class BuiltInThemesTest {
             val asked = "${theme.id}: the plate of the old icons is ${argbToHex(plate)}"
             if (theme.dark) assertTrue("$asked, as bright as ${luminance(plate)}, and it takes $PLATE", luminance(plate) in PLATE)
             else assertTrue("$asked, and in a light theme it is white", luminance(plate) > 0.95f)
+            val folder = over(theme.sheet, 0xFF000000.toInt(), GlassLook.PLANE)
+            val apart = contrast(plate, folder)
+            if (theme.dark) assertTrue("$asked, $apart to 1 from an open folder, ${argbToHex(folder)}, and it takes $TOLD", apart >= TOLD)
         }
     }
 
@@ -185,6 +189,9 @@ class BuiltInThemesTest {
 
         /** How bright the plate of the old icons is in a dark theme, from 0 to 1. */
         val PLATE = 0.12f..0.30f
+
+        /** How much that plate stands out from the pane of an open folder: two tones that lie side by side, and nothing to read. */
+        const val TOLD = 1.1
 
         /** One colour over another, covering so much of it, as the screen mixes them. */
         fun over(top: Int, under: Int, cover: Float): Int = listOf(16, 8, 0).fold(0xFF shl 24) { all, shift ->

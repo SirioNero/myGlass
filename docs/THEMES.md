@@ -134,7 +134,8 @@ The first three come first in the app, the others after them in the order of the
 - the plane of the pages: `ink` has to stand out from it by 7 to 1 whatever the wallpaper, and a flat button, which
   is `ink` at 9% over it, by 1.15 (on one that is all black, 1.16). In a dark theme it has to be nearly black, in a
   light one the colour of the glass;
-- the plate of the old icons: white in a light theme, and in a dark one with a brightness from 0.12 to 0.30;
+- the plate of the old icons: white in a light theme, and in a dark one with a brightness from 0.12 to 0.30, and by 1.1 to 1
+  from the pane of an open folder, which is `tint` at 0.92 over the wallpaper: on the same colour an old icon has no tile;
 - the three `system` colours. The first is the one that counts, and it must be a strong colour: Android throws
   away one that is nearly grey and turns the phone to its own blue. No colour may be in two themes. In a light
   theme the first must not be near that blue (`#1B6EF3`), or the theme would seem not to reach the phone; Light

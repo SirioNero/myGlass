@@ -585,11 +585,11 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
                         when {
                             !onGlass -> return drawPath(outline, own)
                             docked -> drawPath(outline, on.home.tile)
-                            else -> pane(x, y, 18f, 18f, 18f * (cut.radius ?: 0.5f), on.small)
+                            else -> pane(x, y, 18f, 18f, 18f * (cut.radius ?: 0.5f), on.home.icons.small)
                         }
                         // The dots are their drawings: in the colour the theme draws them with.
                         val dot = when (theme.iconInk) {
-                            IconInk.Ink -> on.ink
+                            IconInk.Ink -> on.home.ink
                             IconInk.Accent -> on.accent
                             IconInk.Palette -> own
                         }
