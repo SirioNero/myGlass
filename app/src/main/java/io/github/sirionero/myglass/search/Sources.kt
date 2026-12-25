@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sirionero.myglass.R
 
 /** Who has to allow that the search looks in a place, and how that is asked. */
 internal sealed interface Asking {
@@ -52,8 +53,12 @@ class Sources internal constructor(private val context: Context, private val sea
     /** Whether it was turned on here, but nobody has allowed it. */
     fun refused(group: Group): Boolean = choices.groups[group.name] == true && group !in allowed
 
-    /** Whether Android still has to allow it: then that is asked when it is turned on. */
-    fun asks(group: Group): Boolean = group !in allowed
+    /** What there is to say of the permission that it still needs from Android, asked when it is turned on; null when it needs none. */
+    fun asks(group: Group): Int? = if (group in allowed) null else when (search.source(group).asking) {
+        Asking.Nobody -> null
+        is Asking.Window -> R.string.find_allow_window
+        is Asking.Page -> R.string.find_allow_page
+    }
 
     /** Whether the results may still offer to look there too. */
     fun offers(group: Group): Boolean = group !in on && group.name !in choices.quiet

@@ -5135,7 +5135,7 @@ NOTHING = "qwz"
 ON_WEB = f"Cerca “{NOTHING}” sul web"
 MOST_OPENED = "Più usate"
 # The row at the end of what is found, that turns the files on, and what it says once somebody has chosen about the music.
-MORE_FILES, FILES_TOO = "Cerca anche file e musica", "Cerca anche nei file"
+MORE_FILES, FILES_TOO = "Cerca anche tra file e musica", "Cerca anche nei file"
 # The signs at the end of the field: what takes away all that is written, there when something is, and the page that says
 # where to look.
 CLEAR, OPTIONS = "Cancella", "Impostazioni della ricerca"
@@ -6127,6 +6127,8 @@ SONG, MAKER, RECORD, SONG_FILE = "Onde corte", "Zufoli di Prova", "Primo album",
 BARE_SONG, BARE_MAKER = "Bonaccia", "Zufoli soli"
 NO_WORDS = "Pioggia in prova"
 VOICES = "Intervista in prova.mp3", "Vocale in prova.mp3"
+# What the page that says where to search says of the music, and what of the permission as long as it needs one.
+SONGS_SAID, ALLOW_THERE = "Le canzoni salvate sul telefono, per titolo, artista e album", "Lo permetti nella pagina di Android"
 # The folder that Android gives the friend for what its chats receive: there is the voice.
 FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
 
@@ -6216,6 +6218,8 @@ def music_files():
         raise Wrong("a song is found before anybody has allowed the files")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     bring(IN_MUSIC)
+    if not find(f"{SONGS_SAID}. {ALLOW_THERE}."):
+        raise Wrong(f"the page does not say of the music that Android has to allow it. On the screen: {words()}")
     switch = lambda **more: views(package="com.android.settings", checkable="true", **more)
     for _ in range(2):
         tap(IN_MUSIC)
@@ -6233,6 +6237,9 @@ def music_files():
     touch("keyevent", "KEYCODE_BACK")
     if not wait("Cosa trova", IN_MUSIC, IN_FILES, within=25) or turned_on(IN_MUSIC, IN_FILES) != [IN_MUSIC] or looks() != {"Music": True}:
         raise Wrong(f"the music was allowed, and it is not the only one of the two that is on: {looks()}. On the screen: {words()}")
+    if not find(SONGS_SAID):
+        raise Wrong(f"the music is allowed, and the page still says more of it than what it finds. On the screen: {words()}")
+    picture("music-files-page")
     # Where a song does not say its record Android says the folder: of the one in none that is a number, which is not shown.
     page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}", BARE_SONG, BARE_MAKER, FILES_TOO)
     if find(IN_FILES):

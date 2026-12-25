@@ -481,7 +481,7 @@ private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().
         MarkTile(if (files) Mark.Folder else Mark.Person)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Say(stringResource(if (!files) R.string.find_also_people else if (music) R.string.find_also_files else R.string.find_also_only_files))
-            if (sources.asks(group)) Say(stringResource(if (files) R.string.find_also_files_detail else R.string.find_also_people_detail), Type.Small, theme.soft)
+            sources.asks(group)?.let { Say(stringResource(it), Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)
