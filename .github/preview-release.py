@@ -2595,7 +2595,8 @@ def look_wallpaper():
         if not boxes:
             raise Unseen(f"the slider {title} is not on the screen, but: {words()}")
         left, top, right, bottom = min(boxes, key=lambda box: box[3] - box[1])
-        y, at = (top + bottom) // 2, lambda part: round(left + 37 + (right - left - 74) * part)
+        # The middle of the knob stops 12 dp from either end.
+        y, at = (top + bottom) // 2, lambda part: round(left + dp(12) + (right - left - 2 * dp(12)) * part)
         drag((at(0), y), (at(part), y))
 
     saves(lambda: slide("Ingrandimento", 1 / 3), lambda saved: 1.6 < laid(saved).get("zoom", 1) < 2.4, "the photo twice as large")

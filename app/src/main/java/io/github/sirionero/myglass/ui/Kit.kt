@@ -640,14 +640,15 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
     }
 }
 
-/** Half of the room the knob of a slider has for a finger; the knob itself is a little smaller. */
-private val SliderKnob = 14.dp
+/** Half of the knob of a slider, and how far from the ends of its track the middle of it stops: it ends where the track does. */
+private val SliderKnob = 11.75.dp
+private val SliderEnd = 12.dp
 
 @Composable
 fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle: Boolean = false, change: (Float) -> Unit) {
     val theme = LocalTheme.current
     val send by rememberUpdatedState(change)
-    val head = rememberKnob(SliderKnob * 0.84f)
+    val head = rememberKnob(SliderKnob)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Say(title, Named)
         Box(
@@ -662,9 +663,9 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
                             setProgress { send(it.coerceIn(from, to)); true }
                         }
                         .pointerInput(from, to, middle) {
-                            val knob = SliderKnob.toPx()
+                            val end = SliderEnd.toPx()
                             fun at(x: Float): Float {
-                                var part = ((x - knob) / (size.width - 2 * knob)).coerceIn(0f, 1f)
+                                var part = ((x - end) / (size.width - 2 * end)).coerceIn(0f, 1f)
                                 if (middle && kotlin.math.abs(part - 0.5f) < 0.025f) part = 0.5f
                                 return from + (to - from) * part
                             }
@@ -686,13 +687,14 @@ fun Slider(title: String, value: Float, from: Float = 0f, to: Float = 1f, middle
                 )
                 .height(36.dp)
                 .drawBehind {
-                    val knob = SliderKnob.toPx()
+                    val end = SliderEnd.toPx()
                     val y = size.height / 2
-                    val x = knob + (size.width - 2 * knob) * ((value - from) / (to - from)).coerceIn(0f, 1f)
+                    val x = end + (size.width - 2 * end) * ((value - from) / (to - from)).coerceIn(0f, 1f)
                     val thick = 4.dp.toPx()
                     val round = CornerRadius(thick / 2)
-                    drawRoundRect(theme.ink.copy(alpha = 0.16f), Offset(knob / 2, y - thick / 2), Size(size.width - knob, thick), round)
-                    val start = if (middle) size.width / 2 else knob / 2
+                    // As wide as the words over it.
+                    drawRoundRect(theme.ink.copy(alpha = 0.16f), Offset(0f, y - thick / 2), Size(size.width, thick), round)
+                    val start = if (middle) size.width / 2 else 0f
                     drawRoundRect(theme.accent, Offset(minOf(start, x), y - thick / 2), Size(kotlin.math.abs(x - start), thick), round)
                     head.draw(this, Offset(x, y))
                 },

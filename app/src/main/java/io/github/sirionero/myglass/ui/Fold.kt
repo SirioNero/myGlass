@@ -33,7 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -63,6 +65,9 @@ fun Section(title: String) {
 
 /** How long a card takes to open and to close, in milliseconds. */
 private const val FOLDING = 240
+
+/** How far past its sides what is in a card may be drawn. */
+private val ASIDE = 18.dp
 
 /**
  * A group with its title, how things are [now], and the rest only when it is touched: for what is chosen once, or never,
@@ -124,8 +129,11 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
             }
             AnimatedVisibility(
                 open,
-                enter = expandVertically(tween(FOLDING), expandFrom = Alignment.Top) + fadeIn(tween(FOLDING)),
-                exit = shrinkVertically(tween(FOLDING), shrinkTowards = Alignment.Top) + fadeOut(tween(FOLDING / 2)),
+                // What it opens to is as long as there is room for, and no wider: the knob of a slider that is at one of its
+                // ends has its shadow past the lines of the page.
+                Modifier.drawWithContent { clipRect(-ASIDE.toPx(), right = size.width + ASIDE.toPx()) { this@drawWithContent.drawContent() } },
+                enter = expandVertically(tween(FOLDING), expandFrom = Alignment.Top, clip = false) + fadeIn(tween(FOLDING)),
+                exit = shrinkVertically(tween(FOLDING), shrinkTowards = Alignment.Top, clip = false) + fadeOut(tween(FOLDING / 2)),
             ) {
                 CompositionLocalProvider(LocalTouching provides false) {
                     Column(Modifier.padding(top = if (listed) 4.dp else 12.dp, bottom = if (listed) 16.dp else 0.dp), Arrangement.spacedBy(12.dp), content = content)
