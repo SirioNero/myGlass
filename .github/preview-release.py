@@ -8055,6 +8055,18 @@ def its_things(package, name):
     return found
 
 
+def android_asks():
+    """Whether Android itself is asking if myGlass may show the widgets of other apps: then the answer is yes, always."""
+    yes = views(resource_id="android:id/button1", package="com.android.settings")
+    if not yes:
+        return False
+    for always in views(resource_id="android:id/alwaysUse", checked="false"):
+        touch("swipe", *centre(always) * 2, 60)
+    touch("swipe", *centre(yes[0]) * 2, 60)
+    time.sleep(2)
+    return True
+
+
 def goes_through(package, name, done, within=60):
     """Goes on through what an app shows until something is [done]: its first pages, or the settings that its widget opens.
     There is a picture of each. What was pushed."""
@@ -8062,13 +8074,7 @@ def goes_through(package, name, done, within=60):
     while time.monotonic() < end:
         if done():
             return pushed
-        yes = views(resource_id="android:id/button1", package="com.android.settings")
-        if yes:
-            # Android itself asks whether myGlass may show the widgets of other apps: yes, always.
-            for always in views(resource_id="android:id/alwaysUse", checked="false"):
-                touch("swipe", *centre(always) * 2, 60)
-            touch("swipe", *centre(yes[0]) * 2, 60)
-            time.sleep(2)
+        if android_asks():
             continue
         if front() in (APP, None):
             time.sleep(1)
@@ -8434,7 +8440,8 @@ def real_asks():
         time.sleep(1)
         tap(ADD)
         came = lambda: [tile for tile in settings()["home"]["tiles"] if tile["id"] not in before]
-        if not until(came, 25):
+        # For a widget Android asks too, the first time.
+        if not until(lambda: came() or android_asks() and None, 40):
             raise Wrong(f"with {ADD} the {what} of {package} is not on the Home. On the screen: {words()}")
         # The first time that the Home is back it is on the page of what was added.
         touch("keyevent", "KEYCODE_HOME")
