@@ -5505,18 +5505,36 @@ def folder_fill():
 
 
 def folder_name():
-    """The name of an open folder is touched and written. It is there after the end of the process, with the apps."""
+    """The name of an open folder is touched and written. It is kept also when the screen goes off before it is confirmed;
+    and it is there after the end of the process, with the apps."""
+    called = lambda name, saved: any(folder.get("name") == name for folder in folders(saved).values())
+
+    def write(before, name):
+        for _ in range(3):
+            tap(before)
+            if until(writing, 8):
+                break
+        else:
+            raise Unseen("the name of the folder was touched, and the keyboard did not come")
+        type_in(name)
+        snap("folder-name-written", tries=3)
+
     open_folder("Strumenti", 3, FILES[0])
-    for _ in range(3):
-        tap("Strumenti")
-        if until(writing, 8):
-            break
-    else:
-        raise Unseen("the name of the folder was touched, and the keyboard did not come")
-    type_in("Ogni giorno")
-    snap("folder-name-written", tries=3)
-    called = lambda saved: any(folder.get("name") == "Ogni giorno" for folder in folders(saved).values())
-    saves(lambda: touch("keyevent", "KEYCODE_ENTER"), called, "the name of the folder")
+    write("Strumenti", "Di sempre")
+    took, begun = [], time.monotonic()
+
+    def kept():
+        if called("Di sempre", settings()):
+            took.append(time.monotonic() - begun)
+        return took
+
+    screen_off(kept)
+    home()
+    if not took or not wait(said("Di sempre", 3)):
+        raise Wrong(f"the screen went off while the name of the folder was written, and {'it is not on the Home' if took else 'what was written is lost'}. On the screen: {words()}")
+    open_folder("Di sempre", 3, FILES[0])
+    write("Di sempre", "Ogni giorno")
+    saves(lambda: touch("keyevent", "KEYCODE_ENTER"), lambda saved: called("Ogni giorno", saved), "the name of the folder")
     until(lambda: not writing())
     picture("folder-name-open")
     restart()
@@ -5525,6 +5543,7 @@ def folder_name():
         raise Wrong(f"after a force-stop there is not the folder with the name that was written. On the screen: {words()}")
     open_folder("Ogni giorno", 3, CALENDAR[0], CLOCK[0], FILES[0])
     touch("keyevent", "KEYCODE_BACK")
+    return f"one that was not confirmed was saved {took[0]:.1f} s after the screen was told to go off"
 
 
 def folder_dock():
@@ -5557,12 +5576,23 @@ def folder_out():
     closed_one = find(said("Ogni giorno", 3))
     there = cell(next(tile for tile in settings()["home"]["tiles"] if tile.get("folder")))
     wide = closed_one[2] - closed_one[0]
+    closed_look = colours()
     open_folder("Ogni giorno", 3, FILES[0])
+    open_look, looks = colours(), []
+
+    def carried(stop):
+        if stop == 2:
+            snap("folder-out-carried")
+            looks.append(colours())
+
     # Two cells to the right of the folder, where it was before. The panel of the open folder comes down to the middle of
     # that row, and it is the finger that takes an app out of it, not the middle of the app: the finger goes below the
     # panel first, the folder closes, and the picture is of the app in the hand over the Home.
     x, y = icon_in(closed_one)
-    carry(icon_in(find(FILES[0])), (x + 2 * wide, y + wide // 2), (x + 2 * wide, y), at=lambda stop: snap("folder-out-carried") if stop == 2 else None)
+    carry(icon_in(find(FILES[0])), (x + 2 * wide, y + wide // 2), (x + 2 * wide, y), at=carried)
+    # With the finger still down: it is told by the colours of the screen which of the two there was, the Home or the folder.
+    if apart(looks[0], closed_look) > apart(looks[0], open_look):
+        raise Wrong(f"{FILES[0]} was carried out of the open folder, and that stayed open under the finger: see folder-out-carried.png")
     if cell(tile_of(FILES[1])) != [there[0], there[1] + 2, there[2]]:
         raise Wrong(f"{FILES[0]} was carried out of the folder to two cells beside it, and is at {cell(tile_of(FILES[1]))}; the folder is at {there}")
     used()
@@ -5613,12 +5643,12 @@ def many_folders():
 
 
 def folder_menu():
-    """Held, a folder has its own menu. Split up, its apps are on the Home, each in a cell of its own. Before it is taken
-    away with all that is in it, it asks."""
-    many_folders()
+    """Held, a folder has its own menu. Split up, its apps are on the Home, each in a cell of its own; and those that have
+    no room on the page take the Home to theirs. Before it is taken away with all that is in it, it asks."""
+    count = many_folders()
     name = said("Strumenti", 2)
 
-    def held_open():
+    def held_open(name=name):
         for _ in range(3):
             tap(name, ms=900)
             if wait("Rinomina", "Separa", "Modifica Home", "Rimuovi dalla Home", within=10):
@@ -5641,6 +5671,17 @@ def folder_menu():
     cells = [(tile.get("page", 0), tile.get("col", 0) + i, tile.get("row", 0) + j) for tile in tiles for i in range(tile.get("w", 1)) for j in range(tile.get("h", 1))]
     if len(cells) != len(set(cells)):
         raise Wrong(f"two tiles are on the same cell: {tiles}")
+    # Now the page is full: of the four apps of this one, three go to a page after it.
+    if len(cells) != 24 or any(page for page, _, _ in cells):
+        raise Unseen(f"with that folder split up the page is not full: {sorted(cells)}")
+    held_open("Cartella, 4 app")
+    saves(lambda: tap_moving("Separa"), lambda saved: "four" not in folders(saved), "a Home with the other folder split up")
+    gone = [tile for tile in settings()["home"]["tiles"] if tile.get("page")]
+    if not wait("Cerca") or not on_screen(lambda: not find(said("Grande", count))):
+        raise Wrong(f"{len(gone)} apps of a folder had no room on its page, and the Home did not go to theirs. On the screen: {words()}")
+    picture("folder-menu-split")
+    if len(gone) != 3:
+        raise Wrong(f"of the four apps of a folder on a full page these went to another one: {gone}")
 
 
 def place_in(box, place):
@@ -5716,7 +5757,10 @@ def folder_themes():
             wide, high = large[2] - large[0], large[3] - large[1]
             x, y = icon_in(large)
             here = x, y + high
+            before = settings()["home"]
             carry(here, (x + wide - dp(10), y + high - dp(8)), here, at=lambda number: number == 1 and snap(f"{name}-born"))
+            if settings()["home"] != before:
+                raise Wrong(f"under {id} an app was carried over another and back to where it was, and the Home is not as before: {settings()['home']['tiles']}")
             used()
     finally:
         start_with(was)
@@ -5729,8 +5773,13 @@ def folder_moves():
     opened, sent back halfway, opened again before it has got there."""
     count = many_folders()
     at = icon_in(find(said("Tutte quante", count)))
+    closed_look = colours()
+    open_folder("Tutte quante", count)
+    open_look, look_then = colours(), closed_look
+    home()
 
     def record():
+        nonlocal look_then
         look()
         bring("Misure")
         go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
@@ -5740,9 +5789,10 @@ def folder_moves():
             time.sleep(2.5)
             touch("swipe", *at, *at, 60)
             time.sleep(2.5)
+            look_then = colours()
             (OUT / "folder-moves-measured.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
             touch("keyevent", "KEYCODE_BACK")
-            time.sleep(3)
+            time.sleep(2.5)
 
     go(record, "Dieci secondi di Home", fault=Wrong, within=30)
     frames, homes, tiles, panes, shaders = measured()
@@ -5762,7 +5812,8 @@ def folder_moves():
         burst("folder-moves-again", 4)
     if homes > 1 or tiles > 1 or shaders:
         raise Wrong(f"while a folder opened and closed, myGlass did what it should not. {said_so}")
-    if frames < 4 or not panes:
+    # There is no time then to ask uiautomator what is on the screen: its colours say whether it was the open folder.
+    if frames < 4 or not panes or apart(look_then, open_look) > apart(look_then, closed_look):
         raise Unseen(f"the folder was not seen to open while it was measured. {said_so}")
     return said_so
 
@@ -5889,10 +5940,10 @@ STEPS = [
     ("folder-born", "an app let go over the middle of another makes a folder with it, in its place and with a name", folder_born),
     ("folder-open", "a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens", folder_open),
     ("folder-fill", "an app let go over it goes into it, after the others", folder_fill),
-    ("folder-name", "its name is written where it is read, and is there after a force-stop", folder_name),
+    ("folder-name", "its name is written where it is read, kept also when the screen goes off meanwhile, and is there after a force-stop", folder_name),
     ("folder-dock", "a folder is made in the dock too, and opens there", folder_dock),
     ("folder-out", "an app is carried out of it to the Home, and taken out from its menu; left with one app, it is that app", folder_out),
-    ("folder-menu", "its menu splits it up, and asks before it takes it away with all that is in it", folder_menu),
+    ("folder-menu", "its menu splits it up, going where its apps go, and asks before it takes it away with all that is in it", folder_menu),
     ("folder-large", "a large one opens its apps with a touch, and itself from its last place; its menu makes it small, and large again", folder_large),
     # All in one group they would take longer than a group is meant to.
     group("folders-seen", OPENED),
