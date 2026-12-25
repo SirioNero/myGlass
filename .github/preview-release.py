@@ -5407,6 +5407,12 @@ def back():
     touch("keyevent", "KEYCODE_BACK")
 
 
+def row_of(text):
+    """All of the row that this text is in, which is what a finger touches."""
+    x, y = centre(find(text))
+    return min((box for box in views(clickable="true") if box[0] <= x <= box[2] and box[1] <= y <= box[3]), key=lambda box: box[3] - box[1], default=find(text))
+
+
 def search_there(after, *texts, keyboard=True):
     """The search is as it was after something that must not close it: its field, and these texts."""
     time.sleep(1)
@@ -5487,7 +5493,9 @@ def focus_open():
     except Wrong:
         soon(gap)
         raise
+    field = find(FIELD)
     type_in(BOTH_KINDS)
+    begin_to_scroll(field)
     if not wait(CLOCK[0], OF_ANDROID, within=25):
         raise Wrong(f"{BOTH_KINDS} did not find {CLOCK[0]} and something under {OF_ANDROID}. On the screen: {words()}")
     if find(CLOCK[0])[3] > find(OF_ANDROID)[1]:
@@ -5544,7 +5552,9 @@ def focus_close():
         row = centre(find(ON_WEB))
         search_gone(f"Pulled down by {TO_CLOSE} dp from what was found", lambda: stroke(row, TO_CLOSE), at)
     search_alone()
+    field = find(FIELD)
     type_in(BOTH_KINDS)
+    begin_to_scroll(field)
     if not wait(CLOCK[0], within=25):
         raise Unseen(f"{BOTH_KINDS} did not find {CLOCK[0]}. On the screen: {words()}")
     for _ in range(2):
@@ -5583,7 +5593,7 @@ def focus_stays():
     type_in(NOTHING)
     if not wait(NOTHING, ON_WEB, within=25):
         raise Unseen(f"{NOTHING} was typed, and there is not only the row of the web. On the screen: {words()}")
-    here(540, find(ON_WEB)[3] + dp(20))
+    here(540, row_of(ON_WEB)[3] + dp(16))
     search_there("After a touch a little under what was found", NOTHING, ON_WEB)
     home()
     search_alone(MOST_OPENED)
