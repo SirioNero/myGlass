@@ -5193,32 +5193,52 @@ def photo_used():
     inwards is Back. That myGlass is the same process all along is looked at after every check (health)."""
     if adb("shell", "settings get secure navigation_mode").strip() != "2":
         raise Unseen("this emulator is not navigated by gestures")
-    saved = settings()
+    saved, again = settings(), []
+    # The folder is open when an app of it is on the screen. Its name is there while it is closed too, under it.
+    inside, package = "Search", "com.android.quicksearchbox"
+    if package not in packages(folders(saved).get("a-folder", {})) or not guest_tile(saved, "a-guest"):
+        raise Unseen(f"on the Home there is not the folder with {inside} in it, or not the widget of another app: photo-home says what the published version was left without")
 
-    def leaves(name, only_there="", back_to="Cerca"):
-        """The picture of it, and Back: to where there is [back_to], and not what is written [only_there]."""
-        picture(f"published-photo-{name}")
-        carry((5, 1200), (500, 1200), held=0)
-        if not on_screen(lambda: find(back_to) and not find(only_there)):
-            raise Wrong(f"from what is in published-photo-{name}.png a finger from the side inwards did not go back to {back_to}. On the screen: {words()}")
+    def leaves(name, opens, only_there="", back_to="Cerca"):
+        """[opens] it, takes its picture, and goes Back: to where there is [back_to], and not what is written [only_there].
+        A slow emulator loses the gesture as it loses touches: then it is all done once more from the Home, and said. Not
+        the gesture by itself, or a place that wants two of them would pass."""
+        for _ in range(2):
+            opens()
+            picture(f"published-photo-{name}")
+            carry((5, 1200), (500, 1200), held=0)
+            if on_screen(lambda: find(back_to) and not find(only_there)):
+                return
+            there = words()
+            again.append(name)
+            home(fault=Wrong)
+        raise Wrong(f"twice a finger from the side inwards did not go back to {back_to} from what is in published-photo-{name}.png. On the screen there was: {there}")
+
+    def second():
+        if not to_page(saved, 1):
+            raise Unseen(f"the second page of the Home, which photo-home has seen, did not come. On the screen: {words()}")
+
+    def folder():
+        second()
+        open_folder("Insieme", 2, inside)
+
+    def widget():
+        # Nothing else on that page is as wide.
+        held(second, lambda: centre(max((box for _, box in things()), key=lambda box: box[2] - box[0])))
+
+    def aspetto():
+        home()
+        look()
 
     # Under the list, and under a folder, a screen reader doesn't find the search of the Home.
-    app_list()
-    leaves("list")
-    look_for("cal", CALENDAR[0])
-    leaves("found")
-    held_menu(PHONE_SETTINGS[0], "Modifica Home")
-    leaves("menu", "Modifica Home")
-    to_page(saved, 1)
-    open_folder("Insieme", 2)
-    leaves("folder")
-    # Nothing else on that page is as wide as that widget.
-    held(lambda: to_page(saved, 1), lambda: centre(max((box for _, box in things()), key=lambda box: box[2] - box[0])))
-    leaves("guest-menu", "Modifica Home")
-    home()
-    look()
-    leaves("look", "Chiudi", "Fine")
-    leaves("edit", "Fine")
+    leaves("list", app_list)
+    leaves("found", lambda: look_for("cal", CALENDAR[0]))
+    leaves("menu", lambda: held_menu(PHONE_SETTINGS[0], "Modifica Home"), "Modifica Home")
+    leaves("folder", folder)
+    leaves("guest-menu", widget, "Modifica Home")
+    leaves("look", aspetto, "Chiudi", "Fine")
+    leaves("edit", edit, "Fine")
+    return f"The gesture was lost once from: {', '.join(again)}" if again else None
 
 
 # The search, in the field over the list of the apps. What it remembers beside settings.json: where it looks, and how
