@@ -13,7 +13,9 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
@@ -81,12 +83,21 @@ class SearchSourcesTest {
     @Test
     fun `a list that nobody uses is dropped, and is back with the next search`() = runBlocking {
         val shelf = Shelf(scope, { "same" }, emptyList()) { listOf("read ${read.incrementAndGet()}") }
+        assertFalse(shelf.there)
         assertEquals(listOf("read 1"), shelf.now())
+        assertTrue(shelf.there)
         // It has not changed: the one that is there serves.
         shelf.refresh()
         assertEquals(listOf("read 1"), shelf.now())
         shelf.drop()
+        // Whoever looks for something waits a little longer for it.
+        assertFalse(shelf.there)
         assertEquals(listOf("read 2"), shelf.now())
+        // There is nothing to wait for in one that is off.
+        shelf.turn(false)
+        assertTrue(shelf.there)
+        shelf.turn(true)
+        assertFalse(shelf.there)
     }
 
     @Test

@@ -353,6 +353,32 @@ class SheetTest {
     }
 
     @Test
+    fun `what a finger was scrolling goes from under it, and with it the finger lets go`() {
+        for ((far, stays) in listOf(0.2f to true, 0.7f to false)) with(open(search = true)) {
+            sheet.found = true
+            left(far * up)
+            assertTrue(sheet.held)
+            sheet.found = false
+            assertFalse(sheet.held)
+            assertEquals("to the end that is nearer", stays, sheet.wanted)
+            settle()
+            assertEquals(if (stays) 1f else 0f, sheet.open, 0f)
+        }
+        // One that has the sheet itself in its hands has it still: it will say so when it goes.
+        with(open(search = true)) {
+            sheet.found = true
+            left(0.2f * up)
+            fling(0f)
+            settle()
+            sheet.take()
+            sheet.drag(0.3f * up)
+            sheet.found = false
+            assertTrue(sheet.held)
+            assertEquals(0.7f, sheet.open, 1e-5f)
+        }
+    }
+
+    @Test
     fun `a page asked for without a finger scrolls the apps as far as they go, and nothing else`() = with(open()) {
         var at = 300f
         val apps = ScrollableState { by -> (at + by).coerceIn(0f, 900f).let { to -> (to - at).also { at = to } } }
@@ -645,6 +671,23 @@ class SheetTest {
         var most = 0f
         settle { most = maxOf(most, sheet.open) }
         assertTrue("$most", most > 1.005f)
+        assertEquals(1f, sheet.open, 0f)
+    }
+
+    @Test
+    fun `but not with something found in the place of the apps`() = with(open()) {
+        sheet.found = true
+        sheet.take()
+        sheet.letGo(-20_000f)
+        assertTrue(sheet.wanted)
+        settle { assertEquals("not a pixel", 1f, sheet.open, 0f) }
+        // Pulled away and thrown back it is as quick as ever.
+        sheet.take()
+        sheet.drag(0.2f * up)
+        sheet.letGo(-3000f)
+        frame()
+        assertEquals(24f, (sheet.open - 0.8f) * up, 6f)
+        settle()
         assertEquals(1f, sheet.open, 0f)
     }
 

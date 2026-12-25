@@ -10,6 +10,8 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.util.LruCache
 import androidx.core.graphics.createBitmap
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.PictureBy
+import io.github.sirionero.myglass.apps.pictureBy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -57,23 +59,31 @@ class Shortcuts(private val context: Context, private val again: () -> Unit) {
     val actions = Kind<Found.Action>()
     val chats = Kind<Found.Chat>(photos::evictAll)
 
-    fun read(list: List<AppEntry>) {
+    /**
+     * Reads them for the apps of this [list]. What is off by the user's [choices] is not even asked for: nothing at all when
+     * both are, and without the conversations not those that Android only keeps.
+     */
+    fun read(list: List<AppEntry>, choices: Choices) {
+        val withChats = Group.Chats in choices
+        if (!withChats && Group.Actions !in choices) return
+        val query = ShortcutQuery().setQueryFlags(if (withChats) PUBLISHED or ShortcutQuery.FLAG_MATCH_CACHED else PUBLISHED)
         val doing = ArrayList<Named<Found.Action>>()
         val talking = ArrayList<Named<Found.Chat>>()
         if (launcher.hasShortcutHostPermission()) for ((user, of) in list.groupBy { it.user }) {
             val byPackage = of.groupBy { it.component.packageName }
             // Not those of a profile that is locked.
-            val all = runCatching { launcher.getShortcuts(EVERY, user) }.getOrNull().orEmpty().filter { it.isEnabled }.mapNotNull { one ->
+            val all = runCatching { launcher.getShortcuts(query, user) }.getOrNull().orEmpty().filter { it.isEnabled }.mapNotNull { one ->
                 val same = byPackage[one.`package`] ?: return@mapNotNull null
                 val from = (same.firstOrNull { it.component == one.activity } ?: same.first()) to one
-                Shortcut(from, one.`package`, one.shortLabel, one.longLabel, one.locusId?.id, one.isCached, one.categories, one.lastChangedTimestamp, one.rank)
+                val published = one.isDynamic || one.isDeclaredInManifest
+                Shortcut(from, one.`package`, one.shortLabel, one.longLabel, one.locusId?.id, one.isCached, published, one.categories, one.lastChangedTimestamp, one.rank)
             }.sorted()
             for (one in all.actions) {
                 val (app, shortcut) = one.it
                 val name = one.short ?: one.long ?: continue
                 doing += Named(Found.Action(name, app, shortcut), name, listOfNotNull(one.long), inside = app.label)
             }
-            for (one in all.chats) {
+            if (withChats) for (one in all.chats) {
                 val (app, shortcut) = one.it
                 val name = one.whole ?: continue
                 talking += Named(Found.Chat(name, app, shortcut), name, listOfNotNull(one.short), inside = app.label)
@@ -94,7 +104,7 @@ class Shortcuts(private val context: Context, private val again: () -> Unit) {
     private fun key(chat: Found.Chat) = "${chat.id} ${chat.shortcut.lastChangedTimestamp}"
 
     private fun draw(shortcut: ShortcutInfo, side: Int): Bitmap? {
-        if (!ownPicture(shortcut.toString())) return null
+        if (pictureBy(shortcut.toString()) != PictureBy.Itself) return null
         val picture = launcher.getShortcutIconDrawable(shortcut, context.resources.displayMetrics.densityDpi) ?: return null
         val out = createBitmap(side, side)
         val canvas = Canvas(out)
@@ -113,7 +123,7 @@ class Shortcuts(private val context: Context, private val again: () -> Unit) {
     }
 
     private companion object {
-        /** Also those that Android keeps for a notification: many conversations are only there. */
-        val EVERY: ShortcutQuery = ShortcutQuery().setQueryFlags(ShortcutQuery.FLAG_MATCH_MANIFEST or ShortcutQuery.FLAG_MATCH_DYNAMIC or ShortcutQuery.FLAG_MATCH_CACHED)
+        /** What the apps publish now. Many conversations are only among those that Android keeps for a notification. */
+        const val PUBLISHED = ShortcutQuery.FLAG_MATCH_MANIFEST or ShortcutQuery.FLAG_MATCH_DYNAMIC
     }
 }

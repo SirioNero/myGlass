@@ -92,7 +92,7 @@ class SearchSpeedTest {
         }
         val apart = Songs(songs)
         val letters = typed + artists.first().let { who -> who.indices.map { who.take(it + 1) } }
-        val (_, most) = time("20000 files of which 5000 songs, one letter", letters) { wanted -> apart.find(wanted, 20) to files.find(wanted, 20, apart) }
+        val (_, most) = time("20000 files of which 5000 songs, one letter", letters) { wanted -> apart.findNearly(wanted, 20) { files } to files.find(wanted, 20, apart) }
         assertTrue("$most", most < 100)
     }
 

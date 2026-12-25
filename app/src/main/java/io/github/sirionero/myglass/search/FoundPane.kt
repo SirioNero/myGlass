@@ -7,10 +7,14 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.toRect
@@ -35,6 +39,7 @@ import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.home.scrollsAlone
 import io.github.sirionero.myglass.ui.LocalUnder
 import io.github.sirionero.myglass.ui.Under
+import io.github.sirionero.myglass.ui.fadingOut
 import io.github.sirionero.myglass.ui.readable
 
 /** The pane that what is found lies on: how round it is, how far from its outline its rows are, and what is over the first. */
@@ -58,6 +63,9 @@ internal fun Modifier.readAhead(by: Int): Modifier = semantics {
 /** Of a pane that has more rows than there is room for: how high it is at the least, also where the keyboard then hides some of it. */
 private val LEAST = 120.dp
 
+/** How high at the most a strip is where rows that go on fade out: they are not cut in the middle of a word. */
+private val FADE = 28.dp
+
 /**
  * Where what is found lies on the screen, in pixels from its top: the apps, and under them the pane with all the rest. It
  * is written as that is laid out, and read then, and by who has to know what a touch has missed.
@@ -71,6 +79,15 @@ class Extent {
     internal var high = 0
     internal var more = false
 
+    /**
+     * How high the strips are where the rows fade out, at the top of the pane and at its bottom. Unlike the rest of this they
+     * are drawn again when they change, which is only near the first row and the last one.
+     */
+    internal var over by mutableIntStateOf(0)
+        private set
+    internal var under by mutableIntStateOf(0)
+        private set
+
     /** Where the last of it all ends. */
     val end: Int get() = if (high > 0) top + high else apps
 
@@ -82,6 +99,15 @@ class Extent {
         val most = maxOf(room, least)
         this.more = more
         high = if (more) most else minOf(rows, most)
+    }
+
+    /**
+     * The rows go down to [rows] pixels under the top of the pane, and [gone] pixels of them are over it. At an end where some
+     * are out of it they fade, along [most] pixels, or as many as are out there: once they are all in, nothing is left of that.
+     */
+    internal fun fades(gone: Int, rows: Int, most: Int) {
+        over = gone.coerceIn(0, most)
+        under = (rows - high).coerceIn(0, most)
     }
 
     /** A row that has gone out of the pane is not seen there, and is there all the same for a touch that comes at [y]. */
@@ -165,19 +191,23 @@ private fun Modifier.onPane(list: LazyListState, extent: Extent, around: Padding
     }
     // What is over a glass has a layer of its own: the light draws the glass again, and not what is written on it.
     .graphicsLayer { }
+    .drawWithContent { fadingOut(extent.over.toFloat(), extent.under.toFloat()) }
     .layout { measurable, constraints ->
         val rows = measurable.measure(Constraints.fixed(constraints.maxWidth, constraints.maxHeight))
         val left = around.calculateLeftPadding(layoutDirection).roundToPx()
         val right = around.calculateRightPadding(layoutDirection).roundToPx()
         // This is laid out each time that the list is: nobody has to tell it that something there has changed.
         Snapshot.withoutReadObservation {
-            val last = list.layoutInfo.visibleItemsInfo.lastOrNull()
+            val seen = list.layoutInfo.visibleItemsInfo
+            val last = seen.lastOrNull()
+            val ends = if (last == null) 0 else OVER.roundToPx() + last.offset + last.size + EDGE.roundToPx()
             extent.holds(
-                rows = if (last == null) 0 else OVER.roundToPx() + last.offset + last.size + EDGE.roundToPx(),
+                rows = ends,
                 more = list.canScrollForward || list.canScrollBackward,
                 room = constraints.maxHeight - around.calculateBottomPadding().roundToPx() - extent.top,
                 least = LEAST.roundToPx(),
             )
+            extent.fades(gone = -(seen.firstOrNull()?.offset ?: 0), rows = ends, most = FADE.roundToPx())
         }
         layout(constraints.maxWidth - left - right, extent.high) { rows.place(-left, -extent.top) }
     }

@@ -275,13 +275,14 @@ for theme in light dark monokai; do
 done
 weigh "the Home, after three themes"
 
-# The themes after the first three: the Home, the list of apps and Look of each, and no more, so that one added
-# tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
+# The themes after the first three: the Home, the list of apps, the search and Look of each, and no more, so that one
+# added tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
 others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
 for theme in $others; do
   show --es theme $theme; shot home-$theme 4
   pull library-$theme 540 1500 540 500 1500
   adb shell input keyevent KEYCODE_HOME; sleep 2
+  found focus-$theme
   show --es theme $theme --es screen look; shot look-$theme 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
 done
@@ -295,7 +296,7 @@ if [ ${#row[@]} -gt 0 ]; then
   shot look-row-chosen 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
 fi
-weigh "after the Home, the list of the apps and Aspetto of every other theme"
+weigh "after the Home, the list of the apps, the search and Aspetto of every other theme"
 if [ "$ONLY" = themes ]; then
   adb logcat -d -b crash > $out/crash.txt
   adb shell pidof $app > $out/alive.txt

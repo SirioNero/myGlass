@@ -448,3 +448,9 @@ Consegna: ramo e commit; cosa è cambiato, file per file in una riga; corse di A
 "verifica per prima cosa" con la risposta; quanto pesa in più l'APK (parte 4: cosa è entrato con `androidx.media`); cosa non
 hai potuto provare e cosa va provato sul telefono vero (Plancia vera, Signal, la domanda degli SMS, la pagina delle notifiche
 e le impostazioni con limitazioni, Xonos, un'app di musica di F-Droid).
+
+**Dal coordinatore, 25 dicembre, 19:45 UTC.** La corsa intera della release su `feature/search-sources` (51836159998) l'ha fermata il
+coordinatore: aveva 21 macchine in coda davanti alle ultime prove della 0.5.0, che esce stasera. Fino ad allora solo i gruppi che
+servono a chi sta lavorando (`search`, `start`), uno per volta; la corsa intera si fa dopo, sul codice unito a quello della 0.5.0,
+che va comunque rifatta.
+

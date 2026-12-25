@@ -37,14 +37,14 @@ class Files(private val context: Context, scope: CoroutineScope) {
      */
     val allowed: Boolean get() = Environment.isExternalStorageManager()
 
-    /** The files that [wanted] finds. The songs are not there when they are looked for [apart]. */
-    suspend fun find(wanted: Wanted, most: Int, apart: Boolean, goOn: () -> Unit): List<Filed> = all.now().find(wanted, most, if (apart) known() else null, goOn)
+    /** The files that [wanted] finds. When the songs are looked for [apart], those that are found there are not here too. */
+    suspend fun find(wanted: Wanted, most: Int, apart: Boolean, goOn: () -> Unit): List<Filed> = all.now().find(wanted, most, if (apart) songs.orNull() else null, goOn)
 
-    suspend fun songs(wanted: Wanted, most: Int, goOn: () -> Unit): List<Filed> = songs.now().find(wanted, most, goOn)
+    suspend fun songs(wanted: Wanted, most: Int, goOn: () -> Unit): List<Filed> = songs.now().findNearly(wanted, most, goOn) { all.orNull().orEmpty() }
 
-    /** Null when Android does not give the songs: then they are files as the others. */
-    private suspend fun known(): Songs? = try {
-        songs.now()
+    /** Null when Android does not give that list: each of the two is there without the other. */
+    private suspend fun <T : Any> Shelf<T>.orNull(): T? = try {
+        now()
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
@@ -66,7 +66,7 @@ class Files(private val context: Context, scope: CoroutineScope) {
     }
 
     private fun readSongs(): Songs {
-        val tags = Tags()
+        val tags = Tags(context.getSystemService(StorageManager::class.java).storageVolumes.mapNotNullTo(HashSet()) { it.directory?.name })
         return Songs(
             read(
                 MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL),

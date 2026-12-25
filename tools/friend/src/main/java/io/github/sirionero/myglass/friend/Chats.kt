@@ -20,10 +20,23 @@ import android.os.Looper
 /** How many pixels each way the picture has that is far too large: read whole, it takes four bytes for each of them. */
 private const val HUGE = 12_000
 
-/** Its conversations, as the apps of messages publish theirs, and one thing that it does and is no conversation. */
-internal fun Context.publishChats() {
+/** What it may be opened to be [LIKE]. */
+private const val TELEGRAM = "telegram"
+private const val TELEGRAM_LOCKED = "telegram-locked"
+
+/**
+ * Its conversations, as the apps of messages publish theirs, and one thing that it does and is no conversation.
+ *
+ * Opened to be [like] Telegram it takes all of them back: of Ines, who has written, there is only what Android keeps, and what it
+ * publishes are people to share with, in a category of its own. With a passcode there are not even those.
+ */
+internal fun Context.publishChats(like: String?) {
     val shortcuts = getSystemService(ShortcutManager::class.java)
     val zoe = face(Color.rgb(196, 92, 74))
+    val note = ShortcutInfo.Builder(this, "note").setShortLabel("New note").setIcon(Icon.createWithResource(this, R.drawable.friend)).setIntent(opens("A new note")).build()
+    if (like == TELEGRAM_LOCKED) shortcuts.dynamicShortcuts = listOf(note)
+    if (like == TELEGRAM) shortcuts.dynamicShortcuts = listOf(note, share("ines-share", "Ines Prova"), share("zoe-share", "Zoe Prova"))
+    if (like != null) return
     shortcuts.dynamicShortcuts = listOf(
         // As Signal does: with a LocusId, and two names.
         chat("zoe", "Zoe", "Zoe Prova", zoe, LocusId("zoe")),
@@ -33,7 +46,7 @@ internal fun Context.publishChats() {
         chat("zoe-too", "Zoe P.", "Zoe P.", zoe, LocusId("zoe")),
         chat("olmo", "Olmo", "Olmo Prova", Icon.createWithContentUri(Pictures.blank(HUGE)), LocusId("olmo")),
         chat("ines", "Ines", "Ines Prova", face(Color.rgb(74, 122, 196)), LocusId("ines")),
-        ShortcutInfo.Builder(this, "note").setShortLabel("New note").setIcon(Icon.createWithResource(this, R.drawable.friend)).setIntent(opens("A new note")).build(),
+        note,
     )
     message("ines", "Ines Prova")
     // Telegram takes back all that it had published when it starts. What has a message is still kept by Android, and only
@@ -45,6 +58,10 @@ private fun Context.chat(id: String, short: String, long: String, icon: Icon, lo
     ShortcutInfo.Builder(this, id).setShortLabel(short).setLongLabel(long).setIcon(icon).setIntent(opens("Chat with $long")).run {
         if (locus == null) this else setLocusId(locus).setLongLived(true).setPerson(Person.Builder().setName(long).setKey(locus.id).build())
     }.build()
+
+/** Somebody to share with: it has a category, and nothing that Android knows for a conversation. */
+private fun Context.share(id: String, name: String): ShortcutInfo =
+    ShortcutInfo.Builder(this, id).setShortLabel(name).setLongLabel(name).setCategories(setOf("$packageName.SHARE")).setRank(1).setIntent(opens("Chat with $name")).build()
 
 private fun Context.opens(what: String): Intent = Intent(Intent.ACTION_VIEW, null, this, FriendActivity::class.java).putExtra(OPENS, what)
 

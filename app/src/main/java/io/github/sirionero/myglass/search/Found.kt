@@ -68,7 +68,8 @@ sealed interface Found {
 
 /**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
- * goes on wants to see something, and not to be heard by everybody around. A new kind of row has to be decided here.
+ * goes on wants to see something, and not to be heard by everybody around. With one of those at the top "Go" only sends the
+ * keyboard away. A new kind of row has to be decided here.
  */
 internal val Found.byGo: Boolean
     get() = when (this) {

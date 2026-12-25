@@ -123,6 +123,19 @@ class Sheet(
     /** What scrolls the apps in the list is a finger, which in the end lets go, and not a wheel or a key: see [whoScrolls]. */
     var finger = true
 
+    /**
+     * What is found for the words that are written is in it, in the place of the apps. A finger that scrolls it says itself
+     * when it lets go of the sheet, but not once what it was scrolling is gone, with the words: then the sheet is let go here.
+     */
+    var found = false
+        set(now) {
+            field = now
+            if (!now && scrolled) letGo(0f)
+        }
+
+    /** The finger that has it is on what scrolls in it. */
+    private var scrolled = false
+
     private var moving: Job? = null
     private var speed = 0f
     private var only: From? = null
@@ -139,6 +152,7 @@ class Sheet(
         moving?.cancel()
         speed = 0f
         held = true
+        scrolled = false
         // The search all but in its place is in its place, and from there the list is pulled away as always, down.
         if (from == From.Above && wanted && open > THERE) place(1f)
         only = if (open <= 0f) null else from
@@ -169,9 +183,9 @@ class Sheet(
             typing = true
             focus = true
         }
-        // The search in its place has nothing under it that could go on by itself, as the apps of the list do: thrown up
-        // from there it would all jump.
-        val still = to && focus && open >= 1f
+        // In its place the search has nothing under that finger that could go on by itself, as the apps of the list do, and
+        // no more has the list once something is written in it: thrown up from there it would all jump.
+        val still = to && open >= 1f && (focus || found)
         go(to, if (still) 0f else if (from == From.Below) -speed / up else speed / down)
     }
 
@@ -269,6 +283,7 @@ class Sheet(
             if (!held) {
                 if (open > THERE) return Offset.Zero
                 take()
+                scrolled = true
             }
             if (open >= 1f) return Offset.Zero
             val taken = drag(available.y)
@@ -278,7 +293,10 @@ class Sheet(
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
             if (!finger || source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
-            if (!held) take()
+            if (!held) {
+                take()
+                scrolled = true
+            }
             drag(available.y)
             return Offset(0f, available.y)
         }

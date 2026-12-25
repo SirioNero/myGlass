@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.search.Person
 import io.github.sirionero.myglass.search.Piece
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Wanted
+import io.github.sirionero.myglass.search.among
 import io.github.sirionero.myglass.search.downloads
 import io.github.sirionero.myglass.search.find
 import io.github.sirionero.myglass.search.firstOf
@@ -404,6 +405,24 @@ class SearchListsTest {
         for ((before, after) in shown.zipWithNext()) assertEquals(before, after.take(before.size))
     }
 
+    @Test(timeout = 20_000)
+    fun `what comes while the rows are covered goes to its place`() = runBlocking {
+        val shown = ArrayList<Answers<String>>()
+        val late = late()
+        gather(
+            listOf({ late[1].await(); section(Group.Music, "m") }, { section(Group.Downloads, "d") }, { late[0].await(); section(Group.Files, "f") }),
+            listOf(section(Group.Web, "w")),
+            patience = 20,
+            seen = { shown.size < 2 },
+        ) { found ->
+            shown += found
+            late.getOrNull(shown.size - 1)?.complete(Unit)
+        }
+        assertEquals(listOf("Downloads[d] Web[w] | ", "Downloads[d] Web[w] | Files[f]", "Music[m] Downloads[d] Web[w] | Files[f]"), shown.map { "${it.first.said()} | ${it.late.said()}" })
+        // Of what is there already nothing comes a second time, nor a group without rows.
+        assertEquals("Music[m] Downloads[d] Web[w] Files[f]", shown.last().among(listOf(section(Group.Files, "again"), section(Group.Web, "again"), section(Group.People))).all.said())
+    }
+
     @Test
     fun `at most two places are offered, from three letters`() {
         assertEquals(listOf(Group.People, Group.Files), offers("cal") { true })
@@ -434,16 +453,15 @@ class SearchListsTest {
     }
 
     @Test
-    fun `the best is never one that Go may not open`() {
+    fun `when Go may not open the first of all there is no best`() {
         val later = listOf(section(Group.Web, "w"), section(Group.Files, "f", "g"), section(Group.People, "p"))
-        assertEquals("g", firstOf(emptyList(), later, all = true) { it !in listOf("p", "f") })
-        assertEquals("w", firstOf(emptyList(), later, all = true) { it == "w" })
-        assertNull(firstOf(emptyList(), later, all = true) { false })
-        // Nor of what is there at once: then what comes later is waited for.
+        assertEquals("p", firstOf(emptyList(), later, all = true) { it == "p" })
+        assertNull(firstOf(emptyList(), later, all = true) { it != "p" })
+        assertNull(firstOf(emptyList(), later.dropLast(1), all = true) { it != "f" })
+        // So with what is there at once, whatever comes later.
         val now = listOf(section(Group.Apps, "a"), section(Group.Pages, "s"))
-        assertEquals("s", firstOf(now, later, all = false) { it != "a" })
-        assertNull(firstOf(now, later, all = false) { it !in listOf("a", "s") })
-        assertEquals("p", firstOf(now, later, all = true) { it !in listOf("a", "s") })
+        assertEquals("a", firstOf(now, later, all = true) { it == "a" })
+        for (all in listOf(false, true)) assertNull(firstOf(now, later, all) { it != "a" })
     }
 
     @Test
@@ -524,6 +542,21 @@ class SearchListsTest {
         assertFalse(Group.Files in Choices().with(Group.Music, true))
         // As the version before this one wrote it, for who had turned the files on.
         assertTrue(Group.Music in choices("""{"groups": {"Files": true}}"""))
+    }
+
+    @Test
+    fun `the conversations go with what is inside the apps until somebody says otherwise`() {
+        assertTrue(Group.Chats in Choices())
+        // As the versions up to the 0.5.0 wrote it, when the conversations were in there.
+        val off = choices("""{"groups":{"Actions":false}}""")
+        assertFalse(Group.Actions in off)
+        assertFalse(Group.Chats in off)
+        assertFalse(Group.Chats in Choices().with(Group.Actions, false))
+        assertTrue(Group.Chats in off.with(Group.Chats, true))
+        assertFalse(Group.Actions in off.with(Group.Chats, true))
+        assertTrue(Group.Chats in Choices().with(Group.Chats, true).with(Group.Actions, false))
+        assertTrue(Group.Actions in Choices().with(Group.Chats, false))
+        assertFalse(Group.Chats in Choices().with(Group.Chats, false).with(Group.Actions, true))
     }
 
     private fun on(choices: Choices) = Group.entries.filter { it in choices }

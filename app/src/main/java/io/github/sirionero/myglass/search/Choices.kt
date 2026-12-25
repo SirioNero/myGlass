@@ -13,10 +13,15 @@ data class Choices(
     val store: String? = null,
 ) {
     /**
-     * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for the
-     * music: the songs are files, and go with them until somebody says otherwise.
+     * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for two that
+     * go with another until somebody says otherwise. The songs are files. The conversations were among what is inside the
+     * apps up to the 0.5.0, and whoever turned that off then is not to find names of people now.
      */
-    operator fun contains(group: Group): Boolean = groups[group.name] ?: if (group == Group.Music) Group.Files in this else group in FROM_THE_START
+    operator fun contains(group: Group): Boolean = groups[group.name] ?: when (group) {
+        Group.Music -> Group.Files in this
+        Group.Chats -> Group.Actions in this
+        else -> group in FROM_THE_START
+    }
 
     fun with(group: Group, on: Boolean) = copy(groups = groups + (group.name to on))
 }
@@ -25,4 +30,4 @@ data class Choices(
  * The groups that are on before anybody says so. It is a closed list, of those that ask nothing: neither Android for a
  * permission, nor another app for what it has. Any other, now or in another version, is off until it is written that it is on.
  */
-private val FROM_THE_START = setOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Web, Group.Stores)
+private val FROM_THE_START = setOf(Group.Sums, Group.Apps, Group.Actions, Group.Pages, Group.Downloads, Group.Web, Group.Stores)

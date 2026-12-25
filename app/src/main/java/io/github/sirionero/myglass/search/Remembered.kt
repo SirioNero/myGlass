@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.search
 
 import android.util.AtomicFile
 import android.util.Log
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -34,6 +35,9 @@ class Remembered<T>(file: File, private val serial: KSerializer<T>, first: T, sc
     fun change(how: (T) -> T) {
         changes.trySend(how)
     }
+
+    /** What it is once the file was read, and after all that was asked of it until here: it takes one change at a time. */
+    suspend fun known(): T = CompletableDeferred<T>().also { now -> change { it.also(now::complete) } }.await()
 
     private fun read(): T? = try {
         forgiving.decodeFromString(serial, file.readFully().decodeToString())

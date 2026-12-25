@@ -643,7 +643,9 @@ fun Field(
 ) {
     val theme = LocalTheme.current
     val ground = if (onGlass) {
-        Modifier.glass(Pane.Pill.copy(radius = 23.dp))
+        // Rounded as much as it can be, however high large letters make it; and all that is behind it is blurred, as what is
+        // around it is: a line of the wallpaper, still sharp in there, would be a scratch on the field.
+        Modifier.glass(Pane.Pill.copy(radius = 100.dp, frost = 1f))
     } else {
         Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
     }
@@ -663,7 +665,8 @@ fun Field(
                     Spacer(Modifier.width(9.dp))
                 }
                 Box(Modifier.weight(1f)) {
-                    if (value.text.isEmpty()) Say(hint, colour = theme.ink.copy(alpha = ON_QUIET), lines = 1)
+                    // A little further on than what is written will be, or the caret would be over its first letter.
+                    if (value.text.isEmpty()) Say(hint, colour = theme.ink.copy(alpha = ON_QUIET), modifier = Modifier.padding(start = 3.dp), lines = 1)
                     inner()
                 }
                 signs?.invoke()

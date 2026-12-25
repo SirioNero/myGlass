@@ -33,6 +33,10 @@ class Answers<out T>(val first: List<Section<T>>, val late: List<Section<T>> = e
 fun <T> Answers<T>.then(arrived: List<Section<T>>): Answers<T> =
     Answers(first, late.then(arrived.filter { one -> first.none { it.group == one.group } }))
 
+/** What arrives while nobody sees the rows moves nothing under a finger: it goes where it belongs, as what came in time. */
+fun <T> Answers<T>.among(arrived: List<Section<T>>): Answers<T> =
+    Answers(first.then(arrived.filter { one -> late.none { it.group == one.group } }).sortedBy { it.group }, late)
+
 /** What is left of it when nobody looks any more in the places that are [off]: their rows go at once, and not with the next letter. */
 fun <T> Answers<T>.without(off: Set<Group>): Answers<T> =
     if (off.isEmpty()) this else Answers(first.filter { it.group !in off }, late.filter { it.group !in off })
@@ -64,14 +68,15 @@ private const val OFFERS = 2
 fun offers(typed: String, may: (Group) -> Boolean): List<Group> = if (typed.trim().length < 3) emptyList() else OFFERED.filter(may).take(OFFERS)
 
 /**
- * The best of what was found, which "Go" opens and which is marked for that: the first of what is there at once, that is
- * [now]; if nothing is, the first of what came [later], by the order of the groups and not by who came first. Until [all] have
- * answered that is not known: somebody of the address book may still be on the way, and the row of the web is there already.
- * A row that ["Go" may not open][may] is passed over, as if it was not there.
+ * The best of what was found, which "Go" opens and which is marked for that: the first row of all, by the order of the groups
+ * and not by who came first. What is there [now] comes before what came [later], and when there is none it is not known until
+ * [all] have answered: somebody of the address book may still be on the way, and the row of the web is there already. When
+ * it is a row that ["Go" may not open][may] there is no best: whoever sees that one at the top is after it, and not after
+ * what is under it.
  */
 fun <T : Any> firstOf(now: List<Section<T>>, later: List<Section<T>>, all: Boolean, may: (T) -> Boolean): T? {
-    fun List<Section<T>>.best() = firstNotNullOfOrNull { it.rows.firstOrNull(may) }
-    return now.best() ?: if (all) later.sortedBy { it.group }.best() else null
+    fun List<Section<T>>.first() = firstNotNullOfOrNull { it.rows.firstOrNull() }
+    return (now.first() ?: if (all) later.sortedBy { it.group }.first() else null)?.takeIf(may)
 }
 
 /**
@@ -116,10 +121,16 @@ class Go<T : Any>(private val typed: () -> String, private val open: (T) -> Unit
 
 /**
  * Asks the slow sources all at once, and shows what they found together with the [last] rows, which are always
- * there. Who has not answered within [patience] is not waited for: what it finds goes under the rest when it comes.
- * Each time [show] has all there is until then. One that fails has found nothing.
+ * there. Who has not answered within [patience] is not waited for: what it finds goes under the rest when it comes, or to
+ * its place if the rows are not [seen] then. Each time [show] has all there is until then. One that fails has found nothing.
  */
-suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section<T>>, patience: Long, show: (Answers<T>) -> Unit) = coroutineScope {
+suspend fun <T> gather(
+    asked: List<suspend () -> Section<T>>,
+    last: List<Section<T>>,
+    patience: Long,
+    seen: () -> Boolean = { true },
+    show: (Answers<T>) -> Unit,
+) = coroutineScope {
     val answers = asked.map { ask ->
         async {
             try {
@@ -138,8 +149,8 @@ suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section
     for (answer in late) launch {
         // Before what is shown is looked at: meanwhile another one may have come late too.
         val came = listOfNotNull(answer.await())
-        val more = shown.then(came)
-        if (more.late.size > shown.late.size) {
+        val more = if (seen()) shown.then(came) else shown.among(came)
+        if (more.all.size > shown.all.size) {
             shown = more
             show(shown)
         }

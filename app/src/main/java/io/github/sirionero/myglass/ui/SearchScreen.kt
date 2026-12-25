@@ -49,8 +49,14 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
             Rows {
                 for ((group, title, detail) in switches) {
                     if (group != switches.first().first) Hairline()
-                    val said = if (sources.refused(group)) R.string.search_refused else detail
-                    SwitchLine(stringResource(title), stringResource(said), group in sources.on) { sources.turn(group, it) }
+                    val finds = stringResource(detail)
+                    val asks = sources.asks(group)?.let { stringResource(it) }
+                    val said = when {
+                        sources.refused(group) -> stringResource(R.string.search_refused)
+                        asks != null -> "$finds. $asks."
+                        else -> finds
+                    }
+                    SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
                 }
             }
         }

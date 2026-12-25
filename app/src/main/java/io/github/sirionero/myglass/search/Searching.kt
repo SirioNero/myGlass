@@ -44,8 +44,11 @@ class Searching internal constructor(
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
+    /** Either of them is over the search. */
+    internal val covered: Boolean get() = options || held != null
+
     /** Whoever has opened something over the results in the meantime is busy with that. */
-    internal val onGo = Go<Found>(typed) { if (!options && held == null) run(it) }
+    internal val onGo = Go<Found>(typed) { if (!covered) run(it) }
 
     /**
      * What there was when a page of Android came: the words that were [typed], whether the search was there [alone] or with

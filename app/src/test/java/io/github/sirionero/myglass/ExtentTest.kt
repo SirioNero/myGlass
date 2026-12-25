@@ -42,6 +42,20 @@ class ExtentTest {
     }
 
     @Test
+    fun `rows that go on fade out there, along no more than what is out of sight`() {
+        fun strips(gone: Int, rows: Int, more: Boolean = true) = extent(rows, more).run {
+            fades(gone, rows, most = 74)
+            over to under
+        }
+        assertEquals("from the first of them", 0 to 74, strips(gone = 0, rows = 1300))
+        assertEquals("a little farther on", 20 to 74, strips(gone = 20, rows = 1280))
+        assertEquals("in the middle", 74 to 74, strips(gone = 200, rows = 1100))
+        assertEquals("near the last", 74 to 15, strips(gone = 485, rows = 815))
+        assertEquals("at the last", 74 to 0, strips(gone = 500, rows = 800))
+        assertEquals("where they are all in sight", 0 to 0, strips(gone = 0, rows = 250, more = false))
+    }
+
+    @Test
     fun `with no rows there is no pane, and the apps are the last thing there is`() {
         val none = extent(rows = 0)
         assertEquals(0, none.high)
