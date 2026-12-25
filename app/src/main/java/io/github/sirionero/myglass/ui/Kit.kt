@@ -579,12 +579,14 @@ fun Hairline() {
  * @param spread how much wider than the knob its shadow is, all around
  * @param drop how much lower the shadow is
  * @param dark how much of black the shadow is, where it is darkest
+ * @param half and how much half way out: with less than half of that it goes away softly, and doesn't end at a ring
  */
-private class Knob(private val radius: Float, density: Density, spread: Dp, drop: Dp, dark: Float) {
+private class Knob(private val radius: Float, density: Density, spread: Dp, drop: Dp, dark: Float, half: Float) {
     private val soft = radius + with(density) { spread.toPx() }
     private val under = Offset(0f, with(density) { drop.toPx() })
     private val shadow = Color.Black.copy(alpha = dark).let { black ->
-        Brush.radialGradient(0f to black, (radius - with(density) { 1.dp.toPx() }) / soft to black, 1f to Color.Transparent, center = under, radius = soft)
+        val edge = (radius - with(density) { 1.dp.toPx() }) / soft
+        Brush.radialGradient(0f to black, edge to black, (edge + 1f) / 2 to Color.Black.copy(alpha = half), 1f to Color.Transparent, center = under, radius = soft)
     }
 
     fun draw(scope: DrawScope, at: Offset) = scope.translate(at.x, at.y) {
@@ -595,9 +597,9 @@ private class Knob(private val radius: Float, density: Density, spread: Dp, drop
 
 /** The knob of a slider lies on the page, and has the shadow that shows it there; one that lies in something else says its own. */
 @Composable
-private fun rememberKnob(radius: Dp, spread: Dp = 5.dp, drop: Dp = 1.5.dp, dark: Float = 0.26f): Knob {
+private fun rememberKnob(radius: Dp, spread: Dp = 8.dp, drop: Dp = 2.dp, dark: Float = 0.14f, half: Float = 0.04f): Knob {
     val density = LocalDensity.current
-    return remember(density, radius, spread, drop, dark) { Knob(with(density) { radius.toPx() }, density, spread, drop, dark) }
+    return remember(density, radius, spread, drop, dark, half) { Knob(with(density) { radius.toPx() }, density, spread, drop, dark, half) }
 }
 
 private val SwitchHeight = 31.dp
@@ -608,7 +610,7 @@ fun SwitchLine(title: String, detail: String?, on: Boolean, change: (Boolean) ->
     val at by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.75f, stiffness = 500f), label = "switch")
     val haptics = LocalHapticFeedback.current
     // Its shadow stays in the capsule, which is 2 dp wider than the knob all around, and leaves the accent of one colour.
-    val knob = rememberKnob(SwitchHeight / 2 - 2.dp, spread = 2.dp, drop = 0.5.dp, dark = 0.16f)
+    val knob = rememberKnob(SwitchHeight / 2 - 2.dp, spread = 2.dp, drop = 0.5.dp, dark = 0.16f, half = 0.08f)
     Line(
         title,
         detail,
