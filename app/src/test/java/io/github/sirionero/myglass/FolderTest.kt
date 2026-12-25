@@ -9,6 +9,7 @@ import io.github.sirionero.myglass.home.Origin
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Spot
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.asName
 import io.github.sirionero.myglass.search.AppKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
@@ -284,6 +285,21 @@ class FolderTest {
         // It goes with the folder, and with what is in it.
         assertEquals(mine.tile("f")!!.folder!!.copy(apps = keys("xyza")), mine.landed(app("a"), Origin.Page, Landing.Into("f"), "new").tile("f")!!.folder)
         assertEquals("an app has its own", home, home.named("a", "Mine"))
+    }
+
+    @Test
+    fun `a name that is pasted is cut where it is too long, and is on one line`() {
+        fun kept(text: String) = home.named("f", text).tile("f")!!.folder!!.name
+        assertEquals("Bills and letters", kept("\nBills\nand letters\r\n"))
+        assertEquals("A tab is a space too", kept("A tab\tis a\u2028space too"))
+        assertEquals("the first of it, to the last place", "n".repeat(LONGEST_NAME - 1) + "m", asName("n".repeat(LONGEST_NAME - 1) + "mo"))
+        // An emoji takes two places: the first of them alone is no sign at all.
+        val car = "\uD83D\uDE97"
+        assertEquals("n".repeat(LONGEST_NAME - 1), asName("n".repeat(LONGEST_NAME - 1) + car))
+        assertEquals("n".repeat(LONGEST_NAME - 2) + car, asName("n".repeat(LONGEST_NAME - 2) + car + "n"))
+        // In the field nothing else moves: each sign is where it was, for the place of the cursor to be right.
+        assertEquals("  two spaces, and  a line ", asName("  two spaces, and\r\na line\n"))
+        assertEquals("", asName(""))
     }
 
     @Test

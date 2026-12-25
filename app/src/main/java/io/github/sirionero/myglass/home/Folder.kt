@@ -28,7 +28,16 @@ data class Folder(
     }
 
     /** Under the name that the user writes. With nothing written it is called as it was before they wrote one. */
-    fun named(text: String?): Folder = copy(name = text?.trim()?.take(LONGEST_NAME)?.trim()?.ifEmpty { null })
+    fun named(text: String?): Folder = copy(name = text?.let { asName(it.trim()) }?.trim()?.ifEmpty { null })
+}
+
+/**
+ * What is written, or pasted, for the name of a folder, as it is kept: on one line, which is all that is seen of it, with a
+ * space for each new line; and cut where it is too long, though never through a sign that takes two places, as most emoji do.
+ */
+fun asName(text: String): String {
+    val line = String(CharArray(minOf(text.length, LONGEST_NAME)) { at -> text[at].let { if (it.isISOControl() || it == '\u2028' || it == '\u2029') ' ' else it } })
+    return if (text.length > LONGEST_NAME && line.last().isHighSurrogate()) line.dropLast(1) else line
 }
 
 /**
