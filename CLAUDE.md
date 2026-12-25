@@ -881,9 +881,10 @@ Difetti noti:
     lampada accesa proprio dietro «Cerca»; quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e
     Chiaro sopra una chiara con dentro un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la
     modifica; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e
-    `editor-*`; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la forma scelta per le icone anche nella
+    `editor-*`, e con l'ora scelta, `*-editor-part.png` e `editor-part-*.png`; "Regola" con Chiaro sopra la foto scura,
+    `laid-light-dark.png`; la forma scelta per le icone anche nella
     ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
-    `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
+    `laid-large.png`, `edit-large.png`, `look-large.png`, e il gruppo "Sfondo", `look-large-wallpaper.png`) o `themes`
     (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
     sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
