@@ -6533,7 +6533,7 @@ def chats_home():
         raise Wrong(f"myGlass does not keep the name of {name}: {pin_kept()}")
     # Android was asked for all that it has of it before that was kept.
     not_asked_for()
-    picture("chats-home")
+    picture("chats-home-icon")
     held_menu("Friend", "Informazioni app")
     if not on_screen(lambda: name in [row for row, _ in menu_rows()], 20):
         raise Wrong(f"{name} is not in the menu of the friend: {[row for row, _ in menu_rows()]}")
