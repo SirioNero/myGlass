@@ -12,10 +12,12 @@ settings.json, in uiautomator's dump and in the colours of the screen. The verdi
 The checks are in groups (STEPS). A run of this script is one group on one emulator, from the install on, so that
 the groups run side by side and one can be tried alone:
   preview-release.py home                             the checks of that group
-  preview-release.py groups [home ...]                the names of the groups, for the workflow: all, or these
+  preview-release.py groups [home ...]                the names of the groups, for the workflow: these, or all but those
+                                                      of BY_NAME
   preview-release.py together previews start home ...   the results of those groups, each in a folder of its name
                                                       under previews, made one
-One of the groups, published, begins from the version of myGlass that is out, and puts this one over it.
+One of the groups, published, begins from the version of myGlass that is out, and puts this one over it. Those called apps…
+try the Home with real apps, which are downloaded: they run only when they are named.
 """
 import ast
 import io
@@ -35,6 +37,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import apk_guard
+import real_apps
 import ui
 from ui import adb, cutout, settle
 
@@ -7733,6 +7736,254 @@ def edit_seen():
     return f"{len(CHANGED) + 1} pictures: {', '.join(name for name, *_ in CHANGED)} and full"
 
 
+# The Home with real apps, from F-Droid: real_apps.py says which, and what each is for. The apps of the emulator have no icon
+# of the old kind and few actions, and nobody uses their widgets. These come from the network, so their groups are only for
+# who asks for them by name (BY_NAME).
+
+REAL = Path(os.environ.get("REAL_APPS", "apps"))
+# What the pictures of the icons are taken under: the name it has there, the theme, and what else of the settings. The dark
+# photo under a light theme turns the Home, which is where an icon is most easily lost.
+REAL_LOOKS = (
+    ("light", "light", {}),
+    ("night", "light", {"photo": "night.png"}),
+    ("dark", "dark", {}),
+    ("paper", PAPER, {}),
+    ("monokai", "monokai", {}),
+    ("glass", "light", {"photo": "night.png", "icons": "glass"}),
+    ("round", "light", {"photo": "night.png", "iconShape": "circle"}),
+)
+# The first page is that of a new phone, with these in the place of its apps; and these are in its dock.
+REAL_FIRST = ("ws.xsoh.etar", "it.feio.android.omninotes.foss", "com.omgodse.notally", "org.oxycblt.auxio",
+              "de.danoeh.antennapod", "com.beemdevelopment.aegis", "org.fossify.notes", "net.sourceforge.opencamera")
+REAL_DOCK = "io.homeassistant.companion.android.minimal", "de.schildbach.oeffi", "com.utyf.pmetro", "com.amaze.filemanager"
+# Those that make actions for their menu themselves, once they are open.
+MAKE_ACTIONS = "org.fossify.notes", "org.oxycblt.auxio", "com.beemdevelopment.aegis", "ws.xsoh.etar"
+# Of the drawing of an icon, less than this of its middle is of another colour than the rest: nothing is seen in it.
+HARDLY_DRAWN = 0.03
+
+
+def real_apps_in():
+    """Gets a group ready that tries the Home with real apps: they are installed all together, each with what it asks of
+    Android, as if somebody had said yes to it. And the two photos are put where those chosen for behind the Home are."""
+    apks = [REAL / f"{package}.apk" for package, *_ in real_apps.APPS]
+    missing = [apk.stem for apk in apks if not apk.exists()]
+    if missing:
+        raise NoStart(f"the workflow brought no APK of {', '.join(missing)}")
+    how = "-g", "--bypass-low-target-sdk-block"
+    done = subprocess.run(["adb", "install-multi-package", *how, *map(str, apks)], capture_output=True, text=True, timeout=300)
+    if "Success" not in done.stdout:
+        print(f"Not all together: {(done.stdout + done.stderr).strip()[-500:]}", flush=True)
+        for apk in apks:
+            one = subprocess.run(["adb", "install", *how, str(apk)], capture_output=True, text=True, timeout=120)
+            if "Success" not in one.stdout:
+                print(f"{apk.stem}: {(one.stdout + one.stderr).strip()[-300:]}", flush=True)
+    there = adb("shell", "pm", "list", "packages").split()
+    missing = [apk.stem for apk in apks if f"package:{apk.stem}" not in there]
+    if missing:
+        raise NoStart(f"Android did not install {', '.join(missing)}")
+    settle(90)
+    put_photos()
+
+
+def real_icons():
+    """What the real apps have in the list of the apps, by their package and as the Home saves it: some have none, some more."""
+    said, found = adb("shell", "cmd package query-activities --components -a android.intent.action.MAIN -c android.intent.category.LAUNCHER"), {}
+    for package, name in re.findall(r"^\s*([\w.]+)/([\w.$]+)\s*$", said, re.M):
+        if any(package == one for one, *_ in real_apps.APPS):
+            found.setdefault(package, []).append(f"{package}/{package if name[0] == '.' else ''}{name}#0")
+    return found
+
+
+def icons_page(apps, page, folders=()):
+    """These apps on a page of the Home, one after the other, and after them these folders, by their name."""
+    what = [{"app": app} for app in apps] + [{"folder": {"apps": inside, "name": name}} for name, inside in folders]
+    return [{"id": f"real-{page}-{at}", "page": page, "col": at % 4, "row": at // 4, **one} for at, one in enumerate(what)]
+
+
+def in_cells():
+    """What fills a cell of the page in view, in the order of its rows: the names of the icons with their boxes. A widget is
+    larger, and the dock is narrower or lower down."""
+    pill = find("Cerca")
+    boxes = [(sorted(names)[0], tuple(box)) for names, box in screen() if names and len(box) == 4 and (not pill or box[3] <= pill[1])]
+    sizes = [(box[2] - box[0], box[3] - box[1]) for _, box in boxes]
+    usual = max(set(sizes), key=sizes.count, default=None)
+    return sorted((one for one, size in zip(boxes, sizes) if size == usual), key=lambda one: (one[1][1], one[1][0]))
+
+
+def drawn_faces(cells):
+    """How much of the middle of each of these icons is of another colour than most of it, from 0 to 1. Not its outline, which
+    the light is on, and round it is the photo."""
+    rows, found = pixels((0, 0, 1080, 2400)), {}
+    for name, box in cells:
+        (x, y), reach = icon_in(box), round(0.68 * (box[2] - box[0]) * 0.36)
+        points = [tuple(rows[b][a * 4:a * 4 + 3]) for b in range(y - reach, y + reach, 2) for a in range(x - reach, x + reach, 2)]
+        near = [tuple(part >> 4 for part in point) for point in points]
+        most = max(set(near), key=near.count)
+        ground = points[near.index(most)]
+        found[name] = sum(max(abs(one - other) for one, other in zip(point, ground)) > 40 for point in points) / len(points)
+    return found
+
+
+def real_home(first):
+    """A Home of three pages with the real apps, from the first one: as a new phone has it, a full one where the old icons come
+    before the others, and with all the actions."""
+    has = real_icons()
+    icon = lambda package: has[package][0]
+    tiles = [dict(tile) for tile in first["home"]["tiles"] if not tile.get("page")]
+    for tile, package in zip((tile for tile in tiles if tile.get("app")), REAL_FIRST):
+        tile["app"] = icon(package)
+    old, others = ([icon(package) for package, *_ in some if package in has] for some in (real_apps.OLD, real_apps.NEW))
+    rest = [app for app in others if app.split("/")[0] not in REAL_FIRST] + [app for app in others if app.split("/")[0] in REAL_FIRST]
+    # Three rows of the panel of a folder: old ones and new ones, one beside the other.
+    many = [app for pair in zip(old[:6], others[:6]) for app in pair]
+    full = icons_page(old + rest[:22 - len(old)], 1, (("Tutte insieme", many), ("Vecchie", old[6:10])))
+    return first["home"] | {"tiles": tiles + full, "dock": [icon(package) for package in REAL_DOCK]}
+
+
+def real_looks():
+    """Pictures of the Home of somebody with real apps, under every look: the first page, a full one, a folder closed and
+    open, the list of the apps. Whether they are well drawn is for whoever looks at them. What is asked here is that in
+    each icon something is seen: a tile of one colour alone says nothing of its app."""
+    first = settings()
+    laid_out, blank, where = real_home(first), [], {}
+    try:
+        for name, id, more in REAL_LOOKS:
+            start_with({**first, **more, "theme": id, "home": laid_out})
+            home()
+            # The icons are drawn one after the other, those of the list too.
+            time.sleep(6)
+            picture(f"apps-{name}-home")
+            y = centre(find("Cerca"))[1]
+            with no_hold():
+                go(lambda: touch("swipe", 960, y, 120, y, 1500), said("Tutte insieme", 12), fault=Unseen)
+            picture(f"apps-{name}-icons")
+            cells = in_cells()
+            where[name] = {"cells": cells, "tiles": [tile.get("app") or tile["folder"]["name"] for tile in laid_out["tiles"] if tile.get("page") == 1]}
+            blank += [f"{icon} ({share:.1%}) in {name}" for icon, share in drawn_faces(cells).items() if share < HARDLY_DRAWN]
+            open_folder("Tutte insieme", 12)
+            picture(f"apps-{name}-folder")
+            touch("keyevent", "KEYCODE_BACK")
+            app_list()
+            picture(f"apps-{name}-list")
+            touch("swipe", 540, 1900, 540, 700, 1500)
+            time.sleep(1)
+            picture(f"apps-{name}-list-more")
+            home()
+        kept = keeps("apps")
+    finally:
+        (OUT / "apps-where.json").write_text(json.dumps(where, ensure_ascii=False))
+        start_with(first)
+        home()
+    if blank:
+        raise Wrong(f"nothing is seen in these icons, or hardly anything, of the middle of each: {', '.join(blank)}")
+    return f"{len(REAL_LOOKS)} looks; myGlass keeps {kept['icons'][0]} pictures of icons, {kept['icons'][1]:.1f} MB"
+
+
+def app_actions(name):
+    """The rows of the menu of that app, held, which are its actions; [] if none came. The names come a moment after the
+    menu, and their icons a moment after them."""
+    held_menu(name, "Informazioni app", fault=Unseen)
+    usual = {"Metti in una cartella", "Modifica Home", "Rimuovi dalla Home", "Informazioni app", "Disinstalla", "Sblocca la Home"}
+    actions = lambda: [row for row, _ in menu_rows() if row not in usual]
+    on_screen(actions, 12)
+    return actions()
+
+
+def real_menus():
+    """Pictures of the menu of each real app that has actions, those that it says in its APK and those that it makes while it
+    runs. What is asked is that its menu has as many as Android has of it, four at the most."""
+    first = settings()
+    has = real_icons()
+    for package in MAKE_ACTIONS:
+        adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", has[package][0].split("#")[0])
+        time.sleep(6)
+        snap(f"apps-open-{package.split('.')[-1]}", 3)
+        home()
+        leave(package)
+    many = {package: actions_of(package) for package in has}
+    (OUT / "apps-actions.txt").write_text("".join(f"{package}: {', '.join(ids) or 'none'}\n" for package, ids in many.items()))
+    with_some = [package for package in has if many[package]]
+    laid_out = first["home"] | {"tiles": icons_page([has[package][0] for package in with_some], 0), "dock": [has[package][0] for package in REAL_DOCK]}
+    said_so, wrong = [], []
+    try:
+        for look, id, more, some in (("night", "light", {"photo": "night.png"}, with_some), ("dark", "dark", {}, with_some)):
+            start_with({**first, **more, "theme": id, "home": laid_out})
+            home()
+            time.sleep(4)
+            names = dict(zip(with_some, (name for name, _ in in_cells())))
+            for package in some:
+                rows = app_actions(names[package])
+                picture(f"apps-menu-{look}-{package.split('.')[-1]}")
+                if look == "night":
+                    said_so.append(f"{names[package]}: {', '.join(rows) or 'none'}")
+                if len(rows) < min(4, len(many[package])):
+                    wrong.append(f"{names[package]} has {rows} in {look}, and Android has {many[package]} of it")
+                touch("keyevent", "KEYCODE_BACK")
+                used()
+    finally:
+        start_with(first)
+        home()
+    if wrong:
+        raise Wrong("; ".join(wrong))
+    return "; ".join(said_so)
+
+
+def real_actions():
+    """Two actions of real apps carried from their menus to the Home, where each has the mark of its app; under the same looks
+    as the icons."""
+    first = settings()
+    has = real_icons()
+    camera, podcasts = "net.sourceforge.opencamera", "de.danoeh.antennapod"
+    laid_out = first["home"] | {"tiles": icons_page([has[camera][0], has[podcasts][0]], 0), "dock": [has[package][0] for package in REAL_DOCK]}
+    try:
+        start_with({**first, "theme": "light", "photo": "night.png", "home": laid_out})
+        home()
+        time.sleep(3)
+        cells = in_cells()
+        wide, high = cells[0][1][2] - cells[0][1][0], cells[0][1][3] - cells[0][1][1]
+        for down, (name, box) in enumerate(cells, 2):
+            for across in range(2):
+                rows = app_actions(name)
+                if len(rows) <= across:
+                    raise Unseen(f"{name} has no action number {across + 1} in its menu: {rows}")
+                at = next(box for row, box in menu_rows() if row == rows[across])
+                before = len(pins())
+                carry(centre(at), (cells[0][1][0] + wide // 2 + across * 2 * wide, cells[0][1][1] + down * high + high // 3), at=lambda _: snap(f"apps-action-carried-{down - 1}{across + 1}"))
+                if not until(lambda: len(pins()) > before, 10):
+                    raise Wrong(f"“{rows[across]}” was held in the menu of {name} and let go on the Home, and it is not there. On the screen: {words()}")
+                used()
+        with_pins = settings()["home"]
+        for name, id, more in REAL_LOOKS:
+            start_with({**first, **more, "theme": id, "home": with_pins})
+            home()
+            time.sleep(3)
+            picture(f"apps-actions-{name}")
+    finally:
+        start_with(first)
+        home()
+    return f"{len(pins({'home': with_pins}))} of them"
+
+
+def real_search():
+    """The search finds the real apps by their name, by what they are for, and by their actions."""
+    first = settings()
+    asked_words = (("meteo", "Tiny Weather Forecast Germany"), ("note", "Notally"), ("musica", "Auxio"), ("podcast", "AntennaPod"), ("notaly", "Notally"), ("selfie", "Selfie"), ("batteria", "BatteryBot Pro"))
+    missed = []
+    try:
+        start_with({**first, "theme": "light", "photo": "night.png"})
+        for typed, wanted in asked_words:
+            try:
+                look_for(typed, wanted)
+            except Wrong as wrong:
+                missed.append(str(wrong))
+            picture(f"apps-search-{typed}")
+    finally:
+        start_with(first)
+        home()
+    if missed:
+        raise Wrong("; ".join(missed))
+
+
 def group(name, *ready):
     """Where a group begins in STEPS: its name, and what gets a newly installed myGlass ready for its checks."""
     return name, ready
@@ -7741,8 +7992,12 @@ def group(name, *ready):
 # What gets a group ready, with the words for it when it goes wrong.
 OPENED = "myGlass is started for the first time, and Aspetto closed", opened
 A_GUEST = "a widget of another app is put on the Home", a_guest
+REAL_APPS = "the real apps are installed", real_apps_in
 # In place of the install of this version.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
+
+# These want something from the network, and a whole run leaves them out: they run when they are named.
+BY_NAME = "apps", "apps-menus"
 
 # The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
@@ -7908,6 +8163,14 @@ STEPS = [
     ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
     ("published-wallpaper", "the wallpaper is still myGlass's, and the palette of the phone is built from the same colour", published_wallpaper),
     ("published-new", "the page of the widgets opens there, on those of the other apps", published_new),
+    # From here on, only when they are named: see BY_NAME.
+    group("apps", OPENED, REAL_APPS),
+    ("apps-looks", "pictures of the Home with real apps, their folder and the list of them, under seven looks: in each icon something is seen", real_looks),
+    group("apps-menus", OPENED, REAL_APPS),
+    ("apps-menus", "the menus of the real apps have their actions; pictures of each", real_menus),
+    ("apps-actions", "their actions are carried to the Home; pictures of them there, under the same looks", real_actions),
+    ("apps-search", "the search finds the real apps by name, by what they are for and by their actions", real_search),
+    ("apps-measures", "while the list with all of them moves, the Home under it is not worked out again and no shader is made", measures),
 ]
 
 
@@ -8035,17 +8298,22 @@ def twice():
 
 
 def asked(names):
-    """For the workflow, which gives an emulator to each: the groups with these names, or all of them."""
+    """For the workflow, which gives an emulator to each: the groups with these names, or all of them but those that run only
+    when they are named."""
     if twice():
         print(f"::error title=preview-release.py::The script gives one name to two things: {', '.join(twice())}", file=sys.stderr)
         sys.exit(1)
     known = list(grouped())
+    lost_names = [name for name in BY_NAME if name not in known]
+    if lost_names:
+        print(f"::error title=preview-release.py::BY_NAME has groups that are not in STEPS: {', '.join(lost_names)}", file=sys.stderr)
+        sys.exit(1)
     unknown = [name for name in names if name not in known]
     if unknown:
         # Not where the names are written: the workflow keeps that.
         print(f"::error title=only::No group of checks is called {' or '.join(unknown)}. The groups: {' '.join(known)}", file=sys.stderr)
         sys.exit(1)
-    print(json.dumps([name for name in known if name in names or not names]))
+    print(json.dumps([name for name in known if name in names or not names and name not in BY_NAME]))
 
 
 # What every group leaves under the same name: in the results these stay in the folder of their group.
