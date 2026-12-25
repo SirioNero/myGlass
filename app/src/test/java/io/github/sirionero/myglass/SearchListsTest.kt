@@ -523,7 +523,7 @@ class SearchListsTest {
 
     @Test
     fun `a source that is not written, or that nobody knows, turns nothing on`() {
-        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Pages, Group.Downloads, Group.Web, Group.Stores)
+        val first = listOf(Group.Sums, Group.Apps, Group.Actions, Group.Chats, Group.Pages, Group.Downloads, Group.Web, Group.Stores)
         // One by one: a new group has to be in this list too, or it is off.
         assertEquals(first, on(Choices()))
         // Older versions wrote only what somebody had changed, and a newer one may have groups that are not here.

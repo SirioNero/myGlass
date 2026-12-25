@@ -19,8 +19,13 @@ sealed interface Found {
         override val id get() = app.key
     }
 
-    /** Something an app offers to do: a chat, a new tab. */
+    /** Something an app offers to do: a new tab, a new message. */
     data class Action(val name: String, val app: AppEntry, val shortcut: ShortcutInfo) : Found {
+        override val id get() = "${app.key} ${shortcut.id}"
+    }
+
+    /** Who one writes to in an app, one or more: by [name] only, and not by what is written there. */
+    data class Chat(val name: String, val app: AppEntry, val shortcut: ShortcutInfo) : Found {
         override val id get() = "${app.key} ${shortcut.id}"
     }
 
@@ -69,5 +74,6 @@ internal val Found.byGo: Boolean
     get() = when (this) {
         is Found.Document -> !file.plays
         is Found.Tune -> false
-        is Found.Sum, is Found.App, is Found.Action, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web, is Found.InStore -> true
+        is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web,
+        is Found.InStore -> true
     }

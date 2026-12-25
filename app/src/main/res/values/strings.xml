@@ -79,6 +79,7 @@
     <string name="find_sums">Result</string>
     <string name="find_apps">Apps</string>
     <string name="find_actions">Inside your apps</string>
+    <string name="find_chats">Conversations</string>
     <string name="find_pages">Android settings</string>
     <string name="find_people">Contacts</string>
     <string name="find_music">Music</string>
@@ -91,6 +92,7 @@
     <string name="find_none">Nothing with these words</string>
     <string name="find_copy">Tap to copy</string>
     <string name="find_action_in">In %1$s</string>
+    <string name="find_open_chat">Open the conversation</string>
     <string name="find_page_detail">Opens Android’s settings</string>
     <string name="find_call_number">Call %1$s</string>
     <string name="find_call_detail">Opens the phone with the number ready</string>
@@ -116,10 +118,11 @@
     <string name="search_clear">Clear</string>
     <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>
-    <string name="search_options_detail">Apps, files, people, apps to download, the web: choose what it finds</string>
+    <string name="search_options_detail">Apps, chats, people, music, files, the web: choose what it finds</string>
     <string name="search_finds">What it finds</string>
     <string name="search_finds_detail">The apps on this phone always, also with a letter wrong or by what they are for. The rest if you want.</string>
-    <string name="search_actions_detail">What your apps offer to do at once: a chat, a new tab</string>
+    <string name="search_actions_detail">What your apps offer to do at once: a new tab, a new message</string>
+    <string name="search_chats_detail">The chats that your apps tell Android about: by their name, never by what is written in them</string>
     <string name="search_pages_detail">Wi-Fi, battery, notifications: the page opens straight away</string>
     <string name="search_sums">Sums and measures</string>
     <string name="search_sums_detail">12*7, 15% of 80, 3.5 km in miles</string>

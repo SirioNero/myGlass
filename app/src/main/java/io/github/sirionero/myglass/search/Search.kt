@@ -42,7 +42,7 @@ class Search private constructor(private val context: Context) {
     val people = People(context, scope)
     val stores = Stores(context)
     private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList()) { listed() }
-    private val quick = Shortcuts(context, ::again)
+    val quick = Shortcuts(context, ::again)
 
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
@@ -91,6 +91,7 @@ class Search private constructor(private val context: Context) {
     internal fun source(group: Group): Source = when (group) {
         Group.Sums, Group.Apps, Group.Pages, Group.Web, Group.Stores -> Source()
         Group.Actions -> Source(memory = quick.actions)
+        Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
         Group.Music -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.songs) { files.allowed }
         Group.Files -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.all) { files.allowed }
@@ -175,6 +176,7 @@ class Search private constructor(private val context: Context) {
             if (Group.Sums in on) add(Section(Group.Sums, listOfNotNull(amount(typed))))
             add(Section(Group.Apps, (if (home.isEmpty()) names.names else names.names + shortcuts.names).find(wanted, guess = true) { much(it.app) }))
             if (Group.Actions in on && longer) add(Section(Group.Actions, quick.actions.all.find(wanted) { much(it.app) }.take(MOST)))
+            if (Group.Chats in on && longer) add(Section(Group.Chats, quick.chats.all.find(wanted) { much(it.app) }.take(MOST)))
             if (Group.Pages in on && longer) add(Section(Group.Pages, pages.find(wanted).take(MOST)))
         }.filter { it.rows.isNotEmpty() }
     }

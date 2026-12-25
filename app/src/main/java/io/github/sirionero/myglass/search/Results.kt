@@ -279,6 +279,7 @@ private val Group.title: Int
         Group.Sums -> R.string.find_sums
         Group.Apps -> R.string.find_apps
         Group.Actions -> R.string.find_actions
+        Group.Chats -> R.string.find_chats
         Group.Pages -> R.string.find_pages
         Group.People -> R.string.find_people
         Group.Music -> R.string.find_music
@@ -309,6 +310,11 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Action -> {
             val inside = stringResource(R.string.find_action_in, one.app.label)
             Touched(searching, one, best, one.name, inside, inside) { AppIcon(one.app, MARK) }
+        }
+        is Found.Chat -> Touched(searching, one, best, one.name, one.app.label, stringResource(R.string.find_open_chat)) {
+            val side = with(LocalDensity.current) { MARK.roundToPx() }
+            val photo by produceState(search.quick.photoNow(one)?.asImageBitmap(), one) { if (value == null) value = search.quick.photo(one, side)?.asImageBitmap() }
+            photo?.let { Picture(it, CircleShape) } ?: Initials(one.name)
         }
         is Found.Page -> {
             val opens = stringResource(R.string.find_page_detail)
