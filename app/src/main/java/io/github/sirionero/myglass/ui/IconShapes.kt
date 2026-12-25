@@ -103,8 +103,11 @@ fun IconsNow(settings: Settings) {
     // On a plane they would be on a ground that no icon of the Home has: they are on the wallpaper, seen through a window.
     if (LocalUnder.current == Under.Plane) {
         Window(80.dp) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                for (app in some) AppIcon(app, 48.dp)
+            // Under an old one there is a plate, which a photo that turns the Home changes too.
+            OnHome {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    for (app in some) AppIcon(app, 48.dp)
+                }
             }
         }
         return
