@@ -61,12 +61,16 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   Piccola cosa vista e non fatta: se Android chiude myGlass mentre si è in un'altra app, tornando col tasto Home la pagina della
   prima volta si chiude da sola (`away` è falso nella `MainActivity` rifatta: vero in `onCreate` con uno stato salvato).
 - **`feature/clean-icons`** (`look-4.md`, `wf_793c62e9-971`, partito alle 13:42): icone a colori, icone di vetro, segni, placca
-  delle icone vecchie nel colore del tema. Il direttore artistico ha fissato i numeri. Parte da `feature/clean-pages`. In fondo al
-  compito c'è quello che ha deciso il coordinatore: la placca di Scuro `#3D4959`, e `feature/clean-icons-turned` (a953830a, un
-  commit solo) da unire in questo ramo.
+  delle icone vecchie nel colore del tema. Il direttore artistico ha fissato i numeri. Parte da `feature/clean-pages`. **Scritto e
+  provato** (f1133e26, 25 dicembre 17:22): Build 51819436287; release intera con Android 15 51812185851, 113 ok su 113; debug
+  intera 51812183581; `look pins-seen folders-seen memory` con Android 17 51817843294, 14 ok. Il codice è riletto dal coordinatore
+  riga per riga, senza difetti; adesso lo guardano un revisore e il direttore artistico. A `memory-use` restano meno di 3 MB di
+  margine (37,1 su 40): il più viene da `feature/resize`. I due segni della ricerca (voce 27) sono in `focus.md`.
 - **`feature/clean-pages`** (`look-3.md`, `wf_aa1b957a-d68`, partito alle 11:58): gli ultimi vetri di troppo. Con un tema chiaro
   sopra una foto scura, che è il telefono dell'utente, dock e «Cerca» erano fogli quasi bianchi: prendono la tinta della Home.
-  Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure.
+  Poi miniature dei temi, pagina Widget, editor, vetri dentro i vetri, il piano quasi nero delle pagine scure. **Scritto e
+  provato** (1a788c3a, poi `main` unito in 20a0fa66): release intera 51816046784, debug `look` 51816049221, `look` e altri con
+  Android 17 51819034348. Riletto dal coordinatore riga per riga, senza difetti; poi i revisori.
 - **`feature/resize`** (`resize.md`, `wf_fd3a5a7f-0ff`): **finito, in `main`** dal 25 dicembre (2eff9e5f alle 16:00 UTC, e le due
   ultime correzioni, 34aac8d4, alle 17:11). La misura di un widget, di myGlass o di un'altra app, si cambia tirando angoli e
   lati. Riletto da quattro, da uno scettico e riga per riga dal coordinatore; ultime corse su 34aac8d4: release intera con
@@ -77,7 +81,8 @@ Tutto con lo strumento Workflow: chi scrive, chi rilegge, chi corregge. I nomi `
   TalkBack.
 - **`feature/focus`** (`focus.md`, `wf_e90e7a82-65a`, partito alle 12:10): solo la tappa 1, da `feature/look-and-memory`. La
   tappa 2 (il tasto che diventa il campo) è un altro giro, dopo. Alle 17:10 la prima stesura c'è (b4bd8573), due revisori su
-  tre hanno risposto, niente che blocchi; poi lo scettico e le correzioni. **Non è ancora finita.**
+  tre hanno risposto, niente che blocchi; poi lo scettico e le correzioni (cosa devono fare in più: `focus.md`, "Per chi corregge
+  la tappa 1"). **Non è ancora finita.**
 - **La memoria**, in `main`: riletta, 98 controlli su 98 con Android 15, i gruppi della memoria e delle scorciatoie anche con
   la 17, le foto di debug uguali a quelle di prima. **I 582 MB di immagini visti sul telefono dell'utente non sono né spiegati
   né riprodotti nell'emulatore**: lo dirà solo una foto della pagina Misure fatta sul telefono con la versione nuova, che ora
@@ -232,7 +237,9 @@ Da chiedere all'utente (nessuna ferma i lavori: si costruisce con le scelte più
 - Rami già uniti o di prova che solo l'utente può cancellare dalla pagina dei rami (facoltativo): `*-try*`, `chore/colours-*`,
   `chore/preview-groups-*`, `release/v0.2.0`, `feature/folders`, `feature/home-shape`, `feature/pins`, `fix/search-top`,
   `fix/before-0.4.0`, `fix/late-row`, `docs/readme-0.4`, `perf/memory`, `feature/clean-look-before`, `feature/clean-look`, `feature/look-and-memory`, `feature/look-and-memory-before` (app rotta apposta: mai in `main`), `design/audit`,
-  `feature/apk-guard`, `feature/apk-guard-try`, e i rispettivi `ci/preview-…`.
+  `feature/apk-guard`, `feature/apk-guard-try`, `feature/resize`, `feature/release-notes`, `feature/clean-icons-turned`,
+  `feature/clean-edit-before`, `feature/clean-edit-before-0.4.0`, `try/real-browser`, `try/real-browser-17`, e i rispettivi
+  `ci/preview-…`.
 
 ## Difetti e idee in attesa
 

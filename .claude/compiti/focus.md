@@ -57,6 +57,26 @@ Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md` (regole 
   sposta: le cartelle non si toccano); cosa trova la ricerca e in che ordine (`Search.kt`, `Groups.kt`, `Find.kt`, le
   fonti); `ui/LookScreen.kt`, `ui/SearchScreen.kt`; la versione; il README.
 
+## Per chi corregge la tappa 1 (coordinatore, 25 dicembre 2026, 17:25 UTC)
+
+- **Due segni che mancano ancora**, decisi dal direttore artistico per `look-4.md` (voce 27, corretta il 25 alle 17:41) e lasciati
+  a questo ramo: «Mostra la cartella», nel menu di un file trovato (`search/Pages.kt`), ha il segno di una cartella di file, quella
+  con la linguetta che la ricerca ha già (`Mark.Folder` in `search/Marks.kt`), e non la lente, che dice "cerca"; non
+  `Glyph.Folder`, che è una cartella di app. Una riga di menu vuole un `Glyph`: il disegno resta uno solo, in un punto. E dove
+  resta un segno sulle app da scaricare è solo la freccia, `M12 5V18M6.5 12.5L12 18L17.5 12.5`, senza il vassoio, che a 12 dp si
+  impasta: se correggendo il distintivo se ne va del tutto, non serve.
+- **La stessa correzione anche in `feature/search-sources`**: quella del controllo `focus-stays`, che dopo aver chiuso la tendina
+  delle notifiche non rileggeva lo schermo. Tu la fai qui; di là la porta il coordinatore, unendo.
+- **Quando riunisci `main`** può avere già `feature/clean-pages` e `feature/clean-icons`. Quello che cambia per la ricerca:
+  - quello che sta appoggiato sulla Home ha l'inchiostro della Home (`OnHome { }`, `Theme.home`), quello che la copre ha quello
+    del tema (`OverHome { }`, `Theme.own`): i risultati, il campo e il velo sono della Home, la pagina "Ricerca" che si apre da lì
+    del tema. In `search/Pages.kt` il tuo codice e il loro toccano le stesse righe: servono tutti e due;
+  - `GlyphIcon` e `MarkIcon` non hanno più `width`: il tratto è uno solo in dp (`LINE`, o `BOLD_LINE` accanto a una scritta in
+    grassetto), e chi non dice niente ha quello giusto;
+  - un vetro fatto da chi disegna prende la sua grandezza di ombra da `Theme.small` se è piccolo come un'icona.
+  Dopo l'unione guarda le foto `turned-*-found` e `turned-*-list` del gruppo `look` del debug: Chiaro sopra una foto scura, che è
+  il telefono dell'utente, dev'essere scritto in bianco su un velo, senza un foglio bianco da nessuna parte, anche a focus aperto.
+
 ## Perché
 
 L'utente, il 24 dicembre 2026: "quando attivo la ricerca questa deve essere in modalità focus (tipo come avviene con la
