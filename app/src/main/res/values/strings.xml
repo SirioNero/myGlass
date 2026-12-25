@@ -209,10 +209,8 @@
     <string name="part_photo">Photo</string>
     <string name="part_shape">Shape</string>
     <string name="part_pane">Glass</string>
-    <string name="editor_hint">Drag things to move them, pull the dot in their corner to resize them.</string>
+    <string name="editor_hint">Drag things to move them, pull the dot in their corner to resize them. The widget itself is resized on the Home.</string>
     <string name="the_widget">The whole widget</string>
-    <string name="width">Width</string>
-    <string name="height">Height</string>
     <string name="background">Background</string>
     <string name="ground_glass">Glass</string>
     <string name="ground_colour">Colour</string>
