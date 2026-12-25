@@ -39,6 +39,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -181,6 +182,7 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
     val first by rememberUpdatedState(home.first)
     val unfold = remember { Unfold(scope) }
     val hands = remember(context, view) { Hands(context, view, haptics, state, unfold, scope) { pager.currentPage } }
+    DisposableEffect(hands) { onDispose { hands.leave() } }
     val painter = rememberPanePainter()
     val looks = remember(home, byKey, language) { looksOf(home, byKey, context.resources) }
     val shown = remember(home, byKey, looks, settings.names, dockNames) {
