@@ -6244,6 +6244,8 @@ def music_files():
     look_for("prova", IN_MUSIC, SONG, NO_WORDS)
     if any(map(find, VOICES)):
         raise Wrong(f"what somebody recorded or said is among the songs. On the screen: {words()}")
+    if find("Music"):
+        raise Wrong(f"under a song that says nothing of itself there is the folder that every phone has. On the screen: {words()}")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     turned(IN_FILES, "Files", True)
     if front() != APP:

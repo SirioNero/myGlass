@@ -356,7 +356,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             ) { Seen(search.files, file) }
         }
         is Found.Tune -> {
-            val of = listOfNotNull(one.song.artist, one.song.album).joinToString(" · ") { it.text }.ifEmpty { one.file.folder.name }
+            // One that says neither has only its name: the folder is that of every song, and says nothing of it.
+            val of = listOfNotNull(one.song.artist, one.song.album).joinToString(" · ") { it.text }
             Touched(searching, one, best, one.song.title.text, of, stringResource(R.string.find_open_song), hold = true) { Seen(search.files, one.file) }
         }
         is Found.Download -> {
