@@ -172,7 +172,8 @@ private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed
     ) {
         if (said == null) return@Box
         if (said.paned(spec.base)) {
-            WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(spec.base.radius.dp)), said)
+            // Flat, as all that lies on the page: beside the windows, which cast no shadow, it would seem to float.
+            WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(spec.base.radius.dp)), said, lifted = false)
         } else {
             Window(high, radius = spec.base.radius.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said) }
         }

@@ -118,17 +118,19 @@ private fun Base.tileOn(theme: Theme, stand: Stand): Color? = if (!stand.paned(t
 
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable
-fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stand: Stand = Stand()) =
-    WidgetView(spec, rememberUpdatedState(live), modifier, stand)
+fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true) =
+    WidgetView(spec, rememberUpdatedState(live), modifier, stand, lifted)
 
 /**
  * The same for one that stays, on the Home: what it shows is read while it is drawn, and a minute that passes composes
  * nothing. The Home says how it stands there: what it has under it, and the colours that are read. With a pane its parts
  * are further in than without, and they would jump there: it fades from one into the other.
+ *
+ * @param lifted whether its pane casts a shadow, as on the wallpaper
  */
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand()) {
+fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand(), lifted: Boolean = true) {
     // Its file names the colours of the theme; what is of another on this Home is said by how it stands there.
     val theme = LocalTheme.current.own
     val painter = rememberPanePainter()
@@ -139,7 +141,7 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val pictures = rememberPictures(spec, theme.look.icons, shape) { room.value }
     val measured = modifier.onSizeChanged { room.value = it }
     updateTransition(stand, label = "stand").Crossfade(measured, tween(Motion.STAND), contentKey = { it.paned(spec.base) }) {
-        Drawn(spec, live, it, theme, measurer, pictures, shape, painter)
+        Drawn(spec, live, it, lifted, theme, measurer, pictures, shape, painter)
     }
 }
 
@@ -149,6 +151,7 @@ private fun Drawn(
     spec: WidgetSpec,
     live: State<Live>,
     stand: Stand,
+    lifted: Boolean,
     theme: Theme,
     measurer: TextMeasurer,
     pictures: Map<String, ImageBitmap>,
@@ -163,8 +166,9 @@ private fun Drawn(
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     // On a pane there is none ([tileOn]).
     val panes = !stand.paned(spec.base) && spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
+    val glass = theme.under(stand.inked).run { if (lifted) this else copy(shade = 0f) }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
-    Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane, theme.under(stand.inked)).graphicsLayer { } else Modifier)) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane, glass).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize().padding(inset)) {
             // Out of sight, on another page or behind the list of the apps, it keeps what it showed: it reads nothing
             // that changes, and is not drawn again.

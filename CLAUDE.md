@@ -223,7 +223,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     dietro quello che si sceglie. Vetri ce ne sono due, il widget e la capsula. La barra di Android in basso segue il banco
     (`Planes.low`).
   - Nella pagina Widget l'unico vetro è quello dei widget (`widget/Gallery.kt`): ognuno è com'è sulla Home in quel punto dello
-    schermo, sul suo vetro se lì ne ha bisogno, se no nudo in una `Window` grande quanto lui. Lo si chiede una volta
+    schermo, sul suo vetro se lì ne ha bisogno, senza ombra (`lifted`: su un piano niente galleggia), se no nudo in una
+    `Window` grande quanto lui. Lo si chiede una volta
     (`standIn` in `home/Stands.kt`), per dove sta all'apertura o, se è più in basso, per il fondo dello schermo, dove
     comparirà. Mentre si scorre non cambia, e quel pezzo di sfondo va con lui (`from` di `Window`): se no passerebbe nudo
     sopra colori su cui non si legge.
