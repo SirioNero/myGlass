@@ -86,11 +86,18 @@ private val NEAR = 14.dp
 /** A finger that is back so soon after one has left, in nanoseconds, is the second half of a double tap: as long as Android gives it. */
 private const val TWICE = 300_000_000L
 
-/** How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. */
-private val APART = 2.dp
+/**
+ * How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. A
+ * widget with nothing behind it can begin at its very edge, as the first digit of a large clock: a dot is as far from it as
+ * another thing is. And whatever is beside the widget begins where the dots have ended, 2 dp farther.
+ */
+private val APART = 5.dp
 private val LINE = 1.5.dp
 private val DOT = 5.dp
 private val RIM = 2.dp
+
+/** And how far out an arc is: nearly on the edge, being all that there is of it. */
+private val ARC_APART = 2.dp
 
 /** How much there is of that line where it has the colour of the names of the apps, which is farther from a photo than an accent. */
 private const val PALE = 0.85f
@@ -396,7 +403,7 @@ class SizeFrame(
         for ((grip, dot) in dots) dot.show(grip in there || grip == held?.stretch?.grip)
     }
 
-    private fun lineOf(cells: Rect) = cells.deflate(grid.room - APART.value * unit)
+    private fun lineOf(cells: Rect, apart: Dp = APART) = cells.deflate(grid.room - apart.value * unit)
 
     private fun boxOf(tile: Tile) = lineOf(grid.cells(tile))
 
@@ -428,7 +435,8 @@ class SizeFrame(
     internal fun there(page: Int, home: HomeLayout, framed: String?, arcs: Map<String, Grip>): Map<Pair<Tile, Grip>, Offset> = buildMap {
         for (tile in home.tiles) if (tile.page == page) {
             val grips = if (tile.id == framed) sizesOf(tile)?.let { home.grips(tile, it) } else arcs[tile.id]?.let(::setOf)
-            for (grip in grips.orEmpty()) put(tile to grip, dotAt(boxOf(tile), grip, (tile.round + APART).value * unit, corner))
+            val apart = if (tile.id == framed) APART else ARC_APART
+            for (grip in grips.orEmpty()) put(tile to grip, dotAt(lineOf(grid.cells(tile), apart), grip, (tile.round + apart).value * unit, corner))
         }
     }
 
@@ -707,18 +715,20 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, cells: Rect?, turned: (I
 /**
  * What says that a widget can have another size: a stroke along the curve of the corner that is [at] there, in the two
  * colours of the button that takes the widget away. The accent is for what is chosen, which has the frame. The finger that
- * takes it is told in [SizeFrame].
+ * takes it is told in [SizeFrame], and has as much to take whatever is drawn.
  */
 @Composable
 internal fun BoxScope.Arc(round: Dp, at: Grip) {
     val theme = LocalTheme.current
     val corner = theme.look.glass.corner
+    val thick = if (theme.look.dark) ARC else ARC_BY_DAY
+    val ink = if (theme.look.dark) theme.ink else theme.ink.copy(alpha = BY_DAY)
     Spacer(
-        Modifier.matchParentSize().padding(WIDGET_ROOM - APART).graphicsLayer { }.drawBehind {
+        Modifier.matchParentSize().padding(WIDGET_ROOM - ARC_APART).graphicsLayer { }.drawBehind {
             val path = Path()
-            for (point in arcAt(size, at, (round + APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((ARC + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawPath(path, theme.ink, style = Stroke(ARC.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            for (point in arcAt(size, at, (round + ARC_APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((thick + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, ink, style = Stroke(thick.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         },
     )
 }
@@ -726,6 +736,10 @@ internal fun BoxScope.Arc(round: Dp, at: Grip) {
 /** How thick an arc is, and how long at the least on either side of its middle. */
 private val ARC = 4.dp
 private val LEAST = 11.dp
+
+/** Where the writing is dark there is less of it: as thick, and nearly black, it was the heaviest thing on the Home. */
+private val ARC_BY_DAY = 3.dp
+private const val BY_DAY = 0.85f
 
 /** The thread around a widget with nothing behind it: how thick it is, and how much there is of it. */
 private val THREAD = 1.dp

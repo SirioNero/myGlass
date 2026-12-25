@@ -444,11 +444,10 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
 
             Dock(shown.dock, language, byKey, looks, plan, state, hands, painter, live)
 
-            // Its middle is where that of the pill was: as far under what is in the last row as over the dock, and clear of
-            // the lowest dot of a frame there.
+            // Where the pill was: over the dock, and clear of the lowest dot of a frame around what is in the last row.
             AnimatedVisibility(
                 state.editing && state.carried == null,
-                Modifier.offset(y = plan.searchTop - 3.dp).align(Alignment.TopCenter),
+                Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter),
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
             ) { EditBar(state, hands, this@BoxWithConstraints.maxWidth) }

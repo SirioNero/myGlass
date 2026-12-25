@@ -91,7 +91,7 @@ class SizeFrameTest {
     private val app get() = saved.tiles.first { it.id == "a" }
     private val tried get() = state.trial?.tiles?.first { it.id == "w" }
 
-    /** The corner of the widget below on the right, where its arc is: its box is from 7 to 193, and the line 2 farther out. */
+    /** The corner of the widget below on the right, where its arc is: its box is from 7 to 193, and the arc 2 farther out. */
     private val arc = dotAt(Rect(5f, 105f, 195f, 295f), Grip.BottomRight, 32f, 2f)
 
     @Test
@@ -152,7 +152,7 @@ class SizeFrameTest {
         assertSame("and nothing has changed", saved, state.trial)
         compose()
         val from = frame.edge
-        assertEquals(Rect(5f, 105f, 195f, 295f), from)
+        assertEquals("the line is 5 out of its pane", Rect(2f, 102f, 198f, 298f), from)
 
         frame.pull(Offset(30f, 0f))
         assertEquals("point by point", from.copy(right = from.right + 30f), frame.edge)
@@ -204,7 +204,7 @@ class SizeFrameTest {
             frame.pull(Offset(way.toFloat(), way / 10f))
             val pane = seen(glide)
             assertEquals("$way", Rect(7f, 107f, 193f + way, 293f + way / 10f), pane)
-            assertEquals("the line is around it", frame.edge.deflate(2f), pane)
+            assertEquals("the line is around it", frame.edge.deflate(5f), pane)
             if (tried!!.w != sizes.lastOrNull()) sizes += tried!!.w
         }
         assertEquals("past two cells, and back", listOf(2, 3, 4, 3), sizes)
@@ -215,7 +215,7 @@ class SizeFrameTest {
             pass(1)
             val now = seen(glide)
             assertTrue("$last, then $now", now.right - last.right in -4f..8f)
-            assertEquals("with the line around it", frame.edge.deflate(2f), now)
+            assertEquals("with the line around it", frame.edge.deflate(5f), now)
             last = now
         }
         assertEquals("to its cells", from.copy(right = from.right + 100f), last)
@@ -316,9 +316,9 @@ class SizeFrameTest {
         }
         assertEquals(listOf(2 to 2, 3 to 2, 2 to 3), sizes)
         pass()
-        val gone = frame.edge.right - 195f
+        val gone = frame.edge.right - 198f
         assertTrue("the side that it left gives in a little: $gone", gone in 10f..20f)
-        assertEquals("the other is with the finger", 295f + 90f, frame.edge.bottom, 0.01f)
+        assertEquals("the other is with the finger", 298f + 90f, frame.edge.bottom, 0.01f)
     }
 
     @Test
@@ -335,7 +335,7 @@ class SizeFrameTest {
         // At 800 pixels a second, 8 milliseconds are 6: the spring slows it, and doesn't stop it.
         assertTrue("${frame.edge.right - from}", frame.edge.right - from in 3f..7f)
         pass()
-        assertEquals(295f, frame.edge.right, 0.01f)
+        assertEquals(298f, frame.edge.right, 0.01f)
     }
 
     @Test
@@ -443,11 +443,43 @@ class SizeFrameTest {
         saved = HomeLayout(listOf(widget.copy(row = 4)))
         edit()
         assertTrue(frame.choose(widget))
-        // The rows end at 700. The line of the frame is at 695, and the middle of the lowest dot on it.
+        // The rows end at 700. The line of the frame is at 698, and the middle of the lowest dot on it.
         for ((under, taken) in mapOf(-26f to false, -23f to true, 0f to true, 4f to true, 9f to true, 13f to true, 15f to false, 23f to false)) {
             compose()
-            assertEquals("$under under its middle", taken, frame.take(Offset(100f, 695f + under)))
+            assertEquals("$under under its middle", taken, frame.take(Offset(100f, 698f + under)))
             frame.giveUp()
+        }
+    }
+
+    @Test
+    fun `the dots keep off what is in their widget, off what is beside it and off the sides of the screen`() {
+        // With their rims they are 7 from their middles.
+        val dot = 7f
+        for ((shape, wide, high) in listOf(Triple(Shape(4, 6), 411f, 891f), Triple(Shape(3, 4), 320f, 640f), Triple(Shape(6, 8), 411f, 891f), Triple(Shape(6, 8), 360f, 780f))) {
+            val cells = shape.roughly(wide, high)
+            val grid = Grid(PAGE_SIDE, 38f, cells.cellW, cells.cellH, high, 92f, 40f, CELL_ROOM, shape.cols, cells.cellW)
+            fun pane(tile: Tile) = grid.cells(tile).deflate(CELL_ROOM)
+            fun far(at: Offset, from: Rect) = (at - Offset(at.x.coerceIn(from.left, from.right), at.y.coerceIn(from.top, from.bottom))).getDistance()
+            for (one in listOf(Tile("w", widget = WidgetSpec(w = 2, h = 2), row = 1, w = 2, h = 2), Tile("w", widget = WidgetSpec(w = shape.cols, h = 1), row = 1, w = shape.cols, h = 1))) {
+                val below = Tile("b", widget = WidgetSpec(w = one.w, h = 1), row = one.row + one.h, w = one.w, h = 1)
+                val beside = Tile("a", widget = WidgetSpec(w = 1, h = 1), col = 2, row = 1).takeIf { one.w == 2 }
+                val home = HomeLayout(listOfNotNull(one, below, beside), shape = shape)
+                frame.measured(home, false, grid, cells, 1f, 2.6f)
+                val dots = frame.there(0, home, "w", emptyMap()).filterKeys { it.first.id == "w" }.mapKeys { it.key.second }
+                val which = "$shape on $wide, ${one.w} by ${one.h}"
+                assertTrue("$which: $dots", dots.size > 2)
+                for ((grip, at) in dots) {
+                    // What a widget with nothing behind it writes can begin at its edge: from a side a dot is over 2 of it, and no more.
+                    if (grip.right == 0 || grip.down == 0) assertEquals("$which, $grip", 5f, far(at, pane(one)), 0.01f)
+                    for (other in home.tiles - one) assertTrue("$which, $grip: over ${other.id}", far(at, pane(other)) > dot + 1.9f)
+                    assertTrue("$which, $grip: $at is cut by the screen", at.x - dot > 10f && at.x + dot < wide - 10f)
+                }
+                // The arc is nearer: it has only its own corner to say.
+                val arc = frame.there(0, home, null, mapOf("w" to Grip.TopRight)).values.single()
+                val corner = dots[Grip.TopRight] ?: continue
+                assertTrue("$which: $arc is inside of $corner", arc.x < corner.x && arc.y > corner.y)
+                assertTrue("$which: and the frame comes under the finger that took it", (arc - corner).getDistance() < 5f)
+            }
         }
     }
 
@@ -473,7 +505,7 @@ class SizeFrameTest {
         saved = HomeLayout(listOf(Tile("w", widget = WidgetSpec(w = 1, h = 1), col = 3, row = 5)))
         edit()
         assertEquals(mapOf("w" to Grip.BottomLeft), frame.arcs(true))
-        // Its cell is from (300, 600) to (400, 700), and there the line of its frame from 305 to 395.
+        // Its cell is from (300, 600) to (400, 700), and there an arc lies on a line from 305 to 395.
         assertFalse(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomRight, 32f, 2f)))
         assertTrue(frame.take(dotAt(Rect(305f, 605f, 395f, 695f), Grip.BottomLeft, 32f, 2f)))
         frame.pull(Offset(-80f, 0f))
@@ -696,6 +728,6 @@ class SizeFrameTest {
         assertEquals("w", state.sizing)
         compose()
         pass()
-        assertEquals(195f, frame.edge.right, 0.01f)
+        assertEquals(198f, frame.edge.right, 0.01f)
     }
 }
