@@ -64,7 +64,6 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
     var settled by remember { mutableStateOf(scene) }
     if (state.carried == null) settled = scene
     LaunchedEffect(settled) {
-        val before = state.stands
         val glass = theme.look.glass
         // The glass as the theme was drawn, whatever the user did to its transparency: a pane that comes is to be read on.
         val file = app.themes(app.store.settings.value).firstOrNull { it.id == theme.look.id }
@@ -116,7 +115,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                     Ground.None, Ground.Auto -> max(glass.cover, drawn.coverOver(lights(backdrop.softUnder(box))))
                 }
                 val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
-                Asked(tile.id, base, spot, tile.panel, marks, base.ground == Ground.Auto && before[tile.id]?.lost == true, brightness(tint), cover)
+                Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover)
             }
             stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb())
         }

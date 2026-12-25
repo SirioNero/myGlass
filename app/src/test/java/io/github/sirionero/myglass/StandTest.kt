@@ -45,14 +45,13 @@ class StandTest {
         ground: Ground,
         vararg marks: Mark,
         panel: Panel = Panel.Auto,
-        had: Boolean = false,
         id: String = "one",
         cover: Float = 0.3f,
         spot: Spot = Spot(page = 0, col = 0, row = 0, w = 2, h = 2),
-    ) = Asked(id, Base(ground = ground), spot, panel, marks.toList(), had, tint = 0.2f, cover = cover)
+    ) = Asked(id, Base(ground = ground), spot, panel, marks.toList(), tint = 0.2f, cover = cover)
 
-    private fun stand(ground: Ground, vararg marks: Mark, panel: Panel = Panel.Auto, had: Boolean = false, names: Int = ON_DARK) =
-        stands(listOf(asked(ground, *marks, panel = panel, had = had)), names, text).getValue("one")
+    private fun stand(ground: Ground, vararg marks: Mark, panel: Panel = Panel.Auto, names: Int = ON_DARK) =
+        stands(listOf(asked(ground, *marks, panel = panel)), names, text).getValue("one")
 
     @Test
     fun `glass only where it is needed`() {
@@ -132,12 +131,10 @@ class StandTest {
     }
 
     @Test
-    fun `a pane that came stays until the widget is read with a tenth to spare`() {
-        // Just read: 4.5 to 1 is passed, by less than a tenth.
-        val just = 0.44f..0.44f
-        assertFalse(stand(Ground.Auto, writing(just)).came)
-        assertTrue(stand(Ground.Auto, writing(just), had = true).came)
-        assertFalse(stand(Ground.Auto, writing(dark), had = true).came)
+    fun `a widget that is just read has no pane, and one that just isn't has it`() {
+        // 4.5 to 1 is passed by a hair, and missed by one: what was there before is not asked.
+        assertFalse(stand(Ground.Auto, writing(0.44f..0.44f)).came)
+        assertTrue(stand(Ground.Auto, writing(0.46f..0.46f)).came)
     }
 
     /** One that is read where it is, at the left of two rows, and one that isn't, where [spot] says. */
@@ -250,7 +247,7 @@ class StandTest {
         val clock = asked(Ground.Auto, label(dark), writing(dark), id = "clock")
         val lost = asked(Ground.Auto, label(0.3f..0.4f), writing(dark), id = "lost", spot = Spot(2, 0, 0, 2, 2))
         for (base in listOf(Base(ground = Ground.Colour, colour = "#0A3D62"), Base(ground = Ground.Glass, colour = "p2"), Base(ground = Ground.Colour))) {
-            fun mine(tint: Float) = Asked("mine", base, Spot(1, 0, 0, 2, 2), Panel.Auto, listOf(label(pale), writing(pale)), had = false, tint = tint, cover = 0.92f)
+            fun mine(tint: Float) = Asked("mine", base, Spot(1, 0, 0, 2, 2), Panel.Auto, listOf(label(pale), writing(pale)), tint = tint, cover = 0.92f)
             // Where the accent is read it stays, also when another widget has it turned into the colour of the text.
             assertEquals("$base", listOf<Int?>(null, null), stands(listOf(mine(0.1f), lost), ON_DARK, text).getValue("mine").colours)
             assertEquals("$base", listOf<Int?>(ON_DARK, ON_DARK), stands(listOf(mine(0.1f), lost), ON_DARK, text).getValue("lost").colours)
@@ -260,7 +257,7 @@ class StandTest {
             assertEquals("$base", listOf<Int?>(null, ON_DARK), all.getValue("clock").colours)
         }
         // With that glass taken away from the menu it lies on the wallpaper, as the others do.
-        val away = Asked("away", Base(ground = Ground.Glass, colour = "p2"), Spot(1, 0, 0, 2, 2), Panel.Off, listOf(label(pale)), had = false, tint = 0.1f, cover = 0.92f)
+        val away = Asked("away", Base(ground = Ground.Glass, colour = "p2"), Spot(1, 0, 0, 2, 2), Panel.Off, listOf(label(pale)), tint = 0.1f, cover = 0.92f)
         assertEquals(listOf<Int?>(ON_DARK, ON_DARK), stands(listOf(away, clock), ON_DARK, text).getValue("clock").colours)
         // And glass of the colour of the theme is the glass of the theme.
         val same = asked(Ground.Glass, label(dark, soft = 0.7f..0.9f), id = "same", spot = Spot(1, 0, 0, 2, 2))
@@ -285,7 +282,7 @@ class StandTest {
     private fun drawn(ground: Ground, over: ClosedFloatingPointRange<Float>, vararg parts: Part, panel: Panel = Panel.Auto): Stand {
         val spec = WidgetSpec(base = Base(ground = ground), parts = parts.toList())
         val marks = spec.marks({ if (spec.parts[it].text.isBlank()) null else 1f }, named::getValue) { Seen(over, body = 15f) }
-        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 2, 2), panel, marks, had = false, tint = 1f, cover = 0.92f)), ON_DARK, navy).getValue("one")
+        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 2, 2), panel, marks, tint = 1f, cover = 0.92f)), ON_DARK, navy).getValue("one")
     }
 
     private fun shape(colour: String, alpha: Float = 1f) = Part(PartKind.Shape, 0.1f, 0.4f, 0.8f, 0.2f, colour = colour, alpha = alpha)
@@ -368,7 +365,7 @@ class StandTest {
         // And what is written there in the accent has no say in how it is written on the rest of the Home.
         val clock = asked(Ground.Auto, label(dark), writing(dark), id = "clock")
         val spec = WidgetSpec(base = Base(ground = Ground.None), parts = listOf(said("accent")))
-        val none = Asked("none", spec.base, Spot(1, 0, 0, 2, 2), Panel.Auto, spec.marks({ 1f }, { orange }) { Seen(pale, body = 15f) }, had = false, tint = 1f, cover = 0.3f)
+        val none = Asked("none", spec.base, Spot(1, 0, 0, 2, 2), Panel.Auto, spec.marks({ 1f }, { orange }) { Seen(pale, body = 15f) }, tint = 1f, cover = 0.3f)
         assertEquals(listOf<Int?>(null, ON_DARK), stands(listOf(clock, none), ON_DARK, text).getValue("clock").colours)
     }
 

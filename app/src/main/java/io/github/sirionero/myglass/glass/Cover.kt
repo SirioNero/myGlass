@@ -106,9 +106,6 @@ private const val LARGE = 24f
 private const val LARGE_HEAVY = 19f
 private const val HEAVY = 700
 
-/** A widget that has a pane keeps it until all that is passed by this much: one on the line would come and go. */
-private const val STAYS = 1.1f
-
 /** The two colours of what is written on a wallpaper and not on glass, as the names of the apps are: on a light one, */
 const val ON_LIGHT = 0xFF0E1A26.toInt()
 
@@ -169,11 +166,11 @@ class Bare(val reads: Boolean, val ink: Int, val kept: List<Boolean>)
  * first. A part with a colour of its own keeps it where that is read, and takes the colour of the text where it isn't;
  * but where there are more of these colours they tell one thing from another, as those of three rings do: each stays,
  * and has to be read as it is, as one that [stays][Mark.stays] anyway has to. One thing that isn't read, or that nobody
- * can tell, and the widget asks for its pane; one that [had] it keeps it until everything passes what it has to by a tenth.
+ * can tell, and the widget asks for its pane, whatever it had until now: nothing of this moves by itself, so it can't
+ * come and go, and the same Home is the same after a change of theme and back, and after a restart.
  */
-fun bare(marks: List<Mark>, names: Int, had: Boolean = false): Bare {
+fun bare(marks: List<Mark>, names: Int): Bare {
     val other = if (brightness(names) < MIDDLE) ON_DARK else ON_LIGHT
-    val enough = if (had) STAYS else 1f
     val told = marks.mapNotNull { mark -> mark.colour.takeIf { mark.kind != Mark.Kind.Aside && !mark.accented && !mark.stays } }.distinct().size > 1
 
     /** Whether it is in its own colour, read or not. */
@@ -195,11 +192,11 @@ fun bare(marks: List<Mark>, names: Int, had: Boolean = false): Bare {
     val written = marks.filterNot { it.own() || it.kind == Mark.Kind.Unknown }
     val first = written.least(names)
     val second = written.least(other)
-    val ink = if (first >= enough || second < enough && first >= second) names else other
+    val ink = if (first >= 1f || first >= second) names else other
     val kept = marks.map { mark ->
         mark.colour != null && (mark.kind == Mark.Kind.Aside || mark.own() || apart(brightness(mark.colour), mark.alpha, mark.under) >= mark.enough)
     }
-    return Bare(marks.least(ink) >= enough, ink, kept)
+    return Bare(marks.least(ink) >= 1f, ink, kept)
 }
 
 /**

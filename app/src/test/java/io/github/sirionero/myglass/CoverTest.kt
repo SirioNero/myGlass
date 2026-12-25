@@ -382,16 +382,13 @@ class CoverTest {
     }
 
     @Test
-    fun `a widget that has its pane keeps it until what it needs is passed by a tenth`() {
-        fun reads(by: Float, had: Boolean, kind: Mark.Kind = Mark.Kind.Writing) =
-            grey(lighterBy(by, 0.1f)).let { ink -> bare(listOf(Mark(kind, 0.1f..0.1f, body = 15f)), ink, had).let { it.reads && it.ink == ink } }
-        assertTrue(reads(4.6f, had = false))
-        assertFalse(reads(4.6f, had = true))
-        assertFalse(reads(4.9f, had = true))
-        assertTrue(reads(5.1f, had = true))
-        assertTrue(reads(3.1f, had = false, Mark.Kind.Sign))
-        assertFalse(reads(3.25f, had = true, Mark.Kind.Sign))
-        assertTrue(reads(3.4f, had = true, Mark.Kind.Sign))
+    fun `writing has to stand out by 4 and a half to 1, what is seen at a glance by 3`() {
+        fun reads(by: Float, kind: Mark.Kind = Mark.Kind.Writing) =
+            grey(lighterBy(by, 0.1f)).let { ink -> bare(listOf(Mark(kind, 0.1f..0.1f, body = 15f)), ink).let { it.reads && it.ink == ink } }
+        assertTrue(reads(4.6f))
+        assertFalse(reads(4.4f))
+        assertTrue(reads(3.1f, Mark.Kind.Sign))
+        assertFalse(reads(2.9f, Mark.Kind.Sign))
     }
 
     /**

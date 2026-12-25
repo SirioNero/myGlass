@@ -157,7 +157,6 @@ data class Spot(val page: Int, val col: Int, val row: Int, val w: Int, val h: In
  *
  * @param panel what the user chose for the pane under it
  * @param marks what it draws, one for each of its parts
- * @param had whether the Home, left to itself, had a pane under it until now
  * @param tint how bright the pane under it is, that of its file or the one of the theme that comes when it has none,
  * @param cover and how much it covers
  */
@@ -167,7 +166,6 @@ class Asked(
     val spot: Spot,
     val panel: Panel,
     val marks: List<Mark>,
-    val had: Boolean,
     val tint: Float,
     val cover: Float,
 ) {
@@ -192,7 +190,7 @@ class Asked(
  */
 fun stands(widgets: List<Asked>, names: Int, text: Int): Map<String, Stand> {
     class One(val asked: Asked, val ink: Int, val kept: List<Boolean>, val lost: Boolean, val pane: Boolean, val cover: Float)
-    val read = widgets.associateWith { bare(it.marks, names, it.had) }
+    val read = widgets.associateWith { bare(it.marks, names) }
 
     /** This one, those beside it, those beside them and so on, as long as it is the Home that says. */
     fun together(first: Asked): List<Asked> {

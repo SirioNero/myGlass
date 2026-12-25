@@ -336,8 +336,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     file, e così la forma che ha sotto, o prenderebbero la stessa tinta tutti e due. Con `none` tiene il suo colore tutto
     quello che ne ha uno, e la tinta che si legge è solo quella del testo (`marks`, da cui passa ogni parte). Se tutto si
     legge il widget è nudo; se no arriva la lastra del tema, che copre almeno quanto quella degli altri widget e quanto
-    `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Chi ha la lastra la tiene
-    finché le soglie non sono passate di un decimo.
+    `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Conta solo
+    cosa c'è adesso (tema, sfondo, posto), mai cosa aveva prima: la stessa Home è la stessa dopo un tema provato e tolto, e
+    dopo un riavvio.
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
     ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
     chiede niente.
