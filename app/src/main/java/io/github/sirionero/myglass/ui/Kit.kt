@@ -83,6 +83,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -222,6 +223,21 @@ fun RoundButton(glyph: Glyph, label: String, modifier: Modifier = Modifier, size
     ) { GlyphIcon(glyph, colour ?: theme.ink) }
 }
 
+/** How the word of a [PillButton] is written, how far it is from the ends, and what there is before it. */
+private val PillWord = Type.Body.copy(fontWeight = FontWeight.SemiBold)
+private val PillSide = 18.dp
+private val PillGlyph = 20.dp
+private val PillGap = 8.dp
+
+/** How wide a [PillButton] is with all of its word in sight: for who has only its sign to show where that is too much. */
+@Composable
+fun pillWide(text: String, glyph: Boolean = false): Dp {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val word = remember(measurer, text) { with(density) { measurer.measure(text, PillWord, softWrap = false, maxLines = 1).size.width.toDp() } }
+    return word + PillSide * 2 + if (glyph) PillGlyph + PillGap else 0.dp
+}
+
 /** A capsule, flat: filled with the accent for the one thing to do here, and quiet for the rest. */
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null, main: Boolean = false, onClick: () -> Unit) {
@@ -232,15 +248,15 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
             .finger(Modifier.press(onClick = onClick))
             .height(ButtonHeight)
             .then(if (main) Modifier.clip(CircleShape).background(theme.accent) else Modifier.quiet())
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = PillSide),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) {
-            GlyphIcon(glyph, ink, size = 20.dp)
-            Spacer(Modifier.width(8.dp))
+            GlyphIcon(glyph, ink, size = PillGlyph)
+            Spacer(Modifier.width(PillGap))
         }
-        Say(text, Type.Body.copy(fontWeight = FontWeight.SemiBold), ink, lines = 1)
+        Say(text, PillWord, ink, lines = 1)
     }
 }
 

@@ -279,7 +279,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     tasti sotto, dove c'è anche quello che ne aggiunge una). È una pagina in cui si sceglie, e sta sul piano come le altre.
     La barra di "Modifica Home" ha quattro tasti, e i due di mezzo (Aspetto, Pagine e griglia) sono solo un segno, col nome
     per chi non vede: con le scritte sta in uno schermo stretto solo finché i caratteri sono piccoli. Se non basta, coi
-    caratteri al 200%, si accorcia «Widget», e «Fine» resta intero (foto `edit-large.png` del debug). La riga delle pagine
+    caratteri al 200%, anche «Widget» è solo il segno (`pillWide` misura la parola: mai un pezzo con tre puntini), e «Fine»
+    resta intero (foto `edit-large.png` del debug). La riga delle pagine
     arriva ai bordi dello schermo, e una pagina è larga quanto serve perché quella dopo l'ultima intera spunti tagliata
     (`ThemeRow`, come le schede dei temi); tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura,
     con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
