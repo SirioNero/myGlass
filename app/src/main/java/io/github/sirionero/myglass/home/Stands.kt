@@ -137,6 +137,8 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
 
 /** The wallpaper as it is seen under a box of the screen, one point every [STEP] pixels each way. */
 private fun Backdrop.seenUnder(box: Rect): IntArray {
+    // One picture from here to the end, whatever the main thread does with the wallpaper meanwhile.
+    val sharp = sharp
     val left = box.left.toInt().coerceIn(0, width - 1)
     val top = box.top.toInt().coerceIn(0, height - 1)
     val across = (box.right.toInt().coerceIn(left + 1, width) - left + STEP - 1) / STEP
@@ -155,6 +157,7 @@ private fun Backdrop.seenUnder(box: Rect): IntArray {
 
 /** The same as a pane shows it: all the points that its blurred copy, which is small, has there. */
 private fun Backdrop.softUnder(box: Rect): IntArray {
+    val soft = soft
     val across = soft.width / width.toFloat()
     val down = soft.height / height.toFloat()
     val left = (box.left * across).toInt().coerceIn(0, soft.width - 1)
