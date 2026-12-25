@@ -147,6 +147,9 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
   altri), unite a mano in `cutOut` con quella dei disegni oltre il 70%. Riletta dal coordinatore, test verdi. Le pagine sono verdi
   nella release dove prima l'emulatore si spegneva (51834167499), e l'aggiornamento dalla 0.4.0 lo è con Android 15 e 17
   (51834185928, 51834188034).
+  Alle 19:35 è diventata `358afff8`, con le prime due correzioni di `feature/real-apps-fixes`: le icone chieste ad Android alla densità
+  in cui si disegnano (le vecchie erano stirate e sfocate), e un widget di un'altra app che dice 0 si abbassa fino a una cella. Il
+  resto di quel ramo entra solo se è pronto prima delle corse finali, e lo unisce il coordinatore: chi corregge non lo aspetta.
 - **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto, tutte insieme, ognuna su un ramo suo (una Preview ferma quella
   dello stesso ramo), perché la corsa intera di debug dura da sola tre quarti d'ora:
   - release con Android 15 su `feature/clean-edit-next`, release con Android 17 su `feature/clean-edit-next-try`, senza `only`;

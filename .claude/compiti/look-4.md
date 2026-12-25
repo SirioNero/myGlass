@@ -80,3 +80,12 @@ La 0.5.0 aspetta questo ramo: prima quello che si vede sul telefono dell'utente,
 briciole, e i test sono verdi. La corsa intera della release su `feature/clean-icons-try` (51835261574) l'ha fermata il coordinatore:
 era un doppione, le corse intere si fanno una volta sola su `feature/clean-edit-next`, e le venti macchine servono alla 0.5.0. Non va
 rilanciata. Basta la prova con le app vere (`try/clean-icons-apps`): quella finita, il lavoro è finito e si consegna.
+
+**Per chi lavora alle icone vere (`feature/real-apps-fixes`), dal coordinatore, 19:40 UTC.** Le prime due correzioni (13401c39, le icone
+alla densità giusta; 217b22bc, il widget che si abbassa fino a una cella) sono rilette e già in `feature/clean-edit-next` (358afff8):
+sono nella 0.5.0, e lì restano. Il resto (119bbdc3 e quello che viene dopo: W1, W10 e W9, W8) non ferma la versione: ci entra solo se è
+riletto e unito prima delle corse finali, verso le 20:00 UTC; se no è per la versione dopo, e si finisce con calma. Perché si possa
+unire, chi corregge unisce lui `origin/feature/clean-edit-next` nel suo ramo: `cutOut` lì è cambiata (9d34c381 e d068526c). Quanto si
+stacca si conta prima di togliere le briciole (`apart`), e su quel conto va deciso anche `nearlyAll`: contando dopo, un gioco a
+quadretti esce rovesciato, e lo dice la prova `where the threads between its squares close, the ground of a game is still told from
+them`. Poi si rifà il conto sulle 285 icone.
