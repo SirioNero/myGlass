@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -78,11 +79,15 @@ fun AppIcon(
     val shape = Shaped.shape(context, look)
     val side = with(LocalDensity.current) { size.roundToPx() }
     // A new state for each look and shape: an icon drawn for another one must not be seen in this one, even for a moment.
-    var art by remember(app, look, plates, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, plates, side, shape, badge)?.asImageBitmap()) }
-    LaunchedEffect(app, look, plates, side, shape, badge) { if (art == null) art = Shaped.icon(context, app, look, plates, side, shape, badge).asImageBitmap() }
+    var art by remember(app, look, side, shape, badge) { mutableStateOf(Shaped.now(context, app, look, plates, side, shape, badge)?.asImageBitmap()) }
+    // An old one may be on the plate of the theme before: it stays until it is drawn on that of this one, and doesn't go and come back.
+    LaunchedEffect(app, look, plates, side, shape, badge) {
+        val drawn = Shaped.icon(context, app, look, plates, side, shape, badge)
+        if (art?.asAndroidBitmap() !== drawn) art = drawn.asImageBitmap()
+    }
     // And the state before lets go of its picture. What a layer has read to be drawn, Compose has until something leaves
     // the screen, though the layer itself is gone, as that of an icon of glass is with a theme that has none.
-    DisposableEffect(app, look, plates, side, shape, badge) { onDispose { art = null } }
+    DisposableEffect(app, look, side, shape, badge) { onDispose { art = null } }
     val ground = if (flat) {
         // A pane on a pane is a porthole. A drawing has a quiet tile under it; a picture is all there is. On a veil that tile
         // is what the drawing is read on, and is always there.
