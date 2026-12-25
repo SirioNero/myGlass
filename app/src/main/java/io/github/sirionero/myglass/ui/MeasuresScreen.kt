@@ -59,7 +59,7 @@ import kotlin.math.roundToInt
 data class Measured(val theme: String, val movement: Movement, val work: Work)
 
 /**
- * How fluid myGlass is on this phone, for who can't look at it from a computer: one card with all the numbers, to take a
+ * How fluid myGlass is on this phone, for who can't look at it from a computer: all the numbers together, to take a
  * picture of. [record] sends back to the Home, to be moved while [Measuring] looks; [last] is what it saw.
  */
 @Composable
@@ -67,12 +67,11 @@ fun MeasuresScreen(last: Measured?, record: () -> Unit, close: () -> Unit) = Pag
     BackHandler(onBack = close)
     val theme = LocalTheme.current
     val locale = LocalConfiguration.current.locales[0]
-    Block {
-        Say(last?.theme ?: theme.look.label(locale.language), Type.Head)
+    Block(last?.theme ?: theme.look.label(locale.language), opens = true) {
         Say("myGlass ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE}", Type.Small, theme.soft)
         PhoneFacts(last, locale)
-        if (last != null) MovementFacts(last, locale)
     }
+    if (last != null) Block(stringResource(R.string.measure_taken)) { MovementFacts(last, locale) }
     Block {
         Say(stringResource(R.string.measure_how), Type.Small)
         Chips { PillButton(stringResource(R.string.measure_record), main = true, onClick = record) }
@@ -120,7 +119,6 @@ private fun PhoneFacts(last: Measured?, locale: Locale) {
 @Composable
 private fun MovementFacts(last: Measured, locale: Locale) {
     val moved = last.movement
-    Say(stringResource(R.string.measure_taken), Type.Head)
     if (moved.frames == 0) return Say(stringResource(R.string.measure_still), Type.Small)
     fun time(milliseconds: Float) = String.format(locale, "%.1f ms", milliseconds)
     Fact(stringResource(R.string.measure_frames), moved.frames.grouped(locale))
