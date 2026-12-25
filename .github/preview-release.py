@@ -7847,18 +7847,29 @@ def edit_panes():
 
 # What the Home is looked at in while it is changed: a name for the picture, a theme, the photo behind it or none, how many
 # times larger the letters of the phone are, and how many points of the emulator go to an inch, for a screen as narrow as
-# 360 dp in place of its own 411.
+# 360 dp in place of its own 411, or as 320, which is as narrow as they come.
 CHANGED = (("light", "light", None, 1, None), ("dark", "dark", None, 1, None), (PAPER, PAPER, None, 1, None), ("monokai", "monokai", None, 1, None),
            ("light-on-a-dark-photo", "light", "night.png", 1, None), ("light-narrow", "light", None, 1, 480),
-           ("letters-200", "light", "night.png", 2, None), ("letters-200-narrow", "light", "night.png", 2, 480))
+           ("letters-200", "light", "night.png", 2, None), ("letters-200-narrow", "light", "night.png", 2, 480), ("letters-200-narrowest", "light", None, 2, 540))
+
+
+def off_middle(box):
+    """How far, in points, what is written on the full button in this [box] is from being in the middle of it. A word that has no
+    room ends with three dots, which are narrower than what they stand for: it begins where it would, and ends before."""
+    full, middle, wide = bytes.fromhex(themed("accent")[1:]), (box[1] + box[3]) // 2, box[2] - box[0]
+    rows = pixels((box[0], middle - dp(8), box[2], middle + dp(8)))
+    written = [x for x in range(dp(4), wide - dp(4)) if any(abs(row[x * 4 + i] - full[i]) > 60 for row in rows for i in range(3))]
+    if not written:
+        raise Unseen(f"nothing is written on the button at {box}")
+    return abs(written[0] - (wide - 1 - written[-1]))
 
 
 def edit_seen():
     """Pictures of the Home while it is changed, for whoever looks at them: as it is on a new phone, under four themes, over a
-    dark photo with a light theme, with the menu of an app too, on a screen of 360 dp, and there and on one as wide as this
-    with letters twice as large, where the way out has to be whole, and the menu too; and one full of icons, six by eight.
-    What is counted is that the five things of the bar are there each time, and that something takes away each thing of the
-    page."""
+    dark photo with a light theme, with the menu of an app too, on a screen of 360 dp, and there, on one of 320 and on one as
+    wide as this with letters twice as large, where the menu has to be whole too; and one full of icons, six by eight. What is
+    counted is that the five things of the bar are there each time, with the word of the way out whole, and that something
+    takes away each thing of the page."""
     home()
     first, faults = settings(), []
     put_photos()
@@ -7873,6 +7884,8 @@ def edit_seen():
         lost = [button for button in ("Widget", "Aspetto", "Pagine e griglia", TAKE_BACK, "Fine") if not find(button)]
         if lost:
             faults.append(f"{name}: in the bar there is no {', no '.join(lost)}")
+        elif (off := off_middle(find("Fine"))) > dp(4):
+            faults.append(f"{name}: the word of the way out is cut, it is {off} points off the middle of its button")
         away = [one for names, _ in screen() for one in names if one.startswith("Togli ")]
         there = len(saved["home"].get("dock", [])) + sum(not tile.get("page") for tile in saved["home"]["tiles"])
         if len(away) != there:
