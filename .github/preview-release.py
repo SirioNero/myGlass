@@ -5787,6 +5787,39 @@ def focus_stays():
     return f"{said_so}; Android's way back from the edge was begun and taken back, and then let go"
 
 
+def focus_keyboards():
+    """Another keyboard in the place of the first, as with the key that goes from one to the other, or the one that listens:
+    for a moment there is none on the screen, and the search with nothing written in it is there all the same, for that one.
+    And with the first one back, Android's way back is for it again, and closes the search."""
+    ids, now = adb("shell", "ime", "list", "-a", "-s").split(), lambda: adb("shell", "settings get secure default_input_method").strip()
+    first = now()
+    others = [id for id in ids if id != first]
+    if first not in ids or not others:
+        raise Unseen(f"this emulator has only one keyboard to write with: {first}, of {ids}")
+
+    def takes(id):
+        global seen
+        said, seen = adb("shell", f"ime enable {id}; ime set {id}").strip(), None
+        if not until(lambda: now() == id, 10):
+            raise Unseen(f"Android did not take the keyboard {id}, but has {now()}: {said}")
+        # Until the first one is off the screen, and the other is there.
+        time.sleep(4)
+
+    home()
+    at = find("Cerca")
+    search_alone()
+    try:
+        takes(others[0])
+        (OUT / "focus-keyboards-other.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        search_there("With another keyboard in the place of the first", FIELD, keyboard=False)
+        takes(first)
+        search_there("With the first keyboard back", FIELD)
+    finally:
+        adb("shell", f"ime set {first}")
+    search_gone("One Back after another keyboard was there", back, at)
+    return f"the other one is {others[0]}"
+
+
 def focus_list():
     """The other way in, the list of the apps pulled up: with something written there is what was found, and no other app.
     Back sends the keyboard away and the list stays, also with nothing written. And back from Android's question about the
@@ -7549,6 +7582,7 @@ STEPS = [
     ("focus-open", "the search opened with a touch, or two, or one as soon as the Home is back, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
     ("focus-stays", "a touch that has missed something, a finger that thinks better of it, Go, the notifications pulled down and the menu of an app don't close it; two touches outside open nothing", focus_stays),
+    ("focus-keyboards", "another keyboard in the place of the first doesn't close it, and Back still does", focus_keyboards),
     ("focus-list", "in the list pulled up the same words find the same, Back leaves the list, and so does Android's question", focus_list),
     ("focus-forgets", "the apps opened more are under the field as long as there are any: one taken off the phone goes at once, and all of them when they are forgotten on the page that says where to look", focus_forgets),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
