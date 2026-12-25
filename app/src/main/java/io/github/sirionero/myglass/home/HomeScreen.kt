@@ -122,6 +122,7 @@ import io.github.sirionero.myglass.ui.RoundButton
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.WordGlyph
 import io.github.sirionero.myglass.ui.pillWide
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
@@ -806,7 +807,7 @@ private fun SearchPill(pager: PagerState, pages: Int, open: () -> Unit) {
                 }
             }
         } else {
-            GlyphIcon(Glyph.Search, theme.ink, size = 16.dp)
+            WordGlyph(Glyph.Search, theme.ink, 16.dp)
         }
         Say(stringResource(R.string.search), Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink)
     }

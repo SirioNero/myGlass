@@ -245,7 +245,7 @@ fun pillWide(text: String, glyph: Boolean = false): Dp {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val word = remember(measurer, text) { with(density) { measurer.measure(text, PillWord, softWrap = false, maxLines = 1).size.width.toDp() } }
-    return word + PillSide * 2 + if (glyph) PillGlyph + PillGap else 0.dp
+    return word + PillSide * 2 + if (glyph) PillGlyph * besideWords() + PillGap else 0.dp
 }
 
 /** A capsule, flat: filled with the accent for the one thing to do here, and quiet for the rest. */
@@ -264,7 +264,7 @@ fun PillButton(text: String, modifier: Modifier = Modifier, glyph: Glyph? = null
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) {
-            GlyphIcon(glyph, ink, size = PillGlyph, line = BOLD_LINE)
+            WordGlyph(glyph, ink, PillGlyph, BOLD_LINE)
             Spacer(Modifier.width(PillGap))
         }
         Say(text, PillWord, ink, lines = 1)
@@ -294,7 +294,7 @@ fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Gl
         horizontalArrangement = Arrangement.Center,
     ) {
         if (glyph != null) {
-            GlyphIcon(glyph, ink, size = 17.dp)
+            WordGlyph(glyph, ink, 17.dp)
             Spacer(Modifier.width(6.dp))
         }
         // With letters as large as Android makes them it can be wider than the page: it goes on, and isn't cut.

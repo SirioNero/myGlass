@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -70,6 +71,22 @@ enum class Glyph(val path: String) {
 
     /** Away from where it is, but not from the phone: that is [Trash]. */
     Remove("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M8.5 12H15.5"),
+}
+
+/**
+ * How many times as large as it is said a sign is beside a word: larger letters have it larger with them, up to half as large
+ * again, from where it would be seen before the word. One that is alone, in a round button, stays as it is.
+ */
+internal fun besideWords(fontScale: Float): Float = fontScale.coerceIn(1f, 1.5f)
+
+@Composable
+fun besideWords(): Float = besideWords(LocalDensity.current.fontScale)
+
+/** A sign beside a word, which it grows with ([besideWords]), and its line with it. */
+@Composable
+fun WordGlyph(glyph: Glyph, colour: Color, size: Dp, line: Dp = LINE) {
+    val times = besideWords()
+    GlyphIcon(glyph, colour, size = size * times, line = line * times)
 }
 
 @Composable
