@@ -73,12 +73,9 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.luminance
-import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
-import io.github.sirionero.myglass.ui.press
 import java.util.Objects
 import kotlin.math.ceil
 
@@ -200,16 +197,7 @@ fun GuestTile(
             }
         }
         if (arc != null && !framed) Arc(tile.round, arc)
-        if (state.editing && !framed) {
-            Box(
-                Modifier
-                    .press(onClick = remove)
-                    .semantics { contentDescription = "−" }
-                    .size(26.dp)
-                    .glass(Pane.Pill.copy(radius = 13.dp, bevel = 5.dp, cover = 0.8f, lift = 8.dp, drop = 2.dp)),
-                Alignment.Center,
-            ) { GlyphIcon(Glyph.Minus, theme.ink, size = 16.dp) }
-        }
+        if (state.editing && !framed) MinusButton(label, remove = remove)
     }
 }
 

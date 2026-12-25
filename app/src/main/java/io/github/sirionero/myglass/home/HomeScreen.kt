@@ -89,7 +89,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -596,16 +595,6 @@ private fun ListedMenu(menu: Menu, hands: Hands, screen: Size, added: () -> Unit
     MenuCard(menu.anchor, listOf(add) + aboutApp(entry), screen, close)
 }
 
-/** The button that takes a tile away, and where it is on one, from the corner of its cells. */
-private val MINUS = 26.dp
-
-private fun minusOf(tile: Tile, size: DpSize, iconSize: Dp, names: Boolean): DpOffset {
-    val whole = tile.widget != null || tile.guest != null || tile.large
-    val left = if (whole) 0.dp else (size.width - iconSize) / 2 - 11.dp
-    val top = if (whole) 0.dp else if (names || size.height > size.width) 0.dp else (size.height - iconSize) / 2 - 11.dp
-    return DpOffset(left, top.coerceAtLeast(0.dp))
-}
-
 /**
  * A tile that can be touched; while editing it trembles and has a button to take it away. It is [from] a page, from the
  * dock, or from the folder that is open, which gives [seen] for the names of its apps. On a page it is in its [cells] of
@@ -704,18 +693,8 @@ internal fun TileBox(
         if (arc != null && !framed) Arc(tile.round, arc)
         // One in the frame has a dot of it where the button is on the others.
         if (state.editing && !framed) {
-            val theme = LocalTheme.current
             val at = minusOf(tile, size, iconSize, names)
-            Box(
-                Modifier
-                    .offset(at.x, at.y)
-                    .press { hands.remove(tile, from) }
-                    .semantics { contentDescription = "−" }
-                    .then(if (seen != null) Modifier.graphicsLayer { alpha = seen() } else Modifier)
-                    .size(MINUS)
-                    .glass(Pane.Pill.copy(radius = 13.dp, bevel = 5.dp, cover = 0.8f, lift = 8.dp, drop = 2.dp)),
-                Alignment.Center,
-            ) { GlyphIcon(Glyph.Minus, theme.ink, size = 16.dp) }
+            MinusButton(look?.name ?: label, Modifier.offset(at.x, at.y), seen) { hands.remove(tile, from) }
         }
     }
 }
