@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
@@ -522,8 +523,9 @@ private const val SMOOTH = 24
  * The frame, over all that there is on the Home: the last row of a page ends where the buttons of a Home that is being
  * changed begin, and they would cut the lowest dots. [turned] says how far from its place a page is, to the right.
  *
- * When something comes to be [framed] the arrows of a keyboard are for it. It is only the keys that go there: a screen
- * reader finds nothing here, and has the size among what can be done with the widget.
+ * When something comes to be [framed] the arrows of a keyboard are for it, and as long as it is: without a frame a keyboard
+ * doesn't stop here. It is only the keys that go there: a screen reader finds nothing here, and has the size among what can
+ * be done with the widget.
  */
 @Composable
 internal fun FrameOn(frame: SizeFrame, framed: String?, turned: (Int) -> Float) {
@@ -535,6 +537,7 @@ internal fun FrameOn(frame: SizeFrame, framed: String?, turned: (Int) -> Float) 
             .fillMaxSize()
             .focusRequester(keys)
             .onKeyEvent { it.type == KeyEventType.KeyDown && frame.arrow(it.key) }
+            .focusProperties { canFocus = framed != null }
             .focusTarget()
             .graphicsLayer { }
             .drawBehind { frame.draw(this, theme.accent, theme.sheet, turned) },
