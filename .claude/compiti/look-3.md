@@ -86,3 +86,22 @@ meno piatto e il filo attorno ai widget nudi, V9, vengono dopo di lui), gli sfon
   Aspetto chiaro e scuro, la pagina Widget, l'editor, il dock di Monokai.
 - Quanti vetri ha ogni schermata, prima e dopo. Cosa non è stato fatto, e perché.
 - `CLAUDE.md`, `docs/THEMES.md`, `docs/WIDGETS.md` aggiornati dove cambia quello che dicono.
+
+## Per chi corregge (coordinatore, 25 dicembre 2026)
+
+La 0.5.0 esce stasera e aspetta questo ramo. Il coordinatore ha riletto tutto il diff, e non ha trovato difetti.
+
+- **Adesso**: quello che blocca, quello che vedrebbe chi ha il tema Chiaro sopra una foto scura, e quello che si corregge in poche
+  righe senza toccare altri file. Il resto va in `estetica.md`, "Dopo la 0.5.0", con le misure e i file.
+- **Le corse, per non farle due volte**: quella intera, debug e release, con Android 15 e 17, la fa `feature/clean-edit`, che
+  riunisce tutti i rami subito dopo. Qui bastano: Build verde, il debug `only: look`, e nella release i gruppi che le correzioni
+  toccano. I fogli prima e dopo ci sono già: si rifanno solo quelli di quello che cambia.
+- `feature/clean-icons` è nato da questo ramo, e ha ancora chi ci corregge: qui non si unisce.
+- **Del revisore, adesso, tutti e quattro**: 1 (il velo troppo sottile dove la foto scura ha una luce piccola dietro «Cerca»: è il
+  telefono dell'utente) e 2 (la riga evidenziata sul velo) per primi; 3 e 4 sono una riga l'uno. Per 1 va bene il rimedio
+  misurato: l'intervallo che scarta un punto su cento, solo per il velo; `readable` e `clearOver` restano su quello di oggi. Con la
+  foto in più in `TURNED`, quella con la luce dietro «Cerca», e le due frasi corrette in `Cover.kt` e in `CLAUDE.md`.
+- **Del direttore artistico**: adesso D2, D4, D5, D6 (a, b), D7, D8, D10, D11, D12, come dice lui, e D3 col numero che ha già
+  `feature/clean-icons` nello stesso punto (`BY_DAY`, 0,08 e non 0,12: vincerebbe comunque quando i due si uniscono). Vanno in
+  `estetica.md`, "Dopo la 0.5.0", con le sue misure: D1 per prima (Scuro sopra una foto scura ha due lastre piene dove Chiaro ha un
+  velo: conta per chi di notte passa a un tema scuro), poi D6 (c), D9 e D13.
