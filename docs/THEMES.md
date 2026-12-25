@@ -54,7 +54,7 @@ of glass: the same from side to side, a thread of light on its edge, a wide and 
 | `outline` | the thread only where the edge faces the light | the thread all around the pane | 0.08 |
 | `bend` | no lens | the edge bends what is behind it | 1.0 |
 | `split` | none | the edge separates the colours | 0.05 |
-| `shade` | no shadow | full `shadow` colour at the outline of the pane | 0.14 |
+| `shade` | no shadow | half the `shadow` colour at the outline of the pane, some three quarters of it right underneath | 0.14 |
 
 `tint` and `shadow` are colours. `corner` is the shape of the corners: 2 is a circle, 2.6 the default,
 higher starts the curve earlier.
@@ -96,7 +96,7 @@ covers.
 | `amber` | Amber | All black, for screens whose black pixels are off, and one colour lit: black panes with a lit outline, icons drawn in the accent |
 | `dune` | Dune | Ridges of sand under a pale sky; the warmest glass, with a warm shadow |
 | `lagoon` | Lagoon | The sea at night, one crest lit; glass that bends like water along the deepest edge, icons in the colours of the sea |
-| `paper` | Paper | White sheets and one red dot; matte, flat panes with a line all around, icons drawn in ink |
+| `paper` | Paper | White sheets and one red dot; matte, flat panes held by their shadow, icons drawn in ink |
 | `sunrise` | Sunrise | The sun behind pastel hills; the clearest glass |
 | `velvet` | Velvet | Purple openings down to a light; the most frosted glass |
 
@@ -127,8 +127,9 @@ Three more things no test can see, to check on the pictures of the Preview:
 ## Making a wallpaper
 
 `python3 tools/wallpapers/make_wallpapers.py` draws the wallpapers of the built-in themes into
-`assets/wallpapers`, 1440 by 3200, as WebP (it needs `pip install skia-python`, which the app does not). Every
-pixel comes from two shaders of ours; a wallpaper is a few lines of colours and places in the script.
+`assets/wallpapers`, 1440 by 3200, as WebP (it needs `pip install skia-python`, which the app does not; on a
+machine with no screen Skia asks for `libEGL.so.1` too, from the package `libegl1`). Every pixel comes from two
+shaders of ours; a wallpaper is a few lines of colours and places in the script.
 
 - `bands.sksl`: bands across the picture, all tilted the same way. A band is a colour and where its edge sits.
   Light, Dark and Monokai are in `BANDS`.
