@@ -592,6 +592,21 @@ class CoverTest {
     }
 
     @Test
+    fun `on a dark Home that is turned a pane has at least three tenths of its line all around, and on a light one what the theme says`() {
+        for (theme in themes) for (says in listOf(null, 0f, 0.29f, 0.31f, 1f)) {
+            val drawn = if (says == null) theme else theme.copy(glass = theme.glass.copy(outline = says))
+            val names = theme.turned()
+            val outline = drawn.veiled(if (names == ON_DARK) 0f..0.1f else 0.8f..1f, names, 0.3f).glass.outline
+            val own = drawn.glass.outline
+            assertEquals("${theme.id}, which says $own", if (names == ON_DARK) max(own, 0.3f) else own, outline, 0f)
+        }
+        fun lined(id: String) = theme(id).veiled(0f..0.1f, ON_DARK, 0.3f).glass.outline
+        // The light one says a tenth, enough on a glass lighter than what is behind it; Paper, which has little else, says more.
+        assertEquals(0.3f, lined("light"), 0f)
+        assertEquals(0.5f, lined("paper"), 0f)
+    }
+
+    @Test
     fun `the accent stays on that veil where a sign in it is seen, and else has the colour of the names`() {
         fun accent(colour: String, over: ClosedFloatingPointRange<Float>) = theme("light").copy(accent = colour).veiled(over, ON_DARK, 0.4f).accent
         // The blue of the light theme is lost on a dark veil; an orange is seen there, and no longer over a photo in half light.

@@ -288,11 +288,17 @@ fun veilOver(picture: ClosedFloatingPointRange<Float>, names: Int, text: Int): F
 private const val BY_DAY = 0.08f
 
 /**
+ * How much of the thread of light there is at the least all around the veil of a turned Home that is dark: over a photo that
+ * is nearly black that veil is as dark as the photo, and a closed folder is told from it by this line alone.
+ */
+private const val LINED = 0.30f
+
+/**
  * This theme as what lies on a turned Home is drawn with, where its veil covers this much ([veilOver]): the glass is of the
  * colour of the text, and the text of that of the [names]. Its accent stays if a sign in it is seen there, wherever on that
  * [picture], and else is of the colour of the names too. Its shadow is that of any theme over a picture that isn't its own;
  * over a light one it is as faint as a light theme has it: that of a dark theme is for a night, and by day the shadows would
- * be what is seen first.
+ * be what is seen first. And over a dark one its line is seen all around ([LINED]).
  *
  * All that shows through is blurred: a theme lets a little of its own wallpaper through as it is, which has no lines, and of a
  * photo the edge of a roof or a branch would run under the names of the dock.
@@ -310,6 +316,7 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cove
             tint = argbToHex(veil),
             cover = cover,
             frost = 1f,
+            outline = if (light) maxOf(glass.outline, LINED) else glass.outline,
             shade = if (light) glass.shade else minOf(glass.shade, BY_DAY),
         ),
     )

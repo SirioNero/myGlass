@@ -577,7 +577,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Menu, domande, schede che galleggiano e pagine restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro disegnata nella tinta delle scritte va
   con la Home, vetro e disegno (`Theme.icons`; dentro un widget, `Stand.ofHome`): col vetro del tema sarebbe la cosa più
   accesa dello schermo. Una nell'accento o nei colori della tavolozza tiene il vetro del tema, per cui quei colori sono scelti
-  (sul velo, `Theme.tile`). Su una Home girata chiara le ombre sono quelle leggere di un tema chiaro (`BY_DAY`).
+  (sul velo, `Theme.tile`). Su una Home girata chiara le ombre sono quelle leggere di un tema chiaro (`BY_DAY`). Su una scura
+  il filo di luce è tutto intorno almeno il 30% (`LINED`): dove la foto è quasi nera il velo ha la sua stessa luce, e una
+  cartella chiusa si riconosce solo dal filo.
   - È un tema come gli altri, `Theme.home` (`ui/Theme.kt`), calcolato una volta per un tema e il suo sfondo, mai a ogni
     fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
     dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una
