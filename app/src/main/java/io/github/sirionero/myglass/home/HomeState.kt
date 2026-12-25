@@ -38,8 +38,11 @@ sealed class Screen(val word: String) {
     }
 }
 
-/** The menu of an app, a widget or a folder, beside what was held, and where that is [from]. */
-data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page)
+/**
+ * The menu of an app, a widget or a folder, beside what was held, and where that is [from]. Its [picture] is in this place of the
+ * window, and stays as it is while the rest of the screen gets darker; null for a menu of nothing that is seen.
+ */
+data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null)
 
 /**
  * A tile in the user's fingers: [at] is its corner on the screen. It changes at every step of the finger and is read only
@@ -70,6 +73,9 @@ class HomeState {
     /** Where the app of that menu can go: the folders there are, and the apps it can make one with. */
     var filing by mutableStateOf<Menu?>(null)
 
+    /** What was last taken away from a Home that is being changed, by its name: it is said to who doesn't see it go. */
+    var taken by mutableStateOf<String?>(null)
+
     /** The folder that the user wants to take away with all that is in it, and where it is from: they are asked first. */
     var leaving by mutableStateOf<Pair<Tile, Origin>?>(null)
     var carried by mutableStateOf<Carried?>(null)
@@ -88,7 +94,7 @@ class HomeState {
     /** A tile just added: the Home goes to its page. */
     var show by mutableStateOf<String?>(null)
 
-    /** A tile that has just gone to another page before the eyes: the Home turns to it. */
+    /** A tile that has just gone to another page before the eyes, or is back on it: the Home turns to it. */
     var follow by mutableStateOf<String?>(null)
 
     /** The page that is in front: who draws the Home in small, to choose its measure, draws that one. */

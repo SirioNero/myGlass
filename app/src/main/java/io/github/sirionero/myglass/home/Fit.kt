@@ -38,6 +38,9 @@ private const val BETWEEN = 8f
 /** How high a name is, of the size of its letters: one line of them. */
 const val NAME_HIGH = 1.25f
 
+/** How far down in that its letters stand: under them there are only the tails of a few, and to the eye the name ends there. */
+const val NAME_STANDS = 0.775f
+
 /** An icon is not made smaller than this for its name: on a screen so low it is the name that has less room, as it always had. */
 private const val SMALLEST = 28f
 

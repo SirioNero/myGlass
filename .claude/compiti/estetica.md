@@ -491,35 +491,32 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
 7. **"Sfondo" in Aspetto è alto 343 dp per dire poco** (D13): due righe a metà altezza accanto a una miniatura di 76×169 dp, e i due tasti
    sotto. In `WallpaperCard` di `ui/WallpaperEditor.kt`: il testo in alto accanto alla miniatura e sotto di lui i due tasti uno
    sull'altro (40 dp, 8 tra i due); coi caratteri grandi, dove non ci stanno, sotto come ora. Circa 56 dp in meno. `look-5.md`, punto 4.
-8. **Un «Annulla» dopo il meno** (revisione di `feature/clean-edit`, 25 dicembre). Il meno toglie con un tocco solo, e solo per una
-   cartella chiede: chi sbaglia riquadro deve cercare di nuovo l'app nell'elenco, e di un widget ha perso le scelte. In
-   `home/HomeState.kt` e nella barra di "Modifica Home": per qualche secondo dopo c'è «Annulla», che rimette la Home di prima. Il
-   widget di un'altra app torna ad Android (`leftover` in `guest/Guest.kt`) solo quando «Annulla» se ne va.
-9. **Una frase per TalkBack dopo «Togli»** (la stessa revisione): il riquadro se ne va e nel codice niente lo dice. "Tolto: nome", detto
-   come la misura di un widget dopo ogni cambio (`says` in `home/SizeFrame.kt`).
+8. Fatto dopo la 0.5.0 (663f06cd, 2c2caa95, 21dcb8f6, f1f1af13): «Annulla» nella barra di "Modifica Home", per tutto quello che fa una
+   mano lì e quante volte si vuole, finché la modifica non finisce. Il widget di un'altra app e una scorciatoia restano di myGlass anche
+   per Android finché si possono rimettere.
+9. Fatto dopo la 0.5.0 (f1f1af13): "Tolto: nome", detto a chi non vede.
 
 Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dicembre, su Android 15 e 17: "niente che blocchi la
 0.5.0"). I nomi sono quelli delle foto della Preview.
 
 10. **Due tinte sulla stessa Home sopra una foto a mezza luce**: orologio bianco su una lastra scura, Batteria e Oggi scritti in
     scuro, nomi delle app bianchi (`laid-home-light.png`, `laid-home-amber.png`). Va con il punto 1.
-11. **L'icona tenuta resta accesa sotto il suo menu**: ora si scurisce come tutte, e non si capisce di chi è il menu. Un buco
-    nell'ombra di `MenuCard`, con la forma dell'icona, nello stesso rettangolo da cui si calcola il posto del menu (`seen`).
+11. Fatto dopo la 0.5.0 (1ec6de12): l'icona tenuta resta accesa sotto il suo menu, i cui lati stanno sulle linee tra le colonne. Un
+    widget senza niente dietro no: un rettangolo acceso lì sembrava una lastra che non ha.
 12. **Caratteri al 200%**: i nomi sotto le icone si tagliano dopo quattro o cinque lettere (`edit-seen-letters-200.png`): un tetto di
     1,3 per i nomi. In «Regola» sopra il pannello spunta una fetta di quattro icone (`laid-large.png`, 87–997 × 407–447): quando il
     pannello le copre non vanno disegnate.
-13. **Cartella aperta**: 39 dp sotto i nomi, 26 sopra il titolo, 29 ai lati (`published-photo-folder.png`). Tutti a 28 (E26).
+13. Fatto dopo la 0.5.0 (b57649e0): cartella aperta con 28 dp da ogni lato, in ogni misura della Home.
 14. **Cursori** (`Slider` in `ui/Kit.kt`): il binario comincia 7 dp più dentro delle scritte, 31 contro 24. Largo quanto loro, col
     centro del pomello a 12 dp dai capi.
-15. **L'arco per ridimensionare nei temi chiari** è il segno più pesante della Home in modifica: 4 dp quasi neri
-    (`resize-seen-light-one.png`). Provare 3 dp all'85%, senza ridurre quello che prende il dito.
-16. **La cornice sull'orologio grande**: il punto di sinistra sta a circa 3 px dalla prima cifra
-    (`resize-seen-light-on-a-dark-photo-wide.png`, vicino a 60, 463).
+15. Fatto dopo la 0.5.0 (a7b16304): l'arco per ridimensionare è di 3 dp all'85% dove le scritte sono scure. Quello che prende il dito
+    è lo stesso.
+16. Fatto dopo la 0.5.0 (a7b16304): la cornice sta 5 dp fuori dal suo widget, era 2, e i suoi punti non toccano più la prima cifra
+    dell'orologio grande.
 17. **«Pagine e griglia»**: la riga che lascia sola a capo la parola «altre.» (`shape-looks-pages-light.png`) va accorciata.
-18. **Le voci già rimandate**: tutte le domande al centro (E24), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei
-    nomi (E30).
-19. **Il menu può cambiare lato** quando arrivano le azioni di un'app, che sono righe in più: in una Home 4×6 succede alla quarta riga.
-    Era già così. In `home/TileMenu.kt` il lato si decide una volta, contando anche le righe che stanno arrivando.
+18. **Le voci già rimandate**: tutte le domande al centro (E24; di lei è fatto, in 1ec6de12, il filo nel menu tra le azioni dell'app e
+    le voci di myGlass), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei nomi (E30).
+19. Fatto dopo la 0.5.0 (1ec6de12): il menu decide il suo lato una volta, contando anche le azioni di un'app che stanno arrivando.
 
 E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps`, non ancora in `main`):
 

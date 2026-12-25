@@ -14,6 +14,8 @@ import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.HomeState
 import io.github.sirionero.myglass.home.ICON_SIZES
 import io.github.sirionero.myglass.home.Minus
+import io.github.sirionero.myglass.home.NAME_GAP
+import io.github.sirionero.myglass.home.NAME_STANDS
 import io.github.sirionero.myglass.home.Origin
 import io.github.sirionero.myglass.home.PAGE_SIDE
 import io.github.sirionero.myglass.home.Shape
@@ -54,7 +56,7 @@ class MinusTest {
         CoroutineScope(Dispatchers.Unconfined + BroadcastFrameClock()),
         saved,
         sizes = { tile, cells -> tile.sizes(cells, null) },
-        save = { saved = it(saved) },
+        save = { _, how -> saved = how(saved) },
         page = { page },
         tick = { },
         clock = { time },
@@ -70,7 +72,7 @@ class MinusTest {
     private fun lay(home: HomeLayout, wide: Float = 411f, high: Float = 891f, size: Float = 1f, names: Boolean = true): Grid {
         val shape = home.shape
         val fit = fit(wide, high, 28f, 24f, shape, minOf(size, largest(wide, high, 28f, 24f, shape, 14f).size), 14f)
-        val grid = Grid(PAGE_SIDE, fit.top, fit.cellW, fit.cellH, fit.dockTop, fit.dockH, fit.icon, CELL_ROOM, shape.cols, fit.dockW)
+        val grid = Grid(PAGE_SIDE, fit.top, fit.cellW, fit.cellH, fit.dockTop, fit.dockH, fit.icon, CELL_ROOM, shape.cols, fit.dockW, NAME_GAP + 14f, NAME_GAP + 14f * NAME_STANDS)
         saved = home
         frame.measured(home, false, grid, CellGrid(fit.cellW, fit.cellH, CELL_ROOM, shape.cols, shape.rows), 1f, 2.6f)
         frame.arcs(state.editing)
@@ -214,7 +216,7 @@ class MinusTest {
         // In an open folder the next one comes to the very same place.
         val apps = List(6) { "x$it/.A#0" }
         val grid = lay(HomeLayout(listOf(Tile("f", folder = Folder(apps)))))
-        val open = grid.openedOf(6, Rect(Offset(0f, 40f), Size(411f, 800f)), 66f, 14f)
+        val open = grid.openedOf(6, Rect(Offset(0f, 40f), Size(411f, 800f)), title = 67.6f, margin = 28f, least = 8f)
         page = null
         frame.minuses = { grid.minusesIn("f", open, apps, 0f, Density(1f)) }
         val at = frame.minuses().first().at
@@ -241,7 +243,7 @@ class MinusTest {
     @Test
     fun `in an open folder they are on its apps, but for those that have scrolled out of sight`() {
         val grid = lay(HomeLayout(listOf(Tile("f", folder = Folder(List(20) { "x$it/.A#0" })), app(5, 4))))
-        val open = grid.openedOf(20, Rect(Offset(0f, 40f), Size(411f, 800f)), 66f, 14f)
+        val open = grid.openedOf(20, Rect(Offset(0f, 40f), Size(411f, 800f)), title = 67.6f, margin = 28f, least = 8f)
         val apps = List(20) { "x$it/.A#0" }
         // Behind it nothing of the Home is to be touched, and the frame knows no page.
         page = null

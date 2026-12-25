@@ -30,6 +30,7 @@
     <string name="home_locked">Unlock the Home</string>
     <!-- The button of a tile while the Home is changed, for a screen reader or a voice: it is known by what it takes away. -->
     <string name="take_away">Remove %1$s</string>
+    <string name="taken_away">Removed: %1$s</string>
     <string name="remove_home">Remove from Home</string>
     <string name="remove_dock">Remove from the dock</string>
     <string name="add_home">Add to Home</string>

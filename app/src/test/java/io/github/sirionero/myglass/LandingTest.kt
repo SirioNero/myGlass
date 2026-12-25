@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.Grid
 import io.github.sirionero.myglass.home.Landing
@@ -51,6 +52,19 @@ class LandingTest {
         assertEquals("on a widget there is no folder to make", Landing.On(Spot(0, 0, 3)), over(0, 3, 30f, 30f))
         // Halfway between two of them there is no doubt.
         assertEquals(Landing.On(Spot(0, 2, 2)), over(2, 2))
+    }
+
+    @Test
+    fun `out of a folder it lands where it is seen, also when its cell was narrower there`() {
+        // Around its icon, which is in the middle: a quarter of a cell less.
+        val narrow = Size(grid.cellW * 0.75f, grid.cellH)
+        fun out(col: Int, x: Float): Landing {
+            val middle = grid.cells(Tile("", col = col, row = 4)).center.x + x
+            return grid.landing(held, Offset(middle - narrow.width / 2, grid.top + 4 * grid.cellH), narrow, names = true, named = true, page)
+        }
+        for (col in 0 until 4) for (x in listOf(-120f, -60f, 0f, 60f, 120f)) assertEquals("$col, by $x", Landing.On(Spot(0, col, 4)), out(col, x))
+        assertEquals("over the next one", Landing.On(Spot(0, 2, 4)), out(1, 125f))
+        assertEquals("and over the one before", Landing.On(Spot(0, 0, 4)), out(1, -125f))
     }
 
     @Test

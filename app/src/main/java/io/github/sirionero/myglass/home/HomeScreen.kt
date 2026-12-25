@@ -45,6 +45,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -79,9 +80,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
@@ -156,20 +159,23 @@ private val BAR_SIGN = 48.dp
 private val BAR_WORD = 13.dp
 private val BAR_END = 5.dp
 
+/** How much there is of the sign there that has nothing to do now: as of the others of myGlass that can't be pressed. */
+private const val BAR_OFF = 0.3f
+
 /** How large the names under the icons are written, of what they would be: on the Home, in its dock, in an open folder. */
 val LocalLettering = staticCompositionLocalOf { 1f }
 
 /** Where everything on the Home lies: what [fit] says for its measure, and whether the icons of the dock have their names. */
 @Immutable
-private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp) {
+private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp, val letters: Dp) {
     constructor(fit: Fit, cols: Int, dockNames: Boolean, name: Float) :
-        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp)
+        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp, (NAME_GAP + name * NAME_STANDS).dp)
 
     fun corner(tile: Tile): Modifier = Modifier.offset(MARGIN + cellW * tile.col, top + cellH * tile.row)
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
 
     fun inPixels(density: Density) = with(density) {
-        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx(), under.toPx())
+        Grid(MARGIN.toPx(), top.toPx(), cellW.toPx(), cellH.toPx(), dockTop.toPx(), dockH.toPx(), icon.toPx(), WIDGET_ROOM.toPx(), cols, dockW.toPx(), under.toPx(), letters.toPx())
     }
 }
 
@@ -226,7 +232,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             scope,
             settings.home,
             sizes = { tile, cells -> tile.sizes(cells, tile.guest?.let { guests.live[it.id] }?.let(guests::wants)) },
-            save = { store.changeHome(it) },
+            save = { at, how -> context.myGlass.byHand(state, at, how) },
             page = { pager.currentPage.takeUnless { pager.isScrollInProgress || unfold.wanted || state.carried != null } },
             tick = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) },
         )
@@ -241,6 +247,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     }
     // Before what is under it is composed: an open folder asks where it is on the Home, and a widget what sizes it can have.
     hands.shown = shown
+    hands.called = { tile -> looks[tile.id]?.name ?: byKey[tile.app]?.said ?: tile.widget?.label(language) ?: tile.guest?.let(guests::label) }
     frame.measured(settings.home, settings.locked, grid, cells, density.density, LocalTheme.current.look.glass.corner)
     frame.minuses = {
         val folder = unfold.folder.takeIf { unfold.wanted }
@@ -294,6 +301,17 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.filing = null
         }
     }
+    // What a hand has done can be undone for as long as it goes on changing the Home, and has it before its eyes.
+    val undo = context.myGlass.undo
+    LaunchedEffect(state.editing) {
+        if (state.editing) return@LaunchedEffect
+        undo.forget()
+        state.taken = null
+    }
+    LifecycleStartEffect(undo) {
+        undo.forget()
+        onStopOrDispose { undo.forget() }
+    }
     // What it is asked about has gone meanwhile, and with it the question.
     LaunchedEffect(looks) { if (state.leaving?.let { it.first.id !in looks } == true) state.leaving = null }
     LaunchedEffect(sheet) {
@@ -333,10 +351,11 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         }
     }
     // The same for what has gone to another page in sight of the user: the page turns to it, once the folder it was in is
-    // back in its place. A frame later: until then the pager doesn't have a page that has just come. By itself, for a
-    // finger that stops it to stop only this.
+    // back in its place, and the Home on the screen is the one that has it there: one that is put back had its tile elsewhere
+    // until now. A frame later: until then the pager doesn't have a page that has just come. By itself, for a finger that stops
+    // it to stop only this.
     LaunchedEffect(pager) {
-        snapshotFlow { state.follow?.takeIf { !unfold.away }?.let { id -> tiles.firstOrNull { it.id == id } } }.filterNotNull().collect {
+        snapshotFlow { state.follow?.takeIf { !unfold.away && tiles == store.settings.value.home.tiles }?.let { id -> tiles.firstOrNull { it.id == id } } }.filterNotNull().collect {
             state.follow = null
             launch {
                 withFrameNanos { }
@@ -425,44 +444,49 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
 
             Dock(shown.dock, language, byKey, looks, plan, state, hands, painter, live)
 
-            // Its middle is where that of the pill was: as far under what is in the last row as over the dock, and clear of
-            // the lowest dot of a frame there.
+            // Where the pill was: over the dock, and clear of the lowest dot of a frame around what is in the last row.
             AnimatedVisibility(
                 state.editing && state.carried == null,
-                Modifier.offset(y = plan.searchTop - 3.dp).align(Alignment.TopCenter),
+                Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter),
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
-            ) { EditBar(state, this@BoxWithConstraints.maxWidth) }
+            ) { EditBar(state, hands, this@BoxWithConstraints.maxWidth) }
+            if (state.editing) Taken(state)
             FrameOn(frame, framed?.id, framed?.let(grid::cells)) { page -> (page - pager.currentPage - pager.currentPageOffsetFraction) * wide }
         }
-        OpenFolder(home, looks, language, grid, free, DpSize(plan.cellW, plan.cellH), plan.icon, painter, live, state, hands)
+        OpenFolder(home, looks, language, grid, free, plan.icon, painter, live, state, hands)
     }
 
     state.carried?.let { InHand(it, byKey[it.tile.app], looks[it.tile.id], plan.icon, state, live) }
 
     val screen = IntSize(constraints.maxWidth, constraints.maxHeight).toSize()
     state.menu?.let { menu -> TileMenu(menu, state, hands, screen) }
-    state.listed?.let { menu -> ListedMenu(menu, hands, screen, added = sheet::close) { state.listed = null } }
+    state.listed?.let { menu -> ListedMenu(menu, state, hands, screen, added = sheet::close) { state.listed = null } }
     state.filing?.let { menu -> FilingMenu(menu, state, hands, looks, byKey, screen) }
     state.leaving?.let { (tile, from) -> looks[tile.id]?.let { look -> LeavingFolder(look, { hands.takeAway(tile, from) }) { state.leaving = null } } }
     if (hosts) GuestsOnScreen()
 }
 
 /**
- * The bar of a Home that is being changed, on a screen so [wide]: on one pane what opens something, and beside it the way out,
- * which is the thing to do.
+ * The bar of a Home that is being changed, on a screen so [wide]: on one pane what opens something, and what puts back the
+ * last thing done, which is there also when there is none: nothing moves under a finger. Beside it the way out, which is the
+ * thing to do.
  *
  * Words only on what adds and on the way out: with four of them written out, the last one was cut on a screen less than
- * 387 dp wide, and with letters at 130% on any. Where even two are too much, with the largest letters on a narrow screen,
- * what adds is only a sign too: the way out is always whole.
+ * 387 dp wide, and with letters at 130% on any. Where even two are too much, on a narrow screen or with large letters, what
+ * adds is only a sign too: the way out is always whole.
  */
 @Composable
-private fun EditBar(state: HomeState, wide: Dp) {
+private fun EditBar(state: HomeState, hands: Hands, wide: Dp) {
     val theme = LocalTheme.current
     val widgets = stringResource(R.string.widgets)
     val done = stringResource(R.string.done)
-    // As wide as a button with that word, and the two signs.
-    val spelled = pillWide(widgets, glyph = true) + BAR_SIGN * 2 + BAR_GAP + pillWide(done) + BAR_SIDE * 2 < wide
+    val steps by LocalContext.current.myGlass.undo.steps.collectAsState()
+    val out = pillWide(done)
+    // As wide as a button with that word, and the three signs.
+    val spelled = pillWide(widgets, glyph = true) + BAR_SIGN * 3 + BAR_GAP + out + BAR_SIDE * 2 < wide
+    // Four signs, and the way out with the largest letters there are, are more than the narrowest of screens has.
+    val sign = if (spelled) BAR_SIGN else minOf(BAR_SIGN, (wide - BAR_SIDE * 2 - BAR_GAP - out - BAR_END * 2) / 4)
     Row(Modifier.padding(horizontal = BAR_SIDE), horizontalArrangement = Arrangement.spacedBy(BAR_GAP)) {
         // The light draws the pane again, and not what is on it.
         Row(Modifier.height(ButtonHeight).glass(Pane.Pill.copy(radius = ButtonHeight / 2)).graphicsLayer { }.padding(horizontal = BAR_END)) {
@@ -473,10 +497,11 @@ private fun EditBar(state: HomeState, wide: Dp) {
                     Say(widgets, Type.Body.copy(fontWeight = FontWeight.SemiBold), theme.ink, lines = 1)
                 }
             } else {
-                BarSign(Glyph.Plus, widgets, add)
+                BarSign(Glyph.Plus, widgets, sign, onClick = add)
             }
-            BarSign(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
-            BarSign(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
+            BarSign(Glyph.Look, stringResource(R.string.look), sign) { state.screen = Screen.Look }
+            BarSign(Glyph.Pages, stringResource(R.string.pages_and_grid), sign) { state.screen = Screen.Pages }
+            BarSign(Glyph.Undo, stringResource(R.string.undo), sign, on = steps.any, onClick = hands::undo)
         }
         PillButton(done, main = true) {
             state.editing = false
@@ -485,12 +510,27 @@ private fun EditBar(state: HomeState, wide: Dp) {
     }
 }
 
-/** A sign right on the pane of that bar, as those over the editor of a widget are; to who can't see it, it is its [label]. */
+/** A sign right on the pane of that bar, as those over the editor of a widget are; to who can't see it, it is its [label]. When it is not [on] there is nothing it could do. */
 @Composable
-private fun BarSign(glyph: Glyph, label: String, onClick: () -> Unit) = Box(
-    Modifier.finger(Modifier.press(onClick = onClick).semantics { contentDescription = label }).size(BAR_SIGN, ButtonHeight),
+private fun BarSign(glyph: Glyph, label: String, wide: Dp, on: Boolean = true, onClick: () -> Unit) = Box(
+    Modifier.finger(Modifier.press(enabled = on, onClick = onClick).semantics { contentDescription = label }).size(wide, ButtonHeight),
     Alignment.Center,
-) { GlyphIcon(glyph, LocalTheme.current.ink) }
+) { GlyphIcon(glyph, LocalTheme.current.ink.let { if (on) it else it.copy(alpha = BAR_OFF) }) }
+
+/**
+ * Says to who can't see it what has just been taken away. It is there for as long as the Home is changed, with nothing in it to
+ * be found: what a screen reader says by itself are the words that come to something it knew already.
+ */
+@Composable
+private fun Taken(state: HomeState) {
+    val said = state.taken?.let { stringResource(R.string.taken_away, it) }
+    Spacer(
+        Modifier.size(1.dp).semantics {
+            liveRegion = LiveRegionMode.Polite
+            if (said != null) contentDescription = said
+        },
+    )
+}
 
 /** The finger feels a page that it has turned, in the moment when the next one takes its place. */
 @Composable
@@ -634,13 +674,13 @@ private fun InHand(carried: Carried, entry: AppEntry?, look: FolderLook?, iconSi
 
 /** The menu of an app in the list of all of them. */
 @Composable
-private fun ListedMenu(menu: Menu, hands: Hands, screen: Size, added: () -> Unit, close: () -> Unit) {
+private fun ListedMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size, added: () -> Unit, close: () -> Unit) {
     val entry = menu.app ?: return
     val add = Choice(stringResource(R.string.add_home), Glyph.Plus) {
         hands.addToHome(entry)
         added()
     }
-    MenuCard(menu.anchor, listOf(add) + aboutApp(entry), screen, close)
+    MenuOf(menu, listOf(add) + aboutApp(entry), state, hands, screen, floor = null, close = close)
 }
 
 /**

@@ -12,6 +12,7 @@ import io.github.sirionero.myglass.apps.iconLooks
 import io.github.sirionero.myglass.apps.iconPlates
 import io.github.sirionero.myglass.glass.Picture
 import io.github.sirionero.myglass.guest.Guests
+import io.github.sirionero.myglass.home.Undo
 import io.github.sirionero.myglass.home.spareMinis
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -20,6 +21,9 @@ import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -29,6 +33,10 @@ class MyGlass : Application() {
     lateinit var store: SettingsStore
         private set
     lateinit var apps: Apps
+        private set
+
+    /** What a hand has done to the Home while it is being changed, for it to be undone: the same for every Home there is, as the Home is. */
+    lateinit var undo: Undo
         private set
 
     /** The themes in assets/themes: light first, then in the order of their files. */
@@ -48,12 +56,15 @@ class MyGlass : Application() {
     }
 
     /** The widgets of other apps. Made on the main thread, and only when something asks for them. */
-    val guests: Guests by lazy { Guests(this, store, scope) }
+    val guests: Guests by lazy { Guests(this, store, undo, scope) }
 
     override fun onCreate() {
         super.onCreate()
         store = SettingsStore(this, scope)
+        // Before whoever keeps something for the Home with Android: it asks here what can still be put back.
+        undo = Undo({ store.settings.value.home }, store::changeHome)
         apps = Apps(this, scope)
+        scope.launch { store.settings.map { it.home }.distinctUntilChanged().collect { undo.look() } }
     }
 
     /** With nothing of myGlass on the screen: what may never be asked for again, and is soon made again if it is, goes. */

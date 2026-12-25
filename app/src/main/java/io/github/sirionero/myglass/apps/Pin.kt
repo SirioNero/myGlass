@@ -109,8 +109,8 @@ private fun ids(keys: Collection<String>, asked: Set<String>): Map<String, Set<S
  * @param held every key on the Home: the apps among them are not looked at
  * @param pinned the keys of the shortcuts that Android holds for this Home
  * @param asked the profiles Android answered for: of the others nothing is known, and nothing is told
- * @param spared those that are not on the Home and are not to be let go (see [sparedPins]): told with the others for as
- * long as Android holds them, and never asked for where it doesn't
+ * @param spared those that are not on the Home and are not to be let go (see [sparedPins] and [takenPins]): told with the
+ * others for as long as Android holds them, and never asked for where it doesn't
  * @return for each app that has something to be told, as [owner] writes it, all the ids of its shortcuts on the Home
  */
 fun toPin(held: Collection<String>, pinned: Collection<String>, asked: Set<String>, spared: Collection<String> = emptyList()): Map<String, List<String>> {
@@ -130,10 +130,22 @@ fun toPin(held: Collection<String>, pinned: Collection<String>, asked: Set<Strin
  * Home again, as when a copy that names it is put back, or until Android has it no more (see [lostPins]).
  *
  * @param kept those that are kept, and whether each was spared already
+ * @param taken those that a hand has taken away, if it can still put them back ([takenPins]) or could when myGlass ended:
+ * that one didn't go by itself, and spared it would be with Android for good, and seen by nobody
  */
-fun sparedPins(kept: Map<String, Boolean>, held: Collection<String>, first: Boolean): Set<String> {
-    val there = held.toSet()
+fun sparedPins(kept: Map<String, Boolean>, held: Collection<String>, first: Boolean, taken: Collection<String> = emptyList()): Set<String> {
+    val there = held.toSet() + taken
     return kept.filterTo(LinkedHashMap()) { (key, spared) -> isPin(key) && key !in there && (first || spared) }.keys
+}
+
+/**
+ * The shortcuts that a hand has taken away from the Home, which doesn't hold them now ([held]), and can put back: they are
+ * on one of the Homes of before ([before]: see [io.github.sirionero.myglass.home.Steps]). Until they are not Android goes on
+ * holding them, as those that are spared: once it lets go of a site, nobody can give it back.
+ */
+fun takenPins(before: Collection<String>, held: Collection<String>): Set<String> {
+    val there = held.toSet()
+    return before.filterTo(LinkedHashSet()) { isPin(it) && it !in there }
 }
 
 /**
