@@ -2346,6 +2346,54 @@ def delete_theme():
     return note
 
 
+def ended_behind():
+    """Android ends myGlass while a selector of its own is over it, as it does when it needs the memory for what is on
+    the screen. All it has of myGlass then is what myGlass gave it to keep as it left the screen."""
+    global pid
+    old = running()
+    time.sleep(3)
+    adb("shell", "am", "kill", APP)
+    if not until(lambda: running() != old, 10):
+        raise Unseen(f"Android did not end myGlass behind its selector. In front: {front()}")
+    pid = running()
+
+
+def chosen_later():
+    """What is chosen in Android's selector of files comes to myGlass also when Android has ended it meanwhile: the copy
+    of everything is in the file that was asked for, and a theme is put on. And the page is there again, with the button
+    that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it."""
+    global pid
+    lost = []
+    home()
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    ended_behind()
+    tap("Save")
+    copies = lambda: [int(line.split()[0]) for line in adb("shell", "stat -c '%s %n' /sdcard/Download/myGlass-*.zip").splitlines() if line[:1].isdigit()]
+    if not until(lambda: any(copies()), 40):
+        lost.append(f"the file for the copy has nothing in it ({copies()} bytes)")
+    if not wait("Il file è salvato.", within=20):
+        lost.append(f"nothing says that the copy is saved. On the screen: {words()}")
+    picture("chosen-later-copy")
+
+    downloaded(FILE, json.dumps(THEME).encode())
+    home()
+    look()
+    unfold(EXCHANGE, OPEN_FILE)
+    pick_file(OPEN_FILE, FILE)
+    ended_behind()
+    tap(FILE)
+    if not until(lambda: theme_of(settings()) == THEME["id"], 40):
+        lost.append(f"the theme of the file is not put on, but {theme_of(settings())}")
+    if not wait("Aspetto", "Chiudi", OPEN_FILE, within=20):
+        lost.append(f"the page is not there again. On the screen: {words()}")
+    pid = running()
+    if lost:
+        raise Wrong(f"with myGlass ended behind Android's selector, what was chosen there is lost: {'; '.join(lost)}")
+    return f"a copy of {copies()[0] // 1024} KB, and the theme {THEME['id']}"
+
+
 # What can be chosen in Aspetto besides the theme.
 
 # A shape for the icons, round but for one corner: by what is read aloud for it, and by its name in settings.json.
@@ -6637,6 +6685,7 @@ STEPS = [
     # For the same reason; and the full page that they leave is for no other check.
     ("added-widget", "with the page in view full, a widget from the page of the widgets goes on the next one, and so does the Home", added_widget),
     ("added-icon", "so does an app put on the Home from the list of them", added_icon),
+    ("chosen-later", "what is chosen in Android's selector of files arrives also when Android has ended myGlass meanwhile: a copy, and a theme", chosen_later),
     group("home", OPENED),
     ("own-entry", "myGlass is among the apps, and its icon there opens Aspetto in the Home that is open", own_entry),
     ("own-entry-home", "its icon has the menu of every app, and put on the Home it opens Aspetto from there too", own_entry_home),
