@@ -25,6 +25,7 @@ import io.github.sirionero.myglass.search.pieces
 import io.github.sirionero.myglass.search.readListed
 import io.github.sirionero.myglass.search.then
 import io.github.sirionero.myglass.search.wordsOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -375,21 +376,28 @@ class SearchListsTest {
         is Piece.Offers -> "offers$groups"
     }
 
-    @Test
+    /** Who waits for one of these answers only once what is before it is on the screen, however slow the machine is. */
+    private fun late() = List(2) { CompletableDeferred<Unit>() }
+
+    @Test(timeout = 20_000)
     fun `nothing on the screen moves, whatever comes and however late`() = runBlocking {
         val now = listOf(section(Group.Apps, "a"), section(Group.Pages, "s"))
         val shown = ArrayList<List<String>>()
+        val late = late()
         gather(
             listOf(
-                { delay(300); section(Group.People, "p") },
+                { late[1].await(); section(Group.People, "p") },
                 { section(Group.Downloads, "d") },
-                { delay(200); section(Group.Files, "f") },
-                { delay(250); section(Group.Stores) },
-                { delay(400); section(Group.Downloads, "again") },
+                { late[0].await(); section(Group.Files, "f") },
+                { late[0].await(); section(Group.Stores) },
+                { late[1].await(); section(Group.Downloads, "again") },
             ),
             listOf(section(Group.Web, "w")),
-            patience = 100,
-        ) { found -> shown += pieces(now, found, listOf(Group.People, Group.Files)).map { it.said() } }
+            patience = 20,
+        ) { found ->
+            shown += pieces(now, found, listOf(Group.People, Group.Files)).map { it.said() }
+            late.getOrNull(shown.size - 1)?.complete(Unit)
+        }
         // Also what is offered: a group that comes late goes under it, after those that came before.
         assertEquals("Apps[a] Pages[s] Downloads[d] Web[w] offers[People, Files] Files[f] People[p]", shown.last().joinToString(" "))
         assertEquals(3, shown.size)
@@ -405,10 +413,14 @@ class SearchListsTest {
         assertEquals("without any, there is no place for them", listOf("Web[w]"), pieces(emptyList(), Answers(listOf(section(Group.Web, "w"))), emptyList()).map { it.said() })
     }
 
-    @Test
+    @Test(timeout = 20_000)
     fun `of two that are late neither is lost`() = runBlocking {
         val shown = ArrayList<String>()
-        gather(listOf({ delay(200); section(Group.People, "p") }, { delay(100); section(Group.Files, "f") }), emptyList(), patience = 20) { shown += it.all.said() }
+        val late = late()
+        gather(listOf({ late[1].await(); section(Group.People, "p") }, { late[0].await(); section(Group.Files, "f") }), emptyList(), patience = 20) {
+            shown += it.all.said()
+            late.getOrNull(shown.size - 1)?.complete(Unit)
+        }
         assertEquals(listOf("", "Files[f]", "Files[f] People[p]"), shown)
     }
 
