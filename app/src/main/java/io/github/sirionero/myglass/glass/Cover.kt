@@ -2,12 +2,14 @@ package io.github.sirionero.myglass.glass
 
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.Tuning
+import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /** How much the text of a theme has to stand out from its glass, as WCAG counts it: from 1, not at all, to 21, black on white. */
 private const val TEXT = 4.5f
@@ -224,8 +226,10 @@ fun written(marks: List<Mark>, ink: Int): Bare {
     return Bare(least(marks, ink) >= 1f, ink, kept)
 }
 
-/** How much a pane that is [inked] covers, in hundredths: from a veil to one that hides nearly all, and not more. */
-private val INKED = 45..85 step 5
+/** How much a pane that is [inked] covers, in hundredths: from a veil to one that hides nearly all, and not more, in these steps. */
+private const val INKED = 45
+private const val MOST_INKED = 85
+private const val INKED_BY = 5
 
 /** What is on it is read by this much more than it has to: half a photo shows through a veil, and nobody drew the two together. */
 private const val SPARE = 1.1f
@@ -236,10 +240,54 @@ private const val SPARE = 1.1f
  * dark photo has its widgets written in white, and its own white glass would be the brightest thing of the Home, with
  * their colours turned around: a veil of dark is enough there. Null when a colour that has to stay as it is, as those
  * of three rings, isn't read on it however much it covers: those were drawn for the glass of the theme.
+ *
+ * @param from how much it covers at the least: on a Home that is turned as much as all that is glass there ([veilOver])
  */
-fun inked(marks: List<Mark>, ink: Int, tint: Float, smaller: Float = 1f): Float? {
+fun inked(marks: List<Mark>, ink: Int, tint: Float, smaller: Float = 1f, from: Float = INKED / 100f): Float? {
     fun reads(cover: Float) = least(marks.map { it.on(tint, cover, smaller) }, ink)
-    return INKED.map { it / 100f }.firstOrNull { reads(it) >= SPARE } ?: (INKED.last / 100f).takeIf { reads(it) >= 1f }
+    val first = (from * 100).roundToInt()
+    val covers = (first..max(first, MOST_INKED) step INKED_BY).map { it / 100f }
+    return covers.firstOrNull { reads(it) >= SPARE } ?: covers.last().takeIf { reads(it) >= 1f }
+}
+
+/** The veil of a turned Home may be thinner than one that only a widget has, in hundredths: there are several on it, and thick ones are as many dark plates. */
+private const val THINNEST = 30
+
+/** What says less is written on that veil with so much of its colour: as pale as it is on the glass of a theme, it would ask for a thicker one. */
+const val PALER = 0.86f
+
+/**
+ * How much covers the one veil of a Home that is turned: where the [names] of the apps are read on the wallpaper of now
+ * in a colour of the other side than the [text] of the theme, in white over a dark photo with a light theme, or in dark
+ * over a light one with a dark theme. The glass of the theme would be the brightest thing on that Home, or the darkest,
+ * with its own colours turned around. So all that lies there, the dock and the way into search, the folders, the field
+ * over the apps and what is found, is of the colour of the text with the writing of the names on it, as the pane that
+ * comes under a widget is ([inked]): one veil for all, which covers as little as it takes to read small writing on it,
+ * the [PALER] too, wherever on that [picture] it is.
+ *
+ * Null where nothing is turned, and where no veil could be read on: there it is all of the glass of the theme.
+ */
+fun veilOver(picture: ClosedFloatingPointRange<Float>, names: Int, text: Int): Float? {
+    if (isLight(names) == isLight(text)) return null
+    return inked(listOf(Mark(Mark.Kind.Writing, picture, alpha = PALER)), names, brightness(text), from = THINNEST / 100f)
+}
+
+/**
+ * This theme as what lies on a turned Home is drawn with, where its veil covers this much ([veilOver]): the glass is of the
+ * colour of the text, and the text of that of the [names]. Its accent stays if a sign in it is seen there, wherever on that
+ * [picture], and else is of the colour of the names too. And over a dark picture a shadow is black: one of the blue that a
+ * light theme casts on a light wallpaper would be a glow.
+ */
+fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cover: Float): GlassTheme {
+    val veil = hexToArgb(ink) ?: 0
+    val sign = Mark(Mark.Kind.Sign, picture, hexToArgb(accent) ?: 0, stays = true).on(brightness(veil), cover)
+    val light = isLight(names)
+    return copy(
+        dark = light,
+        ink = argbToHex(names),
+        accent = if (least(listOf(sign), names) >= 1f) accent else argbToHex(names),
+        glass = glass.copy(tint = argbToHex(veil), cover = cover, shadow = if (light) "#000000" else glass.shadow),
+    )
 }
 
 /**

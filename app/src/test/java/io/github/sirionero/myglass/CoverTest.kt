@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.glass.Lay
 import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.ON_DARK
 import io.github.sirionero.myglass.glass.ON_LIGHT
+import io.github.sirionero.myglass.glass.PALER
 import io.github.sirionero.myglass.glass.accentReads
 import io.github.sirionero.myglass.glass.bare
 import io.github.sirionero.myglass.glass.brightness
@@ -13,6 +14,8 @@ import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.inked
 import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
+import io.github.sirionero.myglass.glass.veilOver
+import io.github.sirionero.myglass.glass.veiled
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -473,6 +476,76 @@ class CoverTest {
             // Its own text isn't: that is what the glass of the theme is for.
             assertEquals(theme.id, null, inked(listOf(Mark(Mark.Kind.Writing, 0.4f..0.6f, body = 15f)), text, brightness(text)))
         }
+    }
+
+    /** The colour of the names of the apps on the other side than the text of a theme. */
+    private fun GlassTheme.turned() = if (isLight(argb(ink))) ON_LIGHT else ON_DARK
+
+    @Test
+    fun `a Home has a veil only where the names of the apps are of the other side than the text of the theme`() {
+        for (theme in themes) {
+            val text = argb(theme.ink)
+            val same = if (theme.turned() == ON_DARK) ON_LIGHT else ON_DARK
+            for (picture in pictures) for (names in listOf(same, text)) assertEquals("${theme.id}, $picture", null, veilOver(picture, names, text))
+            for (picture in pictures) assertTrue("${theme.id}, $picture", veilOver(picture, theme.turned(), text) != null)
+        }
+    }
+
+    @Test
+    fun `the veil of a turned Home covers as little as it takes to read small writing on it, and never less than three tenths`() {
+        for (theme in themes) for (picture in pictures) {
+            val names = theme.turned()
+            val cover = veilOver(picture, names, argb(theme.ink))!!
+            assertTrue("${theme.id}, $picture: $cover", cover in 0.3f..0.85f)
+            /** By how much the writing stands out on it where that is hardest, paler as what says less is. */
+            fun by(cover: Float): Float {
+                val under = Mark(Mark.Kind.Writing, picture).on(brightness(argb(theme.ink)), cover).under
+                return listOf(under.start, under.endInclusive).minOf { contrast(it + (brightness(names) - it) * PALER, it) }
+            }
+            assertTrue("${theme.id}, $picture: ${by(cover)} at $cover", by(cover) >= 4.5f)
+            if (cover > 0.3f) assertTrue("${theme.id}, $picture: ${by(cover - 0.05f)} at less than $cover", by(cover - 0.05f) < 4.5f * 1.1f)
+        }
+    }
+
+    @Test
+    fun `the darker a photo is under a light theme the thinner its veil, and the other way under a dark one`() {
+        for (theme in themes) {
+            val light = !isLight(argb(theme.ink))
+            val covers = (0..9).map { if (light) it / 20f..0.2f + it / 12f else 0.8f - it / 12f..1f - it / 20f }.map { veilOver(it, theme.turned(), argb(theme.ink))!! }
+            assertEquals("${theme.id}: $covers", covers.sorted(), covers)
+            assertEquals("${theme.id}: $covers", 0.3f, covers.first(), 0f)
+        }
+        // The photo of the Preview behind the light theme, as it comes and with a third of it darkened.
+        val text = argb(theme("light").ink)
+        assertEquals(0.5f, veilOver(0.285f..0.649f, ON_DARK, text)!!, 0f)
+        assertEquals(0.35f, veilOver(0.216f..0.494f, ON_DARK, text)!!, 0f)
+    }
+
+    @Test
+    fun `on a turned Home the glass of a theme is of the colour of its text, and what is on it of that of the names`() {
+        for (theme in themes) {
+            val names = theme.turned()
+            val picture = if (names == ON_DARK) 0.1f..0.5f else 0.6f..0.95f
+            val veiled = theme.veiled(picture, names, 0.4f)
+            assertEquals(theme.id, argb(theme.ink), argb(veiled.glass.tint))
+            assertEquals(theme.id, names, argb(veiled.ink))
+            assertEquals(theme.id, 0.4f, veiled.glass.cover, 0f)
+            assertEquals(theme.id, names == ON_DARK, veiled.dark)
+            // What the text of a theme is on is the colour of its glass, and that holds here too.
+            assertEquals(theme.id, argb(theme.ink), veiled.sheet)
+            assertEquals("${theme.id}: the rest is the theme's", theme.copy(dark = veiled.dark, ink = veiled.ink, accent = veiled.accent, glass = veiled.glass), veiled)
+            // No shadow is lighter than what it falls on.
+            if (names == ON_DARK) assertEquals(theme.id, "#000000", veiled.glass.shadow) else assertEquals(theme.id, theme.glass.shadow, veiled.glass.shadow)
+        }
+    }
+
+    @Test
+    fun `the accent stays on that veil where a sign in it is seen, and else has the colour of the names`() {
+        fun accent(colour: String, over: ClosedFloatingPointRange<Float>) = theme("light").copy(accent = colour).veiled(over, ON_DARK, 0.4f).accent
+        // The blue of the light theme is lost on a dark veil; an orange is seen there, and no longer over a photo in half light.
+        assertEquals("#F6F8FA", theme("light").veiled(0.1f..0.3f, ON_DARK, 0.4f).accent)
+        assertEquals("#FF9A5C", accent("#FF9A5C", 0.1f..0.3f))
+        assertEquals("#F6F8FA", accent("#FF9A5C", 0.1f..0.9f))
     }
 
     @Test
