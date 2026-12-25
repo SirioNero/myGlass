@@ -682,10 +682,12 @@ Difetti noti:
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
       un'altra app (se quella versione li conosce: la misura e la cartella dalla 0.4.0, il widget dalla 0.2.0) e lo
-      sfondo di myGlass. Poi la build nuova ci va sopra, come con
+      sfondo di myGlass. Il tema è Ambra, il cui sfondo è ancora quello pubblicato: sopra uno ridisegnato la Home non può
+      avere i colori di prima, e allora `published-home` è `not seen` e chiede un altro tema in `CHOSEN`. Poi la build
+      nuova ci va sopra, come con
       Obtainium: `published-home` (dal tasto Home e dall'icona si apre la Home, senza niente della prima volta, e sulle due
-      pagine le stesse cose sono agli stessi posti: `published-before-*.png` e `published-after-*.png`, da guardare una
-      accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
+      pagine le stesse cose sono agli stessi posti e negli stessi colori: `published-before-*.png` e
+      `published-after-*.png`, da guardare una accanto all'altra), `published-settings` (tutto quello che c'era in `settings.json` c'è ancora con gli stessi
       valori, e niente è finito in `settings.unreadable.json`; i widget di serie mai modificati sono quelli di adesso,
       ognuno al suo posto, e quello fatto a mano è com'era: quali, lo script lo ricava da `assets/widgets/before/` e da
       `RENEWS`), `published-wallpaper` (lo sfondo è ancora quello di
