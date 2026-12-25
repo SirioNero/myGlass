@@ -1,0 +1,39 @@
+start
+     75 s  before this script: the emulator made and started
+     24 s  install
+     22 s  first-run
+     61 s  first-run-home
+    122 s  search-themes
+     31 s  added-widget
+     26 s  added-icon
+    118 s  chosen-later
+      3 s  the logs, at the end
+    407 s  all of start: 793 s before the 1200 s after which no other check starts
+
+memory
+     77 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    159 s  memory-tour
+     57 s  page-whole
+     32 s  memory-folder
+     46 s  memory-guest
+    159 s  memory-wallpaper
+      4 s  the logs, at the end
+    501 s  all of memory: 699 s before the 1200 s after which no other check starts
+
+look
+     76 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     26 s  before its checks, a widget of another app is put on the Home
+     42 s  look-shape
+     87 s  look-wallpaper
+     55 s  look-search
+     26 s  look-grid
+    151 s  look-copy
+     62 s  look-moved
+      4 s  the logs, at the end
+    520 s  all of look: 680 s before the 1200 s after which no other check starts
+
+    785 s  the whole run, from the start of the build to the publishing of this
