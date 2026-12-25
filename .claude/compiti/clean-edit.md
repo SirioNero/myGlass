@@ -1,0 +1,77 @@
+# Compito: la Home mentre si modifica, pulita, e tutto insieme
+
+Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` e, in `.claude/compiti/estetica.md`, il
+capitolo 2 e le voci V9 ed E31.
+
+- Ramo `feature/clean-edit`, gemello `feature/clean-edit-try`. Nasce da `origin/main` e riunisce `origin/feature/resize`, poi
+  `origin/feature/clean-icons` (che ha già dentro `origin/feature/clean-pages`). Quei rami hanno ancora chi corregge piccole
+  cose: si riuniscono di nuovo alla fine, e ogni volta che il coordinatore ne unisce uno in `main`.
+- È il ramo da cui nasce la 0.5.0: qui si vede per la prima volta tutto insieme. Quello che non torna perché due rami dicono due
+  cose diverse è compito tuo; quello che è sbagliato in un ramo solo si scrive nel resoconto, con file e riga.
+- L'utente: «I vetri servono per mettere in rilievo qualcosa, dove serve..no che ogni riquadro deve avere un vetro»; «sa da
+  vecchio»; «lo vorrei più simile» all'iPhone.
+- Tuoi: `home/HomeScreen.kt` (il meno, la barra), `home/GuestTile.kt` (il meno, il filo), `home/Gestures.kt` solo per il tocco
+  del meno, `MainActivity.kt` solo per il punto 3, `Settings.kt` solo per E31, i test, gli script, le due lingue, `CLAUDE.md`.
+
+## 1. Riunire
+
+Dove si toccano, provato unendo a mano (25 dicembre):
+- `home/GuestTile.kt`: di `clean-pages` resta `theme.under(...)` per il vetro dietro al widget, di `resize` resta `told`.
+- `widget/Editor.kt`: la scheda del widget è il `Block(...)` di `clean-pages` senza i due `Stepper` di larghezza e altezza e
+  senza `page`; del commento in cima restano tutte e due le frasi.
+- `home/SizeFrame.kt` (`FrameOn`, `Arc`): la linea, i puntini e gli archi hanno i colori del tema anche su una Home girata:
+  `LocalTheme.current.own` al posto di `LocalTheme.current`. Guardalo su una foto scura sotto Chiaro.
+- `home/TileMenu.kt`: «Ridimensiona» ha il segno nuovo delle icone e la regola di `resize` (`hands.frame.stretches`).
+- `CLAUDE.md`: tengono tutti e due i paragrafi; dopo, rileggilo intero dove parla di widget, icone e Home in modifica.
+
+## 2. La Home mentre si modifica (V9)
+
+1. **Il meno.** Un disco piatto di 22 dp del colore del piano (su una Home girata, di quello della Home), un filo di 1 dp del
+   testo al 16%, il segno di 12 dp nel tratto degli altri segni. Niente vetro e niente ombra: oggi sono quindici vetri sopra
+   sedici. Resta con l'angolo sull'angolo di quello che toglie.
+2. **Il suo tocco.** Un dito fermo entro 24 dp dal centro di un meno è suo, tranne dove un puntino della cornice, un arco o il
+   centro di un riquadro sono più vicini (`SizeFrame.take` fa già questi conti: la stessa regola, in un punto solo). Un dito che
+   da lì si muove porta via il riquadro, come oggi. In una griglia 6×8 le icone si devono ancora poter prendere.
+3. **Il suo nome.** TalkBack e Voice Access dicono «Togli %s» / "Remove %s" col nome di quello che va via, non «−».
+4. **Un filo per chi non ha lastra.** Solo in modifica, un widget senza niente dietro (di myGlass o di un'altra app) ha un filo di
+   1 dp del colore dei nomi delle app al 22%, con la curva dei riquadri: si capisce quanto è grande, e l'arco che lo ridimensiona
+   sta su un angolo che si vede. Dentro la cornice non c'è: c'è lei. Viene e va con la modifica, con la dissolvenza delle altre cose.
+5. **La barra.** «Widget», Aspetto e «Pagine e griglia» in una capsula sola di vetro, coi segni senza un fondo loro (come quella
+   sopra l'editor), e «Fine» pieno d'accento accanto. Coi caratteri al 200% in 360 dp «Fine» resta intero, come oggi (`spelled`).
+   I puntini della cornice nell'ultima riga restano sopra la barra e si prendono come adesso.
+
+Regole: niente si ricompone mentre un dito trascina (`measures`, `resize-moves`), nessuno shader nuovo, e nella Home in modifica i
+vetri disegnati scendono: dì da quanti a quanti (`GlassCount`).
+
+## 3. Due cose piccole
+
+- **La pagina della prima volta** si chiude da sola se Android chiude myGlass mentre davanti c'è un'altra app e poi si torna col
+  tasto Home: `away` in `MainActivity.kt` riparte da `false` nella `MainActivity` rifatta. Con uno stato salvato chi torna viene
+  da fuori. `chosen-later` ha già tutto quello che serve per provarlo.
+- **E31**, l'ombra di Chiaro sopra una foto: due righe e un test. Sulla Home girata è già nera (`veiled`): non due regole.
+
+## 4. La ricerca a fuoco, se è pronta
+
+Vale per chi corregge, prima delle corse intere: **se in `.claude/STATO.md` (su `origin/main`), alla voce `feature/focus`, c'è
+scritto che è finita**, si riunisce anche `origin/feature/focus`, e la 0.5.0 esce con lei. Se non c'è scritto, niente: sarà la
+0.6.0. Provato unendo a mano (25 dicembre), i conflitti veri sono pochi:
+- `search/Pages.kt`: solo gli import (resta `OverHome`, se ne va `LocalTheme`).
+- `CLAUDE.md` e `.github/preview.sh`: restano tutte e due le parti; i tempi dei gruppi si riscrivono da `timings.txt`.
+- Quello che si unisce da solo e poi non torna: `search/Marks.kt` (`MarkIcon` non ha più `width`: il `width = 2.6f` di `ToFetch` se
+  ne va, e i segni del campo hanno il tratto di tutti gli altri); in `.github/preview-release.py` `recorded` tocca ancora «Apri»
+  accanto a Misure, e la riga adesso è `tap("Misure")`, come in `resize-moves`; `home/Library.kt` (`plates` in `IconsAhead`,
+  `OverHome` attorno alla ricerca).
+- **Da guardare sulle foto**: con Chiaro sopra una foto scura (il telefono dell'utente) la ricerca aperta è della Home girata,
+  velo scuro e scritte bianche: il campo, «Più usate», il vetro dei risultati, il menu di un'app. Lo stesso con Carta, e con
+  Scuro sopra una foto chiara.
+- Poi i gruppi `focus` e `search` con Android 15 e 17, e `library` nel debug.
+
+## Prove
+
+- Nel debug `only` prende un gruppo solo alla volta (`look`, `library` o `themes`): con due la corsa si ferma subito. Nella release
+  se ne possono dire quanti se ne vuole.
+- `start`, `home`, `shape`, `shape-seen`, `shape-panes`, `resize`, `resize-seen`, `guests`, `folders`, `look`; nel debug `look` e
+  `library`. Foto prima e dopo della Home in modifica sotto Chiaro, Scuro, Carta e Monokai, Chiaro sopra una foto scura, coi
+  caratteri al 200%, e una 6×8 piena.
+- Alla fine, con `main` e i tre rami riuniti un'ultima volta, la Preview intera del debug e quella della release con Android 15 e
+  17: è quello che diventa la 0.5.0.
