@@ -96,6 +96,15 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
   lo stesso conto per la pagina «Regola», in `glass/PhotoLights.kt`. Se i due non scartano lo stesso, in «Regola» le icone non sono
   più quelle della Home. Lo dice una prova sola per tutti e due. In `veiled` (`glass/Cover.kt`) i due hanno corretto la stessa
   ombra, quella di un tema scuro sopra una foto chiara: vale 0,08 (`BY_DAY` di `clean-icons`), con `frost` 1 di `clean-pages`.
+- **L'unione con le pagine corrette è già pronta: `feature/clean-edit-next`** (84bd58e0: `feature/clean-edit` a d134ad5b, con dentro
+  tutte le icone, e `feature/clean-pages` a f43b3796 con tutte le sue correzioni). Build verde. Le corse intere sono partite alle
+  18:50 UTC: il debug sul ramo, la release con Android 15 su `feature/clean-edit-next-try`.
+  - Chi rilegge guarda quel codice, e le foto di quelle corse appena ci sono; fin lì quelle di 8f030adb.
+  - Chi corregge parte da lì (`git merge --ff-only origin/feature/clean-edit-next` su `feature/clean-edit`) e non riunisce da capo.
+    Se `feature/clean-pages` o `feature/clean-icons` sono andati avanti, si prende solo quello che manca.
+  - Sistemati a mano, da riguardare: `veiled` in `glass/Cover.kt`; `hint` e `tile` in `ui/Theme.kt`; `PhotoLights.lights` scarta un
+    punto su cento come `Backdrop.gleams` (`LayTest`); "Regola" passa anche il cursore della sfocatura; `UnlistedIcon` in
+    `guest/Offers.kt` prende le placche del tema.
 - **L'aggiornamento dalla 0.4.0** (`feature/from-0.4.0`, `feature/from-0.4.0-photo`: solo prove) lo unisce il coordinatore dopo. Se
   trova un difetto dell'app è scritto qui sotto, e si corregge in questo ramo.
 - **Trovate da chi ha guardato l'aggiornamento** (Chiaro sopra una foto quasi nera, `published-photo-after-*.png`), decise, da fare
@@ -118,4 +127,74 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
     colore più presente è quello del disegno, quello che «risalta» passa il 70% e la sagoma si riempie tutta. Provato con le icone vere:
     oltre il 70% il disegno è l'altra parte, `FAINT + (1 - FAINT) * (1 - rise(…))`. Foglio `apps/glass-blank.png` nello scratchpad
     (com'è, adesso, corretto), conti in `apps/tools/`. Con la sua prova.
-- **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto: debug, release con Android 15 e con Android 17.
+- **Aggiunte alle 19:15 UTC.** Si parte da `feature/clean-edit-next` com'è adesso (9b366d50 o più avanti), non più da 84bd58e0. Dentro
+  ci sono già, riletti dal coordinatore:
+  - A1, A3 e le due cose piccole qui sopra (3abd109c). Restano da guardare nelle foto delle corse finali: una cartella chiusa e il dock
+    di Chiaro sopra la foto quasi nera, la data sopra l'orologio con Velluto;
+  - **l'emulatore che si spegneva** ("The emulator does not answer any more", in sei gruppi di due corse, sempre con Aspetto sullo
+    schermo). Non era l'app: era l'ombra nuova sotto il pallino dei cursori, il solo gradiente a quattro punti di tutta l'app, che
+    fa cadere l'emulatore. Adesso sono due gradienti a tre punti, uguali da vedere (fc7dd1ea di `feature/clean-pages`). In `CLAUDE.md`,
+    dove ci sono le cose dell'emulatore, va una riga: **un gradiente ha al più tre punti**; di più, se ne disegnano due;
+  - `feature/from-0.4.0` (l'aggiornamento dalla versione pubblicata, solo prove).
+  In corso su quel codice: la release con Android 15, quattordici gruppi, su `feature/clean-edit-next-try`.
+- **`edit-panes`** passa da `resize-seen`, che con Android 17 supera i 12 minuti, in fondo a `shape-panes`; in `CLAUDE.md` i tempi dei due
+  gruppi.
+- **Arrivano da `feature/real-apps-fixes`** (parte da 3abd109c): le icone vecchie sfocate, un widget che non si può abbassare, un quadrato
+  dentro un quadrato, i segni delle azioni nei menu. Li unisce il coordinatore in `feature/clean-edit-next` quando sono pronti: prima
+  delle corse intere si guarda se quel ramo è andato avanti.
+- **Aggiunta alle 19:30 UTC.** La base è adesso `e2316d12`: dentro ci sono anche le ultime due correzioni di `feature/clean-icons`
+  (9d34c381, le righe larghe un punto non sono briciole; 431ad053, il disegno di una tessera vecchia sul vetro non è più grande degli
+  altri), unite a mano in `cutOut` con quella dei disegni oltre il 70%. Riletta dal coordinatore, test verdi. Le pagine sono verdi
+  nella release dove prima l'emulatore si spegneva (51834167499), e l'aggiornamento dalla 0.4.0 lo è con Android 15 e 17
+  (51834185928, 51834188034).
+  Alle 19:35 è diventata `358afff8`, con le prime due correzioni di `feature/real-apps-fixes`: le icone chieste ad Android alla densità
+  in cui si disegnano (le vecchie erano stirate e sfocate), e un widget di un'altra app che dice 0 si abbassa fino a una cella. Il
+  resto di quel ramo entra solo se è pronto prima delle corse finali, e lo unisce il coordinatore: chi corregge non lo aspetta.
+- **Le corse intere una volta sola**, sull'ultimo commit con dentro tutto, tutte insieme, ognuna su un ramo suo (una Preview ferma quella
+  dello stesso ramo), perché la corsa intera di debug dura da sola tre quarti d'ora:
+  - release con Android 15 su `feature/clean-edit-next`, release con Android 17 su `feature/clean-edit-next-try`, senza `only`;
+  - debug in tre corse da un quarto d'ora: `only=look` su `feature/clean-edit-next-look`, `only=themes` su `feature/clean-edit-next-themes`,
+    `only=library` su `feature/clean-edit-next-library`. Quello che fa solo la corsa intera (la pagina Widget, l'editor, il blocco
+    schermo) si guarda in quella di 84bd58e0 (51831835552) e nella release.
+  Prima di lanciarle si guarda che `git log HEAD..origin/feature/clean-edit-next` sia vuoto: il coordinatore ci unisce quello che è pronto.
+- **Appena le corse partono** si dice nel file `edit/correzioni-note.md` dello scratchpad il commit e i numeri delle corse: il
+  coordinatore prepara la versione mentre girano.
+- **Deciso sui tre difetti della revisione** (19:45 UTC):
+  - **R1 adesso**, com'è proposto: con la cornice attorno a un widget il meno degli altri vale solo sul suo disco (`NEAR`). I due file
+    corretti e le due prove sono nella scratchpad, `review/edit-work/fixed/app/src/`: partono da e2316d12 e sono uguali in 358afff8.
+  - **R3 adesso**: è una riga.
+  - **R2 adesso, se resta piccolo**: due tocchi veloci sul meno sono un gesto che le mani fanno, e nella 0.4.0 nel dock non succedeva.
+    `press` ricorda dove e quando ha tolto l'ultimo riquadro, e un tocco entro 24 dp da lì, prima del tempo del doppio tocco, non toglie
+    altro. Con la sua prova, che cade senza. Se chiede più di una decina di righe va in `estetica.md`, "Dopo la 0.5.0".
+  - Un «Annulla» dopo il meno, e la frase per TalkBack dopo «Togli»: dopo la 0.5.0 (`estetica.md`).
+- **La release dell'unione con Android 15 è verde**, quattordici gruppi su quattordici (51834862491, su 9b366d50): memoria, misura dei
+  widget, ricerca, aggiornamento dalla 0.4.0, foto. La corsa di debug 51831835552 no: provava 84bd58e0, dove l'emulatore si spegneva
+  ancora. Quella intera su 358afff8 è 51837700276, partita alle 19:39; `look` e `themes` su e2316d12 sono 51836665246 e 51836667374;
+  Android 17, tredici gruppi, su e2316d12: 51836324747.
+- **Due mani insieme, per fare prima** (19:50 UTC). R1, R2, R3, la riga di CLAUDE.md sulle sfumature con più di tre colori e lo spostamento
+  di `edit-panes` in `shape-panes` li fa già un altro sviluppatore, sul ramo **`feature/clean-edit-fixes`** (parte da 358afff8). Chi
+  corregge nel giro della revisione **non li rifà**: fa solo quello che chiede il direttore artistico, se è piccolo e sicuro o se blocca,
+  unisce quel ramo appena la sua Build è verde (`git fetch origin feature/clean-edit-fixes`), e lancia le ultime corse. Se alle 20:15
+  quel ramo non c'è ancora, li fa lui.
+- Quello che il direttore artistico chiede e non è né piccolo né sicuro va in `estetica.md`, "Dopo la 0.5.0": la versione esce stasera, e
+  una cosa cambiata all'ultimo si porta dietro tutte le prove.
+- **Decisioni delle 20:05 UTC, dopo il direttore artistico. Valgono su tutto quello che c'è scritto sopra.**
+  - `feature/clean-edit-next` è a **5d08de3f**: ha già i tre difetti del revisore (`feature/clean-edit-fixes`, 207c0a94) e
+    `feature/real-apps-fixes` fino a d8d812c5 (A3, e i dettagli di un'icona vecchia sul vetro), riletti dal coordinatore. R1, R2, R3 e
+    A3 sono fatti, con la riga sui gradienti e `edit-panes` in fondo a `shape-panes`. Si parte da lì.
+  - Da fare adesso, in quest'ordine: **A1** (il menu parte da quello che si vede e non dalla cella, 6 dp, mai sopra il dock per quello che
+    sta sulle pagine, largo 256: il conto in una funzione pura, con la sua prova anche nella griglia più fitta), **A4** (`frost` di Laguna
+    a 0.92), **A6** (la domanda al centro, larga al più 320 dp). **A5** solo se ci arrivi entro le 20:15; se no va in `estetica.md`, "Dopo
+    la 0.5.0", con le voci di `later`.
+  - A2 (una tessera nella tessera) lo finisce chi lavora su `feature/real-apps-fixes`, e lo unisce il coordinatore se arriva in tempo:
+    non aspettarlo e non rifarlo.
+  - L'ultimo commit su `feature/clean-edit-next` **entro le 20:25 UTC** (in avanti, o con un'unione; mai a forza). In `main` unisce il
+    coordinatore.
+  - Le corse finali: la release intera con Android 15 è già partita su 5d08de3f (51840323640): non rilanciarla. Sul tuo ultimo commit
+    lancia la release intera con Android 17 su `feature/clean-edit-next-17`, e il debug in tre (`look`, `themes`, `library`) sui rami
+    gemelli. Appena sono partite scrivi commit e numeri in `edit/correzioni-note.md` e consegna: non aspettare che finiscano, le guarda il
+    coordinatore.
+  - **20:16 UTC**: il coordinatore ha riletto c9373c17, gli ha unito le tessere vecchie che riempiono la loro forma (2fb22d9f) e ha
+    fatto ripartire le corse finali su quel commit, **b3d55418**: release con Android 17 (51842029400), debug `look` (51842031709),
+    `themes` (51842033964), `library` (51842036440). Quelle su c9373c17 le ha fermate lui. Chi corregge ha finito: consegna, senza
+    lanciare altro.
