@@ -1,0 +1,4 @@
+--- shape-panes ---
+No crash log: the group did not get to its end
+--- resize ---
+No crash log: the group did not get to its end

@@ -1,0 +1,11 @@
+not seen  shape-wide: a finger makes a widget of myGlass as wide as a page of six columns, and no wider than one of three. The emulator of the group shape-panes left no verdict
+not seen  shape-panes: with glass icons on a full page of 4 by 6 and of 6 by 8, the list opens and a page turns over a Home that is not worked out again. The emulator of the group shape-panes left no verdict
+not seen  edit-panes: nothing of glass is on each thing of a Home that is being changed, to be drawn again at every frame. The emulator of the group shape-panes left no verdict
+not seen  edit-minus: a touch a little beside the button of a tile takes it away, one that goes on from there carries it, and in the densest Home each thing can still be taken. The emulator of the group resize left no verdict
+not seen  resize-left: a finger takes the left side of a widget a cell in, from where without the frame it would be Back; so it stays after a force-stop. The emulator of the group resize left no verdict
+not seen  resize-arc: a finger takes a widget by the arc in its corner to another column, and what is beside it makes room on the same page; so it stays after a force-stop. The emulator of the group resize left no verdict
+not seen  resize-leave: Back, a touch beside it, also near the button of another widget, another page and the Home button take the frame away, and do nothing else. The emulator of the group resize left no verdict
+not seen  resize-cancel: Android takes the touch away while a finger holds a corner, or Back or the Home button is pushed: all is as it was. The emulator of the group resize left no verdict
+not seen  resize-keys: the arrows of a keyboard give the widget in the frame a cell more or less, and never less than one. The emulator of the group resize left no verdict
+not seen  resize-locked: on a locked Home the menu of a widget has nothing about its size. The emulator of the group resize left no verdict
+not seen  resize-moves: a finger goes about with a corner over a Home that is worked out again only for another cell. The emulator of the group resize left no verdict
