@@ -47,9 +47,10 @@ class SearchSourcesTest {
         val begun = CountDownLatch(1)
         val end = CountDownLatch(1)
         val shelf = Shelf(scope, { "same" }) {
+            val number = read.incrementAndGet()
             begun.countDown()
             end.await()
-            listOf("read ${read.incrementAndGet()}")
+            listOf("read $number")
         }
         shelf.refresh()
         begun.await()
