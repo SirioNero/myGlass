@@ -1,5 +1,12 @@
 # Compito: icone e segni puliti
 
+> **Dal coordinatore, 25 dicembre, 21:55 UTC, per chi corregge `feature/real-apps-fixes`.** Le sei correzioni di quel ramo sono già in
+> `main` e nella 0.5.0, che è chiusa: quindi niente `git revert`, e niente da togliere «prima della 0.5.0». Da adesso quel ramo è il posto
+> di **tutto quello che resta delle icone**, per la 0.6.0: la voce 9 di `look-6.md` e l'elenco in fondo a quel file («Le icone vere: cosa
+> resta»), insieme a quello che ti dicono il direttore artistico e il revisore. Unisci prima `origin/main` nel ramo. Un commit per regola,
+> che si toglie da solo; resta solo se sulle 285 icone vecchie vere ne migliora più di quante ne peggiora. File tuoi, prove e consegna
+> sono scritti in `look-6.md`. Prendi il tempo che serve: qui non c'è un quarto d'ora.
+
 Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` (icone, forme, memoria delle immagini) e,
 in `.claude/compiti/estetica.md`, il capitolo 2 e le voci E10, E11, E12, E18.
 

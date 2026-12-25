@@ -3,21 +3,25 @@
 Sei lo sviluppatore di myGlass. Leggi prima `.claude/compiti/comune.md`, `CLAUDE.md` e `.claude/compiti/estetica.md`, capitoli 1, 2
 e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto a ogni voce.
 
-- **Il lavoro è diviso in due**, perché tocca file diversi e si può fare insieme. Ognuno nel suo ramo, da `origin/main`; alla fine si
+- **Il lavoro è diviso in tre**, perché tocca file diversi e si può fare insieme. Ognuno nel suo ramo, da `origin/main`; alla fine si
   uniscono in `feature/small-things`, e lì si fa la corsa intera.
   - **Le mani**, ramo `feature/undo` (gemello `feature/undo-try`): voci 1, 2, 3 e 5. Tuoi: `home/Undo.kt` (nuovo), `home/HomeState.kt`,
     `home/Hands.kt`, `home/HomeScreen.kt` tranne `lettered`, `home/TileMenu.kt` (c'è anche `MenuCard`), `home/Beside.kt`,
     `home/OpenFolder.kt`, `home/Unfold.kt`, `home/SizeFrame.kt`, `apps/Pin.kt`, `apps/Pins.kt`, `guest/Guests.kt`, un segno in
     `ui/Glyphs.kt`.
-  - **Gli occhi**, ramo `feature/small-looks` (gemello `feature/small-looks-try`): voci 4, 6, 7, 8, 9 e 10. Tuoi: `ui/Kit.kt` (il
-    cursore), `ui/Fold.kt`, `WholePhoneCard` in `ui/LookScreen.kt`, `ui/PagesCard.kt`, `ui/WallpaperEditor.kt`, `system/Reach.kt`,
-    `home/GuestTile.kt`, `guest/Guest.kt`, `guest/Offers.kt`, `apps/IconArt.kt`, `apps/Ground.kt`, `apps/CutOut.kt`,
-    `apps/AppIcon.kt`, `theme/Plates.kt`, `lettered` in `home/HomeScreen.kt`, `halo` in `ui/Theme.kt`.
-  - Di tutti e due: i testi, i test, gli script della Preview, `CLAUDE.md`. Se serve un file dell'altro, scrivilo nel resoconto.
+  - **Gli occhi**, ramo `feature/small-looks` (gemello `feature/small-looks-try`): voci 8, 4, 6, 7 e 10, in quest'ordine. Tuoi:
+    `home/GuestTile.kt`, `home/HomeSketch.kt`, `guest/Guest.kt`, `guest/Offers.kt`, `ui/Kit.kt` (il cursore), `ui/Fold.kt`,
+    `WholePhoneCard` in `ui/LookScreen.kt`, `ui/PagesCard.kt`, `ui/WallpaperEditor.kt`, `system/Reach.kt`, `lettered` in
+    `home/HomeScreen.kt`, `halo` in `ui/Theme.kt`, e i controlli `apps…` (vedi "Prove").
+  - **Le icone**, ramo `feature/real-apps-fixes` (gemello `try/real-apps-fixed`): la voce 9 e tutto l'elenco in fondo. Le fa chi le ha
+    già in mano. Tuoi: `apps/IconArt.kt`, `apps/Ground.kt`, `apps/CutOut.kt`, `apps/Sign.kt`, `theme/Plates.kt`; in `apps/AppIcon.kt`
+    l'alone dei nomi è di «Gli occhi».
+  - Di tutti: i testi, i test, gli script della Preview, `CLAUDE.md`. Se serve una riga in un file di un altro, falla e scrivilo nel
+    resoconto.
 - L'utente: «L'aspetto non è ancora pulito come l'iPhone, lo vorrei più simile»; «deve essere qualcosa di super migliorativo al
   livello di prestazioni e design». Usa Chiaro sopra una foto scura, i gesti, Android 17, 120 Hz.
 - Una voce, un commit, che si toglie da solo. Nell'ordine scritto: se il tempo finisce, resta fuori l'ultima.
-- Di nessuno dei due: `search/*`, `home/Stage.kt`, `home/Library.kt`, `home/Sheet.kt` (li ha `feature/focus-next`); `glass/Cover.kt`,
+- Di nessuno dei tre: `search/*`, `home/Stage.kt`, `home/Library.kt`, `home/Sheet.kt` (li ha `feature/focus-next`); `glass/Cover.kt`,
   `widget/Stand.kt`, `home/Stands.kt`, il resto di `ui/Theme.kt`, la scheda di un tema e "Sfondo" in Aspetto, `widget/Editor.kt` (li ha
   `feature/dark-veil`); lo shader.
 
@@ -82,12 +86,19 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
    E «Pagine e griglia» non lascia una parola sola a capo (punto 17: «…per spostarla tra le altre.»).
 8. **I widget delle altre app**:
    - uno con l'intestazione su niente (punto 20, Agenda Todo sotto Chiaro: la data e i tasti sono bianchi sul chiaro). La regola è
-     scritta lì, provata su otto widget: `Tone` a fasce di 40 dp;
-   - la lastra dietro uno di una cella ha il raggio al massimo di 22 dp (punto 21);
-     Lo stesso raggio, meno il margine, ritaglia il widget che c'è dentro, e il riquadro mentre lo si tiene in mano: il minore tra 32 dp e
-     0,28 del lato corto;
-   - «Dalle tue app» (punto 23): le anteprime che sono un'immagine hanno gli angoli dei riquadri, rimpiccioliti come lei (32 dp per la
-     larghezza disegnata diviso quella vera). L'icona di un'app che non è nell'elenco è già a posto (1273adfb). E le anteprime
+     scritta lì: `Tone` a fasce di 40 dp. Chi l'ha provata su 17 widget veri dice che prende solo quello giusto, e che vuole due cose in
+     più. **Due soglie**, come la coperta: contorni oltre 0,3 di quello che copre per mettere la lastra, 0,2 per tenerla (sotto no:
+     l'ultima fascia di BatteryBot è a 0,18), o la lastra va e viene, perché con lei il widget ha 8 dp in meno per lato e l'intestazione
+     scende da 0,35 a 0,30, a 0,24 con l'agenda piena. E **il colore della lastra lo decide la fascia che si perde** (`backing` riceve il
+     suo tono), se no con l'agenda piena arriva una lastra bianca sotto scritte bianche. Due test: l'agenda piena, e la lastra già messa;
+   - la lastra dietro uno di una cella (punto 21): il raggio è il minore tra quello di sempre (30 dp, `Pane.Card.radius`) e **un quarto
+     del lato corto**: 20 dp per una cella, come la Torcia, che ha 20 nel suo file. Due riquadri vicini hanno gli stessi angoli. Lo dice
+     un punto solo, e lo leggono tutti quelli che oggi leggono 30: la lastra e il ritaglio (`home/GuestTile.kt`, `GuestBox` e
+     `GuestLook`), la cornice coi punti, il filo e l'arco (`Tile.round` in `home/SizeFrame.kt`: una riga nel file di «Le mani»), il filo
+     nella Home in piccolo (`home/HomeSketch.kt`), l'anteprima (`guest/Offers.kt`);
+   - «Dalle tue app» (punto 23): le anteprime che sono un'immagine hanno gli angoli dei riquadri: si ritaglia l'immagine com'è disegnata,
+     non la scatola che la contiene, col raggio alla sua scala (larghezza disegnata diviso quella vera). Non l'icona dell'app, che
+     `rememberPicture` mette dove un'immagine non c'è. L'icona di un'app che non è nell'elenco è già a posto (1273adfb). E le anteprime
      **cominciano tutte sulla linea della pagina**, a 24 dp, e non ognuna al centro della sua colonna; al centro restano solo quelle col
      fondo scuro dietro (`staged`). Vale anche nel pannello di un'app che chiede un widget. Prima e dopo: `scratchpad/aw/offers-aligned.png`;
    - **«Metti un vetro dietro» solo dove serve**: su 17 widget veri a 13 fa soltanto una cornice attorno a un pannello che ha già il suo
@@ -95,9 +106,10 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
      l'utente ha già scelto per quel widget, o se il widget copre meno di 0,65 del suo riquadro (`tone.cover` sotto `STILL_BARE`).
      Regola pura in `guest/Guest.kt`, con test, insieme al tono a fasce. Un vetro già messo non se ne va. Il menu è `home/TileMenu.kt`,
      che è di «Le mani»: qui una riga sola, che si unisce alla fine.
-9. **Le icone**: il filo sotto un distintivo si vede anche su un'icona scura (punto 22); sotto un tema chiaro una vecchia va sulla placca
-   scura solo se sulla bianca non si legge (punto 24). E quello che le icone vere hanno mostrato, in fondo a questo file: prima guarda
-   in `origin/feature/real-apps-fixes` se chi le corregge lo ha già fatto.
+9. **Le icone** (le fa chi le ha già in mano, in `feature/real-apps-fixes`): il filo sotto un distintivo si vede anche su un'icona scura
+   (punto 22); sotto un tema chiaro una vecchia va sulla placca scura solo se sulla bianca non si legge (punto 24: la soglia è 0,06 quando
+   la placca di sempre è quella chiara, 0,25 quando è quella scura. Provata: sei icone tornano sulla bianca, tre restano giustamente
+   sulla scura, e due non cambiano più placca con la grandezza). E tutto quello che le icone vere hanno mostrato, in fondo a questo file.
 10. **L'alone dei nomi, in un punto solo** (E30, `Theme.halo`): in dp e non in px, sotto un testo chiaro nero 55% di 2,7 dp, sotto uno
     scuro bianco 30% di 1,5 dp. Oggi è scritto due volte (`apps/AppIcon.kt` e la ricerca): la ricerca non la tocchi, dillo nel
     resoconto.
@@ -113,10 +125,17 @@ e 9: i punti di quel capitolo che sono di questo lavoro sono scritti qui accanto
 
 - Test puri: `Undo` (mosse a caso avanti e indietro, `FuzzFolders.kt` è un inizio: dopo ogni «Annulla» la Home è quella di prima, e
   niente si perde), il conto delle cose da fare, il tono a fasce, le placche, il lato del menu.
-- Release: gruppi `home folders folders-seen resize resize-seen guests pins look shape-seen`, Android 15; `resize pins guests` anche con la
-  17. Controlli nuovi, nel gruppo che ha posto (`timings.txt`): `edit-undo` (un'app tolta, un widget di un'altra app tolto e un
+- Release, «Le mani»: gruppi `home folders folders-seen resize resize-seen guests pins look shape-seen`, Android 15; `resize pins guests`
+  anche con la 17. Controlli nuovi, nel gruppo che ha posto (`timings.txt`): `edit-undo` (un'app tolta, un widget di un'altra app tolto e un
   contatto tolto tornano tutti e tre com'erano, e Android li tiene ancora: `dumpsys appwidget`, `dumpsys shortcut`; usciti dalla
   modifica senza rimetterli, Android non li tiene più).
+- **Le prove con le app vere entrano in `main` con «Gli occhi»**: per prima cosa si unisce `origin/try/real-apps` (gruppi `apps apps-menus
+  apps-widgets apps-sizes apps-offers`, che girano solo se si chiamano per nome) e si correggono due cose sue: `real_offers` non apre
+  mai l'ultima app dell'elenco e passa lo stesso (quando l'elenco non scorre più si aprono anche le righe in fondo, e se un'app che offre
+  widget non è stata aperta è `not seen`); `real_sizes` guarda solo l'altezza, e un widget che non si stringe passerebbe. Una corsa
+  all'inizio e una alla fine. Release, «Gli occhi»: `guests look shape shape-seen phone start`, Android 15, `guests phone` anche con la 17.
+- Release, «Le icone»: `apps apps-menus` dal gemello, con le prove unite, Android 15 e 17; `look pins-actions pins-seen folders-seen
+  shape-seen memory-long`, Android 15.
 - Debug: `look`, `library`.
 - Fogli prima e dopo per ogni voce, sotto Chiaro sopra la foto scura e sotto Chiaro.
 
@@ -154,11 +173,15 @@ Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnat
 - **Con una forma tonda una tessera di un colore solo perde la punta del disegno** (W2: 19 delle 76, non solo la coda di wallabag). Con
   cerchio, goccia ed esagono conta come disegno quello che dista più di 90 livelli dal colore della tessera (con 40 si rimpiccioliscono
   per niente quelle con un'ombra lunga). Se ingrandita 1,2 volte ne cade fuori più dello 0,4%, a 1,1; se ne resta fuori più dello 0,2%, a
-  1,0. Sul cerchio: 16 meglio, 2 pari, una peggio (`aw/w2-round-b.png`, `aw/w2b.py`); goccia ed esagono sono da provare.
+  1,0. Sul cerchio: 16 meglio, 2 pari, una peggio (`aw/w2-round-b.png`, `aw/w2b.py`). Per goccia ed esagono un altro ha provato la regola
+  più corta, non ingrandire se esce più dell'1%: 9 e 18 icone cambiano, tutte in meglio (`scratchpad/review/apps-work/sheets/w2-fix.png`);
+  ma wallabag perde proprio l'1%, quindi la soglia sta sotto 0,5%.
 - **Un'azione sulla Home ha un pezzo del segno sotto il distintivo** (W11, Queue di AntennaPod). Solo per un segno di un colore solo, e solo
   se più del 2% dei suoi punti finisce sotto il distintivo (che comincia a 0,607 del lato): a 0,8 della sua grandezza, col centro a 0,44
   del lato da sinistra e dall'alto. Calcolata, non provata.
-- **Di vetro DiskUsage è mezza piena e mezza sbiadita** (W7): dettaglio è solo quello che comincia e finisce di netto; dove il colore cambia
-  poco alla volta la sagoma resta piena. Non provata: solo se sulle 285 ne migliora più di quante ne peggiora.
-- Le prove con le app vere sono il gruppo `apps apps-menus apps-widgets apps-offers` del ramo `try/real-apps` (o di `main`, quando ci
-  sarà): lanciale all'inizio e alla fine per le voci 2, 8 e 9.
+- **Di vetro DiskUsage resta com'è** (W7: mezza piena e mezza sbiadita). La regola «dettaglio è solo quello che comincia e finisce di netto»
+  è stata provata sulle 285: ne sistema una e ne peggiora una dozzina (`scratchpad/review/apps-work/sheets/w7.png`).
+- Ognuna di queste regole è un commit che si toglie da solo, e resta solo se sulle 285 icone vere ne migliora più di quante ne peggiora, in
+  tutte e cinque le forme e in tre grandezze: il foglio prima e dopo è la sua prova. Le 285 icone e il banco che le disegna col codice
+  vero sono in `scratchpad/apps-fix/tools/`, `scratchpad/art-apps/tools/` e `scratchpad/review/apps-work/`.
+- Le prove con le app vere sono i gruppi `apps…` del ramo `try/real-apps` (o di `main`, quando ci saranno).
