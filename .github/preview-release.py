@@ -5757,10 +5757,12 @@ def folder_themes():
             wide, high = large[2] - large[0], large[3] - large[1]
             x, y = icon_in(large)
             here = x, y + high
-            before = settings()["home"]
+            # What was last let go is the last of the tiles: their turn says nothing of where they are.
+            places = lambda: sorted((tile["id"], cell(tile), tile.get("app"), (tile.get("folder") or {}).get("apps")) for tile in settings()["home"]["tiles"])
+            before = places()
             carry(here, (x + wide - dp(10), y + high - dp(8)), here, at=lambda number: number == 1 and snap(f"{name}-born"))
-            if settings()["home"] != before:
-                raise Wrong(f"under {id} an app was carried over another and back to where it was, and the Home is not as before: {settings()['home']['tiles']}")
+            if places() != before:
+                raise Wrong(f"under {id} an app was carried over another and back to where it was, and the Home is not as before: {places()}")
             used()
     finally:
         start_with(was)
