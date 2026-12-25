@@ -276,8 +276,7 @@ fun veilOver(picture: ClosedFloatingPointRange<Float>, names: Int, text: Int): F
 /**
  * This theme as what lies on a turned Home is drawn with, where its veil covers this much ([veilOver]): the glass is of the
  * colour of the text, and the text of that of the [names]. Its accent stays if a sign in it is seen there, wherever on that
- * [picture], and else is of the colour of the names too. And over a dark picture a shadow is black: one of the blue that a
- * light theme casts on a light wallpaper would be a glow.
+ * [picture], and else is of the colour of the names too. Its shadow is that of any theme over a picture that isn't its own.
  */
 fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cover: Float): GlassTheme {
     val veil = hexToArgb(ink) ?: 0
@@ -288,7 +287,7 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cove
         ink = argbToHex(names),
         accent = if (least(listOf(sign), names) >= 1f) accent else argbToHex(names),
         iconPlate = argbToHex(turnedPlates.usual),
-        glass = glass.copy(tint = argbToHex(veil), cover = cover, shadow = if (light) "#000000" else glass.shadow),
+        glass = glass.copy(tint = argbToHex(veil), cover = cover),
     )
 }
 

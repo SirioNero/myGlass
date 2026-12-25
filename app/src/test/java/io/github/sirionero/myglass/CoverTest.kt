@@ -90,6 +90,9 @@ class CoverTest {
     private fun GlassTheme.colourOver(behind: Float): String =
         channels(glass.tint).joinToString("", "#") { "%02X".format(((behind + (it - behind) * glass.cover) * 255).roundToInt()) }
 
+    /** This theme as it was drawn, over a picture that isn't its own: with nothing else to change, its shadow is black there. */
+    private fun GlassTheme.onPhoto() = copy(glass = glass.copy(shadow = "#000000"))
+
     /** How many levels apart two colours are, where they are most. */
     private fun apart(one: String, other: String) = channels(one).zip(channels(other)).maxOf { (a, b) -> kotlin.math.abs(a - b) * 255 }
 
@@ -101,15 +104,32 @@ class CoverTest {
 
     @Test
     fun `a photo as dark and as bright as that wallpaper leaves the theme as it was drawn too`() {
-        for ((id, picture) in drawnWith) assertSame(id, theme(id), photo(id).readable(theme(id), picture))
+        for ((id, picture) in drawnWith) assertEquals(id, theme(id).onPhoto(), photo(id).readable(theme(id), picture))
+    }
+
+    @Test
+    fun `over a picture that isn't the one of the theme its shadow is black, and as deep as it was drawn`() {
+        assertEquals("the light one casts blue on its own", "#3C5A80", theme("light").glass.shadow)
+        for (drawn in themes) for (picture in pictures) for (clear in listOf(Tuning().clear, 0.2f, 0.8f)) {
+            val tuned = mapOf(drawn.id to Tuning(clear = clear))
+            val look = drawn.tuned(tuned.getValue(drawn.id))
+            assertSame(drawn.id, look, Settings(tunings = tuned).readable(look, picture))
+            for (settings in listOf(photo(drawn.id), Settings(lays = mapOf(drawn.id to Lay(dark = 0.4f))))) {
+                val seen = settings.copy(tunings = tuned).readable(look, picture)
+                assertEquals(drawn.id, "#000000", seen.glass.shadow)
+                assertEquals(drawn.id, drawn.glass.shade, seen.glass.shade, 0f)
+                // On a turned Home it is that one.
+                assertEquals(drawn.id, "#000000", seen.veiled(picture, seen.turned(), 0.4f).glass.shadow)
+            }
+        }
     }
 
     @Test
     fun `over a dark photo the glass of a light theme is a sheet of its colour`() {
         val picture = 0.08f..0.35f
         for (id in listOf("light", "dune", "sunrise", "paper")) {
-            val drawn = theme(id)
-            val seen = photo(id).readable(drawn, picture)
+            val drawn = theme(id).onPhoto()
+            val seen = photo(id).readable(theme(id), picture)
             // As they were drawn three of them can't be read there. Paper covers enough for that, and would be a grey.
             assertEquals("$id can be read as it was drawn", id == "paper", drawn.canBeRead(picture))
             assertTrue("$id keeps ${drawn.keeps(picture.start)} as it was drawn", drawn.keeps(picture.start) < 0.85)
@@ -128,8 +148,8 @@ class CoverTest {
     fun `over a bright photo the glass of a dark theme is a sheet of its colour`() {
         val picture = 0.7f..0.95f
         for (id in listOf("dark", "lagoon", "monokai", "velvet", "amber")) {
-            val drawn = theme(id)
-            val seen = photo(id).readable(drawn, picture)
+            val drawn = theme(id).onPhoto()
+            val seen = photo(id).readable(theme(id), picture)
             assertFalse("$id can be read as it was drawn", drawn.canBeRead(picture))
             assertEquals(id, GlassLook.PLANE, seen.glass.cover, 0.0001f)
             assertTrue("$id can't be read: ${seen.stands(seen.ink, picture.endInclusive)} ${seen.stands(seen.accent, picture.endInclusive)}", seen.canBeRead(picture))
@@ -144,7 +164,7 @@ class CoverTest {
     fun `it is the glass that was drawn or a sheet, with nothing in between`() {
         for (drawn in themes) for (picture in pictures) {
             val seen = photo(drawn.id).readable(drawn, picture)
-            if (seen !== drawn) assertEquals("${drawn.id} over $picture", GlassLook.PLANE, seen.glass.cover, 0.0001f)
+            if (seen != drawn.onPhoto()) assertEquals("${drawn.id} over $picture", GlassLook.PLANE, seen.glass.cover, 0.0001f)
         }
         // A glass that hides more than a sheet does is left to.
         val thick = theme("light").let { it.copy(glass = it.glass.copy(cover = 0.97f)) }
@@ -162,7 +182,7 @@ class CoverTest {
             assertEquals("$id: $covers", drawn.glass.cover, covers.last(), 0.0001f)
             // Over one that isn't dark it has only to be read.
             val read = drawn.copy(glass = drawn.glass.copy(tint = "#FFFFFF"), ink = "#000000", accent = "#000000")
-            assertSame(id, read, photo(id).readable(read, 0.5f..0.9f))
+            assertEquals(id, read.onPhoto(), photo(id).readable(read, 0.5f..0.9f))
         }
     }
 
@@ -175,18 +195,18 @@ class CoverTest {
             assertEquals("$id: $covers", GlassLook.PLANE, covers.first(), 0.0001f)
             assertEquals("$id: $covers", drawn.glass.cover, covers.last(), 0.0001f)
             val read = drawn.copy(glass = drawn.glass.copy(tint = "#000000"), ink = "#FFFFFF", accent = "#FFFFFF")
-            assertSame(id, read, photo(id).readable(read, 0.1f..0.5f))
+            assertEquals(id, read.onPhoto(), photo(id).readable(read, 0.1f..0.5f))
         }
     }
 
     @Test
     fun `a photo lighter than a light glass asks nothing of it, nor one darker than a dark glass`() {
         // Dune has the colour of sand: a sheet of paper, a wall, the snow are lighter than its glass.
-        assertSame(theme("dune"), photo("dune").readable(theme("dune"), 0.93f..0.99f))
+        assertEquals(theme("dune").onPhoto(), photo("dune").readable(theme("dune"), 0.93f..0.99f))
         // A grey one with black words on it, under any light photo.
         val grey = theme("light").let { it.copy(glass = it.glass.copy(tint = "#A0A0A0"), ink = "#000000", accent = "#000000") }
-        for (picture in listOf(0.687f..0.953f, 0.7f..1f, 0.95f..1f)) assertSame("$picture", grey, photo("light").readable(grey, picture))
-        for (id in listOf("dark", "lagoon", "monokai", "velvet")) assertSame(id, theme(id), photo(id).readable(theme(id), 0f..0.05f))
+        for (picture in listOf(0.687f..0.953f, 0.7f..1f, 0.95f..1f)) assertEquals("$picture", grey.onPhoto(), photo("light").readable(grey, picture))
+        for (id in listOf("dark", "lagoon", "monokai", "velvet")) assertEquals(id, theme(id).onPhoto(), photo(id).readable(theme(id), 0f..0.05f))
     }
 
     @Test
@@ -201,7 +221,7 @@ class CoverTest {
         for (clear in listOf(0f, 0.3f, 0.501f, 0.8f, 1f)) {
             val settings = photo("light").copy(tunings = mapOf("light" to Tuning(clear = clear)))
             val look = drawn.tuned(settings.tunings.getValue("light"))
-            assertSame(look, settings.readable(look, 0.05f..0.2f))
+            assertEquals(look.onPhoto(), settings.readable(look, 0.05f..0.2f))
         }
         // The others say nothing of how much the glass covers.
         val frosted = photo("light").copy(tunings = mapOf("light" to Tuning(frost = 0.8f, relief = 0.2f)))
@@ -240,11 +260,11 @@ class CoverTest {
         // Pale yellow on white glass, over a photo like the wallpaper of that theme: it asks what the text asks, and stays glass.
         val pale = drawn.copy(accent = "#FFF3A0")
         assertFalse(pale.stands(pale.accent, drawnWith.getValue("light").start) >= 2.0)
-        assertSame(pale, photo("light").readable(pale, drawnWith.getValue("light")))
+        assertEquals(pale.onPhoto(), photo("light").readable(pale, drawnWith.getValue("light")))
         assertEquals(drawn.copy(accent = drawn.ink).clearOver(0.08f..0.35f), pale.clearOver(0.08f..0.35f), 0.0001f)
         // Nor does a theme somebody made whose text is like its glass: there is nothing that covering it would do.
         val blank = pale.copy(ink = "#F4F4F4")
-        assertSame(blank, photo("light").readable(blank, 0.08f..0.35f))
+        assertEquals(blank.onPhoto(), photo("light").readable(blank, 0.08f..0.35f))
     }
 
     @Test
@@ -539,8 +559,8 @@ class CoverTest {
             // The old icons lie on a plate for that Home, and those that are lost on it on the other: the icons are kept by the two.
             assertEquals(theme.id, theme.turnedPlates, veiled.iconPlates)
             assertEquals("${theme.id}: the rest is the theme's", theme.copy(dark = veiled.dark, ink = veiled.ink, accent = veiled.accent, iconPlate = veiled.iconPlate, glass = veiled.glass), veiled)
-            // No shadow is lighter than what it falls on.
-            if (names == ON_DARK) assertEquals(theme.id, "#000000", veiled.glass.shadow) else assertEquals(theme.id, theme.glass.shadow, veiled.glass.shadow)
+            // Black it is already, as over any picture that isn't the theme's own ([Settings.readable]).
+            assertEquals(theme.id, theme.glass.shadow, veiled.glass.shadow)
         }
     }
 
