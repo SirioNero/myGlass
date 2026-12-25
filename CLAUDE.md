@@ -343,7 +343,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`WidgetView`), per i tocchi (`Hands.part`, l'editor) e per `inset` in `.github/preview-release.py`.
   - Le scritte nell'accento restano nell'accento se arrivano tutte a 4.5:1 su quello che hanno dietro (lo sfondo, o il
     corpo del vetro contato come in `clearOver`, sulla copia sfocata), in ogni widget della Home; se una non ci arriva
-    sono tutte nel colore del testo.
+    sono tutte nel colore del testo. Un widget col fondo di un colore suo (`Asked.coloured`) ne resta fuori: l'accento lì
+    l'ha messo chi ha scelto il fondo, e il colore del testo potrebbe leggersi ancora meno.
   - Dal menu del riquadro la lastra si toglie e si mette (`Tile.panel`, come `Guest.panel`: da sola, sì, no; la scelta
     uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
     la tinta che lì si legge. Uno sfondo scelto dopo nell'editor conta più della scelta del menu, che torna "da sola"

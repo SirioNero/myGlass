@@ -173,6 +173,9 @@ class Asked(
 ) {
     /** Whether it is the Home that says if there is glass under it: it is drawn for that, and nobody chose from its menu. */
     val left: Boolean get() = base.ground == Ground.Auto && panel == Panel.Auto
+
+    /** Whether the ground of its file is of a colour chosen for it, and not of the theme: what is written on it was chosen with that. */
+    val coloured: Boolean get() = base.ground == Ground.Colour || base.ground == Ground.Glass && base.colour != null
 }
 
 /**
@@ -180,7 +183,8 @@ class Asked(
  * read without; any but one on a colour has it, or doesn't, where the user chose so. With nothing under it the text is
  * in the colour that is read there, of the two that the [names] of the apps can have, and so is a part whose own colour
  * isn't. What is written in the accent stays in the accent if all of it is read as such, on all the Home: one that
- * isn't, and it is all in the colour of the text, which on a pane is [text].
+ * isn't, and it is all in the colour of the text, which on a pane is [text]. Not on a ground of another colour than the
+ * theme's ([Asked.coloured]): there the accent is as the user put it, whatever it is elsewhere, and says nothing of the rest.
  *
  * Widgets as high as each other, side by side on the same rows ([Spot.beside]), are not told apart by a pane that only
  * one of them needs: if one does, all of them have it, and it covers as much under each. One that the user has chosen
@@ -211,7 +215,8 @@ fun stands(widgets: List<Asked>, names: Int, text: Int): Map<String, Stand> {
         val cover = if (lost) row.maxOf { it.cover } else asked.cover
         One(asked, seen.ink, seen.kept, lost, asked.base.ground == Ground.Colour || asked.panel.shows(lost), cover)
     }
-    val accent = all.all { accentReads(it.asked.marks, it.asked.tint, if (it.pane) it.cover else null) }
+    fun One.apart() = pane && asked.coloured
+    val accent = all.all { it.apart() || accentReads(it.asked.marks, it.asked.tint, if (it.pane) it.cover else null) }
     return all.associate { one ->
         val own = one.asked.base.ground == Ground.Glass || one.asked.base.ground == Ground.Colour
         val colours = one.asked.marks.mapIndexed { at, mark ->
@@ -219,7 +224,7 @@ fun stands(widgets: List<Asked>, names: Int, text: Int): Map<String, Stand> {
                 // Said, and not left to its file: with no pane under it, there the colour of the text is that of the names.
                 mark.stays -> mark.colour
                 mark.kind == Mark.Kind.Aside || mark.kind == Mark.Kind.Unknown -> null
-                one.pane -> if (mark.accented && !accent) text else null
+                one.pane -> if (mark.accented && !accent && !one.apart()) text else null
                 mark.colour == null || mark.accented && !accent || !one.kept[at] -> one.ink
                 else -> null
             }

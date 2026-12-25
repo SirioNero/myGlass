@@ -246,6 +246,28 @@ class StandTest {
     }
 
     @Test
+    fun `on a ground of a colour of its own the accent is as the user put it, and says nothing of the rest of the Home`() {
+        val clock = asked(Ground.Auto, label(dark), writing(dark), id = "clock")
+        val lost = asked(Ground.Auto, label(0.3f..0.4f), writing(dark), id = "lost", spot = Spot(2, 0, 0, 2, 2))
+        for (base in listOf(Base(ground = Ground.Colour, colour = "#0A3D62"), Base(ground = Ground.Glass, colour = "p2"), Base(ground = Ground.Colour))) {
+            fun mine(tint: Float) = Asked("mine", base, Spot(1, 0, 0, 2, 2), Panel.Auto, listOf(label(pale), writing(pale)), had = false, tint = tint, cover = 0.92f)
+            // Where the accent is read it stays, also when another widget has it turned into the colour of the text.
+            assertEquals("$base", listOf<Int?>(null, null), stands(listOf(mine(0.1f), lost), ON_DARK, text).getValue("mine").colours)
+            assertEquals("$base", listOf<Int?>(ON_DARK, ON_DARK), stands(listOf(mine(0.1f), lost), ON_DARK, text).getValue("lost").colours)
+            // Where it isn't, it was chosen so: the colour of the text may be read there even less. And the others keep theirs.
+            val all = stands(listOf(mine(0.7f), clock), ON_DARK, text)
+            assertEquals("$base", listOf<Int?>(null, null), all.getValue("mine").colours)
+            assertEquals("$base", listOf<Int?>(null, ON_DARK), all.getValue("clock").colours)
+        }
+        // With that glass taken away from the menu it lies on the wallpaper, as the others do.
+        val away = Asked("away", Base(ground = Ground.Glass, colour = "p2"), Spot(1, 0, 0, 2, 2), Panel.Off, listOf(label(pale)), had = false, tint = 0.1f, cover = 0.92f)
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), stands(listOf(away, clock), ON_DARK, text).getValue("clock").colours)
+        // And glass of the colour of the theme is the glass of the theme.
+        val same = asked(Ground.Glass, label(dark, soft = 0.7f..0.9f), id = "same", spot = Spot(1, 0, 0, 2, 2))
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), stands(listOf(same, clock), ON_DARK, text).getValue("clock").colours)
+    }
+
+    @Test
     fun `a ring keeps its colour bare where it is seen, and takes that of the text where it isn't`() {
         val ring = { under: ClosedFloatingPointRange<Float> -> Mark(Mark.Kind.Sign, under, orange, accent = true) }
         assertEquals(listOf<Int?>(null, ON_DARK), stand(Ground.Glass, ring(dark), writing(dark), panel = Panel.Off).colours)
