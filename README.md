@@ -10,16 +10,20 @@
 
 ## English
 
-Glass themes for GrapheneOS: clean lines, relief, transparency. A Home, a widget editor and a wallpaper that
-carries the theme's colours to the rest of the phone. **No root, no ADB, no network permission.**
+Glass themes for GrapheneOS: clean lines, and thin glass only where it helps. A Home, a widget editor and a wallpaper
+that carries the theme's colours to the rest of the phone. **No root, no ADB, no network permission.**
 
 - **Nine themes**: Light, Dark, Monokai, Amber, Dune, Lagoon, Paper, Sunrise and Velvet. Transparency, frost,
   relief, accent colour, the look and the shape of the icons can be changed, with a photo of yours behind it all if you
   like. A theme can be sent to somebody as a small text file.
-- **Real glass**: every pane bends and blurs what is under it, and takes the light from where you hold the phone.
+- **Real glass**: a thin sheet that bends and blurs what is under it, and takes the light from where you hold the phone.
+  It is not a frame around everything: it comes by itself behind a widget where the wallpaper makes it hard to read.
+  Hold a widget to add the glass yourself, or to remove it.
 - **Your own widgets**: text, rings, bars, clocks, a calendar, apps, photos and shapes, dragged and stretched
-  with a finger. Nine ready-made ones to start from.
-- **The widgets of your apps** too, next to them on the Home, in the size you give them.
+  with a finger. Nine ready-made ones to start from. On the Home, hold one, tap *Resize* and pull a corner or a side:
+  what is around it moves by itself to make room.
+- **The widgets of your apps** too, next to yours on the Home. Their size is changed in the same way, as far as their
+  app allows.
 - **Folders**, on the pages and in the dock: drop an app on another. They name themselves until you do, and a large
   one opens its first apps with a single touch.
 - **A Home made to measure**: 3 to 6 columns, 4 to 8 rows, 3 to 6 places in the dock, the size of icons and names, the
@@ -96,16 +100,21 @@ under the [SIL Open Font License 1.1](licenses/Inter-OFL.txt). The list of the a
 
 ## Italiano
 
-Temi di vetro per GrapheneOS: linee pulite, rilievi, trasparenze. Una schermata Home, un creatore di widget e
-uno sfondo che porta i colori del tema nel resto del telefono. **Niente root, niente ADB, nessun accesso alla rete.**
+Temi di vetro per GrapheneOS: linee pulite, e un vetro sottile solo dove serve. Una schermata Home, un creatore di
+widget e uno sfondo che porta i colori del tema nel resto del telefono. **Niente root, niente ADB, nessun accesso alla
+rete.**
 
 - **Nove temi**: Chiaro, Scuro, Monokai, Ambra, Duna, Laguna, Carta, Alba e Velluto. Trasparenza, sfocatura,
   rilievo, colore, aspetto e forma delle icone si cambiano, e dietro puoi mettere una tua foto. Un tema si manda a
   qualcuno come un piccolo file di testo.
-- **Vetro vero**: ogni pannello piega e sfoca quello che ha sotto, e prende la luce da come tieni il telefono.
+- **Vetro vero**: una lastra sottile che piega e sfoca quello che ha sotto, e prende la luce da come tieni il telefono.
+  Non è la cornice di ogni cosa: arriva da solo dietro a un widget dove lo sfondo non lo lascia leggere. Tieni premuto
+  un widget per mettere il vetro tu, o per toglierlo.
 - **I tuoi widget**: testi, anelli, barre, orologi, calendario, app, foto e forme, da trascinare e allargare con
-  un dito. Nove già pronti da cui partire.
-- **Anche i widget delle tue app**, accanto ai tuoi sulla Home, grandi quanto vuoi.
+  un dito. Nove già pronti da cui partire. Sulla Home tienine premuto uno, tocca *Ridimensiona* e tira un angolo o un
+  lato: quello che ha intorno si sposta da solo per fargli posto.
+- **Anche i widget delle tue app**, accanto ai tuoi sulla Home. La misura si cambia allo stesso modo, fin dove la loro
+  app lo permette.
 - **Cartelle**, sulle pagine e nel dock: porta un'app su un'altra. Si danno un nome da sole finché non lo scrivi tu, e
   in una grande le prime app si aprono con un tocco solo.
 - **Una Home su misura**: da 3 a 6 colonne, da 4 a 8 righe, da 3 a 6 posti nel dock, la grandezza di icone e nomi,
