@@ -4,11 +4,11 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -117,15 +118,20 @@ fun LookScreen(settings: Settings, dark: Boolean, front: Front, licenses: () -> 
     val page = remember(settings.takeUnless { laying.targetState }) { settings }
     // The page of the search is on the wallpaper as this one is: one goes as the other comes.
     val here by animateFloatAsState(if (searching) 0f else 1f, tween(if (searching) 160 else 220), label = "here")
-    Box(Modifier.graphicsLayer { alpha = if (covered) 0f else here }.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
+    // Each thing on it paler, here and on what comes over it ([fades]): not a picture of the whole page, made to be faded.
+    val pale = Modifier.graphicsLayer {
+        alpha = if (covered) 0f else here
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+    }
+    Box(pale.then(if (laying.targetState || searching) Modifier.clearAndSetSemantics { } else Modifier)) {
         LookPage(page, dark, front, licenses, measures, { laying.targetState = true }, { searching = true }, close)
     }
-    AnimatedVisibility(laying, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
-        WallpaperEditor(settings, laying.targetState) { laying.targetState = false }
+    AnimatedVisibility(laying, enter = EnterTransition.None, exit = ExitTransition.None) {
+        Box(fades(going = 180)) { WallpaperEditor(settings, laying.targetState) { laying.targetState = false } }
     }
-    AnimatedVisibility(searching, enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 }, exit = fadeOut(tween(160))) {
+    AnimatedVisibility(searching, enter = slideInVertically(tween(260)) { it / 14 }, exit = ExitTransition.None) {
         // What nothing on it wants must not reach the page under it.
-        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) { SearchScreen { searching = false } }
+        Box(fades().fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) { SearchScreen { searching = false } }
     }
 }
 
@@ -455,6 +461,13 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
     // composes the cards again and reads no wallpaper.
     val backdrop by produceState<Backdrop?>(null, theme.id, settings.photos[theme.id], w) {
         value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(theme, settings), w, h, with(measure) { 6.dp.toPx() }) }
+    }
+    // And no longer: when another is read in its place, or the card goes, it lets its pictures go ([Backdrop.free]). With
+    // Aspetto gone the wallpapers of all its cards were still kept, until something read the screen again: what is kept
+    // of a screen for who reads it, an accessibility service or uiautomator, is as it was read last.
+    DisposableEffect(backdrop) {
+        val read = backdrop
+        onDispose { read?.free() }
     }
     val glass = remember(theme, backdrop, settings.photos[theme.id], settings.tunings[theme.id]) {
         (backdrop?.let { settings.readable(theme, it.lights) } ?: theme).glass

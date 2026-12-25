@@ -6,22 +6,25 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.Held
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.LocalLight
 import io.github.sirionero.myglass.glass.makeBackdrop
@@ -59,6 +63,8 @@ import io.github.sirionero.myglass.ui.MeasuresScreen
 import io.github.sirionero.myglass.ui.ShapeScreen
 import io.github.sirionero.myglass.ui.Measuring
 import io.github.sirionero.myglass.ui.Theme
+import io.github.sirionero.myglass.ui.fades
+import io.github.sirionero.myglass.ui.picturesTold
 import io.github.sirionero.myglass.widget.Editor
 import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
@@ -68,6 +74,8 @@ import io.github.sirionero.myglass.widget.rememberLive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.io.FileDescriptor
+import java.io.PrintWriter
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -113,6 +121,18 @@ class MainActivity : ComponentActivity() {
         Thread { myGlass.store.flush() }.start()
         // Once, and away from the first picture: the widgets that Android still keeps for a Home that no longer has them go back.
         myGlass.guests.checkOnce()
+        // What this Home has no use for as it is goes now.
+        myGlass.spare()
+    }
+
+    /**
+     * For `dumpsys activity`, which is how the checks of the Preview ask: the pictures that are kept, by what they are for.
+     * Those that nothing keeps any more are gone first, so that the same Home says the same twice.
+     */
+    override fun dump(prefix: String, fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
+        super.dump(prefix, fd, writer, args)
+        Runtime.getRuntime().gc()
+        writer.println("${prefix}myGlass keeps " + Held.now().entries.joinToString("; ") { (kind, those) -> "${kind.name.lowercase()} ${those.count} of ${those.bytes} bytes" })
     }
 
     private fun bars(light: Boolean) {
@@ -126,6 +146,8 @@ class MainActivity : ComponentActivity() {
     private fun preview(intent: Intent) {
         if (!BuildConfig.DEBUG) return
         intent.getStringExtra("theme")?.let { id -> myGlass.store.change { it.copy(theme = id, follow = false, tilt = false, welcome = false) } }
+        // What the page of the measures is to say that Android counts, where it counts nothing.
+        intent.getIntExtra("graphics", 0).takeIf { it > 0 }?.let { picturesTold = it }
         when (intent.getStringExtra("screen")) {
             "look" -> home.screen = Screen.Look
             "licenses" -> home.screen = Screen.Licenses
@@ -163,6 +185,9 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
         shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null), backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
+    // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
+    // for long by what is no longer on the screen ([Backdrop.free]).
+    DisposableEffect(backdrop) { onDispose { backdrop.free() } }
     SideEffect { bars(theme.wallpaperIsLight) }
 
     val apps = installed.orEmpty()
@@ -187,14 +212,17 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
     val live = rememberLive(seconds)
     val light = rememberLight(settings.tilt)
 
+    // How many screens there are over the Home: two while one comes and the one before goes.
+    val covering = remember { mutableIntStateOf(0) }
     CompositionLocalProvider(LocalTheme provides theme, LocalBackdrop provides backdrop, LocalLight provides light, LocalLettering provides settings.lettering.times) {
         HomeScreen(settings, home, apps, live)
         AnimatedContent(
             home.over(settings),
-            transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 }) togetherWith fadeOut(tween(160)) },
+            // How it fades is said where it is drawn ([fades]): here only that it comes from a little lower.
+            transitionSpec = { slideInVertically(tween(260)) { it / 14 } togetherWith ExitTransition.None },
             contentKey = { it?.let { one -> one::class } },
             label = "screen",
-        ) { screen -> Over(screen, home, settings, dark, live) }
+        ) { screen -> Box(fades()) { Over(screen, home, settings, dark, live, covering) } }
         val window = LocalContext.current.activity()?.window
         if (home.measuring && window != null) {
             Measuring(window) {
@@ -208,11 +236,15 @@ private fun Root(home: HomeState, bars: (Boolean) -> Unit) = BoxWithConstraints(
 }
 
 @Composable
-private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: State<Live>) {
+private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boolean, live: State<Live>, covering: MutableIntState) {
     val context = LocalContext.current
     val app = context.myGlass
     val installed by app.apps.all.collectAsState()
     if (screen == null) return
+    DisposableEffect(Unit) {
+        covering.intValue++
+        onDispose { covering.intValue-- }
+    }
     // Takes the touches that nothing on it wants: they must not reach the Home behind.
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         // About the cells of the Home: enough to draw a widget in its real proportions.
@@ -231,6 +263,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,
+                alone = { covering.intValue <= 1 },
                 record = {
                     home.measure()
                     app.store.welcomed()

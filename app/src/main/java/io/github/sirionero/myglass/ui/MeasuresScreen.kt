@@ -29,6 +29,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,8 +47,10 @@ import androidx.lifecycle.withResumed
 import io.github.sirionero.myglass.BuildConfig
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.GlassCount
+import io.github.sirionero.myglass.glass.Held
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
@@ -60,17 +63,18 @@ data class Measured(val theme: String, val movement: Movement, val work: Work)
 
 /**
  * How fluid myGlass is on this phone, for who can't look at it from a computer: one card with all the numbers, to take a
- * picture of. [record] sends back to the Home, to be moved while [Measuring] looks; [last] is what it saw.
+ * picture of. [record] sends back to the Home, to be moved while [Measuring] looks; [last] is what it saw. [alone] says
+ * whether the screen that this one came over is gone.
  */
 @Composable
-fun MeasuresScreen(last: Measured?, record: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.measures), close) {
+fun MeasuresScreen(last: Measured?, alone: () -> Boolean, record: () -> Unit, close: () -> Unit) = Page(stringResource(R.string.measures), close) {
     BackHandler(onBack = close)
     val theme = LocalTheme.current
     val locale = LocalConfiguration.current.locales[0]
     Card {
         Say(last?.theme ?: theme.look.label(locale.language), Type.Head)
         Say("myGlass ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE}", Type.Small, theme.soft)
-        PhoneFacts(last, locale)
+        PhoneFacts(last, locale, alone)
         if (last != null) MovementFacts(last, locale)
     }
     Card {
@@ -80,9 +84,9 @@ fun MeasuresScreen(last: Measured?, record: () -> Unit, close: () -> Unit) = Pag
     }
 }
 
-/** The screen as it is now, what it can do, and the memory myGlass has. */
+/** The screen as it is now, what it can do, and the memory myGlass has once this page is [alone] over the Home. */
 @Composable
-private fun PhoneFacts(last: Measured?, locale: Locale) {
+private fun PhoneFacts(last: Measured?, locale: Locale, alone: () -> Boolean) {
     val context = LocalContext.current
     val display = context.display ?: return
     // It slows down by itself when nothing moves, and speeds up under a finger.
@@ -92,7 +96,13 @@ private fun PhoneFacts(last: Measured?, locale: Locale) {
             delay(500)
         }
     }
-    val memory by produceState<Memory?>(null, last) { value = withContext(Dispatchers.Default) { memoryOf(context) } }
+    val pixels = display.mode.physicalWidth * display.mode.physicalHeight
+    val memory by produceState<Memory?>(null, last) {
+        // Once the screen that this one came over is gone, however long it takes: Aspetto is still there under it while
+        // it goes, with the wallpaper of every theme in small, and those would be counted with the one of the Home.
+        snapshotFlow(alone).first { it }
+        value = withContext(Dispatchers.Default) { memoryOf(context, pixels) }
+    }
     Fact(stringResource(R.string.measure_now), hertz(rate.roundToInt()))
     Fact(stringResource(R.string.measure_rates), display.rates.map { it.roundToInt() }.distinct().joinToString(", ", postfix = " Hz"))
     Fact(
@@ -115,6 +125,22 @@ private fun PhoneFacts(last: Measured?, locale: Locale) {
             else -> stringResource(R.string.measure_memory_value, held.all.grouped(locale), held.pictures.grouped(locale))
         },
     )
+    // Where it goes: what myGlass keeps, and the rest of what Android counts.
+    val shares = held?.shares ?: return
+    for ((kind, name) in listOf(Keeps.Wallpaper to R.string.measure_wallpaper, Keeps.Icons to R.string.measure_icons, Keeps.Photos to R.string.measure_photos)) {
+        val those = shares.kept.getValue(kind)
+        // Most Homes have no photo in a widget.
+        if (those.count > 0 || kind != Keeps.Photos) {
+            Fact(stringResource(name), context.resources.getQuantityString(R.plurals.measure_kept_value, those.count, those.mega.grouped(locale), those.count.grouped(locale)))
+        }
+    }
+    val rest = shares.rest
+    val screens = shares.screens
+    if (rest != null && screens != null) {
+        Fact(stringResource(R.string.measure_rest), context.resources.getQuantityString(R.plurals.measure_rest_value, screens, rest.grouped(locale), screens.grouped(locale)))
+        // Nothing says what it is made of: what it can be, and how old the number it comes from.
+        Say(stringResource(R.string.measure_rest_detail), Type.Small, LocalTheme.current.soft)
+    }
 }
 
 @Composable
@@ -150,18 +176,29 @@ private fun hertz(rate: Int) = "$rate Hz"
 
 private fun Int.grouped(locale: Locale): String = NumberFormat.getIntegerInstance(locale).format(this)
 
-/** In MB: [all] that myGlass has, and what of it is [pictures] ready for the screen. */
-private class Memory(val all: Int, val pictures: Int)
+/**
+ * Debug builds only, from the command line: the megabytes that Android is taken to count as pictures where it counts
+ * none, as in an emulator. For the picture that the CI takes of this page with all its lines.
+ */
+@Volatile
+var picturesTold: Int? = null
 
-/** Reads it all: not something to do on the main thread. */
-private fun memoryOf(context: Context): Memory {
+/** In MB: [all] that myGlass has, and what of it is [pictures] ready for the screen; and where that goes. */
+private class Memory(val all: Int, val pictures: Int, val shares: Shares)
+
+/** Reads it all, on a screen of so many [pixels]: not something to do on the main thread. */
+private fun memoryOf(context: Context, pixels: Int): Memory {
     fun Debug.MemoryInfo.mega(what: String) = (getMemoryStat("summary.$what")?.toIntOrNull() ?: 0) / 1024
     val own = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }
+    // What nobody has any more is not kept: without this the themes that Aspetto showed a moment ago would still count.
+    Runtime.getRuntime().gc()
+    val kept = Held.now()
     val pictures = own.mega("graphics")
-    if (pictures > 0) return Memory(own.mega("total-pss"), pictures)
+    if (pictures > 0) return Memory(own.mega("total-pss"), pictures, sharesOf(kept, pictures, pixels))
     // On most phones an app may not ask what its pictures take, and Android tells it, as it was up to five minutes ago.
-    val told = context.getSystemService(ActivityManager::class.java).getProcessMemoryInfo(intArrayOf(Process.myPid())).firstOrNull()?.mega("graphics") ?: 0
-    return Memory(own.mega("total-pss") + told, told)
+    val told = picturesTold
+        ?: context.getSystemService(ActivityManager::class.java).getProcessMemoryInfo(intArrayOf(Process.myPid())).firstOrNull()?.mega("graphics") ?: 0
+    return Memory(own.mega("total-pss") + told, told, sharesOf(kept, told, pixels))
 }
 
 /** The page has to be gone, and the word that says that this has begun must be there already: both are frames too. */

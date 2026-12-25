@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -77,6 +78,11 @@ fun rememberSmall(settings: Settings, screen: DpSize, width: Dp): Small {
     val h = (w * (screen.height / screen.width)).roundToInt()
     val backdrop by produceState<Backdrop?>(null, look.id, look.wallpaper, settings.photos[look.id], w, h) {
         value = withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), w, h, with(measure) { 15.dp.toPx() }) }
+    }
+    // It goes with the drawings, or when another is read in its place, as that of a card of a theme does ([Backdrop.free]).
+    DisposableEffect(backdrop) {
+        val read = backdrop
+        onDispose { read?.free() }
     }
     return remember(screen, measure, backdrop) { Small(screen, measure, backdrop) }
 }
