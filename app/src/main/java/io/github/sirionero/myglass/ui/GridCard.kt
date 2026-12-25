@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.home.HomeSketch
 import io.github.sirionero.myglass.home.ICON_SIZES
 import io.github.sirionero.myglass.home.Largest
@@ -95,11 +96,11 @@ fun ColumnScope.GridChoices(settings: Settings, front: Front, size: MutableFloat
     Stepper(stringResource(R.string.grid_rows), shape.rows, Shape.ROWS) { n -> store.changeHome { it.reshaped(it.shape.copy(rows = n)) } }
     Stepper(stringResource(R.string.grid_dock), shape.dock, Shape.DOCK) { n -> store.changeHome { it.reshaped(it.shape.copy(dock = n)) } }
     // Something had no room where it was: where it is now, and that it isn't lost.
-    if (home.was.isNotEmpty()) Say(stringResource(R.string.grid_moved), Type.Small, theme.soft)
+    if (home.was.isNotEmpty()) Say(stringResource(R.string.grid_moved), Told, theme.soft)
 
     // Up to where the icons of this Home can grow, on this screen: as the Home itself works out where everything lies.
     val most = with(LocalDensity.current) {
-        val name = Type.Label.fontSize.toDp().value * settings.lettering.times * NAME_HIGH
+        val name = nameLetters(settings.lettering.times).value * NAME_HIGH
         val bars = WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value
         largest(front.screen.width.value, front.screen.height.value, bars.first, bars.second, shape, name, settings.names && settings.dockNames)
     }
@@ -165,6 +166,6 @@ private fun IconSize(size: MutableFloatState, most: Largest, settle: (Float) -> 
         }
     }
     if (!whole && size.floatValue >= most.size) {
-        Say(stringResource(if (most.dock) R.string.icon_size_dock else R.string.icon_size_most), Type.Small, LocalTheme.current.soft)
+        Say(stringResource(if (most.dock) R.string.icon_size_dock else R.string.icon_size_most), Told, LocalTheme.current.soft)
     }
 }

@@ -40,11 +40,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.home.nameScale
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
@@ -138,7 +140,13 @@ private fun Modifier.tile(colour: Color, shape: Shape, seen: (() -> Float)?): Mo
     onDrawBehind { drawOutline(outline, colour, alpha = seen()) }
 }
 
-/** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] is as in [Named]. */
+/**
+ * How large the letters of the name under an icon are, on a phone whose letters are as large as here, and [chosen] times as
+ * large as the usual ones for who has them so: what a Home leaves a name is worked out from this, wherever it is drawn.
+ */
+fun Density.nameLetters(chosen: Float = 1f): Dp = with(Density(density, nameScale(fontScale, chosen))) { Type.Label.fontSize.toDp() }
+
+/** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] and [lettering] are as in [Named]. */
 @Composable
 fun AppWithName(
     app: AppEntry,
@@ -148,12 +156,13 @@ fun AppWithName(
     onGlass: Boolean = false,
     icon: Modifier = Modifier,
     seen: (() -> Float)? = null,
-) = Named(app.label, names, modifier, onGlass, seen) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen) }
+    lettering: Float = 1f,
+) = Named(app.label, names, modifier, onGlass, seen, lettering = lettering) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen) }
 
 /**
  * A [picture] with its [name] under it, as an app and a folder are on the Home. [seen] says how much of the name there is
  * to see, from 0 to 1, where it comes and goes: it is read only as the name is drawn. The picture is [glass] where the
- * icons are, and a folder always.
+ * icons are, and a folder always. [lettering] is how large the names are chosen to be, where they are: see [nameLetters].
  */
 @Composable
 fun Named(
@@ -163,6 +172,7 @@ fun Named(
     onGlass: Boolean = false,
     seen: (() -> Float)? = null,
     glass: Boolean = LocalTheme.current.look.icons == IconLook.Glass,
+    lettering: Float = 1f,
     picture: @Composable () -> Unit,
 ) {
     val theme = LocalTheme.current
@@ -182,7 +192,7 @@ fun Named(
             }
             Say(
                 name,
-                Type.Label.copy(shadow = Shadow(halo, Offset(0f, 1f), 7f)),
+                Type.Label.copy(fontSize = with(LocalDensity.current) { nameLetters(lettering).toSp() }, shadow = Shadow(halo, Offset(0f, 1f), 7f)),
                 colour,
                 apart.fillMaxWidth().padding(horizontal = 3.dp),
                 lines = 1,

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
@@ -58,7 +59,6 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.LocalTheme
-import io.github.sirionero.myglass.ui.Type
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.Stand
@@ -132,7 +132,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
         value = wanted.mapNotNull { key -> byKey[key]?.let { key to Shaped.icon(context, it, look, lies.iconPlates, side, cut).asImageBitmap() } }.toMap()
     }
     val bars = with(density) { WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value }
-    val letter = with(density) { Type.Label.fontSize.toDp().value } * settings.lettering.times
+    val letter = density.nameLetters(settings.lettering.times).value
     val dockNames = settings.names && settings.dockNames
     // The Home has no larger icons than these, whatever size is saved. Worked out here, and not at each step of a finger.
     val most = remember(small.screen, bars, home.shape, letter, dockNames) {

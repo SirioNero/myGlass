@@ -102,6 +102,7 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppWithName
 import io.github.sirionero.myglass.apps.Named
+import io.github.sirionero.myglass.apps.nameLetters
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.PanePainter
@@ -207,7 +208,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     val dockNames = settings.names && settings.dockNames
     val plan = with(density) {
         // The names have their room also where the Home doesn't show them: in an open folder they are always there.
-        val name = Type.Label.fontSize.toDp().value * settings.lettering.times * NAME_HIGH
+        val name = nameLetters(settings.lettering.times).value * NAME_HIGH
         val bars = WindowInsets.statusBars.getTop(this).toDp().value to WindowInsets.navigationBars.getBottom(this).toDp().value
         // A size chosen in a Home that had room for it is here the largest there is: where the choice ends, in the card of the grid.
         val most = remember(maxWidth, maxHeight, bars, shape, name, dockNames) { largest(maxWidth.value, maxHeight.value, bars.first, bars.second, shape, name, dockNames).size }
@@ -786,25 +787,18 @@ private fun TileLook(
             WidgetView(spec, live, place.then(coming), stand ?: Stand.before(spec.base, tile.panel))
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
-        entry != null || look != null -> CompositionLocalProvider(LocalDensity provides lettered()) {
+        entry != null || look != null -> {
+            val lettering = LocalLettering.current
             Box(Modifier.size(size), if (names) Alignment.TopCenter else Alignment.Center) {
                 val under = Modifier.width(size.width).padding(top = if (names) WIDGET_ROOM else 0.dp)
                 if (look != null) {
-                    Named(look.name, names, under, onGlass, glass = true) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon, onGlass) }
+                    Named(look.name, names, under, onGlass, glass = true, lettering = lettering) { Folded(tile, look, faceOf(tile, size, iconSize, names), iconSize, state, icon, onGlass) }
                 } else if (entry != null) {
-                    AppWithName(entry, iconSize, names, under, onGlass, icon, seen)
+                    AppWithName(entry, iconSize, names, under, onGlass, icon, seen, lettering)
                 }
             }
         }
     }
-}
-
-/** Where the names are written as large as the user wants them: the letters alone, and nothing else that is measured. */
-@Composable
-private fun lettered(): Density {
-    val density = LocalDensity.current
-    val times = LocalLettering.current
-    return if (times == 1f) density else remember(density, times) { Density(density.density, density.fontScale * times) }
 }
 
 /** A closed folder, without the app that is being carried out of it, and with those that are just coming in. Only this is composed again for them. */
