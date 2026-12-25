@@ -144,6 +144,10 @@ CHOSEN
   show --es theme light; shot laid-home-light 4
   chosen '{"lays": {"one.png": {"dark": 0.3}}}'
   show --es theme light; shot laid-home-light-dark 4
+  # And the page where that photo is laid: the icons on it are those of the Home that it has turned, on the plate they have there.
+  show --es theme light --es screen look; sleep 2
+  reach Regola; shot laid-light-dark 4
+  ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme dark; shot laid-home-dark-dark 4
   # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies
   # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one

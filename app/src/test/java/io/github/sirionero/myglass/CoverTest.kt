@@ -561,6 +561,8 @@ class CoverTest {
             assertEquals("${theme.id}: the rest is the theme's", theme.copy(dark = veiled.dark, ink = veiled.ink, accent = veiled.accent, iconPlate = veiled.iconPlate, glass = veiled.glass), veiled)
             // Black it is already, as over any picture that isn't the theme's own ([Settings.readable]).
             assertEquals(theme.id, theme.glass.shadow, veiled.glass.shadow)
+            // On a light photo it isn't as dark as a theme of the night has it on its own wallpaper.
+            if (names == ON_DARK) assertEquals(theme.id, theme.glass.shade, veiled.glass.shade, 0f) else assertEquals(theme.id, min(theme.glass.shade, 0.08f), veiled.glass.shade, 0f)
         }
     }
 

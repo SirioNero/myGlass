@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.cutOut
+import io.github.sirionero.myglass.apps.fills
 import io.github.sirionero.myglass.apps.groundBehind
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.softenPixels
@@ -13,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.hypot
 
 class PixelsTest {
     private val side = 48
@@ -65,6 +67,33 @@ class PixelsTest {
         assertEquals(255, pixels.opacity(24, 24))
         assertEquals("the outline is faint, and still there", 76, pixels.opacity(10, 15))
         assertEquals(0, pixels.opacity(1, 1))
+    }
+
+    @Test
+    fun `what is one point wide in an old icon is no detail of it, unless the icon is a small one`() {
+        /** A card with a square on it, a line of two points, a thread and some points, on nothing; and how opaque each of its points is on glass. */
+        fun card(side: Int): (Int, Int) -> Int {
+            val colours = IntArray(side * side) {
+                val x = it % side
+                val y = it / side
+                val white = x in side / 3..side / 2 && y in side / 3..side / 2 || y in side * 2 / 3..side * 2 / 3 + 1 && x > side / 4 || y == side / 4 || x == side / 4 && y % 5 == 0
+                if (x !in side / 6 until side - side / 6 || y !in side / 6 until side - side / 6) 0 else if (white) 0xFFFFFFFF.toInt() else 0xFF204060.toInt()
+            }
+            cutOut(colours, side)
+            return { x, y -> colours[y * side + x] ushr 24 }
+        }
+        for (side in listOf(168, 60)) {
+            val left = card(side)
+            val crumb = if (side < 100) 255 else 76
+            assertEquals("a thread", crumb, left(side / 2, side / 4))
+            assertEquals("a point", crumb, left(side / 4, side / 2 / 5 * 5))
+            assertEquals("a line of two points", 255 to 255, left(side / 2, side * 2 / 3) to left(side / 2, side * 2 / 3 + 1))
+            assertEquals("and what is under it", 76, left(side / 2, side * 2 / 3 + 2))
+            // The square is there from edge to edge, and nothing around it.
+            assertEquals(List(3) { 255 }, listOf(side / 3, 5 * side / 12, side / 2).map { left(it, 5 * side / 12) })
+            assertEquals(76 to 76, left(side / 3 - 1, 5 * side / 12) to left(side / 2 + 1, 5 * side / 12))
+            assertEquals("nor of the card", listOf(0, 76), listOf(side / 6 - 1, side / 6).map { left(it, side * 5 / 7) }.sorted())
+        }
     }
 
     @Test
@@ -125,6 +154,22 @@ class PixelsTest {
         assertFalse("the corner of a landscape goes", inside(points, side * 0.08f, side * 0.92f))
         // An icon that is not adaptive is drawn at 0.72 of the side.
         for (x in listOf(0.14f, 0.86f)) for (y in listOf(0.14f, 0.86f)) assertTrue(inside(points, side * x, side * y))
+    }
+
+    @Test
+    fun `a drawing that goes on to the edges is told from one that leaves its ground free`() {
+        val side = 100
+        /** What is left on glass of an icon that is white where it is [drawn], on blue. */
+        fun left(drawn: (Int, Int) -> Boolean) = IntArray(side * side) { if (drawn(it % side, it / side)) 0xFFFFFFFF.toInt() else 0xFF2050A0.toInt() }.also { cutOut(it, side) }
+        // The frame that says which the ground is goes through both: a hill is less of it than the sky.
+        assertTrue("a landscape", fills(left { x, y -> y > 75 - x / 4 || hypot(x - 30f, y - 30f) < 12 }, side))
+        assertTrue("a pole, as high as the icon", fills(left { x, _ -> x in 45..55 }, side))
+        assertFalse("a disc", fills(left { x, y -> hypot(x - 49.5f, y - 49.5f) < 36 }, side))
+        assertFalse("eight tenths", fills(left { x, y -> x in 10..89 && y in 30..69 }, side))
+        assertTrue("and a little more", fills(left { x, y -> x in 10..90 && y in 30..69 }, side))
+        assertFalse("nothing at all", fills(IntArray(side * side), side))
+        // A trace of its ground, that nobody sees, doesn't count.
+        assertFalse(fills(IntArray(side * side) { if (it % side in 30..69 && it / side in 30..69) 0xFFFFFFFF.toInt() else 0x20FFFFFF }, side))
     }
 
     @Test

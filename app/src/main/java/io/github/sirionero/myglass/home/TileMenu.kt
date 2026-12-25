@@ -63,12 +63,13 @@ import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.PillButton
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.WordGlyph
+import io.github.sirionero.myglass.ui.besideWords
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.readable
 import io.github.sirionero.myglass.ui.rememberPush
@@ -98,6 +99,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val look = LocalTheme.current.look.icons
     val plates = LocalTheme.current.home.iconPlates
     val shape = Shaped.shape(context, look)
+    val beside = besideWords()
     // With the icon of each, read as it would be on the Home: until the menu goes they are drafts, kept nowhere.
     val actions by produceState<List<Action>>(emptyList(), entry) {
         if (entry == null) return@produceState
@@ -107,7 +109,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         value = all.map { Action(it) }
         val icons = app.apps.pins.drafts(all)
         try {
-            value = all.zip(icons) { one, icon -> Action(one, icon, icon?.let { app.apps.pins.sign(it) }) }
+            value = all.zip(icons) { one, icon -> Action(one, icon, icon?.let { app.apps.pins.sign(it, beside) }) }
             // Drawn also as large as on the Home, away from here: one that is picked up is in the fingers at once.
             val side = hands.grid.icon.roundToInt()
             if (side > 1) for (icon in icons) if (icon != null) Shaped.icon(context, icon, look, plates, side, shape)
@@ -257,6 +259,7 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
     val width = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
     val x = (anchor.center.x - width / 2).coerceIn(gap * 1.4f, (screen.width - width - gap * 1.4f).coerceAtLeast(gap * 1.4f))
     var below by remember { mutableStateOf(true) }
+    val beside = besideWords()
     Box(
         Modifier
             .fillMaxSize()
@@ -308,13 +311,13 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, c
             ) {
                 Say(choice.text, lines = 2, modifier = Modifier.weight(1f))
                 // As wide in every row, and before there is a picture in it.
-                if (choice.isAction || choice.glyph != null) Box(Modifier.size(SIGN), Alignment.Center) {
+                if (choice.isAction || choice.glyph != null) Box(Modifier.size(SIGN * beside), Alignment.Center) {
                     when {
                         choice.sign != null -> Image(choice.sign, null, contentScale = ContentScale.None, colorFilter = ColorFilter.tint(theme.soft))
                         // Whose it is the menu says already: it is the one of that app. Flat, as what is on a pane; and a
                         // little larger than a sign, around the same middle.
-                        action != null -> AppIcon(action, ACTION, Modifier.requiredSize(ACTION), badge = false, flat = true)
-                        choice.glyph != null -> GlyphIcon(choice.glyph, theme.soft, size = SIGN)
+                        action != null -> AppIcon(action, ACTION * beside, Modifier.requiredSize(ACTION * beside), badge = false, flat = true)
+                        choice.glyph != null -> WordGlyph(choice.glyph, theme.soft, SIGN)
                     }
                 }
             }
