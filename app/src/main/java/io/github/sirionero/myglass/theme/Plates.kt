@@ -9,7 +9,9 @@ import kotlin.math.roundToInt
  * its theme or, for a drawing that would be lost there, the [other].
  */
 data class Plates(val usual: Int, val other: Int) {
-    private val said = "$SAID${argbToHex(usual)} or ${argbToHex(other)}"
+    /** How the name that an icon is kept with says the usual one alone: what lies on it is the same in every theme that has it. */
+    val first = "$SAID${argbToHex(usual)}"
+    private val both = "$first or ${argbToHex(other)}"
 
     /**
      * The plate for a drawing of these [pixels], as they are with nothing under them: the usual one, unless too little of
@@ -29,11 +31,11 @@ data class Plates(val usual: Int, val other: Int) {
         return if (apart < drawn * ENOUGH) other else usual
     }
 
-    /** As it is said in the name that an icon on one of them is kept with. */
-    override fun toString() = said
+    /** The two of them in the name of an icon that lies on the other: that it is there, and not on the usual one, is of both. */
+    override fun toString() = both
 
     companion object {
-        /** How that name begins to say them. */
+        /** How that name begins to say a plate. */
         const val SAID = "on "
 
         /** A point of a drawing stands out from its plate by this much, and so much of the drawing has to. */

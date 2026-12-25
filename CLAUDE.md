@@ -127,7 +127,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. Quelle vecchie
     su una placca che i temi in uso non hanno (`ofOtherPlates`, `Settings.iconPlates`): la placca è nel nome di un'icona
     solo se è sotto di lei (`IconName`, `Drawn.plated`), perché quelle adattive, che sono quasi tutte, sono la stessa
-    immagine in ogni tema e a ogni tema provato sarebbero da ridisegnare. E quelle di un disegno che una scorciatoia non ha
+    immagine in ogni tema, e quelle vecchie lo sono nei temi con la stessa placca, come i quattro chiari: col tema nel nome
+    a ogni tema provato sarebbero da ridisegnare. E quelle di un disegno che una scorciatoia non ha
     più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
     vanno con le loro icone (`spareMinis`).

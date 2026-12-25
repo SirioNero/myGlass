@@ -152,8 +152,11 @@ private fun softened(corners: FloatArray, cut: Float, steps: Int = 6): FloatArra
     return points
 }
 
-/** An icon that was drawn. One that is [plated] has something in it that lies on a plate of the theme: on others it is another picture. */
-class Drawn(val art: Bitmap, val plated: Boolean)
+/** An icon that was drawn, and which plates of the theme it has in it: on others it is another picture. */
+class Drawn(val art: Bitmap, val plated: Plated)
+
+/** Of the two plates of a theme: none is in an icon, or the usual one, or the other, with the usual one beside it or alone. */
+enum class Plated { No, Usual, Other }
 
 /** Redraws the icons of the apps so that they belong to the theme. */
 object IconArt {
@@ -162,7 +165,7 @@ object IconArt {
 
     /** An icon as a [look] wants it: see [glyph] and [colour]. */
     fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape, plates: Plates): Drawn =
-        if (look == IconLook.Glass) Drawn(glyph(icon, side, cut), false) else colour(icon, side, cut, plates)
+        if (look == IconLook.Glass) Drawn(glyph(icon, side, cut), Plated.No) else colour(icon, side, cut, plates)
 
     /**
      * The icon of a shortcut with the [mark] of its app on it, small, where [badge] says: drawn in the same look, and cut
@@ -198,7 +201,7 @@ object IconArt {
         canvas.restore()
         canvas.drawBitmap(badge.art, at, at, null)
         badge.art.recycle()
-        return Drawn(icon.art, icon.plated || badge.plated)
+        return Drawn(icon.art, maxOf(icon.plated, badge.plated))
     }
 
     /** An icon as it is when its app has turned it off: still in its place, and plainly not to be opened. */
@@ -221,7 +224,7 @@ object IconArt {
         val out = createBitmap(side, side)
         val canvas = Canvas(out)
         val shape = outline(cut, side.toFloat())
-        var plated = false
+        var plated = Plated.No
         if (icon is AdaptiveIconDrawable) {
             draw(icon.background, canvas, side, BLEED)
             draw(icon.foreground, canvas, side, BLEED)
@@ -235,8 +238,9 @@ object IconArt {
                 draw(icon, canvas, side, OLD)
                 val pixels = IntArray(side * side)
                 out.getPixels(pixels, 0, side, 0, 0, side, side)
-                canvas.drawColor(plates.under(pixels), PorterDuff.Mode.DST_OVER)
-                plated = true
+                val plate = plates.under(pixels)
+                canvas.drawColor(plate, PorterDuff.Mode.DST_OVER)
+                plated = if (plate == plates.usual) Plated.Usual else Plated.Other
             }
         }
         mask(canvas, side, shape)
