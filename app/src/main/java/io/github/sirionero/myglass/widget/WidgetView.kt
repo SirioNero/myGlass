@@ -120,7 +120,8 @@ fun WidgetView(spec: WidgetSpec, live: Live, modifier: Modifier = Modifier, stan
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifier, stand: Stand = Stand()) {
-    val theme = LocalTheme.current
+    // Its file names the colours of the theme; what is of another on this Home is said by how it stands there.
+    val theme = LocalTheme.current.own
     val painter = rememberPanePainter()
     val measurer = rememberTextMeasurer(cacheSize = 48)
     val shape = Shaped.shape(LocalContext.current, theme.look.icons)
@@ -153,7 +154,7 @@ private fun Drawn(
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
-    Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane).graphicsLayer { } else Modifier)) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { place.told(it, panes) }.then(if (pane != null) Modifier.glass(pane, theme.under(stand.inked)).graphicsLayer { } else Modifier)) {
         Canvas(Modifier.fillMaxSize().padding(inset)) {
             // Out of sight, on another page or behind the list of the apps, it keeps what it showed: it reads nothing
             // that changes, and is not drawn again.

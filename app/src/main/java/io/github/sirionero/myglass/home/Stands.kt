@@ -59,11 +59,12 @@ internal data class Scenery(private val said: List<Any>, val backdrop: Backdrop)
 /** The one that is on the screen, or null while it has no wallpaper. */
 @Composable
 internal fun scenery(): Scenery? {
-    val theme = LocalTheme.current
+    // The same for who says how a widget stands and for who draws it, which is on the Home.
+    val theme = LocalTheme.current.own
     val backdrop = LocalBackdrop.current ?: return null
     return remember(theme, backdrop) {
         val look = theme.look
-        Scenery(listOf(look.id, look.ink, look.accent, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), backdrop)
+        Scenery(listOf(look.id, look.ink, look.accent, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn, theme.veils ?: 0f), backdrop)
     }
 }
 
@@ -148,7 +149,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                 val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
                 Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
             }
-            Standing(stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn), scenery)
+            Standing(stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils), scenery)
         }
     }
 }

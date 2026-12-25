@@ -225,8 +225,11 @@ private const val MUCH = 1.5f
  * brightest thing on that Home. The same for all of a row. What is read in neither colour may be nearer to one by a hair:
  * it is turned from that of the names only if the pane that goes with theirs would be seen much more ([MUCH]). Else on a
  * Home written in white a photo in half light brings white sheets under a light theme, and white veils under a dark one.
+ *
+ * @param veils how much covers all that is glass on this Home, if it is turned ([io.github.sirionero.myglass.glass.veilOver]):
+ *   the pane of the colour of the text that comes under a widget is that veil, and covers more only where it has to
  */
-fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true): Map<String, Stand> {
+fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Float? = null): Map<String, Stand> {
     /** How it is written is said for one with nothing under it, or on a pane that is inked. */
     class One(val asked: Asked, val how: Bare, val lost: Boolean, val pane: Boolean, val tint: Float, val cover: Float, val inked: Boolean)
     val read = widgets.associateWith { bare(it.marks, names) }
@@ -247,7 +250,7 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true): 
         if (drawn) return null
         val ink = if (isLight(text)) ON_LIGHT else ON_DARK
         val tint = brightness(text)
-        val cover = those.maxOf { inked(it.marks, ink, tint, it.smaller) ?: return null }
+        val cover = those.maxOf { (if (veils == null) inked(it.marks, ink, tint, it.smaller) else inked(it.marks, ink, tint, it.smaller, veils)) ?: return null }
         val nearer = isLight(inkOver(those.map { it.marks }, names)) == isLight(ink)
         val named = isLight(names) == isLight(ink)
         if (nearer == named || those.all { read.getValue(it).reads }) return if (nearer) ink to cover else null

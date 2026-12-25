@@ -412,6 +412,20 @@ class StandTest {
     }
 
     @Test
+    fun `on a turned Home the pane that comes is the veil of all that is glass there, and covers more only where it has to`() {
+        fun covers(far: Float, veil: Float) = stands(listOf(asked(Ground.Auto, writing(0f..far))), ON_DARK, navy, drawn = false, veils = veil).getValue("one")
+        val veiled = covers(0.45f, veil = 0.3f)
+        assertEquals(Stand(came = true, cover = 0.3f, colours = listOf(ON_DARK), lost = true, inked = true), veiled)
+        // The user wants more of it, or less: as the dock has it, as long as it is read.
+        assertEquals(0.6f, covers(0.45f, veil = 0.6f).cover)
+        assertEquals(0.92f, covers(0.45f, veil = 0.92f).cover)
+        val more = covers(0.9f, veil = 0.3f).cover!!
+        assertTrue("$more", more > 0.45f && more <= 0.85f)
+        // Where nothing is needed there is nothing there either.
+        assertFalse(stands(listOf(asked(Ground.Auto, writing(dark))), ON_DARK, navy, drawn = false, veils = 0.3f).getValue("one").came)
+    }
+
+    @Test
     fun `side by side they have one pane, of one colour, and it covers as much under each`() {
         val left = asked(Ground.Auto, writing(0f..0.6f), id = "left", cover = 0.92f)
         fun beside(vararg marks: Mark) = asked(Ground.Auto, *marks, id = "right", cover = 0.8f, spot = Spot(0, 2, 0, 2, 2))
