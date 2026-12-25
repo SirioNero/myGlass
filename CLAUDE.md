@@ -479,9 +479,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     sempre: widget e vicini vanno e vengono. A ogni punto del dito si ridisegna la cornice e basta; la Home si ricompone
     una volta quando il widget prende altre celle, e chi cambia posto ci va con una molla letta solo dove si piazza e si
     disegna (`Glide`), dove quello che mostra si tende.
-  - Punti e archi sono nell'accento del tema e hanno attorno un bordo del colore delle sue pagine (`sheet`), non di quello
-    che c'è lì sulla Home: i due colori sono lontani tra loro, e così uno dei due si vede su qualunque foto. Un punto blu
-    con un bordo scuro su una foto scura si perde.
+  - Punti e archi sono nell'accento del tema e hanno attorno un bordo del colore su cui in quel tema si legge (`sheet`),
+    anche su una Home girata (`Theme.own`): i due colori sono lontani tra loro, e così uno dei due si vede su qualunque
+    foto. Un punto blu con un bordo scuro su una foto scura si perde.
   - Un widget di un'altra app sa la sua misura (`OPTION_APPWIDGET_SIZES`) quando il dito si alza, o quando si ferma per un
     terzo di secondo: mai a ogni cella che passa.
   - Vicino a un lato dello schermo un dito che va verso il centro è "Indietro": i punti e gli archi che sono lì chiedono
