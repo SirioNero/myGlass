@@ -81,9 +81,11 @@ class Theme private constructor(val look: GlassTheme, wallpaperLight: Float?, pi
 
     /**
      * What an icon lies on where there is a pane under it already, and it has no glass of its own: a hint of the ink. On the
-     * veil of a turned Home it is of the colour that its drawing was made for, or a dark one would be lost there.
+     * veil of a turned Home it is of the colour that its drawing was made for, or a dark one would be lost there. A light one
+     * covers as much as the glass of the icons beside it, right on the photo: all white it would shine more than they do. A
+     * dark one hides the light veil, which takes from the colours of the drawings.
      */
-    val tile = if (veil == null) ink.copy(alpha = GlassLook.QUIET) else veil.own.sheet
+    val tile = if (veil == null) ink.copy(alpha = GlassLook.QUIET) else veil.own.run { if (planeIsLight) sheet.copy(alpha = maxOf(look.glass.cover, Pane.READ)) else sheet }
 
     /** How much a pane with lines to read on it covers at the least. */
     val reads = veil?.least ?: Pane.READ
