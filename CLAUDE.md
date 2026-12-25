@@ -855,8 +855,9 @@ Difetti noti:
       mano, e lasciata dove c'era la galleria è lì col suo nome, Android la conta, un tocco la apre), `pin-removed`
       (scritte a mano come le porta una copia: una seconda azione della stessa app, che Android fissa quando gli si chiede,
       e una che nessuna app ha, che se ne va da sola; tolta la prima dal suo menu, Android conta solo la seconda),
-      `pin-off` (Android la spegne mentre la Home è lì, perché la schermata di Impostazioni a cui è scritta accanto non c'è
-      più: l'icona nel dock è grigia e sbiadita subito, senza che myGlass riparta, e riaccesa ha di nuovo i suoi colori),
+      `pin-off` (una spenta è sbiadita, e riaccesa ha i suoi colori subito, senza che myGlass riparta. Nell'emulatore nessuna
+      app ne spegne una a comando: che è spenta è scritto a mano in `pins.json`, con un'altra Home predefinita, quando
+      Android a myGlass non dice niente; tornata lei la predefinita, Android dice che è accesa),
       `pin-app-gone` (quella chiesta dalla rubrica, tolta dal menu, non è più nemmeno di Android; rimessa, e spenta la
       rubrica, che per Android è come disinstallarla, lascia la Home da sola), `pin-grid` (cinque colonne scelte nella
       scheda "Griglia" con un'azione sulla Home: niente si sposta e Android conta le stesse; la copia che segue le porta

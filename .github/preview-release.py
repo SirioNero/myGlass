@@ -5940,57 +5940,55 @@ def pin_removed():
 
 
 def pin_off():
-    """It is turned off while the Home is on the screen, as Android does with an action that its app no longer has: the
-    icon is grey and pale there and then, and not when myGlass starts again. Turned on again it has its colours. Here what
-    goes, and comes back, is the activity of the app that has the actions written beside it. The action is written by hand
-    at the end of the dock, where an icon has no name under it, and in the end the Home is the one it was."""
+    """Its app turned it off, and turns it on again while myGlass runs: its icon, which was grey and pale, has its colours
+    there and then, and not when myGlass starts again. No app of the emulator does either when it is asked from outside,
+    and of an app that comes with the phone Android does not turn off an action either, when the activity that has it goes.
+    So it is written by hand that it is off, in what myGlass keeps of it, with another Home as the default one: until
+    myGlass is that again Android tells it nothing, and the icon stays as it is kept. The action is at the end of the dock,
+    where an icon has no name under it, and in the end the Home is the one it was."""
     home()
     saved, held = settings(), pins(of=PHONE_SETTINGS[1])
     line = [key for key in saved["home"].get("dock", []) if not key.startswith((f"{PHONE_SETTINGS[1]}/", "folder:"))][:3]
-    beside = re.findall(rf"^{re.escape(PHONE_SETTINGS[1])}/\S+$", adb("shell", f"cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER {PHONE_SETTINGS[1]}"), re.M)
-    if not held or len(line) < 3 or not beside:
-        raise Unseen(f"there is no action of {PHONE_SETTINGS[0]} on the Home, or not three apps in the dock, or no activity of its own: {held}, {line}, {beside}")
+    said = adb("shell", "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+    another = [package for package in re.findall(r"^\s*([\w.]+)/\S+\s*$", said, re.M) if package not in (APP, PHONE_SETTINGS[1])]
+    if not held or len(line) < 3 or not another:
+        raise Unseen(f"there is no action of {PHONE_SETTINGS[0]} on the Home, or not three apps in the dock, or no other Home on the phone: {held}, {line}, {another}")
     key = held[0]
+    default = lambda whose: adb("shell", f"cmd role add-role-holder android.app.role.HOME {whose} 0")
     others = [tile for tile in saved["home"]["tiles"] if tile.get("app") != key]
-
-    def is_off():
-        """What Android says of it, or None where it does not have it."""
-        said = re.search(rf"ShortcutInfo \{{id={re.escape(pin_id(key))}, flags=\S+ \[(.*?)\]", adb("shell", "dumpsys", "shortcut"))
-        return "Dis" in said[1] if said else None
-
-    def turned(off):
-        """What the app has its actions beside is turned off, or on; and whether Android then says so of the action."""
-        said = adb("shell", f"pm {'disable' if off else 'enable'} --user 0 {beside[0]}")
-        if not until(lambda: is_off() is off, 30):
-            raise Unseen(f"{beside[0]} was turned {'off' if off else 'on'}, and Android does not say so of its action: {' '.join(said.split())[:200]}")
-
     try:
         start_with(saved | {"home": saved["home"] | {"tiles": others, "dock": [*line, key]}})
         home()
         icons = docked()
-        if len(icons) != 4 or not until(lambda: pin_id(key) in counted(PHONE_SETTINGS[1]), 20):
-            raise Unseen(f"written by hand it is not the last of four in the dock, or Android does not count it: {len(icons)}, {counted()}")
+        if len(icons) != 4 or not until(lambda: key in pin_kept()[0], 20):
+            raise Unseen(f"written by hand it is not the last of four in the dock, or myGlass does not keep it: {len(icons)}, {list(pin_kept()[0])}")
         # The icons are drawn one after the other.
         time.sleep(5)
-        was, mine = pixels(icons[-1]), running()
+        was = pixels(icons[-1])
         changed = lambda: quarters(was, pixels(icons[-1]))
         in_words = lambda: " ".join(f"{part:.2f}" for part in changed())
-        try:
-            turned(off=True)
-            if not until(lambda: min(changed()) > 0.1, 20):
-                raise Wrong(f"it is turned off, and its icon in the dock has the colours it had: its quarters changed by {in_words()}")
-            picture("pin-off-pale")
-            pale = in_words()
-        finally:
-            adb("shell", f"pm enable --user 0 {beside[0]}")
-        turned(off=False)
+        default(another[0])
+        old, kept = running(), pin_kept()[0]
+        kept[key]["off"] = "Off"
+        restart(lambda: adb("shell", f"kill -STOP {old}; cat > {KEPT}.json; kill -9 {old}", input=json.dumps(kept)), launch)
+        if not wait("Cerca", within=30):
+            raise Unseen(f"with {another[0]} as the default Home the icon of myGlass does not open its own. On the screen: {words()}")
+        if not until(lambda: min(changed()) > 0.1, 20):
+            raise Wrong(f"it is kept as turned off, and its icon in the dock has the colours it had: its quarters changed by {in_words()}")
+        picture("pin-off-pale")
+        pale, mine = in_words(), running()
+        default(APP)
+        home()
+        if not until(lambda: not pin_kept()[0].get(key, {"off": "nothing kept"}).get("off"), 20):
+            raise Unseen(f"myGlass is the default Home again, and still keeps it as turned off: {pin_kept()[0].get(key)}")
         if not until(lambda: max(changed()) < 0.04, 20):
-            raise Wrong(f"it is turned on again, and its icon in the dock is not as it was: its quarters changed by {in_words()}")
+            raise Wrong(f"Android says that it is on, and its icon in the dock is still another one: its quarters changed by {in_words()}")
         if running() != mine:
-            raise Unseen("myGlass started again meanwhile, and read all of them anew")
+            raise Unseen("myGlass started again meanwhile, and drew all of them anew")
         picture("pin-off-back")
-        return f"turned off, the quarters of its icon changed by {pale}; turned on again, by {in_words()}"
+        return f"kept as turned off, the quarters of its icon changed by {pale}; once Android said that it is on, by {in_words()}"
     finally:
+        default(APP)
         start_with(saved)
         home()
 
@@ -6913,7 +6911,7 @@ STEPS = [
     group("pins-actions", OPENED),
     ("pin-action", "an action of an app, held in its menu, is carried to the Home, and opens from there", pin_action),
     ("pin-removed", "Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted", pin_removed),
-    ("pin-off", "turned off while the Home is there its icon is pale at once, and turned on again it has its colours", pin_off),
+    ("pin-off", "the icon of one that is off is pale, and has its colours as soon as it is on again, with myGlass running", pin_off),
     ("pin-app-gone", "taken away from its menu it is not Android's any more; and that of an app that goes leaves the Home by itself", pin_app_gone),
     # Before the copy, which then has a Home of another measure in it, and gives that back with them.
     ("pin-grid", "five columns chosen in the card of the grid move nothing of theirs, and Android counts the same; for the copy that follows to take along", pin_grid),
