@@ -9,7 +9,7 @@
     "system": ["#DE9E2F", "#0E8C8A", "#C2531F"],
     "icons": "colour",
     "glass": {
-        "tint": "#FFE7C4", "cover": 0.22, "frost": 0.80, "vivid": 1.30,
+        "tint": "#FFF4E3", "cover": 0.34, "frost": 0.80, "vivid": 1.05,
         "relief": 0.22, "rim": 0.90, "outline": 0.10, "bend": 1.4, "split": 0.06, "corner": 2.6,
         "shadow": "#7A3E1E", "shade": 0.16
     }
