@@ -236,7 +236,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
     si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro, un widget nudo). Un'immagine e nessuno shader;
     non si tocca, e TalkBack non la legge.
-  - Una scelta fatta è neutra: `Chip` e forme sono piene del colore del testo (`Theme.picked`). L'accento pieno è della cosa
+  - Una scelta fatta è neutra: `Chip` e forme sono piene del colore del testo (`Theme.picked`: su una pagina scura di meno,
+    o brillerebbe più del tasto da premere; lo guarda `PlaneTest`). L'accento pieno è della cosa
     da fare (`PillButton(main = true)`), una alla volta: nella scheda "Su tutto il telefono" il primo passo non ancora
     fatto, nell'editor «Salva»; e di quello che è acceso: un interruttore, la parte piena di un cursore, il tema in uso.
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i

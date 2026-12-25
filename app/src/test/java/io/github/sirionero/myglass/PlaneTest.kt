@@ -68,6 +68,22 @@ class PlaneTest {
     }
 
     @Test
+    fun `a choice that is made can be read, and on a dark page it shines no more than the button of what there is to do`() {
+        for (theme in themes) {
+            val drawn = Theme(theme)
+            val plane = drawn.plane.copy(alpha = 1f).toArgb()
+            val picked = over(drawn.ink.toArgb(), plane, drawn.picked.alpha)
+            val text = contrast(drawn.onInk.toArgb(), picked)
+            assertTrue("${theme.id}: its text is at $text", text >= 7)
+            val chosen = contrast(picked, plane)
+            val button = contrast(drawn.accent.toArgb(), plane)
+            assertTrue("${theme.id}: it is at $chosen over the page", chosen >= SMALL_TEXT)
+            // As bright as the button it is less of a thing than that, which has a colour.
+            if (theme.dark) assertTrue("${theme.id}: it is at $chosen over the page and the button at $button", chosen <= button * 1.1)
+        }
+    }
+
+    @Test
     fun `what Android draws over the plane of a light theme is dark, and over that of a dark one light`() {
         for (theme in themes) assertEquals(theme.id, !theme.dark, Theme(theme).planeIsLight)
     }

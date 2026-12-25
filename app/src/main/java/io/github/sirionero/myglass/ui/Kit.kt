@@ -306,9 +306,6 @@ fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Gl
     }
 }
 
-/** What a choice that is made is filled with, nearly all of the ink: the accent is of what there is to do, and of what is on. */
-internal val Theme.picked: Color get() = ink.copy(alpha = 0.88f)
-
 /** What the part that is shown lies on in [Segments]: paper on a light page, and on a dark one a little more light. */
 private val Theme.raised: Color get() = if (planeIsLight) sheet else ink.copy(alpha = 0.2f)
 
