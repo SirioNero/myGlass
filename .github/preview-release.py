@@ -6223,8 +6223,8 @@ def music_files():
 def chats():
     """The conversations of the friend are under their own name, and not among what the apps do. Each is there once: the
     one that is published three times, the one whose picture is far too large, and the one that Android only keeps, which a
-    touch opens. Go on the keyboard opens one too. The picture that is only an address is asked of nobody: myGlass would
-    have to read all of it, and the friend would know that somebody types."""
+    touch opens. Go on the keyboard opens one too. The picture that is only an address is not asked for by myGlass, that
+    would have to read all of it, while the friend would know that somebody types. With Android 17 its own Home asks."""
     before = running()
     look_for("prova", IN_CHATS, *CHATTING)
     rows = {name: sum(name in names for names, _ in screen()) for name in CHATTING}
@@ -6240,7 +6240,7 @@ def chats():
     look_for("zoe", IN_CHATS, CHATTING[0], read=False)
     picture("chats-typed")
     go(lambda: touch("keyevent", "KEYCODE_ENTER"), f"Chat with {CHATTING[0]}", fault=Wrong)
-    asked = re.findall(r"The picture \d+ is asked for by .*", adb("shell", "logcat", "-d", "-s", "Friend"))
+    asked = re.findall(rf"The picture \d+ is asked for by {re.escape(APP)}\s*$", adb("shell", "logcat", "-d", "-s", "Friend"), re.M)
     if asked:
         raise Wrong(f"the picture that is only an address was asked for: {asked}")
     if running() != before:
