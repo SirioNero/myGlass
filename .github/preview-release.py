@@ -3369,20 +3369,20 @@ def thin_part():
     go(lambda: tap(DIAL, ms=900), "Modifica widget")
     go(lambda: tap("Modifica widget"), "Salva", "Aggiungi")
     left, top, right, bottom = find("widget")
-    # The widget is drawn 24 dp inside the box that takes the touches; its parts are in fractions of it. The dial has
-    # glass of its own, and the editor shows a widget on no pane that came: nothing lays its parts further in.
+    # The widget is drawn 24 dp inside the box that takes the touches; its parts are in fractions of it. The editor shows
+    # a widget on no pane that came: nothing lays its parts further in.
     dpi = int(re.findall(r"\d+", adb("shell", "wm", "density"))[-1])
-    room = (24 + inset("glass", framed=False)) * dpi / 160
+    room = (24 + inset("auto", framed=False)) * dpi / 160
     at = lambda x, y: (round(left + room + x * (right - left - 2 * room)), round(top + room + y * (bottom - top - 2 * room)))
-    # The dial goes from 0.08 to 0.92 both ways. The first touch chooses it; its corner is what stretches it.
+    # The dial goes from 0.05 to 0.95 both ways. The first touch chooses it; its corner is what stretches it.
     go(lambda: touch("swipe", *at(0.5, 0.5) * 2, 60), "Lancetta dei secondi")
-    drag(at(0.92, 0.92), at(0.02, 0.92))
-    drag(at(0.09, 0.25), at(1.08, 0.25))
-    drag(at(1, 0.92), at(1, 0.6))
+    drag(at(0.95, 0.95), at(0.02, 0.95))
+    drag(at(0.06, 0.25), at(1.05, 0.25))
+    drag(at(1, 0.95), at(1, 0.6))
     picture("widget-thin")
     go(lambda: tap("Salva"), "Cerca", fault=Wrong)
     dial = lambda: next(one for one in widgets(settings()) if one.get("name", {}).get("it") == DIAL)["parts"][0]
-    until(lambda: dial().get("w", 0.8) != 0.84, 5)
+    until(lambda: dial().get("w", 0.8) != 0.9, 5)
     part = {side: round(dial().get(side, first), 3) for side, first in (("x", 0.1), ("y", 0.1), ("w", 0.8), ("h", 0.3))}
     if part["x"] < 0.97 or part["w"] > 0.03 or part["h"] > 0.75:
         raise Unseen(f"the gestures did not take the part to the edge: it is at {part}")
@@ -3391,9 +3391,9 @@ def thin_part():
 
 # The glass under the widgets of myGlass.
 
-BIG_CLOCK, BATTERY = "Orologio grande", "Batteria"
-# The big clock four rows further down than the first Home has it, on a page of its own.
-LOWER = "clock-lower"
+BIG_CLOCK, BATTERY, TODAY = "Orologio grande", "Batteria", "Oggi"
+# On a page of their own, the big clock four rows further down than the first Home has it, and the battery with nothing beside it.
+LOWER, ALONE = "clock-lower", "battery-alone"
 
 
 def light_of(row, x):
@@ -3443,24 +3443,27 @@ def begins(name, from_, to, over):
 
 
 def widget_bare():
-    """The big clock has glass only where it is needed. On the wallpaper of Scuro, where the first Home puts it, it lies
-    right on the wallpaper, and what it writes begins in line with the first column of icons; four rows further down,
-    over the light band of that wallpaper, the pane of the theme has come under it, and its parts are further in."""
+    """The widgets of the first Home have glass only where it is needed. On the wallpaper of Scuro, where that Home puts
+    them, the big clock lies right on the wallpaper, and what it writes begins in line with the first column of icons;
+    four rows further down, over the light band of that wallpaper, the pane of the theme has come under it, and its parts
+    are further in. Under the month of Oggi there is that band too: it has the pane, and so has Batteria, which is as high
+    and beside it, but has none in the same place on a page where there is nothing beside it."""
     saved = settings()
     tiles = saved.get("home", {}).get("tiles", [])
-    clock = next((tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == BIG_CLOCK), None)
-    battery = next((tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == BATTERY), None)
-    if not clock or not battery:
-        raise Unseen(f"the Home has no {BIG_CLOCK} and {BATTERY} of the first time: {[tile.get('id') for tile in tiles]}")
-    if clock["widget"].get("base", {}).get("ground") != "auto":
-        raise Wrong(f"{BIG_CLOCK} of the first Home has not glass only where it is needed: its base is {clock['widget'].get('base')}")
-    # The first page with those two alone where the first Home put them, and the clock again on a page of its own.
-    first = [dict(clock, page=0, col=0, row=0), dict(battery, page=0, col=0, row=2)]
-    lower = dict(clock, id=LOWER, page=1, col=0, row=4)
-    for tile in first + [lower]:
+    of = lambda name: next((tile for tile in tiles if (tile.get("widget") or {}).get("name", {}).get("it") == name), None)
+    clock, battery, today = map(of, (BIG_CLOCK, BATTERY, TODAY))
+    if not clock or not battery or not today:
+        raise Unseen(f"the Home has no {BIG_CLOCK}, {BATTERY} and {TODAY} of the first time: {[tile.get('id') for tile in tiles]}")
+    other = [f"{tile['widget']['name']['it']}: {tile['widget'].get('base')}" for tile in (clock, battery, today) if tile["widget"].get("base", {}).get("ground") != "auto"]
+    if other:
+        raise Wrong(f"of the first Home not every widget has glass only where it is needed: {'; '.join(other)}")
+    # The first page with those three alone where the first Home put them, and two of them again on another.
+    first = [dict(clock, page=0, col=0, row=0), dict(battery, page=0, col=0, row=2), dict(today, page=0, col=2, row=2)]
+    lower = dict(clock, id=LOWER, page=1, col=0, row=4, widget=dict(clock["widget"], name={"it": "Orologio in basso", "en": "Clock lower down"}))
+    alone = dict(battery, id=ALONE, page=1, col=0, row=2, widget=dict(battery["widget"], name={"it": "Batteria sola", "en": "Battery alone"}))
+    for tile in first + [lower, alone]:
         tile.pop("panel", None)
-    lower["widget"] = dict(clock["widget"], name={"it": "Orologio in basso", "en": "Clock lower down"})
-    saved["home"]["tiles"] = first + [lower]
+    saved["home"]["tiles"] = first + [lower, alone]
     saved.update(theme="dark", follow=False)
     for photo in ("photo", "photos", "lays", "tunings"):
         saved.pop(photo, None)
@@ -3479,9 +3482,9 @@ def widget_bare():
         raise Wrong(f"on the wallpaper of Scuro {BIG_CLOCK} is not right on the wallpaper where the first Home puts it: its edge is {edge:.3f} sharp, its date begins at {date} and its digits at {digits}")
     if abs(date - line) > 6 or not line - 6 <= digits <= line + 20:
         raise Wrong(f"{BIG_CLOCK} does not begin in line with the first column of icons, {line} px from the left: its date begins at {date} and its digits at {digits}")
-    there = rim(BATTERY)
-    if there < 0.03:
-        raise Wrong(f"{BATTERY} beside it should have its glass, and its edge is {there:.3f} sharp")
+    pair = rim(BATTERY), rim(TODAY)
+    if min(pair) < 0.03:
+        raise Wrong(f"under the month of {TODAY} there is the light band of the wallpaper of Scuro: it should have a pane, and so should {BATTERY} beside it. The edge of {BATTERY} is {pair[0]:.3f} sharp, that of {TODAY} {pair[1]:.3f}")
     if not to_page(saved, 1):
         raise Unseen(f"the page with the clock further down did not come. On the screen: {words()}")
     until(lambda: rim("Orologio in basso") >= 0.03, 20)
@@ -3492,15 +3495,19 @@ def widget_bare():
     further = dp(inset("auto", framed=True))
     if low_digits is None or not further - 8 <= low_digits - digits <= further + 8:
         raise Wrong(f"on its pane the parts of {BIG_CLOCK} should be {further} px further in: its digits begin at {low_digits}, and at {digits} without")
+    single = rim("Batteria sola")
+    if single >= 0.02:
+        raise Wrong(f"with nothing beside it {BATTERY} is read on the wallpaper of Scuro, and should have no pane: its edge is {single:.3f} sharp")
     home()
     return (f"where the first Home puts it its edge is {edge:.3f} sharp, its date begins at {date} px and its digits at {digits}, with the first column of "
-            f"icons at {line}; four rows down its edge is {low:.3f} sharp and its digits begin at {low_digits}; the edge of {BATTERY} is {there:.3f}")
+            f"icons at {line}; four rows down its edge is {low:.3f} sharp and its digits begin at {low_digits}; the edge of {BATTERY} is {pair[0]:.3f} beside {TODAY}, "
+            f"which has {pair[1]:.3f}, and {single:.3f} alone")
 
 
 def widget_glass():
     """The glass of a widget of myGlass is taken away and put back from its menu, like that of a widget of another app.
     The battery, on the Home that widget-bare left under Scuro: without its glass it is read on the wallpaper, also
-    after a force-stop, and the choice that is what the Home does by itself is not saved."""
+    after a force-stop, and Oggi beside it keeps its own; the choice that is what the Home does by itself is not saved."""
     saved = settings()
     if theme_of(saved) != "dark" or not any(tile.get("id") == LOWER for tile in saved.get("home", {}).get("tiles", [])):
         raise Unseen("the Home is not the one that widget-bare leaves")
@@ -3536,6 +3543,8 @@ def widget_glass():
     picture("widget-glass-off")
     if not number():
         raise Wrong(f"without its glass the number of {BATTERY} is not seen on the wallpaper")
+    if rim(TODAY) < 0.03:
+        raise Wrong(f"the glass of {BATTERY} was taken away, and that of {TODAY} beside it is gone too: its edge is {rim(TODAY):.3f} sharp")
     restart()
     home(fault=Wrong)
     if not until(lambda: find(BATTERY) and rim(BATTERY) < 0.02, 20) or chosen(settings()) != "off" or not number():
@@ -5755,7 +5764,7 @@ STEPS = [
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
     ("measures", "the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it", measures),
     # After the ones above: they leave a Home of their own, under Scuro.
-    ("widget-bare", "the big clock lies right on the wallpaper where it is read, and has the pane of the theme where it isn't", widget_bare),
+    ("widget-bare", "a widget of the first Home lies right on the wallpaper where it is read, and has the pane of the theme where it or the one beside it isn't", widget_bare),
     ("widget-glass", "the glass of a widget of myGlass is taken away and put back from its menu", widget_glass),
     ("widget-ground", "in its editor the big clock has glass only if needed as a choice, and is drawn with none there", widget_ground),
     group("guests", OPENED),
