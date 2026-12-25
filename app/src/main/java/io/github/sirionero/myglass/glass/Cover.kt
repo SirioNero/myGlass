@@ -5,6 +5,7 @@ import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
+import io.github.sirionero.myglass.theme.turnedPlates
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -286,6 +287,7 @@ fun GlassTheme.veiled(picture: ClosedFloatingPointRange<Float>, names: Int, cove
         dark = light,
         ink = argbToHex(names),
         accent = if (least(listOf(sign), names) >= 1f) accent else argbToHex(names),
+        iconPlate = argbToHex(turnedPlates.usual),
         glass = glass.copy(tint = argbToHex(veil), cover = cover, shadow = if (light) "#000000" else glass.shadow),
     )
 }

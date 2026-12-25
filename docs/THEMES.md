@@ -16,6 +16,7 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
     "system": ["#A6E22E", "#F92672", "#66D9EF"],
     "icons": "glass",
     "iconInk": "palette",
+    "plate": "#42433A",
     "glass": { "tint": "#3A3B33", "cover": 0.42 }
 }
 ```
@@ -32,6 +33,7 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 | `system` | Up to three colours for the rest of the phone: Android builds its palette from the first (see below) |
 | `icons` | `colour` (the app's own icon) or `glass` (its drawing on a pane) |
 | `iconInk` | What glass icons are drawn with: `ink`, `accent` or `palette` |
+| `plate` | What the old icons lie on where icons have their own colours. Without it, a colour that goes with the glass (see below) |
 
 Outside myGlass, Android builds the palette of the whole phone from one colour, the first that myGlass's
 wallpaper gives it. That is, in this order: the accent the user picked by hand; else the most present colour
@@ -70,6 +72,15 @@ around it, and a whole screen of it is a washed out grey: there `plane` says a c
 of the hue of the wallpaper's darkest part. It covers 0.92 of the wallpaper too, which no slider moves, and the
 icons of Android's bars go dark or light with it. One that `ink` doesn't stand out from by 4.5 to 1 is left aside,
 and the page has the colour of the glass (`GlassTheme.page`). Menus and questions float, and keep that of the glass.
+
+An icon from before Android's adaptive icons is a picture with an outline of its own, which can't be cut to the shape of
+the others: with `colour` icons it is drawn at 0.72 of its size on a plate of that shape. The plate is one opaque colour:
+`plate`, or white in a light theme and, in a dark one, the hue of `tint` with a lightness of 0.22 and a saturation of 0.22
+at the most (as HSL counts them). A step lighter than the dock is right: seen as a tile, and not the brightest thing of the
+Home. Where less than 0.30 of a drawing stands out from its plate by 1.5 to 1, lighter than a dark one or darker than a
+light one, the drawing goes on the other plate: white in a dark theme, the dark one just said in a light theme. Over a
+photo that turns the Home around, a light theme has a plate that is nearly grey there, and a dark theme a white one. The
+rules are in `theme/Plates.kt`.
 
 `relief` is how deep the edge of a pane is, and with it how wide: at 0 the edge is three tenths of the bevel
 its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. The themes of myGlass go from 0
@@ -122,6 +133,7 @@ The first three come first in the app, the others after them in the order of the
 - the plane of the pages: `ink` has to stand out from it by 7 to 1 whatever the wallpaper, and a flat button, which
   is `ink` at 9% over it, by 1.15 (on one that is all black, 1.16). In a dark theme it has to be nearly black, in a
   light one the colour of the glass;
+- the plate of the old icons: white in a light theme, and in a dark one with a brightness from 0.12 to 0.30;
 - the three `system` colours. The first is the one that counts, and it must be a strong colour: Android throws
   away one that is nearly grey and turns the phone to its own blue. No colour may be in two themes. In a light
   theme the first must not be near that blue (`#1B6EF3`), or the theme would seem not to reach the phone; Light

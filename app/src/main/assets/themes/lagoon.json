@@ -10,6 +10,7 @@
     "system": ["#19C9B8", "#0B5C7A", "#7FE7D9"],
     "icons": "glass",
     "iconInk": "palette",
+    "plate": "#1D4757",
     "glass": {
         "tint": "#0B3A4A", "cover": 0.26, "frost": 0.70, "vivid": 1.60,
         "relief": 0.30, "rim": 0.60, "outline": 0.10, "bend": 1.6, "split": 0.12, "corner": 2.6,

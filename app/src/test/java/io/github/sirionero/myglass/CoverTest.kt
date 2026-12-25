@@ -22,7 +22,9 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
 import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.theme.iconPlates
 import io.github.sirionero.myglass.theme.tuned
+import io.github.sirionero.myglass.theme.turnedPlates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -533,7 +535,9 @@ class CoverTest {
             assertEquals(theme.id, names == ON_DARK, veiled.dark)
             // What the text of a theme is on is the colour of its glass, and that holds here too.
             assertEquals(theme.id, argb(theme.ink), veiled.sheet)
-            assertEquals("${theme.id}: the rest is the theme's", theme.copy(dark = veiled.dark, ink = veiled.ink, accent = veiled.accent, glass = veiled.glass), veiled)
+            // The old icons lie on a plate for that Home, and those that are lost on it on the other: the icons are kept by the two.
+            assertEquals(theme.id, theme.turnedPlates, veiled.iconPlates)
+            assertEquals("${theme.id}: the rest is the theme's", theme.copy(dark = veiled.dark, ink = veiled.ink, accent = veiled.accent, iconPlate = veiled.iconPlate, glass = veiled.glass), veiled)
             // No shadow is lighter than what it falls on.
             if (names == ON_DARK) assertEquals(theme.id, "#000000", veiled.glass.shadow) else assertEquals(theme.id, theme.glass.shadow, veiled.glass.shadow)
         }

@@ -108,6 +108,8 @@ data class GlassTheme(
     val icons: IconLook = IconLook.Colour,
     /** What glass icons are drawn with. */
     val iconInk: IconInk = IconInk.Ink,
+    /** What the old icons lie on, which are pictures with an outline of their own. Null for a colour that goes with the glass ([iconPlates]). */
+    @SerialName("plate") val iconPlate: String? = null,
     val glass: GlassLook = GlassLook(),
 ) {
     fun label(language: String): String = name[language] ?: name["en"] ?: name.values.firstOrNull() ?: id
@@ -131,7 +133,7 @@ data class GlassTheme(
     fun problem(): String? = when {
         id.isBlank() -> "id is empty"
         name.isEmpty() -> "name is empty"
-        else -> (listOfNotNull(ink, accent, plane, glass.tint, glass.shadow) + palette + system)
+        else -> (listOfNotNull(ink, accent, plane, iconPlate, glass.tint, glass.shadow) + palette + system)
             .firstOrNull { hexToArgb(it) == null }
             ?.let { "$it is not a colour" }
     }

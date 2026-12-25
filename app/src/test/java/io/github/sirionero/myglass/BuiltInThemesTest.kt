@@ -5,6 +5,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.contrast
 import io.github.sirionero.myglass.theme.hexToArgb
+import io.github.sirionero.myglass.theme.iconPlates
 import io.github.sirionero.myglass.theme.luminance
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -130,6 +131,20 @@ class BuiltInThemesTest {
     }
 
     /**
+     * What the old icons lie on, which can't be cut to the shape of the others. On a dark Home a white plate is the brightest
+     * thing there is, and one as dark as the wallpaper is not seen; on a light one it is as white as the icons of most apps.
+     */
+    @Test
+    fun `the plate of the old icons is seen, and in a dark theme it doesn't shine`() {
+        for (theme in sound) {
+            val plate = theme.iconPlates.usual
+            val asked = "${theme.id}: the plate of the old icons is ${argbToHex(plate)}"
+            if (theme.dark) assertTrue("$asked, as bright as ${luminance(plate)}, and it takes $PLATE", luminance(plate) in PLATE)
+            else assertTrue("$asked, and in a light theme it is white", luminance(plate) > 0.95f)
+        }
+    }
+
+    /**
      * A light theme whose colour is near the blue Android has by itself would seem not to reach the phone at all.
      * Light is blue by choice: its wallpaper is, and it stays.
      */
@@ -167,6 +182,9 @@ class BuiltInThemesTest {
 
         /** How light the plane of a dark theme can be, from 0 to 1. */
         const val NIGHT = 0.12f
+
+        /** How bright the plate of the old icons is in a dark theme, from 0 to 1. */
+        val PLATE = 0.12f..0.30f
 
         /** One colour over another, covering so much of it, as the screen mixes them. */
         fun over(top: Int, under: Int, cover: Float): Int = listOf(16, 8, 0).fold(0xFF shl 24) { all, shift ->

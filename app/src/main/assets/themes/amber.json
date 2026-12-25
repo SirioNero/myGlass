@@ -9,6 +9,7 @@
     "system": ["#FFCA1F", "#B8860F", "#FFE0A3"],
     "icons": "glass",
     "iconInk": "accent",
+    "plate": "#28231B",
     "glass": {
         "tint": "#000000", "cover": 0.50, "frost": 0.45, "vivid": 1.0,
         "relief": 0.06, "rim": 1.0, "outline": 0.45, "bend": 0.8, "split": 0.0, "corner": 2.6,
