@@ -492,8 +492,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     arco lascia al widget il dito che è più vicino al centro di un riquadro: in una griglia fitta uno di una cella si
     prende per spostarlo.
   - Punti e archi sono nell'accento del tema e hanno attorno un bordo del colore delle sue pagine (`sheet`), non di quello
-    che c'è lì sulla Home: i due colori sono lontani tra loro, e così uno dei due si vede su qualunque foto. Un punto blu
-    con un bordo scuro su una foto scura si perde. Il filo il bordo non ce l'ha: su una foto dove l'accento è sotto 3 a 1
+    che c'è lì sulla Home, anche se è girata (`Theme.own`): i due colori sono lontani tra loro, e così uno dei due si vede su
+    qualunque foto. Un punto blu con un bordo scuro su una foto scura si perde. Il filo il bordo non ce l'ha: su una foto dove l'accento è sotto 3 a 1
     ha il colore dei nomi delle app, all'85% (`accentLines` in `glass/Cover.kt`, pura, con test). Lo si decide quando la
     cornice arriva, da quanto è chiara tutta la foto, perché sia lo stesso attorno a ogni widget; uno solo ne ha un altro se
     lì sotto quello si perderebbe (meno di 2 a 1). Sullo sfondo suo un tema ci tiene l'accento.
