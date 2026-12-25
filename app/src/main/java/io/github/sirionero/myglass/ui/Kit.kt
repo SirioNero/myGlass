@@ -296,7 +296,8 @@ fun Chip(text: String, chosen: Boolean, modifier: Modifier = Modifier, glyph: Gl
             GlyphIcon(glyph, ink, size = 17.dp)
             Spacer(Modifier.width(6.dp))
         }
-        Say(text, Type.Small.copy(fontWeight = FontWeight.Medium), ink, lines = 1)
+        // With letters as large as Android makes them it can be wider than the page: it goes on, and isn't cut.
+        Say(text, Type.Small.copy(fontWeight = FontWeight.Medium), ink, lines = 2)
     }
 }
 

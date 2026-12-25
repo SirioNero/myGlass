@@ -249,8 +249,9 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             // What it leaves empty is not the picture under it.
                             .pointerInput(Unit) { detectTapGestures { } },
                     ) {
-                        // With letters as large as Android makes them it can be taller than what there is under the title.
-                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // With letters as large as Android makes them it can be taller than what there is under the title: then
+                        // what is chosen scrolls, and the button that takes it all back stays under it, whole.
+                        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Say(stringResource(R.string.adjust_detail), Type.Small, theme.soft)
                             Slider(stringResource(R.string.enlarge), lay.zoom, 1f, Lay.CLOSEST) { zoom ->
                                 val picture = sheet?.size
@@ -262,8 +263,8 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
                             val given by GlassWallpaper.colours.collectAsState()
                             val locked = remember(given) { Phone.wallpaperPlace(app).let { it == Place.Both || it == Place.Lock } }
                             Say(stringResource(if (locked) R.string.darken_detail_lock else R.string.darken_detail), Type.Small, theme.soft)
-                            Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
                         }
+                        Chip(stringResource(R.string.undo_changes), false, Modifier.alpha(if (lay == Lay()) 0.4f else 1f), Glyph.Undo) { lay = Lay() }
                     }
                 }
             }

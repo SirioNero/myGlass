@@ -246,8 +246,8 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
   show --es theme dark --es screen edit; shot edit-large 4
   adb shell input keyevent KEYCODE_HOME; sleep 2
   show --es theme dark --es screen look; shot look-large 4
-  # There the card that lays the wallpaper is taller than its place: it scrolls down to its last button, and the one that
-  # ends is always in sight.
+  # There the card that lays the wallpaper is taller than its place: what is chosen scrolls, and the button that takes it
+  # back is always in sight under it, whole, as is the one that ends over it.
   # The page is much longer, too: the card of the wallpaper is some screens down.
   for try in $(seq 8); do ui has Regola > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
   reach Regola; shot laid-large 4
