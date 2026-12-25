@@ -216,12 +216,15 @@ widget["parts"] = [{"kind": "app", "app": app, "x": 0.1 + at % 2 * 0.45, "y": 0.
 print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
   show --es theme light; shot shape-widget-light 3
   show --es theme paper; shot shape-widget-paper 3
+  # On a Home that a photo has turned they go with it, as the icons beside the widget do.
+  chosen '{"photos": {"paper": "one.png"}}'
+  show --es theme paper; shot shape-widget-paper-dark 4
   # And so have the apps that the search finds, and those opened more, which are over all of them when the list is pulled
   # down to look for one: here the apps of the dock, as if they had been. It is read when myGlass starts.
   adb shell "run-as $app sh -c 'mkdir -p no_backup; cat > no_backup/opened.json'" <<< "$(python3 -c '
 import json, sys
 print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at, app in enumerate(json.loads(sys.argv[1])["home"]["dock"])}))' "$before" "$(adb shell date +%s)")"
-  chosen "$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1]) | {"iconShape": "drop"}))' "$before")"
+  chosen "$(python3 -c 'import json, sys; print(json.dumps(json.loads(sys.argv[1]) | {"iconShape": "drop", "photos": {}}))' "$before")"
   show --es theme light; sleep 2
   pull shape-most 540 900 540 1700 1500
   adb shell input text "ca"; shot shape-found 2

@@ -131,6 +131,22 @@ class StandTest {
     }
 
     @Test
+    fun `the icons in a widget go with a turned Home, but for those on a pane that isn't of that Home`() {
+        val auto = Base(ground = Ground.Auto)
+        val glass = Base(ground = Ground.Glass)
+        // Right on the wallpaper, and on the veil.
+        assertTrue(Stand().ofHome(auto))
+        assertTrue(Stand(bare = true).ofHome(glass))
+        assertTrue(Stand(came = true, inked = true).ofHome(auto))
+        assertTrue(Stand(came = true, inked = true).ofHome(glass))
+        // On the glass of the theme, and on a colour that the file chose.
+        assertFalse(Stand(came = true).ofHome(auto))
+        assertFalse(Stand(lost = true).ofHome(glass))
+        assertFalse(Stand(lost = true).ofHome(glass.copy(colour = "p1")))
+        assertFalse(Stand(lost = true).ofHome(Base(ground = Ground.Colour)))
+    }
+
+    @Test
     fun `a choice that is what the Home does by itself goes back to none`() {
         // What the menu does with what it is told: see GuestTest for the rule.
         val glass = stand(Ground.Glass, writing(dark))
