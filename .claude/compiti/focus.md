@@ -926,7 +926,7 @@ com'è adesso. Chi corregge non tocca il `README.md`: unendo in `main` si tiene 
 con la 0.6.0. Nella corsa intera i gruppi `published` partono dalla versione pubblicata in quel momento: se intanto è uscita la 0.5.0,
 va bene così.
 
-**Dal coordinatore, 25 dicembre, 22:40 UTC: per chi fa la tappa 2 (il viaggio), dopo l'unione col codice della 0.5.0.** Si comincia da
+**Dal coordinatore, 25 dicembre, 22:24 UTC: per chi fa la tappa 2 (il viaggio), dopo l'unione col codice della 0.5.0.** Si comincia da
 `origin/main` quando `feature/focus-next` c'è dentro; ramo `feature/focus-travel`, gemelli `-try` e `-17`. «Tappa 2: il viaggio», «Prove» e
 «Solo sul telefono» qui sopra valgono, tranne dove il codice intanto è cambiato (riletto su 32af23f0):
 
