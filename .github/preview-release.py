@@ -5710,13 +5710,17 @@ def focus_close():
 def focus_stays():
     """What must not close it, nor take its keyboard away for good: a touch that has missed something by little, a finger
     that thinks better of pulling it down, one that goes up, Go with nothing written, the notifications pulled down over
-    it, with which the keyboard goes as it does with Back, and Back that closes the menu of an app.
+    it, under which Android leaves the keyboard where it is, and the menu of an app, which sends it away: with Back that
+    menu is closed, and the keyboard is there again.
     Who touches outside twice has the Home, and has opened nothing there. And from Android 17 on Back is a finger from the
     edge of the screen: with nothing written the keyboard begins to leave under it, and the search goes with that only if
     the finger is let go there, and not if it takes itself back to the edge."""
+    global seen
     opened_more(2)
     home()
-    button, dock = find("Cerca"), docked()[0]
+    button, behind = find("Cerca"), find(CALENDAR[0])
+    if not behind:
+        raise Unseen(f"{CALENDAR[0]} is not on the Home. On the screen: {words()}")
     search_alone(MOST_OPENED)
     apps, title = under(MOST_OPENED), find(MOST_OPENED)
     here = lambda *at: touch("swipe", *at * 2, 60)
@@ -5746,15 +5750,16 @@ def focus_stays():
     time.sleep(2)
     (OUT / "focus-stays-shade.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
     adb("shell", "cmd statusbar collapse")
-    search_there("With the notifications pulled down and gone again", FIELD, MOST_OPENED, keyboard=False)
+    seen = None
+    search_there("With the notifications pulled down and gone again", FIELD, MOST_OPENED)
     home()
     search_alone(MOST_OPENED)
     go(lambda: find(apps[0]) and tap(apps[0], ms=900), "Informazioni app")
     picture("focus-stays-menu")
     back()
-    search_there("With the menu of an app closed", FIELD, MOST_OPENED, keyboard=False)
-    # The keyboard is away, and an app of the dock lies under the finger.
-    gap = two_touches(centre(dock))
+    search_there("With the menu of an app closed", FIELD, MOST_OPENED)
+    # Over the keyboard, and under the finger there is the icon of an app of the Home.
+    gap = two_touches((centre(behind)[0], behind[1] + dp(16)))
     try:
         if not on_screen(lambda: find("Cerca") == button and not find(FIELD), 12):
             raise Wrong(f"with two quick touches outside there is not the Home. On the screen: {words()}")
@@ -5845,8 +5850,8 @@ def focus_list():
 def focus_forgets():
     """Under the field there are the apps opened more and nothing else, and they are what there is now, also for whom is
     already there: one that is taken off the phone goes at once, and all of them once they are forgotten, on the page that
-    says where to look. That page comes from the sign in the field, and leaves the search open behind it. Turned off is for
-    Android the same as uninstalled."""
+    says where to look. That page comes from the sign in the field, and leaves the search open behind it, with its keyboard
+    once it is closed. Turned off is for Android the same as uninstalled."""
     opened_more(4)
     search_alone(MOST_OPENED)
     there, app = under(MOST_OPENED), settings()["home"]["dock"][3].split("/")[0]
@@ -5865,7 +5870,7 @@ def focus_forgets():
     else:
         raise Wrong(f"touched, Dimentica is still there. On the screen: {words()}")
     go(lambda: find("Chiudi") and tap("Chiudi"), FIELD, fault=Wrong)
-    search_there("With the page that says where to look closed", FIELD, keyboard=False)
+    search_there("With the page that says where to look closed", FIELD)
     if find(MOST_OPENED):
         raise Wrong(f"they were forgotten, and under {MOST_OPENED} there is still: {under(MOST_OPENED)}")
 
