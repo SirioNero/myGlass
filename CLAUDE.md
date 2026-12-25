@@ -952,22 +952,23 @@ Difetti noti:
       rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di un'app: la tastiera, che per il
       menu se n'era andata, torna; due tocchi svelti fuori, sopra un'icona della Home, non aprono niente; e con Android
       17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la chiude:
-      `focus-stays-gesture.png` è a metà), `focus-keyboards` (un'altra tastiera al posto di quella che c'è, chiesta ad
-      Android come fa il tasto che le cambia, non la chiude; rimessa la prima, un Indietro la chiude ancora),
-      `focus-list` (l'altra porta: nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano
-      l'elenco, e così la domanda di Android per i contatti), `focus-forgets` (a ricerca aperta un'app tolta dal
-      telefono lascia subito "Più usate", e con "Dimentica", nella pagina aperta dal segno in fondo al campo, se ne
-      vanno tutte; chiusa la pagina la ricerca è ancora lì, con la sua tastiera), `focus-still` (la pagina Misure
-      registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non si ricompone, non nasce
-      nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso mentre un
-      dito fa scorrere su e giù quello che si è trovato, con lo schermo più grande perché non ci stia tutto: il vetro
-      del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e `-2.png` sono due momenti di quello
-      scorrimento, e se nella seconda le righe della prima non sono più in su è `not seen`: dove non c'è niente da
-      scorrere il dito ha in mano tutta la ricerca, e i suoi vetri si ridisegnano, com'è giusto). I due tocchi vicini
-      vengono da un comando solo, e quanto è passato lo dice `dumpsys input`: se è più di quello che Android dà a chi
-      tocca due volte il controllo è `not seen`. Le strisciate sono a passi (`stroke`): di uno `swipe` l'emulatore ogni
-      tanto dice all'app solo la fine. L'emulatore con Android 17 dice di avere una tastiera fisica, e quella di Android
-      lì è solo una striscia: questo gruppo la chiede intera (`show_ime_with_hard_keyboard`).
+      `focus-stays-gesture.png` è a metà), `focus-keyboards` (la tastiera che se ne va perché ne è stata scelta un'altra
+      non la chiude. Nell'emulatore ce n'è una sola: gliene viene scritta come scelta una che non c'è, e Android fa
+      quello che fa col tasto che le cambia, fino a dove verrebbe l'altra: `focus-keyboards-none.png`), `focus-list`
+      (l'altra porta: nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la
+      domanda di Android per i contatti), `focus-forgets` (a ricerca aperta un'app tolta dal telefono lascia subito "Più
+      usate", e con "Dimentica", nella pagina aperta dal segno in fondo al campo, se ne vanno tutte; chiusa la pagina la
+      ricerca è ancora lì, con la sua tastiera), `focus-still` (la pagina Misure registra mentre la ricerca è aperta e
+      ferma, col cursore che lampeggia: la Home non si ricompone, non nasce nessuno shader, e i vetri disegnati sono
+      quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso mentre un dito fa scorrere su e giù quello che si è
+      trovato, con lo schermo più grande perché non ci stia tutto: il vetro del riquadro non si ridisegna a ogni passo;
+      `focus-scrolls-1.png` e `-2.png` sono due momenti di quello scorrimento, e se nella seconda le righe della prima
+      non sono più in su è `not seen`: dove non c'è niente da scorrere il dito ha in mano tutta la ricerca, e i suoi
+      vetri si ridisegnano, com'è giusto). I due tocchi vicini vengono da un comando solo, e quanto è passato lo dice
+      `dumpsys input`: se è più di quello che Android dà a chi tocca due volte il controllo è `not seen`. Le strisciate
+      sono a passi (`stroke`): di uno `swipe` l'emulatore ogni tanto dice all'app solo la fine. L'emulatore con Android
+      17 dice di avere una tastiera fisica, e quella di Android lì è solo una striscia: questo gruppo la chiede intera
+      (`show_ime_with_hard_keyboard`).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
