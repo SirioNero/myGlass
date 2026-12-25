@@ -35,7 +35,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import ui
-from ui import adb, settle
+from ui import adb, cutout, settle
 
 APP = "io.github.sirionero.myglass"
 # Where Gradle and the signing leave it; the workflow builds it on another machine, and says where it has come.
@@ -7006,14 +7006,12 @@ def prepare(apk=None):
     time.sleep(3)
     adb("wait-for-device")
     settle(180)
+    cutout()
     for line in (
         # Enough for all that happens here: what it says about the first start is needed at the end.
         "logcat -G 16M",
         "settings put global window_animation_scale 0",
         "locksettings set-disabled true",
-        # The emulator says these two by itself, unless adb was closed just then, as above.
-        "cmd overlay enable-exclusive --category com.android.internal.emulation.pixel_7",
-        "cmd overlay enable-exclusive --category com.android.systemui.emulation.pixel_7",
         "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural",
     ):
         adb("shell", line)

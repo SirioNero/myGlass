@@ -64,9 +64,7 @@ carry() {
 }
 
 adb root; sleep 3; adb wait-for-device
-# The cutout of this phone, and with it how high its status bar is, the emulator tells Android by itself as soon as it has
-# started: when the line above closes adb just then it is lost, and in that run every Home has other cells.
-for part in internal systemui; do adb shell cmd overlay enable-exclusive --category com.android.$part.emulation.pixel_7; done
+ui cutout
 adb shell settings put global window_animation_scale 0
 adb shell settings put system time_12_24 24
 adb shell settings put secure immersive_mode_confirmations confirmed
