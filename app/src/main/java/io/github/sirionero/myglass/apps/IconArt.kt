@@ -82,8 +82,8 @@ fun IconShape.badge(glass: Boolean): BadgeSpot = if (glass) {
     }
 } else {
     when (this) {
-        IconShape.Squircle -> BadgeSpot(0.765f, 0.33f, 0f)
-        IconShape.Square -> BadgeSpot(0.78f, 0.33f, 0f)
+        IconShape.Squircle -> BadgeSpot(0.77f, 0.31f, 0f)
+        IconShape.Square -> BadgeSpot(0.785f, 0.31f, 0f)
         IconShape.Circle, IconShape.Drop -> BadgeSpot(0.72f, 0.30f, 0f)
         IconShape.Hexagon -> BadgeSpot(0.705f, 0.30f, 0f)
     }
