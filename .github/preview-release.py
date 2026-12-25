@@ -6457,8 +6457,8 @@ def parts():
         if found and not close_window():
             break
     found = [node for node in found if len(node["box"]) == 4]
-    lines = "".join(" ".join([node.get("resource-id") or node.get("class", ""), str(node["box"]), *(key for key in ("clickable", "scrollable") if node.get(key) == "true"),
-                              *(repr(node[key]) for key in ("text", "content-desc") if node.get(key))]) + "\n" for node in found)
+    lines = "".join(" ".join([node.get("resource-id") or node.get("class", ""), str(node["box"]), *(key for key in ("clickable", "scrollable", "checked") if node.get(key) == "true"),
+                              *(["disabled"] if node.get("enabled") == "false" else []), *(repr(node[key]) for key in ("text", "content-desc") if node.get(key))]) + "\n" for node in found)
     if lines != web.get("screen"):
         web["screen"] = lines
         with (OUT / "browser-screens.txt").open("a") as file:
@@ -6499,15 +6499,24 @@ def browsing(name):
         (OUT / f"{name}-browser.txt").write_text("\n".join([*asked, "", log]))
 
 
-def answers():
-    """Whether the browser asks something of its own, or Android does about it: it is answered, with a picture of it."""
-    asks = next((text for text in NOTHING_MORE if find(text)), None)
-    if asks:
+def answers(first=()):
+    """Whether the browser asks something of its own, or Android does about it: it is answered, with a picture of it. With one
+    of NOTHING_MORE, if it is there. If not, and these are the things of a screen that the browser may have the [first] time,
+    which has pages that are not known here: with the first of what there is to choose, and then with the last button."""
+    to = next((find(text) for text in NOTHING_MORE if find(text)), None)
+    if not to and not its_menu(first):
+        mine = [node for node in first if node.get("package") == web["package"] and node.get("clickable") == "true" and node.get("enabled") != "false"]
+        choices, buttons = ([node for node in mine if node.get("class", "").endswith(kind)] for kind in (".RadioButton", ".Button"))
+        if choices and not any(node.get("checked") == "true" for node in choices):
+            to = choices[0]["box"]
+        elif buttons:
+            to = buttons[-1]["box"]
+    if to:
         web["questions"] = web.get("questions", 0) + 1
         snap(f"browser-question-{web['questions']}", 3)
-        tap(asks)
+        touch("swipe", *centre(to) * 2, 60)
         time.sleep(2)
-    return bool(asks)
+    return bool(to)
 
 
 def to_site(page):
@@ -6521,7 +6530,7 @@ def to_site(page):
             "-d", f"http://localhost:{sites.PORT}/{page}/", "-p", web["package"])
         while time.monotonic() - since < 100:
             found = parts()
-            if not answers() and its_menu(found) and web["sites"].said(page, since):
+            if not answers(found) and its_menu(found) and web["sites"].said(page, since):
                 return
     asked = [path for when, path, _ in web["sites"].asked if when >= since]
     raise Unseen(f"the browser did not get to the page {page}, and asked this machine for {asked or 'nothing'}. In front: {front()}. On the screen: {words()}")
