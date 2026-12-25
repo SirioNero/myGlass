@@ -3981,6 +3981,18 @@ def renewed(tiles):
     return found
 
 
+def as_saved(widget):
+    """A ready-made widget as a Home saves it: without what it would be anyway, which widget/WidgetSpec.kt says."""
+    source = Path("app/src/main/java/io/github/sirionero/myglass/widget/WidgetSpec.kt").read_text()
+
+    def said(thing, kind):
+        fields = re.search(rf"data class {kind}\((.*?)\n\)", source, re.S)[1]
+        unsaid = dict(re.findall(r'val (\w+): .+? = (?:[A-Z]\w+\.)?"?([\w.]*?)f?"?,', fields))
+        same = lambda value, other: value == float(other) if re.fullmatch(r"[\d.]+", other) else str(value).lower() == other.lower()
+        return {key: value for key, value in thing.items() if key not in unsaid or not same(value, unsaid[key])}
+    return {**widget, "base": said(widget.get("base", {}), "Base"), "parts": [said(part, "Part") for part in widget["parts"]]}
+
+
 def published_settings():
     """What the published version had saved is there with the same values once this one has written it again, and nothing
     was left out on the way, or put aside as something that can't be read. But the ready-made widgets that nobody changed:
@@ -4001,7 +4013,7 @@ def published_settings():
         if tile["id"] in stock:
             name, file = stock[tile["id"]]
             after = next((one.get("widget") for one in now.get("home", {}).get("tiles", []) if one.get("id") == tile["id"]), None)
-            if not after or after.get("name") != file.get("name") or len(after.get("parts", [])) != len(file["parts"]) or lost(after, file):
+            if not after or lost(after, file) or lost({key: as_saved(file)[key] for key in ("name", "base", "parts")}, after):
                 faults.append(f"the tile {tile['id']} had {name} as it was published, and has not the one of now: {json.dumps(after, ensure_ascii=False)[:300]}")
             # Where it is, its cells and its pane are compared below, with all the rest.
             del tile["widget"]
