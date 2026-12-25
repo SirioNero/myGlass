@@ -438,6 +438,12 @@ class StandTest {
         assertTrue("$more", more > 0.45f && more <= 0.85f)
         // Where nothing is needed there is nothing there either.
         assertFalse(stands(listOf(asked(Ground.Auto, writing(dark))), ON_DARK, navy, drawn = false, veils = 0.3f).getValue("one").came)
+        // Where the photo is nearer to the dark writing, too: with the dock and the folders on that veil, no white sheet for one.
+        val light = writing(0.45f..0.95f)
+        assertEquals(ON_LIGHT, bare(listOf(light), ON_DARK).ink)
+        assertFalse(photo(asked(Ground.Auto, light)).getValue("one").inked)
+        val there = stands(listOf(asked(Ground.Auto, light)), ON_DARK, navy, drawn = false, veils = 0.5f).getValue("one")
+        assertTrue("$there", there.came && there.inked && there.colours == listOf<Int?>(ON_DARK) && there.cover!! >= 0.5f)
     }
 
     @Test

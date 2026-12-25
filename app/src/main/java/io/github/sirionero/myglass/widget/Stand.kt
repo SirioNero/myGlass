@@ -233,8 +233,9 @@ private const val MUCH = 1.5f
  * Home written in white a photo in half light brings white sheets under a light theme, and white veils under a dark one.
  *
  * @param veils how much covers all that is glass on this Home, if it is turned ([io.github.sirionero.myglass.glass.veilOver]):
- *   the pane of the colour of the text that comes under a widget is that veil, and covers more only where it has to; and so
- *   is a glass that its file gives it, if it is only that ([Asked.plain]) and all of it is read there
+ *   the pane that comes under a widget is that veil, whatever is nearer there, and covers more only where it has to: beside
+ *   a dock and folders that are all that veil, one of the glass of the theme would be the only sheet. And so is a glass that
+ *   its file gives it, if it is only that ([Asked.plain]). The glass of the theme is left where something isn't read on a veil
  */
 fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Float? = null): Map<String, Stand> {
     /** How it is written is said for one with nothing under it, or on a pane that is inked. */
@@ -258,6 +259,7 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
         val ink = if (isLight(text)) ON_LIGHT else ON_DARK
         val tint = brightness(text)
         val cover = those.maxOf { (if (veils == null) inked(it.marks, ink, tint, it.smaller) else inked(it.marks, ink, tint, it.smaller, veils)) ?: return null }
+        if (veils != null) return ink to cover
         val nearer = isLight(inkOver(those.map { it.marks }, names)) == isLight(ink)
         val named = isLight(names) == isLight(ink)
         if (nearer == named || those.all { read.getValue(it).reads }) return if (nearer) ink to cover else null
