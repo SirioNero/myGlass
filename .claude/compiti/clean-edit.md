@@ -159,3 +159,16 @@ Da qui nasce la 0.5.0, stasera. Il coordinatore ha riletto il ramo fino a 4fa092
   Prima di lanciarle si guarda che `git log HEAD..origin/feature/clean-edit-next` sia vuoto: il coordinatore ci unisce quello che è pronto.
 - **Appena le corse partono** si dice nel file `edit/correzioni-note.md` dello scratchpad il commit e i numeri delle corse: il
   coordinatore prepara la versione mentre girano.
+- **Deciso sui tre difetti della revisione** (19:45 UTC):
+  - **R1 adesso**, com'è proposto: con la cornice attorno a un widget il meno degli altri vale solo sul suo disco (`NEAR`). I due file
+    corretti e le due prove sono nella scratchpad, `review/edit-work/fixed/app/src/`: partono da e2316d12 e sono uguali in 358afff8.
+  - **R3 adesso**: è una riga.
+  - **R2 adesso, se resta piccolo**: due tocchi veloci sul meno sono un gesto che le mani fanno, e nella 0.4.0 nel dock non succedeva.
+    `press` ricorda dove e quando ha tolto l'ultimo riquadro, e un tocco entro 24 dp da lì, prima del tempo del doppio tocco, non toglie
+    altro. Con la sua prova, che cade senza. Se chiede più di una decina di righe va in `estetica.md`, "Dopo la 0.5.0".
+  - Un «Annulla» dopo il meno, e la frase per TalkBack dopo «Togli»: dopo la 0.5.0 (`estetica.md`).
+- **La release dell'unione con Android 15 è verde**, quattordici gruppi su quattordici (51834862491, su 9b366d50): memoria, misura dei
+  widget, ricerca, aggiornamento dalla 0.4.0, foto. La corsa di debug 51831835552 no: provava 84bd58e0, dove l'emulatore si spegneva
+  ancora. Quella intera su 358afff8 è 51837700276, partita alle 19:39; `look` e `themes` su e2316d12 sono 51836665246 e 51836667374;
+  Android 17, tredici gruppi, su e2316d12: 51836324747.
+
