@@ -136,6 +136,12 @@ paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"x": 0.7, "zoom": 1.
 dark {"photos": {}, "lays": {"dark": {"x": 0.3, "y": 0.35, "zoom": 1.8}}, "iconShape": "drop"}
 amber {"photos": {"amber": "two.png"}, "lays": {"two.png": {"x": 0.28, "blur": 0.7}}, "iconShape": "hexagon"}
 CHOSEN
+  # The light theme over the same photo, as it is and then made dark: there the pane that a widget needs is a veil with the
+  # white writing of that Home on it, and not a white sheet, which would be the brightest thing there.
+  chosen '{"photos": {"light": "one.png"}, "lays": {}, "iconShape": "squircle"}'
+  show --es theme light; shot laid-home-light 4
+  chosen '{"lays": {"one.png": {"dark": 0.3}}}'
+  show --es theme light; shot laid-home-light-dark 4
   # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
@@ -200,11 +206,12 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
 if [ "$ONLY" = look ]; then
   looks
   adb logcat -d -b crash > $out/crash.txt
-  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those.
+  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
+  # what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
   # Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
   # HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
   # the frames that came late).
-  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
+  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
   adb shell pidof $app > $out/alive.txt
   exit 0
 fi
@@ -371,7 +378,7 @@ for theme in $others; do
 done
 
 adb logcat -d -b crash > $out/crash.txt
-adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -v AppsFilter | tail -300 > $out/log.txt
+adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
 adb shell pidof $app > $out/alive.txt
 exit 0

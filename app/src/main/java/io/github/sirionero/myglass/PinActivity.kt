@@ -71,6 +71,7 @@ import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.activity
 import io.github.sirionero.myglass.home.roughly
 import io.github.sirionero.myglass.ui.Card
+import io.github.sirionero.myglass.ui.GroupTitle
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.PillButton
@@ -289,7 +290,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
                     .pointerInput(Unit) { detectTapGestures { } },
                 Pane.Card.copy(radius = 28.dp, tint = theme.sheet, cover = maxOf(theme.look.glass.cover, SHEET)),
             ) {
-                Say(title, Type.Head)
+                GroupTitle(title)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     when (what) {
                         is Wanted.Shortcut -> {

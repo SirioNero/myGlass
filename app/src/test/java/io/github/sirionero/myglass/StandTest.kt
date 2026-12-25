@@ -3,6 +3,7 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.ON_DARK
 import io.github.sirionero.myglass.glass.ON_LIGHT
+import io.github.sirionero.myglass.glass.bare
 import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.widget.Asked
@@ -15,6 +16,7 @@ import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
 import io.github.sirionero.myglass.widget.beds
 import io.github.sirionero.myglass.widget.inset
@@ -45,14 +47,13 @@ class StandTest {
         ground: Ground,
         vararg marks: Mark,
         panel: Panel = Panel.Auto,
-        had: Boolean = false,
         id: String = "one",
         cover: Float = 0.3f,
         spot: Spot = Spot(page = 0, col = 0, row = 0, w = 2, h = 2),
-    ) = Asked(id, Base(ground = ground), spot, panel, marks.toList(), had, tint = 0.2f, cover = cover)
+    ) = Asked(id, Base(ground = ground), spot, panel, marks.toList(), tint = 0.2f, cover = cover)
 
-    private fun stand(ground: Ground, vararg marks: Mark, panel: Panel = Panel.Auto, had: Boolean = false, names: Int = ON_DARK) =
-        stands(listOf(asked(ground, *marks, panel = panel, had = had)), names, text).getValue("one")
+    private fun stand(ground: Ground, vararg marks: Mark, panel: Panel = Panel.Auto, names: Int = ON_DARK) =
+        stands(listOf(asked(ground, *marks, panel = panel)), names, text).getValue("one")
 
     @Test
     fun `glass only where it is needed`() {
@@ -132,12 +133,10 @@ class StandTest {
     }
 
     @Test
-    fun `a pane that came stays until the widget is read with a tenth to spare`() {
-        // Just read: 4.5 to 1 is passed, by less than a tenth.
-        val just = 0.44f..0.44f
-        assertFalse(stand(Ground.Auto, writing(just)).came)
-        assertTrue(stand(Ground.Auto, writing(just), had = true).came)
-        assertFalse(stand(Ground.Auto, writing(dark), had = true).came)
+    fun `a widget that is just read has no pane, and one that just isn't has it`() {
+        // 4.5 to 1 is passed by a hair, and missed by one: what was there before is not asked.
+        assertFalse(stand(Ground.Auto, writing(0.44f..0.44f)).came)
+        assertTrue(stand(Ground.Auto, writing(0.46f..0.46f)).came)
     }
 
     /** One that is read where it is, at the left of two rows, and one that isn't, where [spot] says. */
@@ -250,7 +249,7 @@ class StandTest {
         val clock = asked(Ground.Auto, label(dark), writing(dark), id = "clock")
         val lost = asked(Ground.Auto, label(0.3f..0.4f), writing(dark), id = "lost", spot = Spot(2, 0, 0, 2, 2))
         for (base in listOf(Base(ground = Ground.Colour, colour = "#0A3D62"), Base(ground = Ground.Glass, colour = "p2"), Base(ground = Ground.Colour))) {
-            fun mine(tint: Float) = Asked("mine", base, Spot(1, 0, 0, 2, 2), Panel.Auto, listOf(label(pale), writing(pale)), had = false, tint = tint, cover = 0.92f)
+            fun mine(tint: Float) = Asked("mine", base, Spot(1, 0, 0, 2, 2), Panel.Auto, listOf(label(pale), writing(pale)), tint = tint, cover = 0.92f)
             // Where the accent is read it stays, also when another widget has it turned into the colour of the text.
             assertEquals("$base", listOf<Int?>(null, null), stands(listOf(mine(0.1f), lost), ON_DARK, text).getValue("mine").colours)
             assertEquals("$base", listOf<Int?>(ON_DARK, ON_DARK), stands(listOf(mine(0.1f), lost), ON_DARK, text).getValue("lost").colours)
@@ -260,7 +259,7 @@ class StandTest {
             assertEquals("$base", listOf<Int?>(null, ON_DARK), all.getValue("clock").colours)
         }
         // With that glass taken away from the menu it lies on the wallpaper, as the others do.
-        val away = Asked("away", Base(ground = Ground.Glass, colour = "p2"), Spot(1, 0, 0, 2, 2), Panel.Off, listOf(label(pale)), had = false, tint = 0.1f, cover = 0.92f)
+        val away = Asked("away", Base(ground = Ground.Glass, colour = "p2"), Spot(1, 0, 0, 2, 2), Panel.Off, listOf(label(pale)), tint = 0.1f, cover = 0.92f)
         assertEquals(listOf<Int?>(ON_DARK, ON_DARK), stands(listOf(away, clock), ON_DARK, text).getValue("clock").colours)
         // And glass of the colour of the theme is the glass of the theme.
         val same = asked(Ground.Glass, label(dark, soft = 0.7f..0.9f), id = "same", spot = Spot(1, 0, 0, 2, 2))
@@ -285,7 +284,7 @@ class StandTest {
     private fun drawn(ground: Ground, over: ClosedFloatingPointRange<Float>, vararg parts: Part, panel: Panel = Panel.Auto): Stand {
         val spec = WidgetSpec(base = Base(ground = ground), parts = parts.toList())
         val marks = spec.marks({ if (spec.parts[it].text.isBlank()) null else 1f }, named::getValue) { Seen(over, body = 15f) }
-        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 2, 2), panel, marks, had = false, tint = 1f, cover = 0.92f)), ON_DARK, navy).getValue("one")
+        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 2, 2), panel, marks, tint = 1f, cover = 0.92f)), ON_DARK, navy, drawn = false).getValue("one")
     }
 
     private fun shape(colour: String, alpha: Float = 1f) = Part(PartKind.Shape, 0.1f, 0.4f, 0.8f, 0.2f, colour = colour, alpha = alpha)
@@ -368,8 +367,96 @@ class StandTest {
         // And what is written there in the accent has no say in how it is written on the rest of the Home.
         val clock = asked(Ground.Auto, label(dark), writing(dark), id = "clock")
         val spec = WidgetSpec(base = Base(ground = Ground.None), parts = listOf(said("accent")))
-        val none = Asked("none", spec.base, Spot(1, 0, 0, 2, 2), Panel.Auto, spec.marks({ 1f }, { orange }) { Seen(pale, body = 15f) }, had = false, tint = 1f, cover = 0.3f)
+        val none = Asked("none", spec.base, Spot(1, 0, 0, 2, 2), Panel.Auto, spec.marks({ 1f }, { orange }) { Seen(pale, body = 15f) }, tint = 1f, cover = 0.3f)
         assertEquals(listOf<Int?>(null, ON_DARK), stands(listOf(clock, none), ON_DARK, text).getValue("clock").colours)
+    }
+
+    /** These over a photo, under a theme with text of this colour, where the names of the apps are in the other one. */
+    private fun photo(vararg widgets: Asked, text: Int = navy) = stands(widgets.toList(), if (text == navy) ON_DARK else ON_LIGHT, text, drawn = false)
+
+    @Test
+    fun `over a photo of the other side the pane that comes is of the colour of the text, with what is on it written as it was`() {
+        // White is read on nearly all of a dark photo, and the pane is no more than a veil of the dark of a light theme.
+        val light = photo(asked(Ground.Auto, writing(0f..0.6f))).getValue("one")
+        assertEquals(Stand(came = true, cover = 0.45f, colours = listOf(ON_DARK), lost = true, inked = true), light)
+        // The same in a mirror.
+        assertEquals(light.copy(colours = listOf(ON_LIGHT)), photo(asked(Ground.Auto, writing(0.4f..1f)), text = text).getValue("one"))
+        // With more light behind it covers more, up to a point: all of it is hidden by then.
+        val covers = listOf(0.6f, 0.7f, 0.8f, 0.9f, 1f).map { photo(asked(Ground.Auto, writing(0f..it))).getValue("one").cover!! }
+        assertEquals(covers.sorted(), covers)
+        assertTrue("$covers", covers.last() > 0.6f && covers.last() <= 0.85f)
+
+        // Of the same side as the theme, or its own wallpaper: the glass of the theme, as much of it as it has to be.
+        val same = photo(asked(Ground.Auto, writing(0.1f..0.6f), cover = 0.92f), text = text)
+        assertEquals(ON_LIGHT, bare(listOf(writing(0.3f..0.9f)), ON_LIGHT).ink)
+        assertFalse(stands(listOf(asked(Ground.Auto, writing(0.3f..0.9f), cover = 0.92f)), ON_LIGHT, navy, drawn = false).getValue("one").inked)
+        assertTrue(same.getValue("one").came && !same.getValue("one").inked)
+        assertEquals(0.92f, same.getValue("one").cover)
+        assertEquals(Stand(came = true, cover = 0.92f, colours = listOf(null), lost = true), stands(listOf(asked(Ground.Auto, writing(0f..0.6f), cover = 0.92f)), ON_DARK, navy).getValue("one"))
+        // And where nothing is needed, nothing.
+        assertFalse(photo(asked(Ground.Auto, writing(dark))).getValue("one").came)
+    }
+
+    @Test
+    fun `a pane that the user puts under a widget over such a photo is the same, and a glass of its own is as its file wants it`() {
+        for (ground in listOf(Ground.Auto, Ground.None)) {
+            val put = photo(asked(ground, writing(dark), panel = Panel.On)).getValue("one")
+            assertEquals("$ground", Stand(came = true, cover = 0.45f, colours = listOf(ON_DARK), inked = true), put)
+        }
+        for (ground in listOf(Ground.Glass, Ground.Colour)) {
+            assertEquals("$ground", Stand(lost = true, colours = listOf(null)), photo(asked(ground, writing(0f..0.6f))).getValue("one"))
+        }
+    }
+
+    @Test
+    fun `side by side they have one pane, of one colour, and it covers as much under each`() {
+        val left = asked(Ground.Auto, writing(0f..0.6f), id = "left", cover = 0.92f)
+        fun beside(vararg marks: Mark) = asked(Ground.Auto, *marks, id = "right", cover = 0.8f, spot = Spot(0, 2, 0, 2, 2))
+        val both = photo(left, beside(writing(0f..0.9f)))
+        assertTrue(both.values.all { it.inked && it.colours == listOf<Int?>(ON_DARK) })
+        assertEquals(1, both.values.map { it.cover }.distinct().size)
+        assertTrue(both.getValue("left").cover!! > photo(left).getValue("left").cover!!)
+        // Alone this one would be written in the dark colour: with the other, what is read worst of the two is read better in white.
+        val pale = writing(0.42f..0.8f)
+        assertEquals(ON_LIGHT, bare(listOf(pale), ON_DARK).ink)
+        assertEquals(setOf<Int?>(ON_DARK), photo(left, beside(pale)).values.flatMap { it.colours }.toSet())
+
+        // Three rings are told by their colours, which were chosen for a white glass: where one isn't read on the dark one the
+        // white one comes, under both.
+        val rings = listOf("#0F62C8", "#FF6F4A", "#1F4E8C").map { Mark(Mark.Kind.Sign, 0f..0.6f, hexToArgb(it)) }
+        val glass = photo(left, beside(*rings.toTypedArray()))
+        assertTrue(glass.values.all { it.came && !it.inked && it.cover == 0.92f && it.colours.all { colour -> colour == null } })
+        // Colours that are seen there stay on it.
+        val seen = listOf("#FFD166", "#7FD8BE", "#FF9A5C").map { Mark(Mark.Kind.Sign, 0f..0.6f, hexToArgb(it)) }
+        assertEquals(listOf<Int?>(null, null, null, ON_DARK), photo(left, beside(*seen.toTypedArray(), writing(0f..0.6f))).getValue("right").colours)
+    }
+
+    @Test
+    fun `on the pane in the colour of the text the accent is judged on that, and what is small is read as small`() {
+        fun date(accent: String) = Mark(Mark.Kind.Writing, 0f..0.6f, hexToArgb(accent), accent = true, body = 15f)
+        // The blue of a light theme is read on its white glass, and not on the dark one: white, and in the other widgets too.
+        val blue = asked(Ground.Auto, date("#0F62C8"), writing(0f..0.6f), id = "blue")
+        val by = asked(Ground.Glass, date("#0F62C8"), id = "by", spot = Spot(1, 0, 0, 2, 2), cover = 0.92f)
+        val all = photo(blue, by)
+        assertTrue(all.getValue("blue").inked)
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), all.getValue("blue").colours)
+        assertEquals(listOf<Int?>(navy), all.getValue("by").colours)
+        // A pale one is, and stays.
+        assertEquals(listOf<Int?>(null, ON_DARK), photo(asked(Ground.Auto, date("#FFE2A6"), writing(0f..0.6f))).getValue("one").colours)
+        // A ring in the accent keeps it if it is seen there, or is in the colour of what is written.
+        fun ring(accent: String) = Mark(Mark.Kind.Sign, 0f..0.6f, hexToArgb(accent), accent = true)
+        assertEquals(listOf<Int?>(ON_DARK, ON_DARK), photo(asked(Ground.Auto, ring("#1F4E8C"), writing(0f..0.6f))).getValue("one").colours)
+        assertEquals(listOf<Int?>(null, ON_DARK), photo(asked(Ground.Auto, ring("#FF9A5C"), writing(0f..0.6f))).getValue("one").colours)
+
+        // Large writing needs less than small, and a pane that makes it smaller covers for what it is there.
+        fun cover(smaller: Float) = stands(
+            listOf(Asked("one", Base(ground = Ground.Auto), Spot(0, 0, 0, 2, 2), Panel.Auto, listOf(Mark(Mark.Kind.Writing, 0f..0.85f, body = 26f)), tint = 1f, cover = 0.92f, smaller = smaller)),
+            ON_DARK,
+            navy,
+            drawn = false,
+        ).getValue("one").cover!!
+        assertEquals(0.45f, cover(1f))
+        assertTrue(cover(0.8f) > 0.45f)
     }
 
     @Test
@@ -385,6 +472,17 @@ class StandTest {
             assertEquals("$panel", Stand(bare = panel == Panel.Off, lost = true), Stand.before(Base(ground = Ground.Glass), panel))
             assertEquals("$panel", Stand(lost = true), Stand.before(Base(ground = Ground.Colour), panel))
         }
+    }
+
+    @Test
+    fun `with another theme what a widget has under it stays until it is said how it stands there, and no colour does`() {
+        val veiled = Stand(came = true, cover = 0.6f, colours = listOf(ON_DARK, null), lost = true, inked = true)
+        val bared = Stand(bare = true, colours = listOf(ON_DARK), lost = true)
+        val home = Standing(mapOf("veiled" to veiled, "bared" to bared), listOf("dark", 1))
+        assertEquals(home.all, home.on(listOf("dark", 1)))
+        assertEquals(mapOf("veiled" to Stand(came = true, lost = true), "bared" to Stand(bare = true, lost = true)), home.on(listOf("light", 1)))
+        // One that nobody has spoken of yet isn't there on any.
+        assertNull(home.on(listOf("light", 1))["new"])
     }
 
     @Test

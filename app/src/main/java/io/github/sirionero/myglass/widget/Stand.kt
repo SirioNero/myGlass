@@ -1,8 +1,14 @@
 package io.github.sirionero.myglass.widget
 
+import io.github.sirionero.myglass.glass.Bare
 import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.accentReads
 import io.github.sirionero.myglass.glass.bare
+import io.github.sirionero.myglass.glass.brightness
+import io.github.sirionero.myglass.glass.inkOver
+import io.github.sirionero.myglass.glass.inked
+import io.github.sirionero.myglass.glass.isLight
+import io.github.sirionero.myglass.glass.written
 import io.github.sirionero.myglass.guest.Panel
 import kotlin.math.max
 import kotlin.math.min
@@ -27,6 +33,8 @@ fun Base.inset(framed: Boolean): Float = if (framed && (ground == Ground.Auto ||
  * @param bare whether the ground of its file is not there: the user took its glass away
  * @param colours for each part the colour it takes in place of the one its file names, or null
  * @param lost whether the Home, left to itself, has a pane under it: what a choice in its menu is told against
+ * @param inked whether the pane that came is of the colour of the text of the theme, and not of its glass: what is on it
+ *   is in the colour of what is written on the wallpaper
  */
 data class Stand(
     val came: Boolean = false,
@@ -34,9 +42,16 @@ data class Stand(
     val bare: Boolean = false,
     val colours: List<Int?> = emptyList(),
     val lost: Boolean = false,
+    val inked: Boolean = false,
 ) {
     /** Whether there is a pane under a widget with this ground, its own or the one that came. */
     fun paned(base: Base): Boolean = came || !bare && (base.ground == Ground.Glass || base.ground == Ground.Colour)
+
+    /**
+     * The same with another theme or another wallpaper, until it is said how it stands there: what it has under it is
+     * still there, or its parts would move twice, but of the glass of now; and no colour is left of those before.
+     */
+    fun meanwhile(): Stand = copy(cover = null, colours = emptyList(), inked = false)
 
     companion object {
         /** As the page of the widgets shows one: with glass only where it is needed, on that glass. */
@@ -49,6 +64,12 @@ data class Stand(
             Ground.None, Ground.Auto -> Stand(came = panel == Panel.On)
         }
     }
+}
+
+/** How the widgets of a Home stand, each by the id of its tile, and on what that was [said]: the theme and the wallpaper of then. */
+data class Standing(val all: Map<String, Stand> = emptyMap(), private val said: Any? = null) {
+    /** The same on those that there are [now]. The Home shows them in the very frame they come in, before anyone has looked at a widget there. */
+    fun on(now: Any?): Map<String, Stand> = if (now == said) all else all.mapValues { it.value.meanwhile() }
 }
 
 /** What each kind of part is to whoever says whether a widget is read. A kind that isn't here is one nobody can tell. */
@@ -157,9 +178,9 @@ data class Spot(val page: Int, val col: Int, val row: Int, val w: Int, val h: In
  *
  * @param panel what the user chose for the pane under it
  * @param marks what it draws, one for each of its parts
- * @param had whether the Home, left to itself, had a pane under it until now
  * @param tint how bright the pane under it is, that of its file or the one of the theme that comes when it has none,
  * @param cover and how much it covers
+ * @param smaller how much smaller its parts are laid out on a pane that comes under it, which they stay away from the edge of
  */
 class Asked(
     val id: String,
@@ -167,14 +188,17 @@ class Asked(
     val spot: Spot,
     val panel: Panel,
     val marks: List<Mark>,
-    val had: Boolean,
     val tint: Float,
     val cover: Float,
+    val smaller: Float = 1f,
 ) {
     /** Whether it is the Home that says if there is glass under it: it is drawn for that, and nobody chose from its menu. */
     val left: Boolean get() = base.ground == Ground.Auto && panel == Panel.Auto
 
-    /** Whether the ground of its file is of a colour chosen for it, and not of the theme: what is written on it was chosen with that. */
+    /** Whether its file gives it a ground: glass, or a colour. */
+    val grounded: Boolean get() = base.ground == Ground.Glass || base.ground == Ground.Colour
+
+    /** Whether that ground is of a colour chosen for it, and not of the theme: what is written on it was chosen with that. */
     val coloured: Boolean get() = base.ground == Ground.Colour || base.ground == Ground.Glass && base.colour != null
 }
 
@@ -189,10 +213,16 @@ class Asked(
  * Widgets as high as each other, side by side on the same rows ([Spot.beside]), are not told apart by a pane that only
  * one of them needs: if one does, all of them have it, and it covers as much under each. One that the user has chosen
  * for goes its own way, and asks nothing of those beside it.
+ *
+ * The pane that comes is the glass of the theme. But on a wallpaper that isn't the one [drawn] for that theme, a dark
+ * photo under a light theme or the reverse, what lies on it is written in the other colour, and there the pane is of the
+ * colour of the text ([inked]) with that same writing on it: a white sheet under one of three white widgets would be the
+ * brightest thing on that Home. The same for all of a row.
  */
-fun stands(widgets: List<Asked>, names: Int, text: Int): Map<String, Stand> {
-    class One(val asked: Asked, val ink: Int, val kept: List<Boolean>, val lost: Boolean, val pane: Boolean, val cover: Float)
-    val read = widgets.associateWith { bare(it.marks, names, it.had) }
+fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true): Map<String, Stand> {
+    /** How it is written is said for one with nothing under it, or on a pane that is inked. */
+    class One(val asked: Asked, val how: Bare, val lost: Boolean, val pane: Boolean, val tint: Float, val cover: Float, val inked: Boolean)
+    val read = widgets.associateWith { bare(it.marks, names) }
 
     /** This one, those beside it, those beside them and so on, as long as it is the Home that says. */
     fun together(first: Asked): List<Asked> {
@@ -204,32 +234,45 @@ fun stands(widgets: List<Asked>, names: Int, text: Int): Map<String, Stand> {
         }
         return row
     }
+
+    /** What is written on the pane that comes under all of these, and how much it covers, when it is of the colour of the text: or null, when it is the glass of the theme. */
+    fun veil(those: List<Asked>): Pair<Int, Float>? {
+        val ink = inkOver(those.map { it.marks }, names)
+        if (drawn || isLight(ink) == isLight(text)) return null
+        return ink to those.maxOf { inked(it.marks, ink, brightness(text), it.smaller) ?: return null }
+    }
     val all = widgets.map { asked ->
-        val seen = read.getValue(asked)
         val row = if (asked.base.ground == Ground.Auto) together(asked) else listOf(asked)
         val lost = when (asked.base.ground) {
             Ground.Glass, Ground.Colour -> true
             Ground.None -> false
             Ground.Auto -> row.any { !read.getValue(it).reads }
         }
-        val cover = if (lost) row.maxOf { it.cover } else asked.cover
-        One(asked, seen.ink, seen.kept, lost, asked.base.ground == Ground.Colour || asked.panel.shows(lost), cover)
+        val pane = asked.base.ground == Ground.Colour || asked.panel.shows(lost)
+        val those = if (lost) row else listOf(asked)
+        val veil = if (pane && !asked.grounded) veil(those) else null
+        if (veil == null) {
+            One(asked, read.getValue(asked), lost, pane, asked.tint, those.maxOf { it.cover }, inked = false)
+        } else {
+            val (ink, cover) = veil
+            val tint = brightness(text)
+            One(asked, written(asked.marks.map { it.on(tint, cover, asked.smaller) }, ink), lost, pane, tint, cover, inked = true)
+        }
     }
     fun One.apart() = pane && asked.coloured
-    val accent = all.all { it.apart() || accentReads(it.asked.marks, it.asked.tint, if (it.pane) it.cover else null) }
+    val accent = all.all { it.apart() || accentReads(it.asked.marks, it.tint, if (it.pane) it.cover else null) }
     return all.associate { one ->
-        val own = one.asked.base.ground == Ground.Glass || one.asked.base.ground == Ground.Colour
         val colours = one.asked.marks.mapIndexed { at, mark ->
             when {
                 // Said, and not left to its file: with no pane under it, there the colour of the text is that of the names.
                 mark.stays -> mark.colour
                 mark.kind == Mark.Kind.Aside || mark.kind == Mark.Kind.Unknown -> null
-                one.pane -> if (mark.accented && !accent && !one.apart()) text else null
-                mark.colour == null || mark.accented && !accent || !one.kept[at] -> one.ink
+                one.pane && !one.inked -> if (mark.accented && !accent && !one.apart()) text else null
+                mark.colour == null || mark.accented && !accent || !one.how.kept[at] -> one.how.ink
                 else -> null
             }
         }
-        val came = one.pane && !own
-        one.asked.id to Stand(came, if (came) one.cover else null, !one.pane && own, colours, one.lost)
+        val came = one.pane && !one.asked.grounded
+        one.asked.id to Stand(came, if (came) one.cover else null, !one.pane && one.asked.grounded, colours, one.lost, one.inked)
     }
 }

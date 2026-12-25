@@ -56,7 +56,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -105,6 +104,7 @@ import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.MARK
+import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Count
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
@@ -115,6 +115,7 @@ import io.github.sirionero.myglass.ui.RoundButton
 import io.github.sirionero.myglass.ui.Push
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.pillWide
 import io.github.sirionero.myglass.ui.press
 import io.github.sirionero.myglass.ui.rememberPush
 import io.github.sirionero.myglass.widget.Live
@@ -133,6 +134,10 @@ import kotlin.math.roundToInt
 
 val WIDGET_ROOM = CELL_ROOM.dp
 private val MARGIN = PAGE_SIDE.dp
+
+/** On the bar of a Home that is being changed: how far it is from the sides of the screen, and its buttons from each other. */
+private val BAR_SIDE = 12.dp
+private val BAR_GAP = 10.dp
 
 /** How large the names under the icons are written, of what they would be: on the Home, in its dock, in an open folder. */
 val LocalLettering = staticCompositionLocalOf { 1f }
@@ -317,6 +322,9 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
         val room = with(density) { MARGIN.toPx() }
         Rect(0f, bars.getTop(density) + room, constraints.maxWidth.toFloat(), constraints.maxHeight - bars.getBottom(density) - room)
     }
+    // Whether the bar of a Home that is being changed has room for the whole word of its first button.
+    val widgets = stringResource(R.string.widgets)
+    val spelled = pillWide(widgets, glyph = true) + pillWide(stringResource(R.string.done)) + ButtonHeight * 2 + BAR_GAP * 3 + BAR_SIDE * 2 < maxWidth
     // A folder that is open is over the Home, and behind it as soon as it goes back.
     Box(Modifier.fillMaxSize()) {
         Stage(
@@ -348,9 +356,10 @@ fun HomeScreen(settings: Settings, state: HomeState, apps: List<AppEntry>, live:
             ) {
                 // Words only on what adds and on the way out: with four of them written out, the last one was cut on a
                 // screen less than 387 dp wide, and with letters at 130% on any. Where even two are too much, with the
-                // largest letters on a narrow screen, it is the first that gets shorter: the way out is always whole.
-                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PillButton(stringResource(R.string.widgets), Modifier.weight(1f, fill = false), Glyph.Plus) { state.screen = Screen.Gallery }
+                // largest letters on a narrow screen, what adds is only a sign too: the way out is always whole.
+                Row(Modifier.padding(horizontal = BAR_SIDE), horizontalArrangement = Arrangement.spacedBy(BAR_GAP)) {
+                    val add = { state.screen = Screen.Gallery }
+                    if (spelled) PillButton(widgets, glyph = Glyph.Plus, onClick = add) else RoundButton(Glyph.Plus, widgets, onClick = add)
                     RoundButton(Glyph.Look, stringResource(R.string.look)) { state.screen = Screen.Look }
                     RoundButton(Glyph.Pages, stringResource(R.string.pages_and_grid)) { state.screen = Screen.Pages }
                     PillButton(stringResource(R.string.done), main = true) { state.editing = false }
@@ -643,9 +652,14 @@ private fun TileLook(
     when {
         spec != null -> {
             // Not in sight until the Home has said how it stands, a moment after it is made: without, it would change its
-            // colours under the eyes, and jump into the pane that it gets.
-            val stand = state.stands[tile.id]
-            WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).alpha(if (stand == null) 0f else 1f), stand ?: Stand.before(spec.base, tile.panel))
+            // colours under the eyes. Then it comes: with no layer for all of it, which would cut the shadow of its pane.
+            val stand = state.stands.on(scenery())[tile.id]
+            val there = animateFloatAsState(if (stand == null) 0f else 1f, tween(Motion.STAND), label = "widget")
+            val coming = Modifier.graphicsLayer {
+                alpha = there.value
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
+            WidgetView(spec, live, Modifier.size(size).padding(WIDGET_ROOM).then(coming), stand ?: Stand.before(spec.base, tile.panel))
         }
         tile.guest != null -> GuestLook(tile.guest, Modifier.size(size).padding(WIDGET_ROOM))
         entry != null || look != null -> CompositionLocalProvider(LocalDensity provides lettered()) {

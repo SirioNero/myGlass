@@ -10,6 +10,8 @@ import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.glass.coverOver
+import io.github.sirionero.myglass.glass.inked
+import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
@@ -45,7 +47,7 @@ class CoverTest {
     /** The wallpapers the themes were drawn with, as [lights] reads the copy of each that the glass has on a screen of 1080 by 2400. */
     private val drawnWith = mapOf(
         "amber" to 0f..0.052f,
-        "dark" to 0.078f..0.223f,
+        "dark" to 0.081f..0.168f,
         "dune" to 0.570f..0.874f,
         "lagoon" to 0.051f..0.411f,
         "light" to 0.687f..0.953f,
@@ -382,22 +384,19 @@ class CoverTest {
     }
 
     @Test
-    fun `a widget that has its pane keeps it until what it needs is passed by a tenth`() {
-        fun reads(by: Float, had: Boolean, kind: Mark.Kind = Mark.Kind.Writing) =
-            grey(lighterBy(by, 0.1f)).let { ink -> bare(listOf(Mark(kind, 0.1f..0.1f, body = 15f)), ink, had).let { it.reads && it.ink == ink } }
-        assertTrue(reads(4.6f, had = false))
-        assertFalse(reads(4.6f, had = true))
-        assertFalse(reads(4.9f, had = true))
-        assertTrue(reads(5.1f, had = true))
-        assertTrue(reads(3.1f, had = false, Mark.Kind.Sign))
-        assertFalse(reads(3.25f, had = true, Mark.Kind.Sign))
-        assertTrue(reads(3.4f, had = true, Mark.Kind.Sign))
+    fun `writing has to stand out by 4 and a half to 1, what is seen at a glance by 3`() {
+        fun reads(by: Float, kind: Mark.Kind = Mark.Kind.Writing) =
+            grey(lighterBy(by, 0.1f)).let { ink -> bare(listOf(Mark(kind, 0.1f..0.1f, body = 15f)), ink).let { it.reads && it.ink == ink } }
+        assertTrue(reads(4.6f))
+        assertFalse(reads(4.4f))
+        assertTrue(reads(3.1f, Mark.Kind.Sign))
+        assertFalse(reads(2.9f, Mark.Kind.Sign))
     }
 
     /**
      * The wallpapers of some themes under what the big clock writes, as [lights] reads them with a fiftieth left out on a
-     * screen of 1080 by 2400, where the first Home puts it and some rows further down: there Scuro has its bright band,
-     * and Laguna its light water.
+     * screen of 1080 by 2400, where the first Home puts it and some rows further down: there Monokai has its ribbons, and
+     * Laguna its light water.
      */
     @Test
     fun `the big clock is bare on the wallpapers it was drawn for, and has its pane further down`() {
@@ -406,8 +405,8 @@ class CoverTest {
         assertTrue(reads("dark", 0.023f..0.183f, 0.047f..0.186f))
         assertTrue(reads("lagoon", 0.048f..0.051f, 0.038f..0.268f))
         assertTrue(reads("monokai", 0.108f..0.308f, 0.112f..0.307f))
-        // Four rows down for Scuro, three for Laguna.
-        assertFalse(bare(clock("dark", 0.077f..0.532f, 0.106f..0.503f), argb(theme("dark").ink)).reads)
+        // Three rows down.
+        assertFalse(bare(clock("monokai", 0.183f..0.591f, 0.162f..0.547f), argb(theme("monokai").ink)).reads)
         assertFalse(bare(clock("lagoon", 0.408f..0.458f, 0.289f..0.665f), argb(theme("lagoon").ink)).reads)
         // Velluto has a light streak where the box of the date goes on and the date is over: under it the clock would
         // ask for its pane, and it isn't.
@@ -453,6 +452,27 @@ class CoverTest {
         assertFalse(accentReads(blue, 1f, 0.3f))
         // A ring in the accent is not writing, and the text of the widget is not in the accent.
         assertTrue(accentReads(listOf(Mark(Mark.Kind.Sign, 0.5f..0.5f, orange, accent = true), Mark(Mark.Kind.Writing, 0.5f..0.5f, body = 15f)), 0f, null))
+    }
+
+    @Test
+    fun `over any photo of the other side what is written is read on a pane of the colour of the text of any theme`() {
+        for (theme in themes) {
+            val text = argb(theme.ink)
+            val ink = if (isLight(text)) ON_LIGHT else ON_DARK
+            var last = 0f
+            for (far in 0..20) {
+                // From black to brighter and brighter, or from white to darker and darker.
+                val photo = if (isLight(text)) 1f - far / 20f..1f else 0f..far / 20f
+                val mark = Mark(Mark.Kind.Writing, photo, body = 15f)
+                val cover = inked(listOf(mark), ink, brightness(text))
+                assertTrue("${theme.id}, $photo: $cover", cover != null && cover in 0.45f..0.85f && cover >= last)
+                last = cover!!
+                val by = min(contrast(brightness(ink), mark.on(brightness(text), cover).under.start), contrast(brightness(ink), mark.on(brightness(text), cover).under.endInclusive))
+                assertTrue("${theme.id}, $photo: $by at $cover", by >= 4.5f * 1.1f)
+            }
+            // Its own text isn't: that is what the glass of the theme is for.
+            assertEquals(theme.id, null, inked(listOf(Mark(Mark.Kind.Writing, 0.4f..0.6f, body = 15f)), text, brightness(text)))
+        }
     }
 
     @Test

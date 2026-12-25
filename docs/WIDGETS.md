@@ -36,8 +36,11 @@ or more, for rings, bars, dials and shapes. A colour that isn't read there gives
 widget has two colours or more, they tell one thing from another, and it asks for the pane instead. Two widgets as high
 as each other, side by side on the same rows, have the pane together, also when only one needs it. When it comes, the
 parts are laid out 16 dp further in on every side, and of the base only `radius` and `relief` count: so draw them right
-up to the box. From the menu of a widget on the Home the pane can be put or taken away all the same. A version that
-doesn't know `auto` reads `glass`.
+up to the box. It is the glass of the theme; but over a dark photo under a light theme, or the reverse, what is written
+right on the photo is in the other colour, and there the pane is a veil of the colour of the text of the theme with that
+same writing on it, as long as the colours that have to stay as they are, those of the rings, are read on it. From the
+menu of a widget on the Home the pane can be put or taken away all the same. A version that doesn't know `auto` reads
+`glass`.
 
 With `none` what has a colour of its own keeps it, read or not, and only `ink` is in the colour that is read there. And
 whatever the ground, a part that lies on a `shape`, a `photo` or a `pane` of the same widget has the colour its file
@@ -64,6 +67,10 @@ and map addresses only).
 **Placeholders**: `{time}` `{hour}` `{minute}` `{second}` `{weekday}` `{day}` `{month}` `{year}` `{date}` `{week}`
 `{battery}` `{alarm}` `{storage}` `{until:12-25}` (days to a date, every year) or `{until:2027-06-01}` (once).
 `{WEEKDAY}` gives capitals, `{weekday:3}` and `{month:3}` the short name.
+
+A ready-made one that is on a Home, and that nobody has changed, follows its file: when a version draws it otherwise it
+becomes that, where it is and as large as it is. So does one that comes later as an older version had it, with a copy of
+everything or as a file somebody shares. One that was changed, by one part or by one number, stays as it is.
 
 The ready-made ones keep to a few things, so that they look like one family on a Home:
 

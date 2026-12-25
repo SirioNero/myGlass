@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.brightness
@@ -21,21 +22,24 @@ import io.github.sirionero.myglass.glass.lights
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
-import io.github.sirionero.myglass.ui.Theme
 import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
+import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.fit
+import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.longest
 import io.github.sirionero.myglass.widget.marks
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 
 /** Under what a widget draws, one point of the wallpaper is read every so many pixels, each way, */
 private const val STEP = 4
@@ -43,28 +47,50 @@ private const val STEP = 4
 /** and one in so many is left out at each end: a speck isn't what the writing lies on. */
 private const val SPECKS = 50
 
+/** How long, in milliseconds, the theme and the wallpaper have to be the same before anything is worked out for a Home that a page of ours covers. */
+private const val RESTS = 150L
+
+/**
+ * What the widgets of a Home are seen on, and in which colours: its wallpaper, and all that is [said] by the theme of
+ * how one stands there. With the same, how deep the glass is or how the icons look changes nothing of it.
+ */
+internal data class Scenery(private val said: List<Any>, val backdrop: Backdrop)
+
+/** The one that is on the screen, or null while it has no wallpaper. */
+@Composable
+internal fun scenery(): Scenery? {
+    val theme = LocalTheme.current
+    val backdrop = LocalBackdrop.current ?: return null
+    return remember(theme, backdrop) {
+        val look = theme.look
+        Scenery(listOf(look.id, look.ink, look.accent, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), backdrop)
+    }
+}
+
 /** All that [Stands] goes by. */
-private data class Scene(val theme: Theme, val backdrop: Backdrop, val grid: Grid, val widgets: List<Tile>)
+private data class Scene(val scenery: Scenery, val grid: Grid, val widgets: List<Tile>)
 
 /**
  * Says how each widget of myGlass stands on this Home ([HomeState.stands]): which has a pane under it, and in which
  * colours it is read where it is. Worked out away from the main thread when the theme, the wallpaper, a widget or its
  * place change, and never while something is drawn. While something is in the user's fingers all of them stay as they
  * were when it was lifted: no pane comes or goes beside it, and there is nothing to work out for an icon that only moves.
+ * And while a page of ours covers the Home, where a theme is tried or a slider moved, it waits until that rests ([RESTS]).
  */
 @Composable
 internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<Live>) {
     val theme = LocalTheme.current
-    val backdrop = LocalBackdrop.current ?: return
+    val scenery = scenery() ?: return
+    val backdrop = scenery.backdrop
     val app = LocalContext.current.myGlass
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val widgets = remember(home) { home.tiles.filter { it.widget != null } }
-    val scene = Scene(theme, backdrop, grid, widgets)
+    val scene = Scene(scenery, grid, widgets)
     var settled by remember { mutableStateOf(scene) }
     if (state.carried == null) settled = scene
     LaunchedEffect(settled) {
-        val before = state.stands
+        if (state.over(app.store.settings.value) != null) delay(RESTS)
         val glass = theme.look.glass
         // The glass as the theme was drawn, whatever the user did to its transparency: a pane that comes is to be read on.
         val file = app.themes(app.store.settings.value).firstOrNull { it.id == theme.look.id }
@@ -92,18 +118,22 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
         state.stands = withContext(Dispatchers.Default) {
             val asked = places.map { (tile, box, laid) ->
                 val spec = checkNotNull(tile.widget)
+                val base = spec.base
                 val written = { at: Int -> laid[at]?.let { it.size.width / (spec.parts[at].w * box.width) } }
+                // On a pane its parts are further in, and so much smaller, if it is one that comes.
+                val inner = box.deflate(with(density) { base.inset(framed = true).dp.toPx() })
                 val marks = spec.marks(written, { theme.named(it).toArgb() }) { at ->
                     val part = spec.parts[at]
                     // As high as its box, where a shorter text may be laid out larger, and no wider than what is written.
-                    val room = part.w * box.width
-                    val wide = laid[at]?.size?.width?.toFloat() ?: room
-                    val left = box.left + part.x * box.width + part.align.from(room, wide)
-                    val under = Rect(left, box.top + part.y * box.height, left + wide, box.top + (part.y + part.h) * box.height)
+                    fun place(box: Rect): Rect {
+                        val room = part.w * box.width
+                        val wide = room * (written(at) ?: 1f)
+                        val left = box.left + part.x * box.width + part.align.from(room, wide)
+                        return Rect(left, box.top + part.y * box.height, left + wide, box.top + (part.y + part.h) * box.height)
+                    }
                     val body = laid[at]?.let { with(density) { it.layoutInput.style.fontSize.toDp().value } } ?: 0f
-                    Seen(lights(backdrop.seenUnder(under), SPECKS), lights(backdrop.softUnder(under)), body)
+                    Seen(lights(backdrop.seenUnder(place(box)), SPECKS), lights(backdrop.softUnder(place(inner))), body)
                 }
-                val base = spec.base
                 val tint = when (base.ground) {
                     Ground.Colour -> theme.named(base.colour ?: "accent").toArgb()
                     Ground.Glass -> base.colour?.let { theme.named(it).toArgb() } ?: hexToArgb(glass.tint) ?: 0
@@ -116,9 +146,9 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                     Ground.None, Ground.Auto -> max(glass.cover, drawn.coverOver(lights(backdrop.softUnder(box))))
                 }
                 val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
-                Asked(tile.id, base, spot, tile.panel, marks, base.ground == Ground.Auto && before[tile.id]?.lost == true, brightness(tint), cover)
+                Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
             }
-            stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb())
+            Standing(stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn), scenery)
         }
     }
 }

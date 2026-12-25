@@ -221,6 +221,7 @@
     <string name="relief">Rilievo</string>
     <string name="text_hint">Scrivi qui</string>
     <string name="placeholders">Inserisci, sempre aggiornato</string>
+    <string name="in_the_text">Nel testo</string>
     <string name="weight">Spessore</string>
     <string name="thin">Sottile</string>
     <string name="light_weight">Leggero</string>
@@ -251,6 +252,8 @@
     <string name="choose_app">Scegli un’app</string>
     <string name="choose_photo">Scegli una foto</string>
     <string name="colour">Colore</string>
+    <string name="colour_of_text">Colore del testo</string>
+    <string name="colour_among">Colore %1$d di %2$d</string>
     <string name="thickness">Spessore</string>
     <string name="opacity">Opacità</string>
     <string name="on_tap">Al tocco</string>

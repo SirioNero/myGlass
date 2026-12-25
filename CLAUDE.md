@@ -221,9 +221,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - `Window` è un buco nel piano: lo sfondo nitido di quel punto dello schermo, per vedere com'è sulla Home quello che
     si sceglie (i campioni delle icone, la lastra sopra i cursori del vetro). Un'immagine e nessuno shader; non si
     tocca, e TalkBack non la legge.
-  - Quello che si preme è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i tocchi è più grande del
-    disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un tasto piccolo un tocco
-    vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+  - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
+    tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
+    tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
   che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
   in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"). Una scelta
@@ -378,12 +378,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     tasti sotto, dove c'è anche quello che ne aggiunge una). È una pagina in cui si sceglie, e sta sul piano come le altre.
     La barra di "Modifica Home" ha quattro tasti, e i due di mezzo (Aspetto, Pagine e griglia) sono solo un segno, col nome
     per chi non vede: con le scritte sta in uno schermo stretto solo finché i caratteri sono piccoli. Se non basta, coi
-    caratteri al 200%, si accorcia «Widget», e «Fine» resta intero (foto `edit-large.png` del debug). La riga delle pagine
+    caratteri al 200%, anche «Widget» è solo il segno (`pillWide` misura la parola: mai un pezzo con tre puntini), e «Fine»
+    resta intero (foto `edit-large.png` del debug). La riga delle pagine
     arriva ai bordi dello schermo, e una pagina è larga quanto serve perché quella dopo l'ultima intera spunti tagliata
     (`ThemeRow`, come le schede dei temi); tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura,
     con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
     in cui un dp è un dp della Home; lo sfondo letto piccolo una volta, i vetri del tema, le icone già pronte, e i widget
-    come stanno sulla Home, con la lastra o senza (`HomeState.stands`). Non è una seconda Home composta. La grandezza delle
+    come stanno sulla Home, con la lastra o senza (`HomeState.stands`), disegnati dallo stesso codice (`drawWidget`); di
+    quelli delle altre app solo quanto posto prendono. Non è una seconda Home composta. La grandezza delle
     icone segue il dito solo nel disegno: la Home la riceve quando si alza.
     La pagina disegnata è quella che era davanti, e la Home ci resta anche se un'altra misura, o un altro ordine delle
     pagine, l'ha portata più in là (`Front.turn`, `HomeState.turn`).
@@ -420,8 +422,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   decide lui; finché non la tocca, in Aspetto il cursore sta dove il vetro è davvero, e sotto c'è scritto perché.
 - Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
   fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
-  `HomeState.stands`. Mentre si tiene qualcosa in mano tutti restano com'erano, e non si calcola niente. Finché l'esito
-  non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi.
+  `HomeState.stands`. Mentre si tiene qualcosa in mano tutti restano com'erano, e non si calcola niente; sotto una pagina
+  di myGlass si aspetta che chi prova un tema o muove un cursore stia fermo un momento (`RESTS`). Finché l'esito
+  non c'è (un momento, all'avvio) il widget non si vede: cambierebbe colori e misura sotto gli occhi. L'esito vale per il
+  tema e lo sfondo per cui è stato detto (`Scenery`): nel fotogramma in cui ne arrivano altri la lastra resta dov'è e i
+  colori sono quelli del tema nuovo, mai quelli di prima (`Standing.on`). Il widget arriva, e la lastra viene e va, con una
+  dissolvenza (`Motion.STAND`): sulla lastra le parti stanno più dentro, e si vedrebbero saltare.
   - Il vetro mette in rilievo una cosa, dove serve: non è la cornice di ogni riquadro. `base.ground` può essere `auto`,
     il vetro solo dove senza non si legge, e lo è in tutti i widget di serie tranne la Torcia, che è un tasto
     (`StockTest`). Lo decide `bare` in `glass/Cover.kt` (pura, con test): sotto quello che ogni parte disegna (di una
@@ -435,8 +441,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     file, e così la forma che ha sotto, o prenderebbero la stessa tinta tutti e due. Con `none` tiene il suo colore tutto
     quello che ne ha uno, e la tinta che si legge è solo quella del testo (`marks`, da cui passa ogni parte). Se tutto si
     legge il widget è nudo; se no arriva la lastra del tema, che copre almeno quanto quella degli altri widget e quanto
-    `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Chi ha la lastra la tiene
-    finché le soglie non sono passate di un decimo.
+    `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Conta solo
+    cosa c'è adesso (tema, sfondo, posto), mai cosa aveva prima: la stessa Home è la stessa dopo un tema provato e tolto, e
+    dopo un riavvio.
+  - Sopra una foto dell'altra parte (scura sotto un tema chiaro, o il contrario) le scritte nude hanno l'altra tinta, e la
+    lastra che arriva la segue: è del colore del testo del tema (`Stand.inked`), con quelle stesse scritte sopra. Il foglio
+    bianco di un tema chiaro sotto un widget bianco sarebbe la cosa più chiara della Home, con le scritte capovolte. Copre
+    il meno che basta, dal 45 all'85%, perché ogni parte passi la sua soglia di un decimo (`inked` in `glass/Cover.kt`), e
+    non quanto il vetro del tema. È una sola per una fila, nella tinta in cui la peggiore delle scritte si legge meglio. Se
+    una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il vetro del tema, per cui quei colori sono
+    disegnati. Non vale sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`), né per un widget con un fondo suo, il
+    dock e "Cerca".
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
     ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
     chiede niente.
@@ -515,7 +530,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Sulla Home un widget così ha dietro un vetro del tema solo dove si perderebbe: scritte bianche su uno sfondo chiaro
     sotto di lui, nere su uno scuro (`Tone.lostOver` e `backing` in `guest/Guest.kt`, `paneBehind` in
     `home/GuestTile.kt`). Dei due colori del tema, quello del vetro e quello delle scritte, il pannello prende quello su
-    cui il widget si legge (un vetro fumé anche in un tema chiaro), e lì copre lo sfondo più degli altri pannelli; messo
+    cui il widget si legge (un vetro fumé anche in un tema chiaro), e lì copre lo sfondo più degli altri pannelli: sotto
+    scritte bianche il meno, dal 72 all'85%, perché stacchino 6:1 anche sullo sfondo più bianco (`UNDER_WHITE`); messo
     a mano dove il widget si legge già è come gli altri. Il tono si legge dai contorni (`Tone.lines`): un'icona copre
     più delle scritte accanto, ma sono le scritte da leggere. Il widget si guarda appena è impaginato e poi sempre più
     di rado, mai a ogni aggiornamento (`Looks`): un orologio, che cambia ogni minuto, non più di una volta ogni 2; uno
@@ -621,7 +637,8 @@ Difetti noti:
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
     `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, e la pagina
-    Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la forma
+    Misure), `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
+    Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche; la forma
     scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
     `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
     (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
@@ -654,11 +671,12 @@ Difetti noti:
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
       disegnata da 40 dp, ha posto per un dito, e la licenza scelta lo dice a chi si fa leggere lo schermo), `measures` (la pagina
       Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
-      `widget-bare` (sullo sfondo di Scuro, con una Home scritta a mano in `settings.json`: l'orologio grande al suo posto
-      non ha lastra e comincia sulla linea della prima colonna di icone; sotto, la Batteria e Oggi ce l'hanno tutti e due,
-      perché ne ha bisogno Oggi, e alla Batteria resta mentre un dito tiene Oggi, foto `widget-bare-held.png`. Nella pagina
-      dopo l'orologio più in basso ce l'ha, con le parti 16 dp più dentro, e una Batteria sola no. La lastra si riconosce
-      dal bordo: il salto di luce più netto tra due punti vicini, `rim`),
+      `widget-bare` (sullo sfondo di Monokai, il solo dei nove che nella prima Home chiede una lastra, con una Home scritta
+      a mano in `settings.json`: sopra i nastri colorati la Batteria e Oggi, affiancati, ce l'hanno tutti e due perché ne ha
+      bisogno Oggi, e alla Batteria resta mentre un dito tiene Oggi, foto `widget-bare-held.png`; ce l'ha l'orologio grande
+      tre righe più in basso del suo posto, con le parti 16 dp più dentro. In una pagina sua, al suo posto, l'orologio non
+      l'ha e comincia sulla linea della prima colonna di icone; in un'altra una Batteria sola, dov'era con Oggi accanto,
+      nemmeno. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`),
       `widget-glass` (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette; quello di
       Oggi accanto resta: foto del menu e della Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se
       serve» tra gli sfondi, con sotto cosa vuol dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con

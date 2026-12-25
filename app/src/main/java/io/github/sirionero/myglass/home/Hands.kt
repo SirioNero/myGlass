@@ -189,7 +189,7 @@ class Hands(
     /** What a tap [at] this point of a widget that is [size] large would act on. */
     private fun part(tile: Tile, spec: WidgetSpec, at: Offset, size: Size): Part? {
         // The widget is drawn inside its cells, with a little room around it, and further in on a pane that came under it.
-        val room = grid.room + spec.base.inset(state.stands[tile.id]?.came == true) * context.resources.displayMetrics.density
+        val room = grid.room + spec.base.inset(state.stands.all[tile.id]?.came == true) * context.resources.displayMetrics.density
         val x = (at.x - room) / (size.width - 2 * room)
         val y = (at.y - room) / (size.height - 2 * room)
         return spec.parts.lastOrNull { it.tap.isNotEmpty() && it.holds(x, y) } ?: spec.parts.firstOrNull { it.tap.isNotEmpty() && spec.parts.size == 1 }

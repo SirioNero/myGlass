@@ -55,6 +55,7 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
 import io.github.sirionero.myglass.ui.LicensesScreen
@@ -220,7 +221,10 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
     }
     // A Home made with a version before this one: the ready-made widgets that nobody changed become what they are now.
     LaunchedEffect(settings.home) {
-        if (RENEWS) app.store.changeHome { it.renewed(app.renewed) }
+        if (!RENEWS || settings.home.tiles.none { it.widget != null }) return@LaunchedEffect
+        // Their files are read away from the main thread: the first picture of the Home would wait for them.
+        val renewed = withContext(Dispatchers.Default) { app.renewed }
+        app.store.changeHome { it.renewed(renewed) }
     }
     // An app that goes away leaves its place; a locked profile's apps come back, so they keep theirs.
     LaunchedEffect(installed) {
@@ -292,12 +296,13 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         val grid = home.grid ?: CellGrid(cell.width.value, cell.height.value, WIDGET_ROOM.value, shape.cols, shape.rows)
         // The page that was in front when the measure of the Home is chosen, wherever it is afterwards.
         val turn = remember(home) { { page: Int -> home.turn = page } }
+        val scenery = scenery()
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, turn, home.stands), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
-            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, turn, home.stands)) { home.screen = null }
+            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands.on(scenery), turn)) { home.screen = null }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,

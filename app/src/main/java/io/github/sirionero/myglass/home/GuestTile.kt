@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
@@ -314,7 +315,7 @@ fun GuestSize(tile: Tile, grid: CellGrid, resize: (Int, Int) -> Unit, close: () 
     val high = tile.row + tile.h / 2f < grid.rows / 2f
     Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { close() } }.statusBarsPadding().navigationBarsPadding().padding(16.dp)) {
         Card(Modifier.align(if (high) Alignment.BottomCenter else Alignment.TopCenter).pointerInput(Unit) { detectTapGestures { } }) {
-            Say(guests.label(guest), Type.Head, lines = 1)
+            Say(guests.label(guest), Type.Head, modifier = Modifier.semantics { heading() }, lines = 1)
             if (widths.first < widths.last) Stepper(stringResource(R.string.width), tile.w, widths) { resize(it, tile.h) }
             if (heights.first < heights.last) Stepper(stringResource(R.string.height), tile.h, heights) { resize(tile.w, it) }
             PillButton(stringResource(R.string.done), Modifier.align(Alignment.End), main = true, onClick = close)

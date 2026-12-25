@@ -12,7 +12,7 @@ import io.github.sirionero.myglass.Settings
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.ui.Measured
-import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.Standing
 import io.github.sirionero.myglass.widget.WidgetSpec
 
 /** What covers the Home. Its [word] says which it is, the same one every time that myGlass runs. */
@@ -76,9 +76,10 @@ class HomeState {
 
     /**
      * How each widget of myGlass stands where it is, by the id of its tile: whether it has a pane under it, and the
-     * colours that are read there ([Stands]). Whole, and another one only when something in it is different.
+     * colours that are read there ([Stands]). Whole, and another one only when something in it is different. It was said
+     * of a theme and a wallpaper: who draws them asks how they stand on those that there are ([Standing.on]).
      */
-    var stands by mutableStateOf<Map<String, Stand>>(emptyMap())
+    var stands by mutableStateOf(Standing())
 
     /** What has just gone into a folder, until it is in its place there. */
     var arrival by mutableStateOf<Arrival?>(null)
