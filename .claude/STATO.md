@@ -33,7 +33,13 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
   51752452054 e 51754742374. Esce col vetro di prima e senza il lavoro sulla memoria.
 - Dopo: l'aggiornamento da questa versione a `main` col vetro nuovo è provato (Preview `only=published` 51794203521, 4 ok): ogni
   cosa al suo posto, i widget di serie mai toccati prendono il disegno nuovo, quello fatto a mano resta.
-- Da chiedere all'utente: com'è andato «Aggiungi a schermata Home» in Vanadium, che nell'emulatore non si può provare.
+- Da chiedere all'utente: com'è andato «Aggiungi a schermata Home» in Vanadium. Intanto lo si prova nell'emulatore con un altro
+  Chromium (`try/real-browser`, `wf_9187b9e6-449`, partito il 25 alle 15:55): il gruppo `browser` parte solo se chiamato per
+  nome, e il ramo non è fatto per `main` finché il coordinatore non decide se tenerlo.
+- **La pagina della Release è uscita senza una riga di novità**: il testo del link non è arrivato. Da adesso le novità stanno in
+  `docs/releases/vX.Y.Z.md` e il workflow Release le mette sulla pagina se è vuota (`feature/release-notes`, `wf_2f7fb919-de5`,
+  partito il 25 alle 15:50): da unire in `main` prima di preparare la 0.5.0. Il testo della 0.5.0 lo rivede il coordinatore alla
+  fine.
 - `check-release.sh` vuole androguard: qui è in un ambiente a parte nella scratchpad (`apkvenv`).
 
 ## In corso
