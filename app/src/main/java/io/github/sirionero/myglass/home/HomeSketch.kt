@@ -96,7 +96,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, iconSize: () -> Floa
     val painter = rememberPanePainter()
     val home = settings.home
     val installed by app.apps.all.collectAsState()
-    val byKey = remember(installed) { installed.orEmpty().associateBy { it.key } }
+    // With what the apps put on the Home, a site or a contact: in the drawing too it is an icon among theirs.
+    val byKey = iconsByKey(installed.orEmpty())
     val look = theme.look.icons
     val cut = Shaped.shape(context, look)
     val on = remember(home, page) { home.tiles.filter { it.page == page } }

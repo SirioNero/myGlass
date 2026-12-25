@@ -1,12 +1,16 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.guest.Cells
+import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.home.Fit
 import io.github.sirionero.myglass.home.ICON_SIZES
+import io.github.sirionero.myglass.home.LARGEST_ICON
 import io.github.sirionero.myglass.home.Largest
 import io.github.sirionero.myglass.home.Lettering
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.fit
 import io.github.sirionero.myglass.home.largest
+import io.github.sirionero.myglass.home.roughly
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -129,5 +133,43 @@ class FitTest {
         assertEquals(7f + named.icon + 6f + name + 7f, named.dockH, 0.01f)
         assertTrue(named.dockH > 92f && named.cellH < on().cellH)
         assertEquals("with no names anywhere there are none in the dock", on(name = 0f), on(name = 0f, dockNames = true))
+    }
+
+    @Test
+    fun `no icon is larger than the largest there is`() {
+        // What is kept to draw an icon from, as the picture of a site or of a contact, is kept that large: 66 dp and three tenths more.
+        assertEquals(85.8f, LARGEST_ICON, 0.001f)
+        val wide = listOf(listOf(900f, 1400f, 24f, 0f), listOf(1280f, 800f, 24f, 0f))
+        var most = 0f
+        for (screen in screens + wide) for (shape in all) for (size in listOf(0.7f, 1f, 1.3f, 5f)) for (names in listOf(0f, name)) {
+            val icon = on(screen, shape, size, names, names > 0f).icon
+            assertTrue("$screen $shape $size: $icon", icon <= LARGEST_ICON + 0.001f)
+            most = maxOf(most, icon)
+        }
+        assertEquals("and some are that large", LARGEST_ICON, most, 0.001f)
+    }
+
+    @Test
+    fun `a Home that was not seen yet has about the cells of its measure`() {
+        // The Home of always, as its cells were reckoned for what an app asks to have on it, before it had a measure to choose.
+        val usual = Shape().roughly(411f, 914f)
+        assertEquals(listOf((411f - 36f) / 4, (914f - 200f) / 6, 7f), listOf(usual.cellW, usual.cellH, usual.room))
+        assertEquals(4 to 6, usual.cols to usual.rows)
+        for (shape in all) for (screen in screens) {
+            val (width, height, statusBar, navigation) = screen
+            val rough = shape.roughly(width, height)
+            val seen = on(screen, shape)
+            assertEquals("$shape", shape.cols to shape.rows, rough.cols to rough.rows)
+            // As wide as they are, whatever the bars of Android; and nearly as high, whatever they are.
+            assertEquals("$shape $screen", seen.cellW, rough.cellW, 0.001f)
+            assertTrue("$shape $screen: ${rough.cellH} for ${seen.cellH}", rough.cellH > seen.cellH * 0.9f && rough.cellH < seen.cellH * 1.1f)
+            // With the names in the dock too, or icons as large as they get, the pages have a little less.
+            assertTrue("$shape $screen", on(screen, shape, 1.3f, name * 1.16f, true).cellH > rough.cellH * 0.8f)
+        }
+        // A widget that wants 250 dp by 110 takes the cells that are that wide where it goes: more of them where they are narrower.
+        val wants = Wants(minW = 250f, minH = 110f)
+        assertEquals(Cells(3, 2), wants.first(usual))
+        assertEquals(Cells(5, 2), wants.first(Shape(6, 8, 4).roughly(411f, 914f)))
+        assertEquals(Cells(3, 1), wants.first(Shape(3, 4, 3).roughly(411f, 914f)))
     }
 }
