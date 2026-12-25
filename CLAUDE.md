@@ -640,30 +640,44 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col tasto Vai.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
-    dietro lo sfondo sfocato e scurito (`Veil`: 34% di nero dove sullo sfondo si scrive in bianco, 14% dove si scrive in
-    scuro, `Motion.VEIL`). Nessun'altra app, né da vedere né per TalkBack. Tirando su la Home c'è l'elenco, col campo in
-    cima: lì niente tastiera finché non si tocca il campo, niente "Più usate" e niente velo. Passando da una porta
-    all'altra quello che era scritto se ne va.
+    dietro lo sfondo sfocato e scurito (`Veil`: 34% di nero dove sullo sfondo si scrive in bianco, 8% dove si scrive in
+    scuro, `Motion.VEIL`: di più sarebbe solo grigio). Nessun'altra app, né da vedere né per TalkBack. Tirando su la Home
+    c'è l'elenco, col campo in cima: lì niente tastiera finché non si tocca il campo, niente "Più usate" e niente velo.
+    Passando da una porta all'altra quello che era scritto se ne va.
   - Mentre qualcuno la guarda, la riga "Più usate" non cambia ordine e non ne prende altre: perde solo le app che il
     telefono non ha più, e tutte se le si fa dimenticare. Se era vuota, come per chi apre la ricerca appena myGlass è
     partita, le prende quando si sanno (`mostShown` in `search/Often.kt`, con test).
   - Quello che si trova sta in due posti, da tutte e due le porte (`search/Results.kt`, `search/FoundPane.kt`). Le app
     sono icone sullo sfondo, dove erano le più usate: due righe al più, senza "Mostra altri". Tutto il resto è una lista
-    sola su un vetro solo, alto quanto le sue righe e mai più giù di 12 dp dalla tastiera; oltre scorre lì dentro. La
+    sola su un vetro solo, alto quanto le sue righe e non più giù di 12 dp sopra la tastiera: oltre scorre lì dentro. Ma
+    almeno 120 dp li ha sempre: dove non ci stanno, coi caratteri più grandi, finisce dietro la tastiera. La
     lista è grande quanto lo schermo, così un dito la muove anche da sotto un riquadro corto, e il vetro è un modificatore
     della lista: si misura insieme a lei, se no il suo bordo arriverebbe un fotogramma dopo le righe, e mentre scorre non
     cambia. Dove sta tutto lo dice `Extent` (con test). Sullo schermo le app stanno anche sopra un conto, che nell'ordine
-    di `Group` viene prima: il tasto Vai apre lui.
+    di `Group` viene prima: il tasto Vai apre lui. Dove le righe continuano oltre il bordo del vetro non sono tagliate a
+    metà parola: sfumano in una striscia di 28 dp al più, e non più di quanto c'è di nascosto (`Extent.fades`), così
+    arrivati in fondo se n'è andata da sé.
+  - Quello che sta all'inizio di una riga è nel colore del testo e di nessun altro, anche la lettera di un'app da
+    scaricare, che un segno suo non ce l'ha: lo dice già il nome del gruppo. Quello che apre il tasto Vai ha sotto un
+    fondo solo, app o riga che sia (`BEST`).
   - In fondo al campo (`signs` di `Field`) c'è il segno che apre la pagina "Ricerca" e, quando c'è scritto qualcosa, una X
     che lo cancella: cursore e tastiera restano, o tornano. La X non chiude.
   - In focus si chiude in quattro modi: tasto Home, Indietro, un tocco dove non c'è niente, tirando giù. Con qualcosa di
     scritto e la tastiera su, Indietro e il tocco abbassano prima quella. A campo vuoto un Indietro solo chiude tutto:
     Android lo dà alla tastiera, e `KeyboardGone` (`home/Focus.kt`, con test) capisce che se n'è andata da quanto è scesa
-    davvero, perché un gesto cominciato e annullato la abbassa di poco e la riporta su. Per questo dove è myGlass a
-    mandarla via il cursore si toglie prima (`keyboardAway`), o la ricerca se ne andrebbe con lei. Un tocco non chiude
-    fino a 24 dp sotto l'ultima cosa che c'è (`untaken`), e il secondo di due tocchi svelti non tocca niente
-    (`touchedTwice` in `home/Stage.kt`): aprirebbe un'app della Home che sta tornando. Nell'elenco Indietro a campo vuoto
-    toglie la tastiera e basta, e un tocco a vuoto non fa niente.
+    davvero, perché un gesto cominciato e annullato la abbassa di poco e la riporta su. E non se n'è andata se al suo
+    posto ne viene un'altra, dal tasto che le cambia o da quello che ascolta: quale sia quella di adesso Android lo scrive
+    (`DEFAULT_INPUT_METHOD`) prima di togliere quella di prima. Dove è myGlass a mandarla via il cursore si toglie prima
+    (`keyboardAway`), o la ricerca se ne andrebbe con lei. Un tocco non chiude fino a 24 dp sotto l'ultima cosa che c'è
+    (`untaken`). Nell'elenco Indietro a campo vuoto toglie la tastiera e basta, e un tocco a vuoto non fa niente.
+  - Senza tastiera una ricerca vuota non serve a niente. Qualunque cosa l'abbia mandata via, un dito che la tira o
+    qualcosa che le è venuto sopra (la pagina "Ricerca", il menu di un'app o di quello che si è trovato, una finestra di
+    Android), quando non c'è più il cursore torna, e la tastiera con lui. È una regola sola, in `home/Library.kt`: una
+    cosa nuova che copre la ricerca si aggiunge lì. Aspetta un ottavo di secondo (`Motion.KEYBOARD_BACK`): quel che si è
+    toccato può stare aprendo un'altra app, e la tastiera si vedrebbe andare e venire.
+  - Due tocchi non sono per quello che hanno sotto (`strayTouches` in `home/Stage.kt`): il secondo di due svelti, che
+    aprirebbe un'app della Home che sta tornando, e quello di un altro dito mentre il primo ha in mano la ricerca, che
+    con la X le toglierebbe quello che sta scorrendo e la lascerebbe a metà strada.
   - Una lettera ha due tempi. `Search.now` risponde nello stesso fotogramma: conti, app, azioni, conversazioni, pagine.
     `Search.slow` (contatti, musica, file, app da scaricare) lavora su altri thread e si ferma alla lettera dopo: chi
     risponde entro 150 ms sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a tutto, anche sotto le proposte,
@@ -779,8 +793,8 @@ Difetti noti:
     Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
     Scuro sopra la foto scurita, dove è il suo vetro; la forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
     `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
-    (Home, elenco e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice quali ci
-    sono.
+    (Home, elenco, ricerca e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice
+    quali ci sono.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
     `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
     che non è lettera, cifra, punto o trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`).
@@ -950,7 +964,8 @@ Difetti noti:
       mentre l'elenco si apre e una pagina gira: la Home non si ricompone e non nasce nessuno shader; i numeri sono nella
       riga del controllo. Il dito che gira pagina parte sullo sfondo, dove uno fermo comincia a modificare la Home: mentre
       si registra un dito fermo non conta prima di sei secondi, `no_hold`, e la Home si guarda lo stesso dopo).
-    - `search`, la ricerca nel campo sopra l'elenco delle app: `search-typo` (un'app con una lettera sbagliata, aperta
+    - `search`, quello che si trova nella ricerca, aperta da "Cerca" (il campo sopra l'elenco delle app lo prova
+      `focus-list`): `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
@@ -971,13 +986,16 @@ Difetti noti:
       dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa di scritto prima se ne va
       solo quella; e la Home tornando da un'app trovata), `focus-stays` (quello che non deve chiuderla: un tocco che ha
       mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo vuoto, le notifiche tirate giù e
-      rimandate su, Indietro che chiude il menu di un'app; due tocchi svelti fuori, sopra un'icona del dock, non aprono
-      niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la
-      chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta: nell'elenco le stesse parole trovano le
-      stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di Android per i contatti), `focus-forgets` (a
-      ricerca aperta un'app tolta dal telefono lascia subito "Più usate", e con "Dimentica", nella pagina aperta dal
-      segno in fondo al campo, se ne vanno tutte; chiusa la pagina la ricerca è ancora lì), `focus-still` (la pagina
-      Misure registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non si ricompone, non nasce
+      rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di un'app: la tastiera, che per il
+      menu se n'era andata, torna; due tocchi svelti fuori, sopra un'icona della Home, non aprono niente; e con Android
+      17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la chiude:
+      `focus-stays-gesture.png` è a metà), `focus-keyboards` (un'altra tastiera al posto di quella che c'è, chiesta ad
+      Android come fa il tasto che le cambia, non la chiude; rimessa la prima, un Indietro la chiude ancora),
+      `focus-list` (l'altra porta: nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano
+      l'elenco, e così la domanda di Android per i contatti), `focus-forgets` (a ricerca aperta un'app tolta dal
+      telefono lascia subito "Più usate", e con "Dimentica", nella pagina aperta dal segno in fondo al campo, se ne
+      vanno tutte; chiusa la pagina la ricerca è ancora lì, con la sua tastiera), `focus-still` (la pagina Misure
+      registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non si ricompone, non nasce
       nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo stesso mentre un
       dito fa scorrere su e giù quello che si è trovato, con lo schermo più grande perché non ci stia tutto: il vetro
       del riquadro non si ridisegna a ogni passo; `focus-scrolls-1.png` e `-2.png` sono due momenti di quello
@@ -1240,8 +1258,8 @@ Difetti noti:
   `libEGL.so.1`, dal pacchetto `libegl1`) li ridisegna tutti, da `bands.sksl`
   (Chiaro, Scuro, Monokai) e da `sheets.sksl` (Ambra, Duna, Laguna, Carta, Alba, Velluto): quelli che ci sono già
   escono identici byte per byte. Un tema nuovo: `docs/THEMES.md`; `BuiltInThemesTest` controlla ogni file di
-  `assets/themes`, e la Preview fotografa da sola Home, elenco delle app e Aspetto di ogni tema dopo i primi tre
-  (`only: themes` fa solo quelle foto), poi quello che dà al telefono: blocco schermo, impostazioni rapide,
+  `assets/themes`, e la Preview fotografa da sola Home, elenco delle app, ricerca e Aspetto di ogni tema dopo i primi
+  tre (`only: themes` fa solo quelle foto), poi quello che dà al telefono: blocco schermo, impostazioni rapide,
   Impostazioni. Android del primo colore `system` tiene solo la tonalità e la schiarisce: arancione, rosso e rosa
   lì si somigliano, e si vede solo in quelle foto (`system-quick-<id>.png`).
 - Caratteri: Inter (OFL, `licenses/Inter-OFL.txt`), ridotti a latino, greco e cirillico con `pyftsubset`.

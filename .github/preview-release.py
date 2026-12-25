@@ -5374,9 +5374,10 @@ def search_people():
 def search_files():
     """A file, once Android's page was opened from the results and the files allowed there. With the Back button from
     that page the search is as it was left, and finds the file. It opens in the app for its kind, which can read it;
-    held, it shows its folder. A photo in a folder with .nomedia, as those sent in a chat, opens too: for Android it is a
-    file and no picture, and asked for among the pictures it is not there. That one with Go on the keyboard, which has to
-    wait for the files, and not to take the row of the web, that is there before them."""
+    held, it has a menu, from which the keyboard is away, and that shows its folder. A photo in a folder with .nomedia, as
+    those sent in a chat, opens too: for Android it is a file and no picture, and asked for among the pictures it is not
+    there. That one with Go on the keyboard, which has to wait for the files, and not to take the row of the web, that is
+    there before them."""
     sent, chat = "Scontrino lavatrice.png", "/sdcard/Pictures/Ricevute"
     adb("shell", f"mkdir -p {chat}; touch {chat}/.nomedia")
     with tempfile.TemporaryDirectory() as folder:
@@ -5408,9 +5409,11 @@ def search_files():
     picture("search-files-found")
     viewer = who_opens("-a", "android.intent.action.VIEW", "-t", "text/plain", "-d", "content://media/external_primary/file/1")
     opens("In the results", "search-files-open", on(TEXT), viewer)
-    look_for("bolle", TEXT)
+    look_for("bolle", TEXT, read=False)
     go(lambda: find(TEXT) and tap(TEXT, ms=900), "Mostra la cartella", "Condividi", fault=Wrong)
     picture("search-files-menu")
+    if writing():
+        raise Wrong("with a file held the keyboard is still there, where its menu may be")
     opens("In the menu of the file", "search-files-folder", on("Mostra la cartella"), "com.android.documentsui")
     look_for("scontr", "File", sent, read=False)
     picture("search-files-sent")
