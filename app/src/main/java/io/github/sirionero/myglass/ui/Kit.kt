@@ -77,6 +77,7 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -98,6 +99,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.Backdrop
@@ -546,8 +548,9 @@ fun Line(
 @Composable
 fun WayLine(title: String, detail: String? = null, go: () -> Unit) =
     Line(title, detail, Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = go)) {
-        // The sign of what opens, turned to the side; it ends where the lines of the page do, and not the square it is drawn in.
-        GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 8.dp).graphicsLayer { rotationZ = -90f })
+        // The sign of what opens, turned to the side where the line ends; it ends where the lines of the page do, and not the square it is drawn in.
+        val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
+        GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 8.dp).graphicsLayer { rotationZ = turn })
     }
 
 /** Whether the rows written here touch, with only a line between two: then one that says much keeps some room over and under it. */

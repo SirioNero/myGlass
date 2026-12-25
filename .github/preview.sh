@@ -157,6 +157,9 @@ CHOSEN
   local first name with
   first=$(adb shell cat $settings)
   adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
+  # In the last all is dark but for a lamp right behind the way into search, which has to be read over it as well.
+  python3 .github/photo.py lamp > lamp.png
+  adb shell "run-as $app sh -c 'cat > files/photos/lamp.png'" < lamp.png
   while read -r -u 3 name theme with; do
     chosen "$(python3 -c '
 import json, sys
@@ -189,6 +192,7 @@ light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0
 paper paper {"photos": {"paper": "one.png"}, "lays": {}}
 paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
 dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
+lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
 TURNED
   chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
