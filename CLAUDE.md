@@ -1094,7 +1094,9 @@ Difetti noti:
   - La tacca del telefono, e con lei una barra di stato alta il doppio, la dice ad Android l'emulatore appena partito. Se
     in quel momento `adb root` chiude adb si perde (tre gruppi su dodici in una corsa del 25 dicembre 2026), e in quella
     corsa ogni Home ha altre celle. La chiede anche `cutout` (`ui.py`), che guarda quanto è alta la barra e se è rimasta
-    bassa chiede ancora: com'è andata lo dice la riga `The status bar is …` nel log del lavoro.
+    bassa chiede ancora: com'è andata lo dice la riga `The status bar is …` nel log del lavoro. La barra di Android 17
+    riguarda la tacca solo quando cambia qualcosa di Android, non della sua interfaccia: `cutout` accende anche i gesti di
+    navigazione, che ogni corsa vuole.
   - Nell'emulatore le animazioni delle app sono spente (lo fa da sé l'azione che lo avvia): un movimento di Compose è
     già finito al suo primo fotogramma. Uno che lì si interrompe, e su un telefono non porta da nessuna parte, nella
     Preview arriva lo stesso: così `widget-ready` passava anche quando la Home non andava alla pagina del widget. Un
