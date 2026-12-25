@@ -6597,8 +6597,8 @@ def to_site(page):
 def to_its_row(name):
     """The menu of the browser, and in it the row that asks for a place on the Home, which may be farther down than what is
     in sight. A browser has that row only when Android finds who answers for the Home: without it, that is what went
-    wrong. The first menu that the browser shows after it starts did not go with a finger eleven times in twelve, and the
-    next one always did: one whose list stays where it is gets closed and opened again."""
+    wrong. The first menu that the browser shows after it starts seldom goes with a finger, twice in eighteen, and the later
+    ones do, eleven times in twelve: one whose list stays where it is gets closed and opened again."""
     for last in (False, False, True):
         rows = []
         button = its_menu(parts())
