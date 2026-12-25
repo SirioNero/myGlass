@@ -23,8 +23,16 @@ class StockTest {
     private val before = File("src/main/assets/widgets/before").listFiles().orEmpty().associate { it.name to widget(it) }
     private val stock = before.map { (name, was) -> Renewed(was, now.getValue(name)) }
 
-    /** The Home that the version of the Release left, used as a person would: see the release Preview, `published`. */
-    private val home = readSettings(published().getValue("0.3.0-home")).settings.home
+    /** The Home that each version of a Release left, used as a person would: see the release Preview, `published`. */
+    private val homes = published().filterKeys { it.endsWith("-home") }.mapValues { (_, saved) -> readSettings(saved).settings.home }
+
+    private fun onEveryHome(how: (HomeLayout) -> Unit) = homes.forEach { (version, home) ->
+        try {
+            how(home)
+        } catch (e: Throwable) {
+            throw AssertionError("On the Home of $version: ${e.message}", e)
+        }
+    }
 
     private fun HomeLayout.named(name: String) = tiles.first { it.widget?.name?.get("it") == name }
 
@@ -46,7 +54,7 @@ class StockTest {
     }
 
     @Test
-    fun `a Home made with the published version gets the widgets of now where it never changed them`() {
+    fun `a Home made with the published version gets the widgets of now where it never changed them`() = onEveryHome { home ->
         val after = home.renewed(stock)
         for ((name, file) in listOf("Orologio grande" to "1-clock.json", "Batteria" to "2-battery.json", "Oggi" to "3-date.json")) {
             val was = home.named(name)
@@ -67,7 +75,7 @@ class StockTest {
     }
 
     @Test
-    fun `a copy that somebody changed is never touched`() {
+    fun `a copy that somebody changed is never touched`() = onEveryHome { home ->
         val clock = home.named("Orologio grande")
         val spec = clock.widget!!
         for (changed in listOf(
@@ -94,7 +102,7 @@ class StockTest {
     }
 
     @Test
-    fun `one that only got another size is still that one, and keeps the size`() {
+    fun `one that only got another size is still that one, and keeps the size`() = onEveryHome { home ->
         val clock = home.named("Orologio grande")
         val small = checkNotNull(home.stretched(clock.id, clock.place.copy(w = clock.w - 1, h = 1)))
         val after = small.renewed(stock).named("Orologio grande")
@@ -106,7 +114,7 @@ class StockTest {
     }
 
     @Test
-    fun `one tile alone can be asked for, as its menu does`() {
+    fun `one tile alone can be asked for, as its menu does`() = onEveryHome { home ->
         val after = home.renewed(stock, only = home.named("Oggi").id)
         assertEquals(home.named("Orologio grande"), after.named("Orologio grande"))
         assertNotEquals(home.named("Oggi"), after.named("Oggi"))
