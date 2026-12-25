@@ -346,7 +346,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     sono tutte nel colore del testo.
   - Dal menu del riquadro la lastra si toglie e si mette (`Tile.panel`, come `Guest.panel`: da sola, sì, no; la scelta
     uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
-    la tinta che lì si legge.
+    la tinta che lì si legge. Uno sfondo scelto dopo nell'editor conta più della scelta del menu, che torna "da sola"
+    (`HomeLayout.replace`), e così un ritocco al vetro che il menu aveva tolto.
   - Nell'editor un `auto` è sempre nudo, nella tinta dei nomi delle icone; nella pagina Widget è sulla sua lastra.
 - I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
   dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di

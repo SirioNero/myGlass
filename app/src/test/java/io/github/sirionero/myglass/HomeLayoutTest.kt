@@ -1,9 +1,12 @@
 package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.follow
+import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.home.HomeLayout
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
@@ -64,6 +67,35 @@ class HomeLayoutTest {
         check(grown)
         assertEquals(4, grown.tiles.first { it.id == "w" }.w)
         assertEquals(4, grown.tiles.size)
+    }
+
+    /** From the menu of a widget on this ground its pane was put or taken away, then it was saved from the editor like that: what is left of the first choice. */
+    private fun edited(ground: Ground, panel: Panel, now: Base): Panel {
+        val was = WidgetSpec(base = Base(ground = ground), parts = listOf(Part(PartKind.Text, text = "{time}")))
+        val home = HomeLayout().add(Tile(id = "w", widget = was, w = 2, h = 2)).panelled("w", panel)
+        return home.replace("w", was.copy(base = now)).tiles.single().panel
+    }
+
+    @Test
+    fun `a ground chosen in the editor counts more than what the menu was told before`() {
+        // Its glass taken away, then glass chosen again; a pane put under it, then no ground at all; and the other ones.
+        for (was in Ground.entries) for (now in Ground.entries) for (panel in Panel.entries) {
+            assertEquals("$panel, from $was to $now", if (was == now) panel else Panel.Auto, edited(was, panel, Base(ground = now)))
+        }
+    }
+
+    @Test
+    fun `glass that the menu took away comes back when the editor sees to it, and not when only what is on it changes`() {
+        val glass = Base(ground = Ground.Glass)
+        for (touched in listOf(glass.copy(clear = 0.4f), glass.copy(colour = "accent"), glass.copy(radius = 12f), glass.copy(relief = 0f))) {
+            assertEquals("$touched", Panel.Auto, edited(Ground.Glass, Panel.Off, touched))
+        }
+        val was = WidgetSpec(parts = listOf(Part(PartKind.Text, text = "{time}")))
+        val home = HomeLayout().add(Tile(id = "w", widget = was, w = 2, h = 2)).panelled("w", Panel.Off)
+        assertEquals(Panel.Off, home.replace("w", was.with(0, was.parts[0].copy(weight = 300))).tiles.single().panel)
+        // The corners of a pane that the menu put under a widget are those of that pane: it stays.
+        assertEquals(Panel.On, edited(Ground.Auto, Panel.On, Base(ground = Ground.Auto, radius = 12f)))
+        assertEquals(Panel.Off, edited(Ground.Auto, Panel.Off, Base(ground = Ground.Auto, radius = 12f)))
     }
 
     @Test

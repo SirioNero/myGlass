@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.home
 import io.github.sirionero.myglass.apps.follow
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Panel
+import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.serialization.Serializable
 import java.util.UUID
@@ -149,10 +150,16 @@ data class HomeLayout(
 
     fun remove(id: String): HomeLayout = copy(tiles = tiles.filter { it.id != id }).tidy()
 
-    /** Saves an edited widget over the one it came from, making room if it grew. */
+    /**
+     * Saves an edited widget over the one it came from, making room if it grew. What the menu was told of its pane was
+     * about the ground it had: another one is a later choice, and so is what the user does in the editor to a glass that
+     * the menu had taken away. Else that glass would be on the page of the editor, and not on the Home.
+     */
     fun replace(id: String, widget: WidgetSpec): HomeLayout {
         val old = tiles.firstOrNull { it.id == id } ?: return this
-        return put(old.copy(widget = widget, w = widget.w, h = widget.h), old.page, old.col, old.row)
+        val was = old.widget?.base
+        val chosenAgain = was != null && (was.ground != widget.base.ground || old.panel == Panel.Off && was.ground == Ground.Glass && was != widget.base)
+        return put(old.copy(widget = widget, w = widget.w, h = widget.h, panel = if (chosenAgain) Panel.Auto else old.panel), old.page, old.col, old.row)
     }
 
     fun toDock(app: String, at: Int): HomeLayout = toDock(Tile(id = inDock(app), app = app), at)
