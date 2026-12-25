@@ -418,10 +418,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Quello che c'è intorno fa posto come quando si posa un riquadro, ma nella stessa pagina (`HomeLayout.stretched`): se uno
     solo non ci troverebbe più posto, il lato si ferma prima. In un'altra griglia, e tornando a quella di prima, il widget
     ha la misura che gli ha dato la mano, e chi gli ha fatto posto resta dove è andato.
-  - `home/SizeFrame.kt` è la cornice, che è un nodo solo per pagina. Il dito lo legge il riquadro più esterno della Home
-    (`gripGestures`), che c'è sempre: widget, cornice e vicini vanno e vengono. A ogni punto del dito si ridisegna la
-    cornice e basta; la Home si ricompone una volta quando il widget prende altre celle, e chi cambia posto ci va con una
-    molla letta solo dove si piazza e si disegna (`Glide`), dove quello che mostra si tende.
+  - `home/SizeFrame.kt` è la cornice: un nodo solo, sopra le pagine e sopra i tasti di una Home in modifica, che
+    cominciano dove finisce l'ultima riga. Il dito lo legge il riquadro più esterno della Home (`gripGestures`), che c'è
+    sempre: widget e vicini vanno e vengono. A ogni punto del dito si ridisegna la cornice e basta; la Home si ricompone
+    una volta quando il widget prende altre celle, e chi cambia posto ci va con una molla letta solo dove si piazza e si
+    disegna (`Glide`), dove quello che mostra si tende.
   - Un widget di un'altra app sa la sua misura (`OPTION_APPWIDGET_SIZES`) quando il dito si alza, o quando si ferma per un
     terzo di secondo: mai a ogni cella che passa.
   - Vicino a un lato dello schermo un dito che va verso il centro è "Indietro": i punti e gli archi che sono lì chiedono
@@ -782,7 +783,9 @@ Difetti noti:
       quel widget, che è bianco, c'è un vetro scuro da solo; il menu lo toglie, un force-stop non lo riporta, il menu
       lo rimette), `host-restart` (c'è ancora, con
       quello che mostra, dopo un aggiornamento, che chiude anche il processo; qui torna il tema di prima),
-      `host-resize` (una cella in meno o in più; più e meno hanno posto per un dito: 126 px nel dump di `uiautomator`),
+      `host-resize` (dal menu la cornice, su una Home che si usa e basta; un dito ne porta su di una cella il lato di sotto,
+      e Android sa la misura nuova già mentre il dito è fermo: `dumpsys` non la dice, si legge da dove Android la tiene
+      scritta, `appwidgets.xml`; un tocco fuori chiude la cornice e nient'altro),
       `host-hold` (tenuto premuto ha il menu di ogni riquadro; tolto, l'id torna ad Android:
       `dumpsys appwidget`), `host-gone` (un widget che Android non ha più, scritto a mano in `settings.json`, aspetta
       nel suo riquadro e un tocco lo rimette; quello di un'app che non c'è se ne va), `host-touch` (uno scorrimento
@@ -912,16 +915,35 @@ Difetti noti:
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
       `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
-      chiusa), `folder-fill` (un'altra app ci entra, in fondo), `folder-name` (il nome scritto resta dopo un force-stop),
+      chiusa), `folder-fill` (un'altra app ci entra, in fondo), `folder-name` (il nome scritto resta dopo un force-stop, e
+      anche se lo schermo si spegne prima della conferma),
       `folder-dock` (nasce anche nel dock pieno, e si apre lì), `folder-out` (un'app portata fuori col dito resta dove la si
-      lascia; un'altra tolta dal suo menu, e quella rimasta sola è di nuovo un'icona al posto della cartella),
-      `folder-menu` (chiede prima di andarsene con quello che ha dentro; separata, ogni app ha la sua cella), `folder-large`
+      lascia, e la cartella si chiude col dito ancora giù; un'altra tolta dal suo menu, e quella rimasta sola è di nuovo
+      un'icona al posto della cartella),
+      `folder-menu` (chiede prima di andarsene con quello che ha dentro; separata, ogni app ha la sua cella, e la Home va
+      alla pagina di quelle che non ci stavano), `folder-large`
       (una grande: un tocco su una delle sue icone apre quell'app, uno sull'ultimo posto la cartella; dal menu torna piccola
-      e di nuovo grande, allo stesso posto).
+      e di nuovo grande, allo stesso posto), `folder-mirrored` (con una lingua che si legge da destra una cartella resta dove
+      il dito l'ha lasciata, e lì si apre).
     - `folders-seen`, che in un gruppo solo con quelli sopra non ci starebbero: `folder-moves` (la pagina Misure registra
       mentre una si apre e si chiude: la Home sotto non si ricompone e non nasce nessuno shader; poi foto a metà strada, con
       Android venti volte più lento), `folder-themes` (foto di cartelle chiuse, aperte, mentre nascono e di una grande, sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde).
+    - `resize`, la misura di un widget di myGlass cambiata col dito: `resize-left` (uno largo quanto la pagina si stringe dal
+      lato sinistro; coi gesti di navigazione lì un dito che va verso il centro è "Indietro", e senza la cornice lo è: con
+      la cornice il widget si stringe e la Home resta in modifica), `resize-arc` (preso dall'arco: meno di mezza cella non
+      cambia niente; oltre, il widget ha una colonna in più e quello accanto va nel posto più vicino della stessa pagina,
+      col dito ancora giù e niente di salvato finché non si alza; una cartella non ha l'arco; il secondo tocco apre
+      l'editor), tutti e due anche dopo un force-stop, `resize-leave` (Indietro, un tocco
+      fuori, un'altra pagina e il tasto Home tolgono la cornice e nient'altro; sotto una cartella aperta non c'è niente da
+      prendere), `resize-cancel` (Android che si riprende il tocco, Indietro e il tasto Home col dito ancora giù lasciano
+      tutto com'era), `resize-locked` (in una Home bloccata il menu di un widget non ha niente della misura), `resize-moves`
+      (la pagina Misure registra un dito che va in giro con l'angolo di un widget, una volta poco e una a lungo: la Home si
+      ricompone lo stesso numero di volte, e non nasce nessuno shader). Lo script riconosce la cornice dai suoi punti,
+      cerchi pieni nell'accento del tema (`dotted`), e l'arco da quanto accento ha nel mezzo (`arced`).
+    - `resize-seen`, con un widget di un'altra app: foto degli archi, della cornice attorno a un widget largo quanto la
+      pagina, a uno di una cella e a quello dell'altra app, e di un angolo sotto un dito fermo a metà strada, sotto Chiaro,
+      Scuro e Carta, e sopra una foto chiara e una scura.
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
       pagine di Home, ogni scelta diversa da quella di partenza, un'altra misura della Home, una cartella e un widget di
