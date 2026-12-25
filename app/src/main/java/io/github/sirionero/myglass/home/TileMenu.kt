@@ -125,7 +125,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         val grid = state.grid
         if (held != null && guest != null && info != null) {
             if (grid != null && app.guests.wants(info).resizable(Cells(held.w, held.h), grid)) {
-                change(Choice(stringResource(R.string.resize), Glyph.Widget) { state.sizing = held.id })
+                change(Choice(stringResource(R.string.resize), Glyph.Larger) { state.sizing = held.id })
             }
             val behind = app.guests.behind[guest.id]
             if (behind != null) {
@@ -161,7 +161,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
                 val other = !held.large
                 change(Choice(stringResource(if (other) R.string.folder_larger else R.string.folder_smaller), if (other) Glyph.Larger else Glyph.Smaller) { app.store.changeHome { it.grown(held.id, other) } })
             }
-            change(Choice(stringResource(R.string.folder_split), Glyph.Widget) { hands.split(held.id) })
+            change(Choice(stringResource(R.string.folder_split), Glyph.Split) { hands.split(held.id) })
         }
         if (held?.app != null && from !is Origin.In && hands.company(held).isNotEmpty()) {
             change(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu })
@@ -175,7 +175,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
                 is Origin.In -> R.string.folder_out
                 Origin.Menu -> R.string.remove_home
             }
-            change(Choice(stringResource(away), Glyph.Minus) { hands.remove(held, from) })
+            change(Choice(stringResource(away), Glyph.Remove) { hands.remove(held, from) })
         }
         if (entry != null) addAll(aboutApp(entry))
     }
