@@ -14,11 +14,11 @@ Glass themes for GrapheneOS: clean lines, and thin glass only where it helps. A 
 that carries the theme's colours to the rest of the phone. **No root, no ADB, no network permission.**
 
 - **Nine themes**: Light, Dark, Monokai, Amber, Dune, Lagoon, Paper, Sunrise and Velvet. Transparency, frost,
-  relief, accent colour, the look and the shape of the icons can be changed, with a photo of yours behind it all if you
+  relief, accent colour, the style and the shape of the icons can be changed, with a photo of yours behind it all if you
   like. A theme can be sent to somebody as a small text file.
-- **Real glass**: a thin sheet that bends and blurs what is under it, and takes the light from where you hold the phone.
-  It is not a frame around everything: it comes by itself behind a widget where the wallpaper makes it hard to read.
-  Hold a widget to add the glass yourself, or to remove it.
+- **Real glass**: a thin sheet that bends and blurs what is under it, and catches the light as you turn the phone. It is
+  not the frame of every widget: it comes by itself behind those that the wallpaper would make hard to read. To decide
+  yourself, hold a widget: *Add glass behind it* or *Remove the glass*.
 - **Your own widgets**: text, rings, bars, clocks, a calendar, apps, photos and shapes, dragged and stretched
   with a finger. Nine ready-made ones to start from. On the Home, hold one, tap *Resize* and pull a corner or a side:
   what is around it moves by itself to make room.
@@ -107,11 +107,11 @@ widget e uno sfondo che porta i colori del tema nel resto del telefono. **Niente
 rete.**
 
 - **Nove temi**: Chiaro, Scuro, Monokai, Ambra, Duna, Laguna, Carta, Alba e Velluto. Trasparenza, sfocatura,
-  rilievo, colore, aspetto e forma delle icone si cambiano, e dietro puoi mettere una tua foto. Un tema si manda a
-  qualcuno come un piccolo file di testo.
+  rilievo, colore in evidenza, stile e forma delle icone si cambiano, e dietro puoi mettere una tua foto. Un tema si
+  manda a qualcuno come un piccolo file di testo.
 - **Vetro vero**: una lastra sottile che piega e sfoca quello che ha sotto, e prende la luce da come tieni il telefono.
-  Non è la cornice di ogni cosa: arriva da solo dietro a un widget dove lo sfondo non lo lascia leggere. Tieni premuto
-  un widget per mettere il vetro tu, o per toglierlo.
+  Il vetro non è la cornice di ogni widget: arriva da solo dietro a quelli che lo sfondo non lascerebbe leggere. Se vuoi
+  decidere tu, tieni premuto un widget: *Metti un vetro dietro* o *Togli il vetro*.
 - **I tuoi widget**: testi, anelli, barre, orologi, calendario, app, foto e forme, da trascinare e allargare con
   un dito. Nove già pronti da cui partire. Sulla Home tienine premuto uno, tocca *Ridimensiona* e tira un angolo o un
   lato: quello che ha intorno si sposta da solo per fargli posto.
