@@ -302,8 +302,9 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.unframe()
         }
     }
-    // What comes over the Home takes the frame away, and so does a page that turns.
-    LaunchedEffect(pager, sheet) { snapshotFlow { sheet.out || unfold.away || covered || pager.isScrollInProgress }.collect { if (it) state.unframe() } }
+    // What comes over the Home takes the frame away, and so does a page that turns. Not from a finger that has a side of it:
+    // pulled past the last one, the pages come back for a moment longer, and take any touch for their own.
+    LaunchedEffect(pager, sheet) { snapshotFlow { sheet.out || unfold.away || covered || pager.isScrollInProgress && state.trial == null }.collect { if (it) state.unframe() } }
     // To the page of what was just added. The pager is only asked: a scroll would have to be waited for, a finger could end
     // it, and on a page that was not there a moment ago it ends before it begins. What adds a tile covers the Home, which
     // is on that page by the time it is seen again.
