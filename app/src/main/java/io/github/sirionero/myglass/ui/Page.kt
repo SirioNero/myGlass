@@ -106,12 +106,14 @@ fun AnimatedVisibilityScope.fades(coming: Int = Motion.OVER, going: Int = 160): 
  * the strips where it fades are drawn apart, to be cut with a gradient: all of it drawn apart is a picture as large as
  * the screen on the graphics card, for as long as the screen is open.
  */
-fun Modifier.fadeTop(high: Dp, bottom: Dp = 0.dp): Modifier = drawWithContent {
-    val top = high.toPx()
-    val end = size.height - bottom.toPx()
-    clipRect(top = top, bottom = end) { this@drawWithContent.drawContent() }
-    fading(0f, top, listOf(Color.Transparent, Color.Black))
-    if (bottom > 0.dp) fading(end, size.height, listOf(Color.Black, Color.Transparent))
+fun Modifier.fadeTop(high: Dp, bottom: Dp = 0.dp): Modifier = drawWithContent { fadingOut(high.toPx(), bottom.toPx()) }
+
+/** The same, where how high the strips are is known only as it is drawn: the one at the top is [over], and at the bottom [under]. */
+internal fun ContentDrawScope.fadingOut(over: Float, under: Float) {
+    val end = size.height - under
+    clipRect(top = over, bottom = end) { this@fadingOut.drawContent() }
+    if (over > 0f) fading(0f, over, listOf(Color.Transparent, Color.Black))
+    if (under > 0f) fading(end, size.height, listOf(Color.Black, Color.Transparent))
 }
 
 /** The content between [top] and [end], seen as much as the first and the last of [seen] say, from one to the other. */

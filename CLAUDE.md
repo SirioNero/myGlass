@@ -603,7 +603,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     lista è grande quanto lo schermo, così un dito la muove anche da sotto un riquadro corto, e il vetro è un modificatore
     della lista: si misura insieme a lei, se no il suo bordo arriverebbe un fotogramma dopo le righe, e mentre scorre non
     cambia. Dove sta tutto lo dice `Extent` (con test). Sullo schermo le app stanno anche sopra un conto, che nell'ordine
-    di `Group` viene prima: il tasto Vai apre lui.
+    di `Group` viene prima: il tasto Vai apre lui. Dove le righe continuano oltre il bordo del vetro non sono tagliate a
+    metà parola: sfumano in una striscia di 28 dp al più, e non più di quanto c'è di nascosto (`Extent.fades`), così
+    arrivati in fondo se n'è andata da sé.
   - Quello che sta all'inizio di una riga è nel colore del testo e di nessun altro, anche la lettera di un'app da
     scaricare, che un segno suo non ce l'ha: lo dice già il nome del gruppo. Quello che apre il tasto Vai ha sotto un
     fondo solo, app o riga che sia (`BEST`).
