@@ -7,7 +7,8 @@ name: Preview
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
 # are in checks.txt on that branch, and one that failed ends the run red. Those checks are in groups
 # (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names. One of
-# them, `published`, begins from the version that is published, and puts this one over it, as an update does.
+# them, `published`, begins from the version that is published, and puts this one over it, as an update does. Those
+# called `apps…` try the Home with real apps, which are downloaded: they run only when `only` names them.
 #
 # Three kinds of job: build compiles the APK, once; an emulator for each group installs that APK, and runs no
 # Gradle; publish puts the results of all of them in one commit, whatever became of them. The APK goes from the
@@ -26,7 +27,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search phone pins pins-actions pins-seen folders folders-seen resize resize-seen published). debug: library, look or themes, only those pictures"
+        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search phone pins pins-actions pins-seen folders folders-seen resize resize-seen published; and apps apps-menus apps-widgets, which run only when they are named here). debug: library, look or themes, only those pictures"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
@@ -214,6 +215,7 @@ jobs:
             echo "BEGUN=$(date +%s)"
             echo "APK=$RUNNER_TEMP/built/app-$VARIANT.apk"
             echo "PUBLISHED=$RUNNER_TEMP/built/published.apk"
+            echo "REAL_APPS=$RUNNER_TEMP/apps"
           } >> "$GITHUB_ENV"
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -247,6 +249,19 @@ jobs:
           }
           same "$APK" "$SHA256"
           if [ -f "$PUBLISHED" ] || [ -n "$PUBLISHED_SHA256" ]; then same "$PUBLISHED" "$PUBLISHED_SHA256"; fi
+
+      # For the groups that try the Home with real apps. The APK of each is kept only if it is the one that the list has the
+      # SHA-256 of, also when it comes from the cache; they run in the emulator of this job, which has no secrets.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: startsWith(matrix.group, 'apps')
+        with:
+          path: ${{ runner.temp }}/apps
+          key: real-apps-${{ hashFiles('.github/real_apps.py') }}
+          restore-keys: real-apps-
+
+      - name: The real apps, from the cache or from F-Droid
+        if: startsWith(matrix.group, 'apps')
+        run: python3 .github/real_apps.py "$REAL_APPS"
 
       - name: Enable KVM
         run: |
