@@ -47,7 +47,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
@@ -81,6 +80,7 @@ import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.clearOver
+import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
@@ -477,9 +477,8 @@ private fun ThemeCard(theme: GlassTheme, name: String, chosen: Boolean, settings
                     .size(CARD_WIDE.dp, 214.dp)
                     .drawWithContent {
                         drawContent()
-                        val r = CornerRadius(24.dp.toPx())
-                        drawRoundRect(now.ink.copy(alpha = 0.18f), cornerRadius = r, style = Stroke(1.dp.toPx()))
-                        if (chosen) drawRoundRect(now.accent, cornerRadius = r, style = Stroke(3.dp.toPx()))
+                        drawEdge(24.dp, now.ink.copy(alpha = 0.18f), 1.dp)
+                        if (chosen) drawEdge(24.dp, now.accent, 3.dp)
                     }
                     .clip(Squircle(24.dp)),
             ) {

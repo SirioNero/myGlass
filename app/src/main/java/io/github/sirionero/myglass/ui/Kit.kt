@@ -93,6 +93,7 @@ import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.glass
 
 @Composable
@@ -337,7 +338,7 @@ fun Window(height: Dp, modifier: Modifier = Modifier, content: @Composable BoxSc
                 .clearAndSetSemantics { }
                 .drawWithContent {
                     drawContent()
-                    drawRoundRect(line, cornerRadius = CornerRadius(WindowRadius.toPx()), style = Stroke(1.dp.toPx()))
+                    drawEdge(WindowRadius, line, 1.dp)
                 }
                 .clip(WindowShape)
                 .then(BehindElement(LocalBackdrop.current)),

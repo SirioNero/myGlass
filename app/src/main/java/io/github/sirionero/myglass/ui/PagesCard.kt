@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.Settings
+import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.home.HomeSketch
 import io.github.sirionero.myglass.home.rememberSmall
 import io.github.sirionero.myglass.myGlass
@@ -217,7 +217,7 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Block(s
                                 // The one that the buttons under the pages are about; while one is carried, that one: the
                                 // line around another would show from under it.
                                 val one = held
-                                if (if (one != null) one.page == page else page == at) drawRoundRect(theme.accent, cornerRadius = CornerRadius(size.width * 0.105f), style = Stroke(2.5.dp.toPx()))
+                                if (if (one != null) one.page == page else page == at) drawEdge((size.width * 0.105f).toDp(), theme.accent, 2.5.dp)
                             },
                         )
                         // Not while a page is carried: under it there would be the number of the one it is over.

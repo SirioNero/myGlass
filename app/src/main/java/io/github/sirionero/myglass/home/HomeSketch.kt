@@ -48,6 +48,7 @@ import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.STILL_LIGHT
 import io.github.sirionero.myglass.glass.Squircle
+import io.github.sirionero.myglass.glass.drawEdge
 import io.github.sirionero.myglass.glass.makeBackdrop
 import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.myGlass
@@ -132,7 +133,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
         modifier
             .drawWithContent {
                 drawContent()
-                drawRoundRect(theme.ink.copy(alpha = 0.2f), cornerRadius = CornerRadius(round.toPx()), style = Stroke(1.dp.toPx()))
+                drawEdge(round, theme.ink.copy(alpha = 0.2f), 1.dp)
             }
             .clip(Squircle(round)),
     ) {
