@@ -39,6 +39,12 @@ parts are laid out 16 dp further in on every side, and of the base only `radius`
 up to the box. From the menu of a widget on the Home the pane can be put or taken away all the same. A version that
 doesn't know `auto` reads `glass`.
 
+With `none` what has a colour of its own keeps it, read or not, and only `ink` is in the colour that is read there. And
+whatever the ground, a part that lies on a `shape`, a `photo` or a `pane` of the same widget has the colour its file
+gives it, and so has the shape under it: those two were chosen to go together. It lies on the last one before it that is
+under half of it or more, or of the words of a text, and is half opaque at least; a `pane` in `ink` is the glass of the
+theme, made to be written on.
+
 **Parts**
 
 | `kind` | Shows | Its own fields |

@@ -329,7 +329,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     staccare 4.5:1, 3:1 se è grande (24 dp, o 19 con peso 700, il corpo che esce da `fit`), 3:1 un anello, una barra, una
     forma, un quadrante; foto, icone e vetri interni non contano. Le scritte prendono una sola tinta, quella dei nomi
     delle icone o l'altra delle due; una parte colorata tiene il suo colore dove si legge. Se le parti hanno più colori
-    diversi (gli anelli) il colore è quello che le distingue: o si leggono tutte così, o arriva la lastra. Se tutto si
+    diversi (gli anelli) il colore è quello che le distingue: o si leggono tutte così, o arriva la lastra. Quello che sta
+    sopra una forma, una foto o un vetro del widget stesso (`beds`) non chiede niente allo sfondo: tiene il colore del suo
+    file, e così la forma che ha sotto, o prenderebbero la stessa tinta tutti e due. Con `none` tiene il suo colore tutto
+    quello che ne ha uno, e la tinta che si legge è solo quella del testo (`marks`, da cui passa ogni parte). Se tutto si
     legge il widget è nudo; se no arriva la lastra del tema, che copre almeno quanto quella degli altri widget e quanto
     `clearOver` dice per le luci di quel riquadro, anche se l'utente ha mosso "Trasparenza". Chi ha la lastra la tiene
     finché le soglie non sono passate di un decimo.

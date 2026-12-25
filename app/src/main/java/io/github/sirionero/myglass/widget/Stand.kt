@@ -4,6 +4,8 @@ import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.accentReads
 import io.github.sirionero.myglass.glass.bare
 import io.github.sirionero.myglass.guest.Panel
+import kotlin.math.max
+import kotlin.math.min
 
 /** How far in from its edge a widget lays its parts out when a pane came under it, in dp. */
 const val INSET = 16f
@@ -64,6 +66,84 @@ private val MARKS = mapOf(
 )
 
 val PartKind.mark: Mark.Kind get() = MARKS[this] ?: Mark.Kind.Unknown
+
+/** Drawn fainter than this, a shape shows more of what is behind it than of itself: what is on it lies on that. */
+private const val FAINT = 0.5f
+
+/** How far a text goes along its box as long as nobody has laid it out: half of it, from where it is aligned. */
+private const val HALF = 0.5f
+
+/**
+ * For each part of a widget, the one that it lies on: the last of those before it that is under half of it or more, and
+ * is a shape, a photo or a glass of the widget's own. Null for a part with nothing but the ground of the widget, or the
+ * wallpaper, behind.
+ *
+ * @param written how far a text goes along its box, from 0 to 1
+ */
+fun List<Part>.beds(written: (Int) -> Float? = { HALF }): List<Int?> = mapIndexed { at, part ->
+    val wide = part.w * if (part.kind == PartKind.Text) written(at) ?: HALF else 1f
+    val left = part.x + part.align.from(part.w, wide)
+    (at - 1 downTo 0).firstOrNull { under ->
+        val bed = this[under]
+        bed.carries && holds(bed.x, bed.w, left, wide) && holds(bed.y, bed.h, part.y, part.h)
+    }
+}
+
+/** Whether what lies on it has it behind, and not the wallpaper. The glass of the theme is made to be written on, however little it covers. */
+private val Part.carries: Boolean
+    get() = when (kind) {
+        PartKind.Shape -> alpha >= FAINT
+        PartKind.Photo -> photo.isNotEmpty() && alpha >= FAINT
+        PartKind.Pane -> colour == "ink" || alpha >= FAINT
+        else -> false
+    }
+
+/** Whether something so [wide], that begins [at], holds half of what is so [long] and begins [from]. */
+private fun holds(at: Float, wide: Float, from: Float, long: Float): Boolean = min(at + wide, from + long) - max(at, from) >= long / 2
+
+/** The parts of a widget that lie on another, and those they lie on: their colours were chosen to go together, and stay those of the file wherever it is. */
+fun List<Part>.layered(): Set<Int> = beds().let { beds -> indices.filter { beds[it] != null || it in beds }.toSet() }
+
+/** What there is behind a part of a widget where it is on the Home ([Mark]), and how large it is written there. */
+class Seen(val under: ClosedFloatingPointRange<Float>, val soft: ClosedFloatingPointRange<Float> = under, val body: Float = 0f)
+
+/**
+ * What the parts of a widget are to who says whether it is read. One that lies on another ([beds]) asks nothing of the
+ * wallpaper, which isn't what is behind it: it was given its colour for the one it lies on, and stays in it, and so does
+ * that one, which has to be seen as it is. So does all that the user coloured in a widget that is to have no ground
+ * whatever the wallpaper: there only what is in the colour of the text has the one that is read.
+ *
+ * @param written how far a text goes along its box, from 0 to 1, or null when it says nothing
+ * @param named the colours of the theme on screen
+ * @param seen asked of what lies on the wallpaper, and of nothing else
+ */
+fun WidgetSpec.marks(written: (Int) -> Float?, named: (String) -> Int, seen: (Int) -> Seen): List<Mark> {
+    val beds = parts.beds(written)
+    val said = parts.mapIndexed { at, part -> part.kind != PartKind.Text || written(at) != null }
+    return parts.mapIndexed { at, part ->
+        val kind = if (said[at]) part.kind.mark else Mark.Kind.Aside
+        when {
+            kind == Mark.Kind.Aside || kind == Mark.Kind.Unknown -> Mark(kind, 0f..0f)
+            beds[at] != null -> Mark(Mark.Kind.Aside, 0f..0f, named(part.colour), stays = true)
+            else -> {
+                val carries = beds.indices.any { said[it] && beds[it] == at }
+                val stays = carries || base.ground == Ground.None && part.colour != "ink"
+                val here = seen(at)
+                Mark(
+                    kind,
+                    here.under,
+                    if (part.colour == "ink" && !stays) null else named(part.colour),
+                    part.colour == "accent",
+                    part.alpha,
+                    here.body,
+                    part.weight,
+                    here.soft,
+                    stays,
+                )
+            }
+        }
+    }
+}
 
 /** Where a widget is on the Home: its page, its first cell, and how many it takes across and down. */
 data class Spot(val page: Int, val col: Int, val row: Int, val w: Int, val h: Int) {
@@ -136,6 +216,8 @@ fun stands(widgets: List<Asked>, names: Int, text: Int): Map<String, Stand> {
         val own = one.asked.base.ground == Ground.Glass || one.asked.base.ground == Ground.Colour
         val colours = one.asked.marks.mapIndexed { at, mark ->
             when {
+                // Said, and not left to its file: with no pane under it, there the colour of the text is that of the names.
+                mark.stays -> mark.colour
                 mark.kind == Mark.Kind.Aside || mark.kind == Mark.Kind.Unknown -> null
                 one.pane -> if (mark.accented && !accent) text else null
                 mark.colour == null || mark.accented && !accent || !one.kept[at] -> one.ink

@@ -115,6 +115,7 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val place = remember { Place() }
     val pane = spec.base.pane(theme, stand)
     val inset = spec.base.inset(stand.came).dp
+    val layered = remember(spec.parts) { spec.parts.layered() }
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
@@ -133,7 +134,7 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
                 val told = when {
                     given != null -> Color(given)
                     // Right on the wallpaper it is written like the names of the apps, until the Home says what is read there.
-                    pane == null && part.colour == "ink" -> theme.onWallpaper
+                    pane == null && part.colour == "ink" && at !in layered -> theme.onWallpaper
                     else -> Color.Unspecified
                 }
                 drawPart(part, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, told)

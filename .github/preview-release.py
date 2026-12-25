@@ -67,7 +67,8 @@ PUT_BACK = "Tocca per rimetterlo"
 # In the menu of a tile with one of them, what the pane of glass behind it is taken away with, and put there with.
 NO_GLASS, GLASS = "Togli il vetro", "Metti un vetro dietro"
 # The fourth choice for what is behind a widget of myGlass, in its editor, and what is written under it.
-AUTO, AUTO_SAYS = "Solo se serve", "Il vetro arriva solo dove lo sfondo non lascia leggere."
+AUTO = "Solo se serve"
+AUTO_SAYS = "Il vetro arriva solo dove lo sfondo non lascia leggere. Un colore che lì si legge male diventa quello del testo."
 # The theme of myGlass whose panels are white and let nothing through: the list of those widgets is looked at there.
 PAPER = "paper"
 # What the field over the list of the apps says while nothing is written in it.

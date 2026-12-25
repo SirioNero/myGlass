@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
-import io.github.sirionero.myglass.glass.Mark
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.lights
@@ -27,10 +26,11 @@ import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.fit
 import io.github.sirionero.myglass.widget.longest
-import io.github.sirionero.myglass.widget.mark
+import io.github.sirionero.myglass.widget.marks
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -92,28 +92,16 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
         state.stands = withContext(Dispatchers.Default) {
             val asked = places.map { (tile, box, laid) ->
                 val spec = checkNotNull(tile.widget)
-                val marks = spec.parts.mapIndexed { at, part ->
-                    val text = laid[at]
-                    val kind = if (part.kind == PartKind.Text && text == null) Mark.Kind.Aside else part.kind.mark
+                val written = { at: Int -> laid[at]?.let { it.size.width / (spec.parts[at].w * box.width) } }
+                val marks = spec.marks(written, { theme.named(it).toArgb() }) { at ->
+                    val part = spec.parts[at]
                     // As high as its box, where a shorter text may be laid out larger, and no wider than what is written.
                     val room = part.w * box.width
-                    val wide = text?.size?.width?.toFloat() ?: room
+                    val wide = laid[at]?.size?.width?.toFloat() ?: room
                     val left = box.left + part.x * box.width + part.align.from(room, wide)
                     val under = Rect(left, box.top + part.y * box.height, left + wide, box.top + (part.y + part.h) * box.height)
-                    if (kind == Mark.Kind.Aside || kind == Mark.Kind.Unknown) {
-                        Mark(kind, 0f..0f)
-                    } else {
-                        Mark(
-                            kind,
-                            lights(backdrop.seenUnder(under), SPECKS),
-                            if (part.colour == "ink") null else theme.named(part.colour).toArgb(),
-                            part.colour == "accent",
-                            part.alpha,
-                            text?.let { with(density) { it.layoutInput.style.fontSize.toDp().value } } ?: 0f,
-                            part.weight,
-                            lights(backdrop.softUnder(under)),
-                        )
-                    }
+                    val body = laid[at]?.let { with(density) { it.layoutInput.style.fontSize.toDp().value } } ?: 0f
+                    Seen(lights(backdrop.seenUnder(under), SPECKS), lights(backdrop.softUnder(under)), body)
                 }
                 val base = spec.base
                 val tint = when (base.ground) {

@@ -123,6 +123,7 @@ const val ON_DARK = 0xFFF6F8FA.toInt()
  * @param accent whether that colour is the accent of the theme
  * @param body how large writing is laid out, in dp
  * @param soft the wallpaper there as a pane shows it, blurred: [lights] of the copy that the glass has
+ * @param stays whether it is in that colour wherever it is, and never in that of the text because that one is read better
  */
 class Mark(
     val kind: Kind,
@@ -133,6 +134,7 @@ class Mark(
     val body: Float = 0f,
     val weight: Int = 400,
     val soft: ClosedFloatingPointRange<Float> = under,
+    val stays: Boolean = false,
 ) {
     enum class Kind {
         /** Read letter by letter. */
@@ -149,7 +151,7 @@ class Mark(
     }
 
     /** Writing in the accent: the same on all the Home, so it may have to take the colour of the text for another widget's sake. */
-    val accented: Boolean get() = accent && kind == Kind.Writing
+    val accented: Boolean get() = accent && kind == Kind.Writing && !stays
 
     /** How much it has to stand out from what is behind it. */
     val enough: Float get() = if (kind == Kind.Writing && body < LARGE && (body < LARGE_HEAVY || weight < HEAVY)) TEXT else SIGN
@@ -166,33 +168,38 @@ class Bare(val reads: Boolean, val ink: Int, val kept: List<Boolean>)
  * which lie on the wallpaper as it does, or the other one: the one that all of it is read in, and of two that do, the
  * first. A part with a colour of its own keeps it where that is read, and takes the colour of the text where it isn't;
  * but where there are more of these colours they tell one thing from another, as those of three rings do: each stays,
- * and has to be read as it is. One thing that isn't read, or that nobody can tell, and the widget asks for its pane; one
- * that [had] it keeps it until everything passes what it has to by a tenth.
+ * and has to be read as it is, as one that [stays][Mark.stays] anyway has to. One thing that isn't read, or that nobody
+ * can tell, and the widget asks for its pane; one that [had] it keeps it until everything passes what it has to by a tenth.
  */
 fun bare(marks: List<Mark>, names: Int, had: Boolean = false): Bare {
     val other = if (brightness(names) < MIDDLE) ON_DARK else ON_LIGHT
     val enough = if (had) STAYS else 1f
-    val told = marks.mapNotNull { mark -> mark.colour.takeIf { mark.kind != Mark.Kind.Aside && !mark.accented } }.distinct().size > 1
+    val told = marks.mapNotNull { mark -> mark.colour.takeIf { mark.kind != Mark.Kind.Aside && !mark.accented && !mark.stays } }.distinct().size > 1
 
-    /** By how much the part that is read worst passes what it has to, with the text in this colour: 1 is just enough. */
-    fun least(ink: Int): Float = marks.minOfOrNull { mark ->
+    /** Whether it is in its own colour, read or not. */
+    fun Mark.own() = colour != null && (stays || told && !accented)
+
+    /** By how much the part of these that is read worst passes what it has to, with the text in this colour: 1 is just enough. */
+    fun List<Mark>.least(ink: Int): Float = minOfOrNull { mark ->
         when (mark.kind) {
             Mark.Kind.Aside -> Float.MAX_VALUE
             Mark.Kind.Unknown -> 0f
             else -> {
                 val inText = apart(brightness(ink), mark.alpha, mark.under) / mark.enough
                 val own = mark.colour?.let { apart(brightness(it), mark.alpha, mark.under) / mark.enough }
-                if (own == null || mark.accented) inText else if (told) own else max(own, inText)
+                if (own == null || mark.accented) inText else if (mark.own()) own else max(own, inText)
             }
         }
     } ?: Float.MAX_VALUE
-    val first = least(names)
-    val second = least(other)
+    // What is in a colour of its own has no say in that of the text.
+    val written = marks.filterNot { it.own() || it.kind == Mark.Kind.Unknown }
+    val first = written.least(names)
+    val second = written.least(other)
     val ink = if (first >= enough || second < enough && first >= second) names else other
     val kept = marks.map { mark ->
-        mark.colour != null && (mark.kind == Mark.Kind.Aside || told && !mark.accented || apart(brightness(mark.colour), mark.alpha, mark.under) >= mark.enough)
+        mark.colour != null && (mark.kind == Mark.Kind.Aside || mark.own() || apart(brightness(mark.colour), mark.alpha, mark.under) >= mark.enough)
     }
-    return Bare((if (ink == names) first else second) >= enough, ink, kept)
+    return Bare(marks.least(ink) >= enough, ink, kept)
 }
 
 /**

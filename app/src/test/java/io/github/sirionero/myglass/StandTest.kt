@@ -9,11 +9,18 @@ import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Base
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.INSET
+import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartAlign
 import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Seen
 import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.beds
 import io.github.sirionero.myglass.widget.inset
+import io.github.sirionero.myglass.widget.layered
 import io.github.sirionero.myglass.widget.mark
+import io.github.sirionero.myglass.widget.marks
 import io.github.sirionero.myglass.widget.stands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -245,6 +252,102 @@ class StandTest {
         assertEquals(listOf<Int?>(ON_DARK, ON_DARK), stand(Ground.Glass, ring(0.3f..0.4f), writing(0.3f..0.4f), panel = Panel.Off).colours)
         // What isn't read at all is drawn as its file says.
         assertEquals(listOf<Int?>(null), stand(Ground.None, Mark(Mark.Kind.Aside, busy)).colours)
+    }
+
+    // What a widget draws one over the other. A light theme on a photo: its text is dark, and the names of the apps are white.
+    private val navy = hexToArgb("#0E1A26")!!
+    private val white = hexToArgb("#FFFFFF")!!
+    private val named = mapOf("ink" to navy, "accent" to hexToArgb("#0F62C8")!!, "#FF9A5C" to orange, "#FFFFFF" to white, "#101418" to hexToArgb("#101418")!!)
+
+    /** How a widget with these parts stands where all of it has this behind. */
+    private fun drawn(ground: Ground, over: ClosedFloatingPointRange<Float>, vararg parts: Part, panel: Panel = Panel.Auto): Stand {
+        val spec = WidgetSpec(base = Base(ground = ground), parts = parts.toList())
+        val marks = spec.marks({ if (spec.parts[it].text.isBlank()) null else 1f }, named::getValue) { Seen(over, body = 15f) }
+        return stands(listOf(Asked("one", spec.base, Spot(0, 0, 0, 2, 2), panel, marks, had = false, tint = 1f, cover = 0.92f)), ON_DARK, navy).getValue("one")
+    }
+
+    private fun shape(colour: String, alpha: Float = 1f) = Part(PartKind.Shape, 0.1f, 0.4f, 0.8f, 0.2f, colour = colour, alpha = alpha)
+    private fun inner(colour: String = "ink", alpha: Float = 1f) = Part(PartKind.Pane, 0.1f, 0.4f, 0.8f, 0.2f, colour = colour, alpha = alpha)
+    private fun said(colour: String = "ink") = Part(PartKind.Text, 0.15f, 0.42f, 0.7f, 0.16f, text = "{battery}", colour = colour)
+
+    @Test
+    fun `what is written on a shape of the widget and that shape are in the colours of the file, and never in the same one`() {
+        // An orange shape is seen on a dark photo: nothing comes, and the dark writing on it stays dark, not white as the names are.
+        for (ground in listOf(Ground.Auto, Ground.None)) {
+            val seen = drawn(ground, dark, shape("#FF9A5C"), said())
+            assertFalse("$ground", seen.came)
+            assertEquals("$ground", listOf<Int?>(orange, navy), seen.colours)
+        }
+        // A blue one hardly is. It doesn't turn white, with what is written on it: where glass comes when it is needed, it does.
+        val lost = drawn(Ground.Auto, dark, shape("accent"), said("#FFFFFF"))
+        assertTrue(lost.came)
+        assertEquals(listOf<Int?>(named.getValue("accent"), white), lost.colours)
+        assertEquals(listOf<Int?>(named.getValue("accent"), white), drawn(Ground.None, dark, shape("accent"), said("#FFFFFF")).colours)
+        assertEquals(listOf<Int?>(named.getValue("accent"), white), drawn(Ground.Glass, dark, shape("accent"), said("#FFFFFF"), panel = Panel.Off).colours)
+        // One in the colour of the text is in that of the theme too, with the accent written on it.
+        assertEquals(listOf<Int?>(navy, orange), drawn(Ground.None, dark, shape("ink"), said("#FF9A5C")).colours)
+        // Anything else that is on it stays as well, and what is beside it has the colour that is read.
+        val beside = Part(PartKind.Text, 0.1f, 0.8f, 0.8f, 0.15f, text = "{time}")
+        assertEquals(listOf<Int?>(orange, navy, ON_DARK), drawn(Ground.Auto, dark, shape("#FF9A5C"), said().copy(kind = PartKind.Bar), beside).colours)
+    }
+
+    @Test
+    fun `what is written on a glass of the widget's own, or on a photo of it, is in the colour of the file`() {
+        for (ground in listOf(Ground.Auto, Ground.None)) {
+            // A light glass, over a dark photo: white on it would not be read. And it asks nothing of the photo, whatever that is.
+            assertEquals("$ground", Stand(colours = listOf(null, navy)), drawn(ground, busy, inner(), said()))
+            assertEquals("$ground", Stand(colours = listOf(null, navy)), drawn(ground, busy, inner(alpha = 0.2f), said()))
+            val photo = Part(PartKind.Photo, 0f, 0f, 1f, 1f, photo = "a.jpg")
+            assertEquals("$ground", Stand(colours = listOf(null, white)), drawn(ground, busy, photo, said("#FFFFFF")))
+        }
+        assertEquals(listOf<Int?>(null, navy), drawn(Ground.Glass, dark, inner(), said(), panel = Panel.Off).colours)
+        // A tint that hardly covers leaves the photo behind what is written, and so does a photo that isn't there.
+        assertEquals(listOf<Int?>(null, ON_DARK), drawn(Ground.None, dark, inner("#FF9A5C", alpha = 0.2f), said()).colours)
+        assertEquals(listOf<Int?>(null, ON_DARK), drawn(Ground.None, dark, Part(PartKind.Photo, 0f, 0f, 1f, 1f), said()).colours)
+    }
+
+    @Test
+    fun `a part lies on the last one under half of it, and a text where its words are`() {
+        val plate = Part(PartKind.Shape, 0f, 0.4f, 0.4f, 0.2f)
+        fun bed(part: Part, written: Float = 0.5f) = listOf(plate, part).beds { written }[1]
+        val wide = Part(PartKind.Text, 0.02f, 0.42f, 0.96f, 0.16f, text = "{day}")
+        // As wide as the widget, with a short word in it: where that is depends on how it is aligned.
+        assertEquals(0, bed(wide, written = 0.2f))
+        assertNull(bed(wide.copy(align = PartAlign.Centre), written = 0.2f))
+        assertNull(bed(wide.copy(align = PartAlign.End), written = 0.2f))
+        assertNull(bed(wide, written = 1f))
+        assertEquals(0, bed(wide.copy(w = 0.6f), written = 1f))
+        // Beside it, over it, and a line under what is written.
+        assertNull(bed(wide.copy(x = 0.4f, w = 0.5f)))
+        assertNull(bed(wide.copy(y = 0.2f)))
+        assertNull(listOf(plate.copy(y = 0.56f, h = 0.02f), wide).beds()[1])
+        // Any other part has all of its box. What is drawn after doesn't count, nor what nothing can be written on.
+        assertEquals(0, bed(Part(PartKind.Ring, 0.1f, 0.4f, 0.5f, 0.2f)))
+        assertNull(bed(Part(PartKind.Ring, 0.3f, 0.4f, 0.5f, 0.2f)))
+        assertEquals(listOf(null, null), listOf(wide.copy(w = 0.3f), plate).beds())
+        assertEquals(listOf(null, null), listOf(plate.copy(kind = PartKind.Ring), wide.copy(w = 0.3f)).beds())
+        assertEquals(listOf(null, null), listOf(plate.copy(alpha = 0.3f), wide.copy(w = 0.3f)).beds())
+        // One over the other: each on the one right under it, and all of them stay as they are.
+        val three = listOf(plate, plate.copy(x = 0.05f, w = 0.3f), wide.copy(x = 0.1f, w = 0.2f), wide.copy(y = 0.8f))
+        assertEquals(listOf(null, 0, 1, null), three.beds())
+        assertEquals(setOf(0, 1, 2), three.layered())
+    }
+
+    @Test
+    fun `with no ground whatever the wallpaper what the user coloured stays so, and only the text has the colour that is read`() {
+        val parts = arrayOf(said("#FF9A5C"), Part(PartKind.Text, 0.1f, 0.8f, 0.8f, 0.15f, text = "{time}"), Part(PartKind.Text, 0.1f, 0.1f, 0.8f, 0.15f, text = "{date}", colour = "accent"))
+        for (over in listOf(dark, busy, pale)) {
+            val ink = if (over == pale) ON_LIGHT else ON_DARK
+            val none = drawn(Ground.None, over, *parts)
+            assertEquals("$over", Stand(colours = listOf(orange, ink, named.getValue("accent"))), none)
+        }
+        // On a light wallpaper an orange writing isn't read: a widget that leaves its ground to the Home gives it that of the text.
+        assertEquals(listOf<Int?>(ON_LIGHT), drawn(Ground.Auto, pale, said("#FF9A5C")).colours)
+        // And what is written there in the accent has no say in how it is written on the rest of the Home.
+        val clock = asked(Ground.Auto, label(dark), writing(dark), id = "clock")
+        val spec = WidgetSpec(base = Base(ground = Ground.None), parts = listOf(said("accent")))
+        val none = Asked("none", spec.base, Spot(1, 0, 0, 2, 2), Panel.Auto, spec.marks({ 1f }, { orange }) { Seen(pale, body = 15f) }, had = false, tint = 1f, cover = 0.3f)
+        assertEquals(listOf<Int?>(null, ON_DARK), stands(listOf(clock, none), ON_DARK, text).getValue("clock").colours)
     }
 
     @Test
