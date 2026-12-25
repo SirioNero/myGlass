@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
+import io.github.sirionero.myglass.theme.contrast
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.PI
@@ -89,6 +90,23 @@ fun IconShape.badge(glass: Boolean): BadgeSpot = if (glass) {
         IconShape.Hexagon -> BadgeSpot(0.705f, 0.30f, 0f)
     }
 }
+
+/**
+ * The hair of a line around a badge on a picture: light or dark, the one that is seen more on the colour that the badge has along its
+ * [rim]. It is for where the picture is of that colour too, and the badge would look like a piece of the picture that is missing.
+ * Where the picture is of another one the badge is seen by itself.
+ */
+internal fun hairAround(rim: List<Int>): Int {
+    val colour = commonest(rim)
+    return listOf(LIGHT_HAIR, DARK_HAIR).maxBy { line ->
+        val covers = (line ushr 24) / 255f
+        fun part(shift: Int) = ((colour shr shift and 0xFF) * (1 - covers) + (line shr shift and 0xFF) * covers).roundToInt() shl shift
+        contrast(part(16) or part(8) or part(0), colour)
+    }
+}
+
+private const val LIGHT_HAIR = 0x66FFFFFF
+private const val DARK_HAIR = 0x1F000000
 
 /** A square with a rounding of its own at each corner, as parts of its side: bottom right, bottom left, top left, top right. */
 private fun rounded(size: Float, radii: FloatArray, steps: Int = 14): FloatArray {
@@ -176,9 +194,8 @@ object IconArt {
 
     /**
      * The icon of a shortcut with the [mark] of its app on it, small, where [badge] says: drawn in the same look, and cut
-     * to the same shape. Under one that is a picture there is a hair of dark, or it would be lost where both are white. On
-     * glass, where the two are drawings of one colour, it is a full tile of that colour, and the drawing of the app is a
-     * hole in it.
+     * to the same shape. Around it on a picture there is a hair of a line, see [hairAround]. On glass, where the two are
+     * drawings of one colour, it is a full tile of that colour, and the drawing of the app is a hole in it.
      */
     fun badged(icon: Drawn, mark: Drawable, look: IconLook, cut: IconShape, plates: Plates): Drawn {
         val glass = look == IconLook.Glass
@@ -189,6 +206,7 @@ object IconArt {
         val at = (side * spot.middle - small / 2f).roundToInt().toFloat()
         val badge = of(mark, look, small, shape, plates)
         val under = Paint(Paint.ANTI_ALIAS_FLAG)
+        val around = side * if (glass) spot.gap else HAIR
         if (glass) {
             under.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
             // The tile where there is nothing of the drawing: what was there goes.
@@ -198,9 +216,10 @@ object IconArt {
             }
             Canvas(badge.art).drawPath(outline(shape, small.toFloat()), tile)
         } else {
-            under.color = Color.argb(31, 0, 0, 0)
+            // Past the thread of light that it has along its edge.
+            val rim = shape.points(small.toFloat(), small * 0.08f).map { it.toInt().coerceIn(0, small - 1) }
+            under.color = hairAround(rim.chunked(2) { (x, y) -> badge.art.getPixel(x, y) })
         }
-        val around = side * if (glass) spot.gap else HAIR
         val canvas = Canvas(icon.art)
         canvas.save()
         canvas.translate(at - around, at - around)
@@ -504,7 +523,7 @@ object IconArt {
     /** How much white there is along that thread, of 255, from the corner that the light comes from to the other side. */
     val LIGHT = listOf(0f to 88, 0.55f to 28, 1f to 44)
 
-    /** How much of the hair of dark under a badge is seen around it, as a part of the side of the icon. */
+    /** How much of the hair of a line under a badge is seen around it, as a part of the side of the icon. */
     private const val HAIR = 0.010f
 
     /** How large an old icon is drawn on its plate, or on glass, as a part of the side: beside the others it looks as large as they do. */

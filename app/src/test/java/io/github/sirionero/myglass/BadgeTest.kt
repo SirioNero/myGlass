@@ -3,10 +3,13 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.IconShape
 import io.github.sirionero.myglass.apps.badge
+import io.github.sirionero.myglass.apps.hairAround
+import io.github.sirionero.myglass.theme.contrast
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 /** The badge on the icon of a shortcut, which says whose it is: where it is, for every shape of the icons. */
 class BadgeTest {
@@ -70,6 +73,22 @@ class BadgeTest {
             assertTrue("$shape: the badge is $least from the edge", least in 0.035f..0.045f)
             assertEquals("$shape", 0f, shape.badge(glass = false).gap)
         }
+    }
+
+    @Test
+    fun `the line around it is seen on a picture of its own colour`() {
+        /** What there is where a colour that lets some through lies on a [ground]. */
+        fun Int.on(ground: Int): Int {
+            val covers = (this ushr 24) / 255f
+            return listOf(16, 8, 0).fold(0xFF) { all, shift -> all shl 8 or ((this shr shift and 0xFF) * covers + (ground shr shift and 0xFF) * (1 - covers)).roundToInt() }
+        }
+        for (step in 0..255 step 5) for (colour in listOf(step * 0x010101, step shl 16, step shl 8, step * 0x010100 or 0x30, 0x4CAF50, 0xFF9800, 0xFFC107)) {
+            val ground = 0xFF000000.toInt() or colour
+            val line = hairAround(List(40) { ground }).on(ground)
+            assertTrue("on %06x it is %06x".format(colour, line and 0xFFFFFF), contrast(line, ground) > 1.25)
+        }
+        // What the picture has there in place of its colour, a line or a letter, doesn't change it.
+        assertEquals(hairAround(List(40) { 0xFF106B1E.toInt() }), hairAround(List(40) { if (it < 8) -1 else 0xFF106B1E.toInt() }))
     }
 
     @Test
