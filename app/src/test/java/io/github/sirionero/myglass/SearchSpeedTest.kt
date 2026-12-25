@@ -53,11 +53,13 @@ class SearchSpeedTest {
         val kinds = AppKind.entries
         val apps = List(300) { Named(it, name(random.nextInt(1, 4)), listOf(name(2)), kinds[it % kinds.size].words, about = name(10)) }
         val actions = List(1200) { Named(it, name(random.nextInt(1, 5)), inside = name(2)) }
+        // An app may publish fifteen, and Android keeps some more for its notifications.
+        val chats = List(600) { Named(it, name(random.nextInt(2, 4)), listOf(name(1)), inside = name(1)) }
         val numbers = Numbers(Locale.ITALY)
         val now = { wanted: Wanted ->
-            listOf(sum(wanted.typed, numbers), turned(wanted.typed, numbers), apps.find(wanted, guess = true) { it / 300.0 }, actions.find(wanted))
+            listOf(sum(wanted.typed, numbers), turned(wanted.typed, numbers), apps.find(wanted, guess = true) { it / 300.0 }, actions.find(wanted), chats.find(wanted))
         }
-        val (_, most) = time("300 apps, 1200 actions, sums, one letter", search = now)
+        val (_, most) = time("300 apps, 1200 actions, 600 chats, sums, one letter", search = now)
         assertTrue("$most", most < 25)
         val (_, pasted) = time("the same, 5000 words pasted", listOf(name(5000)), now)
         assertTrue("$pasted", pasted < 25)
