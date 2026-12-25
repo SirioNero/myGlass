@@ -95,9 +95,11 @@ gradle=$(command -v gradle || echo "$root/gradlew")
 "$dir/build/install/saved/bin/saved" "$version" "$dir/tag/app/src/main/assets/widgets" "$to"
 
 git -C "$root" fetch -q origin ci/preview-main
-if [[ $(git -C "$root" show FETCH_HEAD:checks.txt) == *"From $tag "* ]]; then
-    git -C "$root" show FETCH_HEAD:published-settings-before.json > "$to/settings/$version-home.json"
+home=FETCH_HEAD:published-settings-before.json
+# The group "published-photo" begins from that version too, and without the other one there is not this file.
+if git -C "$root" cat-file -e "$home" 2> /dev/null && [[ $(git -C "$root" show FETCH_HEAD:checks.txt) == *"From $tag "* ]]; then
+    git -C "$root" show "$home" > "$to/settings/$version-home.json"
     echo "$to/settings/$version-home.json: as the Preview left it"
 else
-    echo "No $version-home.json: the last Preview of main did not begin from $tag. Its group \"published\" first, then this again."
+    echo "No $version-home.json: the last Preview of main has no Home made with $tag. Its group \"published\" first, then this again."
 fi
