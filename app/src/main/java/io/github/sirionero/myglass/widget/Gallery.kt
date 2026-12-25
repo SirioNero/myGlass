@@ -141,8 +141,8 @@ internal class Placed {
  * one around a pane, which would be a frame in a frame.
  *
  * Which of the two is said once ([standIn]): for the wallpaper that is behind it as the page opens, or as it comes into
- * sight at the bottom of it. While the page is scrolled the wallpaper goes by behind, and a pane that comes and goes with
- * it would say nothing of the widget.
+ * sight at the bottom of it. A pane that comes and goes while the page is scrolled would say nothing of the widget; and
+ * that wallpaper goes with it, or one would be seen bare where it isn't read.
  */
 @Composable
 private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed) {
@@ -170,7 +170,7 @@ private fun Shown(spec: WidgetSpec, live: Live, wide: Dp, high: Dp, page: Placed
         if (said.paned(spec.base)) {
             WidgetView(spec, live, Modifier.fillMaxSize().outlined(squircle(spec.base.radius.dp)), said)
         } else {
-            Window(high, radius = spec.base.radius.dp) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said) }
+            Window(high, radius = spec.base.radius.dp, from = box?.topLeft) { WidgetView(spec, live, Modifier.fillMaxSize().padding(inset), said) }
         }
     }
 }

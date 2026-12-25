@@ -408,9 +408,11 @@ private val WindowRadius = 24.dp
  * A hole in the plane of a page, to see on the Home what is being chosen here: the wallpaper as it is at that spot of
  * the screen, sharp, with a thin line around it, and on it what the caller puts there, which has the wallpaper under it
  * as on the Home. Only to look at: nothing in it is touched, and it isn't read aloud.
+ *
+ * @param from the spot of the screen that is seen in it wherever it is, for what is shown as it is there; null for its own
  */
 @Composable
-fun Window(height: Dp, modifier: Modifier = Modifier, radius: Dp = WindowRadius, content: @Composable BoxScope.() -> Unit) {
+fun Window(height: Dp, modifier: Modifier = Modifier, radius: Dp = WindowRadius, from: Offset? = null, content: @Composable BoxScope.() -> Unit) {
     val shape = squircle(radius)
     CompositionLocalProvider(LocalUnder provides Under.Wallpaper) {
         Box(
@@ -420,16 +422,16 @@ fun Window(height: Dp, modifier: Modifier = Modifier, radius: Dp = WindowRadius,
                 .clearAndSetSemantics { }
                 .outlined(shape)
                 .clip(shape)
-                .overWallpaper(),
+                .overWallpaper(from),
             Alignment.Center,
             content = content,
         )
     }
 }
 
-/** Has the wallpaper behind it as it is on the Home at that spot of the screen, sharp. */
+/** Has the wallpaper behind it as it is on the Home at that spot of the screen, sharp; or as it is at another one, wherever this goes. */
 @Composable
-fun Modifier.overWallpaper(): Modifier = this then BehindElement(LocalBackdrop.current)
+fun Modifier.overWallpaper(from: Offset? = null): Modifier = this then BehindElement(LocalBackdrop.current, from)
 
 /** Corners of this [radius] with the curve that the panes of the theme have. */
 @Composable
@@ -451,11 +453,12 @@ fun Modifier.outlined(shape: Shape): Modifier {
     }
 }
 
-private data class BehindElement(private val backdrop: Backdrop?) : ModifierNodeElement<BehindNode>() {
-    override fun create() = BehindNode(backdrop)
+private data class BehindElement(private val backdrop: Backdrop?, private val from: Offset?) : ModifierNodeElement<BehindNode>() {
+    override fun create() = BehindNode(backdrop, from)
 
     override fun update(node: BehindNode) {
         node.backdrop = backdrop
+        node.from = from
     }
 
     override fun InspectorInfo.inspectableProperties() {
@@ -467,7 +470,7 @@ private data class BehindElement(private val backdrop: Backdrop?) : ModifierNode
  * Draws the wallpaper as it lies on the screen where this is. Like a pane of glass it is told where it is and keeps that
  * in a field; the picture it doesn't keep: it asks for it when it draws. A picture and no shader, and no copy of it.
  */
-private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
+private class BehindNode(var backdrop: Backdrop?, var from: Offset?) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode {
     private var origin = Offset.Zero
     private val all = android.graphics.RectF()
     private val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
@@ -476,7 +479,7 @@ private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifie
         val at = coordinates.positionInWindow()
         if (at == origin) return
         origin = at
-        invalidateDraw()
+        if (from == null) invalidateDraw()
     }
 
     override fun ContentDrawScope.draw() {
@@ -484,7 +487,8 @@ private class BehindNode(var backdrop: Backdrop?) : Modifier.Node(), DrawModifie
         val sharp = backdrop?.sharp
         if (backdrop != null && sharp != null && !sharp.isRecycled) {
             // The whole wallpaper, which may have fewer pixels than the screen, over the whole screen: what isn't here is cut.
-            all.set(-origin.x, -origin.y, backdrop.width - origin.x, backdrop.height - origin.y)
+            val here = from ?: origin
+            all.set(-here.x, -here.y, backdrop.width - here.x, backdrop.height - here.y)
             drawContext.canvas.nativeCanvas.drawBitmap(sharp, null, all, paint)
         }
         drawContent()
