@@ -2468,11 +2468,11 @@ def quarters(before, after):
 
 def look_shape():
     """Another shape for the icons: they are cut to it at once on the Home, where a drop keeps its top right corner and
-    loses the other three, and still are when myGlass starts again. On the dark theme, whose glass is far from the white
-    that is behind the drawing of an icon."""
+    loses the other three, and still are when myGlass starts again. On the last icon of the dock, the camera, which has a
+    colour of its own up to the edge: the plate behind the drawing of an old one is near the colour of the dock."""
     wears("dark")
     home()
-    icon = next(iter(docked()), None)
+    icon = next(reversed(docked()), None)
     if not icon or settings().get("iconShape"):
         raise Unseen(f"there is no icon in the dock, or the icons have already the shape {settings().get('iconShape')}")
     was = pixels(icon)
@@ -2488,7 +2488,7 @@ def look_shape():
 
     home()
     if not until(lambda: cut()[0], 20):
-        raise Wrong(f"the shape is saved, and the first icon of the dock is not cut to it: its corners changed by {cut()[1]}")
+        raise Wrong(f"the shape is saved, and the last icon of the dock is not cut to it: its corners changed by {cut()[1]}")
     restart()
     home(fault=Wrong)
     if settings().get("iconShape") != DROP[1] or not until(lambda: cut()[0], 20):
