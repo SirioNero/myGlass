@@ -98,6 +98,7 @@ class Search private constructor(private val context: Context) {
                 // Code that runs for the first time is slow: better here than under the first letter.
                 if (!state.value) repeat(30) { for (typed in listOf("warm up", "3,5 km in mi")) now(typed, list, Group.entries.toSet()) }
                 state.value = true
+                Probe.run(context)
                 if (now != named) part { more(list) }.join()
                 named = now
             } while (apps.all.value !== list)

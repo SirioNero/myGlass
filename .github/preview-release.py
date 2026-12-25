@@ -5475,6 +5475,98 @@ def search_themes():
         wears(was)
 
 
+# PROBE: only on this branch.
+FRIEND = Path(os.environ.get("FRIEND", "friend.apk"))
+FRIENDLY = "io.github.sirionero.myglass.friend"
+
+
+def song(title="", artist="", album="", cover=b"", seconds=2):
+    """An MP3 with nothing to be heard, and with these words in it, those that there are."""
+    def frame(kind, content):
+        return kind + struct.pack(">I", len(content)) + bytes(2) + content
+
+    words = b"".join(frame(kind, b"\1" + said.encode("utf-16")) for kind, said in ((b"TIT2", title), (b"TPE1", artist), (b"TALB", album)) if said)
+    if cover:
+        words += frame(b"APIC", b"\0image/png\0\3\0" + cover)
+    head = b"ID3\3\0\0" + bytes(len(words) >> by & 127 for by in (21, 14, 7, 0)) + words if words else b""
+    # 128 kbit a second, 44100 samples: a head of four bytes for every 417, and zeros, which are silence.
+    return head + (b"\xff\xfb\x90\x00" + bytes(413)) * (39 * seconds)
+
+
+def put(content, path):
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "file"
+        file.write_bytes(content)
+        adb("shell", f"mkdir -p {shlex.quote(os.path.dirname(path))}")
+        adb("push", str(file), path)
+
+
+def said_by_probe(end):
+    adb("shell", "logcat", "-c")
+    search_alone(fault=Unseen)
+    done = until(lambda: end in adb("shell", "logcat -d -s myGlass"), 240)
+    said = adb("shell", "logcat -d -s myGlass")
+    return done, said
+
+
+def probe():
+    with tempfile.TemporaryDirectory() as folder:
+        flat_picture(Path(folder) / "cover.png", 600, 600, [(MOST, 60), (REST, 40)])
+        cover = (Path(folder) / "cover.png").read_bytes()
+    media = f"/sdcard/Android/media/{FRIENDLY}"
+    for path, tags in {
+        "/sdcard/Music/Prova/onde.mp3": ("Onde corte", "Banda Prova", "Primo album", cover),
+        "/sdcard/Music/Senza tag.mp3": (),
+        "/sdcard/Music/Prova/Traccia.mp3": (),
+        "/sdcard/Download/scaricata.mp3": ("Scaricata", "Banda Prova", ""),
+        "/sdcard/Download/Senza autore.mp3": (),
+        "/sdcard/Recordings/Registrazione Prova.mp3": (),
+        "/sdcard/Recordings/Con parole.mp3": ("Memo", "Recorder", "Recordings"),
+        "/sdcard/Music/Recordings/Memo.mp3": (),
+        f"{media}/Friend Voice Notes/PTT-20261225-WA0001.mp3": (),
+        f"{media}/Friend Audio/canzone.mp3": ("Canzone mandata", "Banda Prova", "Primo album", cover),
+        "/sdcard/Ringtones/Suoneria.mp3": (),
+        "/sdcard/Notifications/Avviso.mp3": (),
+        "/sdcard/Alarms/Sveglia.mp3": (),
+        "/sdcard/Podcasts/Puntata.mp3": (),
+        "/sdcard/Audiobooks/Libro.mp3": (),
+        "/sdcard/Documents/Casa/Nota vocale.mp3": (),
+    }.items():
+        put(song(*tags), path)
+    adb("shell", "content call --uri content://media --method scan_volume --arg external_primary")
+    time.sleep(5)
+    (OUT / "probe-shell-audio.txt").write_text(adb("shell", "content query --uri content://media/external/audio/media"))
+    (OUT / "probe-packages.txt").write_text(adb("shell", "pm list packages"))
+    asks = "-a android.intent.action.VIEW -t audio/mpeg -d content://media/external_primary/audio/media/1"
+    (OUT / "probe-players.txt").write_text(adb("shell", f"cmd package query-activities --brief {asks}; cmd package resolve-activity --brief {asks}"))
+    done, said = said_by_probe("PROBE done, all files false")
+    (OUT / "probe-not-allowed.txt").write_text(said)
+    subprocess.run(["adb", "install", "-r", "-g", str(FRIEND)], capture_output=True, text=True, timeout=120)
+    adb("shell", "am", "start", "-W", "-n", f"{FRIENDLY}/.FriendActivity")
+    time.sleep(12)
+    picture("probe-friend")
+    (OUT / "probe-shortcuts.txt").write_text(adb("shell", "dumpsys", "shortcut"))
+    (OUT / "probe-friend.txt").write_text(adb("shell", "logcat -d -t 400"))
+    adb("shell", f"appops set --uid {APP} MANAGE_EXTERNAL_STORAGE allow")
+    was = running()
+    adb("shell", "am", "force-stop", APP)
+    restart()
+    (OUT / "probe-memory-before.txt").write_text(adb("shell", f"free -m; dumpsys meminfo {APP}"))
+    done, said = said_by_probe("PROBE done, all files true")
+    (OUT / "probe-allowed.txt").write_text(said)
+    (OUT / "probe-log.txt").write_text(adb("shell", "logcat -d -b main,system,events,crash | tail -n 6000"))
+    (OUT / "probe-memory-after.txt").write_text(adb("shell", f"free -m; dumpsys meminfo {APP}"))
+    id = re.search(r"PROBE audio _id=(\d+).*?_display_name=onde.mp3", said)
+    if id:
+        adb("shell", f"am start -a android.intent.action.VIEW -t audio/mpeg -d content://media/external_primary/audio/media/{id[1]} --grant-read-uri-permission")
+        time.sleep(6)
+        picture("probe-player")
+        (OUT / "probe-player.txt").write_text(f"{front()}\n" + adb("shell", "dumpsys media_session"))
+    if not done:
+        raise Wrong("the probe did not get to its end")
+    return f"was {was}, is {running()}"
+
+
 # The search with nothing else on the screen: its field, and under it the apps opened more, or what was found.
 
 # How far a finger goes here, in dp: never far enough for anything, far enough to open the search, and to close it.
@@ -7548,6 +7640,8 @@ STEPS = [
     ("focus-forgets", "the apps opened more are under the field as long as there are any: one taken off the phone goes at once, and all of them when they are forgotten on the page that says where to look", focus_forgets),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     ("focus-scrolls", "what is found scrolls under a finger on a pane that stays as it is: that is not drawn again, nor the Home worked out", focus_scrolls),
+    group("sources", OPENED),
+    ("probe", "what Android gives", probe),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.

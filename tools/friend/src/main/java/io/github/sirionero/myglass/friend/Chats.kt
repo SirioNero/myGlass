@@ -32,6 +32,8 @@ internal fun Context.publishChats() {
         // And once more, by another name.
         chat("zoe-too", "Zoe P.", "Zoe P.", zoe, LocusId("zoe")),
         chat("olmo", "Olmo", "Olmo Prova", Icon.createWithContentUri(Pictures.blank(HUGE)), LocusId("olmo")),
+        chat("huge-20000", "Huge", "Huge 20000", Icon.createWithContentUri(Pictures.blank(20_000)), LocusId("huge-20000")),
+        chat("huge-30000", "Huge", "Huge 30000", Icon.createWithContentUri(Pictures.blank(30_000)), LocusId("huge-30000")),
         chat("ines", "Ines", "Ines Prova", face(Color.rgb(74, 122, 196)), LocusId("ines")),
         ShortcutInfo.Builder(this, "note").setShortLabel("New note").setIcon(Icon.createWithResource(this, R.drawable.friend)).setIntent(opens("A new note")).build(),
     )
