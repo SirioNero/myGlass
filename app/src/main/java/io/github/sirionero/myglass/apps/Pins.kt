@@ -471,7 +471,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
                         val asked = flat(info)
                         val flat = asked.getOrNull()
                         // It stays here for as long as the draft does.
-                        flat?.bitmap?.held(Keeps.Icons)
+                        flat?.bitmap?.held(Keeps.Icons, "draft $key")
                         val record = PinRecord(label, from, off, changed(info, asked), flat != null, flat?.whole == true, stamp(drafts[key]?.record ?: kept.value?.get(key)), name)
                         drafts[key] = Draft(record, flat)
                         made[key] = record.stamp

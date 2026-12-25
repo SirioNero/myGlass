@@ -189,6 +189,8 @@ object Shaped {
     /** The shape of the icons in a look: read while something is composed, it is composed again when another is chosen. */
     fun shape(context: Context, look: IconLook): IconShape = context.myGlass.store.iconShape.let { if (look == IconLook.Glass) it.onGlass else it }
 
+    fun cachedPictures(): Collection<Bitmap> = icons.snapshot().values
+
     /** An icon that is ready, or null. */
     fun now(context: Context, app: AppEntry, look: IconLook, side: Int, shape: IconShape, badge: Boolean = true): Bitmap? =
         if (shape == IconShape.Squircle) context.myGlass.apps.iconNow(app, look, side, badge) else icons.get(name(app, look, side, shape, badge))
@@ -206,7 +208,7 @@ object Shaped {
         val name = name(app, look, side, shape, badge)
         return icons.get(name) ?: withContext(Dispatchers.Default) {
             val art = context.myGlass.apps.draw(app, look, side, shape, badge)
-            icons.put(name, art.held(Keeps.Icons))
+            icons.put(name, art.held(Keeps.Icons, "shaped $name"))
             // It goes to the graphics memory now, and not in the frame that shows it.
             art.prepareToDraw()
             art

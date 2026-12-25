@@ -133,6 +133,9 @@ class MainActivity : ComponentActivity() {
         super.dump(prefix, fd, writer, args)
         Runtime.getRuntime().gc()
         writer.println("${prefix}myGlass keeps " + Held.now().entries.joinToString("; ") { (kind, those) -> "${kind.name.lowercase()} ${those.count} of ${those.bytes} bytes" })
+        val cached = myGlass.apps.cachedPictures() + io.github.sirionero.myglass.apps.Shaped.cachedPictures() +
+            io.github.sirionero.myglass.apps.Shade.cachedPictures() + io.github.sirionero.myglass.home.cachedMinis()
+        for (line in Held.told(cached)) writer.println("${prefix}myGlass has $line")
     }
 
     private fun bars(light: Boolean) {

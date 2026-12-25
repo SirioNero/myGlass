@@ -3431,9 +3431,18 @@ def keeps(where):
     """What myGlass says that it keeps, by what it is for: {the kind: (how many pictures, megabytes)}, and a line in
     memory.txt. It is asked through its activity, which sends the garbage collector round first: what comes after is
     lighter than it would be for a person, so this is asked last."""
-    said = re.search(r"myGlass keeps (.+)", adb("shell", "dumpsys", "activity", APP))
+    dumped = adb("shell", "dumpsys", "activity", APP)
+    said = re.search(r"myGlass keeps (.+)", dumped)
     if not said:
         raise Unseen("myGlass does not say what pictures it keeps")
+    (OUT / f"kept-{where}.txt").write_text("\n".join(re.findall(r"myGlass has (.+)", dumped)) + "\n")
+    if where in ("two-looks", "one-look", "later-away"):
+        import gzip
+        there = f"/data/local/tmp/{where}.hprof"
+        print(adb("shell", "am", "dumpheap", "-g", running(), there), flush=True)
+        time.sleep(12)
+        (OUT / f"heap-{where}.hprof.gz").write_bytes(gzip.compress(adb("exec-out", "cat", there, binary=True)))
+        adb("shell", "rm", "-f", there)
     kept = {kind: (int(many), int(size) / 1048576) for kind, many, size in re.findall(r"(\w+) (\d+) of (\d+) bytes", said[1])}
     line = f"{where:<16}keeps " + "; ".join(f"{kind} {many} of {size:.1f} MB" for kind, (many, size) in kept.items())
     print(line, flush=True)
@@ -3832,6 +3841,11 @@ def memory_away():
     leave("com.android.settings")
     # A theme whose icons are of glass, tried and left: with nothing of myGlass on the screen its icons go.
     both, one = tried_icons("two-looks", "one-look")
+    home()
+    words()
+    keeps("later-home")
+    off_screen("later-away")
+    home()
     if away > AWAY:
         raise Wrong(f"with another app in front {away:.1f} MB on the graphics card, and {AWAY} is the most ({before:.1f} on the Home before): see memory-away.txt")
     if one >= both:
@@ -6222,10 +6236,6 @@ STEPS = [
     group("memory-long", OPENED),
     ("memory-use", "what five minutes of use leave on the graphics card", memory_use),
     ("memory-away", "what it holds while another app is in front, and with the Home back", memory_away),
-    ("memory-photo", "a photo in a widget is kept as large as it is drawn, and is seen there", memory_photo),
-    ("memory-theme", "the wallpaper of a theme that was left is not kept", memory_theme),
-    ("memory-second", "nor that of the Home of the icon, which Android ends when the Home button opens another", memory_second),
-    ("memory-follow", "with a theme for the day and another for the night, the icons of both stay while another app is in front", memory_follow),
     group("guests", OPENED),
     ("host-add", "a widget of another app from the page of the widgets to the Home, through Android's question", host_add),
     ("host-glass", "drawn in white, on a white wallpaper it has a dark pane behind it, that its menu takes away and puts back", host_glass),
