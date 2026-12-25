@@ -17,25 +17,97 @@ fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
     val stands = settled(IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }, side) { pixels[it] ushr 24 >= 0x80 }
     val farthest = pixels.indices.maxOf { if (pixels[it] ushr 24 >= 0x80) stands[it] else 0 }.coerceAtLeast(96)
 
-    if (!filled) {
-        val seen = pixels.count { it ushr 24 >= 0x80 }.coerceAtLeast(1)
-        val details = pixels.indices.count { pixels[it] ushr 24 >= 0x80 && stands[it] > farthest * 0.45f }
-        val hasDetails = details >= seen * 5 / 100
-        // Where nearly all of it stands out, the colour it has most of is that of the drawing, on a ground of many: the drawing
-        // is the other part, or the whole tile would be bright, with nothing in it.
-        val drawing = details > seen * 70 / 100
-        for (i in pixels.indices) {
-            val opacity = pixels[i] ushr 24
-            val up = rise(stands[i] / farthest.toFloat())
-            val bright = if (hasDetails) FAINT + (1f - FAINT) * (if (drawing) 1f - up else up) else 1f
-            pixels[i] = ((opacity * bright).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
-        }
-        return
-    }
+    fun there(at: Int) = pixels[at] ushr 24 >= 0x80
+    // On a background what stands out is the drawing. On nothing all of it is, and there can be something on it.
+    val up = FloatArray(pixels.size) { if (filled) rise(stands[it] / farthest.toFloat()) else 1f }
+    val bright = if (filled) onBlock(pixels, side) { there(it) && up[it] > 0.5f } else details(stands, side, farthest, ::there)
     for (i in pixels.indices) {
         val opacity = pixels[i] ushr 24
-        pixels[i] = ((opacity * rise(stands[i] / farthest.toFloat())).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
+        pixels[i] = ((opacity * up[i] * (bright?.get(i) ?: 1f)).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
     }
+}
+
+/**
+ * How bright each point is of an outline with something on it, from how far it [stands] from the colour the outline has most of,
+ * and the [farthest] of them: the outline faint, and the details bright. Null when there is nothing on what is [there].
+ */
+private fun details(stands: IntArray, side: Int, farthest: Int, there: (Int) -> Boolean): FloatArray? {
+    val seen = stands.indices.count(there).coerceAtLeast(1)
+    // Where nearly all of it stands out, the colour it has most of is that of the drawing, on a ground of many: the drawing
+    // is the other part, or the whole tile would be bright, with nothing in it.
+    fun out(at: Int) = stands[at] > farthest * 0.45f
+    val nearlyAll = stands.indices.count { there(it) && out(it) } > seen * 70 / 100
+    val drawing = BooleanArray(stands.size) { there(it) && out(it) != nearlyAll }
+    // The eyes of a robot, or a word on a card, are no more than a few points in a hundred. So are the crumbs of an old icon.
+    val count = drawing.count { it }
+    if (count < seen * 2 / 100 || count < seen * 5 / 100 && !together(drawing, side)) return null
+    return FloatArray(stands.size) {
+        val up = rise(stands[it] / farthest.toFloat())
+        FAINT + (1f - FAINT) * (if (nearlyAll) 1f - up else up)
+    }
+}
+
+/**
+ * Whether [points] of a square lie together, as those of a drawing do: one in ten has another on each of its four sides. In a
+ * small icon a drawing has none like that, and what is there is taken as it is.
+ */
+private fun together(points: BooleanArray, side: Int): Boolean {
+    if (side < 100) return true
+    var within = 0
+    for (y in 1 until side - 1) for (x in 1 until side - 1) {
+        val at = y * side + x
+        if (points[at] && points[at - 1] && points[at + 1] && points[at - side] && points[at + side]) within++
+    }
+    return within >= points.count { it } * 0.10f
+}
+
+/**
+ * How bright each point is of a drawing that is one full [block] of a colour on its background, as a sheet with lines on it or a
+ * camera is: all white it would have nothing in it. What is on it is looked for as on an icon that lies on nothing, see [details].
+ * Null for a drawing with an outline that says what it is, for a block that shades and for one with nothing on it.
+ */
+private fun onBlock(pixels: IntArray, side: Int, block: (Int) -> Boolean): FloatArray? {
+    if (!isFull(side, block)) return null
+    // Where it ends its colour is half that of the background: what is on it is a little farther in.
+    val edge = (side * 2 + 167) / 168
+    val inside = BooleanArray(pixels.size) {
+        val x = it % side
+        val y = it / side
+        block(it) && x >= edge && x < side - edge && y >= edge && y < side - edge &&
+            block(it - edge) && block(it + edge) && block(it - edge * side) && block(it + edge * side)
+    }
+    val all = pixels.indices.filter { inside[it] }
+    if (all.isEmpty()) return null
+    val colour = commonest(all.map { pixels[it] })
+    if (all.count { apart(pixels[it], colour) <= 8 } < all.size * 0.55f) return null
+    val stands = settled(IntArray(pixels.size) { apart(pixels[it], colour) }, side) { inside[it] }
+    // On one colour a grey that is near to it is a line too, as on a white sheet.
+    val bright = details(stands, side, all.maxOf { stands[it] }.coerceAtLeast(48)) { inside[it] } ?: return null
+    return FloatArray(pixels.size) { if (inside[it]) bright[it] else FAINT }
+}
+
+/** Whether a [block] is one, and full: it takes most of the box around it, and hardly a row or a column of it has a gap. */
+private fun isFull(side: Int, block: (Int) -> Boolean): Boolean {
+    var points = 0
+    var gaps = 0
+    var rows = 0
+    var columns = 0
+    for (turned in listOf(false, true)) for (line in 0 until side) {
+        var first = -1
+        var last = -1
+        var here = 0
+        for (i in 0 until side) if (block(if (turned) i * side + line else line * side + i)) {
+            if (first < 0) first = i
+            last = i
+            here++
+        }
+        if (first < 0) continue
+        if (turned) columns++ else rows++
+        points += here
+        gaps += last - first + 1 - here
+    }
+    // Each point was counted twice, in its row and in its column. The rows and the columns that have some are as many as the box has.
+    return points > 0 && gaps <= points * 0.08f && points / 2 >= rows * columns * 0.60f
 }
 
 /**

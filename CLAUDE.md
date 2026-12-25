@@ -396,7 +396,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
     dettagli: in un colore solo una scala di grigi è una macchia. Dove di un'icona senza fondo si stacca più del 70% il suo
     colore più presente è quello del disegno, su una tessera sfumata o di tanti colori: il disegno è l'altra parte, o l'icona
-    sarebbe un quadrato bianco vuoto. Quello che è largo un punto solo se ne va, ma non da
+    sarebbe un quadrato bianco vuoto. I dettagli contano dal 2%, gli occhi di un robot o una parola su una tessera; sotto il 5%
+    solo se i loro punti stanno insieme (`together`), o sono le briciole di un'icona vecchia. Se quello che si stacca dal fondo
+    è un blocco solo, pieno e di un colore, come un foglio con le sue righe, si cercano dentro di lui (`onBlock`).
+    Quello che è largo un punto solo se ne va, ma non da
     un'icona piccola, dove lo sono le lancette di un orologio (`settled`). Un disegno che arriva ai bordi, come le colline
     della Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro, grande come i disegni delle altre (`pictured`).
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
