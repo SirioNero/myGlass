@@ -7394,12 +7394,37 @@ def shaded(photo, shade):
     return photo[:8] + chunk(*pieces[0]) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
+def goes_along(box, ground):
+    """A finger takes the lower corner of a widget with a pane, in this box and three columns wide, in and up by less than
+    half a cell, and then past it, where the widget has a column less; and each time it stands still. The pane has to end
+    where the line of the frame is: 5 dp from that line there is one colour inside, and another one outside. Then Android
+    takes the touch away."""
+    left, top, right, bottom = box
+    cell, up = (right - left) // 3, (bottom - top) // 8
+    corner = dots(box)["bottom right"]
+    ways = cell * 2 // 5, cell * 2 // 3
+
+    def there(number):
+        snap(f"resize-seen-{ground}-app-held-{number}")
+        line = right - dp(5) - ways[number - 1]
+        # Beside the dot in the middle of that side, above it and below.
+        for part in (0.3, 0.65):
+            y = round(top + (bottom - up - top) * part)
+            row = pixels((line - dp(5), y, line + dp(5) + 1, y + 1))[0]
+            apart = sum(abs(one - other) for one, other in zip(row[:3], row[-4:-1]))
+            if apart < 100:
+                raise Wrong(f"{ground}: a finger has the corner of the widget {ways[number - 1]} points in from where it was, and the pane does not end where the line is: at {line}, {y} there is {row[:3].hex()} inside and {row[-4:-1].hex()} outside")
+
+    carry(corner, *((corner[0] - way, corner[1] - up) for way in ways), at=there, held=0, end="CANCEL")
+
+
 def resize_seen():
     """Pictures of the arcs and of the frame, for whoever looks at them: around a widget as wide as the page, around one of
     a single cell and around one of another app; and with a finger that has a corner and stands still on its way. Under a
     light theme, a dark one and the one with white panels, over a light photo and over a dark one, there with a light theme
     too. What is counted is that there are an arc for each widget and the dots of each frame, and that the rim of a dot is
-    of another colour than the dot: only so it is seen over any photo."""
+    of another colour than the dot: only so it is seen over any photo. And under the two light themes, where the widget of
+    the other app has a pane, that the pane goes with the finger."""
     need_guest()
     home()
     first = settings()
@@ -7441,6 +7466,8 @@ def resize_seen():
                 if min(rims.values()) < RINGED:
                     raise Wrong(f"{ground}: around {name} the rim of the dots is too near to the colour of the dots, and a dot like that is lost on some photo: { {dot: round(far, 1) for dot, far in rims.items()} }, of {RINGED}. It should be of the colour of the panels of the theme, as it was drawn")
                 least = min(least, *rims.values())
+                if short == "app" and ground in ("light", PAPER):
+                    goes_along(boxes[name], ground)
             left, top, right, bottom = boxes[BIG_CLOCK]
             x, y = dots(boxes[BIG_CLOCK])["bottom right"]
             # A cell and a third to the left, and less than half of one up: the widget has three columns, and the frame is
