@@ -61,12 +61,12 @@ internal fun MarkTile(mark: Mark) {
     Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { MarkIcon(mark, theme.ink) }
 }
 
-/** Two letters on a colour of the theme, for who has no photo. */
+/** Two letters, for who has no photo. */
 @Composable
 internal fun Initials(name: String) {
     val theme = LocalTheme.current
     val letters = remember(name) { wordsOf(name).split(' ').filter { it.isNotEmpty() }.let { it.take(1) + it.drop(1).takeLast(1) }.joinToString("") { it.take(1).uppercase() } }
-    Box(Modifier.size(MARK).background(theme.accent.copy(alpha = 0.22f), CircleShape), Alignment.Center) { Say(letters, Type.Body, lines = 1) }
+    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.12f), CircleShape), Alignment.Center) { Say(letters, Type.Body, lines = 1) }
 }
 
 /** An app that is not here yet: its first letter, with the sign that it can be fetched. Its icon is not in the list. */
@@ -76,7 +76,7 @@ internal fun ToFetch(name: String) {
     val letter = remember(name) { wordsOf(name).trim().take(1).uppercase() }
     val colour = theme.palette[Math.floorMod(name.hashCode(), theme.palette.size)]
     Box(Modifier.size(MARK)) {
-        Box(Modifier.size(MARK).background(colour.copy(alpha = 0.24f), RoundedCornerShape(12.dp)), Alignment.Center) { Say(letter, Type.Head, lines = 1) }
+        Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp)), Alignment.Center) { Say(letter, Type.Head, colour, lines = 1) }
         Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp).background(theme.accent, CircleShape), Alignment.Center) {
             MarkIcon(Mark.Fetch, theme.onAccent, size = 12.dp, width = 2.6f)
         }

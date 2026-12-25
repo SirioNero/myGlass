@@ -63,12 +63,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
+import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.RowHeight
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.ui.finger
 import io.github.sirionero.myglass.ui.press
 import kotlinx.coroutines.flow.collectLatest
 
@@ -392,11 +394,7 @@ private fun Touched(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    val ground = when {
-        pressed -> theme.ink.copy(alpha = 0.12f)
-        best -> theme.accent.copy(alpha = 0.16f)
-        else -> Color.Transparent
-    }
+    val ground = theme.ink.copy(alpha = if (pressed) 0.14f else if (best) 0.1f else 0f)
     Row(
         Modifier
             .fillMaxWidth()
@@ -414,7 +412,8 @@ private fun Touched(
         sign()
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
-            if (detail.isNotEmpty()) Say(detail, Type.Small, theme.soft, lines = if (one is Found.InStore) 2 else 1)
+            // Over the ground of the best one what says less would be lost with as little ink as elsewhere.
+            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best || pressed) theme.ink.copy(alpha = 0.86f) else theme.soft, lines = if (one is Found.InStore) 2 else 1)
         }
         trailing()
     }
@@ -425,7 +424,10 @@ private fun Touched(
 private fun Do(mark: Mark, label: String, run: () -> Unit) {
     val theme = LocalTheme.current
     Box(
-        Modifier.press(onClick = run).semantics { contentDescription = label }.size(42.dp).background(theme.ink.copy(alpha = 0.08f), CircleShape),
+        Modifier
+            .finger(Modifier.press(onClick = run).semantics { contentDescription = label })
+            .size(ButtonHeight)
+            .background(theme.ink.copy(alpha = 0.08f), CircleShape),
         Alignment.Center,
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
