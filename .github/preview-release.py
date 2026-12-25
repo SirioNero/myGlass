@@ -2435,7 +2435,8 @@ def chosen_later():
     that was touched. Lost, nobody would hear of it; and the file for the copy would be there, with nothing in it.
 
     And a copy is read from the page of the first time by who has left it for another app, where the copy was looked for,
-    and is back with the Home button: the page has stayed, and what is chosen after that is for the same one."""
+    and is back with the Home button: the page has stayed, also when Android has ended myGlass meanwhile, and what is
+    chosen after that is for the same one."""
     global pid
     lost = []
     home()
@@ -2471,15 +2472,18 @@ def chosen_later():
         launch()
         themes("With settings.json as the first time")
         # The Home button closes that page where it is in front: it is not touched before the page is stopped behind the
-        # other app. And twice: what it opens the first time may be another MainActivity than the icon did.
+        # other app. And twice: what it opens the first time may be another MainActivity than the icon did. The third time
+        # Android has ended myGlass meanwhile: the one that it makes again has to know that it comes from outside.
         stopped = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
-        for _ in range(2):
+        for ended in False, False, True:
             stops = stopped()
             adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
             if not until(lambda: front() == "com.android.settings" and stopped() > stops, 20):
                 raise Unseen(f"Android's settings did not come over the page of the first time. In front: {front()}")
+            if ended:
+                ended_behind()
             touch("keyevent", "KEYCODE_HOME")
-            themes("Back from another app with the Home button")
+            themes("Back from another app with the Home button" + (", with myGlass ended meanwhile" if ended else ""))
         unfold(COPY, "Importa")
         pick_file("Importa", copy)
         ended_behind()
