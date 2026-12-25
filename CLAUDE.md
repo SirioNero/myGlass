@@ -195,8 +195,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   prendersi i colori da sé (`assetsPaths` in `configChanges`; vale anche per la barra di navigazione, non per la
   grandezza dei caratteri). I colori si dicono ad Android quando l'utente lascia Aspetto, non a ogni prova, o tutto il
   telefono cambierebbe a ogni tema toccato (`GlassWallpaper.choosing`; un selettore aperto da Aspetto, per una foto o un
-  file, è ancora Aspetto: `Phone.asked`). Android 15 li prende subito solo per uno sfondo appena impostato, poi quando lo
-  schermo si spegne (visto nell'emulatore); lo sfondo invece cambia subito.
+  file, è ancora Aspetto: `Phone.asked`). Lo dice la pagina (`HoldColours` in `ui/LookScreen.kt`) e non il gruppo "Su tutto
+  il telefono": un gruppo chiuso non è composto, e i colori partirebbero a ogni tocco. Android 15 li prende subito solo per
+  uno sfondo appena impostato, poi quando lo schermo si spegne (visto nell'emulatore); lo sfondo invece cambia subito.
 - La scheda "Su tutto il telefono" di Aspetto legge lo stato dal telefono (`system/Phone.kt`, regole pure in
   `system/Reach.kt`) e non dice mai quello che non ha letto: dov'è lo sfondo; se i colori sono arrivati, stimato
   dalla tinta di `system_accent1_500`; da dove Android prende i colori, da `theme_customization_overlay_packages`
@@ -205,6 +206,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   nel dump di System UI (`ThemeOverlayController`), come fa il controllo `system-colours` della Preview
   della release. "Apri" chiede "Sfondo e stile" all'app `com.android.wallpaper`, che lo è in AOSP e in GrapheneOS (letto
   nel sorgente): dove ha un altro nome Android mostra l'elenco delle app che impostano uno sfondo.
+  È un gruppo che si apre (`Fold`), e accanto al titolo dice quante cose restano da fare, o «A posto» (`toDo` in
+  `system/Reach.kt`, con test: essere la Home, starle dietro, dare i colori; non quello che Android fa da sé quando si blocca
+  lo schermo, né quello che il telefono non dice di sicuro). È già aperto se la pagina si apre con qualcosa da fare; da lì in
+  poi lo apre e lo chiude solo un tocco, o se ne andrebbe sotto gli occhi di chi ha appena finito.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
   dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 355 a 494 dp), e la riga si apre sulla
   scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
@@ -254,9 +259,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Quello che si preme, colori compresi (`Swatches`), è disegnato alto 40 dp e si tocca da 48 (`finger`): chi prende i
     tocchi è più grande del disegno, e chi impagina vede solo il disegno, così niente si sposta. Da solo Compose dà a un
     tasto piccolo un tocco vicino solo dove sotto non c'è altro che prende tocchi (letto nei sorgenti).
+  - Un cursore (`Slider` in `ui/Kit.kt`) è largo quanto le scritte che ha sopra: il binario comincia dove comincia il titolo, e
+    il centro del pallino arriva a 12 dp dai suoi capi, sotto il dito come sotto gli occhi. A un capo l'ombra del pallino esce
+    dalla linea della pagina: per questo un `Fold` taglia quello che ha dentro solo in alto e in basso.
 - Aspetto (`ui/LookScreen.kt`) sotto i temi: "Su tutto il telefono", poi "Personalizza" con un gruppo per ogni cosa
   che si cambia (`Block`: il titolo, com'è adesso, le scelte), in fondo "Altro". Quello che si tocca una volta o mai sta
-  in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"). Una scelta
+  in un gruppo chiuso (`Fold`, `ui/Fold.kt`), che accanto al titolo può dire com'è messo ("Come il tema"), o sotto, dove coi
+  caratteri grandi non ci stanno tutti e due. Una scelta
   nuova è un campo di `Settings`, che la Home segue appena cambia, e una riga in uno di questi gruppi. "Altro" è una lista
   sola: una riga che si apre lì è un `Fold`, una che porta a un'altra pagina, come le licenze, una `WayLine`. Il tema sullo
   schermo (`LocalTheme`) arriva dopo le impostazioni, con il
@@ -461,11 +470,17 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     certe misure le icone tornano più piccole. Per questo il cursore di "Griglia" finisce lì (con sei posti nel dock sotto
     quattro colonne, prima del 100%), e sotto c'è scritto perché; e la Home, come il suo disegno in piccolo, usa la più
     piccola tra quella e la grandezza salvata, che resta quella scelta e torna con una griglia che la lascia fare.
-  - I nomi hanno tre grandezze (`Lettering`): attorno a un'icona col suo nome la densità ha un `fontScale` suo
-    (`LocalLettering`, `lettered` in `home/HomeScreen.kt`), così niente altro cambia misura.
+  - I nomi sotto le icone hanno tre grandezze (`Lettering`), e seguono le lettere del telefono fino a 1,3 volte (`nameScale` in
+    `home/Fit.kt`, con test): più grandi, in una cella ce ne stanno quattro o cinque, e i nomi sono quasi tutti tagliati. Tutto
+    il resto va fino in fondo, al 200%. Quanto è grande un nome lo dice un punto solo, `nameLetters` in `apps/AppIcon.kt`, a chi
+    lo scrive (`Named`: la Home, l'elenco delle app, "Regola") e a chi gli lascia il posto (la Home, il suo disegno, "Griglia").
+    L'alone che ha attorno lo dice `Theme.halo`, in dp: nero al 55%, di 2,7 dp, attorno a lettere chiare; bianco al 30%, di 1,5,
+    attorno a lettere scure, che con quello delle altre avrebbero una nebbia. I titoli sopra i risultati della ricerca ne hanno
+    ancora uno loro (`search/Results.kt`).
   - Si sceglie in Aspetto, gruppo "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
     apre "Pagine e griglia" (`ui/PagesCard.kt`: le pagine tutte insieme, piccole; una si sposta tenendola premuta, o coi
     tasti sotto, dove c'è anche quello che ne aggiunge una). È una pagina in cui si sceglie, e sta sul piano come le altre.
+    Una frase lì non lascia una parola sola sull'ultima riga (`Told`).
     La riga delle pagine arriva ai bordi dello schermo, e una pagina è larga quanto serve perché quella dopo l'ultima intera
     spunti tagliata (`ThemeRow`, come le schede dei temi); tiene in vista la pagina scelta, intera (`pageInSight` in
     `ui/PagesRow.kt`, pura, con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas`
@@ -582,7 +597,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   vanno con lo sfondo come si vede. Al blocco schermo e ai colori del telefono arriva la stessa parte della foto, nitida
   e con la sua luce (`Lay.spot`). In "Regola" (`ui/WallpaperEditor.kt`) lo muove la scheda grafica; la Home si rifà
   quando il dito si alza. Le icone che lì stanno sulla foto sono come le avrà la Home, anche girata: quanto è chiara la foto
-  sotto il dito lo dice una sua copia piccola (`PhotoLights`), a ventesimi, o si ridisegnerebbero a ogni punto.
+  sotto il dito lo dice una sua copia piccola (`PhotoLights`), a ventesimi, o si ridisegnerebbero a ogni punto. Dove, coi
+  caratteri grandi, il pannello ci arriva sopra non si disegnano (`UnderIcons`), o ne spunterebbe una fetta: si vedono mentre un
+  dito muove la foto, quando il pannello non c'è.
 - Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
   scurito, è una cosa o l'altra, senza passi in mezzo (`clearOver` in `glass/Cover.kt`, pura, con test; la chiede
   `Settings.readable`, che sa se c'è una foto, con quanto è scuro e quanto è chiaro lo sfondo, `Backdrop.lights`). Resta
@@ -749,19 +766,28 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Nell'elenco ogni widget ha la sua anteprima. Un widget fatto per stare su uno sfondo è disegnato in bianco senza
     niente dietro, e sul pannello di un tema chiaro (Carta più di tutti) non si vedrebbe: un'anteprima quasi tutta
     trasparente e del tono dei pannelli sta su un fondo del colore del testo (`Tone` in `guest/Guest.kt`, pura, con
-    test; il tono si legge da una copia piccola dell'immagine o del widget impaginato, `Preview`).
+    test; il tono si legge da una copia piccola dell'immagine o del widget impaginato, `Preview`). Le anteprime cominciano tutte
+    sulla linea della pagina, e un'immagine ha gli angoli che il widget avrebbe sulla Home, alla sua scala (l'icona dell'app, dove
+    di anteprime non ce n'è, no). Al centro sta solo quella che ha quel fondo. Così anche nel pannello di un'app che chiede.
   - Sulla Home un widget così ha dietro un vetro del tema solo dove si perderebbe: scritte bianche su uno sfondo chiaro
     sotto di lui, nere su uno scuro (`Tone.lostOver` e `backing` in `guest/Guest.kt`, `paneBehind` in
     `home/GuestTile.kt`). Dei due colori del tema, quello del vetro e quello delle scritte, il pannello prende quello su
     cui il widget si legge (un vetro fumé anche in un tema chiaro), e lì copre lo sfondo più degli altri pannelli: sotto
     scritte bianche il meno, dal 72 all'85%, perché stacchino 6:1 anche sullo sfondo più bianco (`UNDER_WHITE`); messo
     a mano dove il widget si legge già è come gli altri. Il tono si legge dai contorni (`Tone.lines`): un'icona copre
-    più delle scritte accanto, ma sono le scritte da leggere. Il widget si guarda appena è impaginato e poi sempre più
-    di rado, mai a ogni aggiornamento (`Looks`): un orologio, che cambia ogni minuto, non più di una volta ogni 2; uno
-    rimasto fermo più a lungo torna come nuovo. Col vetro il widget ha 8 dp in meno per lato e ne riempie di più: per
+    più delle scritte accanto, ma sono le scritte da leggere. Un widget può perdersi in un punto solo, come l'agenda di Todo
+    Agenda, col titolo bianco sul niente e sotto righe col loro fondo: guardato tutto insieme sembrava leggersi. Per questo si
+    guarda anche a fasce alte 40 dp (`bandsOf`), senza le righe di punti che hanno un fondo: se una è fatta di scritte e lì si
+    perde arriva il vetro, del colore che serve a lei (`Tone.lost`). Di scritte vuol dire tanti contorni da un lato all'altro
+    (`edges`) per quello che c'è disegnato: più di 0,3 per metterlo, più di 0,2 per tenerlo. Di diciassette widget veri il 25
+    dicembre 2026 quel titolo era tra 0,37 e 0,85, e tutto il resto sotto 0,06. Il widget si guarda appena è impaginato e poi
+    sempre più di rado, mai a ogni aggiornamento (`Looks`): un orologio, che cambia ogni minuto, non più di una volta ogni 2;
+    uno rimasto fermo più a lungo torna come nuovo. Col vetro il widget ha 8 dp in meno per lato e ne riempie di più: per
     questo chi lo ha lo tiene più a lungo (`STILL_BARE`), se no andrebbe e verrebbe. Dal menu del riquadro si mette o si
     toglie; nei dati (`Guest.panel`) le scelte sono tre, e quella uguale a ciò che la Home fa da sola torna `Auto`, così
-    una scelta fatta con un tema non resta d'intralcio con un altro.
+    una scelta fatta con un tema non resta d'intralcio con un altro. Il menu non ne parla per un widget che ha già un fondo suo
+    (`Panel.offered`): dietro, un vetro non si vedrebbe. Ne parla dove la Home lo mette, dove qualcuno ha già scelto, e dove il
+    widget è per più di un terzo aria.
   - La vista di un widget si rifà quando Android rifà `MainActivity` senza chiudere il processo (`Guests.show`: un altro
     `owner`), e nella stessa Home quando cambia quello da cui il widget prende l'aspetto: i colori del telefono, chiaro o
     scuro, la lingua (un altro `stamp`). L'id resta quello, e Android non chiede niente.
@@ -776,7 +802,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     pochi punti di lato.
   - Quello che un widget di un'altra app può rompere (un layout che non si apre, un'eccezione mentre si misura o si
     disegna) si ferma in `GuestView`: al suo posto una scritta, e una riga nel log.
-  - Angoli: la vista del widget è ritagliata con la curva dei riquadri del tema (`Squircle` in `GuestBox`). Un
+  - Angoli: la vista del widget è ritagliata con la curva dei riquadri (`Squircle` in `GuestBox`), di 30 dp o di un quarto del
+    suo lato corto, se è meno: in una cella sola 30 dp ne facevano quasi un cerchio, e gli tagliavano le scritte. Il raggio lo
+    dice un punto solo, `guestRound` in `guest/Guest.kt` (pura, con test), a chi ritaglia, al vetro dietro, al filo, alla
+    cornice e all'arco di una Home in modifica, al disegno della Home e alle anteprime. Un
     widget che si disegna con un margine suo dentro la vista, come quelli vecchi di Android (8 dp), non arriva alla
     curva e resta coi suoi angoli: così anche nel launcher di serie.
 - Ricerca (`search/`; la pagina "Ricerca", dal tasto accanto al campo e da Aspetto, è `ui/SearchScreen.kt`): il campo
@@ -1057,7 +1086,9 @@ Difetti noti:
       quelle due fonti), `search-most` (le quattro app più usate ci sono solo per chi apre l'elenco per cercare).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
-      nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
+      nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è
+      fatta, e la volta dopo è chiusa con «A posto»: un tema e un file si scelgono così, e Android non riceve niente finché
+      Aspetto non si chiude, `system-colours-closed.png`), `system-colours-restart` (il processo chiuso e riavviato
       con un altro tema già scritto in `settings.json`, come dopo un aggiornamento: Android riceve i colori di quel
       tema, e riletti come all'avvio del telefono cominciano ancora dallo stesso; con Android 15, che li chiede sempre,
       per il motore che li dice da sé è solo una guardia), `host-relaunch` (i colori del telefono cambiano mentre quel
@@ -1210,9 +1241,11 @@ Difetti noti:
         (quattro portate sulla Home).
       - `apps-widgets`: diciassette sulla Home, ognuno passando dalla domanda di Android e dalle sue impostazioni, con
         qualcosa da mostrare (appuntamenti, note, attività, brani); sullo sfondo di Chiaro, su una foto scura, sotto Scuro,
-        e con la lastra messa a mano.
-      - `apps-sizes`: `apps-sizes` (un dito li stringe e li allarga; uno che dice di poter essere più piccolo e qui non può
-        è `FAIL`), `apps-lists` (gli elenchi che hanno dentro scorrono, e quello delle app resta chiuso).
+        e con la lastra messa a mano. E `apps-glass`: sullo sfondo di Chiaro l'agenda, bianca solo nel titolo, ha la lastra scura
+        da sola, e resta; il menu del calendario, che ha il suo fondo, di un vetro non dice niente; quello della batteria, di una
+        cella, lo mette e lo toglie.
+      - `apps-sizes`: `apps-sizes` (un dito li stringe e li allarga, in larghezza e in altezza; uno che dice di poter essere più
+        piccolo e qui non può è `FAIL`), `apps-lists` (gli elenchi che hanno dentro scorrono, e quello delle app resta chiuso).
       - `apps-offers`: `apps-offers` ("Dalle tue app" con ogni anteprima), `apps-asks` (WiFi Widget chiede di mettere sulla
         Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
 
