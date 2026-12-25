@@ -378,6 +378,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - Le icone (`apps/IconArt.kt`: ognuna una volta, lontano dal main thread, mai mentre si va sullo schermo) hanno la luce del
   vetro: sul bordo un filo solo, 0,7 dp su un'icona di 64, e un'ombra larga e leggera, metà di quella di un riquadro, uguale
   per le icone a colori, di vetro e per le cartelle piccole (`Theme.small`). Niente lucidi, niente rilievi.
+  - Ad Android si chiedono alla densità che serve per quanto sono grandi da disegnare (`densityFor` in `apps/Density.kt`, pura,
+    con test): a quella del telefono una vecchia, che è di 48 dp, sarebbe stirata e sfocata. Né alla più fine che c'è:
+    rimpicciolita più di due volte un'icona della ricerca o un distintivo escono seghettati.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
     placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
     il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta, un'altra ancora su
@@ -504,7 +507,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Le regole sono pure, con test, in `home/Stretch.kt`: da dove si prende (`grips`: un lato che non può andare da nessuna
     parte non ha il punto; `arc`: l'arco è in basso a destra o, dove quell'angolo non può andare da nessuna parte, in un
     altro che può), le misure che può avere (`Sizes`: uno di myGlass da una cella a tutta la pagina, uno di
-    un'altra app quelle che dichiara, `Wants`), fin dove arriva il lato preso (`Stretch`). Quello che si vede mentre il
+    un'altra app quelle che dichiara, `Wants`, dove una misura più piccola di 0 vuol dire fino a una cella: chi non ne dice
+    una ha già, da Android, quella con cui il widget nasce), fin dove arriva il lato preso (`Stretch`). Quello che si vede mentre il
     dito trascina (`HomeState.trial`) è la Home che si avrà lasciando lì, calcolata sempre da quella di quando è sceso e
     mai da quella provata prima: se torna indietro ogni cosa è dov'era. Si salva una volta, quando il dito si alza; un
     tocco che Android si riprende, Indietro e il tasto Home non lasciano niente.

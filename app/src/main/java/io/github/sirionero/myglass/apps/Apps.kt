@@ -9,6 +9,7 @@ import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
@@ -243,11 +244,20 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     /** Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. */
     internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
         if (app.pin != null) return pins.draw(app, look, plates, side, shape, badge)
-        return IconArt.of(drawable(app), look, side, shape, plates)
+        return IconArt.of(drawable(app, side), look, side, shape, plates)
     }
 
-    /** The picture that Android has for the icon of an app. */
-    internal fun drawable(app: AppEntry): Drawable = app.info?.getIcon(0) ?: context.packageManager.defaultActivityIcon
+    /**
+     * The picture that Android has for the icon of an app, for one that is drawn [side] pixels wide. At the density of the phone an
+     * old icon is smaller than it is drawn, and came out blurred: it is asked for as fine as it takes, see [densityFor], and an app
+     * that has none like that gives the nearest it has. Most are in layers, and an old one, which only shows once it is read, is
+     * asked for again. Nothing of this is kept: it takes a moment, away from the main thread, once for each icon that is drawn.
+     */
+    internal fun drawable(app: AppEntry, side: Int): Drawable {
+        val icon = app.info?.getIcon(IconArt.density(side, layers = true))
+        if (icon is AdaptiveIconDrawable) return icon
+        return app.info?.getIcon(IconArt.density(side, layers = false)) ?: context.packageManager.defaultActivityIcon
+    }
 
     /**
      * With nothing of myGlass on the screen, the icons that the Home doesn't have as it is now go: of a look that is none
