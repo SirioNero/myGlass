@@ -13,8 +13,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -43,7 +45,7 @@ fun Stage(
     // The gesture is on a box that never moves and never changes: it measures the finger and not what follows it, and a
     // modifier that changes under a finger would cancel it.
     Box(
-        Modifier.fillMaxSize().whoScrolls(sheet).pointerInput(sheet) {
+        Modifier.fillMaxSize().whoScrolls(sheet).touchedTwice(sheet).pointerInput(sheet) {
             verticalDrags(
                 skip = { leave(it) },
                 // The apps in the list scroll by themselves, and tell the sheet what they don't need.
@@ -64,6 +66,18 @@ fun Stage(
                 layout(all.width, all.height) { all.place(0, 0, if (sheet.held || sheet.wanted) 1f else -1f) }
             },
         ) { Box(Modifier.fillMaxSize().stepsBack(cover), content = list) }
+    }
+}
+
+/**
+ * Who touches "Search" twice means the search both times, and who touches twice what closes it wants to be on the Home:
+ * the second touch is for nothing of what has come under it, here or there. A finger that goes on to move it still does.
+ */
+private fun Modifier.touchedTwice(sheet: Sheet): Modifier = pointerInput(sheet) {
+    awaitPointerEventScope {
+        while (true) for (one in awaitPointerEvent(PointerEventPass.Initial).changes) {
+            if (one.changedToDown() && twice(one.uptimeMillis, sheet.asked, viewConfiguration.doubleTapTimeoutMillis)) one.consume()
+        }
     }
 }
 
