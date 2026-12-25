@@ -46,6 +46,15 @@ object Motion {
     const val VEIL = 0.34f
     const val VEIL_LIGHT = 0.14f
 
+    /**
+     * How much of the keyboard is still there when it has gone for good: Android's way back takes it down by a tenth as
+     * soon as a finger begins it, and brings it back if that goes no farther.
+     */
+    const val KEYBOARD_GONE = 0.75f
+
+    /** Under the last thing that the search alone has: a touch that has missed it by so little doesn't close it. */
+    val SearchStrip = 24.dp
+
     /** How much smaller the Home is by then, as something farther away. */
     const val HOME_BACK = 0.06f
 
