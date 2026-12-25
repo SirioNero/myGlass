@@ -462,3 +462,19 @@ Le 25 correzioni dello scettico della lista sono tutte dentro le voci; le 15 con
 - **Riletto a 9e48b8c per questa versione**: `ui/Kit.kt`, `ui/Theme.kt`, `ui/Page.kt`, `ui/Fold.kt`, `glass/Cover.kt`, `theme/GlassTheme.kt`, `glass/Glass.kt` (i tipi di lastra), `widget/WidgetSpec.kt` e `widget/WidgetView.kt` (i punti citati), `ui/LookScreen.kt:104-330`, i nove file di `assets/themes` e i nove di `assets/widgets`, i raggi scritti in tutto il codice, e i punti citati di `MainActivity.kt`, `home/HomeScreen.kt`, `home/TileMenu.kt`, `search/Pages.kt`; le differenze di `feature/home-shape`, `feature/pins` e `perf/memory` nei file che la seconda passata tocca. Le altre righe citate vengono dal capitolo sul vetro e dalla revisione, che le hanno lette coi loro scettici.
 - **Non guardato**: nessun telefono; `Unfold.kt`, `Landing.kt`, `Sheet.kt`, `ui/ThemeRow.kt`; lo script dei controlli per intero.
 - **Da aggiornare insieme al codice**: `docs/WIDGETS.md:22` (i valori di `ground`) e `:47`; `docs/THEMES.md:57` (con `shade` 1 al bordo c'è metà del colore dell'ombra, circa tre quarti appena sotto), `:70-72`, `:93` (Carta: riquadri piatti tenuti dalla loro ombra); CLAUDE.md (le schede di Aspetto, «tre intere da 350 a 489 dp», il valore a tre stati e `onGlass`, i widget pubblicati tenuti come dati, l'ordine dei risultati dopo V4, e che `skia-python` su una macchina senza schermo vuole anche `libegl1`); `ThemeRowTest.kt:13`; i punti 2 e 8 di `.claude/compiti/look.md`.
+
+## 9. Dopo la 0.5.0
+
+Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami della 0.5.0, e che non la ferma. In ordine.
+
+1. **I segni accanto a una parola non crescono coi caratteri** (A3 di `feature/clean-icons`, 25 dicembre). Al 200% il lucchetto di
+   «Sblocca la Home», il cestino, la casa e il più sono la metà delle maiuscole che hanno accanto. Una misura sola in
+   `ui/Glyphs.kt`: lato e tratto per `fontScale.coerceIn(1f, 1.5f)`; la usano `SIGN` e `ACTION` in `home/TileMenu.kt`, `PillGlyph`
+   e il segno da 17 dp in `ui/Kit.kt` (conta anche nella larghezza), la lente di «Cerca» in `home/HomeScreen.kt`, la casa sotto le
+   pagine in `ui/PagesCard.kt`. I segni da soli in un cerchio restano così. Si riguardano `shape-looks`, `edit-large.png`,
+   `laid-large.png`.
+2. **Galleria di vetro è troppo grande** (A6): riempie la lastra fino al bordo, e la montagna è tagliata dalla curva. In `drawing()` di
+   `apps/IconArt.kt`: se dopo `cutOut` il disegno supera 0,80 del lato, il fondo dell'icona fa parte della figura; si disegna la
+   sagoma al 30%, larga 0,66 e al centro, e sopra il disegno intero nella stessa misura, tagliato da lei.
+3. **Briciole nelle icone vecchie di vetro** (A4): nel Calendario restano trattini di 1-2 px. In `cutOut()` una mediana 3×3 prima del
+   conto dei dettagli. La rampa 0,30 / 0,20 non si abbassa.
