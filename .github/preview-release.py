@@ -5311,16 +5311,25 @@ def search_taken_back():
         raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
 
 
-def search_most():
-    """The four apps opened more are over all of them for whom opens the list to look for one, and for nobody else."""
+def opened_more(count):
+    """The first apps of the Home, this many, are the ones that were opened more, the first of them most of all: written
+    by hand, and myGlass started again to read it."""
     first = settings().get("home", {})
     keys = first.get("dock", []) + [tile["app"] for tile in first.get("tiles", []) if tile.get("app")]
-    keys = list(dict.fromkeys(keys))[:4]
-    if len(keys) < 4 or not adb("shell", "ls", COUNTED).strip():
-        raise Unseen(f"the Home has only these apps: {keys}; or none was counted yet")
-    now = int(adb("shell", "date", "+%s")) * 1000
-    adb("shell", f"cat > {COUNTED}", input=json.dumps({key: {"score": 9.0 - at, "at": now} for at, key in enumerate(keys)}))
+    keys = list(dict.fromkeys(keys))[:count]
+    if len(keys) < count:
+        raise Unseen(f"the Home has only these apps: {keys}")
+    folder, now = os.path.dirname(COUNTED), int(adb("shell", "date", "+%s")) * 1000
+    adb("shell", f"cat > {COUNTED}; chown $(stat -c %U:%G {folder}) {COUNTED}; chcon $(stat -c %C {folder}) {COUNTED}",
+        input=json.dumps({key: {"score": 9.0 - at, "at": now} for at, key in enumerate(keys)}))
+    if len(re.findall("score", adb("shell", "cat", COUNTED))) != count:
+        raise Unseen(f"the apps that were opened could not be written in {COUNTED}")
     restart()
+
+
+def search_most():
+    """The four apps opened more are over all of them for whom opens the list to look for one, and for nobody else."""
+    opened_more(4)
     home()
     go(lambda: find("Cerca") and tap("Cerca"), FIELD, MOST_OPENED, fault=Wrong)
     picture("search-most-search")
@@ -5354,6 +5363,38 @@ def search_themes():
     finally:
         adb("shell", slow.format("put", usual) if usual.isdigit() else slow.format("delete", ""))
         wears(was)
+
+
+# The search with nothing else on the screen: its field, and under it the apps opened more, or what was found.
+
+def focus_still():
+    """The search is opened with a touch, and stands still with nothing written in it, while the page of the measures
+    records. All that changes then is the caret, which blinks twice a second, also here where nothing else moves: the Home
+    is not worked out again for it, nor for the keyboard that comes, and no shader is made."""
+    opened_more(4)
+    home()
+    at, there = centre(find("Cerca")), False
+
+    def record():
+        nonlocal there
+        look()
+        bring("Misure")
+        go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
+        tap("Registra 10 secondi")
+        # It begins when the page has gone.
+        time.sleep(2)
+        touch("swipe", *at, *at, 60)
+        there = until(writing, 5)
+        (OUT / "focus-still-measured.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+    go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    frames, homes, tiles, panes, shaders = measured()
+    said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
+    if homes > 1 or tiles > 1 or shaders:
+        raise Wrong(f"with the search open and still, myGlass did what it should not. {said_so}")
+    if not there or frames < 4:
+        raise Unseen(f"the search was not seen to open, or not to stand there with its caret, while it was measured. {said_so}")
+    return said_so
 
 
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
@@ -6889,6 +6930,8 @@ STEPS = [
     ("search-options", "the page beside the field turns a source off and on, and the results follow", search_options),
     ("search-taken-back", "Android takes back the files and the contacts while some are found: myGlass is there again, finds the rest, and offers to look there too", search_taken_back),
     ("search-most", "the apps opened more are over the list for whom pulls it down, and not for whom pulls it up", search_most),
+    group("focus", OPENED),
+    ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
