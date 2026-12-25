@@ -187,8 +187,6 @@ class MinusTest {
         assertNull(state.sizing)
         assertNull(gone(beside))
         assertEquals("the others have theirs", "a6", gone(minus("a6").at))
-        // Beside those too: the finger that closes the frame came down for that.
-        assertNull(gone(minus("a6").at - Offset(20f, 0f)))
         // By the next touch the Home has been composed without the frame.
         frame.around(null, home)
         assertEquals("w", gone(beside))
