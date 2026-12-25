@@ -102,7 +102,9 @@ class CoverTest {
         for (id in listOf("light", "dune", "sunrise", "paper")) {
             val drawn = theme(id)
             val seen = photo(id).readable(drawn, picture)
-            assertFalse("$id can be read as it was drawn", drawn.canBeRead(picture))
+            // As they were drawn three of them can't be read there. Paper covers enough for that, and would be a grey.
+            assertEquals("$id can be read as it was drawn", id == "paper", drawn.canBeRead(picture))
+            assertTrue("$id keeps ${drawn.keeps(picture.start)} as it was drawn", drawn.keeps(picture.start) < 0.85)
             assertEquals(id, GlassLook.PLANE, seen.glass.cover, 0.0001f)
             assertTrue("$id can't be read", seen.canBeRead(picture))
             // With as much as it takes to be read on it was the grey of milk in water: now it is its colour, all but a breath.
