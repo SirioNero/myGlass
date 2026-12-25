@@ -3451,6 +3451,13 @@ def on_card(gfx):
     return found, int(all_of_it[1]) / 1048576, megabytes(all_of_it[2], all_of_it[3])
 
 
+def of_letters(gfx):
+    """How much the pictures of the letters that were drawn take in the process, in megabytes, as the same library says:
+    one for each letter in each size it was seen in. On the graphics card they lie on sheets: see sheets_more."""
+    said = re.search(r"Glyph Cache: ([\d.]+) (bytes|KB|MB|GB)", gfx)
+    return megabytes(*said.groups()) if said else 0.0
+
+
 def surfaces(gfx):
     """The buffers that Android gave the process to draw into, as the same library lists them: {whose they are: (how many,
     megabytes)}. Each window has some as large as itself, and so has the wallpaper of the phone; a picture that is kept
@@ -3499,8 +3506,9 @@ LEFT = 0.5
 GROWN = 1.2
 
 # What was found at each stage that was weighed: the megabytes on the graphics card ("card") and those of them that nothing
-# uses ("spare"), what is there by kind ("found", as on_card gives it), the buffers ("surfaces", as surfaces gives them),
-# and how many things draw on the graphics card for myGlass, with how many of them stopped ("drawing").
+# uses ("spare"), what is there by kind ("found", as on_card gives it), what the letters take ("letters", as of_letters
+# gives it), the buffers ("surfaces", as surfaces gives them), and how many things draw on the graphics card for myGlass,
+# with how many of them stopped ("drawing").
 weighed = {}
 
 
@@ -3528,7 +3536,8 @@ def weigh(stage):
     with (OUT / "memory.txt").open("a") as file:
         file.write(line + "\n")
     drawing = re.search(r"Contexts: (\d+) \(stopped = (\d+)\)", gfx)
-    weighed[stage] = {"card": card, "spare": spare, "found": found, "surfaces": buffers, "drawing": (int(drawing[1]), int(drawing[2])) if drawing else None}
+    weighed[stage] = {"card": card, "spare": spare, "found": found, "letters": of_letters(gfx), "surfaces": buffers,
+                      "drawing": (int(drawing[1]), int(drawing[2])) if drawing else None}
     return found, card, spare
 
 
@@ -3974,6 +3983,23 @@ def memory_wallpaper():
             f" with other icons was tried, {one} with another app in front, and {own} before that theme")
 
 
+def sheets_more(now, then):
+    """How many megabytes more are on the graphics card at one point than at another because the letters lie on more sheets
+    there, or fewer, which is less than nothing. The library keeps the letters it has drawn on a sheet, which is all that
+    was made to draw into as the Home starts. Each size of a letter is a picture of its own, and the Home that goes away
+    has another at every frame: when a sheet is full there is a second one, as large, and once little of it is seen it
+    goes by itself, to spare first and then for good. It came in the second round of one run and in the fourth of
+    another, with 2.2 and 3.4 MB of letters where a sheet is 2. Only that is set aside: so many more things, each as
+    large as the first sheet to a hundredth, and letters for them. Whatever else a round leaves is still counted."""
+    kind = "Scratch", "Texture"
+    sheet, alone = weighed["use-0"]["found"].get(kind, (0.0, 0))
+    (size, many), (was, were) = (weighed[stage]["found"].get(kind, (0.0, 0)) for stage in (now, then))
+    more = many - were
+    # A sheet is full before all of it is letters.
+    letters = weighed[now if more > 0 else then]["letters"] > abs(more) * sheet * 0.75
+    return more * sheet if alone == 1 and letters and abs(size - was - more * sheet) < 0.03 else 0.0
+
+
 def memory_use():
     """Five minutes of a person on the Home: the list of the apps pulled up and scrolled, the pages turned, a folder opened,
     another theme put on in Aspetto. After each round what is held is weighed: what a round leaves behind adds up."""
@@ -4002,8 +4028,12 @@ def memory_use():
     # The first round makes what the others find made. What a round after it adds, a day of them adds too: looked for in
     # what something still uses, where two runs are the same to 0.1, and in all that is there.
     in_use = lambda stage: weighed[stage]["card"] - weighed[stage]["spare"]
+    sheets = sheets_more("use-5", "use-2")
+    grown = last - weighed["use-2"]["card"] - sheets
     left = in_use("use-5") - in_use("use-1")
-    grown = last - weighed["use-2"]["card"]
+    # A second sheet of letters is in use for a round, and then to spare.
+    if sheets > 0 and left > sheets - LEFT:
+        left -= sheets
     if left > LEFT:
         raise Wrong(f"each round leaves something on the graphics card that is still in use: {left:.1f} MB more after the fifth than after the"
                     f" first ({in_use('use-5'):.1f}), and {LEFT} is the most. memory.txt has what is there after each, by kind")
@@ -4013,7 +4043,8 @@ def memory_use():
     if last > USED:
         raise Wrong(f"on the graphics card {last:.1f} MB after five rounds, and {USED} is the most ({first:.1f} before them): memory.txt has what is there, by kind")
     return (f"on the graphics card {first:.1f} MB before, and {last:.1f} after five rounds (of {USED}), {spare:.1f} of them to spare;"
-            f" of what is in use the last four added {left:.1f} (of {LEFT}), and of all that is there the last three {grown:.1f} (of {GROWN})")
+            f" of what is in use the last four added {left:.1f} (of {LEFT}), and of all that is there the last three {grown:.1f} (of {GROWN})"
+            + (f", besides {sheets:+.1f} of the sheets of the letters" if sheets else ""))
 
 
 def memory_away():
