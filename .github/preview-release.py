@@ -3578,6 +3578,84 @@ def memory_tour():
             f" and its page of the measures says \"{says}\" of the wallpaper")
 
 
+# Of the icons, what may be there after something was tried and left that was not there before, in megabytes: the shadow
+# under an icon is a picture too, one for each size it was drawn in, and the last eight stay. The largest are 0.06 each.
+SHADOWS = 0.5
+
+
+def off_screen(where):
+    """What myGlass keeps once another app has been in front for a while: Android's settings, which go again."""
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    if not until(lambda: front() == "com.android.settings", 20):
+        raise Unseen(f"Android's settings did not open. In front: {front()}")
+    time.sleep(10)
+    kept = keeps(where)
+    home()
+    leave("com.android.settings")
+    return kept
+
+
+def shape_memory():
+    """The measure of the Home. A full one of six columns by eight rows with its icons at their largest, all of them drawn
+    again for it. The card of the grid, where the page that was in front is drawn in small on a wallpaper of its own while
+    five columns are tried, and then one size of the icons after another: under Aspetto the Home has each of them, and so
+    has the list of the apps. And the page where all its pages are drawn together. None of it is to stay: the wallpapers
+    go with the drawings, and the icons of what was only tried go once another app is in front."""
+    home()
+    first = settings()
+    if list(shape_of(first).values()) != [4, 6, 4] or first.get("iconSize", 1) != 1:
+        raise Unseen(f"the Home is not the first one: its measure is {shape_of(first)}, and its icons {first.get('iconSize')} times as large")
+    start_with(first | {"iconSize": 1.3, "home": seen_home(first, 6, 8, 6)})
+    home()
+    weigh("shape-6x8")
+    start_with(first)
+    home()
+    # The icons are drawn one after the other, those of the list of the apps too: all of them, before they are counted.
+    time.sleep(8)
+    before = keeps("shape-before")
+    try:
+        measure(cols=5)
+        weigh("shape-card")
+        measure(cols=4)
+        bring("Grandezza dei nomi")
+        box, _ = icon_slider()
+        if not box:
+            raise Unseen(f"the card of the grid has nothing to choose the size of the icons with. On the screen: {words()}")
+        # A touch near its beginning, one near its end, and one in the middle, which is where it was.
+        sizes = (1, lambda size: size < 0.95, "smaller"), (9, lambda size: size > 1.1, "larger"), (5, lambda size: abs(size - 1) < 0.05, "as large as at first")
+        for part, right, what in sizes:
+            at = box[0] + (box[2] - box[0]) * part // 10, (box[1] + box[3]) // 2
+            saves(lambda: touch("swipe", *at, *at, 60), lambda saved: right(saved.get("iconSize", 1)), f"the icons {what}")
+            time.sleep(6)
+        home()
+        edit()
+        go(lambda: tap("Pagine e griglia"), "Pagine", "Pagina 1")
+        weigh("shape-pages")
+        go(lambda: tap("Chiudi"), "Fine")
+        go(on("Fine"), "Cerca")
+        tried = keeps("shape-tried")
+        away = off_screen("shape-away")
+    finally:
+        start_with(first)
+        home()
+    way = {stage: weighed[stage]["card"] for stage in ("shape-6x8", "shape-card", "shape-pages")}
+    most = max(way, key=way.get)
+    if way[most] > TOUR:
+        raise Wrong(f"on the graphics card {way[most]:.1f} MB at \"{most}\", and {TOUR} is the most for a round of the Home, the list of the apps"
+                    f" and Aspetto: memory.txt has what is there at each place, by kind")
+    if tried["wallpaper"][0] > before["wallpaper"][0]:
+        raise Wrong(f"the Home was drawn in small, and once the drawings are gone myGlass keeps {tried['wallpaper'][0]} pictures of wallpapers,"
+                    f" {tried['wallpaper'][1]:.1f} MB, where there were {before['wallpaper'][0]} of {before['wallpaper'][1]:.1f}")
+    if tried["icons"][1] < before["icons"][1] + 2 * SHADOWS:
+        raise Unseen(f"icons in other sizes were not drawn, which this is about: {tried['icons'][1]:.1f} MB of them, and {before['icons'][1]:.1f} before")
+    if away["icons"][1] > before["icons"][1] + SHADOWS:
+        raise Wrong(f"with another app in front myGlass keeps {away['icons'][0]} icons, {away['icons'][1]:.1f} MB, and it had {before['icons'][0]} of"
+                    f" {before['icons'][1]:.1f} before other sizes were tried ({tried['icons'][0]} of {tried['icons'][1]:.1f} then): they were to go")
+    return (f"on the graphics card {way['shape-6x8']:.1f} MB with a full Home of 6 by 8 and icons at 130%, {way['shape-card']:.1f} in the card of the"
+            f" grid, {way['shape-pages']:.1f} with the pages all together (of {TOUR}); of the {tried['icons'][1]:.1f} MB of icons after five columns"
+            f" and two more sizes were tried, {away['icons'][1]:.1f} with another app in front, and {before['icons'][1]:.1f} before")
+
+
 def memory_folder():
     """With folders on the Home, and with one of them open."""
     count = many_folders()
@@ -3623,16 +3701,21 @@ def tried_icons(two, one):
     return both, with_one
 
 
-def memory_wallpaper():
-    """With myGlass as the wallpaper of the phone: its engine is in the same process, with a surface of its own that is
-    as large as the screen. Once as it is set, and once in a process that starts with it, as after the phone is turned on."""
+def own_wallpaper(name):
+    """myGlass as the wallpaper of the phone, asked of Android and not from the card of Aspetto."""
     service = re.search(rf"{re.escape(APP)}/[\w.]+", adb("shell", "cmd package query-services --brief -a android.service.wallpaper.WallpaperService"))
     if not service:
         raise Unseen("Android finds no wallpaper in myGlass")
+    set_wallpaper(lambda: adb("shell", "am", "start", "-W", "-a", "android.service.wallpaper.CHANGE_LIVE_WALLPAPER", "--ecn",
+                              "android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", service[0]), name)
+
+
+def memory_wallpaper():
+    """With myGlass as the wallpaper of the phone: its engine is in the same process, with a surface of its own that is
+    as large as the screen. Once as it is set, and once in a process that starts with it, as after the phone is turned on."""
     home()
     _, before, _ = weigh("no-wallpaper")
-    set_wallpaper(lambda: adb("shell", "am", "start", "-W", "-a", "android.service.wallpaper.CHANGE_LIVE_WALLPAPER", "--ecn",
-                              "android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", service[0]), "memory-wallpaper")
+    own_wallpaper("memory-wallpaper")
     home()
     _, after, _ = weigh("wallpaper")
     # Not a force-stop, which takes the wallpaper away.
@@ -4822,6 +4905,11 @@ def asked_for(who=PERSON):
     raise Wrong(f"{offer} did not bring the panel of myGlass over the address book. In front: {front()}. On the screen: {words()}")
 
 
+def asking():
+    """Whether Android has the activity that asks the user about a shortcut or a widget, on the screen or on its way out."""
+    return bool(re.search(rf"Hist +#\d+: ActivityRecord\{{\S+ u\d+ {re.escape(APP)}/\.PinActivity", adb("shell", "dumpsys", "activity", "activities")))
+
+
 def add_asked():
     """Yes to what the address book asks: it is on the Home, and the address book is in front again. Its key."""
     asked_for()
@@ -4911,7 +4999,6 @@ def pin_asked():
     touch("keyevent", "KEYCODE_HOME")
     if not on_screen(lambda: front() == APP and find("Cerca") and not find(ADD), 20):
         raise Wrong(f"the Home button did not take the panel away and leave the Home in front. In front: {front()}. On the screen: {words()}")
-    asking = lambda: re.search(rf"Hist +#\d+: ActivityRecord\{{\S+ u\d+ {re.escape(APP)}/\.PinActivity", adb("shell", "dumpsys", "activity", "activities"))
     if not until(lambda: not asking(), 15):
         raise Wrong("the Home button was pressed over the panel, and Android still has the activity that asked")
     left = pins(), counted(), *pin_kept()
@@ -5142,6 +5229,55 @@ def pin_measure():
     picture("pin-measure-folder")
     home()
     return "6 by 8 with five in a dock of six, opening on a full second page: on the third page, in the drawing of the Home, third of six in the dock and opened from there, then in a folder on the full page"
+
+
+def pin_memory():
+    """What is made for an app that asks, and for the menu of an app, with myGlass as the wallpaper of the phone: Android
+    then doesn't say to it that nothing of it is on the screen. The panel has a wallpaper of its own, as large as that of
+    the Home, and it is to go with the panel, while the address book is still in front. The pictures of the actions in a
+    menu are read anew each time that it opens: those of three menus go once another app is in front. The Home is written
+    by hand: its first page alone, with nothing of what the checks before this left."""
+    home()
+    saved = settings()
+    mine = [tile for tile in saved["home"]["tiles"] if not tile.get("page")]
+    line = [key for key in saved["home"].get("dock", []) if "/shortcut:" not in key and not key.startswith("folder:")]
+    start_with(saved | {"home": {"tiles": mine, "dock": line[:4]}})
+    own_wallpaper("pin-memory")
+    home()
+    if not find(PHONE_SETTINGS[0]):
+        raise Unseen(f"{PHONE_SETTINGS[0]}, whose menu this is about, is not on the first page. On the screen: {words()}")
+    # The icons are drawn one after the other, those of the list of the apps too: all of them, before they are counted.
+    time.sleep(8)
+    before = keeps("pins-before")
+    asked_for()
+    up = keeps("pins-panel")["wallpaper"]
+    tap(NO)
+    if not until(lambda: front() == CONTACTS[1] and not asking(), 30):
+        raise Unseen(f"{NO} did not take the panel away and leave the address book in front. In front: {front()}")
+    gone = keeps("pins-panel-gone")["wallpaper"]
+    home()
+    for _ in range(3):
+        held_menu(PHONE_SETTINGS[0], "Informazioni app", "Rimuovi dalla Home", fault=Unseen)
+        # The names of the actions come a moment after the menu, and their pictures a moment after their names.
+        time.sleep(4)
+        touch("keyevent", "KEYCODE_BACK")
+        if not on_screen(lambda: find("Cerca") and not find("Informazioni app")):
+            raise Unseen(f"Back did not close the menu. On the screen: {words()}")
+    menus = keeps("pins-menus")["icons"]
+    away = off_screen("pins-away")["icons"]
+    if up[0] <= before["wallpaper"][0]:
+        raise Unseen(f"with the panel on the screen there are {up[0]} pictures of wallpapers, and {before['wallpaper'][0]} without: it has none of its own")
+    if gone[0] > before["wallpaper"][0]:
+        raise Wrong(f"the panel is gone, with the address book in front, and myGlass keeps {gone[0]} pictures of wallpapers, {gone[1]:.1f} MB:"
+                    f" there were {before['wallpaper'][0]} of {before['wallpaper'][1]:.1f} before it, and {up[0]} of {up[1]:.1f} with it")
+    if menus[0] <= before["icons"][0]:
+        raise Unseen(f"the menu of {PHONE_SETTINGS[0]} was opened three times, and no icon more is kept: {menus[0]}. Has it no actions?")
+    if away[1] > before["icons"][1] + SHADOWS:
+        raise Wrong(f"with another app in front myGlass keeps {away[0]} icons, {away[1]:.1f} MB, and it had {before['icons'][0]} of"
+                    f" {before['icons'][1]:.1f} before three menus ({menus[0]} of {menus[1]:.1f} after them): those of the actions were to go")
+    return (f"{before['wallpaper'][0]} pictures of wallpapers, {before['wallpaper'][1]:.1f} MB, before the panel, {up[0]} of {up[1]:.1f} with it, and"
+            f" {gone[0]} of {gone[1]:.1f} once it was gone; {before['icons'][0]} icons before three menus with actions, {menus[0]} after them, and"
+            f" {away[0]} with another app in front")
 
 
 def pin_action():
@@ -6105,6 +6241,8 @@ STEPS = [
     # In groups of their own: together with the others they would take longer than a group is meant to.
     group("shape-pages", OPENED, A_GUEST),
     ("shape-pages", "the pages all together: one added, moved, carried, taken away with what it has, and the one that the Home button opens", shape_pages),
+    # Before the next one, which leaves another measure behind. Here because there is room for it, and there is none with memory.
+    ("shape-memory", "what the graphics card has with a full Home of 6 by 8, in the card of the grid and with the pages all together; the wallpapers drawn there go, and the icons of the sizes that were tried", shape_memory),
     ("shape-restart", "grid, size of the icons, chosen twice, and of the names are there after a force-stop, saved and on the screen", shape_restart),
     group("shape-seen", OPENED),
     ("shape-seen", "pictures of a full Home of 3 by 4, 5 by 7 and 6 by 8, light, dark and on white panels, with icons large and small, and of its drawing in Aspetto", shape_seen),
@@ -6143,6 +6281,8 @@ STEPS = [
     ("pin-found", "the search finds it by its name, and opens it", pin_found),
     # The two that follow are what the measure of the Home and its lock do to them. This one keeps nothing of the checks above.
     ("pin-measure", "asked for on a Home of six columns that opens on a full second page, it is on the page after it, and in the drawing of the Home; sixth in a dock of six, and in a folder there", pin_measure),
+    # The last one: from here on myGlass is the wallpaper of the phone.
+    ("pin-memory", "the wallpaper of the panel goes with it, and the pictures of the actions of a menu once another app is in front", pin_memory),
     group("pins-actions", OPENED),
     ("pin-action", "an action of an app, held in its menu, is carried to the Home, and opens from there", pin_action),
     ("pin-removed", "Android is told all that the Home holds: one that came with a copy is pinned, one of no app leaves, one taken away is not counted", pin_removed),
