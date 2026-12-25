@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -18,17 +19,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -48,7 +54,11 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Type
+import io.github.sirionero.myglass.widget.Live
+import io.github.sirionero.myglass.widget.Part
 import io.github.sirionero.myglass.widget.Stand
+import io.github.sirionero.myglass.widget.drawWidget
+import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.pane
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -85,11 +95,12 @@ fun rememberSmall(settings: Settings, screen: DpSize, width: Dp): Small {
 /**
  * One [page] of the Home with its dock, in small: where everything is and how large, in the colours of the theme and
  * under its glass. It is a drawing, and not a Home composed a second time: the icons are pictures made once, a name is
- * a line as long as it is, a widget is the pane it lies on, if it has one there: that is what the [stands] of the Home
- * say. How large the icons are is read while it is drawn: under a finger that chooses it, nothing is composed again.
+ * a line as long as it is. A widget shows what it shows there, on its pane if it has one: that is what the [stands] of
+ * the Home say. What one of another app shows nobody else can draw: it is two lines, in the room it takes. How large the
+ * icons are is read while it is drawn: under a finger that chooses it, nothing is composed again.
  */
 @Composable
-fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, Stand>, iconSize: () -> Float, modifier: Modifier = Modifier) {
+fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, Stand>, live: State<Live>, iconSize: () -> Float, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val app = context.myGlass
     val theme = LocalTheme.current
@@ -104,7 +115,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
     val on = remember(home, page) { home.tiles.filter { it.page == page } }
     val docked = remember(home, byKey) { home.docked.filter { tile -> tile.folder?.apps?.any { it in byKey } ?: (tile.app in byKey) } }
     val side = with(density) { PICTURE.roundToPx() }
-    val wanted = remember(on, docked) { (on + docked).flatMap { it.folder?.apps?.take(PEEK) ?: listOfNotNull(it.app) }.distinct() }
+    val wanted = remember(on, docked) { (on + docked).flatMap { it.folder?.apps?.take(PEEK) ?: it.widget?.parts?.map(Part::app) ?: listOfNotNull(it.app) }.distinct() }
     val arts by produceState(emptyMap<String, ImageBitmap>(), wanted, byKey, look, cut, side) {
         value = wanted.mapNotNull { key -> byKey[key]?.let { key to Shaped.icon(context, it, look, side, cut).asImageBitmap() } }.toMap()
     }
@@ -127,6 +138,8 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
     ) {
         // In here a dp is one of the Home: what the Home measures is drawn as it is, and comes out small.
         CompositionLocalProvider(LocalDensity provides small.density) {
+            // Each text is laid out once, with room for the numbers of a month and what is beside it.
+            val measurer = rememberTextMeasurer(cacheSize = 96)
             Canvas(Modifier.size(small.screen)) {
                 val back = small.backdrop ?: return@Canvas
                 drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
@@ -162,14 +175,29 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                     val spec = tile.widget
                     val folder = tile.folder
                     val key = tile.app
+                    val inside = Rect(at + Offset(room, room), Size(cell.width - room * 2, cell.height - room * 2))
                     when {
-                        spec != null || tile.guest != null -> {
-                            val inside = Size(cell.width - room * 2, cell.height - room * 2)
-                            val corner = at + Offset(room, room)
-                            val under = if (spec != null) spec.base.pane(theme, stands[tile.id] ?: Stand.before(spec.base, tile.panel)) else tile.guest?.let { app.guests.behind[it.id]?.pane }
-                            if (under != null) glass(under, corner, inside)
-                            // What it shows isn't drawn: two lines, where its first words would be.
-                            val colour = if (under != null) theme.ink else theme.onWallpaper
+                        spec != null -> {
+                            val stand = stands[tile.id] ?: Stand.before(spec.base, tile.panel)
+                            spec.base.pane(theme, stand)?.let { glass(it, inside.topLeft, inside.size) }
+                            val parts = inside.deflate(spec.base.inset(stand.came).dp.toPx())
+                            if (parts.isEmpty) return
+                            inset(parts.left, parts.top, size.width - parts.right, size.height - parts.bottom) {
+                                drawWidget(spec, stand, live.value, theme, measurer, arts, cut, painter, back, STILL_LIGHT, parts.topLeft)
+                            }
+                        }
+                        tile.guest != null -> {
+                            val corner = inside.topLeft
+                            val under = app.guests.behind[tile.guest.id]?.pane
+                            if (under != null) {
+                                glass(under, corner, inside.size)
+                            } else {
+                                // With nothing under it only this says how much room it takes.
+                                val line = Stroke(with(density) { 1.dp.toPx() })
+                                translate(corner.x, corner.y) { drawOutline(Squircle(Pane.Card.radius).createOutline(inside.size, layoutDirection, this), theme.onWallpaper.copy(alpha = 0.22f), style = line) }
+                            }
+                            // Where its first words would be. On a pane of the colour of the text they are of the colour of the glass.
+                            val colour = if (under == null) theme.onWallpaper else if (under.tint == null) theme.ink else theme.named("theme")
                             val edge = 14.dp.toPx()
                             val thick = 7.dp.toPx()
                             if (inside.width > edge * 3 && inside.height > edge * 2 + thick) {

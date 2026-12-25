@@ -244,11 +244,11 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
         // The page that was in front when the measure of the Home is chosen, wherever it is afterwards.
         val turn = remember(home) { { page: Int -> home.turn = page } }
         when (screen) {
-            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, turn, home.stands), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
+            Screen.Look -> LookScreen(settings, dark, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands, turn), licenses = { home.screen = Screen.Licenses }, measures = { home.screen = Screen.Measures }) {
                 home.screen = null
                 app.store.welcomed()
             }
-            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, turn, home.stands)) { home.screen = null }
+            Screen.Pages -> ShapeScreen(settings, Front(DpSize(maxWidth, maxHeight), home.page, live, home.stands, turn)) { home.screen = null }
             Screen.Licenses -> LicensesScreen { home.screen = Screen.Look }
             Screen.Measures -> MeasuresScreen(
                 home.measured,

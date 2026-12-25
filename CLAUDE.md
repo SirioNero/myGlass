@@ -284,7 +284,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`ThemeRow`, come le schede dei temi); tiene in vista la pagina scelta, intera (`pageInSight` in `ui/PagesRow.kt`, pura,
     con test). La Home in piccolo è `HomeSketch` (`home/HomeSketch.kt`): un disegno in un `Canvas` con una densità sua,
     in cui un dp è un dp della Home; lo sfondo letto piccolo una volta, i vetri del tema, le icone già pronte, e i widget
-    come stanno sulla Home, con la lastra o senza (`HomeState.stands`). Non è una seconda Home composta. La grandezza delle
+    come stanno sulla Home, con la lastra o senza (`HomeState.stands`), disegnati dallo stesso codice (`drawWidget`); di
+    quelli delle altre app solo quanto posto prendono. Non è una seconda Home composta. La grandezza delle
     icone segue il dito solo nel disegno: la Home la riceve quando si alza.
     La pagina disegnata è quella che era davanti, e la Home ci resta anche se un'altra misura, o un altro ordine delle
     pagine, l'ha portata più in là (`Front.turn`, `HomeState.turn`).

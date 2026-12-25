@@ -115,7 +115,6 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
     val place = remember { Place() }
     val pane = spec.base.pane(theme, stand)
     val inset = spec.base.inset(stand.came).dp
-    val layered = remember(spec.parts) { spec.parts.layered() }
     // Only a pane needs the light, and to know where it is: without any, a widget is not drawn again when these change.
     val panes = spec.parts.any { it.kind == PartKind.Pane || (it.kind == PartKind.App && theme.look.icons == IconLook.Glass) }
     // The parts are not in the layer of the pane under them, which is drawn again with the light and with a page that turns.
@@ -129,17 +128,38 @@ fun WidgetView(spec: WidgetSpec, live: State<Live>, modifier: Modifier = Modifie
             }
             val now = place.live ?: return@Canvas
             val origin = place.origin + Offset(inset.toPx(), inset.toPx())
-            spec.parts.forEachIndexed { at, part ->
-                val given = stand.colours.getOrNull(at)
-                val told = when {
-                    given != null -> Color(given)
-                    // Right on the wallpaper it is written like the names of the apps, until the Home says what is read there.
-                    pane == null && part.colour == "ink" && at !in layered -> theme.onWallpaper
-                    else -> Color.Unspecified
-                }
-                drawPart(part, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin, told)
-            }
+            drawWidget(spec, stand, now, theme, measurer, pictures, shape, painter, backdrop, place.light, origin)
         }
+    }
+}
+
+/**
+ * All that a widget shows, on a canvas as large as the room that its parts have, which is at [origin] on the wallpaper:
+ * in the colours that it takes there, as it [stand]s.
+ */
+internal fun DrawScope.drawWidget(
+    spec: WidgetSpec,
+    stand: Stand,
+    live: Live,
+    theme: Theme,
+    measurer: TextMeasurer,
+    pictures: Map<String, ImageBitmap>,
+    shape: IconShape,
+    painter: PanePainter,
+    backdrop: Backdrop?,
+    light: Offset,
+    origin: Offset,
+) {
+    val layered by lazy(LazyThreadSafetyMode.NONE) { spec.parts.layered() }
+    spec.parts.forEachIndexed { at, part ->
+        val given = stand.colours.getOrNull(at)
+        val told = when {
+            given != null -> Color(given)
+            // Right on the wallpaper it is written like the names of the apps, until the Home says what is read there.
+            !stand.paned(spec.base) && part.colour == "ink" && at !in layered -> theme.onWallpaper
+            else -> Color.Unspecified
+        }
+        drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told)
     }
 }
 

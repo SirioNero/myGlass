@@ -210,6 +210,7 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Block(s
                             settings,
                             page,
                             front.stands,
+                            front.live,
                             iconSize,
                             Modifier.drawWithContent {
                                 drawContent()
