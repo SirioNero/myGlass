@@ -871,9 +871,9 @@ Difetti noti:
       tasto Home, un tocco fuori e un dito che tira giù, dal velo, dal campo e dai risultati: ogni volta la Home con "Cerca"
       dov'era, e senza tastiera; con qualcosa di scritto prima se ne va solo quella; e la Home tornando da un'app trovata),
       `focus-stays` (quello che non deve chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che
-      va in su, Vai a campo vuoto, Indietro che chiude il menu di un'app; due tocchi svelti fuori, sopra un'icona del
-      dock, non aprono niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è,
-      lasciato andare la chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta: nell'elenco le stesse
+      va in su, Vai a campo vuoto, le notifiche tirate giù e rimandate su, Indietro che chiude il menu di un'app; due
+      tocchi svelti fuori, sopra un'icona del dock, non aprono niente; e con Android 17 il gesto Indietro dal bordo,
+      cominciato e ripreso, la lascia dov'è, lasciato andare la chiude: `focus-stays-gesture.png` è a metà), `focus-list` (l'altra porta: nell'elenco le stesse
       parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la domanda di Android per i contatti),
       `focus-still` (la pagina Misure registra mentre la ricerca è aperta e ferma, col cursore che lampeggia: la Home non
       si ricompone, non nasce nessuno shader, e i vetri disegnati sono quelli dell'apertura, al più 6), `focus-scrolls` (lo

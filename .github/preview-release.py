@@ -5659,7 +5659,8 @@ def focus_close():
 
 def focus_stays():
     """What must not close it, nor take its keyboard away for good: a touch that has missed something by little, a finger
-    that thinks better of pulling it down, one that goes up, Go with nothing written, Back that closes the menu of an app.
+    that thinks better of pulling it down, one that goes up, Go with nothing written, the notifications pulled down over
+    it, with which the keyboard goes as it does with Back, and Back that closes the menu of an app.
     Who touches outside twice has the Home, and has opened nothing there. And from Android 17 on Back is a finger from the
     edge of the screen: with nothing written the keyboard begins to leave under it, and the search goes with that only if
     the finger is let go there, and not if it takes itself back to the edge."""
@@ -5690,6 +5691,14 @@ def focus_stays():
     search_there("After a touch a little under what was found", NOTHING, ON_WEB)
     home()
     search_alone(MOST_OPENED)
+    adb("shell", "cmd statusbar expand-notifications")
+    over = until(lambda: "NotificationShade" in adb("shell", "dumpsys window | grep mCurrentFocus="), 10)
+    time.sleep(2)
+    (OUT / "focus-stays-shade.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    adb("shell", "cmd statusbar collapse")
+    search_there("With the notifications pulled down and gone again", FIELD, MOST_OPENED, keyboard=False)
+    home()
+    search_alone(MOST_OPENED)
     go(lambda: find(apps[0]) and tap(apps[0], ms=900), "Informazioni app")
     picture("focus-stays-menu")
     back()
@@ -5706,6 +5715,7 @@ def focus_stays():
         soon(gap)
         raise
     said_so = f"the second of two touches came {gap} ms after the first was over"
+    said_so += "; the notifications came over it, and went" if over else "; the notifications were not seen to come over it"
     if int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0) < 37:
         return said_so
     search_alone(MOST_OPENED)
@@ -7412,7 +7422,7 @@ STEPS = [
     group("focus", OPENED),
     ("focus-open", "the search opened with a touch, or two, or pulled down, has its field, the keyboard and the apps opened more; what is found has the apps over the rest", focus_open),
     ("focus-close", "Back, the Home button, a touch outside and a finger that pulls it down close it, and the Home is as it was; with something written the keyboard goes first", focus_close),
-    ("focus-stays", "a touch that has missed something, a finger that thinks better of it, Go and the menu of an app don't close it; two touches outside open nothing", focus_stays),
+    ("focus-stays", "a touch that has missed something, a finger that thinks better of it, Go, the notifications pulled down and the menu of an app don't close it; two touches outside open nothing", focus_stays),
     ("focus-list", "in the list pulled up the same words find the same, Back leaves the list, and so does Android's question", focus_list),
     ("focus-still", "the search open and still, with its caret that blinks: the Home is not worked out again, and no shader is made", focus_still),
     ("focus-scrolls", "what is found scrolls under a finger on a pane that stays as it is: that is not drawn again, nor the Home worked out", focus_scrolls),
