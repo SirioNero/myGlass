@@ -616,11 +616,10 @@ Difetti noti:
       myGlass non tiene niente, né un'immagine né un MB in più; quello che aveva sulla scheda grafica resta lì "to
       spare"), `memory-follow` ("Segui il telefono" con Chiaro di giorno e Monokai di notte, scritto a mano in
       `settings.json`: Android va scuro e torna chiaro, `cmd uimode night`, la Home gli va dietro, e con un'altra app
-      davanti le icone dei due temi ci sono ancora tutte). Gli ultimi due sono stati visti cadere una volta, su un ramo
-      di prova: con uno sfondo tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0, e col
-      codice di prima
-      `memory-follow` 43 icone dove erano 45 (per due sole: quelle tolte ma ancora disegnate restano vive, e la riga
-      `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 11. In una corsa
+      davanti le icone dei due temi ci sono ancora tutte). Visti cadere, su un ramo di prova: con uno sfondo tenuto
+      apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0; senza `onDispose` in `AppIcon`, e con le
+      icone della notte tolte apposta, `memory-away` 41 icone dove erano 27 prima di provare il tema, e `memory-follow`
+      38 dove erano 43 (la riga `myGlass keeps` conta le immagini vive). `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 11. In una corsa
       intera `memory.txt` è uno solo: le righe di `memory`, poi quelle di `memory-long`, di `shape-pages` e di `pins`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
@@ -746,7 +745,7 @@ Difetti noti:
       nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
       che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
-      la Home. `pins` dura fino a 10 minuti, `pins-actions` fino a 9 e mezzo con Android 15 e 10 e mezzo con Android 17,
+      la Home. `pins` dura fino a 10 minuti, `pins-actions` fino a 10 con Android 15 e 10 e mezzo con Android 17,
       dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 8 (24 e 25 dicembre 2026; `pins` e
       `pins-seen` anche con Android 17).
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
@@ -787,11 +786,12 @@ Difetti noti:
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
     lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con tutti e diciotto i gruppi, 15
-    minuti e mezzo; il 24, quando c'erano altre corse e dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24.
-    `search` fino a 12, `look` fino a 11 e mezzo, `memory-long` fino a 11, `pins` e `guests` fino a 10, `shape`, `phone`,
-    `home`, `shape-panes` e `pins-actions` fino a 9 e mezzo, `folders-seen`, `shape-seen` e `memory` fino a 9, `start`,
-    `folders`, `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la versione pubblicata conosce i widget delle
-    altre app). Uno dopo l'altro gli stessi controlli vorrebbero quasi due ore e mezza.
+    minuti e mezzo e 17 e mezzo; il 24, quando dieci gruppi hanno aspettato una macchina, fino a 9 minuti, 24. `look` fino
+    a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12, `memory-long` fino a 11,
+    `pins`, `pins-actions`, `guests` e `shape-seen` fino a 10, `shape`, `phone`, `home` e `shape-panes` fino a 9 e mezzo,
+    `folders-seen` e `memory` fino a 9, `start`, `folders`, `pins-seen` e `shape-pages` fino a 8, `published` 3 (4 se la
+    versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e
+    mezza.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è

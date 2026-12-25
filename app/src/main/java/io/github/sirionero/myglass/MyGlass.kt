@@ -60,7 +60,7 @@ class MyGlass : Application() {
      */
     fun spare() {
         if (!::apps.isInitialized) return
-        val looks = store.settings.value.let { it.copy(follow = false, theme = if (it.follow) it.day else it.theme).iconLooks(themes(it)) }
+        val looks = store.settings.value.let { it.iconLooks(themes(it)) }
         apps.spare(looks)
         Shaped.spare(apps, looks)
         spareMinis(looks, apps.sides.now)
