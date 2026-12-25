@@ -314,18 +314,21 @@ fun accentReads(marks: List<Mark>, tint: Float, cover: Float?): Boolean = marks.
     apart(brightness(mark.colour), mark.alpha, behind) >= TEXT
 }
 
+/** Less than this a thin line is lost on what is behind it. A little less than a sign should have is not worth another colour around one widget alone. */
+private const val LOST = 2f
+
 /**
  * Whether a thin line right on a photo is in the [accent] of the theme, or else in the colour of the [names] of the apps:
  * told by how light the photo is on the [whole], and [under] what the line goes around. One of the two comes first, so that
  * the line is the same around every widget of a Home: the accent, if on the photo as a whole it is seen as a sign has to
- * be, or else the other. Only where that one is lost, and the other less, it is the second.
+ * be, or else the other. Only where that one is [LOST], and the other less, it is the second.
  */
 fun accentLines(accent: Int, names: Int, whole: Float, under: Float): Boolean {
     fun seen(colour: Int, behind: Float) = contrast(brightness(colour), behind)
     val first = seen(accent, whole) >= SIGN
     val here = seen(accent, under)
     val other = seen(names, under)
-    return if (first) here >= SIGN || here >= other else other < SIGN && here > other
+    return if (first) here >= LOST || here >= other else other < LOST && here > other
 }
 
 /**
