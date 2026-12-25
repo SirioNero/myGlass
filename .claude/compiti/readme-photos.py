@@ -1,8 +1,8 @@
 """readme-photos.py debug release [--sheet sheet.png]: makes every picture of the README again, all of docs/screenshots.
 
 [debug] and [release] are folders with what a whole Preview leaves on its branch: that of the debug, and that with `variant`
-release. To have one:
-  mkdir debug && git fetch origin ci/preview-<branch> && git archive FETCH_HEAD | tar -x -C debug
+release. To have one, where git does not look for files to commit:
+  mkdir -p previews/debug && git fetch origin ci/preview-<branch> && git archive FETCH_HEAD | tar -x -C previews/debug
 Where a picture is not there, or its size or its clock is not the right one, this says which it is and writes nothing. [sheet]
 has them all as they are written, with their names: to be looked at together, before they go to the page. Wants Pillow."""
 import argparse
@@ -24,24 +24,27 @@ PHOTOS = {
     "home-dark": ("debug", "home-dark"),
     "home-monokai": ("debug", "home-monokai"),
     "photo": ("debug", "turned-light-dark"),
-    "look": ("debug", "look-end-dark"),
     # The same name before and after the search has the screen for itself: it is the one with contacts and files in it.
     "search": ("release", "search-themes-light"),
+    "lock-screen": ("debug", "system-lock-lagoon"),
+    "widgets": ("debug", "gallery-more"),
     "editor": ("debug", "editor"),
     "resize": ("release", "resize-left-held"),
-    # Not system-colours-restart-quick, which can catch a name while it scrolls, nor the system-quick-* of the debug, which
-    # have five signs of the Wi-Fi in the status bar.
-    "quick-settings": ("release", "system-colours-quick"),
 }
-# The other six, in one picture: as wide as this each, with so much between two, and corners as round as this on a whole screen.
+# The other six, in one picture: as large as this each, with so much between two.
 THEMES = "amber", "dune", "lagoon", "paper", "sunrise", "velvet"
-SMALL, BETWEEN, ROUND = (340, 756), 20, 97
+SMALL, BETWEEN = (340, 756), 20
+
+# Each is seen as a phone: with corners as round as this on a whole screen, and along its edge a thread of grey, so wide in what
+# is written. Without it a dark one has no end on GitHub's page by night, nor has a light one by day.
+ROUND, THREAD, GREY = 97, 2, (128, 128, 128, 90)
 
 # How much one may weigh, in KB, for the page to be there at once.
 MOST = dict.fromkeys(PHOTOS, 90) | {"themes": 200}
 
 # In every picture of the debug it is 09:41. This is how it is written there: where, and how much of it is in each part. In the
-# release the clock is that of the emulator, and there is nothing to compare it with.
+# release the clock is that of the emulator, and there is nothing to compare it with. Nor is there on the lock screen, which has
+# the name of the network there: its own clock is the largest thing in the picture.
 CLOCK = 79, 54, 169, 82
 WRITTEN = """
 .-+#+-..-+#+-........+#...-++.
@@ -65,14 +68,25 @@ def right_time(screen):
         return False  # All of one colour.
 
 
+def phone(screen, size):
+    """The [screen] in this [size], with the corners and the edge of a phone. Out of them there is nothing: the page is seen."""
+    # Drawn four times as large, and made small as the screen is: a curve without steps.
+    large = size[0] * 4, size[1] * 4
+    edge, curve = (0, 0, large[0] - 1, large[1] - 1), ROUND * large[0] // SCREEN[0]
+    inside, thread = Image.new("L", large), Image.new("RGBA", large, (*GREY[:3], 0))
+    ImageDraw.Draw(inside).rounded_rectangle(edge, curve, 255)
+    ImageDraw.Draw(thread).rounded_rectangle(edge, curve, None, GREY, THREAD * 4)
+    picture = screen.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
+    picture.alpha_composite(thread.resize(size, Image.Resampling.LANCZOS))
+    picture.putalpha(inside.resize(size, Image.Resampling.LANCZOS))
+    return picture
+
+
 def side_by_side(screens):
-    """The themes in a row, with nothing between them and in their corners: there the page is seen, white or black."""
-    corners = Image.new("L", SCREEN)
-    ImageDraw.Draw(corners).rounded_rectangle((0, 0, SCREEN[0] - 1, SCREEN[1] - 1), ROUND, 255)
-    corners = corners.resize(SMALL, Image.Resampling.LANCZOS)
+    """The themes in a row, with nothing between them."""
     row = Image.new("RGBA", ((SMALL[0] + BETWEEN) * len(screens) - BETWEEN, SMALL[1]))
     for place, screen in enumerate(screens):
-        row.paste(screen.resize(SMALL, Image.Resampling.LANCZOS), (place * (SMALL[0] + BETWEEN), 0), corners)
+        row.paste(phone(screen, SMALL), (place * (SMALL[0] + BETWEEN), 0))
     return row
 
 
@@ -108,11 +122,11 @@ def main():
         picture = Image.open(file).convert("RGB")
         if picture.size != SCREEN:
             wrong.append(f"{file}: it is {picture.width} x {picture.height}, and not {SCREEN[0]} x {SCREEN[1]}")
-        elif run == "debug" and not right_time(picture):
+        elif run == "debug" and not name.startswith("system-lock") and not right_time(picture):
             wrong.append(f"{file}: it doesn't say 09:41 where the others do")
         return picture.crop(box) if box else picture
 
-    pictures = {file: screen(*where).resize(ON_PAGE, Image.Resampling.LANCZOS) for file, where in PHOTOS.items()}
+    pictures = {file: phone(screen(*where), ON_PAGE) for file, where in PHOTOS.items()}
     pictures["themes"] = side_by_side([screen("debug", f"home-{theme}") for theme in THEMES])
     if wrong:
         sys.exit("\n".join(wrong + ["Nothing was written."]))
