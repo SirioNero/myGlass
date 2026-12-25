@@ -893,3 +893,28 @@ si unisce dopo la 0.5.0, e allora la corsa intera va comunque rifatta sul codice
 Build, la corsa di debug (51838501534) e i gruppi già verdi delle corse prima (51835460362, 51835462354); se un gruppo solo serve
 davvero a dire che una correzione è giusta, uno alla volta dopo le 21:15 UTC.
 
+**Dal coordinatore, 25 dicembre, 20:45 UTC: come si unisce la tappa 1 a `main`, dopo la 0.5.0.** `feature/focus` (c3e41437) è nata prima
+del vetro nuovo, della Home girata e dei segni nuovi. I file in conflitto sono otto: `CLAUDE.md`, `.github/preview.sh`,
+`.github/preview.yml` (in `workflows/`), `.github/preview-release.py`, `search/Marks.kt`, `search/Pages.kt`, `search/Results.kt`,
+`ui/Glyphs.kt`.
+
+- `ui/Glyphs.kt`: restano `Folder`, `Split`, `Remove`, `besideWords` e `WordGlyph` di `main`, e si aggiunge `Files` di questo ramo (lo usa
+  `Mark.Folder`).
+- `search/Marks.kt`: gli import di tutti e due; `ToFetch` com'è qui (la lettera e basta, senza distintivo). `Mark.Fetch` se ne va se non lo
+  usa più nessuno.
+- `search/Pages.kt`: gli import di tutti e due, e `OverHome { }` attorno a `SearchPages` resta.
+- `search/Results.kt`: il fondo delle righe è quello di questo ramo (il colore del testo, 0,14 sotto il dito e `BEST` 0,1 per la prima), con
+  `ask` che manda via la tastiera, `Type.Section`, e il dettaglio della riga segnata allo 0,86. Dopo, `Theme.marked` e `softMarked`
+  non li usa più nessuno: via, e `PlaneTest` va adattato.
+- `home/Stage.kt` in `main` dà già `OnHome` all'elenco: campo, riquadro e velo della ricerca prendono l'inchiostro della Home. Dove un tema
+  chiaro sta sopra una foto scura **non deve arrivare nessun foglio bianco**: è la prima cosa da guardare, con `turned-*-found` e
+  `turned-*-list` del debug (`look`) e con `published-photo-found.png` della release.
+- Campo e riquadro dei risultati sono fatti della stessa cosa: lo stesso vetro o lo stesso piano, uno accanto all'altro. Lo guarda
+  `estetica` dopo l'unione, coi punti 1 e 10 di "Dopo la 0.5.0" di `estetica.md`.
+- `recorded`, in `preview-release.py`, apre Misure con `tap("Misure")`: in `main` quella riga è in fondo ad "Altro".
+- La correzione di `focus-stays` va anche in `feature/search-sources`, che ha lo stesso controllo.
+- Il README torna a dire della ricerca a tutto schermo: si annulla f1865645, con la versione che la porta.
+- `docs/releases/v0.6.0.md` si scrive in quel ramo.
+
+Prove sul codice unito: `focus search` con Android 15 e 17, `library` e `look` del debug, poi una corsa intera della release. Con
+Android 17 `focus-keyboards` non è mai arrivato in fondo: se resta `not seen` si dice perché.

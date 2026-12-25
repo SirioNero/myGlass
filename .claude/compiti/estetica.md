@@ -505,3 +505,40 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
    widget di un'altra app torna ad Android (`leftover` in `guest/Guest.kt`) solo quando «Annulla» se ne va.
 9. **Una frase per TalkBack dopo «Togli»** (la stessa revisione): il riquadro se ne va e nel codice niente lo dice. "Tolto: nome", detto
    come la misura di un widget dopo ogni cambio (`says` in `home/SizeFrame.kt`).
+
+Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dicembre, su Android 15 e 17: "niente che blocchi la
+0.5.0"). I nomi sono quelli delle foto della Preview.
+
+10. **Due tinte sulla stessa Home sopra una foto a mezza luce**: orologio bianco su una lastra scura, Batteria e Oggi scritti in
+    scuro, nomi delle app bianchi (`laid-home-light.png`, `laid-home-amber.png`). Va con il punto 1.
+11. **L'icona tenuta resta accesa sotto il suo menu**: ora si scurisce come tutte, e non si capisce di chi è il menu. Un buco
+    nell'ombra di `MenuCard`, con la forma dell'icona, nello stesso rettangolo da cui si calcola il posto del menu (`seen`).
+12. **Caratteri al 200%**: i nomi sotto le icone si tagliano dopo quattro o cinque lettere (`edit-seen-letters-200.png`): un tetto di
+    1,3 per i nomi. In «Regola» sopra il pannello spunta una fetta di quattro icone (`laid-large.png`, 87–997 × 407–447): quando il
+    pannello le copre non vanno disegnate.
+13. **Cartella aperta**: 39 dp sotto i nomi, 26 sopra il titolo, 29 ai lati (`published-photo-folder.png`). Tutti a 28 (E26).
+14. **Cursori** (`Slider` in `ui/Kit.kt`): il binario comincia 7 dp più dentro delle scritte, 31 contro 24. Largo quanto loro, col
+    centro del pomello a 12 dp dai capi.
+15. **L'arco per ridimensionare nei temi chiari** è il segno più pesante della Home in modifica: 4 dp quasi neri
+    (`resize-seen-light-one.png`). Provare 3 dp all'85%, senza ridurre quello che prende il dito.
+16. **La cornice sull'orologio grande**: il punto di sinistra sta a circa 3 px dalla prima cifra
+    (`resize-seen-light-on-a-dark-photo-wide.png`, vicino a 60, 463).
+17. **«Pagine e griglia»**: la riga che lascia sola a capo la parola «altre.» (`shape-looks-pages-light.png`) va accorciata.
+18. **Le voci già rimandate**: tutte le domande al centro (E24), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei
+    nomi (E30).
+19. **Il menu può cambiare lato** quando arrivano le azioni di un'app, che sono righe in più: in una Home 4×6 succede alla quarta riga.
+    Era già così. In `home/TileMenu.kt` il lato si decide una volta, contando anche le righe che stanno arrivando.
+
+E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps`, non ancora in `main`):
+
+20. **Un widget con l'intestazione su niente** (Agenda Todo sotto Chiaro): la data e i suoi tasti sono bianchi sullo sfondo chiaro, il
+    resto ha un fondo suo, e la Home crede che si legga tutto. Il tono si guarda a fasce di 40 dp: conta una fascia coperta meno del
+    40% e fatta di linee (contorni oltre 0,3 di quello che copre). Provato sulle foto di otto widget: cambia solo quello.
+    `Tone` in `guest/Guest.kt`.
+21. **La lastra dietro un widget di una cella** sembra una botte: alta e con gli angoli da 32 dp su 80 di larghezza. Raggio al massimo 22
+    dp (`paneBehind` in `home/GuestTile.kt`).
+22. **Il distintivo su un'icona del suo stesso colore** sembra un pezzo che manca: il filo sotto (`IconArt.badged`) è scuro anche dove
+    l'icona è scura. Bianco al 40% dove intorno è scuro, com'è ora dove è chiaro. E quello di un'azione copre il suo disegno
+    («Queue» di AntennaPod).
+23. **Nella pagina «Dalle tue app»**: l'icona di un'app che non è nell'elenco ha la forma di Android e non quella scelta
+    (`guest/Offers.kt`), e le anteprime che sono un'immagine hanno gli spigoli vivi, mentre sulla Home il widget li avrà tondi.
