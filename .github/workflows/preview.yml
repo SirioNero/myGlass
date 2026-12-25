@@ -168,7 +168,7 @@ jobs:
           try() {
             local ended=0
             rm -rf "$RUNNER_TEMP/release"
-            mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/built"
+            mkdir -p "$RUNNER_TEMP/release"
             cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release/myGlass.apk"
             echo none > "$RUNNER_TEMP/release/previous"
             : > "$RUNNER_TEMP/handed"
@@ -177,6 +177,7 @@ jobs:
             sed 's/^::error/(error)/' "$RUNNER_TEMP/said"
             git checkout -q .github
           }
+          mkdir -p "$RUNNER_TEMP/built"
           {
             try "The guard as it is"
             : > .github/apk_guard.py
