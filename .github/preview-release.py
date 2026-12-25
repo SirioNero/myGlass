@@ -19,6 +19,7 @@ One of the groups, published, begins from the version of myGlass that is out, an
 """
 import ast
 import io
+import itertools
 import json
 import os
 import re
@@ -5784,30 +5785,25 @@ def focus_list():
 # The panes of glass drawn while the search opens and then stands there: 2 or 3 in every run. One that was drawn again each
 # time that the caret blinks would make twenty more.
 STILL = 6
-# And while it opens, three letters are typed, the keyboard goes, and a finger scrolls what they have found: one that was
-# drawn again at each of its steps would make forty more.
-SCROLLED = 15
+# And while it opens, three letters are typed, the keyboard goes, and a finger scrolls what they have found: 6. One that was
+# drawn again at each step of that finger would make one more for each, and there are STEPS_SEEN at the least.
+SCROLLED = 9
+STEPS_SEEN = 7
 
 
-def recorded(at, do):
-    """What myGlass does while its page of the measures records, which is for ten seconds: a touch [at] the button of the
-    search opens it, and then there is something to [do]. Whether the keyboard came, and the numbers of that page."""
-    there = False
-
+def recorded(do):
+    """What the page of the measures says of the ten seconds for which it records, with something to [do] on the Home."""
     def record():
-        nonlocal there
         look()
         bring("Misure")
         go(lambda: tap("Apri", near="Misure"), "Registra 10 secondi", "Memoria in uso")
         tap("Registra 10 secondi")
         # It begins when the page has gone.
         time.sleep(2)
-        touch("swipe", *at, *at, 60)
-        there = until(writing, 5)
         do()
 
     go(record, "Dieci secondi di Home", fault=Wrong, within=30)
-    return there, *measured()
+    return measured()
 
 
 def focus_still():
@@ -5816,8 +5812,15 @@ def focus_still():
     is not worked out again for it, nor for the keyboard that comes, no shader is made, and the glass is not drawn again."""
     opened_more(4)
     home()
-    there, frames, homes, tiles, panes, shaders = recorded(
-        centre(find("Cerca")), lambda: (OUT / "focus-still-measured.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True)))
+    at, there = centre(find("Cerca")), False
+
+    def stand():
+        nonlocal there
+        touch("swipe", *at, *at, 60)
+        there = until(writing, 5)
+        (OUT / "focus-still-measured.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+    frames, homes, tiles, panes, shaders = recorded(stand)
     said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     if homes > 1 or tiles > 1 or shaders or panes > STILL:
         raise Wrong(f"with the search open and still, myGlass did what it should not. {said_so}")
@@ -5831,39 +5834,45 @@ def focus_scrolls():
     again for a finger that scrolls them, and nothing is worked out for that. With all of the screen larger, as a person
     can choose it in Android, there is not the room for them all."""
     opened_more(4)
-    pictures = []
+    adb("shell", "wm density 540")
+    pictures, steps = [], 0
 
     def scroll():
-        """By steps, each of which has the time to be drawn: far up, and then down and up again, never back to where the
-        list begins, or the finger would have the search in its hand."""
-        type_in(BOTH_KINDS)
-        time.sleep(1)
-        low, high = 1300, 900
-        half = (low + high) // 2
-        go_to = lambda *ways: "; ".join(f"input motionevent MOVE 540 {y}; sleep 0.1" for way in ways for y in way)
-        up, down = range(half - 40, high - 1, -40), range(high + 40, half + 1, 40)
-        adb("shell", f"input motionevent DOWN 540 {low}; " + go_to(range(low - 40, high - 1, -40)))
-        pictures.append(adb("exec-out", "screencap", binary=True))
-        adb("shell", go_to(down))
-        pictures.append(adb("exec-out", "screencap", binary=True))
-        adb("shell", go_to(up, down, up, down, up) + f"; input motionevent UP 540 {high}")
+        """A finger that goes by steps for as long as there is time. Each waits for the app to be done with the one before,
+        which here is half a second: far up, and then down and up again, never back to where the list begins, or it would
+        have the search in its hand. The two pictures are of the way up, with the keyboard gone."""
+        nonlocal steps
+        begun, low, high = time.monotonic(), 1300, 900
+        adb("shell", f"input swipe {at[0]} {at[1]} {at[0]} {at[1]} 60; sleep 0.7; input text {BOTH_KINDS}; input motionevent DOWN 540 {low}")
+        for y in itertools.chain(range(low - 50, high - 1, -50), itertools.cycle((950, 1000, 1050, 1000, 950, 900))):
+            if time.monotonic() - begun > 7.5:
+                break
+            adb("shell", f"input motionevent MOVE 540 {y}")
+            steps += 1
+            if steps in (2, 6):
+                pictures.append(adb("exec-out", "screencap", binary=True))
+        adb("shell", f"input motionevent UP 540 {high}")
 
-    adb("shell", "wm density 540")
+    def between(raw, left, right):
+        """Of a picture, what is between these two columns half way down the pane, over where the keyboard was."""
+        wide, high = struct.unpack("<II", raw[:8])
+        first = len(raw) - wide * high * 4
+        return b"".join(raw[first + (y * wide + left) * 4:first + (y * wide + right) * 4] for y in range(1000, 1380, 4))
+
     try:
         home()
-        there, frames, homes, tiles, panes, shaders = recorded(centre(find("Cerca")), scroll)
+        at = centre(find("Cerca"))
+        frames, homes, tiles, panes, shaders = recorded(scroll)
     finally:
         adb("shell", "wm density reset")
-    for name, raw in zip(("up", "down"), pictures):
-        (OUT / f"focus-scrolls-{name}.png").write_bytes(packed(raw))
-    said_so = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
+    for number, raw in enumerate(pictures, 1):
+        (OUT / f"focus-scrolls-{number}.png").write_bytes(packed(raw))
+    said_so = f"{frames} frames, and {steps} steps of the finger: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made"
     if homes > 1 or tiles > 1 or shaders or panes > SCROLLED:
         raise Wrong(f"while a finger scrolled what was found, myGlass did what it should not. {said_so}")
-    # In a strip across the rows, over where the keyboard was: both times there is only the pane.
-    row = 4 * struct.unpack("<I", pictures[0][:4])[0]
-    strip = [raw[len(raw) - row * (2400 - 1000):len(raw) - row * (2400 - 1380)] for raw in pictures]
-    if not there or strip[0] == strip[1]:
-        raise Unseen(f"what was found was not seen to scroll while it was measured (focus-scrolls-up.png, focus-scrolls-down.png). {said_so}")
+    # The margin of the pane, where no row comes, is the same in both; what is right of it has moved.
+    if steps < STEPS_SEEN or len(pictures) < 2 or between(pictures[0], 66, 78) != between(pictures[1], 66, 78) or between(pictures[0], 120, 900) == between(pictures[1], 120, 900):
+        raise Unseen(f"what was found was not seen to scroll while it was measured (focus-scrolls-1.png, focus-scrolls-2.png). {said_so}")
     return said_so
 
 
