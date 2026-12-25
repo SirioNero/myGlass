@@ -124,8 +124,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     mostrano piccole. Quanto sono grandi le sue lo dice la Home stessa quando si impagina (`IconSides`), con quelle dei
     widget (`WIDGET_ICON`) e delle azioni che la ricerca trova (`MARK`); restano quelle degli ultimi due schermi con la
     stessa misura, per un telefono che si piega.
-    Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. E quelle di
-    un disegno che una scorciatoia non ha più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
+    Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. Quelle vecchie
+    su una placca che i temi in uso non hanno (`ofOtherPlates`, `Settings.iconPlates`): la placca è nel nome di un'icona
+    solo se è sotto di lei (`IconName`, `Drawn.plated`), perché quelle adattive, che sono quasi tutte, sono la stessa
+    immagine in ogni tema e a ogni tema provato sarebbero da ridisegnare. E quelle di un disegno che una scorciatoia non ha
+    più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
     vanno con le loro icone (`spareMinis`).
   - Le icone hanno una forma alla volta, quella scelta (`Shaped.icon`): scelta un'altra, anche quella di partenza, alla
@@ -268,8 +271,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Il nome: quello scritto dall'utente è `name`; se no a cosa servono le sue prime due app (`kind`, da
     `ApplicationInfo.category` e da `AppKind`, in `search/Kinds.kt`), e la parola è nella lingua del telefono di adesso.
   - Chiusa (`FolderIcon.kt`) è un vetro e un'immagine sola con le prime nove app in piccolo, fatta una volta lontano dal
-    main thread: ferma costa come un'icona di vetro. Nel dock, che è già un vetro, è una tessera piatta, come lì le icone di
-    vetro (`Theme.tile`).
+    main thread: ferma costa come un'icona di vetro. Le icone piccole stanno sulla lastra senza niente sotto né un'ombra:
+    nove riquadri in un vetro erano la cosa più fitta della Home. La tessera che un disegno ha nella cartella aperta arriva
+    coi nomi (`seen`, letto solo mentre si disegna). La tengono l'ultimo posto di una grande, dove ci sono più app insieme, e
+    i disegni su una Home girata, che si leggono sul colore del tema. Nel dock, che è già un vetro, è una tessera piatta,
+    come lì le icone di vetro (`Theme.tile`), con la curva dei vetri del tema (`tileShape` in `apps/AppIcon.kt`).
   - Aperta (`OpenFolder.kt`) è composta sopra la Home, che sotto non si ricompone. Tutto il movimento è `Unfold.open`, letto
     solo dove si disegna: un vetro solo, dalla lastra al pannello, e le icone piccole che diventano quelle grandi. Mentre si
     chiude i tocchi sono già della Home: il pannello le passa dietro (`zIndex`), e quello che disegna lo mostra un altro
@@ -317,9 +323,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Il disegno: quello che dà Android, tenuto com'è prima di ogni tema (`Flat`: un'icona adattiva su tutte le 108 unità,
     da tagliare a ogni forma), e disegnato da `IconArt` come ogni icona, anche di vetro. Il distintivo è l'icona
     dell'app, piccola in basso a destra e nella stessa forma, dentro l'immagine (`IconArt.badged`, `IconShape.badge`): non
-    un nodo in più. Una che la sua app ha spento è sbiadita, e un tocco dice perché. Un disegno che Android non ha
-    potuto dare (un profilo appena chiuso, una Home che non è più quella del telefono) non è una scorciatoia senza
-    disegno: resta quello di prima, e alla prossima occhiata si chiede di nuovo (`flat` dà un `Result`).
+    un nodo in più. Sta tutto dentro l'icona, a 0,035 del lato dal bordo in ogni forma (`BadgeTest`), e le lascia il
+    contorno delle altre: a colori ha sotto un velo scuro, o bianco su bianco si perderebbe; di vetro è una tessera piena
+    del colore del disegno, e il disegno dell'app è un vuoto. Una che la sua app ha spento è sbiadita, e un tocco dice
+    perché. Un disegno che Android non ha potuto dare (un profilo appena chiuso, una Home che non è più quella del telefono)
+    non è una scorciatoia senza disegno: resta quello di prima, e alla prossima occhiata si chiede di nuovo (`flat` dà un
+    `Result`).
   - Un'app chiede (`PinActivity`, che apre Android: non è esportata, e nessuna app può chiedere al posto di un'altra): una
     finestra trasparente sopra l'app, col pannello di vetro del tema e dentro lo sfondo della Home, perché quello che c'è
     dietro una finestra nessuna app lo può leggere. Con "Aggiungi" va nel primo posto libero dalla pagina che la Home ha
@@ -348,14 +357,34 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     stessa dal primo fotogramma, o perderebbe il tocco che ha sopra. Un tocco le avvia; tenute e mosse vanno in mano
     (`Hands.action`, `Origin.Menu`), e il menu resta composto, invisibile, finché il dito non si alza. Finché non sono
     sulla Home sono bozze (`Pins.drafts`), di cui non si tiene niente; per chi non trascina, la riga ha un'azione in più
-    per TalkBack, "Aggiungi alla Home". Lì l'icona è piatta (`AppIcon(flat = true)`): niente vetro sul vetro del menu,
-    niente ombra, e il centro dove lo hanno i segni delle altre righe.
+    per TalkBack, "Aggiungi alla Home". Nel menu quasi tutte sono un segno come quelli delle altre righe, il disegno solo,
+    nel loro colore: lo è un'icona con lo strato monocromatico, o con un disegno di un colore solo su un fondo bianco o
+    grigio, come Android chiede alle azioni (`signOf` in `apps/Sign.kt`, pura, con test; `Pins.sign`). Le altre, e quelle in
+    dubbio, sono un'immagine (un contatto, una conversazione): l'icona di sempre a 24 dp, piatta (`AppIcon(flat = true)`),
+    attorno allo stesso centro. La colonna è di 20 dp in ogni riga, anche prima che ci sia qualcosa dentro.
   - "Tutto in un file" porta la chiave e basta. Dove Android non ce l'ha non lascia buchi, è contata a parte dalle app
     (`pinsLost`), e la risposta dice quante non sono arrivate e che si rimettono dalla loro app, non che è tutto come
     nella copia. Quelle che Android ha, o darebbe (le azioni scritte nel manifest di un'app che c'è), tornano al loro
     posto (`Here.pins`). Quando myGlass non è la Home del telefono Android non risponde (`Pins.hosts`): quelle che qui
     non si tengono già restano fuori, e domanda e risposta dicono che arrivano quando lo sarà, non che non ci sono.
     Nella chiave c'è l'id che le ha dato la sua app, che può dire di cosa è: l'indirizzo di un sito, chi è un contatto.
+- Le icone (`apps/IconArt.kt`: ognuna una volta, lontano dal main thread, mai mentre si va sullo schermo) hanno la luce del
+  vetro: sul bordo un filo solo, 0,7 dp su un'icona di 64, e un'ombra larga e leggera, metà di quella di un riquadro, uguale
+  per le icone a colori, di vetro e per le cartelle piccole (`Theme.small`). Niente lucidi, niente rilievi.
+  - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
+    placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
+    il file può dire (`plate`, `docs/THEMES.md`), un'altra ancora su una Home girata. Dove meno del 30% del disegno stacca
+    di 1,5:1, e dalla parte giusta (il nero sta a quasi 2:1 da un grigio scuro, e lì si perde), la placca è quella opposta.
+  - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
+    disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test). Tra le icone dell'emulatore non ce n'è
+    nessuna: quanto uguale dev'essere la cornice è da rivedere con app vere.
+  - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
+    punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
+    dettagli: in un colore solo una scala di grigi è una macchia.
+- I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
+  con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
+  1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne
+  hanno nessuno.
 - Le forme delle icone sono i valori di `IconShape` (`apps/IconArt.kt`). Il vetro ha un raggio solo per i quattro angoli:
   dove una forma non ne ha uno (`radius` nullo: goccia, esagono) le icone di vetro sono rotonde, e Aspetto lo dice. Chi
   disegna un'icona, o la prepara, anche dentro un widget, la chiede a `Shaped` (`apps/AppIcon.kt`): `Apps` conosce solo
@@ -930,7 +959,7 @@ Difetti noti:
     - `pins-seen`: `pin-themes` (foto: un contatto tra le app e le azioni di Impostazioni scritte a mano, nel dock e in
       una cartella con un'app; la Home, il menu di un'app con le sue azioni, il pannello sopra l'app che chiede; sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro, quadrate e rotonde; poi la Home con le icone a colori
-      tonde, a goccia e a esagono, dove il distintivo sporge da un bordo che non c'è; un contatto col nome più lungo che
+      tonde, a goccia e a esagono, col distintivo dentro ognuna; un contatto col nome più lungo che
       la rubrica lascia passare, che taglia a 30 lettere, nel pannello e sotto l'icona; il pannello coi caratteri più
       grandi che Android ha, e sopra la rubrica in orizzontale: queste ultime solo se la rubrica ci arriva, e la riga del
       controllo dice quali ci sono). Un widget nell'emulatore non lo chiede
