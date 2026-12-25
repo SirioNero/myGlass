@@ -52,6 +52,9 @@ class Sources internal constructor(private val context: Context, private val sea
     /** Whether it was turned on here, but nobody has allowed it. */
     fun refused(group: Group): Boolean = choices.groups[group.name] == true && group !in allowed
 
+    /** Whether Android still has to allow it: then that is asked when it is turned on. */
+    fun asks(group: Group): Boolean = group !in allowed
+
     /** Whether the results may still offer to look there too. */
     fun offers(group: Group): Boolean = group !in on && group.name !in choices.quiet
 

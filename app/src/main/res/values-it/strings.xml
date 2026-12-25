@@ -112,6 +112,7 @@
     <string name="find_in_store_detail">Apre la sua ricerca</string>
     <string name="find_in_store_empty">La sua ricerca si apre vuota: le parole sono copiate, da incollare lì</string>
     <string name="find_also_files">Cerca anche file e musica</string>
+    <string name="find_also_only_files">Cerca anche nei file</string>
     <string name="find_also_files_detail">Android apre la sua pagina, dove lo permetti</string>
     <string name="find_also_people">Cerca anche nei contatti</string>
     <string name="find_also_people_detail">Prima te lo chiede Android</string>

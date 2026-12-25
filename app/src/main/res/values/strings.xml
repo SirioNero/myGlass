@@ -111,6 +111,7 @@
     <string name="find_in_store_detail">Opens its search</string>
     <string name="find_in_store_empty">Its search opens empty: the words are copied, to paste there</string>
     <string name="find_also_files">Search files and music too</string>
+    <string name="find_also_only_files">Search the files too</string>
     <string name="find_also_files_detail">Android opens its page, where you allow it</string>
     <string name="find_also_people">Search the contacts too</string>
     <string name="find_also_people_detail">Android asks you first</string>
