@@ -50,8 +50,26 @@ vetri disegnati scendono: dì da quanti a quanti (`GlassCount`).
   da fuori. `chosen-later` ha già tutto quello che serve per provarlo.
 - **E31**, l'ombra di Chiaro sopra una foto: due righe e un test. Sulla Home girata è già nera (`veiled`): non due regole.
 
+## 4. La ricerca a fuoco, se è pronta
+
+Vale per chi corregge, prima delle corse intere: **se in `.claude/STATO.md` (su `origin/main`), alla voce `feature/focus`, c'è
+scritto che è finita**, si riunisce anche `origin/feature/focus`, e la 0.5.0 esce con lei. Se non c'è scritto, niente: sarà la
+0.6.0. Provato unendo a mano (25 dicembre), i conflitti veri sono pochi:
+- `search/Pages.kt`: solo gli import (resta `OverHome`, se ne va `LocalTheme`).
+- `CLAUDE.md` e `.github/preview.sh`: restano tutte e due le parti; i tempi dei gruppi si riscrivono da `timings.txt`.
+- Quello che si unisce da solo e poi non torna: `search/Marks.kt` (`MarkIcon` non ha più `width`: il `width = 2.6f` di `ToFetch` se
+  ne va, e i segni del campo hanno il tratto di tutti gli altri); in `.github/preview-release.py` `recorded` tocca ancora «Apri»
+  accanto a Misure, e la riga adesso è `tap("Misure")`, come in `resize-moves`; `home/Library.kt` (`plates` in `IconsAhead`,
+  `OverHome` attorno alla ricerca).
+- **Da guardare sulle foto**: con Chiaro sopra una foto scura (il telefono dell'utente) la ricerca aperta è della Home girata,
+  velo scuro e scritte bianche: il campo, «Più usate», il vetro dei risultati, il menu di un'app. Lo stesso con Carta, e con
+  Scuro sopra una foto chiara.
+- Poi i gruppi `focus` e `search` con Android 15 e 17, e `library` nel debug.
+
 ## Prove
 
+- Nel debug `only` prende un gruppo solo alla volta (`look`, `library` o `themes`): con due la corsa si ferma subito. Nella release
+  se ne possono dire quanti se ne vuole.
 - `start`, `home`, `shape`, `shape-seen`, `shape-panes`, `resize`, `resize-seen`, `guests`, `folders`, `look`; nel debug `look` e
   `library`. Foto prima e dopo della Home in modifica sotto Chiaro, Scuro, Carta e Monokai, Chiaro sopra una foto scura, coi
   caratteri al 200%, e una 6×8 piena.

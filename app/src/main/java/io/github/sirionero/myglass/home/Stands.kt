@@ -82,8 +82,9 @@ private data class Scene(val scenery: Scenery, val grid: Grid, val widgets: List
 /**
  * Says how each widget of myGlass stands on this Home ([HomeState.stands]): which has a pane under it, and in which
  * colours it is read where it is. Worked out away from the main thread when the theme, the wallpaper, a widget or its
- * place change, and never while something is drawn. While something is in the user's fingers all of them stay as they
- * were when it was lifted: no pane comes or goes beside it, and there is nothing to work out for an icon that only moves.
+ * place change, and never while something is drawn. While something is in the user's fingers, or a side of a widget, all
+ * of them stay as they were when it was taken: no pane comes or goes beside it, and there is nothing to work out for an
+ * icon that only moves.
  * And while a page of ours covers the Home, where a theme is tried or a slider moved, it waits until that rests ([RESTS]).
  */
 @Composable
@@ -97,7 +98,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
     val widgets = remember(home) { home.tiles.filter { it.widget != null } }
     val scene = Scene(scenery, grid, widgets)
     var settled by remember { mutableStateOf(scene) }
-    if (state.carried == null) settled = scene
+    if (state.carried == null && state.trial == null) settled = scene
     LaunchedEffect(settled) {
         if (state.over(app.store.settings.value) != null) delay(RESTS)
         val places = widgets.map { tile ->

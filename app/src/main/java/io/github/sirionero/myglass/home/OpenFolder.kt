@@ -410,7 +410,11 @@ private fun NameField(id: String, look: FolderLook, done: () -> Unit) {
         Modifier.focusRequester(focus),
         keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         actions = KeyboardActions(onDone = { done() }),
-    ) { if (it.text.length <= LONGEST_NAME) name = it }
+    ) {
+        // One that is pasted is seen at once as it will be: on one line, and no longer than a name can be.
+        val kept = asName(it.text)
+        name = if (kept == it.text) it else it.copy(text = kept)
+    }
 }
 
 /**

@@ -60,7 +60,6 @@ import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
-import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
@@ -95,7 +94,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
     val context = LocalContext.current
     val app = context.myGlass
     val entry = menu.app
-    val spec = menu.tile?.widget
+    val spec = menu.tile?.toEdit
     val look = LocalTheme.current.look.icons
     val plates = LocalTheme.current.home.iconPlates
     val shape = Shaped.shape(context, look)
@@ -125,15 +124,12 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
         }
         for (one in actions) add(Choice((one.info.shortLabel ?: one.info.id).toString(), null, true, one.icon, one.sign) { app.apps.start(one.info) })
         if (spec != null) change(Choice(stringResource(R.string.edit_widget), Glyph.Edit) { state.screen = Screen.Editor(spec, menu.tile.id) })
-        // A widget of another app: what it lets the Home do with it.
+        // Another size, for whatever widget can have one; and of that of another app, what it lets the Home do with it.
         val held = menu.tile
         val guest = held?.guest
         val info = guest?.let { app.guests.live[it.id] }
-        val grid = state.grid
+        if (held != null && hands.frame.stretches(held)) change(Choice(stringResource(R.string.resize), Glyph.Larger) { hands.frame.choose(held) })
         if (held != null && guest != null && info != null) {
-            if (grid != null && app.guests.wants(info).resizable(Cells(held.w, held.h), grid)) {
-                change(Choice(stringResource(R.string.resize), Glyph.Larger) { state.sizing = held.id })
-            }
             val behind = app.guests.behind[guest.id]
             if (behind != null) {
                 change(
