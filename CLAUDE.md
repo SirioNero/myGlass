@@ -509,7 +509,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   foto, ma può stare proprio dietro «Cerca», e la scritta bianca ci restava a 2,2:1. Sopra una luce più piccola di quel
   centesimo si legge ancora un po' meno di quanto dovrebbe. Menu, domande, schede che galleggiano e pagine
   restano del tema; «Fine» e «Salva» restano nell'accento, e un'icona di vetro tiene il suo disco chiaro (sul velo,
-  `Theme.tile`: un disegno scuro lì sopra si perderebbe).
+  `Theme.tile`: un disegno scuro lì sopra si perderebbe). Su una Home girata chiara le ombre sono quelle leggere di un tema
+  chiaro (`BY_DAY`).
   - È un tema come gli altri, `Theme.home` (`ui/Theme.kt`), calcolato una volta per un tema e il suo sfondo, mai a ogni
     fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
     dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una

@@ -561,6 +561,8 @@ class CoverTest {
             assertEquals("${theme.id}: the rest is the theme's", theme.copy(dark = veiled.dark, ink = veiled.ink, accent = veiled.accent, glass = veiled.glass), veiled)
             // No shadow is lighter than what it falls on.
             if (names == ON_DARK) assertEquals(theme.id, "#000000", veiled.glass.shadow) else assertEquals(theme.id, theme.glass.shadow, veiled.glass.shadow)
+            // Nor is it as dark on a light photo as a theme of the night has it on its own wallpaper.
+            if (names == ON_DARK) assertEquals(theme.id, theme.glass.shade, veiled.glass.shade, 0f) else assertEquals(theme.id, min(theme.glass.shade, 0.08f), veiled.glass.shade, 0f)
         }
     }
 
