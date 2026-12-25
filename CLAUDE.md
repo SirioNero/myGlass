@@ -170,7 +170,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     della Home appena partita 5 KB, e tutti i livelli della finestra insieme sono 15 KB di comandi (`render nodes`).
     Diventa un'immagine grande quanto lui quando va disegnato a parte: un'`alpha`, un effetto, un modo di fusione
     (vedi sopra `fades`). myGlass i livelli non li conta: si vedono lì, nell'emulatore.
-  - Lasciati così: le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo (5 MB nell'emulatore, finché
+  - Lasciati così: le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo (6 MB nell'emulatore, finché
     Aspetto è aperto); la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
@@ -208,10 +208,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - La riga dei temi in Aspetto (`ui/ThemeRow.kt`, pura, con test): le schede sono larghe quanto serve perché quella
   dopo l'ultima intera spunti tagliata dal bordo dello schermo (tre intere da 355 a 494 dp), e la riga si apre sulla
   scheda del tema in uso. Esce dal margine della pagina, che è scritto anche lì (`PageSide`, da `pageSide` di
-  `ui/Page.kt`). Una scheda è l'inizio della Home di quel tema: l'ora è quella di quando la pagina si è aperta, e la data ha
-  la tinta che avrebbe lì, quella dell'accento solo se ci si legge anche il giorno di Oggi (`clockOn`). Lo si legge sulla
-  scheda, che è piccola, e in due temi su nove non torna con la Home, che la scrive nel colore del testo: Laguna, e Monokai
-  dove la scheda è stretta (`estetica.md`, «Dopo la 0.5.0»).
+  `ui/Page.kt`).
 - Le pagine (Aspetto, Ricerca, Misure, Licenze, Widget, Pagine e griglia) non hanno vetri: stanno su un piano, un colore
   del tema al 92% (`GlassLook.PLANE`) sopra lo sfondo sfocato. È il colore del vetro, o quasi nero o bianco se su quello le
   scritte del tema non si leggono (`GlassTheme.sheet`: un tema importato scuro che non dice il suo `tint` ha il vetro
@@ -262,9 +259,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   schermo (`LocalTheme`) arriva dopo le impostazioni, con il
   suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
   (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
-  - La scheda di un tema (`ThemeCard`) è la sua Home com'è, con lo sfondo e le scelte che ha qui: il vetro c'è dove c'è sulla
-    Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), l'orologio è nudo dove si legge, con la stessa regola
-    dei widget (`clockOn`), e sopra una foto dell'altra parte c'è il velo (sotto).
+  - La scheda di un tema (`ThemeCard`) è la prima Home di myGlass (`atFirst`) sotto quel tema, con lo sfondo e le scelte che ha
+    qui: il vetro c'è dove c'è sulla Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), e dove la foto lo vuole
+    c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È un
+    disegno, più fitto della Home; ma come stanno i suoi tre widget, la lastra e le tinte, non lo decide lei: lo sfondo è steso
+    come su questo schermo, in piccolo (la scheda ne ha il mezzo), e lì si chiede a `standing`, la regola della Home, coi widget
+    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). Torna con la Home in otto temi su nove, a ogni
+    larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data è nell'accento
+    dove la Home la scrive nel colore del testo.
 - Cartelle (`home/`): una cartella è un `Tile` con `folder`, sulle pagine come nel dock. Le regole sono pure, con test, e
   stanno in tre punti soli:
   - `HomeLayout.kt` con `Folder.kt`: tutto quello che ne cambia una. Con un'app sola è quell'app, allo stesso posto, e con

@@ -76,6 +76,7 @@ import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.RENEWS
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.atFirst
 import io.github.sirionero.myglass.widget.needsSeconds
 import io.github.sirionero.myglass.widget.rememberLive
 import io.github.sirionero.myglass.widget.renewed
@@ -367,7 +368,7 @@ private fun firstHome(app: MyGlass, language: String): HomeLayout {
     val everyday = app.apps.everyday()
     val rest = app.apps.first(everyday)
     var layout = HomeLayout(dock = everyday.map { it.key })
-    for (spec in app.widgets.take(3)) layout = layout.add(tile(spec.spoken(language)))
+    for (spec in app.widgets.atFirst()) layout = layout.add(tile(spec.spoken(language)))
     for (one in rest) layout = layout.add(Tile(id = UUID.randomUUID().toString(), app = one.key))
     return layout
 }

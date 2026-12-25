@@ -1,0 +1,71 @@
+package io.github.sirionero.myglass
+
+import io.github.sirionero.myglass.home.Place
+import io.github.sirionero.myglass.home.place
+import io.github.sirionero.myglass.theme.GlassJson
+import io.github.sirionero.myglass.ui.FirstHome
+import io.github.sirionero.myglass.widget.Measure
+import io.github.sirionero.myglass.widget.WidgetSpec
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import kotlin.math.abs
+
+/** The Home that the cards of the themes are drawings of, on the screens that there are. */
+class FirstHomeTest {
+    private val stock = File("src/main/assets/widgets").listFiles().orEmpty().filter { it.extension == "json" }.sortedBy { it.name }
+        .map { GlassJson.decodeFromString<WidgetSpec>(it.readText()) }
+
+    private fun home(width: Float, height: Float, card: Int, statusBar: Float = 28f) = FirstHome(stock, width, height, statusBar, 24f, card)
+
+    @Test
+    fun `on a phone the card has the middle of the Home, from side to side`() {
+        for ((width, height) in listOf(360f to 800f, 393f to 851f, 411.43f to 914.29f, 412f to 915f, 448f to 998f)) for (card in 240..460 step 7) {
+            val home = home(width, height, card)
+            assertEquals("$width by $height", card, home.wide)
+            assertEquals(0, home.left)
+            assertTrue("${home.high} of ${home.cardHigh}", home.high > home.cardHigh)
+            // As much is out of it under the card as over it.
+            assertTrue(abs(home.high - home.cardHigh - home.top * 2) <= 1)
+            assertEquals("not stretched", height / width, home.high / home.wide.toFloat(), 0.01f)
+        }
+    }
+
+    @Test
+    fun `on a wider screen it has all its height, and the middle of it across`() {
+        for ((width, height) in listOf(673f to 841f, 840f to 900f, 1280f to 800f, 360f to 640f)) for (card in listOf(200, 294, 361)) {
+            val home = home(width, height, card)
+            assertEquals("$width by $height", home.cardHigh, home.high)
+            assertEquals(0, home.top)
+            assertTrue("${home.wide} of $card", home.wide > card)
+            assertTrue(abs(home.wide - card - home.left * 2) <= 1)
+        }
+    }
+
+    @Test
+    fun `its widgets are where the Home has them, as small as the card`() {
+        // As measured in the photos of the emulator, in dp: the clock across the page, and under it the battery beside the day.
+        val seen = listOf(listOf(25f, 69.4f, 386.4f, 285f), listOf(25f, 299f, 198.7f, 514.6f), listOf(212.7f, 299f, 386.4f, 514.6f))
+        for (card in listOf(266, 294, 1080)) {
+            val home = home(411.43f, 914.29f, card, statusBar = 52.4f)
+            assertEquals(listOf(Place(0, 0, 0, 4, 2), Place(0, 0, 2, 2, 2), Place(0, 2, 2, 2, 2)), home.widgets.map { (tile, _) -> tile.place })
+            home.widgets.map { it.second }.forEachIndexed { index, box ->
+                val here = listOf(box.left, box.top, box.right, box.bottom).map { it / home.times }
+                here.zip(seen[index]) { now, then -> assertEquals("$card: $here", then, now, 1f) }
+            }
+        }
+    }
+
+    @Test
+    fun `what a card draws of them is in the widgets that a Home begins with`() {
+        val home = home(412f, 915f, 294)
+        assertEquals(listOf("0", "0", "1", "2", "2"), listOf(home.date, home.time, home.charge, home.weekday, home.day).map { it.tile })
+        for (shown in listOf(home.date, home.time, home.charge, home.weekday, home.day)) {
+            assertEquals(shown.part, home.widgets.first { it.first.id == shown.tile }.first.widget?.parts?.get(shown.at))
+        }
+        assertEquals(Measure.Battery, home.charge.part.measure)
+        // What the rule of the accent is about, on a card as on the Home.
+        assertEquals(listOf("accent", "ink", "accent", "accent", "ink"), listOf(home.date, home.time, home.charge, home.weekday, home.day).map { it.part.colour })
+    }
+}
