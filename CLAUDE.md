@@ -50,6 +50,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   la schermata lunga di Android) chiede una pagina intera e sposta solo le app (`scrollsAlone`, su ogni elenco dentro lo
   `Sheet`): quello che avanza in cima Compose lo dà allo `Sheet` come se venisse da un dito, che però non si alza mai.
   Così anche la rotella di un mouse e Pag↑ di una tastiera: se chi scorre è un dito lo dice `whoScrolls`, in `Stage`.
+  Una schermata sopra la Home viene e va intera (`AnimatedContent` in `MainActivity`, `using null`): da solo Compose la
+  farebbe crescere dall'angolo in alto a sinistra, tagliata a destra e in basso finché non è arrivata, e tagliata di nuovo
+  mentre se ne va. Così era fino alla 0.4.0, a ogni apertura di Aspetto.
 - Perché mentre qualcosa si muove myGlass non faccia altro lavoro:
   - Quello che cambia a ogni fotogramma (dito, molla, pagina, ora, luce) si passa come cosa da leggere, un `State` o
     una funzione, e si legge solo dove si piazza e si disegna: né la Home né i riquadri si ricompongono. Lo conta
@@ -118,7 +121,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Con loro se ne vanno (`Apps.unused`; le regole sono lì accanto, pure, con test) quelle di una grandezza che la Home
     non ha (`ofOtherSides`): ogni misura provata in "Griglia" ne lascia una per ogni app, e così le schermate che le
     mostrano piccole. Quanto sono grandi le sue lo dice la Home stessa quando si impagina (`IconSides`), con quelle dei
-    widget (`WIDGET_ICON`); restano quelle degli ultimi due schermi con la stessa misura, per un telefono che si piega.
+    widget (`WIDGET_ICON`) e delle azioni che la ricerca trova (`MARK`); restano quelle degli ultimi due schermi con la
+    stessa misura, per un telefono che si piega.
     Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. E quelle di
     un disegno che una scorciatoia non ha più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
@@ -488,6 +492,13 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   `standard`: myGlass aperta da un altro launcher, o da "Apri" dopo l'installazione), ognuna col suo `HomeState`.
   Quello che deve valere per tutte e due sta nelle impostazioni (`welcome` e `ready` in `Settings`), mai in una
   delle due.
+- Android può chiudere myGlass anche mentre un suo selettore di file è davanti, e rifarla per darle quello che è stato
+  scelto. Lo prende solo il tasto che lo ha chiesto, e Compose lo riconosce da dove sta: per questo `MainActivity` si fa
+  tenere da Android quale schermata era aperta e quante volte è stato premuto il tasto Home (`HomeState.again`), e la
+  schermata è detta con una parola che non cambia (`Screen.word`), non con la sua classe, che in ogni processo ha un altro
+  numero. Senza, un tema o una copia scelti così si perdevano senza una riga, e di "Tutto in un file" restava un file
+  vuoto (visto nell'emulatore, con Android 15 e 17). Quello che era rimasto di una pagina chiusa col tasto Home non va a
+  una aperta dopo. L'editor non torna: di quello che ci si stava facendo Android non ha niente.
 - myGlass è nell'elenco delle app e nella ricerca, come le altre. La sua icona (elenco, Home, dock, tocco di un
   widget) non si avvia come un'altra app, che sarebbe una seconda `MainActivity` in un task suo: apre Aspetto nella
   Home dove è stata toccata (`Apps.launch`, `apps/Itself.kt`). Vale nel profilo in cui gira myGlass: in un altro
@@ -665,7 +676,10 @@ Difetti noti:
       finché non lo si chiude; e per un'altra barra di navigazione Android non rifà la Home), `search-themes` (foto dei
       risultati della ricerca e della sua pagina con un tema chiaro, uno scuro e Carta: sta qui perché qui c'è posto),
       `added-widget` e `added-icon` (con la pagina in vista piena, scritta a mano in `settings.json`, un widget dalla
-      pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo).
+      pagina Widget e un'app dall'elenco vanno nella pagina dopo, e la Home ci va da sola; qui per lo stesso motivo),
+      `chosen-later` (myGlass chiusa da Android, `am kill`, mentre il suo selettore di file è davanti: la copia è lo stesso
+      nel file scelto, un tema aperto da un file è messo, e la pagina è di nuovo lì. Con quello delle foto non si prova:
+      lascia vedere myGlass dietro, e chi si vede Android non lo chiude).
     - `home`: `own-entry` e `own-entry-home` (myGlass è tra le app; la sua icona, nell'elenco e sulla Home, apre
       Aspetto senza un'altra `MainActivity`), `theme-light`, `theme-dark`, `theme-monokai`, `widget-ready`,
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
@@ -695,7 +709,9 @@ Difetti noti:
       Home non più di 17 ancora in uso. In "Regola" l'immagine sotto le dita sta solo sulla scheda grafica: Android 17
       la conta con le altre, e lì sono 34 MB, Android 15 la dà a parte, e sono 24; il controllo la toglie dal conto e la
       guarda da sola, mai più grande dello schermo. E della pagina Misure legge la riga dello sfondo, che deve dire le
-      immagini che la Home tiene: `memory-measures.png`), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
+      immagini che la Home tiene: `memory-measures.png`), `page-whole` (nelle sei foto di quel passaggio Aspetto è intero:
+      dove si vede il titolo si vede altrettanto la X, che sta all'altro capo della stessa riga. Prima di `using null` del
+      titolo c'era l'80% e della X niente), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
       e con un widget di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con
       un'altra app davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro
       il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
@@ -772,7 +788,7 @@ Difetti noti:
       icone al 130%, la scheda "Griglia", le pagine tutte insieme: mai più di 25 MB in uso, `SHAPED`, e di 40 in tutto. Poi
       cinque colonne e altre due grandezze delle icone provate e lasciate: degli sfondi su cui la Home è disegnata in
       piccolo non resta niente, e con un'altra app davanti nemmeno delle icone provate: 18, dove senza `ofOtherSides`
-      restavano 74),
+      restavano 74. Per quegli sfondi è solo una guardia: nell'emulatore passa anche senza `free` in `rememberSmall`),
       `shape-restart` (griglia, grandezza delle icone, scelta due volte di fila, e dei nomi dopo un force-stop, salvate e
       sullo schermo).
     - `shape-seen`, le foto da guardare: `shape-seen` (una Home piena in 3×4, 5×7 e 6×8 sotto Chiaro, Scuro e Carta, con
@@ -911,7 +927,8 @@ Difetti noti:
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
     `FAIL`, `raise Unseen` è `not seen`, il testo che restituisce va accanto all'esito), la sua riga in `STEPS` sotto
-    quel gruppo e il suo nome qui sopra. Può contare su quello che i controlli prima di lui hanno lasciato in quel
+    quel gruppo e il suo nome qui sopra. Un nome dato a due cose dello script ferma la corsa prima che cominci, e dice
+    quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Può contare su quello che i controlli prima di lui hanno lasciato in quel
     gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne comincia uno nuovo
     (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home):
     costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
