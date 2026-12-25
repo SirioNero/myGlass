@@ -9,6 +9,7 @@ import io.github.sirionero.myglass.home.Origin
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Spot
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.asName
 import io.github.sirionero.myglass.search.AppKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import org.junit.Assert.assertEquals
@@ -222,6 +223,27 @@ class FolderTest {
     }
 
     @Test
+    fun `what a full page has no room for is on another one, and the Home is told which`() {
+        var next = 0
+        fun fresh() = "new${next++}"
+        assertNull("there is room", home.takenOut("f", key("y"), 0, fresh()).beyond(0, home))
+        assertNull(home.split("f", 0, ::fresh).beyond(0, home))
+        var full = HomeLayout().put(folder("f", "xyz"), 0, 1, 1)
+        repeat(COLS * ROWS - 1) { full = full.add(app("$it")) }
+        val out = full.takenOut("f", key("y"), 0, "out")
+        assertEquals("out" to 1, out.beyond(0, full)?.let { it.id to it.page })
+        val apart = full.split("f", 0, ::fresh)
+        assertEquals(key("y") to 1, apart.beyond(0, full)?.let { it.app to it.page })
+        // Room after it for one of the two that come out: the Home goes where the other is.
+        val less = full.remove("20")
+        assertEquals(key("z") to 1, less.split("f", 0, ::fresh).beyond(0, less)?.let { it.app to it.page })
+        // Out of the dock they go to the page in view, whichever it is, or after it.
+        val dock = full.add(app("last")).toDock(folder("d", "pqr"), 0)
+        assertNull(dock.split("d", 1, ::fresh).beyond(1, dock))
+        assertEquals(1, dock.split("d", 0, ::fresh).beyond(0, dock)?.page)
+    }
+
+    @Test
     fun `a folder can be large, and what it comes to cover makes room`() {
         fun HomeLayout.cells(id: String) = tile(id)!!.run { Spot(page, col, row) to (w to h) }
         val large = home.grown("f", true)
@@ -272,6 +294,30 @@ class FolderTest {
     }
 
     @Test
+    fun `an app takes its place among those that are seen, and the others don't count`() {
+        // In capitals those of a profile that is locked.
+        fun order(names: String, app: Char, to: Int): String {
+            val home = HomeLayout().add(folder("f", names))
+            val now = home.arranged("f", key("$app"), to) { key -> key.removePrefix("app.").first().isLowerCase() }.apps("f")!!
+            assertEquals("nobody is lost", home.apps("f")!!.toSet(), now.toSet())
+            return now.joinToString("") { it.removePrefix("app.").take(1) }
+        }
+        assertEquals("the last of those seen is the last", "bPa", order("abP", 'a', 1))
+        assertEquals("Pba", order("aPb", 'a', 1))
+        assertEquals("the first is before the first", "Pcab", order("Pabc", 'c', 0))
+        assertEquals("aPcbQ", order("aPbQc", 'c', 1))
+        for ((names, app, to) in listOf(Triple("aPbQc", 'a', 0), Triple("aPbQc", 'b', 1), Triple("aPbQc", 'c', 2), Triple("PaQ", 'a', 0))) {
+            assertEquals("where it was already, nothing moves", names, order(names, app, to))
+        }
+        // One by one from one end to the other, and back: it is seen in each of the places, whatever is between them.
+        var names = "PaQbRSc"
+        for (to in listOf(1, 2, 1, 0)) {
+            names = order(names, 'a', to)
+            assertEquals(to, names.filter { it.isLowerCase() }.indexOf('a'))
+        }
+    }
+
+    @Test
     fun `a folder has the name that the user writes, until they take it away`() {
         val games = home.kind("f", FolderKind.Games)
         val mine = games.named("f", "  Mine  ")
@@ -284,6 +330,21 @@ class FolderTest {
         // It goes with the folder, and with what is in it.
         assertEquals(mine.tile("f")!!.folder!!.copy(apps = keys("xyza")), mine.landed(app("a"), Origin.Page, Landing.Into("f"), "new").tile("f")!!.folder)
         assertEquals("an app has its own", home, home.named("a", "Mine"))
+    }
+
+    @Test
+    fun `a name that is pasted is cut where it is too long, and is on one line`() {
+        fun kept(text: String) = home.named("f", text).tile("f")!!.folder!!.name
+        assertEquals("Bills and letters", kept("\nBills\nand letters\r\n"))
+        assertEquals("A tab is a space too", kept("A tab\tis a\u2028space too"))
+        assertEquals("the first of it, to the last place", "n".repeat(LONGEST_NAME - 1) + "m", asName("n".repeat(LONGEST_NAME - 1) + "mo"))
+        // An emoji takes two places: the first of them alone is no sign at all.
+        val car = "\uD83D\uDE97"
+        assertEquals("n".repeat(LONGEST_NAME - 1), asName("n".repeat(LONGEST_NAME - 1) + car))
+        assertEquals("n".repeat(LONGEST_NAME - 2) + car, asName("n".repeat(LONGEST_NAME - 2) + car + "n"))
+        // In the field nothing else moves: each sign is where it was, for the place of the cursor to be right.
+        assertEquals("  two spaces, and  a line ", asName("  two spaces, and\r\na line\n"))
+        assertEquals("", asName(""))
     }
 
     @Test
