@@ -10,6 +10,7 @@ import io.github.sirionero.myglass.widget.Base
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.INSET
 import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.Stand
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.mark
@@ -33,8 +34,15 @@ class StandTest {
     private fun label(under: ClosedFloatingPointRange<Float>, soft: ClosedFloatingPointRange<Float> = under) =
         Mark(Mark.Kind.Writing, under, orange, accent = true, body = 15f, soft = soft)
 
-    private fun asked(ground: Ground, vararg marks: Mark, panel: Panel = Panel.Auto, had: Boolean = false, id: String = "one", cover: Float = 0.3f) =
-        Asked(id, Base(ground = ground), panel, marks.toList(), had, tint = 0.2f, cover = cover)
+    private fun asked(
+        ground: Ground,
+        vararg marks: Mark,
+        panel: Panel = Panel.Auto,
+        had: Boolean = false,
+        id: String = "one",
+        cover: Float = 0.3f,
+        spot: Spot = Spot(page = 0, col = 0, row = 0, w = 2, h = 2),
+    ) = Asked(id, Base(ground = ground), spot, panel, marks.toList(), had, tint = 0.2f, cover = cover)
 
     private fun stand(ground: Ground, vararg marks: Mark, panel: Panel = Panel.Auto, had: Boolean = false, names: Int = ON_DARK) =
         stands(listOf(asked(ground, *marks, panel = panel, had = had)), names, text).getValue("one")
@@ -123,6 +131,86 @@ class StandTest {
         assertFalse(stand(Ground.Auto, writing(just)).came)
         assertTrue(stand(Ground.Auto, writing(just), had = true).came)
         assertFalse(stand(Ground.Auto, writing(dark), had = true).came)
+    }
+
+    /** One that is read where it is, at the left of two rows, and one that isn't, where [spot] says. */
+    private fun pair(
+        spot: Spot,
+        reads: Panel = Panel.Auto,
+        lost: Panel = Panel.Auto,
+        ground: Ground = Ground.Auto,
+        cover: Float = 0.3f,
+    ) = stands(
+        listOf(
+            asked(Ground.Auto, writing(dark), panel = reads, id = "reads", spot = Spot(1, 0, 2, 2, 2)),
+            asked(ground, writing(busy), panel = lost, id = "lost", cover = cover, spot = spot),
+        ),
+        ON_DARK,
+        text,
+    )
+
+    @Test
+    fun `two side by side are not told apart by a pane that only one needs`() {
+        for (beside in listOf(Spot(1, 2, 2, 2, 2), Spot(1, 2, 2, 1, 2), Spot(1, -2, 2, 2, 2))) {
+            val both = pair(beside, cover = 0.92f)
+            assertTrue("$beside", both.getValue("reads").came && both.getValue("lost").came)
+            assertTrue("$beside", both.getValue("reads").lost)
+            // As much covered as each other, and drawn as on a pane.
+            assertEquals("$beside", 0.92f, both.getValue("reads").cover)
+            assertEquals("$beside", listOf<Int?>(null), both.getValue("reads").colours)
+        }
+        // On another page or on other rows, higher, with a cell between or one under the other: each for itself.
+        for (apart in listOf(Spot(0, 2, 2, 2, 2), Spot(1, 2, 3, 2, 2), Spot(1, 2, 2, 2, 3), Spot(1, 3, 2, 2, 2), Spot(1, 0, 4, 2, 2))) {
+            val each = pair(apart)
+            assertFalse("$apart", each.getValue("reads").came)
+            assertFalse("$apart", each.getValue("reads").lost)
+            assertEquals("$apart", listOf<Int?>(ON_DARK), each.getValue("reads").colours)
+            assertTrue("$apart", each.getValue("lost").came)
+        }
+    }
+
+    @Test
+    fun `as many as there are in a row have it, and it covers as much under each`() {
+        fun row(vararg one: Pair<ClosedFloatingPointRange<Float>, Float>) = stands(
+            one.mapIndexed { at, (under, cover) -> asked(Ground.Auto, writing(under), id = "$at", cover = cover, spot = Spot(0, at * 2, 0, 2, 2)) },
+            ON_DARK,
+            text,
+        )
+        val all = row(dark to 0.3f, dark to 0.5f, busy to 0.4f)
+        assertEquals(listOf(true, true, true), all.values.map { it.came })
+        assertEquals(listOf<Float?>(0.5f, 0.5f, 0.5f), all.values.map { it.cover })
+        assertTrue(row(dark to 0.3f, dark to 0.5f, dark to 0.4f).values.none { it.came || it.lost })
+    }
+
+    @Test
+    fun `one that the user has chosen for goes its own way, and asks nothing of the one beside it`() {
+        val beside = Spot(1, 2, 2, 2, 2)
+        // The glass taken away from the one that needs it: the other is read, and has none either.
+        val off = pair(beside, lost = Panel.Off)
+        assertFalse(off.getValue("lost").came)
+        assertTrue(off.getValue("lost").lost)
+        assertFalse(off.getValue("reads").came)
+        // Taken away from the one that has it for the other: that one still needs it, and to put this one back is to
+        // leave it to the Home again.
+        val away = pair(beside, reads = Panel.Off)
+        assertFalse(away.getValue("reads").came)
+        assertTrue(away.getValue("reads").lost)
+        assertEquals(Panel.Auto, Panel.Off.turned(away.getValue("reads").lost))
+        assertTrue(away.getValue("lost").came)
+        // Put under one that is read, it is not put under the other.
+        val on = stands(
+            listOf(
+                asked(Ground.Auto, writing(dark), panel = Panel.On, id = "on", spot = Spot(0, 0, 0, 2, 2)),
+                asked(Ground.Auto, writing(dark), id = "by", spot = Spot(0, 2, 0, 2, 2)),
+            ),
+            ON_DARK,
+            text,
+        )
+        assertTrue(on.getValue("on").came)
+        assertFalse(on.getValue("by").came)
+        // And a glass that is the widget's own, or none, is no reason either.
+        assertFalse(pair(beside, ground = Ground.Glass).getValue("reads").came)
+        assertFalse(pair(beside, ground = Ground.None).getValue("reads").came)
     }
 
     @Test

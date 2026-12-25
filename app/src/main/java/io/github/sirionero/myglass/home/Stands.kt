@@ -23,6 +23,7 @@ import io.github.sirionero.myglass.widget.Asked
 import io.github.sirionero.myglass.widget.Ground
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.PartKind
+import io.github.sirionero.myglass.widget.Spot
 import io.github.sirionero.myglass.widget.fill
 import io.github.sirionero.myglass.widget.fit
 import io.github.sirionero.myglass.widget.mark
@@ -111,7 +112,8 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                     // The pane that comes: never less than that of the other widgets, and enough for what is behind this one.
                     Ground.None, Ground.Auto -> max(glass.cover, drawn.coverOver(lights(backdrop.softUnder(box))))
                 }
-                Asked(tile.id, base, tile.panel, marks, base.ground == Ground.Auto && before[tile.id]?.lost == true, brightness(tint), cover)
+                val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
+                Asked(tile.id, base, spot, tile.panel, marks, base.ground == Ground.Auto && before[tile.id]?.lost == true, brightness(tint), cover)
             }
             stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb())
         }

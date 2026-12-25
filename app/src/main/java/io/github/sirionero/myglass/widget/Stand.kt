@@ -65,6 +65,13 @@ private val MARKS = mapOf(
 
 val PartKind.mark: Mark.Kind get() = MARKS[this] ?: Mark.Kind.Unknown
 
+/** Where a widget is on the Home: its page, its first cell, and how many it takes across and down. */
+data class Spot(val page: Int, val col: Int, val row: Int, val w: Int, val h: Int) {
+    /** Whether the two are a pair to the eye: as high as each other, on the same rows, one beginning where the other ends. */
+    fun beside(other: Spot): Boolean =
+        page == other.page && row == other.row && h == other.h && (col + w == other.col || other.col + other.w == col)
+}
+
 /**
  * What [stands] is told of a widget on the Home.
  *
@@ -74,7 +81,19 @@ val PartKind.mark: Mark.Kind get() = MARKS[this] ?: Mark.Kind.Unknown
  * @param tint how bright the pane under it is, that of its file or the one of the theme that comes when it has none,
  * @param cover and how much it covers
  */
-class Asked(val id: String, val base: Base, val panel: Panel, val marks: List<Mark>, val had: Boolean, val tint: Float, val cover: Float)
+class Asked(
+    val id: String,
+    val base: Base,
+    val spot: Spot,
+    val panel: Panel,
+    val marks: List<Mark>,
+    val had: Boolean,
+    val tint: Float,
+    val cover: Float,
+) {
+    /** Whether it is the Home that says if there is glass under it: it is drawn for that, and nobody chose from its menu. */
+    val left: Boolean get() = base.ground == Ground.Auto && panel == Panel.Auto
+}
 
 /**
  * How each widget of a Home stands, by its id. One with glass only where it is needed has it where [bare] says it isn't
@@ -82,19 +101,37 @@ class Asked(val id: String, val base: Base, val panel: Panel, val marks: List<Ma
  * in the colour that is read there, of the two that the [names] of the apps can have, and so is a part whose own colour
  * isn't. What is written in the accent stays in the accent if all of it is read as such, on all the Home: one that
  * isn't, and it is all in the colour of the text, which on a pane is [text].
+ *
+ * Widgets as high as each other, side by side on the same rows ([Spot.beside]), are not told apart by a pane that only
+ * one of them needs: if one does, all of them have it, and it covers as much under each. One that the user has chosen
+ * for goes its own way, and asks nothing of those beside it.
  */
 fun stands(widgets: List<Asked>, names: Int, text: Int): Map<String, Stand> {
-    class One(val asked: Asked, val ink: Int, val kept: List<Boolean>, val lost: Boolean, val pane: Boolean)
+    class One(val asked: Asked, val ink: Int, val kept: List<Boolean>, val lost: Boolean, val pane: Boolean, val cover: Float)
+    val read = widgets.associateWith { bare(it.marks, names, it.had) }
+
+    /** This one, those beside it, those beside them and so on, as long as it is the Home that says. */
+    fun together(first: Asked): List<Asked> {
+        val row = mutableListOf(first)
+        var at = 0
+        while (at < row.size) {
+            val one = row[at++]
+            for (other in widgets) if (other.left && other !in row && other.spot.beside(one.spot)) row += other
+        }
+        return row
+    }
     val all = widgets.map { asked ->
-        val read = bare(asked.marks, names, asked.had)
+        val seen = read.getValue(asked)
+        val row = if (asked.base.ground == Ground.Auto) together(asked) else listOf(asked)
         val lost = when (asked.base.ground) {
             Ground.Glass, Ground.Colour -> true
             Ground.None -> false
-            Ground.Auto -> !read.reads
+            Ground.Auto -> row.any { !read.getValue(it).reads }
         }
-        One(asked, read.ink, read.kept, lost, asked.base.ground == Ground.Colour || asked.panel.shows(lost))
+        val cover = if (lost) row.maxOf { it.cover } else asked.cover
+        One(asked, seen.ink, seen.kept, lost, asked.base.ground == Ground.Colour || asked.panel.shows(lost), cover)
     }
-    val accent = all.all { accentReads(it.asked.marks, it.asked.tint, if (it.pane) it.asked.cover else null) }
+    val accent = all.all { accentReads(it.asked.marks, it.asked.tint, if (it.pane) it.cover else null) }
     return all.associate { one ->
         val own = one.asked.base.ground == Ground.Glass || one.asked.base.ground == Ground.Colour
         val colours = one.asked.marks.mapIndexed { at, mark ->
@@ -106,6 +143,6 @@ fun stands(widgets: List<Asked>, names: Int, text: Int): Map<String, Stand> {
             }
         }
         val came = one.pane && !own
-        one.asked.id to Stand(came, if (came) one.asked.cover else null, !one.pane && own, colours, one.lost)
+        one.asked.id to Stand(came, if (came) one.cover else null, !one.pane && own, colours, one.lost)
     }
 }
