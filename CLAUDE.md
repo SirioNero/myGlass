@@ -864,6 +864,10 @@ Difetti noti:
   (fatta dalla pagina di GitHub) ci mette l'APK, se no la crea. Lanciata a mano fa tutto tranne pubblicare: è la prova
   dei secret. I controlli sono in `.github/release.sh` (versione, chiave, certificato e `versionCode` della Release
   prima); ogni errore dice cosa fare.
+- **Cosa può l'APK della release**: i permessi e i componenti esportati, anche quelli che portano le librerie, sono in
+  `.github/apk_guard.txt`, uno per riga col suo perché. `apk_guard.py` lo confronta con l'APK in ogni Preview della
+  release (prima di installarlo) e in ogni Release: una cosa in più, in meno o senza la sua protezione è rosso, col nome.
+  L'elenco cambia solo con un commit che dice perché, un permesso in più solo dopo il sì dell'utente, `INTERNET` mai.
 - I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
   Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
   passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa
