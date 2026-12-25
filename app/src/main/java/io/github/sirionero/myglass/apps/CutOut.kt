@@ -14,12 +14,20 @@ fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
     val ground = most(frameOf(pixels, side))
     val filled = behind != null || ground ushr 24 >= 0x80
     val from = if (filled) ground else most(pixels.filter { it ushr 24 >= 0x80 })
-    val stands = settled(IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }, side) { pixels[it] ushr 24 >= 0x80 }
-    val farthest = pixels.indices.maxOf { if (pixels[it] ushr 24 >= 0x80) stands[it] else 0 }.coerceAtLeast(96)
+    fun there(at: Int) = pixels[at] ushr 24 >= 0x80
+    fun farthest(values: IntArray) = values.indices.maxOf { if (there(it)) values[it] else 0 }.coerceAtLeast(96)
+    fun details(values: IntArray): Int {
+        val least = farthest(values) * 0.45f
+        return values.indices.count { there(it) && values[it] > least }
+    }
+    val apart = IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }
+    val details = details(apart)
+    // Where more than an eighth of the details would go with the crumbs, the drawing is of lines that thin: words on a sheet, a web.
+    val stands = settled(apart, side) { there(it) }.takeIf { details(it) >= details * 0.875f } ?: apart
+    val farthest = farthest(stands)
 
     if (!filled) {
         val seen = pixels.count { it ushr 24 >= 0x80 }.coerceAtLeast(1)
-        val details = pixels.indices.count { pixels[it] ushr 24 >= 0x80 && stands[it] > farthest * 0.45f }
         val hasDetails = details in seen * 5 / 100..seen * 70 / 100
         for (i in pixels.indices) {
             val opacity = pixels[i] ushr 24
