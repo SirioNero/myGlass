@@ -28,7 +28,7 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 | `dark` | Tells Android whether text on the wallpaper is light |
 | `wallpaper` | A file in `assets/wallpapers`. A shared theme uses one of the built-in ones |
 | `ink`, `accent` | Text and drawings; the colour that stands out |
-| `plane` | What the pages lie on, such as Look. Without it, the colour of the glass (see below) |
+| `plane` | What the pages lie on, such as Look, and what the glass of the Home is over a photo it isn't read on. Without it, the colour of the glass (see below) |
 | `palette` | Up to nine colours, for glass icons and for widgets (`p1`, `p2`, ...) |
 | `system` | Up to three colours for the rest of the phone: Android builds its palette from the first (see below) |
 | `icons` | `colour` (the app's own icon) or `glass` (its drawing on a pane) |
@@ -105,16 +105,23 @@ a `relief` of 0.75 up. A file that says those three, imported again, has its bev
 
 A theme is drawn for its own wallpaper, and over that one its panes are exactly as its file says. Over a photo
 of the user's, or that wallpaper made darker, dark text can end up on dark glass and light text on light glass.
-There a pane is one of two things, with nothing in between. It stays the glass of the file as long as, where the
-photo is farthest from its colour, `ink` stands out from it by 4.5 to 1, `accent` by 2.1, and it is still of its
-own colour: a light glass, with dark text, has 0.85 of the brightness of its `tint` where the photo is
-darkest (a photo counts as dark from a brightness of 0.2 down, and less and less up to 0.5, from where the glass
-has only to be no darker than the photo); a dark glass the same in a mirror, where the photo is brightest. Else
-it is a sheet: `tint` covers 0.92 of what is behind it, as it does under the pages, and as it does where the
-transparency slider ends. Glass that covered as much as it just took to be read on was a grey halfway, neither
-glass nor its colour. Not if the user moved the transparency slider: then the panes are as they left them. The
-rule is `clearOver` in `glass/Cover.kt`; it counts on `ink` and `accent` standing out from `tint`, which is what
-covers.
+There a pane stays the glass of the file as long as, where the photo is farthest from its colour, `ink` stands out
+from it by 4.5 to 1, `accent` by 2.1, and it is still of its own colour: a light glass, with dark text, has 0.85 of
+the brightness of its `tint` where the photo is darkest (a photo counts as dark from a brightness of 0.2 down, and
+less and less up to 0.5, from where the glass has only to be no darker than the photo); a dark glass the same in a
+mirror, where the photo is brightest. Glass that covered as much as it just took to be read on was a grey halfway,
+neither glass nor its colour, so there is none. The rule is `clearOver` in `glass/Cover.kt`; it counts on `ink` and
+`accent` standing out from `tint`, which is what covers.
+
+Where the glass doesn't stay, what covers the Home for a while, a menu or a question, is a sheet of it: `tint` covers
+0.92 of what is behind it, as it does under the pages, and as it does where the transparency slider ends. All that lies
+on the Home, the dock, the folders, the field over the apps and what is found, is one veil, with the writing of the names
+of the apps on it. Over a photo of the same side as the theme it is of the colour of the pages, `plane` or `tint`: a dark
+theme with no `plane` whose glass is a slate has a thicker one, for a slate is nearer to its text. Over one of the other
+side, dark under a light theme, it is of the colour of `ink`. It covers from 0.30 on, in steps of 0.05, as little as it
+takes for small writing to be read on the darkest and on the brightest of the photo, and never less than `cover` in the
+place of the glass. `accent` stays as long as a sign in it is seen there, by 3 to 1. The rule is `veilOver`, in the same
+file. The transparency slider moves the veil too.
 
 ## The built-in themes
 

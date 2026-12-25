@@ -2,14 +2,11 @@ package io.github.sirionero.myglass.widget
 
 import io.github.sirionero.myglass.glass.Bare
 import io.github.sirionero.myglass.glass.Mark
-import io.github.sirionero.myglass.glass.ON_DARK
-import io.github.sirionero.myglass.glass.ON_LIGHT
+import io.github.sirionero.myglass.glass.Veil
 import io.github.sirionero.myglass.glass.accentReads
 import io.github.sirionero.myglass.glass.bare
 import io.github.sirionero.myglass.glass.brightness
-import io.github.sirionero.myglass.glass.inkOver
 import io.github.sirionero.myglass.glass.inked
-import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.written
 import io.github.sirionero.myglass.guest.Panel
 import kotlin.math.max
@@ -30,13 +27,13 @@ fun Base.inset(framed: Boolean): Float = if (framed && (ground == Ground.Auto ||
  * How a widget of myGlass stands where it is on the Home: what it has under it, and the colours it is drawn in. With
  * nothing said, it is as its file wants it.
  *
- * @param came whether a pane is under it that its file doesn't give it: that of the theme, or the veil of a turned Home
+ * @param came whether a pane is under it that its file doesn't give it: that of the theme, or the veil of the Home
  * @param cover how much that pane covers, or null for as much as the glass of the theme
  * @param bare whether the ground of its file is not there: the user took its glass away
  * @param colours for each part the colour it takes in place of the one its file names, or null
  * @param lost whether the Home, left to itself, has a pane under it: what a choice in its menu is told against
- * @param inked whether the pane that came is of the colour of the text of the theme, and not of its glass: what is on it
- *   is in the colour of what is written on the wallpaper
+ * @param inked whether the pane that came is the veil of the Home, and not of the glass of the theme: what is on it is in
+ *   the ink of the Home, as what is written on the wallpaper
  */
 data class Stand(
     val came: Boolean = false,
@@ -49,10 +46,10 @@ data class Stand(
     /** Whether there is a pane under a widget with this ground, its own or the one that came. */
     fun paned(base: Base): Boolean = came || !bare && (base.ground == Ground.Glass || base.ground == Ground.Colour)
 
-    /** Whether that pane is of the glass of the theme: not of a colour that its file chose, nor the veil of a turned Home. */
+    /** Whether that pane is of the glass of the theme: not of a colour that its file chose, nor the veil of the Home. */
     fun themed(base: Base): Boolean = paned(base) && !inked && (came || base.ground == Ground.Glass && base.colour == null)
 
-    /** Whether the icons in it go with a turned Home, as those beside it: right on the wallpaper, or on the veil of that Home. */
+    /** Whether the icons in it go with the Home, as those beside it: right on the wallpaper, or on its veil. */
     fun ofHome(base: Base): Boolean = inked || !paned(base)
 
     /**
@@ -210,37 +207,35 @@ class Asked(
     val plain: Boolean get() = base.ground == Ground.Glass && base.colour == null && base.clear == null
 }
 
-/** From this many times on one pane is seen much more than another ([Mark.shift]). */
-private const val MUCH = 1.5f
-
 /**
- * How each widget of a Home stands, by its id. One with glass only where it is needed has it where [bare] says it isn't
- * read without; any but one on a colour has it, or doesn't, where the user chose so. With nothing under it the text is
- * in the colour that is read there, of the two that the [names] of the apps can have, and so is a part whose own colour
- * isn't. What is written in the accent stays in the accent if all of it is read as such, on all the Home: one that
- * isn't, and it is all in the colour of the text, which on a pane is [text]. Not on a ground of another colour than the
- * theme's ([Asked.coloured]): there the accent is as the user put it, whatever it is elsewhere, and says nothing of the rest.
+ * How each widget of a Home stands, by its id. One with glass only where it is needed has it where it isn't read without;
+ * any but one on a colour has it, or doesn't, where the user chose so. With nothing under it the text is in the colour that
+ * is read there, of the two that the [names] of the apps can have, and so is a part whose own colour isn't ([bare]). What is
+ * written in the accent stays in the accent if all of it is read as such, on all the Home: one that isn't, and it is all in
+ * the colour of the text, which on a pane is [text]. Not on a ground of another colour than the theme's ([Asked.coloured]):
+ * there the accent is as the user put it, whatever it is elsewhere, and says nothing of the rest.
+ *
+ * On the wallpaper that the theme was [drawn] for one may do without in either of the two colours. A photo is light here and dark
+ * there, and a clock in white over a widget in black is two Homes in one: over it a widget does without only in the colour of
+ * the names of the apps.
  *
  * Widgets as high as each other, side by side on the same rows ([Spot.beside]), are not told apart by a pane that only
  * one of them needs: if one does, all of them have it, and it covers as much under each. One that the user has chosen
  * for goes its own way, and asks nothing of those beside it.
  *
- * The pane that comes is the glass of the theme. But on a wallpaper that isn't the one [drawn] for that theme, a dark
- * photo under a light theme or the reverse, what lies on it is written in the other colour, and there the pane is of the
- * colour of the text ([inked]) with that same writing on it: a white sheet under one of three white widgets would be the
- * brightest thing on that Home. The same for all of a row. What is read in neither colour may be nearer to one by a hair:
- * it is turned from that of the names only if the pane that goes with theirs would be seen much more ([MUCH]). Else on a
- * Home written in white a photo in half light brings white sheets under a light theme, and white veils under a dark one.
- *
- * @param veils how much covers all that is glass on this Home, if it is turned ([io.github.sirionero.myglass.glass.veilOver]):
- *   the pane that comes under a widget is that veil, whatever is nearer there, and covers more only where it has to: beside
- *   a dock and folders that are all that veil, one of the glass of the theme would be the only sheet. And so is a glass that
- *   its file gives it, if it is only that ([Asked.plain]). The glass of the theme is left where something isn't read on a veil
+ * @param veils what all that is glass on this Home is made of, if that isn't the glass of the theme
+ *   ([io.github.sirionero.myglass.glass.veilOver]): the pane that comes under a widget is that veil, and covers more only where
+ *   it has to: beside a dock and folders that are all that veil, one of the glass of the theme would be the only sheet. And
+ *   so is a glass that its file gives it, if it is only that ([Asked.plain]). The glass of the theme is left where something
+ *   isn't read on a veil
  */
-fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Float? = null): Map<String, Stand> {
-    /** How it is written is said for one with nothing under it, or on a pane that is inked. */
+fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, veils: Veil? = null): Map<String, Stand> {
+    /** How it is written is said for one with nothing under it, or on the veil. */
     class One(val asked: Asked, val how: Bare, val lost: Boolean, val pane: Boolean, val tint: Float, val cover: Float, val inked: Boolean)
     val read = widgets.associateWith { bare(it.marks, names) }
+
+    /** Whether it is read with nothing under it, in a colour that it may have there. */
+    fun Asked.reads(): Boolean = (if (drawn) read.getValue(this) else written(marks, names)).reads
 
     /** This one, those beside it, those beside them and so on, as long as it is the Home that says. */
     fun together(first: Asked): List<Asked> {
@@ -253,38 +248,26 @@ fun stands(widgets: List<Asked>, names: Int, text: Int, drawn: Boolean = true, v
         return row
     }
 
-    /** What is written on the pane that comes under all of these, and how much it covers, when it is of the colour of the text: or null, when it is the glass of the theme. */
-    fun veil(those: List<Asked>): Pair<Int, Float>? {
-        if (drawn) return null
-        val ink = if (isLight(text)) ON_LIGHT else ON_DARK
-        val tint = brightness(text)
-        val cover = those.maxOf { (if (veils == null) inked(it.marks, ink, tint, it.smaller) else inked(it.marks, ink, tint, it.smaller, veils)) ?: return null }
-        if (veils != null) return ink to cover
-        val nearer = isLight(inkOver(those.map { it.marks }, names)) == isLight(ink)
-        val named = isLight(names) == isLight(ink)
-        if (nearer == named || those.all { read.getValue(it).reads }) return if (nearer) ink to cover else null
-        val glass = those.maxOf { it.cover }
-        val ofGlass = those.sumOf { one -> one.marks.sumOf { it.shift(one.tint, glass).toDouble() } }
-        val ofVeil = those.sumOf { one -> one.marks.sumOf { it.shift(tint, cover).toDouble() } }
-        val veiled = if (named) ofVeil <= ofGlass * MUCH else ofGlass > ofVeil * MUCH
-        return if (veiled) ink to cover else null
+    /** How bright the veil is that comes under all of these, and how much it covers: or null, when it is the glass of the theme. */
+    fun veil(those: List<Asked>): Pair<Float, Float>? {
+        val tint = brightness((veils ?: return null).tint)
+        return tint to those.maxOf { inked(it.marks, names, tint, it.smaller, veils.cover) ?: return null }
     }
     val all = widgets.map { asked ->
         val row = if (asked.base.ground == Ground.Auto) together(asked) else listOf(asked)
         val lost = when (asked.base.ground) {
             Ground.Glass, Ground.Colour -> true
             Ground.None -> false
-            Ground.Auto -> row.any { !read.getValue(it).reads }
+            Ground.Auto -> row.any { !it.reads() }
         }
         val pane = asked.base.ground == Ground.Colour || asked.panel.shows(lost)
         val those = if (lost) row else listOf(asked)
-        val veil = if (pane && (!asked.grounded || veils != null && asked.plain)) veil(those) else null
+        val veil = if (pane && (!asked.grounded || asked.plain)) veil(those) else null
         if (veil == null) {
             One(asked, read.getValue(asked), lost, pane, asked.tint, those.maxOf { it.cover }, inked = false)
         } else {
-            val (ink, cover) = veil
-            val tint = brightness(text)
-            One(asked, written(asked.marks.map { it.on(tint, cover, asked.smaller) }, ink), lost, pane, tint, cover, inked = true)
+            val (tint, cover) = veil
+            One(asked, written(asked.marks.map { it.on(tint, cover, asked.smaller) }, names), lost, pane, tint, cover, inked = true)
         }
     }
     fun One.apart() = pane && asked.coloured

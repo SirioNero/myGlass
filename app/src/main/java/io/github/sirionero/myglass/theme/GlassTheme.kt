@@ -186,3 +186,6 @@ fun GlassTheme.tuned(by: Tuning): GlassTheme {
         ),
     )
 }
+
+/** How much the glass of a theme covers as its file has it, among all [of these][this]: [look] is as the user's sliders make it. */
+fun List<GlassTheme>.coverOf(look: GlassTheme): Float = (firstOrNull { it.id == look.id } ?: look).glass.cover

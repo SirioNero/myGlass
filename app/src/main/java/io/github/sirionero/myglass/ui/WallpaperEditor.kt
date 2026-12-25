@@ -241,7 +241,7 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val plain = photo == null && lay == Lay()
         val theme = remember(now, light, lights, plain) {
             // With the shadow that a theme has over a wallpaper that isn't its own as it was drawn, see [Settings.readable].
-            light.takeUnless { plain }?.let { Theme(now.look.copy(glass = now.look.glass.copy(shadow = "#000000")), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id)) } ?: now
+            light.takeUnless { plain }?.let { Theme(now.look.copy(glass = now.look.glass.copy(shadow = "#000000")), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id), now.drawn.glass.cover) } ?: now
         }
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names

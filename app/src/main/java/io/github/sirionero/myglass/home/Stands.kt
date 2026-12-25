@@ -17,7 +17,6 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import io.github.sirionero.myglass.MyGlass
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.brightness
@@ -109,7 +108,7 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                 grid.top + (tile.row + tile.h) * grid.cellH - grid.room,
             )
         }
-        state.stands = Standing(standing(app, theme, backdrop, density, measurer, live.value, places), scenery)
+        state.stands = Standing(standing(theme, backdrop, density, measurer, live.value, places), scenery)
     }
 }
 
@@ -118,7 +117,6 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
  * the Home, and for a page that shows what they will be there. Called on the main thread; most of it is done away from it.
  */
 internal suspend fun standing(
-    app: MyGlass,
     theme: Theme,
     backdrop: Backdrop,
     density: Density,
@@ -127,9 +125,6 @@ internal suspend fun standing(
     widgets: List<Pair<Tile, Rect>>,
 ): Map<String, Stand> {
     val glass = theme.look.glass
-    // The glass as the theme was drawn, whatever the user did to its transparency: a pane that comes is to be read on.
-    val file = app.themes(app.store.settings.value).firstOrNull { it.id == theme.look.id }
-    val drawn = if (file == null) theme.look else theme.look.copy(glass = glass.copy(cover = file.glass.cover))
     // At their longest: nobody works this out again because the day changed.
     val texts = withContext(Dispatchers.Default) {
         widgets.associate { (tile, _) -> tile.id to tile.widget?.parts.orEmpty().map { if (it.kind == PartKind.Text) longest(it.text, now) else "" } }
@@ -170,8 +165,9 @@ internal suspend fun standing(
             val cover = when (base.ground) {
                 Ground.Colour -> 1f - (base.clear ?: 0.08f)
                 Ground.Glass -> base.clear?.let { 1f - it } ?: glass.cover
-                // The pane that comes: never less than that of the other widgets, and enough for what is behind this one.
-                Ground.None, Ground.Auto -> max(glass.cover, drawn.coverOver(lights(backdrop.softUnder(box))))
+                // The pane that comes: never less than that of the other widgets, and enough for what is behind this one, wherever
+                // the user has the slider: it is to be read on.
+                Ground.None, Ground.Auto -> max(glass.cover, theme.drawn.coverOver(lights(backdrop.softUnder(box))))
             }
             val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
             Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
@@ -188,7 +184,6 @@ internal suspend fun standing(
  */
 @Composable
 internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, key: Any = spec, panel: Panel = Panel.Auto): State<Stand?> {
-    val app = LocalContext.current.myGlass
     val theme = LocalTheme.current
     val backdrop = LocalBackdrop.current
     val density = LocalDensity.current
@@ -196,7 +191,7 @@ internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, key: Any = spec, 
     return produceState<Stand?>(null, key to panel, theme, backdrop, box) {
         if (box == null || backdrop == null) return@produceState
         val tile = Tile(id = "one", widget = spec, w = spec.w, h = spec.h, panel = panel)
-        value = standing(app, theme, backdrop, density, measurer, live, listOf(tile to box)).getValue(tile.id)
+        value = standing(theme, backdrop, density, measurer, live, listOf(tile to box)).getValue(tile.id)
     }
 }
 

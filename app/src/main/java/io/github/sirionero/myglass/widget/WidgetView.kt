@@ -103,9 +103,9 @@ fun Base.pane(theme: Theme): Pane? = when (ground) {
     Ground.Colour -> Pane.Card.copy(radius = radius.dp, tint = theme.named(colour ?: "accent"), cover = 1f - (clear ?: 0.08f), relief = relief)
 }
 
-/** The same where it stands like this on the Home: on the pane that came under it, of the glass of the theme or of the colour of its text, or without the glass that was taken away. */
+/** The same where it stands like this on the Home: on the pane that came under it, which is of the glass that [Theme.under] says, or without the glass that was taken away. */
 fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
-    stand.came -> Pane.Card.copy(radius = radius.dp, tint = theme.ink.takeIf { stand.inked }, cover = stand.cover, relief = relief)
+    stand.came -> Pane.Card.copy(radius = radius.dp, cover = stand.cover, relief = relief)
     stand.bare -> null
     else -> pane(theme)
 }
@@ -116,7 +116,11 @@ fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
  * veil of a turned Home, it is of the colour of the glass of the theme, which what is on it was drawn for. Null for one
  * right on the wallpaper, where they are the glass they are.
  */
-private fun Base.tileOn(theme: Theme, stand: Stand): Color? = if (!stand.paned(this)) null else if (stand.themed(this)) theme.tile else theme.plate
+private fun Base.tileOn(theme: Theme, stand: Stand): Color? = when {
+    !stand.paned(this) -> null
+    stand.themed(this) || stand.inked && theme.veils?.turned == false -> theme.tile
+    else -> theme.plate
+}
 
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable

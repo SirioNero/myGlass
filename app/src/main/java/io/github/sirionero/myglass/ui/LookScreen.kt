@@ -113,6 +113,7 @@ import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.IconInk
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Tuning
+import io.github.sirionero.myglass.theme.coverOf
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.theme.tuned
 import io.github.sirionero.myglass.widget.Asked
@@ -515,7 +516,7 @@ private fun clockOn(backdrop: Backdrop, theme: Theme, density: Density): Stand {
     // As large as they are on the Home: the date is small there, and the time the largest thing of all.
     val marks = listOf(line(DateLine, theme.accent.toArgb(), 14f), line(TimeLine, null, 100f))
     val behind = marks.minOf { it.soft.start }..marks.maxOf { it.soft.endInclusive }
-    val cover = maxOf(theme.look.glass.cover, theme.look.coverOver(behind))
+    val cover = maxOf(theme.look.glass.cover, theme.drawn.coverOver(behind))
     fun asked(id: String, spot: Spot, marks: List<Mark>) = Asked(id, Base(ground = Ground.Auto), spot, Panel.Auto, marks, brightness(hexToArgb(theme.look.glass.tint) ?: 0), cover)
     val both = listOf(asked("clock", Spot(0, 0, 0, 4, 2), marks), asked("today", Spot(0, 2, 2, 2, 2), listOf(line(DayLine, theme.accent.toArgb(), 14f))))
     return stands(both, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils).getValue("clock")
@@ -549,7 +550,8 @@ private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boo
     }
     // The theme as the Home has it there: over a photo its glass may cover more, and what lies on it be in another ink.
     val drawn = remember(theme, backdrop, settings.photos[theme.id], settings.tunings[theme.id]) {
-        backdrop?.let { Theme(settings.readable(theme, it.lights), if (settings.photos[theme.id] != null) it.light else null, it.gleams, settings.clear(theme.id), settings.frost(theme.id)) }
+        val cover = app.themes(settings).coverOf(theme)
+        backdrop?.let { Theme(settings.readable(theme, it.lights), if (settings.photos[theme.id] != null) it.light else null, it.gleams, settings.clear(theme.id), settings.frost(theme.id), cover) }
     }
     val clock = remember(drawn, measure) { drawn?.let { on -> backdrop?.let { clockOn(it, on, measure) } } }
     // As the large clock of the Home writes it.
@@ -581,12 +583,12 @@ private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boo
                     val on = drawn ?: return@Canvas
                     val stand = clock ?: return@Canvas
                     drawImage(back.sharp.asImageBitmap(), dstSize = IntSize(w, h))
-                    fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float, glass: GlassLook, tint: Color? = null, cover: Float? = null) = drawIntoCanvas {
+                    fun pane(x: Float, y: Float, wide: Float, high: Float, radius: Float, glass: GlassLook, cover: Float? = null) = drawIntoCanvas {
                         val at = Offset(x.dp.toPx(), y.dp.toPx())
-                        val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp, tint, cover)
+                        val small = Pane(radius.dp, 5.dp, 7.dp, 7.dp, 2.dp, cover = cover)
                         painter.draw(it.nativeCanvas, this, back, glass, STILL_LIGHT, small, at, at, Size(wide.dp.toPx(), high.dp.toPx()))
                     }
-                    if (stand.came) pane(8f, 17f, 96f, 50f, 11f, on.under(stand.inked), on.ink.takeIf { stand.inked }, stand.cover)
+                    if (stand.came) pane(8f, 17f, 96f, 50f, 11f, on.under(stand.inked), cover = stand.cover)
                     val further = if (stand.came) ClockIn.toPx() else 0f
                     val date = DateLine.toRect().translate(further, 0f)
                     drawRoundRect(stand.colours[0]?.let { Color(it) } ?: on.accent, date.topLeft, date.size, CornerRadius(date.height / 2))
@@ -609,7 +611,7 @@ private fun ThemeCard(theme: GlassTheme, name: String, time: String, chosen: Boo
                         // The dots are their drawings: in the colour the theme draws them with.
                         val dot = when (theme.iconInk) {
                             IconInk.Ink -> on.home.ink
-                            IconInk.Accent -> on.accent
+                            IconInk.Accent -> on.home.icons.accent
                             IconInk.Palette -> own
                         }
                         drawCircle(dot, 3.6.dp.toPx(), Offset((x + 9).dp.toPx(), (y + 9).dp.toPx()))
