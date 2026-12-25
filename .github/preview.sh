@@ -144,6 +144,43 @@ CHOSEN
   chosen '{"lays": {"one.png": {"dark": 0.3}}}'
   show --es theme light; shot laid-home-light-dark 4
   show --es theme dark; shot laid-home-dark-dark 4
+  # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies
+  # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one
+  # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
+  # apps, what is found there, and the Home being changed.
+  local first name with
+  first=$(adb shell cat $settings)
+  adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
+  while read -r -u 3 name theme with; do
+    chosen "$(python3 -c '
+import json, sys
+home = json.loads(sys.argv[1])["home"]
+widgets = [tile for tile in home["tiles"] if tile.get("widget")]
+apps = [tile["app"] for tile in home["tiles"] if tile.get("app")]
+widgets[1]["widget"]["base"] = {"ground": "glass"}
+home["tiles"] = widgets + [
+    {"id": "small", "folder": {"apps": apps[:5], "name": "Insieme"}, "row": 4},
+    {"id": "large", "folder": {"apps": apps, "name": "Grande"}, "col": 2, "row": 4, "w": 2, "h": 2},
+] + [{"id": f"app-{at}", "app": app, "col": col, "row": row} for at, (app, col, row) in enumerate(zip(apps[5:], (1, 0, 1), (4, 5, 5)))]
+home["dockFolders"] = {"docked": {"apps": [home["dock"][1], *apps[:3]]}}
+home["dock"][1] = "folder:docked"
+print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
+    show --es theme $theme; shot turned-$name 4
+    ui tap Insieme; shot turned-$name-folder 3
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    pull turned-$name-list 540 1500 540 500 1500
+    ui tap "Cerca app e altro"; sleep 1.5; adb shell input text "ca"; shot turned-$name-found 2
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    show --es theme $theme --es screen edit; shot turned-$name-edit 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done 3<<'TURNED'
+light light {"photos": {"light": "one.png"}, "lays": {}}
+light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+paper paper {"photos": {"paper": "one.png"}, "lays": {}}
+paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
+TURNED
+  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"]}))' "$first")"
   # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
