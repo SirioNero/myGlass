@@ -37,19 +37,20 @@ that carries the theme's colours to the rest of the phone. **No root, no ADB, no
 - **Everything in one file**: the Home, your widgets, themes, photos and choices, to keep or to take to another phone.
 
 <p align="center">
-  <img src="docs/screenshots/themes.webp" alt="Six of the nine themes: Amber, Dune, Lagoon, Paper, Sunrise and Velvet" width="92%">
+  <img src="docs/screenshots/themes.webp" alt="The Home in the other six themes" width="92%"><br>
+  <sub>Amber · Dune · Lagoon · Paper · Sunrise · Velvet</sub>
 </p>
 
 <p align="center">
   <img src="docs/screenshots/photo.webp" alt="The light theme over a dark photo, with folders on the Home and in the dock" width="30%">
-  <img src="docs/screenshots/look.webp" alt="Choosing the shape and the style of the icons, and the accent colour" width="30%">
   <img src="docs/screenshots/search.webp" alt="One search finds apps, contacts, files and apps to download" width="30%">
+  <img src="docs/screenshots/lock-screen.webp" alt="Android's lock screen with the wallpaper of the Lagoon theme, and the clock in its colour" width="30%">
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/widgets.webp" alt="Some of the ready-made widgets: battery, today, clock with hands, month and time rings" width="30%">
   <img src="docs/screenshots/editor.webp" alt="The widget editor" width="30%">
   <img src="docs/screenshots/resize.webp" alt="A widget made narrower by pulling its left side with a finger" width="30%">
-  <img src="docs/screenshots/quick-settings.webp" alt="Android's quick settings in the accent colour chosen in myGlass" width="30%">
 </p>
 
 ### Installing
