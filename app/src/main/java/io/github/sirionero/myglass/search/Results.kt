@@ -86,6 +86,9 @@ private val ROW_SIDE = 10.dp
 private val ROW_GAP = 12.dp
 private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
+/** How much of the colour of the text is under what "Go" opens, be it an app or a row. */
+private const val BEST = 0.1f
+
 /** What the slow sources found for the words [of]; it is [whole] when all of them have answered, and [Search.ready] was true. */
 private class Tail(val of: String, val sections: List<Section<Found>>, val whole: Boolean)
 
@@ -285,7 +288,7 @@ private val Group.title: Int
 
 @Composable
 private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (AppEntry) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    val marked = Modifier.background(LocalTheme.current.onWallpaper.copy(alpha = 0.13f), RoundedCornerShape(22.dp))
+    val marked = Modifier.background(LocalTheme.current.onWallpaper.copy(alpha = BEST), RoundedCornerShape(ROUND))
     for (line in rows.filterIsInstance<Found.App>().chunked(cols)) Row(Modifier.fillMaxWidth()) {
         for (one in line) key(one.id) { Box(Modifier.weight(1f).then(if (one == best) marked else Modifier).padding(vertical = 8.dp)) { app(one.app) } }
         if (line.size < cols) Spacer(Modifier.weight((cols - line.size).toFloat()))
@@ -398,7 +401,7 @@ private fun Touched(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    val ground = theme.ink.copy(alpha = if (pressed) 0.14f else if (best) 0.1f else 0f)
+    val ground = theme.ink.copy(alpha = if (pressed) 0.14f else if (best) BEST else 0f)
     Row(
         Modifier
             .fillMaxWidth()
