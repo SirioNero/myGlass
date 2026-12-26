@@ -401,6 +401,15 @@ cards() {
   unfold "A modo tuo" Trasparenza; shot look-glass 3
   unfold "Tutto in un file" Esporta; shot look-copy 3
   unfold "Scambia temi" Condividi; shot look-exchange 3
+  # The last of them, Binks: Bitcoin, Lightning, and no wallet to open it, which this emulator hasn't got. Of what is
+  # copied then Android shows a preview for some seconds: gone before the next picture. Then Lightning on a dark page.
+  unfold "Offri un liquore a Binks" Bitcoin; shot look-binks 3
+  ui tap Lightning; shot look-binks-lightning 3
+  ui tap "Apri nel portafoglio"; shot look-binks-no-wallet 2; sleep 6
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  show --es theme dark --es screen look; sleep 2
+  for try in $(seq 10); do ui has "Offri un liquore a Binks" > /dev/null && break; swipe 540 2000 540 700 1500; sleep 1; done
+  unfold "Offri un liquore a Binks" Bitcoin; ui tap Lightning; shot look-binks-lightning-dark 3
   adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme light; shot shape-light 3
   # The icons in a widget have the same shape: for two pictures the first widget of the Home has the apps of the dock in it.

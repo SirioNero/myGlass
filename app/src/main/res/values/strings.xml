@@ -583,5 +583,14 @@
     <string name="license_app">myGlass, Copyright (C) 2026 SirioNero, and its list of the apps to download, by the contributors of F-Droid: GNU Affero General Public License, version 3.</string>
     <string name="license_typeface">The Inter typeface, by The Inter Project Authors: SIL Open Font License, version 1.1.</string>
     <string name="license_libraries">AndroidX and Compose, by The Android Open Source Project; Kotlin, its coroutines and its serialization, by JetBrains: Apache License, version 2.0.</string>
+    <!-- Pour Binks a sake, the last row of More: the same words as in the other apps of the same author, and in the README. -->
+    <string name="binks">Pour Binks a sake</string>
+    <string name="binks_detail">myGlass is a free app, with no ads and no tracking. Pour Binks a sake to support the project.</string>
+    <string name="binks_bitcoin">Send any amount to this address from your Bitcoin wallet.</string>
+    <string name="binks_lightning">Send any amount to this offer from a Lightning wallet that reads BOLT12 offers. The same offer works every time.</string>
+    <string name="binks_open">Open in wallet</string>
+    <string name="binks_copy">Copy</string>
+    <string name="binks_no_wallet_bitcoin">No wallet app found. The address is copied.</string>
+    <string name="binks_no_wallet_lightning">No wallet app found. The offer is copied.</string>
     <string name="wallpaper_description">The theme’s wallpaper. Its colours become the phone’s.</string>
 </resources>
