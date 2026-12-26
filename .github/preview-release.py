@@ -7119,7 +7119,9 @@ def house_themes():
             if not (wait(LAMP, within=15) and push_of(LAMP) and writing()):
                 unseen.append(name)
             picture(f"house-themes-{name}-luce")
-            for typed, some in (("soppalco", PLUG), ("allarme", "Allarme perimetro"), ("veranda", WARM)):
+            for typed, some in (("soppalco", PLUG), ("veranda", WARM), ("allarme", "Allarme perimetro")):
+                if typed == "allarme" and (id != "light" or letters > 1):
+                    continue  # Two pictures say enough of it.
                 look_for(typed, *((IN_HOUSE, some) if letters == 1 else ()))
                 picture(f"house-themes-{name}-{typed}")
                 if typed == "soppalco" and push_of(PLUG):
