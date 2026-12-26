@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.home
 
 import android.content.pm.ApplicationInfo
 import android.content.pm.ShortcutInfo
+import android.graphics.Shader
 import android.view.View
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -40,8 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -68,12 +68,12 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.Shaped
+import io.github.sirionero.myglass.glass.Backdrop
+import io.github.sirionero.myglass.glass.LocalBackdrop
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
-import io.github.sirionero.myglass.glass.panePoints
 import io.github.sirionero.myglass.myGlass
-import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.Card
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.GroupTitle
@@ -276,66 +276,58 @@ fun MenuOf(
     floor: Float? = hands.floor(menu),
     carries: Boolean = false,
     close: () -> Unit,
-) = MenuCard(menu.anchor, choices, screen, hands.takeIf { carries }, Around(floor, hands.columns(menu), lit(menu, hands)), menu.growth, close = close)
+) = MenuCard(menu.anchor, choices, screen, hands.takeIf { carries }, Around(floor, hands.columns(menu), menu.picture.takeIf { menu.tile?.isWidget == true }), menu.growth, close = close)
 
 /** What gets darker behind a menu or a question. More where it is dark there already, under a light theme too: on a dark photo a little of it is not seen. */
 private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
 
-/** What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] on whose lines it has its sides, and what stays [lit] behind it. */
-private class Around(val floor: Float?, val columns: Columns, val lit: Lit?)
+/**
+ * What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] on whose lines it has its sides, and
+ * the place of a [widget] that it is of, where the slab has a hole.
+ */
+private class Around(val floor: Float?, val columns: Columns, val widget: Rect?)
 
 /**
- * What stays as it is while there is a menu of it, and all the rest gets darker: a [box] of whole pixels, and what of that is
- * [outside] its outline, in a few small pieces. The shade is never one shape as large as the screen with a hole in it: of such
- * a thing the graphics card makes a picture first, as large as the screen too.
+ * What the Home goes behind while there is a menu: a slab of the wallpaper as the glass sees it, blurred (the small copy of
+ * the [backdrop], which is on the graphics card already for the panes), with the [veil] of the Home on it if it has one, and
+ * over that what gets darker, [dimmed]. Rectangles, made paler as they are drawn: no picture of its own, and no blur.
  */
-private class Lit(val box: Rect, val outside: List<Path>)
+private class Frost(private val backdrop: Backdrop?, val veil: Color?, val dimmed: Color) {
+    private var shader: Shader? = null
+    private var brush: ShaderBrush? = null
 
-/** The [picture] of something cut to the outline that these [points] go around, from its corner. Of what scrolls only the part [within] there is seen. */
-private fun litOf(picture: Rect, points: FloatArray, within: Rect): Lit? {
-    val box = picture.intersect(within)
-    if (box.width < 1f || box.height < 1f) return null
-    val outline = Path().apply {
-        moveTo(picture.left + points[0], picture.top + points[1])
-        for (i in 2 until points.size step 2) lineTo(picture.left + points[i], picture.top + points[i + 1])
-        close()
-    }
-    val across = (picture.left + picture.width / 2).roundToInt().toFloat()
-    // Its middle, or where what is seen of it ends if that is not as far: nothing out of the box gets darker twice.
-    val down = (picture.top + picture.height / 2).roundToInt().toFloat().coerceIn(box.top, box.bottom)
-    val quarters = listOf(Rect(box.topLeft, Offset(across, down)), Rect(across, box.top, box.right, down), Rect(box.left, down, across, box.bottom), Rect(Offset(across, down), box.bottomRight))
-    return Lit(box, quarters.filterNot { it.isEmpty }.map { Path.combine(PathOperation.Difference, Path().apply { addRect(it) }, outline) }.filterNot { it.isEmpty })
+    /**
+     * The wallpaper as the glass sees it, read as it is drawn: one that has been let go has a pixel in its place, and nothing here
+     * keeps the one before. A brush for it only when it is another.
+     */
+    val wallpaper: ShaderBrush?
+        get() {
+            val now = backdrop?.softShader ?: return null
+            if (now !== shader) {
+                shader = now
+                brush = ShaderBrush(now)
+            }
+            return brush
+        }
 }
 
-/** What a [menu] is of, cut as it is on the Home: an icon or a folder. All the place of a widget: what is dark there is under it, see [UnderMenu]. */
+/** The slab under a menu on a Home of this [theme]: the same veil, as much of it as there. */
 @Composable
-private fun lit(menu: Menu, hands: Hands): Lit? {
-    val picture = menu.picture ?: return null
-    val theme = LocalTheme.current
-    val tile = menu.tile
-    val glass = theme.look.icons == IconLook.Glass
-    val shape = Shaped.shape(LocalContext.current, theme.look.icons)
-    val corner = theme.look.glass.corner
-    val round = with(LocalDensity.current) { tile?.round?.toPx() ?: 0f }
-    val within = hands.opened?.view?.takeIf { menu.from is Origin.In } ?: picture.under(menu.field)
-    return remember(menu, within, glass, shape, corner, round) {
-        if (tile?.isWidget == true) return@remember Lit(picture, emptyList())
-        val points = when {
-            tile?.large == true -> panePoints(picture.width, picture.height, round, corner)
-            tile?.folder != null -> panePoints(picture.width, picture.height, picture.width * (shape.onGlass.radius ?: 0.5f), corner)
-            glass -> panePoints(picture.width, picture.height, picture.width * (shape.radius ?: 0.5f), corner)
-            else -> shape.points(picture.width)
-        }
-        litOf(picture, points, within)
-    }
+private fun frostOf(theme: Theme) = Frost(LocalBackdrop.current, theme.veils?.let { Color(it.tint).copy(alpha = it.cover) }, theme.dimmed)
+
+private fun DrawScope.drawFrost(frost: Frost, at: Offset, size: Size) {
+    if (size.width <= 0f || size.height <= 0f) return
+    frost.wallpaper?.let { drawRect(it, at, size) }
+    frost.veil?.let { drawRect(it, at, size) }
+    drawRect(frost.dimmed, at, size)
 }
 
 private val Tile.isWidget: Boolean get() = widget != null || guest != null
 
-/** The shade of a menu, or a part of it, as much as there is of it: one colour, made paler as it is drawn and not in a picture of its own first. */
+/** The slab of a menu, or a part of it, as much as there is of it: made paler as it is drawn, and not in a picture of its own first. */
 private fun Modifier.shade(growth: Growth, drawn: DrawScope.() -> Unit): Modifier = this
     .graphicsLayer {
-        alpha = growth.seen
+        alpha = growth.shade
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
     .drawBehind(drawn)
@@ -344,11 +336,11 @@ private fun Modifier.shade(growth: Growth, drawn: DrawScope.() -> Unit): Modifie
 private const val ASKED_OF = 0.45f
 
 /**
- * While there is a menu of a widget, the wallpaper gets darker behind it too: here, under the pages of the Home, where the shade
- * over them has a hole. So whatever the widget shows stays as it was, a minute that passes too, and says whose the menu is;
- * and one with nothing of its own under it has no box of light around it, as if it had a pane.
+ * While there is a menu of a widget, the slab is behind it too: here, under the pages of the Home, where the one over them has
+ * a hole. So whatever the widget shows stays as it was, a minute that passes too, and says whose the menu is; and what it
+ * has of nothing shows the same slab as around it, as if it had a pane of it.
  *
- * Where the names of the apps are dark that is not much to see: there such a widget has its thread too.
+ * Where the names of the apps are dark the edge of one with nothing under it is not much to see: there it has its thread too.
  */
 @Composable
 internal fun UnderMenu(state: HomeState) {
@@ -364,11 +356,11 @@ internal fun UnderMenu(state: HomeState) {
         guest != null -> guest.id in guests.live && guests.behind[guest.id]?.pane == null && guests.tones[guest.id]?.bare != false
         else -> false
     }
-    val dimmed = theme.dimmed
+    val frost = frostOf(theme)
     val edge = Squircle(with(LocalDensity.current) { tile.roundIn(picture.width.toDp().value, picture.height.toDp().value) }, theme.look.glass.corner)
     Box(
         Modifier.fillMaxSize().shade(menu.growth) {
-            drawRect(dimmed, picture.topLeft, picture.size)
+            drawFrost(frost, picture.topLeft, picture.size)
             if (bare && theme.wallpaperIsLight) translate(picture.left, picture.top) {
                 drawOutline(edge.createOutline(picture.size, layoutDirection, this), theme.onWallpaper, ASKED_OF, Stroke(THREAD.toPx()))
             }
@@ -376,13 +368,17 @@ internal fun UnderMenu(state: HomeState) {
     )
 }
 
-private fun DrawScope.drawDimmed(colour: Color, lit: Lit?) {
-    val box = lit?.box ?: return drawRect(colour)
-    drawRect(colour, size = Size(size.width, box.top))
-    drawRect(colour, Offset(0f, box.top), Size(box.left, box.height))
-    drawRect(colour, Offset(box.right, box.top), Size(size.width - box.right, box.height))
-    drawRect(colour, Offset(0f, box.bottom), Size(size.width, size.height - box.bottom))
-    for (piece in lit.outside) drawPath(piece, colour)
+/**
+ * The slab over all of the screen, with no hole: over the dock too, the field of the list and a folder that is open. Of a
+ * widget it has a hole, the place of it, with the same under it: four rectangles around it, and never one shape as large as
+ * the screen with a hole in it, of which the graphics card makes a picture first.
+ */
+private fun DrawScope.drawSlab(frost: Frost, hole: Rect?) {
+    if (hole == null) return drawFrost(frost, Offset.Zero, size)
+    drawFrost(frost, Offset.Zero, Size(size.width, hole.top))
+    drawFrost(frost, Offset(0f, hole.top), Size(hole.left, hole.height))
+    drawFrost(frost, Offset(hole.right, hole.top), Size(size.width - hole.right, hole.height))
+    drawFrost(frost, Offset(0f, hole.bottom), Size(size.width, size.height - hole.bottom))
 }
 
 /**
@@ -395,8 +391,8 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, from: Int? = nul
 
 /**
  * The menu grows out of what was held, on the side where there is room for it ([beside]), and stays on that side. One that is
- * longer than the screen scrolls. What it is of stays as it was, and the rest of the screen gets darker: [around] says what
- * there is, on the Home. With the [hands] of it, the actions in it can be carried there.
+ * longer than the screen scrolls. The rest of the screen goes behind a slab, with a hole for a widget that it is of: [around]
+ * says what there is, on the Home. With the [hands] of it, the actions in it can be carried there.
  */
 @Composable
 private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, around: Around?, growth: Growth, from: Int? = null, close: () -> Unit) {
@@ -420,12 +416,12 @@ private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: H
     val width = sides.endInclusive.roundToInt() - x
     val side = remember(anchor) { Side() }
     val beside = besideWords()
-    val dimmed = theme.dimmed
-    val lit = around?.lit
+    val frost = frostOf(theme)
+    val hole = around?.widget
     Box(
         Modifier
             .fillMaxSize()
-            .shade(growth) { drawDimmed(dimmed, lit) }
+            .shade(growth) { drawSlab(frost, hole) }
             .pointerInput(Unit) { detectTapGestures { close() } },
     )
     Column(
