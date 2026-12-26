@@ -111,6 +111,7 @@ fun Fold(title: String, now: String? = null, news: Any? = null, opened: Boolean 
     val density = LocalDensity.current
     val under = WindowInsets.navigationBars.getBottom(density) + with(density) { 12.dp.toPx() }
     val listed = LocalTouching.current
+    val plane = LocalUnder.current == Under.Plane
 
     suspend fun show() = sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + under))
 
@@ -140,7 +141,7 @@ fun Fold(title: String, now: String? = null, news: Any? = null, opened: Boolean 
                         if (open) collapse { turn(); true } else expand { turn(); true }
                     }
                     // By itself on a plane it is a row that opens something; in a card it has the room of the card around it.
-                    .defaultMinSize(minHeight = if (LocalUnder.current == Under.Plane) TallRowHeight else RowHeight),
+                    .defaultMinSize(minHeight = if (plane) TallRowHeight else RowHeight),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(FoldGap),
             ) {
@@ -161,7 +162,8 @@ fun Fold(title: String, now: String? = null, news: Any? = null, opened: Boolean 
                 exit = shrinkVertically(tween(FOLDING), shrinkTowards = Alignment.Top, clip = false) + fadeOut(tween(FOLDING / 2)),
             ) {
                 CompositionLocalProvider(LocalTouching provides false) {
-                    Column(Modifier.padding(top = if (listed) 4.dp else 12.dp, bottom = if (listed) 16.dp else 0.dp), Arrangement.spacedBy(12.dp), content = content)
+                    // A title belongs to what is under it: that is nearer to it than what is over it. In its tall row it has room enough.
+                    Column(Modifier.padding(top = if (listed) 4.dp else if (plane) 0.dp else 12.dp, bottom = if (listed) 16.dp else 0.dp), Arrangement.spacedBy(12.dp), content = content)
                 }
             }
         }

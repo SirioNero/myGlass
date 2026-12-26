@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -498,7 +499,8 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
 private fun Step(title: String, detail: String?, done: Boolean, button: Int = R.string.set, main: Boolean = true, run: (() -> Unit)? = null) =
     Line(title, detail) {
         when {
-            done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, line = BOLD_LINE)
+            // It ends where the button of the next step does, and not the square it is drawn in.
+            done -> GlyphIcon(Glyph.Check, LocalTheme.current.accent, Modifier.offset(x = 3.dp), line = BOLD_LINE)
             run != null -> PillButton(stringResource(button), main = main, onClick = run)
         }
     }
