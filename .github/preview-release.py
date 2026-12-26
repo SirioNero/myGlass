@@ -7851,12 +7851,14 @@ def messages_themes():
 
 def messages_quiet():
     """Nothing of what people wrote, nor who they are, is in what myGlass has written in the log, nor in any file of its own; nor what
-    was typed to find it. The files of myGlass are copied at one moment, and one grep looks through the copy: what it lists is both
-    the verdict and the message. That grep can fall over a byte that is not ASCII (see keep_log), and then it has found nothing, or
-    half of something; and with -w it sees only the first match of a line. So the same copy is looked through here too, for the
-    same whole words, in UTF-8 and in UTF-16, and what is found here fails as well. messages-quiet.txt says how grep ended, then
-    each file that either found, with its size, whether it is text, the words with where they are and the bytes around them, and
-    a copy of it beside; then every file of the copy."""
+    was typed to find it. The files of myGlass are copied at one moment, read here and looked through for the same whole words as
+    grep -iw finds, in UTF-8 and in UTF-16: what is in their bytes is the verdict. The grep of the emulator of Android 15 can't
+    judge them: with -i it looks up each byte over 127 far beyond the table of a set of letters (bionic's regex2.h, mended in
+    Android 16), and falls (SIGSEGV, in base.art, which ART writes), or reads what happens to be there and finds what isn't;
+    and with -w it sees only the first match of a line. It still looks through the copy, once, as a witness: what it says is
+    in messages-quiet.txt, and fails nothing. That file says how grep ended, then each file that either found, with its size,
+    whether it is text, the words with where they are and the bytes around them, and a copy of it beside; then every file of
+    the copy."""
     secret = {"molo", "regata", "fornaio", "pontile", "vecchio", "avvelenato", "scade", "faro", "vele", "Olmo", "Elia", "Banca", "Ugo", *TEXTED, LATE[0]}
     said = nothing_told(secret)
     copy = "/data/local/tmp/quiet"
@@ -7893,10 +7895,6 @@ def messages_quiet():
 
     try:
         trouble = adb("shell", f"rm -rf {copy} {copy}.errors; {{ mkdir {copy} && cp -r /data/user/0/{APP} {copy}/ce; cp -r /data/user_de/0/{APP} {copy}/de; }} 2>&1").strip()
-        sure, sure_status, _ = grep("-rliwE", {"quiet"}, *places)
-        if LOOKS not in map(theirs, sure):
-            raise Unseen(f"the files of myGlass could not be looked through: search.json is not one with its own word, among {[theirs(one) for one in sure]}"
-                         f" (grep ended with {sure_status}; the copy said {trouble!r})")
         listed, status, errors = grep("-rliwE", secret, *places)
         listed = [theirs(one) for one in listed]
         # The order in which grep -r reads them, which is the one of find: grep falls at the first line with a byte over 127 that
@@ -7909,16 +7907,16 @@ def messages_quiet():
         except tarfile.TarError as e:
             raise Unseen(f"the copy of the files of myGlass can't be read, of which there are {len(packed)} bytes: {e}")
         if b"quiet" not in files.get(LOOKS, b""):
-            raise Unseen(f"the copy of the files of myGlass that was read has not search.json with its own word: {sorted(files)[:20]}")
+            raise Unseen(f"the copy of the files of myGlass that was read has not search.json with its own word: {sorted(files)[:20]}; the copy said {trouble!r}")
         # Whole words, as grep -w finds them: with no letter, digit or _ of ASCII just before or after.
         longest = sorted(secret, key=len, reverse=True)
         plain, wide = (b"|".join(re.escape(word.encode(way)) for word in longest) for way in ("utf-8", "utf-16-le"))
         words = re.compile(rb"(?<![0-9A-Za-z_])(?:%b)(?![0-9A-Za-z_])|(?<![0-9A-Za-z_]\x00)(?:%b)(?![0-9A-Za-z_]\x00)" % (plain, wide), re.I)
         found = {name: hits for name, inside in sorted(files.items()) if (hits := list(words.finditer(inside)))}
-        lines = [f"grep -rliwE of the words, on a copy of the files of myGlass taken just before: it ended with {status}"
+        lines = [f"grep -rliwE of the words, only a witness, on a copy of the files of myGlass taken just before: it ended with {status}"
                  f" (0 found, 1 nothing, 2 a trouble, 128 and more a signal: 139 is SIGSEGV), and listed {len(listed)} files.",
                  *(f"  grep said: {line}" for line in errors.splitlines()[:20]), *(f"  the copy said: {line}" for line in trouble.splitlines()[:20]),
-                 f"Here, the same whole words, in UTF-8 and in UTF-16, are in {len(found)} of the {len(files)} files of the copy.", ""]
+                 f"Here, the same whole words, in UTF-8 and in UTF-16, are in {len(found)} of the {len(files)} files of the copy: this is the verdict.", ""]
         shown = []
         for number, name in enumerate([*listed, *(name for name in found if name not in listed)], 1):
             inside, hits = files.get(name), found.get(name, [])
@@ -7951,12 +7949,13 @@ def messages_quiet():
         (OUT / "messages-quiet.txt").write_text("\n".join(lines) + "\n")
     finally:
         adb("shell", f"rm -rf {copy} {copy}.errors")
-    if listed or status == 0 or found:
-        raise Wrong(f"something that somebody wrote, or that was typed, is in the files of myGlass: {shown or 'grep said so, and not where'}"
+    if found:
+        raise Wrong(f"something that somebody wrote, or that was typed, is in the files of myGlass: {[one for one in shown if 'none of the words' not in one]}"
                     f"{'' if status in (0, 1) else f'; grep ended with {status}'}. See messages-quiet.txt")
-    if status != 1:
-        return f"{said}; nor is it in any of its {len(files)} files: grep ended with {status} ({errors or 'and said nothing'}), and here they have none of the words"
-    return f"{said}; nor is it in any of its {len(files)} files"
+    witness = "" if status == 1 else f"; grep, a witness, ended with {status} ({errors or 'and said nothing'})"
+    if listed:
+        witness += f"; grep, a witness, listed {listed}, where none of the words is"
+    return f"{said}; nor is it in any of its {len(files)} files{witness}"
 
 
 def quiet_log():
