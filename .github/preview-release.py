@@ -9389,8 +9389,8 @@ def real_put():
             package, short = tile["id"][5:], in_short(tile["id"][5:])
             guest.setdefault("boxes", {})[tile["id"]] = box
             pushed = []
-            for long in (20, 40):
-                # The first touch may be lost.
+            for long in (20, 20, 40):
+                # A touch may be lost, or come as a long one, which opens the menu of the tile: then the next one closes that.
                 if not has(tile["id"]) and not pushed and front() == APP:
                     touch("swipe", *centre(box) * 2, 60)
                     pushed = goes_through(package, f"apps-ask-{short}", lambda: has(tile["id"]), long)
@@ -9398,6 +9398,7 @@ def real_put():
                 told.append(f"{short}{' after ' + ', '.join(pushed) if pushed else ''}")
                 continue
             none.append(f"{short} ({', '.join(pushed) or 'nothing pushed'})")
+            snap(f"apps-ask-{short}-not-there", 2)
             for _ in range(3):
                 if front() == APP:
                     break
@@ -9578,7 +9579,7 @@ def real_sizes():
         home()
     if wrong:
         raise Wrong(f"{'; '.join(wrong)}. All of them: {'; '.join(said_so)}")
-    return "; ".join(said_so)
+    return "; ".join(said_so) + (f". Not tried, for they are not on the Home: {'; '.join(guest['none'])}" if guest["none"] else "")
 
 
 def real_list():
