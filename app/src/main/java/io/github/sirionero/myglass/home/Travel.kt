@@ -59,6 +59,7 @@ import io.github.sirionero.myglass.glass.rememberPanePainter
 import io.github.sirionero.myglass.ui.FIELD_END
 import io.github.sirionero.myglass.ui.FIELD_GAP
 import io.github.sirionero.myglass.ui.FIELD_HINT
+import io.github.sirionero.myglass.ui.FIELD_ROUND
 import io.github.sirionero.myglass.ui.FIELD_SIGN
 import io.github.sirionero.myglass.ui.Glyph
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -77,8 +78,9 @@ private val LENS = 16.dp
 private val PAGE = 14.dp
 private val GAP = 6.dp
 
-/** From the bar of the phone down to the field. */
+/** From the bar of the phone down to the field, and from its sides: it is as wide as the dock, and so is the pane of what is found. */
 internal val FIELD_TOP = 12.dp
+internal val FIELD_SIDE = 12.dp
 
 /** What the button is made of. Where that is not known yet there is no way from it, nor to it. */
 private val BUTTON = Pane.Pill.copy(radius = HIGH / 2)
@@ -115,7 +117,7 @@ private fun Density.onButton(glass: Rect, pages: Int): Rest {
 }
 
 private fun Density.inField(glass: Rect): Rest {
-    val sign = FIELD_END.roundToPx()
+    val sign = (FIELD_END + FIELD_ROUND).roundToPx()
     val word = sign + (FIELD_SIGN * besideWords(fontScale)).roundToPx() + FIELD_GAP.roundToPx() + FIELD_HINT.roundToPx()
     return Rest(glass, sign.toFloat(), word.toFloat(), Type.Body.fontSize.toPx())
 }

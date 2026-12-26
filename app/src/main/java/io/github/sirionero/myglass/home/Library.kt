@@ -258,11 +258,11 @@ fun Library(
                     sheet.found = true
                     onDispose { sheet.found = false }
                 }
-                SearchResults(searching, query.text, apps, cols, found, around(UNDER_PANE), travel::end, extent) { ListedApp(it, iconSize, hands) }
+                SearchResults(searching, query.text, apps, cols, found, around(FIELD_SIDE, UNDER_PANE), travel::end, extent) { ListedApp(it, iconSize, hands) }
             }
         }
         IconsAhead(apps, iconSize)
-        SearchField(sheet, travel, pager, pages, away, Modifier.readAhead(by = 2).statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = FIELD_TOP)) {
+        SearchField(sheet, travel, pager, pages, away, Modifier.readAhead(by = 2).statusBarsPadding().padding(start = FIELD_SIDE, end = FIELD_SIDE, top = FIELD_TOP)) {
             // Nothing is written any more, and who wanted that goes on writing.
             val clear = {
                 query = TextFieldValue()
@@ -372,12 +372,12 @@ private fun UnderField(sheet: Sheet, travel: Travel, scrolled: () -> Boolean, co
 
 /**
  * Where the keyboard is going, and not where it is at each frame of its way: the rows are laid out once for it. What there
- * is ends [over] it, or over the bar at the bottom.
+ * is ends [over] it, or over the bar at the bottom, and so far from each [side] of the screen.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun around(over: Dp = 28.dp) =
-    WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(18.dp, APPS_TOP, 18.dp, over)).asPaddingValues()
+private fun around(side: Dp = 18.dp, over: Dp = 28.dp) =
+    WindowInsets.systemBars.union(WindowInsets.imeAnimationTarget).add(WindowInsets(side, APPS_TOP, side, over)).asPaddingValues()
 
 /** Under the field, where all the apps begin too: for what doesn't scroll, and which the keyboard leaves as it is. */
 @Composable
