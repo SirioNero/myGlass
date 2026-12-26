@@ -7810,7 +7810,8 @@ def house_rooms():
     tile for each other thing, whose button says what a touch does; what is on it has no row of its own. A player typed by its
     name is a row that says what it plays. Who lives in the house is never one of its things: they are among the contacts, with
     where they are."""
-    look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, ISLAND, SHELF, THERMOMETER)
+    # The name of a thing that has a button is not written for who reads the screen: its button says it.
+    look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
     said = heading_of(KITCHEN)
     if not said.startswith(f"{KITCHEN}, 1 luce accesa"):
         raise Wrong(f"the board of {KITCHEN} says {said!r}. On the screen: {words()}")
@@ -7869,7 +7870,7 @@ def house_board():
     scrolls the list and tells nothing; one that goes along it sets how bright they are, from where they were, and that is told
     once, when it is lifted. The player pauses by the button of its bar, and a lamp that is held has a bar of its own under its
     row, which tells nothing. What the search holds is weighed with the board on the screen, and with that bar open."""
-    look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, ISLAND, SHELF)
+    look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
     _, card, _ = weigh("house-board")
     picture("house-board")
     lights, acts = told_lights(), told_to_do()
