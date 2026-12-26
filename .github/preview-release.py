@@ -6852,7 +6852,7 @@ def message_once():
     look_for("pontile", IN_TEXTS, said)
     if find(IN_NOTICES):
         raise Wrong(f"the same message is there twice. On the screen: {words()}")
-    picture("messages-once")
+    picture("messages-once-row")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
     turned(IN_TEXTS, "Sms", False)
     page_shut("pontile", IN_NOTICES, said)
