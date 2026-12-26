@@ -191,7 +191,11 @@ fun rememberSearching(
         val home = Consumer<Intent> { searching.stay() }
         val activity = context.activity() as? OnNewIntentProvider
         activity?.addOnNewIntentListener(home)
-        onDispose { activity?.removeOnNewIntentListener(home) }
+        onDispose {
+            activity?.removeOnNewIntentListener(home)
+            // A Home that goes with its search open has no time to say that this has ended, and what was read for it would stay.
+            searching.search.rest()
+        }
     }
     LifecycleResumeEffect(searching) {
         searching.back { typed, alone, type -> reopens(typed, alone, type) }
