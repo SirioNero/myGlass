@@ -56,10 +56,10 @@ data class Plates(val usual: Int, val other: Int) {
 private const val DUSK = 0.22f
 
 /**
- * On a turned Home it is lighter still, over a photo, and nearly grey: any colour in it would be one that the photo hasn't. A
- * little darker it would be as bright as the dock there, and nothing but its edge would be seen.
+ * Over a photo it is lighter still, and nearly grey: any colour in it would be one that the photo hasn't. A little darker it
+ * would be as bright as the dock there, and nothing but its edge would be seen.
  */
-private const val TURNED = 0.28f
+private const val ON_PHOTO = 0.28f
 private const val NEARLY_GREY = 0.06f
 
 private const val WHITE = 0xFFFFFFFF.toInt()
@@ -68,11 +68,20 @@ private const val WHITE = 0xFFFFFFFF.toInt()
 val GlassTheme.iconPlates: Plates
     get() = platesOf(iconPlate?.let(::hexToArgb)?.let { it or 0xFF000000.toInt() } ?: if (dark) dusk(glass.tint) else WHITE, glass.tint)
 
+/**
+ * What the file of this theme would say of its plate if it were drawn for a photo ([overPhoto][io.github.sirionero.myglass.glass.overPhoto]):
+ * the one of a dark theme was chosen beside its own wallpaper, and over a photo of another colour its slate is seen as such.
+ * There it is as that of a light theme on a Home that is turned: under Dark the very one of Light, and with one of them by day
+ * and the other by night the old icons are the same pictures. The white one of a light theme is white over any photo.
+ */
+val GlassTheme.photoPlate: String?
+    get() = if (dark) argbToHex(toned(hexToArgb(glass.tint) ?: 0, ON_PHOTO, NEARLY_GREY)) else iconPlate
+
 /** The same on a Home that is turned, where all that lies there is of the colour of the text of this theme ([veiled][io.github.sirionero.myglass.glass.veiled]). */
 val GlassTheme.turnedPlates: Plates
     get() {
         val text = hexToArgb(ink) ?: 0
-        return platesOf(if (isLight(text)) WHITE else toned(text, TURNED, NEARLY_GREY), ink)
+        return platesOf(if (isLight(text)) WHITE else toned(text, ON_PHOTO, NEARLY_GREY), ink)
     }
 
 private fun platesOf(usual: Int, glass: String) = Plates(usual, if (isLight(usual)) dusk(glass) else WHITE)

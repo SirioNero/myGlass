@@ -235,7 +235,6 @@
     <string name="ground_auto">Only if needed</string>
     <string name="ground_auto_detail">Glass comes only where the wallpaper makes it hard to read. A colour that is hard to read there becomes that of the text.</string>
     <string name="transparency">Transparency</string>
-    <string name="transparency_wallpaper">With this wallpaper the glass becomes an almost solid sheet by itself, so that what is on it can be read. Move the slider to decide yourself.</string>
     <string name="corners">Corners</string>
     <string name="relief">Relief</string>
     <string name="text_hint">Write here</string>
