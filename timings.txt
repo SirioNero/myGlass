@@ -1,0 +1,56 @@
+search
+     85 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     43 s  search-typo
+     35 s  search-page
+     35 s  search-sum
+     36 s  search-web
+     41 s  search-downloads
+     53 s  search-top
+     89 s  search-people
+    166 s  search-files
+     55 s  search-options
+     62 s  search-taken-back
+     33 s  search-most
+     11 s  the logs, at the end
+    723 s  all of search: 477 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take
+
+web
+     79 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     30 s  web-quiet
+     30 s  web-results
+     25 s  web-letter
+     16 s  web-offline
+      3 s  the logs, at the end
+    170 s  all of web: 1030 s before the 1200 s after which no other check starts
+
+focus
+     72 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     57 s  focus-open
+    107 s  focus-close
+     85 s  focus-stays
+     23 s  focus-keyboards
+     48 s  focus-list
+     30 s  focus-forgets
+     41 s  focus-still
+     65 s  focus-scrolls
+      4 s  the logs, at the end
+    496 s  all of focus: 704 s before the 1200 s after which no other check starts
+
+focus-seen
+     82 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    133 s  focus-moves
+     92 s  focus-early
+     41 s  focus-closed
+     43 s  focus-unmoved
+      4 s  the logs, at the end
+    377 s  all of focus-seen: 823 s before the 1200 s after which no other check starts
+
+   1311 s  the whole run, from the start of the build to the publishing of this
