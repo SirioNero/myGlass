@@ -1,0 +1,118 @@
+Providers:
+  [0] provider ProviderId{user:0, app:10109, cmp:ComponentInfo{com.android.calendar/com.android.calendar.widget.CalendarAppWidgetProvider}}
+    min=(28161x46081)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0b000d initialKeyguardLayout=#0   zombie=false
+  [1] provider ProviderId{user:0, app:10110, cmp:ComponentInfo{com.android.deskclock/com.android.alarmclock.AnalogAppWidgetProvider}}
+    min=(28161x28161)   minResize=(14081x14081) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0d0023 initialKeyguardLayout=#0   zombie=false
+  [2] provider ProviderId{user:0, app:10110, cmp:ComponentInfo{com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider}}
+    min=(52737x33025)   minResize=(34817x15105) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0d0046 initialKeyguardLayout=#0   zombie=false
+  [3] provider ProviderId{user:0, app:10108, cmp:ComponentInfo{com.android.gallery3d/com.android.gallery3d.gadget.PhotoAppWidgetProvider}}
+    min=(46081x46081)   minResize=(46081x46081) updatePeriodMillis=86400000 resizeMode=0 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c0007 initialKeyguardLayout=#0   zombie=false
+  [4] provider ProviderId{user:0, app:10114, cmp:ComponentInfo{com.android.messaging/com.android.messaging.widget.BugleWidgetProvider}}
+    min=(64001x46081)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0d0092 initialKeyguardLayout=#0   zombie=false
+  [5] provider ProviderId{user:0, app:10114, cmp:ComponentInfo{com.android.messaging/com.android.messaging.widget.WidgetConversationProvider}}
+    min=(46081x46081)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0d0091 initialKeyguardLayout=#0   zombie=false
+  [6] provider ProviderId{user:0, app:10104, cmp:ComponentInfo{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}}
+    min=(66561x10241)   minResize=(66561x10241) updatePeriodMillis=0 resizeMode=0 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0a000d initialKeyguardLayout=#0   zombie=false
+  [7] provider ProviderId{user:0, app:10121, cmp:ComponentInfo{com.android.systemui/com.android.systemui.people.widget.PeopleSpaceWidgetProvider}}
+    min=(34817x0)   minResize=(15361x12801) updatePeriodMillis=60000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0d01ce initialKeyguardLayout=#0   zombie=false
+  [8] provider ProviderId{user:0, app:10153, cmp:ComponentInfo{it.feio.android.omninotes.foss/it.feio.android.omninotes.widget.SimpleWidgetProvider}}
+    min=(46081x10241)   minResize=(46081x10241) updatePeriodMillis=300000 resizeMode=0 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c00f3 initialKeyguardLayout=#0   zombie=false
+  [9] provider ProviderId{user:0, app:10153, cmp:ComponentInfo{it.feio.android.omninotes.foss/it.feio.android.omninotes.widget.ListWidgetProvider}}
+    min=(46081x28161)   minResize=(46081x28161) updatePeriodMillis=300000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c00f4 initialKeyguardLayout=#0   zombie=false
+  [10] provider ProviderId{user:0, app:10154, cmp:ComponentInfo{cat.mvmike.minimalcalendarwidget/cat.mvmike.minimalcalendarwidget.MonthWidget}}
+    min=(51201x25601)   minResize=(23041x12801) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0b0042 initialKeyguardLayout=#0   zombie=false
+  [11] provider ProviderId{user:0, app:10154, cmp:ComponentInfo{cat.mvmike.minimalcalendarwidget/cat.mvmike.minimalcalendarwidget.WeekWidget}}
+    min=(51201x10241)   minResize=(23041x6401) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0b0043 initialKeyguardLayout=#0   zombie=false
+  [12] provider ProviderId{user:0, app:10155, cmp:ComponentInfo{org.oxycblt.auxio/org.oxycblt.auxio.widgets.WidgetProvider}}
+    min=(46081x25601)   minResize=(46081x1) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0d00be initialKeyguardLayout=#0   zombie=false
+  [13] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{io.homeassistant.companion.android.minimal/io.homeassistant.companion.android.widgets.button.ButtonWidget}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=86400000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c0524 initialKeyguardLayout=#7f0c0524   zombie=false
+  [14] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{io.homeassistant.companion.android.minimal/io.homeassistant.companion.android.widgets.camera.CameraWidget}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c0529 initialKeyguardLayout=#7f0c0529   zombie=false
+  [15] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{io.homeassistant.companion.android.minimal/io.homeassistant.companion.android.widgets.entity.EntityWidget}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c052e initialKeyguardLayout=#7f0c052e   zombie=false
+  [16] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{io.homeassistant.companion.android.minimal/io.homeassistant.companion.android.widgets.todo.TodoWidget}}
+    min=(38401x51201)   minResize=(38401x20481) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c0185 initialKeyguardLayout=#0   zombie=false
+  [17] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{io.homeassistant.companion.android.minimal/io.homeassistant.companion.android.widgets.mediaplayer.MediaPlayerControlsWidget}}
+    min=(64001x10241)   minResize=(64001x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c052b initialKeyguardLayout=#7f0c052b   zombie=false
+  [18] provider ProviderId{user:0, app:10156, cmp:ComponentInfo{io.homeassistant.companion.android.minimal/io.homeassistant.companion.android.widgets.template.TemplateWidget}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c0531 initialKeyguardLayout=#7f0c0531   zombie=false
+  [19] provider ProviderId{user:0, app:10159, cmp:ComponentInfo{ws.xsoh.etar/com.android.calendar.widget.CalendarAppWidgetProvider}}
+    min=(28161x46081)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c002b initialKeyguardLayout=#0   zombie=false
+  [20] provider ProviderId{user:0, app:10159, cmp:ComponentInfo{ws.xsoh.etar/com.android.calendar.widget.MonthAppWidgetProvider}}
+    min=(64001x64001)   minResize=(46081x46081) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c007b initialKeyguardLayout=#0   zombie=false
+  [21] provider ProviderId{user:0, app:10159, cmp:ComponentInfo{ws.xsoh.etar/com.android.calendar.widget.WeekAppWidgetProvider}}
+    min=(64001x28161)   minResize=(46081x20481) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00c6 initialKeyguardLayout=#0   zombie=false
+  [22] provider ProviderId{user:0, app:10160, cmp:ComponentInfo{org.fossify.notes/org.fossify.notes.helpers.MyWidgetProvider}}
+    min=(28161x28161)   minResize=(10241x10241) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00c8 initialKeyguardLayout=#0   zombie=false
+  [23] provider ProviderId{user:0, app:10161, cmp:ComponentInfo{de.kaffeemitkoffein.tinyweatherforecastgermany/de.kaffeemitkoffein.tinyweatherforecastgermany.ClassicWidget}}
+    min=(72961x23041)   minResize=(72961x10241) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f070015 initialKeyguardLayout=#0   zombie=false
+  [24] provider ProviderId{user:0, app:10161, cmp:ComponentInfo{de.kaffeemitkoffein.tinyweatherforecastgermany/de.kaffeemitkoffein.tinyweatherforecastgermany.BoldWidget}}
+    min=(72961x28161)   minResize=(72961x13569) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f070010 initialKeyguardLayout=#0   zombie=false
+  [25] provider ProviderId{user:0, app:10161, cmp:ComponentInfo{de.kaffeemitkoffein.tinyweatherforecastgermany/de.kaffeemitkoffein.tinyweatherforecastgermany.ClockWidget}}
+    min=(37121x25601)   minResize=(37121x25601) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f070016 initialKeyguardLayout=#0   zombie=false
+  [26] provider ProviderId{user:0, app:10161, cmp:ComponentInfo{de.kaffeemitkoffein.tinyweatherforecastgermany/de.kaffeemitkoffein.tinyweatherforecastgermany.ChartWidget}}
+    min=(72961x31489)   minResize=(53505x13569) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f070014 initialKeyguardLayout=#0   zombie=false
+  [27] provider ProviderId{user:0, app:10162, cmp:ComponentInfo{org.isoron.uhabits/org.isoron.uhabits.widgets.CheckmarkWidgetProvider}}
+    min=(12801x12801)   minResize=(12801x12801) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00b2 initialKeyguardLayout=#0   zombie=false
+  [28] provider ProviderId{user:0, app:10162, cmp:ComponentInfo{org.isoron.uhabits/org.isoron.uhabits.widgets.HistoryWidgetProvider}}
+    min=(25601x25601)   minResize=(25601x25601) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00b1 initialKeyguardLayout=#0   zombie=false
+  [29] provider ProviderId{user:0, app:10162, cmp:ComponentInfo{org.isoron.uhabits/org.isoron.uhabits.widgets.ScoreWidgetProvider}}
+    min=(25601x25601)   minResize=(25601x25601) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00b1 initialKeyguardLayout=#0   zombie=false
+  [30] provider ProviderId{user:0, app:10162, cmp:ComponentInfo{org.isoron.uhabits/org.isoron.uhabits.widgets.StreakWidgetProvider}}
+    min=(25601x25601)   minResize=(25601x25601) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00b1 initialKeyguardLayout=#0   zombie=false
+  [31] provider ProviderId{user:0, app:10162, cmp:ComponentInfo{org.isoron.uhabits/org.isoron.uhabits.widgets.FrequencyWidgetProvider}}
+    min=(25601x25601)   minResize=(25601x25601) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00b1 initialKeyguardLayout=#0   zombie=false
+  [32] provider ProviderId{user:0, app:10162, cmp:ComponentInfo{org.isoron.uhabits/org.isoron.uhabits.widgets.TargetWidgetProvider}}
+    min=(25601x25601)   minResize=(25601x25601) updatePeriodMillis=3600000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00b1 initialKeyguardLayout=#0   zombie=false
+  [33] provider ProviderId{user:0, app:10164, cmp:ComponentInfo{fr.gaulupeau.apps.InThePoche/fr.gaulupeau.apps.Poche.ui.IconUnreadWidget}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=86400000 resizeMode=0 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f030035 initialKeyguardLayout=#7f030035   zombie=false
+  [34] provider ProviderId{user:0, app:10165, cmp:ComponentInfo{net.sourceforge.opencamera/net.sourceforge.opencamera.MyWidgetProviderTakePhoto}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=0 resizeMode=0 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c0041 initialKeyguardLayout=#0   zombie=false
+  [35] provider ProviderId{user:0, app:10166, cmp:ComponentInfo{com.w2sv.wifiwidget/com.w2sv.widget.WifiWidgetProvider}}
+    min=(40961x25601)   minResize=(25601x10241) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c026e initialKeyguardLayout=#0   zombie=false
+  [36] provider ProviderId{user:0, app:10168, cmp:ComponentInfo{com.omgodse.notally/com.omgodse.notally.widget.WidgetProvider}}
+    min=(25601x25601)   minResize=(25601x25601) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c008b initialKeyguardLayout=#0   zombie=false
+  [37] provider ProviderId{user:0, app:10170, cmp:ComponentInfo{com.darshancomputing.BatteryIndicatorPro/com.darshancomputing.BatteryIndicatorPro.BatteryInfoAppWidgetProvider}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=0 resizeMode=0 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c0024 initialKeyguardLayout=#0   zombie=false
+  [38] provider ProviderId{user:0, app:10170, cmp:ComponentInfo{com.darshancomputing.BatteryIndicatorPro/com.darshancomputing.BatteryIndicatorPro.FullAppWidgetProvider}}
+    min=(64001x10241)   minResize=(46081x10241) updatePeriodMillis=0 resizeMode=1 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c002f initialKeyguardLayout=#0   zombie=false
+  [39] provider ProviderId{user:0, app:10171, cmp:ComponentInfo{org.dmfs.tasks/org.dmfs.tasks.homescreen.TaskListWidgetProvider}}
+    min=(28161x10241)   minResize=(28161x10241) updatePeriodMillis=43200000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00ad initialKeyguardLayout=#0   zombie=false
+  [40] provider ProviderId{user:0, app:10171, cmp:ComponentInfo{org.dmfs.tasks/org.dmfs.tasks.homescreen.TaskListWidgetProviderLarge}}
+    min=(64001x64001)   minResize=(64001x64001) updatePeriodMillis=43200000 resizeMode=0 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c00ad initialKeyguardLayout=#0   zombie=false
+  [41] provider ProviderId{user:0, app:10174, cmp:ComponentInfo{ch.blinkenlights.android.vanilla/ch.blinkenlights.android.vanilla.OneCellWidget}}
+    min=(10241x10241)   minResize=(10241x10241) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c007e initialKeyguardLayout=#0   zombie=false
+  [42] provider ProviderId{user:0, app:10174, cmp:ComponentInfo{ch.blinkenlights.android.vanilla/ch.blinkenlights.android.vanilla.FourLongWidget}}
+    min=(64001x10241)   minResize=(64001x10241) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c0035 initialKeyguardLayout=#0   zombie=false
+  [43] provider ProviderId{user:0, app:10174, cmp:ComponentInfo{ch.blinkenlights.android.vanilla/ch.blinkenlights.android.vanilla.FourWhiteWidget}}
+    min=(64001x10241)   minResize=(64001x10241) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c0037 initialKeyguardLayout=#0   zombie=false
+  [44] provider ProviderId{user:0, app:10174, cmp:ComponentInfo{ch.blinkenlights.android.vanilla/ch.blinkenlights.android.vanilla.WidgetE}}
+    min=(64001x10241)   minResize=(64001x10241) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c008d initialKeyguardLayout=#0   zombie=false
+  [45] provider ProviderId{user:0, app:10174, cmp:ComponentInfo{ch.blinkenlights.android.vanilla/ch.blinkenlights.android.vanilla.FourSquareWidget}}
+    min=(28161x28161)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c0036 initialKeyguardLayout=#0   zombie=false
+  [46] provider ProviderId{user:0, app:10174, cmp:ComponentInfo{ch.blinkenlights.android.vanilla/ch.blinkenlights.android.vanilla.WidgetD}}
+    min=(28161x28161)   minResize=(28161x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c008c initialKeyguardLayout=#0   zombie=false
+  [47] provider ProviderId{user:0, app:10175, cmp:ComponentInfo{org.andstatus.todoagenda/org.andstatus.todoagenda.AppWidgetProvider}}
+    min=(64001x28161)   minResize=(10241x10241) updatePeriodMillis=300000 resizeMode=3 widgetCategory=3 autoAdvanceViewId=-1 initialLayout=#7f0c0056 initialKeyguardLayout=#0   zombie=false
+  [48] provider ProviderId{user:0, app:10176, cmp:ComponentInfo{de.schildbach.oeffi/de.schildbach.oeffi.stations.NearestFavoriteStationWidgetProvider}}
+    min=(75265x28161)   minResize=(75265x14081) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c0026 initialKeyguardLayout=#0   zombie=false
+  [49] provider ProviderId{user:0, app:10177, cmp:ComponentInfo{de.danoeh.antennapod/de.danoeh.antennapod.ui.widget.PlayerWidget}}
+    min=(64001x10241)   minResize=(10241x10241) updatePeriodMillis=86400000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0d00d2 initialKeyguardLayout=#0   zombie=false
+ 
+Widgets:
+  [0] id=2
+    host=HostId{user:0, app:10120, hostId:1026, pkg:com.android.launcher3}
+    provider=ProviderId{user:0, app:10104, cmp:ComponentInfo{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}}
+    host.callbacks=null
+    views=android.widget.RemoteViews@2f73668
+ 
+Hosts:
+  [0] hostId=HostId{user:0, app:10120, hostId:1026, pkg:com.android.launcher3}
+    callbacks=null
+    widgets.size=1 zombie=false
+  [1] hostId=HostId{user:0, app:10120, hostId:1024, pkg:com.android.launcher3}
+    callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@2460a81
+    widgets.size=0 zombie=false
+ 
+Grants:

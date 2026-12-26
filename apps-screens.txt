@@ -1,0 +1,569 @@
+--- apps-first-tinyweatherforecastgermany, in front de.kaffeemitkoffein.tinyweatherforecastgermany
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android:id/decor_content_parent [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_main_layout [0, 0, 1080, 2400]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_pager [0, 136, 1080, 2104] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1 [0, 136, 1080, 2104]
+android.widget.ScrollView [0, 136, 1080, 2104]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1_linear_container [0, 792, 1080, 1448]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1_image [445, 792, 634, 981]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1_text1 [331, 981, 749, 1038] 'free, libre, open source'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1_gplimage [408, 1054, 671, 1188]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1_text2 [295, 1220, 784, 1277] 'supports > 6000 locations'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1_text3 [300, 1277, 780, 1334] 'forecast for up to 10 days'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1_text4 [254, 1334, 826, 1391] 'weather warnings for Germany'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1_text5 [340, 1391, 739, 1448] 'home screen widgets'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_next [0, 2104, 1080, 2189] clickable 'NEXT'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_horizontal_container [0, 2189, 1080, 2252]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_arrow_left [0, 2189, 382, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot1 [382, 2189, 445, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot2 [445, 2189, 508, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot3 [508, 2189, 571, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot4 [571, 2189, 634, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot5 [634, 2189, 697, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_arrow_right [697, 2189, 1080, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_skip [946, 2252, 1080, 2337] clickable 'SKIP'
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-tinyweatherforecastgermany, in front de.kaffeemitkoffein.tinyweatherforecastgermany
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android:id/decor_content_parent [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_main_layout [0, 0, 1080, 2400]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_pager [0, 136, 1080, 2104] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen1 [0, 136, 1080, 2104]
+android.widget.ScrollView [0, 136, 1080, 2104]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_linear_container [0, 450, 1080, 1789]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_image [0, 555, 1080, 870]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line1 [0, 870, 1080, 944]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon1 [381, 886, 423, 928]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text1 [423, 870, 699, 943] 'precipitation'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line2 [0, 944, 1080, 1018]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon2 [435, 960, 477, 1002]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text2 [477, 944, 644, 1017] 'clouds'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line3 [0, 1018, 1080, 1092]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon3 [371, 1034, 413, 1076]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text3 [413, 1018, 709, 1091] 'thunderstorm'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line4 [0, 1092, 1080, 1166]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon4 [465, 1108, 507, 1150]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text4 [507, 1092, 615, 1165] 'hail'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line5 [0, 1166, 1080, 1240]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon5 [383, 1182, 425, 1224]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text5 [425, 1166, 697, 1239] 'freezing rain'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line6 [0, 1240, 1080, 1314]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon6 [466, 1256, 508, 1298]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text6 [508, 1240, 613, 1313] 'fog'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line7 [0, 1314, 1080, 1388]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon7 [437, 1330, 479, 1372]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text7 [479, 1314, 643, 1387] 'drizzle'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line8 [0, 1388, 1080, 1462]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon8 [367, 1404, 409, 1446]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text8 [409, 1388, 713, 1461] 'wind direction'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line9 [0, 1462, 1080, 1536]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon9 [423, 1478, 465, 1520]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text9 [465, 1462, 657, 1535] 'visibility'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line10 [0, 1536, 1080, 1610]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon10 [345, 1552, 387, 1594]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text10 [387, 1536, 735, 1609] 'Temp. at ground'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_line11 [0, 1610, 1080, 1684]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_icon11 [339, 1626, 381, 1668]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen2_text11 [381, 1610, 741, 1683] 'Relative humidity'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_next [0, 2104, 1080, 2189] clickable 'NEXT'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_horizontal_container [0, 2189, 1080, 2252]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_arrow_left [0, 2189, 382, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot1 [382, 2189, 445, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot2 [445, 2189, 508, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot3 [508, 2189, 571, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot4 [571, 2189, 634, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot5 [634, 2189, 697, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_arrow_right [697, 2189, 1080, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_skip [946, 2252, 1080, 2337] clickable 'SKIP'
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-tinyweatherforecastgermany, in front de.kaffeemitkoffein.tinyweatherforecastgermany
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android:id/decor_content_parent [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_main_layout [0, 0, 1080, 2400]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_pager [0, 136, 1080, 2104] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3 [0, 136, 1080, 2104]
+android.widget.ScrollView [0, 136, 1080, 2104]
+android.widget.RelativeLayout [0, 136, 1080, 1565]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_collapse_hint_image [0, 136, 420, 556]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_text1 [420, 136, 1080, 484] 'Click/Touch the icon in the upper left corner to collapse the map.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_text2 [0, 556, 660, 901] 'Click/Touch the list of cities/locations in the warning to expand it!'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_text3 [0, 901, 1080, 1043] 'Add some widgets to your home screen.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_expand_hint_image [660, 484, 1080, 904]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_widget_image [0, 1043, 1080, 1201]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_bar_image [0, 1233, 394, 1391]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_text4 [410, 1265, 1080, 1359] 'The forecast bar shows clouds in grey and rain in blue.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_long_press_item [0, 1407, 394, 1565]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3_text5 [410, 1439, 1080, 1533] 'Long press forecast to open a more detailed view.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_next [0, 2104, 1080, 2189] clickable 'NEXT'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_horizontal_container [0, 2189, 1080, 2252]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_arrow_left [0, 2189, 382, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot1 [382, 2189, 445, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot2 [445, 2189, 508, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot3 [508, 2189, 571, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot4 [571, 2189, 634, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot5 [634, 2189, 697, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_arrow_right [697, 2189, 1080, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_skip [946, 2252, 1080, 2337] clickable 'SKIP'
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-tinyweatherforecastgermany, in front de.kaffeemitkoffein.tinyweatherforecastgermany
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android:id/decor_content_parent [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_main_layout [0, 0, 1080, 2400]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_pager [0, 136, 1080, 2104] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen3 [0, 136, 1080, 2104]
+android.widget.ScrollView [0, 136, 1080, 2104]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4 [0, 136, 1080, 1361]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4_title [375, 189, 704, 337] 'Basic setup'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_setupnote [164, 337, 916, 457] 'You can change this later in the settings.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4_linearmain [26, 457, 1053, 1361]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4_check1 [58, 457, 924, 591] clickable 'Show detailed weather forecasts.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4_check2 [58, 591, 843, 725] clickable checked 'Keep weather data up to date.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4_check3 [58, 725, 1053, 921] clickable checked 'Display sunrise, sunset and twilight times.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4_check4 [58, 921, 1053, 1117] clickable 'Load and display the UV hazard index for your location.'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4_intervaltext [26, 1117, 1036, 1251] 'Chose how to display the weather forecast:'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_screen4_spinner [26, 1251, 1053, 1361] clickable scrollable
+android.widget.TextView [37, 1269, 1011, 1340] '6-hourly forecast'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_next [0, 2104, 1080, 2189] clickable 'NEXT'
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_horizontal_container [0, 2189, 1080, 2252]
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_arrow_left [0, 2189, 382, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot1 [382, 2189, 445, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot2 [445, 2189, 508, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot3 [508, 2189, 571, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot4 [571, 2189, 634, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_dot5 [634, 2189, 697, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_arrow_right [697, 2189, 1080, 2252] clickable
+de.kaffeemitkoffein.tinyweatherforecastgermany:id/welcome_skip [946, 2252, 1080, 2337] clickable 'SKIP'
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-uhabits, in front org.isoron.uhabits
+--- apps-first-uhabits, in front org.isoron.uhabits
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.isoron.uhabits:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.isoron.uhabits:id/background [0, 0, 1080, 2400]
+org.isoron.uhabits:id/view_pager [0, 0, 1080, 2400] scrollable
+org.isoron.uhabits:id/main [0, 0, 1080, 2400]
+org.isoron.uhabits:id/title [0, 63, 1080, 483] clickable 'Welcome'
+org.isoron.uhabits:id/image [0, 483, 1080, 1534] 'graphics'
+org.isoron.uhabits:id/description [0, 1534, 1080, 2164] clickable 'Loop Habit Tracker helps you create and maintain good habits.'
+org.isoron.uhabits:id/bottom [0, 2164, 1080, 2400]
+org.isoron.uhabits:id/skip [3, 2167, 234, 2398] clickable 'SKIP'
+org.isoron.uhabits:id/indicator_container [480, 2262, 600, 2302]
+android.widget.LinearLayout [480, 2262, 600, 2302]
+android.widget.ImageView [480, 2262, 520, 2302]
+android.widget.ImageView [520, 2262, 560, 2302]
+android.widget.ImageView [560, 2262, 600, 2302]
+org.isoron.uhabits:id/next [846, 2167, 1077, 2398] clickable 'NEXT'
+--- apps-first-uhabits, in front org.isoron.uhabits
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.isoron.uhabits:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.isoron.uhabits:id/background [0, 0, 1080, 2400]
+org.isoron.uhabits:id/view_pager [0, 0, 1080, 2400] scrollable
+org.isoron.uhabits:id/main [0, 0, 1080, 2400]
+org.isoron.uhabits:id/title [0, 63, 1080, 483] clickable 'Create some new habits'
+org.isoron.uhabits:id/image [0, 483, 1080, 1534] 'graphics'
+org.isoron.uhabits:id/description [0, 1534, 1080, 2164] clickable 'Every day, after performing your habit, put a checkmark on the app.'
+org.isoron.uhabits:id/bottom [0, 2164, 1080, 2400]
+org.isoron.uhabits:id/skip [3, 2167, 234, 2398] clickable 'SKIP'
+org.isoron.uhabits:id/indicator_container [480, 2262, 600, 2302]
+android.widget.LinearLayout [480, 2262, 600, 2302]
+android.widget.ImageView [480, 2262, 520, 2302]
+android.widget.ImageView [520, 2262, 560, 2302]
+android.widget.ImageView [560, 2262, 600, 2302]
+org.isoron.uhabits:id/next [846, 2167, 1077, 2398] clickable 'NEXT'
+--- apps-first-vanilla, in front ch.blinkenlights.android.vanilla
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2337]
+android:id/content [0, 136, 1080, 2337]
+ch.blinkenlights.android.vanilla:id/sliding_view [0, 2190, 1080, 2337]
+android.widget.LinearLayout [0, 2190, 1080, 2337]
+ch.blinkenlights.android.vanilla:id/bottombar_controls [0, 2190, 1080, 2337]
+ch.blinkenlights.android.vanilla:id/content_controls [0, 2190, 1080, 2337] clickable
+ch.blinkenlights.android.vanilla:id/cover [37, 2205, 153, 2321] 'Cover art'
+android.widget.LinearLayout [190, 2216, 851, 2310]
+ch.blinkenlights.android.vanilla:id/title [190, 2216, 851, 2267]
+ch.blinkenlights.android.vanilla:id/artist [190, 2267, 851, 2310]
+android.widget.ImageButton [851, 2207, 976, 2320] clickable
+android.widget.ImageButton [976, 2207, 1070, 2320] clickable
+android.view.View [1070, 2190, 1080, 2337] clickable
+ch.blinkenlights.android.vanilla:id/content [0, 136, 1080, 2190]
+ch.blinkenlights.android.vanilla:id/sliding_tabs [0, 136, 1080, 269] scrollable
+android.widget.LinearLayout [0, 136, 1080, 269]
+android.widget.TextView [0, 136, 229, 269] clickable 'ARTISTS'
+android.widget.TextView [229, 136, 457, 269] clickable 'ALBUMS'
+android.widget.TextView [457, 136, 679, 269] clickable 'TRACKS'
+android.widget.TextView [679, 136, 945, 269] clickable 'PLAYLISTS'
+android.widget.TextView [945, 136, 1080, 269] clickable 'GENRES'
+ch.blinkenlights.android.vanilla:id/pager [0, 269, 1080, 2190] scrollable
+android.widget.ListView [0, 269, 1080, 2190]
+android.widget.LinearLayout [0, 269, 1080, 416]
+ch.blinkenlights.android.vanilla:id/text [37, 269, 1080, 416] 'Play all'
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-vanilla, in front ch.blinkenlights.android.vanilla
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2337]
+android:id/content [0, 136, 1080, 2337]
+ch.blinkenlights.android.vanilla:id/sliding_view [0, 2190, 1080, 2337]
+android.widget.LinearLayout [0, 2190, 1080, 2337]
+ch.blinkenlights.android.vanilla:id/bottombar_controls [0, 2190, 1080, 2337]
+ch.blinkenlights.android.vanilla:id/content_controls [0, 2190, 1080, 2337] clickable
+ch.blinkenlights.android.vanilla:id/cover [37, 2205, 153, 2321] 'Cover art'
+android.widget.LinearLayout [190, 2216, 851, 2310]
+ch.blinkenlights.android.vanilla:id/title [190, 2216, 851, 2267]
+ch.blinkenlights.android.vanilla:id/artist [190, 2267, 851, 2310]
+android.widget.ImageButton [851, 2207, 976, 2320] clickable
+android.widget.ImageButton [976, 2207, 1070, 2320] clickable
+android.view.View [1070, 2190, 1080, 2337] clickable
+ch.blinkenlights.android.vanilla:id/content [0, 136, 1080, 2190]
+ch.blinkenlights.android.vanilla:id/sliding_tabs [0, 136, 1080, 269] scrollable
+android.widget.LinearLayout [0, 136, 1080, 269]
+android.widget.TextView [0, 136, 229, 269] clickable 'ARTISTS'
+android.widget.TextView [229, 136, 457, 269] clickable 'ALBUMS'
+android.widget.TextView [457, 136, 679, 269] clickable 'TRACKS'
+android.widget.TextView [679, 136, 945, 269] clickable 'PLAYLISTS'
+android.widget.TextView [945, 136, 1080, 269] clickable 'GENRES'
+ch.blinkenlights.android.vanilla:id/pager [0, 269, 1080, 2190] scrollable
+android.widget.ListView [0, 269, 1080, 2190]
+android.widget.LinearLayout [0, 269, 1080, 416]
+ch.blinkenlights.android.vanilla:id/text [37, 269, 1080, 416] 'Play all'
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-tasks, in front org.dmfs.tasks
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2337]
+android.widget.FrameLayout [0, 0, 1080, 2337]
+org.dmfs.tasks:id/action_bar_root [0, 0, 1080, 2337]
+android:id/content [0, 0, 1080, 2337]
+android.view.ViewGroup [0, 0, 1080, 2337]
+android.widget.LinearLayout [0, 136, 1080, 409]
+org.dmfs.tasks:id/toolbar [0, 136, 1080, 283]
+android.widget.TextView [42, 174, 185, 245] 'Tasks'
+androidx.appcompat.widget.LinearLayoutCompat [975, 136, 1080, 283]
+android.widget.ImageView [975, 146, 1080, 272] clickable 'More options'
+org.dmfs.tasks:id/tabs [0, 283, 1080, 409]
+android.widget.LinearLayout [0, 283, 1080, 409]
+android.widget.LinearLayout [0, 283, 180, 409]
+android.widget.ImageView [48, 304, 132, 388]
+android.widget.LinearLayout [180, 283, 360, 409] clickable
+android.widget.ImageView [228, 304, 312, 388]
+android.widget.LinearLayout [360, 283, 540, 409] clickable
+android.widget.ImageView [408, 304, 492, 388]
+android.widget.LinearLayout [540, 283, 720, 409] clickable
+android.widget.ImageView [588, 304, 672, 388]
+android.widget.LinearLayout [720, 283, 900, 409] clickable
+android.widget.ImageView [768, 304, 852, 388]
+android.widget.LinearLayout [900, 283, 1080, 409] clickable
+android.widget.ImageView [948, 304, 1032, 388]
+org.dmfs.tasks:id/pager [0, 409, 1080, 2337] scrollable
+android.widget.LinearLayout [0, 409, 1080, 2337]
+android:id/list [0, 409, 1080, 2337]
+android.widget.RelativeLayout [0, 409, 1080, 565]
+android.widget.LinearLayout [42, 430, 1038, 544]
+android:id/title [42, 430, 233, 493] 'My tasks'
+android.widget.LinearLayout [42, 493, 1038, 544]
+android:id/text1 [42, 493, 856, 544] 'Local'
+android:id/text2 [856, 493, 1017, 544] '0 tasks'
+org.dmfs.tasks:id/floating_action_button [891, 2148, 1038, 2295] clickable
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-tasks, in front org.dmfs.tasks
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2337]
+android.widget.FrameLayout [0, 0, 1080, 2337]
+org.dmfs.tasks:id/action_bar_root [0, 0, 1080, 2337]
+android:id/content [0, 0, 1080, 2337]
+android.view.ViewGroup [0, 0, 1080, 2337]
+android.widget.LinearLayout [0, 136, 1080, 409]
+org.dmfs.tasks:id/toolbar [0, 136, 1080, 283]
+android.widget.TextView [42, 174, 185, 245] 'Tasks'
+androidx.appcompat.widget.LinearLayoutCompat [975, 136, 1080, 283]
+android.widget.ImageView [975, 146, 1080, 272] clickable 'More options'
+org.dmfs.tasks:id/tabs [0, 283, 1080, 409]
+android.widget.LinearLayout [0, 283, 1080, 409]
+android.widget.LinearLayout [0, 283, 180, 409]
+android.widget.ImageView [48, 304, 132, 388]
+android.widget.LinearLayout [180, 283, 360, 409] clickable
+android.widget.ImageView [228, 304, 312, 388]
+android.widget.LinearLayout [360, 283, 540, 409] clickable
+android.widget.ImageView [408, 304, 492, 388]
+android.widget.LinearLayout [540, 283, 720, 409] clickable
+android.widget.ImageView [588, 304, 672, 388]
+android.widget.LinearLayout [720, 283, 900, 409] clickable
+android.widget.ImageView [768, 304, 852, 388]
+android.widget.LinearLayout [900, 283, 1080, 409] clickable
+android.widget.ImageView [948, 304, 1032, 388]
+org.dmfs.tasks:id/pager [0, 409, 1080, 2337] scrollable
+android.widget.LinearLayout [0, 409, 1080, 2337]
+android:id/list [0, 409, 1080, 2337]
+android.widget.RelativeLayout [0, 409, 1080, 565]
+android.widget.LinearLayout [42, 430, 1038, 544]
+android:id/title [42, 430, 233, 493] 'My tasks'
+android.widget.LinearLayout [42, 493, 1038, 544]
+android:id/text1 [42, 493, 856, 544] 'Local'
+android:id/text2 [856, 493, 1017, 544] '0 tasks'
+org.dmfs.tasks:id/floating_action_button [891, 2148, 1038, 2295] clickable
+android:id/statusBarBackground [0, 0, 1080, 136]
+android:id/navigationBarBackground [0, 2337, 1080, 2400]
+--- apps-first-notally, in front com.omgodse.notally
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/ToolbarContainer [0, 136, 1080, 283]
+com.omgodse.notally:id/Toolbar [0, 136, 1080, 283]
+android.widget.ImageButton [0, 136, 147, 283] clickable
+androidx.appcompat.widget.LinearLayoutCompat [721, 136, 1080, 283]
+android.widget.TextView [721, 146, 848, 272] clickable 'Pin'
+android.widget.TextView [848, 146, 975, 272] clickable 'Share'
+android.widget.ImageView [975, 146, 1080, 272] clickable 'More options'
+com.omgodse.notally:id/ScrollView [0, 283, 1080, 1499]
+android.widget.LinearLayout [0, 283, 1080, 1499]
+com.omgodse.notally:id/EnterTitle [0, 283, 1080, 396] clickable 'Spesa'
+com.omgodse.notally:id/DateCreated [0, 396, 1080, 529] 'Saturday, December 26, 2026'
+android.view.View [0, 529, 1080, 532]
+com.omgodse.notally:id/EnterBody [0, 532, 1080, 631] clickable 'Pane, latte, mele, caffè, detersivo'
+--- apps-first-notally, in front com.omgodse.notally
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/ToolbarContainer [0, 136, 1080, 283]
+com.omgodse.notally:id/Toolbar [0, 136, 1080, 283]
+android.widget.ImageButton [0, 136, 147, 283] clickable
+androidx.appcompat.widget.LinearLayoutCompat [721, 136, 1080, 283]
+android.widget.TextView [721, 146, 848, 272] clickable 'Pin'
+android.widget.TextView [848, 146, 975, 272] clickable 'Share'
+android.widget.ImageView [975, 146, 1080, 272] clickable 'More options'
+com.omgodse.notally:id/ScrollView [0, 283, 1080, 1499]
+android.widget.LinearLayout [0, 283, 1080, 1499]
+com.omgodse.notally:id/EnterTitle [0, 283, 1080, 396] clickable 'Spesa'
+com.omgodse.notally:id/DateCreated [0, 396, 1080, 529] 'Saturday, December 26, 2026'
+android.view.View [0, 529, 1080, 532]
+com.omgodse.notally:id/EnterBody [0, 532, 1080, 631] clickable 'Pane, latte, mele, caffè, detersivo'
+--- apps-first-foss, in front it.feio.android.omninotes.foss
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+it.feio.android.omninotes.foss:id/view_pager [0, 0, 1080, 2400] scrollable
+it.feio.android.omninotes.foss:id/intro_background [0, 0, 1080, 2400]
+it.feio.android.omninotes.foss:id/intro_title [0, 0, 1080, 247] 'Welcome to Omni Notes!'
+it.feio.android.omninotes.foss:id/intro_image_small [0, 247, 1080, 1930]
+it.feio.android.omninotes.foss:id/intro_description [0, 1930, 1080, 2232] 'Thanks for using Omni Notes \nThe opensource alternative for productivity and leisure note-taking!'
+android.widget.TextView [0, 2232, 1080, 2400]
+it.feio.android.omninotes.foss:id/bottom [0, 2190, 1080, 2400]
+android.widget.LinearLayout [0, 2190, 1080, 2358]
+it.feio.android.omninotes.foss:id/dotLayout [300, 2190, 780, 2358]
+android.widget.ImageView [438, 2252, 472, 2296]
+android.widget.ImageView [472, 2252, 506, 2296]
+android.widget.ImageView [506, 2252, 540, 2296]
+android.widget.ImageView [540, 2252, 574, 2296]
+android.widget.ImageView [574, 2252, 608, 2296]
+android.widget.ImageView [608, 2252, 642, 2296]
+it.feio.android.omninotes.foss:id/next [780, 2190, 1080, 2358] clickable
+--- apps-first-foss, in front it.feio.android.omninotes.foss
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+it.feio.android.omninotes.foss:id/view_pager [0, 0, 1080, 2400] scrollable
+it.feio.android.omninotes.foss:id/intro_background [0, 0, 1080, 2400]
+it.feio.android.omninotes.foss:id/intro_title [0, 0, 1080, 247] 'Welcome to Omni Notes!'
+it.feio.android.omninotes.foss:id/intro_image_small [0, 247, 1080, 1930]
+it.feio.android.omninotes.foss:id/intro_description [0, 1930, 1080, 2232] 'Thanks for using Omni Notes \nThe opensource alternative for productivity and leisure note-taking!'
+android.widget.TextView [0, 2232, 1080, 2400]
+it.feio.android.omninotes.foss:id/bottom [0, 2190, 1080, 2400]
+android.widget.LinearLayout [0, 2190, 1080, 2358]
+it.feio.android.omninotes.foss:id/dotLayout [300, 2190, 780, 2358]
+android.widget.ImageView [438, 2252, 472, 2296]
+android.widget.ImageView [472, 2252, 506, 2296]
+android.widget.ImageView [506, 2252, 540, 2296]
+android.widget.ImageView [540, 2252, 574, 2296]
+android.widget.ImageView [574, 2252, 608, 2296]
+android.widget.ImageView [608, 2252, 642, 2296]
+it.feio.android.omninotes.foss:id/next [780, 2190, 1080, 2358] clickable
+--- apps-first-notes, in front org.fossify.notes
+android.widget.FrameLayout [28, 812, 1052, 1660]
+android.widget.LinearLayout [91, 1022, 989, 1450]
+android.widget.FrameLayout [91, 1022, 989, 1450]
+org.fossify.notes:id/action_bar_root [91, 1022, 989, 1450]
+android:id/content [91, 1022, 989, 1450]
+org.fossify.notes:id/parentPanel [91, 1022, 989, 1450]
+org.fossify.notes:id/topPanel [91, 1022, 989, 1154]
+org.fossify.notes:id/title_template [91, 1022, 989, 1154]
+org.fossify.notes:id/alertTitle [154, 1069, 481, 1154] 'Add to note'
+org.fossify.notes:id/customPanel [91, 1154, 989, 1450]
+org.fossify.notes:id/custom [91, 1154, 989, 1450]
+org.fossify.notes:id/dialog_radio_holder [91, 1154, 989, 1450]
+org.fossify.notes:id/dialog_radio_group [91, 1154, 989, 1450]
+android.widget.RadioButton [133, 1186, 947, 1302] clickable 'Create a new note'
+android.widget.RadioButton [133, 1302, 947, 1418] clickable 'General note'
+--- apps-first-notes, in front org.fossify.notes
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.fossify.notes:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.fossify.notes:id/main_coordinator [0, 0, 1080, 2400]
+org.fossify.notes:id/main_appbar [0, 0, 1080, 304]
+org.fossify.notes:id/main_toolbar [0, 136, 1080, 304]
+androidx.appcompat.widget.LinearLayoutCompat [594, 146, 1080, 293]
+org.fossify.notes:id/open_search [594, 156, 721, 282] clickable 'Search'
+org.fossify.notes:id/new_note [721, 156, 848, 282] clickable 'Create a new note'
+org.fossify.notes:id/undo [848, 156, 975, 282] clickable 'Undo'
+android.widget.ImageView [975, 156, 1080, 282] clickable 'More options'
+org.fossify.notes:id/main_linear_layout [0, 304, 1080, 2400]
+org.fossify.notes:id/view_pager [0, 304, 1080, 2400]
+org.fossify.notes:id/note_fragment_holder [0, 304, 1080, 1499]
+org.fossify.notes:id/notes_scrollview [0, 304, 1080, 1499]
+org.fossify.notes:id/notes_relative_layout [0, 304, 1080, 1499]
+org.fossify.notes:id/text_note_view [0, 304, 1080, 1499] clickable 'Pane, latte, mele, caffè, detersivo'
+--- apps-ask-tinyweatherforecastgermany, in front com.android.settings
+--- apps-ask-etar, in front ws.xsoh.etar
+--- apps-ask-etar, in front ws.xsoh.etar
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+ws.xsoh.etar:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+ws.xsoh.etar:id/root_view [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 136, 1080, 386]
+android.widget.TextView [42, 178, 1038, 249] 'Widget Calendars'
+android.widget.TextView [42, 260, 1038, 354] 'Select the calendars whose events should be displayed in this widget:'
+android.view.View [0, 386, 1080, 389]
+ws.xsoh.etar:id/calendar_list [0, 389, 1080, 2169]
+android.widget.LinearLayout [0, 389, 1080, 579]
+ws.xsoh.etar:id/calendar_color [32, 463, 74, 505]
+android.widget.LinearLayout [106, 434, 922, 534]
+ws.xsoh.etar:id/calendar_name [106, 434, 213, 491] 'Prova'
+ws.xsoh.etar:id/account_name [106, 491, 188, 534] 'Prova'
+ws.xsoh.etar:id/calendar_checkbox [922, 421, 1048, 547] checked
+android.widget.LinearLayout [0, 2169, 1080, 2337]
+ws.xsoh.etar:id/save_button [828, 2190, 1059, 2316] clickable 'Save'
+--- apps-ask-antennapod, in front de.danoeh.antennapod
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+de.danoeh.antennapod:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+de.danoeh.antennapod:id/toolbar [0, 136, 1080, 304]
+android.widget.TextView [42, 181, 445, 259] 'Widget settings'
+android:id/content [0, 304, 1080, 2337]
+android.widget.LinearLayout [0, 304, 1080, 2337]
+android.widget.FrameLayout [0, 304, 1080, 829]
+de.danoeh.antennapod:id/widget_config_background [0, 304, 1080, 829]
+de.danoeh.antennapod:id/widget_config_preview [42, 440, 1038, 692]
+de.danoeh.antennapod:id/widgetLayout [42, 440, 1038, 692]
+de.danoeh.antennapod:id/layout_left [42, 440, 880, 692]
+de.danoeh.antennapod:id/imgvCover [74, 503, 200, 629]
+de.danoeh.antennapod:id/layout_center [232, 440, 848, 692]
+de.danoeh.antennapod:id/textAndButtons [232, 440, 848, 692]
+de.danoeh.antennapod:id/txtvTitle [232, 509, 466, 566] 'AntennaPod'
+de.danoeh.antennapod:id/txtvProgress [232, 571, 376, 622] '00:00:00'
+de.danoeh.antennapod:id/butPlay [880, 472, 1006, 660] clickable 'Play'
+android.widget.ScrollView [0, 829, 1080, 1857]
+android.widget.LinearLayout [0, 829, 1080, 1857]
+android.widget.LinearLayout [42, 871, 1038, 928]
+android.widget.TextView [42, 871, 184, 928] 'Opacity'
+de.danoeh.antennapod:id/widget_opacity_textView [184, 871, 1038, 928] '100%'
+de.danoeh.antennapod:id/widget_opacity_seekBar [42, 970, 1038, 1017]
+android.widget.LinearLayout [42, 1059, 1038, 1689]
+de.danoeh.antennapod:id/ckPlaybackSpeed [42, 1059, 1038, 1185] clickable 'Playback speed'
+de.danoeh.antennapod:id/ckRewind [42, 1185, 1038, 1311] clickable 'Rewind'
+de.danoeh.antennapod:id/ckFastForward [42, 1311, 1038, 1437] clickable 'Fast-forward'
+de.danoeh.antennapod:id/ckSkip [42, 1437, 1038, 1563] clickable 'Skip episode'
+de.danoeh.antennapod:id/ckCoverAsBcg [42, 1563, 1038, 1689] clickable 'Cover as background'
+de.danoeh.antennapod:id/butConfirm [42, 1689, 1038, 1815] clickable 'Create widget'
+--- apps-ask-foss, in front it.feio.android.omninotes.foss
+android.widget.FrameLayout [163, 1005, 917, 1467]
+android.widget.LinearLayout [205, 1047, 875, 1425]
+android:id/content [205, 1047, 875, 1425]
+android.widget.LinearLayout [205, 1047, 875, 1425]
+it.feio.android.omninotes.foss:id/show_thumbnails [247, 1089, 833, 1173] clickable checked "Show attachment's thumbnails"
+it.feio.android.omninotes.foss:id/show_timestamps [247, 1173, 833, 1257] clickable checked 'Show timestamps'
+it.feio.android.omninotes.foss:id/widget_config_confirm [247, 1257, 833, 1383] clickable 'CONFIRM'
+--- apps-ask-notally, in front com.omgodse.notally
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+android.widget.RelativeLayout [0, 0, 1080, 2400]
+com.omgodse.notally:id/Toolbar [0, 136, 1080, 283]
+android.widget.TextView [42, 178, 289, 241] 'Select note'
+com.omgodse.notally:id/RecyclerView [0, 283, 1080, 2337]
+androidx.cardview.widget.CardView [22, 304, 1058, 627] clickable
+android.widget.LinearLayout [22, 304, 1058, 627]
+com.omgodse.notally:id/Title [22, 346, 1058, 445] 'Idee per la casa'
+com.omgodse.notally:id/Date [22, 445, 1058, 536] '4 minutes ago'
+com.omgodse.notally:id/Note [22, 536, 1058, 627] 'Una mensola in cucina, la lampada del corridoio'
+androidx.cardview.widget.CardView [22, 648, 1058, 971] clickable
+android.widget.LinearLayout [22, 648, 1058, 971]
+com.omgodse.notally:id/Title [22, 690, 1058, 789] 'Libri da leggere'
+com.omgodse.notally:id/Date [22, 789, 1058, 880] '4 minutes ago'
+com.omgodse.notally:id/Note [22, 880, 1058, 971] 'Il barone rampante. Lessico famigliare. Le città invisibili'
+androidx.cardview.widget.CardView [22, 992, 1058, 1315] clickable
+android.widget.LinearLayout [22, 992, 1058, 1315]
+com.omgodse.notally:id/Title [22, 1034, 1058, 1133] 'Spesa'
+com.omgodse.notally:id/Date [22, 1133, 1058, 1224] '4 minutes ago'
+com.omgodse.notally:id/Note [22, 1224, 1058, 1315] 'Pane, latte, mele, caffè, detersivo'
+--- apps-ask-org.fossify.notes, in front org.fossify.notes
+android.widget.FrameLayout [0, 0, 1080, 2400]
+android.widget.LinearLayout [0, 0, 1080, 2400]
+android.widget.FrameLayout [0, 0, 1080, 2400]
+org.fossify.notes:id/action_bar_root [0, 0, 1080, 2400]
+android:id/content [0, 0, 1080, 2400]
+org.fossify.notes:id/config_coordinator [0, 0, 1080, 2400]
+org.fossify.notes:id/config_relative [42, 42, 1038, 2295]
+org.fossify.notes:id/text_note_view [42, 178, 1038, 1971] 'Pane, latte, mele, caffè, detersivo'
+org.fossify.notes:id/config_bg_color [47, 2018, 178, 2149] clickable
+org.fossify.notes:id/config_bg_seekbar_holder [204, 2018, 1038, 2149]
+org.fossify.notes:id/config_bg_seekbar [204, 2060, 1038, 2107]
+org.fossify.notes:id/config_text_color [47, 2164, 178, 2295] clickable
+org.fossify.notes:id/config_save [807, 2169, 1038, 2295] clickable 'OK'
+--- apps-ask-tasks, in front org.dmfs.tasks
+android.widget.FrameLayout [120, 963, 960, 1510]
+android.widget.LinearLayout [162, 1005, 918, 1468]
+android.widget.FrameLayout [162, 1005, 918, 1468]
+android.widget.LinearLayout [162, 1005, 918, 1468]
+org.dmfs.tasks:id/title [162, 1005, 918, 1123] 'Select lists to display'
+android:id/content [162, 1123, 918, 1468]
+org.dmfs.tasks:id/task_list_selection_container [162, 1123, 918, 1468]
+org.dmfs.tasks:id/edit_name [162, 1123, 918, 1468]
+android.widget.LinearLayout [204, 1165, 876, 1333]
+android:id/list [204, 1165, 876, 1333]
+android.widget.RelativeLayout [204, 1165, 876, 1333] clickable
+org.dmfs.tasks:id/list_color_layout [225, 1186, 351, 1312]
+android:id/checkbox [225, 1186, 351, 1312] checked
+android.widget.LinearLayout [372, 1192, 560, 1306]
+android:id/text1 [372, 1192, 560, 1255] 'My tasks'
+android:id/text2 [372, 1255, 461, 1306] 'Local'
+org.dmfs.tasks:id/buttonArea [204, 1333, 876, 1426]
+android:id/button2 [414, 1333, 645, 1426] clickable 'CANCEL'
+android:id/button1 [645, 1333, 876, 1426] clickable 'ACCEPT'
+--- apps-ask-uhabits, in front org.isoron.uhabits
+android.widget.FrameLayout [28, 1131, 1052, 1341]
+android.widget.LinearLayout [70, 1173, 1010, 1299]
+android:id/content [70, 1173, 1010, 1299]
+android.widget.LinearLayout [70, 1173, 1010, 1299]
+org.isoron.uhabits:id/listView [70, 1173, 1010, 1299]
+android:id/text1 [70, 1173, 370, 1299] 'Camminare'

@@ -1,0 +1,6 @@
+shape-6x8       card   13.3 MB,   0.1 of them to spare: Image Texture 11.1 (16); Scratch Texture 2.0 (1); Scratch Buffer Object 0.2 (5); Other Other 0.0 (1); Other Buffer Object 0.0 (2) | surfaces  29.7 MB: 3 of VRI[MainActivity] 29.7 | process   69 MB: native 30, Java 14, graphics 0, devices 0 | 1 activities
+shape-before    keeps wallpaper 2 of 10.0 MB; icons 14 of 1.5 MB; photos 0 of 0.0 MB
+shape-card      card   27.9 MB,   6.8 of them to spare: Image Texture 19.4 (65); Scratch Texture 4.7 (36); Scratch RenderTarget 1.7 (6); Other StencilAttachment 1.1 (5); Scratch Buffer Object 0.9 (28); Other Other 0.0 (1); Other Buffer Object 0.0 (6) | surfaces  29.7 MB: 3 of VRI[MainActivity] 29.7 | process   82 MB: native 43, Java 12, graphics 0, devices 0 | 1 activities
+shape-pages     card   29.4 MB,  14.0 of them to spare: Image Texture 22.9 (95); Scratch Texture 3.1 (8); Scratch RenderTarget 1.9 (6); Other StencilAttachment 1.2 (6); Scratch Buffer Object 0.3 (10); Other Other 0.0 (1); Other Buffer Object 0.0 (6) | surfaces  29.7 MB: 3 of VRI[MainActivity] 29.7 | process   73 MB: native 43, Java 10, graphics 0, devices 0 | 1 activities
+shape-tried     keeps wallpaper 2 of 10.0 MB; icons 74 of 6.2 MB; photos 0 of 0.0 MB
+shape-away      keeps wallpaper 2 of 10.0 MB; icons 18 of 1.7 MB; photos 0 of 0.0 MB
