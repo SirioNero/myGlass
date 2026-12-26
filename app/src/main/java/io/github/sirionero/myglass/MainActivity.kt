@@ -207,7 +207,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
         } else {
             withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
         }
-        val theme = Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.gleams, settings.clear(look.id), settings.frost(look.id), app.themes(settings).coverOf(look))
+        val theme = Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.gleams, settings.clear(look.id), settings.frost(look.id), app.themes(settings).coverOf(look), backdrop.lights.start)
         shown = Triple(theme, backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints

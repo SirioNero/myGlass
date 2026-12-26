@@ -19,6 +19,7 @@ import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.glass.PALER
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.Veil
+import io.github.sirionero.myglass.glass.lightAround
 import io.github.sirionero.myglass.glass.veilOver
 import io.github.sirionero.myglass.glass.veiled
 import io.github.sirionero.myglass.theme.GlassLook
@@ -45,6 +46,7 @@ class Theme private constructor(
     val look: GlassTheme,
     wallpaperLight: Float?,
     picture: ClosedFloatingPointRange<Float>?,
+    darkest: Float?,
     sliders: Tuning,
     cover: Float,
     private val veil: Veiled?,
@@ -55,6 +57,7 @@ class Theme private constructor(
      * @param clear where the user has the slider of the transparency,
      * @param frost and that of the blur
      * @param cover how much the glass covers in the file of the theme, whatever it does in [look]
+     * @param darkest how dark the wallpaper is where it is darkest, but for a tenth of it, for whoever writes the names of the apps on it
      */
     constructor(
         look: GlassTheme,
@@ -63,7 +66,8 @@ class Theme private constructor(
         clear: Float = Tuning().clear,
         frost: Float = Tuning().frost,
         cover: Float = look.glass.cover,
-    ) : this(look, wallpaperLight, picture, Tuning(clear = clear, frost = frost), cover, null)
+        darkest: Float? = null,
+    ) : this(look, wallpaperLight, picture, darkest, Tuning(clear = clear, frost = frost), cover, null)
 
     /** What a Home is drawn on where that isn't the glass of a theme, its [own]: a veil, that is as it says [by] itself, before the sliders. */
     private class Veiled(val own: Theme, val by: Veil)
@@ -166,7 +170,7 @@ class Theme private constructor(
      */
     val home: Theme = if (wallpaperLight == null || picture == null || veil != null) this else {
         val names = onWallpaper.toArgb()
-        drawn.veilOver(picture, names)?.let { Theme(look.veiled(picture, names, it).tuned(sliders), wallpaperLight, null, sliders, cover, Veiled(this, it)) } ?: this
+        drawn.veilOver(picture, names)?.let { Theme(look.veiled(picture, names, it).tuned(sliders), wallpaperLight, null, darkest, sliders, cover, Veiled(this, it)) } ?: this
     }
 
     /** The veil of that Home, covering as much as the user wants it to, or null for one that has the glass of the theme. */
@@ -187,14 +191,18 @@ class Theme private constructor(
     /** The same for what says less: as much lighter as [soft] is. */
     fun softOn(under: Under): Color = on(under).copy(alpha = soft.alpha)
 
+    /** How much light there is around dark letters: told once for a theme and its photo, and the least on the wallpaper it was drawn for. */
+    private val glow = lightAround(onWallpaper.toArgb(), darkest.takeUnless { onItsOwn })
+
     /**
      * What is around the name under an icon, where a photo may have any colour right behind it: darkness around light letters,
      * light around dark ones. Dark letters need less of it, and with as much as the others there would be a mist around every
-     * name of a light Home: theirs is fainter, and nearer. In dp: the same on every screen.
+     * name of a light Home: theirs is fainter, and nearer. Where the photo has something dark in it there is more of it, as
+     * near ([lightAround]). In dp: the same on every screen.
      */
     fun halo(density: Density, colour: Color = onWallpaper): Shadow = with(density) {
         val drop = Offset(0f, 0.4.dp.toPx())
-        if (colour.red > 0.5f) Shadow(Color.Black.copy(alpha = 0.55f), drop, 2.7.dp.toPx()) else Shadow(Color.White.copy(alpha = 0.3f), drop, 1.5.dp.toPx())
+        if (colour.red > 0.5f) Shadow(Color.Black.copy(alpha = 0.55f), drop, 2.7.dp.toPx()) else Shadow(Color.White.copy(alpha = glow), drop, 1.5.dp.toPx())
     }
 
     /** "ink", "accent", "p1" or "#RRGGBB", as themes and widgets write them. */

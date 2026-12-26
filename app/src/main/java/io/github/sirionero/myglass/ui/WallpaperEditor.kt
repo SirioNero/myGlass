@@ -262,10 +262,12 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         }
         // And the icons are as it will have them: a photo can turn that Home, and what lies on it with it.
         val lights by remember(id, photo, screen) { derivedStateOf { sheet?.let { it.lit.lights(lay.part(it.size, screen), lay.dark) } } }
+        // How dark it is somewhere says how much light there is around their names.
+        val darkest by remember(id, photo, screen) { derivedStateOf { sheet?.let { it.lit.lights(lay.part(it.size, screen), lay.dark, out = 10).start } } }
         val plain = photo == null && lay == Lay()
-        val theme = remember(now, light, lights, plain) {
+        val theme = remember(now, light, lights, darkest, plain) {
             // As a theme is over a wallpaper that isn't its own as it was drawn, see [Settings.readable].
-            light.takeUnless { plain }?.let { Theme(now.look.overPhoto(), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id), now.drawn.glass.cover) } ?: now
+            light.takeUnless { plain }?.let { Theme(now.look.overPhoto(), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id), now.drawn.glass.cover, darkest) } ?: now
         }
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names

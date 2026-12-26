@@ -412,6 +412,26 @@ class PlaneTest {
     }
 
     @Test
+    fun `where a light photo has something dark in it there is more light around every name of the Home, and as near`() {
+        for (theme in themes) with(Density(2.625f)) {
+            // A photo with woods as dark as those of the Preview. What lies on the Home there is of the same theme, or on a veil.
+            val woods = Theme(theme, 0.71f, 0.17f..0.96f, darkest = 0.24f)
+            assertTrue(theme.id, woods.wallpaperIsLight)
+            for (drawn in listOf(woods, woods.home)) {
+                val around = drawn.halo(this)
+                assertEquals(theme.id, Color.White, around.color.copy(alpha = 1f))
+                assertEquals(theme.id, 0.8f, around.color.alpha, 0.01f)
+                assertEquals(theme.id, Theme(theme, 0.9f).halo(this).run { blurRadius to offset }, around.run { blurRadius to offset })
+            }
+            // One that is light everywhere, and what is known of none.
+            for (light in listOf(Theme(theme, 0.88f, 0.82f..0.95f, darkest = 0.84f), Theme(theme, 0.88f))) assertEquals(theme.id, 0.3f, light.halo(this).color.alpha, 0.01f)
+            // On its own wallpaper a theme is as it was drawn, however dark that is somewhere; and light letters have nothing of this.
+            assertEquals(theme.id, Theme(theme).halo(this), Theme(theme, darkest = 0.1f).halo(this))
+            assertEquals(theme.id, Theme(theme, 0.2f).halo(this), Theme(theme, 0.2f, darkest = 0.05f).halo(this))
+        }
+    }
+
+    @Test
     fun `on a plane and on a pane the titles are in the colour of the text, on the wallpaper in the one that is read there`() {
         val light = themes.first { it.id == "light" }
         // A dark photo behind a light theme: the names of the apps are white, and so is a title written on the wallpaper.
