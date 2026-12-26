@@ -173,7 +173,13 @@ class Tone(
      * read anywhere.
      */
     internal fun lost(ground: Float, has: Boolean): Tone? =
-        if (bareOver(ground, has)) this else bands.firstOrNull { it.edges > (if (has) STILL_LINES else LINES) && it.bareOver(ground, has) }
+        if (bareOver(ground, has) && against() == null) this else bands.firstOrNull { it.edges > (if (has) STILL_LINES else LINES) && it.bareOver(ground, has) }
+
+    /**
+     * The first of its bands that is made of lines of the other colour than most of its outlines are: over rows with a dark ground
+     * those are the ends of the rows, and what is written on nothing is white. That is what has to be read.
+     */
+    internal fun against(): Tone? = bands.firstOrNull { it.cover > NOTHING && it.edges > LINES && if (black) it.white else white && it.black }
 
     private fun bareOver(ground: Float, has: Boolean): Boolean =
         cover > NOTHING && cover < (if (has) STILL_BARE else BARE) && (white && ground > LIGHT || black && ground < DARK)
@@ -242,11 +248,11 @@ data class Backing(val inked: Boolean, val cover: Float)
  * for such a widget, but where only the glass of the theme shows black lines, or white ones.
  *
  * Of a widget that is lost only in part, it is that part that says it: behind a header in white, over rows written in black on
- * white, a white pane would be one more thing it is lost on.
+ * white, a white pane would be one more thing it is lost on. So it is of one that isn't lost, behind which a pane is put by hand.
  */
 fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, thin: Float, veil: Float? = null): Backing {
     val lost = tone?.lost(ground, has = true)
-    val seen = lost ?: tone
+    val seen = lost ?: tone?.against() ?: tone
     if (seen == null || seen.cover >= STILL_BARE || !seen.white && !seen.black) return Backing(veil != null, veil ?: thin)
     val inked = if (seen.white) ink < glass else ink > glass
     val dark = minOf(ink, glass)

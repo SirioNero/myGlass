@@ -586,6 +586,23 @@ class GuestTest {
     }
 
     @Test
+    fun `a white header over a few dark rows is white, though the ends of the rows are most of its outlines`() {
+        for (rows in 1..6) {
+            val dark = painted(446f) { x, y ->
+                if (y in 2..4 && x in 3..60 && x % 3 == 0) 0xFFFFFFFF.toInt() else if (y >= 9 && (y - 9) / 9 < rows && (y - 9) % 9 < 7) 0xFF1B1B1F.toInt() else 0
+            }
+            for (has in listOf(true, false)) {
+                assertFalse("$rows rows, on a dark wallpaper", dark.lostOver(0.12f, has))
+                assertTrue("$rows rows, on a light one", dark.lostOver(0.87f, has))
+            }
+            // Put by hand the pane is the one it is read on: the glass of a dark theme, and the veil that a light one has there.
+            assertEquals(Backing(inked = false, cover = 0.3f), backing(dark, 0.12f, glass = 0.2f, ink = 0.97f, thin = 0.3f))
+            assertEquals(Backing(inked = true, cover = 0.35f), backing(dark, 0.12f, glass = 1f, ink = 0.1f, thin = 0.92f, veil = 0.35f))
+            assertTrue(backing(dark, 0.87f, glass = 1f, ink = 0.1f, thin = 0.3f).inked)
+        }
+    }
+
+    @Test
     fun `where a ground ends there is nothing to read`() {
         // A white disc in a cell, and a card with its shadow under it, higher than the card needs.
         val disc = painted(101f) { x, y -> if (kotlin.math.hypot((x - 71.5) * 80 / 144, (y - 47.5) * 101 / 96) < 37.5) 0xFFFFFFFF.toInt() else 0 }
