@@ -6975,6 +6975,49 @@ def house_fails():
         raise Wrong(f"with texts of a million letters the process of myGlass was {process}, and is {running()}")
 
 
+def house_refuses():
+    """The friend knows another myGlass, and lets nobody else in: the page says so of the house that is on, whose switch is on,
+    and turns it off. Then nothing is allowed any more, and the friend is asked for nothing, not even by a search. At the end it
+    is as it was before: the friend lets myGlass in, and the house is on."""
+    refused = "Friend non accetta questa myGlass"
+    house_is("house-refuses")
+    # Started again, myGlass has no list of the house, and asks for one at the first search.
+    restart()
+    process, before = running(), len(asked_house())
+    look_for("veranda")
+    if not until(lambda: "hello" in asked_house()[before:], 20):
+        raise Unseen(f"at the first search the friend was to be asked hello, and it was asked for {asked_house()[before:]}")
+    house_page()
+    bring(IN_HOUSE)
+    if not on_screen(lambda: find(refused), 20) or turned_on(IN_HOUSE) != [IN_HOUSE]:
+        raise Wrong(f"the friend lets nobody in, and the page does not say so with the switch on of a house that is on. On the screen: {words()}")
+    picture("house-refuses-page")
+    # From here on: what came before may have left the log by the end.
+    mark = "The check turns the house off"
+    adb("shell", "log", "-t", "Friend", shlex.quote(mark))
+    turned(IN_HOUSE, "House", False)
+    if not until(lambda: FRIENDLY not in adb("shell", "cat", GRANTED), 10):
+        raise Wrong(f"the house was turned off, and what is allowed is {adb('shell', 'cat', GRANTED)[:200]}")
+    if not on_screen(lambda: not find(refused) and not turned_on(IN_HOUSE), 10):
+        raise Wrong(f"the house was turned off, and the page still says that it is on. On the screen: {words()}")
+    picture("house-refuses-off")
+    look_for("luce")
+    time.sleep(3)
+    log = adb("shell", "logcat", "-d", "-s", "Friend")
+    if mark not in log:
+        raise Unseen("what the friend has written since the house was turned off is not in the log any more")
+    asked = re.findall(rf"is asked by {re.escape(APP)}: (\w+)", log.rpartition(mark)[2])
+    if asked:
+        raise Wrong(f"the house is off, and the friend was asked for {asked}")
+    if running() != process:
+        raise Wrong(f"the process of myGlass was {process}, and is {running()}")
+    house_is("house-open")
+    signed = re.search(r"[0-9a-f]{64}", key_of(FRIENDLY) or "")
+    if not signed:
+        raise Unseen(f"Android does not say which key the friend was signed with: {key_of(FRIENDLY)}")
+    allow_house(FRIENDLY, signed[0])
+
+
 def house_quiet():
     """Nothing of the house is anywhere: none of its names and rooms, nor what was typed for them, is in what myGlass has
     written in the log, or in any of its files."""
@@ -9633,6 +9676,7 @@ STEPS = [
     ("house-copy", "a copy made with the house on is put back: the house is off until somebody turns it on here", house_copy),
     # It begins with the things that were found a moment ago, and leaves the friend as it was.
     ("house-fails", "an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time", house_fails),
+    ("house-refuses", "of an app that lets nobody in the page says so, and its switch turns the house off: nothing is allowed, and the app is not asked any more", house_refuses),
     # These two take the friend off the phone.
     ("house-strangers", "two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass", house_strangers),
     ("house-real", "the Plancia that is published is known by its signature, and the page says what is with it", house_real),

@@ -34,8 +34,11 @@ private const val LIVED = "house-lived"
 /** has more things than anybody reads, */
 private const val MANY = "house-many"
 
-/** or texts of a million letters. */
+/** has texts of a million letters, */
 private const val LONG = "house-long"
+
+/** or knows another myGlass, and lets nobody else in, whatever it is asked. */
+private const val REFUSES = "house-refuses"
 
 /**
  * A whole source for the search of myGlass: a house that is only in here. Not all that it offers may be taken: it has a verb
@@ -70,6 +73,7 @@ class House : ContentProvider() {
         when (context.houseIs) {
             SILENT -> Thread.sleep(Long.MAX_VALUE)
             THROWS -> error("The house is not in the mood")
+            REFUSES -> throw SecurityException()
         }
     }
 
