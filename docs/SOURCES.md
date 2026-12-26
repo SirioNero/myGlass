@@ -136,7 +136,8 @@ States: `on`, `off`, `open`, `closed`, `opening`, `closing`, `locked`, `unlocked
 with words of its own for each pair of kind and state, so that they agree with the thing: a player and a vacuum can both be
 `paused`. One it does not know is not shown.
 
-- A lock is `locked`, `unlocked`, on its way to one of them (`locking`, `unlocking`), or `jammed`.
+- A lock is `locked`, `unlocked`, on its way to one of them (`locking`, `unlocking`), or `jammed`. One that opens the door as
+  well can also be `open`, or `opening`.
 - An alarm is `disarmed`; `arming`, on its way to be armed; `armed_home`, `armed_away` or `armed_night`, or only `armed` when
   none of these says it; `pending`, about to go off unless somebody stops it; `triggered`, going off; or `disarming`.
 - `error` is a thing that has stopped and waits for somebody: a vacuum that is stuck, or whose tank is full.
@@ -255,7 +256,9 @@ The Go key opens a row that opens, and nothing else of a source.
 | `act` | 10 s | waits 12 s |
 
 After its wait myGlass stops listening: the rows it had stay, with the time they were true at. A call cannot be taken back, so
-no other call of that kind is made to that source until the late one has returned.
+no other call of that kind is made to that source until the late one has returned. An action touched in the meantime, also
+after the source has been turned off and on again, is never sent, not even when the late one returns: its row says "One
+moment", as for `busy`. A touch is for the moment in which it was made.
 
 ## Errors
 
