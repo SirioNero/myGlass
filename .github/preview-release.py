@@ -8514,9 +8514,11 @@ def smallest(tile):
 def real_sizes():
     """Each of those widgets is made as small as a finger on the corner of its frame can, a cell a side, and then as large as
     it was: pictures of them after each. Over the dark photo, where the frame and what is written in the widgets are most
-    easily lost. One that says it can be smaller, and can't be here, is a fault."""
+    easily lost. One that says it can be smaller, and can't be here, is a fault, and so is one that doesn't get its size back."""
     if not guest.get("placed"):
         raise Unseen("the widgets of the real apps are not on the Home")
+    if all(smallest(tile) == (None, None) for tile in guest["placed"]["tiles"]):
+        raise Unseen("in what Android writes of the widgets on the Home none says how small it can be: no size was tried")
     first = settings()
     kept()
     start_with({**first, "theme": "light", "photo": "night.png", "home": guest["placed"]})
@@ -8545,6 +8547,8 @@ def real_sizes():
                         said_so.append(f"{short} stays {was[0]}×{was[1]}")
                         if could and way == "small":
                             wrong.append(f"{short} says that it can be {least[0] or was[0]}×{least[1] or was[1]}, and here, {was[0]}×{was[1]}, it has no frame to make it smaller")
+                        if way == "large":
+                            wrong.append(f"{short} was {tile.get('w', 1)}×{tile.get('h', 1)}, and made {was[0]}×{was[1]} it has no frame to make it larger")
                         continue
                     grip = next(one for one in ("bottom right", "right", "bottom", "bottom left", "top right", "left", "top", "top left") if one in there)
                     x, y = dots(box)[grip]
@@ -8558,6 +8562,8 @@ def real_sizes():
                     for can_be, cells, is_now, side in zip(least, was, (after.get("w", 1), after.get("h", 1)), ("wide", "high")):
                         if way == "small" and can_be is not None and can_be < cells and is_now == cells:
                             wrong.append(f"{short} says that it can be {can_be} cells {side}, and a finger leaves it at {cells}")
+                    if way == "large" and (after.get("w", 1), after.get("h", 1)) != (tile.get("w", 1), tile.get("h", 1)):
+                        wrong.append(f"{short} was {tile.get('w', 1)}×{tile.get('h', 1)}, and from {was[0]}×{was[1]} a finger gives it {after.get('w', 1)}×{after.get('h', 1)} and not its size back")
                 go(on("Fine"), "Cerca")
                 time.sleep(4)
                 picture(f"apps-size-{way}-{page + 1}")
@@ -8609,8 +8615,8 @@ def real_list():
 
 def real_offers():
     """The page of the widgets, on those of the real apps: each app is opened, and there are pictures of all that they
-    offer, with the previews, from the first to the last. An app that Android says offers widgets, and that isn't opened, was
-    not seen."""
+    offer, with the previews, from the first to the last. An app that Android says offers widgets, and that isn't in the list to
+    its end, is a fault; one that there was no time for was not seen."""
     first = settings()
     start_with({**first, "theme": "light", "photo": "night.png"})
     kept()
@@ -8626,7 +8632,7 @@ def real_offers():
         return [(name, box) for name, box in things if not name.isdigit() and name not in opened and 150 < box[0] < 260 and box[3] < down_to
                 and any(abs(y - centre(box)[1]) < 30 for y in many)]
 
-    opened, number, lines, last = [], 0, [], False
+    opened, number, lines, last, ended = [], 0, [], False, False
     end = time.monotonic() + 360
     while time.monotonic() < end:
         # No swipe brings higher what is at the bottom when the list has ended: the last app is opened there.
@@ -8639,6 +8645,7 @@ def real_offers():
             last = False
             continue
         if last:
+            ended = True
             break
         number += 1
         picture(f"apps-offers-{number}")
@@ -8653,7 +8660,8 @@ def real_offers():
     said = re.findall(r"provider ProviderId\{[^\n]*cmp:ComponentInfo\{([^/}]+)/[^\n]*\n[^\n]*widgetCategory=(\d+)", (OUT / "appwidget.txt").read_text())
     apps = sorted({package for package, category in said if int(category) & 1})
     if len(opened) < len(apps):
-        raise Unseen(f"Android says that {len(apps)} apps offer widgets, and in the list {len(opened)} were opened. The apps: {', '.join(apps)}. Opened: {', '.join(opened)}")
+        raise (Wrong if ended else Unseen)(f"Android says that {len(apps)} apps offer widgets, and in the list{'' if ended else ', of which the end was not reached in time,'} "
+                                           f"{len(opened)} were opened. The apps: {', '.join(apps)}. Opened: {', '.join(opened)}")
     return f"{len(offering)} of the real apps offer widgets, and all the {len(opened)} apps of the list were opened; {number} pictures"
 
 
