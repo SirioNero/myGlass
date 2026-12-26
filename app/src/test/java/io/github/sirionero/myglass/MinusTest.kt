@@ -91,6 +91,7 @@ class MinusTest {
         var gone: String? = null
         time += after * 1_000_000
         assertFalse(frame.take(at))
+        assertEquals("who else asks when it came down is told so", time, frame.touched)
         time += 80 * 1_000_000
         return frame.press(at) { gone = it.tile.app } to gone
     }

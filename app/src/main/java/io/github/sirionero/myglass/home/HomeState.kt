@@ -94,8 +94,8 @@ class HomeState {
     /** A tile just added: the Home goes to its page. */
     var show by mutableStateOf<String?>(null)
 
-    /** A tile that has just gone to another page before the eyes, or is back on it: the Home turns to it. */
-    var follow by mutableStateOf<String?>(null)
+    /** The page to which something has just gone before the eyes, or on which it is back, or from which it goes: the Home turns to it. */
+    var follow by mutableStateOf<Int?>(null)
 
     /** The page that is in front: who draws the Home in small, to choose its measure, draws that one. */
     var page by mutableIntStateOf(0)

@@ -62,7 +62,7 @@ class MyGlass : Application() {
         super.onCreate()
         store = SettingsStore(this, scope)
         // Before whoever keeps something for the Home with Android: it asks here what can still be put back.
-        undo = Undo({ store.settings.value.home }, store::changeHome)
+        undo = Undo({ store.settings.value.home }, change = store::changeHome)
         apps = Apps(this, scope)
         scope.launch { store.settings.map { it.home }.distinctUntilChanged().collect { undo.look() } }
     }

@@ -83,9 +83,6 @@ import kotlin.math.roundToInt
 private val REACH = 24.dp
 private val NEAR = 14.dp
 
-/** A finger that is back so soon after one has left, in nanoseconds, is the second half of a double tap: as long as Android gives it. */
-private const val TWICE = 300_000_000L
-
 /**
  * How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. A
  * widget with nothing behind it can begin at its very edge, as the first digit of a large clock: a dot is as far from it as
@@ -309,6 +306,9 @@ class SizeFrame(
     /** Where a finger last came down, and when; and where the last one did that took a tile away, and when it left. */
     private var came = Offset.Zero to 0L
     private var took: Pair<Offset, Long>? = null
+
+    /** When a finger last came down, wherever on the Home it was. */
+    val touched: Long get() = came.second
 
     /**
      * Whether what changes its place on the Home goes there before the eyes: for a size that is tried, for one that is given

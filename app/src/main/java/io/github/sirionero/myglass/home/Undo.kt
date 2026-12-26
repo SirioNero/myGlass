@@ -6,11 +6,24 @@ import kotlinx.coroutines.flow.StateFlow
 /** How many of the last things done can be undone, one after the other. */
 const val UNDOES = 20
 
+/** A finger that is back so soon after one has left, in nanoseconds, is the second half of a double tap: as long as Android gives it. */
+internal const val TWICE = 300_000_000L
+
 /**
  * The [home] as it was before something that a hand did to it, and what it was done to, [at] this id, which is where to look
- * once it is undone. Null for what came from nowhere on it, as an action out of a menu.
+ * once it is undone.
  */
 data class Past(val home: HomeLayout, val at: String? = null)
+
+/**
+ * That id, for a [tile] that a hand has [from] there and puts down [to] there: its own, or that of the folder it comes out of.
+ * What comes out of a menu was nowhere on the Home: it is looked for where it goes, in a folder or with the [fresh] id of a new tile.
+ */
+internal fun lookedFor(tile: Tile, from: Origin, to: Landing, fresh: String): String = when (from) {
+    is Origin.In -> from.folder
+    Origin.Menu -> (to as? Landing.Into)?.id ?: fresh
+    else -> tile.id
+}
 
 /**
  * What a hand has done while the Home was being changed, the last at the end, for that to be undone.
@@ -50,14 +63,22 @@ data class Steps(val all: List<Past> = emptyList(), val after: HomeLayout? = nul
         val all = on(now).all
         for (index in all.indices.reversed()) {
             val home = able(all[index].home)
-            if (!home.looks(now)) return Undone(home, all[index].at, if (index == 0) Steps() else Steps(all.take(index), home))
+            if (home.looks(now)) continue
+            val at = all[index].at
+            val there = home.tiles.firstOrNull { it.id == at } ?: now.tiles.firstOrNull { it.id == at }
+            return Undone(home, at, there?.page, if (index == 0) Steps() else Steps(all.take(index), home))
         }
         return null
     }
 }
 
-/** A [home] of before, that is the one there is again; what to look for on it, [at] this id; and the steps that are [left]. */
-class Undone(val home: HomeLayout, val at: String?, val left: Steps)
+/**
+ * A [home] of before, that is the one there is again; what to look for on it, [at] this id; and the steps that are [left].
+ *
+ * @param page the page on which that is seen: the one where it is again or, if it was nowhere on that Home, the one that it goes
+ *  from. Null for what is in the dock, which is under all of them
+ */
+class Undone(val home: HomeLayout, val at: String?, val page: Int?, val left: Steps)
 
 /** Whether the same things are seen at the same places: in which order they are saved, and where another measure had them, nobody sees. */
 private fun HomeLayout.looks(other: HomeLayout): Boolean = this === other ||
@@ -70,12 +91,16 @@ private fun HomeLayout.looks(other: HomeLayout): Boolean = this === other ||
  * together here, and are [seen] together.
  *
  * @param home the Home there is
+ * @param clock the time, in nanoseconds
  * @param change changes that, as [io.github.sirionero.myglass.SettingsStore.changeHome] does: what it is given may be asked
  * more than once, when someone else changes the Home in the same moment, and its last answer is the one that counts
  */
-class Undo(private val home: () -> HomeLayout, private val change: ((HomeLayout) -> HomeLayout) -> Unit) {
+class Undo(private val home: () -> HomeLayout, private val clock: () -> Long = System::nanoTime, private val change: ((HomeLayout) -> HomeLayout) -> Unit) {
     private val kept = MutableStateFlow(Steps())
     val steps: StateFlow<Steps> get() = kept
+
+    /** When something was last undone. */
+    private var last: Long? = null
 
     /** The Home there is and the steps that are good for it, as they were in one moment. */
     @Synchronized
@@ -104,15 +129,21 @@ class Undo(private val home: () -> HomeLayout, private val change: ((HomeLayout)
         kept.value = kept.value.on(was).amended(how)
     }
 
-    /** Puts back the Home there was before the last step, as [Steps.undone] says. Null when there is nothing to undo: then nothing changes. */
+    /**
+     * Puts back the Home there was before the last step, as [Steps.undone] says. Null when there is nothing to undo: then nothing
+     * changes. Nor for a finger that [came] down again as soon as something was undone: who touches twice in a hurry means that
+     * alone, and what was done before it nobody could do again.
+     */
     @Synchronized
-    fun undo(able: (HomeLayout) -> HomeLayout = { it }): Undone? {
+    fun undo(came: Long? = null, able: (HomeLayout) -> HomeLayout = { it }): Undone? {
+        if (came != null && last?.let { came - it in 0 until TWICE } == true) return null
         var undone: Undone? = null
         change { home ->
             undone = kept.value.undone(home, able)
             undone?.home ?: home
         }
         kept.value = undone?.left ?: Steps()
+        if (undone != null) last = clock()
         return undone
     }
 

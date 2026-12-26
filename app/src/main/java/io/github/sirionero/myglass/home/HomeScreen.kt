@@ -354,15 +354,14 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         }
     }
     // The same for what has gone to another page in sight of the user: the page turns to it, once the folder it was in is
-    // back in its place, and the Home on the screen is the one that has it there: one that is put back had its tile elsewhere
-    // until now. A frame later: until then the pager doesn't have a page that has just come. By itself, for a finger that stops
-    // it to stop only this.
+    // back in its place, and the Home on the screen is the one that has it there. A frame later: until then the pager doesn't
+    // have a page that has just come. By itself, for a finger that stops it to stop only this.
     LaunchedEffect(pager) {
-        snapshotFlow { state.follow?.takeIf { !unfold.away && tiles == store.settings.value.home.tiles }?.let { id -> tiles.firstOrNull { it.id == id } } }.filterNotNull().collect {
+        snapshotFlow { state.follow?.takeIf { !unfold.away && tiles == store.settings.value.home.tiles } }.filterNotNull().collect {
             state.follow = null
             launch {
                 withFrameNanos { }
-                pager.animateScrollToPage(it.page, animationSpec = Motion.Page)
+                pager.animateScrollToPage(it, animationSpec = Motion.Page)
             }
         }
     }
