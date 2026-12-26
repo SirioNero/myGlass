@@ -44,11 +44,17 @@ internal object WebPlaces {
      */
     fun answer(words: String) = "https://$ANSWERS/?q=${encoded(words)}&format=json&no_html=1&no_redirect=1&skip_disambig=1&t=myglass"
 
-    /** The first three pages of Wikipedia in that [language] for the [words], each with its picture, what it is, and two sentences. */
+    /**
+     * The first three pages of Wikipedia in that [language] for the [words], each with its picture, what it is, and two sentences.
+     * The picture is 250 points wide, enough for the card: Wikimedia gives its pictures only in some widths (20, 40, 60, 120, 250,
+     * 330, 500, 960 and larger), and to one in another width it answers 429, "Use thumbnail steps" (T360589).
+     */
     fun pages(words: String, language: String) =
         "https://$language.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=${encoded(words)}" +
-            "&gsrlimit=3&prop=pageimages%7Cdescription%7Cextracts%7Cinfo&piprop=thumbnail&pithumbsize=240&exintro=1&explaintext=1" +
+            "&gsrlimit=3&prop=pageimages%7Cdescription%7Cextracts%7Cinfo&piprop=thumbnail&pithumbsize=$PAGE_PICTURE&exintro=1&explaintext=1" +
             "&exsentences=2&exlimit=3&inprop=url"
+
+    private const val PAGE_PICTURE = 250
 
     /** The page of results of DuckDuckGo, which the browser opens, and not myGlass. */
     fun results(words: String) = "https://$DUCK/?q=${encoded(words)}"

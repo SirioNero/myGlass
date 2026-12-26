@@ -87,7 +87,7 @@ private val PICTURE_ROUND = 12.dp
 private val CARD = CARD_PICTURE.dp
 private val ROW = ROW_PICTURE.dp
 
-/** No picture larger than this on a side is read: what comes for a row is 240 points. */
+/** No picture larger than this on a side is read: what comes for a page of Wikipedia is 250 points wide. */
 private const val LONGEST = 4096
 
 /**

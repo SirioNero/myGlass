@@ -81,10 +81,10 @@ class WebTest {
         {"batchcomplete":true,"query":{"pages":[
           {"pageid":2,"title":"Roma (album)","index":2,"description":"album","extract":"Un album.","fullurl":"https://it.wikipedia.org/wiki/Roma_(album)"},
           {"pageid":1,"title":"Roma","index":1,"description":"capitale d'Italia","extract":"Roma è la capitale\nd'Italia.",
-           "thumbnail":{"source":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/240px-Roma.jpg","width":240,"height":160},
+           "thumbnail":{"source":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg","width":250,"height":167},
            "fullurl":"https://it.wikipedia.org/wiki/Roma"},
           {"pageid":3,"title":"AS Roma","index":3,"fullurl":"https://it.wikipedia.org/wiki/AS_Roma",
-           "thumbnail":{"source":"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/As.png/240px-As.png"}}
+           "thumbnail":{"source":"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/As.png/250px-As.png"}}
         ]}}
     """.trimIndent()
 
@@ -106,7 +106,7 @@ class WebTest {
         assertEquals("https://api.duckduckgo.com/?q=$encoded&format=json&no_html=1&no_redirect=1&skip_disambig=1&t=myglass", WebPlaces.answer(words))
         assertEquals(
             "https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=$encoded&gsrlimit=3" +
-                "&prop=pageimages%7Cdescription%7Cextracts%7Cinfo&piprop=thumbnail&pithumbsize=240&exintro=1&explaintext=1&exsentences=2&exlimit=3&inprop=url",
+                "&prop=pageimages%7Cdescription%7Cextracts%7Cinfo&piprop=thumbnail&pithumbsize=250&exintro=1&explaintext=1&exsentences=2&exlimit=3&inprop=url",
             WebPlaces.pages(words, "it"),
         )
         assertEquals("https://duckduckgo.com/?q=$encoded", WebPlaces.results(words))
@@ -142,7 +142,7 @@ class WebTest {
         )
         for (url in no) assertFalse(url, WebPlaces.mayAsk(url))
         assertTrue(WebPlaces.mayAsk("https://duckduckgo.com/i/abc.png"))
-        assertTrue(WebPlaces.mayAsk("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/240px-Roma.jpg"))
+        assertTrue(WebPlaces.mayAsk("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg"))
     }
 
     @Test
@@ -215,7 +215,7 @@ class WebTest {
         assertEquals(listOf("Roma", "Roma (album)", "AS Roma"), pages.map { it.title })
         assertEquals("Roma è la capitale d'Italia.", pages[0].extract)
         assertEquals("capitale d'Italia", pages[0].description)
-        assertEquals("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/240px-Roma.jpg", pages[0].picture)
+        assertEquals("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg", pages[0].picture)
         assertEquals("https://it.wikipedia.org/wiki/Roma", pages[0].url)
         assertNull(pages[1].picture)
         assertEquals(emptyList<WikiPage>(), readPages("""{"batchcomplete":true}""".encodeToByteArray()))
@@ -313,12 +313,12 @@ class WebTest {
             net.asked.take(3).toSet(),
         )
         assertEquals(
-            setOf("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/240px-Roma.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/As.png/240px-As.png"),
+            setOf("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/As.png/250px-As.png"),
             net.asked.drop(3).toSet(),
         )
         assertEquals(5, net.asked.size)
-        assertEquals("wiki at 72", web.pictures.value["https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/240px-Roma.jpg"])
-        assertEquals("wiki at 40", web.pictures.value["https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/As.png/240px-As.png"])
+        assertEquals("wiki at 72", web.pictures.value["https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg"])
+        assertEquals("wiki at 40", web.pictures.value["https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/As.png/250px-As.png"])
 
         // Touched again, or after a while, it is not asked again: it is there.
         web.ask("roma")
