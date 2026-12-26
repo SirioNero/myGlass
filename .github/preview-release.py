@@ -11423,6 +11423,31 @@ def space_kept():
     return "Neither the files, nor the log, nor the copy made once the space was gone"
 
 
+def space_collections():
+    """With the list in collections the private space is after them, open with its clock; and in the list from A to Z, which
+    the field brings, it is at the end under its name, with its clock there too. Then the list is as it was."""
+    first = settings()
+    start_with({**first, "collections": True})
+    try:
+        app_list()
+        if not on_screen(shelves, 20):
+            raise Unseen(f"with the collections chosen, the list has none. On the screen: {words()}")
+        title = space_glass()
+        if not title or not in_glass(title):
+            raise Wrong(f"after the collections there is not the private space open, with its clock. On the screen: {words()}")
+        picture("space-collections-end")
+        to_letters()
+        to_the_end()
+        heading = find(SPACE_NAME)
+        under = [box for names, box in screen() if CLOCK[0] in names and len(box) == 4 and heading and box[1] > heading[3]]
+        picture("space-collections-letters")
+        if not heading or not under:
+            raise Wrong(f"at the end of the list from A to Z there is not the private space with its clock. On the screen: {words()}")
+    finally:
+        start_with(first)
+    return f"After the collections, and at the end of the list from A to Z: {SPACE_NAME}, with {CLOCK[0]}"
+
+
 # The list of the apps in collections, which Aspetto turns on (Settings.collections). Those of the calls and of the tools are
 # there on every emulator, and so are their apps. Each says its name and how many apps it has, to who has the screen read.
 GROUPED = "Raggruppa in raccolte"
@@ -12723,6 +12748,7 @@ STEPS = [
     ("space-list", "the private space is a glass at the end of the list of the apps, open with its clock and Blocca, and the clock opens in the space; from Android 16 its button opens its page in Settings", space_list),
     ("space-lock", "Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place", space_lock),
     ("space-unlock", "Sblocca opens it, on a phone with no lock at once, and its clock is back", space_unlock),
+    ("space-collections", "with the list in collections it is after them, open with its clock, and at the end of the list from A to Z", space_collections),
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
     ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
