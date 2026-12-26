@@ -282,6 +282,7 @@
     <string name="house_untold">%1$s non dice dove si trova</string>
     <string name="house_place_unknown">Posizione non nota</string>
     <string name="house_way_to">Indicazioni per raggiungere %1$s, con %2$s</string>
+    <string name="house_way">Indicazioni per raggiungere %1$s</string>
     <string name="search_clear">Cancella</string>
     <string name="search_options_open">Impostazioni della ricerca</string>
     <string name="search_options">Ricerca</string>

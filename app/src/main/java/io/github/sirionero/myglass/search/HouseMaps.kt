@@ -1,11 +1,8 @@
 package io.github.sirionero.myglass.search
 
-import android.content.ActivityNotFoundException
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.util.Log
 
 /** A place that says only that it is one: who opens it, opens places. */
 private const val SOME_PLACE = "geo:0,0?q=0,0"
@@ -28,14 +25,5 @@ internal class PhoneMaps(private val packages: PackageManager) : Maps {
         packages.queryIntentActivities(Intent(action, Uri.parse(address)).setPackage(app), DEFAULT_ONLY).isNotEmpty()
 }
 
-/** Opens what the arrow of somebody opens; false if there was nothing to open it, as a map that has gone meanwhile. */
-internal fun Context.openMap(way: Way): Boolean = try {
-    startActivity(Intent(way.action, Uri.parse(way.address)).apply {
-        way.app?.let(::setPackage)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    })
-    true
-} catch (e: ActivityNotFoundException) {
-    Log.w("myGlass", "No map to open: ${e.javaClass.simpleName}")
-    false
-}
+/** What the arrow of somebody opens: the search starts it as what every row opens, and says so if nothing can. */
+internal fun Way.intent(): Intent = Intent(action, Uri.parse(address)).apply { app?.let(::setPackage) }
