@@ -563,6 +563,9 @@ della sua ultima corsa** e risolve così. I punti in cui serve una scelta:
 - **I test**: le proposte si provano con la casa e senza; le fonti spente da sole sono quelle di tutti e due i rami.
 - **Lo script**: i gruppi restano separati (`house`, `house-trust`, `messages`); `nothing_told` è lo stesso, identico, in tutti e due. In `preview.yml`
   l'elenco dei gruppi li ha tutti. In `quiet-log`, che resta l'ultimo di `sources`, niente di nuovo.
+- **`refused()`** dello script nei messaggi dà i nomi dei posti e non più quanti sono, perché con altri interruttori non stanno tutti sullo
+  schermo: vale quella, con `says_no(…)` che li guarda uno per uno. Dopo l'unione nessuno la confronta con un numero (`grep 'refused() =='`), e
+  anche `limited`, che ora sta in fondo a `sources-seen`, resta lì.
 - **L'amica** ha un `AndroidManifest.xml` con i pezzi di tutti e due.
 - Dopo l'unione: tutti i test, `sources sources-seen house house-trust messages search focus` con Android 15 e 17, e una foto della pagina «Ricerca»
   intera, coi caratteri normali e al 200%: con cinque interruttori in più è la prima volta che la si vede tutta.

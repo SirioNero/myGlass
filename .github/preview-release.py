@@ -2699,8 +2699,8 @@ def look_search():
         raise Wrong(f"contacts and files were turned on and the web off, and what is saved is {looks()}")
     if (before, read_aloud("Sul web")) != ("on", "off"):
         raise Wrong(f"the web was on and is off, and its switch said {before} and now says {read_aloud('Sul web')}")
-    # Closed, there is Aspetto again, where it was left.
-    go(lambda: find("Cosa trova") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
+    # Closed, there is Aspetto again, where it was left. As long as it is not, that row is there.
+    go(lambda: find("Sul web") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
 
 
 def look_copy():
@@ -5614,10 +5614,11 @@ def looks():
 
 def refused():
     """The places that the page of the search says that Android does not allow, of those on the screen: each has its name right over
-    those words."""
-    seen_now = [(names, box) for names, box in screen() if len(box) == 4]
-    said = [box for names, box in seen_now if "Android non lo permette ancora: accendi per chiederlo di nuovo" in names]
-    return {name for names, box in seen_now for name in names if any(box[0] == one[0] and abs(one[1] - box[3]) < 13 for one in said)}
+    those words. Of a row that is half out of the screen the words may be as low as what is between the two: they are no name."""
+    words = "Android non lo permette ancora: accendi per chiederlo di nuovo"
+    there = [(names, box) for names, box in screen() if len(box) == 4]
+    said = [box for names, box in there if words in names]
+    return {name for names, box in there if words not in names for name in names if any(box[0] == one[0] and abs(one[1] - box[3]) < 13 for one in said)}
 
 
 def says_no(*places):
@@ -6446,11 +6447,15 @@ def music_files():
     else:
         raise Unseen(f"the switch of Android's page did not turn. On the screen: {words()}")
     touch("keyevent", "KEYCODE_BACK")
-    if not wait("Cosa trova", IN_MUSIC, IN_FILES, within=25) or turned_on(IN_MUSIC, IN_FILES) != [IN_MUSIC] or looks() != {"Music": True}:
-        raise Wrong(f"the music was allowed, and it is not the only one of the two that is on: {looks()}. On the screen: {words()}")
+    if not wait("Cosa trova", IN_MUSIC, within=25) or not turned_on(IN_MUSIC) or looks() != {"Music": True}:
+        raise Wrong(f"the music was allowed, and it is not on: {looks()}. On the screen: {words()}")
     if not find(SONGS_SAID):
         raise Wrong(f"the music is allowed, and the page still says more of it than what it finds. On the screen: {words()}")
     picture("music-files-page")
+    # Further down, where the screen may not reach.
+    bring(IN_FILES)
+    if turned_on(IN_FILES):
+        raise Wrong(f"only the music was turned on, and the files are on too: {looks()}. On the screen: {words()}")
     # Where a song does not say its record Android says the folder: of the one in none that is a number, which is not shown.
     page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}", BARE_SONG, BARE_MAKER, on_web(maker), FILES_TOO)
     if find(IN_FILES):
@@ -6964,7 +6969,7 @@ def messages_limited():
         if not wait("regata", MORE_TEXTS, STUCK, within=20):
             raise Wrong(f"refused, the search does not say so where it offers the text messages. In front: {front()}. On the screen: {words()}")
         picture("limited-offer")
-        go(on(MORE_TEXTS), "Cosa trova", IN_TEXTS, "Apri", fault=Wrong)
+        go(on(MORE_TEXTS), "Ricerca", IN_TEXTS, "Apri", fault=Wrong)
         told = [name for names, _ in screen() for name in names if "Consenti impostazioni con limitazioni" in name]
         if not told:
             raise Wrong(f"the page does not say what can be done. On the screen: {words()}")
@@ -6986,9 +6991,9 @@ def messages_limited():
                 break
             touch("keyevent", "KEYCODE_BACK")
             time.sleep(3)
-        if not wait("Cosa trova", IN_TEXTS, within=20):
+        if not wait("Ricerca", IN_TEXTS, within=20):
             raise Wrong(f"back from Android's pages, the page of the search is not there. In front: {front()}. On the screen: {words()}")
-        allowed_to(on(IN_TEXTS), "limited-after", "Cosa trova", IN_TEXTS)
+        allowed_to(on(IN_TEXTS), "limited-after", "Ricerca", IN_TEXTS)
         page_shut("regata", IN_TEXTS, RACE[1])
         picture("limited-found")
     finally:
