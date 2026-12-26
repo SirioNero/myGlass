@@ -11239,7 +11239,9 @@ def in_glass(title):
 
 
 def lock_space():
-    """Blocca, in the list: Android has the space quiet."""
+    """Blocca, in the list: Android has the space quiet. Nothing, if it has it so already."""
+    if space_said()[0]:
+        return
     if not space_glass() or not find(SPACE_CLOSE):
         raise Unseen(f"the space is not open in the list of the apps. On the screen: {words()}")
     tap(SPACE_CLOSE)
@@ -11309,7 +11311,11 @@ def space_unlock():
 def space_search():
     """The search finds the clock of the space while it is open, and not while it is locked. The name of the space, written
     whole, finds a row that opens it; and once it is open, the same words find its apps."""
-    clocks = lambda: sum(CLOCK[0] in names for names, box in screen() if len(box) == 4)
+    def clocks():
+        """The clocks among the apps found, which are narrow: one for each place, as uiautomator says two things of each."""
+        xs = sorted(centre(box)[0] for names, box in screen() if CLOCK[0] in names and len(box) == 4 and box[2] - box[0] < 540)
+        return sum(not at or x - xs[at - 1] > 60 for at, x in enumerate(xs))
+
     look_for("orologio", CLOCK[0])
     open_found = clocks()
     picture("space-search-open")
@@ -11373,6 +11379,11 @@ def space_kept():
     look()
     unfold(COPY, "Esporta")
     go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    # With another profile on the phone Android's picker opens on the recent files, where nothing is saved: the downloads.
+    if find("Show roots") and not find("Downloads"):
+        go(lambda: tap("Show roots"), "Downloads")
+        go(lambda: tap("Downloads"), "Save")
+        time.sleep(2)
     for _ in range(2):
         if find("Save"):
             tap("Save")
