@@ -203,14 +203,14 @@ private fun least(marks: List<Mark>, ink: Int, written: Boolean = false): Float 
 } ?: Float.MAX_VALUE
 
 /**
- * What these widgets are written in on the wallpaper, one colour for all of them, of two: that of the [names] of the
- * apps, which lie on it as they do, or the other one. The one that all of it is read in, and of two that do, the first;
- * where neither does, the one in which what is read worst is read better.
+ * What a widget is written in on the wallpaper, one colour for all of it, of two: that of the [names] of the apps, which
+ * lie on it as it does, or the other one. The one that all of it is read in, and of two that do, the first; where neither
+ * does, the one in which what is read worst is read better.
  */
-fun inkOver(widgets: List<List<Mark>>, names: Int): Int {
+private fun inkOver(marks: List<Mark>, names: Int): Int {
     val other = if (isLight(names)) ON_LIGHT else ON_DARK
-    val first = widgets.minOf { least(it, names, written = true) }
-    return if (first >= 1f || first >= widgets.minOf { least(it, other, written = true) }) names else other
+    val first = least(marks, names, written = true)
+    return if (first >= 1f || first >= least(marks, other, written = true)) names else other
 }
 
 /**
@@ -221,7 +221,7 @@ fun inkOver(widgets: List<List<Mark>>, names: Int): Int {
  * can tell, and the widget asks for its pane, whatever it had until now: nothing of this moves by itself, so it can't
  * come and go, and the same Home is the same after a change of theme and back, and after a restart.
  */
-fun bare(marks: List<Mark>, names: Int): Bare = written(marks, inkOver(listOf(marks), names))
+fun bare(marks: List<Mark>, names: Int): Bare = written(marks, inkOver(marks, names))
 
 /** The same with its text in this [ink], whichever is read better: how it is on what is behind these [marks]. */
 fun written(marks: List<Mark>, ink: Int): Bare {
