@@ -243,8 +243,9 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, type
                             press.down(down.uptimeMillis)
                             held = true
                             try {
+                                // One that goes somewhere is no touch, also along the button, where no list takes it away.
                                 val up = waitForUpOrCancellation()
-                                if (up == null) press.lost() else does(press.up(up.uptimeMillis))
+                                if (up == null || (up.position - down.position).getDistance() > viewConfiguration.touchSlop) press.lost() else does(press.up(up.uptimeMillis))
                                 up?.consume()
                             } finally {
                                 held = false

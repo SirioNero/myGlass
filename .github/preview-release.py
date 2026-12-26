@@ -6756,10 +6756,10 @@ def house_on():
 
 def house_act():
     """A touch on the button of a lamp turns it on, and the row says so; two quick ones do no more than one, and a finger that
-    goes on from there to scroll does nothing. What may open the house has no button, whatever its app offers. A plug wants a
-    second touch, and forgets the first; Go on the keyboard never does anything to a thing, and opens only the one that its
-    app shows. Of a lamp that never answers it is said that it was told, and not that it is on. What reads the screen
-    aloud pushes a button as a finger does."""
+    goes on from there to scroll, or slides along the button, does nothing. What may open the house has no button, whatever its
+    app offers. A plug wants a second touch, and forgets the first; Go on the keyboard never does anything to a thing, and
+    opens only the one that its app shows. Of a lamp that never answers it is said that it was told, and not that it is on.
+    What reads the screen aloud pushes a button as a finger does."""
     process, said = running(), []
     look_for("luce veranda", IN_HOUSE, LAMP, f"{VERANDA} · Spenta")
     at, before = centre(need_push(LAMP, "Accendi")), told_to_do()
@@ -6768,6 +6768,11 @@ def house_act():
     if told_to_do() != before:
         raise Wrong("a finger that came down on the button of a lamp and went on to scroll has turned it on")
     look_for("luce veranda", IN_HOUSE, LAMP, f"{VERANDA} · Spenta")
+    x, y = centre(need_push(LAMP, "Accendi"))
+    touch("swipe", x - dp(14), y, x + dp(14), y, 300)
+    time.sleep(3)
+    if told_to_do() != before:
+        raise Wrong("a finger that slid along the button of a lamp has turned it on")
     gap = two_touches(centre(need_push(LAMP, "Accendi")))
     if not until(lambda: told_to_do() > before, 10):
         raise Wrong(f"the button of a lamp was touched, and the friend was not told. On the screen: {words()}")
