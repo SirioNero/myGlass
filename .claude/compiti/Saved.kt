@@ -123,7 +123,7 @@ private fun settings(readyMade: Map<String, WidgetSpec>) = Settings(
             "mio", mapOf("en" to "Mine", "it" to "Mio"), dark = false, wallpaper = "light.webp", ink = "#101820", accent = "#C2185B",
             palette = listOf("#C2185B", "#00796B", "#F57C00"), system = listOf("#C2185B", "#00796B"), icons = IconLook.Glass, iconInk = IconInk.Accent,
             glass = GlassLook("#F4E9FF", cover = 0.4f, frost = 0.6f, vivid = 1.1f, relief = 0.5f, rim = 0.9f, outline = 0.4f, bend = 0.7f, split = 0.1f, corner = 3.2f, shadow = "#201030", shade = 0.25f),
-            plane = "#FBF6FF", iconPlate = "#E6D8F2",
+            plane = "#FBF6FF", iconPlate = "#E6D8F2", turnedAccent = "#F48FB1",
         ),
         GlassTheme("altro", mapOf("en" to "Another"), dark = true, wallpaper = "dark.webp", ink = "#FFFFFF", accent = "#00FF00", iconInk = IconInk.Palette),
     ),

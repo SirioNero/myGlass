@@ -820,8 +820,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
   da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
-  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json`, `0.4.0-home.json` e `0.5.0-home.json`
-  sono la Home che la Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i
+  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json`, `0.4.0-home.json`, `0.5.0-home.json` e
+  `0.6.0-home.json` sono la Home che la Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i
   widget di serie che diventano quelli di adesso, e salta una versione uscita già con questi, che non ha niente da
   rinnovare. Dalla 0.4.0 ci sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva dove il file non
   dice niente (`unsaid/`): un valore di partenza cambiato cambia, aggiornando, quello che nessuno ha toccato. Dopo ogni
@@ -1249,6 +1249,8 @@ Difetti noti:
   andrebbe adesso). Non si perde niente, e se il widget riprende la sua misura prima di cambiare griglia tornano tutte.
 - Se Android chiude myGlass mentre un widget di un'altra app ha davanti le sue impostazioni, dopo quel widget non è sulla
   Home e niente lo dice: va aggiunto di nuovo (`adding` in `guest/Guests.kt` sta solo in memoria; letto, non provato).
+- Con la 0.6.0 il vetro messo dal menu dietro un widget di Fossify Calendar ha avuto sul telefono una tinta gialla, poi
+  andata via da sola. Non riprodotto: nessuna corsa, letti il diff dalla 0.5.0 di `glass/`, `guest/`, `ui/Theme.kt` e Fossify.
 
 ## Build
 
