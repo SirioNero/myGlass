@@ -178,6 +178,7 @@
     <string name="house_verb_pause">Pause</string>
     <string name="house_verb_press">Press</string>
     <string name="house_verb_run">Run</string>
+    <string name="house_verb_level">Set</string>
     <string name="house_doing_on">Turning on…</string>
     <string name="house_doing_off">Turning off…</string>
     <string name="house_doing_open">Opening…</string>
@@ -187,6 +188,7 @@
     <string name="house_doing_dock">Sending it to its base…</string>
     <string name="house_doing_pause">Pausing…</string>
     <string name="house_doing_press">Pressing…</string>
+    <string name="house_doing_level">Adjusting…</string>
     <string name="house_done">Done</string>
     <string name="house_sent">Sent, not confirmed</string>
     <string name="house_unavailable">Not available</string>
@@ -214,6 +216,7 @@
     <string name="house_lock">Lock</string>
     <string name="house_alarm">Alarm</string>
     <string name="house_sensor">Sensor</string>
+    <string name="house_person">Person</string>
     <string name="house_other">In the house</string>
     <string name="house_on">On</string>
     <string name="house_on_she">On</string>
@@ -253,6 +256,58 @@
     <string name="house_disarming">About to be disarmed</string>
     <string name="house_triggered">Gone off</string>
     <string name="house_error">Has a problem</string>
+    <plurals name="house_room_on">
+        <item quantity="one">%1$s light on</item>
+        <item quantity="other">%1$s lights on</item>
+    </plurals>
+    <plurals name="house_room_off">
+        <item quantity="one">Light off</item>
+        <item quantity="other">Lights off</item>
+    </plurals>
+    <plurals name="house_room_things">
+        <item quantity="one">%1$s thing</item>
+        <item quantity="other">%1$s things</item>
+    </plurals>
+    <string name="house_room_playing">Music playing</string>
+    <string name="house_room_paused">Music paused</string>
+    <string name="house_room_unreached">Nothing reachable right now</string>
+    <string name="house_lights">Lights</string>
+    <plurals name="house_lights_of">
+        <item quantity="one">%1$s of %2$s on</item>
+        <item quantity="other">%1$s of %2$s on</item>
+    </plurals>
+    <string name="house_lights_all_on">All on</string>
+    <string name="house_lights_all_off">All off</string>
+    <string name="house_lights_unavailable">Not available</string>
+    <string name="house_lights_turn_on">Turn on the lights in %1$s</string>
+    <string name="house_lights_turn_off">Turn off the lights in %1$s</string>
+    <string name="house_music">Music</string>
+    <string name="house_brightness">Brightness</string>
+    <string name="house_volume">Volume</string>
+    <plurals name="house_for_minutes">
+        <item quantity="one">for %1$s min</item>
+        <item quantity="other">for %1$s min</item>
+    </plurals>
+    <plurals name="house_for_hours">
+        <item quantity="one">for %1$s hour</item>
+        <item quantity="other">for %1$s hours</item>
+    </plurals>
+    <plurals name="house_for_days">
+        <item quantity="one">for %1$s day</item>
+        <item quantity="other">for %1$s days</item>
+    </plurals>
+    <plurals name="house_updated_hours">
+        <item quantity="one">updated %1$s hour ago</item>
+        <item quantity="other">updated %1$s hours ago</item>
+    </plurals>
+    <plurals name="house_updated_days">
+        <item quantity="one">updated %1$s day ago</item>
+        <item quantity="other">updated %1$s days ago</item>
+    </plurals>
+    <string name="house_untold">%1$s doesn’t say where they are</string>
+    <string name="house_place_unknown">Location unknown</string>
+    <string name="house_way_to">Directions to %1$s, with %2$s</string>
+    <string name="house_way">Directions to %1$s</string>
     <string name="search_clear">Clear</string>
     <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>

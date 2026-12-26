@@ -7897,6 +7897,18 @@ LAMP, WARM, BLIND = "Luce veranda", "Temperatura veranda", "Tapparella veranda"
 SLOW_LAMP, PLUG = "Faretto bacheca", "Presa acquario"
 OUTSIDE = "Cancello vialetto", "Basculante rimessa", "Serratura portone"
 LET_IN, NO_ANSWER, NOT_SEEN = "Let myGlass in", "Friend non risponde", "Inviato, nessuna conferma"
+# In its kitchen a lamp that dims and one that does not, a player that plays something, and how warm it is; and two people who
+# live in the house, of whom it says where one is. The search never shows them as things.
+KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER = "Cucina", "Lampada isola", "Pensile", "Altoparlante", "Termometro"
+TUNE, LIVING, GYM, WHERE = "Maree di vetro · Banda Nebbiolina", ("Ginevra", "Ottavio"), "Palestra", ("45.070312", "7.686856")
+# The board of the kitchen, as who reads the screen hears it: the button of its lights, and its two bars.
+LIGHTS_OFF, LIGHTS_ON, BRIGHTNESS, VOLUME = f"Spegni le luci di {KITCHEN}", f"Accendi le luci di {KITCHEN}", "Luminosità", "Volume"
+# Where the two people are, as their rows say it; the contact that has the name of one, with a mobile number; and what the
+# friend writes when it is opened as the map of the phone, which the emulators have no other of.
+AT_GYM, AT_HOME, CONTACT, MOBILE = f"{GYM} · da 2 ore", r"In casa · da \d+ (min|ora|ore)", "Ginevra Bianchi", "Cellulare"
+PLACE = f"A place: geo:{WHERE[0]},{WHERE[1]}?q={WHERE[0]},{WHERE[1]}({LIVING[0]})"
+# What the row of somebody says where the house does not tell where its people are.
+UNTOLD = "Friend non dice dove si trova"
 # Which app may be asked for a house was said with a finger here, and is kept where no copy goes.
 GRANTED = f"/data/user/0/{APP}/no_backup/granted.json"
 
@@ -7954,9 +7966,9 @@ def warmth():
 
 def house_on():
     """As long as no app has a house nothing says that there could be one. Then the search offers it before the rest, and a
-    touch there opens that app, where somebody lets myGlass in; before that it was asked for nothing. Back from there the
-    things are found that were asked for, by their name, their room and what they are. While somebody looks at one that is
-    old it is asked for again, and is written anew where it is."""
+    touch there opens that app, where somebody lets myGlass in; before that it was asked for nothing. Back from there what was
+    asked for is found: the board of the room that it names, and the things by their name, their room and what they are. While
+    somebody looks at one that is old it is asked for again, and is written anew where it is."""
     look_for("veranda", TRY_PEOPLE, MORE_FILES)
     house_page()
     bring(IN_MUSIC)
@@ -7975,7 +7987,9 @@ def house_on():
         raise Wrong(f"the friend has not let myGlass in, and was asked for {asked_house()}")
     go(on(LET_IN), "Friend")
     back()
-    if not wait("veranda", IN_HOUSE, LAMP, f"{VERANDA} · Spenta", WARM, BLIND, f"{VERANDA} · Chiusa", within=30):
+    # The board of the room: the button of its lights, and a tile for each other thing, whose button says what it does.
+    there = lambda: heading_of(VERANDA).startswith(f"{VERANDA}, Luce spenta") and (push_of(BLIND) or [None])[0] == "Apri"
+    if not wait("veranda", IN_HOUSE, LAMP, WARM, f"Accendi le luci di {VERANDA}", within=30) or not on_screen(there, 10):
         raise Wrong(f"back from the friend, which has let myGlass in, its house is not there. It was asked for {asked_house()}. On the screen: {words()}")
     if asked_house().count("refresh") != 1 or told_to_do():
         raise Wrong(f"a house that had never looked is to be told to once, and nothing else: {asked_house()}")
@@ -8026,7 +8040,8 @@ def house_act():
     picture("house-act-on")
     said.append(f"two touches {gap} ms apart were one")
 
-    look_for("giardino", IN_HOUSE, *OUTSIDE, "Giardino · Chiuso", "Giardino · Chiusa a chiave")
+    # The board of the garden, where they are: each says how it is.
+    look_for("giardino", IN_HOUSE, *OUTSIDE, "Chiuso", "Chiusa a chiave")
     pushed = {thing: push_of(thing) for thing in OUTSIDE if push_of(thing)}
     if pushed:
         raise Wrong(f"what may open the house has a button: {pushed}")
@@ -8131,6 +8146,218 @@ def read_and_pushed(name):
         raise Unseen(f"the reader found nothing that is called {name}, or was never there: {said()}")
     finally:
         adb("shell", "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0")
+
+
+def house_rooms():
+    """A room that is typed is a board: its name and what it says of itself, the bar of its lights, the bar of its music, and a
+    tile for each other thing, whose button says what a touch does; what is on it has no row of its own. A player typed by its
+    name is a row that says what it plays. Who lives in the house is never one of its things: they are among the contacts, with
+    where they are."""
+    # The name of a thing that has a button is not written for who reads the screen: its button says it.
+    look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
+    said = heading_of(KITCHEN)
+    if not said.startswith(f"{KITCHEN}, 1 luce accesa"):
+        raise Wrong(f"the board of {KITCHEN} says {said!r}. On the screen: {words()}")
+    picture("house-rooms-kitchen")
+    pushed = {thing: (push_of(thing) or [None])[0] for thing in (ISLAND, SHELF, SPEAKER, THERMOMETER)}
+    if pushed != {ISLAND: "Spegni", SHELF: "Accendi", SPEAKER: "Pausa", THERMOMETER: None}:
+        raise Wrong(f"on the board the buttons say {pushed}. On the screen: {words()}")
+    if find(f"{KITCHEN} · Accesa") or find(f"{KITCHEN} · Spenta"):
+        raise Wrong(f"what is on the board has a row too. On the screen: {words()}")
+    look_for("altoparlante", IN_HOUSE, SPEAKER, f"{KITCHEN} · In riproduzione · {TUNE}")
+    picture("house-rooms-player")
+    for name, where in zip(LIVING, (re.escape(AT_GYM), AT_HOME)):
+        look_for(name.lower())
+        if not on_screen(lambda: said_as(where), 15) or find(IN_HOUSE):
+            raise Wrong(f"{name} is to be among the contacts, with where they are, and not among the things. On the screen: {words()}")
+    picture("house-rooms-people")
+    look_for("persona")
+    if on_screen(lambda: find(IN_HOUSE) or any(GYM in n or n.startswith("Persona") for names, _ in screen() for n in names), 8):
+        raise Wrong(f"somebody of the house is found as a thing, for persona. On the screen: {words()}")
+    return f"{KITCHEN} is a board, {said!r}; {SPEAKER} is a row that says what it plays; {', '.join(LIVING)} are among the contacts"
+
+
+def said_as(pattern):
+    """The first text on the screen that is all of this pattern, or None."""
+    return next((name for names, _ in screen() for name in names if re.fullmatch(pattern, name)), None)
+
+
+def heading_of(room):
+    """What the board of this room says of itself, as who reads the screen hears its title: its name, and how it is."""
+    return said_as(rf"{re.escape(room)}, .+") or ""
+
+
+def way_to(name):
+    """The arrow beside somebody, that opens the way there: what it says, and where it is. None if there is none."""
+    return next(((said, box) for names, box in screen() for said in names if said.startswith(f"Indicazioni per raggiungere {name}") and len(box) == 4), None)
+
+
+def told_lights():
+    """How many times the friend was told to do something with all the lights of a room."""
+    return asked_house().count("lights")
+
+
+def a_mobile(name):
+    """Somebody in the address book, whose number is a mobile one, as Android says the kind of a number."""
+    adb("shell", f"content insert --uri {PEOPLE}/raw_contacts --bind account_type:n: --bind account_name:n:")
+    ids = re.findall(r"_id=(\d+)", adb("shell", f"content query --uri {PEOPLE}/raw_contacts --projection _id"))
+    if not ids:
+        raise Unseen("the address book of the emulator took nobody")
+    for kind, value, more in (("name", name, ""), ("phone_v2", NUMBER, " --bind data2:i:2")):
+        adb("shell", f"content insert --uri {PEOPLE}/data --bind raw_contact_id:i:{ids[-1]} --bind mimetype:s:vnd.android.cursor.item/{kind} --bind data1:s:{shlex.quote(value)}{more}")
+
+
+def house_board():
+    """The board of a room does what its bars and tiles say. A lamp that does not dim is turned on by its tile, with one touch;
+    the button of the bar of the lights turns all of them off, with one command for the room. A finger that goes up from that bar
+    scrolls the list and tells nothing; one that goes along it sets how bright they are, from where they were, and that is told
+    once, when it is lifted. The player pauses by the button of its bar, and a lamp that is held has a bar of its own under its
+    row, which tells nothing. What the search holds is weighed with the board on the screen, and with that bar open."""
+    look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
+    _, card, _ = weigh("house-board")
+    picture("house-board-on")
+    lights, acts = told_lights(), told_to_do()
+    touch("tap", *centre(need_push(SHELF, "Accendi")))
+    if not until(lambda: told_to_do() > acts, 10) or told_last() != "on":
+        raise Wrong(f"the tile of {SHELF} was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
+    need_push(SHELF, "Spegni")
+    if not on_screen(lambda: heading_of(KITCHEN).startswith(f"{KITCHEN}, 2 luci accese"), 15):
+        raise Wrong(f"both lamps are on, and the board says {heading_of(KITCHEN)!r}")
+    # It has just changed: a moment, or the button would take no finger.
+    time.sleep(1.5)
+    tap(LIGHTS_OFF)
+    if not until(lambda: told_lights() > lights, 10) or told_last() != "off":
+        raise Wrong(f"the button of the lights was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
+    if not on_screen(lambda: find(LIGHTS_ON) and heading_of(KITCHEN).startswith(f"{KITCHEN}, Luci spente"), 20) or told_to_do() != acts + 1:
+        raise Wrong(f"all the lights are to be off with one command, and the board says {heading_of(KITCHEN)!r}; the friend was asked for {asked_house()[-4:]}")
+    picture("house-board-off")
+    time.sleep(1.5)
+    with no_hold():
+        stroke(centre(find(BRIGHTNESS)), -90)
+    time.sleep(3)
+    if told_lights() != lights + 1:
+        raise Wrong(f"a finger that went up from the bar of the lights has told them something: {asked_house()[-3:]}")
+    look_for("cucina", IN_HOUSE, BRIGHTNESS, LIGHTS_ON)
+    time.sleep(1.5)
+    bar = find(BRIGHTNESS)
+    third, y = (bar[2] - bar[0]) // 3, centre(bar)[1]
+    with no_hold():
+        drag((bar[0] + third, y), (bar[0] + 2 * third, y))
+    if not until(lambda: told_lights() > lights + 1, 10):
+        raise Wrong(f"a finger went along the bar of the lights, and they were not told. On the screen: {words()}")
+    time.sleep(2)
+    if told_lights() != lights + 2 or told_last() != "level":
+        raise Wrong(f"a finger along the bar is to tell the lights how bright once, when it is lifted, and the friend was asked for {asked_house()[-4:]}")
+    if not on_screen(lambda: heading_of(KITCHEN).startswith(f"{KITCHEN}, 2 luci accese"), 20):
+        raise Wrong(f"the lights were set from off, and the board says {heading_of(KITCHEN)!r}")
+    picture("house-board-slid")
+    touch("tap", *centre(need_push(SPEAKER, "Pausa")))
+    if not until(lambda: told_to_do() > acts + 1, 10) or told_last() != "pause":
+        raise Wrong(f"the button of the music was touched, and the friend was asked for {asked_house()[-3:]}. On the screen: {words()}")
+    need_push(SPEAKER, "Riproduci")
+    x, y = centre(need_push(ISLAND, "Spegni"))
+    touch("swipe", x, y, x, y, 1500)
+    if not on_screen(lambda: len(views(content_desc=BRIGHTNESS)) == 2, 15):
+        raise Wrong(f"{ISLAND} was held, and has no bar of its own. On the screen: {words()}")
+    picture("house-board-held")
+    _, held, _ = weigh("house-board-held")
+    if told_to_do() != acts + 2 or told_lights() != lights + 2:
+        raise Wrong(f"holding a lamp has told it something: {asked_house()[-3:]}")
+    return f"{card:.1f} MB on the graphics card with the board, {held:.1f} MB with the bar of a lamp open (memory.txt)"
+
+
+def house_people():
+    """Somebody who lives in the house is found by their name. While its list is not here yet they come under all the rest,
+    with its things; once it is, they are the first of the contacts, over the contact that has their name, whose row says the
+    kind of its number. Their row says where they are and since when, with an arrow that opens the way there on the map of the
+    phone; Go opens their contact, and never the map. Of somebody whose place is not known there is no arrow, and where the house
+    does not say where its people are the row says so, and has none."""
+    adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS")
+    a_mobile(CONTACT)
+    # A house that takes its time over its list; and a myGlass that looks among the contacts too, and has not got that list yet.
+    house_is("house-slow")
+    looks_in(groups={**looks(), "People": True})
+    look_for("gin", CONTACT, IN_HOUSE, within=45)
+    contact, house = (centre(find(text))[1] for text in (CONTACT, IN_HOUSE))
+    # Under all the rest, the rows of the web too, their row may be at the bottom edge of the screen, its name and arrow in
+    # sight and what is under them not.
+    bring(AT_GYM)
+    below = find(IN_HOUSE)
+    if not contact < house or below and centre(below)[1] > centre(find(AT_GYM))[1]:
+        raise Wrong(f"before the list of the house is here, somebody of it is to come under the contacts, with its things. On the screen: {words()}")
+    picture("house-people-late")
+    look_for("ginevra", AT_GYM, CONTACT)
+    if find(IN_HOUSE) or centre(find(AT_GYM))[1] > centre(find(CONTACT))[1]:
+        raise Wrong(f"with the list of the house here, somebody of it is to be over the contacts, and not with its things. On the screen: {words()}")
+    if not said_as(rf"{MOBILE} · {re.escape(NUMBER)}"):
+        raise Wrong(f"{CONTACT} does not say which kind of number {NUMBER} is. On the screen: {words()}")
+    arrow = way_to(LIVING[0])
+    if not arrow or arrow[0] != f"Indicazioni per raggiungere {LIVING[0]}, con Friend":
+        maps = adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.VIEW", "-d", "geo:0,0?q=0,0")
+        raise Wrong(f"the arrow beside {LIVING[0]} is {arrow}, and the maps of this emulator are {' '.join(maps.split())}. On the screen: {words()}")
+    picture("house-people-found")
+    _, card, _ = weigh("house-people")
+    touch("tap", *centre(arrow[1]))
+    if not wait(PLACE, within=15) or front() != FRIENDLY:
+        raise Wrong(f"the arrow did not open the map on where {LIVING[0]} is. In front: {front()}. On the screen: {words()}")
+    picture("house-people-map")
+    look_for("ginevra", AT_GYM, CONTACT, read=False)
+    touch("keyevent", "KEYCODE_ENTER")
+    if not until(lambda: front() == CONTACTS[1], 15):
+        raise Wrong(f"Go is to open the contact of {LIVING[0]}, and in front there is {front()}")
+    picture("house-people-go")
+    look_for("ottavio")
+    if not on_screen(lambda: said_as(AT_HOME), 15) or way_to(LIVING[1]):
+        raise Wrong(f"{LIVING[1]} is to be at home, with no arrow. On the screen: {words()}")
+    house_is("house-untold")
+    try:
+        # It is seen when what is on the screen is brought up to date: half a minute after it was last.
+        look_for("ginevra", UNTOLD, within=60)
+        if way_to(LIVING[0]) or find(AT_GYM):
+            raise Wrong(f"the house does not say where its people are, and the row of {LIVING[0]} has more. On the screen: {words()}")
+        picture("house-people-untold")
+    finally:
+        house_is("house-open")
+    return f"{LIVING[0]} over {CONTACT}, with the arrow to the friend as the map, {card:.1f} MB on the graphics card; {LIVING[1]} without one; and {UNTOLD!r}"
+
+
+def somewhere(text):
+    """On this page, even under what the screen has room for: it is looked for down to its end."""
+    try:
+        bring(text)
+    except Unseen:
+        return False
+    return True
+
+
+def house_before():
+    """A house as the sources had them before rooms and people, as the Plancia that is published: the columns of then, and
+    nobody who lives there. The search is as it was: a room that is typed is a row for each thing in it, with its button, and
+    no board; nobody of the house is found; and the lights of a room are never asked for at once."""
+    things, lights = asked_house().count("things"), asked_house().count("lights")
+    house_is("house-before")
+    try:
+        # myGlass reads the list again when the house says that it has changed: at the latest when it asks how what it shows is,
+        # half a minute after it was last.
+        look_for("cucina", IN_HOUSE)
+        if not until(lambda: asked_house().count("things") > things, 60):
+            raise Unseen(f"for a minute myGlass has not read again the list of a house that has changed: {asked_house()[-6:]}")
+        rows = (ISLAND, f"{KITCHEN} · Accesa", SHELF, f"{KITCHEN} · Spenta", SPEAKER, f"{KITCHEN} · In riproduzione")
+        look_for("cucina", IN_HOUSE, *rows)
+        if heading_of(KITCHEN) or any(map(find, (LIGHTS_OFF, LIGHTS_ON, BRIGHTNESS, VOLUME))):
+            raise Wrong(f"a house of before rooms has no board, and there is one of {KITCHEN}. On the screen: {words()}")
+        pushed = {thing: (push_of(thing) or [None])[0] for thing in (ISLAND, SHELF, SPEAKER)}
+        if pushed != {ISLAND: "Spegni", SHELF: "Accendi", SPEAKER: "Pausa"}:
+            raise Wrong(f"in a house of before rooms the buttons of the rows say {pushed}. On the screen: {words()}")
+        picture("house-before-rows")
+        look_for("ginevra", CONTACT)
+        if find(AT_GYM) or way_to(LIVING[0]) or somewhere(IN_HOUSE):
+            raise Wrong(f"nobody lives in a house of before people, and {LIVING[0]} is found in it. On the screen: {words()}")
+        if asked_house().count("lights") != lights:
+            raise Wrong(f"a house of before rooms was asked for all the lights of a room at once: {asked_house()[-6:]}")
+    finally:
+        house_is("house-open")
+    return f"{KITCHEN} is a row for each of {ISLAND}, {SHELF} and {SPEAKER}, with its button, and {LIVING[0]} is only a contact"
 
 
 def house_hand():
@@ -8261,9 +8488,10 @@ def house_refuses():
 
 
 def house_quiet():
-    """Nothing of the house is anywhere: none of its names and rooms, nor what was typed for them, is in what myGlass has
-    written in the log, or in any of its files."""
-    secret = {word for name in (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero") for word in name.split()[-1:]}
+    """Nothing of the house is anywhere: none of its names and rooms, of what plays there, of who lives there and where they
+    are, nor what was typed for them, is in what myGlass has written in the log, or in any of its files."""
+    house = (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero")
+    secret = {word for name in (*house, KITCHEN, ISLAND, SHELF, SPEAKER, THERMOMETER, TUNE, *LIVING, GYM, *WHERE) for word in name.split()[-1:]}
     said, files = nothing_told(secret), kept_by(APP)
     if f"data/user/0/{APP}/files/search.json" not in files:
         raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
@@ -8479,8 +8707,11 @@ def house_real():
 
 
 # What house_themes looks at, as sources_themes does; and what it types there besides, where that says something more.
-HOUSE_ON = (("light", "light", None, 1.0, ("veranda", "allarme")), ("dark", "dark", None, 1.0, ()), (PAPER, PAPER, None, 1.0, ()),
-            ("light-on-a-dark-photo", "light", "night.png", 1.0, ()), ("letters-200", "light", "night.png", 2.0, ("veranda",)))
+HOUSE_ON = (("light", "light", None, 1.0, ("veranda", "allarme", "cucina", "ginevra")), ("dark", "dark", None, 1.0, ("cucina", "ginevra")),
+            (PAPER, PAPER, None, 1.0, ("cucina",)), ("light-on-a-dark-photo", "light", "night.png", 1.0, ("cucina", "ginevra")),
+            ("letters-200", "light", "night.png", 2.0, ("veranda", "cucina", "ginevra")))
+# What is there for what is typed, where that is not the group of the house: who lives there is among the contacts.
+SEEN_FOR = {"ginevra": AT_GYM}
 
 
 def house_themes():
@@ -8510,7 +8741,7 @@ def house_themes():
             if not wait(LAMP, within=20) or not push_of(LAMP) or push_of(LAMP)[1][3] > 1200:
                 hidden.append(f"{name}: {push_of(LAMP)}")
             for typed in ("soppalco", *more):
-                look_for(typed, *((IN_HOUSE,) if letters == 1 else ()))
+                look_for(typed, *((SEEN_FOR.get(typed, IN_HOUSE),) if letters == 1 else ()))
                 picture(f"house-themes-{name}-{typed}")
                 if typed == "soppalco" and push_of(PLUG):
                     touch("tap", *centre(push_of(PLUG)[1]))
@@ -12955,6 +13186,16 @@ STEPS = [
     ("house-trust-quiet", "nor is anything of the house there after an app that failed, a copy and two that nobody trusts", house_quiet),
     group("house-seen", OPENED, A_HOUSE),
     ("house-themes", "pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too", house_themes),
+    # The board of a room and the people of a house, each on its own: they type much, and wait for the house.
+    group("house-board", OPENED, A_HOUSE),
+    # Here, where there is room: with it the group of the house took longer than a group is meant to.
+    ("house-rooms", "a room is found by its name as a board, of its lights, its music and its other things, a player says what it plays, and who lives in the house is among the contacts, never a thing", house_rooms),
+    ("house-board", "the board of a room: a tile turns a lamp on, the button of the lights turns all off with one command, a finger along their bar sets how bright once, up from it scrolls, the music pauses, a lamp held has its own bar; and what that holds", house_board),
+    ("house-board-quiet", "nor is anything of the house there after its board", house_quiet),
+    group("house-people", OPENED, A_HOUSE),
+    ("house-people", "somebody of the house is with its things while its list is not here, and then over the contacts, with where they are and an arrow that opens the map there; their contact says the kind of its number, Go opens it, and where the house does not tell, the row says so", house_people),
+    ("house-before", "with a house as the sources were before rooms and people, as the Plancia that is published, the search is as it was: a row for each thing of a room, and nobody of the house", house_before),
+    ("house-people-quiet", "nor is anything of the house there after its people, nor where one of them is", house_quiet),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.

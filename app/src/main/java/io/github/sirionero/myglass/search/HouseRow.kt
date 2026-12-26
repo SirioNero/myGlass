@@ -86,6 +86,13 @@ private val SLIGHT = 4.dp
 /** On a screen less wide than this, for letters as large as they are by themselves, a button beside a name leaves too little room for it. */
 private val NARROW = 300.dp
 
+/** Whether the screen is too narrow, for the letters as large as they are, to have a button beside a name, or two tiles side by side. */
+@Composable
+internal fun narrowHouse(): Boolean {
+    val density = LocalDensity.current
+    return LocalWindowInfo.current.containerSize.width < with(density) { NARROW.toPx() } * density.fontScale
+}
+
 /** Where the rows of the house are, by their things: written each time they are laid out, and read once in a while by who keeps them up to date. */
 internal class InSight {
     private val rows = HashMap<String, Rect>()
@@ -135,13 +142,13 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     val after = now.after[one.id]?.first
     val words = LocalContext.current.resources
     val line = now.line(thing, source, searching.search.numbers) { words.getString(it) }
-    val density = LocalDensity.current
-    val narrow = LocalWindowInfo.current.containerSize.width < with(density) { NARROW.toPx() } * density.fontScale
+    val narrow = narrowHouse()
     // Only what comes of a touch is read aloud by itself, and not every state that changes somewhere in the house.
     var touched by remember(one.id) { mutableStateOf(false) }
     DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
     val act: @Composable (Modifier) -> Unit = { modifier ->
-        val verb = doing ?: known?.verb
+        // A level that is on its way is a bar's: meanwhile the button is the one that the thing has, and waits.
+        val verb = doing?.takeIf { it != Verb.Level } ?: known?.verb
         if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, typed = typed, sight.calm, modifier) {
             touched = true
             house.touch(one.id, thing.kind, it)
@@ -300,7 +307,7 @@ internal fun HouseHeading(searching: Searching, ids: List<String>, modifier: Mod
 }
 
 /** The mark of it: few of them, and of the text's colour as all the marks of the search. How a thing is a word says. */
-private val ThingKind.mark: Mark
+internal val ThingKind.mark: Mark
     get() = when (this) {
         ThingKind.Light -> Mark.Lamp
         ThingKind.Fan -> Mark.Fan
@@ -315,5 +322,6 @@ private val ThingKind.mark: Mark
         ThingKind.Garage -> Mark.Garage
         ThingKind.Lock -> Mark.Lock
         ThingKind.Alarm -> Mark.Shield
+        ThingKind.Person -> Mark.Person
         ThingKind.Other -> Mark.House
     }

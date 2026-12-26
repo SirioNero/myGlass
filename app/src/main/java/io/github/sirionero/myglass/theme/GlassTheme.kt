@@ -108,6 +108,11 @@ data class GlassTheme(
     val plane: String? = null,
     /** Colours for the drawings of glass icons and for widgets (p1, p2, ...). */
     val palette: List<String> = emptyList(),
+    /**
+     * The colour of a light that is on, in the things of a house: its gold. Without it, that of the [palette] or the [accent]
+     * whose hue is the nearest to gold. Either way made lighter or darker, of its hue, to stand out where it lies (ui/Lamp.kt).
+     */
+    val lamp: String? = null,
     /** Up to three colours Android builds the palette of the whole phone from, unless the user chose their own ([systemColours]). */
     val system: List<String> = emptyList(),
     val icons: IconLook = IconLook.Colour,
@@ -156,7 +161,7 @@ data class GlassTheme(
     fun problem(): String? = when {
         id.isBlank() -> "id is empty"
         name.isEmpty() -> "name is empty"
-        else -> (listOfNotNull(ink, accent, turnedAccent, plane, iconPlate, glass.tint, glass.shadow) + palette + system)
+        else -> (listOfNotNull(ink, accent, turnedAccent, plane, iconPlate, lamp, glass.tint, glass.shadow) + palette + system)
             .firstOrNull { hexToArgb(it) == null }
             ?.let { "$it is not a colour" }
     }
