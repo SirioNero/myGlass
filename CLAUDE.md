@@ -179,8 +179,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Diventa un'immagine grande quanto lui quando va disegnato a parte: un'`alpha`, un effetto, un modo di fusione
     (vedi sopra `fades`). myGlass i livelli non li conta: si vedono lì, nell'emulatore.
   - Lasciati così: le schede dei temi in Aspetto hanno ognuna il suo sfondo in piccolo, e solo il pezzo che mostrano
-    (`Backdrop.part`; quanto è chiaro lo dice tutto lo sfondo, come sulla Home): 5 MB nell'emulatore, finché Aspetto è aperto;
-    la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
+    (`Backdrop.part`; quanto è chiaro lo dice tutto lo sfondo, come sulla Home): 5 MB nell'emulatore, finché
+    Aspetto è aperto; la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
     Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`: fino a 80 tra miniature dei file e
@@ -272,15 +272,15 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   schermo (`LocalTheme`) arriva dopo le impostazioni, con il
   suo sfondo, e può aggiungere righe: una risposta che viene insieme a un altro tema si dice quando quel tema c'è
   (`Settings.shows`), se no quelle righe la spingono fuori dallo schermo.
-  - La scheda di un tema (`ThemeCard`) è la prima Home di myGlass (`atFirst`) sotto quel tema, con lo sfondo e le scelte che
-    ha qui: il vetro c'è dove c'è sulla Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), e dove la foto lo
-    vuole c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È
-    un disegno, più fitto della Home; ma come stanno i suoi tre widget, la lastra e le tinte, non lo decide lei: lo sfondo è
-    steso come su questo schermo, in piccolo (la scheda ne ha il mezzo), e lì si chiede a `standing`, la regola della Home,
-    coi widget nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). È anche sfocato quanto lei: di più, i
-    nastri di Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in
-    otto temi su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi
-    schermi la data è nell'accento dove la Home la scrive nel colore del testo.
+  - La scheda di un tema (`ThemeCard`) è la prima Home di myGlass (`atFirst`) sotto quel tema, con lo sfondo e le scelte che ha
+    qui: il vetro c'è dove c'è sulla Home, dock e «Cerca» (e le icone dei temi che le hanno di vetro), e dove la foto lo vuole
+    c'è il velo (sotto). In mezzo ci sono l'ora, l'anello della batteria e il giorno, di quando la pagina si è aperta. È un
+    disegno, più fitto della Home; ma come stanno i suoi tre widget, la lastra e le tinte, non lo decide lei: lo sfondo è steso
+    come su questo schermo, in piccolo (la scheda ne ha il mezzo), e lì si chiede a `standing`, la regola della Home, coi widget
+    nei loro posti veri (`FirstHome` in `ui/FirstHome.kt`, pura, con test). È anche sfocato quanto lei: di più, i nastri di
+    Monokai dietro al giorno sbiadivano, e la sua data era verde dove la Home la scrive bianca. Torna con la Home in otto temi
+    su nove, a ogni larghezza di una scheda; in Laguna la cresta chiara dell'onda in piccolo si perde, e su certi schermi la data
+    è nell'accento dove la Home la scrive nel colore del testo.
 - Cartelle (`home/`): una cartella è un `Tile` con `folder`, sulle pagine come nel dock. Le regole sono pure, con test, e
   stanno in tre punti soli:
   - `HomeLayout.kt` con `Folder.kt`: tutto quello che ne cambia una. Con un'app sola è quell'app, allo stesso posto, e con
@@ -623,16 +623,16 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   lastra che arriva sotto un widget. Di che colore è, e quanto copre, lo dice un punto solo, `veilOver` in `glass/Cover.kt`
   (pura, con test; `Veil`, e `veiled` per il tema che se ne fa). I casi sono due:
   - La foto è dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro): la Home è girata. I nomi hanno l'altra
-    tinta, e il vetro del tema con le sue scritte sarebbe un foglio, la cosa più chiara di una Home scura. Il velo è del
-    colore del testo del tema. Lì l'accento di un tema chiaro si perde, e tutto sarebbe bianco: un tema può averne un altro
-    per quella Home (`turnedAccent`), che prendono l'anello della batteria e, dove stacca 4,5 a 1 in tutta la Home, il giorno
-    e la data. L'hanno i quattro chiari di serie: la tinta del loro accento (in Chiaro un azzurro) schiarita quanto basta
-    perché sul velo stacchi 3 a 1 sopra qualunque foto. Un accento scelto dall'utente resta il suo.
+    tinta, e il vetro del tema con le sue scritte sarebbe un foglio, la cosa più chiara di una Home scura. Il velo è del colore
+    del testo del tema. Lì l'accento di un tema chiaro si perde, e tutto sarebbe bianco: un tema può averne un altro per quella
+    Home (`turnedAccent`), che prendono l'anello della batteria e, dove stacca 4,5 a 1 in tutta la Home, il giorno e la data.
+    L'hanno i quattro chiari di serie: la tinta del loro accento (in Chiaro un azzurro) schiarita quanto basta perché sul velo
+    stacchi 3 a 1 sopra qualunque foto. Un accento scelto dall'utente resta il suo.
   - È della stessa parte, ma il vetro del tema non ci si legge dappertutto: Scuro sopra un tramonto. Il velo è del colore
     delle pagine del tema (`GlassTheme.page`), tra quelli che ha il più lontano dalle sue scritte, e quindi quello che copre
     meno: il 45% di `#12161C` dove prima c'erano fogli di ardesia al 92%. È lo stesso allo specchio, con un tema chiaro sopra
-    una foto chiara che ha dentro un bosco scuro. Del tema resta tutto il resto, come l'accento dove si vede, e il velo non
-    copre mai meno del suo vetro (Carta resta carta).
+    una foto chiara che ha dentro un bosco scuro. Del tema resta tutto il resto, come l'accento dove si vede, e il velo non copre
+    mai meno del suo vetro (Carta resta carta).
 
   Copre dal 30% in su, a passi di 5, il meno che lascia leggere quelle scritte sulla foto dove è più scura e dove è più chiara, e
   il cursore "Trasparenza" muove lui: se c'è un velo si chiede sempre al vetro del file (`Theme.drawn`, `coverOf`), dovunque
@@ -652,8 +652,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
     dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una
     Home senza velo si disegna con lo stesso oggetto di sempre: non un pixel in più (`PlaneTest`).
-  - Le foto del debug: `turned-*` è la Home girata, sotto Chiaro, Carta e Scuro (gruppo `turned`); `veil-*` quella dell'altro
-    caso, sotto Scuro, Monokai e Chiaro (gruppo `veiled`).
+  - Le foto del debug: `turned-*` è la Home girata, sotto Chiaro, Carta e Scuro (gruppo `turned`); `veil-*` quella dell'altro caso,
+    sotto Scuro, Monokai e Chiaro (gruppo `veiled`).
 - Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
   fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
   `HomeState.stands`. Mentre si tiene qualcosa in mano, un riquadro o il lato di un widget, tutti restano com'erano, e
@@ -683,15 +683,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     cosa c'è adesso (tema, sfondo, posto), mai cosa aveva prima: la stessa Home è la stessa dopo un tema provato e tolto, e
     dopo un riavvio.
   - Sopra una foto la Home ha una tinta sola, quella dei nomi delle app: un widget è nudo solo se si legge in quella, e se no
-    ha la lastra anche dove nell'altra si leggerebbe. Con le due tinte, sopra una foto a mezza luce c'erano un orologio bianco
-    e una Batteria scritta in scuro (`laid-home-light.png` del debug). Sullo sfondo del tema com'è disegnato
-    (`Theme.onItsOwn`) valgono tutte e due, e così dove la lastra l'ha tolta il menu o non la vuole il file (`none`): lì basta
-    leggere.
+    ha la lastra anche dove nell'altra si leggerebbe. Con le due tinte, sopra una foto a mezza luce c'erano un orologio bianco e
+    una Batteria scritta in scuro (`laid-home-light.png` del debug). Sullo sfondo del tema com'è disegnato (`Theme.onItsOwn`)
+    valgono tutte e due, e così dove la lastra l'ha tolta il menu o non la vuole il file (`none`): lì basta leggere.
   - Dove la Home ha un velo la lastra che arriva è lui, con quelle stesse scritte sopra (`Stand.inked`): comincia da quanto
     copre sotto il dock, e copre di più solo se serve perché ogni parte passi la sua soglia di un decimo (`inked` in
-    `glass/Cover.kt`). È una sola per una fila. Ce l'ha anche un widget il cui file vuole il vetro e non dice né di che colore
-    né quanto copre (la Torcia, `Base.plain`). Se una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva
-    il vetro del tema, per cui quei colori sono disegnati. Non vale per un widget con un colore suo.
+    `glass/Cover.kt`). È una sola per una fila. Ce l'ha anche un widget il cui file vuole il vetro e non dice né di che colore né
+    quanto copre (la Torcia, `Base.plain`). Se una parte che deve tenere il suo colore (gli anelli) lì non si legge arriva il
+    vetro del tema, per cui quei colori sono disegnati. Non vale per un widget con un colore suo.
   - Due riquadri alti uguale, affiancati nelle stesse righe, non si spaiano (`Spot.beside`): se uno ha bisogno della lastra
     ce l'hanno tutti e due, e copre uguale, e così una fila di tre. Chi l'ha scelta dal menu fa per sé, e agli altri non
     chiede niente.
@@ -705,11 +704,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     uguale a quello che la Home fa da sola torna "da sola"), tranne su un fondo `colour`. Senza lastra le scritte hanno
     la tinta che lì si legge. Uno sfondo scelto dopo nell'editor conta più della scelta del menu, che torna "da sola"
     (`HomeLayout.replace`), e così un ritocco al vetro che il menu aveva tolto.
-  - Nell'editor un `auto` è sempre nudo, nella tinta che lì si legge. Sopra una foto a mezza luce può non essere quella che
-    avrà sulla Home, dove sotto gli arriva il velo: nella tinta dei nomi, senza velo, chi lo sta facendo non lo leggerebbe. La
-    parte scelta è nel colore che le si sta scegliendo, anche se non si legge. Nella pagina Widget è come sulla Home in quel
-    punto dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti
-    (`Base.tileOn` in `widget/WidgetView.kt`).
+  - Nell'editor un `auto` è sempre nudo, nella tinta che lì si legge. Sopra una foto a mezza luce può non essere quella che avrà
+    sulla Home, dove sotto gli arriva il velo: nella tinta dei nomi, senza velo, chi lo sta facendo non lo leggerebbe. La parte
+    scelta è nel colore che le si sta scegliendo, anche se non si legge. Nella pagina Widget è come sulla Home in quel punto
+    dello schermo. Un'icona di vetro e un vetro interno (`pane`) in un widget che ha una lastra sono piatti (`Base.tileOn` in
+    `widget/WidgetView.kt`).
 - I widget di serie che la versione pubblicata aveva diversi restano nell'APK come dati (`assets/widgets/before/`, presi
   dal tag della Release): una Home che ne ha una copia mai modificata prende il widget di adesso con lo stesso nome di
   file (`renewed` in `widget/Stock.kt`, pura, con test); posto, celle e scelta della lastra restano, una copia modificata
@@ -1052,9 +1051,8 @@ Difetti noti:
       (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
       dietro «Cerca»; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora
       scelta, `*-editor-part.png` e `editor-part-*.png`.
-    - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con
-      dentro un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la
-      modifica.
+    - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
+      un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la modifica.
     - `phone`: sotto Monokai la ricerca, il menu di un'app e la Home in modifica; Aspetto dei primi tre temi, la pagina
       Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
       Impostazioni.
