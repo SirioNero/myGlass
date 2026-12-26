@@ -7931,9 +7931,9 @@ def house_people():
     does not say where its people are the row says so, and has none."""
     adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS")
     a_mobile(CONTACT)
-    # A house that takes its time over its list, and a myGlass that has not got it yet.
+    # A house that takes its time over its list; and a myGlass that looks among the contacts too, and has not got that list yet.
     house_is("house-slow")
-    restart()
+    looks_in(groups={**looks(), "People": True})
     look_for("gin", CONTACT, IN_HOUSE, AT_GYM, within=45)
     contact, house, gym = (centre(find(text))[1] for text in (CONTACT, IN_HOUSE, AT_GYM))
     if not contact < house < gym:
