@@ -1265,10 +1265,10 @@ Difetti noti:
       nessuno quando lì c'è un codice), `sources-off` (spente dalla pagina, conversazioni e canzoni con le stesse parole,
       riscritte appena la pagina è chiusa, non ci sono più, e una canzone è di nuovo un file; riaccese ci sono tutte),
       `chats-home` (la conversazione con la foto data per indirizzo, scritta a mano sulla Home, e nel menu dell'amica: la foto
-      non la chiede nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è installata, qualunque parte di lei l'abbia
-      scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un titolo trovato). Visti cadere su un ramo di
-      prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone, la foto chiesta lo stesso, le conversazioni
-      che restano, le lettere nel log.
+      non la chiede nemmeno lì, e Android la conta), `quiet-log` (in quello che myGlass ha scritto nel log da quando è
+      installata, qualunque parte di lei l'abbia scritto, nessuna delle parole scritte nei controlli di prima, né un nome o un
+      titolo trovato). Visti cadere su un ramo di prova, ognuno per il suo difetto: il tasto Vai che sceglie anche una canzone,
+      la foto chiesta lo stesso, le conversazioni che restano, le lettere nel log.
     - `sources-seen`: `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
       tastiera e senza, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, dove
       si scorre fino ai file, e con la pagina "Ricerca").
