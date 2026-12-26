@@ -34,6 +34,15 @@ dell'emulatore che diventa una tessera bianca resta com'è, per dopo (`estetica.
 `sources-seen` (743 s) e `house-trust` (728 s) passano i 12 minuti di `ROOM`; i gemelli `chore/before-0.6.0-b17` e quelli del viaggio
 si possono cancellare (solo l'utente).
 
+**17:40 UTC: la 0.6.0 è pubblicata** (16:33). `check-release.sh` è a posto: certificato `e477a479…cc31`, versionCode 600, niente
+INTERNET, 8409 caratteri di novità. `release/v0.6.0` è in `main` (1f0d1684); su `main` gira `published published-photo`
+(51981004726). L'utente ha chiesto altro, e il piano è in `.claude/compiti/release-0.7.md`:
+- spazio privato;
+- elenco delle app a raccolte, come sull'iPhone;
+- icone delle app da scaricare (aspetta il suo sì);
+- mini plancia di una stanza e posizione delle persone, con la porta di Plancia allargata;
+- il giallo sul vetro di un widget di Fossify Calendar, che esce come 0.6.1.
+
 **16:20 UTC, la 0.6.0 è pronta**. Le prove finali su `d303645c` sono passate:
 - release con Android 15, 177 ok, `crash.txt` vuoto (`ci/preview-main`);
 - release con Android 17, 173 ok e 4 not seen: `browser`, perché sul runner il pacchetto dell'emulatore era rotto, e `focus-scrolls`,

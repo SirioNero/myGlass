@@ -1,11 +1,12 @@
 # Regole comuni (leggi prima del tuo compito)
 
-Repository: SirioNero/myGlass, PUBBLICO, clone in /home/user/myGlass (tu lavori nel TUO worktree, mai in quella cartella).
+Repository: SirioNero/myGlass, PUBBLICO, clone in /home/user/myglass (tu lavori nel TUO worktree, mai in quella cartella).
 Leggi `CLAUDE.md` e il file del tuo ruolo in `.claude/agents/` e seguili. Dove si parla di minuti di Actions da
 risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo, ma prova quello che serve.
 
 - Niente root, ADB sul telefono dell'utente, Shizuku. Niente permesso INTERNET. Niente dipendenze nuove (nemmeno di
-  test) e niente permessi nuovi nel manifest: se ne servirebbe uno NON aggiungerlo, scrivilo nel resoconto.
+  test) e niente permessi nuovi nel manifest, tranne quello che il tuo compito nomina: se ne servirebbe un altro NON
+  aggiungerlo, scrivilo nel resoconto.
 - Niente nomi, asset, icone di Apple; "iOS" e "Liquid Glass" non compaiono nell'app.
 - Ogni testo nuovo in `values/` (inglese) e `values-it/` (italiano), accanto a quelli dello stesso argomento.
 - Repository pubblico: niente dati personali (nomi, email, modelli di telefono) in commit, file o log.
@@ -35,15 +36,13 @@ risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo
   numeri), cosa NON è stato provato, cosa deve decidere l'utente, e due o tre righe di novità scritte per l'utente (non
   tecnico).
 
-Contesto: myGlass è sul telefono vero dell'utente (GrapheneOS, navigazione a gesti) dalla 0.1.0. Il suo giudizio sulla
-prima versione: "un passo indietro" rispetto al launcher di serie; "deve essere qualcosa di super migliorativo al livello
-di prestazioni e design". Priorità: fluidità e movimenti, poi le cose che si possono cambiare e quelle che il launcher di
-serie ha e myGlass no. Ha poi detto: "L'aspetto non è ancora pulito come l'iPhone, lo vorrei più simile", "I vetri servono per
-mettere in rilievo qualcosa, dove serve.. no che ogni riquadro deve avere un vetro". Sul suo telefono c'è il tema Chiaro sopra
-una foto scura: è il primo caso da guardare. La 0.4.0 (cartelle, griglia a scelta, siti e azioni sulla Home) è pubblicata dal
-25 dicembre 2026, dal ramo `release/v0.4.0`: non toccarlo, e nemmeno `release/v0.5.0`, che è pronto (vetro solo dove serve,
-widget tirati per gli angoli). `main` è la 0.6.0 che cresce: la ricerca a tutto schermo, e quella dentro le altre app
-(conversazioni e canzoni). Il tuo compito dice da dove partire.
+Contesto: myGlass è sul telefono vero dell'utente (GrapheneOS con Android 17, navigazione a gesti) dalla 0.1.0. Il suo giudizio
+sulla prima versione: "un passo indietro" rispetto al launcher di serie; "deve essere qualcosa di super migliorativo al livello
+di prestazioni e design". Ha poi detto: "L'aspetto non è ancora pulito come l'iPhone, lo vorrei più simile", "I vetri servono
+per mettere in rilievo qualcosa, dove serve.. no che ogni riquadro deve avere un vetro". La 0.6.0 (la ricerca a tutto schermo,
+quella dentro le altre app, i messaggi, Casa con Plancia) è pubblicata dal 26 dicembre 2026, dal ramo `release/v0.6.0`: non
+toccarlo. `main` è la 0.6.0, e da lì si va verso la 0.7.0 (piano e parole dell'utente in `.claude/compiti/release-0.7.md`).
+Il tuo compito dice da dove partire.
 
 Cose imparate con le cartelle, da non riscoprire:
 - Un nodo che un dito tiene non deve uscire dalla composizione: Compose gli manda un annullamento, che per `tileGestures` è

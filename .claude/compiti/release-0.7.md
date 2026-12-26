@@ -1,0 +1,61 @@
+# Verso la 0.7.0 (piano del 26 dicembre 2026, sera)
+
+## Cosa ha chiesto l'utente
+
+Il 26 dicembre, dopo la 0.6.0. Sono le sue parole, con i refusi corretti:
+
+1. «Spazio privato attualmente non è visibile, deve esserlo.»
+2. «Voglio un menu delle app stile quello dell'iPhone, per organizzare (per chi vuole, interruttore su myGlass), aspetto che
+   deve essere il più simile possibile.»
+3. «Quando ricerco una cosa, se ha una sua copertina/icona deve mostrarla: avviene coi contatti, non con le app da cercare
+   negli store.»
+4. «Quando cerco il nome di una stanza deve mostrarmi, in modo figo, una mini plancia. Tipo cerco cucina (ma qualsiasi
+   stanza): Luci (barra che mostra lo stato) con barra luci e possibilità di regolare la luminosità con lo slide, dentro
+   questa barra un tasto di spegnimento e accensione. Sotto delle icone fighe su cos'altro c'è nella stanza (musica, con
+   regolazione musica stile come luci, lampadine nel dettaglio, ecc.).»
+5. «Se scrivo un nome utente che c'è anche su HA e che su HA ha la sua posizione, mi dice dov'è, e nella stessa barra la
+   freccia (tipo di Vela Maps, ma in generale della mappa dell'utente) che se cliccata dà le indicazioni per raggiungerla.
+   Sotto i vari contatti, sempre in modo figo e futuristico.»
+6. Un bug: «Ho provato a mettere un vetro sul widget del calendario Fossify, ma dà del giallo che non so da dove viene. La
+   versione precedente non lo dava.»
+
+## Compiti
+
+| # | Compito | Ramo | Chi | Quando |
+|---|---|---|---|---|
+| 6 | il giallo sul vetro | `fix/guest-glass-yellow` | sviluppo «vetro» | subito; esce da solo come 0.6.1 |
+| — | i file salvati della 0.6.0 per i test | `chore/saved-0.6.0` | sviluppo «vetro» | dopo `published` su `main` |
+| 1 | spazio privato | `feature/private-space` | sviluppo «profili» | subito |
+| 2 | l'elenco delle app a raccolte | `feature/app-library` | sviluppo «profili» | dopo l'1 e col disegno |
+| 4, 5 | la porta di Plancia, seconda versione | Plancia `claude/brave-tesla-taavr9`, myGlass `feature/house-rooms` | sviluppo «casa» | subito |
+| 4, 5 | stanza e persona nella ricerca, i contatti | `feature/house-rooms` | sviluppo «casa» | dopo la porta e col disegno |
+| 3 | le icone delle app da scaricare | `feature/store-icons` | da dare | dopo il sì dell'utente |
+| 2-5 | il disegno | — | estetica | subito; va in `design-0.7.md` |
+
+Le stesse cartelle non hanno due agenti insieme:
+- «vetro» lavora in `glass/` e `guest/`;
+- «profili» in `apps/`, nell'elenco delle app e nel manifest;
+- «casa» in `search/House*`, `Pact`, `Things`, `Press`, `Trust`, `Waits` e in `docs/SOURCES.md`.
+
+`Results.kt` e `Found.kt` li tocca uno alla volta, chi lo chiede al coordinatore. `.github/preview-release.py`, i testi e
+`CLAUDE.md` li toccano tutti: ognuno scrive vicino al suo gruppo o al suo argomento, senza riformattare il resto.
+
+## Cose già decise
+
+- **Spazio privato**: il permesso `ACCESS_HIDDEN_PROFILES` l'ha chiesto l'utente, chiedendo lo spazio privato. Android lo dà
+  solo alla Home scelta, senza domande. Quando è chiuso non se ne vede niente, se non la riga per aprirlo, e niente se Android
+  dice di nasconderlo. Niente dello spazio privato va su disco, nelle copie o nel log.
+- **Casa**: restano le regole della 0.6.0. Una porta, un cancello, un garage, una serratura, un allarme, un sensore o una cosa
+  sconosciuta non hanno mai un tasto né una barra: nella mini plancia si vede com'è, e basta. Prese, clima, scene, script e
+  pulsanti vogliono due tocchi. Si comanda una cosa alla volta, e un tocco o una barra valgono solo se li muove una mano.
+- **Luminosità e volume**: la barra manda il valore quando il dito si alza, non a ogni passo. Uno scorrimento in verticale
+  muove l'elenco e non la barra. Una barra arrivata o cambiata da meno di mezzo secondo non prende il dito.
+- **Persone**: Plancia dà la posizione di una persona solo se lì è acceso un interruttore nuovo, spento finché la persona non
+  lo accende. myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
+  minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre.
+- **Icone delle app da scaricare**: myGlass non ha `INTERNET`, quindi andrebbero dentro l'APK, ognuna con la licenza della sua
+  app. È un file con licenza propria, e l'APK cresce: serve il sì dell'utente, con quanti MB costa.
+- **Raccolte**: somiglianza di stile, disegni e nomi nostri. Il nome della funzione di Apple non va nell'app.
+- **Versioni**:
+  - 0.6.1: solo il giallo, appena è corretto e provato.
+  - 0.7.0: il resto, con Plancia ≥ 0.1.39 per stanze e persone. Con una Plancia più vecchia la ricerca resta com'è.
