@@ -6,6 +6,8 @@ un worktree dato dalla sessione può essere di un altro repository. Mai tutti i 
 Leggi `CLAUDE.md` e il file del tuo ruolo in `.claude/agents/` e seguili. I minuti di Actions non si contano: il
 repository è pubblico, le corse sono gratis, e il 26 dicembre 2026 l'utente ha detto di non contarli. Prova quello che
 serve, anche più gruppi o più corse insieme; non lanciare corse che non dicono niente di nuovo.
+Salva il lavoro ogni 10 minuti: commit e push sul tuo ramo, anche a metà di una cosa (richiesta dell'utente, 26 dicembre
+2026). Se la sessione o il tuo lavoro si fermano, quello che non è su GitHub è perso.
 
 - Niente root, ADB sul telefono dell'utente, Shizuku. Niente permesso INTERNET, tranne per i risultati del web chiesti con un
   tocco (`search/Web*`, decisione dell'utente del 26 dicembre 2026): nessun'altra parte di myGlass usa la rete. Niente dipendenze nuove (nemmeno di
