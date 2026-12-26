@@ -465,6 +465,31 @@
     <string name="shape_drop">Drop</string>
     <string name="shape_hexagon">Hexagon</string>
     <string name="names">App names</string>
+    <!-- The list of the apps in collections, if it is so chosen: the switch in Look, the collections, and the list from A to Z. -->
+    <string name="app_list">App list</string>
+    <string name="collections">Group into collections</string>
+    <string name="collections_detail">Most used and new ones at the top, then the others by kind. Touch the field for all of them from A to Z.</string>
+    <string name="collection_new">New</string>
+    <string name="collection_talk">Calls &amp; messages</string>
+    <string name="collection_social">Social</string>
+    <string name="collection_pictures">Photos &amp; video</string>
+    <string name="collection_music">Music &amp; podcasts</string>
+    <string name="collection_maps">Maps &amp; travel</string>
+    <string name="collection_reading">News &amp; reading</string>
+    <string name="collection_work">Work &amp; money</string>
+    <string name="collection_security">Security</string>
+    <string name="collection_health">Health</string>
+    <string name="collection_games">Games</string>
+    <string name="collection_tools">Tools</string>
+    <string name="collection_other">Other</string>
+    <plurals name="collection_said">
+        <item quantity="one">%1$s, %2$d app</item>
+        <item quantity="other">%1$s, %2$d apps</item>
+    </plurals>
+    <plurals name="collection_more">
+        <item quantity="one">Open %1$s: %2$d more app</item>
+        <item quantity="other">Open %1$s: %2$d more apps</item>
+    </plurals>
     <!-- The measure of the Home: its grid, its dock, how large icons and names are, and the lock. -->
     <string name="grid">Grid</string>
     <string name="grid_now">%1$d × %2$d</string>

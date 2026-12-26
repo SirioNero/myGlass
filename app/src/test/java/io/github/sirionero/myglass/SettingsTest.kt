@@ -153,6 +153,7 @@ class SettingsTest {
         names = false,
         lettering = Lettering.Large,
         dockNames = true,
+        collections = true,
         iconSize = 1.2f,
         locked = true,
         tilt = false,

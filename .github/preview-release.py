@@ -4805,7 +4805,7 @@ CHOSEN = {
     "tunings": {"amber": {"clear": 0.7, "frost": 0.3, "relief": 0.8, "accent": ACCENT}, "light": {"clear": 0.2}},
     "icons": "glass", "iconInk": "palette", "iconShape": "drop", "names": False, "tilt": False, "imported": [THEME],
     # The lock too: until the last check nothing here changes the Home with a finger, and that one unlocks it first.
-    "lettering": "large", "dockNames": True, "iconSize": 1.2, "locked": True,
+    "lettering": "large", "dockNames": True, "collections": True, "iconSize": 1.2, "locked": True,
     # Only the names of the photos are looked for, and there are no such files: the wallpaper of the theme that is on is
     # seen in place of the one behind every theme, and lies as that one would.
     "photos": {"light": "a-photo.webp"}, "photo": "one-for-all.webp",

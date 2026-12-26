@@ -58,6 +58,8 @@ data class Settings(
     /** How large the names are written, and whether the icons of the dock have theirs too. */
     val lettering: Lettering = Lettering.Usual,
     val dockNames: Boolean = false,
+    /** Whether the list of the apps is in collections, and all of them are from A to Z under its field. */
+    val collections: Boolean = false,
     /** How large the icons are: so much of what myGlass would choose for them, see [io.github.sirionero.myglass.home.fit]. */
     val iconSize: Float = 1f,
     /** Whether the Home is locked: then no finger moves anything on it, nor takes it away. */
