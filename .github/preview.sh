@@ -691,7 +691,8 @@ web_asked() {
 }
 # The search engine written by hand. The browser of the emulator takes no words from other apps: the row of the web asks for
 # one, and opens the page of the search on its field, with the keyboard. The row, the field empty, being written, written,
-# and the row after. Then it is taken away, with myGlass stopped first, so that it can't write it again.
+# and the row after. Then its file goes, and myGlass is stopped: Android starts it again at once, as the Home, and it reads
+# nothing.
 web_engine() {
   local theme=$1 try
   ui tap Cerca > /dev/null; sleep 2.5
@@ -707,8 +708,8 @@ web_engine() {
   adb shell input keyevent KEYCODE_ENTER; shot web-engine-$theme-written 2
   adb shell input keyevent KEYCODE_BACK; shot web-engine-$theme-row-written 3
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
-  adb shell am force-stop $app
   adb shell "run-as $app rm -f files/search.json"
+  adb shell am force-stop $app
 }
 web() {
   local theme
