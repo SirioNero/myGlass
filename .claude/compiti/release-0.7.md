@@ -102,6 +102,9 @@ Le stesse cartelle non hanno due agenti insieme:
   - Le raccolte nella 0.7.0 se sono pronte e provate quando lo sono gli altri sei (l'utente, la sera del 26: «se le raccolte
     stile iphone ci stanno nella 0.7, li mettiamo li»); se no nella 0.8.0. Non dipendono da Plancia, e stanno dietro un
     interruttore spento.
+  - **Cambiato la sera del 26** (l'utente: «se ha passato le prove mettila nella 0.7»): stanza, persona e contatti
+    (`feature/house-rooms`) vanno nella 0.7.0 se passano tutte le prove, e con loro esce Plancia (porta v2 e Binks, ramo
+    `claude/brave-tesla-taavr9` a 913b74c). L'utente pubblica prima Plancia, poi myGlass. Quello che segue era il piano di prima:
   - 0.8.0: stanza, persona e contatti, con Plancia ≥ 0.1.39 (porta v2 e Binks in Plancia). Con una Plancia più vecchia la
     ricerca resta com'è.
   - Il ramo `release/v0.7.0` si taglia da `main` quando i sei della 0.7.0 sono uniti; il lavoro della 0.8.0 intanto va avanti

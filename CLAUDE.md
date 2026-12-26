@@ -106,8 +106,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un livello grande quanto lo schermo ha la sua ragione scritta, o non c'è. Una schermata che viene o va sbiadisce
     mentre si disegna, cosa per cosa (`fades` in `ui/Page.kt`, `CompositingStrategy.ModulateAlpha`): con `fadeIn` e
     `fadeOut`, o con un'`alpha` su un livello qualsiasi, è prima un'immagine di tutta la schermata, e sono due quando
-    una va mentre l'altra viene. Così anche quello che scurisce lo schermo dietro un menu (`MenuCard`) e dietro il
-    pannello di un'app che chiede (`PinActivity`). Il bordo sfumato di una pagina (`fadeTop`) è una striscia alta quanto
+    una va mentre l'altra viene. Così anche la lastra dietro un menu (`MenuCard`) e quello che scurisce lo schermo dietro
+    il pannello di un'app che chiede (`PinActivity`). Il bordo sfumato di una pagina (`fadeTop`) è una striscia alta quanto
     la sfumatura.
   - Un'ombra sfocata mentre si disegna (`BlurMaskFilter` su quello che va allo schermo) la scheda grafica la tiene per
     ogni grandezza che ha avuto, finché la Home è in vista; una pagina che gira e una Home che si allontana ne hanno una
@@ -132,11 +132,21 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     mostrano piccole. Quanto sono grandi le sue lo dice la Home stessa quando si impagina (`IconSides`), con quelle dei
     widget (`WIDGET_ICON`) e delle azioni che la ricerca trova (`MARK`); restano quelle degli ultimi due schermi con la
     stessa misura, per un telefono che si piega.
-    Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. Quelle vecchie
-    su una placca che i temi in uso non hanno (`ofOtherPlates`, `Settings.iconPlates`): la placca è nel nome di un'icona
-    solo se è sotto di lei (`IconName`, `Drawn.plated`), perché quelle adattive, che sono quasi tutte, sono la stessa
-    immagine in ogni tema, e quelle vecchie lo sono nei temi con la stessa placca, come i quattro chiari: col tema nel nome
-    a ogni tema provato sarebbero da ridisegnare. E quelle di un disegno che una scorciatoia non ha
+    Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. Di una vecchia
+    il nome dice solo il lato della sua placca, `on light` o `on dark`, e solo se ce n'è una sotto (`IconName`,
+    `Drawn.plated`: `No`, `Light` o `Dark`), mai il tema: quelle adattive, che sono quasi tutte, sono la stessa immagine in
+    ogni tema, e una vecchia ne ha al più due per misura e forma, una per lato, le stesse in tutti i temi. Col tema nel nome
+    a ogni tema provato sarebbero da ridisegnare. Si cerca prima senza placca, poi sul lato che il tema prova per primo, che
+    quando c'è è sempre quello giusto (285 vecchie di F-Droid in cinque forme, nessuna eccezione), e sull'altro solo se si
+    sa già che l'icona ci sta, perché su quello del tema si perde (`Sides`, finché myGlass gira; lo dimenticano un'app che
+    cambia e uno spazio privato che si chiude). Fuori dallo schermo (`ofOtherPlates`) restano tutte e due: sull'altro lato
+    un'icona sta in ogni tema dove sul suo si perde. In un menu (`bare`) se ne va quella di un lato che nessuna delle
+    placche in uso prova per primo (`Settings.iconPlates`), ma ogni tema conta anche quelle della sua Home girata
+    (`turnedPlates`), che sono dell'altro lato: i due lati sono sempre in uso, e nemmeno una regola più stretta ne toglie.
+    I nomi di prima, `on #…` col colore della placca, non ci sono più: le cache sono solo in memoria. Costa: dopo i giri
+    tra Chiaro e Scuro di `memory-use`, a `memory-away` restano 7 icone in più (32 dove erano 25, 0,8 MB), le vecchie
+    dell'emulatore anche sull'altro lato. Voluto (26 dicembre 2026): meglio che ridisegnarle a ogni ritorno. E quelle di
+    un disegno che una scorciatoia non ha
     più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
     vanno con le loro icone (`spareMinis`).
@@ -422,7 +432,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     `apps/Sign.kt`, pura, con test; `Pins.sign`). Dove il fondo finisce, un disco ha la sua ombra, che non è disegno. Le altre,
     e quelle in dubbio, sono un'immagine (un contatto, una conversazione): l'icona a 24 dp, piatta (`AppIcon` senza `badge` e
     con `flat`), attorno allo stesso centro. Una vecchia col suo contorno lì è intera e senza placca, che a quella grandezza le
-    toglierebbe un quarto: ce l'ha solo se sul menu si perderebbe (`bare` in `IconArt`). La colonna è di 20 dp in ogni riga,
+    toglierebbe un quarto: ce l'ha solo se sul menu si perderebbe, cioè dove sta sulla sua placca dell'altro lato: un menu
+    è chiaro o scuro come il lato che il tema prova per primo (`bare` in `IconArt`). La colonna è di 20 dp in ogni riga,
     anche prima che ci sia qualcosa dentro.
   - "Tutto in un file" porta la chiave e basta. Dove Android non ce l'ha non lascia buchi, è contata a parte dalle app
     (`pinsLost`), e la risposta dice quante non sono arrivate e che si rimettono dalla loro app, non che è tutto come
@@ -437,14 +448,19 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     con test): a quella del telefono una vecchia, che è di 48 dp, sarebbe stirata e sfocata. Né alla più fine che c'è:
     rimpicciolita più di due volte un'icona della ricerca o un distintivo escono seghettati.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
-    placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
-    il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta. Sopra una foto quella
-    scura è un'altra, quasi grigia e più chiara del dock che c'è lì (`photoPlate`, e `turnedPlates` su una Home girata):
-    l'ardesia di Scuro è scelta accanto al suo sfondo, e su un tramonto erano riquadri blu. Scuro e Chiaro lì hanno la stessa, e
-    dal giorno alla sera le icone vecchie sono le stesse immagini. La placca è quella opposta dove su quella di sempre il
-    disegno si perde. Da una bianca stacca chi è a 1,5:1, e bastano poche linee, il 6% del disegno. Da una scura chi è a 2:1 e
-    più chiaro di lei (il nero le sta a quasi 2:1, e lì si perde), e ne serve un quarto: un blu o un rosso su cui si legge il
-    bianco lì non si perde, ma è spento.
+    placca sua (`theme/Plates.kt`, pura, con test): ne ha due del colore del suo disegno (`ownPlates`; il colore lo trova
+    `colourOf`), una chiara e una scura, a 0,91 e 0,24 di luce in HSL e lontane da un colore pieno. Nessuna è bianca: su
+    una placca bianca un'icona è un timbro bianco, e l'elenco di un tema chiaro un foglio di timbri. Un disegno in nero,
+    bianco e grigi, con appena un punto di colore o con tanti colori senza uno che vince, le ha grigie, un passo più chiare
+    (`#EDEDED` e `#424242`: un grigio sembra più spento di un colore della stessa luce). Il tema dice solo da quale lato si
+    comincia (`Plates.light`): dalla chiara in un tema chiaro, dalla scura in uno scuro, e al contrario su una Home girata
+    (`turnedPlates`). Il disegno va sull'altra dove su quella si perde, e dove si perde su tutte e due su quella dove si
+    perde meno (`plateOf`). Dalla chiara stacca chi è a 1,5:1 e più scuro di lei, e bastano poche linee, il 6% del
+    disegno. Dalla scura chi è a 2:1 e più chiaro di lei (il nero le sta a quasi 2:1, e lì si perde), e ne serve un
+    quarto: un blu o un rosso su cui si legge il bianco lì non si perde, ma è spento. Così un disegno nero sta sulla
+    chiara anche in un tema scuro, uno bianco sulla scura anche in uno chiaro, e uno giallo, che sulla sua chiara si
+    perde, sulla scura dappertutto. Un file di tema fatto per un myGlass di prima può dire ancora `plate`: si legge, e
+    conta solo se è chiaro o scuro (`docs/THEMES.md`).
     Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
     disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test); in una forma tonda solo se ci sta intero
@@ -460,11 +476,20 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     va avanti, e la riga e l'ombra che ha attorno no. Uno con l'orlo di tanti colori, come una foto tonda, lo fa solo dove
     la forma è un cerchio. Una figura, un foglio, una pila di fogli (le mancano due angoli opposti), una cornice vuota hanno
     un contorno loro, e stanno sulla placca.
+  - Una tessera o un disco di un colore solo che è bianco (`isWhite` in `apps/WhiteTile.kt`, puro, con test) non riempie la
+    forma: l'icona è un timbro. Il suo disegno da solo, nei suoi colori e grande com'era sulla tessera (`drawingAlone`; di
+    un disco `drawingOff`, senza la riga e l'ombra del suo orlo), sta sulla sua placca chiara in ogni tema (`onPale` in
+    `IconArt`): era fatto per un fondo chiaro. Solo dove il bianco si riconosce lungo il bordo; se del disegno non resta
+    niente, l'icona resta com'era. Una tessera di più colori col bordo bianco (`fullTile`) no.
   - Cos'è un'icona, su che placca sta e cosa c'è disegnato si guarda sempre in una grandezza sola (`LOOKED`), o sarebbe una
     tessera sulla Home e una figura nella ricerca. Di 285 vecchie di app di F-Droid (25 dicembre 2026) 76 sono tessere di un
-    colore, 60 di più colori, 21 dischi (31 con le icone tonde), e 128 stanno su una placca; di quelle dell'emulatore
-    l'Orologio è un disco, e tessere non ce n'è. Una regola nuova si guarda su tutte, prima e dopo, in ogni forma: quasi
-    ognuna ne sistema molte e ne rovina una o due.
+    colore, 60 di più colori, 21 dischi (31 con le icone tonde), e 128 stanno su una placca (109 del colore del disegno, 19
+    grigie); delle tessere e dei dischi 22 sono bianchi, e 20 diventano timbri. Con la squircle, in un tema chiaro 6 vanno
+    sulla placca scura, in uno scuro 10 sulla chiara. Con le placche loro (26 dicembre 2026) ne cambiano 148, e 4 si leggono
+    peggio, tenute così: `felixwiemuth.lincal` e `org.gdroid.gdroid` in un tema scuro, `org.example.rosary` in uno chiaro,
+    sul suo grigio, e il timbro di `ro.ciubex.dscautorename`, che perde il contorno del suo foglio. Di quelle
+    dell'emulatore l'Orologio è un disco, tessere non ce n'è, e 7 stanno su una placca. Una regola nuova si guarda su
+    tutte, prima e dopo, in ogni forma: quasi ognuna ne sistema molte e ne rovina una o due.
   - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
     dettagli: in un colore solo una scala di grigi è una macchia. Dove i dettagli sono pochi, meno di un quarto del disegno,
@@ -572,15 +597,35 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     che bastano per 232 dp alla grandezza dei caratteri, quelle con l'icona più al centro; in una cartella aperta sono le sue.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. La domanda prima di togliere una cartella (`LeavingFolder`) sta
     al centro, larga 320 dp al più, e coi caratteri grandi ha i due tasti uno sotto l'altro.
-  - Quello di cui è un menu resta com'è, e tutto il resto si scurisce (`Lit` in `home/TileMenu.kt`): del 20%, e del 34% dove la
-    Home è già scura, anche sotto un tema chiaro, o sopra una foto scura non si vedrebbe. L'ombra sono quattro rettangoli e
-    qualche pezzetto attorno all'icona, mai una forma sola grande quanto lo schermo con dentro un buco: di quella la scheda
-    grafica farebbe prima un'immagine. Di un'app che l'elenco ha portato a metà sotto il suo campo resta com'è solo quello che
-    se ne vede (`Menu.field`): il campo si scurisce con tutto il resto.
-  - Di un widget il buco è tutto il suo posto, e lì si scurisce lo sfondo, sotto le pagine (`UnderMenu`): resta acceso quello
-    che il widget mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo
-    stesso widget e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi
-    delle app sono scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`).
+  - Dietro un menu la Home va sotto una lastra (`Frost` in `home/TileMenu.kt`): lo sfondo come lo vede il vetro, sfocato (la
+    copia piccola, `Backdrop.soft`, col suo shader `softShader`, che per i vetri è già sulla scheda grafica), il velo della
+    Home se ne ha uno, e sopra quello che scurisce: del 20%, e del 34% dove la Home è già scura, anche sotto un tema chiaro, o
+    sopra una foto scura non si vedrebbe. Sono rettangoli, che sbiadiscono mentre si disegnano (`shade`, `ModulateAlpha`):
+    niente immagine sua e niente sfocatura mentre si disegna, e col menu aperto la scheda grafica ha quello che ha senza
+    (`memory-menu`). Senza un widget è un rettangolo solo, sopra tutto lo schermo: anche sopra il dock, il campo dell'elenco e
+    una cartella aperta. Il menu di quello che la ricerca trova e non è un'app (un contatto, un file, un'app da scaricare:
+    `search/Pages.kt`) ha la lastra e nessuna copia.
+  - Quello di cui è il menu sta sopra la lastra (`Lifted`): una sua copia, fatta dalla stessa composable com'è lì (un'app o
+    una cartella con le sue icone piccole, sul vetro che ha o piatta come nel dock e in una cartella aperta), senza nome e
+    senza niente per chi si fa leggere lo schermo; quello sotto, che un dito può tenere ancora, resta com'è. Cresce da quanto
+    era sotto il dito (`Motion.ICON_GIVES`; da 1 con TalkBack, che non tiene niente) a quanto è grande quello che si porta
+    (`Motion.HELD`), con `Bounce`, e ha in più l'ombra di chi è sollevato: la stessa immagine della sua ombra di icona
+    (`Shade`), 1,25 volte più grande, 6 dp più in basso, al 35%. Di un'app che l'elenco ha portato a metà sotto il suo campo
+    (`Menu.field`), o che esce dal pannello di una cartella, la copia è intera, e se ne va sbiadendo col menu. Un tocco fuori
+    o Indietro la riportano alla sua grandezza con `Settle`, mentre lastra e menu sbiadiscono con `Leave`, e solo allora il
+    menu è chiuso; una riga lo chiude subito, per quello che fa, e un'azione portata via con le dita toglie menu, lastra e
+    copia nello stesso fotogramma. Quanto c'è di ognuno lo dice `Growth` (in `home/HomeState.kt`, con test), letto solo dove
+    si disegna; la scelta della cartella viene al posto del menu e li trova dove erano (`Growth.after`). Un'app dello spazio
+    privato tenuta sul suo vetro, in fondo all'elenco, ha la copia piatta e senza distintivo, com'è lì: il vetro dice già di
+    chi è (`AppEntry.secret` e `Menu.field`; trovata dalla ricerca ha il distintivo, come lì).
+  - Di un widget, che è vivo e non si disegna due volte, non c'è copia: la lastra ha un buco grande quanto il suo posto,
+    quattro rettangoli attorno, mai una forma sola grande quanto lo schermo con dentro un buco, di cui la scheda grafica
+    farebbe prima un'immagine. Nel buco la stessa lastra sta sotto le pagine (`UnderMenu`): resta acceso quello che il widget
+    mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo stesso widget
+    e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi delle app sono
+    scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`). Di uno che ha un
+    vetro la lastra copre anche gli angoli del buco fuori dalla curva del vetro (`holeCorners` in `home/Beside.kt`, pura, con
+    test): lì, nel quadrato del buco, si vedeva l'ombra del vetro.
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home, e un file di widget può dire fino a quella
     della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`): l'editor riceve la misura (`page`) per
     disegnarlo com'è lì.
@@ -1243,7 +1288,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     nell'APK), fatto da `tools/fdroid/make_list.py` con l'indice di F-Droid. **Si rifà prima di ogni versione**: si
     lancia a mano il workflow **F-Droid list**, si guarda sul ramo `ci/fdroid-list` cosa è cambiato, e si copia da lì in
     `app/src/main/assets/` (`git fetch origin ci/fdroid-list && git show FETCH_HEAD:fdroid.tsv > …`). Se manca o è
-    rovinato non ci sono app da scaricare, o ce ne sono meno, e il resto si trova come sempre.
+    rovinato non ci sono app da scaricare, o ce ne sono meno, e il resto si trova come sempre. Da sé parte solo su `main`,
+    quando cambiano lo script o il workflow: le corse sono una alla volta, e un'unione di `main` in un altro ramo fermava
+    quella di un altro.
     L'ordine dell'elenco è quanto un'app è conosciuta, per quello che l'indice lascia capire (`known`: gli anni, una
     pagina per i traduttori, un sito…; i download lì non ci sono). La ricerca parte da quel posto, e chi è trovato peggio
     scende (`down` in `Listed.kt`): un'app che conoscono tutti passa davanti a una parola nel nome di un'altra.
@@ -1295,6 +1342,15 @@ Difetti noti:
   Home e niente lo dice: va aggiunto di nuovo (`adding` in `guest/Guests.kt` sta solo in memoria; letto, non provato).
 - Con la 0.6.0 il vetro messo dal menu dietro un widget di Fossify Calendar ha avuto sul telefono una tinta gialla, poi
   andata via da sola. Non riprodotto: nessuna corsa, letti il diff dalla 0.5.0 di `glass/`, `guest/`, `ui/Theme.kt` e Fossify.
+- Dopo Indietro, o un tocco fuori, il menu resta composto per circa mezzo secondo, finché la copia non è tornata giù
+  (`Growth.goes`), e intanto prende i tocchi: quelli sulla sua scheda (le righe non fanno più niente), e il gesto
+  dell'elenco non parte (`busy` in `Stage`).
+- In un tema scuro la placca scura di un'icona vecchia può stare vicina al pannello di una cartella aperta: è del colore
+  del suo disegno, e niente la tiene lontana da lui (fino alla 0.6 la placca era del tema, e `BuiltInThemesTest` la voleva
+  a 1,1:1 dal vetro del tema al 92% sopra il nero, `TOLD`). Di 285 vecchie di F-Droid, sotto Scuro 118 stanno sulla
+  scura: 49 sono a meno di 1,1:1 da quel vetro (`#36404F`), 6 dal pannello com'è nella foto `apps-dark-folder`
+  (`#232B36`; 20 sotto 1,2:1). Da quel vetro sotto Laguna sono 20, sotto Monokai 25, sotto Velluto 2. Tenuto così (26
+  dicembre 2026): la forma la tiene il filo di luce del bordo.
 
 ## Build
 
@@ -1400,6 +1456,8 @@ Difetti noti:
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
       disegnata da 40 dp, ha posto per un dito, e la licenza scelta lo dice a chi si fa leggere lo schermo), `measures` (la pagina
       Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
+      `menu-moves` (la stessa pagina mentre il menu di un'app viene e se ne va con Indietro: la Home si ricompone solo quando
+      viene e quando va, i suoi riquadri non più di una volta, e non nasce nessuno shader; foto `menu-moves-open.png`),
       `widget-bare` (sullo sfondo di Monokai, il solo dei nove che nella prima Home chiede una lastra, con una Home scritta
       a mano in `settings.json`: sopra i nastri colorati la Batteria e Oggi, affiancati, ce l'hanno tutti e due perché ne ha
       bisogno Oggi (foto `widget-bare-ribbons.png`), e alla Batteria resta mentre un dito tiene Oggi, `widget-bare-held.png`;
@@ -1435,7 +1493,10 @@ Difetti noti:
       quasi mai. Dove si vede il titolo si vede altrettanto la X, che sta all'altro capo della stessa riga: prima di
       `using null` del titolo c'era l'80% e della X niente. Se mentre viene, o mentre se ne va, nessuna foto lo trova a metà
       strada è `not seen`, e dice quale delle due. Visto cadere su un ramo di prova col taglio rimesso solo in chiusura: del
-      titolo l'87 e il 42%, della X niente), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
+      titolo l'87 e il 42%, della X niente), `memory-menu` (col menu di un'app aperto, sulla Home e nell'elenco delle app,
+      e dopo: solo numeri. Nelle prime corse, con Android 15 e 17, col menu aperto al più 0,2 MB in più che senza, perché la
+      lastra non è un'immagine sua; foto `memory-menu-open.png` e `memory-menu-list-open.png`), `memory-folder` e
+      `memory-guest` (con le cartelle, una aperta,
       e con un widget di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con
       un'altra app davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro
       il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
@@ -1527,8 +1588,9 @@ Difetti noti:
       icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, una 3×8 con una grandezza salvata che lì non ci sta, e
       il suo disegno in Aspetto), `shape-looks` (la Home in modifica con la sua barra, cinque pagine insieme con una
       cartella piccola e una grande, le scelte sotto e il menu di una Home bloccata: sotto Chiaro, sotto Carta e coi
-      caratteri del telefono al 200%), `menu-list` (il menu di un'app che l'elenco ha portato a metà sotto il campo: quello che
-      se ne vede resta com'era, e il campo si scurisce anche dove l'icona gli va avanti dietro. L'elenco qui scorre solo con tre
+      caratteri del telefono al 200%), `menu-list` (il menu di un'app che l'elenco ha portato a metà sotto il campo: la lastra
+      copre anche il campo, il cui bordo non si vede più, e la copia della sua icona è intera, anche quello che era dietro il
+      campo, com'era prima che l'elenco si muovesse e grande quanto quello che si porta. L'elenco qui scorre solo con tre
       colonne, icone al 130% e lo schermo più grande).
     - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-wide` (col dito un widget di
       myGlass arriva a sei celle di larghezza in una Home di sei colonne, senza spostare quello che ha sotto; in una di tre,
@@ -1758,10 +1820,12 @@ Difetti noti:
       mentre una si apre e si chiude: la Home sotto non si ricompone e non nasce nessuno shader; poi foto a metà strada, con
       Android venti volte più lento), `folder-themes` (foto di cartelle chiuse, aperte, mentre nascono e di una grande, sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde), `menu-seen` (foto del menu di un'app, sulla pagina, nel
-      dock e in una cartella aperta, e di un widget, sotto Chiaro e con Chiaro sopra la foto scura; l'icona di cui è il menu
-      resta com'era, punto per punto, quella accanto si scurisce, e nessuna riga del menu le sta sopra. Del widget, che non ha
-      niente dietro, resta com'era quello che mostra e si scurisce il resto del suo posto, e sotto Chiaro ha il suo filo:
-      `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0% e non 9).
+      dock e in una cartella aperta, e di un widget, sotto Chiaro e con Chiaro sopra la foto scura, anche con le icone di vetro;
+      l'icona di cui è il menu è sollevata sopra la lastra, com'era, punto per punto, e grande quanto quello che si porta,
+      quella accanto è sotto la lastra, con lo sfondo sfocato, dove niente è nitido, e nessuna riga del menu le sta sopra. Del
+      widget, che non ha niente dietro, resta com'era quello che mostra, e il resto del suo posto è la stessa lastra, sotto di
+      lui; sotto Chiaro ha il suo filo: `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0%
+      e non 9).
     - `resize`, la Home in modifica. Prima quello che ha ogni riquadro: `edit-minus` (in 6×8 ogni tasto dice cosa toglie e ha
       posto per un dito; un tocco 18 dp accanto a lui toglie un widget, un'icona, una del dock e una di una cartella aperta,
       che va sulla Home lì accanto, uno a 30 dp niente; un dito che parte dal tasto porta via l'icona, e così uno che parte
@@ -1799,7 +1863,10 @@ Difetti noti:
       android.os.usertype.profile.PRIVATE`, con l'orologio dell'emulatore dentro, e avviato: il telefono non ha un blocco,
       e lo spazio si apre senza chiederlo): `space-list` (in fondo all'elenco delle app, aperto, col suo orologio sotto il
       nome e «Blocca», detto «sbloccato» a chi ha lo schermo letto; l'orologio si apre nello spazio, `u<numero>` in `dumpsys
-      activity`; da Android 16 l'ingranaggio apre la sua pagina nelle Impostazioni), `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
+      activity`; da Android 16 l'ingranaggio apre la sua pagina nelle Impostazioni), `space-menu` (il suo
+      orologio, tenuto sul vetro, ha un menu senza «Aggiungi alla Home», perché niente dello spazio va sulla Home, e la copia
+      sopra la lastra è com'è sul vetro, piatta e senza distintivo, grande quanto quello che si porta: `space-menu-held.png`),
+      `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
       `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-search` (la ricerca trova il
       suo orologio solo da aperto; «spazio privato» trova la riga che lo apre, e aperto le sue app), `space-hidden` (da
       Android 16, nascosto da Android: chiuso non è nell'elenco, la ricerca lo apre, e aperto c'è; con Android 15 `not
@@ -1848,8 +1915,8 @@ Difetti noti:
       qualcosa in `apps/`, `guest/` o `home/TileMenu.kt`; le foto vanno guardate, sono lì per quello.
       - `apps`: `apps-looks` (la Home piena, il dock, una cartella chiusa e aperta, l'elenco, sotto sette aspetti; in ogni
         icona si vede qualcosa, di vetro resta qualcosa di quello che ha dentro a colori, e a colori una vecchia che è già una
-        tessera o un disco riempie la forma, `FILL`), `apps-search` (per nome, per a
-        cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
+        tessera o un disco riempie la forma, o se è bianca è un timbro sulla sua placca chiara, `FILL`), `apps-search`
+        (per nome, per a cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
       - `apps-menus`: `apps-menus` (il menu di ogni app con azioni: ce ne sono quante ne ha Android), `apps-actions`
         (quattro portate sulla Home).
       - `apps-widgets`: diciassette sulla Home, ognuno passando dalla domanda di Android e dalle sue impostazioni, con

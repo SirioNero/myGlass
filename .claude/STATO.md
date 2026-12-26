@@ -1,9 +1,21 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 05:10 UTC. Aggiornare quando cambia, e togliere quello che non è più
+Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 21:40 UTC. Aggiornare quando cambia, e togliere quello che non è più
 vero: la storia sta in git.
 
 ## Da dove si riparte
+
+**26 dicembre, 21:40 UTC, verso la 0.7.0** (piano in `.claude/compiti/release-0.7.md`). In `main`: Binks (97b1b79b), lo spazio
+privato (c71cdd0b), le icone delle app da scaricare (775143fb: l'APK passa da 5 a 12 MB), l'app tenuta premuta con la lastra e la copia
+sollevata (f9e03cb3). Pronti da unire: le icone vecchie sul loro colore (`feature/icon-plates`, agente ab38ed3580d164458: scrive
+`CLAUDE.md` e tre ritocchi, poi unisco) e i risultati del web (`feature/web-results`, agente ac65361a26e30821d: ultime corse su
+8e35b1a3). Le raccolte (`feature/collections`, agente a88d0cf4505168c0f) vanno nella 0.7 se sono pronte entro il 27 mattina, spente di
+partenza. Il controllo `messages-quiet` che a volte cade (`fix/messages-quiet`, agente a17c71d8ee5e37453) va chiarito prima della
+versione: è un controllo di riservatezza. Casa (stanza, persona, contatti: `feature/house-rooms`, agente ab1258462174e4368) va
+nella 0.7 se passa tutte le prove (l'utente, 21:50 UTC), con Plancia: Binks è sul suo ramo (913b74c), e Plancia si pubblica per prima. Su `main` gira la
+Preview `search` della release (52010318419). Poi: `release/v0.7.0`, prove finali (Android 15 e 17, debug, aggiornamento dalla 0.6.0,
+memoria), F-Droid list a mano, note e README, link all'utente (dirgli prima del peso, da 5 a 12 MB).
+L'utente ha chiesto: «salva ogni 10 min il lavoro». Commit e push almeno ogni 10 minuti, anche gli agenti (`compiti/comune.md`).
 
 **26 dicembre, 10:30 UTC: il coordinamento è passato alla sessione «myGlass su Obtainium»** (quella che firma i commit con
 `session_01SncfSqMVNNtWnfrpkCmHxP`): la sessione di prima si è fermata dopo l'uscita della 0.5.0, e i suoi Workflow non si possono
