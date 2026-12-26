@@ -3,10 +3,14 @@ package io.github.sirionero.myglass
 import io.github.sirionero.myglass.search.AppKind
 import io.github.sirionero.myglass.search.Filed
 import io.github.sirionero.myglass.search.Folder
+import io.github.sirionero.myglass.search.MOST_THINGS
 import io.github.sirionero.myglass.search.Named
 import io.github.sirionero.myglass.search.Numbers
 import io.github.sirionero.myglass.search.Songs
 import io.github.sirionero.myglass.search.Tags
+import io.github.sirionero.myglass.search.Thing
+import io.github.sirionero.myglass.search.ThingKind
+import io.github.sirionero.myglass.search.Things
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.downloads
 import io.github.sirionero.myglass.search.find
@@ -62,6 +66,20 @@ class SearchSpeedTest {
         val (_, most) = time("300 apps, 1200 actions, 600 chats, sums, one letter", search = now)
         assertTrue("$most", most < 25)
         val (_, pasted) = time("the same, 5000 words pasted", listOf(name(5000)), now)
+        assertTrue("$pasted", pasted < 25)
+    }
+
+    @Test
+    fun `the things of a house, as many as are ever read, are looked through in the frame of a letter`() {
+        val kinds = ThingKind.entries
+        val rooms = List(40) { name(random.nextInt(1, 3)) }
+        val all = List(MOST_THINGS) { Thing("thing.$it", name(random.nextInt(1, 5)), kinds[it % kinds.size], rooms[random.nextInt(rooms.size)], name(random.nextInt(1, 6))) }
+        val start = System.nanoTime()
+        val things = Things(all)
+        println("search: $MOST_THINGS things of a house read in %.0f ms".format(Locale.ROOT, (System.nanoTime() - start) / 1e6))
+        val (_, most) = time("$MOST_THINGS things of a house, one letter", typed + listOf("luci ma", "ma ri", "luci ${rooms[0]} ma")) { wanted -> things.find(wanted, 20) }
+        assertTrue("$most", most < 25)
+        val (_, pasted) = time("the same, 5000 words pasted", listOf(name(5000))) { wanted -> things.find(wanted, 20) }
         assertTrue("$pasted", pasted < 25)
     }
 
