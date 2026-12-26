@@ -5626,10 +5626,10 @@ def starting(text):
     return next((box for names, box in screen() if len(box) == 4 and any(name.startswith(text) for name in names)), None)
 
 
-def to_the_engine(where, name):
+def to_the_engine(where, name, typed=""):
     """A touch on the row of the web that opens the page of the search on the field of the search engine: it has the keyboard,
-    and with its caret the screen can't be read. Done on the keyboard sends both away. The picture [name] is taken with the
-    keyboard."""
+    and with its caret the screen can't be read. What is [typed] goes in it; the picture [name] is taken then, with the
+    keyboard, and Done on the keyboard sends both away."""
     for _ in range(3):
         if find(ON_WEB):
             touch("swipe", *centre(find(ON_WEB)) * 2, 60)
@@ -5637,6 +5637,8 @@ def to_the_engine(where, name):
             break
     else:
         raise Wrong(f"{where}, a touch on the row of the web did not open a field with the keyboard. In front: {front()}. On the screen: {words()}")
+    if typed:
+        type_in(typed)
     picture(name)
     done_writing()
     if not wait(ENGINE, within=15):
@@ -5902,20 +5904,10 @@ def web_engine():
     if browser() in takes_words():
         raise Unseen(f"the browser of this emulator, {browser()}, takes the words of other apps: the row would not ask for a search engine")
     look_for(NOTHING, ON_WEB, PICK_ENGINE)
-    to_the_engine("With nothing written", "web-engine-keyboard")
-    me, before = uid_of(), web_counted(uid_of())
-    # Its field, which has the keyboard again.
-    for _ in range(3):
-        field = find(ENGINE_WRITTEN.replace("example.org/?q=", "…/search?q=")) or starting("https://")
-        if field:
-            touch("swipe", *centre(field) * 2, 60)
-        if until(writing, 8):
-            break
-    else:
-        raise Wrong(f"the field of the search engine does not take the keyboard. On the screen: {words()}")
-    type_in(ENGINE_WRITTEN)
-    picture("web-engine-writing")
-    done_writing()
+    me = uid_of()
+    before = web_counted(me)
+    # Written in the field that the row opens, which has the keyboard.
+    to_the_engine("With nothing written", "web-engine-writing", ENGINE_WRITTEN)
     if not until(lambda: chosen().get("engine") == ENGINE_WRITTEN, 10):
         raise Wrong(f"{ENGINE_WRITTEN} was written in the field, and what is saved is {chosen()}")
     if not wait(ENGINE_NOW + "example.org", within=15):

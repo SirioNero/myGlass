@@ -699,8 +699,10 @@ web_engine() {
   adb shell input keyevent KEYCODE_BACK; shot web-engine-$theme-row 2
   for try in $(seq 5); do ui tap "Cerca “qwz” sul web" && break; sleep 3; done
   shot web-engine-$theme 3
-  # Apart, as "%s" in one of them is a space.
-  adb shell "input text 'https://search.example.org/search?q=%'; input text s"; shot web-engine-$theme-writing 2
+  # In pieces: the letters of one have the time of the first, and Android throws away those that come ten seconds later.
+  # "%s" in one of them would be a space.
+  adb shell "for piece in https:// search. example. org/ search '?q=%'; do input text \"\$piece\"; done; input text s"
+  shot web-engine-$theme-writing 2
   # Done: the keyboard goes, and the page says what the row opens.
   adb shell input keyevent KEYCODE_ENTER; shot web-engine-$theme-written 2
   adb shell input keyevent KEYCODE_BACK; shot web-engine-$theme-row-written 3
