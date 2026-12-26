@@ -6177,8 +6177,9 @@ STILL = 6
 # drawn again at each step of that finger would make one more for each, and there are STEPS_SEEN at the least.
 SCROLLED = 9
 STEPS_SEEN = 5
-# And for each frame while it is on its way between its button and its field.
-ON_ITS_WAY = 3
+# And for each frame while it is on its way between its button and its field: one, the glass that goes, and none while nothing
+# moves; 0.7 in all. With one of the Home that was drawn again at each step it would be twice as many.
+ON_ITS_WAY = 1.2
 
 
 def recorded(do, then=lambda: None, pace=None):
@@ -6398,10 +6399,11 @@ def focus_early():
     """Who closes the search and goes on at once wants the Home, and what a finger brings from there: the list of the apps
     if it goes up, and the search with its keyboard if it goes down, every time and not only the first. That finger is on
     the screen before the search is gone, and has to do nothing again. The apps move six times slower than on a phone: here
-    a finger that is as quick as a person's comes in time only so."""
+    a finger that is as quick as a person's comes in time only so. And it comes down where there was no keyboard: that has its
+    window for some seconds more, and every touch there."""
     opened_more(2)
     home()
-    beside, still, came = (150, centre(find("Cerca"))[1]), colours(), []
+    beside, still, came = on_veil(), colours(), []
     kept = "/data/local/tmp/early.raw"
 
     def early(way):
