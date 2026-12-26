@@ -1,0 +1,33 @@
+search
+     85 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     31 s  search-typo
+     31 s  search-page
+     29 s  search-sum
+     29 s  search-web
+     30 s  search-downloads
+     20 s  search-download-icon
+     20 s  search-download-letter
+     26 s  search-download-icon-dense
+     29 s  search-top
+     75 s  search-people
+    117 s  search-files
+     52 s  search-options
+     44 s  search-taken-back
+     27 s  search-most
+      4 s  the logs, at the end
+    602 s  all of search: 598 s before the 1200 s after which no other check starts
+
+apps
+     85 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  before its checks, the real apps are installed
+    385 s  apps-looks
+    132 s  apps-search
+     42 s  apps-measures
+      4 s  the logs, at the end
+    630 s  all of apps: 570 s before the 1200 s after which no other check starts
+
+   1040 s  the whole run, from the start of the build to the publishing of this
