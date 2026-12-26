@@ -95,6 +95,9 @@ private val MARGIN = PAGE_SIDE.dp
 /** How dark the list is behind one that is open. */
 private const val VEIL = 0.3f
 
+/** Where an app held in one that is open comes from, for its menu: a folder that is open, and none of the Home, whose ids are others. */
+private const val COLLECTION = "collection"
+
 /**
  * The collection that is open over the list, or on its way there and back, as a folder is over the Home. Nothing in it is
  * composed again as it moves: [open] is read only as it is drawn.
@@ -305,6 +308,13 @@ private fun Inside(
     // From nothing, where there was no small icon of it.
     val fromNothing = from.width <= 0f
     val seen = remember(opening) { { named(opening.open) } }
+    // Held, it is as an app in a folder that is open: its menu lies on the columns of the panel, and its icon is lifted from
+    // where it is, as large as it is, cut where the apps in view end.
+    val held = {
+        quiet()
+        hands.opened = opened
+        hands.ask(app, spot.bounds, field(), picture = iconBox(spot.whole, icon, 0f), from = Origin.In(COLLECTION))
+    }
     // Where the cell is in the window; and whether a touch so far from the top of its name is on the apps in view.
     val there = { Offset(opened.view.left + corner.x, opened.view.top + corner.y - scrolled()) }
     val over = opened.middle.y - icon / 2
@@ -344,9 +354,10 @@ private fun Inside(
                     contentDescription = app.label
                     role = Role.Button
                     onClick { hands.launch(app, spot.bounds); true }
-                    onLongClick { quiet(); hands.ask(app, spot.bounds, field()); true }
+                    onLongClick { held(); true }
                 }
-                .pointerInput(app.key, hands) {
+                // Again for a panel laid out anew: where its apps are in view is another.
+                .pointerInput(app.key, hands, opened) {
                     detectTapGestures(
                         onPress = { at ->
                             if (inView(at)) {
@@ -362,8 +373,7 @@ private fun Inside(
                         onLongPress = { at ->
                             if (inView(at)) {
                                 push.up(true)
-                                quiet()
-                                hands.ask(app, spot.bounds, field())
+                                held()
                             }
                         },
                         onTap = { at ->
