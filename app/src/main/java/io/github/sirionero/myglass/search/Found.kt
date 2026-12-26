@@ -19,8 +19,13 @@ sealed interface Found {
         override val id get() = app.key
     }
 
-    /** Something an app offers to do: a chat, a new tab. */
+    /** Something an app offers to do: a new tab, a new message. */
     data class Action(val name: String, val app: AppEntry, val shortcut: ShortcutInfo) : Found {
+        override val id get() = "${app.key} ${shortcut.id}"
+    }
+
+    /** Who one writes to in an app, one or more: by [name] only, and not by what is written there. */
+    data class Chat(val name: String, val app: AppEntry, val shortcut: ShortcutInfo) : Found {
         override val id get() = "${app.key} ${shortcut.id}"
     }
 
@@ -37,9 +42,15 @@ sealed interface Found {
         override val id get() = "${person.id}"
     }
 
-    data class Document(val file: Filed) : Found {
+    /** Whatever is a [file] of the phone. */
+    sealed interface OfFile : Found {
+        val file: Filed
         override val id get() = "${file.id}"
     }
+
+    data class Document(override val file: Filed) : OfFile
+
+    data class Tune(override val file: Filed, val song: Song) : OfFile
 
     /** An app that is not on the phone. */
     data class Download(val app: Listed) : Found {
@@ -54,3 +65,16 @@ sealed interface Found {
         override val id get() = store.id
     }
 }
+
+/**
+ * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
+ * goes on wants to see something, and not to be heard by everybody around. With one of those at the top "Go" only sends the
+ * keyboard away. A new kind of row has to be decided here.
+ */
+internal val Found.byGo: Boolean
+    get() = when (this) {
+        is Found.Document -> !file.plays
+        is Found.Tune -> false
+        is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web,
+        is Found.InStore -> true
+    }
