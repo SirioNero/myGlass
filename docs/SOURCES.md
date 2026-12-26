@@ -12,9 +12,8 @@ Plancia (`it.plancia.ha`), which talks to Home Assistant, is the first source. T
 
 - **What is typed stays in myGlass.** A source gives its whole list. myGlass keeps it in memory and looks through it by its own
   rules. A source never receives a query.
-- **myGlass never reaches the home over the network.** Its only use of the network is the web results that its user asks for
-  with a touch. The source talks to whatever it talks to. No address, token or password crosses this door: there is no field
-  for them.
+- **myGlass doesn't reach the house.** The source talks to whatever it talks to. myGlass uses the network only for web results
+  asked with a touch, never for the house, and no address, token or password crosses this door: there is no field for them.
 - **A row cannot make myGlass do anything outside the source.** A row is opened by an activity of the source, an action is
   run by the source. There is no way to hand myGlass an Intent, a URL or a command. The one way out is the arrow of a person:
   myGlass makes it of two numbers, and opens with it the map of the phone, on a touch (see "People").
