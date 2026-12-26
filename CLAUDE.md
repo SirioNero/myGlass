@@ -933,6 +933,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       segni al più, e i messaggi di 50 notifiche. Se ne vanno un minuto dopo la ricerca, e subito quando il posto si spegne o
       Android lo nega. Una loro riga è contenuto sensibile (`MessageRow.kt`): da Android 15 chi condivide lo schermo non la fa
       vedere.
+    - Così anche le loro righe, che Compose da solo terrebbe. Lo stato di un elenco ha tutto quello che l'elenco ha mostrato
+      per ultimo: quello dei risultati è loro, e non della Home. E dove la Home non si ridisegna, con un'altra app davanti o lo
+      schermo spento, quello che stava attorno alle righe le ha ancora com'erano: un minuto dopo la si disegna una volta, dove
+      nessuno la vede (`drawUnseen` in `Searching.kt`). Visto in quello che myGlass aveva in memoria nell'emulatore.
     - Ogni parola scritta deve cominciarne una del messaggio o di chi l'ha mandato, senza errori perdonati; le parolette non
       contano; un numero da sei cifre in su vale anche se è un pezzo di quello di chi scrive. La riga dice chi (il nome in
       rubrica, se i contatti sono accesi, o il numero coi suoi spazi), il punto del testo in cui c'è la parola (`pieceOf`), e
