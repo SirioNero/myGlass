@@ -6,9 +6,13 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import android.provider.Telephony
 import android.util.Log
 import io.github.sirionero.myglass.apps.AppEntry
+import io.github.sirionero.myglass.apps.owner
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.notices.Notices
+import io.github.sirionero.myglass.notices.Use
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,6 +45,7 @@ class Search private constructor(private val context: Context) {
     val files = Files(context, scope)
     val people = People(context, scope)
     val texts = TextMessages(context, scope, people)
+    val notices = Notices.of(context)
     val stores = Stores(context)
     private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList()) { listed() }
     val quick = Shortcuts(context, ::again)
@@ -48,6 +53,9 @@ class Search private constructor(private val context: Context) {
     /** The apps of [of], as they are found. */
     private class Known(val of: List<AppEntry>, val names: List<Named<Found.App>>) {
         val packages: Set<String> by lazy { of.mapTo(HashSet()) { it.component.packageName } }
+
+        /** Of one with more icons, the first. */
+        val owners: Map<String, AppEntry> by lazy { HashMap<String, AppEntry>().also { all -> for (app in of) all.putIfAbsent(owner(app.key), app) } }
     }
 
     @Volatile private var known = Known(emptyList(), emptyList())
@@ -88,6 +96,13 @@ class Search private constructor(private val context: Context) {
     init {
         // What the user turns off is thrown away at once, wherever that is done.
         scope.launch { choices.now.collect { now -> for (group in Group.entries) source(group).memory?.turn(group in now) } }
+        // Not before the file is read: Android would be told to stop bringing the notifications, and then to begin again, at each start.
+        scope.launch {
+            choices.known()
+            choices.now.collect { notices.want(Use.Search, Group.Notices in it) }
+        }
+        // Whoever has them on the screen when Android stops has to look again.
+        scope.launch { notices.lost.collect { lost -> if (lost > 0) state.update { if (it == 0) 0 else it + 1 } } }
     }
 
     /**
@@ -101,6 +116,7 @@ class Search private constructor(private val context: Context) {
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
         Group.Music -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.songs) { files.allowed }
         Group.Sms -> Source(Asking.Window(Manifest.permission.READ_SMS, guarded = true), texts) { texts.allowed }
+        Group.Notices -> Source(Asking.Access(notices.listener), notices) { notices.allowed }
         Group.Files -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.all) { files.allowed }
         Group.Downloads -> Source(memory = downloads)
     }
@@ -243,6 +259,7 @@ class Search private constructor(private val context: Context) {
             if (Group.Sms in on && wanted.inMessages) {
                 add { withContext(Dispatchers.Default) { Section(Group.Sms, texts.find(wanted, MOST, named = Group.People in on).map { Found.Text(it) }) } }
             }
+            if (Group.Notices in on && wanted.inMessages) add { withContext(Dispatchers.Default) { Section(Group.Notices, noticed(wanted, on)) } }
             if (Group.Files in on && longer) {
                 add {
                     withContext(Dispatchers.Default) {
@@ -255,6 +272,26 @@ class Search private constructor(private val context: Context) {
             if (Group.Downloads in on && wanted.tells && amount(typed) == null) {
                 add { withContext(Dispatchers.Default) { Section(Group.Downloads, downloads.now().downloads(wanted, MOST) { it in here }.map { Found.Download(it) }) } }
             }
+        }
+    }
+
+    /**
+     * The messages among the notifications of the apps that are here. Not what has a row already: one that is also a text message;
+     * or, when it was found by who wrote it, one whose conversation is among those of the apps.
+     */
+    private suspend fun noticed(wanted: Wanted, on: Set<Group>): List<Found.Notice> {
+        val owners = known.owners
+        val found = notices.messages().filter { it.note.owner in owners }.find(wanted, MOST, quick.opens)
+        if (found.isEmpty()) return emptyList()
+        val sms = if (Group.Sms in on) texts.findOrNone(wanted, MOST, named = Group.People in on) else emptyList()
+        val ofTexts = Telephony.Sms.getDefaultSmsPackage(context)
+        val chats = if (Group.Chats in on) quick.chats.all.find(wanted).take(MOST).mapTo(HashSet()) { owner(it.app.key) to it.shortcut.id } else emptySet()
+        return found.mapNotNull { one ->
+            val note = one.written.note
+            val app = owners.getValue(note.owner)
+            if (one.said.byWho && note.owner to note.shortcut in chats) return@mapNotNull null
+            if (sms.any { it.isAlso(one.line, one.written.title, ofTexts = app.component.packageName == ofTexts) }) return@mapNotNull null
+            Found.Notice(app, one)
         }
     }
 

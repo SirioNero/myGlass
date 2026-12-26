@@ -1,0 +1,93 @@
+package io.github.sirionero.myglass.friend
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Person
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Parcel
+import android.os.Parcelable
+
+/** The notifications of its messages, after the one that its conversations have. */
+private const val OLMO = 2
+private const val ELIA = 3
+private const val GROUP = 4
+private const val NEWS = 5
+private const val BANK = 6
+private const val POISON = 7
+
+/**
+ * People write to the friend when a check says so, with nothing of it on the screen: what is there meanwhile stays there. Nobody
+ * of these is anybody.
+ */
+class Writer : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.getStringExtra(WRITES)) {
+            "messages" -> context.messages()
+            "poison" -> context.poison()
+            // One of them was read, or all of them.
+            "less" -> context.notifications.cancel(ELIA)
+            "nothing" -> for (one in OLMO..POISON) context.notifications.cancel(one)
+        }
+    }
+}
+
+/** What people write to it, or `less` and `nothing` for what goes. */
+internal const val WRITES = "writes"
+
+private val Context.notifications: NotificationManager
+    get() = getSystemService(NotificationManager::class.java).apply {
+        createNotificationChannel(NotificationChannel("chats", "Chats", NotificationManager.IMPORTANCE_LOW))
+    }
+
+/** One that a touch opens on what [opens] says: a notification has that, and no name for where it leads. */
+private fun Context.one(id: Int, opens: String): Notification.Builder {
+    val shows = Intent(Intent.ACTION_VIEW, null, this, FriendActivity::class.java).putExtra(OPENS, opens)
+    return Notification.Builder(this, "chats").setSmallIcon(R.drawable.friend)
+        .setContentIntent(PendingIntent.getActivity(this, id, shows, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+}
+
+private fun chat(name: String, vararg said: String): Notification.MessagingStyle {
+    val who = Person.Builder().setName(name).setKey(name).build()
+    val now = System.currentTimeMillis()
+    return said.foldIndexed(Notification.MessagingStyle(Person.Builder().setName("Me").build())) { at, all, one -> all.addMessage(one, now - (said.size - 1 - at) * 1000, who) }
+}
+
+private fun Context.messages() = notifications.run {
+    // In a conversation that Android knows of: its icon, on a Home, opens the same.
+    notify(OLMO, one(OLMO, "What Olmo wrote").setStyle(chat("Olmo Prova", "Domani si va in barca", "Si parte dal molo vecchio")).setShortcutId("olmo").build())
+    // In one that nobody knows of: only the notification says what to open.
+    notify(ELIA, one(ELIA, "What Elia wrote").setStyle(chat("Elia Prova", "Al molo ci porta il fornaio")).build())
+    // What stands for the others has the same words, and is no message.
+    val lines = Notification.InboxStyle().addLine("Olmo Prova: Si parte dal molo vecchio").addLine("Elia Prova: Al molo ci porta il fornaio")
+    notify(GROUP, one(GROUP, "All that was written").setGroup("many").setGroupSummary(true).setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("2 messaggi").setStyle(lines).build())
+    // Nobody wrote this one.
+    notify(NEWS, one(NEWS, "The news").setCategory(Notification.CATEGORY_STATUS).setContentTitle("Avviso").setContentText("Il molo chiude alle otto").build())
+    // As many apps write them still: with a word on what it is, and nothing else.
+    notify(BANK, one(BANK, "The bank").setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("Banca Prova").setContentText("Il codice per il molo scade").build())
+}
+
+/**
+ * One that has inside something that only the friend has: whoever else reads that falls, if nothing holds it. It is where the
+ * messages are. Up to Android 15 Android's own shade would fall for it, again and again: there it is where nobody has to look.
+ */
+private fun Context.poison() {
+    val one = one(POISON, "Poison").setStyle(chat("Ugo Prova", "Il molo è avvelenato")).build()
+    if (Build.VERSION.SDK_INT >= 36) one.extras.putParcelableArray(Notification.EXTRA_MESSAGES, arrayOf(OnlyHere())) else one.extras.putParcelable("friend.only", OnlyHere())
+    notifications.notify(POISON, one)
+}
+
+/** For whoever else reads it, it is of a class that is not there. */
+class OnlyHere : Parcelable {
+    override fun describeContents() = 0
+    override fun writeToParcel(parcel: Parcel, flags: Int) = parcel.writeString("only here")
+
+    companion object CREATOR : Parcelable.Creator<OnlyHere> {
+        override fun createFromParcel(parcel: Parcel) = OnlyHere().also { parcel.readString() }
+        override fun newArray(size: Int) = arrayOfNulls<OnlyHere>(size)
+    }
+}

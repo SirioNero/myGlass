@@ -87,6 +87,7 @@
     <string name="find_people">Contatti</string>
     <string name="find_music">Musica</string>
     <string name="find_sms">SMS</string>
+    <string name="find_notices">Tra le notifiche</string>
     <string name="find_files">File</string>
     <string name="find_downloads">Da scaricare</string>
     <string name="find_web">Sul web</string>
@@ -119,15 +120,18 @@
     <string name="find_also_only_files">Cerca anche nei file</string>
     <string name="find_also_people">Cerca anche nei contatti</string>
     <string name="find_also_sms">Cerca anche negli SMS</string>
+    <string name="find_also_notices">Cerca anche tra le notifiche</string>
     <string name="find_allow_page">Lo permetti nella pagina di Android</string>
     <string name="find_allow_window">Prima te lo chiede Android</string>
     <string name="find_allow_sms">Android dirà “inviare e visualizzare”: myGlass li legge e basta</string>
+    <string name="find_allow_notices">Lo permetti nella pagina di Android: myGlass le legge e basta</string>
     <string name="find_stuck">Android non lo permette ancora: tocca per vedere cosa puoi fare</string>
     <string name="find_no_offer">Non proporlo più</string>
+    <string name="notices_label">Messaggi nella ricerca</string>
     <string name="search_clear">Cancella</string>
     <string name="search_options_open">Impostazioni della ricerca</string>
     <string name="search_options">Ricerca</string>
-    <string name="search_options_detail">App, chat, persone, musica, file, web: scegli cosa trova</string>
+    <string name="search_options_detail">App, chat, messaggi, persone, musica, file, web: scegli cosa trova</string>
     <string name="search_finds">Cosa trova</string>
     <string name="search_finds_detail">Le app del telefono sempre, anche con una lettera sbagliata o per quello che fanno. Il resto se vuoi.</string>
     <string name="search_actions_detail">Quello che le app offrono di fare subito: una nuova scheda, un nuovo messaggio</string>
@@ -138,6 +142,7 @@
     <string name="search_people_detail">Nome, soprannome, azienda, numero</string>
     <string name="search_music_detail">Le canzoni salvate sul telefono, per titolo, artista e album</string>
     <string name="search_sms_detail">Chi ti scrive e cosa: myGlass li legge solo mentre cerchi, dalla terza lettera</string>
+    <string name="search_notices_detail">I messaggi di ogni app finché la loro notifica è lì, letti solo mentre cerchi</string>
     <string name="search_files_detail">Per nome e cartella</string>
     <string name="search_refused">Android non lo permette ancora: accendi per chiederlo di nuovo</string>
     <string name="search_stuck">Se Android dice che l’impostazione ha delle limitazioni: nella pagina dell’app tocca i tre puntini in alto, poi “Consenti impostazioni con limitazioni”, e riprova.</string>
@@ -149,7 +154,7 @@
     <string name="search_browser">Browser</string>
     <string name="search_most_detail">Per metterle prima, myGlass conta quanto spesso le apri. Il conteggio resta su questo telefono, fuori dai backup.</string>
     <string name="search_forget">Dimentica</string>
-    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app.</string>
+    <string name="search_private">Quello che scrivi resta qui: non viene salvato, ed esce solo quando apri un risultato in un’altra app. I messaggi che legge non li salva e non li manda a nessuno.</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_bluetooth">Bluetooth</string>
     <string name="page_network">Rete e internet</string>

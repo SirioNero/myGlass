@@ -49,6 +49,14 @@ class TextMessages(private val context: Context, scope: CoroutineScope, private 
         return list.find(wanted, most, names) { job.ensureActive() }
     }
 
+    /** The same for who has something else to show, and does without them if they can't be read. */
+    suspend fun findOrNone(wanted: Wanted, most: Int, named: Boolean): List<SaidIn> = try {
+        find(wanted, most, named)
+    } catch (_: Exception) {
+        currentCoroutineContext().ensureActive()
+        emptyList()
+    }
+
     /** Changes with every message that comes or goes. */
     private fun stamp(): Any? = context.contentResolver.query(Sms.CONTENT_URI, arrayOf(Sms._ID), null, null, NEWEST)?.use { rows ->
         rows.count to if (rows.moveToFirst()) rows.getLong(0) else null
