@@ -1995,6 +1995,8 @@ Difetti noti:
       le app dalla A alla Z sotto le loro lettere, in ordine; scorrendo la tastiera va via e loro restano; Indietro riporta
       alle raccolte, e di nuovo chiude l'elenco),
       `a-to-z-letters` (un dito in fondo all'indice porta alle ultime lettere, in cima di nuovo alla prima),
+      `a-to-z-web` (senza niente scritto la A–Z non ha la riga «Mostra risultati dal web»; scritto «ca» c'è, come nella
+      ricerca, `a-to-z-web-written.png`; cancellato il campo, se ne va di nuovo),
       `collections-again` (rispento, l'elenco è di nuovo quello di tutte le app).
     - `published`, che non comincia da myGlass appena installata ma dalla versione pubblicata: l'APK dell'ultima
       Release, a cui `build` cambia solo la firma (la stessa chiave usa e getta), usato come da una persona, con due
