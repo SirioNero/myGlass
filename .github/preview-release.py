@@ -7943,11 +7943,13 @@ def edit_seen():
 def edit_undo():
     """What a hand takes away while the Home is changed comes back with the button of the bar, from the last thing to the
     first: a widget of another app, somebody of the address book in the dock, an app of the first page. Each is said when it
-    goes. Meanwhile Android still keeps the widget, and still counts the shortcut: neither could be made again from here.
-    Undone, the Home that is saved is to the letter the one of before each, the widget is drawn, on its page, where the Home
-    has gone by itself, and the shortcut opens. The button has nothing to take back before the first and after the last. Taken
-    away again, and the Home left so, Android keeps neither, nor does myGlass anything of them. And a shortcut that is away
-    when myGlass is ended, with the Home still being changed, is let go once it starts again."""
+    goes, and when it is back. Meanwhile Android still keeps the widget, and still counts the shortcut, also after the screen
+    has been off: neither could be made again from here. Undone, the Home that is saved is to the letter the one of before
+    each, the widget is drawn, on its page, where the Home has gone by itself, and the shortcut opens. The button has nothing
+    to take back before the first and after the last. A widget that is added meanwhile goes with it too, and one made over in
+    its editor is again as it was. Taken away again, and the Home left so, Android keeps neither, nor does myGlass anything of
+    them. And a shortcut that is away when myGlass is ended, with the Home still being changed, is let go once it starts
+    again."""
     home()
     saved = settings()
     known = pin_kept()[0]
@@ -7978,10 +7980,17 @@ def edit_undo():
             raise Wrong(f"{name} was taken away, and nothing says so to who can't see it. On the screen: {words()}")
         return was
 
-    def undo(was, name):
-        saves(lambda: settings()["home"] != was and find(TAKE_BACK) and tap(TAKE_BACK), lambda now: now["home"] == was, f"the Home as it was before {name} was taken away")
-        if not wait(name, "Fine", within=20):
-            raise Wrong(f"{name} was put back, and the Home that is being changed does not show it. On the screen: {words()}")
+    # A screen reader says only words that are others than those of a moment before.
+    says = iter(("Modifica annullata", "Annullata un’altra modifica") * 3)
+
+    def undo(was, name, there=True):
+        """A touch on the button that undoes: the Home [was] so before something was done with this. After it that is [there], or not."""
+        saves(lambda: settings()["home"] != was and find(TAKE_BACK) and tap(TAKE_BACK), lambda now: now["home"] == was, f"the Home as it was before that was done with {name}")
+        if not wait("Fine", within=20) or not on_screen(lambda: bool(find(name)) == there, 20):
+            raise Wrong(f"undone, {name} should {'' if there else 'not '}be on the Home that is being changed. On the screen: {words()}")
+        word = next(says)
+        if not wait(word):
+            raise Wrong(f"it was undone, and nothing says {word} to who can't see it. On the screen: {words()}")
 
     edit()
     if undoes() is not False:
@@ -7999,6 +8008,20 @@ def edit_undo():
         raise Wrong(f"they can still be put back, and Android has let them go already: {android()}")
     if not until(lambda: pin_kept()[0].get(contact, {}).get("taken")):
         raise Wrong(f"it is not written down that the shortcut was taken away: if myGlass ended now, nobody would let it go. Of it there is {pin_kept()[0].get(contact)}")
+    # The screen goes off by itself in the hand of who stops to think. What is let go of then, is so in a moment.
+    stops = lambda: adb("shell", "logcat -d -b events -s wm_on_stop_called").count(f"{APP}.MainActivity")
+    stopped = stops()
+    touch("keyevent", "KEYCODE_SLEEP")
+    hidden = until(lambda: stops() > stopped, 20)
+    time.sleep(3)
+    still = android()
+    screen_off(lambda: True)
+    if not hidden:
+        raise Unseen("the screen was put off, and under it the Home was not seen to stop")
+    if not all(still.values()):
+        raise Wrong(f"the screen went off while the Home was being changed, and Android has let them go: {still}")
+    if not wait("Fine", within=20) or undoes() is not True:
+        raise Wrong(f"the screen was off for a moment, and the button of the bar has nothing to take back. On the screen: {words()}")
     for was, name in reversed(homes):
         undo(was, name)
     picture("edit-undo-back")
@@ -8007,6 +8030,21 @@ def edit_undo():
         raise Wrong(f"all is back on the Home, and Android keeps {android()}, myGlass of the shortcut {pin_kept()[0].get(contact)}")
     if undoes() is not False:
         raise Wrong("all is as it was, and the button still has something to take back")
+    # What a hand adds meanwhile, and what it makes over in the editor, is as much its own.
+    was = settings()["home"]
+    go(lambda: tap("Widget"), "Nuovo widget", BIG_CLOCK)
+    saves(lambda: find("Nuovo widget") and tap(BIG_CLOCK), lambda now: now["home"] != was, f"a Home with {BIG_CLOCK}")
+    if not wait(BIG_CLOCK, "Fine"):
+        raise Wrong(f"{BIG_CLOCK} was added, and is not on the Home that is being changed. On the screen: {words()}")
+    added = settings()["home"]
+    framed(BIG_CLOCK, find(BIG_CLOCK), on(BIG_CLOCK))
+    go(on(BIG_CLOCK), "Salva", "Anello", fault=Wrong)
+    go(lambda: tap("Anello"), "Salva", "Batteria")
+    saves(lambda: find("Salva") and tap("Salva"), lambda now: now["home"] != added, f"a Home with {BIG_CLOCK} made over")
+    undo(added, BIG_CLOCK)
+    undo(was, BIG_CLOCK, there=False)
+    if undoes() is not False:
+        raise Wrong("the widget that was added is gone, and the button still has something to take back")
     used()
     to_card("Put back in the dock", on(HIM))
     home()
@@ -8030,7 +8068,8 @@ def edit_undo():
     home(fault=Wrong)
     if find(named) or not until(lambda: not there() and action not in pin_kept()[0], 30):
         raise Wrong(f"myGlass was ended after {named} was taken away, and started again: on the Home there are {pins()}, Android counts {counted()}, and myGlass keeps {list(pin_kept()[0])}")
-    return f"{label}, {HIM} and {FILES[0]} away and back; left without the first two, Android keeps neither; {named} let go after a force-stop"
+    return (f"{label}, {HIM} and {FILES[0]} away and back, with the screen off in between; {BIG_CLOCK} added and made over, and gone again; "
+            f"left without the first two, Android keeps neither; {named} let go after a force-stop")
 
 
 # What the menus are looked at on: a name for the pictures, and the photo behind the light theme, or none.
@@ -8258,7 +8297,7 @@ STEPS = [
     group("pins-seen", OPENED),
     ("pin-themes", "pictures of the Home with them, of the menu and of the panel, light, dark, on white panels, Monokai and of glass; of the other shapes, of a long name, and of the panel with large letters and on its side", pin_themes),
     # Here because there is room for it, with what the one above leaves on the Home: somebody of the address book and an action.
-    ("edit-undo", "taken away while the Home is changed, a widget of another app, a shortcut and an app come back with a touch, and Android has them still; left without them, it has them no more", edit_undo),
+    ("edit-undo", "taken away while the Home is changed, a widget of another app, a shortcut and an app come back with a touch, and Android has them still, also after the screen was off; so does the Home without a widget that was added; left without them, Android has them no more", edit_undo),
     group("folders", OPENED),
     ("folder-born", "an app let go over the middle of another makes a folder with it, in its place and with a name", folder_born),
     ("folder-open", "a touch opens it, Back, the Home button and a touch outside close it, and an app in it opens", folder_open),
