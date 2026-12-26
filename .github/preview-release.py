@@ -5614,10 +5614,11 @@ def looks():
 
 def refused():
     """The places that the page of the search says that Android does not allow, of those on the screen: each has its name right over
-    those words."""
-    seen_now = [(names, box) for names, box in screen() if len(box) == 4]
-    said = [box for names, box in seen_now if "Android non lo permette ancora: accendi per chiederlo di nuovo" in names]
-    return {name for names, box in seen_now for name in names if any(box[0] == one[0] and abs(one[1] - box[3]) < 13 for one in said)}
+    those words. Of a row that is half out of the screen the words may be as low as what is between the two: they are no name."""
+    words = "Android non lo permette ancora: accendi per chiederlo di nuovo"
+    there = [(names, box) for names, box in screen() if len(box) == 4]
+    said = [box for names, box in there if words in names]
+    return {name for names, box in there if words not in names for name in names if any(box[0] == one[0] and abs(one[1] - box[3]) < 13 for one in said)}
 
 
 def says_no(*places):
