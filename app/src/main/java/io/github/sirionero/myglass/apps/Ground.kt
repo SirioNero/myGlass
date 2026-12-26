@@ -93,7 +93,7 @@ internal class FullTile(val left: Float, val top: Float, val right: Float, val b
  * The icon of [side] by [side] ARGB [pixels] as a [FullTile]; null for one that isn't. A tile is square, or nearly, takes most of
  * the icon, and all of it is there along its sides and in it. Its corners can be round, but not so much that what is around them
  * would be seen in those of the shape: a disc has nothing there, and a figure, a sheet and a letter have an outline of their own. And
- * so has a pile of sheets, one a little past the other: its corners are not alike.
+ * so has a pile of sheets, one a little past the other: two of its corners are missing, across from each other.
  */
 internal fun fullTile(pixels: IntArray, side: Int): FullTile? {
     fun whole(x: Int, y: Int) = pixels[y * side + x] ushr 24 >= WHOLE
@@ -112,8 +112,9 @@ internal fun fullTile(pixels: IntArray, side: Int): FullTile? {
     val tenth = wide / 10
     for (x in listOf(left + tenth, right - tenth)) for (y in listOf(top + tenth, bottom - tenth)) if (!whole(x, y)) return null
     fun free(x: Int, y: Int, right: Int, down: Int) = (0..tenth).first { whole(x + it * right, y + it * down) }
-    val corners = listOf(free(left, top, 1, 1), free(right, top, -1, 1), free(left, bottom, 1, -1), free(right, bottom, -1, -1))
-    if (corners.max() - corners.min() > wide / 20) return null
+    val falling = listOf(free(left, top, 1, 1), free(right, bottom, -1, -1))
+    val rising = listOf(free(left, bottom, 1, -1), free(right, top, -1, 1))
+    if (maxOf(falling.min() - rising.max(), rising.min() - falling.max()) > wide / 20) return null
     // Along each side, so far in from it, and as far from the corners as they can be round.
     val round = wide / 4
     fun along(far: Int) = (left + round..right - round).flatMap { listOf(pixels[(top + far) * side + it], pixels[(bottom - far) * side + it]) } +
