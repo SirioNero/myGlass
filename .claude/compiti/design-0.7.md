@@ -495,7 +495,9 @@ Wikipedia.» La risposta: «Sì, procedi» (26 dicembre 2026).
     `https://<it|en>.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=…&gsrlimit=3&prop=pageimages|description|extracts|info&piprop=thumbnail&pithumbsize=240&exintro=1&explaintext=1&exsentences=2&exlimit=3&inprop=url`.
     Le pagine arrivano senza ordine: si ordinano per `index`, l'ordine della ricerca. L'indirizzo da aprire è `fullurl`. 240 px
     bastano per i 72 dp della scheda; per le righe da 40 dp la stessa immagine si riduce.
-- Poi le immagini, al più 4, da `duckduckgo.com` e da `upload.wikimedia.org`.
+- Poi le immagini, al più 4, da `duckduckgo.com` e da `upload.wikimedia.org` o `thumb.wikimedia.org` (sempre sotto
+  `/wikipedia/`: dal 26 dicembre 2026 Wikipedia dà le miniature anche dal secondo, trovato dall'agente del web). Le parole
+  `utm_*` che Wikipedia aggiunge agli indirizzi si tolgono prima di chiedere.
 - Come si chiede: `User-Agent` «myGlass/<versione> (+https://github.com/SirioNero/myGlass)»; niente cookie, nessuna cache su
   disco (`useCaches = false`); nessuna libreria nuova, bastano `HttpsURLConnection` e `org.json`; 5 secondi in tutto, e allo
   scadere si mostra quello che è arrivato.
