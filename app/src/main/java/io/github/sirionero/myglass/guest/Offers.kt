@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -25,15 +26,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -43,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.sirionero.myglass.R
@@ -196,23 +203,22 @@ internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteVie
     val corner = theme.look.glass.corner
     var failed by remember(offer.key) { mutableStateOf(offer.info.previewLayout == 0 && like == null) }
     var laidOut by remember(offer.key) { mutableStateOf<Tone?>(null) }
-    val art = if (failed) rememberPicture(offer) else null
-    val staged = (if (failed) art?.tone else laidOut)?.lostOn(theme.look.dark) == true
     // Known before there is anything to show: no row moves when its picture comes.
     val room = if (cells.h == 1) LOW else HIGH
-    val wide = if (staged) WIDE - 2 * EDGE else WIDE
-    val high = if (staged) room - 2 * EDGE else room
-    val stage = remember(corner) { Squircle(16.dp, corner) }
     val w = grid.width(cells.w)
     val h = grid.height(cells.h)
+    val art = if (failed) rememberPicture(offer, h, room) else null
+    val staged = (if (failed) art?.tone else laidOut)?.lostOn(theme.look.dark) == true
+    val stage = remember(corner) { Squircle(16.dp, corner) }
     Box(
         Modifier.size(WIDE.dp, room.dp).then(if (staged) Modifier.background(theme.ink.copy(alpha = STAGE), stage) else Modifier),
         if (staged) Alignment.Center else Alignment.CenterStart,
     ) {
         if (failed) {
-            if (art != null) Drawn(art, wide, high, w)
+            if (art != null) Drawn(art, w)
         } else {
-            val scale = minOf(wide / w, high / h, 1f)
+            val edges = if (staged) 2 * EDGE else 0f
+            val scale = minOf((WIDE - edges) / w, (room - edges) / h, 1f)
             val squircle = remember(corner, w, h) { Squircle(guestRound(w, h).dp, corner) }
             AndroidView(
                 factory = { context ->
@@ -247,20 +253,33 @@ internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteVie
     }
 }
 
-/** The picture that an app gives of its widget, or its [icon], and the tone of it. */
-private class Art(val picture: Drawable, val icon: Boolean, val tone: Tone?)
+/** The picture that an app gives of its widget, or its [icon], as large as it is drawn; its tone; and where the [ground] of the widget is in it, if that is a card. */
+private class Art(val image: ImageBitmap, val icon: Boolean, val tone: Tone?, val ground: Bounds?)
 
+/** That picture of a widget which is so [high] on the Home, for so much [room] from top to bottom, in dp. */
 @Composable
-private fun rememberPicture(offer: Offer): Art? {
+private fun rememberPicture(offer: Offer, high: Float, room: Float): Art? {
     val context = LocalContext.current
+    val dark = LocalTheme.current.look.dark
     val art by produceState<Art?>(null, offer.key) {
-        val density = context.resources.displayMetrics.densityDpi
+        val metrics = context.resources.displayMetrics
+        fun drawn(picture: Drawable, icon: Boolean): Art {
+            // Over the whole of the small copy: how much of a picture is air doesn't change with its proportions.
+            val tone = toneDrawn(if (icon) 0f else high) { picture.setBounds(0, 0, POINTS_W, POINTS_H); picture.draw(it) }
+            val edges = if (tone?.lostOn(dark) == true) 2 * EDGE else 0f
+            // Whole, and in its proportions.
+            val w = picture.intrinsicWidth.takeIf { it > 0 } ?: POINTS_W
+            val h = picture.intrinsicHeight.takeIf { it > 0 } ?: POINTS_H
+            val fit = minOf((WIDE - edges) / w, (room - edges) / h) * metrics.density
+            val image = Bitmap.createBitmap((w * fit).toInt().coerceAtLeast(1), (h * fit).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+            picture.setBounds(0, 0, image.width, image.height)
+            picture.draw(android.graphics.Canvas(image))
+            return Art(image.asImageBitmap(), icon, tone, if (tone?.card(isOne = false) == true) groundIn(image.points(), image.width) else null)
+        }
         value = withContext(Dispatchers.IO) {
-            val given = runCatching { offer.info.loadPreviewImage(context, density) }.getOrNull()
-            (given ?: runCatching { offer.info.loadIcon(context, density) }.getOrNull())?.let { picture ->
-                // Over the whole of the small copy: how much of a picture is air doesn't change with its proportions.
-                Art(picture, icon = given == null, toneDrawn { picture.setBounds(0, 0, POINTS_W, POINTS_H); picture.draw(it) })
-            }
+            // One that can't be drawn is as none at all.
+            runCatching { offer.info.loadPreviewImage(context, metrics.densityDpi)?.let { drawn(it, icon = false) } }.getOrNull()
+                ?: runCatching { offer.info.loadIcon(context, metrics.densityDpi)?.let { drawn(it, icon = true) } }.getOrNull()
         }
     }
     return art
@@ -277,13 +296,14 @@ internal fun toneOf(view: GuestView): Tone? {
 private fun toneDrawn(high: Float = 0f, draw: (android.graphics.Canvas) -> Unit): Tone? = try {
     val small = Bitmap.createBitmap(POINTS_W, POINTS_H, Bitmap.Config.ARGB_8888)
     draw(android.graphics.Canvas(small))
-    val points = IntArray(POINTS_W * POINTS_H)
-    small.getPixels(points, 0, POINTS_W, 0, 0, POINTS_W, POINTS_H)
+    val points = small.points()
     small.recycle()
     toneOf(points, POINTS_W, high)
 } catch (_: RuntimeException) {
     null
 }
+
+private fun Bitmap.points() = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
 
 /** The icon of an app that is in no list of the apps, as a part of Android itself: in the look and the shape of those of the other rows. */
 @Composable
@@ -305,23 +325,35 @@ private fun UnlistedIcon(offer: Offer, size: Dp) {
 }
 
 /**
- * A picture of another app, whole and in its proportions in so much room, in dp. One of a widget has the corners that this will
- * have on the Home, where it is [across] wide, as small as the picture is of it. An icon has its own.
+ * A picture of another app. One of a widget has the corners that this will have on the Home, where it is [across] wide, as small
+ * as the picture is of it: around its ground, if it is a card, and what it has past that is as it is. An icon has its own.
+ *
+ * The outline is filled with the picture, and not the picture cut to the outline, whose edge would be in steps.
  */
 @Composable
-private fun Drawn(art: Art, wide: Float, high: Float, across: Float) {
-    val density = LocalDensity.current.density
+private fun Drawn(art: Art, across: Float) {
     val corner = LocalTheme.current.look.glass.corner
-    val picture = art.picture
-    val w = picture.intrinsicWidth.takeIf { it > 0 }?.div(density) ?: wide
-    val h = picture.intrinsicHeight.takeIf { it > 0 }?.div(density) ?: high
-    val fit = minOf(wide / w, high / h)
-    val shape = remember(art, wide, across, corner) {
-        val scale = w * fit / across
-        if (art.icon) RectangleShape else Squircle((guestRound(across, h * fit / scale) * scale).dp, corner)
-    }
-    Canvas(Modifier.size((w * fit).dp, (h * fit).dp).clip(shape)) {
-        picture.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-        drawIntoCanvas { picture.draw(it.nativeCanvas) }
-    }
+    val image = art.image
+    val size = with(LocalDensity.current) { DpSize(image.width.toDp(), image.height.toDp()) }
+    Spacer(
+        Modifier.size(size).drawWithCache {
+            val all = Bounds(0, 0, image.width, image.height)
+            val part = art.ground ?: all
+            val scale = image.width / across
+            val round = guestRound(across, (part.bottom - part.top) / scale) * scale
+            val outline = Path().apply {
+                addOutline(Squircle(round.toDp(), corner).createOutline(Size((part.right - part.left).toFloat(), (part.bottom - part.top).toFloat()), layoutDirection, this@drawWithCache))
+                translate(Offset(part.left.toFloat(), part.top.toFloat()))
+            }
+            val filled = ShaderBrush(ImageShader(image))
+            onDrawBehind {
+                if (art.icon) {
+                    drawImage(image)
+                } else {
+                    if (part != all) clipRect(part.left.toFloat(), part.top.toFloat(), part.right.toFloat(), part.bottom.toFloat(), ClipOp.Difference) { drawImage(image) }
+                    drawPath(outline, filled)
+                }
+            }
+        },
+    )
 }

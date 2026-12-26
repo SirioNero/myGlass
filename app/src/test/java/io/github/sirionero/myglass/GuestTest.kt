@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.guest.Backing
+import io.github.sirionero.myglass.guest.Bounds
 import io.github.sirionero.myglass.guest.Cells
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.guest.Guest
@@ -10,6 +11,7 @@ import io.github.sirionero.myglass.guest.Panel
 import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.guest.backing
+import io.github.sirionero.myglass.guest.groundIn
 import io.github.sirionero.myglass.guest.guestRound
 import io.github.sirionero.myglass.guest.leftover
 import io.github.sirionero.myglass.guest.lost
@@ -589,6 +591,29 @@ class GuestTest {
             assertFalse("$what, with a pane", tone.card(isOne = true))
         }
         assertFalse("one that isn't a widget", toneOf(picture(90, 0xFFFFFFFF.toInt())).card(isOne = false))
+    }
+
+    /** A picture [across] points wide, painted point by point. */
+    private fun points(across: Int, down: Int, colour: (Int, Int) -> Int) = IntArray(across * down) { colour(it % across, it / across) }
+
+    @Test
+    fun `the corners of a picture are those of the ground in it`() {
+        val white = 0xFFFFFFFF.toInt()
+        assertEquals("all of it", Bounds(0, 0, 60, 40), groundIn(points(60, 40) { _, _ -> white }, 60))
+        // A bar at the bottom of a picture that is empty over it, and one with a margin all round and a shadow under it.
+        assertEquals(Bounds(0, 28, 60, 40), groundIn(points(60, 40) { _, y -> if (y >= 28) white else 0 }, 60))
+        assertEquals(Bounds(2, 3, 58, 30), groundIn(points(60, 40) { x, y -> if (x in 2..57 && y in 3..29) white else if (y in 30..33) 0x30000000 else 0 }, 60))
+        // What is written over the rows of a list, or under them, is not of their ground; nor is a gap between two of them a hole in it.
+        val list = points(60, 40) { x, y -> if (y in 12..20 || y in 23..35) 0x99303030.toInt() else if (y in 2..8 && x in 4..30 && x % 3 == 0 || y == 38 && x % 4 == 0) white else 0 }
+        assertEquals(Bounds(0, 12, 60, 36), groundIn(list, 60))
+        // Where a card has round corners of its own its first rows are shorter, and are of it.
+        val round = points(60, 40) { x, y ->
+            val beyond = kotlin.math.hypot((12 - minOf(x + 0.5, 59.5 - x)).coerceAtLeast(0.0), (12 - minOf(y + 0.5, 39.5 - y)).coerceAtLeast(0.0))
+            if (beyond <= 12) white else 0
+        }
+        assertEquals(Bounds(0, 0, 60, 40), groundIn(round, 60))
+        assertNull("lines have none", groundIn(points(60, 40) { x, y -> if (y in 10..20 && x % 3 == 0) white else 0 }, 60))
+        assertNull(groundIn(points(60, 40) { _, _ -> 0 }, 60))
     }
 
     @Test

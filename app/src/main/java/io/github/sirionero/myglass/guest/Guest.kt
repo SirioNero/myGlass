@@ -295,6 +295,27 @@ private class Row(points: IntArray, from: Int, across: Int) {
     private val alphas = IntArray(across) { points[from + it] ushr 24 }
     val cover = alphas.sum() / (255f * across)
     val full = alphas.count { it >= THERE * 255 } >= SIDE_TO_SIDE * across
+
+    /** From where to where there is something in it, for one that is full. */
+    val first get() = alphas.indexOfFirst { it >= THERE * 255 }
+    val last get() = alphas.indexOfLast { it >= THERE * 255 }
+}
+
+/** A box in a picture, in its points: from [left] and [top] on, and up to [right] and [bottom]. */
+data class Bounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+/**
+ * Where the ground of a widget is in a picture of it, [across] points wide: from the first of its rows that are full to the last,
+ * with those right beside them that nearly are, as at the round corners of a card. Null where no row is full.
+ */
+fun groundIn(points: IntArray, across: Int): Bounds? {
+    val rows = List(points.size / across) { Row(points, it * across, across) }
+    val full = rows.filter { it.full }.ifEmpty { return null }
+    var top = rows.indexOf(full.first())
+    var bottom = rows.lastIndexOf(full.last()) + 1
+    while (top > 0 && rows[top - 1].cover >= BARE) top--
+    while (bottom < rows.size && rows[bottom].cover >= BARE) bottom++
+    return Bounds(full.minOf { it.first }, top, full.maxOf { it.last } + 1, bottom)
 }
 
 /**
