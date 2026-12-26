@@ -85,7 +85,9 @@ is on its pale plate in a dark theme too, a white one on its deep plate in a lig
 yellow, on its deep plate everywhere. The rules are in `theme/Plates.kt`. A file made for an older myGlass may still say a
 `plate`: it is read, and of it only whether it is light or dark counts. One that is a tile or a disc of one colour already,
 with no hole in it, has no plate: that colour goes on to the edge. Nor has a tile that shades, has a frame or is a picture,
-nor a disc whose rim is of one colour: it is made as large as the shape (`apps/Ground.kt`).
+nor a disc whose rim is of one colour: it is made as large as the shape (`apps/Ground.kt`). Where that colour is white, the
+icon is a stamp instead: its drawing alone, as large, lies on its pale plate in every theme, if the white is told from it along
+its edge (`apps/WhiteTile.kt`).
 
 `relief` is how deep the edge of a pane is, and with it how wide: at 0 the edge is three tenths of the bevel
 its pane has room for (6 dp on a card, 2.7 on an icon), from 0.75 on all of it. The themes of myGlass go from 0

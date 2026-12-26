@@ -20,6 +20,7 @@ import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
 import io.github.sirionero.myglass.theme.contrast
+import io.github.sirionero.myglass.theme.ownPlates
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.PI
@@ -288,12 +289,28 @@ object IconArt {
             val disc = if (own == null && full == null) discOf(seen, LOOKED) else null
             if (own != null) {
                 val large = (side * if (cut.square) LARGE else largestIn(cut.points(1f), seen, LOOKED, own)).roundToInt()
-                ownTile(pixelsOf(icon, large), large, own)?.let { out.middleOf(it.pixels, large) }
-                canvas.drawColor(own, PorterDuff.Mode.DST_OVER)
+                val tile = ownTile(pixelsOf(icon, large), large, own)
+                // A white tile is a stamp: its drawing, as large, lies on its own pale plate, as that of the others on theirs.
+                val white = if (isWhite(own)) ownTile(seen, LOOKED, own)?.drawingAlone(LOOKED) else null
+                val alone = white?.let { tile?.drawingAlone(large) }
+                if (white != null && alone != null) {
+                    out.middleOf(alone, large)
+                    plated = onPale(canvas, white, plates)
+                } else {
+                    tile?.let { out.middleOf(it.pixels, large) }
+                    canvas.drawColor(own, PorterDuff.Mode.DST_OVER)
+                }
             } else if (full != null) {
                 fill(out, icon, full, cut)
             } else if (disc != null && (disc.even || cut == IconShape.Circle && !disc.past)) {
-                lay(out, icon, disc, cut)
+                // So is a white disc, where its ground is told along its rim.
+                val on = if (isWhite(disc.colour)) onGround(seen, LOOKED) else null
+                val white = on?.let { drawingOff(seen, LOOKED, it) }
+                if (on != null && white != null && layAlone(out, icon, disc, cut, on)) {
+                    plated = onPale(canvas, white, plates)
+                } else {
+                    lay(out, icon, disc, cut)
+                }
             } else {
                 // An old icon has its own outline: it goes on a plate, a little smaller, light or dark and of its colour. Which one, its
                 // drawing says: in the one size that it is looked at in, or it would be on one plate on the Home and on the other in the search.
@@ -380,6 +397,33 @@ object IconArt {
         icon.draw(canvas)
         if (disc.even && !disc.past) mask(canvas, side, outline(IconShape.Circle, side.toFloat(), side * (1 - wide * RIMLESS) / 2))
         canvas.drawColor(disc.colour, PorterDuff.Mode.DST_OVER)
+    }
+
+    /**
+     * Puts under what is drawn in a [canvas] the pale plate of a [drawing], as it is alone at [LOOKED]: that of an old icon that was a white
+     * tile or disc, which was drawn for a light ground. It is the plate of the side that [plates] try first, or the other.
+     */
+    private fun onPale(canvas: Canvas, drawing: IntArray, plates: Plates): Plated {
+        canvas.drawColor(ownPlates(drawing).light, PorterDuff.Mode.DST_OVER)
+        return if (plates.light) Plated.Usual else Plated.Other
+    }
+
+    /**
+     * Lays in [out] the drawing alone of an old [icon] that is a white [disc], as large and where [lay] would lay the disc, without
+     * what was found [on] its ground. False where nothing of it is left, and nothing is laid.
+     */
+    private fun layAlone(out: Bitmap, icon: Drawable, disc: Disc, cut: IconShape, on: On): Boolean {
+        val side = out.width
+        val round = cut == IconShape.Circle || cut == IconShape.Drop
+        val size = (side * (if (round && !disc.past) FULL else DISC) / disc.wide).roundToInt()
+        val alone = drawingOff(pixelsOf(icon, size), size, on) ?: return false
+        val x = (side / 2f - disc.x * size).roundToInt()
+        val y = (side / 2f - disc.y * size).roundToInt()
+        val picture = createBitmap(size, size)
+        picture.setPixels(alone, 0, size, 0, 0, size, size)
+        Canvas(out).drawBitmap(picture, x.toFloat(), y.toFloat(), null)
+        picture.recycle()
+        return true
     }
 
     /** A shape that has a square's corners, or nearly: the others cut away what an icon has near its own. */
