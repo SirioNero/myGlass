@@ -17,9 +17,9 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import io.github.sirionero.myglass.MyGlass
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.LocalBackdrop
+import io.github.sirionero.myglass.glass.Veil
 import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.coverOver
 import io.github.sirionero.myglass.glass.lights
@@ -41,6 +41,7 @@ import io.github.sirionero.myglass.widget.fit
 import io.github.sirionero.myglass.widget.inset
 import io.github.sirionero.myglass.widget.longest
 import io.github.sirionero.myglass.widget.marks
+import io.github.sirionero.myglass.widget.plain
 import io.github.sirionero.myglass.widget.stands
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -53,16 +54,20 @@ import kotlin.math.min
 private const val STEP = 4
 
 /** and one in so many is left out at each end: a speck isn't what the writing lies on. */
-internal const val SPECKS = 50
+private const val SPECKS = 50
 
 /** How long, in milliseconds, the theme and the wallpaper have to be the same before anything is worked out for a Home that a page of ours covers. */
 private const val RESTS = 150L
 
 /**
- * What the widgets of a Home are seen on, and in which colours: its wallpaper, and all that is [said] by the theme of
- * how one stands there. With the same, how deep the glass is or how the icons look changes nothing of it.
+ * What the widgets of a Home are seen on, and in which colours: its wallpaper, the [veil] that its glass is made of, if it
+ * isn't that of the theme, and all else that is [said] by the theme of how one stands there. With the same, how deep the
+ * glass is or how the icons look changes nothing of it.
  */
-internal data class Scenery(private val said: List<Any>, val backdrop: Backdrop)
+internal data class Scenery(private val said: List<Any>, val veil: Veil?, val backdrop: Backdrop)
+
+/** How the widgets stand on this one, as the Home has said it, or until it says it. */
+internal fun Standing.on(scenery: Scenery?): Map<String, Stand> = on(scenery, scenery?.veil)
 
 /** The one that is on the screen, or null while it has no wallpaper. */
 @Composable
@@ -72,7 +77,7 @@ internal fun scenery(): Scenery? {
     val backdrop = LocalBackdrop.current ?: return null
     return remember(theme, backdrop) {
         val look = theme.look
-        Scenery(listOf(look.id, look.ink, look.accent, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn, theme.veils ?: 0f), backdrop)
+        Scenery(listOf(look.id, look.ink, look.accent, look.turnedAccent ?: 0, look.palette, look.glass.tint, look.glass.cover, theme.onWallpaper, theme.onItsOwn), theme.veils, backdrop)
     }
 }
 
@@ -109,7 +114,8 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
                 grid.top + (tile.row + tile.h) * grid.cellH - grid.room,
             )
         }
-        state.stands = Standing(standing(app, theme, backdrop, density, measurer, live.value, places), scenery)
+        val plain = widgets.filter { it.widget?.base?.plain == true }.mapTo(mutableSetOf()) { it.id }
+        state.stands = Standing(standing(theme, backdrop, density, measurer, live.value, places), scenery, plain)
     }
 }
 
@@ -118,7 +124,6 @@ internal fun Stands(home: HomeLayout, grid: Grid, state: HomeState, live: State<
  * the Home, and for a page that shows what they will be there. Called on the main thread; most of it is done away from it.
  */
 internal suspend fun standing(
-    app: MyGlass,
     theme: Theme,
     backdrop: Backdrop,
     density: Density,
@@ -127,9 +132,6 @@ internal suspend fun standing(
     widgets: List<Pair<Tile, Rect>>,
 ): Map<String, Stand> {
     val glass = theme.look.glass
-    // The glass as the theme was drawn, whatever the user did to its transparency: a pane that comes is to be read on.
-    val file = app.themes(app.store.settings.value).firstOrNull { it.id == theme.look.id }
-    val drawn = if (file == null) theme.look else theme.look.copy(glass = glass.copy(cover = file.glass.cover))
     // At their longest: nobody works this out again because the day changed.
     val texts = withContext(Dispatchers.Default) {
         widgets.associate { (tile, _) -> tile.id to tile.widget?.parts.orEmpty().map { if (it.kind == PartKind.Text) longest(it.text, now) else "" } }
@@ -170,13 +172,15 @@ internal suspend fun standing(
             val cover = when (base.ground) {
                 Ground.Colour -> 1f - (base.clear ?: 0.08f)
                 Ground.Glass -> base.clear?.let { 1f - it } ?: glass.cover
-                // The pane that comes: never less than that of the other widgets, and enough for what is behind this one.
-                Ground.None, Ground.Auto -> max(glass.cover, drawn.coverOver(lights(backdrop.softUnder(box))))
+                // The pane that comes: never less than that of the other widgets, and enough for what is behind this one, wherever
+                // the user has the slider: it is to be read on.
+                Ground.None, Ground.Auto -> max(glass.cover, theme.drawn.coverOver(lights(backdrop.softUnder(box))))
             }
             val spot = Spot(tile.page, tile.col, tile.row, tile.w, tile.h)
             Asked(tile.id, base, spot, tile.panel, marks, brightness(tint), cover, min(inner.width / box.width, inner.height / box.height))
         }
-        stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils)
+        val accent = if (theme.veils?.turned == true) theme.look.turnedAccent?.let(::hexToArgb) else null
+        stands(asked, theme.onWallpaper.toArgb(), theme.ink.toArgb(), theme.onItsOwn, theme.veils, accent)
     }
 }
 
@@ -188,7 +192,6 @@ internal suspend fun standing(
  */
 @Composable
 internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, key: Any = spec, panel: Panel = Panel.Auto): State<Stand?> {
-    val app = LocalContext.current.myGlass
     val theme = LocalTheme.current
     val backdrop = LocalBackdrop.current
     val density = LocalDensity.current
@@ -196,12 +199,12 @@ internal fun standIn(box: Rect?, spec: WidgetSpec, live: Live, key: Any = spec, 
     return produceState<Stand?>(null, key to panel, theme, backdrop, box) {
         if (box == null || backdrop == null) return@produceState
         val tile = Tile(id = "one", widget = spec, w = spec.w, h = spec.h, panel = panel)
-        value = standing(app, theme, backdrop, density, measurer, live, listOf(tile to box)).getValue(tile.id)
+        value = standing(theme, backdrop, density, measurer, live, listOf(tile to box)).getValue(tile.id)
     }
 }
 
 /** The wallpaper as it is seen under a box of the screen, one point every [STEP] pixels each way. */
-internal fun Backdrop.seenUnder(box: Rect): IntArray {
+private fun Backdrop.seenUnder(box: Rect): IntArray {
     // One picture from here to the end, whatever the main thread does with the wallpaper meanwhile.
     val sharp = sharp
     val left = box.left.toInt().coerceIn(0, width - 1)
@@ -209,19 +212,19 @@ internal fun Backdrop.seenUnder(box: Rect): IntArray {
     val across = (box.right.toInt().coerceIn(left + 1, width) - left + STEP - 1) / STEP
     val down = (box.bottom.toInt().coerceIn(top + 1, height) - top + STEP - 1) / STEP
     // One that the user blurred has fewer pixels than the screen.
-    val wide = sharp.width / width.toFloat()
-    val high = sharp.height / height.toFloat()
+    val wide = sharp.width / part.width.toFloat()
+    val high = sharp.height / part.height.toFloat()
     val line = IntArray(sharp.width)
     val points = IntArray(across * down)
     for (y in 0 until down) {
-        sharp.getPixels(line, 0, sharp.width, 0, ((top + y * STEP) * high).toInt().coerceIn(0, sharp.height - 1), sharp.width, 1)
-        for (x in 0 until across) points[y * across + x] = line[((left + x * STEP) * wide).toInt().coerceIn(0, sharp.width - 1)]
+        sharp.getPixels(line, 0, sharp.width, 0, ((top - part.top + y * STEP) * high).toInt().coerceIn(0, sharp.height - 1), sharp.width, 1)
+        for (x in 0 until across) points[y * across + x] = line[((left - part.left + x * STEP) * wide).toInt().coerceIn(0, sharp.width - 1)]
     }
     return points
 }
 
 /** The same as a pane shows it: all the points that its blurred copy, which is small, has there. */
-internal fun Backdrop.softUnder(box: Rect): IntArray {
+private fun Backdrop.softUnder(box: Rect): IntArray {
     val soft = soft
     val across = soft.width / width.toFloat()
     val down = soft.height / height.toFloat()
