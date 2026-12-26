@@ -496,40 +496,40 @@ Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dice
     lastra che non ha (cd1d48f8). Su una Home chiara il resto si scurisce del 20%, era 14 (a74ed777). E il menu di una cartella grande
     non tocca più il dock (fbab1980). Di un'app dell'elenco salita a metà sotto il campo della ricerca resta accesa solo la parte che
     se ne vede, e non anche il pezzo di campo che la copre (7024f8f9).
-12. Fatto in `feature/small-looks` (96fbff27): i nomi sotto le icone seguono le lettere del telefono fino a 1,3 volte, e in «Regola»
+12. Fatto dopo la 0.5.0 (96fbff27): i nomi sotto le icone seguono le lettere del telefono fino a 1,3 volte, e in «Regola»
     le icone su cui arriva il pannello non si disegnano.
 13. Fatto dopo la 0.5.0 (b57649e0): cartella aperta con 28 dp da ogni lato, in ogni misura della Home.
-14. Fatto in `feature/small-looks` (3111399e, c28fe632): i cursori sono larghi quanto le scritte, col centro del pomello a 12 dp dai
+14. Fatto dopo la 0.5.0 (3111399e, c28fe632): i cursori sono larghi quanto le scritte, col centro del pomello a 12 dp dai
     capi, e al minimo accanto al pomello non resta un punto d'accento.
 15. Fatto dopo la 0.5.0 (a7b16304): l'arco per ridimensionare è di 3 dp all'85% dove le scritte sono scure. Quello che prende il dito
     è lo stesso.
 16. Fatto dopo la 0.5.0 (a7b16304, ea43ef28): la cornice sta 4 dp fuori dal suo widget, era 2, coi punti più piccoli: non toccano più la
     prima cifra dell'orologio grande, né il tasto meno del riquadro sotto. E la barra di "Modifica Home" sta a 8 dp dal dock.
-17. Fatto in `feature/small-looks` (96fbff27): in «Pagine e griglia» le frasi vanno a capo con righe lunghe uguale, in ogni lingua e con
+17. Fatto dopo la 0.5.0 (96fbff27): in «Pagine e griglia» le frasi vanno a capo con righe lunghe uguale, in ogni lingua e con
     ogni grandezza, e nessuna parola resta sola.
 18. **Le voci già rimandate**: tutte le domande al centro (E24; di lei è fatto, in 1ec6de12, il filo nel menu tra le azioni dell'app e
-    le voci di myGlass), una regola sola per i raggi (E33), i margini del dock (E2). L'alone dei nomi (E30) è fatto in
-    `feature/small-looks` (5b9487a8): i titoli sopra i risultati della ricerca hanno ancora il loro.
+    le voci di myGlass), una regola sola per i raggi (E33), i margini del dock (E2). L'alone dei nomi (E30) è fatto (5b9487a8),
+    anche per il titolo sopra le app trovate (0cedeb06), e dove una foto chiara ha una zona scura è più forte (cf2a2dbb).
 19. Fatto dopo la 0.5.0 (1ec6de12): il menu decide il suo lato una volta, contando anche le azioni di un'app che stanno arrivando.
 
 E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppi `apps…`):
 
-20. Fatto in `feature/small-looks` (906e1f41, efc10890): il tono di un widget si guarda anche a fasce di 40 dp (`Tone` in
+20. Fatto dopo la 0.5.0 (906e1f41, efc10890): il tono di un widget si guarda anche a fasce di 40 dp (`Tone` in
     `guest/Guest.kt`), con due soglie, 0,3 per mettere la lastra e 0,2 per tenerla. I contorni si contano solo da un lato all'altro,
     senza le righe di punti che hanno un fondo né quelle accanto: contati tutti, l'agenda piena stava a 0,28, e quattro quinti erano il
     bordo della lista sotto il titolo. Così il titolo sta tra 0,63 e 0,85, e tutto il resto al più a 0,04. Vale anche per un titolo in
     maiuscolo da un lato all'altro (38320348), e una fascia bianca conta più delle righe scure che ha sotto (70f75633). Dietro un widget
     che è una carta da sé la lastra finisce dove finisce lui, e non fa una cornice (ea09e18c).
-21. Fatto in `feature/small-looks` (2fdd5132): il raggio di un widget di un'altra app è di 30 dp o di un quarto del suo lato corto, se è
+21. Fatto dopo la 0.5.0 (2fdd5132): il raggio di un widget di un'altra app è di 30 dp o di un quarto del suo lato corto, se è
     meno (`guestRound`), per il ritaglio, la lastra, la cornice, il disegno della Home e le anteprime.
-22. Fatto in `feature/real-apps-fixes` (acbaa6f3, 518efd58): il filo attorno a un distintivo è chiaro o scuro, quello che si vede di più
+22. Fatto dopo la 0.5.0 (acbaa6f3, 518efd58): il filo attorno a un distintivo è chiaro o scuro, quello che si vede di più
     sul colore del suo bordo; e il segno di un'azione gli sta accanto e non sotto, della stessa grandezza in tutte.
-23. Fatto: nella pagina «Dalle tue app» l'icona di un'app che non è nell'elenco ha la forma scelta (0.5.0, 1273adfb), e in
-    `feature/small-looks` le anteprime che sono un'immagine hanno gli angoli che il widget avrà sulla Home, attorno al loro fondo e coi
+23. Fatto: nella pagina «Dalle tue app» l'icona di un'app che non è nell'elenco ha la forma scelta (0.5.0, 1273adfb), e dopo
+    la 0.5.0 le anteprime che sono un'immagine hanno gli angoli che il widget avrà sulla Home, attorno al loro fondo e coi
     bordi lisci, e cominciano tutte sulla linea della pagina (5767384c, 0d7f31f8). Una che ha solo l'intestazione bianca sul niente ha un
     fondo scuro grande quanto lei (5a3c9f61), una di un widget alto una cella è alta 56 dp (71412440), e nel pannello di un'app che
     chiede il nome sta accanto all'immagine (2ca6177d).
-24. Fatto in `feature/real-apps-fixes` (56fcdbb9, df5ea111): sotto un tema chiaro un'icona vecchia va sulla placca scura solo se sulla
+24. Fatto dopo la 0.5.0 (56fcdbb9, df5ea111): sotto un tema chiaro un'icona vecchia va sulla placca scura solo se sulla
     bianca non si legge (il 6% del disegno e non un quarto): 8 delle 11 che ci stavano sono tornate sulla bianca. E la placca è la stessa
     in ogni grandezza.
 
@@ -543,9 +543,8 @@ Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 di
 26. **L'editor sopra una foto a mezza luce**: il widget è nudo, nella tinta che lì si legge, e può essere scuro dove la Home lo scriverà
     in bianco sul suo velo (`widget/Editor.kt`). Era così anche nella 0.5.0. Bianco e nudo chi lo sta facendo non lo leggerebbe: da
     provare col velo della Home anche lì, ma solo quando le due tinte non sono la stessa.
-27. **Il centro del quadrante**, e la lancetta dei secondi se è accesa, su una Home girata restano nell'accento del tema, il blu scuro in
-    Chiaro, dove l'anello della batteria ha quello della Home (`drawDial` in `widget/WidgetView.kt`). Un punto di 9 dp: letto nel codice,
-    non visto in foto.
+27. Fatto dopo la 0.5.0 (1a021efe): su una Home girata il centro di un quadrante, la lancetta dei secondi e il disco di oggi in un mese
+    hanno l'accento della Home, come l'anello della batteria, e non il blu scuro di Chiaro.
 28. **Le icone di vetro a colori sul velo della sera** (Monokai, Laguna, Ambra): dove hanno già un velo sotto, nel dock e in una cartella
     aperta, stanno su un velo d'inchiostro leggero (`Theme.tile`), e lì il rosa di Monokai è a 1,5:1. Provata la tessera del colore del
     vetro del tema, come su una Home girata (63d3dac7, tolta con 7ed7131f): il rosa va a 3,0:1, ma nel dock le tessere sono nere in Ambra,

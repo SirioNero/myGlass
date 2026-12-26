@@ -521,9 +521,11 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     `home/Fit.kt`, con test): più grandi, in una cella ce ne stanno quattro o cinque, e i nomi sono quasi tutti tagliati. Tutto
     il resto va fino in fondo, al 200%. Quanto è grande un nome lo dice un punto solo, `nameLetters` in `apps/AppIcon.kt`, a chi
     lo scrive (`Named`: la Home, l'elenco delle app, "Regola") e a chi gli lascia il posto (la Home, il suo disegno, "Griglia").
-    L'alone che ha attorno lo dice `Theme.halo`, in dp: nero al 55%, di 2,7 dp, attorno a lettere chiare; bianco al 30%, di 1,5,
-    attorno a lettere scure, che con quello delle altre avrebbero una nebbia. I titoli sopra i risultati della ricerca ne hanno
-    ancora uno loro (`search/Results.kt`).
+    L'alone che ha attorno lo dice `Theme.halo`, in dp, e così quello del titolo sopra le app trovate: nero al 55%, di 2,7 dp,
+    attorno a lettere chiare; bianco al 30%, di 1,5, attorno a lettere scure, che con quello delle altre avrebbero una nebbia.
+    Ma all'80%, e altrettanto stretto, dove sulla parte più scura della foto (`Backdrop.lights`) le lettere scure da sole non si
+    leggono, come sopra un bosco (`lightAround` in `glass/Cover.kt`, pura, con test): uno solo per tutta la Home, deciso con il
+    tema e il suo sfondo, e mai sullo sfondo com'è disegnato.
   - Si sceglie in Aspetto, gruppo "Griglia" (`ui/GridCard.kt`), e da "Modifica Home" col tasto accanto ad "Aspetto", che
     apre "Pagine e griglia" (`ui/PagesCard.kt`: le pagine tutte insieme, piccole; una si sposta tenendola premuta, o coi
     tasti sotto, dove c'è anche quello che ne aggiunge una). È una pagina in cui si sceglie, e sta sul piano come le altre.
@@ -692,10 +694,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   vanno con lo sfondo come si vede. Al blocco schermo e ai colori del telefono arriva la stessa parte della foto, nitida
   e con la sua luce (`Lay.spot`). In "Regola" (`ui/WallpaperEditor.kt`) lo muove la scheda grafica; la Home si rifà
   quando il dito si alza. Le icone che lì stanno sulla foto sono come le avrà la Home, anche girata: quanto è chiara la foto
-  sotto il dito lo dice una sua copia piccola (`PhotoLights`), a ventesimi, o si ridisegnerebbero a ogni punto. Dove coi
-  caratteri grandi il pannello non ci sta tutto le scelte scorrono, e sfumano sopra il tasto che resta fermo. Dove, coi
-  caratteri grandi, il pannello ci arriva sopra non si disegnano (`UnderIcons`), o ne spunterebbe una fetta: si vedono mentre un
-  dito muove la foto, quando il pannello non c'è.
+  sotto il dito lo dice una sua copia piccola (`PhotoLights`), a ventesimi, o si ridisegnerebbero a ogni punto. Coi
+  caratteri grandi il pannello può non starci tutto, e allora le scelte scorrono, e sfumano sopra il tasto che resta fermo; o
+  può arrivare sopra le icone, e allora non si disegnano (`UnderIcons`), o ne spunterebbe una fetta: si vedono mentre un dito
+  muove la foto, quando il pannello non c'è.
 - Un tema è disegnato per il suo sfondo, e lì il vetro è esattamente quello del suo file. Sopra una foto, o quello sfondo
   scurito, resta finché ci si legge (`clearOver` in `glass/Cover.kt`, pura, con test): dove la foto è più lontana dal suo
   colore, scritte (4.5:1) e accento (2.1:1) si leggono e il riquadro è ancora del suo colore: uno chiaro, con le scritte
@@ -718,7 +720,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - La foto è dell'altra parte (scura sotto un tema chiaro, o chiara sotto uno scuro): la Home è girata. I nomi hanno l'altra
     tinta, e il vetro del tema con le sue scritte sarebbe un foglio, la cosa più chiara di una Home scura. Il velo è del colore
     del testo del tema. Lì l'accento di un tema chiaro si perde, e tutto sarebbe bianco: un tema può averne un altro per quella
-    Home (`turnedAccent`), che prendono l'anello della batteria e, dove stacca 4,5 a 1 in tutta la Home, il giorno e la data.
+    Home (`turnedAccent`), che prendono l'anello della batteria e, dove stacca 4,5 a 1 in tutta la Home, il giorno e la data; e
+    il centro di un quadrante, con la lancetta dei secondi, e il disco di oggi in un mese, che lo hanno senza che il file lo dica
+    (`accents` in `widget/WidgetView.kt`).
     L'hanno i quattro chiari di serie: la tinta del loro accento (in Chiaro un azzurro) schiarita quanto basta perché sul velo
     stacchi 3 a 1 sopra qualunque foto. Un accento scelto dall'utente resta il suo.
   - È della stessa parte, ma il vetro del tema non ci si legge dappertutto: Scuro sopra un tramonto. Il velo è del colore
@@ -1138,10 +1142,11 @@ Difetti noti:
     - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la
       ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
       (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
-      dietro «Cerca»; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora
+      dietro «Cerca»; un quadrante coi secondi e il mese, `turned-accent.png`; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e `editor-*`, e con l'ora
       scelta, `*-editor-part.png` e `editor-part-*.png`.
     - `veiled`: quelle col velo delle pagine, `veil-*`, Scuro e Monokai sopra la foto scura e Chiaro sopra una chiara con dentro
-      un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la modifica.
+      un bosco scuro, `photo.py day`: com'è, una cartella aperta, l'elenco, i risultati, la ricerca in focus, la modifica. E
+      `names-on-light.png`, Chiaro sopra la parte di quella foto dove il bosco non c'è: l'alone dei nomi lì è quello leggero.
     - `phone`: sotto Monokai la ricerca, il menu di un'app e la Home in modifica; Aspetto dei primi tre temi, la pagina
       Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
       Impostazioni.
@@ -1557,7 +1562,8 @@ Difetti noti:
       anche alle sue copie, e si va avanti se ne mancano fino a sei. Si lanciano prima di una Release, e quando cambia
       qualcosa in `apps/`, `guest/` o `home/TileMenu.kt`; le foto vanno guardate, sono lì per quello.
       - `apps`: `apps-looks` (la Home piena, il dock, una cartella chiusa e aperta, l'elenco, sotto sette aspetti; in ogni
-        icona si vede qualcosa, e di vetro resta qualcosa di quello che ha dentro a colori), `apps-search` (per nome, per a
+        icona si vede qualcosa, di vetro resta qualcosa di quello che ha dentro a colori, e a colori una vecchia che è già una
+        tessera o un disco riempie la forma, `FILL`), `apps-search` (per nome, per a
         cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
       - `apps-menus`: `apps-menus` (il menu di ogni app con azioni: ce ne sono quante ne ha Android), `apps-actions`
         (quattro portate sulla Home).
