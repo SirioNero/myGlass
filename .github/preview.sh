@@ -682,7 +682,9 @@ web_asked() {
   # With something written Back sends the keyboard away, and what was found stays to be read.
   adb shell input keyevent KEYCODE_BACK; shot $name-ask-read 2
   adb shell "date -u $(date -u +%m%d%H%M%Y.%S)" > /dev/null
-  ui tap "Mostra risultati dal web: manda il testo a DuckDuckGo e a Wikipedia"
+  # Right after the keyboard has gone, with letters and display large, uiautomator saw nothing at all for some fifteen
+  # seconds (26 December 2026, while Android was ending the movement of the keyboard): the touch waits for it.
+  for try in $(seq 5); do ui tap "Mostra risultati dal web: manda il testo a DuckDuckGo e a Wikipedia" && break; sleep 3; done
   sleep 0.6; adb exec-out screencap -p > $out/$name-asking.png
   for try in $(seq 20); do ui has "$wanted" > /dev/null && break; sleep 1; done
   sleep 4; shot $name 1
