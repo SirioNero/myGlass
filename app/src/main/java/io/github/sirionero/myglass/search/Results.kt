@@ -453,8 +453,10 @@ private fun Touched(
     val quiet = keyboardAway()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
+    // As under the finger for as long as its menu is there, or nobody could say of which of them it is.
+    val lit = pressed || searching.holds(one)
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    val ground = if (pressed) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
+    val ground = if (lit) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
     // As with an app that is held: the keyboard goes, or the menu could open behind it.
     val ask = {
         quiet()
@@ -477,7 +479,7 @@ private fun Touched(
         sign()
         Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
             Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
-            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best || pressed) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else 1)
+            if (detail.isNotEmpty()) Say(detail, Type.Small, if (best || lit) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else 1)
         }
         trailing()
     }

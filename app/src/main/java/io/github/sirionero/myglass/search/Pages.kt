@@ -22,6 +22,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.res.stringResource
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.home.Choice
+import io.github.sirionero.myglass.home.FIELD_SIDE
 import io.github.sirionero.myglass.home.MenuCard
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
@@ -90,8 +92,10 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
     val held = searching.held
     if (held != null && there()) {
         BackHandler { searching.held = null }
+        // From where the pane begins that the row is on: in the middle it would leave half of the words beside it.
+        val side = with(LocalDensity.current) { FIELD_SIDE.roundToPx() }
         Box(Modifier.fillMaxSize().keepsDrags()) {
-            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize()) { searching.held = null }
+            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize(), side) { searching.held = null }
         }
     }
 }
