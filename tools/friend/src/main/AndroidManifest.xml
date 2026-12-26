@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The friend: an app that only the emulators of the Preview have. See FriendActivity.kt. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- A conversation that has a message is one that Android keeps, also when its app takes it back. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/friend"
+        android:label="Friend"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        tools:ignore="HardcodedText">
+
+        <activity
+            android:name=".FriendActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android itself lets the Home read from here the picture of a conversation, and nobody else. -->
+        <provider
+            android:name=".Pictures"
+            android:authorities="io.github.sirionero.myglass.friend.pictures"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

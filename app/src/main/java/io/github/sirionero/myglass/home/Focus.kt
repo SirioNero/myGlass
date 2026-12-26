@@ -43,8 +43,19 @@ class Passage(private val button: Rest, private val field: Rest, open: Float, pr
         }
     }
 
-    /** How much there is to see of what is written in the field; of what is on the button, the rest. */
+    /** How far what is on the button has turned into what is in the field. */
     val turned: Float = (part / Motion.HOME_GONE).coerceAtMost(1f)
+
+    /**
+     * How much there is to see of the word on the button and of its sign; and of what is written in the field, with, out of
+     * that, its lens. What is the same thing in both turns from the one into the other. The pages of the Home and the lens
+     * are not, nor are the two words where each is at its own end: one over the other nobody would read either of them, and
+     * the first has nearly gone before the second comes.
+     */
+    val leaves: Float = leaving(same = !mirrored)
+    val signLeaves: Float = leaving(same = hasLens)
+    val comes: Float = coming(same = !mirrored)
+    val lensComes: Float = if (comes == 0f) 0f else coming(same = hasLens) / comes
 
     /** What is on the button: how far from the left edge of the glass its word is, and its sign, and how many times as large as there. */
     val word: Float = if (mirrored) button.word else turning(button.word, field.word)
@@ -65,9 +76,14 @@ class Passage(private val button: Rest, private val field: Rest, open: Float, pr
 
     private val letters get() = if (mirrored) button.large else turning(button.large, field.large)
     private val hasLens get() = button.lens && !mirrored
+    private fun leaving(same: Boolean) = if (same) 1f - turned else (1f - turned / APART).coerceAtLeast(0f)
+    private fun coming(same: Boolean) = if (same) turned else (1f - (1f - turned) / APART).coerceAtLeast(0f)
 
     private fun turning(from: Float, to: Float) = if (turned == 1f) to else between(from, to, turned)
 }
+
+/** The part of its turning that one of two different things has for itself: a little more than half, or there would be a moment with nothing. */
+private const val APART = 0.6f
 
 /**
  * Whether the keyboard has gone by itself, as it does with Android's way back: while it is up that one is for it. A search

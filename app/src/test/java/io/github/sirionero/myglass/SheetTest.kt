@@ -15,6 +15,7 @@ import io.github.sirionero.myglass.home.eased
 import io.github.sirionero.myglass.home.felt
 import io.github.sirionero.myglass.home.opens
 import io.github.sirionero.myglass.home.scrollsAlone
+import io.github.sirionero.myglass.home.twice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -919,6 +920,18 @@ class SheetTest {
         sheet.drag(50f)
         sheet.close()
         assertEquals("taken from under a finger it did something", now, sheet.asked)
+    }
+
+    @Test
+    fun `a sign in it that gives way to another one is not touched twice`() = with(search()) {
+        repeat(40) { frame() }
+        assertTrue(now - sheet.asked > 300)
+        sheet.gaveWay()
+        assertTrue("the second touch is not for what is there now", twice(down = now + 150, asked = sheet.asked, within = 300))
+        repeat(40) { frame() }
+        assertFalse("and any other is", twice(down = now, asked = sheet.asked, within = 300))
+        assertEquals("nothing else has happened", 1f, sheet.open, 0f)
+        assertTrue(sheet.wanted && sheet.focus && !sheet.held)
     }
 
     @Test

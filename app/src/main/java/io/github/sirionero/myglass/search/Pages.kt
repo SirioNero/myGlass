@@ -22,6 +22,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.res.stringResource
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.home.Choice
+import io.github.sirionero.myglass.home.FIELD_SIDE
 import io.github.sirionero.myglass.home.MenuCard
 import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
@@ -90,8 +92,10 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
     val held = searching.held
     if (held != null && there()) {
         BackHandler { searching.held = null }
+        // From where the pane begins that the row is on: in the middle it would leave half of the words beside it.
+        val side = with(LocalDensity.current) { FIELD_SIDE.roundToPx() }
         Box(Modifier.fillMaxSize().keepsDrags()) {
-            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize()) { searching.held = null }
+            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize(), null, null, side) { searching.held = null }
         }
     }
 }
@@ -115,7 +119,7 @@ private fun choices(searching: Searching, found: Found): List<Choice> {
             for (number in found.person.numbers.take(2)) add(Choice(stringResource(R.string.find_write_number, number), null) { searching.start(People.write(number)) })
             add(Choice(stringResource(R.string.find_open_contact), Glyph.Info) { searching.run(found) })
         }
-        is Found.Document -> listOf(
+        is Found.OfFile -> listOf(
             Choice(stringResource(R.string.share), Glyph.Share) { searching.start(search.files.share(found.file)) },
             Choice(stringResource(R.string.find_show_folder), Glyph.Files) { searching.start(search.files.folder(found.file)) },
         )

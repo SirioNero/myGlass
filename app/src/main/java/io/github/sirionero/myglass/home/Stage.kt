@@ -83,9 +83,10 @@ fun Stage(
 
 /**
  * The touches that are for nothing of what is under them. Who touches "Search" twice means the search both times, and who
- * touches twice what closes it wants to be on the Home: the second touch is not for what has come there. A finger that
- * goes on to move it still does. And while one finger has the [sheet], another one that comes down has nothing in it: the
- * X in the field would take away what the first is scrolling.
+ * touches twice what closes it wants to be on the Home: the second touch is not for what has come there. Nor is that of who
+ * touches the X in the field twice, which has another sign in its place by then. A finger that goes on to move it still does.
+ * And while one finger has the [sheet], another one that comes down has nothing in it: that X would take away what the first
+ * is scrolling.
  */
 private fun Modifier.strayTouches(sheet: Sheet): Modifier = pointerInput(sheet) {
     awaitPointerEventScope {

@@ -41,6 +41,9 @@ class Searching internal constructor(
 
     internal var held by mutableStateOf<Held?>(null)
 
+    /** Whether it is this row, also when what is found has been looked for again meanwhile. */
+    internal fun holds(found: Found): Boolean = held?.found?.let { it.javaClass == found.javaClass && it.id == found.id } == true
+
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
@@ -87,10 +90,12 @@ class Searching internal constructor(
             is Found.Sum -> copy(found.copied)
             is Found.App -> open(found.app)
             is Found.Action -> context.myGlass.apps.start(found.shortcut)
+            is Found.Chat -> context.myGlass.apps.start(found.shortcut)
             is Found.Page -> start(Intent(found.page.action).alone())
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
             is Found.Document -> start(if (found.file.isApp) search.files.folder(found.file) else search.files.open(found.file))
+            is Found.Tune -> start(search.files.open(found.file))
             is Found.Download -> start(search.stores.open(found.app, search.stores.home(sources.choices.store)))
             is Found.Web -> search.web?.let { start(it.open(found.typed)) }
             is Found.InStore -> {

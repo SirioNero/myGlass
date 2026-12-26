@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.ui.Glyph
@@ -41,6 +42,7 @@ enum class Mark(val path: String) {
     Picture(Glyph.Photo.path),
     Film("M6.5 5.5H17.5A2.5 2.5 0 0 1 20 8V16A2.5 2.5 0 0 1 17.5 18.5H6.5A2.5 2.5 0 0 1 4 16V8A2.5 2.5 0 0 1 6.5 5.5M10.2 9.2V14.8L14.8 12Z"),
     Note("M9.5 17.2V6.5L18 4.8V15.2M9.5 17.2A2.2 2.2 0 1 1 5.1 17.2A2.2 2.2 0 1 1 9.5 17.2M18 15.2A2.2 2.2 0 1 1 13.6 15.2A2.2 2.2 0 1 1 18 15.2"),
+    Wave("M4.5 10.5V13.5M8.25 7.5V16.5M12 4.5V19.5M15.75 8.5V15.5M19.5 10.5V13.5"),
     Parcel("M12 4L19 7.8V16.2L12 20L5 16.2V7.8ZM5 7.8L12 11.6L19 7.8M12 11.6V20"),
     Person("M12 5A3.6 3.6 0 1 1 12 12.2A3.6 3.6 0 1 1 12 5M5 19.5C5.6 16.6 8.4 15 12 15C15.6 15 18.4 16.6 19 19.5"),
     Folder(Glyph.Files.path),
@@ -62,19 +64,23 @@ internal val MARK = 40.dp
 
 /** The quiet ground of that. None where it is [bare], on the row that Go opens: that lies on one itself, and it would be a box in a box. */
 @Composable
-private fun Modifier.tile(bare: Boolean): Modifier = if (bare) this else background(LocalTheme.current.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+private fun Modifier.tile(bare: Boolean): Modifier = if (bare) this else background(LocalTheme.current.hint, RoundedCornerShape(12.dp))
 
 /** A mark at the start of a row, on its ground or [bare]. */
 @Composable
 internal fun MarkTile(mark: Mark, bare: Boolean = false) =
     Box(Modifier.size(MARK).tile(bare), Alignment.Center) { MarkIcon(mark, LocalTheme.current.ink) }
 
-/** Two letters, for who has no photo. */
+/** Two letters, for who has no photo, or the [mark] of what it is where the name has none, as a number. */
 @Composable
-internal fun Initials(name: String) {
+internal fun Initials(name: String, mark: Mark) {
     val theme = LocalTheme.current
-    val letters = remember(name) { wordsOf(name).split(' ').filter { it.isNotEmpty() }.let { it.take(1) + it.drop(1).takeLast(1) }.joinToString("") { it.take(1).uppercase() } }
-    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.12f), CircleShape), Alignment.Center) { Say(letters, Type.Body, lines = 1) }
+    val letters = remember(name) { initials(name) }
+    // As the circle, and as the marks, they are as large whatever the letters of the phone are: two wide ones would be cut.
+    val size = with(LocalDensity.current) { Type.Body.fontSize.value.dp.toSp() }
+    Box(Modifier.size(MARK).background(theme.hint, CircleShape), Alignment.Center) {
+        if (letters.isEmpty()) MarkIcon(mark, theme.ink) else Say(letters, Type.Body.copy(fontSize = size), lines = 1)
+    }
 }
 
 /**

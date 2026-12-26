@@ -197,6 +197,11 @@ for theme in light dark paper; do
   show --es theme $theme; sleep 3
   way $theme "1 12 25 50 100 150 175 199" "1 50 350 520 600 670 690"
 done
+# With something written, which gives way to the button.
+show --es theme light; sleep 3
+swipe 540 900 540 1700 1500; sleep 2.5; adb shell input text "oro"; shot typed-open 2
+down typed "50 350 520 600 640 670"; shot typed-back 2.5
+adb shell input keyevent KEYCODE_HOME; sleep 2
 chosen "$(python3 -c '
 import json, sys
 saved = json.loads(sys.argv[1])
@@ -205,11 +210,11 @@ app = next(tile for tile in home["tiles"] if tile.get("app"))
 home["tiles"] += [dict(app, id="two", page=1, col=0, row=0), dict(app, id="three", page=2, col=0, row=0)]
 print(json.dumps({"home": home}))' "$before")"
 show --es theme light; sleep 3
-way pages "1 6 12 25 50 199"
+way pages "1 6 12 18 25 37 50 199"
 chosen "$before"
 adb shell cmd locale set-app-locales $app --user 0 --locales iw-IL; sleep 3
 show --es theme light; sleep 3
-way mirrored "1 12 25 50 100 199"
+way mirrored "1 12 25 37 50 100 199"
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT; sleep 3
 adb shell "settings put system font_scale 2.0"; sleep 3
 show --es theme light; sleep 4

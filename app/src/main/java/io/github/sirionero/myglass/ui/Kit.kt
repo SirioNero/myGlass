@@ -745,10 +745,12 @@ fun FieldSign(label: String, onClick: () -> Unit, sign: @Composable (Color) -> U
 ) { sign(LocalTheme.current.ink.copy(alpha = ON_QUIET)) }
 
 /**
- * In a [Field] with a sign before what is written: how far that is from the edge, how large it is, and what is between the
- * two. And how much farther on than what will be written the hint is, or the caret would be over its first letter.
+ * In a [Field] with a sign before what is written: how far that is from the edge, and how much farther on glass, where the
+ * ends are round; how large it is, and what is between the two. And how much farther on than what will be written the hint
+ * is, or the caret would be over its first letter.
  */
 internal val FIELD_END = 14.dp
+internal val FIELD_ROUND = 6.dp
 internal val FIELD_SIGN = 19.dp
 internal val FIELD_GAP = 9.dp
 internal val FIELD_HINT = 3.dp
@@ -784,7 +786,8 @@ fun Field(
         keyboardOptions = keyboard,
         keyboardActions = actions,
         decorationBox = { inner ->
-            Row(Modifier.padding(start = FIELD_END, top = 13.dp, end = if (signs == null) FIELD_END else 0.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            val more = if (onGlass) FIELD_ROUND else 0.dp
+            Row(Modifier.padding(start = FIELD_END + more, top = 13.dp, end = if (signs == null) FIELD_END + more else more, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
                     WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), FIELD_SIGN, modifier = lens)
                     Spacer(Modifier.width(FIELD_GAP))
