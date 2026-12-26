@@ -4,7 +4,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Only for the results from the web in the search, and only after a touch on their row: what was typed goes to
-         DuckDuckGo and to Wikipedia (search/Web.kt, the only part of myGlass that reaches the network). -->
+         Wikipedia (search/Web.kt, the only part of myGlass that reaches the network). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Only to ask Android to uninstall an app from its menu: Android asks the user. -->

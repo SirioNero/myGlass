@@ -77,7 +77,8 @@ class BackupTest {
         ready = true,
     )
 
-    private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid").with(Group.Files, true).with(Group.Web, false)
+    // With the search engine written by hand, which goes in the copies with the rest.
+    private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid", engine = "https://searx.example.org/search?q=%s").with(Group.Files, true).with(Group.Web, false)
 
     @Before
     fun photos() {

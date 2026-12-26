@@ -97,7 +97,8 @@ class SearchEngine private constructor(val address: String, val host: String) {
                 val colon = authority.lastIndexOf(':')
                 host = if (colon < 0) authority else authority.substring(0, colon)
                 port = if (colon < 0) null else authority.substring(colon + 1)
-                if (host.split('.').any { label -> label.isEmpty() || !label.all { it.isLetterOrDigit() || it == '-' } }) return null
+                // A name may end with a dot, as one that is said whole.
+                if (host.removeSuffix(".").split('.').any { label -> label.isEmpty() || !label.all { it.isLetterOrDigit() || it == '-' } }) return null
             }
             if (port != null && (port.isEmpty() || port.length > 5 || !port.all(Char::isDigit) || port.toInt() !in 1..65535)) return null
             return Parts(safe, host, after.substring(end))
