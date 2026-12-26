@@ -6575,10 +6575,13 @@ def sources_themes():
     """Pictures, to be looked at: conversations, somebody of the address book, songs and files that are found for the same
     word, with the keyboard and without, on a light, a dark and a white ground, and with the light theme over a dark photo.
     There with letters twice as large too, where all that does not fit at once: it is scrolled, and so is the page that says
-    where to search. The contacts are allowed by the short way."""
+    where to search. What it looks in is allowed by the short way."""
     a_person()
-    adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS")
-    adb("shell", f"cat > {LOOKS}", input=json.dumps({"groups": {**looks(), "People": True}}))
+    some_songs()
+    folder = os.path.dirname(LOOKS)
+    adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; appops set --uid {APP} MANAGE_EXTERNAL_STORAGE allow")
+    adb("shell", f"cat > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS}; chcon $(stat -c %C {folder}) {LOOKS}",
+        input=json.dumps({"groups": {"People": True, "Music": True, "Files": True}}))
     put_photos()
     first, larger = settings(), "settings put system font_scale {}"
     try:
@@ -6598,9 +6601,8 @@ def sources_themes():
             picture(f"sources-themes-{name}-found")
             if large:
                 with no_hold():
-                    for further in (SONG, VOICES[0]):
-                        bring(further)
-                        picture(f"sources-themes-{name}-{'song' if further == SONG else 'file'}")
+                    bring(VOICES[0])
+                    picture(f"sources-themes-{name}-more")
                     go(on(OPTIONS), "Cosa trova")
                     bring(IN_MUSIC)
                     picture(f"sources-themes-{name}-page")
@@ -9004,10 +9006,12 @@ STEPS = [
     ("music-files", "a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing", music_files),
     ("chats", "the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode", chats),
     ("sources-off", "a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back", sources_off),
-    ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
     ("chats-home", "a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it", chats_home),
     # The last one: it is about all that was typed before it.
     ("quiet-log", "nothing of what was typed, or found, is in what myGlass wrote in the log", quiet_log),
+    # Apart, as with those before it there is no room for so many pictures.
+    group("sources-seen", OPENED, A_FRIEND),
+    ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
