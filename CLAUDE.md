@@ -1889,10 +1889,11 @@ Difetti noti:
     `memory-long`, `guests` e `resize` fino a 8, `house-seen` fino a 7 e mezzo, `folders` e `shape` fino a 7,
     `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
     5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
-    mezzo. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look` 12 minuti e mezzo, dove ne
-    voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
-    I gruppi sono ventinove, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
-    volta, anche a più corse insieme: in una corsa intera almeno nove aspettano che altri finiscano. Quel giorno con
+    mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17. Su una macchina lenta un gruppo dura anche un
+    quarto di più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli
+    vorrebbero quasi quattro ore.
+    I gruppi sono trenta, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
     Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
     hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
