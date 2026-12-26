@@ -680,7 +680,6 @@ class HouseTest {
     @Test
     fun `there is an answer for who asks whether it may look, even when there is nobody to ask`() = test(open = false) {
         assertEquals(Said.Nothing, house.knock())
-        assertNull(house.things())
         // Nor is anybody left waiting when it is turned off meanwhile.
         val never = CompletableDeferred<Unit>()
         source.before["hello"] = { never.await() }
@@ -691,6 +690,19 @@ class HouseTest {
         settle()
         assertTrue(said.isCompleted)
         assertEquals(Said.Nothing, said.await())
+    }
+
+    @Test
+    fun `who looks before there is a source to ask has its list as soon as there is`() = test(open = false) {
+        // The search hears that the house is on while what allowed it is still being written, and its source comes only after that.
+        val found = scope.async { house.things() }
+        time.go(MINUTE)
+        assertFalse(found.isCompleted)
+        assertEquals("", source.took())
+        house.open(source)
+        settle()
+        assertEquals("hello, list", source.took())
+        assertEquals(6, found.await()!!.by.size)
     }
 
     @Test
@@ -713,10 +725,11 @@ class HouseTest {
         assertEquals("", source.took())
         assertNull(now.things)
         assertEquals(Said.Nothing, now.said)
-        assertNull(house.things())
+        val list = scope.async { house.things() }
         touch("lamp")
         time.go(MINUTE)
         assertEquals("", source.took())
+        assertFalse(list.isCompleted)
         watch.cancel()
     }
 
