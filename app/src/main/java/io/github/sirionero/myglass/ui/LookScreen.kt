@@ -326,6 +326,8 @@ private fun LookPage(settings: Settings, dark: Boolean, front: Front, licenses: 
         WayLine(stringResource(R.string.measures), stringResource(R.string.measures_detail), measures)
         Hairline()
         WayLine(stringResource(R.string.licenses), stringResource(R.string.licenses_detail), licenses)
+        Hairline()
+        BinksFold()
     }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
