@@ -37,9 +37,14 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    due: in più di mille prove a caso sullo schermo non si è mai bloccata, e niente ferma l'unione. Si fanno le ultime correzioni: le
    decisioni, e come si unisce agli altri rami, sono in fondo a `focus.md` («03:35», «04:40»), con quello che si prova solo sul telefono.
 6. **Casa e messaggi** (`search-apps.md`, parti 2 e 3), due squadre che non si aspettano:
-   - Casa, `feature/search-house` (`wf_88aa0045-123`), a b03bfec9: il codice l'ha letto il coordinatore. Verde con Android 15; con la 17 è
-     caduto `house-copy` (51897264544), un difetto vero: Casa accesa quando la sua app aveva già detto di essere cambiata non chiedeva più.
-     Lo corregge chi l'ha scritta; poi la rileggono in tre.
+   - Casa, `feature/search-house`: **in `main`** dal 26 dicembre (e7902dc4). Riletta da un revisore (34ad5c41), che ha trovato tre
+     difetti, corretti da chi l'ha scritta (cfaaf7d8): un comando rimasto fuori partiva ore dopo, se Casa veniva spenta e riaccesa
+     (`OneCall`); una Casa accesa che la sua app non lascia entrare non si poteva più spegnere (`stuck` in `Trust.kt`); `still()` prima
+     del client. Verdi `house house-trust house-seen search sources published start` con Android 15 e 17 (51941765895, 51941767749: 39
+     su 39 ognuna). Lasciati: le righe della casa tenute in memoria dietro una finestra trasparente oltre i dieci minuti (solo memoria);
+     una Plancia aggiornata a ricerca aperta (non verificato, credo innocuo dopo `stuck`). Con la Plancia pubblicata oggi (0.1.20, senza
+     porta) la pagina «Ricerca» dice «Casa: aggiorna Plancia», senza interruttore (`house-real-page.png`): **la 0.6.0 esce insieme a una
+     Plancia con la porta**, o quella riga promette un aggiornamento che non c'è. Cosa manca a Plancia: in fondo a `plancia-door.md`.
    - I messaggi, `feature/search-messages` (`wf_42659b2a-1e5`), a db3f18cb: letto anche questo. Prima i più recenti; un minuto dopo la ricerca
      niente di loro resta in memoria (`messages-gone`). Corrono le prove con 15 e 17; poi la rileggono in tre.
    Chi finisce per primo entra in `main` per primo; per l'altro c'è già lo script che risolve i conflitti (`scratchpad/messages/tools/unite.py`).

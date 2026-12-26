@@ -42,6 +42,11 @@ sealed interface Found {
         override val id get() = "${person.id}"
     }
 
+    /** A [thing] of the house as it was when it was found: how it is now is known by who keeps the house. */
+    data class OfHouse(val thing: Thing) : Found {
+        override val id get() = thing.id
+    }
+
     data class Text(val sms: SaidIn) : Found {
         override val id get() = "${sms.message.id}"
     }
@@ -77,14 +82,16 @@ sealed interface Found {
 
 /**
  * Whether "Go" on the keyboard may open it, and so mark it before. Not what plays, a song or a recording: who types a word and
- * goes on wants to see something, and not to be heard by everybody around. With one of those at the top "Go" only sends the
- * keyboard away. The same goes for a message that was found by a word somebody wrote in it: it was looked for, and not who
- * wrote it, whose conversation would open. A new kind of row has to be decided here.
+ * goes on wants to see something, and not to be heard by everybody around. And of the things of a house it only opens those
+ * that their app shows, and never does anything with them: that takes a finger on the button. With one of the others at the top
+ * "Go" only sends the keyboard away. The same goes for a message that was found by a word somebody wrote in it: it was looked
+ * for, and not who wrote it, whose conversation would open. A new kind of row has to be decided here.
  */
 internal val Found.byGo: Boolean
     get() = when (this) {
         is Found.Document -> !file.plays
         is Found.Tune -> false
+        is Found.OfHouse -> thing.opens
         is Found.Text -> sms.said.byWho
         is Found.Notice -> found.byGo
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web,

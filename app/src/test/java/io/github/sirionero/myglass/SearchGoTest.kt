@@ -7,6 +7,9 @@ import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.Message
 import io.github.sirionero.myglass.search.Section
 import io.github.sirionero.myglass.search.Tags
+import io.github.sirionero.myglass.search.Thing
+import io.github.sirionero.myglass.search.ThingKind
+import io.github.sirionero.myglass.search.Verb
 import io.github.sirionero.myglass.search.Wanted
 import io.github.sirionero.myglass.search.Writer
 import io.github.sirionero.myglass.search.byGo
@@ -58,5 +61,18 @@ class SearchGoTest {
         val people = Section(Group.People, listOf(Found.Call("123456")))
         assertEquals("call", goes(files, web, music, people))
         assertEquals("sum", firstOf(listOf(Section(Group.Sums, listOf(Found.Sum("1+1", "2", "2")))), listOf(music, web), all = true) { it.byGo }?.id)
+    }
+
+    @Test
+    fun `of a house Go opens only what its app shows, whatever its button would do, and never what is under the rest`() {
+        fun house(vararg things: Thing) = Section(Group.House, things.map { Found.OfHouse(it) })
+        for (kind in ThingKind.entries) for (verb in listOf(null) + Verb.entries) {
+            val shown = Thing("shown", "Onde", kind, verb = verb, opens = true)
+            val closed = Thing("closed", "Onde", kind, verb = verb)
+            assertEquals("$kind $verb", "shown", goes(web, house(shown, closed)))
+            assertEquals("$kind $verb", null, goes(web, house(closed, shown)))
+        }
+        val people = Section(Group.People, listOf(Found.Call("123456")))
+        assertEquals("call", goes(web, house(Thing("closed", "Onde", ThingKind.Light, verb = Verb.On)), people))
     }
 }

@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,12 +58,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
@@ -133,9 +139,20 @@ fun SearchResults(
     LaunchedEffect(search, on) { search.begin(on) }
     LaunchedEffect(typed, apps, on, ready) {
         val patience = if (search.hasRead(on, typed)) PATIENCE else READING
-        // The page that says where to look covers the rows, and what is turned on there may take longer to come.
-        gather(search.slow(typed, on), last, patience, seen = { !searching.options }) { tail = Tail(typed, on, it, false) }
-        tail = Tail(typed, on, tail.found, ready > 0)
+        var whole = false
+        fun found(all: Answers<Found>) {
+            tail = Tail(typed, on, all, whole)
+        }
+        gather(
+            search.slow(typed, on), last, patience, search.aside(typed, on),
+            // The page that says where to look covers the rows, and what is turned on there may take longer to come.
+            seen = { !searching.options },
+            all = {
+                whole = ready > 0
+                found(tail.found)
+            },
+            show = ::found,
+        )
     }
     // Until the slow sources have answered, what they found for the letter before stays there, with the words of now.
     val under = remember(tail, last, on) {
@@ -144,7 +161,12 @@ fun SearchResults(
         Answers(found.first.map(ofNow), found.late.map(ofNow))
     }
     val answered = tail.of == typed && tail.whole
-    val best = firstOf(now, under.all, all = answered) { it.byGo }
+    val best = firstOf(now, under.waited, all = answered) { it.byGo }
+    val sight = remember { InSight() }
+    if (under.all.any { it.group == Group.House }) {
+        KeptUp(searching) { sight.within(extent) }
+        Around(searching, sight)
+    }
 
     DisposableEffect(searching, list) {
         list.requestScrollToItem(0)
@@ -184,12 +206,16 @@ fun SearchResults(
                 else -> 20.dp
             }
             Column((if (slow) Modifier.animateItem(tween(160), null, null) else Modifier).padding(top = over)) {
-                if (title != null) Heading(section.group, title, home)
                 val more = others(section)
                 val some = if (more) section.rows.take(few(section.group)) else section.rows
+                if (section.group == Group.House) {
+                    HouseHeading(searching, some.map { it.id }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
+                } else if (title != null) {
+                    Heading(section.group, title, home)
+                }
                 for ((number, one) in some.withIndex()) key(one.id) {
                     if (number > 0) Hair(seen = one != best && some[number - 1] != best)
-                    FoundRow(searching, one, one == best, home)
+                    FoundRow(searching, one, one == best, home, typed, sight)
                 }
                 if (more) {
                     Hair(seen = some.last() != best)
@@ -217,6 +243,20 @@ fun SearchResults(
         apps = { if (icons.isNotEmpty()) OnWallpaper(stringResource(R.string.find_apps), icons, cols, best, app = app) },
         rows = rows,
     )
+}
+
+/** As long as somebody may see the things of the house, those that are [shown] at a moment are kept up to date. */
+@Composable
+private fun KeptUp(searching: Searching, shown: () -> List<String>) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val seen by rememberUpdatedState(shown)
+    LaunchedEffect(searching, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // They are laid out first.
+            withFrameNanos { }
+            searching.search.house.watch { if (searching.covered) emptyList() else seen() }
+        }
+    }
 }
 
 /**
@@ -310,6 +350,7 @@ private val Group.title: Int?
         Group.Chats -> R.string.find_chats
         Group.Pages -> R.string.find_pages
         Group.People -> R.string.find_people
+        Group.House -> R.string.find_house
         Group.Music -> R.string.find_music
         Group.Sms -> R.string.find_sms
         Group.Notices -> R.string.find_notices
@@ -329,7 +370,7 @@ private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (
 }
 
 @Composable
-private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?) {
+private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight) {
     val search = searching.search
     when (one) {
         is Found.App -> {}
@@ -378,6 +419,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             // Not every app says who wrote.
             MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, best) }
         }
+        is Found.OfHouse -> HouseRow(searching, one, best, typed, sight)
         is Found.Document -> {
             val file = one.file
             val day = remember(file) {
@@ -452,7 +494,12 @@ private fun Seen(files: Files, file: Filed, bare: Boolean) {
 private fun Picture(image: ImageBitmap, shape: Shape) =
     Image(image, null, Modifier.size(MARK).clip(shape).border(1.dp, LocalTheme.current.ink.copy(alpha = 0.12f), shape), contentScale = ContentScale.Crop)
 
-/** A row: what was found, and what touching it does, that TalkBack says too. What is of a certain [time] says it at the other end of its title. */
+/**
+ * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
+ * says that is [spoken] is read aloud also when it changes by itself. What is of a certain [time] says it at the other end of
+ * its title. Before the [detail] there may be [where] something is, which is cut first where there is no room. What is
+ * [trailing] is at the end of the row, and [under] what it says there may be more.
+ */
 @Composable
 internal fun Touched(
     searching: Searching,
@@ -465,6 +512,11 @@ internal fun Touched(
     time: String? = null,
     large: Boolean = false,
     hold: Boolean = false,
+    opens: Boolean = true,
+    spoken: Boolean = false,
+    lines: Int = 1,
+    where: String? = null,
+    under: @Composable () -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
     sign: @Composable () -> Unit,
 ) {
@@ -479,32 +531,41 @@ internal fun Touched(
         quiet()
         searching.held = Searching.Held(one, bounds)
     }
+    val said = if (spoken) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
+    val touch = said.combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
+        if (one !is Found.Sum) quiet()
+        searching.run(one)
+    }
+    // Only what is written there, and not all of the row with its button: when who has the screen read asks for something that
+    // does nothing, Android puts a finger in the middle of it.
+    val read = said.semantics(mergeDescendants = true) { }
     Row(
         modifier
             .fillMaxWidth()
             .onGloballyPositioned { bounds = it.boundsInWindow() }
             .background(ground, RoundedCornerShape(ROUND - EDGE))
-            .combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
-                if (one !is Found.Sum) quiet()
-                searching.run(one)
-            }
+            .then(if (opens) touch else Modifier)
             .heightIn(min = 58.dp)
             .padding(horizontal = ROW_SIDE, vertical = 8.dp),
         Arrangement.spacedBy(ROW_GAP),
         Alignment.CenterVertically,
     ) {
         sign()
-        Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
-            val soft = if (best || pressed) theme.softMarked else theme.soft
-            if (time != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Say(title, modifier = Modifier.weight(1f).alignByBaseline(), lines = 1)
-                    Say(time, Type.Small, soft, Modifier.alignByBaseline(), lines = 1)
+        Column(Modifier.weight(1f)) {
+            Column(if (opens) Modifier else read, Arrangement.spacedBy(1.dp)) {
+                val soft = if (best || pressed) theme.softMarked else theme.soft
+                if (time != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Say(title, modifier = Modifier.weight(1f).alignByBaseline(), lines = 1)
+                        Say(time, Type.Small, soft, Modifier.alignByBaseline(), lines = 1)
+                    }
+                } else {
+                    // What acts on something has to say all of its name: in a house many begin with the same word.
+                    Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore || one is Found.OfHouse) 2 else 1)
                 }
-            } else {
-                Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
+                if (where != null) WhereAndHow(where, detail, soft) else if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one is Found.InStore) 2 else lines)
             }
-            if (detail.isNotEmpty()) Say(detail, Type.Small, soft, lines = if (one is Found.InStore) 2 else 1)
+            under()
         }
         trailing()
     }
@@ -529,6 +590,7 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
     val theme = LocalTheme.current
     val quiet = keyboardAway()
     val (mark, also) = when (group) {
+        Group.House -> Mark.House to R.string.find_also_house
         Group.Sms -> Mark.Write to R.string.find_also_sms
         Group.Notices -> Mark.Bell to R.string.find_also_notices
         // The music comes with the files, as long as nobody has said anything of it.
@@ -553,7 +615,7 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Say(stringResource(also))
-            (if (stuck) R.string.find_stuck else sources.asks(group))?.let { Say(stringResource(it), Type.Small, theme.soft) }
+            (if (stuck) stringResource(R.string.find_stuck) else sources.asks(group))?.let { Say(it, Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)

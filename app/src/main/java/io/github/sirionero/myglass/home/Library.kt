@@ -164,6 +164,8 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
         active = { sheet.out },
         alone = { sheet.focus },
         typed = { query.text },
+        // How far the sheet is, on which it moves as it is drawn, and how high the keyboard, from under which it comes.
+        beside = { if (window.isWindowFocused && !menu()) sheet.open to ime.getBottom(density) else null },
         again = { typed, alone, type ->
             query = TextFieldValue(typed, TextRange(typed.length))
             sheet.reopen(alone, type)

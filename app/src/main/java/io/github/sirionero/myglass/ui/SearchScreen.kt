@@ -2,8 +2,10 @@ package io.github.sirionero.myglass.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -22,9 +24,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.search.Group
+import io.github.sirionero.myglass.search.HouseLine
 import io.github.sirionero.myglass.search.Sources
+import io.github.sirionero.myglass.search.looks
 import io.github.sirionero.myglass.search.rememberSources
 import io.github.sirionero.myglass.search.search
+import io.github.sirionero.myglass.search.stuck
+import io.github.sirionero.myglass.search.turns
 
 /** The sources that can be turned off, in the order the results have them. */
 private val switches = listOf(
@@ -33,6 +39,7 @@ private val switches = listOf(
     Triple(Group.Chats, R.string.find_chats, R.string.search_chats_detail),
     Triple(Group.Pages, R.string.find_pages, R.string.search_pages_detail),
     Triple(Group.People, R.string.find_people, R.string.search_people_detail),
+    Triple(Group.House, R.string.find_house, R.string.search_house_detail),
     Triple(Group.Music, R.string.find_music, R.string.search_music_detail),
     Triple(Group.Sms, R.string.find_sms, R.string.search_sms_detail),
     Triple(Group.Notices, R.string.find_notices, R.string.search_notices_detail),
@@ -41,6 +48,34 @@ private val switches = listOf(
     Triple(Group.Web, R.string.find_web, R.string.search_web_detail),
     Triple(Group.Stores, R.string.find_stores, R.string.search_stores_detail),
 )
+
+/**
+ * The house, which is another app's to give: [name] is what that is called. While there is something that keeps it from giving
+ * anything the line says that, and there is a switch only where one does something: where it is on, at least that of turning it
+ * off.
+ */
+@Composable
+private fun HouseSwitch(sources: Sources, name: String) {
+    val house = sources.house
+    val said = when (house) {
+        HouseLine.Copied -> stringResource(R.string.search_house_copied)
+        HouseLine.Shut -> stringResource(R.string.search_house_shut, name)
+        HouseLine.Silent -> stringResource(R.string.house_silent, name)
+        HouseLine.UpdateIt -> stringResource(R.string.search_house_update, name)
+        HouseLine.Outdated -> stringResource(R.string.search_house_update_on, name)
+        HouseLine.UpdateMe -> stringResource(R.string.search_house_update_on, "myGlass")
+        HouseLine.Refuses -> stringResource(R.string.search_house_refuses, name)
+        HouseLine.Absent, HouseLine.Free, HouseLine.On -> {
+            val finds = stringResource(R.string.search_house_detail, name)
+            sources.asks(Group.House)?.let { "$finds. $it." } ?: finds
+        }
+    }
+    if (house.turns || house.stuck) {
+        SwitchLine(stringResource(R.string.find_house), said, house.looks || house.stuck) { sources.turn(Group.House, it) }
+    } else {
+        Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = RowHeight).padding(vertical = 8.dp), Alignment.CenterStart) { Say(said, colour = LocalTheme.current.soft) }
+    }
+}
 
 /**
  * Of what Android guards and has not allowed: the reason is not known, but one of them can be told how to be got rid of, in
@@ -70,9 +105,14 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
             val helped = about?.takeIf(sources::stuck) ?: switches.firstOrNull { sources.stuck(it.first) }?.first
             Rows {
                 for ((group, title, detail) in switches) {
+                    if (group == Group.House && sources.house == HouseLine.Absent) continue
                     if (group != switches.first().first) Hairline()
+                    if (group == Group.House) {
+                        HouseSwitch(sources, search.keeper.label)
+                        continue
+                    }
                     val finds = stringResource(detail)
-                    val asks = sources.asks(group)?.let { stringResource(it) }
+                    val asks = sources.asks(group)
                     val said = when {
                         sources.refused(group) -> stringResource(R.string.search_refused)
                         asks != null -> "$finds. $asks."

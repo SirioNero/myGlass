@@ -426,9 +426,10 @@ class SearchListsTest {
 
     @Test
     fun `at most two places are offered, from three letters`() {
-        assertEquals(listOf(Group.People, Group.Files), offers("cal") { true })
-        assertEquals("who has said something to the first is offered the next", listOf(Group.Files, Group.Sms), offers("cal") { it != Group.People })
-        assertEquals(listOf(Group.Sms, Group.Notices), offers("cal") { it != Group.People && it != Group.Files })
+        assertEquals("first the house, where an app has one", listOf(Group.House, Group.People), offers("cal") { true })
+        assertEquals(listOf(Group.People, Group.Files), offers("cal") { it != Group.House })
+        assertEquals("who has said something to the first is offered the next", listOf(Group.Files, Group.Sms), offers("cal") { it != Group.House && it != Group.People })
+        assertEquals(listOf(Group.Sms, Group.Notices), offers("cal") { it != Group.House && it != Group.People && it != Group.Files })
         assertEquals(listOf(Group.Notices), offers("cal") { it == Group.Notices })
         assertEquals(emptyList<Group>(), offers("ca ") { true })
         assertEquals(emptyList<Group>(), offers("calendar") { false })
@@ -444,6 +445,42 @@ class SearchListsTest {
             late.getOrNull(shown.size - 1)?.complete(Unit)
         }
         assertEquals(listOf("", "Files[f]", "Files[f] People[p]"), shown)
+    }
+
+    @Test(timeout = 20_000)
+    fun `who is asked aside is not waited for, neither to show the rest nor to say that all have answered`() = runBlocking {
+        val shown = ArrayList<String>()
+        val never = CompletableDeferred<Unit>()
+        val aside: List<suspend () -> Section<String>> = listOf({ never.await(); section(Group.House, "h") })
+        val job = launch {
+            gather(
+                listOf({ section(Group.Files, "f") }, { delay(60); section(Group.People, "p") }), listOf(section(Group.Web, "w")), patience = 10,
+                aside = aside, all = { shown += "all" },
+            ) { shown += it.all.said() }
+        }
+        while ("all" !in shown) delay(5)
+        assertEquals(listOf("Files[f] Web[w]", "Files[f] Web[w] People[p]", "all"), shown)
+        assertTrue(job.isActive)
+        never.complete(Unit)
+        job.join()
+        assertEquals("under all the rest, whatever its place", "Files[f] Web[w] People[p] House[h]", shown.last())
+        // With nobody to wait for, not even a moment; but one that has answered by then is in its place.
+        shown.clear()
+        val fast = CompletableDeferred<Unit>()
+        gather(listOf({ fast.complete(Unit); delay(30); section(Group.Files, "f") }), emptyList(), patience = 10_000, aside = listOf({ fast.await(); section(Group.House, "h") })) { shown += it.all.said() }
+        assertEquals(listOf("House[h] Files[f]"), shown)
+    }
+
+    @Test
+    fun `the things of a house that come late do not change what Go opens`() {
+        val house = section(Group.House, "h")
+        val web = section(Group.Web, "w")
+        val late = Answers(listOf(web), listOf(house))
+        assertEquals("w", firstOf(emptyList(), late.waited, all = true) { true })
+        // In their place they count, and one that Go may not open is not passed over.
+        assertEquals("h", firstOf(emptyList(), Answers(listOf(house, web)).waited, all = true) { true })
+        assertNull(firstOf(emptyList(), Answers(listOf(house, web)).waited, all = true) { it != "h" })
+        assertEquals("others that come late do, as Go waits for them", "p", firstOf(emptyList(), Answers(listOf(web), listOf(section(Group.People, "p"))).waited, all = true) { true })
     }
 
     @Test
@@ -557,8 +594,8 @@ class SearchListsTest {
     }
 
     @Test
-    fun `files, people and messages are looked for only when somebody wants them`() {
-        assertEquals(Group.entries - Group.Files - Group.People - Group.Music - Group.Sms - Group.Notices, on(Choices()))
+    fun `files, people, the house and messages are looked for only when somebody wants them`() {
+        assertEquals(Group.entries - Group.Files - Group.People - Group.Music - Group.House - Group.Sms - Group.Notices, on(Choices()))
         assertTrue(Group.Files in Choices().with(Group.Files, true))
         assertFalse(Group.Web in Choices().with(Group.Web, false))
     }

@@ -73,6 +73,9 @@ place of what is here now", and nothing on the phone changes until the answer is
   it doesn't allow files, contacts, text messages or the notifications, the search doesn't look in them even if the file
   says so: their switches are off, the page of the search says why, and Android is
   asked only when somebody turns them on.
+- That the search looked for the things of a house is in the file; none of those things is, nor which app was allowed to
+  be asked for them, which somebody said with a finger on that phone. So it comes back switched off: the page of the
+  search says that it was on in the copy, and no app is asked for anything until somebody turns it on there.
 
 A field added to the settings, to the Home or to what the search looks for needs nothing here: it goes with the file.
 What must not go with it, or means something else on another phone, does: see `Backup.kt` and its test.
