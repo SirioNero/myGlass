@@ -41,12 +41,24 @@ internal fun Context.settingsAmong(apps: List<AppEntry>): AppEntry? {
     return apps.firstOrNull { it.component.packageName == one && it.user == Process.myUserHandle() }
 }
 
-/** The [app] that looks for words on the web, called [name]. One that does not take them [asks] nothing: it opens a page of results. */
+/** The [app] that looks for words on the web, called [name]. One that [asks] takes them from other apps, for its own search engine. */
 data class WebSearch(val app: String, val name: String, val asks: Boolean) {
-    fun open(typed: String): Intent =
-        if (asks) Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, typed).setPackage(app)
-        else Intent(Intent.ACTION_VIEW, Uri.Builder().scheme("https").authority("duckduckgo.com").appendQueryParameter("q", typed).build()).setPackage(app)
+    /**
+     * What looks for what is [typed]: the [engine] written on the page of the search, opened in this app, or else the app with
+     * its own search engine. Null if neither is there: there is nowhere to look, and myGlass has no engine of its own.
+     */
+    fun open(typed: String, engine: SearchEngine?): Intent? = when {
+        engine != null -> Intent(Intent.ACTION_VIEW, Uri.parse(engine.with(typed))).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app)
+        asks -> Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, typed).setPackage(app)
+        else -> null
+    }
 }
+
+/**
+ * Of these, the rows of the web with this [engine]: the first always, which says where to write one when it has nowhere to
+ * look; of the others only those that can look somewhere.
+ */
+internal fun List<WebSearch>.lookingWith(engine: SearchEngine?): List<WebSearch> = filterIndexed { at, one -> at == 0 || one.asks || engine != null }
 
 /**
  * The browser of the user first, whether it takes words or not, and without one whoever takes them; then the other browsers,

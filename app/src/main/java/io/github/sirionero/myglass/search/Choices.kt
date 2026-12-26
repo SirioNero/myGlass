@@ -11,6 +11,11 @@ data class Choices(
     val quiet: Set<String> = emptySet(),
     /** The package of the store where apps to download are opened, if one was chosen. */
     val store: String? = null,
+    /**
+     * The search engine written by hand ([SearchEngine]), where the row of the web looks; null when there is none, and the
+     * browser looks with its own, if it takes words from other apps.
+     */
+    val engine: String? = null,
 ) {
     /**
      * Whether somebody wants it. One that is not written is off, but for those that are on [FROM_THE_START], and for two that

@@ -17,9 +17,8 @@ import kotlin.math.abs
 /** From the touch, what comes within this is shown, its pictures too; what has not come by then is let go. */
 internal const val WEB_WAIT = 5_000L
 
-/** At the most, in bytes: the suggestions, the answer of DuckDuckGo, the pages of Wikipedia, a picture. */
+/** At the most, in bytes: the titles that Wikipedia suggests, its pages, a picture. */
 internal const val SUGGESTIONS_MOST = 16 * 1024
-internal const val ANSWER_MOST = 256 * 1024
 internal const val PAGES_MOST = 64 * 1024
 internal const val PICTURE_MOST = 512 * 1024
 
@@ -59,9 +58,6 @@ internal fun interface WebDoor {
     suspend fun get(url: String, most: Int): ByteArray
 }
 
-/** Where the phone is, for the two searches: its region for DuckDuckGo, and the language of Wikipedia. */
-internal class WebWhere(val region: String, val wiki: String)
-
 /** How it goes with the results from the web, for the [words] that were typed. */
 internal sealed interface WebNow {
     val words: String?
@@ -75,7 +71,7 @@ internal sealed interface WebNow {
 
     data class Shown(override val words: String, val found: WebFound) : WebNow
 
-    /** All three answered, with nothing. */
+    /** Both answered, with nothing. */
     data class Empty(override val words: String) : WebNow
 
     /** Not all of them answered, and what came is nothing. Without a [way] to the network none of them did. */
@@ -84,9 +80,9 @@ internal sealed interface WebNow {
 
 /**
  * The results from the web for the words in the field, which are asked for only when somebody touches the row that asks
- * ([ask]): never by themselves, at a letter or when the search opens. Three at once, to DuckDuckGo for what its search would
- * suggest and for its instant answer, and to Wikipedia for the first pages; then the [pictures] of what is shown, four at the
- * most. What has come within [within] of the touch is shown, and the rest let go.
+ * ([ask]): never by themselves, at a letter or when the search opens. Two at once, both to Wikipedia in the language of the
+ * phone ([wiki]): for its first pages, and for the titles that begin as the words do; then the [pictures] of what is shown,
+ * three at the most. What has come within [within] of the touch is shown, and the rest let go.
  *
  * Nothing of it goes to a disk: it is here while the search is there, and only for the words that are in the field. Other words
  * ([keep]), the search closed, the source turned off, a minute of rest ([drop]): it is all let go, what is still being asked too.
@@ -94,7 +90,7 @@ internal sealed interface WebNow {
 internal class WebAnswers<P : Any>(
     private val scope: CoroutineScope,
     private val door: WebDoor,
-    private val where: () -> WebWhere,
+    private val wiki: () -> String,
     private val clock: () -> Long,
     private val within: Long = WEB_WAIT,
     /** Where it says how many of the pictures came ([picturesSaid]): numbers, and never an address. */
@@ -157,18 +153,14 @@ internal class WebAnswers<P : Any>(
 
     private suspend fun look(words: String, mine: Int) = coroutineScope {
         val began = clock()
-        val here = where()
-        // DuckDuckGo: what its search suggests, and its instant answer.
-        val suggested = async { came { readSuggestions(door.get(WebPlaces.suggestions(words, here.region), SUGGESTIONS_MOST), words) ?: unread() } }
-        val answered = async { came { readAbstract(door.get(WebPlaces.answer(words), ANSWER_MOST)) ?: unread() } }
-        // Wikipedia: the first pages.
-        val paged = async { came { readPages(door.get(WebPlaces.pages(words, here.wiki), PAGES_MOST)) ?: unread() } }
-        withTimeoutOrNull(within) { listOf(suggested, answered, paged).joinAll() }
+        val language = wiki()
+        val suggested = async { came { readTitles(door.get(WebPlaces.suggestions(words, language), SUGGESTIONS_MOST)) ?: unread() } }
+        val paged = async { came { readPages(door.get(WebPlaces.pages(words, language), PAGES_MOST)) ?: unread() } }
+        withTimeoutOrNull(within) { listOf(suggested, paged).joinAll() }
         val suggestions = suggested.result()
-        val duck = answered.result()
         val pages = paged.result()
-        val found = webFound(words, suggestions.value, duck.value, pages.value)
-        val all = listOf(suggestions, duck, pages)
+        val found = webFound(suggestions.value, pages.value)
+        val all = listOf(suggestions, pages)
         val end = when {
             !found.nothing -> WebNow.Shown(words, found)
             all.all { it is Came.Got } -> WebNow.Empty(words)

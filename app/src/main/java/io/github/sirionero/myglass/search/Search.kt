@@ -74,7 +74,7 @@ class Search private constructor(private val context: Context) {
         // The version as Android has it, and not as the build says it: in this package a flag of the build would be read as one
         // that decides who is trusted (HouseTrustTest).
         WebWire { WebPlaces.agent(context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()) },
-        where = { Locale.getDefault().let { WebWhere(WebPlaces.region(it.language, it.country), WebPlaces.wiki(it.language)) } },
+        wiki = { WebPlaces.wiki(Locale.getDefault().language) },
         clock = SystemClock::elapsedRealtime,
         said = { Log.i("myGlass", "The web: $it") },
     ) { bytes, side -> webPicture(bytes, side, context.resources.displayMetrics.density) }
@@ -300,7 +300,7 @@ class Search private constructor(private val context: Context) {
         val text = typed.trim()
         if (text.isEmpty()) return emptyList()
         return listOf(
-            Section(Group.Web, webs.mapIndexed { at, one -> Found.Web(text, one.takeIf { at > 0 }) }),
+            Section(Group.Web, webs.lookingWith(SearchEngine.read(choices.now.value.engine)).mapIndexed { at, one -> Found.Web(text, one.takeIf { at > 0 }) }),
             Section(Group.Stores, stores.all.value.filter { it.asks != Asks.No }.map { Found.InStore(text, it) }),
             Section(Group.FromWeb, listOf(Found.FromWeb(text))),
         ).filter { it.group in on && it.rows.isNotEmpty() }

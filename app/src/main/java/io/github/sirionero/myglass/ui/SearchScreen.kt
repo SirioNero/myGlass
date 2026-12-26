@@ -10,21 +10,35 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.EngineTrouble
 import io.github.sirionero.myglass.search.Group
 import io.github.sirionero.myglass.search.HouseLine
+import io.github.sirionero.myglass.search.NotLearned
+import io.github.sirionero.myglass.search.Search
+import io.github.sirionero.myglass.search.SearchEngine
 import io.github.sirionero.myglass.search.Sources
 import io.github.sirionero.myglass.search.looks
 import io.github.sirionero.myglass.search.rememberSources
@@ -90,6 +104,64 @@ private fun Stuck(sources: Sources) = Row(
     Chip(stringResource(R.string.open), false) { sources.details() }
 }
 
+/**
+ * The search engine written by hand ([SearchEngine]), where the row of the web looks, in the browser. What is written is kept
+ * as soon as it is one, or nothing; until then the one before stays, and under the field it says what is wrong. Without one,
+ * it says whether the browser has its own. Opened from the row that has nowhere to look, it is in [sight], with the keyboard.
+ */
+@Composable
+private fun EngineBlock(search: Search, sight: Boolean) = Block(stringResource(R.string.search_engine)) {
+    val theme = LocalTheme.current
+    val chosen by search.choices.now.collectAsStateWithLifecycle()
+    var written by remember { mutableStateOf(TextFieldValue(chosen.engine.orEmpty())) }
+    // Where search.json is read only now, what it has comes into the field, unless something was written there meanwhile.
+    LaunchedEffect(search) {
+        val kept = search.choices.known().engine
+        if (written.text.isEmpty() && kept != null) written = TextFieldValue(kept)
+    }
+    val trouble = SearchEngine.trouble(written.text)
+    val engine = SearchEngine.read(chosen.engine)
+    val focus = remember { FocusRequester() }
+    val there = remember { BringIntoViewRequester() }
+    val away = LocalFocusManager.current
+    Say(stringResource(R.string.search_engine_detail), Type.Small, theme.soft)
+    NotLearned {
+        Field(
+            written,
+            stringResource(R.string.search_engine_hint),
+            Modifier.bringIntoViewRequester(there).focusRequester(focus),
+            brief = stringResource(R.string.search_engine_brief),
+            keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            actions = KeyboardActions(onDone = { away.clearFocus() }),
+        ) {
+            written = it
+            if (SearchEngine.trouble(it.text) == null) search.choices.change { now -> now.copy(engine = it.text.trim().ifEmpty { null }) }
+        }
+    }
+    val web = search.web
+    val said = when {
+        trouble != null -> stringResource(
+            when (trouble) {
+                EngineTrouble.NotAnAddress -> R.string.search_engine_not_address
+                EngineTrouble.NotSafe -> R.string.search_engine_not_safe
+                EngineTrouble.NoWords -> R.string.search_engine_no_words
+            },
+        )
+        engine != null -> stringResource(R.string.search_engine_now, engine.host)
+        web == null -> null
+        web.asks -> stringResource(R.string.search_engine_own, web.name)
+        else -> stringResource(R.string.search_engine_none, web.name)
+    }
+    // What is wrong in full ink, as what is to be done now; the rest as the other lines of the page.
+    if (said != null) Say(said, Type.Small, if (trouble != null) theme.ink else theme.soft)
+    if (sight) LaunchedEffect(Unit) {
+        // It is laid out first.
+        withFrameNanos { }
+        there.bringIntoView()
+        focus.requestFocus()
+    }
+}
+
 /** What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight. */
 @Composable
 fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, close: () -> Unit) {
@@ -104,6 +176,8 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
             Say(stringResource(R.string.search_finds_detail), Type.Small, theme.soft)
             // The same helps with all of them: it is there once, under the one that somebody is here for, or else the first.
             val helped = about?.takeIf(sources::stuck) ?: switches.firstOrNull { sources.stuck(it.first) }?.first
+            // Opened for the web, what is wanted is where to look there: the field of the search engine, under these.
+            val toEngine = about == Group.Web && Group.Web in sources.on
             Rows {
                 for ((group, title, detail) in switches) {
                     if (group == Group.House && sources.house == HouseLine.Absent) continue
@@ -124,7 +198,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                         SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
                         if (group == helped) Stuck(sources)
                     }
-                    if (group == about) LaunchedEffect(sight) {
+                    if (group == about && !toEngine) LaunchedEffect(sight) {
                         // It is laid out first.
                         withFrameNanos { }
                         sight.bringIntoView()
@@ -139,6 +213,7 @@ fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, clo
                 Chip(stringResource(R.string.search_browser), home == null, choice = true) { search.choices.change { it.copy(store = "") } }
             }
         }
+        if (Group.Web in sources.on) EngineBlock(search, sight = about == Group.Web)
         val opened = context.myGlass.apps.opened
         val some by opened.now.collectAsStateWithLifecycle()
         Block(stringResource(R.string.find_most)) {
