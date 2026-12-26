@@ -1234,7 +1234,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Le icone delle app da scaricare (0.7) sono nell'APK, `assets/fdroid-icons.pack`, per le prime `ICONS` = 3500 app
     dell'elenco: scaricate durante la ricerca, F-Droid vedrebbe quasi tutte le ricerche (scelta dell'utente). Il 23
     dicembre 2026: 3191 icone, 6,81 MB; tutte le 5140 app sarebbero 4724 icone e 10,08 MB (oltre 8 MB si chiede
-    all'utente, e `IconPackTest` si ferma). Le fa il workflow **F-Droid list** con `fdroid.tsv`, e si copiano con lui
+    all'utente, e `IconPackTest` si ferma). Con loro l'APK di release pesa 12,00 MB (la 0.6.0 ne pesava 5,12). Le fa il workflow **F-Droid list** con `fdroid.tsv`, e si copiano con lui
     (`git show FETCH_HEAD:fdroid-icons.pack > app/src/main/assets/fdroid-icons.pack`, e `F-Droid-icons.tsv` in `licenses/`):
     WebP 112 px con trasparenza, qualità 80; in cima un indice di testo (`F-Droid icons\t<giorno>\t112`, poi
     `pacchetto\tbyte\tlicenza` per immagine e una riga vuota), poi le immagini in fila. Nell'APK non è compresso
