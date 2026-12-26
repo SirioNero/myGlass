@@ -1,9 +1,65 @@
 #!/bin/bash
-# The pictures of the Preview workflow. Runs with the emulator on; nothing here stops the run, so that
-# whatever could be taken is published.
+# The pictures of the Preview workflow, in groups. preview.sh <group> takes those of one, with an emulator on where nothing
+# was done before: no group counts on what another leaves, and no two have a picture with the same name. Once myGlass is
+# installed nothing here stops the run, so that whatever could be taken is published.
+# The workflow asks it two things more: preview.sh groups "<names>", which groups to give an emulator to, and
+# preview.sh together <folder> "<names>", to make one of what they left.
 app=io.github.sirionero.myglass.dev
 main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
+# Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
+# emulator, not time.
+groups="themes library look turned veiled phone"
+# The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
+asked() {
+  local name chosen=""
+  for name in $1; do
+    [[ " $groups " = *" $name "* ]] && continue
+    echo "::error title=only::No group of pictures is called $name. The groups: $groups. Those of the checks want variant: release." >&2
+    exit 1
+  done
+  for name in $groups; do [[ -z "${1// /}" || " $1 " = *" $name "* ]] && chosen+=", \"$name\""; done
+  echo "[${chosen:2}]"
+}
+# One of the results of these groups, each as its emulator left them in a folder of its name under $1: the pictures side by
+# side, and of the texts one of each name, with the lines of every group under its name. crash.txt is there also when no
+# group has anything to say in it. It fails if a group didn't get to its end, or has a picture with the name of another's:
+# that one stays in its folder.
+together() {
+  local name file said whole=yes
+  : > "$1/crash.txt"
+  for name in $2; do
+    if [ ! -f "$1/$name/timings.txt" ]; then
+      said="The group $name did not get to its end. Its pictures: $(find "$1/$name" -name '*.png' -size +0 2> /dev/null | wc -l)"
+      echo "::error title=$name::$said"
+      echo "$said" | tee -a "$1/crash.txt" >> "$1/timings.txt"
+      whole=no
+    fi
+    for file in "$1/$name"/*; do
+      if [ ! -s "$file" ]; then
+        rm -f "$file"
+      elif [[ $file = */timings.txt ]]; then
+        cat "$file" >> "$1/timings.txt"; rm "$file"
+      elif [[ $file = *.txt ]]; then
+        { echo "--- $name ---"; cat "$file"; } >> "$1/${file##*/}"; rm "$file"
+      elif [ -e "$1/${file##*/}" ]; then
+        echo "::error title=$name::Another group has a picture called ${file##*/} too"
+        whole=no
+      else
+        mv "$file" "$1"
+      fi
+    done
+    rmdir "$1/$name" 2> /dev/null
+  done
+  cat "$1/timings.txt"
+  [ $whole = yes ]
+}
+case "$1" in
+  groups) asked "$2"; exit ;;
+  together) together "$2" "$3"; exit ;;
+esac
+group=$1
+[[ -n "$group" && " $groups " = *" $group "* ]] || { echo "Which group of pictures? One of: $groups"; exit 1; }
 mkdir -p $out
 # Now and then uiautomator fails at once, and there is nothing at all on the screen for it: then it is asked again.
 ui() {
@@ -25,6 +81,9 @@ still() {
   adb shell "date 122309412026.00; $demo clock -e hhmm 0941; $demo battery -e level 78 -e plugged true;
     $demo network -e wifi show -e level 4 -e fully true; $demo network -e mobile hide; $demo notifications -e visible false" > /dev/null
 }
+# With the emulator gone the group ends here, red. The pictures after would all be empty, and adb logcat, which the end of
+# this asks for what Android wrote, waits for a device until the workflow stops it.
+emulator_there() { timeout 60 adb wait-for-device shell true || { echo "::error title=$group::The emulator is gone"; exit 1; }; }
 # Without a graphics card the emulator draws a frame a second: a picture is taken when two in a row are the same.
 shot() {
   local file="$out/$1.png" last="" now try
@@ -37,6 +96,7 @@ shot() {
     sleep 1
   done
   echo "shot $1 after $try"
+  [ -s "$file" ] || emulator_there
 }
 show() { adb shell am start -W -n $main "$@" > /dev/null; }
 # What myGlass holds at this point, in memory.txt: what Android says of the process, and what the library that draws for
@@ -93,7 +153,7 @@ adb shell settings put secure long_press_timeout 2000
 # An emulator that has just started is busy, and so it is with a new app: until it is calm Android's own apps can hang.
 ui settle 120
 # Where Gradle leaves the APK; the workflow builds it on another machine, and says where it has come.
-adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}"
+adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}" || { echo "::error title=$group::myGlass did not install"; exit 1; }
 ui settle 60
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
@@ -103,12 +163,13 @@ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 ui has "Quickstep isn't responding" && ui tap "Close app"
 adb logcat -c
 
+# Every group goes through the page of the first time, and one has its picture.
 show --es theme light; shot first-run 6
+[ $group = themes ] || rm $out/first-run.png
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
-# Aspetto below its themes, and the Home as it is made there, in a light theme, in a dark one and in one with a colour of
-# its own. What was chosen is written by hand, laid over what is saved: the app is held still meanwhile, or it would
-# write its own over it, and starts again. ONLY=look stops here.
+# What was chosen is written by hand, laid over what is saved: the app is held still meanwhile, or it would write its own
+# over it, and starts again.
 settings=/data/user/0/$app/files/settings.json
 chosen() {
   local saved
@@ -135,6 +196,11 @@ print(json.dumps({app: {"score": 9.0 - at, "at": int(sys.argv[2]) * 1000} for at
 }
 # The wallpaper of another theme, as a photo among those that myGlass keeps.
 as_photo() { adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/$1.webp'" < app/src/main/assets/wallpapers/$1.webp; }
+# The photo that .github/photo.py makes, there too.
+one_photo() {
+  python3 .github/photo.py > photo.png
+  adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
+}
 # The search pulled down, with nothing else on the screen: as it opens, and with what some letters find. Where two others
 # are given, there are these first, for something that has only two rows.
 found() {
@@ -174,10 +240,11 @@ focuses() {
   adb shell "run-as $app rm no_backup/opened.json"
   chosen "$before"
 }
-looks() {
-  local theme try
-  python3 .github/photo.py > photo.png
-  adb shell "run-as $app sh -c 'mkdir -p files/photos; cat > files/photos/one.png'" < photo.png
+# Aspetto below its themes, and the Home as it is made there, in a light theme, in a dark one and in one with a colour of
+# its own.
+look() {
+  local theme
+  one_photo
   adb shell "run-as $app sh -c 'cd files/photos; cp one.png two.png'"
   # Not from the standard input, which adb would read.
   while read -r -u 3 theme what; do
@@ -214,21 +281,16 @@ CHOSEN
     adb shell cmd uimode night ${now#*:} > /dev/null
     for try in 1 2 3; do adb exec-out screencap -p > "$out/follow-${now%:*}-$try.png"; done
   done
-  # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies
-  # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one
-  # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
-  # apps, what is found there, and the Home being changed. Then the page of the widgets and the editor of one, where a
-  # widget is seen as it is on that Home, on the plane of the theme and over that wallpaper, and the time in it chosen.
-  # After those a theme over a photo of its own side on which its glass isn't read: a dark one over the dark photo and one
-  # over that photo as it is, and a light one over a light photo with dark woods in it. No page there: they are the theme's.
-  local first name with
+  cards
+}
+# Homes over a photo, as the lines on 3 say them: a name for the pictures, a theme, and what is chosen for it. With a folder,
+# a large one and one in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open,
+# the list of the apps, what is found there, the search alone, and the Home being changed. Of one that its photo has turned
+# around the page of the widgets too, and the editor of one, where a widget is seen as it is on that Home, on the plane of the
+# theme and over that wallpaper, and the time in it chosen: of another those pages are what they are over any wallpaper.
+homes() {
+  local first name theme with
   first=$(adb shell cat $settings)
-  adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
-  # In one of them all is dark but for a lamp right behind the way into search, which has to be read over it as well.
-  python3 .github/photo.py lamp > lamp.png
-  adb shell "run-as $app sh -c 'cat > files/photos/lamp.png'" < lamp.png
-  python3 .github/photo.py day > day.png
-  adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
   while read -r -u 3 name theme with; do
     chosen "$(python3 -c '
 import json, sys
@@ -260,24 +322,32 @@ print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
     adb shell input keyevent KEYCODE_HOME; sleep 2
     show --es theme $theme --es screen edit; shot $name-edit 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
-    [[ $name == veil-* ]] && continue
+    [[ $name = turned-* ]] || continue
     show --es theme $theme --es screen gallery; shot $name-gallery 4
     adb shell input keyevent KEYCODE_HOME; sleep 1
     show --es theme $theme --es screen editor; shot $name-editor 4
     adb shell input tap 420 785; shot $name-editor-part 1.5
     adb shell input keyevent KEYCODE_HOME; sleep 1
-  done 3<<'TURNED'
+  done
+  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
+}
+# A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies on it
+# is written as the names of the apps are, and what covers it as the theme is.
+turned() {
+  local theme
+  one_photo
+  adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
+  # In the last all is dark but for a lamp right behind the way into search, which has to be read over it as well.
+  python3 .github/photo.py lamp > lamp.png
+  adb shell "run-as $app sh -c 'cat > files/photos/lamp.png'" < lamp.png
+  homes 3<<'TURNED'
 turned-light light {"photos": {"light": "one.png"}, "lays": {}}
 turned-light-dark light {"photos": {"light": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
 turned-paper paper {"photos": {"paper": "one.png"}, "lays": {}}
 turned-paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
 turned-dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
 turned-lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
-veil-dark dark {"photos": {"dark": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
-veil-monokai monokai {"photos": {"monokai": "one.png"}, "lays": {}}
-veil-light light {"photos": {"light": "day.png"}, "lays": {"day.png": {"y": 0.62, "zoom": 1.25}}}
 TURNED
-  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}, "lays": {}}))' "$first")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
   for theme in dark paper; do
     show --es theme $theme --es screen gallery; shot gallery-$theme 4
@@ -289,6 +359,22 @@ TURNED
     ui tap App; shot editor-apps-$theme 3
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
+}
+# A theme over a photo of its own side on which its glass isn't read, where all lies on a veil: a dark one over the dark photo
+# and one over that photo as it is, and a light one over a light photo with dark woods in it.
+veiled() {
+  one_photo
+  python3 .github/photo.py day > day.png
+  adb shell "run-as $app sh -c 'cat > files/photos/day.png'" < day.png
+  homes 3<<'VEILED'
+veil-dark dark {"photos": {"dark": "one.png"}, "lays": {"one.png": {"dark": 0.3}}}
+veil-monokai monokai {"photos": {"monokai": "one.png"}, "lays": {}}
+veil-light light {"photos": {"light": "day.png"}, "lays": {"day.png": {"y": 0.62, "zoom": 1.25}}}
+VEILED
+}
+# The rest of the group look.
+cards() {
+  local theme try
   # The cards that are closed until they are touched, where white knobs are on white panels. With its sliders moved the
   # card of the glass says so, and is told by that from the icons of glass, which have its name.
   chosen '{"photos": {}, "lays": {}, "iconShape": "square", "tunings": {"paper": {"frost": 0.7}}}'
@@ -353,122 +439,86 @@ print(json.dumps({"home": home, "iconShape": "drop"}))' "$before")"
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
   chosen '{"photos": {}, "tunings": {}}'
 }
-if [ "$ONLY" = look ]; then
-  looks
-  adb logcat -d -b crash > $out/crash.txt
-  # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
-  # what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
-  # Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
-  # HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
-  # the frames that came late).
-  adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
-  adb shell pidof $app > $out/alive.txt
-  exit 0
-fi
-for theme in light dark monokai; do
-  show --es theme $theme
-  shot home-$theme 4
-done
-weigh "the Home, after three themes"
-
-# The themes after the first three: the Home, the list of apps, the search and Look of each, and no more, so that one
-# added tomorrow is in the pictures without making them much longer. ONLY=themes stops here.
+# The themes after the first three, by their files.
 others=$(ls app/src/main/assets/themes | sed -n 's/\.json$//p' | grep -vxE 'light|dark|monokai')
-for theme in $others; do
-  show --es theme $theme; shot home-$theme 4
-  pull library-$theme 540 1500 540 500 1500
-  adb shell input keyevent KEYCODE_HOME; sleep 2
-  found focus-$theme
-  show --es theme $theme --es screen look; shot look-$theme 3
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-done
-# Their cards in Look are to the right of the first three: the row, a screen at a time, with the first of them
-# chosen; then the last one is chosen with a finger, by its name, as a person would.
-row=($others)
-if [ ${#row[@]} -gt 0 ]; then
-  show --es theme ${row[0]} --es screen look; sleep 3
-  for part in $(seq 2 $(( (${#row[@]} + 1) / 2 + 1 ))); do swipe 1000 650 80 650 1500; shot look-row-$part 2; done
-  ui tap "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["name"]["it"])' app/src/main/assets/themes/${row[-1]}.json)"
-  shot look-row-chosen 3
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-fi
-weigh "after the Home, the list of the apps, the search and Aspetto of every other theme"
-if [ "$ONLY" = themes ]; then
-  adb logcat -d -b crash > $out/crash.txt
-  adb shell pidof $app > $out/alive.txt
-  exit 0
-fi
 
-show --es theme dark
-pull library 540 1500 540 500 1500
-adb shell input keyevent KEYCODE_HOME; shot home-back 2
-pull library-long 540 1900 540 300 2500
-adb shell input keyevent KEYCODE_HOME; sleep 3
-# Quick, and once: a stroke that the phone tells late, all in one event, opens the list like any other.
-swipe 540 1500 540 900 400; shot library-short 2.5
-ui tap "Cerca app e altro" "Search apps and more"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
-adb shell input keyevent KEYCODE_HOME; shot home-back 2
-sleep 1.5
-# What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
-# scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The search
-# comes down in 525. The second stop is where the Home has gone and the list has not come yet.
-carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
-carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
-# While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
-# from the edge of the screen, where Android's way back is. And before the search is pulled down, not after it: this
-# finger is where the keyboard of the search was, and here Android takes the window of the keyboard away from two to
-# four seconds after it stops drawing it. A finger that comes down there meanwhile is the keyboard's: myGlass never
-# hears of it, the page stays where it is, and only Android's log says why ("Touched window was removed: ...
-# InputMethod").
-show --es theme dark --es screen edit
-carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
-adb shell input keyevent KEYCODE_HOME; sleep 3
-carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
-adb shell input keyevent KEYCODE_HOME; sleep 1.5
-weigh "after the list of the apps, a page turned while the Home is edited, and the search, opened and closed"
-# Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
-# the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
-# The emulator has no graphics card, and Android counts no memory of pictures there: the page is told a number, as large
-# as one that a phone has shown, so that the line of what myGlass does not keep is in the picture too. The theme comes
-# first: the page counts as it opens, and the wallpaper of the theme before would be counted with this one.
-show --es theme monokai; sleep 3
-show --es screen measures --ei graphics 582; shot measures 3
-ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
-swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
-for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
-shot measured 2
-weigh "on the page of the measures"
-adb shell input keyevent KEYCODE_HOME; sleep 1.5
-focuses
-if [ "$ONLY" = library ]; then
-  adb logcat -d -b crash > $out/crash.txt
-  exit 0
-fi
-pull search-open 540 900 540 1700 1500; adb shell input text "ca"; shot search 2
-adb shell input keyevent KEYCODE_HOME; sleep 1.5
-ui hold Impostazioni Settings; shot menu 1.5
-adb shell input keyevent KEYCODE_BACK; sleep 1
-show --es theme monokai --es screen edit; shot edit 2
-adb shell input keyevent KEYCODE_HOME; sleep 1
+# The Home of the first three. Of each of the others the list of apps, the search and Look too, and no more, so that one added
+# tomorrow is in the pictures without making them much longer.
+themes() {
+  local theme row part
+  for theme in light dark monokai; do
+    show --es theme $theme
+    shot home-$theme 4
+  done
+  weigh "the Home, after three themes"
 
-for theme in light dark monokai; do
-  show --es theme $theme --es screen look; shot look-$theme 3
-  adb shell input keyevent KEYCODE_HOME; sleep 0.6
-done
-looks
+  for theme in $others; do
+    show --es theme $theme; shot home-$theme 4
+    pull library-$theme 540 1500 540 500 1500
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    # That of the white one is among those of focuses.
+    [ $theme = paper ] || found focus-$theme
+    show --es theme $theme --es screen look; shot look-$theme 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+  # Their cards in Look are to the right of the first three: the row, a screen at a time, with the first of them
+  # chosen; then the last one is chosen with a finger, by its name, as a person would.
+  row=($others)
+  if [ ${#row[@]} -gt 0 ]; then
+    show --es theme ${row[0]} --es screen look; sleep 3
+    for part in $(seq 2 $(( (${#row[@]} + 1) / 2 + 1 ))); do swipe 1000 650 80 650 1500; shot look-row-$part 2; done
+    ui tap "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["name"]["it"])' app/src/main/assets/themes/${row[-1]}.json)"
+    shot look-row-chosen 3
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  fi
+  weigh "after the Home, the list of the apps, the search and Aspetto of every other theme"
+}
 
-show --es theme light --es screen gallery; shot gallery 3
-# The page stops at the same point in every run, with no name cut by its edges: it is one of the pictures of the README.
-carry gallery-more 540,1900 540,1200 540,579; shot gallery-more 2
-adb shell input keyevent KEYCODE_HOME; sleep 1
-
-# The editor: a part touched, dragged, a new one added, saved on the Home.
-show --es theme monokai --es screen editor; shot editor 3
-adb shell input tap 420 560; shot editor-part 1.5
-swipe 420 560 560 640 600; shot editor-dragged 1.2
-adb shell input keyevent KEYCODE_BACK; sleep 1
-ui tap Anello Ring; shot editor-ring 1.5
-ui tap Salva Save; shot editor-saved 2.5
+# The list of the apps, the pages and the search, also half way under a finger; the measures; the search alone.
+library() {
+  local try
+  show --es theme dark; sleep 3
+  pull library 540 1500 540 500 1500
+  adb shell input keyevent KEYCODE_HOME; shot home-back 2
+  pull library-long 540 1900 540 300 2500
+  adb shell input keyevent KEYCODE_HOME; sleep 3
+  # Quick, and once: a stroke that the phone tells late, all in one event, opens the list like any other.
+  swipe 540 1500 540 900 400; shot library-short 2.5
+  ui tap "Cerca app e altro" "Search apps and more"; sleep 1.5; adb shell input text "se"; shot library-typed 1.5
+  adb shell input keyevent KEYCODE_HOME; shot home-back 2
+  sleep 1.5
+  # What a finger has in its hand, half way: the list goes with it for 840 pixels, after the 21 that make a touch a
+  # scroll. Left past the middle it goes on alone, pulled away by its apps and left near the Home it goes. The search
+  # comes down in 525. The second stop is where the Home has gone and the list has not come yet.
+  carry library-pull 540,1500 540,1350 540,1269 540,1180 540,850; shot library-pulled 2.5
+  carry library-away 540,900 540,1130 540,1630; shot library-gone 2.5
+  # While the Home is edited it has one page more. From beside its buttons, where there is nothing to carry away, and not
+  # from the edge of the screen, where Android's way back is. And before the search is pulled down, not after it: this
+  # finger is where the keyboard of the search was, and here Android takes the window of the keyboard away from two to
+  # four seconds after it stops drawing it. A finger that comes down there meanwhile is the keyboard's: myGlass never
+  # hears of it, the page stays where it is, and only Android's log says why ("Touched window was removed: ...
+  # InputMethod").
+  show --es theme dark --es screen edit
+  carry page-turn 985,2026 700,2026 400,2026; shot page-turned 2.5
+  adb shell input keyevent KEYCODE_HOME; sleep 3
+  carry search-pull 540,900 540,1000 540,1200; shot search-pulled 2.5
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  weigh "after the list of the apps, a page turned while the Home is edited, and the search, opened and closed"
+  # Ten seconds of the Home measured: the word that says so, the list opened and closed meanwhile, and the numbers once
+  # the page is back by itself. At a frame a second they say nothing of how fluid it is, but the work is that of a phone.
+  # The emulator has no graphics card, and Android counts no memory of pictures there: the page is told a number, as large
+  # as one that a phone has shown, so that the line of what myGlass does not keep is in the picture too. The theme comes
+  # first: the page counts as it opens, and the wallpaper of the theme before would be counted with this one.
+  show --es theme monokai; sleep 3
+  show --es screen measures --ei graphics 582; shot measures 3
+  ui tap "Registra 10 secondi" "Record 10 seconds"; shot measuring 2
+  swipe 540 1500 540 700 800; sleep 1; adb shell input keyevent KEYCODE_HOME
+  for try in $(seq 10); do ui has "Registra 10 secondi" "Record 10 seconds" > /dev/null && break; sleep 1; done
+  shot measured 2
+  weigh "on the page of the measures"
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  focuses
+}
 
 # Dragging on the Home: the first icon to another place, after holding it. The finger is one event at a time: down,
 # and still for longer than a long press takes even at a frame a second; then on its way in steps, there for a
@@ -482,18 +532,6 @@ drag() {
   done
   adb shell "$events; input motionevent MOVE $3 $4; sleep 0.5; input motionevent UP $3 $4"
 }
-for try in 1 2; do
-  show --es theme light
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-  drag 160 1480 900 1980; sleep 2
-  if said=$(ui has Fine Done); then
-    shot dragged 1
-    break
-  fi
-  echo "dragged, try $try: the Home is not being edited after the icon was held, moved and dropped. On the screen: $said" | tee -a $out/dragged.txt
-done
-adb shell input keyevent KEYCODE_HOME; sleep 1
-
 # The whole phone: the wallpaper given to Android, then its colours outside myGlass.
 wall() {
   adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT $app/io.github.sirionero.myglass.system.GlassWallpaper
@@ -502,38 +540,104 @@ wall() {
   ui tap "Home and lock screens" "Home screen and lock screen" "Home & lock screens" "Set"; sleep 1
   ui tap "Set" "Apply"; sleep 3
 }
-wall
-adb shell locksettings set-disabled false
-adb shell dumpsys wallpaper | head -60 > $out/wallpaper.txt
-for theme in light dark monokai; do
-  adb shell cmd uimode night $([ $theme = light ] && echo no || echo yes) > /dev/null
-  show --es theme $theme; shot home-again-$theme 5
-  # Android takes the new colours when the screen goes off.
-  adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
-  adb shell wm dismiss-keyguard; sleep 3
-  adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
-  adb shell cmd statusbar collapse; sleep 1
-  adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
-  adb shell am force-stop com.android.settings
+# What is left: the search and the menu of an app, Look in the first three themes, the page of the widgets and the editor, an
+# icon carried elsewhere, and what every theme gives to the phone.
+phone() {
+  local theme try said
+  show --es theme monokai; sleep 3
+  pull search-open 540 900 540 1700 1500; adb shell input text "ca"; shot search 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  ui hold Impostazioni Settings; shot menu 1.5
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  show --es theme monokai --es screen edit; shot edit 2
   adb shell input keyevent KEYCODE_HOME; sleep 1
-done
-# What each of the other themes gives the phone: its wallpaper on the lock screen, its colours in the quick settings
-# and in Settings. Android paints only the hue of the first colour, and pale: two themes can look alike here that
-# don't on the Home.
-for theme in $others; do
-  adb shell cmd uimode night $(grep -q '"dark": *true' app/src/main/assets/themes/$theme.json && echo yes || echo no) > /dev/null
-  show --es theme $theme; sleep 5
-  adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
-  adb shell wm dismiss-keyguard; sleep 3
-  adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
-  adb shell cmd statusbar collapse; sleep 1
-  adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
-  adb shell am force-stop com.android.settings
-  adb shell input keyevent KEYCODE_HOME; sleep 1
-done
 
-adb logcat -d -b crash > $out/crash.txt
+  for theme in light dark monokai; do
+    show --es theme $theme --es screen look; shot look-$theme 3
+    adb shell input keyevent KEYCODE_HOME; sleep 0.6
+  done
+
+  show --es theme light --es screen gallery; shot gallery 3
+  # The page stops at the same point in every run, with no name cut by its edges: it is one of the pictures of the README.
+  carry gallery-more 540,1900 540,1200 540,579; shot gallery-more 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+
+  # The editor: a part touched, dragged, a new one added, saved on the Home.
+  show --es theme monokai --es screen editor; shot editor 3
+  adb shell input tap 420 560; shot editor-part 1.5
+  swipe 420 560 560 640 600; shot editor-dragged 1.2
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  ui tap Anello Ring; shot editor-ring 1.5
+  ui tap Salva Save; shot editor-saved 2.5
+
+  for try in 1 2; do
+    show --es theme light
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+    drag 160 1480 900 1980; sleep 2
+    if said=$(ui has Fine Done); then
+      shot dragged 1
+      break
+    fi
+    echo "dragged, try $try: the Home is not being edited after the icon was held, moved and dropped. On the screen: $said" | tee -a $out/dragged.txt
+  done
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+
+  wall
+  adb shell locksettings set-disabled false
+  adb shell dumpsys wallpaper | head -60 > $out/wallpaper.txt
+  for theme in light dark monokai; do
+    adb shell cmd uimode night $([ $theme = light ] && echo no || echo yes) > /dev/null
+    show --es theme $theme; shot home-again-$theme 5
+    # Android takes the new colours when the screen goes off.
+    adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
+    adb shell wm dismiss-keyguard; sleep 3
+    adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
+    adb shell cmd statusbar collapse; sleep 1
+    adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
+    adb shell am force-stop com.android.settings
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+  # What each of the other themes gives the phone: its wallpaper on the lock screen, its colours in the quick settings
+  # and in Settings. Android paints only the hue of the first colour, and pale: two themes can look alike here that
+  # don't on the Home.
+  for theme in $others; do
+    adb shell cmd uimode night $(grep -q '"dark": *true' app/src/main/assets/themes/$theme.json && echo yes || echo no) > /dev/null
+    show --es theme $theme; sleep 5
+    adb shell input keyevent KEYCODE_SLEEP; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; shot system-lock-$theme 6
+    adb shell wm dismiss-keyguard; sleep 3
+    adb shell cmd statusbar expand-settings; shot system-quick-$theme 3
+    adb shell cmd statusbar collapse; sleep 1
+    adb shell am start -W -a android.settings.SETTINGS > /dev/null; shot system-settings-$theme 4
+    adb shell am force-stop com.android.settings
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+  done
+}
+
+$group
+emulator_there
+
+# Empty if myGlass never crashed. An app of the emulator that did is in crash-others.txt.
+adb logcat -d -b crash > $out/crash-others.txt
+: > $out/crash.txt
+grep -qE "Process: $app,|>>> $app <<<" $out/crash-others.txt && mv $out/crash-others.txt $out/crash.txt
+# Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
+# what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
+# Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
+# HWUI is the tag of what draws for an app, and of what Skia says through it when it can't do something (not its I:
+# the frames that came late).
 adb logcat -d | grep -E "myGlass|myglass| E AndroidRuntime| F AndroidRuntime|RuntimeShader| D HWUI *:| W HWUI *:| E HWUI *:" | grep -vE "AppsFilter|ApkAssets:" | tail -300 > $out/log.txt
 adb shell dumpsys gfxinfo $app | head -40 > $out/gfx.txt
-adb shell pidof $app > $out/alive.txt
-exit 0
+adb shell pidof $app > $out/alive.txt || echo "myGlass is not running" > $out/alive.txt
+# The last thing that a group leaves: how long it took, and how many pictures there are.
+{
+  printf '%7d s  %s, %d pictures' $SECONDS $group "$(ls $out/*.png | wc -l)"
+  [ -n "$BEGUN" ] && printf ', after %d s for the emulator to be made and started' $(($(date +%s) - BEGUN - SECONDS))
+  echo
+} | tee $out/timings.txt
+if [ $SECONDS -gt 1020 ]; then
+  echo "::warning title=$group::It took $((SECONDS / 60)) minutes, and a group is meant to take 17 at most: its next pictures are for another"
+fi
+# One that stopped answering for a while leaves some pictures empty.
+empty=$(find $out -name '*.png' -size 0 | wc -l)
+[ $empty = 0 ] || echo "::error title=$group::The emulator stopped answering for a while: $empty of its pictures are empty"
+[ $empty = 0 ]

@@ -4,6 +4,8 @@ name: Preview
 # with the APK to a branch of results, replaced on every run: they can be looked at with git alone.
 # Each branch has its own, ci/preview-<branch>, with a hyphen for every character of its name that is not a
 # letter, a digit, a dot or a hyphen: main has ci/preview-main, design/glass has ci/preview-design-glass.
+# The pictures are in groups (.github/preview.sh), each taken on an emulator of its own, side by side; with `only`, those
+# of the groups it names.
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
 # are in checks.txt on that branch, and one that failed ends the run red. Those checks are in groups
 # (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names. Two of
@@ -27,7 +29,7 @@ on:
         description: "Android API level of the emulator"
         default: "35"
       only:
-        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search focus sources sources-seen phone pins pins-actions pins-seen folders folders-seen resize resize-seen published published-photo). debug: library, look or themes, only those pictures"
+        description: "release: only these groups of checks, with spaces between (start home memory memory-long guests look shape shape-pages shape-seen shape-panes search focus sources sources-seen phone pins pins-actions pins-seen folders folders-seen resize resize-seen published published-photo). debug: only the pictures of these (themes library look turned veiled phone)"
         default: ""
 
 # Each job has what it needs, and only publish writes to the repository.
@@ -56,7 +58,7 @@ jobs:
           persist-credentials: false
 
       # Before the build: a name that nothing has stops the run at once, and also a group of checks asked for without
-      # variant: release, which would be a quarter of an hour of other pictures. The debug pictures are one group.
+      # variant: release, unless there are pictures with that name.
       - name: The groups to try
         id: groups
         env:
@@ -67,10 +69,7 @@ jobs:
           if [ "$VARIANT" = release ]; then
             groups=$(python3 .github/preview-release.py groups "$ONLY")
           else
-            case "$ONLY" in
-              ""|library|look|themes) groups='["screens"]' ;;
-              *) echo "::error title=only::The debug pictures have library, look and themes, not $ONLY. The groups of checks want variant: release."; exit 1 ;;
-            esac
+            groups=$(bash .github/preview.sh groups "$ONLY")
           fi
           echo "groups=$groups" | tee -a "$GITHUB_OUTPUT"
 
@@ -212,7 +211,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     # Some ten minutes go around the step of the emulator, whose own limit is below.
-    timeout-minutes: ${{ inputs.variant == 'release' && 45 || 60 }}
+    timeout-minutes: ${{ inputs.variant == 'release' && 45 || 35 }}
     permissions:
       contents: read
     strategy:
@@ -281,15 +280,14 @@ jobs:
         id: emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         # The net under a hang of another kind: the step stops here, and what there is gets published. Longer than
-        # the longest script (the pictures of every theme may take 35 minutes; a group of checks of a release starts
+        # the longest script (a group of pictures is meant to take 17 minutes at most; one of checks of a release starts
         # none after 20, LIMIT in preview-release.py, and the longest check takes 8), and short enough for what is
         # around it to fit in the job.
-        timeout-minutes: ${{ inputs.variant == 'release' && 35 || 45 }}
+        timeout-minutes: ${{ inputs.variant == 'release' && 35 || 25 }}
         # The limit does not choose the colour of the run: the next step does, from how the script ended.
         continue-on-error: true
         env:
           GROUP: ${{ matrix.group }}
-          ONLY: ${{ inputs.only }}
           # The emulator and the two programs it starts, which hold the output of the step as it does. For pgrep
           # a name is its first 15 letters.
           EMULATOR_NAMES: qemu-system|crashpad_handl|netsimd
@@ -303,7 +301,7 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py "$GROUP"' || 'bash .github/preview.sh' }}; echo $? > "$RUNNER_TEMP/script.status"
+            ${{ inputs.variant == 'release' && 'python3 -u .github/preview-release.py' || 'bash .github/preview.sh' }} "$GROUP"; echo $? > "$RUNNER_TEMP/script.status"
             echo "The script ended with $(cat "$RUNNER_TEMP/script.status"). Closing the emulator:"; pgrep -l "$EMULATOR_NAMES"; timeout 10 adb emu kill || true
             n=0; while pgrep "$EMULATOR_NAMES" > /dev/null && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done; echo "Waited $n seconds for the emulator to go."
             pkill -e -KILL "$EMULATOR_NAMES" && echo "::warning::The emulator had not closed: stopped by force." || echo "The emulator closed by itself."
@@ -389,12 +387,9 @@ jobs:
             # Not the APK: nobody could update it. The map of R8 gives the names back to the traces.
             cp "$RUNNER_TEMP/built/mapping.txt" "$out/" || true
           else
-            # One group, whose results are the results.
-            if [ -d "$out/screens" ]; then
-              find "$out/screens" -mindepth 1 -maxdepth 1 -exec mv -t "$out" {} +
-              rmdir "$out/screens"
-            else
-              whole=no
+            # The pictures of all the groups side by side, and one of each text.
+            if [ "$EMULATORS" != skipped ]; then
+              bash .github/preview.sh together "$out" "$names" || whole=no
             fi
             cp "$RUNNER_TEMP/built/app-debug.apk" "$out/myGlass-dev.apk" || true
           fi
