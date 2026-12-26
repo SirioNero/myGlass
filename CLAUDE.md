@@ -1384,10 +1384,11 @@ Difetti noti:
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `folders-seen` e `memory` fino a
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
-    `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli
-    stessi controlli vorrebbero tre ore.
+    `sources-seen` fino a 6 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
+    altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
     Con `focus`, `sources`, `sources-seen` e `published-photo` i gruppi sono ventiquattro, e GitHub dà venti macchine alla
-    volta: in una corsa intera gli ultimi quattro aspettano che altri finiscano.
+    volta: in una corsa intera almeno quattro aspettano che altri finiscano. Il 26 dicembre, con altre corse accanto, hanno
+    aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
