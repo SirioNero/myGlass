@@ -504,17 +504,22 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     che se ne vede, cioè il fondo del nome o della lastra (`seen`), e non dopo la cella, che sotto un nome va avanti altri 23 dp:
     così copre le icone della riga dopo da prima che comincino, e non ne resta fuori una striscia. Di quello che sta sulle
     pagine non passa sopra il dock: se sotto non ci sta si apre sopra l'icona. Solo uno troppo lungo per tutti e due i lati ci
-    passa, perché l'altra scelta è coprire quello che si tiene. Il lato si decide una volta: il menu aspetta, al più 200 ms
+    passa, perché l'altra scelta è coprire quello che si tiene. Uno che finirebbe a filo del dock, o che lo toccherebbe di 1 dp al
+    più, finisce 4 dp prima (`DOCK_APART`), più vicino a quello di cui è: due vetri attaccati, con un filo di luce solo,
+    sembravano un pannello unico. Così il menu di una cartella grande. Il lato si decide una volta: il menu aspetta, al più 200 ms
     (`ASKED`), che Android dica quante azioni ha l'app, o quando quelle arrivano salterebbe dall'altra parte. I suoi fianchi
     stanno sulle linee tra le colonne (`Columns.span`), o di quello che copre lascerebbe fuori una striscia: le colonne intere
     che bastano per 232 dp alla grandezza dei caratteri, quelle con l'icona più al centro; in una cartella aperta sono le sue.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. La domanda prima di togliere una cartella (`LeavingFolder`) sta
     al centro, larga 320 dp al più, e coi caratteri grandi ha i due tasti uno sotto l'altro.
-  - Quello di cui è un menu resta com'è, e tutto il resto si scurisce (`Lit` in `home/TileMenu.kt`): del 14%, e del 34% dove la
+  - Quello di cui è un menu resta com'è, e tutto il resto si scurisce (`Lit` in `home/TileMenu.kt`): del 20%, e del 34% dove la
     Home è già scura, anche sotto un tema chiaro, o sopra una foto scura non si vedrebbe. L'ombra sono quattro rettangoli e
     qualche pezzetto attorno all'icona, mai una forma sola grande quanto lo schermo con dentro un buco: di quella la scheda
-    grafica farebbe prima un'immagine. Un widget senza niente dietro si scurisce col resto: un rettangolo acceso lì sembrava
-    una lastra che non ha.
+    grafica farebbe prima un'immagine.
+  - Di un widget il buco è tutto il suo posto, e lì si scurisce lo sfondo, sotto le pagine (`UnderMenu`): resta acceso quello
+    che il widget mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo
+    stesso widget e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi
+    delle app sono scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`).
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home, e un file di widget può dire fino a quella
     della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`): l'editor riceve la misura (`page`) per
     disegnarlo com'è lì.
@@ -547,23 +552,33 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     mai un pezzo con tre puntini): scritto su uno schermo di 411 dp (a conti fatti fino ai caratteri al 130%, in inglese al
     115%), solo un segno su uno di 360 e coi caratteri al 200%: foto `edit-seen-*` della release, e `edit-large.png` del debug,
     con uno schermo di 320. Le due parole prendono per prime il posto che vogliono, e i segni si dividono quello che resta
-    (`weight` in `BarSign`): coi conti in dp a una parola mancavano due punti, e bastano a farne «Fi…». Sta dov'era «Cerca», e
-    il punto più basso di una cornice non la tocca.
+    (`weight` in `BarSign`): coi conti in dp a una parola mancavano due punti, e bastano a farne «Fi…». Sta dov'era «Cerca»,
+    che è un po' più bassa, e comincia 2 dp prima (`barTop` in `home/Fit.kt`): 8 dp sopra il dock e 1 sotto il punto più basso di
+    una cornice (`SizeFrameTest`).
   - «Annulla» rimette la Home com'era prima dell'ultima cosa fatta da una mano, e toccato di nuovo com'era prima di quella
     ancora (`home/Undo.kt`, pura, con test di mosse a caso, e nel mezzo altri che la cambiano e il processo che finisce). Un
     passo è la Home di prima, tutta, e non la mossa al contrario. Chi la cambia con una mano passa da un punto solo
     (`MyGlass.byHand`, in `home/Hands.kt`): in modifica è un passo, fuori no; una mossa che scrive due volte, come la
-    cartella che nasce e poi riceve la sua parola, è un passo solo (`amend`). Sono al più venti, solo in memoria, di tutto il
-    processo e non di una `MainActivity`. Se ne vanno quando la modifica finisce, quando la Home lascia lo schermo, e quando a
-    cambiarla è altro (un'app che se ne va, quello che un'app chiede di aggiungere, un widget messo dalla pagina Widget o
-    dall'editor, una copia, un'altra griglia): nessuno lo deve dire, perché i passi sanno com'era la Home dopo l'ultima mano
+    cartella che nasce e poi riceve la sua parola, è un passo solo (`amend`). È un passo anche un widget di myGlass messo dalla
+    pagina Widget, o salvato dall'editor, mentre la Home si modifica. Sono al più venti, solo in memoria, di tutto il
+    processo e non di una `MainActivity`. Durano quanto la modifica, anche se intanto lo schermo si spegne o davanti c'è un'altra
+    app: la Home al ritorno si sta ancora modificando, e un sito tolto per sbaglio un momento prima sarebbe perso per sempre. E se
+    ne vanno quando a cambiarla è altro (un'app che se ne va, quello che un'app chiede di aggiungere, il widget di un'altra app,
+    una copia, le pagine, un'altra griglia): nessuno lo deve dire, perché i passi sanno com'era la Home dopo l'ultima mano
     (`Steps.after`), e se quella che c'è è un'altra non valgono più. Il segno c'è sempre, spento finché non c'è niente da
-    disfare, o gli altri si sposterebbero sotto un dito. Tornata una cosa, la Home va alla sua pagina.
+    disfare, o gli altri si sposterebbero sotto un dito. La Home va alla pagina della cosa che torna, o da cui una se ne va
+    (`Undone.page`).
+    Due tocchi in fretta disfano una cosa sola: chi tocca due volte quella voleva, e l'altra nessuno la potrebbe rifare. Il
+    secondo non fa niente se scende entro 300 ms da quando il primo ha disfatto (`TWICE`). Quello che torna si salva subito, e
+    non dopo il quarto di secondo di sempre: finché non è scritto, una myGlass chiusa a forza riparte da un file che non lo ha, e
+    allora il widget e la scorciatoia sono persi. Resta scoperto il tempo di scrivere il file, pochi millesimi.
   - Quello che un passo tiene resta di myGlass anche per Android: l'id del widget di un'altra app, e una scorciatoia, che da
     qui nessuno potrebbe rifare. Chi ne parla con Android (`Guests`, `Pins`) guarda la Home e i passi insieme (`Undo.seen`), e
     li lascia andare quando i passi se ne vanno. La riga di una scorciatoia tolta e non ancora lasciata dice `taken`, in
     `pins.json`: se myGlass finisce lì, all'avvio dopo se ne va, o resterebbe «risparmiata» per sempre.
-  - Quello che si toglie si dice a chi non vede: "Tolto: nome" (`Taken` in `home/HomeScreen.kt`).
+  - Quello che si toglie si dice a chi non vede: "Tolto: nome" (`Taken` in `home/HomeScreen.kt`). Così quello che si disfa,
+    "Modifica annullata" e, al tocco dopo, "Annullata un’altra modifica": un lettore di schermo ridice solo parole diverse da
+    quelle che c'erano.
 - La misura di un widget, di myGlass o di un'altra app, si cambia trascinandolo, mai coi numeri: con la Home in modifica
   dall'arco che ha in un angolo, o dai punti della cornice, che arriva con un tocco sul widget o con "Ridimensiona" nel suo
   menu. L'editor non la cambia: un widget nuovo è di due celle per due finché un dito non lo tira, e uno che c'è si apre
@@ -583,19 +598,20 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     ha la misura che gli ha dato la mano, e chi gli ha fatto posto resta dove è andato. Spesso ci resta anche quello che
     aveva spostato la griglia e nessuna mano: vedi i difetti noti.
   - `home/SizeFrame.kt` è la cornice: un nodo solo, sopra le pagine e sopra i tasti di una Home in modifica, che
-    cominciano 6 dp sotto l'ultima riga. Il dito lo legge il riquadro più esterno della Home (`gripGestures`), che c'è
+    cominciano 4 dp sotto l'ultima riga. Il dito lo legge il riquadro più esterno della Home (`gripGestures`), che c'è
     sempre: widget e vicini vanno e vengono. Può prendere un lato ogni dito che scende, anche con un altro già appoggiato;
     da lì nessun dito è per quello che c'è sotto finché non si è alzato l'ultimo, o la pagina salterebbe.
   - Il widget va col dito insieme alla sua cornice, punto per punto: ha le celle che avrebbe lasciando lì, e da quelle è
     piazzato e teso fin dove sono i suoi lati (`Glide`, `stretch`), letti solo dove si piazza e si disegna. La Home si
     ricompone una volta quando il widget prende altre celle, e i vicini ci vanno con una molla. Si tende la lastra e non lo
-    spazio che ha attorno: il suo bordo resta 5 dp dentro il filo. Con lei si tende quello che il widget mostra, di mezza
+    spazio che ha attorno: il suo bordo resta 4 dp dentro il filo. Con lei si tende quello che il widget mostra, di mezza
     cella al più. Se la cornice se ne va a metà strada il widget va avanti da solo, da dove lo si vedeva.
-  - Il filo è 5 dp fuori dalla lastra (`APART`), uguale per ogni widget: uno senza niente dietro comincia proprio sul suo bordo,
-    e a 2 dp il punto di sinistra stava a 3 dp dalla prima cifra dell'orologio grande. Lì non copre il vicino e non esce dallo
-    schermo (`SizeFrameTest`). Un arco è a 2 (`ARC_APART`).
+  - Il filo è 4 dp fuori dalla lastra (`APART`), uguale per ogni widget: uno senza niente dietro comincia proprio sul suo bordo,
+    e a 2 dp il punto di sinistra stava a 3 dp dalla prima cifra dell'orologio grande. A 5, coi punti più grandi, quello in basso
+    copriva il tasto che toglie il riquadro sotto. Col suo bordo un punto è largo 12 dp, e a 4 non copre il vicino né il suo
+    tasto, e non esce dallo schermo (`SizeFrameTest`). Un arco è a 2 (`ARC_APART`).
   - Un punto e un arco si prendono da 24 dp dal loro centro. Sotto l'ultima riga, dove ci sono i tasti, solo da 14 (`NEAR`):
-    il punto in basso è lì a 8 dp da loro, e un dito che mira a lui scende tante volte sotto il centro quante sopra. Un
+    il punto in basso è lì a 7 dp da loro, e un dito che mira a lui scende tante volte sotto il centro quante sopra. Un
     arco lascia al widget il dito che è più vicino al centro di un riquadro: in una griglia fitta uno di una cella si
     prende per spostarlo.
   - I punti sono nell'accento del tema e hanno attorno un bordo del colore su cui in quel tema si legge (`sheet`), non
@@ -1147,7 +1163,8 @@ Difetti noti:
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
       quel widget, che è bianco, c'è un vetro scuro da solo; il menu lo toglie, un force-stop non lo riporta, il menu
-      lo rimette), `host-restart` (c'è ancora, con
+      lo rimette, e quel menu dice di chi è: del widget senza vetro resta acceso quello che si vede, `says_whose`,
+      `host-glass-menu-bare.png`), `host-restart` (c'è ancora, con
       quello che mostra, dopo un aggiornamento, che chiude anche il processo; qui torna il tema di prima),
       `host-resize` (dal menu la cornice, su una Home che si usa e basta; un dito ne porta su di una cella il lato di sotto,
       e Android sa la misura nuova già mentre il dito è fermo: `dumpsys` non la dice, si legge da dove Android la tiene
@@ -1331,7 +1348,8 @@ Difetti noti:
       app, un contatto nel dock e un'app della prima pagina, tolti uno dopo l'altro, sono detti ognuno, e tornano con «Annulla»
       dall'ultimo al primo: `settings.json` è uguale a com'era prima di ognuno, il widget è lui e si disegna, sulla sua pagina,
       dove la Home va da sola, e il contatto si apre; intanto Android li ha ancora tutti e due, `dumpsys appwidget` e
-      `dumpsys shortcut`. Tolti di nuovo, e usciti con «Fine», Android non li ha più, né li tiene `pins.json`; e un'azione di
+      `dumpsys shortcut`, anche dopo che lo schermo si è spento e riacceso. Poi un widget messo dalla pagina Widget e ritoccato
+      nell'editor torna com'era e se ne va, e ogni volta è detto. Tolti di nuovo, e usciti con «Fine», Android non li ha più, né li tiene `pins.json`; e un'azione di
       Impostazioni tolta prima che myGlass sia chiusa a forza se ne va quando riparte). Un widget nell'emulatore non lo chiede
       nessuna app, e di browser c'è solo quello di prova di WebView: un sito aggiunto da un browser (la stessa richiesta
       che fa Contatti) e un widget chiesto da un'app si provano su un telefono. La scheda di un contatto lascia vedere
@@ -1357,7 +1375,9 @@ Difetti noti:
       Android venti volte più lento), `folder-themes` (foto di cartelle chiuse, aperte, mentre nascono e di una grande, sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde), `menu-seen` (foto del menu di un'app, sulla pagina, nel
       dock e in una cartella aperta, e di un widget, sotto Chiaro e con Chiaro sopra la foto scura; l'icona di cui è il menu
-      resta com'era, punto per punto, quella accanto si scurisce, e nessuna riga del menu le sta sopra).
+      resta com'era, punto per punto, quella accanto si scurisce, e nessuna riga del menu le sta sopra. Del widget, che non ha
+      niente dietro, resta com'era quello che mostra e si scurisce il resto del suo posto, e sotto Chiaro ha il suo filo:
+      `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0% e non 9).
     - `resize`, la Home in modifica. Prima quello che ha ogni riquadro: `edit-minus` (in 6×8 ogni tasto dice cosa toglie e ha
       posto per un dito; un tocco 18 dp accanto a lui toglie un widget, un'icona, una del dock e una di una cartella aperta,
       che va sulla Home lì accanto, uno a 30 dp niente; un dito che parte dal tasto porta via l'icona, e così uno che parte
@@ -1382,7 +1402,7 @@ Difetti noti:
       pagina, a uno di una cella e a quello dell'altra app, e di un angolo sotto un dito fermo a metà strada, sotto Chiaro,
       Scuro e Carta, sopra una foto chiara e una scura, e con Chiaro sopra quella scura, dove il filo è chiaro e non blu.
       Sotto Chiaro e Carta il widget dell'altra app ha una lastra, e un dito gli tiene l'angolo prima e dopo mezza cella
-      (`…-app-held-1.png` e `-2.png`): lo script guarda che la lastra finisca 5 dp dentro il filo (`goes_along`). Guarda anche
+      (`…-app-held-1.png` e `-2.png`): lo script guarda che la lastra finisca 4 dp dentro il filo (`goes_along`). Guarda anche
       che il bordo dei punti sia lontano dal loro colore (`ringed`, almeno 4 a 1: in ogni tema l'accento è a 4,6 o più da
       quello su cui si legge, e mai oltre 3,7 da quello delle scritte). `edit-seen`: foto della Home in modifica com'è su un
       telefono nuovo, sotto Chiaro, Scuro, Carta e Monokai, con Chiaro sopra la foto scura, lì anche col menu di un'app
