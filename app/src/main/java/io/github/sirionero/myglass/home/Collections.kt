@@ -292,13 +292,14 @@ private fun Shelf(shelf: Gathered<AppEntry>, fit: ShelfFit, hands: Hands, openin
     val opens = shelf.gathering != Gathering.MostUsed
     // All of it, also where the list cuts it: it opens from there.
     val open by rememberUpdatedState(newValue = { opening.open(shelf, spot.whole, fit) })
+    // While it is open it is there, and not here: its name neither, which comes back with it.
+    val away = Modifier.graphicsLayer { alpha = if (opening.hides(shelf.gathering)) 0f else 1f }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
                 .size(fit.side)
                 .onPlaced { spot.there = it }
-                // While it is open it is there, and not here.
-                .graphicsLayer { alpha = if (opening.hides(shelf.gathering)) 0f else 1f }
+                .then(away)
                 .glass(Pane.Card)
                 // The light draws the glass again, and not the icons on it.
                 .graphicsLayer { }
@@ -310,13 +311,13 @@ private fun Shelf(shelf: Gathered<AppEntry>, fit: ShelfFit, hands: Hands, openin
             }
         }
         Spacer(Modifier.height(TO_NAME))
-        ShelfName(name, shelf.apps.size)
+        ShelfName(name, shelf.apps.size, away)
     }
 }
 
-/** Its name, as the names of the Home are written: first of all that is said of it. */
+/** Its name, as the names of the Home are written: first of all that is said of it. It goes with the collection, by [modifier]. */
 @Composable
-private fun ShelfName(name: String, count: Int) {
+private fun ShelfName(name: String, count: Int, modifier: Modifier) {
     val theme = LocalTheme.current
     val colour = theme.onWallpaper
     val style = with(LocalDensity.current) { Type.Label.copy(fontSize = nameLetters().toSp(), shadow = theme.halo(this, colour)) }
@@ -325,7 +326,7 @@ private fun ShelfName(name: String, count: Int) {
         name,
         style,
         colour,
-        Modifier
+        modifier
             .fillMaxWidth()
             .padding(horizontal = 3.dp)
             .semantics {
