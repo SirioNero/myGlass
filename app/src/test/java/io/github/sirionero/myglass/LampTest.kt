@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassTheme
 import io.github.sirionero.myglass.theme.argbToHex
 import io.github.sirionero.myglass.theme.contrast
@@ -23,7 +24,7 @@ class LampTest {
 
     private fun GlassTheme.colours() = (palette.mapNotNull(::hexToArgb) to hexToArgb(accent)!!)
 
-    private fun GlassTheme.lamp(told: Int? = null) = colours().let { (palette, accent) -> lampOf(told, palette, accent, hexToArgb(ink)!!, floating) }
+    private fun GlassTheme.lit(told: Int? = null) = colours().let { (palette, accent) -> lampOf(told, palette, accent, hexToArgb(ink)!!, floating) }
 
     @Test
     fun `each theme has the gold of its palette`() {
@@ -43,7 +44,7 @@ class LampTest {
     fun `it stands out from the ground of a bar, and what is written on it from it`() {
         for ((name, theme) in themes) {
             val ink = hexToArgb(theme.ink)!!
-            val lamp = theme.lamp()
+            val lamp = theme.lit()
             val ground = laidOver(ink, TRACK, theme.floating)
             assertTrue("$name: ${argbToHex(lamp)} on ${argbToHex(ground)}", contrast(lamp, ground) >= 3.0)
             val on = onLampOf(lamp, ink, theme.floating)
@@ -54,26 +55,38 @@ class LampTest {
     @Test
     fun `on white it is an ochre written in ink, and on a dark glass it stays as it is and has the glass on it`() {
         val light = themes.getValue("light")
-        val lamp = light.lamp()
+        val lamp = light.lit()
         // About #B08000.
         val (r, g, b) = listOf(16, 8, 0).map { lamp shr it and 0xFF }
         assertTrue(argbToHex(lamp), r in 0xA0..0xBA && g in 0x70..0x88 && b < 0x10)
         assertEquals(hexToArgb(light.ink), onLampOf(lamp, hexToArgb(light.ink)!!, light.floating))
         val dark = themes.getValue("dark")
-        assertEquals("#FFD166", argbToHex(dark.lamp()))
-        assertEquals(dark.floating, onLampOf(dark.lamp(), hexToArgb(dark.ink)!!, dark.floating))
+        assertEquals("#FFD166", argbToHex(dark.lit()))
+        assertEquals(dark.floating, onLampOf(dark.lit(), hexToArgb(dark.ink)!!, dark.floating))
     }
 
     @Test
     fun `a gold that a theme says is the one, made to stand out where it lies`() {
         val dark = themes.getValue("dark")
-        assertEquals("#FFAA00", argbToHex(dark.lamp(told = hexToArgb("#FFAA00"))))
+        assertEquals("#FFAA00", argbToHex(dark.lit(told = hexToArgb("#FFAA00"))))
         // Under dark ink on white the same is darker, of its hue.
         val white = 0xFFFFFFFF.toInt()
         val ink = 0xFF0E1A26.toInt()
         val there = lampOf(hexToArgb("#FFAA00"), emptyList(), 0, ink, white)
         assertTrue(argbToHex(there), contrast(there, laidOver(ink, TRACK, white)) >= 3.0)
         assertTrue(argbToHex(there), (there shr 16 and 0xFF) > (there shr 8 and 0xFF) && (there shr 8 and 0xFF) > (there and 0xFF))
+    }
+
+    @Test
+    fun `a gold in a file that is no colour is what is wrong with the theme, and one that is stays as it is written`() {
+        val dark = themes.getValue("dark")
+        assertEquals("gold is not a colour", dark.copy(lamp = "gold").problem())
+        assertEquals(null, dark.copy(lamp = "#FFAA00").problem())
+        val written = json.decodeFromString<GlassTheme>("""{"id":"x","name":{"en":"X"},"dark":true,"wallpaper":"dark.webp","ink":"#FFFFFF","accent":"#00FF00","lamp":"#FFAA00"}""")
+        assertEquals("#FFAA00", written.lamp)
+        // Without it a file is as it was, and a theme that doesn't say one doesn't write it.
+        assertEquals(null, dark.lamp)
+        assertTrue(GlassJson.encodeToString(GlassTheme.serializer(), dark).let { "\"lamp\"" !in it })
     }
 
     @Test

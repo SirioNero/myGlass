@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -28,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -44,8 +42,6 @@ import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.Say
 import io.github.sirionero.myglass.ui.Type
-import io.github.sirionero.myglass.ui.lampOf
-import io.github.sirionero.myglass.ui.onLampOf
 import kotlinx.coroutines.delay
 
 /** Where the words of a row begin, and the bars and the tiles: a little before, so that their buttons are under the marks. */
@@ -57,22 +53,6 @@ private const val ENDED_SAID = 4_000L
 
 /** How much of the ink the fill of the music has while it waits: it is how loud it is, and not on. */
 private const val PAUSED_FILL = 0.24f
-
-/** The colour of a light that is on, in a theme, and the colour of what is written on that. */
-@Immutable
-internal class LampColours(val lamp: Color, val onLamp: Color)
-
-/** That of the theme, as long as the theme does not say its own (ui/Lamp.kt): over the glass, which is about as [GlassTheme.floating]. */
-@Composable
-internal fun rememberLamp(): LampColours {
-    val theme = LocalTheme.current
-    return remember(theme.look) {
-        val ink = theme.ink.toArgb()
-        val pane = theme.look.floating
-        val lamp = lampOf(null, theme.palette.map { it.toArgb() }, theme.accent.toArgb(), ink, pane)
-        LampColours(Color(lamp), Color(onLampOf(lamp, ink, pane)))
-    }
-}
 
 /** [what], from when it comes for [ms], and then nothing until it is another. */
 @Composable
@@ -126,7 +106,6 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
     DisposableEffect(sight, ids) { onDispose { ids.forEach(sight::gone) } }
     val arrives = remember(found.id) { Animatable(0f) }
     LaunchedEffect(arrives) { arrives.animateTo(1f, tween(Motion.STAND)) }
-    val lamp = rememberLamp()
     val says = room.says.words(numbers, text, plural)
     Column(
         modifier
@@ -151,7 +130,7 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                 Spacer(Modifier.height(12.dp))
                 val bar = lightsNow(lights, now, source, numbers, text, plural)
                 HouseCapsule(
-                    bar, lamp.lamp, lamp.onLamp,
+                    bar, theme.lamp, theme.onLamp,
                     stringResource(if (bar.lit) R.string.house_lights_turn_off else R.string.house_lights_turn_on, room.name),
                     stringResource(R.string.house_brightness), numbers::percent, sight.calm, typed,
                     run = { house.touchLights(room.id, it) },
@@ -201,7 +180,7 @@ internal fun RoomBoard(searching: Searching, rooms: List<HouseRoom>, typed: Stri
                     } else {
                         val bar = lightsNow(listOf(thing), now, source, numbers, text, plural, alone = true)
                         HouseCapsule(
-                            bar, lamp.lamp, lamp.onLamp,
+                            bar, theme.lamp, theme.onLamp,
                             stringResource(R.string.house_button, stringResource((bar.verb ?: Verb.On).word), thing.title),
                             stringResource(R.string.house_brightness), numbers::percent, sight.calm, typed, run, set,
                             narrow = narrow,

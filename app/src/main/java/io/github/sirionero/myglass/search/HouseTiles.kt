@@ -225,12 +225,11 @@ private fun Tile(
     val gives = remember { Animatable(1f) }
     LaunchedEffect(held) { gives.animateTo(if (held) Motion.WIDGET_GIVES else 1f, Motion.Give) }
     val slight = with(LocalDensity.current) { STILL_FINGER.toPx() }
-    val lamp = rememberLamp()
     val (ground, ink) = when {
         asks -> theme.own.accent to theme.own.onAccent
         else -> when (thing.look) {
             Look.Rest -> theme.ink.copy(alpha = REST) to theme.ink
-            Look.Lit -> lamp.lamp to lamp.onLamp
+            Look.Lit -> theme.lamp to theme.onLamp
             Look.Working -> theme.accent to theme.onAccent
             Look.Watch -> theme.ink to theme.onInk
         }
