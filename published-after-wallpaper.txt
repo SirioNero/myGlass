@@ -1,0 +1,39 @@
+mDefaultWallpaperComponent=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+mImageWallpaper=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+System wallpaper state:
+ User 0: id=2: mWhich=3: mSystemWasBoth=true: mBindSource=PACKAGE_UPDATE_FINISHED
+ Display state:
+  displayId=0
+  mWidth=4800  mHeight=2400
+  mPadding=Rect(0, 0 - 0, 0)
+  mCropHint=Rect(0, 0 - 0, 0)
+  mName=
+  mAllowBackup=true
+  mWallpaperComponent=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+  mWallpaperDimAmount=0.0
+  isColorExtracted=false
+  mUidToDimAmount:
+  Wallpaper connection com.android.server.wallpaper.WallpaperManagerService$WallpaperConnection@6f0a2ee:
+    mInfo.component=ComponentInfo{io.github.sirionero.myglass/io.github.sirionero.myglass.system.GlassWallpaper}
+     mDisplayId=0
+     mToken=android.os.Binder@2f3bd84
+     mEngine=android.service.wallpaper.IWallpaperEngine$Stub$Proxy@48b3b52
+    mService=android.service.wallpaper.IWallpaperService$Stub$Proxy@ec76e23
+    mLastDiedTime=-200031
+Lock wallpaper state:
+Fallback wallpaper state:
+ User 0: id=1: mWhich=1: mSystemWasBoth=false: mBindSource=INITIALIZE_FALLBACK
+ Display state:
+  displayId=0
+  mWidth=4800  mHeight=2400
+  mPadding=Rect(0, 0 - 0, 0)
+  mCropHint=Rect(0, 0 - 0, 0)
+  mName=
+  mAllowBackup=false
+  mWallpaperComponent=ComponentInfo{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}
+  mWallpaperDimAmount=0.0
+  isColorExtracted=false
+  mUidToDimAmount:
+  Wallpaper connection com.android.server.wallpaper.WallpaperManagerService$WallpaperConnection@271ba8:
+    mService=android.service.wallpaper.IWallpaperService$Stub$Proxy@ad89bf5
+    mLastDiedTime=-200031

@@ -1,0 +1,206 @@
+start
+     73 s  before this script: the emulator made and started
+     53 s  install
+     22 s  first-run
+     72 s  first-run-home
+    115 s  search-themes
+     30 s  added-widget
+     28 s  added-icon
+    130 s  chosen-later
+      3 s  the logs, at the end
+    452 s  all of start: 748 s before the 1200 s after which no other check starts
+
+home
+     80 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     19 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     27 s  own-entry
+     25 s  own-entry-home
+     15 s  theme-light
+     13 s  theme-dark
+     14 s  theme-monokai
+     24 s  widget-ready
+     20 s  widget-made
+     23 s  restart
+     23 s  update
+     28 s  widget-edge
+     41 s  theme-import
+     32 s  theme-delete
+     35 s  licenses
+     42 s  measures
+     85 s  widget-bare
+     49 s  widget-glass
+     47 s  widget-ground
+      5 s  the logs, at the end
+    592 s  all of home: 608 s before the 1200 s after which no other check starts
+
+guests
+     73 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     54 s  host-add
+     47 s  host-glass
+     29 s  host-restart
+     42 s  host-resize
+      9 s  host-hold
+     27 s  host-gone
+     38 s  host-touch
+     21 s  host-twice
+    116 s  host-scroll
+     47 s  apps-open
+      4 s  the logs, at the end
+    500 s  all of guests: 700 s before the 1200 s after which no other check starts
+
+look
+     78 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     27 s  before its checks, a widget of another app is put on the Home
+     40 s  look-shape
+     86 s  look-wallpaper
+     53 s  look-search
+     30 s  look-grid
+    161 s  look-copy
+     61 s  look-moved
+      6 s  the logs, at the end
+    509 s  all of look: 691 s before the 1200 s after which no other check starts
+
+shape
+     70 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     26 s  before its checks, a widget of another app is put on the Home
+    159 s  shape-grid
+     84 s  shape-dock
+     79 s  shape-lock
+      3 s  the logs, at the end
+    388 s  all of shape: 812 s before the 1200 s after which no other check starts
+
+shape-seen
+     70 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    197 s  shape-seen
+    121 s  shape-looks
+      2 s  the logs, at the end
+    357 s  all of shape-seen: 843 s before the 1200 s after which no other check starts
+
+shape-panes
+     86 s  before this script: the emulator made and started
+     51 s  before its checks, the release installs
+     14 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     74 s  shape-wide
+    258 s  shape-panes
+    105 s  edit-panes
+      4 s  the logs, at the end
+    507 s  all of shape-panes: 693 s before the 1200 s after which no other check starts
+
+pins
+     80 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     57 s  pin-asked
+     35 s  pin-added
+     69 s  pin-places
+     26 s  pin-stays
+     28 s  pin-found
+    104 s  pin-measure
+     91 s  pin-memory
+      5 s  the logs, at the end
+    459 s  all of pins: 741 s before the 1200 s after which no other check starts
+
+pins-actions
+     77 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     44 s  pin-action
+     51 s  pin-removed
+     36 s  pin-off
+     42 s  pin-app-gone
+     31 s  pin-grid
+     95 s  pin-copy
+     71 s  pin-spared
+     66 s  pin-locked
+      3 s  the logs, at the end
+    477 s  all of pins-actions: 723 s before the 1200 s after which no other check starts
+
+pins-seen
+     66 s  before this script: the emulator made and started
+     52 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    286 s  pin-themes
+    137 s  edit-undo
+      3 s  the logs, at the end
+    490 s  all of pins-seen: 710 s before the 1200 s after which no other check starts
+
+folders
+     67 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     24 s  folder-born
+     41 s  folder-open
+     14 s  folder-fill
+     46 s  folder-name
+     28 s  folder-dock
+     36 s  folder-out
+     45 s  folder-menu
+     52 s  folder-large
+     36 s  folder-mirrored
+      2 s  the logs, at the end
+    360 s  all of folders: 840 s before the 1200 s after which no other check starts
+
+folders-seen
+     69 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     96 s  folder-moves
+    273 s  folder-themes
+    137 s  menu-seen
+      5 s  the logs, at the end
+    579 s  all of folders-seen: 621 s before the 1200 s after which no other check starts
+
+resize
+     79 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     18 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     60 s  edit-minus
+     46 s  resize-left
+     64 s  resize-arc
+     68 s  resize-leave
+     50 s  resize-cancel
+     29 s  resize-keys
+     24 s  resize-locked
+     99 s  resize-moves
+      4 s  the logs, at the end
+    487 s  all of resize: 713 s before the 1200 s after which no other check starts
+
+resize-seen
+     73 s  before this script: the emulator made and started
+     56 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     25 s  before its checks, a widget of another app is put on the Home
+    295 s  resize-seen
+    194 s  edit-seen
+      5 s  the logs, at the end
+    587 s  all of resize-seen: 613 s before the 1200 s after which no other check starts
+
+published
+     80 s  before this script: the emulator made and started
+    118 s  before its checks, the version that is published is installed, used, and made the Home and the wallpaper of the phone
+     39 s  published-home
+      7 s  published-settings
+     32 s  published-wallpaper
+     21 s  published-new
+      5 s  the logs, at the end
+    222 s  all of published: 978 s before the 1200 s after which no other check starts
+
+published-photo
+     79 s  before this script: the emulator made and started
+    107 s  before its checks, the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme
+     47 s  photo-home
+      8 s  photo-settings
+    127 s  photo-used
+      3 s  the logs, at the end
+    291 s  all of published-photo: 909 s before the 1200 s after which no other check starts
+
+   1155 s  the whole run, from the start of the build to the publishing of this

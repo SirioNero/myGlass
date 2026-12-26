@@ -1,0 +1,5 @@
+pins-before     keeps wallpaper 2 of 10.0 MB; icons 14 of 1.5 MB; photos 0 of 0.0 MB
+pins-panel      keeps wallpaper 4 of 20.1 MB; icons 16 of 2.0 MB; photos 0 of 0.0 MB
+pins-panel-gone keeps wallpaper 2 of 10.0 MB; icons 15 of 1.6 MB; photos 0 of 0.0 MB
+pins-menus      keeps wallpaper 2 of 10.0 MB; icons 21 of 2.2 MB; photos 0 of 0.0 MB
+pins-away       keeps wallpaper 2 of 10.0 MB; icons 14 of 1.5 MB; photos 0 of 0.0 MB
