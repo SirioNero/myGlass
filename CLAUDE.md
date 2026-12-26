@@ -623,7 +623,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
     dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una
     Home che non è girata si disegna con lo stesso oggetto di sempre: non un pixel in più (`PlaneTest`).
-  - Le foto `turned-*` del debug (gruppo `look`) sono quella Home sotto Chiaro, Carta e Scuro.
+  - Le foto `turned-*` del debug (gruppo `turned`) sono quella Home sotto Chiaro, Carta e Scuro.
 - Un widget di myGlass sulla Home sta come dice `stands` (`widget/Stand.kt`, pura, con test), che `home/Stands.kt` chiede
   fuori dal main thread quando cambiano tema, sfondo, un widget o il suo posto, mai mentre si disegna: l'esito è in
   `HomeState.stands`. Mentre si tiene qualcosa in mano, un riquadro o il lato di un widget, tutti restano com'erano, e
@@ -922,33 +922,45 @@ Difetti noti:
     trascinata sulla Home non si è mossa al primo tentativo.
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
-    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Nel debug `only` è
-    `library` (l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
-    Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
-    foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`),
-    `look` (le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
-    Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
-    Scuro sopra la foto scurita, dove è il suo vetro; le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una
-    cartella aperta, l'elenco, i risultati, la ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`),
-    e sotto Chiaro col menu di un'app (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte
-    con una lampada accesa proprio dietro «Cerca»; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e
-    `editor-*`; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la forma scelta per le icone anche nella
-    ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci siano:
-    `laid-large.png`, `edit-large.png`, `look-large.png`) o `themes`
-    (Home, elenco, ricerca e Aspetto di ogni tema): solo quelle foto. Un nome che non c'è ferma la corsa subito, e dice
-    quali ci sono.
+    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti). Un nome che non c'è ferma la
+    corsa subito, e dice quali ci sono.
+  - Le foto del debug sono in cinque gruppi, che `only` prende allo stesso modo (`look` e `phone` ci sono anche nella
+    release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
+    - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
+      in `library`) e Aspetto con la riga dei temi.
+    - `library`: l'elenco delle app, la ricerca, il cambio di pagina, anche a metà strada sotto un dito fermo, la pagina
+      Misure, e la ricerca in focus, vuota, con due risultati e con tanti, sotto Chiaro, Scuro, Carta e Monokai, e sopra una
+      foto di tono opposto, poi col menu di un'app e coi caratteri e lo schermo più grandi che ci siano: `focus-*.png`.
+    - `look`: le scelte di Aspetto sotto Carta, Scuro e Ambra, con le foto che disegna `.github/photo.py`; la Home di
+      Chiaro sopra quella foto, com'è e scurita, dove la lastra che arriva è il velo con le scritte bianche, e quella di
+      Scuro sopra la foto scurita, dove è il suo vetro; "Regola" con Chiaro sopra la foto scura, `laid-light-dark.png`; la
+      forma scelta per le icone anche nella ricerca; "Regola", la Home in modifica e Aspetto coi caratteri più grandi che ci
+      siano: `laid-large.png`, `edit-large.png`, `look-large.png`. Le Home girate, che fino al 26 dicembre 2026 faceva lui,
+      sono in `turned`: chi le vuole chiede `look turned`.
+    - `turned`: le Home girate `turned-*`, sotto Chiaro, Carta e Scuro: com'è, una cartella aperta, l'elenco, i risultati, la
+      ricerca in focus, vuota e con qualcosa di trovato (`-focus` e `-focus-found`), e sotto Chiaro col menu di un'app
+      (`-focus-menu`), la modifica, la pagina Widget e l'editor, e in `turned-lamp*` una notte con una lampada accesa proprio
+      dietro «Cerca»; la pagina Widget e l'editor anche sullo sfondo di Scuro e di Carta, `gallery-*` e `editor-*`.
+    - `phone`: sotto Monokai la ricerca, il menu di un'app e la Home in modifica; Aspetto dei primi tre temi, la pagina
+      Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
+      Impostazioni.
+  - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
+    sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se myGlass non è mai caduta, `log.txt`,
+    `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` 10 minuti e mezzo, gli altri da
+    5 a 9, e la corsa intera 13 (con un emulatore solo erano 41). Un gruppo è pensato per 17 minuti al massimo, e oltre la
+    corsa avvisa: le foto che vengono dopo vanno in uno nuovo, una funzione di `preview.sh` col suo nome in `groups`.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
     `ci/preview-<ramo>`, riscritto a ogni corsa, anche da quella di un gruppo solo; nel nome del ramo ogni carattere
     che non è lettera, cifra, punto o trattino diventa `-` (`feature/app-widgets` → `ci/preview-feature-app-widgets`).
     Il messaggio del commit dice quale codice è stato provato, e quale `only`. Il vecchio `ci/preview` non si usa più.
     Un ramo di lavoro chiamato `ci/preview-x` verrebbe riscritto dalla Preview del ramo `x`.
-  - Tre lavori: `build` compila l'APK, una volta sola; un emulatore per ogni gruppo di controlli, tutti insieme, lo
-    installa senza Gradle e solo se lo SHA-256 è quello di `build` (le foto di debug sono un gruppo solo); `publish`,
+  - Tre lavori: `build` compila l'APK, una volta sola; un emulatore per ogni gruppo, tutti insieme, lo
+    installa senza Gradle e solo se lo SHA-256 è quello di `build`; `publish`,
     il solo che scrive nel repository, mette tutto in un commit. Un gruppo che fallisce o si ferma non ferma gli altri
     e la corsa finisce in rosso, coi risultati di tutti. Senza APK si pubblica solo `build.log`.
   - Finito lo script, la Preview chiude l'emulatore da sé, a forza se resta (una volta ha risposto "bye bye" ed è
     rimasto: la corsa non finiva più). Rete di sicurezza: il passo dell'emulatore si ferma dopo 35 minuti nella
-    release e 45 nel debug, sotto i 45 e i 60 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
+    release e 25 nel debug, sotto i 45 e i 35 del job, e quello che c'è viene pubblicato. Il colore lo decide lo
     script: rossa se fallisce o non arriva in fondo, verde se passa.
   - Con `variant: release` la Preview prova invece l'APK della release (R8, chiave usa e getta) con
     `.github/preview-release.py`, toccando quello che c'è scritto sullo schermo come farebbe una persona. Esiti in
@@ -1432,7 +1444,7 @@ Difetti noti:
   (Chiaro, Scuro, Monokai) e da `sheets.sksl` (Ambra, Duna, Laguna, Carta, Alba, Velluto): quelli che ci sono già
   escono identici byte per byte. Un tema nuovo: `docs/THEMES.md`; `BuiltInThemesTest` controlla ogni file di
   `assets/themes`, e la Preview fotografa da sola Home, elenco delle app, ricerca e Aspetto di ogni tema dopo i primi
-  tre (`only: themes` fa solo quelle foto), poi quello che dà al telefono: blocco schermo, impostazioni rapide,
+  tre (gruppo `themes`), e quello che dà al telefono (gruppo `phone`): blocco schermo, impostazioni rapide,
   Impostazioni. Android del primo colore `system` tiene solo la tonalità e la schiarisce: arancione, rosso e rosa
   lì si somigliano, e si vede solo in quelle foto (`system-quick-<id>.png`).
 - Caratteri: Inter (OFL, `licenses/Inter-OFL.txt`), ridotti a latino, greco e cirillico con `pyftsubset`.

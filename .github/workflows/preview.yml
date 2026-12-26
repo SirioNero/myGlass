@@ -1,10 +1,11 @@
 name: Preview
 
 # Runs the app in an Android emulator, takes a picture of every screen in every theme, and pushes them
-# with the APK to a branch of results, replaced on every run: they can be looked at with git alone. The pictures are in
-# groups (.github/preview.sh), each on an emulator of its own, side by side; `only` takes those of the ones it names.
+# with the APK to a branch of results, replaced on every run: they can be looked at with git alone.
 # Each branch has its own, ci/preview-<branch>, with a hyphen for every character of its name that is not a
 # letter, a digit, a dot or a hyphen: main has ci/preview-main, design/glass has ci/preview-design-glass.
+# The pictures are in groups (.github/preview.sh), each taken on an emulator of its own, side by side; with `only`, those
+# of the groups it names.
 # With variant: release it tries the APK that goes out, R8 included, touching it as a person would: the verdicts
 # are in checks.txt on that branch, and one that failed ends the run red. Those checks are in groups
 # (.github/preview-release.py), each on an emulator of its own, side by side; `only` tries the ones it names. Two of
