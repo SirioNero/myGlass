@@ -5,34 +5,20 @@ import kotlin.math.roundToInt
 
 /**
  * What an old icon lies on. It is a picture with an outline of its own, which can't be cut to the shape of the others: it is
- * drawn a little smaller on a plate of that shape. The plate is one colour, and hides what is under it: the [usual] one of
- * its theme or, for a drawing that would be lost there, the [other].
+ * drawn a little smaller on a plate of that shape. The plate is the icon's own: it has two, a light one and a dark one, of the
+ * colour of its drawing ([OwnPlates]). These, of a theme, say only which of the two is tried first: the light one where the
+ * [usual] plate of the theme is light, the dark one where it is dark. [other] is that of the other side.
  */
 data class Plates(val usual: Int, val other: Int) {
     /** How the name that an icon is kept with says the usual one alone: what lies on it is the same in every theme that has it. */
     val first = "$SAID${argbToHex(usual)}"
     private val both = "$first or ${argbToHex(other)}"
 
-    /**
-     * The plate for a drawing of these [pixels], as they are with nothing under them: the usual one, unless too little of
-     * the drawing stands out from it. A black one isn't seen on the plate of a dark theme, nor a white one on a white plate.
-     * On a dark plate only what is lighter counts: black is at nearly 2 to 1 from a dark grey, and it is dark on dark. And it
-     * takes more there: the reds, blues and greens that white is read on are not lost on it, but they are dull. On a light one
-     * a few lines are enough: a pale sheet is a sheet by what is written on it, and by its shadow.
-     */
-    fun under(pixels: IntArray): Int {
-        val plate = luminance(usual)
-        val light = isLight(usual)
-        val by = if (light) APART else APART_FROM_DARK
-        var drawn = 0
-        var apart = 0
-        for (pixel in pixels) {
-            if (pixel ushr 24 < 0x80) continue
-            drawn++
-            if (contrast(pixel, usual) >= by && (luminance(pixel) < plate) == light) apart++
-        }
-        return if (apart < drawn * if (light) ENOUGH else ENOUGH_ON_DARK) other else usual
-    }
+    /** Whether an old icon tries its light plate first under these. */
+    val light = isLight(usual)
+
+    /** The plate of a drawing of these [pixels], as they are with nothing under them: see [plateOf]. */
+    fun under(pixels: IntArray): Plate = plateOf(pixels, light)
 
     /** The two of them in the name of an icon that lies on the other: that it is there, and not on the usual one, is of both. */
     override fun toString() = both
@@ -40,19 +26,144 @@ data class Plates(val usual: Int, val other: Int) {
     companion object {
         /** How that name begins to say a plate. */
         const val SAID = "on "
-
-        /** A point of a drawing stands out from its plate by this much, from a dark one by more. */
-        private const val APART = 1.5
-        private const val APART_FROM_DARK = 2.0
-
-        /**
-         * How much of the drawing has to, on a light plate and on a dark one. Of the clock of Android, a dark dial in a light ring,
-         * it is from 0.31 to 0.34 as it is drawn large or small: the second is far enough from that for one plate at every size.
-         */
-        private const val ENOUGH = 0.06
-        private const val ENOUGH_ON_DARK = 0.25
     }
 }
+
+/** Where an old icon lies: on [colour], one of its own two plates, the [light] one or the dark one. */
+data class Plate(val colour: Int, val light: Boolean)
+
+/**
+ * The two plates of an old icon, of the colour of its drawing: [light], to lie under a dark drawing, and [dark], under a light one.
+ * Neither is ever white: on a white plate an icon is a white stamp, and the list of the apps of a light theme a sheet of them.
+ */
+data class OwnPlates(val light: Int, val dark: Int)
+
+/**
+ * The plates of a drawing of these [pixels], as they are with nothing under them: of its colour ([colourOf]), pale or deep, and far
+ * from as strong as a colour can be, or they would be louder than what is drawn on them; grey for one that has none.
+ */
+fun ownPlates(pixels: IntArray): OwnPlates = colourOf(pixels)?.let { OwnPlates(toned(it, PALE, PALE_STRONG), toned(it, DEEP, DEEP_STRONG)) } ?: GREY
+
+/**
+ * The colour of a drawing of these [pixels]: what its points of colour have most of, a few hues near each other, as their mean. Null
+ * where so few of them have one that it is a drawing in black, white or grey with a speck of colour, and where none of its colours
+ * wins: of three as much as the others, the plate would be of one of them.
+ */
+fun colourOf(pixels: IntArray): Int? {
+    var drawn = 0
+    var coloured = 0
+    val hues = IntArray(pixels.size) { -1 }
+    val weights = DoubleArray(HUES)
+    for ((at, pixel) in pixels.withIndex()) {
+        if (pixel ushr 24 < 0x80) continue
+        drawn++
+        val r = (pixel shr 16 and 0xFF) / 255.0
+        val g = (pixel shr 8 and 0xFF) / 255.0
+        val b = (pixel and 0xFF) / 255.0
+        val most = maxOf(r, g, b)
+        val least = minOf(r, g, b)
+        // How strong it is, and how light: black, white, greys and what is nearly white are no colour.
+        val strong = most - least
+        val light = (most + least) / 2
+        if (strong < CHROMA || light < DARKEST || light > PALEST) continue
+        coloured++
+        val hue = when (most) {
+            r -> ((g - b) / strong).mod(6.0)
+            g -> (b - r) / strong + 2
+            else -> (r - g) / strong + 4
+        }
+        hues[at] = (hue * HUES / 6).toInt().coerceAtMost(HUES - 1)
+        weights[hues[at]] += strong
+    }
+    if (coloured == 0 || coloured < drawn * FEW) return null
+    fun around(hue: Int) = (0 until WINDOW).sumOf { weights[(hue + it) % HUES] }
+    val from = (0 until HUES).maxBy(::around)
+    if (around(from) < weights.sum() * WINS) return null
+    val sums = DoubleArray(3)
+    var all = 0.0
+    for ((at, hue) in hues.withIndex()) {
+        if (hue < 0 || (hue - from).mod(HUES) >= WINDOW) continue
+        val pixel = pixels[at]
+        val parts = IntArray(3) { pixel shr (16 - 8 * it) and 0xFF }
+        val strong = (parts.max() - parts.min()) / 255.0
+        for (part in 0..2) sums[part] += parts[part] * strong
+        all += strong
+    }
+    return sums.fold(0xFF) { sum, part -> sum shl 8 or (part / all).roundToInt().coerceIn(0, 255) }
+}
+
+/**
+ * Which of its own plates a drawing of these [pixels] lies on: the one that is tried first, [light] or dark, unless too little of the
+ * drawing stands out from it; then the other, unless it is lost there too; and then the one that it is lost on less, for what it would
+ * need there. A black one isn't seen on a dark plate, nor a white one on a light plate, nor a yellow one on its pale yellow.
+ */
+fun plateOf(pixels: IntArray, light: Boolean): Plate {
+    val own = ownPlates(pixels)
+    val onLight = StandsOut.on(pixels, own.light, light = true)
+    val onDark = StandsOut.on(pixels, own.dark, light = false)
+    val (tried, then) = if (light) onLight to onDark else onDark to onLight
+    val first = tried.enough || !then.enough && tried.part >= then.part
+    return if (first == light) Plate(own.light, true) else Plate(own.dark, false)
+}
+
+/**
+ * How much of a drawing stands out from a plate: [enough], or so short of it, as a [part] of what would be. On a dark plate only what is
+ * lighter counts: black is at nearly 2 to 1 from a dark grey, and it is dark on dark. And it takes more there: the reds, blues and greens
+ * that white is read on are not lost on it, but they are dull. On a light one a few lines are enough: a pale sheet is a sheet by what is
+ * written on it, and by its shadow.
+ */
+private class StandsOut(val enough: Boolean, val part: Double) {
+    companion object {
+        fun on(pixels: IntArray, plate: Int, light: Boolean): StandsOut {
+            val bright = luminance(plate)
+            val by = if (light) APART else APART_FROM_DARK
+            val needed = if (light) ENOUGH else ENOUGH_ON_DARK
+            var drawn = 0
+            var apart = 0
+            for (pixel in pixels) {
+                if (pixel ushr 24 < 0x80) continue
+                drawn++
+                if (contrast(pixel, plate) >= by && (luminance(pixel) < bright) == light) apart++
+            }
+            return StandsOut(apart >= drawn * needed, if (drawn == 0) 1.0 else apart / (drawn * needed))
+        }
+    }
+}
+
+/** A point of a drawing stands out from its plate by this much, from a dark one by more. */
+private const val APART = 1.5
+private const val APART_FROM_DARK = 2.0
+
+/**
+ * How much of the drawing has to, on a light plate and on a dark one. Of the clock of Android, a dark dial in a light ring,
+ * it is from 0.31 to 0.34 as it is drawn large or small: the second is far enough from that for one plate at every size.
+ */
+private const val ENOUGH = 0.06
+private const val ENOUGH_ON_DARK = 0.25
+
+/** How light the two plates of an icon are, and how strong at the most, from 0 to 1 as HSL counts them. */
+private const val PALE = 0.91f
+private const val PALE_STRONG = 0.50f
+private const val DEEP = 0.24f
+private const val DEEP_STRONG = 0.40f
+
+/** Those of a drawing with no colour, a step lighter and darker than the others: a grey as light as they are looks dimmer. */
+private val GREY = OwnPlates(toned(0, 0.93f, 0f), toned(0, 0.26f, 0f))
+
+/** A point is of a colour from this strength, as far as its strongest part is from its weakest, and between these lights. */
+private const val CHROMA = 0.15
+private const val DARKEST = 0.12
+private const val PALEST = 0.90
+
+/** Under this part of a drawing its points of colour are a speck: it is grey. */
+private const val FEW = 0.04
+
+/** The hues are counted in so many slices of 15°, and those of a colour are so many side by side: 45°, a blue from its sky to its navy. */
+private const val HUES = 24
+private const val WINDOW = 3
+
+/** How much of the weight of all the points of colour those hues have to have, for one colour to win. */
+private const val WINS = 0.45
 
 /** A plate that nobody chose: the hue of the glass that the theme has, a step lighter than its dock, and never a strong colour. */
 private const val DUSK = 0.22f
@@ -66,7 +177,10 @@ private const val NEARLY_GREY = 0.06f
 
 private const val WHITE = 0xFFFFFFFF.toInt()
 
-/** The plates of the old icons in this theme: what its file says, or white in a light theme and a dark tone of its glass in a dark one. */
+/**
+ * The plates of the old icons in this theme: white in a light theme and a dark tone of its glass in a dark one, or what its file says.
+ * What an icon lies on is its own: of these only their side counts there ([Plates.light]), the side of the plate that it tries first.
+ */
 val GlassTheme.iconPlates: Plates
     get() = platesOf(iconPlate?.let(::hexToArgb)?.let { it or 0xFF000000.toInt() } ?: if (dark) dusk(glass.tint) else WHITE, glass.tint)
 

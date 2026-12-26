@@ -171,10 +171,13 @@ private fun softened(corners: FloatArray, cut: Float, steps: Int = 6): FloatArra
     return points
 }
 
-/** An icon that was drawn, and which plates of the theme it has in it: on others it is another picture. */
+/** An icon that was drawn, and which of its plates it has in it under the theme: under others it can be another picture. */
 class Drawn(val art: Bitmap, val plated: Plated)
 
-/** Of the two plates of a theme: none is in an icon, or the usual one, or the other, with the usual one beside it or alone. */
+/**
+ * Of the two plates of an old icon, light and dark: none is in it, or that of the side that the theme tries first, see [Plates.light],
+ * or that of the other side, which the name of the icon says with the usual one of the theme beside it.
+ */
 enum class Plated { No, Usual, Other }
 
 /** Redraws the icons of the apps so that they belong to the theme. */
@@ -292,12 +295,12 @@ object IconArt {
             } else if (disc != null && (disc.even || cut == IconShape.Circle && !disc.past)) {
                 lay(out, icon, disc, cut)
             } else {
-                // An old icon has its own outline: it goes on a plate, a little smaller. Which one, its drawing says: in the one size
-                // that it is looked at in, or it would be on one plate on the Home and on the other in the search.
+                // An old icon has its own outline: it goes on a plate, a little smaller, light or dark and of its colour. Which one, its
+                // drawing says: in the one size that it is looked at in, or it would be on one plate on the Home and on the other in the search.
                 draw(icon, canvas, side, OLD)
                 val plate = plates.under(seen)
-                canvas.drawColor(plate, PorterDuff.Mode.DST_OVER)
-                plated = if (plate == plates.usual) Plated.Usual else Plated.Other
+                canvas.drawColor(plate.colour, PorterDuff.Mode.DST_OVER)
+                plated = if (plate.light == plates.light) Plated.Usual else Plated.Other
             }
         }
         return Drawn(out, plated)
