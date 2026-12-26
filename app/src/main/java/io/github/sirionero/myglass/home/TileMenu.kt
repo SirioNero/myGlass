@@ -252,10 +252,10 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
 /**
  * The menu grows out of what was held, on the side where there is room before the [floor], if there is one ([beside]). One
  * that is longer than the screen scrolls. With the [hands] of the Home, the actions in it can be carried there. The menu of
- * something as wide as the screen can begin so far from its [side], the one where one begins to read.
+ * something as wide as the screen can begin so far [from] the side where one begins to read.
  */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, floor: Float?, side: Int? = null, close: () -> Unit) {
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, floor: Float?, from: Int? = null, close: () -> Unit) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
     val open = remember { Animatable(0f) }
@@ -267,9 +267,9 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, f
     // Wider for larger letters, as far as there is screen.
     val width = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
     val x = when {
-        side == null -> (anchor.center.x - width / 2).coerceIn(gap * 1.4f, (screen.width - width - gap * 1.4f).coerceAtLeast(gap * 1.4f))
-        LocalLayoutDirection.current == LayoutDirection.Rtl -> screen.width - width - side
-        else -> side.toFloat()
+        from == null -> (anchor.center.x - width / 2).coerceIn(gap * 1.4f, (screen.width - width - gap * 1.4f).coerceAtLeast(gap * 1.4f))
+        LocalLayoutDirection.current == LayoutDirection.Rtl -> screen.width - width - from
+        else -> from.toFloat()
     }
     var below by remember { mutableStateOf(true) }
     val beside = besideWords()
