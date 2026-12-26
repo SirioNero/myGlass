@@ -284,12 +284,29 @@ not speak, it is not used, and the settings of the search say which of the two a
 - A source keeps its own copy where it likes; a cache is the right place. It deletes the copy when the person turns the source
   off, or changes what it talks to. Its own switch should not travel in a backup either.
 
-## Trying a source (coming)
+## Trying a source
 
-Not there yet: it comes with the first version of myGlass that reads sources. `tools/friend` in this repository will be a whole
-source in one file, built by the Preview and signed with the key of the myGlass it is tried with. With `variant: release` and
-`only: house`, the Preview will install it, turn it on, find its rows and run its actions; and it will install the same app
-signed with another key, and one that takes the package name of a known source with another key, which must both stay unseen.
+`tools/friend` in this repository is an app that only the emulators of the Preview have, and `House.kt` in it a whole source in
+one file: a lamp, a blind, a sensor, a plug that wants two touches, a lamp that says `sent`; and a gate, a garage and a lock for
+which it offers a verb all the same, as myGlass must not have a button for them. It has that door once it was opened to be like
+an app with a house, and it writes in the log who asks it, and for what:
+
+```
+adb shell am start -n io.github.sirionero.myglass.friend/.FriendActivity --es like house
+adb logcat -s Friend
+```
+
+With `house` the person still has to let myGlass in there, and with `house-open` somebody already has. With `house-silent`,
+`house-throws`, `house-dies`, `house-many` and `house-long` it never answers, throws, dies in the middle of an action, has three
+thousand things, or texts of a million letters.
+
+The Preview does that by itself with `variant: release` and `only: house house-trust`: it installs the friend, signed with the
+key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions. And it installs the same app
+signed with another key, once with a name of its own and once with that of a known source: both must stay unseen. The Plancia
+that is published stands beside them, as it is, and must let in neither the myGlass of an emulator nor `adb shell content call`.
+
+A myGlass that you build yourself knows your source when both are signed with the same key of yours, and it is a release build:
+the `.dev` builds look only at the list above. A source that answers it has to know that key too.
 
 ## A source in forty lines
 
