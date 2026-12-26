@@ -102,7 +102,7 @@ Out:
 | `what` | String | what the things are. Version 1 knows `home`: the things of a house |
 | `count` | Int | how many things the source has in all. It may be more than the rows it gives |
 | `stamp` | Long | a number that changes whenever the list changes. myGlass reads the list again only when it differs from the one it has |
-| `where` | Int | 1 when the source says where the people are (see "People"), and 0 or nothing when it does not |
+| `where` | Int | 1 when the rows say where the people are (see "People"), and 0 or nothing when they do not |
 
 On `off` and `not_set_up` myGlass says so in its settings, forgets the list it had, and offers to open the source: its launcher
 activity. That is where the person allows it. A source is off until the person turns it on there.
@@ -220,8 +220,9 @@ any row.
 
 `lat` and `lon` say where they are, and `updated` when the source last heard it. A source gives them only when the person who
 uses the phone has allowed it there, with a switch of its own that is off until they turn it on and that says what it gives:
-where each person of the house is, to myGlass, on this phone. With the switch on `where` is 1 in `hello`, and a person without
-`lat` and `lon` is somebody whose place the source does not know; with the switch off `where` is 0, and no row has them.
+where each person of the house is, to myGlass, on this phone. With the switch on, once the source has read where they are,
+`where` is 1 in `hello`, and a person without `lat` and `lon` is somebody whose place the source does not know; with the switch
+off, or before that, `where` is 0, and no row has them. When `where` changes, so does `stamp`.
 
 On a person with `lat` and `lon` myGlass draws an arrow. A touch on it opens the map of the phone, with an intent that myGlass
 makes of the two numbers and the `title`: `geo:` with them, or the way there, where the app that opens `geo:` takes that. No
@@ -378,8 +379,9 @@ arrow. A source that does not know them gives none of them, and myGlass shows no
 ## Trying a source
 
 `tools/friend` in this repository is an app that only the emulators of the Preview have, and `House.kt` in it a whole source in
-one file: a lamp, a blind, a sensor, a plug that wants two touches, a lamp that says `sent`; and a gate, a garage and a lock for
-which it offers a verb all the same, as myGlass must not have a button for them. It has that door once it was opened to be like
+one file: a lamp, a blind, a sensor, a plug that wants two touches, a lamp that says `sent`; a kitchen with a lamp that dims,
+one that does not, a speaker that plays and a thermometer; two people, one away at the gym with where she is and one at home;
+and a gate, a garage and a lock for which it offers a verb all the same, as myGlass must not have a button for them. It has that door once it was opened to be like
 an app with a house, and it writes in the log who asks it, and for what:
 
 ```
@@ -393,7 +395,8 @@ thousand things, or texts of a million letters. With `house-lived` its lamps are
 somebody there had used the switches.
 
 The Preview does that by itself with `variant: release` and `only: house house-trust house-seen`: it installs the friend,
-signed with the key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions. And it installs
+signed with the key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions, finds what is in
+the kitchen and what its speaker plays, and does not find the people among the things. And it installs
 the same app signed with another key, once with a name of its own and once with that of a known source: both must stay unseen.
 The Plancia that is published stands beside them, as it is, and must let in neither the myGlass of an emulator nor `adb shell
 content call`.
