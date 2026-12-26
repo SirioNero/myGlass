@@ -1,6 +1,7 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 02:06 UTC. Aggiornare quando cambia, e togliere quello che non è più vero: la storia sta in git.
+Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 03:02 UTC. Aggiornare quando cambia, e togliere quello che non è più
+vero: la storia sta in git.
 
 ## Da dove si riparte
 
@@ -35,12 +36,13 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo; cosa è cambiato da quando il compito è
    stato scritto è in fondo a `focus.md`): al lavoro dal 26 dicembre; tutti i passi fatti, mancano le ultime corse, poi i due che rileggono.
 6. **Casa e messaggi** (`search-apps.md`, parti 2 e 3; `feature/search-house`, `wf_88aa0045-123`, e `feature/search-messages`): due squadre
-   che non si aspettano, tutte e due al lavoro dal 26 dicembre (i messaggi: `wf_42659b2a-1e5`). La 4 quando l'utente ha detto quali app di
+   che non si aspettano, tutte e due al lavoro dal 26 dicembre (i messaggi: `wf_42659b2a-1e5`). Il codice di Casa, a 561dec79, lo ha già
+   letto il coordinatore: niente da cambiare; aspetta le prove e i tre che rileggono. La 4 quando l'utente ha detto quali app di
    musica usa. Restano poi quello che c'è in `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
-7. **Le foto di prova su cinque macchine** (`feature/preview-parts`): in `main` dal 26 dicembre (b1abab92). Il debug intero dura 13 minuti e
-   non 41, in cinque gruppi, `themes library look turned phone`, con gli stessi 229 nomi di prima; `only` ne prende quanti se ne vuole. Chi
-   lo ha riletto (`wf_3231dcd5-438`) ha confrontato le foto una per una: due cose piccole, che si correggono in un'altra unione. Il velo di
-   sera porta un sesto gruppo, `veiled`.
+7. **Le foto di prova su cinque macchine** (`feature/preview-parts`): **finite**, in `main` (2245a48b, Build 51886798892 verde), rilette e
+   corrette. Il debug intero dura 13 minuti e non 40, in cinque gruppi, `themes library look turned phone`, con gli stessi 229 nomi di
+   prima; `only` ne prende quanti se ne vuole. Il velo di sera porta un sesto gruppo, `veiled`: quando entra, in `CLAUDE.md` si aggiorna
+   quanto dura `turned` (ultima volta 11 minuti e un quarto).
 
 ## La 0.5.0
 
