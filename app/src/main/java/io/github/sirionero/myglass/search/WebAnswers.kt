@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 
 /** From the touch, what comes within this is shown, its pictures too; what has not come by then is let go. */
@@ -96,6 +97,8 @@ internal class WebAnswers<P : Any>(
     private val where: () -> WebWhere,
     private val clock: () -> Long,
     private val within: Long = WEB_WAIT,
+    /** Where it says how many of the pictures came ([picturesSaid]): numbers, and never an address. */
+    private val said: (String) -> Unit = {},
     /** What a picture is, drawn as large as it is shown: so many dp a side. Null if it is none. */
     private val picture: (bytes: ByteArray, side: Int) -> P?,
 ) : Memory {
@@ -174,17 +177,25 @@ internal class WebAnswers<P : Any>(
         if (!settle(mine, end) || end !is WebNow.Shown) return@coroutineScope
         val wanted = found.pictures
         val card = found.card?.picture
+        val arrived = AtomicInteger()
+        val missed = AtomicInteger()
         withTimeoutOrNull((within - (clock() - began)).coerceAtLeast(0)) {
             wanted.map { url ->
                 launch {
                     val got = came { picture(door.get(url, PICTURE_MOST), if (url == card) CARD_PICTURE else ROW_PICTURE) }
+                    (if (got.value != null) arrived else missed).incrementAndGet()
                     shown(mine, url, got.value)
                 }
             }.joinAll()
         }
         // What has not come by now is not waited for any more.
         for (url in wanted) shown(mine, url, null, over = false)
+        if (still(mine)) said(picturesSaid(wanted.size, arrived.get(), missed.get()))
     }
+
+    /** Whether a turn is still this one. */
+    @Synchronized
+    private fun still(mine: Int) = mine == turn
 
     /** What came for a turn, if that is still this one. */
     @Synchronized
@@ -222,6 +233,16 @@ private suspend fun <T> came(ask: suspend () -> T): Came<T> = try {
 
 /** What came is not what was asked for: as if it had not come. */
 private fun unread(): Nothing = throw WebFailure(WebTrouble.Answer)
+
+/**
+ * How many of the pictures of what came were [wanted], how many [came] and how many did [not] (nothing, or not a picture), and
+ * so how many came too late: what the log says of them. Why one did not come the network says for itself (`Web.kt`).
+ */
+internal fun picturesSaid(wanted: Int, came: Int, not: Int): String {
+    if (wanted == 0) return "what came has no pictures"
+    val late = wanted - came - not
+    return "$came of $wanted pictures came" + (if (not > 0) ", $not did not" else "") + (if (late > 0) ", $late too late" else "")
+}
 
 /** What it gave, if it has come: one that has not is let go. */
 private suspend fun <T> Deferred<Came<T>>.result(): Came<T> {

@@ -73,6 +73,7 @@ class Search private constructor(private val context: Context) {
         WebWire { WebPlaces.agent(context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()) },
         where = { Locale.getDefault().let { WebWhere(WebPlaces.region(it.language, it.country), WebPlaces.wiki(it.language)) } },
         clock = SystemClock::elapsedRealtime,
+        said = { Log.i("myGlass", "The web: $it") },
     ) { bytes, side -> webPicture(bytes, side, context.resources.displayMetrics.density) }
 
     /** The apps of [of], as they are found. */

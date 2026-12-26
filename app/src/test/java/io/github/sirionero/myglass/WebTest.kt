@@ -12,6 +12,7 @@ import io.github.sirionero.myglass.search.WebTrouble
 import io.github.sirionero.myglass.search.WebWhere
 import io.github.sirionero.myglass.search.WikiPage
 import io.github.sirionero.myglass.search.added
+import io.github.sirionero.myglass.search.picturesSaid
 import io.github.sirionero.myglass.search.readAbstract
 import io.github.sirionero.myglass.search.readPages
 import io.github.sirionero.myglass.search.readSuggestions
@@ -69,8 +70,8 @@ class WebTest {
         }
     }
 
-    private fun answers(net: Net, within: Long = 2_000L) =
-        WebAnswers(scope, net, { WebWhere("it-it", "it") }, { System.nanoTime() / 1_000_000 }, within) { bytes, side -> "${bytes.decodeToString()} at $side" }
+    private fun answers(net: Net, within: Long = 2_000L, said: (String) -> Unit = {}) =
+        WebAnswers(scope, net, { WebWhere("it-it", "it") }, { System.nanoTime() / 1_000_000 }, within, said) { bytes, side -> "${bytes.decodeToString()} at $side" }
 
     private val rome = """
         {"Heading":"Rome","AbstractText":"Rome is the capital city of Italy.","AbstractSource":"Wikipedia","AbstractURL":"https://en.wikipedia.org/wiki/Rome",
@@ -373,10 +374,21 @@ class WebTest {
             silent += WebPlaces.UPLOADS
             bodies[WebPlaces.ANSWERS] = """{"Heading":"Roma","AbstractText":"A film.","AbstractSource":"IMDb","Image":"/i/film.jpg"}"""
         }
-        val pictured = answers(slow, within = 300)
+        val told = Collections.synchronizedList(ArrayList<String>())
+        val pictured = answers(slow, within = 300) { told += it }
         pictured.ask("roma")
-        until { pictured.pictures.value.size == 3 }
+        until { pictured.pictures.value.size == 3 && told.isNotEmpty() }
         assertEquals(setOf("duck at 72", null), pictured.pictures.value.values.toSet())
+        // The log says how many, and nothing of where they are.
+        assertEquals(listOf("1 of 3 pictures came, 2 too late"), told.toList())
+    }
+
+    @Test
+    fun `the log says of the pictures how many came, did not and were late, and when there were none`() {
+        assertEquals("what came has no pictures", picturesSaid(0, 0, 0))
+        assertEquals("3 of 3 pictures came", picturesSaid(3, 3, 0))
+        assertEquals("1 of 4 pictures came, 2 did not, 1 too late", picturesSaid(4, 1, 2))
+        assertEquals("0 of 2 pictures came, 2 did not", picturesSaid(2, 0, 2))
     }
 
     @Test

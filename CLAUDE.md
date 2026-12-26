@@ -1277,7 +1277,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       Il testo che arriva passa da `told`.
     - Niente su disco. In memoria finché quello che è arrivato è sullo schermo (`DisposableEffect` in `Results.kt`), immagini
       comprese. Nel log solo il tipo di un errore (`WebTrouble`, la classe, e di una risposta che non era quella chiesta
-      il suo codice) e quale delle richieste era: mai parole, indirizzi o titoli.
+      il suo codice) e quale delle richieste era, e quante delle immagini sono arrivate (`picturesSaid`): mai parole,
+      indirizzi o titoli.
     - Cosa si vede: una scheda sola (`webFound`, quattro casi: DuckDuckGo non ha niente, la prima pagina di Wikipedia; ha una
       risposta, una definizione o un riassunto di un'altra fonte, quello, firmato «DuckDuckGo · fonte»; ha un riassunto di
       Wikipedia, la prima pagina della Wikipedia del telefono, e se non c'è quel riassunto), le altre pagine di Wikipedia, e i
