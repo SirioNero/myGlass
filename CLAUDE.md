@@ -1257,8 +1257,8 @@ Difetti noti:
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
     `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, e così `folders-seen`, con `menu-seen`, e `pins-seen`, con `edit-undo` (la prima volta 8 e 7 e mezzo, il 25
-    dicembre 2026), `shape`, `phone`, `resize` e `resize-seen` fino a 9 e mezzo, `shape-panes` di solito 8 e mezzo con `edit-panes`,
+    fino a 10, e così `resize-seen`, `folders-seen`, con `menu-seen`, e `pins-seen`, con `edit-undo` (il 25 dicembre 2026
+    questi due 8 e mezzo e 7 e mezzo), `shape`, `phone` e `resize` fino a 9 e mezzo, `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `memory` fino a
     9, `start`, `folders` e `shape-pages` fino a 8, `published-photo` 5, `published` 3 (4 se la versione
     pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli vorrebbero due ore e tre quarti.
