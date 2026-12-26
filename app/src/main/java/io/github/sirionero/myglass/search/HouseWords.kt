@@ -27,12 +27,14 @@ internal val ThingKind.title: Int
         ThingKind.Lock -> R.string.house_lock
         ThingKind.Alarm -> R.string.house_alarm
         ThingKind.Sensor -> R.string.house_sensor
+        ThingKind.Person -> R.string.house_person
         ThingKind.Other -> R.string.house_other
     }
 
-/** Those that are "she" in Italian, as a lamp is and a gate is not. */
+/** Those that are "she" in Italian, as a lamp is and a gate is not: and a person, whoever it is. */
 private val ThingKind.she: Boolean
-    get() = this == ThingKind.Light || this == ThingKind.Blind || this == ThingKind.Door || this == ThingKind.Lock || this == ThingKind.Scene
+    get() = this == ThingKind.Light || this == ThingKind.Blind || this == ThingKind.Door || this == ThingKind.Lock || this == ThingKind.Scene ||
+        this == ThingKind.Person
 
 /** How a thing of this kind is said to be when it is [how]. */
 internal fun ThingKind.says(how: How): Int {
@@ -92,6 +94,7 @@ internal val Verb.word: Int
         Verb.Pause -> R.string.house_verb_pause
         Verb.Press -> R.string.house_verb_press
         Verb.Run -> R.string.house_verb_run
+        Verb.Level -> R.string.house_verb_level
     }
 
 /** What the row says while it is done. */
@@ -106,6 +109,7 @@ internal val Verb.doing: Int
         Verb.Dock -> R.string.house_doing_dock
         Verb.Pause -> R.string.house_doing_pause
         Verb.Press -> R.string.house_doing_press
+        Verb.Level -> R.string.house_doing_level
     }
 
 /** How something ended, in a word or in a few: it may have the name of the source in it. "Done" is only what the source has seen. */
@@ -138,16 +142,47 @@ internal val Outcome.why: Int?
 /** How many digits of a number are worth a look. */
 private const val DIGITS = 6
 
-/** The state of a thing, all that its source says of it: "Accesa", "21,5 °C", "Aperta · Non si comanda da qui". */
+/**
+ * The state of a thing, all that its source says of it: "Accesa", "21,5 °C", "Aperta · Non si comanda da qui". And of a player
+ * what it has on, "In riproduzione · Titolo · Artista".
+ */
 internal fun Thing.states(numbers: Numbers, text: (Int) -> String): List<String> = listOfNotNull(
     how?.let { text(kind.says(it)) },
-    number?.let { number ->
-        val written = numbers.write(BigDecimal.valueOf(number), DIGITS)
-        // As they are written by hand: "45%" and "30°", but "21,5 °C".
-        if (unit == null) written else if (unit == "%" || unit == "°") written + unit else "$written $unit"
-    },
+    number?.let { numbers.measure(it, unit) },
     value,
+    detail,
 )
+
+/** A number with its unit, as they are written by hand: "45%" and "30°", but "21,5 °C". */
+private fun Numbers.measure(number: Double, unit: String?): String {
+    val written = write(BigDecimal.valueOf(number), DIGITS)
+    return if (unit == null) written else if (unit == "%" || unit == "°") written + unit else "$written $unit"
+}
+
+/**
+ * What a room says of itself, what there is of it: its lights, how warm it is and its music, "2 luci accese · 21,5 °C · Musica in
+ * pausa"; or, for a room that is only named, its lights and how many things it has, "2 luci accese · 4 cose". [plural] is the
+ * text for so many, by its id and that number, before the number is put in it.
+ */
+internal fun RoomSays.words(numbers: Numbers, text: (Int) -> String, plural: (Int, Int) -> String, short: Boolean = false): List<String> {
+    if (!reached) return listOf(text(R.string.house_room_unreached))
+    fun many(id: Int, count: Int) = plural(id, count).format(numbers.write(BigDecimal(count)))
+    val lit = when {
+        lights == 0 -> null
+        on == 0 -> plural(R.plurals.house_room_off, lights)
+        else -> many(R.plurals.house_room_on, on)
+    }
+    if (short) return listOfNotNull(lit, many(R.plurals.house_room_things, count))
+    return listOfNotNull(
+        lit,
+        warm?.let { numbers.measure(it, unit) },
+        when (music) {
+            How.Playing -> text(R.string.house_room_playing)
+            How.Paused -> text(R.string.house_room_paused)
+            else -> null
+        },
+    )
+}
 
 /** What is between two things that are said on one line. */
 internal const val BETWEEN = " · "
@@ -164,9 +199,83 @@ internal class Line(val where: String?, val rest: String) {
 internal fun Housed.line(thing: Thing, source: String, numbers: Numbers, text: (Int) -> String): Line {
     val verb = doing[thing.id]
     val after = after[thing.id]?.first
-    if (verb != null) return Line(thing.place, text(verb.doing))
+    if (verb != null) return Line(thing.where, text(verb.doing))
     // When it is done how it is now says so by itself, if it says anything.
     if (after != null && (after != Outcome.Done || !thing.says)) return Line(null, text(after.word).format(source))
     val states = thing.states(numbers, text)
-    return if (states.isEmpty()) Line(null, thing.place ?: text(thing.kind.title)) else Line(thing.place, states.joinToString(BETWEEN))
+    return if (states.isEmpty()) Line(null, thing.where ?: text(thing.kind.title)) else Line(thing.where, states.joinToString(BETWEEN))
+}
+
+/** What a bar says: its [title], how what it is for is, [detail], and how far it is turned up, [percent], if it says that. */
+internal class BarSays(val title: String, val detail: String, val percent: String?)
+
+/** A level as a bar writes it: "60%". */
+internal fun Numbers.percent(level: Int): String = write(BigDecimal(level)) + "%"
+
+/**
+ * What the bar of the lights of a room says: "Luci", and "3 di 4 accese", "Tutte spente" or "Tutte accese"; with one light, its
+ * name and how it is. How bright they are where one of them dims and is on.
+ */
+internal fun LightsBar.says(numbers: Numbers, text: (Int) -> String, plural: (Int, Int) -> String): BarSays {
+    val one = lights.singleOrNull()
+    val title = one?.title ?: text(R.string.house_lights)
+    val detail = when {
+        !reached -> text(R.string.house_lights_unavailable)
+        one != null -> one.how?.let { text(one.kind.says(it)) }.orEmpty()
+        on == 0 -> text(R.string.house_lights_all_off)
+        on == lights.size -> text(R.string.house_lights_all_on)
+        else -> plural(R.plurals.house_lights_of, on).format(numbers.write(BigDecimal(on)), numbers.write(BigDecimal(lights.size)))
+    }
+    return BarSays(title, detail, level?.takeIf { on > 0 && reached }?.let(numbers::percent))
+}
+
+/**
+ * What the bar of the music of a room says: "Musica", and "In riproduzione · Cassa cucina" with what it has on where its source
+ * says that, or how the player is. How loud it is.
+ */
+internal fun MusicBar.says(numbers: Numbers, text: (Int) -> String): BarSays {
+    val how = player.how
+    val detail = when (how) {
+        How.Playing -> listOf(text(R.string.house_playing), player.detail ?: player.title).joinToString(BETWEEN)
+        null -> player.title
+        else -> text(player.kind.says(how))
+    }
+    return BarSays(text(R.string.house_music), detail, player.level?.takeIf { how != How.Unavailable }?.let(numbers::percent))
+}
+
+/**
+ * What the row of somebody says under their name: where they are, [place], with the sign of home or of another place ([home],
+ * null for none), and then, softer, since when and how old that is, [rest].
+ */
+internal class WhereLine(val home: Boolean?, val place: String, val rest: String?)
+
+/**
+ * The line of somebody who is so ([Whereabouts]): "In casa · da 2 ore", "Palestra · da 20 min · aggiornata 3 ore fa", or that
+ * the [source] does not say where they are. [plural] is the text for so many, by its id and that number.
+ */
+internal fun Whereabouts.line(source: String, numbers: Numbers, text: (Int) -> String, plural: (Int, Int) -> String): WhereLine {
+    fun many(id: Int, count: Int) = plural(id, count).format(numbers.write(BigDecimal(count)))
+    return when (this) {
+        Whereabouts.Untold -> WhereLine(null, text(R.string.house_untold).format(source), null)
+        Whereabouts.Unknown -> WhereLine(null, text(R.string.house_place_unknown), null)
+        is Whereabouts.At -> {
+            val since = since?.let {
+                when (it.span) {
+                    Span.Minutes -> many(R.plurals.house_for_minutes, it.count)
+                    Span.Hours -> many(R.plurals.house_for_hours, it.count)
+                    Span.Days -> many(R.plurals.house_for_days, it.count)
+                }
+            }
+            val heard = heard?.let {
+                when (it.span) {
+                    // It says how old it is only after an hour.
+                    Span.Minutes -> null
+                    Span.Hours -> many(R.plurals.house_updated_hours, it.count)
+                    Span.Days -> many(R.plurals.house_updated_days, it.count)
+                }
+            }
+            val place = if (home) text(R.string.house_home) else zone ?: text(R.string.house_away)
+            WhereLine(home, place, listOfNotNull(since, heard).joinToString(BETWEEN).ifEmpty { null })
+        }
+    }
 }

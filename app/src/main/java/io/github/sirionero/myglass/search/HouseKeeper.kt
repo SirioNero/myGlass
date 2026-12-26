@@ -118,6 +118,12 @@ internal class Keeper(
         return if (house.now.value.after[id]?.first == Outcome.Refused) app() else Intent(OPEN).setPackage(signed.app).putExtra("id", id)
     }
 
+    /** What shows there the room with this [id]: the same, for a room (docs/SOURCES.md, "Opening"). */
+    fun openRoom(id: String): Intent? {
+        val signed = seen.value?.app?.signed?.takeIf(context.packageManager::signs) ?: return null
+        return Intent(OPEN).setPackage(signed.app).putExtra("room", id)
+    }
+
     private suspend fun find() {
         val apps = withContext(Dispatchers.IO) {
             runCatching { sources() }.onFailure { Log.w("myGlass", "Nobody says who has a house: ${it.javaClass.simpleName}") }.getOrNull()

@@ -26,6 +26,12 @@
                 <action android:name="io.github.sirionero.myglass.source.OPEN" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- A place: the emulators have no map, and the arrow beside somebody of a house opens one. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="geo" />
+            </intent-filter>
         </activity>
 
         <!-- What has people write to it, or takes away what they wrote, while something else is on the screen. -->

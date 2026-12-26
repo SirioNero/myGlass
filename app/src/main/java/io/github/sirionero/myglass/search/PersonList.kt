@@ -1,6 +1,9 @@
 package io.github.sirionero.myglass.search
 
-/** Somebody in the address book, with what is looked at to find them. [key] is how Android finds the card again. */
+/**
+ * Somebody in the address book, with what is looked at to find them. [key] is how Android finds the card again. Of the first
+ * number, what kind it is as Android keeps it ([kind], one of its types, and its [label] where that is written by hand).
+ */
 class Person(
     val id: Long,
     val key: String,
@@ -9,6 +12,8 @@ class Person(
     val work: String?,
     val numbers: List<String>,
     val photo: String?,
+    val kind: Int? = null,
+    val label: String? = null,
 ) {
     /** The first number is the one Android would call. */
     val number: String? get() = numbers.firstOrNull()

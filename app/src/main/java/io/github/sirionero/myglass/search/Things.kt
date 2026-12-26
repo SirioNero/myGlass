@@ -8,11 +8,16 @@ internal class Things(all: List<Thing>) {
     /** One of them, [at] that place of the list, with [all] the words of its source in one text. */
     private class Known(val at: Int, val thing: Thing, val all: Name)
 
-    private val known = all.mapIndexed { at, one -> Known(at, one, Name(listOfNotNull(one.title, one.place, one.words).joinToString(" "))) }
-    private val named = known.map { Named(it, it.thing.title, listOfNotNull(it.thing.place, it.thing.words), it.thing.kind.words) }
+    // Somebody is not one of the things: who lives in the house is found among the people (HousePeople.kt), and opens nothing.
+    private val known = all.filter { it.kind != ThingKind.Person }
+        .mapIndexed { at, one -> Known(at, one, Name(listOfNotNull(one.title, one.place, one.room, one.words).joinToString(" "))) }
+    private val named = known.map { Named(it, it.thing.title, listOfNotNull(it.thing.place, it.thing.room, it.thing.words), it.thing.kind.words) }
 
     /** As they were when the list was read. */
     val by: Map<String, Thing> = all.associateBy { it.id }
+
+    /** Its rooms, as they were then: worked out the first time that somebody looks for one. */
+    val rooms: List<HouseRoom> by lazy { roomsOf(by.values) }
 
     fun find(wanted: Wanted, most: Int): List<Thing> {
         val found = named.find(wanted) { -it.at.toDouble() }
