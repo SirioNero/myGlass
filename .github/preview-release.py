@@ -11415,6 +11415,43 @@ def space_list():
     return f"Under {SPACE_NAME}: {', '.join(there)}. The clock opened in user {space_user}, and the button the page of the space in Settings"
 
 
+def space_menu():
+    """The menu of the clock of the private space, held on its glass at the end of the list of the apps: there is no Aggiungi
+    alla Home in it, as nothing of the space goes on the Home; and the copy of the clock is lifted over the slab as it is on the
+    glass, flat and with no badge, as much larger as what is carried."""
+    title = space_glass()
+    clocks = in_glass(title) if title else []
+    if not clocks:
+        raise Wrong(f"under {SPACE_NAME} there is not the clock of the space, with the space open. On the screen: {words()}")
+    box = clocks[0]
+    middle = (box[0] + box[2]) // 2
+    # The icon is at the top of its place, over its name, which is 25 dp high with what there is before it. To the right of
+    # its middle as far as where a badge would be, in the corner, and not as far as the curve of that.
+    seen_box = (middle - dp(12), box[1] + dp(6), middle + dp(18), box[3] - dp(30))
+    before = pixels(seen_box)
+    # Held where it is, and not by its name: the other clock, out of the space, may be on the screen too.
+    for _ in range(3):
+        touch("swipe", *centre(box) * 2, 900)
+        if wait("Informazioni app", within=10):
+            break
+    else:
+        raise Wrong(f"held, the clock of the space did not open a menu with Informazioni app. On the screen: {words()}")
+    picture("space-menu")
+    # Its middle is in the middle of its place, as far down as half of how large the icon is, which is not known here.
+    near = [(middle + x, box[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
+    now = pixels(seen_box)
+    lifted, still = unlike(before, seen_box, now, seen_box, near), unlike(before, seen_box, now, seen_box, near[:1], by=1)
+    added = find("Aggiungi alla Home")
+    seen_ = f"of the copy of the clock, {lifted:.1%} is not as it was on the glass, {LIFTED} times as large, and {still:.1%} not as large as it was"
+    back()
+    home()
+    if added:
+        raise Wrong(f"the menu of an app of the private space has Aggiungi alla Home. {seen_}")
+    if lifted > 0.05 or lifted > still:
+        raise Wrong(f"the menu does not say whose it is: the copy of the clock is not as it was on the glass, or not lifted. {seen_}")
+    return seen_
+
+
 def space_lock():
     """Blocca locks it: Android has the space quiet, its apps leave the glass, and Sblocca is there in place of Blocca."""
     lock_space()
@@ -12639,6 +12676,7 @@ STEPS = [
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
     group("space", OPENED, A_SPACE),
     ("space-list", "the private space is a glass at the end of the list of the apps, open with its clock and Blocca, and the clock opens in the space; from Android 16 its button opens its page in Settings", space_list),
+    ("space-menu", "held on its glass, its clock has a menu with no Aggiungi alla Home, and is lifted over the slab as it is there, flat and with no badge", space_menu),
     ("space-lock", "Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place", space_lock),
     ("space-unlock", "Sblocca opens it, on a phone with no lock at once, and its clock is back", space_unlock),
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
