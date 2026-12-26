@@ -147,7 +147,7 @@ private const val PALE_STRONG = 0.50f
 private const val DEEP = 0.24f
 private const val DEEP_STRONG = 0.40f
 
-/** Those of a drawing with no colour, a step lighter and darker than the others: a grey as light as they are looks dimmer. */
+/** Those of a drawing with no colour, both a step lighter than the others: a grey as light as a colour looks dimmer than it. */
 private val GREY = OwnPlates(toned(0, 0.93f, 0f), toned(0, 0.26f, 0f))
 
 /** A point is of a colour from this strength, as far as its strongest part is from its weakest, and between these lights. */
