@@ -9309,6 +9309,8 @@ REAL_LOOKS = (
     ("glass", "light", {"photo": "night.png", "icons": "glass"}),
     ("round", "light", {"photo": "night.png", "iconShape": "circle"}),
 )
+# Those of them where the icons have their own colours.
+IN_COLOUR = "light", "night", "dark", "round"
 # The first page is that of a new phone, with these in the place of its apps; and these are in its dock.
 REAL_FIRST = ("ws.xsoh.etar", "it.feio.android.omninotes.foss", "com.omgodse.notally", "org.oxycblt.auxio",
               "de.danoeh.antennapod", "com.beemdevelopment.aegis", "org.fossify.notes", "net.sourceforge.opencamera")
@@ -9317,6 +9319,10 @@ REAL_DOCK = "io.homeassistant.companion.android.minimal", "de.schildbach.oeffi",
 MAKE_ACTIONS = "org.fossify.notes", "org.oxycblt.auxio", "com.beemdevelopment.aegis", "ws.xsoh.etar"
 # Of the drawing of an icon, less than this of its middle is of another colour than the rest: nothing is seen in it.
 HARDLY_DRAWN = 0.03
+# Old icons that are a tile or a disc already, and the colour that they have along their edge, which goes from a light red to a
+# dark one in the fourth: in place of a plate it goes on to the edge of the shape.
+FILL = {"de.schildbach.oeffi": (64, 163, 63), "com.thirtydegreesray.openhub": (0, 149, 135), "fr.gaulupeau.apps.InThePoche": (255, 255, 255), "com.utyf.pmetro": (204, 10, 10),
+        "org.droidtr.termbin": (51, 51, 51), "com.dosse.speedtest": (35, 31, 32), "ch.gassenarbeit.bern.your.rights": (255, 253, 253)}
 # So many of them can be missing, when F-Droid doesn't answer, before there is nothing to try.
 FEW = 6
 
@@ -9396,6 +9402,25 @@ def drawn_faces(cells):
     return found
 
 
+def not_filled(cells, apps):
+    """Which of these icons, of the apps that FILL has, don't have the colour that it says at the middle of a side of their shape."""
+    rows, short = pixels((0, 0, 1080, 2400)), []
+    for (name, box), app in zip(cells, apps):
+        colour = FILL.get(app.split("/")[0])
+        if not colour:
+            continue
+        (x, y), half, wrong = icon_in(box), 0.34 * (box[2] - box[0]), []
+        for side, across, down in ("left", -1, 0), ("right", 1, 0), ("top", 0, -1), ("bottom", 0, 1):
+            # A little in from the edge, which has a thread of light along it.
+            points = [rows[round(y + down * half * far / 100) + across * along][(round(x + across * half * far / 100) + down * along) * 4:][:3] for far in range(86, 94) for along in range(-4, 5)]
+            there = [sorted(parts)[len(points) // 2] for parts in zip(*points)]
+            if max(abs(a - b) for a, b in zip(there, colour)) > 48:
+                wrong.append(f"{'#%02X%02X%02X' % tuple(there)} at the {side}")
+        if wrong:
+            short.append(f"{name} ({', '.join(wrong)})")
+    return short
+
+
 def real_home(first):
     """A Home of three pages with the real apps, from the first one: as a new phone has it, a full one where the old icons come
     before the others, and with all the actions."""
@@ -9420,9 +9445,10 @@ def real_looks():
     """Pictures of the Home of somebody with real apps, under every look: the first page, a full one, a folder closed and
     open, the list of the apps. Whether they are well drawn is for whoever looks at them. What is asked here is that in
     each icon something is seen: a tile of one colour alone says nothing of its app, and neither does a drawing that in
-    its own colours has something inside, and on glass is a blank."""
+    its own colours has something inside, and on glass is a blank. And that in its own colours an old icon that is a tile
+    fills the shape."""
     first = settings()
-    laid_out, blank, where, inside = real_home(first), [], {}, {}
+    laid_out, blank, short, where, inside = real_home(first), [], [], {}, {}
     try:
         for name, id, more in REAL_LOOKS:
             start_with({**first, **more, "theme": id, "home": laid_out})
@@ -9440,6 +9466,8 @@ def real_looks():
             inside[name] = {icon: meet for icon, (_, meet) in faces.items()}
             blank += [f"{icon} ({share:.1%}) in {name}" for icon, (share, _) in faces.items() if share < HARDLY_DRAWN]
             blank += [f"{icon} in {name}, where nothing is left of what it has inside" for icon, meet in inside[name].items() if meet < 0.003 and inside["light"].get(icon, 0) > 0.01]
+            if name in IN_COLOUR and len(cells) == len(where[name]["tiles"]):
+                short += [f"{icon} in {name}" for icon in not_filled(cells, where[name]["tiles"])]
             open_folder("Tutte insieme", 12)
             picture(f"apps-{name}-folder")
             touch("keyevent", "KEYCODE_BACK")
@@ -9456,6 +9484,8 @@ def real_looks():
         home()
     if blank:
         raise Wrong(f"nothing is seen in these icons, or hardly anything, of the middle of each: {', '.join(blank)}")
+    if short:
+        raise Wrong(f"these icons are tiles that don't fill their shape: {', '.join(short)}")
     return f"{len(REAL_LOOKS)} looks; myGlass keeps {kept['icons'][0]} pictures of icons, {kept['icons'][1]:.1f} MB"
 
 
