@@ -959,7 +959,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       sono la stanza e lo stato (`stateDescription`), che si rileggono da sé quando cambiano lì, e «Conferma» dice anche cosa.
     - Una chiamata a un'altra app non si interrompe, e può non finire mai: una fonte ha due thread suoi, uno per leggere e
       uno per comandare, e chi non aspetta più smette di ascoltare. Il client è quello instabile: con l'altro, se cade la
-      fonte Android chiude anche myGlass.
+      fonte Android chiude anche myGlass. Si comanda una cosa alla volta: finché un'azione è ancora là, anche una chiesta
+      prima di spegnere e riaccendere Casa, la riga dice «Un momento» e non parte niente, né adesso né quando quella finisce
+      (`OneCall` in `House.kt`): se no un tocco di ore prima accenderebbe una luce quando la fonte si sblocca.
     - Di una riga col tasto si deve leggere cosa comanda e com'è adesso: il nome può andare su due righe, e se manca il posto la
       stanza si taglia prima dello stato (`WhereAndHow`). Coi caratteri grandi il tasto è sotto e non accanto (`NARROW`).
     - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
