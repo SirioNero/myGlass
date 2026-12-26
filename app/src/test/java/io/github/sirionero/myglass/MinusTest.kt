@@ -199,6 +199,21 @@ class MinusTest {
     }
 
     @Test
+    fun `no dot of a frame lies on the button of a widget beside it`() {
+        // As on a new phone: right under the middle of a wide one another begins, or beside the middle of a high one.
+        val under = listOf(widget("wide", 0, 0, 4, 2), widget("one", 0, 2, 2, 2), widget("two", 2, 2, 2, 2))
+        val beside = listOf(widget("high", 0, 0, 2, 4), widget("one", 2, 0, 2, 2), widget("two", 2, 2, 2, 2))
+        for (home in listOf(HomeLayout(under), HomeLayout(beside))) for ((wide, high) in listOf(411f to 891f, 360f to 780f)) {
+            lay(home, wide, high)
+            for (framed in home.tiles) for ((dot, at) in frame.there(0, home, framed.id, emptyMap())) for (minus in frame.minuses()) {
+                // From its middle a dot is 6 with its rim, and the button 11.
+                val far = (at - minus.at).getDistance()
+                assertTrue("${dot.second} of ${framed.id} is $far from the button of ${minus.tile.id}", minus.tile.id == framed.id || far > 6f + 11f)
+            }
+        }
+    }
+
+    @Test
     fun `who touches one twice means it both times, and not the next, which is under the finger at once`() {
         for (places in 4..6) for (entry in listOf("d0/.A#0", "d${places - 1}/.A#0")) {
             val which = "$entry, of $places in the dock"
