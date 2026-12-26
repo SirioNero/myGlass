@@ -1,0 +1,1 @@
+ok        sheet-day: pictures of a Home with real apps, for the sheets. 24 pictures: home-1, home-2, menu-icon, menu-guest, edit, edit-ours, edit-theirs, folder, search-empty, search-found, list, look-1, look-2, look-3, look-4, widgets-ours-1, widgets-ours-2, widgets-ours-3, widgets-ours-4, widgets-theirs-1, widgets-theirs-2, widgets-theirs-3, widgets-theirs-4, widgets-theirs-5

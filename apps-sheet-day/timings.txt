@@ -1,0 +1,8 @@
+apps-sheet-day
+     69 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     10 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     23 s  before its checks, the real apps are installed
+    338 s  sheet-day
+      2 s  the logs, at the end
+    398 s  all of apps-sheet-day: 802 s before the 1200 s after which no other check starts
