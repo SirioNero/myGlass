@@ -809,11 +809,18 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     - Il vetro è uno, disegnato nel posto di quel fotogramma (`FieldGlass`), come il pannello di una cartella che si apre; ai
       due capi è proprio quello che lì sta fermo. Se la ricerca è per strada lo dice un sì solo, `Travel.on`: con lui il
       tasto della Home non si vede più e si vede questo, o per un fotogramma ce ne sarebbero due, o nessuno.
-    - Nel primo quarto di strada la Home scende e svanisce, e le scritte del tasto diventano quelle del campo. Quello che è
-      uguale ai due capi, la parola e la lente, è una cosa sola che cresce. Di quello che non lo è, i puntini delle pagine e
-      la lente, o quello che uno ha scritto e la parola del tasto (`Travel.written`), uno se n'è quasi andato prima che venga
-      l'altro (`leaves`, `comes`), o si leggerebbero uno sull'altro. Prima del fondo del vetro le lettere sfumano, invece di
-      essere tagliate. Sotto il campo non c'è niente finché non è quasi arrivato (`Motion.FIELD_NEAR`).
+    - Nel primo quarto di strada la Home scende e svanisce, prima che dietro l'elenco perché la ricerca le passa sopra le icone
+      (`Sheet.behind`), e le scritte del tasto diventano quelle del campo. Quello che è uguale ai due capi, la parola e la
+      lente, è una cosa sola che cresce, ognuna quanto le serve (coi caratteri grandi la lente più delle lettere), e non è mai
+      più chiara che nel campo: quella del campo viene sopra quella del tasto, che solo dopo se ne va. Di quello che non lo è, i
+      puntini delle pagine e la lente, o quello che uno ha scritto e la parola del tasto (`Travel.written`), uno se n'è quasi
+      andato prima che venga l'altro (`leaves`, `comes`), o si leggerebbero uno sull'altro. Prima del fondo del vetro le lettere
+      sfumano, invece di essere tagliate. Il segno in fondo al campo va con quel capo del vetro, e viene quando lì c'è posto per
+      lui intero (`Motion.FIELD_WIDE`). Sotto il campo non c'è niente finché non è quasi arrivato (`Motion.FIELD_NEAR`).
+    - Sale con una molla sua, `Motion.SearchSettle`, che non passa mai il suo posto: con una che ci va, lì il vetro si vedrebbe
+      fermarsi di colpo. Torna con quella dell'elenco, `Motion.Settle`: con la sua ci metterebbe di più, e c'è chi l'aspetta (un
+      dito, vedi sotto). L'ultimo dp di quando sale non lo vede e non lo aspetta nessuno: la tastiera se ne va col dito che
+      porta giù la ricerca (`Sheet.lowered`), e non con uno che arriva un momento prima di lei.
     - Mentre torna da sola la ricerca è già dietro la Home, per chi tocca, ma le si vede passare davanti: quello che
       `SearchField` disegna lo mostra un altro nodo, sopra (`showsFront`), come fa `Whole` per una cartella. Niente di tutto
       questo è un'immagine grande quanto lo schermo: contato nell'emulatore a ogni passo, sulla scheda grafica ci sono al più
@@ -845,7 +852,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`Search.settings`), e un ingranaggio nostro dove non c'è: i due cursori sono il segno in fondo al campo.
   - Quello che apre il tasto Vai ha sotto un fondo dell'inchiostro, e nessun colore: il 10% dove quello che ha sotto è scuro,
     il 6% dove è chiaro, che di più è una scatola grigia (`Theme.marked`; per un'app, che sta sullo sfondo e non sul vetro,
-    `markedApp`). Il segno di quella riga non ha la sua tessera: sarebbe una scatola nella scatola. Lì la scritta piccola ha
+    `markedApp`). Quella riga non ha il filo sopra né sotto, e il suo segno non ha la sua tessera: sarebbe una scatola nella
+    scatola. Vale per ogni riga accesa, anche quella tenuta dal suo menu (`Searching.lights`). Lì la scritta piccola ha
     l'86% dell'inchiostro, e tutto quanto sul velo di una Home girata, dove con l'86% starebbe a 4,1:1 (`Theme.softMarked`,
     con test).
   - Campo e riquadro sono lo stesso vetro, quello su cui si legge (`readable`): del tema, o il velo di una Home girata. Sono
