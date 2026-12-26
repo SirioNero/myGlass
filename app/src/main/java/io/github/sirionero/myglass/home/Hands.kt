@@ -195,6 +195,8 @@ class Hands(
         val now = store.settings.value.home
         // An app that is gone meanwhile doesn't come back with it.
         val undone = steps.undo(frame.touched) { home -> if (there == null) home else home.back(now, there) } ?: return
+        // Saved now, and not in a moment with all the rest: if myGlass ended before, the file would be the one without it.
+        Thread { store.flush() }.start()
         state.taken = null
         if (undone.page != page()) state.follow = undone.page
     }
