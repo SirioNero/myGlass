@@ -1,0 +1,4 @@
+Error: in prepare, near ".": syntax error
+  .schema
+  ^--- error here
+43

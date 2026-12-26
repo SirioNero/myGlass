@@ -1,0 +1,9 @@
+apps-offers
+     80 s  before this script: the emulator made and started
+     54 s  before its checks, the release installs
+     15 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     33 s  before its checks, the real apps are installed
+    242 s  apps-offers
+     97 s  apps-asks
+      3 s  the logs, at the end
+    444 s  all of apps-offers: 756 s before the 1200 s after which no other check starts
