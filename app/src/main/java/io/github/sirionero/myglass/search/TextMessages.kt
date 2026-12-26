@@ -5,10 +5,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.provider.Telephony.Sms
+import android.telephony.PhoneNumberUtils
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import java.util.Locale
 
 /**
  * The text messages of the phone. They are read when somebody looks for something in them, and not before: not as the search
@@ -46,8 +48,11 @@ class TextMessages(private val context: Context, scope: CoroutineScope, private 
             job.ensureActive()
             null
         }
-        return list.find(wanted, most, names) { job.ensureActive() }
+        return list.find(wanted, most, names, ::shown) { job.ensureActive() }
     }
+
+    /** A number with its spaces where they are written in this country; the name of a bank stays as it is. */
+    private fun shown(number: String): String = PhoneNumberUtils.formatNumber(number, Locale.getDefault().country) ?: number
 
     /** The same for who has something else to show, and does without them if they can't be read. */
     suspend fun findOrNone(wanted: Wanted, most: Int, named: Boolean): List<SaidIn> = try {

@@ -123,6 +123,14 @@ class SearchMessagesTest {
     }
 
     @Test
+    fun `a number without a name is written as it is here, and is still the one that is answered`() {
+        val row = messages.find(Wanted("molo"), 1, shown = { it.chunked(3).joinToString(" ") }).single()
+        assertEquals("+39 055 123 456 7", row.said.who)
+        assertEquals("+390551234567", row.message.who.number)
+        assertEquals("a name stays as it is", "Ada Prova", messages.find(Wanted("molo"), 1, people, shown = { "" }).single().said.who)
+    }
+
+    @Test
     fun `the same number is written in many ways`() {
         val one = numberKey("+39 055 123 4567")
         for (other in listOf("+390551234567", "0551234567", "055-1234567", "(055) 1234567", "0039 0551234567", "055.123.4567", "٠٥٥١٢٣٤٥٦٧", "551234567")) assertEquals(other, one, numberKey(other))

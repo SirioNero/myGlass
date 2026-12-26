@@ -58,12 +58,15 @@ class Sources internal constructor(private val context: Context, private val sea
     internal var leaving: () -> Unit = {}
     private var asked = 0L
 
+    /** What is being asked for now, and has no answer yet. */
+    private var waits by mutableStateOf<Group?>(null)
+
     val on: Set<Group> by derivedStateOf { Group.entries.filterTo(LinkedHashSet()) { it in choices && it in allowed } }
 
     private fun allowedNow(): Set<Group> = Group.entries.filterTo(HashSet()) { search.source(it).allowed() }
 
-    /** Whether it was turned on here, but nobody has allowed it. */
-    fun refused(group: Group): Boolean = choices.groups[group.name] == true && group !in allowed
+    /** Whether it was turned on here, but nobody has allowed it. As long as the question is on the screen that is not known. */
+    fun refused(group: Group): Boolean = choices.groups[group.name] == true && group !in allowed && group != waits
 
     /**
      * Whether that may be for a reason that asking again does not change. Android doesn't say which one it was: whoever wants it is
@@ -88,15 +91,18 @@ class Sources internal constructor(private val context: Context, private val sea
         search.choices.change { it.with(group, on) }
         look()
         if (!on || group in allowed) return
-        when (val asking = search.source(group).asking) {
-            Asking.Nobody -> {}
+        waits = group
+        val asks = when (val asking = search.source(group).asking) {
+            Asking.Nobody -> false
             is Asking.Window -> {
                 asked = SystemClock.uptimeMillis()
                 ask(asking.permission)
+                true
             }
             is Asking.Page -> page(asking.action)
             is Asking.Access -> access(asking.listener)
         }
+        if (!asks) waits = null
     }
 
     fun quiet(group: Group) = search.choices.change { it.copy(quiet = it.quiet + group.name) }
@@ -104,6 +110,7 @@ class Sources internal constructor(private val context: Context, private val sea
     /** Android may have been told something else while its own pages were open. */
     internal fun look() {
         allowed = allowedNow()
+        waits = null
     }
 
     /** After it was refused twice Android says no by itself, at once: what is left is its page for this app. */
@@ -113,14 +120,16 @@ class Sources internal constructor(private val context: Context, private val sea
     }
 
     /** Android's own page for myGlass, where what it guards can be allowed. */
-    fun details() = page(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+    fun details() {
+        page(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+    }
 
-    private fun page(action: String) = opens(Intent(action, Uri.fromParts("package", context.packageName, null)))
+    private fun page(action: String): Boolean = opens(Intent(action, Uri.fromParts("package", context.packageName, null)))
 
-    private fun access(listener: ComponentName) {
+    private fun access(listener: ComponentName): Boolean {
         val one = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())
         // Or the one with all the apps that may have them.
-        opens(one) || opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        return opens(one) || opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     }
 
     private fun opens(page: Intent): Boolean = runCatching { context.startActivity(page.alone()) }.onSuccess { leaving() }.isSuccess

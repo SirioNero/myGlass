@@ -145,7 +145,7 @@
     <string name="search_notices_detail">I messaggi di ogni app finché la loro notifica è lì, letti solo mentre cerchi</string>
     <string name="search_files_detail">Per nome e cartella</string>
     <string name="search_refused">Android non lo permette ancora: accendi per chiederlo di nuovo</string>
-    <string name="search_stuck">Se Android dice che l’impostazione ha delle limitazioni: nella pagina dell’app tocca i tre puntini in alto, poi “Consenti impostazioni con limitazioni”, e riprova.</string>
+    <string name="search_stuck">Se Android ha detto di no senza chiedertelo: nella pagina dell’app tocca i tre puntini in alto, poi “Consenti impostazioni con limitazioni”, e riprova.</string>
     <string name="search_downloads">App da scaricare</string>
     <string name="search_downloads_detail">Quelle di F-Droid che non hai, da un elenco dentro myGlass</string>
     <string name="search_web_detail">Il browser si apre solo se scegli quel risultato</string>

@@ -6613,26 +6613,6 @@ def sources_themes():
         home()
 
 
-def quiet_log():
-    """Nothing of what was typed in the checks before this one, and none of the names and titles that it found, is in the
-    log on any line that myGlass has written since it is on the phone, whatever part of it wrote it."""
-    return nothing_told({MAKER.split()[0], "prova", DOING, *(name.split()[0] for name in CHATTING), SONG, RECORD, BARE_SONG, NO_WORDS, *(voice.split()[0] for voice in VOICES)})
-
-
-def nothing_told(secret):
-    """None of these words is in the log, on any line that myGlass has written since it is on the phone."""
-    who = adb("shell", "stat", "-c", "%u", f"/data/user/0/{APP}").strip()
-    lines = adb("shell", "logcat", "-d", "-b", "main,system,events,crash", f"--uid={who}").splitlines()
-    written = [line for line in lines if re.match(r"\d\d-\d\d ", line)]
-    if len(written) < 20:
-        raise Unseen(f"the log has only {len(written)} lines of myGlass, whose number is {who}")
-    told = [line for line in written if re.search(rf"\b({'|'.join(map(re.escape, secret))})\b", line, re.I)]
-    if told:
-        (OUT / "quiet-log-told.txt").write_text("\n".join(told))
-        raise Wrong(f"{len(told)} lines of the {len(written)} that myGlass wrote have something that was typed or found: see quiet-log-told.txt")
-    return f"{len(written)} lines of myGlass, and none has any of {len(secret)} words"
-
-
 # What people write: the text messages of the phone, and the messages that are in the notifications of any app. Nobody here is
 # anybody. In the text messages there are no digits: what looks like a code Android hides for hours from who only reads them.
 IN_TEXTS, IN_NOTICES = "SMS", "Tra le notifiche"
@@ -6649,9 +6629,9 @@ RACE = "5550101", TEXTED["5550101"]
 # What the friend is written (tools/friend, Writer.kt): in a conversation that Android knows of, in one that nobody knows of, and
 # with little said of it. And the numbers of its notifications, with what stands for others and what nobody wrote.
 OLMO, ELIA, BANK = ("Olmo Prova", "Si parte dal molo vecchio"), ("Elia Prova", "Al molo ci porta il fornaio"), ("Banca Prova", "Il codice per il molo scade")
-FRIEND_HAS, ELIA_IS, POISON_IS = {2, 3, 4, 5, 6}, 3, 7
+FRIEND_HAS, ELIA_IS, POISON_IS, COPY_IS = {2, 3, 4, 5, 6}, 3, 7, 8
 SUMMARY, NEWS = "2 messaggi", "Avviso"
-# One that comes later as a text message, and has a notification of its app too.
+# One that comes later as a text message, and that the friend has a notification of.
 LATE = "5550113", "Il pontile resta chiuso"
 LISTENS = f"{APP}/{APP}.notices.Listener"
 
@@ -6776,7 +6756,11 @@ def texts_found():
             break
     else:
         raise Wrong(f"touched, the text message did not open in the app that has them. In front: {front()}. On the screen: {words()}")
-    there = on_screen(lambda: find(said) and front() == MESSAGES[1], 30)
+    there = lambda within: on_screen(lambda: find(said) and front() == MESSAGES[1], within)
+    # Android 17 says first that this app is an old one.
+    if not there(15) and find("OK"):
+        tap("OK")
+    there = there(20)
     picture("sms-open")
     if not there:
         raise Unseen(f"the app of the text messages is open, and its conversation is not to be read. On the screen: {words()}")
@@ -6859,8 +6843,7 @@ def message_once():
     notifications."""
     number, said = LATE
     texted({number: said})
-    if not until(lambda: noticed(MESSAGES[1]), 30):
-        raise Unseen(f"the app of the text messages has no notification of what came: {sorted(noticed(MESSAGES[1]))}")
+    writes("copy", {COPY_IS})
     look_for("pontile", IN_TEXTS, said)
     if find(IN_NOTICES):
         raise Wrong(f"the same message is there twice. On the screen: {words()}")
@@ -7005,6 +6988,26 @@ def messages_quiet():
     if having(secret):
         raise Wrong(f"something that somebody wrote, or that was typed, is in the files of myGlass: {having(secret)}")
     return f"{said}; nor is it in its files"
+
+
+def quiet_log():
+    """Nothing of what was typed in the checks before this one, and none of the names and titles that it found, is in the
+    log on any line that myGlass has written since it is on the phone, whatever part of it wrote it."""
+    return nothing_told({MAKER.split()[0], "prova", DOING, *(name.split()[0] for name in CHATTING), SONG, RECORD, BARE_SONG, NO_WORDS, *(voice.split()[0] for voice in VOICES)})
+
+
+def nothing_told(secret):
+    """None of these words is in the log, on any line that myGlass has written since it is on the phone."""
+    who = adb("shell", "stat", "-c", "%u", f"/data/user/0/{APP}").strip()
+    lines = adb("shell", "logcat", "-d", "-b", "main,system,events,crash", f"--uid={who}").splitlines()
+    written = [line for line in lines if re.match(r"\d\d-\d\d ", line)]
+    if len(written) < 20:
+        raise Unseen(f"the log has only {len(written)} lines of myGlass, whose number is {who}")
+    told = [line for line in written if re.search(rf"\b({'|'.join(map(re.escape, secret))})\b", line, re.I)]
+    if told:
+        (OUT / "quiet-log-told.txt").write_text("\n".join(told))
+        raise Wrong(f"{len(told)} lines of the {len(written)} that myGlass wrote have something that was typed or found: see quiet-log-told.txt")
+    return f"{len(written)} lines of myGlass, and none has any of {len(secret)} words"
 
 
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
@@ -9391,6 +9394,14 @@ STEPS = [
     group("sources-seen", OPENED, A_FRIEND),
     ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
     ("messages-themes", "pictures of the text messages and of the notifications, in the same places", messages_themes),
+    group("phone", OPENED, A_GUEST),
+    # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
+    # phone from it. The widget that this group begins with is on the Home all the while.
+    ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
+    # myGlass is still the wallpaper, and its process is killed once: the theme that is on after this is another.
+    ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
+    # It changes the colours of the phone once more, under the widget, and puts them back.
+    ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
     # What people write, where the search looks only for who allows it.
     group("messages", OPENED, A_FRIEND),
     ("sms", "a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not", texts_found),
@@ -9400,14 +9411,6 @@ STEPS = [
     ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
     # The last one: it is about all that was written and typed before it.
     ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
-    group("phone", OPENED, A_GUEST),
-    # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
-    # phone from it. The widget that this group begins with is on the Home all the while.
-    ("system-colours", "the wallpaper set from the card gives Android the theme's colours, the accent chosen and a photo's, and the card says what Android does with them", system_colours),
-    # myGlass is still the wallpaper, and its process is killed once: the theme that is on after this is another.
-    ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
-    # It changes the colours of the phone once more, under the widget, and puts them back.
-    ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),

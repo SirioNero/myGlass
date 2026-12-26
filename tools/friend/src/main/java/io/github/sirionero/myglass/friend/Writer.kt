@@ -19,6 +19,7 @@ private const val GROUP = 4
 private const val NEWS = 5
 private const val BANK = 6
 private const val POISON = 7
+private const val COPY = 8
 
 /**
  * People write to the friend when a check says so, with nothing of it on the screen: what is there meanwhile stays there. Nobody
@@ -29,14 +30,15 @@ class Writer : BroadcastReceiver() {
         when (intent.getStringExtra(WRITES)) {
             "messages" -> context.messages()
             "poison" -> context.poison()
+            "copy" -> context.copy()
             // One of them was read, or all of them.
             "less" -> context.notifications.cancel(ELIA)
-            "nothing" -> for (one in OLMO..POISON) context.notifications.cancel(one)
+            "nothing" -> for (one in OLMO..COPY) context.notifications.cancel(one)
         }
     }
 }
 
-/** What people write to it, or `less` and `nothing` for what goes. */
+/** What it is told to have written to it, or `less` and `nothing` for what goes. */
 internal const val WRITES = "writes"
 
 private val Context.notifications: NotificationManager
@@ -59,10 +61,10 @@ private fun chat(name: String, vararg said: String): Notification.MessagingStyle
 
 private fun Context.messages() = notifications.run {
     // In a conversation that Android knows of: its icon, on a Home, opens the same.
-    notify(OLMO, one(OLMO, "What Olmo wrote").setStyle(chat("Olmo Prova", "Domani si va in barca", "Si parte dal molo vecchio")).setShortcutId("olmo").build())
+    notify(OLMO, one(OLMO, "What Olmo wrote").setGroup("many").setStyle(chat("Olmo Prova", "Domani si va in barca", "Si parte dal molo vecchio")).setShortcutId("olmo").build())
     // In one that nobody knows of: only the notification says what to open.
-    notify(ELIA, one(ELIA, "What Elia wrote").setStyle(chat("Elia Prova", "Al molo ci porta il fornaio")).build())
-    // What stands for the others has the same words, and is no message.
+    notify(ELIA, one(ELIA, "What Elia wrote").setGroup("many").setStyle(chat("Elia Prova", "Al molo ci porta il fornaio")).build())
+    // What stands for those two has the same words, and is no message.
     val lines = Notification.InboxStyle().addLine("Olmo Prova: Si parte dal molo vecchio").addLine("Elia Prova: Al molo ci porta il fornaio")
     notify(GROUP, one(GROUP, "All that was written").setGroup("many").setGroupSummary(true).setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("2 messaggi").setStyle(lines).build())
     // Nobody wrote this one.
@@ -70,6 +72,10 @@ private fun Context.messages() = notifications.run {
     // As many apps write them still: with a word on what it is, and nothing else.
     notify(BANK, one(BANK, "The bank").setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("Banca Prova").setContentText("Il codice per il molo scade").build())
 }
+
+/** As an app that shows the text messages of the phone beside its own: this one is there already, from the same number. */
+private fun Context.copy() =
+    notifications.notify(COPY, one(COPY, "A copy").setCategory(Notification.CATEGORY_MESSAGE).setContentTitle("555-0113").setContentText("Il pontile resta chiuso").build())
 
 /**
  * One that has inside something that only the friend has: whoever else reads that falls, if nothing holds it. It is where the
