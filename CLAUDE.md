@@ -1285,19 +1285,19 @@ Difetti noti:
       tocco, e del primo si dimentica; il tasto Vai apre quella che la sua app mostra, e non ne comanda nessuna; di una luce
       che non risponde si legge «Inviato, nessuna conferma»; chi legge lo schermo preme il tasto senza un dito),
       `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e quello che
-      si fa è quello che c'era scritto quando è sceso),
+      si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è nessuno di
+      quei nomi e di quelle stanze, né quello che è stato scritto).
+    - `house-trust`, che comincia con la casa già accesa: `house-copy` (una copia dice che Casa era accesa, e nient'altro di
+      lei; rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
       `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
       risponde», e myGlass è lo stesso processo; poi tremila cose, di cui se ne guardano duemila, e la ricerca lo dice, e un
-      nome di un milione di lettere), `house-quiet` (nel log di myGlass e nei suoi file non c'è nessuno di quei nomi e di
-      quelle stanze, né quello che è stato scritto).
-    - `house-trust`, che comincia con la casa già accesa: `house-themes` (foto: le luci con la tastiera su, il tasto in vista
-      senza scorrere, poi prese, allarme e sensore, e «Conferma», sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto
-      scura, lì anche coi caratteri al 200%), `house-copy` (una copia dice che Casa era accesa, e nient'altro di lei;
-      rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
-      `house-strangers` (tolta l'amica se ne vanno la scelta e la concessione; l'estranea e l'impostora non sono né proposte
-      né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb shell content call` alla porta
-      dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la pagina dice «Casa: aggiorna
-      Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la pagina lo dice).
+      nome di un milione di lettere), `house-strangers` (tolta l'amica se ne vanno la scelta e la concessione; l'estranea e
+      l'impostora non sono né proposte né chiamate, nemmeno con la concessione scritta a mano, e lo dice il loro log; `adb
+      shell content call` alla porta dell'amica è rifiutato), `house-real` (la Plancia pubblicata: finché non ha la porta la
+      pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
+      pagina lo dice), `house-trust-quiet` (come `house-quiet`, dopo tutto questo).
+    - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
+      «Conferma», sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato

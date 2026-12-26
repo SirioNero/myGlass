@@ -7155,32 +7155,39 @@ def house_real():
     return f"{why.read_text().strip()}, {'with' if has else 'without'} a door"
 
 
-# What house_themes looks at, as sources_themes does.
-HOUSE_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
-            ("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+# What house_themes looks at, as sources_themes does; and what it types there besides, where that says something more.
+HOUSE_ON = (("light", "light", None, 1.0, ("veranda", "allarme")), ("dark", "dark", None, 1.0, ()), (PAPER, PAPER, None, 1.0, ()),
+            ("light-on-a-dark-photo", "light", "night.png", 1.0, ()), ("letters-200", "light", "night.png", 2.0, ("veranda",)))
 
 
 def house_themes():
-    """Pictures, to be looked at: the lamps of a house, with the keyboard, on a light, a dark and a white ground, and with the
-    light theme over a dark photo, there with letters twice as large too. Then the other things of the house, and the
-    button that wants a second touch."""
+    """Pictures, to be looked at: the lamps of a house as soon as they are typed, with the keyboard, on a light, a dark and a
+    white ground, and with the light theme over a dark photo, there with letters twice as large too. The button of the first
+    is in the upper half of the screen, over any keyboard. Then the other things of the house, and the button that wants a
+    second touch."""
+    # As in the checks of "focus": of the keyboard the emulator of Android 17 would show only a bar.
+    adb("shell", "settings put secure show_ime_with_hard_keyboard 1")
     put_photos()
-    first, larger, unseen = settings(), "settings put system font_scale {}", []
+    first, larger, hidden = settings(), "settings put system font_scale {}", []
     try:
-        for name, id, behind, letters in HOUSE_ON:
+        for name, id, behind, letters, more in HOUSE_ON:
             if letters > 1:
                 adb("shell", larger.format(letters))
                 time.sleep(3)
             start_with({**first, "theme": id, "photo": behind})
-            look_for("luce", read=False)
-            # With the keyboard there and without scrolling, as somebody who has typed that wants it.
-            if not (wait(LAMP, within=15) and push_of(LAMP) and writing()):
-                unseen.append(name)
-            picture(f"house-themes-{name}-luce")
-            for typed, some in (("soppalco", PLUG), ("veranda", WARM), ("allarme", "Allarme perimetro")):
-                if typed == "allarme" and (id != "light" or letters > 1):
-                    continue  # Two pictures say enough of it.
-                look_for(typed, *((IN_HOUSE, some) if letters == 1 else ()))
+            home()
+            go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+            field = find(FIELD)
+            type_in("luce")
+            if not until(writing, 10):
+                raise Unseen("something is typed, and there is no keyboard")
+            # As long as the caret blinks the screen can't be read.
+            as_it_comes(f"house-themes-{name}-luce", 4)
+            begin_to_scroll(field)
+            if not wait(LAMP, within=20) or not push_of(LAMP) or push_of(LAMP)[1][3] > 1200:
+                hidden.append(f"{name}: {push_of(LAMP)}")
+            for typed in ("soppalco", *more):
+                look_for(typed, *((IN_HOUSE,) if letters == 1 else ()))
                 picture(f"house-themes-{name}-{typed}")
                 if typed == "soppalco" and push_of(PLUG):
                     touch("tap", *centre(push_of(PLUG)[1]))
@@ -7190,8 +7197,8 @@ def house_themes():
         time.sleep(3)
         start_with(first)
         home()
-    if unseen:
-        raise Wrong(f"typing luce, with the keyboard there, the button of {LAMP} is not in sight: {unseen}")
+    if hidden:
+        raise Wrong(f"typing luce, the button of {LAMP} is not in the upper half of the screen: {hidden}")
 
 
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
@@ -9582,16 +9589,19 @@ STEPS = [
     ("house-on", "the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at", house_on),
     ("house-act", "a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more", house_act),
     ("house-hand", "a button that says something else while a finger is on it does what it said when the finger came down", house_hand),
-    ("house-fails", "an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time", house_fails),
     # The last one: it is about all that was typed and found before it.
     ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),
     # Apart, as all of it would take longer than a group is meant to.
     group("house-trust", OPENED, A_HOUSE),
-    ("house-themes", "pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too", house_themes),
     ("house-copy", "a copy made with the house on is put back: the house is off until somebody turns it on here", house_copy),
+    # It begins with the things that were found a moment ago, and leaves the friend as it was.
+    ("house-fails", "an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time", house_fails),
     # These two take the friend off the phone.
     ("house-strangers", "two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass", house_strangers),
     ("house-real", "the Plancia that is published is known by its signature, and the page says what is with it", house_real),
+    ("house-trust-quiet", "nor is anything of the house there after an app that failed, a copy and two that nobody trusts", house_quiet),
+    group("house-seen", OPENED, A_HOUSE),
+    ("house-themes", "pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too", house_themes),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.

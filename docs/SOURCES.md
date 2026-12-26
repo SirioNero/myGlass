@@ -301,10 +301,11 @@ With `house` the person still has to let myGlass in there, and with `house-open`
 thousand things, or texts of a million letters. With `house-lived` its lamps are the other way round after each `refresh`, as if
 somebody there had used the switches.
 
-The Preview does that by itself with `variant: release` and `only: house house-trust`: it installs the friend, signed with the
-key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions. And it installs the same app
-signed with another key, once with a name of its own and once with that of a known source: both must stay unseen. The Plancia
-that is published stands beside them, as it is, and must let in neither the myGlass of an emulator nor `adb shell content call`.
+The Preview does that by itself with `variant: release` and `only: house house-trust house-seen`: it installs the friend,
+signed with the key of the myGlass it is tried with, lets myGlass in, finds its things and runs their actions. And it installs
+the same app signed with another key, once with a name of its own and once with that of a known source: both must stay unseen.
+The Plancia that is published stands beside them, as it is, and must let in neither the myGlass of an emulator nor `adb shell
+content call`.
 
 A myGlass that you build yourself knows your source when both are signed with the same key of yours, and it is a release build:
 the `.dev` builds look only at the list above. A source that answers it has to know that key too.
