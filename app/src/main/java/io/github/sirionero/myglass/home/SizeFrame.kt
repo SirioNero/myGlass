@@ -69,6 +69,7 @@ import io.github.sirionero.myglass.glass.lineOn
 import io.github.sirionero.myglass.glass.paneRadius
 import io.github.sirionero.myglass.glass.squirclePoints
 import io.github.sirionero.myglass.guest.CellGrid
+import io.github.sirionero.myglass.guest.guestRound
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
@@ -88,14 +89,18 @@ import kotlin.math.roundToInt
 private val REACH = 24.dp
 private val NEAR = 14.dp
 
-/** A finger that is back so soon after one has left, in nanoseconds, is the second half of a double tap: as long as Android gives it. */
-private const val TWICE = 300_000_000L
-
-/** How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. */
-private val APART = 2.dp
+/**
+ * How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. A
+ * widget with nothing behind it can begin at its very edge, as the first digit of a large clock: of that a dot is over 2 dp and
+ * no more. And whatever is beside the widget is as far from where the dots end as the line is from the widget.
+ */
+private val APART = 4.dp
 internal val FRAME_LINE = 1.5.dp
-private val DOT = 5.dp
-private val RIM = 2.dp
+private val DOT = 4.5.dp
+private val RIM = 1.5.dp
+
+/** And how far out an arc is: nearly on the edge, being all that there is of it. */
+private val ARC_APART = 2.dp
 
 /** How much there is of that line where it has the colour of the names of the apps, which is farther from a photo than an accent. */
 private const val PALE = 0.85f
@@ -108,6 +113,9 @@ private const val RESTS = 330L
 
 /** How round the corners of a widget are, whatever is in it. */
 internal val Tile.round: Dp get() = widget?.base?.radius?.dp ?: Pane.Card.radius
+
+/** The same where the tile has this much room, in dp: that of another app is as round as its size says. */
+internal fun Tile.roundIn(w: Float, h: Float): Dp = if (guest != null) guestRound(w, h).dp else round
 
 private operator fun Rect.plus(other: Rect) = Rect(left + other.left, top + other.top, right + other.right, bottom + other.bottom)
 private operator fun Rect.minus(other: Rect) = Rect(left - other.left, top - other.top, right - other.right, bottom - other.bottom)
@@ -277,7 +285,7 @@ private class Shade(private val scope: CoroutineScope, private val clock: () -> 
  *
  * @param home the Home that is saved, as it is seen: what a finger begins from
  * @param sizes the sizes that a tile can have on this screen, or null for one that has none to choose
- * @param save changes the Home that is saved
+ * @param save changes the Home that is saved, for the tile with that id
  * @param page the page in view, or null while it turns, under a folder that is open and while a finger carries a tile over it:
  *  the touches are not for it
  * @param tick is felt by the finger when the widget takes other cells
@@ -288,7 +296,7 @@ class SizeFrame(
     private val scope: CoroutineScope,
     private var home: HomeLayout,
     private val sizes: (Tile, CellGrid) -> Sizes?,
-    private val save: ((HomeLayout) -> HomeLayout) -> Unit,
+    private val save: (String, (HomeLayout) -> HomeLayout) -> Unit,
     private val page: () -> Int?,
     private val tick: () -> Unit,
     private val clock: () -> Long = System::nanoTime,
@@ -308,9 +316,12 @@ class SizeFrame(
     private var came = Offset.Zero to 0L
     private var took: Pair<Offset, Long>? = null
 
+    /** When a finger last came down, wherever on the Home it was. */
+    val touched: Long get() = came.second
+
     /**
      * Whether what changes its place on the Home goes there before the eyes: for a size that is tried, for one that is given
-     * back, and for one that was given by name.
+     * back, for one that was given by name, and for a Home that is put back as it was.
      */
     var glides = false
         private set
@@ -340,7 +351,8 @@ class SizeFrame(
     private var around: String? = null
     private var on by mutableStateOf(-1)
     private var box by mutableStateOf(Rect.Zero)
-    private var round = 0f
+    internal var round = 0f
+        private set
     private var pulled by mutableStateOf(Rect.Zero)
     private val glide = Glide(scope, clock)
     private val line = Shade(scope, clock)
@@ -401,16 +413,22 @@ class SizeFrame(
         for ((grip, dot) in dots) dot.show(grip in there || grip == held?.stretch?.grip)
     }
 
-    private fun lineOf(cells: Rect) = cells.deflate(grid.room - APART.value * unit)
+    private fun lineOf(cells: Rect, apart: Dp = APART) = cells.deflate(grid.room - apart.value * unit)
 
     private fun boxOf(tile: Tile) = lineOf(grid.cells(tile))
+
+    /** How round a line is so far [apart] from what is in a [tile]: as much more than that. */
+    private fun roundOf(tile: Tile, apart: Dp = APART): Float {
+        val room = grid.cells(tile).deflate(grid.room)
+        return (tile.roundIn(room.width / unit, room.height / unit) + apart).value * unit
+    }
 
     /** The frame comes, where there was none or around something else. */
     private fun begin(tile: Tile) {
         around = tile.id
         on = tile.page
         box = boxOf(tile)
-        round = (tile.round + APART).value * unit
+        round = roundOf(tile)
         pulled = Rect.Zero
         glide.rest()
         line.gone()
@@ -421,7 +439,7 @@ class SizeFrame(
     /** The frame goes from where it is seen to the cells of [tile]; as fast as the finger that [leaves] it. */
     private fun settle(tile: Tile, leaves: Rect? = null) {
         val to = boxOf(tile)
-        round = (tile.round + APART).value * unit
+        round = roundOf(tile)
         if (to == box && pulled == Rect.Zero) return
         val from = box + pulled
         box = to
@@ -433,7 +451,8 @@ class SizeFrame(
     internal fun there(page: Int, home: HomeLayout, framed: String?, arcs: Map<String, Grip>): Map<Pair<Tile, Grip>, Offset> = buildMap {
         for (tile in home.tiles) if (tile.page == page) {
             val grips = if (tile.id == framed) sizesOf(tile)?.let { home.grips(tile, it) } else arcs[tile.id]?.let(::setOf)
-            for (grip in grips.orEmpty()) put(tile to grip, dotAt(boxOf(tile), grip, (tile.round + APART).value * unit, corner))
+            val apart = if (tile.id == framed) APART else ARC_APART
+            for (grip in grips.orEmpty()) put(tile to grip, dotAt(lineOf(grid.cells(tile), apart), grip, roundOf(tile, apart), corner))
         }
     }
 
@@ -512,6 +531,7 @@ class SizeFrame(
         val step = held.stretch.follow(way.x, way.y, held.step)
         if (step != held.step) {
             held.step = step
+            round = roundOf(held.tile.at(held.stretch.place(step)))
             state.trial = held.stretch.home(step)
             tick()
             resting?.cancel()
@@ -551,7 +571,7 @@ class SizeFrame(
         val place = held.stretch.place(held.step)
         val id = held.tile.id
         // The Home may have changed under the finger: an app that is no more. Then it is that one that makes room.
-        if (place != held.tile.place) save { it.stretched(id, place) ?: it }
+        if (place != held.tile.place) save(id) { it.stretched(id, place) ?: it }
         drop()
         val most = Motion.Flick.value * unit
         val x = speed.x.coerceIn(-most, most)
@@ -597,10 +617,15 @@ class SizeFrame(
     /** A cell more or less for [tile], by a name: false where it can't have it any more. */
     fun nudge(tile: Tile, nudge: Nudge): Boolean {
         val to = sizesOf(tile)?.let { home.nudged(tile, nudge, it) } ?: return false
-        tried = true
+        goes()
         said = tile.id
-        save { it.stretched(tile.id, to) ?: it }
+        save(tile.id) { it.stretched(tile.id, to) ?: it }
         return true
+    }
+
+    /** The Home is about to be another one: what has another place on it goes there before the eyes. */
+    fun goes() {
+        tried = true
     }
 
     /**
@@ -721,28 +746,35 @@ internal fun Theme.lineOver(backdrop: Backdrop?, box: Rect, pane: Pane? = null, 
 /**
  * What says that a widget can have another size: a stroke along the curve of the corner that is [at] there, in the two
  * colours of the button that takes the widget away. The accent is for what is chosen, which has the frame. The finger that
- * takes it is told in [SizeFrame].
+ * takes it is told in [SizeFrame], and has as much to take whatever is drawn.
  */
 @Composable
 internal fun BoxScope.Arc(round: Dp, at: Grip) {
     val theme = LocalTheme.current
     val corner = theme.look.glass.corner
+    val thick = if (theme.look.dark) ARC else ARC_BY_DAY
+    val ink = if (theme.look.dark) theme.ink else theme.ink.copy(alpha = BY_DAY)
     Spacer(
-        Modifier.matchParentSize().padding(WIDGET_ROOM - APART).graphicsLayer { }.drawBehind {
+        Modifier.matchParentSize().padding(WIDGET_ROOM - ARC_APART).graphicsLayer { }.drawBehind {
             val path = Path()
-            for (point in arcAt(size, at, (round + APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((ARC + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawPath(path, theme.ink, style = Stroke(ARC.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            for (point in arcAt(size, at, (round + ARC_APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((thick + ARC_RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, ink, style = Stroke(thick.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         },
     )
 }
 
-/** How thick an arc is, and how long at the least on either side of its middle. */
+/** How thick an arc is, and how much thicker with its rim; and how long at the least on either side of its middle. */
 private val ARC = 4.dp
+private val ARC_RIM = 2.dp
 private val LEAST = 11.dp
 
+/** Where the writing is dark there is less of it: as thick, and nearly black, it was the heaviest thing on the Home. */
+private val ARC_BY_DAY = 3.dp
+private const val BY_DAY = 0.85f
+
 /** The thread around a widget with nothing behind it: how thick it is, and how much there is of it. */
-private val THREAD = 1.dp
+internal val THREAD = 1.dp
 private const val THIN = 0.22f
 
 /**

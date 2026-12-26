@@ -48,6 +48,23 @@ private fun onNothing(pixels: IntArray, side: Int): IntArray? {
     return IntArray(pixels.size) { pixels[it] or 0xFFFFFF }
 }
 
+/** Where an icon goes whose sign is beside its badge, see [asideOf]: drawn this [part] as large, from [x] and [y], all as parts of the side. */
+internal class Aside(val part: Float, val x: Float, val y: Float)
+
+/**
+ * Where the icon of an action goes that has the badge of its app: what it shows is the outline of its sign, and the badge would lie on a
+ * piece of it. The [sign], white on nothing in a square of [side] by [side], goes so far to the left and the top that it is whole, and is
+ * no larger than there is room for. So does every one, or two actions of an app would have two sizes. Null for one that is larger than
+ * a sign is on its ground, as the mark of a site: that one has its badge on it, as a picture has.
+ */
+internal fun asideOf(sign: IntArray, side: Int): Aside? {
+    val (left, top, right, bottom) = boxOf(sign, side) ?: return null
+    val long = maxOf(right - left, bottom - top) / side.toFloat()
+    if (long > SIGN) return null
+    val part = minOf(1f, ASIDE / long)
+    return Aside(part, ASIDE_AT - (left + right) / 2f / side * part, ASIDE_AT - (top + bottom) / 2f / side * part)
+}
+
 /** Where there is something to see in a square of [side] by [side] [pixels]: from left and top to right and bottom, both past the last one. Null when there is nothing. */
 internal fun boxOf(pixels: IntArray, side: Int): IntArray? {
     var left = side
@@ -74,6 +91,13 @@ private const val EDGE = 2
 
 /** How far from each other the points of a drawing of one colour can be: more than the ground, as many have a second tone. */
 private const val ONE_COLOUR = 48
+
+/** How long the sign of an action is at the most, as a part of the side: Android asks for less than half, and some fill more. */
+private const val SIGN = 0.58f
+
+/** And beside its badge, where its middle is so far from the left and the top. The badge begins at 0.6 of the side, or a little after. */
+private const val ASIDE = 0.38f
+private const val ASIDE_AT = 0.415f
 
 /** Less opaque than this, what is left of a drawing at its edge doesn't count for how large it is. */
 private const val FAINTEST = 0x40

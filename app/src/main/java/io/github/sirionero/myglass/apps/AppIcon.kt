@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -36,15 +35,16 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
+import io.github.sirionero.myglass.home.nameScale
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.theme.Plates
@@ -59,9 +59,10 @@ import io.github.sirionero.myglass.ui.squircle
 /**
  * An app as the theme draws it: its own icon with a lit edge, or its drawing on a pane of glass; in the shape the user chose.
  * What an app asked to have on the Home is drawn in the same way, with the [badge] of its app on it: it is part of the
- * picture, and nothing more to lay out or to draw. [flat] is one on a pane, or on the plane of a page: there it has no
- * glass of its own and casts no shadow. Who draws a pane with glass() and puts an icon on it says so. [seen] is as in
- * [Named], and counts for the tile that one of glass has when it is flat: in a folder that is closed there is none.
+ * picture, and nothing more to lay out or to draw. Without it is one in the menu of its app, where a picture with an outline
+ * of its own lies without a plate. [flat] is one on a pane, or on the plane of a page: there it has no glass of its own and
+ * casts no shadow. Who draws a pane with glass() and puts an icon on it says so. [seen] is as in [Named], and counts for the
+ * tile that one of glass has when it is flat: in a folder that is closed there is none.
  */
 @Composable
 fun AppIcon(
@@ -138,7 +139,13 @@ private fun Modifier.tile(colour: Color, shape: Shape, seen: (() -> Float)?): Mo
     onDrawBehind { drawOutline(outline, colour, alpha = seen()) }
 }
 
-/** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] is as in [Named]. */
+/**
+ * How large the letters of the name under an icon are, on a phone whose letters are as large as here, and [chosen] times as
+ * large as the usual ones for who has them so: what a Home leaves a name is worked out from this, wherever it is drawn.
+ */
+fun Density.nameLetters(chosen: Float = 1f): Dp = with(Density(density, nameScale(fontScale, chosen))) { Type.Label.fontSize.toDp() }
+
+/** An app with its name under it: [onGlass], both are on a pane. [icon] is for the icon alone, and [seen] and [lettering] are as in [Named]. */
 @Composable
 fun AppWithName(
     app: AppEntry,
@@ -148,12 +155,13 @@ fun AppWithName(
     onGlass: Boolean = false,
     icon: Modifier = Modifier,
     seen: (() -> Float)? = null,
-) = Named(app.label, names, modifier, onGlass, seen) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen) }
+    lettering: Float = 1f,
+) = Named(app.label, names, modifier, onGlass, seen, lettering = lettering) { AppIcon(app, size, icon, flat = onGlass || LocalUnder.current != Under.Wallpaper, seen = seen) }
 
 /**
  * A [picture] with its [name] under it, as an app and a folder are on the Home. [seen] says how much of the name there is
  * to see, from 0 to 1, where it comes and goes: it is read only as the name is drawn. The picture is [glass] where the
- * icons are, and a folder always.
+ * icons are, and a folder always. [lettering] is how large the names are chosen to be, where they are: see [nameLetters].
  */
 @Composable
 fun Named(
@@ -163,6 +171,7 @@ fun Named(
     onGlass: Boolean = false,
     seen: (() -> Float)? = null,
     glass: Boolean = LocalTheme.current.look.icons == IconLook.Glass,
+    lettering: Float = 1f,
     picture: @Composable () -> Unit,
 ) {
     val theme = LocalTheme.current
@@ -170,7 +179,7 @@ fun Named(
         picture()
         if (names) {
             val colour = if (onGlass) theme.ink else theme.onWallpaper
-            val halo = if (colour.red > 0.5f) Color.Black.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.55f)
+            val style = with(LocalDensity.current) { Type.Label.copy(fontSize = nameLetters(lettering).toSp(), shadow = theme.halo(this, colour)) }
             // The name is not drawn again with the glass over it either: it has a shadow to blur.
             val apart = when {
                 seen != null -> Modifier.graphicsLayer {
@@ -182,7 +191,7 @@ fun Named(
             }
             Say(
                 name,
-                Type.Label.copy(shadow = Shadow(halo, Offset(0f, 1f), 7f)),
+                style,
                 colour,
                 apart.fillMaxWidth().padding(horizontal = 3.dp),
                 lines = 1,

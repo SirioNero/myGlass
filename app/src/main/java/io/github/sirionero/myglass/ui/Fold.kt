@@ -12,6 +12,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
@@ -33,7 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -42,7 +46,9 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -61,8 +67,27 @@ fun Section(title: String) {
     )
 }
 
+/** The sign of what opens on the spot, turned by so many degrees. It ends where the lines of the page do, and not the square it is drawn in. */
+@Composable
+fun FoldArrow(turned: () -> Float) =
+    GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 5.5.dp).graphicsLayer { rotationZ = turned() })
+
+/** Between it and what is said beside it, which so ends on one line in every row. */
+val FoldGap = 10.dp
+
 /** How long a card takes to open and to close, in milliseconds. */
 private const val FOLDING = 240
+
+/** Two things on a line, one at each end of it, and with this much between them at the least: or the second is on a line of its own. */
+private object AtBothEnds : Arrangement.Horizontal {
+    override val spacing = 10.dp
+
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) =
+        with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
+}
+
+/** How far past its sides what is in a card may be drawn. */
+internal val ASIDE = 18.dp
 
 /**
  * A group with its title, how things are [now], and the rest only when it is touched: for what is chosen once, or never,
@@ -71,19 +96,22 @@ private const val FOLDING = 240
  *
  * @param news a question or an answer that has come into it: it is longer now, and comes whole into sight again. Once:
  *   what else makes the page longer above it, as another theme can, has to be there already
+ * @param opened it is open when the page opens. From then on only a touch opens it and closes it
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Fold(title: String, now: String? = null, news: Any? = null, content: @Composable ColumnScope.() -> Unit) {
+fun Fold(title: String, now: String? = null, news: Any? = null, opened: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val theme = LocalTheme.current
     val scope = rememberCoroutineScope()
     val sight = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    var open by rememberSaveable(title) { mutableStateOf(false) }
+    var open by rememberSaveable(title) { mutableStateOf(opened) }
     val turned by animateFloatAsState(if (open) 180f else 0f, tween(FOLDING), label = "fold")
     // The page goes on under Android's bar, where what there is to touch can't be touched.
     val density = LocalDensity.current
     val under = WindowInsets.navigationBars.getBottom(density) + with(density) { 12.dp.toPx() }
     val listed = LocalTouching.current
+    val plane = LocalUnder.current == Under.Plane
 
     suspend fun show() = sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + under))
 
@@ -113,22 +141,29 @@ fun Fold(title: String, now: String? = null, news: Any? = null, content: @Compos
                         if (open) collapse { turn(); true } else expand { turn(); true }
                     }
                     // By itself on a plane it is a row that opens something; in a card it has the room of the card around it.
-                    .defaultMinSize(minHeight = if (LocalUnder.current == Under.Plane) TallRowHeight else RowHeight),
+                    .defaultMinSize(minHeight = if (plane) TallRowHeight else RowHeight),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(FoldGap),
             ) {
-                if (listed) Say(title, modifier = Modifier.weight(1f)) else GroupTitle(title, Modifier.weight(1f))
-                if (now != null) Say(now, Type.Small, theme.soft, lines = 1)
-                // Its sign ends where the lines of the page do, and not the square it is drawn in.
-                GlyphIcon(Glyph.Fold, theme.soft, Modifier.offset(x = 5.5.dp).graphicsLayer { rotationZ = turned })
+                // How things are is at the end of the line of the title, or under it where letters are too large for both: then
+                // the row is higher than that, and keeps the room of a Line over and under it.
+                FlowRow(Modifier.weight(1f).padding(vertical = 8.dp), AtBothEnds) {
+                    if (listed) Say(title) else GroupTitle(title)
+                    if (now != null) Say(now, Type.Small, theme.soft, Modifier.align(Alignment.CenterVertically), lines = 1)
+                }
+                FoldArrow { turned }
             }
             AnimatedVisibility(
                 open,
-                enter = expandVertically(tween(FOLDING), expandFrom = Alignment.Top) + fadeIn(tween(FOLDING)),
-                exit = shrinkVertically(tween(FOLDING), shrinkTowards = Alignment.Top) + fadeOut(tween(FOLDING / 2)),
+                // What it opens to is as long as there is room for, and no wider: the knob of a slider that is at one of its
+                // ends has its shadow past the lines of the page.
+                Modifier.drawWithContent { clipRect(-ASIDE.toPx(), right = size.width + ASIDE.toPx()) { this@drawWithContent.drawContent() } },
+                enter = expandVertically(tween(FOLDING), expandFrom = Alignment.Top, clip = false) + fadeIn(tween(FOLDING)),
+                exit = shrinkVertically(tween(FOLDING), shrinkTowards = Alignment.Top, clip = false) + fadeOut(tween(FOLDING / 2)),
             ) {
                 CompositionLocalProvider(LocalTouching provides false) {
-                    Column(Modifier.padding(top = if (listed) 4.dp else 12.dp, bottom = if (listed) 16.dp else 0.dp), Arrangement.spacedBy(12.dp), content = content)
+                    // A title belongs to what is under it: that is nearer to it than what is over it. In its tall row it has room enough.
+                    Column(Modifier.padding(top = if (listed) 4.dp else if (plane) 0.dp else 12.dp, bottom = if (listed) 16.dp else 0.dp), Arrangement.spacedBy(12.dp), content = content)
                 }
             }
         }

@@ -282,7 +282,7 @@ Regge, dalla revisione: i 20 numeri che il codice dà allo shader sono quelli ch
 
 **E3 · molto · parte 2 · L'accento solo per l'azione e per «acceso».** Foto: `look-more-dark.png`, `gallery.png`, `editor-part.png`. Cosa non va: l'accento pieno fa quattro mestieri (azione, scelta fatta, linguetta attiva, interruttore acceso): nel gruppo Icone quattro macchie d'accento e nessuna è un'azione; due «Imposta» pieni insieme, e due capsule piene nella pagina Widget (revisione, `controlli/C1`). Come: l'accento pieno resta a tre cose: il tasto principale, uno per gruppo o domanda in vista (in `Step` solo il primo passo non fatto; nell'editor «Salva», e «Fatto» quieto); l'interruttore acceso con la parte piena del cursore; il contorno del tema in uso. Una scelta fatta è neutra: `Chip` scelto = `ink` 88% pieno, testo SemiBold nel colore che ci si legge (la funzione `on(colour)` di E29); la forma scelta ha l'anello di 2 dp del colore del testo. Segmenti uguali solo dove la scritta più lunga ci sta (si misura nelle due lingue al 200%: «Come il tema» in tre segmenti non ci sta). Nello stesso commit le `Chip` usate come azione passano a `PillButton(main = true)`: «Imposta» (`ui/LookScreen.kt:421-427`), «Sostituisci» (`ui/BackupCard.kt:107`). Cambia il punto 2 di `look.md`. In Scuro guardare che il tasto principale resti la cosa più forte: se no 0.88 scende a 0.72.
 
-**E6 · molto · parte 2 · Aspetto: la prima schermata.** Foto: `first-run.png`, `first-run-look.png`, `look-dark.png`. Cosa non va: «Su tutto il telefono» riempie la prima schermata, e quello che si cambia più spesso non si vede; la prima volta l'unica uscita è una X. Come: «Su tutto il telefono» è una riga chiusa (`Fold`) che dice com'è messa: «A posto», «1 cosa da fare», «2 cose da fare» (`plurals`, due lingue); il conto è una regola pura in `system/Reach.kt`, coi suoi test. Si apre da sola finché c'è qualcosa da fare: `Fold` oggi tiene il suo stato (`ui/Fold.kt:74`) e non compone quello che ha dentro da chiusa, quindi serve un modo di aprirla da fuori, e l'effetto di `GlassWallpaper.choosing` esce da `WholePhoneCard` e va nella pagina. «Segui il telefono» resta fuori, sotto i temi. La prima volta, in fondo, un tasto principale «Fine» largo quanto la pagina; la X resta. `system-colours` legge quel gruppo: quando è chiuso lo script lo apre con un tocco. Dove sta lo stato coi caratteri grandi si decide misurando.
+**E6 · molto · parte 2 · Aspetto: la prima schermata.** Foto: `first-run.png`, `first-run-look.png`, `look-dark.png`. Cosa non va: «Su tutto il telefono» riempie la prima schermata, e quello che si cambia più spesso non si vede; la prima volta l'unica uscita è una X. Come: «Su tutto il telefono» è una riga chiusa (`Fold`) che dice com'è messa: «A posto», «1 cosa da fare», «2 cose da fare» (`plurals`, due lingue); il conto è una regola pura in `system/Reach.kt`, coi suoi test. Si apre da sola finché c'è qualcosa da fare: `Fold` oggi tiene il suo stato (`ui/Fold.kt:74`) e non compone quello che ha dentro da chiusa, quindi serve un modo di aprirla da fuori, e l'effetto di `GlassWallpaper.choosing` esce da `WholePhoneCard` e va nella pagina. «Segui il telefono» resta fuori, sotto i temi. La prima volta, in fondo, un tasto principale «Fine» largo quanto la pagina; la X resta. `system-colours` legge quel gruppo: quando è chiuso lo script lo apre con un tocco. Dove sta lo stato coi caratteri grandi si decide misurando. Fatto in `feature/small-looks` (21e7abb4, 2802ff49), con lo stato sotto il titolo dove coi caratteri grandi accanto non ci sta; resta il tasto «Fine» della prima volta.
 
 **E5 · molto · seconda passata, in coda · Lo sfondo di Monokai.** Foto: `home-monokai.png`, `home-again-monokai.png`. Cosa non va: le bande piene di sei colori passano sotto icone, nomi e dock: più di metà dei nomi sta sotto 4.5:1, e il colore forte copre il 26% dello schermo. Come: `tools/wallpapers/make_wallpapers.py`, `BANDS` di Monokai: nastri sottili, raccolti dietro i due widget piccoli. `wave` da 0.105 a 0.045; bordi dei fogli `#2B2C26` −0.400, `#33342C` −0.300, `#66D9EF` −0.200, `#A6E22E` −0.170, `#E6DB74` −0.140, `#FD971F` −0.110, `#F92672` −0.080, `#AE81FF` −0.050, fondo `#272822` −0.020; `shadow` da 0.24 a 0.15. I nomi sotto 4.5:1 passano dal 55% a 0, il colore forte dal 26% all'8%. Dopo V2: sul disegno proposto, sotto la scatola dell'ora la regola di V2 scende da 8.7:1 a 3.9:1 (soglia 3.0, 3.3 per chi ha già la lastra): l'orologio resta nudo, ma i nastri non devono salire di più. Scartate le bande sotto il dock (lo colorano) e i colori spenti (tolgono il carattere al tema).
 
@@ -342,7 +342,7 @@ Regge, dalla revisione: i 20 numeri che il codice dà allo shader sono quelli ch
 
 **E14 · abbastanza · parte 2 · Sfondi: tagli morbidi, meno fogli, ombre basse.** Foto: `home-lagoon.png`, `home-dune.png`, `home-velvet.png`. Cosa non va: fogli tagliati di netto, con un filo e un'ombra a ogni taglio, e troppi: 9 nastri in Chiaro e Scuro, 11 onde in Laguna, 7 creste in Duna, 9 fori in Velluto. Come: `bands.sksl` e `sheets.sksl`: un numero `soft` per ogni foglio (0.006 dell'altezza, 0.02 per il sole di Alba), e uno sfondo esce identico byte per byte solo se a `soft` 0 l'espressione è quella di oggi. Meno fogli: nastri 5 o 6 (`bands.sksl` ha `N = 9` fisso), onde 5, creste 4, fori 5. Ombre: Duna da 0.46 a 0.20; Laguna da 0.55 a 0.25 e `rim` da 0.50 a 0.15; Velluto da 0.50 a 0.25. Una guardia nello script: nella fascia delle icone il colore dei nomi (quello di `Theme.onWallpaper`, soglia 0.58) sta a 4.5:1 su almeno il 90% dei punti; oggi Laguna (87.6%) e Monokai (31%) non passano, quindi entra tema per tema. `drawnWith` in `CoverTest` segue. Un tema alla volta, con `home-<tema>.png` prima e dopo.
 
-**E30 · poco · parte 2 · Nomi sotto le icone: un alone solo.** Foto: `home-light.png`, `library.png`. Come: un posto solo in `ui/Theme.kt` (`Theme.halo`), in dp e non in px come oggi (`apps/AppIcon.kt:138`, `search/Results.kt:215`): sotto un testo chiaro nero 55% di 2.7 dp; sotto uno scuro bianco 30% di 1.5 dp.
+**E30 · poco · parte 2 · Nomi sotto le icone: un alone solo.** Foto: `home-light.png`, `library.png`. Come: un posto solo in `ui/Theme.kt` (`Theme.halo`), in dp e non in px come oggi (`apps/AppIcon.kt:138`, `search/Results.kt:215`): sotto un testo chiaro nero 55% di 2.7 dp; sotto uno scuro bianco 30% di 1.5 dp. Fatto dopo la 0.5.0 (5b9487a8; nella ricerca 0cedeb06): vedi il 18 del capitolo 9.
 
 **E31 · poco · parte 2 · L'ombra di Chiaro sopra una foto.** Foto: `read-light-after.png`. Come: in `Settings.readable`, quando il tema non è sul suo sfondo, l'ombra `#3C5A80` diventa nera con lo stesso `shade`. Due righe e un test.
 
@@ -480,53 +480,60 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
    larghezza della scheda; in Laguna solo ad alcune, perché la cresta chiara dell'onda in piccolo si perde.
 6. Fatto dopo la 0.5.0 (0c4d9aa3): la cornice della parte scelta nell'editor è quella di un widget sulla Home.
 7. Fatto dopo la 0.5.0 (f6385c6e): "Sfondo" in Aspetto ha i due tasti accanto alla miniatura, ed è 52 dp più basso.
-8. **Un «Annulla» dopo il meno** (revisione di `feature/clean-edit`, 25 dicembre). Il meno toglie con un tocco solo, e solo per una
-   cartella chiede: chi sbaglia riquadro deve cercare di nuovo l'app nell'elenco, e di un widget ha perso le scelte. In
-   `home/HomeState.kt` e nella barra di "Modifica Home": per qualche secondo dopo c'è «Annulla», che rimette la Home di prima. Il
-   widget di un'altra app torna ad Android (`leftover` in `guest/Guest.kt`) solo quando «Annulla» se ne va.
-9. **Una frase per TalkBack dopo «Togli»** (la stessa revisione): il riquadro se ne va e nel codice niente lo dice. "Tolto: nome", detto
-   come la misura di un widget dopo ogni cambio (`says` in `home/SizeFrame.kt`).
+8. Fatto dopo la 0.5.0 (663f06cd, 2c2caa95, 21dcb8f6, f1f1af13): «Annulla» nella barra di "Modifica Home", per tutto quello che fa una
+   mano lì e quante volte si vuole, finché la modifica non finisce, anche se intanto lo schermo si spegne (49678dc9), e per un widget
+   messo o ritoccato intanto (1a9e0d13). Due tocchi in fretta disfano una cosa sola (4060d49f), e quello che torna si salva subito
+   (66627f79). Il widget di un'altra app e una scorciatoia restano di myGlass anche per Android finché si possono rimettere.
+9. Fatto dopo la 0.5.0 (f1f1af13): "Tolto: nome", detto a chi non vede; e così quello che si annulla (aefa403e).
 
 Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dicembre, su Android 15 e 17: "niente che blocchi la
 0.5.0"). I nomi sono quelli delle foto della Preview.
 
 10. Fatto dopo la 0.5.0, col punto 1 (d1d5d5d5): sopra una foto c'è una tinta sola in tutta la Home, quella dei nomi delle app, e un
     widget che lì non si legge ha il velo.
-11. **L'icona tenuta resta accesa sotto il suo menu**: ora si scurisce come tutte, e non si capisce di chi è il menu. Un buco
-    nell'ombra di `MenuCard`, con la forma dell'icona, nello stesso rettangolo da cui si calcola il posto del menu (`seen`).
-12. **Caratteri al 200%**: i nomi sotto le icone si tagliano dopo quattro o cinque lettere (`edit-seen-letters-200.png`): un tetto di
-    1,3 per i nomi. In «Regola» sopra il pannello spunta una fetta di quattro icone (`laid-large.png`, 87–997 × 407–447): quando il
-    pannello le copre non vanno disegnate.
-13. **Cartella aperta**: 39 dp sotto i nomi, 26 sopra il titolo, 29 ai lati (`published-photo-folder.png`). Tutti a 28 (E26).
-14. **Cursori** (`Slider` in `ui/Kit.kt`): il binario comincia 7 dp più dentro delle scritte, 31 contro 24. Largo quanto loro, col
-    centro del pomello a 12 dp dai capi.
-15. **L'arco per ridimensionare nei temi chiari** è il segno più pesante della Home in modifica: 4 dp quasi neri
-    (`resize-seen-light-one.png`). Provare 3 dp all'85%, senza ridurre quello che prende il dito.
-16. **La cornice sull'orologio grande**: il punto di sinistra sta a circa 3 px dalla prima cifra
-    (`resize-seen-light-on-a-dark-photo-wide.png`, vicino a 60, 463).
-17. **«Pagine e griglia»**: la riga che lascia sola a capo la parola «altre.» (`shape-looks-pages-light.png`) va accorciata.
-18. **Le voci già rimandate**: tutte le domande al centro (E24), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei
-    nomi (E30).
-19. **Il menu può cambiare lato** quando arrivano le azioni di un'app, che sono righe in più: in una Home 4×6 succede alla quarta riga.
-    Era già così. In `home/TileMenu.kt` il lato si decide una volta, contando anche le righe che stanno arrivando.
+11. Fatto dopo la 0.5.0 (1ec6de12): l'icona tenuta resta accesa sotto il suo menu, i cui lati stanno sulle linee tra le colonne. Così
+    quello che mostra un widget senza niente dietro, di myGlass o di un'altra app, senza un rettangolo acceso attorno, che sembrava una
+    lastra che non ha (cd1d48f8). Su una Home chiara il resto si scurisce del 20%, era 14 (a74ed777). E il menu di una cartella grande
+    non tocca più il dock (fbab1980). Di un'app dell'elenco salita a metà sotto il campo della ricerca resta accesa solo la parte che
+    se ne vede, e non anche il pezzo di campo che la copre (7024f8f9).
+12. Fatto dopo la 0.5.0 (96fbff27): i nomi sotto le icone seguono le lettere del telefono fino a 1,3 volte, e in «Regola»
+    le icone su cui arriva il pannello non si disegnano.
+13. Fatto dopo la 0.5.0 (b57649e0): cartella aperta con 28 dp da ogni lato, in ogni misura della Home.
+14. Fatto dopo la 0.5.0 (3111399e, c28fe632): i cursori sono larghi quanto le scritte, col centro del pomello a 12 dp dai
+    capi, e al minimo accanto al pomello non resta un punto d'accento.
+15. Fatto dopo la 0.5.0 (a7b16304): l'arco per ridimensionare è di 3 dp all'85% dove le scritte sono scure. Quello che prende il dito
+    è lo stesso.
+16. Fatto dopo la 0.5.0 (a7b16304, ea43ef28): la cornice sta 4 dp fuori dal suo widget, era 2, coi punti più piccoli: non toccano più la
+    prima cifra dell'orologio grande, né il tasto meno del riquadro sotto. E la barra di "Modifica Home" sta a 8 dp dal dock.
+17. Fatto dopo la 0.5.0 (96fbff27): in «Pagine e griglia» le frasi vanno a capo con righe lunghe uguale, in ogni lingua e con
+    ogni grandezza, e nessuna parola resta sola.
+18. **Le voci già rimandate**: tutte le domande al centro (E24; di lei è fatto, in 1ec6de12, il filo nel menu tra le azioni dell'app e
+    le voci di myGlass), una regola sola per i raggi (E33), i margini del dock (E2). L'alone dei nomi (E30) è fatto (5b9487a8),
+    anche per il titolo sopra le app trovate (0cedeb06), e dove una foto chiara ha una zona scura è più forte (cf2a2dbb): sul bosco di
+    `veil-light.png` un nome sta a 4,4:1, era a 3,45 e nella 0.5.0 a 4. Dove la foto è quasi nera un nome scuro non lo salva nessun alone
+    così stretto: l'ultimo dell'elenco delle app in `veil-light-list.png` sta a 2,2:1, era a 1,9.
+19. Fatto dopo la 0.5.0 (1ec6de12): il menu decide il suo lato una volta, contando anche le azioni di un'app che stanno arrivando.
 
-E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps`, non ancora in `main`):
+E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppi `apps…`):
 
-20. **Un widget con l'intestazione su niente** (Agenda Todo sotto Chiaro): la data e i suoi tasti sono bianchi sullo sfondo chiaro, il
-    resto ha un fondo suo, e la Home crede che si legga tutto. Il tono si guarda a fasce di 40 dp: conta una fascia coperta meno del
-    40% e fatta di linee (contorni oltre 0,3 di quello che copre). Provato sulle foto di otto widget: cambia solo quello.
-    `Tone` in `guest/Guest.kt`.
-21. **La lastra dietro un widget di una cella** sembra una botte: alta e con gli angoli da 32 dp su 80 di larghezza. Raggio al massimo 22
-    dp (`paneBehind` in `home/GuestTile.kt`).
-22. **Il distintivo su un'icona del suo stesso colore** sembra un pezzo che manca: il filo sotto (`IconArt.badged`) è scuro anche dove
-    l'icona è scura. Bianco al 40% dove intorno è scuro, com'è ora dove è chiaro. E quello di un'azione copre il suo disegno
-    («Queue» di AntennaPod).
-23. **Nella pagina «Dalle tue app»**: l'icona di un'app che non è nell'elenco ha la forma di Android e non quella scelta
-    (`guest/Offers.kt`), e le anteprime che sono un'immagine hanno gli spigoli vivi, mentre sulla Home il widget li avrà tondi.
-24. **Sotto Chiaro qualche icona vecchia sta su una placca scura senza bisogno** (6 o 7 su 207: AudioMeter, DSC Auto Rename, Simple
-    Accounting…): si leggerebbe anche sulla bianca. In `Plates.under` (`theme/Plates.kt`) deve staccarsi il 25% del disegno, un numero nato
-    per la placca scura (l'orologio di Android ne ha 0,31): sulla chiara basta il 6%, `val enough = if (light) 0.06 else 0.25`. Restano
-    sulla scura quelle bianche su niente. Provato sulle icone, non nell'app; i test di `PlatesTest` restano veri.
+20. Fatto dopo la 0.5.0 (906e1f41, efc10890): il tono di un widget si guarda anche a fasce di 40 dp (`Tone` in
+    `guest/Guest.kt`), con due soglie, 0,3 per mettere la lastra e 0,2 per tenerla. I contorni si contano solo da un lato all'altro,
+    senza le righe di punti che hanno un fondo né quelle accanto: contati tutti, l'agenda piena stava a 0,28, e quattro quinti erano il
+    bordo della lista sotto il titolo. Così il titolo sta tra 0,63 e 0,85, e tutto il resto al più a 0,04. Vale anche per un titolo in
+    maiuscolo da un lato all'altro (38320348), e una fascia bianca conta più delle righe scure che ha sotto (70f75633). Dietro un widget
+    che è una carta da sé la lastra finisce dove finisce lui, e non fa una cornice (ea09e18c).
+21. Fatto dopo la 0.5.0 (2fdd5132): il raggio di un widget di un'altra app è di 30 dp o di un quarto del suo lato corto, se è
+    meno (`guestRound`), per il ritaglio, la lastra, la cornice, il disegno della Home e le anteprime.
+22. Fatto dopo la 0.5.0 (acbaa6f3, 518efd58): il filo attorno a un distintivo è chiaro o scuro, quello che si vede di più
+    sul colore del suo bordo; e il segno di un'azione gli sta accanto e non sotto, della stessa grandezza in tutte.
+23. Fatto: nella pagina «Dalle tue app» l'icona di un'app che non è nell'elenco ha la forma scelta (0.5.0, 1273adfb), e dopo
+    la 0.5.0 le anteprime che sono un'immagine hanno gli angoli che il widget avrà sulla Home, attorno al loro fondo e coi
+    bordi lisci, e cominciano tutte sulla linea della pagina (5767384c, 0d7f31f8). Una che ha solo l'intestazione bianca sul niente ha un
+    fondo scuro grande quanto lei (5a3c9f61), una di un widget alto una cella è alta 56 dp (71412440), e nel pannello di un'app che
+    chiede il nome sta accanto all'immagine (2ca6177d).
+24. Fatto dopo la 0.5.0 (56fcdbb9, df5ea111): sotto un tema chiaro un'icona vecchia va sulla placca scura solo se sulla
+    bianca non si legge (il 6% del disegno e non un quarto): 8 delle 11 che ci stavano sono tornate sulla bianca. E la placca è la stessa
+    in ogni grandezza.
 
 Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 dicembre: "niente che blocca"):
 
@@ -538,11 +545,32 @@ Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 di
 26. **L'editor sopra una foto a mezza luce**: il widget è nudo, nella tinta che lì si legge, e può essere scuro dove la Home lo scriverà
     in bianco sul suo velo (`widget/Editor.kt`). Era così anche nella 0.5.0. Bianco e nudo chi lo sta facendo non lo leggerebbe: da
     provare col velo della Home anche lì, ma solo quando le due tinte non sono la stessa.
-27. **Il centro del quadrante**, e la lancetta dei secondi se è accesa, su una Home girata restano nell'accento del tema, il blu scuro in
-    Chiaro, dove l'anello della batteria ha quello della Home (`drawDial` in `widget/WidgetView.kt`). Un punto di 9 dp: letto nel codice,
-    non visto in foto.
+27. Fatto dopo la 0.5.0 (1a021efe): su una Home girata il centro di un quadrante, la lancetta dei secondi e il disco di oggi in un mese
+    hanno l'accento della Home, come l'anello della batteria, e non il blu scuro di Chiaro.
 28. **Le icone di vetro a colori sul velo della sera** (Monokai, Laguna, Ambra): dove hanno già un velo sotto, nel dock e in una cartella
     aperta, stanno su un velo d'inchiostro leggero (`Theme.tile`), e lì il rosa di Monokai è a 1,5:1. Provata la tessera del colore del
     vetro del tema, come su una Home girata (63d3dac7, tolta con 7ed7131f): il rosa va a 3,0:1, ma nel dock le tessere sono nere in Ambra,
     petrolio in Laguna e quasi niente in Monokai, accanto a quella di una cartella che resta chiara, e in foto è peggio. Se si riprova
     vanno cambiate tutte insieme.
+
+Quello che resta di «Annulla», del menu di un riquadro e della cornice (revisione e direttore artistico, 26 dicembre: "niente che
+blocchi"):
+
+29. **Un «Ripeti» accanto ad «Annulla»**: vuole che anche quello che si è annullato resti ad Android, il widget di un'altra app e la
+    scorciatoia, finché si può rimettere (`Steps` in `home/Undo.kt`, `Undo.seen`). Senza, chi annulla una volta di troppo rifà a mano.
+30. **«Annulla» che si accende cambia solo da spento ad acceso**, e chi guarda l'icona appena tolta può non accorgersene: un respiro solo
+    del segno, da 1 a 1,12 e ritorno in circa 250 ms (`BarSign` in `home/HomeScreen.kt`). Da giudicare sul telefono.
+31. **I tasti meno degli altri riquadri mentre c'è una cornice**: farli sbiadire, e resta una cosa sola da guardare. Cambia però cosa fa un
+    tocco lì (`SizeFrame.meant`): va pensato.
+32. **«Cerca» tagliata a metà lettere dal menu di un widget della seconda fila** (`menu-seen-on-a-dark-photo-widget.png`: il menu finisce a
+    y 2028, «Cerca» va da 1991 a 2080). Provare a spegnerla quando un menu le passa sopra.
+33. **Il nome dell'icona tenuta** si scurisce col resto: acceso insieme a lei.
+34. **Quello che un menu lascia fuori di poco**: quello di un'icona del dock con quattro righe comincia 1 dp sotto le icone dell'ultima
+    fila, e ne copre i nomi; in una cartella aperta gli angoli in basso del pannello spuntano 12,5 dp ai suoi lati
+    (`menu-seen-on-a-dark-photo-folder.png`); quello corto di una Home bloccata lascia strisce delle icone che ha sotto.
+35. **Coi caratteri al 200% i segni della barra** restano di 22 dp accanto a un «Fine» molto grande: farli crescere un poco, come quelli
+    accanto a una parola (`WordGlyph`).
+36. **Gli archi su una Home scura** sono 4 dp di bianco pieno, e a grandezza vera vanno bene. Solo se sul telefono pesano: 3 dp all'85%,
+    come nei temi chiari.
+37. **Due cose con lo stesso nome tolte di fila** sono dette una volta sola a chi non vede (`HomeState.taken` è lo stesso testo). Letto nel
+    codice, da sentire con TalkBack vero.

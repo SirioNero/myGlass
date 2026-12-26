@@ -221,7 +221,10 @@ internal fun DrawScope.drawWidget(
             part.colour == "accent" && stand.colours.isEmpty() && part.kind != PartKind.Pane -> theme.home.accent
             else -> Color.Unspecified
         }
-        drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons)
+        // The middle of a dial, with its second hand, and the disc of today in a month are in the accent with nothing in the file that
+        // says so: on a turned Home it is that of the Home, as for the parts whose file names it.
+        val accents = if (theme.veils?.turned == true && stand.ofHome(spec.base) && at !in layered) theme.home else theme
+        drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons, accents)
     }
 }
 
@@ -321,6 +324,7 @@ private fun DrawScope.drawPart(
     told: Color,
     tile: Color?,
     icons: Theme,
+    accents: Theme,
 ) {
     val at = Offset(part.x * size.width, part.y * size.height)
     val box = Size(part.w * size.width, part.h * size.height)
@@ -354,8 +358,8 @@ private fun DrawScope.drawPart(
             val from = if (box.width >= box.height) at else at + Offset(0f, box.height - filled.height)
             drawRoundRect(colour, from, filled, round)
         }
-        PartKind.Dial -> drawDial(square, part, colour, theme, live)
-        PartKind.Month -> drawMonth(at, box, part, colour, theme, live, measurer)
+        PartKind.Dial -> drawDial(square, part, colour, accents, live)
+        PartKind.Month -> drawMonth(at, box, part, colour, accents, live, measurer)
         PartKind.Shape -> drawRoundRect(colour, at, box, CornerRadius(box.minDimension / 2 * part.thick))
         PartKind.Pane -> if (tile != null) {
             drawTile(if (part.colour == "ink") tile else colour, at, box, box.minDimension / 2 * part.thick, theme.look.glass.corner)
@@ -461,7 +465,8 @@ internal fun TextMeasurer.fit(scope: Density, text: String, part: Part, box: Siz
     laid
 }
 
-private fun DrawScope.drawDial(square: Rect, part: Part, colour: Color, theme: Theme, live: Live) {
+/** [accents] is the theme whose accent it has in the middle, and in the hand that counts the seconds. */
+private fun DrawScope.drawDial(square: Rect, part: Part, colour: Color, accents: Theme, live: Live) {
     val centre = square.center
     val r = square.width / 2
     fun point(turn: Float, far: Float) = (turn * 2 * PI).let { centre + Offset(sin(it).toFloat() * far * r, -cos(it).toFloat() * far * r) }
@@ -483,12 +488,13 @@ private fun DrawScope.drawDial(square: Rect, part: Part, colour: Color, theme: T
     drawLine(colour, centre, point(minute, 0.76f), thick, StrokeCap.Round)
     if (part.seconds) {
         val second = now.second / 60f
-        drawLine(theme.accent, point(second + 0.5f, 0.14f), point(second, 0.84f), r * 0.022f, StrokeCap.Round)
+        drawLine(accents.accent, point(second + 0.5f, 0.14f), point(second, 0.84f), r * 0.022f, StrokeCap.Round)
     }
-    drawCircle(theme.accent, thick * 0.85f, centre)
+    drawCircle(accents.accent, thick * 0.85f, centre)
 }
 
-private fun DrawScope.drawMonth(at: Offset, box: Size, part: Part, colour: Color, theme: Theme, live: Live, measurer: TextMeasurer) {
+/** Today is on a disc in the accent of [accents], in the ink that is read on it. */
+private fun DrawScope.drawMonth(at: Offset, box: Size, part: Part, colour: Color, accents: Theme, live: Live, measurer: TextMeasurer) {
     val today = live.now.toLocalDate()
     val first = WeekFields.of(live.locale).firstDayOfWeek
     val start = today.withDayOfMonth(1)
@@ -510,7 +516,7 @@ private fun DrawScope.drawMonth(at: Offset, box: Size, part: Part, colour: Color
         val col = cell % 7
         val row = cell / 7 + 1
         val now = day == today.dayOfMonth
-        if (now) drawCircle(theme.accent, minOf(cw, ch) * 0.49f, at + Offset(cw * (col + 0.5f), ch * (row + 0.5f)))
-        put("$day", col, row, if (now) theme.onAccent else colour, if (now) 700 else part.weight)
+        if (now) drawCircle(accents.accent, minOf(cw, ch) * 0.49f, at + Offset(cw * (col + 0.5f), ch * (row + 0.5f)))
+        put("$day", col, row, if (now) accents.onAccent else colour, if (now) 700 else part.weight)
     }
 }
