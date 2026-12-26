@@ -46,6 +46,11 @@ sealed interface Found {
         override val id get() = "${sms.message.id}"
     }
 
+    /** A message that is still among the notifications, of an [app]. */
+    data class Notice(val app: AppEntry, val found: NoticedIn) : Found {
+        override val id get() = found.written.note.key
+    }
+
     /** Whatever is a [file] of the phone. */
     sealed interface OfFile : Found {
         val file: Filed
@@ -81,6 +86,7 @@ internal val Found.byGo: Boolean
         is Found.Document -> !file.plays
         is Found.Tune -> false
         is Found.Text -> sms.said.byWho
+        is Found.Notice -> found.byGo
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web,
         is Found.InStore -> true
     }

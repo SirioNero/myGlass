@@ -428,7 +428,8 @@ class SearchListsTest {
     fun `at most two places are offered, from three letters`() {
         assertEquals(listOf(Group.People, Group.Files), offers("cal") { true })
         assertEquals("who has said something to the first is offered the next", listOf(Group.Files, Group.Sms), offers("cal") { it != Group.People })
-        assertEquals(listOf(Group.Sms), offers("cal") { it != Group.People && it != Group.Files })
+        assertEquals(listOf(Group.Sms, Group.Notices), offers("cal") { it != Group.People && it != Group.Files })
+        assertEquals(listOf(Group.Notices), offers("cal") { it == Group.Notices })
         assertEquals(emptyList<Group>(), offers("ca ") { true })
         assertEquals(emptyList<Group>(), offers("calendar") { false })
         assertEquals("without any, there is no place for them", listOf("Web[w]"), pieces(emptyList(), Answers(listOf(section(Group.Web, "w"))), emptyList()).map { it.said() })
@@ -453,17 +454,19 @@ class SearchListsTest {
         assertEquals("the web is not of the phone", 3, listOf(Group.Web, Group.Downloads).few(Group.Downloads))
         assertEquals("who came late is under them, and moves nothing", 3, (web + Group.People).few(Group.Downloads))
         // The others have as many whatever is there.
-        for (one in Group.entries - Group.Downloads - Group.Sms) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
+        for (one in Group.entries - Group.Downloads - Group.Sms - Group.Notices) for (over in listOf(emptyList(), listOf(Group.Apps))) assertEquals("$one", 3, (over + one).few(one))
     }
 
     @Test
     fun `beside anything else there are two messages, and three where there is nothing else`() {
-        val one = Group.Sms
-        assertEquals(3, listOf(one).few(one))
-        for (other in Group.entries - one) {
-            assertEquals("under $other", 2, listOf(other, one).few(one))
-            assertEquals("over $other", 2, listOf(one, other).few(one))
+        for (one in listOf(Group.Sms, Group.Notices)) {
+            assertEquals(3, listOf(one).few(one))
+            for (other in Group.entries - one) {
+                assertEquals("under $other", 2, listOf(other, one).few(one))
+                assertEquals("over $other", 2, listOf(one, other).few(one))
+            }
         }
+        val one = Group.Notices
         // What comes late goes under them: with a row less now, it would come up under a finger.
         assertEquals(3, listOf(one, Group.Web).few(one, together = 1))
         assertEquals(3, listOf(one, Group.Web).few(one, together = 0))
@@ -555,7 +558,7 @@ class SearchListsTest {
 
     @Test
     fun `files, people and messages are looked for only when somebody wants them`() {
-        assertEquals(Group.entries - Group.Files - Group.People - Group.Music - Group.Sms, on(Choices()))
+        assertEquals(Group.entries - Group.Files - Group.People - Group.Music - Group.Sms - Group.Notices, on(Choices()))
         assertTrue(Group.Files in Choices().with(Group.Files, true))
         assertFalse(Group.Web in Choices().with(Group.Web, false))
     }

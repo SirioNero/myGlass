@@ -150,6 +150,7 @@ class SearchMessagesTest {
         // By who wrote it: from the start.
         assertEquals(long, piece(long, "ada"))
         assertEquals("", piece("", "ada"))
+        assertEquals("a short one is all in sight", "Le chiavi sono dal fornaio", piece("Le chiavi sono dal fornaio", "fornaio"))
         // Where nothing ends near it, right from it.
         assertEquals("…regata", piece("x".repeat(60) + "@regata", "regata"))
         assertEquals("…Perché no", piece("Dimmelo quando arrivi. " + "!".repeat(30) + "Perché no", "perche"))

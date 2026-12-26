@@ -106,8 +106,9 @@ internal fun List<Message>.find(wanted: Wanted, most: Int, people: ByNumber? = n
     return found
 }
 
-/** As far as this from its start what a row says is seen on every phone, also in large letters. */
+/** As far as this from its start what a row says is in sight on every phone, also in large letters; and what is no longer than [WHOLE] is all there. */
 private const val SEEN = 18
+private const val WHOLE = 32
 
 /**
  * What a row shows of what somebody has [said]: from its start; or, where the first word in it that was looked for would not be
@@ -115,7 +116,7 @@ private const val SEEN = 18
  */
 internal fun pieceOf(said: String, looked: InMessages): String {
     val at = placeOf(said, looked)
-    if (at <= SEEN) return told(said).orEmpty()
+    if (at <= SEEN || said.length <= WHOLE) return told(said).orEmpty()
     val from = (at - SEEN until at).firstOrNull { said[it].isLetterOrDigit() && !said[it - 1].isLetterOrDigit() } ?: at
     return "…" + told(said.substring(from)).orEmpty()
 }

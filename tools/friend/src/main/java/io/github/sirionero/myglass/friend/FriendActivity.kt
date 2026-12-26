@@ -35,7 +35,6 @@ class FriendActivity : Activity() {
         val what = intent.getStringExtra(OPENS)
         // As an app of messages does each time that it is opened.
         if (new && what == null) publishChats(intent.getStringExtra(LIKE))
-        if (new && intent.getStringExtra("writes") == "trial") writeTrial()
         says.text = what ?: "Friend"
     }
 }

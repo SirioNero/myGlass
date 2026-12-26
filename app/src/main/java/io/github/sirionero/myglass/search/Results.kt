@@ -311,6 +311,7 @@ private val Group.title: Int?
         Group.People -> R.string.find_people
         Group.Music -> R.string.find_music
         Group.Sms -> R.string.find_sms
+        Group.Notices -> R.string.find_notices
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
         Group.Web -> null
@@ -370,6 +371,11 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
             one.sms.person?.let { Face(search, it) } ?: Initials(one.sms.said.who, Mark.Write)
+        }
+        is Found.Notice -> {
+            val does = if (one.found.chat != null) stringResource(R.string.find_open_chat) else stringResource(R.string.find_open_in, one.app.label)
+            // Not every app says who wrote.
+            MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, best) }
         }
         is Found.Document -> {
             val file = one.file
@@ -523,6 +529,7 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
     val quiet = keyboardAway()
     val (mark, also) = when (group) {
         Group.Sms -> Mark.Write to R.string.find_also_sms
+        Group.Notices -> Mark.Bell to R.string.find_also_notices
         // The music comes with the files, as long as nobody has said anything of it.
         Group.Files -> Mark.Folder to if (Group.Music.name !in sources.choices.groups) R.string.find_also_files else R.string.find_also_only_files
         else -> Mark.Person to R.string.find_also_people
