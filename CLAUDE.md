@@ -1402,8 +1402,8 @@ Difetti noti:
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
-    qualcosa, le app vere (`apps…`) e un browser (`browser`), che partono solo col loro nome: `BY_NAME` in
-    `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
+    qualcosa, le app vere (`apps…`) e un browser (`browser`), e `memory-collections`, che partono solo col loro nome:
+    `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
   - Le foto del debug sono in sei gruppi, che `only` prende allo stesso modo (`look` e `phone` ci sono anche nella
     release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
     - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
@@ -1566,6 +1566,9 @@ Difetti noti:
       di provare il tema, e `memory-follow` 38 dove erano 43 (la riga `myGlass keeps` conta le immagini vive); e
       `memory-follow` con una Home che resta di giorno. In una corsa intera `memory.txt` è uno solo: le righe di `memory`,
       poi quelle di `memory-long`, di `shape-pages` e di `pins`.
+    - `memory-collections`, che parte solo col suo nome (`BY_NAME`): `collections-use` e `collections-away`, gli stessi
+      di `memory-use` e `memory-away` con l'elenco in raccolte (e le quattro app più aperte), da mettere accanto a quelli
+      lanciandoli insieme (`'inputs[only]=memory-long memory-collections'`); in `memory.txt` le sue righe vengono dopo.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
@@ -2031,7 +2034,7 @@ Difetti noti:
     mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17. Su una macchina lenta un gruppo dura anche un
     quarto di più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli
     vorrebbero quasi quattro ore.
-    I gruppi sono trenta, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    I gruppi sono trentuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
     volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
     Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
     hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
