@@ -6630,6 +6630,8 @@ RACE = "5550101", TEXTED["5550101"]
 # with little said of it. And the numbers of its notifications, with what stands for others and what nobody wrote.
 OLMO, ELIA, BANK = ("Olmo Prova", "Si parte dal molo vecchio"), ("Elia Prova", "Al molo ci porta il fornaio"), ("Banca Prova", "Il codice per il molo scade")
 FRIEND_HAS, ELIA_IS, POISON_IS, COPY_IS = {2, 3, 4, 5, 6}, 3, 7, 8
+# Notices of a group, that nobody wrote: Android's shade gets the first nine of a group ready to be seen, and doesn't read the others.
+CROWD_IS = set(range(20, 32))
 SUMMARY, NEWS = "2 messaggi", "Avviso"
 # One that comes later as a text message, and that the friend has a notification of.
 LATE = "5550113", "Il pontile resta chiuso"
@@ -6821,21 +6823,30 @@ def notices_found():
     if find(ELIA[1]):
         raise Wrong(f"the notification of {ELIA[0]} is not there any more, and it is still found")
     writes("messages", FRIEND_HAS)
-    writes("poison", FRIEND_HAS | {POISON_IS})
-    look_for("fornaio", IN_NOTICES, *ELIA)
-    look_for("avvelenato", on_web("avvelenato"))
-    unread = not find("Ugo Prova")
-    if running() != before:
-        raise Wrong(f"with a notification that nobody else can read, the process of myGlass went from {before} to {running() or 'none'}")
-    restart(lambda: adb("shell", f"kill -9 {before}"))
-    if not until(listening, 40):
-        raise Wrong("started again, myGlass is not brought the notifications")
-    now = running()
-    look_for("fornaio", IN_NOTICES, *ELIA)
-    time.sleep(5)
-    if running() != now:
-        raise Wrong(f"started with a notification that nobody else can read, the process of myGlass went from {now} to {running() or 'none'}")
-    return f"The one that nobody else can read {'is left out' if unread else 'is found: with this Android what is wrong in it is where myGlass does not look'}"
+    writes("crowd", FRIEND_HAS | CROWD_IS)
+    begun, there = clock(), FRIEND_HAS | CROWD_IS | {POISON_IS}
+    try:
+        writes("poison", there)
+        look_for("fornaio", IN_NOTICES, *ELIA)
+        if running() != before:
+            raise Wrong(f"with a notification that nobody else can read, the process of myGlass went from {before} to {running() or 'none'}")
+        kinds = set(re.findall(r"Something of the notifications can't be read: (.*)", written(begun, " myGlass *: ")))
+        if not kinds:
+            raise Unseen("the log does not say that something could not be read: there is nothing to see of the notification that nobody else can read")
+        look_for("avvelenato", on_web("avvelenato"))
+        restart(lambda: adb("shell", f"kill -9 {before}"))
+        if not until(listening, 40):
+            raise Wrong("started again, myGlass is not brought the notifications")
+        now = running()
+        look_for("fornaio", IN_NOTICES, *ELIA)
+        time.sleep(5)
+        if running() != now:
+            raise Wrong(f"started with a notification that nobody else can read, the process of myGlass went from {now} to {running() or 'none'}")
+        if not there <= noticed(FRIENDLY):
+            raise Unseen(f"the notification that nobody else can read did not stay: there are {sorted(noticed(FRIENDLY))}")
+    finally:
+        adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "cure")
+    return f"The one that nobody else can read is left out, for {', '.join(sorted(kind.strip() for kind in kinds))}, and is still there when myGlass starts"
 
 
 def message_once():
