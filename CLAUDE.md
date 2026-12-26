@@ -106,8 +106,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un livello grande quanto lo schermo ha la sua ragione scritta, o non c'è. Una schermata che viene o va sbiadisce
     mentre si disegna, cosa per cosa (`fades` in `ui/Page.kt`, `CompositingStrategy.ModulateAlpha`): con `fadeIn` e
     `fadeOut`, o con un'`alpha` su un livello qualsiasi, è prima un'immagine di tutta la schermata, e sono due quando
-    una va mentre l'altra viene. Così anche quello che scurisce lo schermo dietro un menu (`MenuCard`) e dietro il
-    pannello di un'app che chiede (`PinActivity`). Il bordo sfumato di una pagina (`fadeTop`) è una striscia alta quanto
+    una va mentre l'altra viene. Così anche la lastra dietro un menu (`MenuCard`) e quello che scurisce lo schermo dietro
+    il pannello di un'app che chiede (`PinActivity`). Il bordo sfumato di una pagina (`fadeTop`) è una striscia alta quanto
     la sfumatura.
   - Un'ombra sfocata mentre si disegna (`BlurMaskFilter` su quello che va allo schermo) la scheda grafica la tiene per
     ogni grandezza che ha avuto, finché la Home è in vista; una pagina che gira e una Home che si allontana ne hanno una
@@ -183,9 +183,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Aspetto è aperto; la finestra della Home ha tre buffer grandi quanto lo schermo, che sono di Android. I due
     sfondi della Home (quello nitido e la copia piccola) restano anche con un'altra app davanti: rifarli al ritorno
     vorrebbe un fotogramma senza niente dietro. Le immagini delle cartelle chiuse sono al più 12, contate tra le icone.
-    Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`: fino a 80 tra miniature dei file e
-    copertine, 40 facce dei contatti e 40 foto delle conversazioni) se ne vanno un minuto dopo che la si è chiusa, o quando
-    la loro fonte si spegne, e la pagina Misure non le conta.
+    Le immagini piccole della ricerca (`search/Files.kt`, `People.kt`, `Shortcuts.kt`, `DownloadIcons.kt`: fino a 80 tra
+    miniature dei file e copertine, 40 facce dei contatti, 40 foto delle conversazioni e 40 icone delle app da scaricare)
+    se ne vanno un minuto dopo che la si è chiusa, o quando la loro fonte si spegne, e la pagina Misure non le conta.
 - Tutto il telefono: `system/GlassWallpaper.kt` è uno sfondo animato (fermo) che in `onComputeColors` dice ad
   Android fino a tre colori; Android costruisce dal primo i colori di impostazioni rapide, Impostazioni e app con
   colori dinamici. Il primo è l'accento scelto a mano, se no il colore più presente della foto messa come sfondo, se
@@ -572,15 +572,35 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     che bastano per 232 dp alla grandezza dei caratteri, quelle con l'icona più al centro; in una cartella aperta sono le sue.
     Tra le azioni dell'app e le voci di myGlass c'è un filo. La domanda prima di togliere una cartella (`LeavingFolder`) sta
     al centro, larga 320 dp al più, e coi caratteri grandi ha i due tasti uno sotto l'altro.
-  - Quello di cui è un menu resta com'è, e tutto il resto si scurisce (`Lit` in `home/TileMenu.kt`): del 20%, e del 34% dove la
-    Home è già scura, anche sotto un tema chiaro, o sopra una foto scura non si vedrebbe. L'ombra sono quattro rettangoli e
-    qualche pezzetto attorno all'icona, mai una forma sola grande quanto lo schermo con dentro un buco: di quella la scheda
-    grafica farebbe prima un'immagine. Di un'app che l'elenco ha portato a metà sotto il suo campo resta com'è solo quello che
-    se ne vede (`Menu.field`): il campo si scurisce con tutto il resto.
-  - Di un widget il buco è tutto il suo posto, e lì si scurisce lo sfondo, sotto le pagine (`UnderMenu`): resta acceso quello
-    che il widget mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo
-    stesso widget e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi
-    delle app sono scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`).
+  - Dietro un menu la Home va sotto una lastra (`Frost` in `home/TileMenu.kt`): lo sfondo come lo vede il vetro, sfocato (la
+    copia piccola, `Backdrop.soft`, col suo shader `softShader`, che per i vetri è già sulla scheda grafica), il velo della
+    Home se ne ha uno, e sopra quello che scurisce: del 20%, e del 34% dove la Home è già scura, anche sotto un tema chiaro, o
+    sopra una foto scura non si vedrebbe. Sono rettangoli, che sbiadiscono mentre si disegnano (`shade`, `ModulateAlpha`):
+    niente immagine sua e niente sfocatura mentre si disegna, e col menu aperto la scheda grafica ha quello che ha senza
+    (`memory-menu`). Senza un widget è un rettangolo solo, sopra tutto lo schermo: anche sopra il dock, il campo dell'elenco e
+    una cartella aperta. Il menu di quello che la ricerca trova e non è un'app (un contatto, un file, un'app da scaricare:
+    `search/Pages.kt`) ha la lastra e nessuna copia.
+  - Quello di cui è il menu sta sopra la lastra (`Lifted`): una sua copia, fatta dalla stessa composable com'è lì (un'app o
+    una cartella con le sue icone piccole, sul vetro che ha o piatta come nel dock e in una cartella aperta), senza nome e
+    senza niente per chi si fa leggere lo schermo; quello sotto, che un dito può tenere ancora, resta com'è. Cresce da quanto
+    era sotto il dito (`Motion.ICON_GIVES`; da 1 con TalkBack, che non tiene niente) a quanto è grande quello che si porta
+    (`Motion.HELD`), con `Bounce`, e ha in più l'ombra di chi è sollevato: la stessa immagine della sua ombra di icona
+    (`Shade`), 1,25 volte più grande, 6 dp più in basso, al 35%. Di un'app che l'elenco ha portato a metà sotto il suo campo
+    (`Menu.field`), o che esce dal pannello di una cartella, la copia è intera, e se ne va sbiadendo col menu. Un tocco fuori
+    o Indietro la riportano alla sua grandezza con `Settle`, mentre lastra e menu sbiadiscono con `Leave`, e solo allora il
+    menu è chiuso; una riga lo chiude subito, per quello che fa, e un'azione portata via con le dita toglie menu, lastra e
+    copia nello stesso fotogramma. Quanto c'è di ognuno lo dice `Growth` (in `home/HomeState.kt`, con test), letto solo dove
+    si disegna; la scelta della cartella viene al posto del menu e li trova dove erano (`Growth.after`). Un'app dello spazio
+    privato tenuta sul suo vetro, in fondo all'elenco, ha la copia piatta e senza distintivo, com'è lì: il vetro dice già di
+    chi è (`AppEntry.secret` e `Menu.field`; trovata dalla ricerca ha il distintivo, come lì).
+  - Di un widget, che è vivo e non si disegna due volte, non c'è copia: la lastra ha un buco grande quanto il suo posto,
+    quattro rettangoli attorno, mai una forma sola grande quanto lo schermo con dentro un buco, di cui la scheda grafica
+    farebbe prima un'immagine. Nel buco la stessa lastra sta sotto le pagine (`UnderMenu`): resta acceso quello che il widget
+    mostra, di myGlass o di un'altra app, e non un rettangolo attorno, che sembrava una lastra che non ha. È lo stesso widget
+    e non un secondo disegnato sopra: un minuto che passa col menu aperto si vede una volta sola. Dove i nomi delle app sono
+    scuri lo si vedrebbe appena, e uno senza niente dietro ha lì anche il suo filo, al 45% (`ASKED_OF`). Di uno che ha un
+    vetro la lastra copre anche gli angoli del buco fuori dalla curva del vetro (`holeCorners` in `home/Beside.kt`, pura, con
+    test): lì, nel quadrato del buco, si vedeva l'ombra del vetro.
   - Un widget di myGlass può essere largo e alto quanto una pagina della Home, e un file di widget può dire fino a quella
     della griglia più grande (`WIDEST`, `TALLEST` in `widget/WidgetSpec.kt`): l'editor riceve la misura (`page`) per
     disegnarlo com'è lì.
@@ -1270,6 +1290,26 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     L'ordine dell'elenco è quanto un'app è conosciuta, per quello che l'indice lascia capire (`known`: gli anni, una
     pagina per i traduttori, un sito…; i download lì non ci sono). La ricerca parte da quel posto, e chi è trovato peggio
     scende (`down` in `Listed.kt`): un'app che conoscono tutti passa davanti a una parola nel nome di un'altra.
+  - Le icone delle app da scaricare (0.7) sono nell'APK, `assets/fdroid-icons.pack`, per le prime `ICONS` = 3500 app
+    dell'elenco: scaricate durante la ricerca, F-Droid vedrebbe quasi tutte le ricerche (scelta dell'utente). Il 23
+    dicembre 2026: 3191 icone, 6,81 MB; tutte le 5140 app sarebbero 4724 icone e 10,08 MB (oltre 8 MB si chiede
+    all'utente, e `IconPackTest` si ferma). Con loro l'APK di release pesa 12,00 MB (la 0.6.0 ne pesava 5,12). Le fa il workflow **F-Droid list** con `fdroid.tsv`, e si copiano con lui
+    (`git show FETCH_HEAD:fdroid-icons.pack > app/src/main/assets/fdroid-icons.pack`, e `F-Droid-icons.tsv` in `licenses/`):
+    WebP 112 px con trasparenza, qualità 80; in cima un indice di testo (`F-Droid icons\t<giorno>\t112`, poi
+    `pacchetto\tbyte\tlicenza` per immagine e una riga vuota), poi le immagini in fila. Nell'APK non è compresso
+    (`noCompress`): `search/PackedIcons.kt` legge ogni immagine dov'è (`Os.pread`), e l'indice la prima volta che serve.
+    `licenses/F-Droid-icons.tsv` dice di ognuna pacchetto, licenza dell'app, sorgente e da dove viene; le app con
+    NonFreeAssets (i loro disegni non hanno la licenza dell'app) ci sono come escluse, e tengono la lettera come quelle
+    senza icona nell'indice (45 e 264 delle prime 3500). La pagina Licenze lo dice in una riga, coi marchi. Le immagini le
+    fa Pillow 13.0.0, solo nel workflow: in un venv, fissato con gli hash in `tools/fdroid/requirements.txt`, mai
+    nell'app. Lanciato a mano con `icons` (un numero di app), il workflow misura e non pubblica: in fondo al log, ogni 250
+    app, quante icone e quanti MB.
+    Il segno della riga è `search/DownloadMark.kt`: l'icona, o la prima lettera nella forma delle icone sul fondo `hint`,
+    che tiene anche sulla riga evidenziata; l'icona arriva sopra la lettera in `Motion.STAND` e niente si sposta; piatta
+    anche coi temi di vetro; TalkBack legge la lettera e non l'icona. `search/DownloadIcons.kt` prende le immagini da
+    `IconPictures` (qui `PackedIcons`) solo per le righe in vista, lontano dal main thread, le legge piccole (`sampleOf`,
+    mai oltre 4096 px) e le disegna con `IconArt.colour` grandi quanto si disegnano; le ultime 40 restano, e vanno via con
+    l'elenco un minuto dopo la ricerca.
   - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
     ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
     Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.
@@ -1298,6 +1338,9 @@ Difetti noti:
   Home e niente lo dice: va aggiunto di nuovo (`adding` in `guest/Guests.kt` sta solo in memoria; letto, non provato).
 - Con la 0.6.0 il vetro messo dal menu dietro un widget di Fossify Calendar ha avuto sul telefono una tinta gialla, poi
   andata via da sola. Non riprodotto: nessuna corsa, letti il diff dalla 0.5.0 di `glass/`, `guest/`, `ui/Theme.kt` e Fossify.
+- Dopo Indietro, o un tocco fuori, il menu resta composto per circa mezzo secondo, finché la copia non è tornata giù
+  (`Growth.goes`), e intanto prende i tocchi: quelli sulla sua scheda (le righe non fanno più niente), e il gesto
+  dell'elenco non parte (`busy` in `Stage`).
 
 ## Build
 
@@ -1407,6 +1450,8 @@ Difetti noti:
       `widget-made`, `restart`, `update`, `widget-edge`, `theme-import`, `theme-delete`, `licenses` (le tre licenze; la X,
       disegnata da 40 dp, ha posto per un dito, e la licenza scelta lo dice a chi si fa leggere lo schermo), `measures` (la pagina
       Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
+      `menu-moves` (la stessa pagina mentre il menu di un'app viene e se ne va con Indietro: la Home si ricompone solo quando
+      viene e quando va, i suoi riquadri non più di una volta, e non nasce nessuno shader; foto `menu-moves-open.png`),
       `widget-bare` (sullo sfondo di Monokai, il solo dei nove che nella prima Home chiede una lastra, con una Home scritta
       a mano in `settings.json`: sopra i nastri colorati la Batteria e Oggi, affiancati, ce l'hanno tutti e due perché ne ha
       bisogno Oggi (foto `widget-bare-ribbons.png`), e alla Batteria resta mentre un dito tiene Oggi, `widget-bare-held.png`;
@@ -1442,7 +1487,10 @@ Difetti noti:
       quasi mai. Dove si vede il titolo si vede altrettanto la X, che sta all'altro capo della stessa riga: prima di
       `using null` del titolo c'era l'80% e della X niente. Se mentre viene, o mentre se ne va, nessuna foto lo trova a metà
       strada è `not seen`, e dice quale delle due. Visto cadere su un ramo di prova col taglio rimesso solo in chiusura: del
-      titolo l'87 e il 42%, della X niente), `memory-folder` e `memory-guest` (con le cartelle, una aperta,
+      titolo l'87 e il 42%, della X niente), `memory-menu` (col menu di un'app aperto, sulla Home e nell'elenco delle app,
+      e dopo: solo numeri. Nelle prime corse, con Android 15 e 17, col menu aperto al più 0,2 MB in più che senza, perché la
+      lastra non è un'immagine sua; foto `memory-menu-open.png` e `memory-menu-list-open.png`), `memory-folder` e
+      `memory-guest` (con le cartelle, una aperta,
       e con un widget di un'altra app: solo numeri), `memory-wallpaper` (myGlass anche come sfondo del telefono: con
       un'altra app davanti niente di suo disegna più sulla scheda grafica e lì restano meno di 20 MB, erano 51; e dietro
       il blocco schermo lo sfondo c'è ancora, `memory-wallpaper-lock.png`: lo si guarda sotto l'orologio, che senza
@@ -1534,8 +1582,9 @@ Difetti noti:
       icone colorate e di vetro al 130 e al 70%, una 6×8 al 100%, una 3×8 con una grandezza salvata che lì non ci sta, e
       il suo disegno in Aspetto), `shape-looks` (la Home in modifica con la sua barra, cinque pagine insieme con una
       cartella piccola e una grande, le scelte sotto e il menu di una Home bloccata: sotto Chiaro, sotto Carta e coi
-      caratteri del telefono al 200%), `menu-list` (il menu di un'app che l'elenco ha portato a metà sotto il campo: quello che
-      se ne vede resta com'era, e il campo si scurisce anche dove l'icona gli va avanti dietro. L'elenco qui scorre solo con tre
+      caratteri del telefono al 200%), `menu-list` (il menu di un'app che l'elenco ha portato a metà sotto il campo: la lastra
+      copre anche il campo, il cui bordo non si vede più, e la copia della sua icona è intera, anche quello che era dietro il
+      campo, com'era prima che l'elenco si muovesse e grande quanto quello che si porta. L'elenco qui scorre solo con tre
       colonne, icone al 130% e lo schermo più grande).
     - `shape-panes`, in un gruppo suo perché con le foto sopra non ci stava: `shape-wide` (col dito un widget di
       myGlass arriva a sei celle di larghezza in una Home di sei colonne, senza spostare quello che ha sotto; in una di tre,
@@ -1550,6 +1599,9 @@ Difetti noti:
       `focus-list`): `search-typo` (un'app con una lettera sbagliata, aperta
       col tasto Vai; resta contata tra le aperte), `search-page` (una pagina delle Impostazioni), `search-sum` (un
       conto, che un tocco copia), `search-web`, `search-downloads` (un'app di F-Droid; senza negozi si apre il browser),
+      `search-download-icon` (la riga di Fennec F-Droid ha l'icona vera e non la lettera, misurata sui pixel; dice quanto pesa
+      l'APK di release e che le icone ci sono non compresse), `search-download-letter` (Kodi, senza icona nell'indice, ha la
+      sua lettera), `search-download-icon-dense` (a 560 dpi, come un telefono a piena risoluzione, l'icona di Kore, che riempie la sua forma),
       `search-top` (un gruppo che arriva dopo, sopra gli altri, si vede anche con la tastiera, e non finisce dietro il
       campo; le app da scaricare arrivano sopra la riga del web solo se rispondono entro l'attesa della ricerca, e
       nell'emulatore ogni tanto tardano: allora stanno sotto, com'è giusto, lì non c'è niente da guardare, e lo script
@@ -1762,10 +1814,12 @@ Difetti noti:
       mentre una si apre e si chiude: la Home sotto non si ricompone e non nasce nessuno shader; poi foto a metà strada, con
       Android venti volte più lento), `folder-themes` (foto di cartelle chiuse, aperte, mentre nascono e di una grande, sotto
       Chiaro, Scuro, Carta e Monokai, e con le icone di vetro rotonde), `menu-seen` (foto del menu di un'app, sulla pagina, nel
-      dock e in una cartella aperta, e di un widget, sotto Chiaro e con Chiaro sopra la foto scura; l'icona di cui è il menu
-      resta com'era, punto per punto, quella accanto si scurisce, e nessuna riga del menu le sta sopra. Del widget, che non ha
-      niente dietro, resta com'era quello che mostra e si scurisce il resto del suo posto, e sotto Chiaro ha il suo filo:
-      `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0% e non 9).
+      dock e in una cartella aperta, e di un widget, sotto Chiaro e con Chiaro sopra la foto scura, anche con le icone di vetro;
+      l'icona di cui è il menu è sollevata sopra la lastra, com'era, punto per punto, e grande quanto quello che si porta,
+      quella accanto è sotto la lastra, con lo sfondo sfocato, dove niente è nitido, e nessuna riga del menu le sta sopra. Del
+      widget, che non ha niente dietro, resta com'era quello che mostra, e il resto del suo posto è la stessa lastra, sotto di
+      lui; sotto Chiaro ha il suo filo: `says_whose`. Con un widget scurito come tutto il resto lì non c'era niente com'era, 0%
+      e non 9).
     - `resize`, la Home in modifica. Prima quello che ha ogni riquadro: `edit-minus` (in 6×8 ogni tasto dice cosa toglie e ha
       posto per un dito; un tocco 18 dp accanto a lui toglie un widget, un'icona, una del dock e una di una cartella aperta,
       che va sulla Home lì accanto, uno a 30 dp niente; un dito che parte dal tasto porta via l'icona, e così uno che parte
@@ -1803,7 +1857,10 @@ Difetti noti:
       android.os.usertype.profile.PRIVATE`, con l'orologio dell'emulatore dentro, e avviato: il telefono non ha un blocco,
       e lo spazio si apre senza chiederlo): `space-list` (in fondo all'elenco delle app, aperto, col suo orologio sotto il
       nome e «Blocca», detto «sbloccato» a chi ha lo schermo letto; l'orologio si apre nello spazio, `u<numero>` in `dumpsys
-      activity`; da Android 16 l'ingranaggio apre la sua pagina nelle Impostazioni), `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
+      activity`; da Android 16 l'ingranaggio apre la sua pagina nelle Impostazioni), `space-menu` (il suo
+      orologio, tenuto sul vetro, ha un menu senza «Aggiungi alla Home», perché niente dello spazio va sulla Home, e la copia
+      sopra la lastra è com'è sul vetro, piatta e senza distintivo, grande quanto quello che si porta: `space-menu-held.png`),
+      `space-lock` («Blocca»: Android lo ha in quiet mode, l'orologio va via, al posto del tasto «Sblocca»),
       `space-unlock` («Sblocca» lo riapre subito, e Android lo dice `RUNNING_UNLOCKED`), `space-collections` (con l'elenco in
       raccolte è dopo di loro, aperto col suo orologio, e in fondo all'elenco dalla A alla Z, col suo nome e l'orologio sotto;
       poi le impostazioni di prima), `space-search` (la ricerca trova il

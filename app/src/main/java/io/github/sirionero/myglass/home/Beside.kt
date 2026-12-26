@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.home
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import io.github.sirionero.myglass.glass.panePoints
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -93,4 +94,25 @@ fun Columns.span(at: Float, least: Float, rtl: Boolean = false): ClosedFloatingP
     fun far(first: Int) = (abs(left + (first + many / 2f) * wide - at) / wide * 100).roundToInt()
     val first = (0..count - many).let { if (rtl) it.reversed() else it }.minBy(::far)
     return left + first * wide..left + (first + many) * wide
+}
+
+/**
+ * What the slab over the Home covers at the corners of the [hole] that it has for a widget on a pane, which is cut to this
+ * [radius] and [corner] as the glass draws it (`panePoints`): in each, the corner of the hole and then the curve of the pane,
+ * x, y, x, y... The pane has a shadow, which there would be seen in a square, and nowhere else. The bottom right first, as the
+ * pane goes round.
+ */
+fun holeCorners(hole: Rect, radius: Float, corner: Float): List<FloatArray> {
+    val curve = panePoints(hole.width, hole.height, radius, corner)
+    val quarter = curve.size / 4
+    return listOf(hole.bottomRight, hole.bottomLeft, hole.topLeft, hole.topRight).mapIndexed { at, end ->
+        FloatArray(quarter + 2).also { piece ->
+            piece[0] = end.x
+            piece[1] = end.y
+            for (i in 0 until quarter step 2) {
+                piece[i + 2] = hole.left + curve[at * quarter + i]
+                piece[i + 3] = hole.top + curve[at * quarter + i + 1]
+            }
+        }
+    }
 }

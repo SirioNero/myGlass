@@ -1,18 +1,26 @@
 name: F-Droid list
 
 # Makes again the list of the apps that the search offers to download (app/src/main/assets/fdroid.tsv) from the
-# index of F-Droid, and leaves it on the branch ci/fdroid-list, replaced on every run: from there somebody looks at
-# what changed, and commits it. By hand before a version; by itself when the script or this file change.
+# index of F-Droid, with the icons of the first of them (fdroid-icons.pack) and whose each icon is
+# (licenses/F-Droid-icons.tsv), and leaves the three files on the branch ci/fdroid-list, replaced on every run: from
+# there somebody looks at what changed, and commits them. By hand before a version; by itself when the script, what it
+# needs or this file change.
 #
 # Two jobs, each on a machine of its own. The first one runs the script on what the network sends, and can only read
-# the repository. The second one can write to it, and runs nothing of what it is given: it checks that the file is
-# the one the first job made, and commits it.
+# the repository. The second one can write to it, and runs nothing of what it is given: it checks that the files are
+# the ones the first job made, and commits them.
 on:
   workflow_dispatch:
+    inputs:
+      icons:
+        description: "Only to measure: the icons of so many of the first apps, and nothing published. Empty: as many as the script says"
+        required: false
+        default: ""
   push:
     branches: ["**", "!ci/**"]
     paths:
       - tools/fdroid/make_list.py
+      - tools/fdroid/requirements.txt
       - .github/workflows/fdroid-list.yml
 
 permissions: {}
@@ -24,33 +32,45 @@ concurrency:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
     outputs:
-      sha256: ${{ steps.list.outputs.sha256 }}
+      sums: ${{ steps.list.outputs.sums }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
-      - name: Make the list
-        id: list
+      # Only the version and the files that requirements.txt says, in a place of their own.
+      - name: Get Pillow
         run: |
-          python3 -I tools/fdroid/make_list.py "$RUNNER_TEMP/fdroid.tsv"
-          echo "Packed as in the APK: $(gzip -9 -c "$RUNNER_TEMP/fdroid.tsv" | wc -c) bytes"
-          echo "sha256=$(sha256sum "$RUNNER_TEMP/fdroid.tsv" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary :all: --no-deps -r tools/fdroid/requirements.txt
+
+      - name: Make the list and the icons
+        id: list
+        env:
+          ICONS: ${{ inputs.icons }}
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          "$RUNNER_TEMP/venv/bin/python" -I tools/fdroid/make_list.py "$RUNNER_TEMP/out"
+          cd "$RUNNER_TEMP/out"
+          echo "The list packed as in the APK: $(gzip -9 -c fdroid.tsv | wc -c) bytes; the icons are not packed again"
+          echo "sums=$(sha256sum fdroid.tsv fdroid-icons.pack F-Droid-icons.tsv | base64 -w 0)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fdroid-list
-          path: ${{ runner.temp }}/fdroid.tsv
+          path: ${{ runner.temp }}/out
           if-no-files-found: error
           overwrite: true
           retention-days: 1
 
   publish:
     needs: make
+    # A run that only measures leaves nothing behind.
+    if: ${{ !inputs.icons }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -63,15 +83,15 @@ jobs:
 
       - name: Publish to ci/fdroid-list
         env:
-          SHA256: ${{ needs.make.outputs.sha256 }}
+          SUMS: ${{ needs.make.outputs.sums }}
           TOKEN: ${{ github.token }}
         run: |
           mkdir "$RUNNER_TEMP/list"
           cd "$RUNNER_TEMP/list"
-          cp "$RUNNER_TEMP/given/fdroid.tsv" fdroid.tsv
-          echo "$SHA256  fdroid.tsv" | sha256sum --check --strict
+          cp "$RUNNER_TEMP/given/fdroid.tsv" "$RUNNER_TEMP/given/fdroid-icons.pack" "$RUNNER_TEMP/given/F-Droid-icons.tsv" .
+          echo "$SUMS" | base64 -d | sha256sum --check --strict
           git init -q -b ci/fdroid-list
-          git add fdroid.tsv
+          git add fdroid.tsv fdroid-icons.pack F-Droid-icons.tsv
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "The apps of F-Droid, $(head -n 1 fdroid.tsv | cut -f 2) (${GITHUB_SHA::7})"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci/fdroid-list
