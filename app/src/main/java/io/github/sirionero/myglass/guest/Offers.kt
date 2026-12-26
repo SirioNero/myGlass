@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -40,7 +39,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -65,8 +63,9 @@ import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.IconLook
 import io.github.sirionero.myglass.ui.Block
 import io.github.sirionero.myglass.ui.Field
+import io.github.sirionero.myglass.ui.FoldArrow
+import io.github.sirionero.myglass.ui.FoldGap
 import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.GlyphIcon
 import io.github.sirionero.myglass.ui.Hairline
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Rows
@@ -157,9 +156,10 @@ private fun OfferList(offers: List<Offer>, grid: CellGrid, add: (Offer, Cells) -
                 ) {
                     if (entry != null) AppIcon(entry, 36.dp) else UnlistedIcon(first, 36.dp)
                     Say(first.app, lines = 1, modifier = Modifier.weight(1f))
-                    Say("${list.size}", Type.Small, theme.soft)
-                    // It ends where the lines of the page do, and not the square it is drawn in.
-                    GlyphIcon(Glyph.Fold, theme.soft, Modifier.offset(x = 5.dp).graphicsLayer { rotationZ = if (unfolded) 180f else 0f }, size = 18.dp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(FoldGap), verticalAlignment = Alignment.CenterVertically) {
+                        Say("${list.size}", Type.Small, theme.soft)
+                        FoldArrow { if (unfolded) 180f else 0f }
+                    }
                 }
                 if (unfolded) Column(Modifier.padding(top = 4.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (offer in list) key(offer.key) { OfferRow(offer, grid) { add(offer, it) } }

@@ -67,6 +67,14 @@ fun Section(title: String) {
     )
 }
 
+/** The sign of what opens on the spot, turned by so many degrees. It ends where the lines of the page do, and not the square it is drawn in. */
+@Composable
+fun FoldArrow(turned: () -> Float) =
+    GlyphIcon(Glyph.Fold, LocalTheme.current.soft, Modifier.offset(x = 5.5.dp).graphicsLayer { rotationZ = turned() })
+
+/** Between it and what is said beside it, which so ends on one line in every row. */
+val FoldGap = 10.dp
+
 /** How long a card takes to open and to close, in milliseconds. */
 private const val FOLDING = 240
 
@@ -134,7 +142,7 @@ fun Fold(title: String, now: String? = null, news: Any? = null, opened: Boolean 
                     // By itself on a plane it is a row that opens something; in a card it has the room of the card around it.
                     .defaultMinSize(minHeight = if (LocalUnder.current == Under.Plane) TallRowHeight else RowHeight),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(FoldGap),
             ) {
                 // How things are is at the end of the line of the title, or under it where letters are too large for both: then
                 // the row is higher than that, and keeps the room of a Line over and under it.
@@ -142,8 +150,7 @@ fun Fold(title: String, now: String? = null, news: Any? = null, opened: Boolean 
                     if (listed) Say(title) else GroupTitle(title)
                     if (now != null) Say(now, Type.Small, theme.soft, Modifier.align(Alignment.CenterVertically), lines = 1)
                 }
-                // Its sign ends where the lines of the page do, and not the square it is drawn in.
-                GlyphIcon(Glyph.Fold, theme.soft, Modifier.offset(x = 5.5.dp).graphicsLayer { rotationZ = turned })
+                FoldArrow { turned }
             }
             AnimatedVisibility(
                 open,
