@@ -19,17 +19,18 @@ class NoticedIn(val written: Written, val line: Line, val said: Quote, val chat:
  * looked for as in the text messages: each of the words begins one of what is written, or of the name of who wrote it or of the
  * conversation it is in. The newest is first, by when that was written, as the row says: a notification comes again with each
  * new message, and may have what is looked for in an old one. [opens] says whether myGlass may open a conversation in its app, as
- * only the default Home may.
+ * only the default Home may. With the time of [now] a line that came with a code waits, see [waits].
  */
-internal fun List<Written>.find(wanted: Wanted, most: Int, opens: Boolean): List<NoticedIn> {
+internal fun List<Written>.find(wanted: Wanted, most: Int, opens: Boolean, now: Long? = null): List<NoticedIn> {
     val looked = InMessages(wanted)
     if (!looked.enough) return emptyList()
-    return mapNotNull { one -> one.lines.firstNotNullOfOrNull { line -> one.find(line, looked, opens) } }.sortedByDescending { it.said.time }.take(most)
+    return mapNotNull { one -> one.lines.firstNotNullOfOrNull { line -> one.find(line, looked, opens, now) } }.sortedByDescending { it.said.time }.take(most)
 }
 
-private fun Written.find(line: Line, looked: InMessages, opens: Boolean): NoticedIn? {
+private fun Written.find(line: Line, looked: InMessages, opens: Boolean, now: Long?): NoticedIn? {
     val rest = looked.starts.filterNot { looked.has(names, it) || looked.has(line.names, it) }
     if (!rest.all { looked.has(line.words, it) }) return null
+    if (now != null && waits(line.said, line.time, line.mine, now)) return null
     // In a conversation of many it says whose words these are.
     val by = line.who?.takeIf { !line.mine && title != null && it != title }
     val piece = pieceOf(line.said, looked)

@@ -3,6 +3,7 @@ package io.github.sirionero.myglass.search
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.SystemClock
 import android.provider.Telephony.Sms
 import android.telephony.PhoneNumberUtils
@@ -48,7 +49,9 @@ class TextMessages(private val context: Context, scope: CoroutineScope, private 
             job.ensureActive()
             null
         }
-        return list.find(wanted, most, names, ::shown) { job.ensureActive() }
+        // From 17 the provider keeps back itself what came with a code.
+        val now = if (Build.VERSION.SDK_INT < 37) System.currentTimeMillis() else null
+        return list.find(wanted, most, names, ::shown, now) { job.ensureActive() }
     }
 
     /** A number with its spaces where they are written in this country; the name of a bank stays as it is. */

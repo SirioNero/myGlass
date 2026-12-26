@@ -284,7 +284,8 @@ class Search private constructor(private val context: Context) {
      */
     private suspend fun noticed(wanted: Wanted, on: Set<Group>): List<Found.Notice> {
         val owners = known.owners
-        val found = notices.messages().filter { it.note.owner in owners }.find(wanted, MOST, quick.opens)
+        // What came with a code waits here on every version: Android gives it whole to the default Home.
+        val found = notices.messages().filter { it.note.owner in owners }.find(wanted, MOST, quick.opens, System.currentTimeMillis())
         if (found.isEmpty()) return emptyList()
         val sms = if (Group.Sms in on) texts.findOrNone(wanted, MOST, named = Group.People in on) else emptyList()
         val ofTexts = Telephony.Sms.getDefaultSmsPackage(context)
