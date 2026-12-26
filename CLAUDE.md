@@ -9,7 +9,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 
 - Niente root, niente ADB, niente Shizuku: solo quello che Android offre a qualunque app. È la condizione
   per stare bene su GrapheneOS.
-- Niente permesso `INTERNET`, niente Google Play Services, niente librerie proprietarie (F-Droid).
+- Il permesso `INTERNET` solo per i risultati del web chiesti con un tocco (decisione dell'utente, 26 dicembre 2026): li
+  chiede un file solo, `search/Web.kt`, e `NetworkTest` guarda che nessun'altra parte di myGlass usi la rete (vedi
+  "Ricerca"). Niente Google Play Services, niente librerie proprietarie (F-Droid).
 - Chiedere prima di aggiungere una dipendenza o un file con licenza propria.
 - Niente asset, nomi, icone o sfondi di Apple: somiglianza di stile, disegni nostri. "Liquid Glass" e
   "iOS" non vanno nel nome dell'app né nelle schermate.
@@ -944,9 +946,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     anche nel launcher di serie.
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
   solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, le cose di casa,
-  musica, file, app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla
-  tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col
-  tasto Vai.
+  musica, file, app da scaricare, e per il resto apre web e negozi; con un tocco anche i primi risultati del web. Quello che
+  si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un
+  risultato in un'altra app, con un tocco o col tasto Vai, o toccando «Mostra risultati dal web», che lo manda a DuckDuckGo
+  e a Wikipedia.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
     dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
@@ -1226,6 +1229,48 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
     ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
     Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.
+  - Il web. La riga che lo apre nel browser ha l'icona del browser del telefono, e gli altri browser, con le app che cercano
+    sul web, stanno sotto "Mostra altri", ognuno con la sua (`webSearches` in `Outside.kt`, `Found.Web.with`). In fondo a
+    tutto c'è «Mostra risultati dal web» (`Group.FromWeb`, `Found.FromWeb`, `WebBlock.kt`), accesa dall'inizio e spenta
+    dalla pagina "Ricerca", che dice ogni volta cosa manderebbe e a chi. **Il web si chiede solo con un tocco**, su quella
+    riga o su «Riprova» dove non ha risposto: mai a ogni lettera, mai all'avvio, mai in disparte, né col tasto Vai (`byGo`).
+    Un tocco vale per quello che c'è scritto in quel momento: cambiato il testo, quello che era arrivato se ne va e la riga
+    torna a chiedere (`WebAnswers.keep`). Vale un tocco solo su una riga ferma da mezzo secondo, con le stesse parole e con
+    niente di cambiato attorno (`Knock`, con `Calm`): così anche le righe di quello che arriva, che può comparire sotto un
+    dito.
+    - Cosa esce: quello che è scritto, 200 segni al più, solo a DuckDuckGo e a Wikipedia, solo in HTTPS, e solo gli
+      indirizzi che lascia passare `WebPlaces.mayAsk`. Tre richieste insieme: i suggerimenti della ricerca di DuckDuckGo
+      (`ac.duckduckgo.com/ac/`, col `kl` della regione del telefono), la sua risposta istantanea (`api.duckduckgo.com`, con
+      `t=myglass`), le prime tre pagine di Wikipedia, in italiano su un telefono in italiano e se no in inglese; poi al più
+      quattro immagini (`upload.wikimedia.org`, `duckduckgo.com/i/`). Lo User-Agent è `myGlass/<versione>
+      (+https://github.com/SirioNero/myGlass)`; niente cookie (se il processo ne ha un gestore non si chiede niente), niente
+      cache, niente Referer, niente id, nessun reindirizzamento seguito, e ogni connessione si chiude appena letta la
+      risposta (`Connection: close`: Android la terrebbe aperta cinque minuti).
+    - Limiti: 5 secondi dal tocco per tutto, immagini comprese (`WEB_WAIT`); al più 16 KB i suggerimenti, 256 KB la
+      risposta, 64 KB le pagine, 512 KB un'immagine, che non si legge oltre 4096 punti di lato; tutto fuori dal main thread.
+      Il testo che arriva passa da `told`.
+    - Niente su disco. In memoria finché quello che è arrivato è sullo schermo (`DisposableEffect` in `Results.kt`), immagini
+      comprese. Nel log solo il tipo di un errore (`WebTrouble`, la classe) e quale delle richieste era: mai parole,
+      indirizzi o titoli.
+    - Cosa si vede: una scheda sola (`webFound`, quattro casi: DuckDuckGo non ha niente, la prima pagina di Wikipedia; ha una
+      risposta, una definizione o un riassunto di un'altra fonte, quello, firmato «DuckDuckGo · fonte»; ha un riassunto di
+      Wikipedia, la prima pagina della Wikipedia del telefono, e se non c'è quel riassunto), le altre pagine di Wikipedia, e i
+      suggerimenti, con in grassetto quello che aggiungono e un tasto che li scrive nel campo. Un tocco apre il browser: la
+      pagina, o la ricerca di DuckDuckGo di quel suggerimento. Il posto di un'immagine c'è dal primo fotogramma, e una che non
+      arriva è un foglio.
+    - Senza rete (modalità aereo, nessuna connessione, il permesso Rete di GrapheneOS spento per myGlass) il blocco dice che
+      il telefono non arriva a internet e cosa guardare, con «Riprova»: lo capisce dall'errore, senza `ACCESS_NETWORK_STATE`.
+    - La rete la usa una parte sola del codice, `search/Web.kt` (`HttpsURLConnection`, nessuna dipendenza nuova), e
+      `NetworkTest` guarda che resti così, con le sue difese e col solo `INTERNET` nel manifest.
+    - I termini, letti il 26 dicembre 2026. L'API di DuckDuckGo (`duckduckgo-publisher`, `api.tx`) chiede di nominare
+      DuckDuckGo e la fonte sotto, un `t` che dica chi chiede, chiamate fatte da una persona dopo una sua azione, e il loro sì
+      per email a un uso commerciale; chi chiede troppo lo rallentano. `ac.duckduckgo.com/ac/` è l'indirizzo dei suggerimenti
+      che DuckDuckGo dà ai browser (OpenSearch), senza termini suoi. Wikimedia vuole uno User-Agent con un contatto e
+      chiamate misurate, e i testi sono CC BY-SA. Per DuckDuckGo F-Droid potrebbe segnare myGlass con NonFreeNet: senza di
+      lui resta Wikipedia, e lo si toglie con le sue due richieste in `WebAnswers.look`, i suoi indirizzi in `WebPlaces`, i
+      suoi lettori in `WebRead` (`readSuggestions`, `readAbstract`, il `cardOf` di un `Abstract`), i suggerimenti in
+      `WebBlock` e i loro testi.
+    - Il gruppo `web` della Preview della release lo prova, e quello del debug ne fa le foto (vedi "Build").
 
 ## Prossimi passi
 
@@ -1274,7 +1319,7 @@ Difetti noti:
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
     qualcosa, le app vere (`apps…`) e un browser (`browser`), che partono solo col loro nome: `BY_NAME` in
     `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
-  - Le foto del debug sono in sei gruppi, che `only` prende allo stesso modo (`look` e `phone` ci sono anche nella
+  - Le foto del debug sono in sette gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
     release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
     - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
       in `library`) e Aspetto con la riga dei temi.
@@ -1302,6 +1347,11 @@ Difetti noti:
     - `phone`: sotto Monokai la ricerca, il menu di un'app e la Home in modifica; Aspetto dei primi tre temi, la pagina
       Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
       Impostazioni.
+    - `web`: i risultati del web, con la rete dell'emulatore, per «monte bianco»: la riga che li chiede, con la tastiera e
+      senza (`web-*-ask*.png`), mentre chiede se l'emulatore la disegna allora (`-asking`), quello che è arrivato sotto Chiaro
+      e Scuro, e più giù (`-more`); in modalità aereo, `web-offline*`; coi caratteri e lo schermo più grandi, `web-large*`.
+      Cosa c'è lo decidono DuckDuckGo e Wikipedia. Prima di ogni tocco l'orologio va all'ora vera: fermo al 23 dicembre 2026,
+      un certificato fatto dopo non sarebbe ancora valido.
   - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
     sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
     e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
@@ -1504,7 +1554,8 @@ Difetti noti:
       successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
       contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
       `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
-      fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X),
+      fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
+      toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),
       `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo schermo, e per farlo chiude
       myGlass: è di nuovo lì, trova il resto, e propone ancora quelle due fonti), `search-most` (la ricerca si apre con le
       app più usate, anche se sono solo due, e nient'altro; l'elenco tirato su non le ha). La pagina "Ricerca" è più lunga dello
@@ -1512,6 +1563,15 @@ Difetti noti:
       permette un posto lo si vede sulla riga di quel posto (`says_no`), non contando quante volte c'è scritto. Chi la apre col
       segno in fondo al campo prima cancella quello che c'è scritto, e chiusa la pagina lo riscrive (`where_to_look`,
       `page_shut`); aperta da una riga dei risultati, sotto le parole ci sono ancora.
+    - `web`, i risultati del web, con la rete dell'emulatore: `web-quiet` (scritto «Monte Bianco», con la riga che chiede i
+      risultati sullo schermo e 8 secondi dopo, il kernel non ha contato un byte per l'uid di myGlass, né mandato né ricevuto:
+      la mappa delle app di `dumpsys netstats`, `mAppUidStatsMap`, che nessuno svuota; quello che il dump ne dice va in
+      `web-netstats.txt`. Deve essere `ok` in ogni corsa), `web-results` (un tocco sulla riga, e arrivano la scheda, le pagine
+      e i suggerimenti, con le immagini, viste dai colori nel loro posto; solo adesso i byte ci sono, e con loro quello che
+      dice `web-quiet` vale qualcosa: `web-came.png`), `web-letter` (una lettera in più toglie quello che era arrivato, la riga
+      torna a chiedere, e negli 8 secondi dopo non passano più di 300 byte), `web-offline` (in modalità aereo il blocco dice
+      che il telefono non arriva a internet, `web-no-way.png`). Dove DuckDuckGo o Wikipedia non rispondono all'emulatore, o
+      non hanno niente, è `not seen` e non `FAIL`.
     - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
       nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
       sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
@@ -1959,7 +2019,8 @@ Difetti noti:
   così che un'app prende notifiche, schermo o VPN, senza un `uses-permission`) e le app che myGlass vede (`<queries>`), anche
   delle librerie, uno per riga col suo perché. Ogni Preview della release e ogni Release lo confrontano con l'APK: di più,
   di meno o senza protezione è rosso. L'elenco cambia solo con un commit che dice perché; un permesso in più, o uno di
-  quegli accessi, col sì dell'utente, `INTERNET` mai.
+  quegli accessi, col sì dell'utente. `INTERNET` c'è solo per i risultati del web chiesti con un tocco (decisione
+  dell'utente, 26 dicembre 2026), e `apk_guard.py` non lo rifiuta più da sé.
 - I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
   Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
   passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa
