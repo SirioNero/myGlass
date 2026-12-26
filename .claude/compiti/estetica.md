@@ -152,7 +152,7 @@ Contati nel codice (`glass(`, le 24 chiamate di `Card`, `Fold`) e sulle foto; le
 | Corpo | piatto: `relief` del tema 0–0.30 (sette temi su nove a 0.14 o meno; Duna 0.22, Laguna 0.30). Il bordo che piega la luce è `bevel × (0.3 + 0.7 × relief / 0.75)`: 6–8 dp su una scheda, 3–4 su un'icona | `Cut.kt`, `GlassTheme.kt` (`DEEP`) |
 | Ombra | `shade` 0.12–0.16 nei temi chiari, 0.28–0.34 negli scuri, 0 in Ambra; sopra una foto nera, e mai oltre 0.12 in nessuno; metà della forza al bordo, finita entro 30 dp. Scheda `lift` 26 / `drop` 8; icona e capsula 12 / 4 | `glass.agsl`, `Glass.kt`, `Cover.kt` (`overPhoto`) |
 | Lente | `bend` del tema, moltiplicato per il rilievo: su un foglio quasi non c'è. `split` 0 in Ambra, Carta e Velluto; 0.05–0.06 negli altri; 0.10 Alba, 0.12 Laguna | file del tema |
-| Copertura | del tema, sul suo sfondo: oggi 0.10–0.62, dopo E13 ed E15–E17 0.22–0.80. Sopra una foto: o quella, o 0.92 (E1). Quello che galleggia e si legge: almeno 0.78, con `frost` 1 e `vivid` 1 (E4). Il piano: 0.92 | `Cover.kt`, `GlassTheme.kt`, `Kit.kt` |
+| Copertura | del tema, sul suo sfondo: oggi 0.10–0.62, dopo E13 ed E15–E17 0.22–0.80. Sopra una foto: quella, o un velo solo per tutta la Home, che copre il meno che lascia leggere, da 0.30 in su (capitolo 9, punto 1). Quello che galleggia e si legge: almeno 0.78, con `frost` 1 e `vivid` 1 (E4). Il piano: 0.92 | `Cover.kt`, `GlassTheme.kt`, `Kit.kt` |
 | Colore dietro | `vivid` 1.0–1.6; nei temi chiari non oltre 1.35 | file del tema |
 | Angoli | curva continua, `corner` 2.2–3.6; i raggi in E33 | `Squircle.kt`, `Glass.kt` |
 
@@ -468,7 +468,10 @@ Le 25 correzioni dello scettico della lista sono tutte dentro le voci; le 15 con
 Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami della 0.5.0, e che non la ferma. In ordine.
 
 1. Fatto dopo la 0.5.0 (d1d5d5d5): dove il vetro di un tema non si legge su tutta la foto c'è un velo solo, sotto ogni cosa, anche se la
-   Home non è girata. Scuro sopra la foto scura della Preview lo ha di `#12161C` al 45%, e non più due fogli di ardesia.
+   Home non è girata. Scuro sopra la foto scura della Preview lo ha di `#12161C` al 45%, e non più due fogli di ardesia. Riletto e
+   corretto: sopra una foto nessuna ombra è più profonda di quella di Chiaro (6108f962), il filo di un velo si vede la sera quanto il
+   giorno (f1c1c091), le placche sotto le icone vecchie sono quasi grigie (60855c1a), e quando la sera cambia il tema non lampeggia
+   nessun foglio (4ba804b5). Carta, Duna e Alba hanno un accento per una Home girata, come Chiaro (de618a5f).
 2. Fatto nella 0.5.0 (2ebf74bf): i segni accanto a una parola crescono coi caratteri.
 3. Fatto nella 0.5.0 (06075b18): la Galleria di vetro è un quadretto col suo fondo, grande come gli altri disegni.
 4. Fatto nella 0.5.0 (6123b00e, 2edd355d): niente briciole nelle icone vecchie di vetro.
@@ -524,3 +527,14 @@ E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps
     Accounting…): si leggerebbe anche sulla bianca. In `Plates.under` (`theme/Plates.kt`) deve staccarsi il 25% del disegno, un numero nato
     per la placca scura (l'orologio di Android ne ha 0,31): sulla chiara basta il 6%, `val enough = if (light) 0.06 else 0.25`. Restano
     sulla scura quelle bianche su niente. Provato sulle icone, non nell'app; i test di `PlatesTest` restano veri.
+
+Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 dicembre: "niente che blocca"):
+
+25. **Sopra una foto dai colori molto accesi**, fiori rossi o luci al neon, le scritte piccole più tenui (l'86% dell'inchiostro) non
+    arrivano a 4,5:1: 4,11 in Scuro, 4,34 in Chiaro, dove la Home è girata, 4,26 in Laguna, da 4,29 a 4,35 nei temi importati. Quelle
+    piene ci stanno sempre. Il vetro ravviva i colori della foto (`vivid`), e il conto del velo (`Mark.on` in `glass/Cover.kt`) non lo sa.
+    O si conta la foto già ravvivata, o il velo copre cinque centesimi in più dove è molto accesa: ma cambia anche le Home girate, che
+    già si leggono, e va guardato in foto.
+26. **L'editor sopra una foto a mezza luce**: il widget è nudo, nella tinta che lì si legge, e può essere scuro dove la Home lo scriverà
+    in bianco sul suo velo (`widget/Editor.kt`). Era così anche nella 0.5.0. Bianco e nudo chi lo sta facendo non lo leggerebbe: da
+    provare col velo della Home anche lì, ma solo quando le due tinte non sono la stessa.
