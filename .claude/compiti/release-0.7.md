@@ -29,6 +29,8 @@ Dopo, la stessa sera:
    risultati, con tanto di icone o immagini se ci sono, non sembrare tutto spento.»
 9. Sul giallo: «Il giallo è sparito, non so... lavora sul resto, e tienilo lì come segnalazione da sistemare se ti capita nei
    futuri test.»
+10. Sulle 5 cose del direttore artistico (in fondo a `design-0.7.md`): «Procedi con la 1 e la 5, il resto poi, continua! Quando
+    possiamo rilasciare la prossima?»
 
 ## Compiti
 
@@ -44,6 +46,8 @@ Dopo, la stessa sera:
 | 4, 5 | stanza e persona nella ricerca, i contatti | `feature/house-rooms` | sviluppo «casa» | dopo la porta e col disegno |
 | 3 | le icone delle app da scaricare | `feature/store-icons` | sviluppo «vetro» | l'utente ha detto sì il 26 dicembre; disegno, punto 5 |
 | 2-6 | il disegno | — | estetica | fatto: `design-0.7.md` |
+| 5 cose, 1 | le icone vecchie su un fondo del loro colore | `feature/icon-plates` | sviluppo «icone» | subito; disegno in `design-1-5.md` |
+| 5 cose, 5 | l'app tenuta premuta: icona sollevata, sfondo sfocato | `feature/lifted-menu` | sviluppo «menu» | subito; disegno in `design-1-5.md` |
 
 Le stesse cartelle non hanno due agenti insieme:
 - «vetro» lavora in `glass/` e `guest/`;
@@ -84,7 +88,12 @@ Le stesse cartelle non hanno due agenti insieme:
 - **Disegno** (`design-0.7.md`): le tre domande del direttore artistico le ha decise il coordinatore, e l'utente lo sa: le
   luci accese sono oro (`lamp`); le icone delle app da scaricare stanno entro circa 8 MB; lo spazio privato che Android nasconde
   si apre scrivendo «spazio privato» nella ricerca, come in Launcher3.
-- **Versioni**:
+- **Versioni** (proposta all'utente il 26 dicembre, sera, perché chiede quando esce la prossima; se preferisce tutto insieme
+  lo dice):
   - 0.6.1: non c'è, il giallo è sparito.
-  - 0.7.0: il resto, Binks compreso, con Plancia ≥ 0.1.39 per stanze e persone. Con una Plancia più vecchia la ricerca resta
-    com'è.
+  - 0.7.0, appena pronti e provati: spazio privato, risultati del web e icona del browser, icone delle app da scaricare, Binks
+    in myGlass, le icone vecchie su un fondo del loro colore, l'app tenuta premuta.
+  - 0.8.0: raccolte, stanza, persona e contatti, con Plancia ≥ 0.1.39 (porta v2 e Binks in Plancia). Con una Plancia più
+    vecchia la ricerca resta com'è.
+  - Il ramo `release/v0.7.0` si taglia da `main` quando i sei della 0.7.0 sono uniti; il lavoro della 0.8.0 intanto va avanti
+    nei suoi rami e si unisce in `main` dopo il taglio.
