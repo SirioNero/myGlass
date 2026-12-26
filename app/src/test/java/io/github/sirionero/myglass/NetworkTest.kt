@@ -30,7 +30,8 @@ class NetworkTest {
     @Test
     fun `it asks only what may be asked, and gives nothing of its own`() {
         val web = code.single { it.path.replace('\\', '/').endsWith("search/Web.kt") }.readText()
-        for (must in listOf("WebPlaces.mayAsk(url)", "instanceFollowRedirects = false", "useCaches = false", "\"User-Agent\"", "CookieHandler.getDefault() != null")) {
+        for (must in listOf("WebPlaces.mayAsk(url)", "instanceFollowRedirects = false", "useCaches = false", "\"User-Agent\"", "CookieHandler.getDefault() != null",
+            "\"Connection\", \"close\"")) {
             assertTrue("Web.kt has not $must", must in web)
         }
     }
