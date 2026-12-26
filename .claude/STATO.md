@@ -12,8 +12,9 @@ sollevata (f9e03cb3), le icone vecchie sul loro colore (92084818; con loro F-Dro
 mettere a mano all utente quale motore di ricerca..così f droid non dice nulla». Per la 0.7, `feature/web-free` (agente ac65361a26e30821d):
 dentro la ricerca solo Wikipedia; «Cerca sul web» col motore del browser (`WEB_SEARCH`) o con un indirizzo scritto a mano. Le raccolte (`feature/collections`, agente a88d0cf4505168c0f) vanno nella 0.7 se sono pronte entro il 27 mattina, spente di
 partenza. Il controllo `messages-quiet` che a volte cade (`fix/messages-quiet`, agente a17c71d8ee5e37453) va chiarito prima della
-versione: è un controllo di riservatezza. Casa (stanza, persona, contatti: `feature/house-rooms`, agente ab1258462174e4368) va
-nella 0.7 se passa tutte le prove (l'utente, 21:50 UTC), con Plancia: Binks è sul suo ramo (913b74c), e Plancia si pubblica per prima. Su `main` gira la
+versione: è un controllo di riservatezza. Casa (stanza, persona, contatti) è in `main` (e6b27e33), per la 0.7
+(l'utente: «se ha passato le prove mettila nella 0.7»), con Plancia: `claude/brave-tesla-taavr9` a f388cb8 (porta v2, Binks, «0.7»;
+Compila verde), che si pubblica per prima. Da chiarire: cosa vede myGlass 0.6.0 con la porta nuova (chiesto a casa). Su `main` gira la
 Preview `search` della release (52010318419). Poi: `release/v0.7.0`, prove finali (Android 15 e 17, debug, aggiornamento dalla 0.6.0,
 memoria), F-Droid list a mano, note e README, link all'utente (dirgli prima del peso, da 5 a 12 MB).
 L'utente ha chiesto: «salva ogni 10 min il lavoro». Commit e push almeno ogni 10 minuti, anche gli agenti (`compiti/comune.md`).

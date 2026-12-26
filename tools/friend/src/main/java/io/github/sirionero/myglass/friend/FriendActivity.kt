@@ -47,8 +47,13 @@ class FriendActivity : Activity() {
         if (new && opened == null && !hasHouse(intent.getStringExtra(LIKE)) && houseIs == null) publishChats(intent.getStringExtra(LIKE))
     }
 
-    /** What it was opened for: by one of its shortcuts, or as the source of a thing that myGlass has found. */
-    private val opened: String? get() = intent.getStringExtra(OPENS) ?: intent.getStringExtra("id")?.let { "In the house: $it" }
+    /**
+     * What it was opened for: by one of its shortcuts, as the source of a thing or a room that myGlass has found, or as the map
+     * of the phone, on a place.
+     */
+    private val opened: String?
+        get() = intent.getStringExtra(OPENS) ?: intent.getStringExtra("id")?.let { "In the house: $it" } ?: intent.getStringExtra("room")?.let { "In the room: $it" }
+            ?: intent.data?.takeIf { it.scheme == "geo" }?.let { "A place: $it" }
 
     private fun say() {
         says.text = opened ?: if (letsIn) "Friend" else "Let myGlass in"

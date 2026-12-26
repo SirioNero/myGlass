@@ -1209,6 +1209,39 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     - Né un nome, né una stanza, né uno stato vanno nel log o su disco.
     - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
       tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
+    - Una stanza (`room` e `room_id` del patto, `HouseRooms.kt`): quando quello che si scrive è il nome di una stanza, al posto
+      delle righe delle sue cose c'è la sua plancia (`Found.Board`, `HouseBoard.kt`): il nome, una riga che dice le luci accese,
+      la temperatura e la musica, la barra delle luci e quella della musica (`HouseCapsule.kt`), una tessera per ogni altra cosa
+      (`HouseTiles.kt`) e, sotto, le altre stanze trovate, come righe: un tocco porta lì la plancia. La barra delle luci le
+      comanda tutte con un'azione sola (`lights` del patto, una alla volta come le altre): il disco le accende o le spegne, un
+      dito che va di lato oltre lo slop ne cambia la luminosità (la media di quelle accese; una che non si regola conta 100), uno
+      che va in su o in giù fa scorrere i risultati e non comanda niente. Quella della musica fa lo stesso col volume, e il suo
+      disco è Pausa o Riproduci. Una luce che si regola, tenuta premuta, apre sotto la sua fila una barra solo per lei. Una
+      tessera ha le regole del tasto della sua riga (`Press`, `twice`); un sensore si guarda e basta. La plancia non è mai la riga
+      di Vai: Vai apre la stanza nella sua app, se lei la mostra (`room_opens`), e sempre la prima trovata, anche dopo un tocco su
+      un'altra.
+    - L'oro di una luce accesa è del tema (`Theme.lamp`, `ui/Lamp.kt`): quello che dice il suo file (`lamp`, in
+      `docs/THEMES.md`), o il colore del tema più vicino all'oro, fatto più chiaro o più scuro finché stacca 3 a 1 dal fondo di
+      una barra (l'inchiostro al 9%) sul vetro dei risultati o sul velo della Home; sopra c'è l'inchiostro o il colore di quel
+      vetro (`onLamp`). Lo si calcola una volta per tema e sfondo, come `Theme.home`.
+    - Chi vive in casa (`person` del patto, `HousePeople.kt`, `HousePerson.kt`) si trova tra le persone, mai tra le cose, anche
+      coi contatti spenti: una riga sua col volto, il nome, dov'è («In casa», «Fuori casa» o il nome della zona) e da quando,
+      riscritto ogni mezzo minuto, e la freccia, che apre la mappa del telefono con `geo:`, i due numeri e il nome, e
+      nient'altro (`HouseMaps.kt`). Volto e tocco sono del contatto che ha tutte le parole del suo nome, se è uno solo
+      (`whoLives` in `Search.kt`); senza, un tocco la apre nella sua app, se lei la mostra. Vai apre solo il contatto, mai la
+      sua app né la mappa. Con l'interruttore «dove» della fonte spento la riga ha solo il nome e dice che la fonte non dice dove
+      si trova, senza freccia. Con l'elenco della casa in memoria queste righe sono le prime tra le persone; senza, arrivano dopo,
+      in fondo, con le cose di casa (`Search.aside`), e non spostano quello che c'è.
+    - Un contatto ha un volto del suo colore (`Faces.kt`, `FaceTint.kt`: lo stesso nome ha sempre lo stesso colore) e, sotto, il
+      tipo del numero come lo scrive Android («Cellulare · 055 123456», `People.kt`).
+    - Da Plancia, dalla prima versione dopo la 0.1.38 (la seconda della porta), passano le stanze (le aree di Home Assistant,
+      o quella del dispositivo), la luminosità e il volume di quello che myGlass può comandare, brano e artista di un lettore, e
+      delle persone il nome; solo col suo interruttore «dove» anche se sono a casa o fuori, la zona, da quando e dove si trovano.
+      Non passano: una pagina per una cosa o per una stanza (`opens` e `room_opens` sono sempre 0, quindi con Plancia Vai su una
+      plancia non apre niente, e un tocco su una persona senza contatto nemmeno), le foto delle persone, le copertine. Con la
+      Plancia 0.1.38, che ha la porta di prima, senza stanze né persone, la ricerca resta com'era: una riga per ogni cosa, nessuna
+      plancia, nessuno di casa (lo prova `house-before`, con l'amica fatta come lei). Una Plancia più vecchia non ha la porta, e
+      la pagina "Ricerca" dice «Casa: aggiorna Plancia».
   - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
   - Quello che le persone scrivono lo si trova in due posti, spenti finché qualcuno non li accende: gli SMS
     (`TextMessages.kt`, `READ_SMS`; le regole in `Messages.kt`, pura, con test) e "Tra le notifiche" (`Noticed.kt` e
@@ -1484,6 +1517,13 @@ Difetti noti:
     anche una casa, che è una fonte intera (`House.kt`): con un cancello, un garage e una serratura per cui offre un verbo, una
     luce che non dice mai di essersi accesa; e sa non rispondere, lanciare errori, morire mentre fa qualcosa, avere tremila
     cose o nomi di un milione di lettere, e conoscere un'altra myGlass e non far entrare nessuno. `Reader.kt` preme un tasto come TalkBack, senza un dito.
+    La sua casa ha anche stanze, con le luci, una cassa che suona e un termometro, e chi ci vive: chi in casa, chi in palestra
+    con la sua posizione, e con `house-untold` nessuno dice dove si trova. Con `house-slow` risponde quasi quanto myGlass
+    aspetta e non ha niente finché non le si chiede di guardare: così l'elenco arriva dopo le altre righe. Con `house-before`
+    è come le fonti prima delle stanze e delle persone, la Plancia pubblicata: le colonne di allora, nessuno che ci vive,
+    niente `where`, e nessuna risposta a `lights`. E apre `geo:`:
+    negli emulatori non c'è una mappa, e la freccia di una persona ne vuole una. Per questo, dove è installata, myGlass la conta
+    tra le mappe (`AppKind.Maps`), e così l'estranea e l'impostora.
   - Per i gruppi della casa `build` la compila altre due volte, con un'altra chiave: "l'estranea", che ha un nome suo, e
     "l'impostora", che ha quello di Plancia. E scarica la Plancia pubblicata, `Plancia-debug.apk` della sua ultima Release,
     quella che il suo README dice di installare: resta com'è, con la sua firma, che è come myGlass la conosce. Sta nella cache
@@ -1760,7 +1800,8 @@ Difetti noti:
       `messages` non c'è posto).
     - `house`, le cose di casa, con l'amica: `house-on` (senza un'app che le abbia niente dice che potrebbero esserci; quando
       c'è la ricerca la propone per prima, un tocco apre l'amica, che lascia entrare myGlass, e tornando indietro le cose
-      sono lì, trovate per nome, per stanza e per quello che sono; una temperatura che si guarda si aggiorna dov'è),
+      sono lì, trovate per nome, per stanza e per quello che sono, e una stanza scritta per nome è la sua plancia; una
+      temperatura che si guarda si aggiorna dov'è),
       `house-act` (il tasto accende e la riga lo dice; due tocchi svelti ne fanno uno, e un dito che scende sul tasto e
       scorre, o va lungo il tasto, nessuno; cancello, garage e serratura non hanno un tasto, e un tocco lì non fa niente; la
       presa vuole il secondo tocco, e del primo si dimentica; il tasto Vai apre quella che la sua app mostra, e non ne comanda
@@ -1782,7 +1823,26 @@ Difetti noti:
       pagina dice «Casa: aggiorna Plancia»; quando l'avrà, non deve far entrare né la myGlass di un emulatore né `adb`, e la
       pagina lo dice), `house-trust-quiet` (come `house-quiet`, dopo tutto questo).
     - `house-seen`: `house-themes` (foto: le luci appena scritte, con la tastiera su e il tasto già in vista, poi le altre cose e
-      «Conferma», sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%).
+      «Conferma», la plancia della cucina e la riga di Ginevra, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto
+      scura, lì anche coi caratteri al 200%).
+    - `house-board`, con la casa già accesa: `house-rooms` (la cucina scritta per nome è la sua plancia: la riga che dice le
+      luci accese, la temperatura e la musica, le due barre, il tasto di ogni tessera, e nessuna riga delle sue cose; una cassa
+      cercata per nome è una riga, che dice cosa suona; chi vive in casa è tra i contatti, con dov'è e da quando, e la parola
+      «persona» non trova nessuno. Era in `house`, che con lei passava i 12 minuti), `house-board` (foto: la plancia della cucina; una tessera accende il pensile, il
+      disco delle luci le spegne tutte con un comando solo e il titolo lo dice; un dito che sale dalla barra fa scorrere e non
+      comanda niente, uno che la percorre di lato cambia la luminosità con un comando solo; la musica va in pausa e il disco dice
+      Riproduci; la lampada dell'isola tenuta premuta ha la sua barra; la memoria con la plancia e con quella barra aperta),
+      `house-board-quiet` (come `house-quiet`, dopo la plancia).
+    - `house-people`, con la casa già accesa e l'amica lenta (`house-slow`): `house-people` (finché l'elenco della casa non è in
+      memoria chi vive in casa arriva dopo, in fondo, con le cose di casa, sotto il contatto e sotto il web, al bordo dello schermo
+      col nome e la freccia in vista e dov'è no: il controllo la porta in vista (`bring`); con l'elenco in memoria è il primo
+      tra le persone, con dov'è e da quando; il contatto dice il tipo del suo numero; la freccia dice dove porta e apre la mappa,
+      che qui è l'amica; Vai apre il contatto; chi è in casa, e di cui l'amica non dà la posizione, non ha freccia; con l'amica
+      che non dice dove sono (`house-untold`) la riga lo dice, senza freccia; la memoria con le persone), `house-before`
+      (l'amica come le fonti prima delle stanze e delle persone, come la Plancia pubblicata: le colonne di allora e nessuno che
+      ci vive. La ricerca è com'era: la cucina è una riga per ogni cosa, col suo tasto, e niente plancia; Ginevra è solo un
+      contatto, e la casa non c'è fino in fondo alla pagina (`somewhere`); mai una chiamata `lights`), `house-people-quiet` (come `house-quiet`, dopo le persone, e nemmeno dov'è una di
+      loro).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home. La scheda è aperta da sola con «1 cosa da fare», resta aperta quando è
@@ -2051,9 +2111,13 @@ Difetti noti:
     `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
     5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
     mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
-    con la 17. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look` 12 minuti e mezzo, dove ne
-    voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
-    I gruppi sono trentuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    con la 17. Con la stanza e le persone (corse del 26 dicembre, sera, su `feature/house-rooms`): `house` 10 e mezzo con
+    Android 15 e 8 con la 17 (631 e 463 s; con `house-rooms` dentro era arrivato a 809 s su una macchina lenta, e ora quel
+    controllo sta in `house-board`), `house-board` 4 (233 e 221 s), `house-people` 6 (358 e 321 s), `house-seen` 12 con
+    Android 15 su una macchina lenta (724 s) e 7 e mezzo con la 17. Su una macchina lenta un gruppo dura anche un quarto di
+    più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi
+    quattro ore.
+    I gruppi sono trentatré, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
     volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
     Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
     hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.

@@ -159,7 +159,8 @@ fun SearchResults(
     val answered = tail.of == typed && tail.whole
     val best = firstOf(now, under.waited, all = answered) { it.byGo }
     val sight = remember { InSight() }
-    val house = under.all.any { it.group == Group.House }
+    // Who lives in the house is kept up to date as its things are, also among the people.
+    val house = under.all.any { it.group == Group.House || it.rows.any { one -> one is Found.Somebody } }
     if (house) KeptUp(searching) { sight.within(extent) }
     // The row that asks the web counts a touch only where nothing has just changed around it, as the buttons of a house.
     if (house || under.all.any { it.group == Group.FromWeb }) Around(searching, sight)
@@ -213,12 +214,14 @@ fun SearchResults(
                 val more = others(section)
                 val some = if (more) section.rows.take(few(section.group)) else section.rows
                 if (section.group == Group.House) {
-                    HouseHeading(searching, some.map { it.id }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
+                    HouseHeading(searching, some.flatMap { it.houseIds }, Modifier.padding(start = ROW_SIDE, end = ROW_SIDE, bottom = 8.dp))
                 } else if (title != null) {
                     Heading(section.group, title, home)
                 }
                 for ((number, one) in some.withIndex()) key(one.id) {
-                    if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
+                    // Under the board of a room what else was found is further down, and not one more of its rows.
+                    if (number > 0 && some[number - 1] is Found.Board) Spacer(Modifier.height(20.dp))
+                    else if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
                     FoundRow(searching, one, one == best, home, typed, sight, apps)
                 }
                 if (more) {
@@ -408,8 +411,10 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Human -> {
             val person = one.person
+            // Which of the numbers it is, as Android calls it: "Mobile · 333 123 4567".
+            val written = person.number?.let { number -> search.people.kind(person)?.let { "$it · $number" } ?: number }
             Touched(
-                searching, one, best, person.name, listOfNotNull(person.nick, person.work, person.number).take(2).joinToString(" · "),
+                searching, one, best, person.name, listOfNotNull(person.nick, person.work, written).take(2).joinToString(" · "),
                 stringResource(R.string.find_open_contact), hold = true,
                 trailing = {
                     val number = person.number
@@ -418,10 +423,10 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
                         Do(Mark.Call, stringResource(R.string.find_call_number, person.name)) { searching.start(People.call(number)) }
                     }
                 },
-            ) { Face(search, person) }
+            ) { ContactFace(search.people, person) }
         }
         is Found.Text -> MessageRow(searching, one, best, one.sms.said, stringResource(R.string.find_open_chat)) {
-            one.sms.person?.let { Face(search, it) } ?: Initials(one.sms.said.who, Mark.Write)
+            one.sms.person?.let { ContactFace(search.people, it) } ?: Initials(one.sms.said.who, Mark.Write)
         }
         is Found.Notice -> {
             val does = if (one.found.chat != null) stringResource(R.string.find_open_chat) else stringResource(R.string.find_open_in, one.app.label)
@@ -429,6 +434,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, bare) }
         }
         is Found.OfHouse -> HouseRow(searching, one, best, typed, sight)
+        is Found.Board -> RoomBoard(searching, one.rooms, typed, sight)
+        is Found.Somebody -> PersonRow(searching, one, best, one.thing, one.contact, sight)
         is Found.Document -> {
             val file = one.file
             val day = remember(file) {
@@ -469,13 +476,6 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
     }
-}
-
-/** The photo of a [person] of the address book, or the two letters of the name. */
-@Composable
-private fun Face(search: Search, person: Person) {
-    val face by produceState(search.people.faceNow(person)?.asImageBitmap(), person) { if (value == null) value = search.people.face(person)?.asImageBitmap() }
-    face?.let { Picture(it, CircleShape) } ?: Initials(person.name, Mark.Person)
 }
 
 /** The icon of an [app] at the start of a row. One of glass has a tile there, as a mark has, and none where a mark is [bare]. */

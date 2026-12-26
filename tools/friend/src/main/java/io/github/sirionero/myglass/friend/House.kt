@@ -37,12 +37,28 @@ private const val MANY = "house-many"
 /** has texts of a million letters, */
 private const val LONG = "house-long"
 
+/** has its switch for where the people are turned off, and of each of them gives only the name, */
+private const val UNTOLD = "house-untold"
+
+/** takes nearly as long as myGlass waits over each answer, and has nothing until it is asked to look, as a big house may, */
+private const val SLOW = "house-slow"
+
+/** is as the sources were before rooms and people, as the Plancia that is published: the columns of then, and nobody who lives there, */
+private const val BEFORE = "house-before"
+
 /** or knows another myGlass, and lets nobody else in, whatever it is asked. */
 private const val REFUSES = "house-refuses"
 
 /**
+ * How long a slow one takes, by what it is asked: under the five seconds that myGlass waits for a hello or a list, and the eight
+ * for a look.
+ */
+private val SLOWLY = mapOf("hello" to 3_500L, "things" to 3_500L, "refresh" to 6_500L)
+
+/**
  * A whole source for the search of myGlass: a house that is only in here. Not all that it offers may be taken: it has a verb
- * for its gate, its garage and its lock too, for which myGlass must never have a button.
+ * for its gate, its garage and its lock too, for which myGlass must never have a button. Its things are in rooms; a lamp of
+ * the kitchen dims and a player there plays something, and two people live in the house: where one of them is, it says.
  *
  * Who asks for what is written in the log, before anything else, and never what of: the Preview counts the lines. The same app
  * with another name or another key answers to whoever asks, so that a myGlass that asks it has something to show for that.
@@ -55,14 +71,19 @@ class House : ContentProvider() {
         return when (method) {
             "hello" -> hello()
             "refresh" -> refresh()
-            "act" -> act(arg, extras?.getString("verb"))
+            "act" -> act(arg, extras?.getString("verb"), extras?.level)
+            "lights" -> if (context!!.houseIs == BEFORE) Bundle() else lights(arg, extras?.getString("verb"), extras?.level)
             else -> Bundle()
         }
     }
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, arguments: Array<String>?, order: String?): Cursor {
         asked("things")
-        return MatrixCursor(COLUMNS).also { rows -> if (context!!.letsIn) for (one in things()) rows.addRow(one.row()) }
+        // A source of before rooms has only the first columns: those of then.
+        val then = context!!.houseIs == BEFORE
+        return MatrixCursor(if (then) COLUMNS.copyOfRange(0, THEN) else COLUMNS).also { rows ->
+            if (context!!.letsIn) for (one in things()) rows.addRow(one.row(told = context!!.houseIs != UNTOLD).let { if (then) it.copyOfRange(0, THEN) else it })
+        }
     }
 
     /** Somebody asks, and is answered or not. */
@@ -72,6 +93,7 @@ class House : ContentProvider() {
         if (context.packageName == FRIEND) onlyMyGlass()
         when (context.houseIs) {
             SILENT -> Thread.sleep(Long.MAX_VALUE)
+            SLOW -> Thread.sleep(SLOWLY[what] ?: 0L)
             THROWS -> error("The house is not in the mood")
             REFUSES -> throw SecurityException()
         }
@@ -90,6 +112,8 @@ class House : ContentProvider() {
         putString("what", "home")
         putInt("count", if (here.letsIn) things().size else 0)
         putLong("stamp", stamp)
+        // Its switch for where the people are is on, unless it is one that does not tell, or one of before people.
+        if (here.houseIs != BEFORE) putInt("where", if (here.houseIs == UNTOLD) 0 else 1)
     }
 
     /** One that has just let myGlass in has nothing until this. */
@@ -102,11 +126,11 @@ class House : ContentProvider() {
         putString("result", if (context!!.letsIn) "ok" else "off")
     }
 
-    private fun act(id: String?, verb: String?): Bundle {
+    private fun act(id: String?, verb: String?, level: Int?): Bundle {
         val one = HOME.find { it.id == id }
         Log.i("Friend", "The house is told: $verb")
         if (context!!.houseIs == DIES) Process.killProcess(Process.myPid())
-        val result = if (one == null || verb !in one.takes) "not_allowed" else one.goes(verb!!)
+        val result = if (one == null || !one.takes(verb, level)) "not_allowed" else one.goes(verb!!, level)
         return Bundle().apply {
             putString("result", result)
             if (one == null) return@apply
@@ -115,13 +139,32 @@ class House : ContentProvider() {
             putString("unit", one.unit)
             putString("value", one.value)
             putString("verb", one.verb)
+            one.level?.let { putInt("level", it) }
+            putString("detail", one.detail)
             putLong("at", one.at)
+        }
+    }
+
+    /** All the lights of a room at once: one action. */
+    private fun lights(room: String?, verb: String?, level: Int?): Bundle {
+        Log.i("Friend", "The house is told: $verb")
+        if (context!!.houseIs == DIES) Process.killProcess(Process.myPid())
+        val lights = HOME.filter { it.roomId == room && it.kind == "light" && it.verb != null }
+        val result = when {
+            lights.isEmpty() -> "changed"
+            verb !in setOf("on", "off", "level") || (verb == "level") != (level != null) || level != null && level !in 0..100 -> "not_allowed"
+            else -> lights.map { it.goes(verb!!, level) }.let { if ("sent" in it) "sent" else "done" }
+        }
+        return Bundle().apply {
+            putString("result", result)
+            putLong("at", System.currentTimeMillis())
         }
     }
 
     /** What it has, by what it is like. */
     private fun things(): List<Something> = when {
-        !looked && context!!.houseIs == HOUSE -> emptyList()
+        !looked && context!!.houseIs in setOf(HOUSE, SLOW) -> emptyList()
+        context!!.houseIs == BEFORE -> HOME.filter { it.kind != "person" }
         context!!.houseIs == MANY -> List(3000) { Something("many.$it", "Luce ${it + 1}", "Corridoio", "light", "off") }
         context!!.houseIs == LONG -> "a".repeat(1_000_000).let { long ->
             listOf(
@@ -157,6 +200,14 @@ class House : ContentProvider() {
             Something("vacuum.zenzero", "Robot Zenzero", "Soppalco", "vacuum", "paused"),
             Something("alarm.perimetro", "Allarme perimetro", null, "alarm", "armed_night"),
             Something("scene.cinema", "Serata cinema", null, "scene", null),
+            // A room that opens in the friend: a lamp that dims, one that does not, a player and how warm it is there.
+            Something("light.isola", "Lampada isola", "Cucina", "light", "on", bright = 60, roomOpens = 1),
+            Something("light.pensile", "Pensile", "Cucina", "light", "off"),
+            Something("media.altoparlante", "Altoparlante", "Cucina", "media", "playing", volume = 30, detail = "Maree di vetro · Banda Nebbiolina"),
+            Something("sensor.cucina", "Termometro", "Cucina", "sensor", null, number = 22.0, unit = "°C"),
+            // Who lives there: one is out, and it is known where; of the other it is not.
+            Something("person.ginevra", "Ginevra", null, "person", "away", value = "Palestra", ago = 2 * HOUR, lat = 45.070312, lon = 7.686856),
+            Something("person.ottavio", "Ottavio", null, "person", "home", ago = 20 * MINUTE),
         )
     }
 }
@@ -164,10 +215,27 @@ class House : ContentProvider() {
 private const val MY_GLASS = "io.github.sirionero.myglass"
 private const val FRIEND = "io.github.sirionero.myglass.friend"
 
-/** The last one is none that myGlass has ever heard of. */
-private val COLUMNS = arrayOf("id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at", "colour")
+private const val MINUTE = 60_000L
+private const val HOUR = 60 * MINUTE
 
-/** One of the things. It says what it is and how it is, and which verb a touch would run now, whether it may or not. */
+/** The last one is none that myGlass has ever heard of. Those before "room" are all that the sources had before rooms ([THEN]). */
+private val COLUMNS = arrayOf(
+    "id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at",
+    "room", "room_id", "room_opens", "level", "detail", "since", "lat", "lon", "updated", "colour",
+)
+
+/** How many of the columns the sources had before rooms and people: up to "at". */
+private val THEN = COLUMNS.indexOf("room")
+
+/** A level, as myGlass sends it: only a whole number. */
+@Suppress("DEPRECATION")
+private val Bundle.level: Int? get() = get("level") as? Int
+
+/**
+ * One of the things. It says what it is and how it is, and which verb a touch would run now, whether it may or not. Its room
+ * is where it is, and has the same name; a lamp that dims is so [bright] when it is on, a player so loud. Of a person it says
+ * since when they are in or out, which was so long [ago], and where they are, if it knows.
+ */
 private class Something(
     val id: String,
     val title: String,
@@ -180,8 +248,18 @@ private class Something(
     val words: String? = null,
     val opens: Int = 0,
     val sends: Boolean = false,
+    var bright: Int? = null,
+    var volume: Int? = null,
+    val detail: String? = null,
+    val roomOpens: Int = 0,
+    ago: Long? = null,
+    val lat: Double? = null,
+    val lon: Double? = null,
 ) {
     var at = System.currentTimeMillis()
+    val since = ago?.let { at - it }
+    val heard = lat?.let { at - 5 * MINUTE }
+    val roomId = place?.let { "area.${it.lowercase()}" }
 
     val verb: String?
         get() = when (kind) {
@@ -191,20 +269,42 @@ private class Something(
             "alarm" -> "off"
             "vacuum" -> if (state == "cleaning") "dock" else "start"
             "scene" -> "run"
+            "media" -> if (state == "playing") "pause" else "play"
+            else -> null
+        }
+
+    /** How far it is turned up: how bright a lamp that dims, 0 while it is off; how loud a player. */
+    val level: Int?
+        get() = when {
+            kind == "media" -> volume
+            bright != null -> if (state == "on") bright else 0
             else -> null
         }
 
     /** What it does when it is told: not all that it offers. */
     val takes: Set<String>
         get() = when (kind) {
-            "light", "switch" -> setOf("on", "off")
+            "light" -> setOfNotNull("on", "off", "level".takeIf { bright != null })
+            "switch" -> setOf("on", "off")
             "blind" -> setOf("open", "close", "stop")
             "vacuum" -> setOf("start", "dock")
             "scene" -> setOf("run")
+            "media" -> setOf("play", "pause", "level")
             else -> emptySet()
         }
 
-    fun row(): Array<Any?> = arrayOf(id, title, place, words, kind, state, number, unit, value, verb, opens, at, "green")
+    /** Whether it does that, with that level: a level comes only with its verb, from 0 to 100. */
+    fun takes(verb: String?, level: Int?) = verb in takes && (verb == "level") == (level != null) && (level == null || level in 0..100)
+
+    /** Its columns, as COLUMNS has them. Of a person that is not [told] about, only the name: what it is, and nothing else. */
+    fun row(told: Boolean = true): Array<Any?> = if (kind == "person" && !told) {
+        arrayOf(id, title, null, null, kind, null, null, null, null, null, opens, at, null, null, null, null, null, null, null, null, null, null)
+    } else {
+        arrayOf(
+            id, title, place, words, kind, state, number, unit, value, verb, opens, at,
+            place, roomId, roomOpens, level, detail, since, lat, lon, heard, "green",
+        )
+    }
 
     /** It is looked at once more: it gets warmer all the time, for who watches that. And a lamp may have been [switched] meanwhile. */
     fun look(switched: Boolean) {
@@ -213,7 +313,7 @@ private class Something(
         if (switched && kind == "light") state = verb ?: state
     }
 
-    fun goes(verb: String): String {
+    fun goes(verb: String, level: Int? = null): String {
         if (sends) {
             Thread.sleep(6000)
             return "sent"
@@ -224,8 +324,14 @@ private class Something(
             "start" -> "cleaning"
             "dock" -> "returning"
             "run" -> null
+            "play" -> "playing"
+            "pause" -> "paused"
+            // A lamp that does not dim is on for anything above 0.
+            "level" -> if (kind == "media") state else if (level == 0) "off" else "on"
             else -> verb
         }
+        if (verb == "level" && kind == "media") volume = level
+        if (verb == "level" && kind == "light" && level != 0 && bright != null) bright = level
         at = System.currentTimeMillis()
         return "done"
     }

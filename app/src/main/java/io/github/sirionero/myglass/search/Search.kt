@@ -312,13 +312,18 @@ class Search private constructor(private val context: Context) {
         val here = known.packages
         val call = numberIn(typed)?.let { Found.Call(it) }
         val longer = wanted.whole.length >= 2
+        // Who lives in the house is first among the people, when its list is here; else under all the rest, with its things (aside).
+        val home = if (Group.House in on && longer && house.there) house.now.value.things else null
         return buildList {
             if (Group.People in on && longer) {
-                add { withContext(Dispatchers.Default) { Section(Group.People, listOfNotNull(call) + people.find(wanted, MOST).map { Found.Human(it) }) } }
-            } else if (call != null) {
-                add { Section(Group.People, listOf(call)) }
+                add {
+                    val living = home?.let { whoLives(it, wanted, on) }.orEmpty()
+                    withContext(Dispatchers.Default) { Section(Group.People, listOfNotNull(call) + living + people.find(wanted, MOST).map { Found.Human(it) }) }
+                }
+            } else if (call != null || home != null) {
+                add { Section(Group.People, listOfNotNull(call) + home?.let { whoLives(it, wanted, on) }.orEmpty()) }
             }
-            if (Group.House in on && longer && house.there) add(ofHouse(wanted))
+            if (Group.House in on && longer && house.there) add(ofHouse(wanted, on))
             if (Group.Music in on && longer) {
                 add {
                     withContext(Dispatchers.Default) {
@@ -352,11 +357,30 @@ class Search private constructor(private val context: Context) {
      */
     fun aside(typed: String, on: Set<Group>): List<suspend () -> Section<Found>> {
         val wanted = Wanted(typed)
-        return if (Group.House in on && wanted.whole.length >= 2 && !house.there) listOf(ofHouse(wanted)) else emptyList()
+        return if (Group.House in on && wanted.whole.length >= 2 && !house.there) listOf(ofHouse(wanted, on, andPeople = true)) else emptyList()
     }
 
-    private fun ofHouse(wanted: Wanted): suspend () -> Section<Found> =
-        { Section(Group.House, house.things()?.let { all -> withContext(Dispatchers.Default) { all.find(wanted, MOST) } }.orEmpty().map { Found.OfHouse(it) }) }
+    /**
+     * The rows of the house: the board of the room that was typed, if one was, in place of the rows of what is in it; and who lives
+     * there, when their rows are to be among those of the house too ([andPeople]).
+     */
+    private fun ofHouse(wanted: Wanted, on: Set<Group>, andPeople: Boolean = false): suspend () -> Section<Found> = {
+        val all = house.things()
+        val found = all?.let { withContext(Dispatchers.Default) { it.inHouse(wanted, MOST) } }
+        val living = if (andPeople && all != null) whoLives(all, wanted, on) else emptyList()
+        Section(Group.House, listOfNotNull(found?.rooms?.ifEmpty { null }?.let { Found.Board(it) }) + living + found?.things.orEmpty().map { Found.OfHouse(it) })
+    }
+
+    /**
+     * Who lives in the house of these [things] and was typed, each with the contact that is them: the only one whose name has all
+     * the words of theirs, when the address book is [on]. A row of their own says where they are.
+     */
+    private suspend fun whoLives(things: Things, wanted: Wanted, on: Set<Group>): List<Found.Somebody> {
+        val found = withContext(Dispatchers.Default) { things.by.values.toList().people(wanted).take(MOST) }
+        if (found.isEmpty()) return emptyList()
+        val book = if (Group.People in on) people.all.now().people else emptyList()
+        return withContext(Dispatchers.Default) { found.map { one -> Found.Somebody(one, theOnly(one.title, book) { it.name.words }?.it) } }
+    }
 
     /**
      * The messages among the notifications of the apps that are here. Not what has a row already: one that is also a text message;
