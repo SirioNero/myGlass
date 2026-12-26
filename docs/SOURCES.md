@@ -101,7 +101,7 @@ Out:
 | `what` | String | what the things are. Version 1 knows `home`: the things of a house |
 | `count` | Int | how many things the source has in all. It may be more than the rows it gives |
 | `stamp` | Long | a number that changes whenever the list changes. myGlass reads the list again only when it differs from the one it has |
-| `where` | Int | 1 when the rows say where the people are (see "People"), and 0 or nothing when they do not |
+| `where` | Int | 1 when the rows say where the people are (see "People"), and 0 or nothing when a person's row has only the name |
 
 On `off` and `not_set_up` myGlass says so in its settings, forgets the list it had, and offers to open the source: its launcher
 activity. That is where the person allows it. A source is off until the person turns it on there.
@@ -212,16 +212,18 @@ whole room, and only for the lights that myGlass may command one by one.
 ### People
 
 A `person` is somebody who lives in the house, as the source knows them. myGlass finds them by their name among the people,
-never among the things of the house. `state` is `home` or `away`, or `unavailable` when the
-source does not know; when they are away in a place that the source has a name for, the name is in `value`. `since` is when they
-came or went. A person never has a `verb`, a `level` or a `room`, and myGlass would ignore them. A person may have `opens`, as
-any row.
+never among the things of the house. A person never has a `verb`, a `level` or a `room`, and myGlass would ignore them. A
+person may have `opens`, as any row.
 
-`lat` and `lon` say where they are, and `updated` when the source last heard it. A source gives them only when the person who
-uses the phone has allowed it there, with a switch of its own that is off until they turn it on and that says what it gives:
-where each person of the house is, to myGlass, on this phone. With the switch on, once the source has read where they are,
-`where` is 1 in `hello`, and a person without `lat` and `lon` is somebody whose place the source does not know; with the switch
-off, or before that, `where` is 0, and no row has them. When `where` changes, so does `stamp`.
+Where they are, a source says only when the person who uses the phone has allowed it there, with a switch of its own that is
+off until they turn it on and that says what it gives: where each person of the house is, to myGlass, on this phone. With the
+switch off `where` is 0 in `hello`, and the row of a person has only its name: `id`, `title` and `kind`, with `opens` and `at`,
+and every other column null. myGlass then says that the source does not tell where they are, and draws no arrow.
+
+With the switch on `where` is 1, and the row says more. `state` is `home` or `away`, or `unavailable` when the source does not
+know; when they are away in a place that the source has a name for, the name is in `value`. `since` is when they came or went.
+`lat` and `lon` say where they are, and `updated` when the source last heard it: a person without them is somebody whose place
+the source does not know now, as before it has read it again. When `where` changes, so does `stamp`.
 
 On a person with `lat` and `lon` myGlass draws an arrow. A touch on it opens the map of the phone, with an intent that myGlass
 makes of the two numbers and the `title`: `geo:` with them, or the way there, where the app that opens `geo:` takes that. No
@@ -358,8 +360,8 @@ does not know, as said above. A change in what something means is a new version.
 not speak, it is not used, and the settings of the search say which of the two apps to update.
 
 So rooms, bars and people are still version 1, and each of the two apps can be older than the other. A myGlass that does not
-know them reads none of their columns, and shows a person as something of the house, with how they are and nothing more: no
-arrow. A source that does not know them gives none of them, and myGlass shows no rooms, bars or people, and never calls
+know them reads none of their columns, and shows a person as something of the house, with how they are where the row says it,
+and nothing more: no arrow. A source that does not know them gives none of them, and myGlass shows no rooms, bars or people, and never calls
 `lights`; a `level` that reached it would be `not_allowed`.
 
 ## What stays where
@@ -372,8 +374,9 @@ arrow. A source that does not know them gives none of them, and myGlass shows no
   forgotten if the source goes away or comes back signed by somebody else.
 - A source keeps its own copy where it likes; a cache is the right place. It deletes the copy when the person turns the source
   off, or changes what it talks to. Its own switch should not travel in a backup either.
-- Where the people are is not in that copy: a source keeps `lat`, `lon` and `updated` only in memory, and gives none until it
-  has read them again. It forgets them when the person turns their switch off.
+- Where the people are is not in that copy. Of a person it may keep only whether they are at home or away; their zone and since
+  when, and `lat`, `lon` and `updated`, only in memory, and it gives none of them until it has read them again. It forgets the
+  position when the person turns their switch off, and from then on gives of a person only the name.
 
 ## Trying a source
 
