@@ -246,6 +246,19 @@
     <string name="house_room_playing">Musica in riproduzione</string>
     <string name="house_room_paused">Musica in pausa</string>
     <string name="house_room_unreached">Niente di raggiungibile ora</string>
+    <string name="house_lights">Luci</string>
+    <plurals name="house_lights_of">
+        <item quantity="one">%1$s di %2$s accesa</item>
+        <item quantity="other">%1$s di %2$s accese</item>
+    </plurals>
+    <string name="house_lights_all_on">Tutte accese</string>
+    <string name="house_lights_all_off">Tutte spente</string>
+    <string name="house_lights_unavailable">Non disponibili</string>
+    <string name="house_lights_turn_on">Accendi le luci di %1$s</string>
+    <string name="house_lights_turn_off">Spegni le luci di %1$s</string>
+    <string name="house_music">Musica</string>
+    <string name="house_brightness">Luminosità</string>
+    <string name="house_volume">Volume</string>
     <string name="search_clear">Cancella</string>
     <string name="search_options_open">Impostazioni della ricerca</string>
     <string name="search_options">Ricerca</string>

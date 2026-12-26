@@ -29,13 +29,7 @@ internal class HouseRoom(val id: String, val name: String, val things: List<Thin
      * How far the bar of the room is turned up: as bright as its lights that are on are, together, and one that does not dim
      * counts as all the way; 0 when none is on. Null when none of them dims: then the bar is only its button.
      */
-    val brightness: Int?
-        get() {
-            val bar = bar
-            if (bar.none { it.level != null }) return null
-            val on = bar.filter { it.how == How.On }
-            return if (on.isEmpty()) LEVEL_RANGE.first else on.map { it.level ?: LEVEL_RANGE.last }.average().roundToInt()
-        }
+    val brightness: Int? get() = LightsBar(bar).level
 
     /** The player that the bar of the music is for: the first that plays, or else the first. */
     val player: Thing? get() = things.filter { it.kind == ThingKind.Media }.let { all -> all.firstOrNull { it.how == How.Playing } ?: all.firstOrNull() }
@@ -138,3 +132,102 @@ internal val HouseRoom.says: RoomSays
             reached = things.any { it.how != How.Unavailable },
         )
     }
+
+/**
+ * The bar of the lights of a room, as they are now: [lights] are those that myGlass may command one by one, as [HouseRoom.bar]
+ * says them. Its button turns them all off while one of them is on, and else all on; a finger along it sets how bright they
+ * are, where one of them dims.
+ */
+internal class LightsBar(val lights: List<Thing>) {
+    /** How many of them are on. */
+    val on: Int = lights.count { it.how == How.On }
+
+    /** Whether any of them can be reached now: if not, nothing is done with the bar, and it says so. */
+    val reached: Boolean = lights.any { it.how != How.Unavailable }
+
+    /** What its button does. */
+    val verb: Verb get() = if (on > 0) Verb.Off else Verb.On
+
+    /** Whether a finger sets how bright they are. If none of them dims the bar is its button only, and says no number. */
+    val dims: Boolean = lights.any { it.level != null }
+
+    /**
+     * How bright they are, together: as those that are on are, and one that does not dim counts as all the way; 0 when none is
+     * on. Null where none of them dims.
+     */
+    val level: Int? = if (!dims) null else lights.filter { it.how == How.On }.map { it.level ?: LEVEL_RANGE.last }.let { on ->
+        if (on.isEmpty()) LEVEL_RANGE.first else on.average().roundToInt()
+    }
+
+    /** How much of the bar is filled, from 0 to 1: as bright as they are, or all of it while one is on and none dims. */
+    val filled: Float get() = if (on == 0) 0f else (level ?: LEVEL_RANGE.last) / LEVEL_RANGE.last.toFloat()
+}
+
+/**
+ * The bar of the music of a room, for its [player]: its button plays or pauses it, as the player says it can now, and a
+ * finger along it sets how loud it is, where the player lets myGlass do that.
+ */
+internal class MusicBar(val player: Thing) {
+    val playing: Boolean get() = player.how == How.Playing
+
+    /** How much of the bar is filled, from 0 to 1: how loud it is. */
+    val filled: Float get() = (player.level ?: LEVEL_RANGE.first) / LEVEL_RANGE.last.toFloat()
+}
+
+/**
+ * How far the fill of a bar goes, in a bar so [long] with a button so wide ([disc]) at its start: always over the button while
+ * something is on, so that what is on is never only a sliver beside it, and up to the end of the bar.
+ */
+internal fun filledTo(long: Float, disc: Float, filled: Float): Float =
+    if (filled <= 0f || long <= 0f) 0f else disc + filled.coerceAtMost(1f) * (long - disc).coerceAtLeast(0f)
+
+/**
+ * How a tile says what its thing is, by the colour of its disc: one colour, one meaning. At rest (off, closed, still); a light
+ * that is on, in the colour of the light; another thing that is on or at work; and what has to be looked at.
+ */
+internal enum class Look { Rest, Lit, Working, Watch }
+
+/** What a thing that is on, or at work, is: an alarm that is armed is on, one that is about to go off is to be looked at. */
+private val WORKING = setOf(
+    How.On, How.Playing, How.Cleaning, How.Returning, How.Opening, How.Closing, How.Locking,
+    How.Arming, How.Armed, How.ArmedHome, How.ArmedAway, How.ArmedNight, How.Disarming,
+)
+
+internal val Thing.look: Look
+    get() = when {
+        watched -> Look.Watch
+        how == How.On && kind == ThingKind.Light -> Look.Lit
+        how in WORKING -> Look.Working
+        else -> Look.Rest
+    }
+
+/** What a touch on a tile does. */
+internal sealed interface Tap {
+    /** Nothing at all, not even what a touch looks like. */
+    data object None : Tap
+
+    /** Opens the thing in its source. */
+    data object Opens : Tap
+
+    /** Runs its [verb], with a second touch where that is what its kind wants. */
+    data class Runs(val verb: Verb, val twice: Boolean) : Tap
+}
+
+/**
+ * What a touch on the tile of a thing does: what its kind allows (ThingKind.verbs), and never anything else, whatever its
+ * source says. What lets somebody into the house, what is only looked at and what myGlass doesn't know open it in its source,
+ * if that has something to show for it; so does a thing that can't be commanded now. Nothing, where it can't be reached.
+ */
+internal val Thing.tap: Tap
+    get() {
+        val verb = verb?.takeIf { it in kind.verbs }
+        return when {
+            how == How.Unavailable -> Tap.None
+            verb != null -> Tap.Runs(verb, kind.twice)
+            opens -> Tap.Opens
+            else -> Tap.None
+        }
+    }
+
+/** Whether holding the tile of a thing gives it a bar of its own, under its row: a light that dims, a player whose volume is set from here. */
+internal val Thing.holds: Boolean get() = kind.levels && level != null && how != How.Unavailable

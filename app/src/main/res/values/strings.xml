@@ -245,6 +245,19 @@
     <string name="house_room_playing">Music playing</string>
     <string name="house_room_paused">Music paused</string>
     <string name="house_room_unreached">Nothing reachable right now</string>
+    <string name="house_lights">Lights</string>
+    <plurals name="house_lights_of">
+        <item quantity="one">%1$s of %2$s on</item>
+        <item quantity="other">%1$s of %2$s on</item>
+    </plurals>
+    <string name="house_lights_all_on">All on</string>
+    <string name="house_lights_all_off">All off</string>
+    <string name="house_lights_unavailable">Not available</string>
+    <string name="house_lights_turn_on">Turn on the lights in %1$s</string>
+    <string name="house_lights_turn_off">Turn off the lights in %1$s</string>
+    <string name="house_music">Music</string>
+    <string name="house_brightness">Brightness</string>
+    <string name="house_volume">Volume</string>
     <string name="search_clear">Clear</string>
     <string name="search_options_open">Search settings</string>
     <string name="search_options">Search settings</string>

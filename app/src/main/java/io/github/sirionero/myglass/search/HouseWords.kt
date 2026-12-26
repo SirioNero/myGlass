@@ -205,3 +205,40 @@ internal fun Housed.line(thing: Thing, source: String, numbers: Numbers, text: (
     val states = thing.states(numbers, text)
     return if (states.isEmpty()) Line(null, thing.where ?: text(thing.kind.title)) else Line(thing.where, states.joinToString(BETWEEN))
 }
+
+/** What a bar says: its [title], how what it is for is, [detail], and how far it is turned up, [percent], if it says that. */
+internal class BarSays(val title: String, val detail: String, val percent: String?)
+
+/** A level as a bar writes it: "60%". */
+private fun Numbers.percent(level: Int): String = write(BigDecimal(level)) + "%"
+
+/**
+ * What the bar of the lights of a room says: "Luci", and "3 di 4 accese", "Tutte spente" or "Tutte accese"; with one light, its
+ * name and how it is. How bright they are where one of them dims and is on.
+ */
+internal fun LightsBar.says(numbers: Numbers, text: (Int) -> String, plural: (Int, Int) -> String): BarSays {
+    val one = lights.singleOrNull()
+    val title = one?.title ?: text(R.string.house_lights)
+    val detail = when {
+        !reached -> text(R.string.house_lights_unavailable)
+        one != null -> one.how?.let { text(one.kind.says(it)) }.orEmpty()
+        on == 0 -> text(R.string.house_lights_all_off)
+        on == lights.size -> text(R.string.house_lights_all_on)
+        else -> plural(R.plurals.house_lights_of, on).format(numbers.write(BigDecimal(on)), numbers.write(BigDecimal(lights.size)))
+    }
+    return BarSays(title, detail, level?.takeIf { on > 0 && reached }?.let(numbers::percent))
+}
+
+/**
+ * What the bar of the music of a room says: "Musica", and "In riproduzione · Cassa cucina" with what it has on where its source
+ * says that, or how the player is. How loud it is.
+ */
+internal fun MusicBar.says(numbers: Numbers, text: (Int) -> String): BarSays {
+    val how = player.how
+    val detail = when (how) {
+        How.Playing -> listOf(text(R.string.house_playing), player.detail ?: player.title).joinToString(BETWEEN)
+        null -> player.title
+        else -> text(player.kind.says(how))
+    }
+    return BarSays(text(R.string.house_music), detail, player.level?.takeIf { how != How.Unavailable }?.let(numbers::percent))
+}
