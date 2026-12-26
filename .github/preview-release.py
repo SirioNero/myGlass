@@ -1102,7 +1102,8 @@ def host_add():
 def host_glass():
     """Still under Carta, where the white widget of host-add would not be seen: myGlass has put a dark pane of glass
     behind it. The menu of the tile takes the pane away, which starting myGlass again does not undo, and puts it back:
-    the choice is then what myGlass does by itself, and nothing is saved of it."""
+    the choice is then what myGlass does by itself, and nothing is saved of it. While there is that menu what the widget
+    shows is as light as it was, over a darker wallpaper."""
     need_guest()
     if theme_of(settings()) != PAPER:
         raise Unseen(f"the theme is {theme_of(settings())} and not {PAPER}, which host-add should have left on")
@@ -1111,6 +1112,7 @@ def host_glass():
     # The bottom of the tile, where the widget writes nothing, and the wallpaper further down, out of the shadow.
     ground, wallpaper = ((left + 150, y, right - 150, y + 60) for y in (bottom - 130, bottom + 140))
     chosen = lambda saved: (guest_tile(saved) or {}).get("guest", {}).get("panel", "auto")
+    bare = []
 
     def darker():
         """How much darker the tile is than the wallpaper: under Carta some 0.7 with the pane, and nothing without."""
@@ -1118,11 +1120,17 @@ def host_glass():
         return around - tile
 
     def choose(choice, panel):
+        box = widget_box(guest["label"])
+        was = pixels(box)
         guest_held()
         if not find(choice):
             raise Wrong(f"the menu of the widget has no {choice}, but: {words()}")
-        if choice == NO_GLASS:
-            picture("host-glass-menu")
+        picture("host-glass-menu" if choice == NO_GLASS else "host-glass-menu-bare")
+        if choice == GLASS:
+            right, seen_ = says_whose(box, was, thread=True)
+            if not right:
+                raise Wrong(f"{guest['label']} has nothing behind it, and its menu does not say whose it is: {seen_}")
+            bare.append(seen_)
         saves(lambda: tap(choice), lambda saved: chosen(saved) == panel, f"the widget after {choice}")
 
     if not until(lambda: darker() > 0.5, 20):
@@ -1140,7 +1148,7 @@ def host_glass():
     choose(GLASS, "auto")
     if not until(lambda: darker() > 0.5, 20):
         raise Wrong(f"after {GLASS} the tile is only {darker():.2f} darker than the wallpaper")
-    return f"with the pane the tile is {was:.2f} darker than the wallpaper; without it, also after a force-stop, as light"
+    return f"with the pane the tile is {was:.2f} darker than the wallpaper; without it, also after a force-stop, as light. Under its menu, there, {bare[0]}"
 
 
 def host_restart():
@@ -4469,6 +4477,22 @@ def light_in(box):
     left, top, right, bottom = box
     rows = pixels((left + dp(5), top + (bottom - top) * 35 // 100, left + dp(19), top + (bottom - top) * 65 // 100))[::4]
     return [light_of(row, x) for row in rows for x in range(0, dp(14), 4)]
+
+
+def says_whose(box, was, thread):
+    """Whether the menu of a widget that has nothing behind it says whose it is, and what was seen in its [box], which [was] so
+    before. What the widget shows is as it was, and the wallpaper behind it has got darker as everywhere: there is no box of
+    light around it, as if it had a pane. On its edge there is a [thread], or nothing."""
+    same = darker = many = 0
+    for row, other in zip(was[::2], pixels(box)[::2]):
+        for x in range(0, len(row), 8):
+            before, now = row[x:x + 3], other[x:x + 3]
+            same += max(abs(one - two) for one, two in zip(before, now)) < 4
+            darker += sum(now) < 0.95 * sum(before)
+            many += 1
+    same, darker, edge = same / many, darker / many, edge_of(box)
+    right = 0.02 < same < 0.4 and darker > 0.5 and (edge > 0.1 if thread else edge < 0.02)
+    return right, f"{same:.1%} of it is as it was, {darker:.1%} has got darker, and its edge is {edge:.3f} sharp"
 
 
 def begins(name, from_, to, over):
@@ -8016,8 +8040,8 @@ MENUS = (("light", None), ("on-a-dark-photo", "night.png"))
 def menu_seen():
     """Pictures of the menu of a thing of the Home, for whoever looks at them: of an app on the page, with its actions, of one
     in the dock, of one in an open folder, and of a widget; under the light theme, and with a dark photo behind it. What is
-    counted is that the menu says whose it is: that icon is as it was, to the point, while the one beside it has got darker;
-    and that no row of the menu lies over it."""
+    counted is that the menu says whose it is: that icon is as it was, to the point, while the one beside it has got darker,
+    and so is what the widget shows, over a wallpaper that has got darker behind it; and that no row of the menu lies over it."""
     home()
     first = settings()
     clock, battery = named_tile(BIG_CLOCK, first), named_tile(BATTERY, first)
@@ -8057,7 +8081,8 @@ def menu_seen():
                 boxes = {one: find(one) for one in (name, beside) if one}
                 if not all(boxes.values()):
                     raise Unseen(f"{ground}: there is no {' or no '.join(one for one, box in boxes.items() if not box)} to look at. On the screen: {words()}")
-                was = {one: middle(one) for one in boxes if beside}
+                place = None if beside else widget_box(name)
+                was = {one: middle(one) for one in boxes} if beside else pixels(place)
                 held_menu(name, row)
                 picture(f"menu-seen-{ground}-{what}")
                 top, bottom = boxes[name][1] + dp(12), boxes[name][3] - dp(12)
@@ -8069,8 +8094,14 @@ def menu_seen():
                     changed = max(quarters(was[name][0], now[name][0]))
                     darker = now[beside][1] / was[beside][1]
                     said_so.append(f"{ground}, {what}: {changed:.1%} of it changed, and {beside} is {darker:.2f} as light")
-                    if changed > 0.02 or darker > 0.95:
-                        faults.append(f"the menu of {name} doesn't say whose it is. {said_so[-1]}")
+                    # A fifth of its light at the least: with less of it gone, on a light Home, nobody saw which of the two it was.
+                    right = changed <= 0.02 and darker < 0.83
+                else:
+                    # Where the names of the apps are dark it has a thread around it too: that it stays as it was is hardly seen there.
+                    right, seen_ = says_whose(place, was, thread=not behind)
+                    said_so.append(f"{ground}, {what}: {seen_}")
+                if not right:
+                    faults.append(f"the menu of {name} doesn't say whose it is. {said_so[-1]}")
                 touch("keyevent", "KEYCODE_BACK")
                 if not on_screen(lambda: not find(row)):
                     raise Wrong(f"{ground}: Back did not close the menu of {name}. On the screen: {words()}")
