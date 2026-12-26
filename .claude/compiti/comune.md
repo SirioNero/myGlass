@@ -1,10 +1,13 @@
 # Regole comuni (leggi prima del tuo compito)
 
-Repository: SirioNero/myGlass, PUBBLICO, clone in /home/user/myglass (tu lavori nel TUO worktree, mai in quella cartella).
+Repository: SirioNero/myGlass, PUBBLICO, clone in /home/user/myglass: non ci lavorare. Lavora in un clone leggero tuo nella
+scratchpad (`git clone --filter=blob:none --single-branch --branch main https://github.com/SirioNero/myGlass <scratchpad>/<nome>/myglass`):
+un worktree dato dalla sessione può essere di un altro repository. Mai tutti i rami `ci/preview-*`: riempiono il disco.
 Leggi `CLAUDE.md` e il file del tuo ruolo in `.claude/agents/` e seguili. Dove si parla di minuti di Actions da
 risparmiare: il repository è pubblico, i minuti sono gratis. Non sprecare tempo, ma prova quello che serve.
 
-- Niente root, ADB sul telefono dell'utente, Shizuku. Niente permesso INTERNET. Niente dipendenze nuove (nemmeno di
+- Niente root, ADB sul telefono dell'utente, Shizuku. Niente permesso INTERNET, tranne per i risultati del web chiesti con un
+  tocco (`search/Web*`, decisione dell'utente del 26 dicembre 2026): nessun'altra parte di myGlass usa la rete. Niente dipendenze nuove (nemmeno di
   test) e niente permessi nuovi nel manifest, tranne quello che il tuo compito nomina: se ne servirebbe un altro NON
   aggiungerlo, scrivilo nel resoconto.
 - Niente nomi, asset, icone di Apple; "iOS" e "Liquid Glass" non compaiono nell'app.

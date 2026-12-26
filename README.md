@@ -104,6 +104,29 @@ GrapheneOS. Not here yet: notification badges. Made with the help of Claude.
 [Making a theme](docs/THEMES.md) · [Making a widget](docs/WIDGETS.md). Both are data files: no code needed.
 [What is in the file with everything](docs/BACKUP.md).
 
+### Pour Binks a sake
+
+<p align="center">
+  <img src="docs/pour-binks-a-sake.svg" alt="Pour Binks a sake: a QR code for Bitcoin and one for Lightning" width="820">
+</p>
+
+myGlass is a free app, with no ads and no tracking. Pour Binks a sake to support the project.
+
+**Bitcoin**: send any amount to this address from your Bitcoin wallet.
+
+```
+bc1qu8q2sc5kuccjj3zpzzfpj85xn7szp73nae9xlx
+```
+
+**Lightning**: send any amount to this offer from a Lightning wallet that reads BOLT12 offers. The same offer works
+every time.
+
+```
+lno1pgqppmsrse80qf0aara4slvcjxrvu6j2rp5ftmjy4yntlsmsutpkvkt6878s8qcdajhkvvql4u7uzy3kprze6scetxlelt6zsez7cvr9gu8r5hv8qgp5lxfp2qmwy5p2373s6v2uk3qhf37j7jswy4attxwv4guvjpwwlygqx0zjdyg56psvp2dp85030cva49xwpu2kzy42jv4qemts386yhdfe8673xfvhmv20c9pqq96lxfjht0gmjwrsx6lesqazfguy0w8d4py64upykyrhc9tp950tqlhmvej3xqcnet5pqqedmqpphys3at8e8tsj4sm6p0ejgm0q6h3sn8ha7gl6vqhxcp6e2n2ehz3qq2afrj9kmuych7gdjwkr4uvq
+```
+
+In the app it is at the bottom of Look, under More: *Pour Binks a sake*, with a button that opens your wallet.
+
 ### License
 
 Copyright (C) 2026 SirioNero. myGlass is free software under the [AGPL-3.0](LICENSE). The Inter typeface comes
@@ -191,6 +214,29 @@ GrapheneOS. Mancano ancora i numeretti delle notifiche. Fatto con l'aiuto di Cla
 
 [Creare un tema](docs/THEMES.md) · [Creare un widget](docs/WIDGETS.md): sono file di dati, non serve scrivere codice.
 [Cosa c'è nel file con tutto](docs/BACKUP.md). Le guide sono in inglese.
+
+### Offri un liquore a Binks
+
+<p align="center">
+  <img src="docs/pour-binks-a-sake.svg" alt="Offri un liquore a Binks: un codice QR per Bitcoin e uno per Lightning" width="820">
+</p>
+
+myGlass è un'app gratuita, senza pubblicità e senza tracciamento. Offri un liquore a Binks per sostenere il progetto.
+
+**Bitcoin**: manda quanto vuoi a questo indirizzo dal tuo portafoglio Bitcoin.
+
+```
+bc1qu8q2sc5kuccjj3zpzzfpj85xn7szp73nae9xlx
+```
+
+**Lightning**: manda quanto vuoi a questa offerta da un portafoglio Lightning che legge le offerte BOLT12. La stessa
+offerta vale ogni volta.
+
+```
+lno1pgqppmsrse80qf0aara4slvcjxrvu6j2rp5ftmjy4yntlsmsutpkvkt6878s8qcdajhkvvql4u7uzy3kprze6scetxlelt6zsez7cvr9gu8r5hv8qgp5lxfp2qmwy5p2373s6v2uk3qhf37j7jswy4attxwv4guvjpwwlygqx0zjdyg56psvp2dp85030cva49xwpu2kzy42jv4qemts386yhdfe8673xfvhmv20c9pqq96lxfjht0gmjwrsx6lesqazfguy0w8d4py64upykyrhc9tp950tqlhmvej3xqcnet5pqqedmqpphys3at8e8tsj4sm6p0ejgm0q6h3sn8ha7gl6vqhxcp6e2n2ehz3qq2afrj9kmuych7gdjwkr4uvq
+```
+
+Nell'app è in fondo ad Aspetto, sotto Altro: *Offri un liquore a Binks*, con un tasto che apre il tuo portafoglio.
 
 ### Licenza
 
