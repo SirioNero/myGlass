@@ -11169,6 +11169,228 @@ def menu_listed():
         home()
 
 
+# The private space of Android, from Android 15: a profile that its owner locks, whose apps a Home shows apart from the
+# others and only while it is open (see the private space in CLAUDE.md). Made here from the shell as Settings makes it, with
+# the clock of the emulator in it, and started. The phone has no lock, so a space that was never set up opens without asking
+# for one, as UserManagerService lets it (requestQuietModeEnabled): with a lock Android would ask for it, and nobody here
+# could give it.
+SPACE_NAME = "Spazio privato"
+# Its buttons, by what they say to who has the screen read: their words are "Sblocca" and "Blocca". And the row of the search.
+SPACE_OPEN, SPACE_CLOSE, SPACE_ROW = "Sblocca lo spazio privato", "Blocca lo spazio privato", "Apri lo spazio privato"
+# The number that Android gives to the user of the space, once it is made.
+space_user = ""
+
+
+def a_space():
+    global space_user
+    made = adb("shell", "pm create-user --profileOf 0 --user-type android.os.usertype.profile.PRIVATE Privato 2>&1")
+    number = re.search(r"created user id (\d+)", made)
+    if not number:
+        raise NoStart(f"the emulator makes no private space: {' '.join(made.split())[:300]}")
+    space_user = number[1]
+    put = adb("shell", f"pm install-existing --user {space_user} {CLOCK[1]} 2>&1")
+    if "installed for user" not in put:
+        raise NoStart(f"the clock of the emulator is not put in the private space: {' '.join(put.split())[:300]}")
+    started = adb("shell", f"am start-user -w {space_user} 2>&1")
+    settle(60)
+    quiet, state, _ = space_said()
+    if quiet or state != "RUNNING_UNLOCKED":
+        raise NoStart(f"the private space did not start: Android says {state}{' and quiet' if quiet else ''}. {' '.join(started.split())[:300]}")
+
+
+def space_said():
+    """What Android says of the private space: whether it is quiet, which is locked; how it is running; and its serial
+    number, which is in the keys of its apps (AppEntry)."""
+    said = adb("shell", "dumpsys", "user").partition(f"UserInfo{{{space_user}:")[2].split("UserInfo{")[0]
+    if not said:
+        raise Wrong(f"Android has no user {space_user} any more")
+    flags, state, serial = (re.search(pattern, said) for pattern in (r"Flags: \d+ \(([^)]*)\)", r"State: (\S+)", r"serialNo=(\d+)"))
+    return "QUIET_MODE" in (flags[1] if flags else ""), state[1] if state else "", serial[1] if serial else space_user
+
+
+def to_the_end():
+    """The list of the apps scrolled until it moves no more: the private space is the last thing in it."""
+    still = 0
+    for _ in range(10):
+        before = screen()
+        touch("swipe", 540, 1900, 540, 900, 800)
+        time.sleep(1)
+        still = still + 1 if screen() == before else 0
+        if still == 2:
+            return
+
+
+def space_glass(within=30):
+    """The list of the apps, at its end: the box of the name of the private space there, or None. Android tells myGlass of
+    the space a moment after it changes."""
+    app_list()
+    end = time.monotonic() + within
+    while True:
+        to_the_end()
+        title = find(SPACE_NAME)
+        if title or time.monotonic() > end:
+            return title
+        time.sleep(2)
+
+
+def in_glass(title):
+    """The clocks under the name of the space: the one in its glass."""
+    return [box for names, box in screen() if CLOCK[0] in names and len(box) == 4 and box[1] > title[3]]
+
+
+def lock_space():
+    """Blocca, in the list: Android has the space quiet."""
+    if not space_glass() or not find(SPACE_CLOSE):
+        raise Unseen(f"the space is not open in the list of the apps. On the screen: {words()}")
+    tap(SPACE_CLOSE)
+    if not until(lambda: space_said()[0], 20):
+        raise Wrong(f"after Blocca Android has not locked the space: {space_said()}. On the screen: {words()}")
+
+
+def opened_in(package, user):
+    """Android has an activity of that app in that user, and myGlass is not in front."""
+    activities = adb("shell", "dumpsys", "activity", "activities")
+    return bool(re.search(rf"ActivityRecord\{{\S+ u{user} {re.escape(package)}/", activities)) and front(activities) not in (APP, None)
+
+
+def space_list():
+    """The private space is the last thing in the list of the apps: a glass with its name, open as the shell left it, with
+    the clock in it and Blocca, and said open to who has the screen read. Its clock opens from there, in the space."""
+    title = space_glass()
+    if not title:
+        raise Wrong(f"at the end of the list of the apps there is no {SPACE_NAME}, with the space open. On the screen: {words()}")
+    clocks, there = in_glass(title), sorted({name for names, box in screen() for name in names if len(box) == 4 and box[1] > title[3]})
+    picture("space-glass-open")
+    if not find(SPACE_CLOSE) or find(SPACE_OPEN) or not find(f"{SPACE_NAME}, sbloccato"):
+        raise Wrong(f"the space is open, and its glass is not said so, or has not Blocca alone. On the screen: {words()}")
+    if not clocks:
+        raise Wrong(f"under {SPACE_NAME} there is not the clock of the space, but {there}")
+    touch("swipe", *centre(clocks[0]) * 2, 60)
+    if not until(lambda: opened_in(CLOCK[1], space_user), 20):
+        raise Wrong(f"the clock of the space did not open in it: in front there is {front()}. On the screen: {words()}")
+    picture("space-clock")
+    home()
+    return f"Under {SPACE_NAME}: {', '.join(there)}. The clock opened in user {space_user}"
+
+
+def space_lock():
+    """Blocca locks it: Android has the space quiet, its apps leave the glass, and Sblocca is there in place of Blocca."""
+    lock_space()
+    if not on_screen(lambda: find(SPACE_OPEN) and not find(SPACE_CLOSE), 20):
+        raise Wrong(f"the space is locked, and in its glass there is not Sblocca alone. On the screen: {words()}")
+    to_the_end()
+    title = find(SPACE_NAME)
+    picture("space-glass-locked")
+    if not title or not find(f"{SPACE_NAME}, bloccato"):
+        raise Wrong(f"the locked space is not at the end of the list, or not said locked. On the screen: {words()}")
+    if in_glass(title):
+        raise Wrong(f"the space is locked, and its clock is still in the list. On the screen: {words()}")
+    return f"Android says {space_said()[1]}"
+
+
+def space_unlock():
+    """Sblocca asks Android to open it: here, with no lock, it opens at once, and its clock is in the glass again."""
+    if not space_glass() or not find(SPACE_OPEN):
+        raise Unseen(f"the space is not locked in the list of the apps. On the screen: {words()}")
+    tap(SPACE_OPEN)
+    if not on_screen(lambda: find(SPACE_CLOSE), 30):
+        raise Wrong(f"after Sblocca the space did not open: Android says {space_said()}. On the screen: {words()}")
+    to_the_end()
+    title = find(SPACE_NAME)
+    picture("space-glass-unlocked")
+    if not title or not in_glass(title):
+        raise Wrong(f"the space is open again, and its clock is not in the glass. On the screen: {words()}")
+    quiet, state, _ = space_said()
+    if quiet or state != "RUNNING_UNLOCKED":
+        raise Wrong(f"the glass says open, and Android says {state}{' and quiet' if quiet else ''}")
+    return f"Android says {state}"
+
+
+def space_search():
+    """The search finds the clock of the space while it is open, and not while it is locked. The name of the space, written
+    whole, finds a row that opens it; and once it is open, the same words find its apps."""
+    clocks = lambda: sum(CLOCK[0] in names for names, box in screen() if len(box) == 4)
+    look_for("orologio", CLOCK[0])
+    open_found = clocks()
+    picture("space-search-open")
+    lock_space()
+    look_for("orologio", CLOCK[0])
+    closed_found = clocks()
+    picture("space-search-closed")
+    if open_found != closed_found + 1:
+        raise Wrong(f"with the space open the search finds {open_found} clocks, and with it locked {closed_found}")
+    look_for("spazio privato", SPACE_ROW)
+    picture("space-search-row")
+    tap(SPACE_ROW)
+    if not until(lambda: not space_said()[0], 30):
+        raise Wrong(f"the row of the search did not open the space: Android says {space_said()}. On the screen: {words()}")
+    if not on_screen(lambda: find(CLOCK[0]) and not find(SPACE_ROW), 20):
+        raise Wrong(f"the space is open, and the same words do not find its clock in place of the row. On the screen: {words()}")
+    picture("space-search-opened")
+    home()
+    return f"Clocks found: {open_found} with the space open, {closed_found} with it locked"
+
+
+def space_hidden():
+    """Where Android is told to hide the space while it is locked (as Settings does, Spazio privato, Nascondi), the list of
+    the apps has nothing of it then, and the search finds the row that opens it; open, it is in the list again."""
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip() or 0)
+    if sdk < 36:
+        raise Unseen(f"Android {sdk} has no way to tell it to a Home: LauncherUserInfo.getUserConfig is from Android 16")
+    try:
+        adb("shell", "settings put secure hide_privatespace_entry_point 1")
+        lock_space()
+        if not on_screen(lambda: not find(SPACE_NAME) and not find(SPACE_OPEN), 20) or space_glass(within=5):
+            raise Wrong(f"hidden and locked, the space is still in the list of the apps. On the screen: {words()}")
+        picture("space-hidden-list")
+        look_for("spazio privato", SPACE_ROW)
+        picture("space-hidden-row")
+        tap(SPACE_ROW)
+        if not until(lambda: not space_said()[0], 30):
+            raise Wrong(f"the row of the search did not open the hidden space: Android says {space_said()}")
+        if not space_glass() or not find(SPACE_CLOSE):
+            raise Wrong(f"hidden but open, the space is not in the list of the apps. On the screen: {words()}")
+        picture("space-hidden-open")
+    finally:
+        adb("shell", "settings delete secure hide_privatespace_entry_point")
+        home()
+    return f"Android {sdk}"
+
+
+def space_kept():
+    """Nothing of the private space is kept once its clock was opened from the list and found by the search: no key of its
+    apps in opened.json, settings.json or search.json, nor in the copy of everything, nor in what myGlass writes in the log.
+    The clock of the phone, opened from the Home, is counted as ever."""
+    key = re.compile(rf"#{space_said()[2]}(?![0-9A-Fa-f])")
+    home()
+    tap(CLOCK[0])
+    if not until(lambda: opened_in(CLOCK[1], 0), 20):
+        raise Unseen(f"the clock of the phone did not open from the Home: in front there is {front()}")
+    home()
+    if not until(lambda: f"{CLOCK[1]}/" in adb("shell", "cat", COUNTED), 15):
+        raise Wrong(f"the clock of the phone opened from the Home is not counted in opened.json: {adb('shell', 'cat', COUNTED)[:300]}")
+    found = [path.rpartition("/")[2] for path in (COUNTED, SETTINGS, LOOKS) if key.search(adb("shell", "cat", path))]
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    copies = lambda: adb("shell", "ls -t /sdcard/Download/myGlass-*.zip").split()
+    if not wait("Il file è salvato.", within=20) or not copies():
+        raise Unseen(f"the copy of everything is not saved: {copies()}. On the screen: {words()}")
+    copy = subprocess.run(["adb", "exec-out", "cat", copies()[0]], capture_output=True, timeout=60).stdout
+    with zipfile.ZipFile(io.BytesIO(copy)) as inside:
+        found += [f"the copy, {name}" for name in inside.namelist() if key.search(inside.read(name).decode("utf-8", "replace"))]
+    found += [f"the log: {line[:200]}" for line in adb("logcat", "-d", "-s", "myGlass").splitlines() if key.search(line)]
+    home()
+    if found:
+        raise Wrong(f"something of the private space is kept, with #{space_said()[2]}: {'; '.join(found)}")
+    return "Neither the files, nor the copy, nor the log"
+
+
 # The Home with real apps, from F-Droid: real_apps.py says which, and what each is for. The apps of the emulator have no icon
 # of the old kind and few actions, and nobody uses their widgets. These come from the network, so their groups are only for
 # who asks for them by name (BY_NAME).
@@ -12018,6 +12240,7 @@ REAL_PUT = "the widgets of the real apps are put on the Home", real_put
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
 A_HOUSE = "the friend is installed with a house, which is on", a_house
 A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
+A_SPACE = "a private space is made from the shell, with the clock of the emulator in it, and started", a_space
 # In place of the install of this version: the two phones that it comes to as an update.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
 OVER_A_PHOTO = "the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme", published_over_a_photo
@@ -12251,6 +12474,13 @@ STEPS = [
     ("resize-seen", "pictures of the arcs and of the frame around a wide widget, a small one and one of another app, light, dark, on white panels, over a light photo and a dark one", resize_seen),
     ("edit-seen", "pictures of the Home being changed, under four themes, over a dark photo, with letters twice as large on a wide screen and on a narrow one, and full of icons", edit_seen),
     # What happens to who has myGlass already. The version it begins from changes by itself at every Release.
+    group("space", OPENED, A_SPACE),
+    ("space-list", "the private space is a glass at the end of the list of the apps, open with its clock and Blocca, and the clock opens in the space", space_list),
+    ("space-lock", "Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place", space_lock),
+    ("space-unlock", "Sblocca opens it, on a phone with no lock at once, and its clock is back", space_unlock),
+    ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
+    ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
+    ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
     ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
