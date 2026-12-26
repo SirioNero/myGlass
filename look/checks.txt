@@ -1,0 +1,6 @@
+ok        look-shape: a shape chosen for the icons is that of the icons of the Home, also after a force-stop. the corners of an icon changed by 0.095 0.016 0.086 0.092, the top right one less than the others
+ok        look-wallpaper: a photo is behind every theme, moved and darkened as it was laid in Aspetto. laid as {'x': 0.638868, 'y': 0.5833209, 'zoom': 2.0003018, 'dark': 0.74984914}: the wallpaper went from 0.52 to 0.21, with another theme too, and the dock of a light one over it is as light as 0.24, where the photo is 0.30
+ok        look-search: the page that says where to search opens from Aspetto; what Android is told no for stays off, and says so
+ok        look-grid: five columns chosen in the card of the grid, for the copy that follows to take along
+ok        look-copy: everything out to one file, and back in from it as it was; a damaged file changes nothing, and nothing is asked of Android by itself. myGlass-2026-12-26.zip, 2 KB: myglass.json, search.json, settings.json, photos/642d743a-2376-4e04-9d0b-a99a91b91511.webp
+ok        look-moved: the copy of another user of the phone finds the apps that are here, and says which are not. 4 icons of the dock and 12 tiles are as they were, and two were left out

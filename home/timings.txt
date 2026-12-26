@@ -1,0 +1,23 @@
+home
+     67 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     22 s  own-entry
+     25 s  own-entry-home
+     14 s  theme-light
+     12 s  theme-dark
+     12 s  theme-monokai
+     21 s  widget-ready
+     18 s  widget-made
+     16 s  restart
+     18 s  update
+     25 s  widget-edge
+     37 s  theme-import
+     32 s  theme-delete
+     35 s  licenses
+     40 s  measures
+     68 s  widget-bare
+     37 s  widget-glass
+     38 s  widget-ground
+      2 s  the logs, at the end
+    508 s  all of home: 692 s before the 1200 s after which no other check starts
