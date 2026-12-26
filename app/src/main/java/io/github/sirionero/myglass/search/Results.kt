@@ -59,8 +59,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -473,7 +475,10 @@ private fun Seen(files: Files, file: Filed, bare: Boolean) {
 private fun Picture(image: ImageBitmap, shape: Shape) =
     Image(image, null, Modifier.size(MARK).clip(shape).border(1.dp, LocalTheme.current.ink.copy(alpha = 0.12f), shape), contentScale = ContentScale.Crop)
 
-/** A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. */
+/**
+ * A row: what was found, and what touching it does, that TalkBack says too. One that [opens] nothing is only read. What a row
+ * says that is [spoken] is read aloud also when it changes by itself.
+ */
 @Composable
 internal fun Touched(
     searching: Searching,
@@ -486,6 +491,7 @@ internal fun Touched(
     large: Boolean = false,
     hold: Boolean = false,
     opens: Boolean = true,
+    spoken: Boolean = false,
     lines: Int = 1,
     trailing: @Composable RowScope.() -> Unit = {},
     sign: @Composable () -> Unit,
@@ -501,24 +507,27 @@ internal fun Touched(
         quiet()
         searching.held = Searching.Held(one, bounds)
     }
-    val touch = if (!opens) Modifier.semantics(mergeDescendants = true) { } else Modifier
-        .combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
-            if (one !is Found.Sum) quiet()
-            searching.run(one)
-        }
+    val said = if (spoken) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
+    val touch = said.combinedClickable(source, indication = null, onClickLabel = does, onLongClick = if (hold) ask else null) {
+        if (one !is Found.Sum) quiet()
+        searching.run(one)
+    }
+    // Only what is written there, and not all of the row with its button: when who has the screen read asks for something that
+    // does nothing, Android puts a finger in the middle of it.
+    val read = said.semantics(mergeDescendants = true) { }
     Row(
         modifier
             .fillMaxWidth()
             .onGloballyPositioned { bounds = it.boundsInWindow() }
             .background(ground, RoundedCornerShape(ROUND - EDGE))
-            .then(touch)
+            .then(if (opens) touch else Modifier)
             .heightIn(min = 58.dp)
             .padding(horizontal = ROW_SIDE, vertical = 8.dp),
         Arrangement.spacedBy(ROW_GAP),
         Alignment.CenterVertically,
     ) {
         sign()
-        Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
+        Column(Modifier.weight(1f).then(if (opens) Modifier else read), Arrangement.spacedBy(1.dp)) {
             Say(title, if (large) Type.Section else Type.Body, lines = if (one is Found.Web || one is Found.InStore) 2 else 1)
             if (detail.isNotEmpty()) Say(detail, Type.Small, if (best || pressed) theme.softMarked else theme.soft, lines = if (one is Found.InStore) 2 else lines)
         }

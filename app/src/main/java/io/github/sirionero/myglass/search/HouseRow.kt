@@ -109,8 +109,9 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     Touched(
         searching, one, best, thing.title, now.line(thing, source, searching.search.numbers) { words.getString(it) },
         stringResource(if (after == Outcome.Refused) R.string.find_opens else R.string.find_open_in, source),
-        modifier = Modifier.onGloballyPositioned { sight.lies(one.id, it.boundsInWindow()) }.then(if (touched) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
+        modifier = Modifier.onGloballyPositioned { sight.lies(one.id, it.boundsInWindow()) },
         opens = thing.opens || after == Outcome.Refused,
+        spoken = touched,
         lines = if (after == null) 1 else 2,
         trailing = {
             val verb = doing ?: known?.verb
