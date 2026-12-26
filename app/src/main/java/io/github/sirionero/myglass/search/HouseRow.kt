@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -142,7 +143,7 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
     val act: @Composable (Modifier) -> Unit = { modifier ->
         val verb = doing ?: known?.verb
-        if (verb != null) Act(verb, thing.kind, thing.title, waits = doing != null, typed = typed, sight.calm, modifier) {
+        if (verb != null) Act(verb, thing.kind, thing.title, line.rest.takeIf { thing.says && !touched }, waits = doing != null, typed = typed, sight.calm, modifier) {
             touched = true
             house.touch(one.id, thing.kind, it)
         }
@@ -189,10 +190,11 @@ internal fun WhereAndHow(where: String, how: String, colour: Color) = Layout(
  * changes around it. While the thing [waits] for something to be done nothing else can be asked of it.
  *
  * The fingers are read here one by one, as it matters when each of them came down; who has the screen read, or uses a
- * keyboard, has no finger, and comes the other way.
+ * keyboard, has no finger, and comes the other way. Who only hears the word has to be told when it is another by the time of
+ * the touch: [how] the thing is belongs to what is read of its button, as what is read again when it changes there.
  */
 @Composable
-private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, typed: String, calm: Calm, modifier: Modifier, run: (Verb) -> Unit) {
+private fun Act(verb: Verb, kind: ThingKind, title: String, how: String?, waits: Boolean, typed: String, calm: Calm, modifier: Modifier, run: (Verb) -> Unit) {
     val theme = LocalTheme.current
     val press = remember(typed, calm) { Press(calm) }
     var asks by remember(press) { mutableStateOf(false) }
@@ -219,7 +221,8 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, type
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val density = LocalDensity.current
     val wide = remember(measurer, density, all) { with(density) { all.maxOf { measurer.measure(it, WORD, softWrap = false, maxLines = 1).size.width }.toDp() } }
-    val says = stringResource(R.string.house_button, word, title)
+    // What is confirmed is written there no more: who can't see the row is told all the same.
+    val says = stringResource(R.string.house_button, stringResource(verb.word), title).let { if (asks) stringResource(R.string.house_button, confirm, it) else it }
     val slight = with(density) { SLIGHT.toPx() }
     val scale by animateFloatAsState(if (held) 0.94f else 1f, spring(dampingRatio = 0.6f, stiffness = 700f), label = "act")
     Box(
@@ -233,6 +236,7 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, waits: Boolean, type
                     }
                     .semantics {
                         contentDescription = says
+                        if (how != null) stateDescription = how
                         if (asks) liveRegion = LiveRegionMode.Polite
                     }
                     .clickable(remember { MutableInteractionSource() }, indication = null, enabled = !waits, role = Role.Button) { does(press.click(SystemClock.uptimeMillis())) }
