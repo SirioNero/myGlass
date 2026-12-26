@@ -26,6 +26,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 - `home/` griglia, gesti, dock, libreria app. `widget/` modello, disegno, editor. `system/` sfondo di Android.
 - `guest/` i widget delle altre app (`Guest.kt` è Kotlin puro, con test: celle, limiti, cosa ridare ad Android).
 - `search/` la ricerca (vedi sotto).
+- `notices/` le notifiche delle altre app, per chi le vuole: chi le ascolta, e quello che se ne tiene (`Note.kt` e
+  `Written.kt` sono Kotlin puro, con test; vedi "Ricerca").
 - Il vetro: `assets/shaders/glass.agsl`. La Home disegna lei lo sfondo, perché Android non lascia leggere i
   pixel dietro un'app; così un pannello costa solo qualche lettura di texture. Un pannello è una lastra sottile:
   il corpo uguale da un lato all'altro, e solo lungo il bordo una lente stretta e un filo di luce di 0,7 dp, pieno
@@ -1095,6 +1097,65 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     - Una riga che non apre niente chi si fa leggere lo schermo la trova senza il suo tasto (`opens` in `Touched`): due suoi
       tocchi su una cosa che non fa niente diventano un dito nel mezzo di lei, che coi caratteri grandi può essere il tasto.
   - Quello che un'altra app, o un file, dice di sé passa da `told` (`Told.kt`): solo testo, una riga, 160 segni al più.
+  - Quello che le persone scrivono lo si trova in due posti, spenti finché qualcuno non li accende: gli SMS
+    (`TextMessages.kt`, `READ_SMS`; le regole in `Messages.kt`, pura, con test) e "Tra le notifiche" (`Noticed.kt` e
+    `notices/`), i messaggi di ogni app finché la loro notifica è lì. **Di quello che c'è scritto, e di chi l'ha scritto,
+    niente va nel log, su disco, in una copia o a un'altra app**: nel log c'è quanto ci ha messo a leggere gli SMS, e di che
+    tipo era un errore. Né al servizio di Android che riceve i testi sullo schermo delle app (Content Capture: sui Pixel lo usa
+    Android System Intelligence, GrapheneOS non ce l'ha). Compose gli dà ogni parola che disegna: a ogni avvio mette da sé su
+    sì `importantForContentCapture` della sua vista, non chiede a nessuna vista se è importante, e salta solo i campi password,
+    non quello che è `sensitiveContent` (letto nei sorgenti di Compose 1.11.2): una vista messa a no non basterebbe. Per questo
+    `MainActivity.onCreate` lo spegne per tutta la finestra di myGlass (`setContentCaptureEnabled(false)`, dove Android dice di
+    chiamarlo): Compose fa ancora il suo lavoro, e Android lo butta. Letto, non visto: l'emulatore quel servizio non ce l'ha.
+    - Si leggono dalla terza lettera (`inMessages`), mai all'avvio né aprendo la ricerca: gli ultimi 10.000 SMS, di mille
+      segni al più, e i messaggi di 50 notifiche. Se ne vanno un minuto dopo la ricerca, e subito quando il posto si spegne o
+      Android lo nega: dall'heap di Java, che è quello che guarda `messages-gone`. Le parole che Android ha già impaginato per
+      disegnarle (la cache di minikin, nella memoria nativa) possono restare finché altre non prendono il loro posto, e lì non
+      guarda nessuno. Una loro riga è contenuto sensibile (`MessageRow.kt`): da Android 15 chi condivide lo schermo non la fa
+      vedere.
+    - Così anche le loro righe, che Compose da solo terrebbe. Lo stato di un elenco ha tutto quello che l'elenco ha mostrato
+      per ultimo: quello dei risultati è loro, e non della Home. E dove la Home non si ridisegna, con un'altra app davanti o lo
+      schermo spento, quello che stava attorno alle righe le ha ancora com'erano: un minuto dopo la si disegna una volta, dove
+      nessuno la vede (`drawUnseen` in `Searching.kt`). Visto nell'heap di myGlass, nell'emulatore.
+    - Un messaggio arrivato con un codice, per entrare o per pagare, si trova tre ore dopo (`Codes.kt`, pura, con test:
+      `waits`, `hasCode`). Android 17 fa così da sé con gli SMS, per chi non è fidato, e una Home non lo è: il provider li
+      lascia fuori finché non sono passate tre ore (`getOtpWhereFilter` in `ProviderUtil.java` di TelephonyProvider, letto
+      nel sorgente di GrapheneOS; in Android 15 e 16 fino a QPR1 non c'è). Sotto la 17 lo fa myGlass: salta gli SMS in arrivo
+      da meno di tre ore con quello che può essere un codice. Una notifica con un codice, dalla 15, Android la dà nascosta a
+      chi non è fidato, ma intera alla Home predefinita, a cui il suo ruolo dà `receive_sensitive_notifications`: lì una riga
+      con un codice aspetta tre ore su ogni versione. Un codice qui sono da 4 a 8 cifre, anche a gruppi divisi da uno spazio
+      o un trattino, senza altre cifre accanto, o una parola di 5-8 lettere e cifre con almeno una cifra: più largo di
+      Android, di cui non si è letto come riconosce un codice (è in ExtServices), così aspettano anche un anno, un numero di
+      telefono, «COVID19». Meglio uno in più che uno in meno. Il tempo si legge quando si cerca, come nel resto della
+      ricerca: un messaggio torna da sé. Uno con un'ora più avanti di adesso, da un orologio spostato, aspetta anche lui.
+      Non visto nell'emulatore: i messaggi della Preview non hanno cifre, apposta.
+    - Ogni parola scritta deve cominciarne una del messaggio o di chi l'ha mandato, senza errori perdonati; le parolette non
+      contano; un numero da sei cifre in su vale anche se è un pezzo di quello di chi scrive. La riga dice chi (il nome in
+      rubrica, se i contatti sono accesi, o il numero coi suoi spazi), il punto del testo in cui c'è la parola (`pieceOf`), e
+      quando. Le righe sono due, se si è trovato anche altro (`few`).
+    - Il tasto Vai apre una conversazione solo se quello che è scritto sta tutto nel nome o nel numero di chi c'è: non una
+      trovata per una parola del testo, né una riga delle notifiche di cui Android non conosce la conversazione (`byGo`).
+    - Lo stesso messaggio, come SMS e come notifica, ha una riga sola, tra gli SMS (`isAlso`: stesse parole, stesso mittente,
+      entro dieci minuti). Una notifica trovata solo per il nome non ha una riga se la sua conversazione ne ha già una.
+    - Chi ascolta le notifiche (`notices/Listener.kt`) sta nel processo della Home: se cade, cade lei, e Android la rifà con
+      la stessa notifica ancora lì. Sul main passa soltanto l'oggetto, com'è; lo legge `Notices`, su una corsia sua, ognuno
+      dentro un suo riparo (`readEach`: un'altra app può averci messo una classe che solo lei ha). Di una notifica tiene la
+      chiave, l'app col profilo, l'ora e se è un messaggio (`Note`, al più 200): quello che dice, e di che conversazione è, lo
+      si chiede ad Android di nuovo, per chiave, mentre qualcuno cerca. L'id di una conversazione può dire chi scrive
+      (quello di WhatsApp il numero, dice una revisione: non verificato qui), e così il pezzo della chiave che sceglie l'app,
+      il tag: la chiave resta solo finché "Tra le notifiche" è accesa e Android le porta. Un riassunto di gruppo non è un
+      messaggio (`isMessage`).
+    - È collegato finché qualcuno lo vuole (`Use`: adesso solo la ricerca; chi altro ne ha bisogno aggiunge un valore). Spento
+      gli si dice di smettere (`requestUnbind`), e riacceso di tornare: la concessione in Android resta. Finché `search.json`
+      non è letto non si sa, e non si fa niente (`Kept`, pura, con test).
+    - Un tocco su una riga delle notifiche apre la conversazione, se Android la conosce; se no quello che aprirebbe la
+      notifica: è l'unico `PendingIntent` di un'altra app che myGlass manda (`Notices.open`), e come si chiede cambia con la
+      versione di Android (`startMode`); se nemmeno quello, l'app.
+    - A un'app arrivata da un file Android può negare SMS e notifiche senza chiedere niente a nessuno ("impostazioni con
+      limitazioni"). Dopo un no (non mentre la domanda è sullo schermo: `Sources.waits`) la riga che li propone apre la pagina
+      "Ricerca", dove una volta sola c'è cosa fare e il tasto per la pagina dell'app (`Asking.guarded`, `Sources.stuck`). La
+      voce nei tre puntini di quella pagina c'è solo dopo che Android ha detto di no (visto nell'emulatore, con Android 15 e
+      17).
   - Le parole si confrontano in `Names.kt` e `Find.kt` (pure, con test come tutto quello che non parla con Android):
     l'inizio di ogni parola, senza accenti né segni. Solo tra le app del telefono, che sono poche, si indovina anche
     (`guess`): iniziali, pezzi di parola, un errore da quattro lettere. In un elenco lungo (pagine, azioni, contatti,
@@ -1402,7 +1463,9 @@ Difetti noti:
       fonte spenta e riaccesa dalla pagina "Ricerca"), `search-taken-back` (Android toglie i due permessi mentre quello
       che hanno trovato è sullo schermo, e per farlo chiude myGlass: è di nuovo lì, trova il resto, e propone ancora
       quelle due fonti), `search-most` (la ricerca si apre con le app più usate, anche se sono solo due, e nient'altro;
-      l'elenco tirato su non le ha).
+      l'elenco tirato su non le ha). La pagina "Ricerca" è più lunga dello schermo: qui e negli altri gruppi un controllo porta
+      in vista quello che ci guarda (`bring`), e se dice che Android non permette un posto lo si vede sulla riga di quel posto
+      (`says_no`), non contando quante volte c'è scritto.
     - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
       nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
       sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
@@ -1449,7 +1512,10 @@ Difetti noti:
       che restano, le lettere nel log.
     - `sources-seen`: `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
       tastiera e senza, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, dove
-      si scorre fino ai file, e con la pagina "Ricerca").
+      si scorre fino ai file, e con la pagina "Ricerca"), `messages-themes` (lo stesso con SMS e notifiche, e la pagina dopo che
+      Android ha detto di no a tutti e due), `limited` (Android che nega gli SMS come a un'app arrivata da un file: la ricerca
+      dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede. Sta qui perché con
+      `messages` non c'è posto).
     - `house`, le cose di casa, con l'amica: `house-on` (senza un'app che le abbia niente dice che potrebbero esserci; quando
       c'è la ricerca la propone per prima, un tocco apre l'amica, che lascia entrare myGlass, e tornando indietro le cose
       sono lì, trovate per nome, per stanza e per quello che sono; una temperatura che si guarda si aggiorna dov'è),
@@ -1485,6 +1551,26 @@ Difetti noti:
       per il motore che li dice da sé è solo una guardia), `host-relaunch` (i colori del telefono cambiano mentre quel
       widget è sullo schermo: la Home resta quella, sulla stessa pagina, e il widget è ancora lui, stesso id, disegnato
       di nuovo coi colori nuovi).
+    - `messages`, quello che le persone scrivono. All'amica scrive qualcuno quando un controllo lo dice (`writes`,
+      `tools/friend/…/Writer.kt`), con quello che c'è sullo schermo lasciato com'è; gli SMS li fa arrivare l'emulatore, senza
+      cifre, o Android li terrebbe per dei codici. `sms` (dalla riga in fondo ai risultati alla domanda di Android; uno si
+      trova per una parola, da solo, con chi l'ha mandato; di uno lungo si vede il punto giusto; un tocco apre la sua
+      conversazione, il tasto Vai no), `notes` (la riga apre la pagina di Android, e tornando indietro la ricerca è com'era;
+      il messaggio con una conversazione apre quella, l'altro quello che dice la sua notifica; né un riassunto di gruppo né
+      un avviso sono righe; uno tolto non si trova più), `messages-once` (un SMS che ha anche una notifica ha una riga sola,
+      e spenti gli SMS è tra le notifiche. La mette l'amica, come un'app che mostra gli SMS accanto ai suoi messaggi: quella
+      degli SMS dell'emulatore non ne mette), `notes-off` (spenta "Tra le notifiche" dalla pagina, con l'accesso ancora dato,
+      Android non le porta più a myGlass, `dumpsys notification`, e non si trovano; riaccesa sì, senza domande),
+      `messages-gone` (un minuto dopo che la ricerca è stata lasciata per un'altra app in quello che myGlass ha in memoria,
+      `am dumpheap`, non c'è più nessuno dei testi trovati, né di quelli solo guardati, che prima c'erano tutti),
+      `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo: le loro righe se ne vanno da sole e gli
+      SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti e due, la pagina dice che Android non
+      li permette, e di quello che era scritto non c'è niente),
+      `notes-spoiled` (con una notifica i cui messaggi nessuno può leggere myGlass è lo stesso processo, scrive nel log che
+      una cosa non si legge e trova le altre, anche quando parte con quella già lì. La tendina di Android, 15 o 17, ci
+      cadrebbe a ogni riavvio, e coprirebbe tutto: per questo la notifica sta in fondo a un gruppo di tredici, di cui Android
+      prepara solo le prime nove, e il controllo viene dopo quelli che guardano lo schermo), `messages-quiet` (niente di quei
+      testi, di chi li ha scritti e di quello che è stato cercato è nel log o nei file di myGlass).
     - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
       "Create shortcut" nel suo menu. `pin-asked` (sopra la rubrica sale il pannello; "Annulla", Indietro e un tocco fuori
       non lasciano niente: né sulla Home, né in quello che Android conta, `dumpsys shortcut`, né in `pins.json`; e nemmeno
@@ -1683,17 +1769,18 @@ Difetti noti:
     minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
     minuti, 24. `look` fino
     a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `memory-long` e `home` fino a 11, `pins`, `pins-actions`, `guests` e `shape-seen`
-    fino a 10, e così `resize-seen`, `folders-seen`, con `menu-seen`, e `pins-seen`, con `edit-undo`; `focus`, `shape`, `phone`
-    e `resize` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
+    `search-top` riscrive le lettere), `messages` fino a 12, su una macchina lenta (la corsa ha avvisato; di solito da 10
+    a 11), `memory-long` e `home` fino a 11, `pins`,
+    `pins-actions`, `guests` e `shape-seen` fino a 10, e così `resize-seen`, `folders-seen`, con `menu-seen`, e `pins-seen`,
+    con `edit-undo`; `focus`, `shape`, `phone` e `resize` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `memory` fino a
     9, `start` fino a 8 e mezzo, `folders` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
-    `sources-seen` fino a 6 e mezzo, `house` fino a 9, `house-trust` e `house-seen` fino a 7 e mezzo, `published-photo` 5,
-    `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli
-    vorrebbero più di tre ore.
-    Con `focus`, `sources`, `sources-seen`, i tre della casa e `published-photo` i gruppi sono ventisette, e GitHub dà venti
-    macchine alla volta: in una corsa intera almeno sette aspettano che altri finiscano. Il 26 dicembre, quando erano
+    `sources-seen` fino a 8 e mezzo (con Android 17 fino a 11 e mezzo), `house` fino a 9, `house-trust` e `house-seen` fino
+    a 7 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo
+    l'altro gli stessi controlli vorrebbero più di tre ore.
+    Con `focus`, `sources`, `sources-seen`, `messages`, i tre della casa e `published-photo` i gruppi sono ventotto, e GitHub
+    dà venti macchine alla volta: in una corsa intera almeno otto aspettano che altri finiscano. Il 26 dicembre, quando erano
     ventiquattro e c'erano altre corse accanto, hanno aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo

@@ -2722,7 +2722,7 @@ def look_search():
     no = lambda: views(resource_id="com.android.permissioncontroller:id/permission_deny_button")
     page = lambda: views(package="com.android.settings", checkable="true")
     answers = ("Contatti", no, lambda: touch("swipe", *centre(no()[0]) * 2, 60)), ("File", page, lambda: touch("keyevent", "KEYCODE_BACK"))
-    for done, (place, asked, answer) in enumerate(answers, 1):
+    for place, asked, answer in answers:
         bring(place)
         for _ in range(2):
             tap(place)
@@ -2731,8 +2731,15 @@ def look_search():
         else:
             raise Wrong(f"{place} was turned on, and Android did not ask. In front: {front()}. On the screen: {words()}")
         answer()
-        if not on_screen(lambda: refused() == done, 25):
-            raise Wrong(f"Android was told no for {place}, and the page says so {refused()} times, not {done}. On the screen: {words()}")
+        if not on_screen(lambda: place in refused(), 25):
+            raise Wrong(f"Android was told no for {place}, and the page says so of {sorted(refused()) or 'nothing'}. On the screen: {words()}")
+    # Of the first it still says so, further up than the screen reaches by now.
+    for _ in range(3):
+        if find(answers[0][0]):
+            break
+        touch("swipe", 540, 900, 540, 1900, 1500)
+        time.sleep(1)
+    says_no(*(place for place, _, _ in answers))
     picture("look-search-refused")
     bring("Sul web")
     # A switch says whether it is on to who has the screen read aloud: this one is, before it is touched.
@@ -2745,8 +2752,8 @@ def look_search():
         raise Wrong(f"contacts and files were turned on and the web off, and what is saved is {looks()}")
     if (before, read_aloud("Sul web")) != ("on", "off"):
         raise Wrong(f"the web was on and is off, and its switch said {before} and now says {read_aloud('Sul web')}")
-    # Closed, there is Aspetto again, where it was left.
-    go(lambda: find("Cosa trova") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
+    # Closed, there is Aspetto again, where it was left. As long as it is not, that row is there.
+    go(lambda: find("Sul web") and tap("Chiudi"), "Aspetto", "Ricerca", fault=Wrong)
 
 
 def look_copy():
@@ -2829,8 +2836,8 @@ def look_copy():
     drawn("After the copy was put back")
     app_list()
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
-    if not on_screen(lambda: refused() == 2):
-        raise Wrong(f"files and contacts are on in the copy and not allowed here, and the page of the search says so {refused()} times. On the screen: {words()}")
+    # They are on in the copy, and not allowed here.
+    says_no("Contatti", "File")
     return f"{file.rpartition('/')[2]}, {len(copy) // 1024} KB: {', '.join(has)}"
 
 
@@ -5675,8 +5682,24 @@ def looks():
 
 
 def refused():
-    """How many places the page of the search says that Android does not allow."""
-    return sum("Android non lo permette ancora: accendi per chiederlo di nuovo" in names for names, _ in screen())
+    """The places that the page of the search says that Android does not allow, of those on the screen: each has its name right over
+    those words. Of a row that is half out of the screen the words may be as low as what is between the two: they are no name."""
+    words = "Android non lo permette ancora: accendi per chiederlo di nuovo"
+    there = [(names, box) for names, box in screen() if len(box) == 4]
+    said = [box for names, box in there if words in names]
+    return {name for names, box in there if words not in names for name in names if any(box[0] == one[0] and abs(one[1] - box[3]) < 13 for one in said)}
+
+
+def says_no(*places):
+    """The page of the search says of these, and of nothing else on the way from one to the next, that Android does not allow them.
+    There are more places than the screen has room for: each is looked at where it is."""
+    said = set()
+    for place in places:
+        bring(place)
+        on_screen(lambda: place in refused())
+        said |= refused()
+    if said != set(places):
+        raise Wrong(f"the page of the search says that Android does not allow {sorted(said) or 'nothing'}, and it is {list(places)}. On the screen: {words()}")
 
 
 def search_options():
@@ -5711,8 +5734,7 @@ def search_taken_back():
     look_for("caled", CALENDAR[0], *offers)
     picture("search-taken-back-found")
     go(on(OPTIONS), "Cosa trova", fault=Wrong)
-    if not on_screen(lambda: refused() == 2, 15):
-        raise Wrong(f"the page of the search says {refused()} times that Android does not allow it, and not of both. On the screen: {words()}")
+    says_no("Contatti", "File")
 
 
 def opened_more(count):
@@ -6499,11 +6521,15 @@ def music_files():
     else:
         raise Unseen(f"the switch of Android's page did not turn. On the screen: {words()}")
     touch("keyevent", "KEYCODE_BACK")
-    if not wait("Cosa trova", IN_MUSIC, IN_FILES, within=25) or turned_on(IN_MUSIC, IN_FILES) != [IN_MUSIC] or looks() != {"Music": True}:
-        raise Wrong(f"the music was allowed, and it is not the only one of the two that is on: {looks()}. On the screen: {words()}")
+    if not wait("Cosa trova", IN_MUSIC, within=25) or not turned_on(IN_MUSIC) or looks() != {"Music": True}:
+        raise Wrong(f"the music was allowed, and it is not on: {looks()}. On the screen: {words()}")
     if not find(SONGS_SAID):
         raise Wrong(f"the music is allowed, and the page still says more of it than what it finds. On the screen: {words()}")
     picture("music-files-page")
+    # Further down, where the screen may not reach.
+    bring(IN_FILES)
+    if turned_on(IN_FILES):
+        raise Wrong(f"only the music was turned on, and the files are on too: {looks()}. On the screen: {words()}")
     # Where a song does not say its record Android says the folder: of the one in none that is a number, which is not shown.
     page_shut(maker, IN_MUSIC, SONG, f"{MAKER} · {RECORD}", BARE_SONG, BARE_MAKER, on_web(maker), FILES_TOO)
     if find(IN_FILES):
@@ -6685,6 +6711,456 @@ def sources_themes():
         time.sleep(3)
         start_with(first)
         home()
+
+
+# What people write: the text messages of the phone, and the messages that are in the notifications of any app. Nobody here is
+# anybody. In the text messages there are no digits: what looks like a code Android hides for hours from who only reads them.
+IN_TEXTS, IN_NOTICES = "SMS", "Tra le notifiche"
+MORE_TEXTS, MORE_NOTICES = "Cerca anche negli SMS", "Cerca anche tra le notifiche"
+STUCK, ALLOW_LIMITED = "Android non lo permette ancora: tocca per vedere cosa puoi fare", "Allow restricted settings"
+TEXTED = {
+    "5550101": "Al molo dopo la regata", "5550102": "Porta le vele nuove", "5550103": "La cena si fredda",
+    "5550104": "Il gatto dorme sul tetto", "5550105": "Ho finito il pane", "5550106": "Passa a prendermi in stazione",
+    "5550107": "Stasera niente vento", "5550108": "Serve altra vernice", "5550109": "Arrivo tra poco",
+    "5550110": "Compra il sale grosso", "5550111": "Domani pulisco lo scafo",
+    "5550112": "Ieri sera dal terrazzo, con tutti gli altri, abbiamo visto il faro acceso",
+}
+RACE = "5550101", TEXTED["5550101"]
+# What the friend is written (tools/friend, Writer.kt): in a conversation that Android knows of, in one that nobody knows of, and
+# with little said of it. And the numbers of its notifications, with what stands for others and what nobody wrote.
+OLMO, ELIA, BANK = ("Olmo Prova", "Si parte dal molo vecchio"), ("Elia Prova", "Al molo ci porta il fornaio"), ("Banca Prova", "Il codice per il molo scade")
+FRIEND_HAS, ELIA_IS, POISON_IS, COPY_IS = {2, 3, 4, 5, 6}, 3, 7, 8
+# Notices of a group, that nobody wrote: Android's shade gets the first nine of a group ready to be seen, and doesn't read the others.
+CROWD_IS = set(range(20, 32))
+SUMMARY, NEWS = "2 messaggi", "Avviso"
+# One that comes later as a text message, and that the friend has a notification of.
+LATE = "5550113", "Il pontile resta chiuso"
+LISTENS = f"{APP}/{APP}.notices.Listener"
+
+
+def looks_in(**said):
+    """Where the search looks, written by hand, and myGlass started again to read it."""
+    folder = os.path.dirname(LOOKS)
+    adb("shell", f"cat > {LOOKS}; chown $(stat -c %U:%G {folder}) {LOOKS}; chcon $(stat -c %C {folder}) {LOOKS}", input=json.dumps(said))
+    restart()
+
+
+def texted(said):
+    """These text messages come to the phone, each from its number: {number: words}. The app that takes them has what it needs, as
+    on a phone where it was opened once, and what it says of them doesn't come down over the screen."""
+    if MESSAGES[1] not in adb("shell", "cmd role get-role-holders android.app.role.SMS"):
+        adb("shell", f"cmd role add-role-holder android.app.role.SMS {MESSAGES[1]}")
+    for permission in ("READ_SMS", "RECEIVE_SMS", "READ_PHONE_STATE", "READ_CONTACTS", "POST_NOTIFICATIONS"):
+        adb("shell", "pm", "grant", MESSAGES[1], f"android.permission.{permission}")
+    adb("shell", "settings put global heads_up_notifications_enabled 0")
+    answers = {emulator("sms", "send", number, one) for number, one in said.items()}
+    there = lambda: set(re.findall(r"body=(.*)", adb("shell", "content query --uri content://sms/inbox --projection body")))
+    if not until(lambda: set(said.values()) <= {one.strip() for one in there()}, 60):
+        raise Unseen(f"the emulator was told to receive {len(said)} text messages, and answered {sorted(answers)}: Android has {sorted(there())}")
+
+
+def noticed(package):
+    """The numbers of the notifications that are there of an app, as it calls them."""
+    said = adb("shell", "dumpsys", "notification", "--noredact")
+    return {int(id) for id in re.findall(rf"NotificationRecord\(\S+ pkg={re.escape(package)} \S+ id=(\d+)", said)}
+
+
+def writes(what, there, gone=frozenset()):
+    """People write to the friend, or what they wrote goes, with what is on the screen left as it is."""
+    adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", what)
+    if not until(lambda: set(there) <= noticed(FRIENDLY) and not set(gone) & noticed(FRIENDLY), 25):
+        raise Unseen(f"the friend was told {what}, and its notifications are {sorted(noticed(FRIENDLY))}")
+
+
+def listening():
+    """Whether Android brings the notifications to myGlass now: it says who is bound, after who may be and before who has asked to
+    be left alone."""
+    said = adb("shell", "dumpsys", "notification")
+    live = re.search(r"Live notification listeners(.*?)Snoozed notification listeners", said, re.S)
+    return bool(live and LISTENS in live[1])
+
+
+def allowed_to(ask, name, *found):
+    """Android's window for a permission, after [ask], and a yes; then what is [found] with it."""
+    yes = lambda: views(resource_id="com.android.permissioncontroller:id/permission_allow_button")
+    for _ in range(2):
+        ask()
+        if until(yes, 15):
+            break
+    else:
+        raise Wrong(f"Android's question did not come. In front: {front()}. On the screen: {words()}")
+    picture(f"{name}-question")
+    for _ in range(2):
+        if yes():
+            touch("swipe", *centre(yes()[0]) * 2, 60)
+        if wait(*found, within=20):
+            return
+    raise Wrong(f"Android said yes, and there is not {' and '.join(text for text in found if not find(text))}. On the screen: {words()}")
+
+
+def let_in(ask, name):
+    """Android's page about the notifications for myGlass, after [ask]: its switch, its question and a yes. It is left there."""
+    switch = lambda **more: views(resource_id="com.android.settings:id/switchWidget", **more)
+    yes = lambda: views(resource_id="com.android.settings:id/allow_button")
+    for _ in range(2):
+        ask()
+        if until(switch, 20):
+            break
+    else:
+        raise Wrong(f"Android's page about the notifications did not come. In front: {front()}. On the screen: {words()}")
+    picture(f"{name}-page")
+    for _ in range(2):
+        if switch(checked="false"):
+            touch("swipe", *centre(switch(checked="false")[0]) * 2, 60)
+        if until(yes, 12):
+            break
+    else:
+        raise Unseen(f"the switch of Android's page asked nothing. On the screen: {words()}")
+    picture(f"{name}-question")
+    touch("swipe", *centre(yes()[0]) * 2, 60)
+    if not until(lambda: switch(checked="true"), 15):
+        raise Unseen(f"with a yes the switch of Android's page is not on. On the screen: {words()}")
+
+
+def goes_nowhere(typed, title, *texts):
+    """Go on the keyboard, with these letters typed and a row at the top that it may not open: the keyboard goes, and that is all."""
+    look_for(typed, title, *texts, read=False)
+    field = find(typed)
+    keyboard_gone(f"Go on the keyboard for {typed}", lambda: touch("keyevent", "KEYCODE_ENTER"), typed, title, *texts, field=field)
+    time.sleep(2)
+    if front() != APP:
+        raise Wrong(f"Go on the keyboard for {typed}, that was found only in {title}, opened {front()}")
+
+
+def texts_found():
+    """The text messages, once the row at the end of the results is touched and Android's question answered: before that none is found.
+    One is found by a word of it, alone, with who wrote it; a touch opens its conversation, and Go on the keyboard does not, as
+    nobody asked for who wrote it. What myGlass writes of that in the log is how long it took."""
+    begun = clock()
+    # Of all the places that it offers it shows two: those that come before are said no to.
+    looks_in(quiet=["People", "Files"])
+    texted(TEXTED)
+    number, said = RACE
+    look_for("regata", MORE_TEXTS, MORE_NOTICES)
+    if find(said):
+        raise Wrong("a text message is found before anybody has allowed it")
+    picture("sms-offer")
+    allowed_to(on(MORE_TEXTS), "sms", IN_TEXTS, number, said)
+    if looks() != {"Sms": True}:
+        raise Wrong(f"the text messages were allowed, and what is saved is {looks()}")
+    others = [one for one in TEXTED.values() if one != said and find(one)]
+    if others:
+        raise Wrong(f"there are also text messages without that word: {others}")
+    picture("sms-found")
+    for _ in range(2):
+        on(said)()
+        if until(lambda: front() == MESSAGES[1], 20):
+            break
+    else:
+        raise Wrong(f"touched, the text message did not open in the app that has them. In front: {front()}. On the screen: {words()}")
+    there = lambda within: on_screen(lambda: find(said) and front() == MESSAGES[1], within)
+    # Android 17 says first that this app is an old one.
+    if not there(15) and find("OK"):
+        tap("OK")
+    there = there(20)
+    picture("sms-open")
+    if not there:
+        raise Unseen(f"the app of the text messages is open, and its conversation is not to be read. On the screen: {words()}")
+    goes_nowhere("regata", IN_TEXTS, said)
+    picture("sms-go")
+    look_for("vel nuo", IN_TEXTS, TEXTED["5550102"])
+    # One that is long is shown from near the word that it was found for.
+    look_for("faro", IN_TEXTS)
+    piece = [name for names, _ in screen() for name in names if name.startswith("…") and TEXTED["5550112"].endswith(name[1:])]
+    if not piece or "faro" not in piece[0]:
+        raise Wrong(f"of a long text message the row does not show where the word is. On the screen: {words()}")
+    spent = re.findall(r"text messages were read in (\d+) ms", written(begun, " myGlass *: "))
+    if not spent:
+        raise Wrong("the log does not say how long the text messages took")
+    return f"{len(TEXTED)} text messages were read in {', '.join(spent)} ms"
+
+
+def notices_found():
+    """The messages that are in the notifications, once myGlass is let in on Android's own page. A touch opens the conversation where
+    Android knows of it, and what the notification opens where nobody does; Go on the keyboard only the first of the two, and for who
+    wrote it. What stands for others is no row, nor what nobody wrote. One that was read is not found any more."""
+    writes("messages", FRIEND_HAS)
+    look_for("fornaio", MORE_NOTICES)
+    if find(ELIA[1]) or listening():
+        raise Wrong("a notification is found, or Android brings them, before anybody has allowed it")
+    let_in(on(MORE_NOTICES), "notes")
+    touch("keyevent", "KEYCODE_BACK")
+    if not wait("fornaio", IN_NOTICES, *ELIA, within=30):
+        raise Wrong(f"back from Android's page, the search does not find what {ELIA[0]} wrote. In front: {front()}. On the screen: {words()}")
+    picture("notes-found")
+    go(on(ELIA[0]), "What Elia wrote", fault=Wrong)
+    look_for("parte", IN_NOTICES, *OLMO)
+    go(on(OLMO[0]), f"Chat with {OLMO[0]}", fault=Wrong)
+    look_for("molo", IN_TEXTS, IN_NOTICES, *BANK, *ELIA)
+    if find(SUMMARY) or find(NEWS):
+        raise Wrong(f"what stands for other messages, or what nobody wrote, is among them. On the screen: {words()}")
+    picture("notes-all")
+    goes_nowhere("elia", IN_NOTICES, *ELIA)
+    # Where the conversation has a row of its own that is enough; without that one, this is it.
+    look_for("olmo", IN_CHATS, OLMO[0])
+    if find(IN_NOTICES):
+        raise Wrong(f"{OLMO[0]} is there twice, for a name that has a conversation. On the screen: {words()}")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_CHATS, "Chats", False)
+    page_shut("olmo", IN_NOTICES, *OLMO)
+    look_for("olmo", IN_NOTICES, *OLMO, read=False)
+    picture("notes-typed")
+    go(lambda: touch("keyevent", "KEYCODE_ENTER"), f"Chat with {OLMO[0]}", fault=Wrong)
+    look_for("olmo", IN_NOTICES)
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_CHATS, "Chats", True)
+    page_shut("olmo", IN_CHATS)
+
+    writes("less", FRIEND_HAS - {ELIA_IS}, {ELIA_IS})
+    look_for("fornaio", on_web("fornaio"))
+    if find(ELIA[1]):
+        raise Wrong(f"the notification of {ELIA[0]} is not there any more, and it is still found")
+
+
+def message_once():
+    """A text message that has a notification too has one row, among the text messages. With those turned off it is among the
+    notifications."""
+    number, said = LATE
+    texted({number: said})
+    writes("copy", {COPY_IS})
+    look_for("pontile", IN_TEXTS, said)
+    if find(IN_NOTICES):
+        raise Wrong(f"the same message is there twice. On the screen: {words()}")
+    picture("messages-once-row")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_TEXTS, "Sms", False)
+    page_shut("pontile", IN_NOTICES, said)
+    if find(IN_TEXTS):
+        raise Wrong(f"with the text messages turned off there are still some. On the screen: {words()}")
+    picture("messages-once-without")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_TEXTS, "Sms", True)
+    page_shut("pontile", IN_TEXTS, said)
+
+
+def notices_off():
+    """Turned off on the page of the search, Android brings the notifications to myGlass no more, though it still may, and what was
+    found in them is gone. Turned on again they are there, and Android asks nothing."""
+    look_for("molo", IN_TEXTS, IN_NOTICES, *BANK)
+    if not listening():
+        raise Unseen("what was in a notification was found, and Android does not say who brings them")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_NOTICES, "Notices", False)
+    if not until(lambda: not listening(), 15):
+        raise Wrong("the notifications are turned off, and Android still brings them to myGlass")
+    page_shut("molo", IN_TEXTS)
+    if find(IN_NOTICES) or find(BANK[1]):
+        raise Wrong(f"the notifications are turned off, and are still found. On the screen: {words()}")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_NOTICES, "Notices", True)
+    if not until(listening, 20):
+        raise Wrong(f"the notifications are turned on again, and Android does not bring them. In front: {front()}. On the screen: {words()}")
+    page_shut("molo", IN_NOTICES, *BANK)
+
+
+def in_memory(texts):
+    """Those of these texts, all of them of plain letters, that are in what myGlass has in its memory now, once what nobody holds is
+    thrown away."""
+    file = "/data/local/tmp/heap.hprof"
+    adb("shell", f"rm -f {file}; am dumpheap -g {APP} {file}")
+    held = adb("exec-out", "cat", file, binary=True)
+    adb("shell", "rm", "-f", file)
+    if len(held) < 1 << 20:
+        raise Unseen(f"Android did not say what is in the memory of myGlass: {len(held)} bytes")
+    return {text for text in texts if text.encode() in held or text.encode("utf-16-be") in held}
+
+
+def messages_gone():
+    """What people wrote is in the memory of myGlass while somebody looks for something in it, and a minute later it is not: neither
+    what had a row on the screen nor what was only looked through. With another app in front, as after touching one of those rows:
+    the Home does not draw itself there, and what is not drawn again is held as it was."""
+    texts = {RACE[1], TEXTED["5550102"], TEXTED["5550112"], OLMO[1], BANK[1], on_web("molo")}
+    home()
+    go(lambda: find("Cerca") and tap("Cerca"), FIELD)
+    # Nobody reads the screen from here on: what Compose has ready for who does is not what this is about.
+    type_in("molo")
+    time.sleep(4)
+    (OUT / "messages-gone-rows.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+    there = in_memory(texts)
+    if there != texts:
+        raise Unseen(f"while the rows are there, all of it should be in the memory of myGlass, and there is only {sorted(there)}")
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    time.sleep(70)
+    left = in_memory(texts)
+    if left:
+        raise Wrong(f"more than a minute after the search was left there is still in the memory of myGlass: {sorted(left)}")
+
+
+def messages_taken_back():
+    """Android takes back both while what they found is on the screen. The notifications without ending myGlass: their rows go by
+    themselves, and the text messages stay. Those with its end: it is there again, finds the rest, says that Android does not allow
+    them any more, and nothing of what somebody wrote is left on the screen."""
+    look_for("molo", IN_TEXTS, RACE[1], IN_NOTICES, *BANK)
+    before = running()
+    adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
+    if not on_screen(lambda: not find(IN_NOTICES) and not find(BANK[1]) and not find(ELIA[1]), 20):
+        raise Wrong(f"myGlass is not let in any more, and what was in the notifications is still on the screen: {words()}")
+    if not find(RACE[1]) or running() != before:
+        raise Wrong(f"with the notifications taken back, the text messages went too, or the process: {before}, {running()}. On the screen: {words()}")
+    picture("messages-taken-back-first")
+    restart(lambda: adb("shell", f"pm revoke {APP} android.permission.READ_SMS"))
+    look_for("molo", on_web("molo"), MORE_TEXTS, MORE_NOTICES, STUCK)
+    left = [one for one in (*TEXTED.values(), OLMO[1], ELIA[1], BANK[1], IN_TEXTS, IN_NOTICES) if find(one)]
+    if left:
+        raise Wrong(f"Android has taken back both, and there is still: {left}")
+    picture("messages-taken-back-found")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    says_no(IN_TEXTS, IN_NOTICES)
+    picture("messages-taken-back-page")
+
+
+def messages_limited():
+    """An app that has come from a file, and not from a store, Android may keep from the messages: it asks nobody, and says that the
+    setting is restricted. The row that offers them opens then the page of the search, on what can be done; from there Android's page
+    for myGlass, where in the menu at the top it can be allowed; and then Android asks as ever."""
+    adb("shell", f"cmd notification disallow_listener {LISTENS}; pm revoke {APP} android.permission.READ_SMS")
+    looks_in(quiet=["People", "Files"])
+    adb("shell", f"pm clear-permission-flags {APP} android.permission.READ_SMS user-set user-fixed; appops set {APP} ACCESS_RESTRICTED_SETTINGS deny")
+    try:
+        look_for("regata", MORE_TEXTS, MORE_NOTICES)
+        on(MORE_TEXTS)()
+        if not until(lambda: front() != APP, 20):
+            raise Unseen(f"kept from the text messages, myGlass was answered nothing by Android. On the screen: {words()}")
+        time.sleep(2)
+        picture("limited-asked")
+        if views(resource_id="com.android.permissioncontroller:id/permission_allow_button"):
+            raise Unseen("this emulator asks for the text messages also where Android keeps an app from them")
+        for _ in range(3):
+            if front() == APP and find(MORE_TEXTS):
+                break
+            touch("keyevent", "KEYCODE_BACK")
+            time.sleep(3)
+        if not wait("regata", MORE_TEXTS, STUCK, within=20):
+            raise Wrong(f"refused, the search does not say so where it offers the text messages. In front: {front()}. On the screen: {words()}")
+        picture("limited-offer")
+        go(on(MORE_TEXTS), "Ricerca", IN_TEXTS, "Apri", fault=Wrong)
+        told = [name for names, _ in screen() for name in names if "Consenti impostazioni con limitazioni" in name]
+        if not told:
+            raise Wrong(f"the page does not say what can be done. On the screen: {words()}")
+        picture("limited-page")
+        go(on("Apri"), "App info", fault=Wrong)
+        if front() != "com.android.settings":
+            raise Wrong(f"Apri opened {front()}, and not Android's page for myGlass")
+        picture("limited-android")
+        menu = lambda: find("More options")
+        if not menu():
+            raise Unseen(f"on Android's page for myGlass there is no menu to allow it from. On the screen: {words()}")
+        go(on("More options"), ALLOW_LIMITED)
+        picture("limited-menu")
+        on(ALLOW_LIMITED)()
+        if not until(lambda: "allow" in adb("shell", f"appops get {APP} ACCESS_RESTRICTED_SETTINGS").partition(";")[0], 15):
+            raise Unseen(f"it was touched, and Android says {adb('shell', f'appops get {APP} ACCESS_RESTRICTED_SETTINGS').strip()}. On the screen: {words()}")
+        for _ in range(3):
+            if front() == APP:
+                break
+            touch("keyevent", "KEYCODE_BACK")
+            time.sleep(3)
+        if not wait("Ricerca", IN_TEXTS, within=20):
+            raise Wrong(f"back from Android's pages, the page of the search is not there. In front: {front()}. On the screen: {words()}")
+        allowed_to(on(IN_TEXTS), "limited-after", "Ricerca", IN_TEXTS)
+        page_shut("regata", IN_TEXTS, RACE[1])
+        picture("limited-found")
+    finally:
+        adb("shell", f"appops set {APP} ACCESS_RESTRICTED_SETTINGS allow")
+
+
+def notices_spoiled():
+    """With a notification whose messages nobody else can read myGlass is the same process, says in the log that there is something
+    it can't read, and finds the others; also when it starts with that one there. If Android's own shade falls for it, and covers
+    everything, that is what this says."""
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    looks_in(groups={"Notices": True}, quiet=["People", "Files", "Sms"])
+    writes("messages", FRIEND_HAS)
+    writes("crowd", FRIEND_HAS | CROWD_IS)
+    look_for("fornaio", IN_NOTICES, *ELIA)
+    before, begun, there = running(), clock(), FRIEND_HAS | CROWD_IS | {POISON_IS}
+    try:
+        writes("poison", there)
+        look_for("fornaio", IN_NOTICES, *ELIA)
+        if running() != before:
+            raise Wrong(f"with it there the process of myGlass went from {before} to {running() or 'none'}")
+        kinds = {kind.strip() for kind in re.findall(r"Something of the notifications can't be read: (.*)", written(begun, " myGlass *: "))}
+        if not kinds:
+            raise Unseen("myGlass does not say in the log that it could not read something: that notification tried nothing")
+        look_for("avvelenato", on_web("avvelenato"))
+        restart(lambda: adb("shell", f"kill -9 {before}"))
+        if not until(listening, 40):
+            raise Wrong("started again, myGlass is not brought the notifications")
+        now = running()
+        look_for("fornaio", IN_NOTICES, *ELIA)
+        time.sleep(5)
+        if running() != now:
+            raise Wrong(f"started with it there, the process of myGlass went from {now} to {running() or 'none'}")
+        if not there <= noticed(FRIENDLY):
+            raise Unseen(f"it did not stay: the notifications there are {sorted(noticed(FRIENDLY))}")
+    except Unseen as error:
+        shade = crashed("com.android.systemui", begun)
+        raise Unseen(f"Android's own shade fell for it: {shade}. {error}") if shade else error
+    finally:
+        adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "cure")
+    return f"What myGlass met there: {', '.join(sorted(kinds))}"
+
+
+def messages_themes():
+    """Pictures, to be looked at: text messages and notifications that are found for the same word, with the keyboard and without, on
+    the same grounds as the other sources. With letters twice as large the page that says where to search is there too, with what
+    it says when Android has said no to both. Somebody of the address book has one of them. All is allowed by the short way."""
+    texted({**TEXTED, NUMBER.replace(" ", ""): "Ti aspetto al molo con la cena"})
+    writes("messages", FRIEND_HAS)
+    adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; pm grant {APP} android.permission.READ_SMS; cmd notification allow_listener {LISTENS}")
+    looks_in(groups={"People": True, "Sms": True, "Notices": True}, quiet=["Files"])
+    put_photos()
+    first, larger = settings(), "settings put system font_scale {}"
+    try:
+        for name, id, behind, letters in SOURCES_ON:
+            large = letters > 1
+            if large:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            look_for("molo", IN_TEXTS, PERSON, read=False)
+            field = find("molo")
+            picture(f"messages-themes-{name}-typed")
+            begin_to_scroll(field)
+            if not large and not wait(PERSON, RACE[1], IN_NOTICES, *BANK, *ELIA, within=20):
+                raise Unseen(f"there are not two text messages and two notifications together. On the screen: {words()}")
+            picture(f"messages-themes-{name}-found")
+            if large:
+                adb("shell", "cmd", "notification", "disallow_listener", LISTENS)
+                restart(lambda: adb("shell", f"pm revoke {APP} android.permission.READ_SMS"))
+                look_for("molo", MORE_NOTICES)
+                with no_hold():
+                    go(on(OPTIONS), "Cosa trova")
+                    bring(IN_NOTICES)
+                    picture(f"messages-themes-{name}-page")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+
+
+def messages_quiet():
+    """Nothing of what people wrote, nor who they are, is in what myGlass has written in the log, nor in any file of its own; nor what
+    was typed to find it."""
+    secret = {"molo", "regata", "fornaio", "pontile", "vecchio", "avvelenato", "scade", "faro", "vele", "Olmo", "Elia", "Banca", "Ugo", *TEXTED, LATE[0]}
+    said = nothing_told(secret)
+    having = lambda words: adb("shell", f"grep -rliwE {shlex.quote('|'.join(sorted(words)))} /data/user/0/{APP} /data/user_de/0/{APP}").split()
+    if LOOKS not in having({"quiet"}):
+        raise Unseen(f"the files of myGlass could not be looked through: search.json is not one with its own word, among {having({'quiet'})}")
+    if having(secret):
+        raise Wrong(f"something that somebody wrote, or that was typed, is in the files of myGlass: {having(secret)}")
+    return f"{said}; nor is it in its files"
 
 
 def quiet_log():
@@ -10920,6 +11396,9 @@ STEPS = [
     # Apart, as with those before it there is no room for so many pictures.
     group("sources-seen", OPENED, A_FRIEND),
     ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
+    ("messages-themes", "pictures of the text messages and of the notifications, in the same places", messages_themes),
+    # With the text messages that are there from the one before: in their own group there is no room for it.
+    ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
     group("house", OPENED),
     ("house-on", "the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at", house_on),
     ("house-act", "a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more", house_act),
@@ -10947,6 +11426,18 @@ STEPS = [
     ("system-colours-restart", "killed and started again with another theme saved, the wallpaper gives Android that theme's colours, which begin with the same one when the phone reads them again", system_colours_restart),
     # It changes the colours of the phone once more, under the widget, and puts them back.
     ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
+    # What people write, where the search looks only for who allows it.
+    group("messages", OPENED, A_FRIEND),
+    ("sms", "a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not", texts_found),
+    ("notes", "a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row", notices_found),
+    ("messages-once", "a text message that has a notification too has one row, and is among the notifications when the text messages are off", message_once),
+    ("notes-off", "with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question", notices_off),
+    ("messages-gone", "a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass", messages_gone),
+    ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more", messages_taken_back),
+    # After all that looks at the screen: if Android's own shade fell for it too, there would be nothing to see any more.
+    ("notes-spoiled", "a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there", notices_spoiled),
+    # The last one: it is about all that was written and typed before it.
+    ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),

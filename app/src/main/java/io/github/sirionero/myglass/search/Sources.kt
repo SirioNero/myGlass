@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -9,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -25,15 +27,25 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 
-/** Who has to allow that the search looks in a place, and how that is asked. */
+/**
+ * Who has to allow that the search looks in a place, and how that is asked. What is [guarded] Android may refuse without asking
+ * anybody, to an app that has come from a file and not from a store, until its page for that app is told otherwise.
+ */
 internal sealed interface Asking {
+    val guarded: Boolean get() = false
+
     data object Nobody : Asking
 
     /** Android, with its window for a [permission]. */
-    class Window(val permission: String) : Asking
+    class Window(val permission: String, override val guarded: Boolean = false) : Asking
 
     /** Android, on the page of its settings that [action] opens for this app. */
     class Page(val action: String) : Asking
+
+    /** Android, on the page where the [listener] of this app is given the notifications. */
+    class Access(val listener: ComponentName) : Asking {
+        override val guarded get() = true
+    }
 
     /** Another app, which has the things of a house, and where the person says whether myGlass may look: who that is, [Keeper] knows. */
     data object App : Asking
@@ -59,6 +71,9 @@ class Sources internal constructor(private val context: Context, private val sea
     internal var here: () -> Boolean = { false }
     private var asked = 0L
 
+    /** What is being asked for now, and has no answer yet. */
+    private var waits by mutableStateOf<Group?>(null)
+
     val on: Set<Group> by derivedStateOf { Group.entries.filterTo(LinkedHashSet()) { it in choices && allows(it) } }
 
     private fun allowedNow(): Set<Group> = Group.entries.filterTo(HashSet()) { search.source(it).allowed() }
@@ -66,14 +81,23 @@ class Sources internal constructor(private val context: Context, private val sea
     /** Of the house another app says so, and at any time. */
     private fun allows(group: Group): Boolean = if (group == Group.House) house.looks else group in allowed
 
-    /** Whether it was turned on here, but nobody has allowed it. */
-    fun refused(group: Group): Boolean = choices.groups[group.name] == true && !allows(group)
+    /** Whether it was turned on here, but nobody has allowed it. As long as the question is on the screen that is not known. */
+    fun refused(group: Group): Boolean = choices.groups[group.name] == true && !allows(group) && group != waits
+
+    /**
+     * Whether that may be for a reason that asking again does not change. Android doesn't say which one it was: whoever wants it is
+     * told what can be done, on the page that says where to look.
+     */
+    fun stuck(group: Group): Boolean = refused(group) && search.source(group).asking.guarded
 
     /** What there is to say of who still has to allow it, and is asked when it is turned on; null when nobody has to. */
     fun asks(group: Group): String? = if (allows(group)) null else when (search.source(group).asking) {
         Asking.Nobody -> null
-        is Asking.Window -> context.getString(R.string.find_allow_window)
+        // Android asks for all that has to do with them: to send some too, which is not in the manifest.
+        is Asking.Window -> context.getString(if (group == Group.Sms) R.string.find_allow_sms else R.string.find_allow_window)
         is Asking.Page -> context.getString(R.string.find_allow_page)
+        // That page has a list of all that whoever has them could do.
+        is Asking.Access -> context.getString(R.string.find_allow_notices)
         Asking.App -> context.getString(R.string.find_allow_app, search.keeper.label)
     }
 
@@ -85,14 +109,18 @@ class Sources internal constructor(private val context: Context, private val sea
         search.choices.change { it.with(group, on) }
         look()
         if (!on || group in allowed) return
-        when (val asking = search.source(group).asking) {
-            Asking.Nobody, Asking.App -> {}
+        waits = group
+        val asks = when (val asking = search.source(group).asking) {
+            Asking.Nobody, Asking.App -> false
             is Asking.Window -> {
                 asked = SystemClock.uptimeMillis()
                 ask(asking.permission)
+                true
             }
             is Asking.Page -> page(asking.action)
+            is Asking.Access -> access(asking.listener)
         }
+        if (!asks) waits = null
     }
 
     /** Its app answers in a moment: by then the person may be somewhere else, and nothing is to come up over that. */
@@ -105,19 +133,30 @@ class Sources internal constructor(private val context: Context, private val sea
     /** Android may have been told something else while its own pages were open, and other apps may be here. */
     internal fun look() {
         allowed = allowedNow()
+        waits = null
         search.keeper.look()
     }
 
     /** After it was refused twice Android says no by itself, at once: what is left is its page for this app. */
     internal fun answered(yes: Boolean) {
         look()
-        if (!yes && SystemClock.uptimeMillis() - asked < 500) page(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+        if (!yes && SystemClock.uptimeMillis() - asked < 500) details()
     }
 
-    private fun page(action: String) {
-        val app = Uri.fromParts("package", context.packageName, null)
-        runCatching { context.startActivity(Intent(action, app).alone()) }.onSuccess { leaving() }
+    /** Android's own page for myGlass, where what it guards can be allowed. */
+    fun details() {
+        page(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
     }
+
+    private fun page(action: String): Boolean = opens(Intent(action, Uri.fromParts("package", context.packageName, null)))
+
+    private fun access(listener: ComponentName): Boolean {
+        val one = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())
+        // Or the one with all the apps that may have them.
+        return opens(one) || opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    }
+
+    private fun opens(page: Intent): Boolean = runCatching { context.startActivity(page.alone()) }.onSuccess { leaving() }.isSuccess
 }
 
 /** What Android allows is looked at again each time the screen is back, while this is [active]. */
@@ -142,5 +181,8 @@ fun rememberSources(active: () -> Boolean = { true }): Sources {
         search.keeper.back()
         onPauseOrDispose { }
     }
+    // The notifications may be taken back without closing myGlass, whatever is in front.
+    val lost by search.notices.lost.collectAsStateWithLifecycle()
+    LaunchedEffect(lost) { if (lost > 0) sources.look() }
     return sources
 }

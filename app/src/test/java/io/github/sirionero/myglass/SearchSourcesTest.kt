@@ -101,6 +101,21 @@ class SearchSourcesTest {
     }
 
     @Test
+    fun `who asks for the list as it is now does not get the one of before`() = runBlocking {
+        var there = 1
+        val shelf = Shelf(scope, { there }, emptyList()) { listOf("read ${read.incrementAndGet()}, of $there") }
+        assertEquals(listOf("read 1, of 1"), shelf.fresh())
+        assertEquals("it has not changed", listOf("read 1, of 1"), shelf.fresh())
+        there = 2
+        assertEquals(listOf("read 1, of 1"), shelf.now())
+        assertEquals(listOf("read 2, of 2"), shelf.fresh())
+        shelf.turn(false)
+        there = 3
+        assertEquals("off, it is not even looked at", emptyList<String>(), shelf.fresh())
+        assertEquals(2, read.get())
+    }
+
+    @Test
     fun `the rows of a source that is turned off go at once`() {
         fun rows(vararg groups: Group) = groups.map { Section(it, listOf(it.name)) }
         fun Answers<String>.said() = first.map { it.group } to late.map { it.group }
