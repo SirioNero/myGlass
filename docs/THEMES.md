@@ -28,7 +28,7 @@ somebody: **Look > Swap themes** opens it from a file or the clipboard, no build
 | `dark` | Tells Android whether text on the wallpaper is light |
 | `wallpaper` | A file in `assets/wallpapers`. A shared theme uses one of the built-in ones |
 | `ink`, `accent` | Text and drawings; the colour that stands out |
-| `turnedAccent` | The accent on a Home that a photo of the other side turns around, dark under a light theme, where `accent` would be lost. Without it, what isn't seen there in `accent` is in the colour of the writing |
+| `turnedAccent` | The accent on a Home that a photo of the other side turns around, dark under a light theme, where `accent` would be lost. Without it, what isn't seen there in `accent` is in the colour of the writing. On the veil of a light theme one with a luminance of 0.45 is seen over any photo: the four light themes of myGlass have the hue of their `accent`, as light as that |
 | `plane` | What the pages lie on, such as Look, and what the glass of the Home is over a photo it isn't read on. Without it, the colour of the glass (see below) |
 | `palette` | Up to nine colours, for glass icons and for widgets (`p1`, `p2`, ...) |
 | `system` | Up to three colours for the rest of the phone: Android builds its palette from the first (see below) |
