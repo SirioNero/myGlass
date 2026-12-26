@@ -27,8 +27,9 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    - «Gli occhi», `feature/small-looks` (`wf_395e2ceb-aff`: i widget delle altre app, i cursori, Aspetto, i caratteri grandi, l'alone dei
      nomi, e le prove con le app vere): consegnato a 74319894, letto dal coordinatore e riletto dai due: niente che blocchi. Si corregge; le
      decisioni sono in `look-6.md`.
-   - «Le icone», `feature/real-apps-fixes` (`wf_0c7db0fe-214`, ultima tappa: cosa fare è in cima a `look-4.md`): tutti i punti fatti, coi
-     conti sulle 285 icone vere; il coordinatore ha guardato i fogli finali (`scratchpad/apps-fix/fogli-finali`); mancano le ultime corse.
+   - «Le icone», `feature/real-apps-fixes`: **finito**, a 43ef82a6. Tutti i punti fatti, coi conti sulle 285 icone vere; il coordinatore ha
+     letto il codice e guardato i fogli finali (`scratchpad/apps-fix/fogli-finali`); verdi 51880493052 e 51876799541 (app vere, Android 15 e
+     17), 51876192295 (sei gruppi della release), 51878794975 (quattro del debug). Aspetta gli altri due.
 
    Come si uniscono in `feature/small-things`, da un `main` che ha già il velo di sera, è scritto in fondo a `look-6.md`.
 5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo; cosa è cambiato da quando il compito è
