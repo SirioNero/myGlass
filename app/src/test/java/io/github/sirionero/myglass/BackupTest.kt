@@ -77,8 +77,7 @@ class BackupTest {
         ready = true,
     )
 
-    // With the search engine written by hand, which goes in the copies with the rest.
-    private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid", engine = "https://searx.example.org/search?q=%s").with(Group.Files, true).with(Group.Web, false)
+    private val looks = Choices(quiet = setOf("People"), store = "org.fdroid.fdroid").with(Group.Files, true).with(Group.Web, false)
 
     @Before
     fun photos() {
@@ -116,6 +115,14 @@ class BackupTest {
             return
         }
         fail("$what was read as if nothing was the matter")
+    }
+
+    @Test
+    fun `the search engine written by hand goes in the copy with the rest`() {
+        val engine = looks.copy(engine = "https://searx.example.org/search?q=%s")
+        val file = ByteArrayOutputStream().also { writeBackup(it, all, engine, 300, "0.3.0", made, "0") { name -> File(phone, name) } }.toByteArray()
+        assertTrue(file.entries().getValue("search.json").decodeToString().contains("\"engine\":\"https://searx.example.org/search?q=%s\""))
+        assertEquals(engine, read(file).search)
     }
 
     @Test

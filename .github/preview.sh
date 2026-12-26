@@ -669,8 +669,8 @@ phone() {
   done
 }
 
-# The results of the web, with the network of the emulator: what DuckDuckGo and Wikipedia say decides what is in the
-# pictures, and where they don't answer that is in them too. The row that asks, with the keyboard and without, and on its
+# The results of the web, with the network of the emulator: what Wikipedia says decides what is in the pictures, and where
+# it doesn't answer that is in them too. The row that asks, with the keyboard and without, and on its
 # way if the emulator draws it then; what came, light and dark, and further down; with airplane mode; with letters and
 # display as large as Android makes them. Before each touch the clock goes to the time of the runner: stopped on 23 December
 # 2026, a certificate made after that would not be valid yet. It goes back with the first picture after, when the pictures
@@ -684,10 +684,29 @@ web_asked() {
   adb shell "date -u $(date -u +%m%d%H%M%Y.%S)" > /dev/null
   # Right after the keyboard has gone, with letters and display large, uiautomator saw nothing at all for some fifteen
   # seconds (26 December 2026, while Android was ending the movement of the keyboard): the touch waits for it.
-  for try in $(seq 5); do ui tap "Mostra risultati dal web: manda il testo a DuckDuckGo e a Wikipedia" && break; sleep 3; done
+  for try in $(seq 5); do ui tap "Mostra risultati dal web: manda il testo a Wikipedia" && break; sleep 3; done
   sleep 0.6; adb exec-out screencap -p > $out/$name-asking.png
   for try in $(seq 20); do ui has "$wanted" > /dev/null && break; sleep 1; done
   sleep 4; shot $name 1
+}
+# The search engine written by hand. The browser of the emulator takes no words from other apps: the row of the web asks for
+# one, and opens the page of the search on its field, with the keyboard. The row, the field empty, being written, written,
+# and the row after. Then it is taken away, with myGlass stopped first, so that it can't write it again.
+web_engine() {
+  local theme=$1 try
+  ui tap Cerca > /dev/null; sleep 2.5
+  adb shell input text qwz
+  adb shell input keyevent KEYCODE_BACK; shot web-engine-$theme-row 2
+  for try in $(seq 5); do ui tap "Cerca “qwz” sul web" && break; sleep 3; done
+  shot web-engine-$theme 3
+  # Apart, as "%s" in one of them is a space.
+  adb shell "input text 'https://search.example.org/search?q=%'; input text s"; shot web-engine-$theme-writing 2
+  # Done: the keyboard goes, and the page says what the row opens.
+  adb shell input keyevent KEYCODE_ENTER; shot web-engine-$theme-written 2
+  adb shell input keyevent KEYCODE_BACK; shot web-engine-$theme-row-written 3
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  adb shell am force-stop $app
+  adb shell "run-as $app rm -f files/search.json"
 }
 web() {
   local theme
@@ -708,6 +727,10 @@ web() {
   swipe 540 1700 540 1000 1500; shot web-large-more 2
   adb shell input keyevent KEYCODE_HOME; sleep 1.5
   adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
+  for theme in dark light; do
+    show --es theme $theme; sleep 4
+    web_engine $theme
+  done
 }
 
 $group
