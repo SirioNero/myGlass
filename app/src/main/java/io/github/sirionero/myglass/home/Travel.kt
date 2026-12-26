@@ -181,7 +181,7 @@ private fun OnButton(pager: PagerState, pages: Int, modifier: Modifier, sign: Mo
  * there. From there it goes to its button, or with the list; [away] is how far it is behind a page that has come over it.
  *
  * On its way back by itself it is behind the Home already, for the touches of whoever goes on with something else. But it is
- * seen in front of it until it is the button there: what it draws is shown by another box then ([Front]).
+ * seen in front of it until it is the button there: what it draws is shown by another box then ([showsFront]).
  */
 @Composable
 fun SearchField(sheet: Sheet, travel: Travel, pager: PagerState, pages: Int, away: State<Float>, modifier: Modifier, content: @Composable () -> Unit) = Box(
