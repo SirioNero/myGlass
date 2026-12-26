@@ -1,0 +1,7 @@
+ok        space-list: the private space is a glass at the end of the list of the apps, open with its clock and Blocca, and the clock opens in the space; from Android 16 its button opens its page in Settings. Under Spazio privato: Contatti, File, Fotocamera, Impostazioni, Orologio, WebView Browser Tester. The clock opened in user 10
+ok        space-menu: held on its glass, its clock has a menu with no Aggiungi alla Home, and is lifted over the slab as it is there, flat and with no badge. of the copy of the clock, 1.1% is not as it was on the glass, 1.07 times as large, and 8.6% not as large as it was
+ok        space-lock: Blocca locks it: Android has it quiet, its clock leaves the list, and Sblocca is in its place. Android says -1
+ok        space-unlock: Sblocca opens it, on a phone with no lock at once, and its clock is back. Android says RUNNING_UNLOCKED
+ok        space-search: the search finds its clock only while it is open, and its whole name a row that opens it. Clocks found: 3 with the space open, 2 with it locked
+not seen  space-hidden: from Android 16, hidden by Android while locked it is not in the list, and the search opens it. Android 35 has no way to tell it to a Home: LauncherUserInfo.getUserConfig is from Android 16
+ok        space-kept: nothing of it in opened.json, settings.json, search.json, the copy of everything or the log. Neither the files, nor the log, nor the copy made once the space was gone
