@@ -188,9 +188,12 @@ object IconArt {
      */
     fun density(side: Int, layers: Boolean): Int = if (layers) densityFor(108, ceil(side * BLEED).toInt()) else densityFor(48, large(side))
 
-    /** An icon as a [look] wants it: see [glyph] and [colour]. One that is [marked] has a badge coming on it, and a sign makes room for that. */
-    fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape, plates: Plates, marked: Boolean = false): Drawn =
-        if (look == IconLook.Glass) Drawn(glyph(icon, side, cut, marked), Plated.No) else colour(icon, side, cut, plates, marked)
+    /**
+     * An icon as a [look] wants it: see [glyph] and [colour]. One that is [marked] has a badge coming on it, and a sign makes room for that;
+     * one that is [bare] lies in a row of a menu, small, and gives nothing of its size to a plate that it can do without.
+     */
+    fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape, plates: Plates, marked: Boolean = false, bare: Boolean = false): Drawn =
+        if (look == IconLook.Glass) Drawn(glyph(icon, side, cut, marked), Plated.No) else colour(icon, side, cut, plates, marked, bare)
 
     /**
      * The icon of a shortcut with the [mark] of its app on it, small, where [badge] says: drawn in the same look, and cut
@@ -248,9 +251,16 @@ object IconArt {
         return Drawn(out, icon.plated)
     }
 
-    /** The icon's own colours, cut to [cut] and with a thread of light on the edge, as thin as that of the glass. [marked] is as in [of]. */
-    fun colour(icon: Drawable, side: Int, cut: IconShape, plates: Plates, marked: Boolean = false): Drawn {
+    /** The icon's own colours, cut to [cut] and with a thread of light on the edge, as thin as that of the glass. [marked] and [bare] are as in [of]. */
+    fun colour(icon: Drawable, side: Int, cut: IconShape, plates: Plates, marked: Boolean = false, bare: Boolean = false): Drawn {
         val drawn = square(icon, side, cut, plates)
+        if (bare && drawn.plated == Plated.Usual) {
+            // A menu is as light, or as dark, as that plate: what is seen on the one is seen on the other. And it goes on being an icon
+            // for that plate: in a theme with another one it may need it.
+            drawn.art.eraseColor(Color.TRANSPARENT)
+            draw(icon, Canvas(drawn.art), side, 1f)
+            return drawn
+        }
         if (marked) aside(drawn.art, icon, groundOf(drawn.art.pixels(), side)?.colour) { square(icon, it, cut, plates).art }
         val canvas = Canvas(drawn.art)
         val shape = outline(cut, side.toFloat())
