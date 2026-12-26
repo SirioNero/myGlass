@@ -52,44 +52,66 @@ fun ownPlates(pixels: IntArray): OwnPlates = colourOf(pixels)?.let { OwnPlates(t
 fun colourOf(pixels: IntArray): Int? {
     var drawn = 0
     var coloured = 0
-    val hues = IntArray(pixels.size) { -1 }
     val weights = DoubleArray(HUES)
-    for ((at, pixel) in pixels.withIndex()) {
+    for (pixel in pixels) {
         if (pixel ushr 24 < 0x80) continue
         drawn++
-        val r = (pixel shr 16 and 0xFF) / 255.0
-        val g = (pixel shr 8 and 0xFF) / 255.0
-        val b = (pixel and 0xFF) / 255.0
-        val most = maxOf(r, g, b)
-        val least = minOf(r, g, b)
-        // How strong it is, and how light: black, white, greys and what is nearly white are no colour.
-        val strong = most - least
-        val light = (most + least) / 2
-        if (strong < CHROMA || light < DARKEST || light > PALEST) continue
+        val hue = hueOf(pixel)
+        if (hue < 0) continue
         coloured++
-        val hue = when (most) {
-            r -> ((g - b) / strong).mod(6.0)
-            g -> (b - r) / strong + 2
-            else -> (r - g) / strong + 4
-        }
-        hues[at] = (hue * HUES / 6).toInt().coerceAtMost(HUES - 1)
-        weights[hues[at]] += strong
+        weights[hue] += strengthOf(pixel)
     }
     if (coloured == 0 || coloured < drawn * FEW) return null
     fun around(hue: Int) = (0 until WINDOW).sumOf { weights[(hue + it) % HUES] }
     val from = (0 until HUES).maxBy(::around)
     if (around(from) < weights.sum() * WINS) return null
-    val sums = DoubleArray(3)
+    // The hue of each point is worked out again, and not kept: this is asked at every size an icon is drawn in, and an
+    // array as large as the picture, or three numbers for each point, would be a heap for the collector of the memory each time.
+    var red = 0.0
+    var green = 0.0
+    var blue = 0.0
     var all = 0.0
-    for ((at, hue) in hues.withIndex()) {
+    for (pixel in pixels) {
+        if (pixel ushr 24 < 0x80) continue
+        val hue = hueOf(pixel)
         if (hue < 0 || (hue - from).mod(HUES) >= WINDOW) continue
-        val pixel = pixels[at]
-        val parts = IntArray(3) { pixel shr (16 - 8 * it) and 0xFF }
-        val strong = (parts.max() - parts.min()) / 255.0
-        for (part in 0..2) sums[part] += parts[part] * strong
+        val r = pixel shr 16 and 0xFF
+        val g = pixel shr 8 and 0xFF
+        val b = pixel and 0xFF
+        val strong = (maxOf(r, g, b) - minOf(r, g, b)) / 255.0
+        red += r * strong
+        green += g * strong
+        blue += b * strong
         all += strong
     }
-    return sums.fold(0xFF) { sum, part -> sum shl 8 or (part / all).roundToInt().coerceIn(0, 255) }
+    return doubleArrayOf(red, green, blue).fold(0xFF) { sum, part -> sum shl 8 or (part / all).roundToInt().coerceIn(0, 255) }
+}
+
+/** How strong the colour of a point is, from 0 for a grey to 1. */
+private fun strengthOf(pixel: Int): Double {
+    val r = (pixel shr 16 and 0xFF) / 255.0
+    val g = (pixel shr 8 and 0xFF) / 255.0
+    val b = (pixel and 0xFF) / 255.0
+    return maxOf(r, g, b) - minOf(r, g, b)
+}
+
+/** Which of the [HUES] slices the colour of a point is in, or -1 for one that is no colour: black, white, a grey, what is nearly white. */
+private fun hueOf(pixel: Int): Int {
+    val r = (pixel shr 16 and 0xFF) / 255.0
+    val g = (pixel shr 8 and 0xFF) / 255.0
+    val b = (pixel and 0xFF) / 255.0
+    val most = maxOf(r, g, b)
+    val least = minOf(r, g, b)
+    // How strong it is, and how light.
+    val strong = most - least
+    val light = (most + least) / 2
+    if (strong < CHROMA || light < DARKEST || light > PALEST) return -1
+    val hue = when (most) {
+        r -> ((g - b) / strong).mod(6.0)
+        g -> (b - r) / strong + 2
+        else -> (r - g) / strong + 4
+    }
+    return (hue * HUES / 6).toInt().coerceAtMost(HUES - 1)
 }
 
 /**
