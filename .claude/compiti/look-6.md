@@ -185,3 +185,49 @@ Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnat
   tutte e cinque le forme e in tre grandezze: il foglio prima e dopo è la sua prova. Le 285 icone e il banco che le disegna col codice
   vero sono in `scratchpad/apps-fix/tools/`, `scratchpad/art-apps/tools/` e `scratchpad/review/apps-work/`.
 - Le prove con le app vere sono i gruppi `apps…` del ramo `try/real-apps` (o di `main`, quando ci saranno).
+
+## Per chi corregge «Gli occhi» (`feature/small-looks`)
+
+**Dal coordinatore, 26 dicembre, 00:35 UTC.** Il direttore artistico ha guardato il ramo a 74319894: niente che blocchi. Ho visto le sue
+simulazioni (`/tmp/claude-0/s/152947695241/scratchpad/art-small/sim-*.png`) e le sei voci si fanno tutte, come le propone:
+
+- **A1, la lastra dietro un'agenda**: rientro 0 dove il widget ha un fondo suo da un lato all'altro (regola pura, con test, in `Guest.kt`; la
+  leggono `GuestBox` e `GuestLook`). È il «riquadro nel riquadro» di cui si lamenta l'utente. Il titolo comincia allora proprio dove finisce
+  la curva: si guarda ingrandito che nessuna lettera ne sia tagliata, con Android 15 e 17. Il controllo `apps-glass` legge la lastra
+  all'altezza del titolo, dove la lastra si vede: non si allenta, si sposta.
+- **A2, la stessa agenda nell'elenco**: `lostOn` guarda anche le fasce, l'immagine dice la sua altezza, e il fondo scuro è grande quanto
+  l'immagine, con la sua curva. Da guardare tutte le altre anteprime prima e dopo: nessuna che si leggeva deve prendere un fondo.
+- **A3, il titolo di un gruppo che si apre** sta con quello che annuncia: 0 dp di margine, la riga resta alta com'è. La spunta finisce sulla
+  linea della freccia e dei tasti.
+- **A4**, la scatola di un'anteprima alta 56 dp per i widget di una riga e 100 per gli altri; **A5**, la curva sul pezzo pieno
+  dell'immagine, riempiendo il contorno e non ritagliando; **A6**, nel pannello di chi chiede la scatola larga quanto l'anteprima.
+
+Delle cose che lui lascia per dopo, tre costano poco e si fanno qui: un cursore a zero non disegna la parte accesa (`ui/Kit.kt`, un punto
+azzurro accanto al pomello); la freccia dei gruppi ha una misura sola, e lo stato e il numero accanto a lei finiscono sulla stessa linea in
+Aspetto e in «Dalle tue app»; «Regola» sfuma sopra il tasto fisso, invece di tagliare una riga, se basta quello che le pagine hanno già
+(`fadeTop`). Le altre restano scritte lì. «A posto» resta «A posto» anche coi consigli dentro: sono consigli.
+
+L'alone dei titoli nella ricerca e il raggio del buco sotto il menu si fanno quando si uniscono i tre rami, qui sotto. La ricerca a tutto
+schermo è già in `main` (a91bd228): si unisce `origin/main` prima delle ultime prove, e il `README.md` è quello di `main`.
+
+## Riunire i tre rami (`feature/small-things`)
+
+Si fa quando `feature/undo`, `feature/small-looks` e `feature/real-apps-fixes` sono corretti e il velo di sera (`feature/dark-veil`) è in
+`main`. Lo fa uno sviluppatore solo; poi lo rileggono un revisore e il direttore artistico. Il ramo nasce da `origin/main`, e i tre si
+uniscono in quest'ordine: `undo`, `small-looks` (porta anche le prove con le app vere), `real-apps-fixes`. Gli stessi file sono già stati
+uniti per prova: i risultati sono in `/tmp/claude-0/s/152947695241/scratchpad/small-looks/join/resolved/` (`undo/`, `dark-veil/`), e
+vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
+
+- **`undo` con `small-looks`.** `home/SizeFrame.kt`: resta la riga di `undo`, con `roundOf(tile, apart)`, e la loro `roundOf` riceve quanto
+  sta fuori la cornice (`APART`, o `ARC_APART` per gli archi): un widget di un'altra app ha il raggio di `guestRound`. Nello script della
+  Preview `along(box, inside, bend)`: i punti sono `along(box, 2, drawn_in + 5)`, gli archi `along(box, 5, drawn_in + 2)`. **Git non lo
+  segnala**: in `home/TileMenu.kt` il buco nell'ombra attorno al widget di un'altra app (`lit`) deve prendere `guestRound`, e non 30 dp.
+- **Con `dark-veil`** (che allora è in `main`): `SizeFrame.kt`, le costanti (`APART` è 5, da `undo`; il filo lì si chiama `FRAME_LINE`) e gli
+  import; `ui/LookScreen.kt`, gli import; tre punti di `home/GuestTile.kt`: la lastra dietro un widget nasce dal `Veil`, col raggio di
+  `guestRound` e con la fascia che si perde (`Tone.lost`).
+- **Con la ricerca** (che è in `main`): `CLAUDE.md` e `preview.yml`; con le fonti, se ci sono già, anche `preview-release.py`. L'alone dei
+  nomi è `Theme.halo` anche nella ricerca (`search/Results.kt`), che nessuno dei tre poteva toccare: qui sì.
+- In `CLAUDE.md` e in `estetica.md` si tengono le due parti, e si rileggono: due frasi che dicono la stessa cosa diventano una.
+- **Prove, una volta sola, sul codice unito**: Build; tutta la release con Android 15 e con Android 17; i gruppi `apps apps-menus
+  apps-widgets apps-sizes apps-offers` con tutti e due; tutto il debug. Fogli in `scratchpad/small-things/fogli/`: il menu di un'icona e di un
+  widget di un'altra app, la cornice attorno a tutti e due, la Home di sera, la ricerca. Le novità vanno in `docs/releases/v0.6.0.md`.
