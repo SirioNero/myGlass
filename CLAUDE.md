@@ -2171,7 +2171,8 @@ Difetti noti:
     `cache/oat_primary/x86_64/base.art`, che scrive ART) o legge quello che c'è lì e trova quello che non c'è. Chi cade non
     trova niente: fino al 26 dicembre 2026 `messages-quiet` su Android 15 passava senza aver letto quei file, e una volta
     è caduto con una lista vuota (51997987073). I file si leggono qui (`kept_by`; `messages-quiet` li copia in un momento e
-    ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). La finestra della tastiera resta al suo posto da due a quattro secondi dopo che non si vede
+    ne guarda i byte), e il `grep` dell'emulatore resta solo come testimone (`messages-quiet.txt`). La finestra della
+    tastiera resta al suo posto da due a quattro secondi dopo che non si vede
     più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
     (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
     pagina in più della Home in modifica così non girava, tre corse su cinque il 24 dicembre 2026: ora quel dito viene
