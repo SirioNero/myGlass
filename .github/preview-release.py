@@ -6939,13 +6939,13 @@ def sources_off():
     turned(IN_CHATS, "Chats", False)
     turned(IN_MUSIC, "Music", False)
     picture("sources-off-page")
-    page_shut("prova")
+    # With the music off a song is among the files, by what it is called as one: who made the other song is known only while the
+    # music is on. That row is waited for before anything that is not to be there is looked for: the first screen with the
+    # letters may come before the rows, and then nothing would be seen of what was left on by mistake.
+    page_shut("prova", IN_FILES, f"{NO_WORDS}.mp3")
     left = [text for text in (IN_CHATS, *CHATTING, IN_APPS, IN_MUSIC, SONG) if find(text)]
     if left:
         raise Wrong(f"with the conversations and the music turned off, there is still {', '.join(left)}")
-    # By what it is called as a file: who made the other song is known only while the music is on.
-    if not wait(IN_FILES, f"{NO_WORDS}.mp3"):
-        raise Wrong(f"with the music off a song is not among the files. On the screen: {words()}")
     picture("sources-off-found")
     where_to_look()
     turned(IN_CHATS, "Chats", True)
@@ -7956,7 +7956,8 @@ def house_copy():
     turned(IN_HOUSE, "House", False)
     if FRIENDLY in adb("shell", "cat", GRANTED):
         raise Wrong(f"the house was turned off, and its app is still allowed: {adb('shell', 'cat', GRANTED)[:200]}")
-    page_shut("veranda")
+    # A row that is there for sure, before what is not to be: the first screen with the letters may come before the rows.
+    page_shut("veranda", TRY_PEOPLE)
     if find(LAMP):
         raise Wrong(f"the house was turned off, and {LAMP} is still there")
     before = asked_house()
@@ -8056,7 +8057,8 @@ def house_real():
             raise Wrong(f"the page does not say what is with this Plancia, which has {'a' if has else 'no'} door. On the screen: {words()}")
         picture("house-real-page")
         if has:
-            page_shut("veranda")
+            # As in house_copy: a row that is there for sure, before what is not to be.
+            page_shut("veranda", TRY_PEOPLE)
             if find(IN_HOUSE) or find(TRY_HOUSE):
                 raise Wrong(f"Plancia does not accept this myGlass, and its house is there or is offered. On the screen: {words()}")
     finally:
