@@ -212,9 +212,23 @@ Dal coordinatore, 26 dicembre, 00:48 UTC, dopo il direttore artistico. Ho guarda
   adesso (di solito apre una finestra sua, e la Home lascia lo schermo), e così la griglia e le pagine. Un test in `UndoTest`, due righe in
   `edit-undo` se ci stanno nel tempo del gruppo, e la frase in `CLAUDE.md` che dice il contrario si corregge.
 
-Di quello che trova chi cerca di perdere qualcosa: ogni strada in cui «Annulla» toglie o raddoppia qualcosa si corregge, con un test che
-senza la correzione cade; il resto con la regola di sempre (piccolo e provabile sì, se no nei difetti noti). Prima delle ultime corse si
-unisce `origin/main`, e del `README.md` si tiene quello di `main`.
+**Dopo chi ha provato a perdere qualcosa** (26 dicembre, 01:54 UTC): la regola regge, e i suoi quattro punti si fanno.
+
+- **R1, sì: i passi durano quanto la modifica.** «Quando la Home lascia lo schermo», nel compito, voleva dire quando si smette. Uno schermo che
+  si spegne da solo, o un'altra app che passa davanti, con la Home ancora in modifica non toglie niente: `if (!state.editing)
+  undo.forget()` nei due punti, com'è scritto lì. In `edit-undo` lo si prova come dice lui (tolto il contatto, schermo spento e riacceso,
+  «Annulla», il contatto si apre), e col codice di adesso deve cadere. Se nel gruppo non c'è tempo, va in `pins-actions` o in uno suo.
+- **R2, tutte e due le regole**, coi test puri: un secondo tocco entro 300 ms non conta (`TWICE`, la stessa costante del meno), e la Home va
+  alla pagina da cui qualcosa se ne va. Ora che un widget fatto a mano è un passo, «da correggere» e non più «piccolo».
+- **R3** come l'ha provata, col suo test. **R4**: la riga che salva subito, fuori dal main thread; quello che resta nei primi millisecondi non
+  si scrive da nessuna parte, è meno di quello che perde un telefono che si spegne.
+- Delle sue cose per dopo, adesso: `edit-undo` visto cadere una volta su un ramo di prova con `taken` vuoto (`try/undo-mutant`, mai unito), e
+  per chi non vede «Annulla» dice che ha annullato, anche due volte di fila (due testi, nelle due lingue), se sono poche righe.
+- Un «Ripeti» non si fa adesso: vuole che anche quello che si è annullato resti ad Android. Va in `estetica.md`, tra le cose per dopo.
+
+Prima delle ultime corse si unisce `origin/main` (ha già le fonti della ricerca, e le foto del debug in cinque gruppi: `comune.md`); del
+`README.md` si tiene quello di `main`. Le prove larghe si fanno una volta sola quando i tre rami sono uniti: qui bastano la Build, i gruppi che
+il codice tocca con Android 15 (`resize folders pins pins-actions shape home guests`) e, con Android 17, quello di `edit-undo` e `resize-seen`.
 
 ## Per chi corregge «Gli occhi» (`feature/small-looks`)
 
@@ -269,11 +283,26 @@ vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
   Preview `along(box, inside, bend)`: i punti sono `along(box, 7 - APART, drawn_in + APART)` (`APART` è 4 dopo le correzioni di `undo`), gli archi
   `along(box, 5, drawn_in + 2)`. **Git non lo
   segnala**: in `home/TileMenu.kt` il buco nell'ombra attorno al widget di un'altra app (`lit`) deve prendere `guestRound`, e non 30 dp.
-- **Con `dark-veil`** (che allora è in `main`): `SizeFrame.kt`, le costanti (`APART` è quello di `undo`; il filo lì si chiama `FRAME_LINE`) e gli
+- **Con `dark-veil`** (in `main` dal 26 dicembre, e1594ca9): `SizeFrame.kt`, le costanti (`APART` è quello di `undo`; il filo lì si chiama `FRAME_LINE`) e gli
   import; `ui/LookScreen.kt`, gli import; tre punti di `home/GuestTile.kt`: la lastra dietro un widget nasce dal `Veil`, col raggio di
   `guestRound` e con la fascia che si perde (`Tone.lost`).
 - **Con la ricerca** (che è in `main`): `CLAUDE.md` e `preview.yml`; con le fonti, se ci sono già, anche `preview-release.py`. L'alone dei
   nomi è `Theme.halo` anche nella ricerca (`search/Results.kt`), che nessuno dei tre poteva toccare: qui sì.
+- **`real-apps-fixes`** è finito, a 43ef82a6, riletto e verde. Si scontra con `small-looks` in `estetica.md` (voci 20-24: i «Fatto» di tutti e
+  due) e negli import di `GuestTest.kt`; con `undo` in `CLAUDE.md`; con `dark-veil` in `estetica.md`, `CLAUDE.md` e `docs/THEMES.md` (il
+  paragrafo delle placche: valgono tutte e due le cose). **Il controllo che una tessera riempie la forma** (`not_filled` in
+  `preview-release.py`, 73352cc3) sta su `try/real-apps-fixed`: si prende da lì dopo `small-looks`, che porta le prove con le app vere.
+- **Da far giudicare al direttore artistico: l'Orologio sotto un tema scuro**, e sulla Home girata. È un disco scuro con un anello chiaro e
+  sottile: con la regola dei dischi l'anello va avanti fino al bordo, e tra le placche scure delle altre icone vecchie diventa l'unica
+  tessera bianca della riga (`home-dark.png` e `turned-light-dark.png` del debug). Se stona: un anello sottile, grigio, bianco o nero, attorno
+  a un disco di un altro colore resta sulla placca del tema, ma più grande di adesso (attorno a 0,86 del lato, e non 0,72), e si guarda
+  cosa cambia nelle 285 icone vere. Se non stona, resta com'è.
+- **Il quadrante e il mese sulla Home girata** (è il telefono dell'utente: Chiaro sopra una foto scura). Restano nel blu scuro del tema,
+  dove l'anello della batteria e le scritte hanno l'accento della Home (`turnedAccent`): il centro e la lancetta dei secondi (`drawDial`) e
+  il disco di oggi (`drawMonth`, in `widget/WidgetView.kt`). Prendono quello della Home dove il widget è della Home
+  (`stand.ofHome(spec.base)`, come fanno già lì le parti in accento e le icone di vetro), e il numero sul disco la scritta che su quel
+  colore si legge (`onAccent` della Home). Su una Home che non è girata non cambia un punto. Una foto del gruppo `turned` con un quadrante
+  coi secondi e il mese, prima e dopo. È il punto 27 di `estetica.md`.
 - In `CLAUDE.md` e in `estetica.md` si tengono le due parti, e si rileggono: due frasi che dicono la stessa cosa diventano una.
 - **Prove, una volta sola, sul codice unito**: Build; tutta la release con Android 15 e con Android 17; i gruppi `apps apps-menus
   apps-widgets apps-sizes apps-offers` con tutti e due; tutto il debug. Fogli in `scratchpad/small-things/fogli/`: il menu di un'icona e di un

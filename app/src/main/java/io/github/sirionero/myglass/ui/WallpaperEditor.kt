@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -75,6 +76,7 @@ import io.github.sirionero.myglass.glass.SHARP_ENOUGH
 import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.halved
 import io.github.sirionero.myglass.glass.held
+import io.github.sirionero.myglass.glass.overPhoto
 import io.github.sirionero.myglass.glass.shade
 import io.github.sirionero.myglass.glass.spread
 import io.github.sirionero.myglass.myGlass
@@ -100,16 +102,28 @@ fun WallpaperCard(settings: Settings, theme: String, change: ((Settings) -> Sett
         if (uri != null) scope.launch { app.keepPhoto(uri, 3200)?.let { name -> change { it.picked(theme, name) } } }
     }
     val photo = settings.photo(theme)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        WallpaperNow(adjust)
-        // What is there now, and whether it was moved, blurred or darkened; what can be done with it is under it.
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Say(stringResource(if (photo == null) R.string.theme_wallpaper else R.string.own_photo))
-            if (settings.lay(theme) != Lay()) Say(stringResource(R.string.your_way), Type.Small, LocalTheme.current.soft)
+    val pick = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    val both = arrayOf(stringResource(R.string.choose_photo) to pick, stringResource(R.string.adjust) to adjust)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 16.dp
+        val high = NowWide * (LocalBackdrop.current?.run { height / width.toFloat() } ?: 0f)
+        // Where the words have the room, what can be done with it is beside it too, down to where it ends; else it is under it.
+        val beside = both.maxOf { (word, _) -> pillWide(word) } <= maxWidth - NowWide - gap && high >= ButtonHeight * 3
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = if (beside) Alignment.Top else Alignment.CenterVertically) {
+                WallpaperNow(adjust)
+                Column(Modifier.weight(1f).heightIn(min = if (beside) high else 0.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                    // What is there now, and whether it was moved, blurred or darkened.
+                    Column(Modifier.padding(bottom = if (beside) 12.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Say(stringResource(if (photo == null) R.string.theme_wallpaper else R.string.own_photo))
+                        if (settings.lay(theme) != Lay()) Say(stringResource(R.string.your_way), Type.Small, LocalTheme.current.soft)
+                    }
+                    if (beside) Stacked(*both)
+                }
+            }
+            if (!beside) Both(*both)
         }
     }
-    val pick = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-    Both(stringResource(R.string.choose_photo) to pick, stringResource(R.string.adjust) to adjust)
     if (photo != null) Rows {
         Line(stringResource(R.string.theme_wallpaper)) { Chip(stringResource(R.string.put_back), false) { change { it.unpicked(theme) } } }
         Hairline()
@@ -124,23 +138,31 @@ private fun Both(vararg both: Pair<String, () -> Unit>) = BoxWithConstraints(Mod
     if (both.maxOf { (word, _) -> pillWide(word) } <= (maxWidth - gap) / 2) {
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for ((word, run) in both) PillButton(word, Modifier.weight(1f), onClick = run) }
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) { for ((word, run) in both) PillButton(word, Modifier.fillMaxWidth(), onClick = run) }
+        Stacked(*both)
     }
 }
+
+@Composable
+private fun Stacked(vararg both: Pair<String, () -> Unit>) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    for ((word, run) in both) PillButton(word, Modifier.fillMaxWidth(), onClick = run)
+}
+
+/** How wide the wallpaper is in that group. */
+private val NowWide = 76.dp
 
 /** The wallpaper of the Home, as small as a card: the very picture that is behind it. */
 @Composable
 private fun WallpaperNow(touch: () -> Unit) {
     val backdrop = LocalBackdrop.current ?: return
     val theme = LocalTheme.current
-    val wide = with(LocalDensity.current) { 76.dp.roundToPx() }
+    val wide = with(LocalDensity.current) { NowWide.roundToPx() }
     val image by produceState(backdrop.sharp.asImageBitmap(), backdrop, wide) {
         value = withContext(Dispatchers.Default) { halved(backdrop.sharp, wide) }.asImageBitmap()
     }
     val shape = remember { Squircle(16.dp) }
     Canvas(
         // Its button says what it does: read aloud, there is only that one.
-        Modifier.width(76.dp).aspectRatio(backdrop.width / backdrop.height.toFloat()).clearAndSetSemantics { }.press(onClick = touch).clip(shape),
+        Modifier.width(NowWide).aspectRatio(backdrop.width / backdrop.height.toFloat()).clearAndSetSemantics { }.press(onClick = touch).clip(shape),
     ) {
         drawImage(image, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
         drawOutline(shape.createOutline(size, layoutDirection, this), theme.ink.copy(alpha = 0.22f), style = Stroke(1.5.dp.toPx()))
@@ -242,8 +264,8 @@ fun WallpaperEditor(settings: Settings, open: Boolean, done: () -> Unit) {
         val lights by remember(id, photo, screen) { derivedStateOf { sheet?.let { it.lit.lights(lay.part(it.size, screen), lay.dark) } } }
         val plain = photo == null && lay == Lay()
         val theme = remember(now, light, lights, plain) {
-            // With the shadow that a theme has over a wallpaper that isn't its own as it was drawn, see [Settings.readable].
-            light.takeUnless { plain }?.let { Theme(now.look.copy(glass = now.look.glass.copy(shadow = "#000000")), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id)) } ?: now
+            // As a theme is over a wallpaper that isn't its own as it was drawn, see [Settings.readable].
+            light.takeUnless { plain }?.let { Theme(now.look.overPhoto(), if (it) 1f else 0f, lights, settings.clear(id), settings.frost(id), now.drawn.glass.cover) } ?: now
         }
         val apps = rememberSomeApps(settings, 4)
         val names = settings.names

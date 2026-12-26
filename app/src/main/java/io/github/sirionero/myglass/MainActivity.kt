@@ -55,7 +55,9 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.scenery
+import io.github.sirionero.myglass.theme.coverOf
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
 import io.github.sirionero.myglass.ui.LicensesScreen
@@ -75,6 +77,7 @@ import io.github.sirionero.myglass.widget.Gallery
 import io.github.sirionero.myglass.widget.Live
 import io.github.sirionero.myglass.widget.RENEWS
 import io.github.sirionero.myglass.widget.WidgetSpec
+import io.github.sirionero.myglass.widget.atFirst
 import io.github.sirionero.myglass.widget.needsSeconds
 import io.github.sirionero.myglass.widget.rememberLive
 import io.github.sirionero.myglass.widget.renewed
@@ -204,7 +207,8 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
         } else {
             withContext(Dispatchers.Default) { makeBackdrop(app.wallpaper(look, app.store.settings.value), width, height, with(density) { 15.dp.toPx() }) }
         }
-        shown = Triple(Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.gleams, settings.clear(look.id), settings.frost(look.id)), backdrop, photo)
+        val theme = Theme(settings.readable(look, backdrop.lights), if (photo != null) backdrop.light else null, backdrop.gleams, settings.clear(look.id), settings.frost(look.id), app.themes(settings).coverOf(look))
+        shown = Triple(theme, backdrop, photo)
     }
     val (theme, backdrop) = shown ?: return@BoxWithConstraints
     // Once another wallpaper is in its place, or this Home is gone, the one there was keeps no picture: it may be had
@@ -365,7 +369,7 @@ private fun firstHome(app: MyGlass, language: String): HomeLayout {
     val everyday = app.apps.everyday()
     val rest = app.apps.first(everyday)
     var layout = HomeLayout(dock = everyday.map { it.key })
-    for (spec in app.widgets.take(3)) layout = layout.add(tile(spec.spoken(language)))
+    for (spec in app.widgets.atFirst()) layout = layout.add(tile(spec.spoken(language)))
     for (one in rest) layout = layout.add(Tile(id = UUID.randomUUID().toString(), app = one.key))
     return layout
 }

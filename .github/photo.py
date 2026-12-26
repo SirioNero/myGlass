@@ -3,6 +3,8 @@
 sun and its light on the water: made of numbers here, so it is nobody's. Wider than it is high, as most photos are, with
 things in it to see whether they are sharp and where they are, and light and dark enough for names to be lost on it.
 
+photo.py day > day.png: the same hills by day. It is a light picture, and its woods are dark.
+
 photo.py lamp > lamp.png: a night with one lamp in it, half as large as the screen of the emulator. The lamp takes 3.5% of
 it, and is right behind the way into search: what is written there has to be read, though all the rest is dark."""
 import math
@@ -27,13 +29,13 @@ def mix(one, other, part):
     return [a + (b - a) * part for a, b in zip(one, other)]
 
 
-# From the farthest: where its line is, and its colour, which the haze takes to that of the sky.
-HILLS = [
-    (ridge(600, 70, 5), (196, 142, 140)),
-    (ridge(680, 60, 6), (138, 102, 124)),
-    (ridge(760, 50, 7), (78, 68, 98)),
-    (ridge(SHORE - 30, 26, 8), (34, 38, 62)),
-]
+# The colours of the sky, from its top to the hills; of the sun, and of the light around it; of the deep water; and of the
+# hills, from the farthest, which the haze takes to that of the sky.
+DUSK = ((58, 92, 150), (250, 178, 122)), (255, 244, 214), (255, 226, 170), (20, 40, 72), [(196, 142, 140), (138, 102, 124), (78, 68, 98), (34, 38, 62)]
+DAY = ((190, 216, 238), (246, 246, 242)), (255, 255, 250), (255, 252, 236), (214, 226, 232), [(198, 212, 218), (92, 116, 112), (40, 58, 52), (24, 36, 34)]
+SKY, LIGHT, SHINE, DEEP, COLOURS = DAY if sys.argv[1:] == ["day"] else DUSK
+# And where the line of each hill is.
+HILLS = list(zip([ridge(600, 70, 5), ridge(680, 60, 6), ridge(760, 50, 7), ridge(SHORE - 30, 26, 8)], COLOURS))
 
 
 def land(x, y):
@@ -43,9 +45,8 @@ def land(x, y):
             return colour
     far = math.hypot(x - SUN[0], y - SUN[1])
     if far < 58:
-        return 255, 244, 214
-    sky = mix((58, 92, 150), (250, 178, 122), min(1, (y / 640) ** 1.4))
-    return mix(sky, (255, 226, 170), 0.75 * math.exp(-far / 170))
+        return LIGHT
+    return mix(mix(*SKY, min(1, (y / 640) ** 1.4)), SHINE, 0.75 * math.exp(-far / 170))
 
 
 def lamp():
@@ -71,7 +72,7 @@ for y in range(HIGH if sys.argv[1:] != ["lamp"] else 0):
         else:
             # The water gives back what is above it, pulled about by its waves, and darker toward whoever looks.
             shift = int(ripple * math.sin(y * 0.55 + x * 0.013 + 2.2 * math.sin(x * 0.021 + y * 0.09)))
-            colour = mix(land((x + shift) % WIDE, max(0, int(2 * SHORE - y * 1.0 - 60 + shift))), (20, 40, 72), 0.25 + 0.4 * (y - SHORE) / (HIGH - SHORE))
+            colour = mix(land((x + shift) % WIDE, max(0, int(2 * SHORE - y * 1.0 - 60 + shift))), DEEP, 0.25 + 0.4 * (y - SHORE) / (HIGH - SHORE))
         grain = random.gauss(0, 3)
         row += bytes(max(0, min(255, int(c + grain))) for c in colour)
     rows.append(bytes(row))

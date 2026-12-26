@@ -202,7 +202,7 @@ fun HomeSketch(small: Small, settings: Settings, page: Int, stands: Map<String, 
                             val corner = inside.topLeft
                             val under = app.guests.behind[tile.guest.id]?.pane
                             if (under != null) {
-                                glass(under, corner, inside.size, theme.under(under.tint != null))
+                                glass(under, corner, inside.size, theme.under(under))
                             } else {
                                 // With nothing under it only this says how much room it takes.
                                 val line = Stroke(with(density) { 1.dp.toPx() })

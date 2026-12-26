@@ -103,9 +103,9 @@ fun Base.pane(theme: Theme): Pane? = when (ground) {
     Ground.Colour -> Pane.Card.copy(radius = radius.dp, tint = theme.named(colour ?: "accent"), cover = 1f - (clear ?: 0.08f), relief = relief)
 }
 
-/** The same where it stands like this on the Home: on the pane that came under it, of the glass of the theme or of the colour of its text, or without the glass that was taken away. */
+/** The same where it stands like this on the Home: on the pane that came under it, which is of the glass that [Theme.under] says, or without the glass that was taken away. */
 fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
-    stand.came -> Pane.Card.copy(radius = radius.dp, tint = theme.ink.takeIf { stand.inked }, cover = stand.cover, relief = relief)
+    stand.came -> Pane.Card.copy(radius = radius.dp, cover = stand.cover, relief = relief)
     stand.bare -> null
     else -> pane(theme)
 }
@@ -113,10 +113,15 @@ fun Base.pane(theme: Theme, stand: Stand): Pane? = when {
 /**
  * What a widget has in place of a pane of its own, an icon of glass or a part that is glass, where there is a pane under
  * all of it already: a flat tile, with a hint of the ink. On a pane of another colour, the one that its file chose or the
- * veil of a turned Home, it is of the colour of the glass of the theme, which what is on it was drawn for. Null for one
- * right on the wallpaper, where they are the glass they are.
+ * veil of a turned Home, it is of the colour of the glass of the theme, which what is on it was drawn for. An icon that goes
+ * with the Home has the one it has in the dock ([Theme.tile]). Null for one right on the wallpaper, where they are the glass
+ * they are.
  */
-private fun Base.tileOn(theme: Theme, stand: Stand): Color? = if (!stand.paned(this)) null else if (stand.themed(this)) theme.tile else theme.plate
+private fun Base.tileOn(theme: Theme, stand: Stand): Color? = when {
+    !stand.paned(this) -> null
+    stand.themed(this) || stand.inked && theme.veils?.turned == false -> theme.tile
+    else -> theme.plate
+}
 
 /** Draws a widget. Everything is on one canvas, so a widget costs the same with two parts or twenty. */
 @Composable
@@ -209,8 +214,11 @@ internal fun DrawScope.drawWidget(
         val given = stand.colours.getOrNull(at)
         val told = when {
             given != null -> Color(given)
-            // Right on the wallpaper it is written like the names of the apps, until the Home says what is read there.
-            !stand.paned(spec.base) && part.colour == "ink" && at !in layered -> theme.onWallpaper
+            !stand.ofHome(spec.base) || at in layered -> Color.Unspecified
+            // Right on the wallpaper, or on the veil of the Home, it is written like the names of the apps until the Home says
+            // what is read there, and what is in the accent has that of the Home.
+            part.colour == "ink" -> theme.onWallpaper
+            part.colour == "accent" && stand.colours.isEmpty() && part.kind != PartKind.Pane -> theme.home.accent
             else -> Color.Unspecified
         }
         drawPart(part, live, theme, measurer, pictures, shape, painter, backdrop, light, origin, told, tile, icons)

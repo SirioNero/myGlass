@@ -198,7 +198,7 @@ fun GuestTile(
             if (there) {
                 val behind = paneBehind(guest, guests, place, tone, round)
                 val pane = behind.pane
-                if (pane != null) Box(inside.glass(pane, theme.under(pane.tint != null)))
+                if (pane != null) Box(inside.glass(pane, theme.under(pane)))
                 Spacer(inside.graphicsLayer { }.thread(round, state.editing && !framed && pane == null))
                 val told = if (framed) frame.told?.takeIf { it.w != tile.w || it.h != tile.h } else null
                 GuestBox(guest.id, guests, state, inside, round, behind.edge, told)
@@ -229,7 +229,7 @@ tailrec fun Context.activity(): Activity? = when (this) {
 @Composable
 private fun paneBehind(guest: Guest, guests: Guests, place: Rect, tone: Tone?, round: Dp): Behind {
     val theme = LocalTheme.current.own
-    val glass = theme.look.glass
+    val glass = theme.under(Pane.Card)
     val backdrop = LocalBackdrop.current ?: return Behind(lost = false, pane = null)
     val ground = remember(backdrop, place) { backdrop.lightUnder(place) }
     val was = guests.behind[guest.id]
@@ -237,7 +237,7 @@ private fun paneBehind(guest: Guest, guests: Guests, place: Rect, tone: Tone?, r
     // what taking it away goes back to.
     val lost = tone?.lostOver(ground, has = was?.pane != null && was.lost) == true
     val pane = if (guest.panel.shows(lost)) {
-        val made = backing(tone, ground, luminance(hexToArgb(glass.tint) ?: 0), luminance(theme.ink.toArgb()), glass.cover, theme.veils)
+        val made = backing(tone, ground, luminance(hexToArgb(glass.tint) ?: 0), luminance(theme.ink.toArgb()), glass.cover, theme.veils?.takeIf { it.turned }?.cover)
         Pane.Card.copy(radius = round, tint = if (made.inked) theme.ink else null, cover = made.cover)
     } else {
         null
@@ -323,7 +323,7 @@ fun GuestLook(guest: Guest, modifier: Modifier) = BoxWithConstraints(modifier) {
         Box(Modifier.fillMaxSize().glass(Pane.Card.copy(radius = round)))
     } else {
         val edge = under?.edge ?: 0.dp
-        val behind = if (pane != null) Modifier.glass(pane, LocalTheme.current.under(pane.tint != null)).padding(edge) else Modifier.thread(round, true)
+        val behind = if (pane != null) Modifier.glass(pane, LocalTheme.current.under(pane)).padding(edge) else Modifier.thread(round, true)
         Box(Modifier.fillMaxSize().then(behind).clip(remember(corner) { Squircle(round - edge, corner) }).drawBehind { drawIntoCanvas { it.nativeCanvas.drawPicture(picture) } })
     }
 }
