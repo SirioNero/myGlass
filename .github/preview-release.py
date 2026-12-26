@@ -7559,6 +7559,9 @@ def messages_quiet():
                          f" (grep ended with {sure_status}; the copy said {trouble!r})")
         listed, status, errors = grep("-rliwE", secret, *places)
         listed = [theirs(one) for one in listed]
+        # The order in which grep -r reads them, which is the one of find: grep falls at the first line with a byte over 127 that
+        # its matcher reads, so the first such file in this order is where it fell, if it fell.
+        order = [theirs(one) for one in adb("shell", f"find {' '.join(places)} -type f").splitlines() if one]
         packed = adb("exec-out", f"tar -c -C {copy} ce de 2> /dev/null", binary=True)
         try:
             with tarfile.open(fileobj=io.BytesIO(packed)) as every:
@@ -7601,8 +7604,10 @@ def messages_quiet():
             if kind(inside) != "text":
                 lines += ["  its first 64 bytes:", *rows(inside, 0, 64)]
             lines.append("")
-        lines.append("Every file of the copy:")
-        lines += [f"{len(inside):>10}  {kind(inside):<25}  {name}" for name, inside in sorted(files.items())]
+        over = lambda inside: len(inside) - len(inside.translate(None, bytes(range(128, 256))))
+        lines.append("Every file of the copy, in the order in which grep reads them: its size, whether it is text, its bytes over 127:")
+        lines += [f"{len(files[name]):>10}  {kind(files[name]):<25}  {over(files[name]):>9}  {name}"
+                  for name in [*(one for one in order if one in files), *sorted(set(files) - set(order))]]
         (OUT / "messages-quiet.txt").write_text("\n".join(lines) + "\n")
     finally:
         adb("shell", f"rm -rf {copy} {copy}.errors")
