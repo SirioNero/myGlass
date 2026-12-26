@@ -744,7 +744,19 @@ fun FieldSign(label: String, onClick: () -> Unit, sign: @Composable (Color) -> U
     Alignment.Center,
 ) { sign(LocalTheme.current.ink.copy(alpha = ON_QUIET)) }
 
-/** Where something is written. At its end there may be [signs], each a [FieldSign]. Where there is no room for the [hint] it is a [brief] one. */
+/**
+ * In a [Field] with a sign before what is written: how far that is from the edge, how large it is, and what is between the
+ * two. And how much farther on than what will be written the hint is, or the caret would be over its first letter.
+ */
+internal val FIELD_END = 14.dp
+internal val FIELD_SIGN = 19.dp
+internal val FIELD_GAP = 9.dp
+internal val FIELD_HINT = 3.dp
+
+/**
+ * Where something is written. At its end there may be [signs], each a [FieldSign]. Where there is no room for the [hint] it is
+ * a [brief] one. One that lies [onGlass] has no ground of its own, and whoever moves it can move its sign apart, with [lens].
+ */
 @Composable
 fun Field(
     value: TextFieldValue,
@@ -756,17 +768,12 @@ fun Field(
     keyboard: KeyboardOptions = KeyboardOptions.Default,
     actions: KeyboardActions = KeyboardActions.Default,
     onGlass: Boolean = false,
+    lens: Modifier = Modifier,
     signs: (@Composable () -> Unit)? = null,
     change: (TextFieldValue) -> Unit,
 ) {
     val theme = LocalTheme.current
-    val ground = if (onGlass) {
-        // Of the same glass as the pane of what is found, which comes under it: both are there to be read, with all that is
-        // behind them blurred. And rounded as much as it can be, however high large letters make it.
-        Modifier.glass(readable(Pane.Pill.copy(radius = 100.dp)))
-    } else {
-        Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
-    }
+    val ground = if (onGlass) Modifier else Modifier.clip(RoundedCornerShape(16.dp)).background(theme.ink.copy(alpha = QUIET))
     BasicTextField(
         value,
         change,
@@ -777,14 +784,13 @@ fun Field(
         keyboardOptions = keyboard,
         keyboardActions = actions,
         decorationBox = { inner ->
-            Row(Modifier.padding(start = 14.dp, top = 13.dp, end = if (signs == null) 14.dp else 0.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = FIELD_END, top = 13.dp, end = if (signs == null) FIELD_END else 0.dp, bottom = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
-                    WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), 19.dp)
-                    Spacer(Modifier.width(9.dp))
+                    WordGlyph(glyph, theme.ink.copy(alpha = ON_QUIET), FIELD_SIGN, modifier = lens)
+                    Spacer(Modifier.width(FIELD_GAP))
                 }
                 Box(Modifier.weight(1f)) {
-                    // A little further on than what is written will be, or the caret would be over its first letter.
-                    if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = 3.dp))
+                    if (value.text.isEmpty()) Hint(hint, brief, Modifier.padding(start = FIELD_HINT))
                     inner()
                 }
                 signs?.invoke()

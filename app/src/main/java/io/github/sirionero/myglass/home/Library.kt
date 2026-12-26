@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -102,6 +103,7 @@ import io.github.sirionero.myglass.search.NotLearned
 import io.github.sirionero.myglass.search.SearchOptions
 import io.github.sirionero.myglass.search.SearchPages
 import io.github.sirionero.myglass.search.SearchResults
+import io.github.sirionero.myglass.search.behindPages
 import io.github.sirionero.myglass.search.keyboardAway
 import io.github.sirionero.myglass.search.readAhead
 import io.github.sirionero.myglass.search.rememberSearching
@@ -135,23 +137,32 @@ private const val ALL_SEEN = 12
 /**
  * Every app of the phone, in alphabetical order, and the field to look for one, or for anything else. It is there all
  * the time, out of the window when it is closed, where nothing of it is drawn, touched or lit; and [sheet] moves its two
- * parts, the field and what is found, without composing them again. [asked] says whether the menu of an app is over it.
+ * parts, the field and what is found, without composing them again. Alone the field goes along the way that [travel] says,
+ * from its button on the Home, which has so many [pages]. [asked] says whether the menu of an app is over it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: Hands, asked: () -> Boolean) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
+fun Library(
+    apps: List<AppEntry>,
+    sheet: Sheet,
+    travel: Travel,
+    pager: PagerState,
+    pages: Int,
+    iconSize: Dp,
+    cols: Int,
+    hands: Hands,
+    asked: () -> Boolean,
+) = Box(Modifier.fillMaxSize().nestedScroll(sheet.scroll)) {
     val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
     val quiet = keyboardAway()
     val window = LocalWindowInfo.current
     val density = LocalDensity.current
-    val bars = WindowInsets.statusBars
     val ime = WindowInsets.ime
     val coming = WindowInsets.imeAnimationTarget
     var query by remember { mutableStateOf(TextFieldValue()) }
     // Read by what waits for a touch or for the keyboard, and as things are laid out: never here.
     val caret = remember { mutableStateOf(false) }
-    val field = remember { mutableIntStateOf(0) }
     val most = remember { mutableIntStateOf(0) }
     val extent = remember { Extent() }
     val under = below()
@@ -169,6 +180,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
             sheet.reopen(alone, type)
         },
     ) { hands.launch(it, null) }
+    val away = behindPages(searching)
     LaunchedEffect(sheet) { snapshotFlow { sheet.typing }.collect { if (it) focus.requestFocus() } }
     LaunchedEffect(sheet) {
         // The keyboard leaves with the list, or when a finger takes hold of it. From the search alone it leaves once the
@@ -218,7 +230,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
     Box(
         Modifier
             .fillMaxSize()
-            .underPages(searching)
+            .underPages(searching, away)
             .semantics {
                 isTraversalGroup = true
                 if (sheet.focus) dismiss { sheet.close(); true }
@@ -226,7 +238,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
             .onUntaken(sheet) { at ->
                 val written = query.text.isNotBlank()
                 val last = if (written) extent.end else if (most.intValue > 0) under.calculateTopPadding().roundToPx() + most.intValue else 0
-                when (untaken(at, maxOf(field.intValue, last).toFloat(), Motion.SearchStrip.toPx(), written, keyboard = coming.getBottom(this) > 0)) {
+                when (untaken(at, maxOf(travel.end, last).toFloat(), Motion.SearchStrip.toPx(), written, keyboard = coming.getBottom(this) > 0)) {
                     Untaken.Nothing -> {}
                     Untaken.Keyboard -> quiet()
                     Untaken.Close -> sheet.close()
@@ -236,7 +248,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
         Veil(sheet)
         // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
         // that are written in it, which has a pane that cuts what is scrolled.
-        UnderField(sheet, scrolled = { query.text.isBlank() && grid.canScrollBackward }) {
+        UnderField(sheet, travel, scrolled = { query.text.isBlank() && grid.canScrollBackward }) {
             AllApps(sheet, apps, grid, iconSize, cols, hands) { !sheet.focus && query.text.isBlank() }
             MostUsed(searching, apps, cols, looking = { sheet.focus }, Modifier.padding(under).onSizeChanged { most.intValue = it.height }.seen { sheet.focus && query.text.isBlank() }) {
                 ListedApp(it, iconSize, hands)
@@ -246,18 +258,11 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
                     sheet.found = true
                     onDispose { sheet.found = false }
                 }
-                SearchResults(searching, query.text, apps, cols, found, around(UNDER_PANE), { field.intValue }, extent) { ListedApp(it, iconSize, hands) }
+                SearchResults(searching, query.text, apps, cols, found, around(UNDER_PANE), travel::end, extent) { ListedApp(it, iconSize, hands) }
             }
         }
         IconsAhead(apps, iconSize)
-        Box(
-            Modifier
-                .readAhead(by = 2)
-                .fieldComes(sheet) { bars.getTop(this) }
-                .onSizeChanged { field.intValue = it.height }
-                .statusBarsPadding()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp),
-        ) {
+        SearchField(sheet, travel, pager, pages, away, Modifier.readAhead(by = 2).statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = FIELD_TOP)) {
             // Nothing is written any more, and who wanted that goes on writing.
             val clear = {
                 query = TextFieldValue()
@@ -283,6 +288,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
                         if (written) searching.go()
                     }),
                     onGlass = true,
+                    lens = Modifier.lensOf(travel),
                     signs = {
                         if (query.text.isNotEmpty()) FieldSign(stringResource(R.string.search_clear), { clear() }) { GlyphIcon(Glyph.Close, it, size = 17.dp) }
                         SearchOptions(searching)
@@ -330,59 +336,33 @@ private fun Veil(sheet: Sheet) {
         Modifier
             .fillMaxSize()
             .graphicsLayer {
-                alpha = if (sheet.focus) most * sheet.open.coerceAtMost(1f) else 0f
+                alpha = most * sheet.searched
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .drawBehind { drawRect(Color.Black) },
     )
 }
 
-/** How much there is to see of a list that comes from below, when it is so [open]. */
-private fun seen(open: Float) = ((open - Motion.HOME_GONE) / (Motion.LIST_THERE - Motion.HOME_GONE)).coerceIn(0f, 1f)
-
 /**
- * With the finger, all of its way: up from under the apps, or down from behind the status bar until it is in its place.
- * What is written up there stays as it is, and the field comes out from under it. [bar] is how high it is.
- */
-private fun Modifier.fieldComes(sheet: Sheet, bar: Density.() -> Int): Modifier = this
-    .graphicsLayer {
-        val open = sheet.open
-        alpha = if (sheet.focus) (sheet.pulled / ((size.height - bar()) * Motion.FIELD_THERE)).coerceIn(0f, 1f) else seen(open)
-        translationY = if (open <= 0f) -2 * size.height else sheet.fieldAt(size.height - bar())
-        compositingStrategy = CompositingStrategy.ModulateAlpha
-    }
-    .drawWithContent {
-        val at = if (sheet.focus) sheet.fieldAt(size.height - bar()) else 0f
-        if (at < 0f) clipRect(top = bar() - at) { this@drawWithContent.drawContent() } else drawContent()
-    }
-
-/** How far down the finger has pulled what comes from above. */
-private val Sheet.pulled: Float get() = open * down
-
-/** How far the field is from its place, where it is [out] pixels away from the status bar with all of itself. */
-private fun Sheet.fieldAt(out: Float): Float = if (focus) minOf(pulled, out) - out else (1f - open) * up
-
-/**
- * What is under the field, whatever it is, moved by [sheet] with it. It is as large as the screen, and fades out under
- * the field once [scrolled].
+ * What is under the field, whatever it is, moved by [sheet] with it: from below as the list, or with the field alone, on
+ * its way there and back, when that is near its place. It is as large as the screen, and fades out under the field once
+ * [scrolled].
  */
 @Composable
-private fun UnderField(sheet: Sheet, scrolled: () -> Boolean, content: @Composable BoxScope.() -> Unit) {
+private fun UnderField(sheet: Sheet, travel: Travel, scrolled: () -> Boolean, content: @Composable BoxScope.() -> Unit) {
     val bars = WindowInsets.statusBars
     Box(
         Modifier
             .fillMaxSize()
             .graphicsLayer {
-                val open = sheet.open
-                alpha = if (sheet.focus) ((open - Motion.HOME_GONE) * 2f).coerceIn(0f, 1f) else seen(open)
+                alpha = if (sheet.focus) travel.now.under else sheet.listed
                 if (alpha <= 0f) translationY = size.height * 2
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             // Moved as it is drawn, and not with its layer: a layer that moves tells it to each pane of glass in it, and
             // with the icons of glass that is a pane for each app, drawn again at every step of the finger.
             .drawWithContent {
-                val far = 1f - sheet.open
-                translate(top = if (sheet.focus) -24.dp.toPx() * far else sheet.up * far) {
+                translate(top = if (sheet.focus) travel.now.lower else sheet.below) {
                     this@drawWithContent.fading(bars.getTop(this) + FADE_TOP.toPx(), scrolled())
                 }
             },

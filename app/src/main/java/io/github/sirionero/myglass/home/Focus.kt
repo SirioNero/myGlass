@@ -22,7 +22,7 @@ data class Rest(val glass: Rect, val sign: Float, val word: Float, val large: Fl
  * is the lens. Where one reads from the right they are at the two ends of the glass, and each keeps to its own ([mirrored]).
  */
 class Passage(private val button: Rest, private val field: Rest, open: Float, private val mirrored: Boolean = false) {
-    private val part = open.coerceIn(0f, 1f)
+    val part: Float = open.coerceIn(0f, 1f)
 
     /**
      * It gets wide early and arrives softly. Its top edge goes along a line: whoever pulls the field down has it under the

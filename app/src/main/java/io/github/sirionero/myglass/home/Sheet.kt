@@ -107,6 +107,10 @@ class Sheet(
     var focus by mutableStateOf(false)
         private set
 
+    /** How much there is to see of a list that comes up from below, and how far under its place it is, in pixels. */
+    val listed: Float get() = ((open - Motion.HOME_GONE) / (Motion.LIST_THERE - Motion.HOME_GONE)).coerceIn(0f, 1f)
+    val below: Float get() = (1f - open) * up
+
     /** How much of the search there is, from 0 to 1 and never past it, when that is what is out. */
     val searched: Float get() = if (focus) open.coerceAtMost(1f) else 0f
 

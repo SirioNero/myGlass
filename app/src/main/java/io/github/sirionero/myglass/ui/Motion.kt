@@ -19,7 +19,11 @@ object Motion {
     /** The way of a finger from the list of the apps closed to the list open. The list goes as far as the finger. */
     val ListWay = 320.dp
 
-    /** The same for the search, which comes down from above: well before the end of it the field is in its place. */
+    /**
+     * The same for the search. What goes as far as this finger is the Home, which it pulls down; the button of the search,
+     * let go of, comes up the other way and is the field at the end of it. Pulled away from there it is the field that goes
+     * with the finger, along all the way down to its button, and as much of this decides that it goes.
+     */
     val SearchWay = 200.dp
 
     /** A finger that leaves faster than this, in dp a second, has decided, wherever it had got to. */
@@ -35,9 +39,6 @@ object Motion {
      */
     const val HOME_GONE = 0.25f
     const val LIST_THERE = 0.5f
-
-    /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */
-    const val FIELD_THERE = 0.6f
 
     /** How near its place the field of the search is when what is under it begins to be seen: before that it would run after it. */
     const val FIELD_NEAR = 0.85f

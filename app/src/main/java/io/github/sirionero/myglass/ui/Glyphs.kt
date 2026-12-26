@@ -87,9 +87,9 @@ fun besideWords(): Float = besideWords(LocalDensity.current.fontScale)
 
 /** A sign beside a word, which it grows with ([besideWords]), and its line with it. */
 @Composable
-fun WordGlyph(glyph: Glyph, colour: Color, size: Dp, line: Dp = LINE) {
+fun WordGlyph(glyph: Glyph, colour: Color, size: Dp, line: Dp = LINE, modifier: Modifier = Modifier) {
     val times = besideWords()
-    GlyphIcon(glyph, colour, size = size * times, line = line * times)
+    GlyphIcon(glyph, colour, modifier, size * times, line * times)
 }
 
 @Composable

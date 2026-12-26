@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
@@ -269,6 +270,11 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     val sheet = remember(density) {
         with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx(), stir = { state.stirs++ }) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
     }
+    val front = rememberGraphicsLayer()
+    val travel = remember(sheet, way, front) { Travel(sheet, mirrored = way == LayoutDirection.Rtl, front) }
+    // How far down the search has its button from where it is a field.
+    val away = with(density) { plan.searchTop.roundToPx() - FIELD_TOP.roundToPx() - WindowInsets.statusBars.getTop(this) }.toFloat()
+    SideEffect { sheet.away = maxOf(away, sheet.down) }
     val hosts = remember(home) { home.tiles.any { it.guest != null } }
 
     // The themes, the widgets, the editor: a page of ours that comes over the Home and over the list.
@@ -405,6 +411,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     Box(Modifier.fillMaxSize().pointerInput(frame) { gripGestures(frame) }) {
         Stage(
             sheet,
+            travel,
             cover = { maxOf(cover.value, unfold.open) },
             covered = { covered || unfold.wanted },
             skip = { down ->
@@ -415,13 +422,13 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             },
             busy = { state.menu != null || state.editing || state.carried != null },
             list = {
-                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) { state.listed != null } }
+                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, travel, pager, home.pages, plan.icon, shape.cols, hands) { state.listed != null } }
             },
         ) {
             Pages(home, settings.names, language, byKey, looks, plan, grid, framed?.id, arcs, pager, state, hands, painter, live)
             if (state.editing || framed != null) FrameEdges(frame, settings.home, { pager.currentPage.takeUnless { covered || unfold.wanted } }, framed?.id, arcs, wide)
 
-            AnimatedVisibility(!state.editing, Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
+            AnimatedVisibility(!state.editing, Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter).setsOff(travel, home.pages), enter = fadeIn(), exit = fadeOut()) {
                 SearchPill(pager, home.pages) { sheet.open(search = true) }
             }
 
@@ -816,32 +823,6 @@ private fun Folded(tile: Tile, look: FolderLook, size: DpSize, iconSize: Dp, sta
     val out by remember(id) { derivedStateOf { state.carried?.takeIf { it.from == Origin.In(id) }?.tile?.app } }
     val arrival by remember(id) { derivedStateOf { state.arrival?.takeIf { it.folder == id } } }
     FolderIcon(remember(look, out) { look.apps.filter { it.key != out } }, size, iconSize, tile.large, icon, onGlass, arrival) { if (state.arrival === it) state.arrival = null }
-}
-
-/** The way into search, with the pages of the Home when there is more than one. */
-@Composable
-private fun SearchPill(pager: PagerState, pages: Int, open: () -> Unit) {
-    val theme = LocalTheme.current
-    Row(
-        // The light draws the pill again, and not the words on it.
-        Modifier.press(onClick = open).height(34.dp).glass(Pane.Pill.copy(radius = 17.dp)).graphicsLayer { }.padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (pages > 1) {
-            // On their own too: they move with the page, and the pill they are on doesn't.
-            Canvas(Modifier.size((pages * 14).dp, 8.dp).graphicsLayer { }.semantics { contentDescription = "${pager.currentPage + 1}/$pages" }) {
-                val at = pager.currentPage + pager.currentPageOffsetFraction
-                for (i in 0 until pages) {
-                    val near = (1f - abs(at - i)).coerceIn(0f, 1f)
-                    drawCircle(theme.ink.copy(alpha = 0.32f + 0.68f * near), 3.4.dp.toPx(), Offset((i * 14 + 7).dp.toPx(), this.size.height / 2))
-                }
-            }
-        } else {
-            WordGlyph(Glyph.Search, theme.ink, 16.dp)
-        }
-        Say(stringResource(R.string.search), Type.Small.copy(fontWeight = FontWeight.Medium), theme.ink)
-    }
 }
 
 /**
