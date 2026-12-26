@@ -159,6 +159,31 @@ private fun Numbers.measure(number: Double, unit: String?): String {
     return if (unit == null) written else if (unit == "%" || unit == "°") written + unit else "$written $unit"
 }
 
+/**
+ * What a room says of itself, what there is of it: its lights, how warm it is and its music, "2 luci accese · 21,5 °C · Musica in
+ * pausa"; or, for a room that is only named, its lights and how many things it has, "2 luci accese · 4 cose". [plural] is the
+ * text for so many, by its id and that number, before the number is put in it.
+ */
+internal fun RoomSays.words(numbers: Numbers, text: (Int) -> String, plural: (Int, Int) -> String, short: Boolean = false): List<String> {
+    if (!reached) return listOf(text(R.string.house_room_unreached))
+    fun many(id: Int, count: Int) = plural(id, count).format(numbers.write(BigDecimal(count)))
+    val lit = when {
+        lights == 0 -> null
+        on == 0 -> plural(R.plurals.house_room_off, lights)
+        else -> many(R.plurals.house_room_on, on)
+    }
+    if (short) return listOfNotNull(lit, many(R.plurals.house_room_things, count))
+    return listOfNotNull(
+        lit,
+        warm?.let { numbers.measure(it, unit) },
+        when (music) {
+            How.Playing -> text(R.string.house_room_playing)
+            How.Paused -> text(R.string.house_room_paused)
+            else -> null
+        },
+    )
+}
+
 /** What is between two things that are said on one line. */
 internal const val BETWEEN = " · "
 

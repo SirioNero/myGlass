@@ -4,6 +4,7 @@ import io.github.sirionero.myglass.search.How
 import io.github.sirionero.myglass.search.Housed
 import io.github.sirionero.myglass.search.Numbers
 import io.github.sirionero.myglass.search.Outcome
+import io.github.sirionero.myglass.search.RoomSays
 import io.github.sirionero.myglass.search.Thing
 import io.github.sirionero.myglass.search.ThingKind
 import io.github.sirionero.myglass.search.Verb
@@ -13,6 +14,7 @@ import io.github.sirionero.myglass.search.says
 import io.github.sirionero.myglass.search.title
 import io.github.sirionero.myglass.search.why
 import io.github.sirionero.myglass.search.word
+import io.github.sirionero.myglass.search.words
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -28,6 +30,12 @@ class HouseWordsTest {
     private val english = texts("values")
     private val italian = texts("values-it")
     private fun Map<String, String>.of(id: Int) = getValue(names.getValue(id))
+
+    /** The texts for so many of something, by how many: in both languages one is "one", and any other number "other". */
+    private val manyNames = R.plurals::class.java.fields.filter { it.type == Int::class.java }.associate { it.getInt(null) to it.name }
+    private fun plurals(folder: String) = Regex("""<plurals name="(\w+)">(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL).findAll(File("src/main/res/$folder/strings.xml").readText())
+        .associate { many -> many.groupValues[1] to Regex("""<item quantity="(\w+)">(.*?)</item>""").findAll(many.groupValues[2]).associate { it.groupValues[1] to it.groupValues[2] } }
+    private fun Map<String, Map<String, String>>.of(id: Int, count: Int) = getValue(manyNames.getValue(id)).let { it[if (count == 1) "one" else "other"] ?: it.getValue("other") }
 
     private fun thing(kind: ThingKind, how: How? = null, place: String? = null, number: Double? = null, unit: String? = null, value: String? = null) =
         Thing("one", "One", kind, place, how = how, number = number, unit = unit, value = value)
@@ -133,5 +141,32 @@ class HouseWordsTest {
         val player = Thing("one", "Cassa", ThingKind.Media, room = "Cucina", roomId = "kitchen", how = How.Playing, detail = "Maree di vetro · Banda Nebbiolina")
         assertEquals("Cucina · In riproduzione · Maree di vetro · Banda Nebbiolina", said(player))
         assertEquals("Ingresso · In riproduzione · Maree di vetro · Banda Nebbiolina", said(player.copy(place = "Ingresso")))
+    }
+
+    @Test
+    fun `a room says its lights, how warm it is and its music, or how many things it has`() {
+        val italianMany = plurals("values-it")
+        val englishMany = plurals("values")
+        assertEquals(italianMany.keys, englishMany.keys)
+        fun RoomSays.said(short: Boolean = false, texts: Map<String, String> = italian, many: Map<String, Map<String, String>> = italianMany, locale: Locale = Locale.ITALY) =
+            words(Numbers(locale), { texts.of(it) }, { id, count -> many.of(id, count) }, short).joinToString(" · ")
+        fun says(on: Int, lights: Int, warm: Double? = null, music: How? = null, count: Int = 4, reached: Boolean = true) = RoomSays(on, lights, warm, "°C", music, count, reached)
+        assertEquals("2 luci accese · 21,5 °C · Musica in pausa", says(2, 4, 21.5, How.Paused).said())
+        assertEquals("2 lights on · 21.5 °C · Music paused", says(2, 4, 21.5, How.Paused).said(texts = english, many = englishMany, locale = Locale.UK))
+        assertEquals("1 luce accesa", says(1, 1).said())
+        assertEquals("1 light on", says(1, 3).said(texts = english, many = englishMany, locale = Locale.UK))
+        assertEquals("Luci spente · Musica in riproduzione", says(0, 3, music = How.Playing).said())
+        assertEquals("Luce spenta", says(0, 1).said())
+        assertEquals("21,5 °C", says(0, 0, 21.5).said())
+        assertEquals("", says(0, 0).said())
+        assertEquals("2 luci accese · 4 cose", says(2, 4, 21.5, How.Paused).said(short = true))
+        assertEquals("1 cosa", says(0, 0, count = 1).said(short = true))
+        assertEquals("2 things", says(0, 0, count = 2).said(short = true, texts = english, many = englishMany, locale = Locale.UK))
+        assertEquals("Niente di raggiungibile ora", says(2, 4, 21.5, reached = false).said())
+        assertEquals("Nothing reachable right now", says(2, 4, reached = false).said(short = true, texts = english, many = englishMany, locale = Locale.UK))
+        // So many: the same places in both languages.
+        for ((name, items) in englishMany) for ((quantity, text) in items) {
+            assertEquals("$name $quantity", Regex("""%\d\$\w""").findAll(text).count(), Regex("""%\d\$\w""").findAll(italianMany.getValue(name).getValue(quantity)).count())
+        }
     }
 }

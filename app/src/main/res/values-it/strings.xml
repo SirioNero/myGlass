@@ -231,6 +231,21 @@
     <string name="house_disarming">Si sta disinserendo</string>
     <string name="house_triggered">Scattato</string>
     <string name="house_error">Ha un problema</string>
+    <plurals name="house_room_on">
+        <item quantity="one">%1$s luce accesa</item>
+        <item quantity="other">%1$s luci accese</item>
+    </plurals>
+    <plurals name="house_room_off">
+        <item quantity="one">Luce spenta</item>
+        <item quantity="other">Luci spente</item>
+    </plurals>
+    <plurals name="house_room_things">
+        <item quantity="one">%1$s cosa</item>
+        <item quantity="other">%1$s cose</item>
+    </plurals>
+    <string name="house_room_playing">Musica in riproduzione</string>
+    <string name="house_room_paused">Musica in pausa</string>
+    <string name="house_room_unreached">Niente di raggiungibile ora</string>
     <string name="search_clear">Cancella</string>
     <string name="search_options_open">Impostazioni della ricerca</string>
     <string name="search_options">Ricerca</string>
