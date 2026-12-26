@@ -491,7 +491,7 @@ private fun Do(mark: Mark, label: String, run: () -> Unit) {
         Modifier
             .finger(Modifier.press(onClick = run).semantics { contentDescription = label })
             .size(ButtonHeight)
-            .background(theme.ink.copy(alpha = 0.08f), CircleShape),
+            .background(theme.hint, CircleShape),
         Alignment.Center,
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
