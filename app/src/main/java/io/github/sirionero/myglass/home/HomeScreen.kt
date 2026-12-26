@@ -313,8 +313,8 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         state.undone = 0
     }
     LifecycleStartEffect(undo) {
-        if (!state.editing) undo.forget()
-        onStopOrDispose { if (!state.editing) undo.forget() }
+        undo.forget()
+        onStopOrDispose { undo.forget() }
     }
     // What it is asked about has gone meanwhile, and with it the question.
     LaunchedEffect(looks) { if (state.leaving?.let { it.first.id !in looks } == true) state.leaving = null }
