@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +25,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -64,9 +62,11 @@ import io.github.sirionero.myglass.apps.lettered
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.myGlass
+import io.github.sirionero.myglass.search.KeyboardLeaves
 import io.github.sirionero.myglass.search.MARK
 import io.github.sirionero.myglass.search.Mark
 import io.github.sirionero.myglass.search.MarkTile
+import io.github.sirionero.myglass.search.keyboardAway
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.LocalUnder
 import io.github.sirionero.myglass.ui.Say
@@ -152,11 +152,11 @@ private fun linesOf(lettered: List<Pair<Char, List<AppEntry>>>, space: PrivateSp
 /**
  * All the apps from A to Z, for who has touched the field of the list where it shows collections, and written nothing yet.
  * They are on one pane of glass, as what is found is, that begins under the [field] and ends where the [padding] says; on
- * its edge the letters take a finger and go to theirs. Who scrolls them is looking, and no longer writing: the keyboard goes
- * [down], and the caret stays, and with it this list.
+ * its edge the letters take a finger and go to theirs. Who scrolls them, or goes from letter to letter, is looking and no
+ * longer writing: the keyboard goes, and the caret with it, and this list stays.
  */
 @Composable
-internal fun AToZ(apps: List<AppEntry>, list: LazyListState, padding: PaddingValues, field: () -> Int, hands: Hands, down: () -> Unit, modifier: Modifier) {
+internal fun AToZ(apps: List<AppEntry>, list: LazyListState, padding: PaddingValues, field: () -> Int, hands: Hands, modifier: Modifier) {
     val context = LocalContext.current
     val space by context.myGlass.apps.privateSpace.collectAsState()
     val lettered = remember(apps) { lettered(apps) { it.label } }
@@ -164,8 +164,8 @@ internal fun AToZ(apps: List<AppEntry>, list: LazyListState, padding: PaddingVal
     // The letters that have apps, and the last place at the end.
     val letters = remember(lettered) { lettered.map { it.first }.let { if (NO_LETTER in it) it else it + NO_LETTER } }
     val firsts = remember(lines) { lines.withIndex().filter { it.value is Line.Letter }.associate { (it.value as Line.Letter).letter to it.index } }
-    val away by rememberUpdatedState(down)
-    LaunchedEffect(list) { list.interactionSource.interactions.collect { if (it is DragInteraction.Start) away() } }
+    val quiet = keyboardAway()
+    KeyboardLeaves(list.interactionSource)
     Box(
         modifier
             .fillMaxSize()
@@ -194,13 +194,13 @@ internal fun AToZ(apps: List<AppEntry>, list: LazyListState, padding: PaddingVal
                 items(lines, key = { it.key }, contentType = { it::class }) { line ->
                     when (line) {
                         is Line.Letter -> Heading(line.letter.toString(), line.first)
-                        is Line.App -> AppRow(line.app, line.line, hands, field, down)
+                        is Line.App -> AppRow(line.app, line.line, hands, field, quiet)
                         Line.Space -> Heading(stringResource(R.string.private_space), first = false)
                         Line.Unlock -> UnlockRow()
                     }
                 }
             }
-            Index(letters, firsts, lines.size, list, down, Modifier.align(Alignment.CenterEnd))
+            Index(letters, firsts, lines.size, list, quiet, Modifier.align(Alignment.CenterEnd))
         }
     }
 }
@@ -223,7 +223,7 @@ private fun menuPlace(icon: Rect, side: Float): Rect {
 
 /** An app: touched it opens, and held it has its menu, as in the list. */
 @Composable
-private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int, down: () -> Unit) {
+private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int, quiet: () -> Unit) {
     val theme = LocalTheme.current
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
@@ -238,11 +238,11 @@ private fun AppRow(app: AppEntry, line: Boolean, hands: Hands, field: () -> Int,
                     indication = null,
                     onLongClick = {
                         // As with an app held in the list: the keyboard goes, or the menu could open behind it.
-                        down()
+                        quiet()
                         hands.ask(app, menuPlace(spot.bounds, hands.grid.icon), field())
                     },
                 ) {
-                    down()
+                    quiet()
                     hands.launch(app, spot.bounds)
                 }
                 .heightIn(min = ROW_HIGH)
@@ -280,13 +280,13 @@ private fun UnlockRow() {
 /**
  * The letters on the edge of the pane, in the middle of what is between its two fades: as many as fit, or one every two. A
  * finger that comes down there goes from letter to letter, and not along the list: that jumps to each, with a light knock,
- * and at the first the keyboard goes [down]. Who has the screen read has the headings, and not this.
+ * and at the first the keyboard goes [away]. Who has the screen read has the headings, and not this.
  */
 @Composable
-private fun Index(letters: List<Char>, firsts: Map<Char, Int>, lines: Int, list: LazyListState, down: () -> Unit, modifier: Modifier) {
+private fun Index(letters: List<Char>, firsts: Map<Char, Int>, lines: Int, list: LazyListState, quiet: () -> Unit, modifier: Modifier) {
     val theme = LocalTheme.current
     val haptics = LocalHapticFeedback.current
-    val away by rememberUpdatedState(down)
+    val away by rememberUpdatedState(quiet)
     BoxWithConstraints(
         modifier
             .fillMaxHeight()

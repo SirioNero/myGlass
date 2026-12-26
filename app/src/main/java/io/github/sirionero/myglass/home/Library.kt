@@ -128,6 +128,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** From the bottom of the status bar: where the apps begin, and the strip where they fade out under the field. */
 private val APPS_TOP = 92.dp
@@ -186,15 +187,9 @@ fun Library(
     val scope = rememberCoroutineScope()
     val opening = remember { Opening(scope) }
     val focuses = LocalFocusManager.current
-    // The keyboard that a finger on the list from A to Z sends down, which leaves the caret where it is: no way back.
-    val lowered = remember { mutableStateOf(false) }
-    val down = remember(keyboard) {
-        {
-            lowered.value = true
-            keyboard?.hide()
-            Unit
-        }
-    }
+    // The list from A to Z, which the field brings: it stays when a finger sends the keyboard away to look at it, and the
+    // caret with it, and goes with the way back.
+    val alphabet = remember { mutableStateOf(false) }
     val searching = rememberSearching(
         apps,
         active = { sheet.out },
@@ -252,6 +247,7 @@ fun Library(
                 grid.requestScrollToItem(0)
                 shelves.requestScrollToItem(0)
                 letters.requestScrollToItem(0)
+                alphabet.value = false
             }
         }
     }
@@ -261,19 +257,23 @@ fun Library(
     }
     LaunchedEffect(sheet, collections) {
         if (!collections) return@LaunchedEffect
-        // From A to Z with nothing written, the way back goes back to the collections in one step, though it is the keyboard
-        // that takes it: it goes, and the caret with it. Not when a finger has sent the keyboard down to look.
+        launch { snapshotFlow { caret.value && !sheet.focus }.collect { if (it) alphabet.value = true } }
+        // With nothing written, the way back goes back to the collections in one step, though it is the keyboard that takes
+        // it: it goes, and the caret and the list from A to Z with it.
         val gone = KeyboardGone(context::keyboard)
-        var up = false
         snapshotFlow { Triple(coming.getBottom(density), ime.getBottom(density), caret.value && window.isWindowFocused && !sheet.focus && query.text.isBlank()) }.collect { (to, now, writing) ->
-            if (to > 0 && !up) lowered.value = false
-            up = to > 0
             if (gone.look(to, now, writing)) {
-                if (lowered.value) lowered.value = false else focuses.clearFocus()
+                alphabet.value = false
+                focuses.clearFocus()
             }
         }
     }
-    if (collections) BackToCollections({ caret.value && !sheet.focus && query.text.isBlank() && !menu() }) { focuses.clearFocus() }
+    if (collections) {
+        BackToCollections({ alphabet.value && !sheet.focus && query.text.isBlank() && !menu() }) {
+            alphabet.value = false
+            focuses.clearFocus()
+        }
+    }
 
     Box(
         Modifier
@@ -296,19 +296,19 @@ fun Library(
         Veil(sheet)
         // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
         // that are written in it, which has a pane that cuts what is scrolled.
-        UnderField(sheet, travel, scrolled = { query.text.isBlank() && if (collections) !caret.value && shelves.canScrollBackward else grid.canScrollBackward }) {
+        UnderField(sheet, travel, scrolled = { query.text.isBlank() && if (collections) !alphabet.value && shelves.canScrollBackward else grid.canScrollBackward }) {
             if (collections) {
                 val gathered by rememberCollections(apps) { !sheet.out }
-                Collections(gathered, shelves, around(FIELD_SIDE), cols, iconSize, hands, opening, travel::end, Modifier.seen { !sheet.focus && query.text.isBlank() && !caret.value }) {
+                Collections(gathered, shelves, around(FIELD_SIDE), cols, iconSize, hands, opening, travel::end, Modifier.seen { !sheet.focus && query.text.isBlank() && !alphabet.value }) {
                     ListedApp(it, iconSize, hands, travel::end, inSpace = true)
                 }
                 // Made the first time that it is wanted, and then kept.
-                var lettered by remember { mutableStateOf(false) }
+                var made by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
-                    snapshotFlow { caret.value && !sheet.focus }.first { it }
-                    lettered = true
+                    snapshotFlow { alphabet.value }.first { it }
+                    made = true
                 }
-                if (lettered) AToZ(apps, letters, around(FIELD_SIDE, UNDER_PANE), travel::end, hands, down, Modifier.seen { !sheet.focus && query.text.isBlank() && caret.value })
+                if (made) AToZ(apps, letters, around(FIELD_SIDE, UNDER_PANE), travel::end, hands, Modifier.seen { !sheet.focus && query.text.isBlank() && alphabet.value })
             } else {
                 AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end) { !sheet.focus && query.text.isBlank() }
             }
@@ -370,7 +370,7 @@ fun Library(
     SearchPages(searching, there = { sheet.wanted })
 }
 
-/** The way back, while it [goes] from A to Z to the collections: before the Home takes it, which would close the list. */
+/** The way back, while it [goes] from A to Z to the collections: taken before the Home's, which would close the list. */
 @Composable
 private fun BackToCollections(goes: () -> Boolean, back: () -> Unit) {
     val now by remember { derivedStateOf(goes) }
