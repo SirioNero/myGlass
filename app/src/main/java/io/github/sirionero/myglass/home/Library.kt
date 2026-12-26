@@ -347,12 +347,12 @@ private fun seen(open: Float) = ((open - Motion.HOME_GONE) / (Motion.LIST_THERE 
 private fun Modifier.fieldComes(sheet: Sheet, bar: Density.() -> Int): Modifier = this
     .graphicsLayer {
         val open = sheet.open
-        alpha = if (sheet.from == From.Above) (sheet.pulled / ((size.height - bar()) * Motion.FIELD_THERE)).coerceIn(0f, 1f) else seen(open)
+        alpha = if (sheet.focus) (sheet.pulled / ((size.height - bar()) * Motion.FIELD_THERE)).coerceIn(0f, 1f) else seen(open)
         translationY = if (open <= 0f) -2 * size.height else sheet.fieldAt(size.height - bar())
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
     .drawWithContent {
-        val at = if (sheet.from == From.Above) sheet.fieldAt(size.height - bar()) else 0f
+        val at = if (sheet.focus) sheet.fieldAt(size.height - bar()) else 0f
         if (at < 0f) clipRect(top = bar() - at) { this@drawWithContent.drawContent() } else drawContent()
     }
 
@@ -360,7 +360,7 @@ private fun Modifier.fieldComes(sheet: Sheet, bar: Density.() -> Int): Modifier 
 private val Sheet.pulled: Float get() = open * down
 
 /** How far the field is from its place, where it is [out] pixels away from the status bar with all of itself. */
-private fun Sheet.fieldAt(out: Float): Float = if (from == From.Above) minOf(pulled, out) - out else (1f - open) * up
+private fun Sheet.fieldAt(out: Float): Float = if (focus) minOf(pulled, out) - out else (1f - open) * up
 
 /**
  * What is under the field, whatever it is, moved by [sheet] with it. It is as large as the screen, and fades out under
@@ -374,7 +374,7 @@ private fun UnderField(sheet: Sheet, scrolled: () -> Boolean, content: @Composab
             .fillMaxSize()
             .graphicsLayer {
                 val open = sheet.open
-                alpha = if (sheet.from == From.Above) ((open - Motion.HOME_GONE) * 2f).coerceIn(0f, 1f) else seen(open)
+                alpha = if (sheet.focus) ((open - Motion.HOME_GONE) * 2f).coerceIn(0f, 1f) else seen(open)
                 if (alpha <= 0f) translationY = size.height * 2
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
@@ -382,7 +382,7 @@ private fun UnderField(sheet: Sheet, scrolled: () -> Boolean, content: @Composab
             // with the icons of glass that is a pane for each app, drawn again at every step of the finger.
             .drawWithContent {
                 val far = 1f - sheet.open
-                translate(top = if (sheet.from == From.Above) -24.dp.toPx() * far else sheet.up * far) {
+                translate(top = if (sheet.focus) -24.dp.toPx() * far else sheet.up * far) {
                     this@drawWithContent.fading(bars.getTop(this) + FADE_TOP.toPx(), scrolled())
                 }
             },
