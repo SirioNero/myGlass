@@ -62,7 +62,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
-import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.ui.ButtonHeight
 import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.Say
@@ -260,7 +259,7 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, under: String?, wait
             )
             .size(wide + WORD_SIDE * 2, ButtonHeight)
             .clip(CircleShape)
-            .background(if (asks) theme.own.accent else theme.ink.copy(alpha = GlassLook.QUIET)),
+            .background(if (asks) theme.own.accent else theme.hint),
         Alignment.Center,
     ) {
         // The name of the button has this word too: who has the screen read would hear it twice.
