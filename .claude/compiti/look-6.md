@@ -186,6 +186,30 @@ Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnat
   vero sono in `scratchpad/apps-fix/tools/`, `scratchpad/art-apps/tools/` e `scratchpad/review/apps-work/`.
 - Le prove con le app vere sono i gruppi `apps…` del ramo `try/real-apps` (o di `main`, quando ci saranno).
 
+## Per chi corregge «Gli occhi» (`feature/small-looks`)
+
+**Dal coordinatore, 26 dicembre, 00:35 UTC.** Il direttore artistico ha guardato il ramo a 74319894: niente che blocchi. Ho visto le sue
+simulazioni (`/tmp/claude-0/s/152947695241/scratchpad/art-small/sim-*.png`) e le sei voci si fanno tutte, come le propone:
+
+- **A1, la lastra dietro un'agenda**: rientro 0 dove il widget ha un fondo suo da un lato all'altro (regola pura, con test, in `Guest.kt`; la
+  leggono `GuestBox` e `GuestLook`). È il «riquadro nel riquadro» di cui si lamenta l'utente. Il titolo comincia allora proprio dove finisce
+  la curva: si guarda ingrandito che nessuna lettera ne sia tagliata, con Android 15 e 17. Il controllo `apps-glass` legge la lastra
+  all'altezza del titolo, dove la lastra si vede: non si allenta, si sposta.
+- **A2, la stessa agenda nell'elenco**: `lostOn` guarda anche le fasce, l'immagine dice la sua altezza, e il fondo scuro è grande quanto
+  l'immagine, con la sua curva. Da guardare tutte le altre anteprime prima e dopo: nessuna che si leggeva deve prendere un fondo.
+- **A3, il titolo di un gruppo che si apre** sta con quello che annuncia: 0 dp di margine, la riga resta alta com'è. La spunta finisce sulla
+  linea della freccia e dei tasti.
+- **A4**, la scatola di un'anteprima alta 56 dp per i widget di una riga e 100 per gli altri; **A5**, la curva sul pezzo pieno
+  dell'immagine, riempiendo il contorno e non ritagliando; **A6**, nel pannello di chi chiede la scatola larga quanto l'anteprima.
+
+Delle cose che lui lascia per dopo, tre costano poco e si fanno qui: un cursore a zero non disegna la parte accesa (`ui/Kit.kt`, un punto
+azzurro accanto al pomello); la freccia dei gruppi ha una misura sola, e lo stato e il numero accanto a lei finiscono sulla stessa linea in
+Aspetto e in «Dalle tue app»; «Regola» sfuma sopra il tasto fisso, invece di tagliare una riga, se basta quello che le pagine hanno già
+(`fadeTop`). Le altre restano scritte lì. «A posto» resta «A posto» anche coi consigli dentro: sono consigli.
+
+L'alone dei titoli nella ricerca e il raggio del buco sotto il menu si fanno quando si uniscono i tre rami, qui sotto. La ricerca a tutto
+schermo è già in `main` (a91bd228): si unisce `origin/main` prima delle ultime prove, e il `README.md` è quello di `main`.
+
 ## Riunire i tre rami (`feature/small-things`)
 
 Si fa quando `feature/undo`, `feature/small-looks` e `feature/real-apps-fixes` sono corretti e il velo di sera (`feature/dark-veil`) è in
