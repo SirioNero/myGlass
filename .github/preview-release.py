@@ -7872,7 +7872,7 @@ def house_board():
     row, which tells nothing. What the search holds is weighed with the board on the screen, and with that bar open."""
     look_for("cucina", IN_HOUSE, BRIGHTNESS, VOLUME, LIGHTS_OFF, THERMOMETER)
     _, card, _ = weigh("house-board")
-    picture("house-board")
+    picture("house-board-on")
     lights, acts = told_lights(), told_to_do()
     touch("tap", *centre(need_push(SHELF, "Accendi")))
     if not until(lambda: told_to_do() > acts, 10) or told_last() != "on":
@@ -7948,7 +7948,7 @@ def house_people():
     if not arrow or arrow[0] != f"Indicazioni per raggiungere {LIVING[0]}, con Friend":
         maps = adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.VIEW", "-d", "geo:0,0?q=0,0")
         raise Wrong(f"the arrow beside {LIVING[0]} is {arrow}, and the maps of this emulator are {' '.join(maps.split())}. On the screen: {words()}")
-    picture("house-people")
+    picture("house-people-found")
     _, card, _ = weigh("house-people")
     touch("tap", *centre(arrow[1]))
     if not wait(PLACE, within=15) or front() != FRIENDLY:
