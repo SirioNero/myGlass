@@ -9,7 +9,7 @@ main=$app/io.github.sirionero.myglass.MainActivity
 out=previews
 # Each is the function with its name. A group is meant to take 17 minutes at most (see the end): one more costs an
 # emulator, not time.
-groups="themes library look turned veiled phone"
+groups="themes library look turned veiled phone web"
 # The groups with these names, or all of them, as the workflow wants them. A name that none has stops the run there.
 asked() {
   local name chosen=""
@@ -667,6 +667,47 @@ phone() {
     adb shell am force-stop com.android.settings
     adb shell input keyevent KEYCODE_HOME; sleep 1
   done
+}
+
+# The results of the web, with the network of the emulator: what DuckDuckGo and Wikipedia say decides what is in the
+# pictures, and where they don't answer that is in them too. The row that asks, with the keyboard and without, and on its
+# way if the emulator draws it then; what came, light and dark, and further down; with airplane mode; with letters and
+# display as large as Android makes them. Before each touch the clock goes to the time of the runner: stopped on 23 December
+# 2026, a certificate made after that would not be valid yet. It goes back with the first picture after, when the pictures
+# have come.
+web_asked() {
+  local name=$1 wanted=$2 try
+  ui tap Cerca > /dev/null; sleep 2.5
+  adb shell input text "monte%sbianco"; shot $name-ask 2
+  # With something written Back sends the keyboard away, and what was found stays to be read.
+  adb shell input keyevent KEYCODE_BACK; shot $name-ask-read 2
+  adb shell "date -u $(date -u +%m%d%H%M%Y.%S)" > /dev/null
+  # Right after the keyboard has gone, with letters and display large, uiautomator saw nothing at all for some fifteen
+  # seconds (26 December 2026, while Android was ending the movement of the keyboard): the touch waits for it.
+  for try in $(seq 5); do ui tap "Mostra risultati dal web: manda il testo a DuckDuckGo e a Wikipedia" && break; sleep 3; done
+  sleep 0.6; adb exec-out screencap -p > $out/$name-asking.png
+  for try in $(seq 20); do ui has "$wanted" > /dev/null && break; sleep 1; done
+  sleep 4; shot $name 1
+}
+web() {
+  local theme
+  for theme in light dark; do
+    show --es theme $theme; sleep 3
+    web_asked web-$theme "Dal web"
+    swipe 540 1700 540 1000 1500; shot web-$theme-more 2
+    adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  done
+  adb shell cmd connectivity airplane-mode enable; sleep 4
+  show --es theme light; sleep 3
+  web_asked web-offline "Il web non risponde"
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  adb shell cmd connectivity airplane-mode disable; sleep 6
+  adb shell "settings put system font_scale 2.0; wm density 540"; sleep 3
+  show --es theme dark; sleep 4
+  web_asked web-large "Dal web"
+  swipe 540 1700 540 1000 1500; shot web-large-more 2
+  adb shell input keyevent KEYCODE_HOME; sleep 1.5
+  adb shell "wm density reset; settings put system font_scale 1.0"; sleep 3
 }
 
 $group

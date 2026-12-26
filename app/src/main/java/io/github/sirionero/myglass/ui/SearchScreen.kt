@@ -47,6 +47,7 @@ private val switches = listOf(
     Triple(Group.Downloads, R.string.search_downloads, R.string.search_downloads_detail),
     Triple(Group.Web, R.string.find_web, R.string.search_web_detail),
     Triple(Group.Stores, R.string.find_stores, R.string.search_stores_detail),
+    Triple(Group.FromWeb, R.string.search_from_web, R.string.search_from_web_detail),
 )
 
 /**

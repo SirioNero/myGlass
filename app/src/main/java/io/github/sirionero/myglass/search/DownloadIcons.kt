@@ -27,7 +27,13 @@ interface IconPictures {
  * the search; the page of the measures doesn't count them. Without [pictures] no app has one.
  */
 class DownloadIcons(private val context: Context, private val pictures: IconPictures?) {
-    private data class Key(val id: String, val side: Int, val shape: IconShape, val plates: Plates)
+    /**
+     * What an icon is kept by. Of the plates of the theme only their side counts, as for the old icons of the apps here: it lies on
+     * one of its own, and in all the themes of a side it is the same picture.
+     */
+    internal data class Key(val id: String, val side: Int, val shape: IconShape, val light: Boolean) {
+        constructor(id: String, side: Int, shape: IconShape, plates: Plates) : this(id, side, shape, plates.light)
+    }
 
     private val drawn = LruCache<Key, Bitmap>(40)
 
@@ -38,7 +44,10 @@ class DownloadIcons(private val context: Context, private val pictures: IconPict
     /** The icon of the app [id], if it is drawn already. */
     fun now(id: String, side: Int, shape: IconShape, plates: Plates): Bitmap? = drawn.get(Key(id, side, shape, plates))
 
-    /** The icon of the app [id], [side] pixels wide, cut to [shape] and on one of [plates] if it needs one: null if it has none. */
+    /**
+     * The icon of the app [id], [side] pixels wide, cut to [shape] and on a plate of its own if it needs one, of the side that [plates]
+     * try first if it can: null if it has none.
+     */
     suspend fun icon(id: String, side: Int, shape: IconShape, plates: Plates): Bitmap? {
         val key = Key(id, side, shape, plates)
         drawn.get(key)?.let { return it }

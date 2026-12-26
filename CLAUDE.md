@@ -9,7 +9,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
 
 - Niente root, niente ADB, niente Shizuku: solo quello che Android offre a qualunque app. È la condizione
   per stare bene su GrapheneOS.
-- Niente permesso `INTERNET`, niente Google Play Services, niente librerie proprietarie (F-Droid).
+- Il permesso `INTERNET` solo per i risultati del web chiesti con un tocco (decisione dell'utente, 26 dicembre 2026): li
+  chiede un file solo, `search/Web.kt`, e `NetworkTest` guarda che nessun'altra parte di myGlass usi la rete (vedi
+  "Ricerca"). Niente Google Play Services, niente librerie proprietarie (F-Droid).
 - Chiedere prima di aggiungere una dipendenza o un file con licenza propria.
 - Niente asset, nomi, icone o sfondi di Apple: somiglianza di stile, disegni nostri. "Liquid Glass" e
   "iOS" non vanno nel nome dell'app né nelle schermate.
@@ -132,11 +134,21 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     mostrano piccole. Quanto sono grandi le sue lo dice la Home stessa quando si impagina (`IconSides`), con quelle dei
     widget (`WIDGET_ICON`) e delle azioni che la ricerca trova (`MARK`); restano quelle degli ultimi due schermi con la
     stessa misura, per un telefono che si piega.
-    Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. Quelle vecchie
-    su una placca che i temi in uso non hanno (`ofOtherPlates`, `Settings.iconPlates`): la placca è nel nome di un'icona
-    solo se è sotto di lei (`IconName`, `Drawn.plated`), perché quelle adattive, che sono quasi tutte, sono la stessa
-    immagine in ogni tema, e quelle vecchie lo sono nei temi con la stessa placca, come i quattro chiari: col tema nel nome
-    a ogni tema provato sarebbero da ridisegnare. E quelle di un disegno che una scorciatoia non ha
+    Chi disegna le icone della Home in una grandezza nuova la dice lì, o a ogni ritorno sarebbero da rifare. Di una vecchia
+    il nome dice solo il lato della sua placca, `on light` o `on dark`, e solo se ce n'è una sotto (`IconName`,
+    `Drawn.plated`: `No`, `Light` o `Dark`), mai il tema: quelle adattive, che sono quasi tutte, sono la stessa immagine in
+    ogni tema, e una vecchia ne ha al più due per misura e forma, una per lato, le stesse in tutti i temi. Col tema nel nome
+    a ogni tema provato sarebbero da ridisegnare. Si cerca prima senza placca, poi sul lato che il tema prova per primo, che
+    quando c'è è sempre quello giusto (285 vecchie di F-Droid in cinque forme, nessuna eccezione), e sull'altro solo se si
+    sa già che l'icona ci sta, perché su quello del tema si perde (`Sides`, finché myGlass gira; lo dimenticano un'app che
+    cambia e uno spazio privato che si chiude). Fuori dallo schermo (`ofOtherPlates`) restano tutte e due: sull'altro lato
+    un'icona sta in ogni tema dove sul suo si perde. In un menu (`bare`) se ne va quella di un lato che nessuna delle
+    placche in uso prova per primo (`Settings.iconPlates`), ma ogni tema conta anche quelle della sua Home girata
+    (`turnedPlates`), che sono dell'altro lato: i due lati sono sempre in uso, e nemmeno una regola più stretta ne toglie.
+    I nomi di prima, `on #…` col colore della placca, non ci sono più: le cache sono solo in memoria. Costa: dopo i giri
+    tra Chiaro e Scuro di `memory-use`, a `memory-away` restano 7 icone in più (32 dove erano 25, 0,8 MB), le vecchie
+    dell'emulatore anche sull'altro lato. Voluto (26 dicembre 2026): meglio che ridisegnarle a ogni ritorno. E quelle di
+    un disegno che una scorciatoia non ha
     più (`ofOldPins`): a ogni apertura del menu di un'app le sue azioni sono bozze
     nuove, due icone per ognuna, e quelle del menu di prima non le chiede più nessuno. Le immagini delle cartelle chiuse
     vanno con le loro icone (`spareMinis`).
@@ -422,7 +434,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     `apps/Sign.kt`, pura, con test; `Pins.sign`). Dove il fondo finisce, un disco ha la sua ombra, che non è disegno. Le altre,
     e quelle in dubbio, sono un'immagine (un contatto, una conversazione): l'icona a 24 dp, piatta (`AppIcon` senza `badge` e
     con `flat`), attorno allo stesso centro. Una vecchia col suo contorno lì è intera e senza placca, che a quella grandezza le
-    toglierebbe un quarto: ce l'ha solo se sul menu si perderebbe (`bare` in `IconArt`). La colonna è di 20 dp in ogni riga,
+    toglierebbe un quarto: ce l'ha solo se sul menu si perderebbe, cioè dove sta sulla sua placca dell'altro lato: un menu
+    è chiaro o scuro come il lato che il tema prova per primo (`bare` in `IconArt`). La colonna è di 20 dp in ogni riga,
     anche prima che ci sia qualcosa dentro.
   - "Tutto in un file" porta la chiave e basta. Dove Android non ce l'ha non lascia buchi, è contata a parte dalle app
     (`pinsLost`), e la risposta dice quante non sono arrivate e che si rimettono dalla loro app, non che è tutto come
@@ -437,14 +450,19 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     con test): a quella del telefono una vecchia, che è di 48 dp, sarebbe stirata e sfocata. Né alla più fine che c'è:
     rimpicciolita più di due volte un'icona della ricerca o un distintivo escono seghettati.
   - Una adattiva tiene i suoi colori fino al bordo. Una vecchia, un disegno con un contorno suo, è a 0,72 del lato su una
-    placca (`theme/Plates.kt`, pura, con test): bianca in un tema chiaro, una tinta scura del suo vetro in uno scuro, che
-    il file può dire (`plate`, `docs/THEMES.md`) e che si distingue dal pannello di una cartella aperta. Sopra una foto quella
-    scura è un'altra, quasi grigia e più chiara del dock che c'è lì (`photoPlate`, e `turnedPlates` su una Home girata):
-    l'ardesia di Scuro è scelta accanto al suo sfondo, e su un tramonto erano riquadri blu. Scuro e Chiaro lì hanno la stessa, e
-    dal giorno alla sera le icone vecchie sono le stesse immagini. La placca è quella opposta dove su quella di sempre il
-    disegno si perde. Da una bianca stacca chi è a 1,5:1, e bastano poche linee, il 6% del disegno. Da una scura chi è a 2:1 e
-    più chiaro di lei (il nero le sta a quasi 2:1, e lì si perde), e ne serve un quarto: un blu o un rosso su cui si legge il
-    bianco lì non si perde, ma è spento.
+    placca sua (`theme/Plates.kt`, pura, con test): ne ha due del colore del suo disegno (`ownPlates`; il colore lo trova
+    `colourOf`), una chiara e una scura, a 0,91 e 0,24 di luce in HSL e lontane da un colore pieno. Nessuna è bianca: su
+    una placca bianca un'icona è un timbro bianco, e l'elenco di un tema chiaro un foglio di timbri. Un disegno in nero,
+    bianco e grigi, con appena un punto di colore o con tanti colori senza uno che vince, le ha grigie, un passo più chiare
+    (`#EDEDED` e `#424242`: un grigio sembra più spento di un colore della stessa luce). Il tema dice solo da quale lato si
+    comincia (`Plates.light`): dalla chiara in un tema chiaro, dalla scura in uno scuro, e al contrario su una Home girata
+    (`turnedPlates`). Il disegno va sull'altra dove su quella si perde, e dove si perde su tutte e due su quella dove si
+    perde meno (`plateOf`). Dalla chiara stacca chi è a 1,5:1 e più scuro di lei, e bastano poche linee, il 6% del
+    disegno. Dalla scura chi è a 2:1 e più chiaro di lei (il nero le sta a quasi 2:1, e lì si perde), e ne serve un
+    quarto: un blu o un rosso su cui si legge il bianco lì non si perde, ma è spento. Così un disegno nero sta sulla
+    chiara anche in un tema scuro, uno bianco sulla scura anche in uno chiaro, e uno giallo, che sulla sua chiara si
+    perde, sulla scura dappertutto. Un file di tema fatto per un myGlass di prima può dire ancora `plate`: si legge, e
+    conta solo se è chiaro o scuro (`docs/THEMES.md`).
     Cambiato il tema resta com'era finché non è pronta sulla placca nuova, sulla Home e nei widget: non se ne va e torna.
   - Una vecchia che è già una tessera o un disco di un colore solo non ha placca: il suo colore arriva fino al bordo, e il
     disegno è un quinto più grande (`ownTile` in `apps/Ground.kt`, pura, con test); in una forma tonda solo se ci sta intero
@@ -460,11 +478,20 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     va avanti, e la riga e l'ombra che ha attorno no. Uno con l'orlo di tanti colori, come una foto tonda, lo fa solo dove
     la forma è un cerchio. Una figura, un foglio, una pila di fogli (le mancano due angoli opposti), una cornice vuota hanno
     un contorno loro, e stanno sulla placca.
+  - Una tessera o un disco di un colore solo che è bianco (`isWhite` in `apps/WhiteTile.kt`, puro, con test) non riempie la
+    forma: l'icona è un timbro. Il suo disegno da solo, nei suoi colori e grande com'era sulla tessera (`drawingAlone`; di
+    un disco `drawingOff`, senza la riga e l'ombra del suo orlo), sta sulla sua placca chiara in ogni tema (`onPale` in
+    `IconArt`): era fatto per un fondo chiaro. Solo dove il bianco si riconosce lungo il bordo; se del disegno non resta
+    niente, l'icona resta com'era. Una tessera di più colori col bordo bianco (`fullTile`) no.
   - Cos'è un'icona, su che placca sta e cosa c'è disegnato si guarda sempre in una grandezza sola (`LOOKED`), o sarebbe una
     tessera sulla Home e una figura nella ricerca. Di 285 vecchie di app di F-Droid (25 dicembre 2026) 76 sono tessere di un
-    colore, 60 di più colori, 21 dischi (31 con le icone tonde), e 128 stanno su una placca; di quelle dell'emulatore
-    l'Orologio è un disco, e tessere non ce n'è. Una regola nuova si guarda su tutte, prima e dopo, in ogni forma: quasi
-    ognuna ne sistema molte e ne rovina una o due.
+    colore, 60 di più colori, 21 dischi (31 con le icone tonde), e 128 stanno su una placca (109 del colore del disegno, 19
+    grigie); delle tessere e dei dischi 22 sono bianchi, e 20 diventano timbri. Con la squircle, in un tema chiaro 6 vanno
+    sulla placca scura, in uno scuro 10 sulla chiara. Con le placche loro (26 dicembre 2026) ne cambiano 148, e 4 si leggono
+    peggio, tenute così: `felixwiemuth.lincal` e `org.gdroid.gdroid` in un tema scuro, `org.example.rosary` in uno chiaro,
+    sul suo grigio, e il timbro di `ro.ciubex.dscautorename`, che perde il contorno del suo foglio. Di quelle
+    dell'emulatore l'Orologio è un disco, tessere non ce n'è, e 7 stanno su una placca. Una regola nuova si guarda su
+    tutte, prima e dopo, in ogni forma: quasi ognuna ne sistema molte e ne rovina una o due.
   - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
     dettagli: in un colore solo una scala di grigi è una macchia. Dove i dettagli sono pochi, meno di un quarto del disegno,
@@ -988,9 +1015,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     anche nel launcher di serie.
 - Ricerca (`search/`; la pagina "Ricerca", dal segno in fondo al campo e da Aspetto, è `ui/SearchScreen.kt`): un campo
   solo trova app, azioni dentro le app, conversazioni, pagine delle Impostazioni, conti e misure, contatti, le cose di casa,
-  musica, file, app da scaricare, e per il resto apre web e negozi. Quello che si scrive non va nel log, non si salva, alla
-  tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un risultato in un'altra app, con un tocco o col
-  tasto Vai.
+  musica, file, app da scaricare, e per il resto apre web e negozi; con un tocco anche i primi risultati del web. Quello che
+  si scrive non va nel log, non si salva, alla tastiera si chiede di non impararlo, ed esce dal telefono solo aprendo un
+  risultato in un'altra app, con un tocco o col tasto Vai, o toccando «Mostra risultati dal web», che lo manda a DuckDuckGo
+  e a Wikipedia.
   - Ci si arriva in due modi, e sono due schermate (`home/Library.kt`). Toccando "Cerca", o tirando giù la Home, è in
     focus (`Sheet.focus`): il campo col cursore e la tastiera, "Più usate" (quelle che ci sono, al più una riga), e
     dietro lo sfondo sfocato e scurito (`Veil`). Quanto lo dice `darkBehind` (`glass/Cover.kt`, pura, con test): 8% di nero
@@ -1263,7 +1291,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     nell'APK), fatto da `tools/fdroid/make_list.py` con l'indice di F-Droid. **Si rifà prima di ogni versione**: si
     lancia a mano il workflow **F-Droid list**, si guarda sul ramo `ci/fdroid-list` cosa è cambiato, e si copia da lì in
     `app/src/main/assets/` (`git fetch origin ci/fdroid-list && git show FETCH_HEAD:fdroid.tsv > …`). Se manca o è
-    rovinato non ci sono app da scaricare, o ce ne sono meno, e il resto si trova come sempre.
+    rovinato non ci sono app da scaricare, o ce ne sono meno, e il resto si trova come sempre. Da sé parte solo su `main`,
+    quando cambiano lo script o il workflow: le corse sono una alla volta, e un'unione di `main` in un altro ramo fermava
+    quella di un altro.
     L'ordine dell'elenco è quanto un'app è conosciuta, per quello che l'indice lascia capire (`known`: gli anni, una
     pagina per i traduttori, un sito…; i download lì non ci sono). La ricerca parte da quel posto, e chi è trovato peggio
     scende (`down` in `Listed.kt`): un'app che conoscono tutti passa davanti a una parola nel nome di un'altra.
@@ -1290,6 +1320,54 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   - Un negozio ha una riga solo se porta davvero a qualcosa (`Stores.kt`, dai loro sorgenti): il nuovo F-Droid apre la
     ricerca vuota, e le parole vanno negli appunti; Aurora Store apre solo la pagina di un'app; quello di GrapheneOS,
     Obtainium e Accrescent niente. Nell'emulatore non ce n'è nessuno.
+  - Il web. La riga che lo apre nel browser ha l'icona del browser del telefono, e gli altri browser, con le app che cercano
+    sul web, stanno sotto "Mostra altri", ognuno con la sua (`webSearches` in `Outside.kt`, `Found.Web.with`). In fondo a
+    tutto c'è «Mostra risultati dal web» (`Group.FromWeb`, `Found.FromWeb`, `WebBlock.kt`), accesa dall'inizio e spenta
+    dalla pagina "Ricerca", che dice ogni volta cosa manderebbe e a chi. **Il web si chiede solo con un tocco**, su quella
+    riga o su «Riprova» dove non ha risposto: mai a ogni lettera, mai all'avvio, mai in disparte, né col tasto Vai (`byGo`).
+    Un tocco vale per quello che c'è scritto in quel momento: cambiato il testo, quello che era arrivato se ne va e la riga
+    torna a chiedere (`WebAnswers.keep`). Vale un tocco solo su una riga ferma da mezzo secondo, con le stesse parole e con
+    niente di cambiato attorno (`Knock`, con `Calm`): così anche le righe di quello che arriva, che può comparire sotto un
+    dito.
+    - Cosa esce: quello che è scritto, 200 segni al più, solo a DuckDuckGo e a Wikipedia, solo in HTTPS, e solo gli
+      indirizzi che lascia passare `WebPlaces.mayAsk`. Tre richieste insieme: i suggerimenti della ricerca di DuckDuckGo
+      (`ac.duckduckgo.com/ac/`, col `kl` della regione del telefono), la sua risposta istantanea (`api.duckduckgo.com`, con
+      `t=myglass`), le prime tre pagine di Wikipedia, in italiano su un telefono in italiano e se no in inglese; poi al più
+      quattro immagini (`duckduckgo.com/i/`, e di Wikipedia `thumb.wikimedia.org` o `upload.wikimedia.org`). Wikipedia dà
+      le sue su `thumb.wikimedia.org` (visto il 26 dicembre 2026: fino ad allora myGlass le lasciava passare solo da
+      `upload.wikimedia.org`, e non ne arrivava nessuna), con in fondo tre parole che dicono da dove le ha date
+      (`utm_source=it.wikipedia.org`, `utm_campaign=api`, `utm_content=thumbnail`): uguali per tutti, all'immagine non
+      servono, e non escono (`WebPlaces.picture`). Sono larghe 250 punti: Wikimedia le dà solo in certe larghezze (20, 40,
+      60, 120, 250, 330, 500, 960 e più), e a un'altra risponde 429 (T360589). Lo User-Agent è `myGlass/<versione>
+      (+https://github.com/SirioNero/myGlass)`; niente cookie (se il processo ne ha un gestore non si chiede niente),
+      niente cache, niente Referer, niente id, nessun reindirizzamento seguito, e ogni connessione si chiude appena
+      letta la risposta (`Connection: close`: Android la terrebbe aperta cinque minuti).
+    - Limiti: 5 secondi dal tocco per tutto, immagini comprese (`WEB_WAIT`); al più 16 KB i suggerimenti, 256 KB la
+      risposta, 64 KB le pagine, 512 KB un'immagine, che non si legge oltre 4096 punti di lato; tutto fuori dal main thread.
+      Il testo che arriva passa da `told`.
+    - Niente su disco. In memoria finché quello che è arrivato è sullo schermo (`DisposableEffect` in `Results.kt`), immagini
+      comprese. Nel log solo il tipo di un errore (`WebTrouble`, la classe, e di una risposta che non era quella chiesta
+      il suo codice) e quale delle richieste era, e quante delle immagini sono arrivate (`picturesSaid`): mai parole,
+      indirizzi o titoli.
+    - Cosa si vede: una scheda sola (`webFound`, quattro casi: DuckDuckGo non ha niente, la prima pagina di Wikipedia; ha una
+      risposta, una definizione o un riassunto di un'altra fonte, quello, firmato «DuckDuckGo · fonte»; ha un riassunto di
+      Wikipedia, la prima pagina della Wikipedia del telefono, e se non c'è quel riassunto), le altre pagine di Wikipedia, e i
+      suggerimenti, con in grassetto quello che aggiungono e un tasto che li scrive nel campo. Un tocco apre il browser: la
+      pagina, o la ricerca di DuckDuckGo di quel suggerimento. Il posto di un'immagine c'è dal primo fotogramma, e una che non
+      arriva è un foglio.
+    - Senza rete (modalità aereo, nessuna connessione, il permesso Rete di GrapheneOS spento per myGlass) il blocco dice che
+      il telefono non arriva a internet e cosa guardare, con «Riprova»: lo capisce dall'errore, senza `ACCESS_NETWORK_STATE`.
+    - La rete la usa una parte sola del codice, `search/Web.kt` (`HttpsURLConnection`, nessuna dipendenza nuova), e
+      `NetworkTest` guarda che resti così, con le sue difese e col solo `INTERNET` nel manifest.
+    - I termini, letti il 26 dicembre 2026. L'API di DuckDuckGo (`duckduckgo-publisher`, `api.tx`) chiede di nominare
+      DuckDuckGo e la fonte sotto, un `t` che dica chi chiede, chiamate fatte da una persona dopo una sua azione, e il loro sì
+      per email a un uso commerciale; chi chiede troppo lo rallentano. `ac.duckduckgo.com/ac/` è l'indirizzo dei suggerimenti
+      che DuckDuckGo dà ai browser (OpenSearch), senza termini suoi. Wikimedia vuole uno User-Agent con un contatto e
+      chiamate misurate, e i testi sono CC BY-SA. Per DuckDuckGo F-Droid potrebbe segnare myGlass con NonFreeNet: senza di
+      lui resta Wikipedia, e lo si toglie con le sue due richieste in `WebAnswers.look`, i suoi indirizzi in `WebPlaces`, i
+      suoi lettori in `WebRead` (`readSuggestions`, `readAbstract`, il `cardOf` di un `Abstract`), i suggerimenti in
+      `WebBlock` e i loro testi.
+    - Il gruppo `web` della Preview della release lo prova, e quello del debug ne fa le foto (vedi "Build").
 
 ## Prossimi passi
 
@@ -1318,6 +1396,12 @@ Difetti noti:
 - Dopo Indietro, o un tocco fuori, il menu resta composto per circa mezzo secondo, finché la copia non è tornata giù
   (`Growth.goes`), e intanto prende i tocchi: quelli sulla sua scheda (le righe non fanno più niente), e il gesto
   dell'elenco non parte (`busy` in `Stage`).
+- In un tema scuro la placca scura di un'icona vecchia può stare vicina al pannello di una cartella aperta: è del colore
+  del suo disegno, e niente la tiene lontana da lui (fino alla 0.6 la placca era del tema, e `BuiltInThemesTest` la voleva
+  a 1,1:1 dal vetro del tema al 92% sopra il nero, `TOLD`). Di 285 vecchie di F-Droid, sotto Scuro 118 stanno sulla
+  scura: 49 sono a meno di 1,1:1 da quel vetro (`#36404F`), 6 dal pannello com'è nella foto `apps-dark-folder`
+  (`#232B36`; 20 sotto 1,2:1). Da quel vetro sotto Laguna sono 20, sotto Monokai 25, sotto Velluto 2. Tenuto così (26
+  dicembre 2026): la forma la tiene il filo di luce del bordo.
 
 ## Build
 
@@ -1341,7 +1425,7 @@ Difetti noti:
     `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
     qualcosa, le app vere (`apps…`) e un browser (`browser`), che partono solo col loro nome: `BY_NAME` in
     `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
-  - Le foto del debug sono in sei gruppi, che `only` prende allo stesso modo (`look` e `phone` ci sono anche nella
+  - Le foto del debug sono in sette gruppi, che `only` prende allo stesso modo (`look`, `phone` e `web` ci sono anche nella
     release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
     - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
       in `library`) e Aspetto con la riga dei temi.
@@ -1371,6 +1455,11 @@ Difetti noti:
     - `phone`: sotto Monokai la ricerca, il menu di un'app e la Home in modifica; Aspetto dei primi tre temi, la pagina
       Widget e l'editor, un'icona trascinata; e quello che ogni tema dà al telefono: blocco schermo, impostazioni rapide,
       Impostazioni.
+    - `web`: i risultati del web, con la rete dell'emulatore, per «monte bianco»: la riga che li chiede, con la tastiera e
+      senza (`web-*-ask*.png`), mentre chiede se l'emulatore la disegna allora (`-asking`), quello che è arrivato sotto Chiaro
+      e Scuro, e più giù (`-more`); in modalità aereo, `web-offline*`; coi caratteri e lo schermo più grandi, `web-large*`.
+      Cosa c'è lo decidono DuckDuckGo e Wikipedia. Prima di ogni tocco l'orologio va all'ora vera: fermo al 23 dicembre 2026,
+      un certificato fatto dopo non sarebbe ancora valido.
   - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
     sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
     e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
@@ -1582,7 +1671,8 @@ Difetti noti:
       successo), `search-people` e `search-files` (dalla riga in fondo ai risultati alla domanda di Android; poi un
       contatto e un file che si aprono, e la cartella del file; col tasto Vai si apre anche una foto in una cartella con
       `.nomedia`, come quelle mandate in una chat, che per Android è un file e non un'immagine), `search-options` (una
-      fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X),
+      fonte spenta e riaccesa dalla pagina "Ricerca"; con qualcosa di scritto in fondo al campo c'è solo la X; il web spento
+      toglie la sua riga, e resta quella che chiede i risultati del web, che è una fonte a sé),
       `search-taken-back` (Android toglie i due permessi mentre quello che hanno trovato è sullo schermo, e per farlo chiude
       myGlass: è di nuovo lì, trova il resto, e propone ancora quelle due fonti), `search-most` (la ricerca si apre con le
       app più usate, anche se sono solo due, e nient'altro; l'elenco tirato su non le ha). La pagina "Ricerca" è più lunga dello
@@ -1590,18 +1680,30 @@ Difetti noti:
       permette un posto lo si vede sulla riga di quel posto (`says_no`), non contando quante volte c'è scritto. Chi la apre col
       segno in fondo al campo prima cancella quello che c'è scritto, e chiusa la pagina lo riscrive (`where_to_look`,
       `page_shut`); aperta da una riga dei risultati, sotto le parole ci sono ancora.
+    - `web`, i risultati del web, con la rete dell'emulatore: `web-quiet` (scritto «Monte Bianco», con la riga che chiede i
+      risultati sullo schermo e 8 secondi dopo, il kernel non ha contato un byte per l'uid di myGlass, né mandato né ricevuto:
+      la mappa delle app di `dumpsys netstats`, `mAppUidStatsMap`, che nessuno svuota; quello che il dump ne dice va in
+      `web-netstats.txt`. Deve essere `ok` in ogni corsa), `web-results` (un tocco sulla riga, e arrivano la scheda, le pagine
+      e i suggerimenti, con le immagini, viste dai colori nel loro posto; solo adesso i byte ci sono, e con loro quello che
+      dice `web-quiet` vale qualcosa: `web-came.png`. Se non è arrivata nessuna immagine chiede le stesse cose dal
+      runner, come le chiede myGlass, e dice quante immagini dà lì Wikipedia, cosa rispondono la prima e la risposta
+      istantanea di DuckDuckGo: la risposta di Wikipedia è in `web-runner.json`), `web-letter` (una lettera in più toglie
+      quello che era arrivato, la riga torna a chiedere, e negli 8 secondi dopo non passano più di 300 byte),
+      `web-offline` (in modalità aereo il blocco dice che il telefono non arriva a internet, `web-no-way.png`). Dove
+      DuckDuckGo o Wikipedia non rispondono all'emulatore, o non hanno niente, è `not seen` e non `FAIL`.
     - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
       nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
       sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
       tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira giù, dal velo, dal campo e
       dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa di scritto prima se ne va
-      solo quella; e la Home tornando da un'app trovata), `focus-stays` (quello che non deve chiuderla: un tocco che ha
-      mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo vuoto, le notifiche tirate giù e
-      rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di un'app: la tastiera, che per il
-      menu se n'era andata, torna; due tocchi svelti fuori, sopra un'icona della Home, non aprono niente; e con Android
-      17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la chiude:
-      `focus-stays-gesture.png` è a metà), `focus-keyboards` (la tastiera che se ne va perché ne è stata scelta un'altra
-      non la chiude. Nell'emulatore ce n'è una sola: gliene viene scritta come scelta una che non c'è, e Android fa
+      solo quella; e la Home tornando da un'app trovata. Il tocco fuori cade 48 dp sotto l'ultima riga trovata, se è più
+      giù di 440 dp, e mai sulla tastiera, di cui Android dice dove comincia: `off_found`), `focus-stays` (quello che
+      non deve chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo
+      vuoto, le notifiche tirate giù e rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di
+      un'app: la tastiera, che per il menu se n'era andata, torna; due tocchi svelti fuori, sopra un'icona della Home, non
+      aprono niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la
+      chiude: `focus-stays-gesture.png` è a metà), `focus-keyboards` (la tastiera che se ne va perché ne è stata scelta
+      un'altra non la chiude. Nell'emulatore ce n'è una sola: gliene viene scritta come scelta una che non c'è, e Android fa
       quello che fa col tasto che le cambia, fino a dove verrebbe l'altra: `focus-keyboards-none.png`), `focus-list`
       (l'altra porta: nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la
       domanda di Android per i contatti), `focus-forgets` (a ricerca aperta un'app tolta dal telefono lascia subito "Più
@@ -1882,8 +1984,8 @@ Difetti noti:
       qualcosa in `apps/`, `guest/` o `home/TileMenu.kt`; le foto vanno guardate, sono lì per quello.
       - `apps`: `apps-looks` (la Home piena, il dock, una cartella chiusa e aperta, l'elenco, sotto sette aspetti; in ogni
         icona si vede qualcosa, di vetro resta qualcosa di quello che ha dentro a colori, e a colori una vecchia che è già una
-        tessera o un disco riempie la forma, `FILL`), `apps-search` (per nome, per a
-        cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
+        tessera o un disco riempie la forma, o se è bianca è un timbro sulla sua placca chiara, `FILL`), `apps-search`
+        (per nome, per a cosa serve, per un'azione), `apps-measures` (l'elenco con tutte si apre: la Home non si ricompone).
       - `apps-menus`: `apps-menus` (il menu di ogni app con azioni: ce ne sono quante ne ha Android), `apps-actions`
         (quattro portate sulla Home).
       - `apps-widgets`: diciassette sulla Home, ognuno passando dalla domanda di Android e dalle sue impostazioni, con
@@ -1946,10 +2048,10 @@ Difetti noti:
     `memory-long`, `guests` e `resize` fino a 8, `house-seen` fino a 7 e mezzo, `folders` e `shape` fino a 7,
     `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
     5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
-    mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17. Su una macchina lenta un gruppo dura anche un
-    quarto di più (una volta `look` 12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli
-    vorrebbero quasi quattro ore.
-    I gruppi sono trenta, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    mezzo; `space`, lanciato da solo, 5 con Android 15 e 7 con la 17; `web`, lanciato da solo, 3 con Android 15 e 2 e mezzo
+    con la 17. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look` 12 minuti e mezzo, dove ne
+    voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
+    I gruppi sono trentuno, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
     volta, anche a più corse insieme: in una corsa intera almeno dieci aspettano che altri finiscano. Quel giorno con
     Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
     hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
@@ -2055,7 +2157,8 @@ Difetti noti:
   così che un'app prende notifiche, schermo o VPN, senza un `uses-permission`) e le app che myGlass vede (`<queries>`), anche
   delle librerie, uno per riga col suo perché. Ogni Preview della release e ogni Release lo confrontano con l'APK: di più,
   di meno o senza protezione è rosso. L'elenco cambia solo con un commit che dice perché; un permesso in più, o uno di
-  quegli accessi, col sì dell'utente, `INTERNET` mai.
+  quegli accessi, col sì dell'utente. `INTERNET` c'è solo per i risultati del web chiesti con un tocco (decisione
+  dell'utente, 26 dicembre 2026), e `apk_guard.py` non lo rifiuta più da sé.
 - I job della Release sono quattro, ognuno su una macchina sua: `precheck` e `sign` hanno la chiave e non eseguono
   Gradle né leggono cache; `build` esegue Gradle senza secret; `publish` è il solo che scrive nel repository. Un APK
   passa da un job all'altro come artifact di un giorno, con lo SHA-256 come output del job: se non coincidono la corsa

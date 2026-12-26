@@ -4,7 +4,8 @@ name: F-Droid list
 # index of F-Droid, with the icons of the first of them (fdroid-icons.pack) and whose each icon is
 # (licenses/F-Droid-icons.tsv), and leaves the three files on the branch ci/fdroid-list, replaced on every run: from
 # there somebody looks at what changed, and commits them. By hand before a version; by itself when the script, what it
-# needs or this file change.
+# needs or this file change on main. Only there: the runs go one at a time, and a merge of main into another branch
+# stopped the run that somebody else had going.
 #
 # Two jobs, each on a machine of its own. The first one runs the script on what the network sends, and can only read
 # the repository. The second one can write to it, and runs nothing of what it is given: it checks that the files are
@@ -17,7 +18,7 @@ on:
         required: false
         default: ""
   push:
-    branches: ["**", "!ci/**"]
+    branches: [main]
     paths:
       - tools/fdroid/make_list.py
       - tools/fdroid/requirements.txt
