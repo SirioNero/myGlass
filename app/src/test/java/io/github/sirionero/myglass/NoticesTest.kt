@@ -11,6 +11,7 @@ import io.github.sirionero.myglass.notices.Written
 import io.github.sirionero.myglass.notices.isMessage
 import io.github.sirionero.myglass.notices.readEach
 import io.github.sirionero.myglass.notices.startMode
+import io.github.sirionero.myglass.notices.timeWritten
 import io.github.sirionero.myglass.notices.written
 import io.github.sirionero.myglass.search.ByNumber
 import io.github.sirionero.myglass.search.Message
@@ -251,6 +252,12 @@ class NoticesTest {
         assertEquals("a code that has just come is only here", listOf("Banca Prova | Il codice per entrare è 482913. Non darlo a nessuno."), rows("codice banca"))
         for (typed in listOf("ad", "il", "moli", "regata nove", "reagta")) assertEquals(typed, emptyList<String>(), rows(typed))
         assertEquals(listOf(30L, 27L), found("molo").map { it.said.time })
+    }
+
+    @Test
+    fun `a time that can't be is when the notification came`() {
+        assertEquals("what its app says", 40, timeWritten(40, came = 60))
+        for (says in listOf(0, -1, Long.MIN_VALUE, 61, Long.MAX_VALUE)) assertEquals("$says", 60, timeWritten(says, came = 60))
     }
 
     @Test

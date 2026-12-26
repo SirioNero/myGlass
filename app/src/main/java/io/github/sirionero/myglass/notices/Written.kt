@@ -16,6 +16,12 @@ class Line(who: CharSequence?, said: CharSequence?, val time: Long, val mine: Bo
 }
 
 /**
+ * When something in a notification was written: when its app [says], if that can be. One that doesn't know says nothing, which is
+ * the year 1970, and another may say whatever it likes; but nobody wrote it after the notification [came].
+ */
+internal fun timeWritten(says: Long, came: Long): Long = if (says in 1..came) says else came
+
+/**
  * What somebody wrote in the notification of a [note]: who the conversation is with, and the [lines] of it, the last one first.
  * It is only here while somebody looks for something.
  */
