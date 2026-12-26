@@ -243,6 +243,18 @@ class CutTest {
     }
 
     @Test
+    fun `the button of the search is a capsule all the way to its field, however high it gets`() {
+        val field = Pane.Pill.copy(radius = 100.dp).toRead(night.cover)
+        for (high in listOf(127f, 190f)) for (step in 0..100) {
+            val now = 94f + (high - 94f) * step / 100
+            val told = Told().also { cutOf(phone, night, Pane.Pill.copy(radius = 17.dp).towards(field, step / 100f, night), 600f, now).send(it, null) }.holds
+            // The 17 dp of the button are a quarter of a pixel less than half of what it is drawn high.
+            assertEquals("$step", now / 2, Float.fromBits(told.getValue("radius").single()), 0.251f)
+            assertEquals("$step", listOf(2f.toRawBits()), told["corner"])
+        }
+    }
+
+    @Test
     fun `after another cut only what differs is told`() {
         val card = cutOf(phone, glass, Pane.Card, 300f, 200f)
         val shader = Told().also { card.send(it, null) }

@@ -1,6 +1,73 @@
 package io.github.sirionero.myglass.home
 
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.Rect
 import io.github.sirionero.myglass.ui.Motion
+
+/**
+ * The button of the search on the Home, or its field, as it is while nothing moves: its [glass], in the pixels of the
+ * screen, and what is written on it, so far from the left edge of that: the [sign], and the word "Search" in letters so
+ * [large]. The sign is the [lens], which the field has too, or the pages of the Home.
+ */
+@Immutable
+data class Rest(val glass: Rect, val sign: Float, val word: Float, val large: Float, val lens: Boolean = true)
+
+/**
+ * One step of the search on its way from its [button] to its [field], or back, with the [Sheet] so [open]. Nothing else
+ * says where things are, whoever moves it. There is one pane of glass, that takes the place of one that is still and gives
+ * it back: at both ends it is that very one, and where a spring goes past the end it stays there.
+ *
+ * In the first quarter, while the Home goes, what is on the button gives way to what is in the field. Both begin with the
+ * word "Search": it is one word, that gets larger on its way from the place it has in the one to that in the other, and so
+ * is the lens. Where one reads from the right they are at the two ends of the glass, and each keeps to its own ([mirrored]).
+ */
+class Passage(private val button: Rest, private val field: Rest, open: Float, private val mirrored: Boolean = false) {
+    private val part = open.coerceIn(0f, 1f)
+
+    /**
+     * It gets wide early and arrives softly. Its top edge goes along a line: whoever pulls the field down has it under the
+     * finger point by point, if the way of the finger is as long as this one.
+     */
+    val glass: Rect = when (part) {
+        0f -> button.glass
+        1f -> field.glass
+        else -> {
+            val wide = 1f - (1f - part) * (1f - part)
+            val top = between(button.glass.top, field.glass.top, part)
+            Rect(
+                between(button.glass.left, field.glass.left, wide),
+                top,
+                between(button.glass.right, field.glass.right, wide),
+                top + between(button.glass.height, field.glass.height, part),
+            )
+        }
+    }
+
+    /** How much there is to see of what is written in the field; of what is on the button, the rest. */
+    val turned: Float = (part / Motion.HOME_GONE).coerceAtMost(1f)
+
+    /** What is on the button: how far from the left edge of the glass its word is, and its sign, and how many times as large as there. */
+    val word: Float = if (mirrored) button.word else turning(button.word, field.word)
+    val larger: Float = letters / button.large
+    val sign: Float = if (hasLens) turning(button.sign, field.sign) else word - (button.word - button.sign) * larger
+
+    /**
+     * What is written in the field: how much farther to the right than in its place its word is, and how many times as large,
+     * around the place where that begins. And how much farther its lens is from there, which goes by itself.
+     */
+    val across: Float = if (mirrored) glass.right - field.glass.right else (glass.left - field.glass.left) + (word - field.word)
+    val smaller: Float = if (mirrored) 1f else letters / field.large
+    val lens: Float = if (hasLens) (sign - word) / smaller - (field.sign - field.word) else 0f
+
+    /** How much lower than in its place the field is, and all that hangs from it; and how much there is to see of that. */
+    val lower: Float = glass.top - field.glass.top
+    val under: Float = ((part - Motion.FIELD_NEAR) / (1f - Motion.FIELD_NEAR)).coerceIn(0f, 1f)
+
+    private val letters get() = if (mirrored) button.large else turning(button.large, field.large)
+    private val hasLens get() = button.lens && !mirrored
+
+    private fun turning(from: Float, to: Float) = if (turned == 1f) to else between(from, to, turned)
+}
 
 /**
  * Whether the keyboard has gone by itself, as it does with Android's way back: while it is up that one is for it. A search

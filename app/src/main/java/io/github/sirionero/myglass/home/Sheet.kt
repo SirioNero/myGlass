@@ -107,6 +107,15 @@ class Sheet(
     var focus by mutableStateOf(false)
         private set
 
+    /** How much of the search there is, from 0 to 1 and never past it, when that is what is out. */
+    val searched: Float get() = if (focus) open.coerceAtMost(1f) else 0f
+
+    /** There is some of it: its button is not on the Home, but on its way to be the field, or there. Never the two of them. */
+    val travels: Boolean get() = focus && open > 0f
+
+    /** And it is on its way back by itself, with the Home in front of it already. */
+    val returns: Boolean get() = focus && out && !held && !wanted
+
     /** When the search was last asked to open or to close without a finger, in the time of the touches. */
     var asked = 0L
         private set

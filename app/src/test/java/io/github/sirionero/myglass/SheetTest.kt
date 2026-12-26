@@ -653,6 +653,42 @@ class SheetTest {
     }
 
     @Test
+    fun `the button is on the Home or on its way to be the field, and the Home goes down with the finger`() = with(Bench()) {
+        fun told(searched: Float, travels: Boolean, returns: Boolean) = assertEquals(Triple(searched, travels, returns), Triple(sheet.searched, sheet.travels, sheet.returns))
+        sheet.away = away
+        told(0f, false, false)
+        sheet.take()
+        for (far in listOf(1f, 40f, 90f, 399f)) {
+            sheet.drag(far - sheet.open * down)
+            assertEquals("the Home, as far as the finger", far, sheet.searched * down, 1e-3f)
+            assertTrue(sheet.travels && !sheet.returns)
+        }
+        // Back where it began, and still held: there is the button again, and only that.
+        sheet.drag(-399f)
+        told(0f, false, false)
+        // The other way it is the list, and the button goes with the Home.
+        sheet.drag(-200f)
+        told(0f, false, false)
+        sheet.letGo(9000f)
+        settle()
+        sheet.take()
+        sheet.drag(300f)
+        sheet.letGo(6000f)
+        settle { assertTrue("${sheet.searched}", sheet.searched in 0.7f..1f && sheet.travels && !sheet.returns) }
+        told(1f, true, false)
+        sheet.close()
+        told(1f, true, true)
+        settle { assertEquals("both until the button is there", sheet.open > 0f, sheet.travels && sheet.returns) }
+        told(0f, false, false)
+        // The list that closes leaves the button where it is.
+        sheet.open(false)
+        settle()
+        sheet.close()
+        repeat(5) { frame() }
+        told(0f, false, false)
+    }
+
+    @Test
     fun `a way that changes while the search is out moves nothing, and counts from the next time`() = with(search()) {
         sheet.take()
         sheet.drag(300f)

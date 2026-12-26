@@ -39,6 +39,9 @@ object Motion {
     /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */
     const val FIELD_THERE = 0.6f
 
+    /** How near its place the field of the search is when what is under it begins to be seen: before that it would run after it. */
+    const val FIELD_NEAR = 0.85f
+
     /**
      * How much of the keyboard is still there when it has gone for good: Android's way back takes it down by a tenth as
      * soon as a finger begins it, and brings it back if that goes no farther.
