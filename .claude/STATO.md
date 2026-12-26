@@ -10,6 +10,15 @@ vero: la storia sta in git.
 riprendere da qui. L'utente ha chiesto di arrivare alla 0.6.0. Un coordinatore alla volta: chi riprende guarda prima chi ha scritto
 gli ultimi commit.
 
+**26 dicembre, 13:45 UTC, verso la 0.6.0**: in `main` ci sono le cose piccole, Casa e i messaggi. **Plancia 0.1.38 è uscita** con la porta
+per Casa (l'utente ha unito `claude/brave-tesla-taavr9`, PR #2; firma `18ef3fc3…c836` controllata sull'APK): Casa ha una voce nelle
+novità, e `house-real` ora trova una Plancia con la porta. Il viaggio di «Cerca» fa le corse finali sul codice con tutto dentro. Un
+revisore rilegge `v0.5.0..main` (poi il viaggio). L'elenco di F-Droid rifatto è uguale a quello in `main` (indice del 23 dicembre):
+niente da copiare. Resta per `chore/before-0.6.0`, dopo il viaggio: il gruppo `browser`, la caduta del debug che fa rosso,
+`widget-bare` e `twice`, `among`/`seen`, i file salvati dalla 0.5.0 (sul ramo `test/saved-0.5.0`, mai unito: rifarli col tag e
+aggiungere `0.5.0-home.json` da una corsa `published`), `CLAUDE.md` riletto. Poi le novità (oggi dieci punti: al più sei, con Casa e il
+viaggio) e il README; le prove finali; il ramo della versione e il link.
+
 L'utente lavora "in ultracode": più agenti insieme (strumento Workflow), ogni lavoro riletto da chi non l'ha scritto prima di
 entrare in `main`. A ogni agente si danno `.claude/compiti/comune.md` e il suo compito; le righe di attribuzione dei commit
 sono quelle della sessione del coordinatore. Il limite d'uso dell'abbonamento è già scattato due volte (24 dicembre) e ha
