@@ -522,18 +522,16 @@ E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppi `apps
     che è una carta da sé la lastra finisce dove finisce lui, e non fa una cornice (ea09e18c).
 21. Fatto in `feature/small-looks` (2fdd5132): il raggio di un widget di un'altra app è di 30 dp o di un quarto del suo lato corto, se è
     meno (`guestRound`), per il ritaglio, la lastra, la cornice, il disegno della Home e le anteprime.
-22. **Il distintivo su un'icona del suo stesso colore** sembra un pezzo che manca: il filo sotto (`IconArt.badged`) è scuro anche dove
-    l'icona è scura. Bianco al 40% dove intorno è scuro, com'è ora dove è chiaro. E quello di un'azione copre il suo disegno
-    («Queue» di AntennaPod).
+22. Fatto in `feature/real-apps-fixes` (acbaa6f3, 518efd58): il filo attorno a un distintivo è chiaro o scuro, quello che si vede di più
+    sul colore del suo bordo; e il segno di un'azione gli sta accanto e non sotto, della stessa grandezza in tutte.
 23. Fatto: nella pagina «Dalle tue app» l'icona di un'app che non è nell'elenco ha la forma scelta (0.5.0, 1273adfb), e in
     `feature/small-looks` le anteprime che sono un'immagine hanno gli angoli che il widget avrà sulla Home, attorno al loro fondo e coi
     bordi lisci, e cominciano tutte sulla linea della pagina (5767384c, 0d7f31f8). Una che ha solo l'intestazione bianca sul niente ha un
     fondo scuro grande quanto lei (5a3c9f61), una di un widget alto una cella è alta 56 dp (71412440), e nel pannello di un'app che
     chiede il nome sta accanto all'immagine (2ca6177d).
-24. **Sotto Chiaro qualche icona vecchia sta su una placca scura senza bisogno** (6 o 7 su 207: AudioMeter, DSC Auto Rename, Simple
-    Accounting…): si leggerebbe anche sulla bianca. In `Plates.under` (`theme/Plates.kt`) deve staccarsi il 25% del disegno, un numero nato
-    per la placca scura (l'orologio di Android ne ha 0,31): sulla chiara basta il 6%, `val enough = if (light) 0.06 else 0.25`. Restano
-    sulla scura quelle bianche su niente. Provato sulle icone, non nell'app; i test di `PlatesTest` restano veri.
+24. Fatto in `feature/real-apps-fixes` (56fcdbb9, df5ea111): sotto un tema chiaro un'icona vecchia va sulla placca scura solo se sulla
+    bianca non si legge (il 6% del disegno e non un quarto): 8 delle 11 che ci stavano sono tornate sulla bianca. E la placca è la stessa
+    in ogni grandezza.
 
 Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 dicembre: "niente che blocca"):
 

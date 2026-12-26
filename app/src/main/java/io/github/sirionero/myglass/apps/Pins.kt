@@ -455,8 +455,9 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         val wide = if (own == null) side else IconArt.badgeSide(side, look, shape)
         val mark = appOf(app.component.packageName, app.user)?.let { apps.drawable(it, wide) }
             ?: runCatching { launcher.getApplicationInfo(app.component.packageName, 0, app.user)?.loadIcon(context.packageManager) }.getOrNull()
-        var art = IconArt.of(own ?: mark ?: context.packageManager.defaultActivityIcon, look, side, shape, plates)
-        if (badge && own != null && mark != null) art = IconArt.badged(art, mark, look, shape, plates)
+        val marked = badge && own != null && mark != null
+        var art = IconArt.of(own ?: mark ?: context.packageManager.defaultActivityIcon, look, side, shape, plates, marked, bare = !badge)
+        if (marked) art = IconArt.badged(art, mark, look, shape, plates)
         if (app.pin?.off != null) art = IconArt.faded(art, look)
         return art
     }

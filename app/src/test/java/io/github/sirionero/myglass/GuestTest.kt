@@ -13,6 +13,7 @@ import io.github.sirionero.myglass.guest.Wants
 import io.github.sirionero.myglass.guest.backing
 import io.github.sirionero.myglass.guest.groundIn
 import io.github.sirionero.myglass.guest.guestRound
+import io.github.sirionero.myglass.guest.leastSaid
 import io.github.sirionero.myglass.guest.leftover
 import io.github.sirionero.myglass.guest.lost
 import io.github.sirionero.myglass.guest.providerKey
@@ -116,8 +117,8 @@ class GuestTest {
 
     @Test
     fun `one that can be as low as anyone likes goes down to a cell`() {
-        // As a player that says so, with 0 dp, which Guests.wants tells from nothing said by making it 1: it was held at two cells.
-        val player = Wants(180f, 100f, resize = 3, minResizeW = 180f, minResizeH = 1f)
+        // As a player that says so, with 0 dp, on a phone of 420: it was held at two cells, as if it had said nothing.
+        val player = Wants(180f, 100f, resize = 3, minResizeW = leastSaid(473, 2.625f), minResizeH = leastSaid(0, 2.625f))
         assertEquals(Cells(3, 2), player.first(grid))
         assertEquals(1..ROWS, player.heights(2, grid))
         assertEquals("its width stays as it says", 3..COLS, player.widths(3, grid))

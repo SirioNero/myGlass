@@ -312,9 +312,8 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
             cellsW = info.targetCellWidth,
             cellsH = info.targetCellHeight,
             resize = info.resizeMode,
-            // For a widget that says nothing here Android puts the size above itself: a 0 was said, and means as small as anyone likes.
-            minResizeW = (info.minResizeWidth / density).coerceAtLeast(1f),
-            minResizeH = (info.minResizeHeight / density).coerceAtLeast(1f),
+            minResizeW = leastSaid(info.minResizeWidth, density),
+            minResizeH = leastSaid(info.minResizeHeight, density),
             maxResizeW = info.maxResizeWidth / density,
             maxResizeH = info.maxResizeHeight / density,
         )
