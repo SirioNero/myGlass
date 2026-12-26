@@ -35,6 +35,7 @@ private val switches = listOf(
     Triple(Group.People, R.string.find_people, R.string.search_people_detail),
     Triple(Group.Music, R.string.find_music, R.string.search_music_detail),
     Triple(Group.Sms, R.string.find_sms, R.string.search_sms_detail),
+    Triple(Group.Notices, R.string.find_notices, R.string.search_notices_detail),
     Triple(Group.Files, R.string.find_files, R.string.search_files_detail),
     Triple(Group.Downloads, R.string.search_downloads, R.string.search_downloads_detail),
     Triple(Group.Web, R.string.find_web, R.string.search_web_detail),

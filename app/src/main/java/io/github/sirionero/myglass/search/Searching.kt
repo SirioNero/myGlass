@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LauncherApps
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ class Searching internal constructor(
     private val open: (AppEntry) -> Unit,
 ) {
     internal val search = context.search
+    private val launcher = context.getSystemService(LauncherApps::class.java)
 
     /** What is held, and where it is in the window. */
     internal class Held(val found: Found, val at: Rect)
@@ -57,7 +59,7 @@ class Searching internal constructor(
     internal val covered: Boolean get() = options || held != null
 
     /** Whoever has opened something over the results in the meantime is busy with that. */
-    internal val onGo = Go<Found>(typed) { if (!covered) run(it) }
+    internal val onGo = Go<Found>(typed) { if (!covered) run(it, touched = false) }
 
     /**
      * What there was when a page of Android came: the words that were [typed], whether the search was there [alone] or with
@@ -89,8 +91,8 @@ class Searching internal constructor(
     /** Opens the best of what was found. As long as something better may still come, that is a moment later. */
     fun go() = onGo.press()
 
-    /** What touching a row does. */
-    internal fun run(found: Found) {
+    /** What touching a row does, or "Go" when it was not [touched]. */
+    internal fun run(found: Found, touched: Boolean = true) {
         onGo.stop()
         when (found) {
             is Found.Sum -> copy(found.copied)
@@ -101,6 +103,7 @@ class Searching internal constructor(
             is Found.Call -> start(People.call(found.number))
             is Found.Human -> start(search.people.open(found.person))
             is Found.Text -> start(People.write(found.sms.message.who.number))
+            is Found.Notice -> open(found, touched)
             is Found.Document -> start(if (found.file.isApp) search.files.folder(found.file) else search.files.open(found.file))
             is Found.Tune -> start(search.files.open(found.file))
             is Found.Download -> start(search.stores.open(found.app, search.stores.home(sources.choices.store)))
@@ -109,6 +112,19 @@ class Searching internal constructor(
                 if (found.store.asks == Asks.Empty) copy(found.typed)
                 start(search.stores.search(found.typed, found.store))
             }
+        }
+    }
+
+    /**
+     * The conversation, if Android knows of it; or what the notification opens, which nobody knows before: only for who has touched
+     * that row, and not for "Go". If neither does, its app.
+     */
+    private fun open(message: Found.Notice, touched: Boolean) {
+        val chat = message.found.chat?.let { id -> runCatching { launcher.startShortcut(message.app.component.packageName, id, null, null, message.app.user) } }
+        when {
+            chat?.isSuccess == true -> {}
+            touched -> search.notices.open(message.found.written.note) { open(message.app) }
+            else -> chat?.exceptionOrNull()?.let(context::sayNotOpened)
         }
     }
 

@@ -1,5 +1,6 @@
 package io.github.sirionero.myglass.search
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -8,6 +9,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -35,6 +37,11 @@ internal sealed interface Asking {
 
     /** Android, on the page of its settings that [action] opens for this app. */
     class Page(val action: String) : Asking
+
+    /** Android, on the page where the [listener] of this app is given the notifications. */
+    class Access(val listener: ComponentName) : Asking {
+        override val guarded get() = true
+    }
 }
 
 /** What there is to know of a source: how it is asked for, what it keeps, and whether it is [allowed]. They are all in [Search.source]. */
@@ -70,6 +77,8 @@ class Sources internal constructor(private val context: Context, private val sea
         // Android asks for all that has to do with them: to send some too, which is not in the manifest.
         is Asking.Window -> if (group == Group.Sms) R.string.find_allow_sms else R.string.find_allow_window
         is Asking.Page -> R.string.find_allow_page
+        // That page has a list of all that whoever has them could do.
+        is Asking.Access -> R.string.find_allow_notices
     }
 
     /** Whether the results may still offer to look there too. */
@@ -86,6 +95,7 @@ class Sources internal constructor(private val context: Context, private val sea
                 ask(asking.permission)
             }
             is Asking.Page -> page(asking.action)
+            is Asking.Access -> access(asking.listener)
         }
     }
 
@@ -105,10 +115,15 @@ class Sources internal constructor(private val context: Context, private val sea
     /** Android's own page for myGlass, where what it guards can be allowed. */
     fun details() = page(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
 
-    private fun page(action: String) {
-        val app = Uri.fromParts("package", context.packageName, null)
-        runCatching { context.startActivity(Intent(action, app).alone()) }.onSuccess { leaving() }
+    private fun page(action: String) = opens(Intent(action, Uri.fromParts("package", context.packageName, null)))
+
+    private fun access(listener: ComponentName) {
+        val one = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener.flattenToString())
+        // Or the one with all the apps that may have them.
+        opens(one) || opens(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     }
+
+    private fun opens(page: Intent): Boolean = runCatching { context.startActivity(page.alone()) }.onSuccess { leaving() }.isSuccess
 }
 
 /** What Android allows is looked at again each time the screen is back, while this is [active]. */
@@ -124,5 +139,8 @@ fun rememberSources(active: () -> Boolean = { true }): Sources {
         if (active()) sources.look()
         onPauseOrDispose { }
     }
+    // The notifications may be taken back without closing myGlass, whatever is in front.
+    val lost by search.notices.lost.collectAsStateWithLifecycle()
+    LaunchedEffect(lost) { if (lost > 0) sources.look() }
     return sources
 }

@@ -237,7 +237,7 @@ class NoticesTest {
         read(title = "Banca Prova", text = "Il codice per entrare è 482913. Non darlo a nessuno.", note = note("bank", 10))!!,
     )
 
-    private fun found(typed: String, most: Int = 10): List<NoticedIn> = chats.find(Wanted(typed), most)
+    private fun found(typed: String, most: Int = 10, opens: Boolean = true): List<NoticedIn> = chats.find(Wanted(typed), most, opens)
     private fun rows(typed: String) = found(typed).map { "${it.said.who} | ${if (it.said.mine) "mine: " else ""}${it.said.piece}" }
 
     @Test
@@ -260,6 +260,19 @@ class NoticesTest {
         assertEquals(listOf(true), byWho("banca prova"))
         assertEquals(listOf(false), byWho("banca codice"))
         assertEquals(listOf(false, false), byWho("molo"))
+    }
+
+    @Test
+    fun `Go opens only a conversation that Android knows of, and only for who wrote it`() {
+        fun byGo(typed: String, opens: Boolean = true) = found(typed, opens = opens).map { it.byGo }
+        assertEquals("the second is of many people, and its app has not said which conversation it is", listOf(true, false), byGo("ada"))
+        assertEquals("a word that somebody wrote", listOf(false, false), byGo("molo"))
+        assertEquals("one of the words is not enough", listOf(false), byGo("ada pane"))
+        assertEquals(listOf(false), byGo("banca"))
+        // Android opens them only for the Home of the phone.
+        assertEquals(listOf(false, false), byGo("ada", opens = false))
+        assertEquals(listOf("ada", null), found("ada").map { it.chat })
+        assertEquals(listOf(null, null), found("ada", opens = false).map { it.chat })
     }
 
     private val text = Message(1, Writer("+390551234567"), "Ci vediamo al molo", 1_000_000, mine = false)

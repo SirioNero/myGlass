@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Chats, Pages, People, Music, Sms, Files, Downloads, Web, Stores }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Music, Sms, Notices, Files, Downloads, Web, Stores }
 
 /** The rows of a [group], the best first. */
 class Section<out T>(val group: Group, val rows: List<T>)
@@ -25,7 +25,7 @@ fun <T> List<Section<T>>.then(arrived: List<Section<T>>): List<Section<T>> =
 private const val FEW = 3
 
 /** What somebody else wrote to the person. There is always some of it with a word: beside anything else it is not to fill the screen. */
-internal val MESSAGES = setOf(Group.Sms)
+internal val MESSAGES = setOf(Group.Sms, Group.Notices)
 private const val FEW_MESSAGES = 2
 
 /**
@@ -81,7 +81,7 @@ fun <T> pieces(now: List<Section<T>>, found: Answers<T>, offers: List<Group>): L
 }
 
 /** The places that are offered, in this order, and how many of them at the same time. */
-private val OFFERED = listOf(Group.People, Group.Files, Group.Sms)
+private val OFFERED = listOf(Group.People, Group.Files, Group.Sms, Group.Notices)
 private const val OFFERS = 2
 
 /** What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. */
