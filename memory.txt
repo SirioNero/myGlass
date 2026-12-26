@@ -1,0 +1,71 @@
+--- themes ---
+=== the Home, after three themes
+  Native Heap    32807    32736        0        0    36772    50284    37994     8145
+  Dalvik Heap    24939    24784        0        0    32296    17509     8755     8754
+    Other dev       35        0       32        0      348                           
+         Native Heap:    32736                          36772
+            Graphics:        0                              0
+           TOTAL PSS:   123692            TOTAL RSS:   255012      TOTAL SWAP (KB):        0
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+    Death Recipients:        1             WebViews:        0
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 390.05 KB (1 entry)
+  Glyph Count: 93 
+Total CPU memory usage:
+  399410 bytes, 390.05 KB (0.00 bytes is purgeable)
+GPU Caches:
+  Other:
+    Other: 12.91 KB (1 entry)
+    Buffer Object: 2.50 KB (4 entries)
+    StencilAttachment: 36.00 KB (2 entries)
+  Image:
+    Texture: 14.01 MB (43 entries)
+  Scratch:
+    RenderTarget: 429.00 KB (3 entries)
+    Texture: 38.98 MB (27 entries)
+    Buffer Object: 782.00 KB (24 entries)
+Total GPU memory usage:
+  56854672 bytes, 54.22 MB (40.66 MB is purgeable)
+=== after the Home, the list of the apps, the search and Aspetto of every other theme
+  Native Heap    61071    61000        0        0    65036    77500    63849     8490
+  Dalvik Heap    13894    13736        0        0    21248    25518    12759    12759
+    Other dev       35        0       32        0      352                           
+         Native Heap:    61000                          65036
+            Graphics:        0                              0
+           TOTAL PSS:   147415            TOTAL RSS:   285908      TOTAL SWAP (KB):        0
+               Views:        9         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+    Death Recipients:        1             WebViews:        0
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 1.92 MB (1 entry)
+  Glyph Count: 245 
+Total CPU memory usage:
+  2010800 bytes, 1.92 MB (0.00 bytes is purgeable)
+GPU Caches:
+  Other:
+    Other: 12.91 KB (1 entry)
+    Buffer Object: 2.50 KB (4 entries)
+    StencilAttachment: 156.00 KB (6 entries)
+  Image:
+    Texture: 31.38 MB (81 entries)
+  Scratch:
+    RenderTarget: 981.00 KB (5 entries)
+    Texture: 8.41 MB (24 entries)
+    Buffer Object: 782.00 KB (24 entries)
+Total GPU memory usage:
+  43701280 bytes, 41.68 MB (28.01 MB is purgeable)
