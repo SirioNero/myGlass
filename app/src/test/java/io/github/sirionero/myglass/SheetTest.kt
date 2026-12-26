@@ -722,6 +722,31 @@ class SheetTest {
     }
 
     @Test
+    fun `the Home is gone as soon behind the one as behind the other, but for the search most of it goes at once`() {
+        // As far as a finger has gone in dp, and what is left of the Home by then.
+        for ((far, left) in listOf(0f to 1f, 12f to 0.58f, 18f to 0.41f, 25f to 0.25f, 50f to 0f, 120f to 0f)) with(Bench()) {
+            sheet.take()
+            sheet.drag(far / 200f * down)
+            assertEquals("the search, at $far", left, sheet.behind, 0.005f)
+        }
+        for (part in listOf(0f, 0.1f, 0.2f, 0.25f, 0.5f)) with(Bench()) {
+            sheet.take()
+            sheet.drag(-part * up)
+            assertEquals("the list, which goes with the finger and has nothing over the Home yet", (1f - part * 4).coerceAtLeast(0f), sheet.behind, 1e-5f)
+        }
+        with(search()) {
+            assertEquals(0f, sheet.behind, 0f)
+            sheet.close()
+            var before = 0f
+            settle {
+                assertTrue("it only comes back", sheet.behind >= before)
+                before = sheet.behind
+            }
+            assertEquals("all of it", 1f, sheet.behind, 0f)
+        }
+    }
+
+    @Test
     fun `a way that changes while the search is out moves nothing, and counts from the next time`() = with(search()) {
         sheet.take()
         sheet.drag(300f)
