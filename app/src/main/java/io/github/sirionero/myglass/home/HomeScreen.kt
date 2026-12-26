@@ -58,6 +58,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -270,6 +271,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     val sheet = remember(density) {
         with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx(), stir = { state.stirs++ }) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
     }
+    trying = sheet
     val front = rememberGraphicsLayer()
     val travel = remember(sheet, way, front) { Travel(sheet, mirrored = way == LayoutDirection.Rtl, front) }
     // How far down the search has its button from where it is a field.
@@ -592,6 +594,10 @@ private fun Modifier.turns(pager: PagerState, page: Int) = graphicsLayer {
     compositingStrategy = CompositingStrategy.ModulateAlpha
 }
 
+/** Only on this trial branch. */
+private var trying: Sheet? = null
+private var defect = 0f
+
 @Composable
 private fun Dock(
     tiles: List<Tile>,
@@ -613,6 +619,8 @@ private fun Dock(
             .height(plan.dockH)
             // On its own: what moves around it doesn't draw its pane again.
             .graphicsLayer { }
+            // A defect, on purpose: at each step of the search this pane is drawn again.
+            .drawBehind { defect = trying?.open ?: 0f }
             .glass(Pane.Bar),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {

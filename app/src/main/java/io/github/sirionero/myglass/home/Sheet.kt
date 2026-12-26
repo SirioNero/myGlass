@@ -340,7 +340,12 @@ class Sheet(
         out = true
         if (!to) typing = false
         // At once, as far as the first wait for a frame: the list is never seen between the finger and the spring.
-        moving = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        // A defect, on purpose: with the movements taken away it moves all the same.
+        val still = scope.coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f
+        val slow = object : androidx.compose.ui.MotionDurationScale {
+            override val scaleFactor = 3f
+        }
+        moving = scope.launch(if (still && focus) slow else kotlin.coroutines.EmptyCoroutineContext, CoroutineStart.UNDISPATCHED) {
             springTo(open, if (to) 1f else 0f, if (to && focus) Motion.SearchSettle else Motion.Settle, at, clock()) {
                 open = eased(value)
                 speed = velocity
