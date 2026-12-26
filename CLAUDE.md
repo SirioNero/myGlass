@@ -1509,7 +1509,8 @@ Difetti noti:
     secondi. E col cursore che lampeggia lo schermo non è mai fermo per `uiautomator`: prima di leggerlo un dito muove
     l'elenco, e la tastiera se ne va (`begin_to_scroll`). Il suo `grep -E` cade (SIGSEGV in `regexec`) quando il pattern
     ha un insieme tra parentesi quadre e una riga ha un byte non ASCII: nei pattern mandati all'emulatore niente
-    `[...]` (`keep_log`). La finestra della tastiera resta al suo posto da due a quattro secondi dopo che non si vede
+    `[...]` (`keep_log`). Con `-i` è caduto anche senza, sui file di myGlass, e chi cade non trova niente: i file si leggono
+    qui (`kept_by`). La finestra della tastiera resta al suo posto da due a quattro secondi dopo che non si vede
     più: un dito che scende lì nel frattempo è suo, myGlass non lo riceve mai, e lo dice solo il log di Android
     (`Touched window was removed: … InputMethod`; `dumpsys input` dice chi ha il tocco). Nella Preview di debug la
     pagina in più della Home in modifica così non girava, tre corse su cinque il 24 dicembre 2026: ora quel dito viene

@@ -28,6 +28,7 @@ import shlex
 import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import traceback
@@ -6942,11 +6943,29 @@ def house_quiet():
     """Nothing of the house is anywhere: none of its names and rooms, nor what was typed for them, is in what myGlass has
     written in the log, or in any of its files."""
     secret = {word for name in (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero") for word in name.split()[-1:]}
-    said = nothing_told(secret)
-    kept = adb("shell", f"grep -rliE {shlex.quote('|'.join(sorted(secret)))} /data/user/0/{APP} /data/user_de/0/{APP}").split()
+    said, files = nothing_told(secret), kept_by(APP)
+    if f"data/user/0/{APP}/files/search.json" not in files:
+        raise Unseen(f"of the files of myGlass only these were read: {sorted(files)[:20]}")
+    # As the most of the files write them, and as Android's own way of keeping things does.
+    ways = [word.lower().encode(way) for word in secret for way in ("utf-8", "utf-16-le")]
+    kept = [name for name, inside in files.items() if any(word in inside.lower() for word in ways)]
     if kept:
         raise Wrong(f"there is something of the house in {kept}")
-    return f"{said}; nor any of its files"
+    return f"{said}; nor any of its {len(files)} files"
+
+
+def kept_by(app):
+    """All the files that an app has on the phone, by their paths. They are looked through here: the grep of the emulator
+    falls over some of them, and what has fallen has found nothing."""
+    files = {}
+    for place in (f"data/user/0/{app}", f"data/user_de/0/{app}"):
+        packed = adb("exec-out", f"tar -c -C / {place} 2> /dev/null", binary=True)
+        try:
+            with tarfile.open(fileobj=io.BytesIO(packed)) as every:
+                files.update((one.name, every.extractfile(one).read()) for one in every if one.isfile())
+        except tarfile.TarError as e:
+            raise Unseen(f"the files in {place} can't be read, of which there are {len(packed)} bytes: {e}")
+    return files
 
 
 def a_house():
