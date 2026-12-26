@@ -1,0 +1,31 @@
+ok        own-entry: myGlass is among the apps, and its icon there opens Aspetto in the Home that is open
+ok        own-entry-home: its icon has the menu of every app, and put on the Home it opens Aspetto from there too
+ok        theme-light: Chiaro, saved and on the Home
+ok        theme-dark: Scuro, saved and on the Home
+ok        theme-monokai: Monokai, saved and on the Home
+ok        widget-ready: a ready-made widget from the gallery to the Home
+ok        widget-made: a widget made in the editor, saved on the Home
+ok        restart: theme and widgets are there after a force-stop
+ok        update: theme and widgets are there after installing the APK over itself
+ok        widget-edge: a thin part at the edge of a widget, stretched there in the editor. the part ended at {'x': 0.98, 'y': 0.047, 'w': 0.02, 'h': 0.562}
+ok        theme-import: a theme opened from a file, and put on
+ok        theme-delete: the imported theme deleted while it is on
+ok        licenses: the licenses at the end of Aspetto open and can be read. touched over Chiudi 126 by 126 px; the chosen licence says that it is
+ok        measures: the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it. 20 frames: the Home worked out again 0 times and its tiles 0, 14 panes of glass drawn, 0 shaders made
+ok        widget-bare: a widget of the first Home lies right on the wallpaper where it is read, and has the pane of the theme where it or the one beside it isn't. where the first Home puts it its edge is 0.004 sharp, its date begins at 88 px and its digits at 82, with the first column of icons at 87; three rows down its edge is 0.194 sharp and its digits begin at 122; the edge of Batteria is 0.168 beside Oggi, which has 0.210, and 0.004 alone; with that in a finger the light in its pane changes by 0.0004
+ok        widget-glass: the glass of a widget of myGlass is taken away and put back from its menu. with its glass the edge of Batteria is 0.168 sharp; without, also after a force-stop, Togli il vetro leaves none and its number is read
+ok        widget-ground: in its editor the big clock has glass only if needed as a choice, and is drawn with none there. in its editor its edge is 0.006 sharp with Solo se serve, and 0.168 with glass of its own
+ok        music-files: a song is found by who made it, and opens in the player; what only sounds is among the files; with a song at the top Go on the keyboard opens nothing. A song opens in com.android.music
+ok        chats: the conversations that an app tells Android about are found under their own name, each of them once; a touch opens one, and so does Go. Who has written in an app like Telegram is there too, and nobody when that has a passcode
+ok        sources-off: a source turned off on the page that says where to look has its rows gone at once, and turned on again they are back
+ok        chats-home: a conversation of which its app gives only the address of a picture is on the Home, and in the menu of that app, without asking for it
+ok        quiet-log: nothing of what was typed, or found, is in what myGlass wrote in the log. 1112 lines of myGlass, and none has any of 12 words
+ok        house-copy: a copy made with the house on is put back: the house is off until somebody turns it on here
+ok        house-fails: an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time
+ok        house-refuses: of an app that lets nobody in the page says so, and its switch turns the house off: nothing is allowed, and the app is not asked any more
+ok        house-strangers: two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass
+ok        house-real: the Plancia that is published is known by its signature, and the page says what is with it. v0.1.38, with a door
+ok        house-trust-quiet: nor is anything of the house there after an app that failed, a copy and two that nobody trusts. 1686 lines of myGlass, and none has any of 11 words; nor any of its 6 files
+ok        browser-site: a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it. Cromite 153.0.8010.37: “Quaderno di casa”, a picture of 192 px with its own outline, opened as browser
+ok        browser-app: a web app is there with its short name, and a touch opens it with the screen for itself. “Erbario”, a picture of 218 px to be cut to any shape, opened as standalone, without the bar of the browser
+ok        browser-again: both once more, with other names: they are there after a force-stop, drawn as they were, and the search finds them. “Lista della spesa” and “Piante da frutto”, the second opened as browser

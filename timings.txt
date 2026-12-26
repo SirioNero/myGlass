@@ -1,0 +1,63 @@
+home
+     73 s  before this script: the emulator made and started
+     24 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     23 s  own-entry
+     24 s  own-entry-home
+     15 s  theme-light
+     12 s  theme-dark
+     13 s  theme-monokai
+     21 s  widget-ready
+     19 s  widget-made
+     15 s  restart
+     18 s  update
+     26 s  widget-edge
+     39 s  theme-import
+     31 s  theme-delete
+     34 s  licenses
+     41 s  measures
+     70 s  widget-bare
+     39 s  widget-glass
+     38 s  widget-ground
+      2 s  the logs, at the end
+    517 s  all of home: 683 s before the 1200 s after which no other check starts
+
+sources
+     71 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    133 s  music-files
+    107 s  chats
+     60 s  sources-off
+     20 s  chats-home
+      4 s  quiet-log
+      2 s  the logs, at the end
+    367 s  all of sources: 833 s before the 1200 s after which no other check starts
+
+house-trust
+     68 s  before this script: the emulator made and started
+     26 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      2 s  before its checks, the friend is installed with a house, which is on
+    134 s  house-copy
+    159 s  house-fails
+     55 s  house-refuses
+     62 s  house-strangers
+     40 s  house-real
+      3 s  house-trust-quiet
+      3 s  the logs, at the end
+    495 s  all of house-trust: 705 s before the 1200 s after which no other check starts
+
+browser
+     71 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     40 s  before its checks, a real browser is downloaded, put on the phone, and opened on a page that this machine gives it
+     78 s  browser-site
+     81 s  browser-app
+    177 s  browser-again
+      3 s  the logs, at the end
+    442 s  all of browser: 758 s before the 1200 s after which no other check starts
+
+   1024 s  the whole run, from the start of the build to the publishing of this
