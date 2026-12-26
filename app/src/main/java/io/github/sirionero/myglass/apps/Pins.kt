@@ -258,9 +258,12 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         ?: runCatching { launcher.getApplicationInfo(packageName, 0, user)?.loadLabel(context.packageManager)?.toString()?.trim() }.getOrNull()?.ifEmpty { null }
         ?: packageName
 
-    /** The profiles that Android answers for now: one that is locked or paused says nothing, and what it has waits. */
+    /**
+     * The profiles that Android answers for now: one that is locked or paused says nothing, and what it has waits. Never the
+     * private space, which nothing of goes on the Home.
+     */
     private fun open(): List<UserHandle> = runCatching {
-        launcher.profiles.filter { users.isUserUnlocked(it) && !users.isQuietModeEnabled(it) }
+        launcher.profiles.filter { users.isUserUnlocked(it) && !users.isQuietModeEnabled(it) && !launcher.isPrivate(it) }
     }.getOrDefault(emptyList())
 
     /** The shortcuts that Android has for this Home of the kinds in [flags], or null when it gives none to a Home that is not the default one. */
@@ -491,6 +494,8 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         try {
             return withContext(Dispatchers.IO) {
                 of.map { info ->
+                    // What an app of the private space asks to have on the Home is not even read: nothing of it goes there.
+                    if (launcher.isPrivate(info.userHandle)) return@map null
                     runCatching {
                         val key = key(info)
                         val from = appName(info.`package`, info.userHandle)

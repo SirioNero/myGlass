@@ -69,8 +69,9 @@ Le stesse cartelle non hanno due agenti insieme:
   pulsanti vogliono due tocchi. Si comanda una cosa alla volta, e un tocco o una barra valgono solo se li muove una mano.
 - **Luminosità e volume**: la barra manda il valore quando il dito si alza, non a ogni passo. Uno scorrimento in verticale
   muove l'elenco e non la barra. Una barra arrivata o cambiata da meno di mezzo secondo non prende il dito.
-- **Persone**: Plancia dà la posizione di una persona solo se lì è acceso un interruttore nuovo, spento finché la persona non
-  lo accende. myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
+- **Persone**: Plancia dice dove è una persona (a casa o fuori, la zona, da quando, la posizione) solo se lì è acceso un
+  interruttore nuovo, spento finché la persona non lo accende. Spento, di una persona passa solo il nome, e myGlass scrive
+  «Plancia non dice dove si trova», senza freccia (scelta del coordinatore del 26 dicembre, la più stretta). myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
   minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre. Plancia nella sua copia su
   disco (`cacheDir`, per rispondere entro un secondo senza rete) tiene di una persona solo se è a casa o fuori: la zona e da
   quando (`since`) stanno solo in memoria, latitudine e longitudine mai (deciso dal coordinatore il 26 dicembre: la scelta

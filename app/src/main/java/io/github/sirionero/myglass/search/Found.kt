@@ -78,6 +78,11 @@ sealed interface Found {
     data class InStore(val typed: String, val store: Store) : Found {
         override val id get() = store.id
     }
+
+    /** What opens the private space while it is closed: found only by its name, written whole, as in Android's own Home. */
+    data object Space : Found {
+        override val id get() = "private space"
+    }
 }
 
 /**
@@ -95,5 +100,5 @@ internal val Found.byGo: Boolean
         is Found.Text -> sms.said.byWho
         is Found.Notice -> found.byGo
         is Found.Sum, is Found.App, is Found.Action, is Found.Chat, is Found.Page, is Found.Call, is Found.Human, is Found.Download, is Found.Web,
-        is Found.InStore -> true
+        is Found.InStore, Found.Space -> true
     }
