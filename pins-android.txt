@@ -1,0 +1,158 @@
+Now: [1798243762461] 2026-12-26 00:09:22  Raw last reset: [1798243503536] 2026-12-26 00:05:03  Last reset: [1798243503536] 2026-12-26 00:05:03  Next reset: [1798329903536] 2026-12-27 00:05:03
+
+  Config:    Max icon dim: 252
+    Icon format: PNG
+    Icon quality: 100
+    saveDelayMillis: 3000
+    resetInterval: 86400000
+    maxUpdatesPerInterval: 10
+    maxShortcutsPerActivity: 15
+
+  Stats:
+    getHomeActivities(): count=1, total=0.0ms, avg=0.048ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+    Launcher permission check: count=243, total=2.0ms, avg=0.008ms, max calls/s=203 max dur/s=1.3ms max time=0.1ms
+    getPackageInfo(): count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+    getPackageInfo(SIG): count=71, total=2.4ms, avg=0.033ms, max calls/s=15 max dur/s=0.4ms max time=0.1ms
+    getApplicationInfo: count=78, total=0.8ms, avg=0.011ms, max calls/s=0 max dur/s=0.0ms max time=0.1ms
+    cleanupDanglingBitmaps: count=0, total=0.0ms, avg=0.000ms, max calls/s=0 max dur/s=0.0ms max time=0.0ms
+    getActivity+metadata: count=26, total=1.3ms, avg=0.051ms, max calls/s=0 max dur/s=0.0ms max time=1.0ms
+    getInstalledPackages: count=1, total=1.0ms, avg=1.014ms, max calls/s=0 max dur/s=0.0ms max time=1.0ms
+    checkPackageChanges: count=1, total=161.7ms, avg=161.693ms, max calls/s=0 max dur/s=0.0ms max time=161.7ms
+    getApplicationResources: count=22, total=19.1ms, avg=0.870ms, max calls/s=0 max dur/s=0.0ms max time=17.5ms
+    resourceNameLookup: count=11, total=41.0ms, avg=3.727ms, max calls/s=0 max dur/s=0.0ms max time=21.9ms
+    getLauncherActivity: count=6, total=0.3ms, avg=0.044ms, max calls/s=0 max dur/s=0.0ms max time=0.1ms
+    checkLauncherActivity: count=228, total=50.1ms, avg=0.220ms, max calls/s=0 max dur/s=0.0ms max time=37.0ms
+    isActivityEnabled: count=23, total=2.4ms, avg=0.102ms, max calls/s=0 max dur/s=0.0ms max time=1.2ms
+    packageUpdateCheck: count=243, total=23.3ms, avg=0.096ms, max calls/s=0 max dur/s=0.0ms max time=18.9ms
+    asyncPreloadUserDelay: count=1, total=28.9ms, avg=28.864ms, max calls/s=0 max dur/s=0.0ms max time=28.9ms
+    getDefaultLauncher(): count=144, total=0.9ms, avg=0.006ms, max calls/s=34 max dur/s=0.2ms max time=0.1ms
+
+  #Failures: 0
+
+  User: 0  Known locales: en-US  Last app scan: [1798243511913] 2026-12-26 00:05:11
+      Last app scan FP: Android/sdk_phone64_x86_64/emu64x:17/CE2A.260420.051.A3/16571990:userdebug/test-keys
+      Restore from FP: null
+      Cached launcher: io.github.sirionero.myglass
+
+      Launcher: com.android.launcher3  Package user: 0  Owner user: 0
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: -1
+          Last package update time: 0
+
+
+      Launcher: io.github.sirionero.myglass  Package user: 0  Owner user: 0
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: -1
+          Last package update time: 0
+
+
+        Package: com.android.contacts  User: 0
+          Pinned: 0r1-2F2B414737334D47494D47552B
+
+      Launcher: com.android.systemui  Package user: 0  Owner user: 0
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: -1
+          Last package update time: 0
+
+
+      Package: com.android.contacts  UID: 10104
+        Calls: 0
+        Last known FG: 272035
+        Last reset: [1798243503536] 2026-12-26 00:05:03
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: 10734
+          Backup Allowed: true
+          Last package update time: 1798243499952
+
+        Shortcuts:
+          ShortcutInfo {id=0r1-2F2B414737334D47494D47552B, flags=0x28a [PinIc-fIc-aStr]
+            packageName=com.android.contacts
+            activity=ComponentInfo{com.android.contacts/com.android.contacts.activities.PeopleActivity}
+            shortLabel=Calogero Pr…, resId=0[null]
+            longLabel=Calogero Prova, resId=0[null]
+            disabledMessage=This shortcut has been disabled, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798243761497
+            intents=[Intent { act=android.provider.action.QUICK_CONTACT dat=content://com.android.contacts/... flg=0x14018000 pkg=com.android.contacts cmp=com.android.contacts/.quickcontact.QuickContactActivity }/PersistableBundle[{android.provider.extra.EXCLUDE_MIMES=null, android.provider.extra.MODE=3, previous_screen_type=0, com.android.launcher.intent.extra.shortcut.INGORE_LAUNCH_ANIMATION=true}]]
+            extras=PersistableBundle[{_id=1, extraShortcutType=1}]
+            iconRes=0[null], bitmapPath=/data/system_ce/0/shortcut_service/bitmaps/com.android.contacts/1798243761496.png, iconUri=null}
+            bitmap size=3804
+          ShortcutInfo {id=shortcut-add-contact, flags=0x1a4 [ImManIc-rStr]
+            packageName=com.android.contacts
+            activity=ComponentInfo{com.android.contacts/com.android.contacts.activities.PeopleActivity}
+            shortLabel=Add contact, resId=2131821197[shortcut_add_contact]
+            longLabel=null, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798243515165
+            intents=[Intent { act=android.intent.action.INSERT dat=content://com.android.contacts/... flg=0x1000c000 cmp=com.android.contacts/.activities.ContactEditorActivity }/null]
+            extras=null
+            iconRes=2131230865[drawable/ic_add_contact_shortcut], bitmapPath=null, iconUri=null}
+        Total bitmap size: 3804 (3.80 kB)
+
+  Pending saves: Num=0 Executor=java.util.concurrent.ThreadPoolExecutor@c7567ca[Running, pool size = 1, active threads = 0, queued tasks = 0, completed tasks = 10]
+
+      Package: com.android.settings  UID: 1000
+        Calls: 0
+        Last known FG: 272036
+        Last reset: [1798243503536] 2026-12-26 00:05:03
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: 37
+          Backup Allowed: true
+          Last package update time: 1798243500084
+
+        Shortcuts:
+          ShortcutInfo {id=manifest-shortcut-battery, flags=0x1a4 [ImManIc-rStr]
+            packageName=com.android.settings
+            activity=ComponentInfo{com.android.settings/com.android.settings.Settings}
+            shortLabel=Battery, resId=2132022633[power_usage_summary_title]
+            longLabel=null, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=2, timestamp=1798243524641
+            intents=[Intent { act=android.intent.action.POWER_USAGE_SUMMARY flg=0x1000c000 }/null]
+            extras=null
+            iconRes=2131231644[drawable/ic_shortcut_battery], bitmapPath=null, iconUri=null}
+          ShortcutInfo {id=manifest-shortcut-wifi, flags=0x1a4 [ImManIc-rStr]
+            packageName=com.android.settings
+            activity=ComponentInfo{com.android.settings/com.android.settings.Settings}
+            shortLabel=Wi‑Fi, resId=2132025534[wifi_settings]
+            longLabel=null, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1798243524641
+            intents=[Intent { act=android.settings.WIFI_SETTINGS flg=0x1000c000 }/null]
+            extras=null
+            iconRes=2131231646[drawable/ic_shortcut_wireless], bitmapPath=null, iconUri=null}
+        Total bitmap size: 0 (0 B)
+
+  Pending saves: Num=0 Executor=java.util.concurrent.ThreadPoolExecutor@c7e753f[Running, pool size = 0, active threads = 0, queued tasks = 0, completed tasks = 6]
+
+      Bitmap directories: 
+          Path: com.android.contacts/ has 2 files, size=7608 (7.61 kB)
+        Path: bitmaps/ has 0 files, size=0 (0 B)
+
+
+
