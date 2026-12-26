@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -199,9 +200,10 @@ private fun OfferRow(offer: Offer, grid: CellGrid, add: (Cells) -> Unit) {
  * header on nothing, the stage is as large as the card, as its pane is on the Home.
  *
  * @param like what the app sent with its question, when it is the app that asks to have this widget on the Home
+ * @param alone it is not one of a list, whose names begin on one line: it takes no more room from side to side than it is wide
  */
 @Composable
-internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteViews? = null) {
+internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteViews? = null, alone: Boolean = false) {
     val theme = LocalTheme.current
     val corner = theme.look.glass.corner
     var failed by remember(offer.key) { mutableStateOf(offer.info.previewLayout == 0 && like == null) }
@@ -217,8 +219,9 @@ internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteVie
     // A card has its stage right behind it, as large as it is.
     val staged = lost && !tone.card(isOne = false)
     val round = remember(corner) { Squircle(16.dp, corner) }
+    val size = if (alone) Modifier.height(room.dp) else Modifier.size(WIDE.dp, room.dp)
     Box(
-        Modifier.size(WIDE.dp, room.dp).then(if (staged) Modifier.background(stage, round) else Modifier),
+        size.then(if (staged) Modifier.background(stage, round).padding(horizontal = EDGE.dp) else Modifier),
         if (staged) Alignment.Center else Alignment.CenterStart,
     ) {
         if (failed) {
