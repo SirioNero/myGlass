@@ -10,9 +10,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -23,29 +21,22 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.InterceptPlatformTextInput
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.sirionero.myglass.R
-import io.github.sirionero.myglass.glass.Pane
-import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.home.Choice
 import io.github.sirionero.myglass.home.MenuCard
+import io.github.sirionero.myglass.ui.FieldSign
 import io.github.sirionero.myglass.ui.Glyph
-import io.github.sirionero.myglass.ui.LocalTheme
 import io.github.sirionero.myglass.ui.OverHome
 import io.github.sirionero.myglass.ui.Plane
 import io.github.sirionero.myglass.ui.SearchScreen
 import io.github.sirionero.myglass.ui.fades
-import io.github.sirionero.myglass.ui.press
 
 /** Around the field: the keyboard is asked not to learn what is typed in it, and what is typed stays nowhere. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -60,24 +51,15 @@ private val unlearned = PlatformTextInputInterceptor { request, keyboard ->
     }
 }
 
-/** Opens the page that says where to look, from beside the field. */
+/** Opens the page that says where to look, from the end of the field. */
 @Composable
-fun SearchButton(searching: Searching) {
-    val focuses = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    val label = stringResource(R.string.search_options)
-    Box(
-        Modifier
-            .press {
-                focuses.clearFocus()
-                keyboard?.hide()
-                searching.options = true
-            }
-            .semantics { contentDescription = label }
-            .size(46.dp)
-            .glass(Pane.Pill.copy(radius = 23.dp)),
-        Alignment.Center,
-    ) { MarkIcon(Mark.Tune, LocalTheme.current.ink) }
+fun SearchOptions(searching: Searching) {
+    val quiet = keyboardAway()
+    val open = {
+        quiet()
+        searching.options = true
+    }
+    FieldSign(stringResource(R.string.search_options_open), open) { MarkIcon(Mark.Tune, it, size = 20.dp) }
 }
 
 /** On the list and its field: both give way to the page that comes over them, and nothing touches or reads them there. */
@@ -130,9 +112,9 @@ private fun choices(searching: Searching, found: Found): List<Choice> {
             for (number in found.person.numbers.take(2)) add(Choice(stringResource(R.string.find_write_number, number), null) { searching.start(People.write(number)) })
             add(Choice(stringResource(R.string.find_open_contact), Glyph.Info) { searching.run(found) })
         }
-        is Found.Document -> listOf(
+        is Found.OfFile -> listOf(
             Choice(stringResource(R.string.share), Glyph.Share) { searching.start(search.files.share(found.file)) },
-            Choice(stringResource(R.string.find_show_folder), Glyph.Search) { searching.start(search.files.folder(found.file)) },
+            Choice(stringResource(R.string.find_show_folder), Glyph.Files) { searching.start(search.files.folder(found.file)) },
         )
         // Where it is opened now is where the next ones are.
         is Found.Download -> buildList {

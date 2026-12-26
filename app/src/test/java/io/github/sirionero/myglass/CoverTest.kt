@@ -13,9 +13,11 @@ import io.github.sirionero.myglass.glass.brightness
 import io.github.sirionero.myglass.glass.clearOver
 import io.github.sirionero.myglass.glass.contrast
 import io.github.sirionero.myglass.glass.coverOver
+import io.github.sirionero.myglass.glass.darkBehind
 import io.github.sirionero.myglass.glass.inked
 import io.github.sirionero.myglass.glass.isLight
 import io.github.sirionero.myglass.glass.lights
+import io.github.sirionero.myglass.glass.lightsOf
 import io.github.sirionero.myglass.glass.veilOver
 import io.github.sirionero.myglass.glass.veiled
 import io.github.sirionero.myglass.theme.GlassJson
@@ -613,6 +615,37 @@ class CoverTest {
         assertEquals("#F6F8FA", theme("light").veiled(0.1f..0.3f, ON_DARK, 0.4f).accent)
         assertEquals("#FF9A5C", accent("#FF9A5C", 0.1f..0.3f))
         assertEquals("#F6F8FA", accent("#FF9A5C", 0.1f..0.9f))
+    }
+
+    @Test
+    fun `what is dark behind the search alone leaves its veil to be seen on more of a photo than the other black would`() {
+        fun seen(grey: Float) = grey.toDouble().let { 116 * Math.cbrt(linear(it)) - 16 }
+        // How many points of a photo are no longer told from what covers them.
+        fun lost(photo: List<Float>, tint: Float, veil: Float, black: Float) = photo.count { grey ->
+            kotlin.math.abs(seen(grey + (tint - grey) * veil) - seen(grey * (1 - black))) < 3
+        }
+        val even = (2..16).map { brightest -> List(101) { 0.05f + (brightest / 20f - 0.05f) * it / 100 } }
+        // The moon, a lamp, some windows: what of a night is lit, from two points in a hundred to forty.
+        val nights = listOf(2, 5, 10, 20, 40).map { lit -> List(100) { if (it < lit) 0.9f else 0.03f + 0.09f * it / 100 } }
+        for (drawn in themes.filter { !it.dark }) {
+            val text = hexToArgb(drawn.ink)!!
+            val found = (even + nights).map { photo ->
+                val veil = veilOver(lightsOf(photo.toFloatArray(), GLEAM), ON_DARK, text)!!
+                val half = lightsOf(photo.toFloatArray(), 2).start
+                val black = darkBehind(light = false, half = half, veil = veil, tint = brightness(text))
+                val ours = lost(photo, brightness(text), veil, black)
+                val others = lost(photo, brightness(text), veil, if (black == 0.34f) 0.12f else 0.34f)
+                assertTrue("${drawn.id} over a photo up to ${photo.max()}, half of it up to $half, which a veil of $veil covers: $ours are lost with $black, and $others with the other", ours < others)
+                veil to black
+            }
+            assertTrue("${drawn.id}: $found", found.any { it.second == 0.12f } && found.any { (veil, black) -> veil >= 0.5f && black == 0.34f })
+        }
+    }
+
+    @Test
+    fun `over a light wallpaper there is hardly any dark behind the search, and under the glass of a theme as much as there can be`() {
+        for (veil in listOf(null, 0.3f, 0.5f, 0.92f)) assertEquals(0.08f, darkBehind(light = true, half = 0.8f, veil = veil, tint = 0.95f), 0f)
+        assertEquals(0.34f, darkBehind(light = false, half = 0.4f, veil = null, tint = 0.1f), 0f)
     }
 
     @Test

@@ -314,7 +314,7 @@ Regge, dalla revisione: i 20 numeri che il codice dà allo shader sono quelli ch
 
 **E18 · abbastanza · parte 2 · Segni: un tratto solo, in dp.** Foto: `menu.png`, `edit.png`. Cosa non va: il tratto è scritto in ventiquattresimi del segno (1.65 dp a 22, 1.2 a 16), e ogni posto lo corregge a mano; Widget, Cestino, Aspetto e la X non si capiscono a 17 dp. Come: `ui/Glyphs.kt` `GlyphIcon`: spessore in dp, 1.6 ovunque e 1.8 accanto a un SemiBold; via i casi a parte (`home/HomeScreen.kt:576` e `:647`, `home/GuestTile.kt:201`, `search/Marks.kt:81`). Cestino `M5 7H19M9.5 7V4.5H14.5V7M7 7L8 19.5H16L17 7`, la X `M6 6L18 18M18 6L6 18`, Aspetto con due linee sole, Widget con tre riquadri dagli angoli tondi; «Ridimensiona» usa `Glyph.Larger`, «Separa» ha un segno suo.
 
-**E19 · abbastanza · `focus` · Ricerca: riga migliore e segni neutri.** Con V4. Foto: `search.png`, `library-typed.png`. Come: `search/Results.kt`: riga migliore `ink` 10% (premuta 14%), raggio 18 dentro 24, col dettaglio in `ink` 86% (`:392`); «Mostra altri» ultima riga del gruppo, alta almeno 48; filetti tra le righe, senza appiattire le icone (revisione, `occhio/P5`); i tasti di una riga da 42 a 40. `search/Marks.kt`: iniziali su `ink` 12% con le lettere nel colore del testo; «da scaricare» su `ink` 8% con la lettera nel colore della tavolozza.
+**E19 · abbastanza · `focus` · Ricerca: riga migliore e segni neutri.** Con V4. Foto: `search.png`, `library-typed.png`. Come: `search/Results.kt`: riga migliore `ink` 10% (premuta 14%), raggio 18 dentro 24, col dettaglio in `ink` 86% (`:392`); «Mostra altri» ultima riga del gruppo, alta almeno 48; filetti tra le righe, senza appiattire le icone (revisione, `occhio/P5`); i tasti di una riga da 42 a 40. `search/Marks.kt`: iniziali su `ink` 12% con le lettere nel colore del testo; «da scaricare» su `ink` 8% con la lettera nel colore del testo e nessun segno sopra. (Corretto il 25 dicembre guardando la tappa 1: la lettera colorata e il tondo nell'accento erano la cosa più forte della schermata, tre volte una sotto l'altra, e che si scaricano lo dice già il nome del gruppo.)
 
 **E20 · abbastanza · parte 2 · Aspetto: i gruppi Icone e Sfondo.** Foto: `look-more-dark.png`, `look-more-paper.png`. Cosa non va: due file di etichette senza titolo rispondono a due domande diverse; in Sfondo tre etichette una sotto l'altra. Come: gruppi sul piano, non schede. Icone: ogni sottogruppo ha la sua etichetta (`Small` Medium): «Forma», «Stile» (nuova), «Colore del disegno» (nuova, solo col vetro); 8 e 20 dp; le scelte restano etichette (in tre segmenti le scritte italiane non ci stanno); un filetto, poi «Nomi delle app». Sfondo: la miniatura, accanto com'è adesso, sotto due tasti quieti larghi uguale; «Quello del tema» è una riga col suo tasto, solo quando c'è una foto.
 
@@ -354,7 +354,7 @@ Regge, dalla revisione: i 20 numeri che il codice dà allo shader sono quelli ch
 
 **E36 · poco · `resize` · La cornice al posto della scheda coi numeri.** Foto: `host-resize.png`. Come: un filo di 1.5 dp nell'accento col raggio del riquadro; punti pieni di 10 dp con un bordo di 2 dp del colore del vetro, toccati da 48 dp: otto, e solo i quattro angoli su un lato di una cella, dove si coprirebbero; dischi piatti, nessun vetro nuovo. Le stesse misure si cambiano con TalkBack, Voice Access e una tastiera (azioni col nome). I bordi sono quelli di E2. Fino ad allora V11.
 
-**E37 · poco · `focus` · Il velo e il riquadro del focus.** Il velo usa `Backdrop.soft` scurito, mai una sfocatura dal vivo: è un'ombra, scura quanto quella delle domande. Il campo è la capsula «Cerca» che si allarga (da 34 a 44 dp); i risultati nel riquadro solo di V4. La riga migliore è neutra.
+**E37 · poco · `focus` · Il velo e il riquadro del focus.** Il velo usa `Backdrop.soft` scurito, mai una sfocatura dal vivo: è un'ombra, il nero al 34% dove sullo sfondo si scrive in bianco, come sotto una domanda, e all'8% dove si scrive in scuro. (Corretto il 25 dicembre guardando la tappa 1: al 14%, quanto sotto una domanda, uno sfondo chiaro era solo grigio.) Il campo è la capsula «Cerca» che si allarga (da 34 a 44 dp); i risultati nel riquadro solo di V4. La riga migliore è neutra.
 
 **Tolte.** E21 («Altro» e Ricerca a righe): è V7; cade «una scheda di righe», le righe stanno sul piano. E22 (pagina Widget): è V8; il tasto non diventa «Nuovo». E23 (editor): è V10; cade «le schede a 16 dp dal bordo», il banco è il piano. E25 (Home in modifica): è V9; il meno non è più un `Pane`. E27 (tre linee a sinistra): è V3; la linea è una, a 24; restano 8 e 20 dentro un gruppo.
 
@@ -492,17 +492,20 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
    sotto. In `WallpaperCard` di `ui/WallpaperEditor.kt`: il testo in alto accanto alla miniatura e sotto di lui i due tasti uno
    sull'altro (40 dp, 8 tra i due); coi caratteri grandi, dove non ci stanno, sotto come ora. Circa 56 dp in meno. `look-5.md`, punto 4.
 8. Fatto dopo la 0.5.0 (663f06cd, 2c2caa95, 21dcb8f6, f1f1af13): «Annulla» nella barra di "Modifica Home", per tutto quello che fa una
-   mano lì e quante volte si vuole, finché la modifica non finisce. Il widget di un'altra app e una scorciatoia restano di myGlass anche
-   per Android finché si possono rimettere.
-9. Fatto dopo la 0.5.0 (f1f1af13): "Tolto: nome", detto a chi non vede.
+   mano lì e quante volte si vuole, finché la modifica non finisce, anche se intanto lo schermo si spegne (49678dc9), e per un widget
+   messo o ritoccato intanto (1a9e0d13). Due tocchi in fretta disfano una cosa sola (4060d49f), e quello che torna si salva subito
+   (66627f79). Il widget di un'altra app e una scorciatoia restano di myGlass anche per Android finché si possono rimettere.
+9. Fatto dopo la 0.5.0 (f1f1af13): "Tolto: nome", detto a chi non vede; e così quello che si annulla (aefa403e).
 
 Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dicembre, su Android 15 e 17: "niente che blocchi la
 0.5.0"). I nomi sono quelli delle foto della Preview.
 
 10. **Due tinte sulla stessa Home sopra una foto a mezza luce**: orologio bianco su una lastra scura, Batteria e Oggi scritti in
     scuro, nomi delle app bianchi (`laid-home-light.png`, `laid-home-amber.png`). Va con il punto 1.
-11. Fatto dopo la 0.5.0 (1ec6de12): l'icona tenuta resta accesa sotto il suo menu, i cui lati stanno sulle linee tra le colonne. Un
-    widget senza niente dietro no: un rettangolo acceso lì sembrava una lastra che non ha.
+11. Fatto dopo la 0.5.0 (1ec6de12): l'icona tenuta resta accesa sotto il suo menu, i cui lati stanno sulle linee tra le colonne. Così
+    quello che mostra un widget senza niente dietro, di myGlass o di un'altra app, senza un rettangolo acceso attorno, che sembrava una
+    lastra che non ha (cd1d48f8). Su una Home chiara il resto si scurisce del 20%, era 14 (a74ed777). E il menu di una cartella grande
+    non tocca più il dock (fbab1980).
 12. **Caratteri al 200%**: i nomi sotto le icone si tagliano dopo quattro o cinque lettere (`edit-seen-letters-200.png`): un tetto di
     1,3 per i nomi. In «Regola» sopra il pannello spunta una fetta di quattro icone (`laid-large.png`, 87–997 × 407–447): quando il
     pannello le copre non vanno disegnate.
@@ -511,8 +514,8 @@ Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dice
     centro del pomello a 12 dp dai capi.
 15. Fatto dopo la 0.5.0 (a7b16304): l'arco per ridimensionare è di 3 dp all'85% dove le scritte sono scure. Quello che prende il dito
     è lo stesso.
-16. Fatto dopo la 0.5.0 (a7b16304): la cornice sta 5 dp fuori dal suo widget, era 2, e i suoi punti non toccano più la prima cifra
-    dell'orologio grande.
+16. Fatto dopo la 0.5.0 (a7b16304, ea43ef28): la cornice sta 4 dp fuori dal suo widget, era 2, coi punti più piccoli: non toccano più la
+    prima cifra dell'orologio grande, né il tasto meno del riquadro sotto. E la barra di "Modifica Home" sta a 8 dp dal dock.
 17. **«Pagine e griglia»**: la riga che lascia sola a capo la parola «altre.» (`shape-looks-pages-light.png`) va accorciata.
 18. **Le voci già rimandate**: tutte le domande al centro (E24; di lei è fatto, in 1ec6de12, il filo nel menu tra le azioni dell'app e
     le voci di myGlass), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei nomi (E30).
@@ -535,3 +538,25 @@ E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps
     Accounting…): si leggerebbe anche sulla bianca. In `Plates.under` (`theme/Plates.kt`) deve staccarsi il 25% del disegno, un numero nato
     per la placca scura (l'orologio di Android ne ha 0,31): sulla chiara basta il 6%, `val enough = if (light) 0.06 else 0.25`. Restano
     sulla scura quelle bianche su niente. Provato sulle icone, non nell'app; i test di `PlatesTest` restano veri.
+
+Quello che resta di «Annulla», del menu di un riquadro e della cornice (revisione e direttore artistico, 26 dicembre: "niente che
+blocchi"):
+
+29. **Un «Ripeti» accanto ad «Annulla»**: vuole che anche quello che si è annullato resti ad Android, il widget di un'altra app e la
+    scorciatoia, finché si può rimettere (`Steps` in `home/Undo.kt`, `Undo.seen`). Senza, chi annulla una volta di troppo rifà a mano.
+30. **«Annulla» che si accende cambia solo da spento ad acceso**, e chi guarda l'icona appena tolta può non accorgersene: un respiro solo
+    del segno, da 1 a 1,12 e ritorno in circa 250 ms (`BarSign` in `home/HomeScreen.kt`). Da giudicare sul telefono.
+31. **I tasti meno degli altri riquadri mentre c'è una cornice**: farli sbiadire, e resta una cosa sola da guardare. Cambia però cosa fa un
+    tocco lì (`SizeFrame.meant`): va pensato.
+32. **«Cerca» tagliata a metà lettere dal menu di un widget della seconda fila** (`menu-seen-on-a-dark-photo-widget.png`: il menu finisce a
+    y 2028, «Cerca» va da 1991 a 2080). Provare a spegnerla quando un menu le passa sopra.
+33. **Il nome dell'icona tenuta** si scurisce col resto: acceso insieme a lei.
+34. **Quello che un menu lascia fuori di poco**: quello di un'icona del dock con quattro righe comincia 1 dp sotto le icone dell'ultima
+    fila, e ne copre i nomi; in una cartella aperta gli angoli in basso del pannello spuntano 12,5 dp ai suoi lati
+    (`menu-seen-on-a-dark-photo-folder.png`); quello corto di una Home bloccata lascia strisce delle icone che ha sotto.
+35. **Coi caratteri al 200% i segni della barra** restano di 22 dp accanto a un «Fine» molto grande: farli crescere un poco, come quelli
+    accanto a una parola (`WordGlyph`).
+36. **Gli archi su una Home scura** sono 4 dp di bianco pieno, e a grandezza vera vanno bene. Solo se sul telefono pesano: 3 dp all'85%,
+    come nei temi chiari.
+37. **Due cose con lo stesso nome tolte di fila** sono dette una volta sola a chi non vede (`HomeState.taken` è lo stesso testo). Letto nel
+    codice, da sentire con TalkBack vero.

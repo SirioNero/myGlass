@@ -143,6 +143,31 @@ class BesideTest {
     }
 
     @Test
+    fun `one that would end right at the dock ends a little before it`() {
+        val grid = home()
+        // A large folder that goes down to the fourth row, and the six rows of its menu: that ended half a dp into the dock.
+        val large = Tile("f", folder = Folder(listOf("x/x#0", "y/y#0")), row = 2, w = 2, h = 2)
+        val there = grid.seen(large, grid.cells(large), true)
+        val menu = menu(there, rows = 6, grid.dockTop).second
+        assertEquals(0.57f, there.bottom + MENU_APART + menu.height - grid.dockTop, 0.01f)
+        assertEquals(grid.dockTop - 4f, menu.bottom, 0.01f)
+        assertTrue("$menu is over $there", menu.top > there.bottom + 1f)
+        // Wherever one would end, a quarter of a dp at a time: from well before the dock to well across it.
+        for (step in -80..80) for (below in listOf(null, true)) {
+            val held = Rect(20f, 60f, 200f, grid.dockTop + step / 4f - 300f - MENU_APART)
+            val at = beside(held, 300f, MENU_APART, 40f, high - 40f, grid.dockTop, below)
+            val which = "to end ${step / 4f} from the dock, $below: $at"
+            assertTrue(which, at.below)
+            if (step in -16..4) {
+                assertEquals(which, grid.dockTop - 4f, at.top + 300f, 0.01f)
+                assertTrue("$which is over what it is of", at.top > held.bottom + 0.99f)
+            } else {
+                assertEquals(which, held.bottom + MENU_APART, at.top, 0.01f)
+            }
+        }
+    }
+
+    @Test
     fun `a menu that gets more rows stays on the side where it is`() {
         val grid = home()
         for (row in 0 until 6) for (rows in 1..6) for (more in 1..5) {
@@ -153,8 +178,10 @@ class BesideTest {
             val then = beside(there, tall, MENU_APART, 40f, high - 40f, grid.dockTop, first.below)
             assertEquals(which, first.below, then.below)
             assertTrue("$which: on the screen", then.top >= 40f && then.top + tall <= high - 40f + 0.01f)
-            // Where it has room on that side it is beside what it is of, as one that had all its rows at once.
-            if (then.below && there.bottom + MENU_APART + tall <= high - 40f) assertEquals(which, there.bottom + MENU_APART, then.top, 0.01f)
+            // Where it has room on that side it is beside what it is of, as one that had all its rows at once: also off the dock.
+            val end = there.bottom + MENU_APART + tall
+            val off = if (end in grid.dockTop - 4f..grid.dockTop + 1f) end - (grid.dockTop - 4f) else 0f
+            if (then.below && end <= high - 40f) assertEquals(which, there.bottom + MENU_APART - off, then.top, 0.01f)
             if (!then.below && there.top - MENU_APART - tall >= 40f) assertEquals(which, there.top - MENU_APART - tall, then.top, 0.01f)
         }
         // It would have gone to the other side: the fourth row has room for four rows under it, and for eight only over it.

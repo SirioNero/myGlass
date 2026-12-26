@@ -7,6 +7,9 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Process
+import android.provider.Settings
+import io.github.sirionero.myglass.apps.AppEntry
 import java.util.Locale
 
 /** The activities of other apps that answer to [ask] and that anybody may open. */
@@ -29,6 +32,12 @@ internal fun Context.phonePages(): List<Named<Found.Page>> {
         val title = getString(page.title)
         Named(Found.Page(page), title, both.map { it.getString(page.title) } - title, page.words)
     }
+}
+
+/** Among [apps], those of the phone with an icon, the one that Android's settings are, in the profile that myGlass is in. */
+internal fun Context.settingsAmong(apps: List<AppEntry>): AppEntry? {
+    val one = packageManager.oneFor(Intent(Settings.ACTION_SETTINGS))?.activityInfo?.packageName
+    return apps.firstOrNull { it.component.packageName == one && it.user == Process.myUserHandle() }
 }
 
 /** The app that looks for words on the web, called [name]. One that does not take them [asks] nothing: it opens a page of results. */

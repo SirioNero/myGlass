@@ -1,5 +1,7 @@
 package io.github.sirionero.myglass.home
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,7 +44,26 @@ sealed class Screen(val word: String) {
  * The menu of an app, a widget or a folder, beside what was held, and where that is [from]. Its [picture] is in this place of the
  * window, and stays as it is while the rest of the screen gets darker; null for a menu of nothing that is seen.
  */
-data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null)
+data class Menu(val anchor: Rect, val app: AppEntry?, val tile: Tile?, val from: Origin = Origin.Page, val picture: Rect? = null) {
+    val growth = Growth()
+}
+
+/** How much there is by now of a menu, and of the shade that comes with it, over the Home and under a widget: read only where they are drawn. */
+@Stable
+class Growth {
+    private val open = Animatable(0f)
+
+    /** An action has gone into the fingers: the menu is not seen any more, but it is there until they let go. */
+    var away by mutableStateOf(false)
+
+    /** How large the menu is, of what it will be, and how much of it is seen. */
+    val large: Float get() = 0.7f + 0.3f * open.value
+    val seen: Float get() = if (away) 0f else open.value.coerceIn(0f, 1f)
+
+    suspend fun comes() {
+        open.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f))
+    }
+}
 
 /**
  * A tile in the user's fingers: [at] is its corner on the screen. It changes at every step of the finger and is read only
@@ -76,6 +97,9 @@ class HomeState {
     /** What was last taken away from a Home that is being changed, by its name: it is said to who doesn't see it go. */
     var taken by mutableStateOf<String?>(null)
 
+    /** How many things were undone on it so far: that is said to them too. */
+    var undone by mutableIntStateOf(0)
+
     /** The folder that the user wants to take away with all that is in it, and where it is from: they are asked first. */
     var leaving by mutableStateOf<Pair<Tile, Origin>?>(null)
     var carried by mutableStateOf<Carried?>(null)
@@ -94,8 +118,8 @@ class HomeState {
     /** A tile just added: the Home goes to its page. */
     var show by mutableStateOf<String?>(null)
 
-    /** A tile that has just gone to another page before the eyes, or is back on it: the Home turns to it. */
-    var follow by mutableStateOf<String?>(null)
+    /** The page to which something has just gone before the eyes, or on which it is back, or from which it goes: the Home turns to it. */
+    var follow by mutableStateOf<Int?>(null)
 
     /** The page that is in front: who draws the Home in small, to choose its measure, draws that one. */
     var page by mutableIntStateOf(0)

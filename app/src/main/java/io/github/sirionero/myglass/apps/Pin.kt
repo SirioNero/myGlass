@@ -157,3 +157,21 @@ fun lostPins(held: Collection<String>, pinned: Collection<String>, asked: Set<St
     val there = pinned.toSet()
     return held.filterTo(LinkedHashSet()) { isPin(it) && it !in there && profile(it) in asked }
 }
+
+/** How an app gave the picture of a shortcut: [Itself], or only its [Address]; [Unsaid] when Android does not tell. */
+enum class PictureBy { Itself, Address, Unsaid }
+
+/**
+ * How the picture of a shortcut was given, by what the shortcut [says] of itself: only there does Android tell. One that
+ * Android has, or that is in the package of its app, may be asked for. One that is only an address may not: Android would
+ * open it from here, whole, however large it is, and ask that app for it, which would know that somebody sees it. Of
+ * one that an app is asking to have on the Home nothing is told, nor of one that has no picture.
+ */
+fun pictureBy(says: String): PictureBy {
+    val signs = says.substringAfter(" [", "").substringBefore(']')
+    return when {
+        "Ic-u" in signs -> PictureBy.Address
+        "Ic-f" in signs || "Ic-r" in signs -> PictureBy.Itself
+        else -> PictureBy.Unsaid
+    }
+}

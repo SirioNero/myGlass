@@ -74,8 +74,9 @@ internal fun Grid.placeOf(id: String, shown: Shown): Rect? {
 }
 
 /**
- * The one way by which a hand changes the Home, with a finger, from a menu, or by a name for whom doesn't see it. While the
- * Home is being changed what it does can be undone ([Undo]), and then the Home goes to the page of this tile, [at] which it was done.
+ * The one way by which a hand changes the Home, with a finger, from a menu, from the page of the widgets, or by a name for
+ * whom doesn't see it. While the Home is being changed what it does can be undone ([Undo]), and then the Home goes to the page
+ * of this tile, [at] which it was done: where that is again, or was until then.
  */
 internal fun MyGlass.byHand(state: HomeState, at: String?, how: (HomeLayout) -> HomeLayout) = if (state.editing) undo.step(at, how) else store.changeHome(how)
 
@@ -191,16 +192,20 @@ class Hands(
         if (state.carried != null || state.trial != null) return
         frame.goes()
         val there = apps.all.value?.mapTo(HashSet()) { it.key }
+        val now = store.settings.value.home
         // An app that is gone meanwhile doesn't come back with it.
-        val undone = steps.undo { home -> if (there == null) home else home.following(there).withoutGone(there) } ?: return
+        val undone = steps.undo(frame.touched) { home -> if (there == null) home else home.back(now, there) } ?: return
+        // Saved now, and not in a moment with all the rest: if myGlass ended before, the file would be the one without it.
+        Thread { store.flush() }.start()
         state.taken = null
-        undone.home.tiles.firstOrNull { it.id == undone.at }?.let { if (it.page != page()) state.follow = it.id }
+        state.undone++
+        if (undone.page != page()) state.follow = undone.page
     }
 
     /** On the page in view, or on the first one after it that has room: the Home goes there. */
     fun addToHome(app: AppEntry) {
         val tile = Tile(id = fresh(), app = app.key)
-        change(null) { it.add(tile, from = page()) }
+        change(tile.id) { it.add(tile, from = page()) }
         state.show = tile.id
     }
 
@@ -232,7 +237,7 @@ class Hands(
         change(folder, how)
         val gone = store.settings.value.home.beyond(page(), before) ?: return
         unfold.close()
-        state.follow = gone.id
+        state.follow = gone.page
     }
 
     /** What [tile], an app, can go into or make a folder with, for whom doesn't carry it there: every folder, and the other apps in view. */
@@ -477,7 +482,7 @@ class Hands(
         val old = store.settings.value.home
         val fresh = fresh()
         val coming = (to as? Landing.Into)?.let { coming(tile, seen, it.id) }
-        change(if (from is Origin.In) from.folder else tile.id) { it.landed(tile, from, to, fresh) }
+        change(lookedFor(tile, from, to, fresh)) { it.landed(tile, from, to, fresh) }
         if (to !is Landing.Into) return
         val now = store.settings.value.home
         // In the dock what was an app is another tile now, which has the slab that was under that app.

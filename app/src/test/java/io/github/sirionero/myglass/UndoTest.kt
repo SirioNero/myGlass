@@ -19,10 +19,16 @@ import io.github.sirionero.myglass.home.Place
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Spot
 import io.github.sirionero.myglass.home.Steps
+import io.github.sirionero.myglass.home.TWICE
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.UNDOES
 import io.github.sirionero.myglass.home.Undo
+import io.github.sirionero.myglass.home.lookedFor
 import io.github.sirionero.myglass.home.place
+import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Ground
+import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -54,14 +60,17 @@ class UndoTest {
         .add(Tile(id = "m", app = maps), from = 1)
 
     /** A Home in memory, and its steps. */
-    private class Kept(home: HomeLayout) {
+    private class Kept(home: HomeLayout, clock: () -> Long = System::nanoTime) {
         private val state = MutableStateFlow(home)
         val home: HomeLayout get() = state.value
-        val undo = Undo({ state.value }) { how -> state.update(how) }
+        val undo = Undo({ state.value }, clock) { how -> state.update(how) }
 
         /** Somebody else changes it. */
         fun others(how: (HomeLayout) -> HomeLayout) = state.update(how)
     }
+
+    /** What is on a page. */
+    private fun HomeLayout.on(page: Int) = tiles.filter { it.page == page }.toSet()
 
     /** All that is seen of a Home: not in which order it is saved, nor where another grid had something. */
     private fun seen(home: HomeLayout) = home.copy(tiles = home.tiles.sortedBy { it.id }, was = emptyMap(), wasOut = emptyMap())
@@ -95,6 +104,86 @@ class UndoTest {
         // And again from there.
         hand("c") { it.remove("c") }
         assertEquals(home, kept.undo.undo()?.home)
+    }
+
+    @Test
+    fun `a widget that was added goes, one made over is as it was, and what was taken away before them comes back`() {
+        val kept = Kept(home)
+        val made = WidgetSpec(w = 2, h = 2, base = Base(Ground.None), parts = listOf(Part(PartKind.Text, text = "{time}")))
+        kept.undo.step("s") { it.remove("s") }
+        // What the page of the widgets and the editor of one do, over a Home that is being changed.
+        kept.undo.step("new") { it.add(Tile(id = "new", widget = made, w = 2, h = 2)) }
+        assertEquals(made, kept.home.tile("new")?.widget)
+        kept.undo.step("o") { it.replace("o", made) }
+        assertEquals(made, kept.home.tile("o")?.widget)
+        assertEquals(3, kept.undo.steps.value.all.size)
+        assertEquals("the one of before, and where it was", home.tile("o"), kept.undo.undo()?.home?.tile("o"))
+        assertEquals(home.remove("s"), kept.undo.undo()?.home)
+        assertEquals(home, kept.undo.undo()?.home)
+        // Saved as it was: there is nothing to undo.
+        kept.undo.step("o") { it.replace("o", it.tile("o")!!.toEdit!!) }
+        assertFalse(kept.undo.steps.value.any)
+    }
+
+    @Test
+    fun `who touches it twice in a hurry undoes one thing, and not the one before it`() {
+        var time = 40 * TWICE
+        // A folder is made and called, and then an app is taken away by mistake.
+        val made = home.landed(home.tile("s")!!, Origin.Page, Landing.Into("m"), "new")
+        val called = made.named("m", "Weekend")
+        val kept = Kept(home) { time }
+
+        /** A finger that comes down so many milliseconds [after] the last one has left, and leaves: what it undoes. */
+        fun tap(after: Long): HomeLayout? {
+            time += after * 1_000_000
+            val came = time
+            time += 80 * 1_000_000
+            return kept.undo.undo(came)?.home
+        }
+        kept.undo.step("s") { made }
+        kept.undo.step("m") { called }
+        kept.undo.step("c") { it.remove("c") }
+        assertEquals(called, tap(after = 5_000))
+        assertNull("the second of two", tap(after = 150))
+        assertEquals("the folder has its name", called, kept.home)
+        assertEquals("which can still be undone", 2, kept.undo.steps.value.all.size)
+        assertEquals("a finger that comes back later means it", made, tap(after = 120))
+        assertNull(tap(after = 299))
+        assertEquals(home, tap(after = 300))
+        // Without a finger, as a screen reader asks for it: that of the last touch, from before all this, says nothing.
+        repeat(2) { kept.undo.step("c") { home -> home.move("c", 0, 0, 4 + it) } }
+        assertEquals(home.move("c", 0, 0, 4), kept.undo.undo(came = 7)?.home)
+        assertEquals(home, kept.undo.undo(came = 7)?.home)
+        repeat(2) { kept.undo.step("c") { home -> home.move("c", 0, 0, 4 + it) } }
+        repeat(2) { kept.undo.undo() }
+        assertEquals(home, kept.home)
+    }
+
+    @Test
+    fun `the Home goes to the page where it is again, or to the one that it goes from`() {
+        fun page(home: HomeLayout, at: String, how: (HomeLayout) -> HomeLayout): Int? {
+            val kept = Kept(home)
+            kept.undo.step(at, how)
+            assertTrue("$at: it does something", kept.undo.steps.value.any)
+            return kept.undo.undo()!!.page
+        }
+        fun landed(home: HomeLayout, tile: Tile, from: Origin, to: Landing) = page(home, lookedFor(tile, from, to, "new")) { it.landed(tile, from, to, "new") }
+        assertEquals("taken away", 1, page(home, "m") { it.remove("m") })
+        assertEquals("on another page now", 1, page(home, "m") { it.move("m", 0, 0, 5) })
+        val widget = Tile(id = "new", widget = WidgetSpec(w = 4, h = 6), w = 4, h = 6)
+        assertEquals("added, on a page that there was", 1, page(home, "new") { it.add(widget.copy(w = 2, h = 2), from = 1) })
+        assertEquals("and on one of its own, which goes with it", 2, page(home, "new") { it.add(widget) })
+        assertEquals("in the dock now", 0, landed(home, home.tile("c")!!, Origin.Page, Landing.InDock(0)))
+        assertNull("in the dock again: it is under every page", landed(home, home.docked[0], Origin.Dock, Landing.On(Spot(1, 2, 2))))
+        // An action of an app, that was nowhere: as a tile of its own, and in a folder with what was there.
+        val action = Tile(id = "hand", app = person)
+        assertEquals(1, landed(home, action, Origin.Menu, Landing.On(Spot(1, 2, 2))))
+        assertEquals(1, landed(home, action, Origin.Menu, Landing.Into("m")))
+        assertNull(landed(home, action, Origin.Menu, Landing.InDock(1)))
+        // Out of a folder on the other page, whatever is left of it.
+        val folder = home.landed(home.tile("s")!!, Origin.Page, Landing.Into("m"), "new")
+        assertEquals(1, landed(folder, Tile(id = "in", app = site), Origin.In("m"), Landing.On(Spot(0, 0, 5))))
+        assertEquals(1, page(folder, "m") { it.split("m", 0) { "one" } })
     }
 
     @Test
@@ -225,15 +314,42 @@ class UndoTest {
         kept.undo.step("s") { it.remove("s") }
         kept.undo.step("c") { it.remove("c") }
         // Uninstalled now, from nowhere on the Home: nobody has touched it, and that step has nothing to give back.
-        assertEquals("s", kept.undo.undo(able)?.at)
+        assertEquals("s", kept.undo.undo(able = able)?.at)
         assertEquals(home.without { it == clock }, kept.home)
-        assertNull(kept.undo.undo(able))
+        assertNull(kept.undo.undo(able = able))
         // Only that one was to be put back: there is nothing to undo, and the sign says so.
         kept.undo.step("m") { it.add(Tile(id = "again", app = clock)) }
         kept.undo.step("again") { it.remove("again") }
-        assertNull(Kept(home).undo.undo(able))
-        assertNull("the Home there was without it is the one there is", kept.undo.undo(able))
+        assertNull(Kept(home).undo.undo(able = able))
+        assertNull("the Home there was without it is the one there is", kept.undo.undo(able = able))
         assertFalse(kept.undo.steps.value.any)
+    }
+
+    @Test
+    fun `an app that is changing its icon stays where nobody has touched it`() {
+        val old = "org.chat/.Old#0"
+        val new = "org.chat/.New#0"
+        val folder = Tile("f", folder = Folder(listOf(old, mail), name = "Work"))
+        val home = HomeLayout().add(folder).add(Tile("c", app = clock)).add(Tile("s", app = pinKey("org.chat", "you", 0)))
+        val kept = Kept(home)
+        kept.undo.step("c") { it.remove("c") }
+        // The old icon is off, and the new one is not on yet: the list of the phone has neither.
+        val between = setOf(mail, clock)
+        kept.others { it.following(between) }
+        assertEquals(home, kept.undo.undo { it.back(kept.home, between) }?.home)
+        // Then it is on, and what the Home always does with the apps of the phone finds the folder whole.
+        val there = between + new
+        kept.others { it.following(there) }
+        kept.others { it.withoutGone(there) }
+        assertEquals(listOf(new, mail), kept.home.tile("f")?.folder?.apps)
+        assertEquals("Work", kept.home.tile("f")?.folder?.name)
+        // Taken away and then changed, it comes back as it is now; gone from the phone, it doesn't; a shortcut of its own never takes its place.
+        val less = home.remove("f")
+        assertEquals(listOf(new, mail), home.back(less, there).tile("f")?.folder?.apps)
+        assertEquals(mail, home.back(less, between).tile("f")?.app)
+        // Those of a profile that is locked are not on the phone for now, whichever of them is on the Home: they come back all the same.
+        val work = HomeLayout(dock = listOf(clock)).add(Tile("x", app = "org.x/.A#10")).add(Tile("y", app = "org.y/.A#10"))
+        assertEquals(work, work.back(work.remove("y"), there))
     }
 
     /** Android, the files and the memory of myGlass, as what they do when a shortcut or the widget of another app comes and goes. */
@@ -405,7 +521,7 @@ class UndoTest {
                     else -> Landing.Into((tiles.randomOrNull(r) ?: return null).id)
                 }
                 val new = fresh()
-                return tile.id to { it.landed(tile, from, to, new) }
+                return lookedFor(tile, from, to, new) to { it.landed(tile, from, to, new) }
             }
             in 5..7 -> {
                 val tile = tiles.randomOrNull(r) ?: return null
@@ -486,7 +602,14 @@ class UndoTest {
                         assertEquals(what, last?.first, undo?.home)
                         assertEquals(what, last?.second, undo?.at)
                         assertEquals("$what: nothing else changes", last?.first ?: before, kept.home)
-                        if (last != null) undone++
+                        if (undo != null) {
+                            // Where the Home goes there is something to see; and where it stays, that is in the dock.
+                            val now = undo.home
+                            val page = undo.page
+                            if (page != null) assertFalse("$what: page $page is as it was", now.on(page) == before.on(page))
+                            else assertFalse("$what: nothing is seen", now.docked == before.docked)
+                            undone++
+                        }
                     }
                     else -> {
                         kept.others(other(before, r))

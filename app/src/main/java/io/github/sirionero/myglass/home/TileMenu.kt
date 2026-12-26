@@ -3,8 +3,6 @@ package io.github.sirionero.myglass.home
 import android.content.pm.ApplicationInfo
 import android.content.pm.ShortcutInfo
 import android.view.View
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,11 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -47,7 +43,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -70,6 +69,7 @@ import io.github.sirionero.myglass.apps.AppEntry
 import io.github.sirionero.myglass.apps.AppIcon
 import io.github.sirionero.myglass.apps.Shaped
 import io.github.sirionero.myglass.glass.Pane
+import io.github.sirionero.myglass.glass.Squircle
 import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.glass.panePoints
 import io.github.sirionero.myglass.myGlass
@@ -194,7 +194,7 @@ fun TileMenu(menu: Menu, state: HomeState, hands: Hands, screen: Size) {
             change(Choice(stringResource(R.string.folder_split), Glyph.Split) { hands.split(held.id) })
         }
         if (held?.app != null && from !is Origin.In && hands.company(held).isNotEmpty()) {
-            change(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu })
+            change(Choice(stringResource(R.string.folder_into), Glyph.Folder) { state.filing = menu.copy() })
         }
         change(Choice(stringResource(R.string.edit_home), Glyph.Home) { state.editing = true })
         if (locked) add(Choice(stringResource(R.string.home_locked), Glyph.Unlock) { app.store.change { it.copy(locked = false) } })
@@ -276,10 +276,10 @@ fun MenuOf(
     floor: Float? = hands.floor(menu),
     carries: Boolean = false,
     close: () -> Unit,
-) = MenuCard(menu.anchor, choices, screen, hands.takeIf { carries }, Around(floor, hands.columns(menu), lit(menu, state, hands)), close)
+) = MenuCard(menu.anchor, choices, screen, hands.takeIf { carries }, Around(floor, hands.columns(menu), lit(menu, hands)), menu.growth, close)
 
 /** What gets darker behind a menu or a question. More where it is dark there already, under a light theme too: on a dark photo a little of it is not seen. */
-private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.14f)
+private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
 
 /** What a menu of the Home keeps to: the [floor] that it doesn't lie across, the [columns] on whose lines it has its sides, and what stays [lit] behind it. */
 private class Around(val floor: Float?, val columns: Columns, val lit: Lit?)
@@ -306,32 +306,21 @@ private fun litOf(picture: Rect, points: FloatArray, within: Rect?): Lit? {
     return Lit(box, quarters.filterNot { it.isEmpty }.map { Path.combine(PathOperation.Difference, Path().apply { addRect(it) }, outline) }.filterNot { it.isEmpty })
 }
 
-/**
- * What a [menu] is of, cut as it is on the Home: an icon, a folder, the pane of a widget. Null for a widget that lies right on the
- * wallpaper with nothing of its own under it: what would stay there is a box of light, as if it had a pane.
- */
+/** What a [menu] is of, cut as it is on the Home: an icon or a folder. All the place of a widget: what is dark there is under it, see [UnderMenu]. */
 @Composable
-private fun lit(menu: Menu, state: HomeState, hands: Hands): Lit? {
+private fun lit(menu: Menu, hands: Hands): Lit? {
     val picture = menu.picture ?: return null
     val theme = LocalTheme.current
-    val guests = LocalContext.current.myGlass.guests
     val tile = menu.tile
-    val spec = tile?.widget
-    val guest = tile?.guest
-    val bare = when {
-        spec != null -> state.stands.all[tile.id]?.paned(spec.base) != true
-        guest != null -> guest.id in guests.live && guests.behind[guest.id]?.pane == null && (guests.tones[guest.id]?.cover ?: 0f) < GROUNDED
-        else -> false
-    }
-    if (bare) return null
     val glass = theme.look.icons == IconLook.Glass
     val shape = Shaped.shape(LocalContext.current, theme.look.icons)
     val corner = theme.look.glass.corner
     val round = with(LocalDensity.current) { tile?.round?.toPx() ?: 0f }
     val within = hands.opened?.view?.takeIf { menu.from is Origin.In }
     return remember(menu, within, glass, shape, corner, round) {
+        if (tile?.isWidget == true) return@remember Lit(picture, emptyList())
         val points = when {
-            spec != null || guest != null || tile?.large == true -> panePoints(picture.width, picture.height, round, corner)
+            tile?.large == true -> panePoints(picture.width, picture.height, round, corner)
             tile?.folder != null -> panePoints(picture.width, picture.height, picture.width * (shape.onGlass.radius ?: 0.5f), corner)
             glass -> panePoints(picture.width, picture.height, picture.width * (shape.radius ?: 0.5f), corner)
             else -> shape.points(picture.width)
@@ -340,8 +329,54 @@ private fun lit(menu: Menu, state: HomeState, hands: Hands): Lit? {
     }
 }
 
+private val Tile.isWidget: Boolean get() = widget != null || guest != null
+
+/** The shade of a menu, or a part of it, as much as there is of it: one colour, made paler as it is drawn and not in a picture of its own first. */
+private fun Modifier.shade(growth: Growth, drawn: DrawScope.() -> Unit): Modifier = this
+    .graphicsLayer {
+        alpha = growth.seen
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+    }
+    .drawBehind(drawn)
+
 /** A widget of another app that covers as much of its place has a ground of its own, with a pane behind it or without. */
 private const val GROUNDED = 0.65f
+
+/** How much there is of the thread around a widget of which there is a menu: twice what a Home has that is being changed. */
+private const val ASKED_OF = 0.45f
+
+/**
+ * While there is a menu of a widget, the wallpaper gets darker behind it too: here, under the pages of the Home, where the shade
+ * over them has a hole. So whatever the widget shows stays as it was, a minute that passes too, and says whose the menu is;
+ * and one with nothing of its own under it has no box of light around it, as if it had a pane.
+ *
+ * Where the names of the apps are dark that is not much to see: there such a widget has its thread too.
+ */
+@Composable
+internal fun UnderMenu(state: HomeState) {
+    val menu = state.menu ?: return
+    val tile = menu.tile?.takeIf { it.isWidget } ?: return
+    val picture = menu.picture ?: return
+    val theme = LocalTheme.current.own
+    val guests = LocalContext.current.myGlass.guests
+    val spec = tile.widget
+    val guest = tile.guest
+    val bare = when {
+        spec != null -> state.stands.all[tile.id]?.paned(spec.base) != true
+        guest != null -> guest.id in guests.live && guests.behind[guest.id]?.pane == null && (guests.tones[guest.id]?.cover ?: 0f) < GROUNDED
+        else -> false
+    }
+    val dimmed = theme.dimmed
+    val edge = Squircle(tile.round, theme.look.glass.corner)
+    Box(
+        Modifier.fillMaxSize().shade(menu.growth) {
+            drawRect(dimmed, picture.topLeft, picture.size)
+            if (bare && theme.wallpaperIsLight) translate(picture.left, picture.top) {
+                drawOutline(edge.createOutline(picture.size, layoutDirection, this), theme.onWallpaper, ASKED_OF, Stroke(THREAD.toPx()))
+            }
+        },
+    )
+}
 
 private fun DrawScope.drawDimmed(colour: Color, lit: Lit?) {
     val box = lit?.box ?: return drawRect(colour)
@@ -354,7 +389,7 @@ private fun DrawScope.drawDimmed(colour: Color, lit: Lit?) {
 
 /** A menu that is of nothing on the Home, and from which nothing is carried away. */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, null, close)
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, null, remember { Growth() }, close)
 
 /**
  * The menu grows out of what was held, on the side where there is room for it ([beside]), and stays on that side. One that is
@@ -362,13 +397,10 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
  * there is, on the Home. With the [hands] of it, the actions in it can be carried there.
  */
 @Composable
-private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, around: Around?, close: () -> Unit) {
+private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, around: Around?, growth: Growth, close: () -> Unit) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
-    val open = remember { Animatable(0f) }
-    // An action has gone into the fingers: the menu is not seen any more, but it is there until they let go.
-    var away by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { open.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 520f)) }
+    LaunchedEffect(growth) { growth.comes() }
     val gap = with(density) { 10.dp.toPx() }
     val apart = with(density) { MENU_APART.dp.toPx() }
     val rtl = LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -387,12 +419,7 @@ private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: H
     Box(
         Modifier
             .fillMaxSize()
-            .graphicsLayer {
-                alpha = if (away) 0f else open.value.coerceIn(0f, 1f)
-                // One colour, and as large as the screen: made paler as it is drawn, not in a picture of its own first.
-                compositingStrategy = CompositingStrategy.ModulateAlpha
-            }
-            .drawBehind { drawDimmed(dimmed, lit) }
+            .shade(growth) { drawDimmed(dimmed, lit) }
             .pointerInput(Unit) { detectTapGestures { close() } },
     )
     Column(
@@ -405,10 +432,9 @@ private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: H
                 layout(menu.width, menu.height) { menu.place(x, at.top.roundToInt()) }
             }
             .graphicsLayer {
-                val s = 0.7f + 0.3f * open.value
-                scaleX = s
-                scaleY = s
-                alpha = if (away) 0f else open.value.coerceIn(0f, 1f)
+                scaleX = growth.large
+                scaleY = growth.large
+                alpha = growth.seen
                 transformOrigin = TransformOrigin(((anchor.center.x - x) / width).coerceIn(0f, 1f), if (side.below == false) 1f else 0f)
             }
             .glass(readable(Pane.Card.copy(radius = 24.dp, bevel = 14.dp)))
@@ -429,7 +455,7 @@ private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: H
                 Modifier
                     .fillMaxWidth()
                     // The same from its first frame to its last: a row that changed when its picture comes would lose the touch that is on it.
-                    .then(if (choice.isAction && hands != null) Modifier.carried(action, hands, start, close) { away = true } else Modifier.press(onClick = start))
+                    .then(if (choice.isAction && hands != null) Modifier.carried(action, hands, start, close) { growth.away = true } else Modifier.press(onClick = start))
                     .heightIn(min = 48.dp)
                     .padding(horizontal = ROW_SIDE, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),

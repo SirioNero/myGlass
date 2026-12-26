@@ -83,18 +83,15 @@ import kotlin.math.roundToInt
 private val REACH = 24.dp
 private val NEAR = 14.dp
 
-/** A finger that is back so soon after one has left, in nanoseconds, is the second half of a double tap: as long as Android gives it. */
-private const val TWICE = 300_000_000L
-
 /**
  * How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. A
- * widget with nothing behind it can begin at its very edge, as the first digit of a large clock: a dot is as far from it as
- * another thing is. And whatever is beside the widget begins where the dots have ended, 2 dp farther.
+ * widget with nothing behind it can begin at its very edge, as the first digit of a large clock: of that a dot is over 2 dp and
+ * no more. And whatever is beside the widget is as far from where the dots end as the line is from the widget.
  */
-private val APART = 5.dp
+private val APART = 4.dp
 private val LINE = 1.5.dp
-private val DOT = 5.dp
-private val RIM = 2.dp
+private val DOT = 4.5.dp
+private val RIM = 1.5.dp
 
 /** And how far out an arc is: nearly on the edge, being all that there is of it. */
 private val ARC_APART = 2.dp
@@ -309,6 +306,9 @@ class SizeFrame(
     /** Where a finger last came down, and when; and where the last one did that took a tile away, and when it left. */
     private var came = Offset.Zero to 0L
     private var took: Pair<Offset, Long>? = null
+
+    /** When a finger last came down, wherever on the Home it was. */
+    val touched: Long get() = came.second
 
     /**
      * Whether what changes its place on the Home goes there before the eyes: for a size that is tried, for one that is given
@@ -727,14 +727,15 @@ internal fun BoxScope.Arc(round: Dp, at: Grip) {
         Modifier.matchParentSize().padding(WIDGET_ROOM - ARC_APART).graphicsLayer { }.drawBehind {
             val path = Path()
             for (point in arcAt(size, at, (round + ARC_APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((thick + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((thick + ARC_RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             drawPath(path, ink, style = Stroke(thick.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         },
     )
 }
 
-/** How thick an arc is, and how long at the least on either side of its middle. */
+/** How thick an arc is, and how much thicker with its rim; and how long at the least on either side of its middle. */
 private val ARC = 4.dp
+private val ARC_RIM = 2.dp
 private val LEAST = 11.dp
 
 /** Where the writing is dark there is less of it: as thick, and nearly black, it was the heaviest thing on the Home. */
@@ -742,7 +743,7 @@ private val ARC_BY_DAY = 3.dp
 private const val BY_DAY = 0.85f
 
 /** The thread around a widget with nothing behind it: how thick it is, and how much there is of it. */
-private val THREAD = 1.dp
+internal val THREAD = 1.dp
 private const val THIN = 0.22f
 
 /**

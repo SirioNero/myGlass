@@ -185,3 +185,119 @@ Il direttore artistico ha guardato le 285 icone vecchie vere di F-Droid disegnat
   tutte e cinque le forme e in tre grandezze: il foglio prima e dopo è la sua prova. Le 285 icone e il banco che le disegna col codice
   vero sono in `scratchpad/apps-fix/tools/`, `scratchpad/art-apps/tools/` e `scratchpad/review/apps-work/`.
 - Le prove con le app vere sono i gruppi `apps…` del ramo `try/real-apps` (o di `main`, quando ci saranno).
+
+## Per chi corregge «Le mani» (`feature/undo`)
+
+Dal coordinatore, 26 dicembre, 00:48 UTC, dopo il direttore artistico. Ho guardato le sue prove
+(`/tmp/claude-0/s/152947695241/scratchpad/art-undo/crops/`). I suoi cinque punti si fanno tutti:
+
+- **A1, il più importante: anche il menu di un widget senza vetro dice di chi è.** Sulla Home dell'utente è il caso di quasi tutti i widget.
+  - Uno di myGlass è ridisegnato acceso sopra lo scuro, com'è sulla Home (`drawWidget` col suo `Stand`), e niente riquadro di luce: è la
+    figura di mezzo in `bare-dark.png`. L'ora che cambia mentre il menu è aperto cambia anche lì.
+  - Dove le scritte della Home sono scure lo si vede poco: lì in più il filo del widget, al 45% (`thread.png`, in basso a destra). Dove
+    sono chiare niente filo.
+  - Uno di un'altra app: lo stesso, col disegno che ne ha chi lo porta in mano (`guests.picture`, come fa `GuestLook`), preso quando il
+    menu si apre e di nuovo se il widget cambia: due ore diverse una sull'altra non si devono mai vedere. Se questo costa più di quanto
+    sembra, per lui basta il filo al 45%, e lo si scrive.
+  - Costa solo mentre il menu è aperto: nessun livello in più, nessuno shader, niente da ridisegnare a schermo fermo.
+- **A2 e A3 insieme**, con le sue misure: `APART` 4 dp, `DOT` 4,5, `RIM` 1,5, e la barra 2 dp più in alto. Le prese per il dito non cambiano.
+  I controlli `dots` e `ringed` guardano nei punti nuovi: si dice nel commit perché, e con le misure di prima devono cadere.
+- **A4**: 0,20 su una Home chiara.
+- **A5**: il menu che arriverebbe a toccare il dock finisce 4 dp prima, con la sua riga in `BesideTest`. «Apri» resta.
+- Di quello che lascia per dopo, niente adesso: va in `estetica.md` con le sue misure.
+- **Mia, rileggendo il codice: anche un widget messo o ritoccato è un passo.** Oggi, con la Home in modifica, uno aggiunto dalla pagina
+  Widget e uno salvato dall'editor passano da `changeHome` (`Root` in `MainActivity.kt`), come se li avesse fatti un altro: «Annulla» si
+  spegne, e con lui se ne va tutto quello che si era tolto prima. Ma li ha fatti una mano, e chi ha appena rovinato il suo orologio
+  nell'editor è proprio chi lo cerca. Passano da `byHand`: tolto l'aggiunto, o rimesso il widget com'era. Quello di un'altra app resta com'è
+  adesso (di solito apre una finestra sua, e la Home lascia lo schermo), e così la griglia e le pagine. Un test in `UndoTest`, due righe in
+  `edit-undo` se ci stanno nel tempo del gruppo, e la frase in `CLAUDE.md` che dice il contrario si corregge.
+
+**Dopo chi ha provato a perdere qualcosa** (26 dicembre, 01:54 UTC): la regola regge, e i suoi quattro punti si fanno.
+
+- **R1, sì: i passi durano quanto la modifica.** «Quando la Home lascia lo schermo», nel compito, voleva dire quando si smette. Uno schermo che
+  si spegne da solo, o un'altra app che passa davanti, con la Home ancora in modifica non toglie niente: `if (!state.editing)
+  undo.forget()` nei due punti, com'è scritto lì. In `edit-undo` lo si prova come dice lui (tolto il contatto, schermo spento e riacceso,
+  «Annulla», il contatto si apre), e col codice di adesso deve cadere. Se nel gruppo non c'è tempo, va in `pins-actions` o in uno suo.
+- **R2, tutte e due le regole**, coi test puri: un secondo tocco entro 300 ms non conta (`TWICE`, la stessa costante del meno), e la Home va
+  alla pagina da cui qualcosa se ne va. Ora che un widget fatto a mano è un passo, «da correggere» e non più «piccolo».
+- **R3** come l'ha provata, col suo test. **R4**: la riga che salva subito, fuori dal main thread; quello che resta nei primi millisecondi non
+  si scrive da nessuna parte, è meno di quello che perde un telefono che si spegne.
+- Delle sue cose per dopo, adesso: `edit-undo` visto cadere una volta su un ramo di prova con `taken` vuoto (`try/undo-mutant`, mai unito), e
+  per chi non vede «Annulla» dice che ha annullato, anche due volte di fila (due testi, nelle due lingue), se sono poche righe.
+- Un «Ripeti» non si fa adesso: vuole che anche quello che si è annullato resti ad Android. Va in `estetica.md`, tra le cose per dopo.
+
+Prima delle ultime corse si unisce `origin/main` (ha già le fonti della ricerca, e le foto del debug in cinque gruppi: `comune.md`); del
+`README.md` si tiene quello di `main`. Le prove larghe si fanno una volta sola quando i tre rami sono uniti: qui bastano la Build, i gruppi che
+il codice tocca con Android 15 (`resize folders pins pins-actions shape home guests`) e, con Android 17, quello di `edit-undo` e `resize-seen`.
+
+## Per chi corregge «Gli occhi» (`feature/small-looks`)
+
+**Dal coordinatore, 26 dicembre, 00:35 UTC.** Il direttore artistico ha guardato il ramo a 74319894: niente che blocchi. Ho visto le sue
+simulazioni (`/tmp/claude-0/s/152947695241/scratchpad/art-small/sim-*.png`) e le sei voci si fanno tutte, come le propone:
+
+- **A1, la lastra dietro un'agenda**: rientro 0 dove il widget ha un fondo suo da un lato all'altro (regola pura, con test, in `Guest.kt`; la
+  leggono `GuestBox` e `GuestLook`). È il «riquadro nel riquadro» di cui si lamenta l'utente. Il titolo comincia allora proprio dove finisce
+  la curva: si guarda ingrandito che nessuna lettera ne sia tagliata, con Android 15 e 17. Il controllo `apps-glass` legge la lastra
+  all'altezza del titolo, dove la lastra si vede: non si allenta, si sposta.
+- **A2, la stessa agenda nell'elenco**: `lostOn` guarda anche le fasce, l'immagine dice la sua altezza, e il fondo scuro è grande quanto
+  l'immagine, con la sua curva. Da guardare tutte le altre anteprime prima e dopo: nessuna che si leggeva deve prendere un fondo.
+- **A3, il titolo di un gruppo che si apre** sta con quello che annuncia: 0 dp di margine, la riga resta alta com'è. La spunta finisce sulla
+  linea della freccia e dei tasti.
+- **A4**, la scatola di un'anteprima alta 56 dp per i widget di una riga e 100 per gli altri; **A5**, la curva sul pezzo pieno
+  dell'immagine, riempiendo il contorno e non ritagliando; **A6**, nel pannello di chi chiede la scatola larga quanto l'anteprima.
+
+Delle cose che lui lascia per dopo, tre costano poco e si fanno qui: un cursore a zero non disegna la parte accesa (`ui/Kit.kt`, un punto
+azzurro accanto al pomello); la freccia dei gruppi ha una misura sola, e lo stato e il numero accanto a lei finiscono sulla stessa linea in
+Aspetto e in «Dalle tue app»; «Regola» sfuma sopra il tasto fisso, invece di tagliare una riga, se basta quello che le pagine hanno già
+(`fadeTop`). Le altre restano scritte lì. «A posto» resta «A posto» anche coi consigli dentro: sono consigli.
+
+L'alone dei titoli nella ricerca e il raggio del buco sotto il menu si fanno quando si uniscono i tre rami, qui sotto. La ricerca a tutto
+schermo è già in `main` (a91bd228): si unisce `origin/main` prima delle ultime prove, e il `README.md` è quello di `main`.
+
+**Dopo il revisore del codice** (26 dicembre, 00:53 UTC): si fanno tutti e sei.
+
+- **R1, prima di tutto**: «A posto» si dice solo quando il telefono ha risposto. Con `Unsure` nessuna parola accanto al titolo e il gruppo
+  aperto; con `null` e lo sfondo già di myGlass nessuna parola, e il gruppo chiuso. Il test che oggi fissa lo zero dice anche questo.
+- **R2**: `SliderKnob` 12 dp. Si guarda un cursore al minimo e uno al massimo, sotto un tema chiaro e uno scuro.
+- **R3 e R5** come le ha provate lui, coi suoi numeri nei test: 0 lastre bianche su 840 stati sullo scuro, 840 su 840 sul chiaro, e i 17 widget
+  veri come adesso. **R4** con la sua riga, e il controllo torna a volere `auto`: una scelta tolta non deve restare d'intralcio.
+- **R6**: tutti e tre. Un controllo che non ha provato niente non è `ok`.
+- Delle sue cose per dopo, adesso: le anteprime in «Dalle tue app» guardate anche loro a fasce, con la stessa funzione (il titolo dell'agenda
+  lì è bianco su quasi bianco), e un widget di un'altra app che tiene la sua lastra finché un dito ne prova la misura, com'è già per quelli
+  di myGlass. Se una delle due costa più di qualche riga si lascia, e si scrive.
+- I due consigli della scheda del telefono stanno bene nel gruppo chiuso: sono consigli, non cose da fare.
+- L'alone dei nomi nella ricerca si fa quando si uniscono i tre rami, come è scritto qui sotto; il tasto «Fine» della prima volta resta in
+  `estetica.md`. Il puntino di R2 è lo stesso del direttore artistico: col pomello di 12 dp se ne va, e se ne resta un filo non si disegna la
+  parte accesa a zero.
+
+## Riunire i tre rami (`feature/small-things`)
+
+Si fa quando `feature/undo`, `feature/small-looks` e `feature/real-apps-fixes` sono corretti e il velo di sera (`feature/dark-veil`) è in
+`main`. Lo fa uno sviluppatore solo; poi lo rileggono un revisore e il direttore artistico. Il ramo nasce da `origin/main`, e i tre si
+uniscono in quest'ordine: `undo`, `small-looks` (porta anche le prove con le app vere), `real-apps-fixes`. Gli stessi file sono già stati
+uniti per prova: i risultati sono in `/tmp/claude-0/s/152947695241/scratchpad/small-looks/join/resolved/` (`undo/`, `dark-veil/`), e
+vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
+
+- **`undo` con `small-looks`.** `home/SizeFrame.kt`: resta la riga di `undo`, con `roundOf(tile, apart)`, e la loro `roundOf` riceve quanto
+  sta fuori la cornice (`APART`, o `ARC_APART` per gli archi): un widget di un'altra app ha il raggio di `guestRound`. Nello script della
+  Preview `along(box, inside, bend)`: i punti sono `along(box, 7 - APART, drawn_in + APART)` (`APART` è 4 dopo le correzioni di `undo`), gli archi
+  `along(box, 5, drawn_in + 2)`. **Git non lo
+  segnala**: in `home/TileMenu.kt` il buco nell'ombra attorno al widget di un'altra app (`lit`) deve prendere `guestRound`, e non 30 dp.
+- **Con `dark-veil`** (che allora è in `main`): `SizeFrame.kt`, le costanti (`APART` è quello di `undo`; il filo lì si chiama `FRAME_LINE`) e gli
+  import; `ui/LookScreen.kt`, gli import; tre punti di `home/GuestTile.kt`: la lastra dietro un widget nasce dal `Veil`, col raggio di
+  `guestRound` e con la fascia che si perde (`Tone.lost`).
+- **Con la ricerca** (che è in `main`): `CLAUDE.md` e `preview.yml`; con le fonti, se ci sono già, anche `preview-release.py`. L'alone dei
+  nomi è `Theme.halo` anche nella ricerca (`search/Results.kt`), che nessuno dei tre poteva toccare: qui sì.
+- **`real-apps-fixes`** è finito, a 43ef82a6, riletto e verde. Si scontra con `small-looks` in `estetica.md` (voci 20-24: i «Fatto» di tutti e
+  due) e negli import di `GuestTest.kt`; con `undo` in `CLAUDE.md`; con `dark-veil` in `estetica.md`, `CLAUDE.md` e `docs/THEMES.md` (il
+  paragrafo delle placche: valgono tutte e due le cose). **Il controllo che una tessera riempie la forma** (`not_filled` in
+  `preview-release.py`, 73352cc3) sta su `try/real-apps-fixed`: si prende da lì dopo `small-looks`, che porta le prove con le app vere.
+- **Da far giudicare al direttore artistico: l'Orologio sotto un tema scuro**, e sulla Home girata. È un disco scuro con un anello chiaro e
+  sottile: con la regola dei dischi l'anello va avanti fino al bordo, e tra le placche scure delle altre icone vecchie diventa l'unica
+  tessera bianca della riga (`home-dark.png` e `turned-light-dark.png` del debug). Se stona: un anello sottile, grigio, bianco o nero, attorno
+  a un disco di un altro colore resta sulla placca del tema, ma più grande di adesso (attorno a 0,86 del lato, e non 0,72), e si guarda
+  cosa cambia nelle 285 icone vere. Se non stona, resta com'è.
+- In `CLAUDE.md` e in `estetica.md` si tengono le due parti, e si rileggono: due frasi che dicono la stessa cosa diventano una.
+- **Prove, una volta sola, sul codice unito**: Build; tutta la release con Android 15 e con Android 17; i gruppi `apps apps-menus
+  apps-widgets apps-sizes apps-offers` con tutti e due; tutto il debug. Fogli in `scratchpad/small-things/fogli/`: il menu di un'icona e di un
+  widget di un'altra app, la cornice attorno a tutti e due, la Home di sera, la ricerca. Le novità vanno in `docs/releases/v0.6.0.md`.

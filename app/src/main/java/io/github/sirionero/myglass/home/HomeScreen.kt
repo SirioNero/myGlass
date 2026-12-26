@@ -168,9 +168,9 @@ val LocalLettering = staticCompositionLocalOf { 1f }
 
 /** Where everything on the Home lies: what [fit] says for its measure, and whether the icons of the dock have their names. */
 @Immutable
-private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp, val letters: Dp) {
+private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val barTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp, val letters: Dp) {
     constructor(fit: Fit, cols: Int, dockNames: Boolean, name: Float) :
-        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp, (NAME_GAP + name * NAME_STANDS).dp)
+        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.barTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp, (NAME_GAP + name * NAME_STANDS).dp)
 
     fun corner(tile: Tile): Modifier = Modifier.offset(MARGIN + cellW * tile.col, top + cellH * tile.row)
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
@@ -275,7 +275,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
     }
     Stands(home, grid, state, live)
     val sheet = remember(density) {
-        with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx()) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
+        with(density) { Sheet(scope, Motion.ListWay.toPx(), Motion.SearchWay.toPx(), Motion.Flick.toPx(), stir = { state.stirs++ }) { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
     }
     val hosts = remember(home) { home.tiles.any { it.guest != null } }
 
@@ -302,16 +302,19 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             state.filing = null
         }
     }
-    // What a hand has done can be undone for as long as it goes on changing the Home, and has it before its eyes.
+    // What a hand has done can be undone for as long as the Home is being changed, also after it was out of sight: a screen
+    // that goes off by itself, or a call, ends nothing. A Home that isn't being changed, as that of another MainActivity is
+    // when it comes in front, leaves nothing to undo.
     val undo = context.myGlass.undo
     LaunchedEffect(state.editing) {
         if (state.editing) return@LaunchedEffect
         undo.forget()
         state.taken = null
+        state.undone = 0
     }
     LifecycleStartEffect(undo) {
-        undo.forget()
-        onStopOrDispose { undo.forget() }
+        if (!state.editing) undo.forget()
+        onStopOrDispose { if (!state.editing) undo.forget() }
     }
     // What it is asked about has gone meanwhile, and with it the question.
     LaunchedEffect(looks) { if (state.leaving?.let { it.first.id !in looks } == true) state.leaving = null }
@@ -352,15 +355,14 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
         }
     }
     // The same for what has gone to another page in sight of the user: the page turns to it, once the folder it was in is
-    // back in its place, and the Home on the screen is the one that has it there: one that is put back had its tile elsewhere
-    // until now. A frame later: until then the pager doesn't have a page that has just come. By itself, for a finger that stops
-    // it to stop only this.
+    // back in its place, and the Home on the screen is the one that has it there. A frame later: until then the pager doesn't
+    // have a page that has just come. By itself, for a finger that stops it to stop only this.
     LaunchedEffect(pager) {
-        snapshotFlow { state.follow?.takeIf { !unfold.away && tiles == store.settings.value.home.tiles }?.let { id -> tiles.firstOrNull { it.id == id } } }.filterNotNull().collect {
+        snapshotFlow { state.follow?.takeIf { !unfold.away && tiles == store.settings.value.home.tiles } }.filterNotNull().collect {
             state.follow = null
             launch {
                 withFrameNanos { }
-                pager.animateScrollToPage(it.page, animationSpec = Motion.Page)
+                pager.animateScrollToPage(it, animationSpec = Motion.Page)
             }
         }
     }
@@ -434,8 +436,11 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
                     down.position.y < edges.getTop(this) || down.position.y > size.height - edges.getBottom(this)
             },
             busy = { state.menu != null || state.editing || state.carried != null },
-            list = { if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) } },
+            list = {
+                if (ready) CompositionLocalProvider(LocalLayoutDirection provides way) { Library(apps, sheet, plan.icon, shape.cols, hands) { state.listed != null } }
+            },
         ) {
+            UnderMenu(state)
             Pages(home, settings.names, language, byKey, looks, plan, grid, framed?.id, arcs, pager, state, hands, painter, live)
             if (state.editing || framed != null) FrameEdges(frame, settings.home, { pager.currentPage.takeUnless { covered || unfold.wanted } }, framed?.id, arcs, wide)
 
@@ -448,7 +453,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             // Where the pill was: over the dock, and clear of the lowest dot of a frame around what is in the last row.
             AnimatedVisibility(
                 state.editing && state.carried == null,
-                Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter),
+                Modifier.offset(y = plan.barTop).align(Alignment.TopCenter),
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
             ) { EditBar(state, hands, this@BoxWithConstraints.maxWidth) }
@@ -521,12 +526,18 @@ private fun RowScope.BarSign(glyph: Glyph, label: String, on: Boolean = true, on
 ) { GlyphIcon(glyph, LocalTheme.current.ink.let { if (on) it else it.copy(alpha = BAR_OFF) }) }
 
 /**
- * Says to who can't see it what has just been taken away. It is there for as long as the Home is changed, with nothing in it to
- * be found: what a screen reader says by itself are the words that come to something it knew already.
+ * Says to who can't see it what has just been taken away, or that something was undone. It is there for as long as the Home is
+ * changed, with nothing in it to be found: what a screen reader says by itself are the words that come to something it knew
+ * already, and only if they are others. So two things undone one after the other are said in two ways.
  */
 @Composable
 private fun Taken(state: HomeState) {
-    val said = state.taken?.let { stringResource(R.string.taken_away, it) }
+    val taken = state.taken
+    val said = when {
+        taken != null -> stringResource(R.string.taken_away, taken)
+        state.undone == 0 -> null
+        else -> stringResource(if (state.undone % 2 == 1) R.string.undone else R.string.undone_more)
+    }
     Spacer(
         Modifier.size(1.dp).semantics {
             liveRegion = LiveRegionMode.Polite

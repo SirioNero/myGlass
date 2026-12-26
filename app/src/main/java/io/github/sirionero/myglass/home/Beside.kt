@@ -32,6 +32,10 @@ fun Grid.drawn(tile: Tile, cells: Rect, named: Boolean): Rect {
  */
 const val MENU_APART = 6f
 
+/** And how far from the dock one ends that would touch it, or as good as: over it by a [HAIR] at the most. */
+private const val DOCK_APART = 4f
+private const val HAIR = 1f
+
 /** Where a menu begins, from the top of the screen, and whether that is [below] what it is of, or above it. */
 data class Beside(val top: Float, val below: Boolean)
 
@@ -40,13 +44,15 @@ data class Beside(val top: Float, val below: Boolean)
  * [floor], and if not above it. The floor is what no menu lies across: the dock, for what is on a page.
  *
  * One that is too long for both sides goes on under what it is of as far as there is screen, down to the [bottom]: rather
- * over the dock than over that. Only the longest are over that too, from the [top] on.
+ * over the dock than over that. Only the longest are over that too, from the [top] on. One that would end right at the dock
+ * comes up from it a little, nearer to what it is of: two edges that touch look like one that is broken.
  *
  * With its side said already, [below] or not, it stays there also when it is higher than it was: a menu that has been seen on one
  * side doesn't jump to the other for the rows that come to it.
  */
 fun beside(there: Rect, high: Float, apart: Float, top: Float, bottom: Float, floor: Float?, below: Boolean? = null): Beside {
-    val under = there.bottom + apart
+    val dp = apart / MENU_APART
+    val under = (there.bottom + apart).let { if (floor != null && it + high <= floor + HAIR * dp) minOf(it, floor - DOCK_APART * dp - high) else it }
     val over = there.top - apart - high
     return when {
         below == true -> Beside(under.coerceAtMost(maxOf(bottom - high, top)), below = true)
