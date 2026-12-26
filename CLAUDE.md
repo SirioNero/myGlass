@@ -424,9 +424,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     la forma è un cerchio. Una figura, un foglio, una cornice vuota hanno un contorno loro, e stanno sulla placca.
   - Cos'è un'icona, su che placca sta e cosa c'è disegnato si guarda sempre in una grandezza sola (`LOOKED`), o sarebbe una
     tessera sulla Home e una figura nella ricerca. Di 285 vecchie di app di F-Droid (25 dicembre 2026) 76 sono tessere di un
-    colore, 61 di più colori, 21 dischi (31 con le icone tonde), e 127 stanno su una placca; tra le icone dell'emulatore non
-    ce n'è nessuna. Una regola nuova si guarda su tutte, prima e dopo, in ogni forma: quasi ognuna ne sistema molte e ne
-    rovina una o due.
+    colore, 61 di più colori, 21 dischi (31 con le icone tonde), e 127 stanno su una placca; di quelle dell'emulatore
+    l'Orologio è un disco, e tessere non ce n'è. Una regola nuova si guarda su tutte, prima e dopo, in ogni forma: quasi
+    ognuna ne sistema molte e ne rovina una o due.
   - Di vetro è il disegno solo: lo strato monocromatico, o quello che si stacca dal fondo dell'icona (`cutOut`, con test),
     punto per punto, perché un fondo può essere sfumato. In due livelli, c'è o non c'è, e a 0,30 quello che sta sotto i
     dettagli: in un colore solo una scala di grigi è una macchia. Dove i dettagli sono pochi, meno di un quarto del disegno,
@@ -441,8 +441,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`settled`), ma non da un'icona piccola, dove lo sono le lancette di un orologio, né dove è più di un ottavo dei
     dettagli (`cleared`): righe scritte su un foglio, una ragnatela. Un disegno che arriva ai bordi, come le colline della
     Galleria, ha con sé il suo fondo: è un quadretto in mezzo al vetro, grande come i disegni delle altre (`pictured`).
-    Quello di una tessera vecchia è intero, e basta che non sia più grande di loro (`within`). Nell'emulatore niente di
-    questo si vede, tranne la Galleria e le briciole: si prova con le icone di app vere.
+    Quello di una tessera vecchia è intero, e basta che non sia più grande di loro (`within`). Nell'emulatore di tutto
+    questo si vedono la Galleria, le briciole e il robot di WebView, pieno e col cubo che è un buco: il resto si prova con
+    le icone di app vere.
 - I segni (`ui/Glyphs.kt`; quelli della ricerca in `search/Marks.kt`) sono percorsi su un quadrato di 24, di una linea sola
   con le punte e gli angoli tondi. Quanto è spessa si dice in dp e non in parti del segno: 1,6 a ogni grandezza (`LINE`),
   1,8 accanto a una scritta semigrassetto (`BOLD_LINE`). Un segno per ogni cosa: due righe di un menu con lo stesso non ne
