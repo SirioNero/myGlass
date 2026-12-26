@@ -11882,9 +11882,15 @@ def collection_menu():
             raise Wrong(f"{TALK} is open, and has not {app} with its name. On the screen: {words()}")
         box = views(text=app)[0]
         middle = (box[0] + box[2]) // 2
-        # The icon is at the top of its place, over its name, which is 25 dp high with what there is before it.
-        seen_box = (middle - dp(12), box[1] + dp(6), middle + dp(18), box[3] - dp(30))
-        near = [(middle + x, box[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
+        # The icon is at the top of its place, over its name, which is 25 dp high with what there is before it. What has the
+        # words may be the name alone: then the icon ends 6 dp over it.
+        if box[3] - box[1] > dp(50):
+            seen_box = (middle - dp(12), box[1] + dp(6), middle + dp(18), box[3] - dp(30))
+            near = [(middle + x, box[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
+        else:
+            end = box[1] - dp(6)
+            seen_box = (middle - dp(12), end - dp(30), middle + dp(18), end - dp(6))
+            near = [(middle + x, end - y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(20), dp(44), 3)]
         lifted, still = lifted_from(app, box, seen_box, near, "collection-menu-in")
         added = find("Aggiungi alla Home")
         inside = f"of the copy of {app} in {TALK} open, {lifted:.1%} is not as it was there, and {still:.1%} not as large as it was"
