@@ -34,7 +34,7 @@ internal class HouseRoom(val id: String, val name: String, val things: List<Thin
             val bar = bar
             if (bar.none { it.level != null }) return null
             val on = bar.filter { it.how == How.On }
-            return if (on.isEmpty()) LEVELS.first else on.map { it.level ?: LEVELS.last }.average().roundToInt()
+            return if (on.isEmpty()) LEVEL_RANGE.first else on.map { it.level ?: LEVEL_RANGE.last }.average().roundToInt()
         }
 
     /** The player that the bar of the music is for: the first that plays, or else the first. */

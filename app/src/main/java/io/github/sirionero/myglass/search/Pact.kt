@@ -24,7 +24,7 @@ private const val ROOM = 60
 private const val DETAIL = 100
 
 /** How far a bar goes: a level is from none to all of it. */
-internal val LEVELS = 0..100
+internal val LEVEL_RANGE = 0..100
 
 /** What a touch asks a thing to do. It says where the thing goes, never "the other way". */
 enum class Verb(val code: String) {
@@ -196,7 +196,7 @@ private fun Any?.whole(): Long? = (this as? Number)?.toLong()
 
 /** A level, from none to all: only a whole number, as a database or a bundle gives it, and nothing that is not one. */
 private fun Any?.level(): Int? = (if (this is Long || this is Int || this is Short || this is Byte) (this as Number).toLong() else null)
-    ?.takeIf { it >= LEVELS.first && it <= LEVELS.last }?.toInt()
+    ?.takeIf { it >= LEVEL_RANGE.first && it <= LEVEL_RANGE.last }?.toInt()
 
 /** How far north, or east, somebody is: what is no number of degrees is none. */
 private fun Any?.degrees(most: Double): Double? = (this as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= -most && it <= most }

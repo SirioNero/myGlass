@@ -65,7 +65,7 @@ internal class Slide(private val calm: Calm) {
 
     /** A finger has come down on it. */
     fun down(now: Long) {
-        held = Held(level != null && told == null && calm.at(now) && now - since >= STILL, level ?: LEVELS.first)
+        held = Held(level != null && told == null && calm.at(now) && now - since >= STILL, level ?: LEVEL_RANGE.first)
     }
 
     /**
@@ -75,11 +75,11 @@ internal class Slide(private val calm: Calm) {
     fun moved(by: Float, long: Float) {
         val held = held ?: return
         if (long <= 0f || by.isNaN()) return
-        val to = held.from + by / long * LEVELS.last
+        val to = held.from + by / long * LEVEL_RANGE.last
         held.at = when {
-            to <= LEVELS.first -> LEVELS.first
-            to < LEVELS.first + 1 -> LEVELS.first + 1
-            else -> to.roundToInt().coerceAtMost(LEVELS.last)
+            to <= LEVEL_RANGE.first -> LEVEL_RANGE.first
+            to < LEVEL_RANGE.first + 1 -> LEVEL_RANGE.first + 1
+            else -> to.roundToInt().coerceAtMost(LEVEL_RANGE.last)
         }
     }
 
@@ -106,7 +106,7 @@ internal class Slide(private val calm: Calm) {
     fun set(to: Int, now: Long): Boolean {
         val level = level ?: return false
         if (held != null || !calm.at(now) || told == null && now - since < STILL) return false
-        val next = to.coerceIn(LEVELS.first, LEVELS.last)
+        val next = to.coerceIn(LEVEL_RANGE.first, LEVEL_RANGE.last)
         if (next == (told?.level ?: level)) return false
         told = Told(next, now)
         return true

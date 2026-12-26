@@ -121,7 +121,7 @@ internal data class Housed(
         val lights = lights(room)
         return when (verb) {
             Verb.On, Verb.Off -> level == null && lights.isNotEmpty()
-            Verb.Level -> level != null && level in LEVELS && lights.any { it.level != null }
+            Verb.Level -> level != null && level in LEVEL_RANGE && lights.any { it.level != null }
             else -> false
         }
     }
@@ -132,7 +132,7 @@ internal data class Housed(
      */
     fun may(id: String, kind: ThingKind, verb: Verb, level: Int? = null): Boolean {
         val thing = thing(id)?.takeIf { it.kind == kind } ?: return false
-        return if (verb == Verb.Level) kind.levels && thing.level != null && level != null && level in LEVELS else verb in kind.verbs && level == null
+        return if (verb == Verb.Level) kind.levels && thing.level != null && level != null && level in LEVEL_RANGE else verb in kind.verbs && level == null
     }
 
     /** With another list. What was seen of a thing after that was read stays. */
