@@ -6480,7 +6480,7 @@ def meanwhile(line, more):
     global seen
     seen = None
     one, done = "/data/local/tmp/meanwhile", "/data/local/tmp/meanwhile-done"
-    taken = adb("shell", f"rm -f {one}-*; ({line}; touch {done}) & all=0; left={more}; while [ $left -gt 0 ] && [ $all -lt 40 ]; do"
+    taken = adb("shell", f"rm -f {one}-*; (sleep 0.5; {line}; touch {done}) & all=0; left={more}; while [ $left -gt 0 ] && [ $all -lt 40 ]; do"
                          f" all=$((all + 1)); screencap {one}-$all; [ -e {done} ] && left=$((left - 1)); done; wait; echo $all")
     pictures = [adb("exec-out", "cat", f"{one}-{number}", binary=True) for number in range(1, int(taken.split()[-1]) + 1)]
     adb("shell", f"rm -f {one}-*")
