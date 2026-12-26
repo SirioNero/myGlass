@@ -17,7 +17,8 @@ the groups run side by side and one can be tried alone:
   preview-release.py together previews start home ...   the results of those groups, each in a folder of its name
                                                       under previews, made one
 Two of the groups, published and published-photo, begin from the version of myGlass that is out, and put this one over it.
-Those called apps… try the Home with real apps, which are downloaded: they run only when they are named.
+Those called apps… try the Home with real apps, which are downloaded, and browser what a real browser asks of it: they run
+only when they are named.
 """
 import ast
 import hashlib
@@ -32,6 +33,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import traceback
 import zipfile
@@ -41,6 +43,7 @@ from pathlib import Path
 
 import apk_guard
 import real_apps
+import sites
 import ui
 from ui import adb, cutout, settle
 
@@ -94,6 +97,7 @@ HANGS = re.compile(r"(.+) isn.t responding")
 seen = None  # What uiautomator found on the screen, until something is touched.
 guest = {}  # The widget of another app that host-add put on the Home, for the steps after it.
 published = {}  # What the published version saved and showed, for the steps after this one is put over it.
+web = {}  # The browser that a_browser put on the phone, and what gives it its pages.
 waited = set()  # The other apps that hung, and were given more time.
 pid = ""  # The process of myGlass; it changes only when a step means it to.
 
@@ -4623,7 +4627,7 @@ def widget_bare():
 
     # What says how they stand comes a moment after the Home.
     until(lambda: min(map(rim, (BATTERY, TODAY, BIG_CLOCK))) >= 0.03, 20)
-    picture("widget-bare")
+    picture("widget-bare-ribbons")
     pair = rim(BATTERY), rim(TODAY)
     if min(pair) < 0.03:
         raise Wrong(f"under {TODAY} there are the ribbons of the wallpaper of Monokai: it should have a pane, and so should {BATTERY} beside it. The edge of {BATTERY} is {pair[0]:.3f} sharp, that of {TODAY} {pair[1]:.3f}")
@@ -5377,7 +5381,7 @@ TEXT, INSIDE, PHOTO_FILE = "Calcolo bolletta.txt", "Acqua e luce di gennaio", "C
 
 
 def on_web(typed):
-    """The row that looks for these words on the web: there is one, with no name of a group over it."""
+    """The row that looks for these words on the web: there is one. Its title is over it only where it is not the first."""
     return f"Cerca “{typed}” sul web"
 
 
@@ -6935,13 +6939,13 @@ def sources_off():
     turned(IN_CHATS, "Chats", False)
     turned(IN_MUSIC, "Music", False)
     picture("sources-off-page")
-    page_shut("prova")
+    # With the music off a song is among the files, by what it is called as one: who made the other song is known only while the
+    # music is on. That row is waited for before anything that is not to be there is looked for: the first screen with the
+    # letters may come before the rows, and then nothing would be seen of what was left on by mistake.
+    page_shut("prova", IN_FILES, f"{NO_WORDS}.mp3")
     left = [text for text in (IN_CHATS, *CHATTING, IN_APPS, IN_MUSIC, SONG) if find(text)]
     if left:
         raise Wrong(f"with the conversations and the music turned off, there is still {', '.join(left)}")
-    # By what it is called as a file: who made the other song is known only while the music is on.
-    if not wait(IN_FILES, f"{NO_WORDS}.mp3"):
-        raise Wrong(f"with the music off a song is not among the files. On the screen: {words()}")
     picture("sources-off-found")
     where_to_look()
     turned(IN_CHATS, "Chats", True)
@@ -7952,7 +7956,8 @@ def house_copy():
     turned(IN_HOUSE, "House", False)
     if FRIENDLY in adb("shell", "cat", GRANTED):
         raise Wrong(f"the house was turned off, and its app is still allowed: {adb('shell', 'cat', GRANTED)[:200]}")
-    page_shut("veranda")
+    # A row that is there for sure, before what is not to be: the first screen with the letters may come before the rows.
+    page_shut("veranda", TRY_PEOPLE)
     if find(LAMP):
         raise Wrong(f"the house was turned off, and {LAMP} is still there")
     before = asked_house()
@@ -8013,7 +8018,7 @@ def house_strangers():
         if left:
             raise Wrong(f"{'Allowed by hand, one' if by_hand else 'One'} of two apps that nobody knows has a house here: {left}. On the screen: {words()}")
         if by_hand:
-            picture("house-strangers")
+            picture("house-strangers-allowed")
         house_page()
         bring(IN_MUSIC)
         if find(IN_HOUSE):
@@ -8052,7 +8057,8 @@ def house_real():
             raise Wrong(f"the page does not say what is with this Plancia, which has {'a' if has else 'no'} door. On the screen: {words()}")
         picture("house-real-page")
         if has:
-            page_shut("veranda")
+            # As in house_copy: a row that is there for sure, before what is not to be.
+            page_shut("veranda", TRY_PEOPLE)
             if find(IN_HOUSE) or find(TRY_HOUSE):
                 raise Wrong(f"Plancia does not accept this myGlass, and its house is there or is offered. On the screen: {words()}")
     finally:
@@ -9119,6 +9125,464 @@ def pin_themes():
     return f"With {len(actions)} actions of {PHONE_SETTINGS[0]}; and {', '.join(seen_too)}"
 
 
+# What a real browser asks to have on the Home. The one of the emulator is a test of WebView and has no menu: this is of
+# the family of the one that GrapheneOS has, for the processor of the emulator, and each time the newest. It comes from the
+# network, so its group is only for who asks for it by name (BY_NAME). The two pages that it puts on the Home are ours, and
+# this machine gives them to it: see sites.py.
+BROWSER = "https://github.com/uazo/cromite/releases/latest/download/x64_ChromePublic.apk"
+# How its menu calls the row that asks for a place on the Home: “Install and create shortcut” in Chromium 153, and “Add to
+# Home screen” or “Install app” before. Then what is pushed in its windows, for a shortcut and to install a web app, the last
+# one first: that one may have for its title what is pushed in the one before it.
+FOR_THE_HOME = r"(?i)home screen$|^install|schermata home$"
+AS_SITE, AS_APP = ("Add", "Create", "Create shortcut"), ("Add", "Install", "Create", "Create shortcut")
+# What a browser that was never opened may ask before it lets anybody in, by the answer that gives it the least.
+NOTHING_MORE = ("Use without an account", "No thanks", "Not now", "Maybe later", "Skip", "Don’t allow", "Continue to site", "Accept & continue", "Continue", "Got it", "OK",
+                "Done")
+# Behind an icon that has an outline of its own, as IconArt.kt has it.
+PLATE = 0xF2, 0xF4, 0xF7
+
+
+def parts():
+    """All that uiautomator has of the screen, for who needs more than words and boxes: each thing as ui.dump() has it, with
+    its box in numbers. find() and words() go by the same look. All of it is kept: what a browser has on its screens
+    changes with its versions, and it says why a check did not get where it had to."""
+    global seen
+    for _ in range(4):
+        found = [node | {"box": list(map(int, re.findall(r"\d+", node.get("bounds", ""))))} for node in ui.dump()]
+        seen = [({node.get("text", ""), node.get("content-desc", "")} - {""}, node["box"]) for node in found]
+        if found and not close_window():
+            break
+    found = [node for node in found if len(node["box"]) == 4]
+    lines = "".join(" ".join([node.get("resource-id") or node.get("class", ""), str(node["box"]), *(key for key in ("clickable", "scrollable", "checked") if node.get(key) == "true"),
+                              *(["disabled"] if node.get("enabled") == "false" else []), *(repr(node[key]) for key in ("text", "content-desc") if node.get(key))]) + "\n" for node in found)
+    if lines != web.get("screen"):
+        web["screen"] = lines
+        with (OUT / "browser-screens.txt").open("a") as file:
+            file.write(f"--- {time.strftime('%H:%M:%S')}\n{lines}")
+    return found
+
+
+def its_menu(found):
+    """Among these things of the screen, the button that opens the menu of the browser: by its id, or by what it says to
+    who can't see it."""
+    return next((node["box"] for node in found if node.get("package") == web["package"] and (
+        node.get("resource-id", "").endswith("/menu_button") or re.match("Customi[sz]e and control|More options", node.get("content-desc", "")))), None)
+
+
+def to_push(ways, found):
+    """Where the first of these words is among these things of the screen, on something of the browser that can be pushed:
+    not where a window has it for its title. What can be pushed is around the words, and not as large as the screen."""
+    mine = [node for node in found if node.get("package") == web["package"] and node.get("enabled") != "false"]
+    holds = [node["box"] for node in mine if node.get("clickable") == "true" and node["box"][3] - node["box"][1] < 500]
+    for way in ways:
+        for node in mine:
+            x, y = centre(node["box"])
+            if way.lower() in (node.get("text", "").lower(), node.get("content-desc", "").lower()) and any(box[0] <= x <= box[2] and box[1] <= y <= box[3] for box in holds):
+                return x, y
+    return None
+
+
+@contextmanager
+def browsing(name):
+    """Whatever comes of it, what the browser did meanwhile is kept: what it asked for of the pages, and what Android wrote
+    of it."""
+    since, at = time.monotonic(), clock()
+    try:
+        yield
+    finally:
+        asked = [f"{when - since:6.1f} s  {path} {' '.join(f'{key}={value}' for key, value in more.items())}".rstrip() for when, path, more in web["sites"].asked if when >= since]
+        log = written(at, rf"{re.escape(web['package'])}| cr_|chromium *:|ShortcutService|PinActivity")
+        (OUT / f"{name}-browser.txt").write_text("\n".join([*asked, "", log]))
+
+
+def answers(first=()):
+    """Whether the browser asks something of its own, or Android does about it: it is answered, with a picture of it. With one
+    of NOTHING_MORE, if it is there. If not, and these are the things of a screen that the browser may have the [first] time,
+    which has pages that are not known here: with the first of what there is to choose, and then with the last button."""
+    to = next((find(text) for text in NOTHING_MORE if find(text)), None)
+    if not to and not its_menu(first):
+        mine = [node for node in first if node.get("package") == web["package"] and node.get("clickable") == "true" and node.get("enabled") != "false"]
+        choices, buttons = ([node for node in mine if node.get("class", "").endswith(kind)] for kind in (".RadioButton", ".Button"))
+        if choices and not any(node.get("checked") == "true" for node in choices):
+            to = choices[0]["box"]
+        elif buttons:
+            to = buttons[-1]["box"]
+    if to:
+        web["questions"] = web.get("questions", 0) + 1
+        snap(f"browser-question-{web['questions']}", 3)
+        touch("swipe", *centre(to) * 2, 60)
+        time.sleep(2)
+    return bool(to)
+
+
+def to_site(page):
+    """The browser on one of our pages, which is opened there as a link in another app opens it, and says to the server that
+    it is loaded. If it does not get there, it is closed and opened again."""
+    for again in (False, True):
+        if again:
+            adb("shell", "am", "force-stop", web["package"])
+        since = time.monotonic()
+        adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE",
+            "-d", f"http://localhost:{sites.PORT}/{page}/", "-p", web["package"])
+        while time.monotonic() - since < 100:
+            found = parts()
+            if not answers(found) and its_menu(found) and web["sites"].said(page, since):
+                return
+    asked = [path for when, path, _ in web["sites"].asked if when >= since]
+    raise Unseen(f"the browser did not get to the page {page}, and asked this machine for {asked or 'nothing'}. In front: {front()}. On the screen: {words()}")
+
+
+def to_its_row(name):
+    """The menu of the browser, and in it the row that asks for a place on the Home, which may be farther down than what is
+    in sight. A browser has that row only when Android finds who answers for the Home: without it, that is what went
+    wrong. The first menu that the browser shows after it starts seldom goes with a finger, twice in eighteen, and the later
+    ones do, eleven times in twelve: one whose list stays where it is gets closed and opened again."""
+    for last in (False, False, True):
+        rows = []
+        button = its_menu(parts())
+        if not button:
+            answers()
+            continue
+        touch("swipe", *centre(button) * 2, 60)
+        # The menu is a window of its own, and uiautomator then sees nothing else.
+        until(lambda: not its_menu(parts()), 15)
+        for _ in range(8):
+            found = parts()
+            row = next((node for node in found if node.get("package") == web["package"] and re.search(FOR_THE_HOME, node.get("text", ""))), None)
+            now = [node["text"] for node in found if node.get("text")]
+            lists = [node["box"] for node in found if node.get("scrollable") == "true"]
+            # One that the end of the list cuts is brought up, to be seen whole. If it can't be, it is touched as it is.
+            if row and (not lists or row["box"][3] < lists[0][3] or now == rows and last):
+                snap(f"{name}-menu", 3)
+                return touch("swipe", *centre(row["box"]) * 2, 60)
+            if its_menu(found) or not lists or now == rows:
+                break
+            rows, (left, top, right, bottom) = now, lists[0]
+            touch("swipe", (left + right) // 2, bottom - (bottom - top) // 6, (left + right) // 2, top + (bottom - top) // 6, 1200)
+            time.sleep(1)
+        snap(f"{name}-menu", 3)
+        # Only over the menu: on the page this button leaves it.
+        if not its_menu(parts()):
+            touch("keyevent", "KEYCODE_BACK")
+            until(lambda: its_menu(parts()), 15)
+    if "PinActivity" not in adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "android.content.pm.action.CONFIRM_PIN_SHORTCUT", "-p", APP):
+        raise Wrong("Android finds nothing in myGlass that answers an app which asks for a place on the Home")
+    raise Unseen(f"the menu of the browser has no row for the Home: {rows or 'it did not open'}. On the screen: {words()}")
+
+
+def asks_home(page, name, ways, called=None):
+    """What a person does to have a page on the Home: the row in the menu of the browser, then what its windows have to
+    push, until the panel of myGlass is over it. There is a picture of each of them. In the field for the name, where there
+    is one, another is written if it is to be [called] so. What the browser has in that field in the end, or None."""
+    to_site(page)
+    snap(f"{name}-page", 3)
+    before, more, at = on_phone(), set(), clock()
+    to_its_row(name)
+    given, windows, written_anew, pushed, begun = None, 0, 0, (None, 0), time.monotonic()
+    while not more and time.monotonic() - begun < 150:
+        found = parts()
+        if find(PANEL[0]) and find(ADD):
+            return given
+        field = next((node for node in found if node.get("class", "").endswith("EditText") and node.get("package") == web["package"] and "url" not in node.get("resource-id", "")), None)
+        if field:
+            given = field.get("text", "")
+            if called and given != called:
+                written_anew += 1
+                if written_anew > 3:
+                    raise Unseen(f"the browser has “{given}” for the name, where “{called}” was written")
+                touch("swipe", *centre(field["box"]) * 2, 60)
+                time.sleep(1)
+                touch("keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * (len(given) + 1))
+                type_in(called)
+                continue
+        way = to_push(ways, found)
+        # Not twice at once on the same thing: when its window is slow to go, the second touch falls on what comes after it.
+        # If that is the panel of myGlass, it is a touch outside of it, and closes it.
+        if way and (way != pushed[0] or time.monotonic() - pushed[1] > 20):
+            windows += 1
+            snap(f"{name}-window-{windows}", 3)
+            touch("swipe", *way * 2, 60)
+            pushed = way, time.monotonic()
+            time.sleep(2)
+        elif not way and not answers():
+            if field and writing():
+                # The keyboard is over it.
+                touch("keyevent", "KEYCODE_BACK")
+            more = on_phone() - before
+    if written(at, r"wm_create_activity.*PinActivity"):
+        raise Wrong(f"the browser asked for a place on the Home, and the panel of myGlass is not over it. In front: {front()}. On the screen: {words()}")
+    raise Unseen((f"the browser put the page on the phone as an app of its own, {', '.join(more)}, and asked the Home for nothing" if more else
+                  f"after {windows} of its windows the browser asked the Home for nothing") + f". In front: {front()}. On the screen: {words()}")
+
+
+def on_phone():
+    """The packages that Android has."""
+    return set(re.findall(r"package:(\S+)", adb("shell", "pm", "list", "packages")))
+
+
+def given_for(key, name):
+    """What Android has of something on the Home that its app asked for: the name, and the picture as the app gave it, with
+    whether it is one to be cut to any shape. The picture is kept, to be looked at."""
+    found = []
+
+    def saved():
+        # The picture is written a moment after the shortcut is pinned.
+        part = re.search(rf"ShortcutInfo \{{id={re.escape(pin_id(key))}, flags=\S+ \[([^\]]*)\].*?shortLabel=(.*?), resId=.*?bitmapPath=(\S+?), iconUri=", adb("shell", "dumpsys", "shortcut"), re.S)
+        found[:] = part.groups() if part else []
+        return found and found[2] != "null"
+
+    if not until(saved, 30):
+        raise Unseen(f"Android does not say which picture it has for what is on the Home: {found}")
+    marks, label, path = found
+    data = subprocess.run(["adb", "exec-out", "cat", path], capture_output=True, timeout=60).stdout
+    (OUT / f"{name}-given.png").write_bytes(data)
+    try:
+        return label, (sites.points(data), "Ic-a" in marks)
+    except (ValueError, IndexError, struct.error, zlib.error) as wrong:
+        raise Unseen(f"the picture that Android has can't be read from here: {wrong}")
+
+
+def tile_colour(wide, high, points):
+    """The colour of a picture that is already a tile, or a disc, of one colour, as ownColour in Ground.kt finds it; None for
+    another. Along four lines an eighth of its side inside its edges most of it is there, and nearly all of that is the
+    colour there is most of; and nothing is missing of the disc that touches those lines. It is looked at 192 points wide,
+    as IconArt.kt looks at an icon."""
+    side, inset = 192, 192 // 8
+
+    def at(x, y):
+        return points[y * high // side][x * wide // side * 4:x * wide // side * 4 + 4]
+
+    frame = [at(x, y) for i in range(inset, side - inset) for x, y in ((i, inset), (i, side - 1 - inset), (inset, i), (side - 1 - inset, i))]
+    seen = [point for point in frame if point[3] >= 0x80]
+    if not seen:
+        return None
+    # Close colours count as one, by what they have in the upper half of each number, and what they are as one is the middle.
+    alike = {}
+    for point in seen:
+        alike.setdefault((point[3], *(one & 0xF0 for one in point[:3])), []).append(point)
+    most = max(alike.values(), key=len)
+    colour = [(sum(point[i] for point in most) + len(most) // 2) // len(most) for i in range(3)]
+    even = sum(max(abs(one - other) for one, other in zip(point, colour)) <= 24 for point in seen)
+    middle = (side - 1) / 2
+    disc = [at(x, y)[3] >= 0x80 for y in range(side) for x in range(side) if (x - middle) ** 2 + (y - middle) ** 2 <= (middle - inset) ** 2]
+    whole = sum(disc) >= 0.995 * len(disc)
+    return colour if len(seen) >= 0.6 * len(frame) and even >= 0.9 * len(seen) and whole else None
+
+
+def as_given(where, rows, given):
+    """The icon that these [pixels] are of is the picture that its app gave, drawn as IconArt.kt draws one in the first shape:
+    a picture to be cut to any shape has a quarter of what is seen of it out of sight on each side; one that is already a
+    tile of one colour is a fifth larger than the icon, and its colour goes on to the edge; one with an outline of its own
+    is on a light plate, 0.72 as large. A tile of more colours and a disc are drawn in other ways, and our pages give
+    neither. And at the bottom right, where that picture was, there is something else: the small icon of the app. Points
+    near an edge pass for either side of it, and the box may be a little off."""
+    (wide, high, points), cut = given
+    own = None if cut else tile_colour(wide, high, points)
+    side, (start, size, ground) = len(rows), (-0.25, 1.5, PLATE) if cut else (-0.1, 1.2, own) if own else (0.14, 0.72, PLATE)
+
+    def wanted(u, v):
+        x, y = (u - start) / size, (v - start) / size
+        if not (0 <= x < 1 and 0 <= y < 1):
+            return ground
+        *colour, solid = points[int(y * high)][int(x * wide) * 4:int(x * wide) * 4 + 4]
+        return [behind + (one - behind) * solid / 255 for one, behind in zip(colour, ground)]
+
+    def share(spots, across, down):
+        """How many of these points are of a colour that the picture has there."""
+        same = 0
+        for u, v in spots:
+            at = (int(u * side) + across) * 4
+            now = rows[int(v * side) + down][at:at + 3]
+            same += any(all(abs(one - other) <= 40 for one, other in zip(now, wanted(u + right, v + low))) for right, low in ((0, 0), (0.012, 0), (-0.012, 0), (0, 0.012), (0, -0.012)))
+        return same / len(spots)
+
+    # Not the outline, which the light is on.
+    grid = [(u / 40, v / 40) for u in range(41) for v in range(41) if (u - 20) ** 2 + (v - 20) ** 2 <= 18 ** 2]
+    most = 0
+    for across, down in sorted(((across, down) for across in range(-6, 7, 3) for down in range(-6, 7, 3)), key=lambda off: abs(off[0]) + abs(off[1])):
+        same = share([(u, v) for u, v in grid if u < 0.6 or v < 0.6], across, down)
+        if same >= 0.9:
+            break
+        most = max(most, same)
+    else:
+        raise Wrong(f"{where}, only {most:.0%} of the icon is the picture that the browser gave for it")
+    under = share([(u, v) for u, v in grid if 0.66 <= u <= 0.8 and 0.66 <= v <= 0.8], across, down)
+    if under > 0.6:
+        raise Wrong(f"{where}, the icon has not the small one of the browser at its corner: {under:.0%} of the picture is seen there")
+
+
+def square(middle, side):
+    """The box of so many pixels a side around a point."""
+    left, top = middle[0] - side // 2, middle[1] - side // 2
+    return left, top, left + side, top + side
+
+
+def its_icon(name):
+    """The [pixels] of the icon in the tile with that name, on a page of the Home: as wide as 0.68 of its cell, see Fit.kt."""
+    box = find(name)
+    return pixels(square(icon_in(box), round(0.68 * (box[2] - box[0]))))
+
+
+def put_there(page, name, ways, called=None):
+    """A page of ours asked for from the browser, and a yes to the panel of myGlass. The panel says its name and whose it
+    is, with the picture that the browser gave; then it is on the Home, in a tile of its own, and nothing else there has
+    changed. Its key, its name, and that picture."""
+    mine, first = pins(of=web["package"]), settings().get("home", {})
+    given = asks_home(page, name, ways, called)
+    names = [given] if given else [sites.SITE] if page == "site" else [sites.APP, sites.APP_WHOLE]
+    whose = f"Da {web['label']}"
+    label = next((one for one in names if wait(one, NO, ADD, whose, within=5)), None)
+    if not label:
+        raise Wrong(f"the panel does not say “{' or '.join(names)}”, or not “{whose}”. On the screen: {words()}")
+    picture(f"{name}-panel")
+    # As PinActivity.kt lays them out: the icon, 60 dp wide, then 14 dp, and what is written beside its middle.
+    asked = pixels(square((find(label)[0] - dp(44), (find(label)[1] + find(whose)[3]) // 2), dp(60)))
+    saves(lambda: find(ADD) and tap(ADD), lambda saved: len(pins(saved, web["package"])) == len(mine) + 1, "what the browser asked to have on the Home")
+    if not until(lambda: front() == web["package"], 20):
+        raise Wrong(f"once it was added, the browser that asked is not in front again, but {front()}. On the screen: {words()}")
+    key, now = next(key for key in pins(of=web["package"]) if key not in mine), settings()["home"]
+    if [tile for tile in now["tiles"] if tile.get("app") != key] != first.get("tiles") or now.get("dock") != first.get("dock"):
+        raise Wrong("with it the rest of the Home changed, or it is not in a tile of its own")
+    if not until(lambda: pin_id(key) in counted(web["package"]), 20):
+        raise Wrong(f"it is on the Home, and Android does not count it as pinned by myGlass, but: {counted()}")
+    short, drawing = given_for(key, name)
+    if not until(lambda: pin_kept()[0].get(key, {}).get("label") == label == short, 20):
+        raise Wrong(f"the browser calls it “{short}”, the panel “{label}”, and myGlass keeps {pin_kept()[0].get(key)}")
+    as_given("In the panel", asked, drawing)
+    return key, label, drawing
+
+
+def back_with(name, *asked):
+    """The Home, back with its button and with its movements, as on a phone: it is on the page where these are, each with its
+    name, its picture and the mark of the browser."""
+    with moving(1):
+        touch("keyevent", "KEYCODE_HOME")
+        time.sleep(6)
+    mine = [of_app(label, web["label"]) for _, label, _ in asked]
+    if not wait("Cerca", *mine, within=25):
+        raise Wrong(f"back on the Home from the browser, {' and '.join(mine)} is not in view. On the screen: {words()}")
+    picture(name)
+    for one, (_, _, drawing) in zip(mine, asked):
+        as_given(f"On the Home, for {one}", its_icon(one), drawing)
+
+
+def opens_site(where, name, touch_it, page):
+    """A touch that must open the browser on that page. The browser was left on another one, and is closed first: what is
+    there after is what this touch opened. What the page then says of itself. All that a Home does is to ask Android for
+    what the browser wants opened: if it did, and no page comes, that is not its fault."""
+    adb("shell", "am", "force-stop", web["package"])
+    since, at = time.monotonic(), clock()
+    for _ in range(3):
+        touch_it()
+        if until(lambda: front() == web["package"], 20):
+            break
+    if not until(lambda: web["sites"].said(page, since), 90):
+        began = written(at, rf"START u\d+ .*{re.escape(web['package'])}/")
+        if not began or "android.intent.action.MAIN" in began:
+            raise Wrong(f"{where}, a touch did not open the browser on the page {page}. Android was asked for: {began.strip() or 'nothing of the browser'}. In front: {front()}. On the screen: {words()}")
+        raise Unseen(f"{where}, Android was asked to open what the browser wants, and the page {page} was not loaded. In front: {front()}. On the screen: {words()}")
+    picture(name)
+    return web["sites"].said(page, since)
+
+
+def a_browser():
+    """Gets a group ready that is about a real browser: it is downloaded, put on the phone, and opened for the first time, on
+    a page of ours. Where that can't be, nothing of what follows can be tried, and nothing is said of myGlass."""
+    with tempfile.TemporaryDirectory() as folder:
+        apk = Path(folder) / "browser.apk"
+        try:
+            for what, command in (("downloaded", ["curl", "-fsSL", "--retry", "3", "-o", apk, BROWSER]), ("installed", ["adb", "install", apk])):
+                done = subprocess.run(command, capture_output=True, text=True, timeout=300)
+                if done.returncode:
+                    raise NoStart(f"{BROWSER} could not be {what}: {(done.stdout + done.stderr).strip()[-300:]}")
+                if what == "downloaded":
+                    tool = max(Path(os.environ["ANDROID_HOME"], "build-tools").glob("[0-9]*/aapt2"))
+                    said = subprocess.run([tool, "dump", "badging", apk], capture_output=True, text=True, timeout=60).stdout
+                    who = re.search(r"package: name='([^']+)' versionCode='[^']*' versionName='([^']*)'", said)
+                    label = re.search(r"application-label:'([^']+)'", said)
+                    if not who or not label:
+                        raise NoStart(f"what {BROWSER} gave is not an app, but {apk.stat().st_size} bytes of something else: {said[:300]}")
+                    print(f"{label[1]} {who[2]}, {who[1]}: {apk.stat().st_size / 1e6:.0f} MB", flush=True)
+        except subprocess.TimeoutExpired as late:
+            raise NoStart(f"{BROWSER}: {late}")
+    web.update(package=who[1], version=who[2], label=label[1], sites=sites.Sites())
+    threading.Thread(target=web["sites"].serve_forever, daemon=True).start()
+    adb("reverse", f"tcp:{sites.PORT}", f"tcp:{sites.PORT}")
+    settle(90)
+    with browsing("browser-first"):
+        try:
+            to_site("other")
+        except Unseen as missed:
+            raise NoStart(str(missed))
+    picture("browser-first")
+
+
+def browser_site():
+    """A site that the browser adds to the Home, as any other: the row in its menu, its windows, and the panel of myGlass
+    over it, with the title of the page, its icon and the name of the browser. With Aggiungi it is on the Home, drawn from
+    that icon, with the small one of the browser. A touch opens the browser on that page."""
+    with browsing("browser-site"):
+        key, label, drawing = put_there("site", "browser-site", AS_SITE)
+        to_site("other")
+        back_with("browser-site-home", (key, label, drawing))
+        said = opens_site("On the Home", "browser-site-open", on(of_app(label, web["label"])), "site")
+        home()
+    return f"{web['label']} {web['version']}: “{label}”, a picture of {drawing[0][0]} px {'to be cut to any shape' if drawing[1] else 'with its own outline'}, opened as {said['how']}"
+
+
+def browser_app():
+    """A web app, from the same menu. If the browser makes an app of it, that asks nothing of the Home, and is said. If it
+    asks for a place it is there as the site is, by its short name, and a touch opens it with the screen for itself:
+    without the bar of the browser."""
+    with browsing("browser-app"):
+        key, label, drawing = put_there("app", "browser-app", AS_APP)
+        to_site("other")
+        back_with("browser-app-home", (key, label, drawing))
+        said = opens_site("On the Home", "browser-app-open", on(of_app(label, web["label"])), "app")
+        bars = [node["resource-id"] for node in parts() if node.get("resource-id", "").endswith(("/url_bar", "/menu_button", "/title_bar"))]
+        home()
+    if said["how"] != "standalone" or bars:
+        raise Unseen(f"“{label}” is on the Home and opens, and the browser gives it as {said['how']}, with {', '.join(bars) or 'no bar of its own'}")
+    return (f"“{label}”, a picture of {drawing[0][0]} px {'to be cut to any shape' if drawing[1] else 'with its own outline'}, opened as {said['how']},"
+            " without the bar of the browser")
+
+
+def browser_again():
+    """Both once more, one after the other and without going back to the Home between the two, each with another name written
+    in the window of the browser. For the web app too it is that of a shortcut, as the one that installs it has no field for
+    the name. The Home has them, and after a force-stop of myGlass it still does, drawn as they were, and Android counts them.
+    The search finds each by its name, and a touch there opens it."""
+    with browsing("browser-again"):
+        asked = [put_there("site", "browser-again-site", AS_SITE, "Lista della spesa"), put_there("app", "browser-again-app", AS_SITE, "Piante da frutto")]
+        to_site("other")
+        back_with("browser-again-home", *asked)
+        mine = [of_app(label, web["label"]) for _, label, _ in asked]
+        was, saved = [its_icon(one) for one in mine], settings().get("home")
+        restart()
+        home(fault=Wrong)
+        for _ in range(3):
+            if wait("Cerca", *mine, within=6):
+                break
+            y = centre(find("Cerca") or (0, 2000, 1080, 2070))[1]
+            touch("swipe", 960, y, 120, y, 1500)
+        else:
+            raise Wrong(f"after a force-stop {' and '.join(mine)} are not on a page of the Home. On the screen: {words()}")
+        changed = lambda: max(max(quarters(before, its_icon(one))) for before, one in zip(was, mine))
+        if not until(lambda: changed() < 0.04, 30):
+            raise Wrong(f"after a force-stop their icons are not drawn as they were: {changed():.3f} of a quarter of one changed")
+        picture("browser-again-restart")
+        lost = [label for key, label, _ in asked if pin_id(key) not in counted(web["package"]) or key not in pin_kept()[0]]
+        if lost or settings().get("home") != saved:
+            raise Wrong(f"after a force-stop the Home is another one, or Android or myGlass has no more: {lost}")
+        for key, label, _ in asked:
+            typed = label.split()[-1][:5].lower()
+            look_for(typed, label)
+            picture(f"browser-again-found-{typed}")
+        said = opens_site("In the results of the search", "browser-again-open", on(asked[-1][1]), "app")
+        home()
+    return " and ".join(f"“{label}”" for _, label, _ in asked) + f", the second opened as {said['how']}"
+
+
 # The folders. On the first Home of the emulator the icons are Calendario, Contatti, File and Galleria in a row, and
 # Impostazioni, Orologio, Search and TMoble in the next one.
 
@@ -9541,9 +10005,9 @@ def folder_mirrored():
         if not wait(small):
             raise Wrong(f"the folder that was moved is no longer there. On the screen: {words()}")
         now = icon_in(find(small))
-        snap("folder-mirrored")
+        snap("folder-mirrored-down")
         if abs(now[0] - x) > wide // 2:
-            raise Wrong(f"in a language written from the right a folder was let go at {x}, and it is at {now[0]}: see folder-mirrored.png")
+            raise Wrong(f"in a language written from the right a folder was let go at {x}, and it is at {now[0]}: see folder-mirrored-down.png")
         with moving(10):
             touch("tap", *now)
             for shot in (1, 2):
@@ -11553,12 +12017,14 @@ REAL_THINGS = "the real apps are given something to show", real_things
 REAL_PUT = "the widgets of the real apps are put on the Home", real_put
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
 A_HOUSE = "the friend is installed with a house, which is on", a_house
+A_BROWSER = "a real browser is downloaded, put on the phone, and opened on a page that this machine gives it", a_browser
 # In place of the install of this version: the two phones that it comes to as an update.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
 OVER_A_PHOTO = "the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme", published_over_a_photo
 
-# These want something from the network, and a whole run leaves them out: they run when they are named.
-BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-sizes", "apps-offers"
+# These want something from the network, and a whole run leaves them out: they run when they are named. The real apps come
+# from F-Droid; browser takes a browser, 350 MB that others publish, and what it finds is as much of that browser as of myGlass.
+BY_NAME = "apps", "apps-menus", "apps-widgets", "apps-sizes", "apps-offers", "browser"
 
 # The checks, in the order of checks.txt, cut into groups. A group is the checks from its line to the line of the next
 # group, on an emulator of its own: a check can count on what the checks before it in its group left, and on nothing
@@ -11812,6 +12278,10 @@ STEPS = [
     group("apps-offers", OPENED, REAL_APPS),
     ("apps-offers", "pictures of the page of the widgets with all that they offer", real_offers),
     ("apps-asks", "one of them asks for its widget on the Home, another for a shortcut", real_asks),
+    group("browser", OPENED, A_BROWSER),
+    ("browser-site", "a site that a real browser adds to the Home is there with its title, its icon and the mark of the browser, and a touch opens the browser on it", browser_site),
+    ("browser-app", "a web app is there with its short name, and a touch opens it with the screen for itself", browser_app),
+    ("browser-again", "both once more, with other names: they are there after a force-stop, drawn as they were, and the search finds them", browser_again),
 ]
 
 
@@ -11928,21 +12398,25 @@ def grouped():
 
 def twice():
     """The names that this script gives to two things. Two branches that add the same one join without a conflict, and the
-    thing further down is there for both: the check that means the other one breaks, in a group that nobody may have run."""
-    given = []
-    for part in ast.parse(Path(__file__).read_text()).body:
+    thing further down is there for both: the check that means the other one breaks, in a group that nobody may have run.
+    And a picture that has the name of a check: the one taken at the end of every check goes over it."""
+    given, script = [], ast.parse(Path(__file__).read_text())
+    for part in script.body:
         if isinstance(part, (ast.FunctionDef, ast.ClassDef)):
             given.append(part.name)
         elif isinstance(part, ast.Assign):
             given += [name.id for target in part.targets for name in ast.walk(target) if isinstance(name, ast.Name)]
-    return sorted({name for name in given if given.count(name) > 1})
+    checks = {name for _, steps in grouped().values() for name, _, _ in steps}
+    taken = {call.args[0].value for call in ast.walk(script) if isinstance(call, ast.Call) and getattr(call.func, "id", None) in ("picture", "snap")
+             and call.args and isinstance(call.args[0], ast.Constant)}
+    return sorted({name for name in given if given.count(name) > 1} | checks & taken)
 
 
 def asked(names):
     """For the workflow, which gives an emulator to each: the groups with these names, or all of them but those that run only
     when they are named."""
     if twice():
-        print(f"::error title=preview-release.py::The script gives one name to two things: {', '.join(twice())}", file=sys.stderr)
+        print(f"::error title=preview-release.py::The script gives one name to two things, or to a picture and a check: {', '.join(twice())}", file=sys.stderr)
         sys.exit(1)
     known = list(grouped())
     lost_names = [name for name in BY_NAME if name not in known]

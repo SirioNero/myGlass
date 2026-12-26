@@ -249,6 +249,7 @@ private fun FieldGlass(sheet: Sheet, travel: Travel, away: State<Float>) {
  */
 private fun Modifier.cutTo(sheet: Sheet, travel: Travel): Modifier = drawWithCache {
     val outline = Path()
+    val layer = Paint()
     val strip = END.toPx()
     onDrawWithContent {
         if (!travel.on || sheet.open >= 1f) return@onDrawWithContent drawContent()
@@ -259,7 +260,7 @@ private fun Modifier.cutTo(sheet: Sheet, travel: Travel): Modifier = drawWithCac
         val end = glass.copy(left = minOf(whole, gone), right = maxOf(whole, gone))
         clipPath(outline) {
             clipRect(end.left, end.top, end.right, end.bottom, ClipOp.Difference) { this@onDrawWithContent.drawContent() }
-            drawIntoCanvas { it.saveLayer(end, Paint()) }
+            drawIntoCanvas { it.saveLayer(end, layer) }
             clipRect(end.left, end.top, end.right, end.bottom) { this@onDrawWithContent.drawContent() }
             drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), whole, gone), end.topLeft, end.size, blendMode = BlendMode.DstIn)
             drawIntoCanvas { it.restore() }

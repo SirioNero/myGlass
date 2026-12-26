@@ -820,12 +820,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
   da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
-  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` e `0.4.0-home.json` sono la Home che la
-  Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che
-  diventano quelli di adesso, e salta una versione uscita già con questi, che non ha niente da rinnovare. Dalla 0.4.0 ci
-  sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva
-  dove il file non dice niente (`unsaid/`): un valore di partenza cambiato cambia, aggiornando, quello che nessuno ha
-  toccato. Dopo ogni Release si aggiungono i suoi (vedi "Quando esce una Release").
+  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json`, `0.4.0-home.json` e `0.5.0-home.json`
+  sono la Home che la Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i
+  widget di serie che diventano quelli di adesso, e salta una versione uscita già con questi, che non ha niente da
+  rinnovare. Dalla 0.4.0 ci sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva dove il file non
+  dice niente (`unsaid/`): un valore di partenza cambiato cambia, aggiornando, quello che nessuno ha toccato. Dopo ogni
+  Release si aggiungono i suoi (vedi "Quando esce una Release").
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Uno scorrimento che aspetta (`scrollToItem`) un dito già giù lo rifiuta, e l'effetto che lo ha chiesto finisce lì per
   sempre: dove l'effetto deve restare si chiede e basta (`requestScrollToItem`), o si lancia a parte. Lo stesso per le
@@ -1001,7 +1001,9 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     quanto c'è di nascosto (`Extent.fades`), così arrivati in fondo se n'è andata da sé.
   - Di ogni gruppo si vedono tre righe, poi "Mostra altri"; di app da scaricare una sola, se il telefono ha trovato
     qualcosa di suo (`few` in `Groups.kt`, con test): quello che uno ha viene prima di quello che potrebbe installare. Il
-    negozio in cui si aprono è in fondo alla riga del loro titolo. Il web non ha titolo: la sua riga lo dice già.
+    negozio in cui si aprono è in fondo alla riga del loro titolo. Il web ha il titolo solo dove non è il primo sul vetro: lì
+    la sua riga dice già dove cerca, ma sotto le righe di un gruppo sembrava una di loro (sotto "Impostazioni di Android"
+    un'altra pagina, sotto "Mostra altri" un'app da scaricare).
   - I segni all'inizio delle righe sono nel colore del testo e di nessun altro, e così la lettera di un'app da scaricare,
     senza un segno sopra: che si scarica lo dice già il nome del gruppo. Una pagina delle Impostazioni ha l'icona di quell'app
     (`Search.settings`), e un ingranaggio nostro dove non c'è: i due cursori sono il segno in fondo al campo.
@@ -1045,8 +1047,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     di riposo, una fonte appena accesa: `Search.hasRead`), sta al suo posto, nell'ordine di `Group`; chi tarda va in fondo a
     tutto, anche sotto le proposte, nell'ordine in cui arriva (`gather`, `Answers` e `pieces` in `Groups.kt`). Niente di
     quello che è sullo schermo si sposta sotto il dito, e nessuna riga dice di aspettare. Sotto la pagina "Ricerca", dove
-    nessuno vede le righe, va al suo posto anche chi tarda (`among`). Chi deve svegliare un'altra app per rispondere, come la
-    casa quando il suo elenco non è in memoria, non lo aspetta nessuno, nemmeno Vai (`Search.aside`): va in fondo e basta.
+    nessuno vede le righe, va al suo posto anche chi tarda (`among`): con qualcosa di scritto la apre la riga che propone SMS
+    o notifiche dopo un no di Android (vedi sotto), e lì si accendono altre fonti. Chi deve svegliare un'altra app per
+    rispondere, come la casa quando il suo elenco non è in memoria, non lo aspetta nessuno, nemmeno Vai (`Search.aside`): va
+    in fondo e basta.
   - Il tasto Vai apre il risultato evidenziato, il primo nell'ordine di `Group`: se subito non c'è niente aspetta che
     abbiano risposto tutti (`firstOf` e `Go`), o al nome di un contatto risponderebbe la riga del web, che c'è sempre. Una
     riga che suona, una canzone o una registrazione, non la apre e non la evidenzia mai: se è la prima Vai abbassa la
@@ -1265,9 +1269,9 @@ Difetti noti:
     trascinata sulla Home non si è mossa al primo tentativo.
   - Si lancia con `gh api -X POST repos/SirioNero/myGlass/actions/workflows/preview.yml/dispatches -f ref=<ramo>`; per
     i controlli sull'APK della release si aggiunge `-f 'inputs[variant]=release'`, e per un gruppo solo anche
-    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli con le app
-    vere, `apps…`, che partono solo col loro nome: `BY_NAME` in `preview-release.py`). Un nome che non c'è ferma la corsa
-    subito, e dice quali ci sono.
+    `-f 'inputs[only]=guests'` (più di uno: `'inputs[only]=start phone'`; senza `only`, tutti tranne quelli che scaricano
+    qualcosa, le app vere (`apps…`) e un browser (`browser`), che partono solo col loro nome: `BY_NAME` in
+    `preview-release.py`). Un nome che non c'è ferma la corsa subito, e dice quali ci sono.
   - Le foto del debug sono in sei gruppi, che `only` prende allo stesso modo (`look` e `phone` ci sono anche nella
     release: senza `variant` sono le foto). Ognuno comincia da myGlass appena installata:
     - `themes`: la pagina della prima volta, la Home di ogni tema e, di quelli dopo i primi tre, elenco, ricerca (di Carta è
@@ -1298,8 +1302,8 @@ Difetti noti:
       Impostazioni.
   - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
     sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
-    e myGlass non è mai caduta, `log.txt`,
-    `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` da 10 a 11 minuti, gli altri da
+    e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
+    come i controlli della release), `log.txt`, `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` da 10 a 11 minuti, gli altri da
     5 a 9, e la corsa intera da 13 a 15 (con un emulatore solo erano 40). Un gruppo è pensato per 17 minuti al massimo, e oltre la
     corsa avvisa: le foto che vengono dopo vanno in uno nuovo, una funzione di `preview.sh` col suo nome in `groups`.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su
@@ -1350,12 +1354,12 @@ Difetti noti:
       Misure registra mentre l'elenco delle app si apre e se ne va: la Home non si ricompone e non nasce nessuno shader),
       `widget-bare` (sullo sfondo di Monokai, il solo dei nove che nella prima Home chiede una lastra, con una Home scritta
       a mano in `settings.json`: sopra i nastri colorati la Batteria e Oggi, affiancati, ce l'hanno tutti e due perché ne ha
-      bisogno Oggi, e alla Batteria resta mentre un dito tiene Oggi, foto `widget-bare-held.png`; ce l'ha l'orologio grande
-      tre righe più in basso del suo posto, con le parti 16 dp più dentro. In una pagina sua, al suo posto, l'orologio non
-      l'ha e comincia sulla linea della prima colonna di icone; in un'altra una Batteria sola, dov'era con Oggi accanto,
-      nemmeno. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini, `rim`. Mentre Oggi è in mano
-      no, perché la Home è in modifica e lì anche un widget nudo ha un filo: si guarda che dentro la luce sia la stessa,
-      `light_in`),
+      bisogno Oggi (foto `widget-bare-ribbons.png`), e alla Batteria resta mentre un dito tiene Oggi, `widget-bare-held.png`;
+      ce l'ha l'orologio grande tre righe più in basso del suo posto, con le parti 16 dp più dentro. In una pagina sua, al
+      suo posto, l'orologio non l'ha e comincia sulla linea della prima colonna di icone; in un'altra una Batteria sola,
+      dov'era con Oggi accanto, nemmeno. La lastra si riconosce dal bordo: il salto di luce più netto tra due punti vicini,
+      `rim`. Mentre Oggi è in mano no, perché la Home è in modifica e lì anche un widget nudo ha un filo: si guarda che
+      dentro la luce sia la stessa, `light_in`),
       `widget-glass` (il menu della Batteria le toglie il vetro, che un force-stop non riporta, e glielo rimette; quello di
       Oggi accanto resta: foto del menu e della Home dopo), `widget-ground` (nell'editor l'orologio grande ha «Solo se
       serve» tra gli sfondi, con sotto cosa vuol dire, ed è disegnato senza lastra, foto `widget-ground-editor.png`; con
@@ -1416,9 +1420,8 @@ Difetti noti:
       su un ramo di prova: con uno sfondo tenuto apposta `memory-second` dice 4 immagini e 20,1 MB dove erano 2 e 10,0;
       senza `onDispose` in `AppIcon`, e con le icone della notte tolte apposta, `memory-away` 41 icone dove erano 27 prima
       di provare il tema, e `memory-follow` 38 dove erano 43 (la riga `myGlass keeps` conta le immagini vive); e
-      `memory-follow` con una Home che resta di giorno. `memory` dura da 7 a 9 minuti e `memory-long` da 8 a 11. In una
-      corsa intera `memory.txt` è uno solo: le righe di `memory`, poi quelle di `memory-long`, di `shape-pages` e di
-      `pins`.
+      `memory-follow` con una Home che resta di giorno. In una corsa intera `memory.txt` è uno solo: le righe di `memory`,
+      poi quelle di `memory-long`, di `shape-pages` e di `pins`.
     - `guests`: `host-add` (un widget dell'orologio dell'emulatore dalla pagina Widget alla Home, passando per la
       domanda di Android; sotto il tema Carta, messo da `settings.json`: la foto `host-offers.png` è l'elenco dei
       widget lì, dove quelli disegnati in bianco si vedono solo sul loro fondo), `host-glass` (ancora sotto Carta: dietro
@@ -1683,12 +1686,10 @@ Difetti noti:
       `dumpsys shortcut`, anche dopo che lo schermo si è spento e riacceso. Poi un widget messo dalla pagina Widget e ritoccato
       nell'editor torna com'era e se ne va, e ogni volta è detto. Tolti di nuovo, e usciti con «Fine», Android non li ha più, né li tiene `pins.json`; e un'azione di
       Impostazioni tolta prima che myGlass sia chiusa a forza se ne va quando riparte). Un widget nell'emulatore non lo chiede
-      nessuna app: lo chiede una vera, in `apps-asks`. Di browser c'è solo quello di prova di WebView: un sito aggiunto da un
-      browser (la stessa richiesta che fa Contatti) si prova su un telefono. La scheda di un contatto lascia vedere
+      nessuna app: lo chiede una vera, in `apps-asks`. Di browser l'emulatore ha solo quello di prova di WebView: un sito lo
+      chiede un browser vero, nel gruppo `browser`. La scheda di un contatto lascia vedere
       la finestra che ha dietro e sta come lei: in orizzontale ci va solo con l'elenco della rubrica dietro, mai sopra
-      la Home. `pins` dura fino a 10 minuti, `pins-actions` fino a 10 con Android 15 e 10 e mezzo con Android 17,
-      dove di posto gliene resta per un minuto e mezzo, `pins-seen` fino a 10 (24 e 25 dicembre 2026; `pins` e
-      `pins-seen` anche con Android 17).
+      la Home.
     - `folders`, le cartelle: `folder-born` (un'app portata su un'altra, non proprio al centro, e lasciata lì: una cartella al
       posto della seconda, col nome giusto; foto della lastra sotto un dito fermo, di quando se ne va e di quando torna),
       `folder-open` (si apre; Indietro, il tasto Home e un tocco fuori la chiudono; un'app si apre da dentro, e al ritorno è
@@ -1801,13 +1802,30 @@ Difetti noti:
         offre widget è `FAIL`), `apps-asks` (WiFi Widget chiede di mettere sulla
         Home il suo widget, Fossify Notes una scorciatoia a una nota: il pannello, "Aggiungi", e sono lì).
 
-      Il 25 dicembre 2026 `apps` e `apps-menus` duravano da 8 e mezzo a 11 minuti e mezzo, `apps-offers` 7 e mezzo al più,
-      `apps-widgets` e `apps-sizes`, contati com'è adesso, da 15 a 18: due passano i 12 di `ROOM`, e la corsa lo dice, ma non
-      allungano quelle senza di loro. Con Android 15 e 17 gli esiti erano gli stessi. Quel giorno due controlli sono caduti per un
-      difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un quadrato pieno) e
-      `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno trovati le foto:
-      dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo (`apps-where.json`, nei risultati,
-      dice dove sta ognuna), perché una ne sposta altre: chieste ad Android più nitide, una era finita sull'altra placca.
+      Il 26 dicembre 2026 `apps` e `apps-menus` duravano da 10 a 11 minuti e mezzo, `apps-offers` 7 al più, `apps-sizes` da 14
+      a 18 e `apps-widgets` da 17 a 19, con Android 15 a un minuto dai 20 di `LIMIT`: due passano i 12 di `ROOM`, e la corsa lo
+      dice, ma non allungano quelle senza di loro. Con Android 15 e 17 gli esiti sono gli stessi. Il 25 dicembre due
+      controlli sono caduti per un difetto vero, corretto prima della 0.5.0: `apps-looks` (di vetro pMetro e Notally erano un
+      quadrato pieno) e `apps-sizes` (Auxio dice di poter essere alto una cella, e ne restava due). Gli altri difetti li hanno
+      trovati le foto: dopo una correzione delle icone si confrontano una per una quelle di prima e di dopo
+      (`apps-where.json`, nei risultati, dice dove sta ognuna), perché una ne sposta altre: chieste ad Android più nitide,
+      una era finita sull'altra placca.
+    - `browser`, che una corsa intera lascia fuori: un browser vero della famiglia di Vanadium, Cromite per x86_64, scaricato
+      ogni volta nell'ultima versione (350 MB), chiede di mettere sulla Home un sito e una web app. Le due pagine sono nostre
+      (`.github/sites.py`): le dà la macchina della corsa, e il telefono le vede come `http://localhost` (`adb reverse`), che
+      per un browser vale quanto `https`. `browser-site` (dal menu del browser al pannello di myGlass, col titolo della
+      pagina e il nome del browser; sulla Home l'icona è il disegno che il browser ha dato ad Android, confrontato punto per
+      punto com'è disegnato da `IconArt` (quello del sito è una tessera di un colore, e riempie la forma: `tile_colour`), col
+      distintivo del browser; un tocco, col browser chiuso, lo apre su quella pagina), `browser-app` (la web app
+      installata dal browser: Cromite non ne fa un'app di Android, chiede una scorciatoia anche per lei, e un tocco la apre
+      senza la barra del browser; se un giorno ne facesse un'app è `not seen`, e lo dice), `browser-again` (tutti e due
+      ancora, uno dopo l'altro senza passare dalla Home, con un altro nome scritto nella finestra del browser: dopo un
+      force-stop ci sono, disegnati com'erano, e la ricerca li trova per nome e ne apre uno; una web app chiesta da "Create
+      shortcut" si apre nel browser come un sito, e così vuole lui). Le domande del primo avvio le passa leggendo lo
+      schermo, anche quelle che non conosce. Quello che non riesce al browser è `not seen` col motivo, e si capisce da tre
+      file: `browser-screens.txt` (cosa c'era sullo schermo a ogni passo), `browser-*-browser.txt` (cosa ha chiesto alle
+      pagine, e cosa ne ha scritto Android), `browser-*-given.png` (il disegno che ha dato). In Chromium 153 la voce del menu
+      è "Install and create shortcut", non più "Add to Home screen". Provato il 25 e il 26 dicembre 2026 con Android 15 e 17.
   - Nei risultati della release `checks.txt`, `crash.txt` (vuoto se myGlass non è mai caduta) e `timings.txt` sono di
     tutti i gruppi, con le foto accanto. In `crash.txt` c'è qualcosa anche quando un gruppo non è arrivato in fondo, o myGlass
     si è bloccata. Nella cartella di ogni gruppo ci sono i file che ogni emulatore ha per sé:
@@ -1822,33 +1840,31 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore. Il 25 dicembre 2026, con venti gruppi, 16
-    minuti e mezzo, e 20 e mezzo quando dieci hanno aspettato una macchina; il 24, quando dieci l'hanno aspettata fino a 9
-    minuti, 24. `look` fino
-    a 12 e mezzo, su una macchina lenta (la corsa ha avvisato; di solito 10), `search` fino a 12 (e mezzo, quando
-    `search-top` riscrive le lettere), `messages` fino a 12, su una macchina lenta (la corsa ha avvisato; di solito da 10
-    a 11), `memory-long` e `home` fino a 11, `pins`,
-    `pins-actions`, `guests` e `shape-seen` fino a 10, e così `resize-seen`, `folders-seen`, con `menu-seen`, e `pins-seen`,
-    con `edit-undo`; `focus`, `shape`, `phone` e `resize` fino a 9 e mezzo (`focus` con Android 17 fino a 10 e
-    mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
-    che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `memory` fino a
-    9, `start` fino a 8 e mezzo, `folders` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
-    `sources-seen` fino a 8 e mezzo (con Android 17 fino a 11 e mezzo), `house` fino a 9, `house-trust` e `house-seen` fino
-    a 7 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo
-    l'altro gli stessi controlli vorrebbero più di tre ore.
-    Con `focus`, `focus-seen` (fino a 7), `sources`, `sources-seen`, `messages`, i tre della casa e `published-photo` i gruppi
-    sono ventinove, e GitHub dà venti macchine alla volta: in una corsa intera almeno nove aspettano che altri finiscano. Il 26
-    dicembre, quando erano ventiquattro e c'erano altre corse accanto, hanno aspettato in nove, fino a 8 minuti, e la corsa è
-    durata 23 e mezzo.
+    lungo e altri 5-8 minuti, per compilare l'APK (il 26 dicembre 2026 da 2 minuti e mezzo a 5 e mezzo) e preparare
+    l'emulatore, se nessun gruppo aspetta una macchina. Nelle corse intere di quel giorno, una con Android 15 e una con
+    la 17, lanciate insieme a una del debug: `sources-seen` e `house-trust` poco più di 12 minuti con Android 15 (743 e
+    728 s: passano i 12 di `ROOM`, e la corsa l'ha detto), 8 e mezzo e 10 con la 17; `messages` fino a 11 e mezzo,
+    `search` e `resize-seen` fino a 10 e mezzo, `house` e `pins-actions` fino a 9 e mezzo, `focus` e `home` fino a 9,
+    `look`, `start`, `folders-seen`, `shape-panes`, `pins` e `pins-seen` fino a 8 e mezzo, `phone`, `memory`,
+    `memory-long`, `guests` e `resize` fino a 8, `house-seen` fino a 7 e mezzo, `folders` e `shape` fino a 7,
+    `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
+    5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
+    mezzo. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look` 12 minuti e mezzo, dove ne
+    voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
+    I gruppi sono ventinove, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
+    volta, anche a più corse insieme: in una corsa intera almeno nove aspettano che altri finiscano. Quel giorno con
+    Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
+    hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
     `FAIL`, `raise Unseen` è `not seen`, il testo che restituisce va accanto all'esito), la sua riga in `STEPS` sotto
     quel gruppo e il suo nome qui sopra. Un nome dato a due cose dello script ferma la corsa prima che cominci, e dice
-    quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Può contare su quello che i controlli prima di lui hanno lasciato in quel
-    gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne comincia uno nuovo
-    (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app sulla Home; `A_FRIEND`:
-    l'amica installata, con le sue conversazioni; `A_HOUSE`: con la sua casa, già accesa):
+    quale (`twice`): due rami che ne aggiungono uno uguale si uniscono senza conflitto, e vale solo l'ultimo. Così una foto
+    chiamata come un controllo: quella della fine del controllo le va sopra. Può contare su quello che i controlli prima di
+    lui hanno lasciato in quel gruppo, mai su un altro gruppo. Se nessuno ha posto, una riga `group("nome", OPENED)` ne
+    comincia uno nuovo (`OPENED`: myGlass aperta la prima volta e Aspetto chiuso; `A_GUEST`: un widget di un'altra app
+    sulla Home; `A_FRIEND`: l'amica installata, con le sue conversazioni; `A_HOUSE`: con la sua casa, già accesa):
     costa un emulatore, non tempo. Mentre ci si lavora si lancia solo quel gruppo; tutta la corsa una volta, alla
     fine.
   - **Un'impostazione nuova** va anche in `CHOSEN` di `preview-release.py`, con un valore diverso da quello di
@@ -1958,8 +1974,8 @@ Difetti noti:
   di un ramo o di `main`, e scade dopo 7 giorni senza corse: allora la build nuova non si installa sopra la vecchia.
   Il repository è pubblico: quella chiave è di tutti.
 - Le azioni di GitHub si fissano allo SHA del commit, con la versione in un commento.
-- In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione); il coordinatore si avvia con
-  `claude --agent coordinatore`.
+- In `.claude/agents/` ci sono gli agenti (sviluppo, prove, rilascio, revisione, ed estetica, il direttore artistico, che
+  guarda le foto e non cambia il codice); il coordinatore si avvia con `claude --agent coordinatore`.
 - Sfondi: `python3 tools/wallpapers/make_wallpapers.py` (serve `skia-python`, che su una macchina senza schermo vuole anche
   `libEGL.so.1`, dal pacchetto `libegl1`) li ridisegna tutti, da `bands.sksl`
   (Chiaro, Scuro, Monokai) e da `sheets.sksl` (Ambra, Duna, Laguna, Carta, Alba, Velluto): quelli che ci sono già

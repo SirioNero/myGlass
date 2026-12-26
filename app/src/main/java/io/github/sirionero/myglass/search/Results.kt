@@ -195,7 +195,9 @@ fun SearchResults(
         for ((at, piece) in pane.withIndex()) if (piece is Piece.Rows) item(key = piece.section.group, contentType = "group") {
             val section = piece.section
             val slow = section.group > Group.Pages
-            val title = section.group.title
+            // The row of the web says itself where it looks, and first on the pane it needs no more. Under the rows of a group it
+            // has its title, or it would look like one more of them: a page of the settings, an app to download.
+            val title = if (section.group == Group.Web && at == 0) null else section.group.title
             val over = when {
                 // From the outline of the pane a title is as far as the others from what is over them, and a row as far as at its sides.
                 at == 0 -> if (title == null) 0.dp else 20.dp - EDGE
@@ -339,8 +341,8 @@ private fun More(show: () -> Unit) = Box(
     Alignment.CenterStart,
 ) { Say(stringResource(R.string.find_more), Type.Small.copy(fontWeight = FontWeight.Medium), lines = 1) }
 
-/** What is said over the rows of a group. Not over that of the web, which is one and says it itself. */
-private val Group.title: Int?
+/** What is said over the rows of a group. Over the row of the web only where something is over it (see rows). */
+private val Group.title: Int
     get() = when (this) {
         Group.Sums -> R.string.find_sums
         Group.Apps -> R.string.find_apps
@@ -354,7 +356,7 @@ private val Group.title: Int?
         Group.Notices -> R.string.find_notices
         Group.Files -> R.string.find_files
         Group.Downloads -> R.string.find_downloads
-        Group.Web -> null
+        Group.Web -> R.string.find_web
         Group.Stores -> R.string.find_stores
     }
 
