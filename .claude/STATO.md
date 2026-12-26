@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 00:40 UTC. Aggiornare quando cambia, e togliere quello che non è più vero: la storia sta in git.
+Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 00:55 UTC. Aggiornare quando cambia, e togliere quello che non è più vero: la storia sta in git.
 
 ## Da dove si riparte
 
@@ -12,26 +12,30 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
 
 1. **La 0.5.0**: pronta, in `release/v0.5.0` (286ee7dc). Il link per pubblicarla è stato dato all'utente il 25 dicembre,
    verso le 21 UTC: si aspetta che la pubblichi. Vedi "La 0.5.0".
-2. **La 0.6.0**: la ricerca a tutto schermo è **in `main`** dal 26 dicembre (a91bd228). Poi, in quest'ordine: le fonti in un punto solo
-   (`feature/search-sources`), il velo di sera (`feature/dark-veil`), le cose piccole (`feature/small-things`), il viaggio di «Cerca»
-   (`feature/focus-travel`), Casa (`feature/search-house`). Ognuna riletta dal coordinatore. Vedi "La 0.6.0".
+2. **La 0.6.0**: in `main` ci sono la ricerca a tutto schermo e, dal 26 dicembre, quella dentro le altre app (conversazioni e canzoni:
+   parte 1 di `search-apps.md`). Poi, in quest'ordine: il velo di sera (`feature/dark-veil`), le foto di prova su cinque macchine
+   (`feature/preview-parts`), le cose piccole (`feature/small-things`), il viaggio di «Cerca» (`feature/focus-travel`), Casa
+   (`feature/search-house`), i messaggi (`feature/search-messages`). Ognuna riletta dal coordinatore. Vedi "La 0.6.0"; l'ultimo tratto, dal
+   `main` finito al link per l'utente, è in `release-0.6.md`.
 3. **Il velo di sera** (`look-5.md`, `feature/dark-veil`, `wf_ec0f1635-301`): consegnato a 5137526a, letto dal coordinatore, verde nei gruppi
-   che lo toccano con Android 15 e 17. Il direttore artistico lo approva, azzurro compreso, e chiede tre correzioni, tutte accettate (in
-   cima a `look-5.md`: l'ombra più leggera, il filo, le placche). Manca il revisore del codice; poi si corregge e si unisce `main`.
+   che lo toccano con Android 15 e 17, riletto dai due: niente che blocchi. Si corregge: cosa, è in cima a `look-5.md` (l'ombra più leggera, il
+   filo, le placche, il lampo quando «Segui il telefono» cambia tema).
 4. **Le cose piccole** (`look-6.md`), in tre rami:
    - «Le mani», `feature/undo` (`wf_61fc2f6f-596`: «Annulla», il menu che dice di chi è, la cartella aperta, la cornice): consegnato a
-     8616df92, letto dal coordinatore, verde con Android 15 e 17; lo rileggono in due.
+     8616df92, letto dal coordinatore, verde con Android 15 e 17. Le decisioni dopo il direttore artistico sono in `look-6.md`.
    - «Gli occhi», `feature/small-looks` (`wf_395e2ceb-aff`: i widget delle altre app, i cursori, Aspetto, i caratteri grandi, l'alone dei
-     nomi, e le prove con le app vere): consegnato a 74319894, letto dal coordinatore. Il direttore artistico ha sei punti, tutti
-     accettati (in fondo a `look-6.md`); manca il revisore del codice.
-   - «Le icone», `feature/real-apps-fixes` (`wf_0c7db0fe-214`, ultima tappa: cosa fare è in cima a `look-4.md`), ancora al lavoro.
+     nomi, e le prove con le app vere): consegnato a 74319894, letto dal coordinatore. Le decisioni dopo il direttore artistico sono in
+     `look-6.md`.
+   - «Le icone», `feature/real-apps-fixes` (`wf_0c7db0fe-214`, ultima tappa: cosa fare è in cima a `look-4.md`): tutti i punti fatti, coi
+     conti sulle 285 icone vere; mancano le corse.
 
    Come si uniscono in `feature/small-things`, da un `main` che ha già il velo di sera, è scritto in fondo a `look-6.md`.
 5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo; cosa è cambiato da quando il compito è
-   stato scritto è in fondo a `focus.md`): cominciata il 26 dicembre. Poi la ricerca dentro le altre app (`search-apps.md`: la parte 2,
-   Casa, e la 3, i messaggi, partono appena la 1 è in `main`, e non si aspettano; la 4 quando l'utente ha detto quali app di musica usa),
-   quello che è rimasto in `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
-6. **Le foto di prova su cinque macchine** (`feature/preview-parts`, `wf_3231dcd5-438`): il debug della Preview prende 36 dei 45 minuti che ha,
+   stato scritto è in fondo a `focus.md`): al lavoro dal 26 dicembre.
+6. **Casa e messaggi** (`search-apps.md`, parti 2 e 3; `feature/search-house` e `feature/search-messages`): due squadre che non si aspettano,
+   partite appena la parte 1 è entrata in `main`. La 4 quando l'utente ha detto quali app di musica usa. Restano poi quello che c'è in
+   `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
+7. **Le foto di prova su cinque macchine** (`feature/preview-parts`, `wf_3231dcd5-438`): il debug della Preview prende 36 dei 45 minuti che ha,
    e il velo e le cose piccole ne aggiungono. Diventa cinque gruppi, `themes library look turned phone`, ognuno sul suo emulatore, coi
    risultati tutti insieme come oggi. Tocca solo `.github` e le istruzioni: entra in `main` prima delle corse intere delle cose piccole.
 
@@ -73,10 +77,10 @@ progetto. Cosa porta è in `docs/releases/v0.5.0.md`.
 - **La ricerca a tutto schermo** (`focus.md`, tappa 1): in `main` dal 26 dicembre (a91bd228, da `feature/focus-next` a 9377c123). Verdi tutti i
   gruppi della release con Android 15 (51864710398) e 17 (51867113590) e il debug intero (51864698534); il coordinatore ha letto tutto il
   codice e guardato i tredici fogli finali.
-- **`feature/search-sources`** (`search-apps.md`, parte 1, `wf_3ee3c7af-e6d`): le fonti in un punto solo, la musica tra i file, le
-  conversazioni, l'app finta `tools/friend` per le prove. Corretta a 51ef700f e letta tutta dal coordinatore: il debug è verde (51869137007), finisce la corsa intera della release (51869118771).
-  Contiene già `focus-next`: unendola si tiene il `README.md` di `main`, che senza un conflitto prenderebbe le righe del ramo:
-  `git merge --no-ff --no-commit origin/feature/search-sources && git checkout origin/main -- README.md`.
+- **La ricerca dentro le altre app, parte 1** (`search-apps.md`): in `main` dal 26 dicembre (da `feature/search-sources` a ae858811). Le fonti in un
+  punto solo (`Search.source`), le conversazioni, la musica tra i file, l'app finta `tools/friend` per le prove. Verde la corsa intera della
+  release con Android 15 (51869118771: 134 controlli su 134), con Android 17 i gruppi `search focus sources sources-seen` (51871998676), il debug
+  `library` (51869137007). Il coordinatore ha letto tutto il codice e guardato le foto.
 - Le novità della versione crescono in `docs/releases/v0.6.0.md`, una riga per pezzo, in tutte e due le lingue. Prima di pubblicarla: una
   corsa intera della release sul codice unito, con Android 15 e 17, il debug, e il gruppo `browser`.
 - La pagina del progetto (`README.md`) dice solo quello che c'è nella versione pubblicata: le righe della ricerca nuova tornano quando si
