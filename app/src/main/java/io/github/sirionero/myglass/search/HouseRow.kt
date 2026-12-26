@@ -53,8 +53,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 import io.github.sirionero.myglass.theme.GlassLook
@@ -151,10 +151,11 @@ internal fun WhereAndHow(where: String, how: String, colour: Color) = Layout(
         Say(BETWEEN + how, Type.Small, colour, lines = 1)
     },
     Modifier.clearAndSetSemantics { text = AnnotatedString(where + BETWEEN + how) },
-) { (one, other), room ->
+) { (one, other), all ->
+    val room = all.copy(minWidth = 0, minHeight = 0)
     val least = minOf(one.maxIntrinsicWidth(room.maxHeight), room.maxWidth / 3)
-    val end = other.measure(Constraints(maxWidth = room.maxWidth - least))
-    val start = one.measure(Constraints(maxWidth = room.maxWidth - end.width))
+    val end = other.measure(room.offset(-least))
+    val start = one.measure(room.offset(-end.width))
     layout(start.width + end.width, maxOf(start.height, end.height)) {
         start.placeRelative(0, 0)
         end.placeRelative(start.width, 0)
