@@ -1,27 +1,44 @@
 package io.github.sirionero.myglass.apps
 
 /**
+ * How the drawing of an icon is told from the rest of it, see [cutOut]: by its [colour], that of its ground where it is [filled], or what it
+ * has most of where it lies on nothing; and what there is [on] that outline, or on the one full block that a drawing can be, if anything.
+ */
+internal class Found(val filled: Boolean, val colour: Int, val on: On?)
+
+/** What is drawn on something: what stands out from its [colour] or, where nearly all of it does, the other part of it: that is [turned]. */
+internal class On(val colour: Int, val turned: Boolean)
+
+/** How the drawing of an icon is told from the rest of it. What each number is, [cutOut] says. */
+internal fun find(pixels: IntArray, side: Int, behind: IntArray? = null): Found {
+    // The background is what the icon has most of along a frame a little inside its edge.
+    val ground = most(frameOf(pixels, side))
+    val filled = behind != null || ground ushr 24 >= 0x80
+    val colour = if (filled) ground else most(pixels.filter { it ushr 24 >= 0x80 })
+    fun there(at: Int) = pixels[at] ushr 24 >= 0x80
+    val apart = IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else colour) }
+    if (!filled) return Found(false, colour, turned(apart, side, 96, ::there)?.let { On(colour, it) })
+    val up = standing(apart, side, ::there)
+    return Found(true, colour, findOnBlock(pixels, side) { there(it) && up[it] > 0.5f })
+}
+
+/**
  * Turns an icon that has no drawing of its own into one: white pixels, as opaque as they stand out.
  *
  * On a filled background what stands out is what differs from it. On nothing, it is the icon's outline: if
  * there are details inside, the outline goes faint and the details stay bright. Those are two levels, with little
  * between them: in one colour on glass a drawing of many greys is a smear. [pixels] is a square of [side] by [side]
  * ARGB pixels, changed in place. Where what is [behind] the drawing is known, each point is compared with that: a
- * background can go from one colour to another, and a corner of it is no part of the drawing.
+ * background can go from one colour to another, and a corner of it is no part of the drawing. What was [found] in
+ * another size counts here too, or an icon would be a drawing on the Home and a blot in a folder.
  */
-fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
-    // The background is what the icon has most of along a frame a little inside its edge.
-    val ground = most(frameOf(pixels, side))
-    val filled = behind != null || ground ushr 24 >= 0x80
-    val from = if (filled) ground else most(pixels.filter { it ushr 24 >= 0x80 })
+internal fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null, found: Found = find(pixels, side, behind)) {
     fun there(at: Int) = pixels[at] ushr 24 >= 0x80
-    val apart = IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else from) }
+    val apart = IntArray(pixels.size) { apart(pixels[it], if (behind != null) behind[it] else found.colour) }
     // On nothing all of it is there, and there can be something on it. On a background what stands out is the drawing.
-    val bright = if (!filled) details(apart, side, 96, ::there) else {
-        val stands = cleared(apart, side, 96, ::there)
-        val farthest = farthest(stands, 96, ::there)
-        val up = FloatArray(pixels.size) { rise(stands[it] / farthest.toFloat()) }
-        onBlock(pixels, side) { there(it) && up[it] > 0.5f }?.let { on -> FloatArray(up.size) { up[it] * on[it] } } ?: up
+    val bright = if (!found.filled) found.on?.let { details(apart, side, 96, it.turned, ::there) } else {
+        val up = standing(apart, side, ::there)
+        found.on?.let { onBlock(pixels, side, it) { at -> there(at) && up[at] > 0.5f } }?.let { on -> FloatArray(up.size) { up[it] * on[it] } } ?: up
     }
     for (i in pixels.indices) {
         val opacity = pixels[i] ushr 24
@@ -33,28 +50,42 @@ fun cutOut(pixels: IntArray, side: Int, behind: IntArray? = null) {
  * Makes of a tile the drawing that is on it, alone, as [cutOut] does of an icon. Its colour is known. Looked for along the frame it
  * is not always there: what the tile had along its edge is gone, and in some sizes that is where the frame is.
  */
-internal fun OwnTile.cutOut(side: Int) = cutOut(pixels, side, IntArray(pixels.size) { colour })
+internal fun OwnTile.cutOut(side: Int, found: Found = find(side)) = cutOut(pixels, side, IntArray(pixels.size) { colour }, found)
+
+/** How that drawing is told from the tile, see [Found]. */
+internal fun OwnTile.find(side: Int) = find(pixels, side, IntArray(pixels.size) { colour })
+
+/** How much each point that is so far [apart] from its ground is of the drawing: nearly all of it, or nothing. */
+private fun standing(apart: IntArray, side: Int, there: (Int) -> Boolean): FloatArray {
+    val stands = cleared(apart, side, 96, there)
+    val farthest = farthest(stands, 96, there)
+    return FloatArray(stands.size) { rise(stands[it] / farthest.toFloat()) }
+}
 
 /**
- * How bright each point is of an outline with something on it: the outline faint, and the details bright. Each of them is so far
- * [apart] from the colour that the outline has most of, and the farthest counts as at [least] so much. Null when there is nothing
- * on what is [there].
+ * Whether the drawing on what is [there] is the other part of what stands out, see [On]; null when nothing is drawn on it. Each point is so
+ * far [apart] from the colour that there is most of, and the farthest counts as at [least] so much.
  */
-private fun details(apart: IntArray, side: Int, least: Int, there: (Int) -> Boolean): FloatArray? {
+private fun turned(apart: IntArray, side: Int, least: Int, there: (Int) -> Boolean): Boolean? {
     val seen = apart.indices.count(there)
     val out = standOut(apart, least, there).count { it }
     // Where nearly all of it stands out, the colour it has most of is that of the drawing, on a ground of many: the drawing is the
     // other part, or the whole tile would be bright, with nothing in it.
     val nearlyAll = out > seen * 70 / 100
-    val stands = cleared(apart, side, least, there)
     if ((if (nearlyAll) seen - out else out) < seen * 5 / 100) {
-        val left = standOut(stands, least, there)
+        val left = standOut(cleared(apart, side, least, there), least, there)
         if (!isDrawing(BooleanArray(left.size) { there(it) && left[it] != nearlyAll }, side, there)) return null
     }
+    return nearlyAll
+}
+
+/** How bright each point is of an outline with something on it, see [turned]: the outline faint, and the details bright. */
+private fun details(apart: IntArray, side: Int, least: Int, turned: Boolean, there: (Int) -> Boolean): FloatArray {
+    val stands = cleared(apart, side, least, there)
     val farthest = farthest(stands, least, there)
     return FloatArray(stands.size) {
         val up = rise(stands[it] / farthest.toFloat())
-        FAINT + (1f - FAINT) * (if (nearlyAll) 1f - up else up)
+        FAINT + (1f - FAINT) * (if (turned) 1f - up else up)
     }
 }
 
@@ -73,27 +104,37 @@ private fun isDrawing(points: BooleanArray, side: Int, there: (Int) -> Boolean):
 }
 
 /**
- * How bright each point is of a drawing that is one full [block] of a colour on its background, as a sheet with lines on it or a
- * camera is: all white it would have nothing in it. What is on it is looked for as on an icon that lies on nothing, see [details].
- * Null for a drawing with an outline that says what it is, for a block that shades and for one with nothing on it.
+ * What is on a drawing that is one full [block] of a colour on its background, as a sheet with lines on it or a camera is: all white it
+ * would have nothing in it. It is looked for as on an icon that lies on nothing, see [turned]. Null for a drawing with an outline that says
+ * what it is, for a block that shades and for one with nothing on it.
  */
-private fun onBlock(pixels: IntArray, side: Int, block: (Int) -> Boolean): FloatArray? {
+private fun findOnBlock(pixels: IntArray, side: Int, block: (Int) -> Boolean): On? {
     if (!isFull(side, block)) return null
-    // Where it ends its colour is half that of the background: what is on it is a little farther in.
-    val edge = (side * 2 + 167) / 168
-    val inside = BooleanArray(pixels.size) {
-        val x = it % side
-        val y = it / side
-        block(it) && x >= edge && x < side - edge && y >= edge && y < side - edge &&
-            block(it - edge) && block(it + edge) && block(it - edge * side) && block(it + edge * side)
-    }
+    val inside = within(side, block)
     val all = pixels.indices.filter { inside[it] }
     if (all.isEmpty()) return null
     val colour = commonest(all.map { pixels[it] })
     if (all.count { apart(pixels[it], colour) <= 8 } < all.size * 0.55f) return null
     // On one colour a grey that is near to it is a line too, as on a white sheet.
-    val bright = details(IntArray(pixels.size) { apart(pixels[it], colour) }, side, 48) { inside[it] } ?: return null
+    return turned(IntArray(pixels.size) { apart(pixels[it], colour) }, side, 48) { inside[it] }?.let { On(colour, it) }
+}
+
+/** How bright each point is of a [block] with what was found [on] it, see [findOnBlock]. */
+private fun onBlock(pixels: IntArray, side: Int, on: On, block: (Int) -> Boolean): FloatArray {
+    val inside = within(side, block)
+    val bright = details(IntArray(pixels.size) { apart(pixels[it], on.colour) }, side, 48, on.turned) { inside[it] }
     return FloatArray(pixels.size) { if (inside[it]) bright[it] else FAINT }
+}
+
+/** The points of a [block] that are a little in from where it ends: there its colour is half that of the background. */
+private fun within(side: Int, block: (Int) -> Boolean): BooleanArray {
+    val edge = (side * 2 + 167) / 168
+    return BooleanArray(side * side) {
+        val x = it % side
+        val y = it / side
+        block(it) && x >= edge && x < side - edge && y >= edge && y < side - edge &&
+            block(it - edge) && block(it + edge) && block(it - edge * side) && block(it + edge * side)
+    }
 }
 
 /** Whether a [block] is one, and full: it takes most of the box around it, and hardly a row or a column of it has a gap. */

@@ -1,8 +1,12 @@
 package io.github.sirionero.myglass
 
+import io.github.sirionero.myglass.apps.FAINT
+import io.github.sirionero.myglass.apps.Found
 import io.github.sirionero.myglass.apps.IconArt
+import io.github.sirionero.myglass.apps.On
 import io.github.sirionero.myglass.apps.cutOut
 import io.github.sirionero.myglass.apps.fills
+import io.github.sirionero.myglass.apps.find
 import io.github.sirionero.myglass.apps.groundBehind
 import io.github.sirionero.myglass.apps.within
 import io.github.sirionero.myglass.glass.paneRadius
@@ -68,6 +72,24 @@ class PixelsTest {
         assertEquals(255, pixels.opacity(24, 24))
         assertEquals("the outline is faint, and still there", 76, pixels.opacity(10, 15))
         assertEquals(0, pixels.opacity(1, 1))
+    }
+
+    @Test
+    fun `what was found on an icon in one size counts in every other`() {
+        val blue = 0xFF2050A0.toInt()
+        /** How opaque are a line on a sheet, and the sheet: one that lies on nothing, or on a ground. */
+        fun left(ground: Long, found: Found? = null): Pair<Int, Int> {
+            val sheet = icon { x, y -> if (x !in 8..39 || y !in 8..39) ground else if (y in 21..26) 0xFFFFFFFF else 0xFF2050A0 }
+            cutOut(sheet, side, found = found ?: find(sheet, side))
+            return sheet.opacity(24, 24) to sheet.opacity(24, 14)
+        }
+        val faint = (255 * FAINT).toInt()
+        assertEquals("its line", 255 to faint, left(0))
+        assertEquals("nothing was on it", 255 to 255, left(0, Found(false, blue, null)))
+        assertEquals("the sheet was its drawing", faint to 255, left(0, Found(false, blue, On(blue, true))))
+        val grey = 0xFF808080
+        assertEquals("its line, on a ground", 255 to faint, left(grey))
+        assertEquals("nothing was on it, on a ground", 255 to 255, left(grey, Found(true, grey.toInt(), null)))
     }
 
     @Test
