@@ -1,6 +1,6 @@
 # Sources: how an app gives results to the search of myGlass
 
-Version 1. Nothing of it is built yet: until both sides are published this page may still change without a new number.
+Version 1. myGlass has its side of it. Until both sides are published this page may still change without a new number.
 
 myGlass is a Home screen. A *source* is another app on the phone that has things with names — the lights and the blinds of a
 house, say — and lets the search of myGlass find them, show how they are, and run one action on each.
@@ -110,7 +110,7 @@ are null: ignore them. While the source is not `ready`, an empty cursor.
 
 | Column | Type | Limit | |
 |---|---|---|---|
-| `id` | TEXT | 200 | of the source, unique, the same from one day to the next. myGlass does not read into it |
+| `id` | TEXT | 200 | of the source, unique, the same from one day to the next. myGlass does not read into it. A longer one is not cut: its row is left out |
 | `title` | TEXT | 100 | the name people call it by. Shown, and searched |
 | `place` | TEXT, may be null | 60 | where it is, or what it belongs to: a room, a device. Shown, and searched |
 | `words` | TEXT, may be null | 200 | other words to find it by. Not shown |
@@ -118,7 +118,7 @@ are null: ignore them. While the source is not `ready`, an empty cursor.
 | `state` | TEXT, may be null | 20 | how it is, as a code from the table below |
 | `number` | REAL, may be null | | how it is, when that is a number: `21.5`. myGlass writes it the way the phone writes numbers |
 | `unit` | TEXT, may be null | 12 | the unit of `number`: `°C` |
-| `value` | TEXT, may be null | 24 | how it is, in words of the source, shown as they are. For what neither a code nor a number says |
+| `value` | TEXT, may be null | 24 | how it is, in words of the source, shown as they are. For what neither a code nor a number says, also next to one: a row that has a state, a number and a value shows all of them, in this order |
 | `verb` | TEXT, may be null | 10 | the action a touch would run now, from the table below. Null: none |
 | `opens` | INTEGER | 0 or 1 | whether the source has something to show for it (see "Opening") |
 | `at` | INTEGER | | when the state was read, in milliseconds since 1970 |
@@ -130,9 +130,16 @@ are found equally well.
 Kinds of `home`: `light`, `switch`, `fan`, `blind`, `door`, `gate`, `garage`, `lock`, `alarm`, `climate`, `sensor`, `media`,
 `vacuum`, `scene`, `script`, `button`, `other`. A kind myGlass does not know is `other`.
 
-States: `on`, `off`, `open`, `closed`, `opening`, `closing`, `locked`, `unlocked`, `playing`, `paused`, `idle`, `home`, `away`,
-`cleaning`, `docked`, `returning`, `unavailable`. myGlass writes them in the language of the phone, with words of its own for
-each pair of kind and state, so that they agree with the thing. One it does not know is not shown.
+States: `on`, `off`, `open`, `closed`, `opening`, `closing`, `locked`, `unlocked`, `locking`, `unlocking`, `jammed`, `playing`,
+`paused`, `idle`, `home`, `away`, `cleaning`, `docked`, `returning`, `disarmed`, `arming`, `armed`, `armed_home`, `armed_away`,
+`armed_night`, `pending`, `disarming`, `triggered`, `unavailable`. myGlass writes them in the language of the phone, with words
+of its own for each pair of kind and state, so that they agree with the thing: a player and a vacuum can both be `paused`. One
+it does not know is not shown.
+
+- A lock is `locked`, `unlocked`, on its way to one of them (`locking`, `unlocking`), or `jammed`.
+- An alarm is `disarmed`; `arming`, on its way to be armed; `armed_home`, `armed_away` or `armed_night`, or only `armed` when
+  none of these says it; `pending`, about to go off unless somebody stops it; `triggered`, going off; or `disarming`.
+- How a thing is goes in `state` whenever there is a code for it, never in `value` in the language of the source.
 
 Verbs: `on`, `off`, `open`, `close`, `stop`, `start`, `dock`, `play`, `pause`, `press`, `run`. myGlass writes them on the
 button ("Turn on"). One it does not know gives no button.
@@ -173,6 +180,10 @@ than every 30 seconds. After a failure it waits 30 seconds, then 5 minutes, then
 `stamp` has changed, reads the list again. A source may keep a shortest time of its own between two refreshes, and answer the
 last result without doing anything.
 
+There is one case in which it asks for it with nothing on the screen: a source that says `ready` with a `count` of 0. One that
+the person has allowed a moment ago has no list yet, and may not get one by itself in a `hello`. Then myGlass asks for a
+`refresh` once, says `hello` again, and reads what there is; if that failed, again after the same waits, when somebody types.
+
 Out: `result` (String): `ok`, or one of the failures below.
 
 ### `call("act", arg = id, extras = { "verb": … })`
@@ -192,7 +203,8 @@ One action at a time: a second one while the first is running is `busy`. myGlass
 turn, and refuses the fourth.
 
 Out: `result` (String), and how the thing is now, to draw the row again without another list: `state`, `number`, `unit`,
-`value`, `verb`, `at`.
+`value`, `verb`, `at`. A key that is missing is empty, as a column would be. When `at` is missing the source does not know how
+the thing is, and the row stays as it was.
 
 | `result` | | What myGlass says |
 |---|---|---|
@@ -204,7 +216,7 @@ Out: `result` (String), and how the thing is now, to draw the row again without 
 | `busy` | another action is still running, or too many in a minute | "One moment" |
 | `no_network` | the phone has no network the source may use | "No network for the house" |
 | `no_answer` | what the source talks to did not answer | "Home does not answer" |
-| `refused` | what the source talks to refused the source's own credentials. The source does not try them again there for a while | "<source> has to connect again", and opens the source |
+| `refused` | what the source talks to refused the source's own credentials. The source does not try them again there for a while | "<source> has to connect again", and a touch on the row opens the source |
 | `not_set_up`, `off` | as in `hello` | as in `hello`; the list myGlass had is forgotten |
 
 Never `done` for what was not seen.
