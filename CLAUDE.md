@@ -1428,7 +1428,10 @@ Difetti noti:
       disegnano solo i vetri della Home, mentre la luce segue un telefono che si gira: lo gira `adb emu sensor`, e l'elenco
       col suo campo, che ci sono sempre, non disegnano niente), `focus-unmoved` (con "Rimuovi animazioni", com'è l'emulatore,
       il telefono si fotografa da sé mentre la ricerca si apre e si chiude, da prima del tocco: in ogni foto c'è il tasto o c'è
-      il campo, e niente tra i due). Visti cadere su un ramo di prova, ognuno per il suo difetto: il vetro del dock ridisegnato
+      il campo, e niente tra i due. Ogni passaggio si misura con la sua prima foto e la sua ultima, e comincia in un minuto che ha
+      posto per tutte: l'orologio grande della prima Home che va avanti di un minuto basta ad allontanare una foto della Home da
+      una del minuto prima più di due foto della stessa cosa, e il 26 dicembre, con Android 17, 19 foto della Home erano state
+      prese per qualcosa in mezzo). Visti cadere su un ramo di prova, ognuno per il suo difetto: il vetro del dock ridisegnato
       a ogni passo, l'elenco che si disegna anche a ricerca chiusa, la strada che c'è anche con "Rimuovi animazioni".
     - `sources`, quello che la ricerca trova delle altre app, con l'amica: `music-files` (la musica accesa da sola nella
       pagina "Ricerca", che dice del permesso solo finché manca, `music-files-page.png`, passando dalla pagina di Android: una
