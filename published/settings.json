@@ -1,0 +1,291 @@
+{
+    "theme": "amber",
+    "follow": true,
+    "day": "amber",
+    "night": "light",
+    "tunings": {
+        "amber": {
+            "clear": 0.7,
+            "frost": 0.3,
+            "relief": 0.8,
+            "accent": "#C3A6FF"
+        },
+        "light": {
+            "clear": 0.2
+        }
+    },
+    "photos": {
+        "light": "a-photo.webp"
+    },
+    "photo": "one-for-all.webp",
+    "lays": {
+        "one-for-all.webp": {
+            "x": 0.4,
+            "y": 0.6,
+            "zoom": 1.5,
+            "blur": 0.2,
+            "dark": 0.3
+        },
+        "amber": {
+            "x": 0.7,
+            "y": 0.2,
+            "zoom": 2.5,
+            "blur": 0.6,
+            "dark": 0.1
+        }
+    },
+    "icons": "glass",
+    "iconInk": "palette",
+    "iconShape": "drop",
+    "names": false,
+    "lettering": "large",
+    "dockNames": true,
+    "iconSize": 1.2,
+    "tilt": false,
+    "imported": [
+        {
+            "id": "prova",
+            "name": {
+                "en": "Prova"
+            },
+            "dark": false,
+            "wallpaper": "light.webp",
+            "ink": "#101820",
+            "accent": "#C2185B",
+            "palette": [
+                "#C2185B",
+                "#00796B",
+                "#F57C00"
+            ],
+            "system": [
+                "#C2185B"
+            ]
+        }
+    ],
+    "home": {
+        "tiles": [
+            {
+                "id": "a67a77fb-43c0-4b08-bbcc-c64dd13c0bb4",
+                "widget": {
+                    "name": {
+                        "en": "Big clock",
+                        "it": "Orologio grande"
+                    },
+                    "w": 4,
+                    "base": {
+                        "ground": "auto"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.022,
+                            "y": 0.13,
+                            "w": 0.87,
+                            "h": 0.1,
+                            "text": "{WEEKDAY} {DATE}",
+                            "colour": "accent",
+                            "weight": 600,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.008,
+                            "y": 0.255,
+                            "w": 0.89,
+                            "h": 0.68,
+                            "text": "{time}",
+                            "weight": 300,
+                            "tap": "alarms"
+                        }
+                    ]
+                },
+                "w": 4,
+                "h": 2
+            },
+            {
+                "id": "fd4693f1-3feb-4d5f-80e5-1fe9dcf5cdaa",
+                "widget": {
+                    "name": {
+                        "en": "Battery",
+                        "it": "Batteria"
+                    },
+                    "base": {
+                        "ground": "auto"
+                    },
+                    "parts": [
+                        {
+                            "kind": "ring",
+                            "x": 0.15,
+                            "y": 0.15,
+                            "w": 0.7,
+                            "h": 0.7,
+                            "colour": "accent",
+                            "thick": 0.2
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.27,
+                            "y": 0.4225,
+                            "w": 0.46,
+                            "h": 0.155,
+                            "text": "{battery}",
+                            "weight": 400,
+                            "align": "centre"
+                        }
+                    ]
+                },
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "31a7f3a4-d9dd-4ded-b443-c7b317fcdc11",
+                "widget": {
+                    "name": {
+                        "en": "Today",
+                        "it": "Oggi"
+                    },
+                    "base": {
+                        "ground": "auto"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "x": 0.046,
+                            "y": 0.12,
+                            "w": 0.93,
+                            "h": 0.08,
+                            "text": "{WEEKDAY}",
+                            "colour": "accent",
+                            "weight": 600,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.026,
+                            "y": 0.21,
+                            "w": 0.95,
+                            "h": 0.54,
+                            "text": "{day}",
+                            "weight": 300,
+                            "tap": "calendar"
+                        },
+                        {
+                            "kind": "text",
+                            "x": 0.046,
+                            "y": 0.765,
+                            "w": 0.95,
+                            "h": 0.095,
+                            "text": "{month} {year}",
+                            "tap": "calendar"
+                        }
+                    ]
+                },
+                "page": 1,
+                "col": 2,
+                "row": 2,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "db6f4381-6ea6-4106-82f4-54dddf668fdb",
+                "app": "com.android.calendar/com.android.calendar.AllInOneActivity#0",
+                "row": 4
+            },
+            {
+                "id": "6783764f-0291-40be-9b44-14f15af7370e",
+                "app": "com.android.contacts/com.android.contacts.activities.PeopleActivity#0",
+                "col": 1,
+                "row": 4
+            },
+            {
+                "id": "eab7a0b2-4e26-4a53-9456-2823e0522eb0",
+                "app": "com.android.documentsui/com.android.documentsui.LauncherActivity#0",
+                "col": 2,
+                "row": 4
+            },
+            {
+                "id": "f8b4b765-a3bd-47b9-9f51-c05991641ac7",
+                "app": "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity#0",
+                "col": 3,
+                "row": 4
+            },
+            {
+                "id": "46c2b418-1a09-4834-aa76-f5144238cf77",
+                "app": "com.android.settings/com.android.settings.Settings#0",
+                "row": 5
+            },
+            {
+                "id": "cae093af-c259-4628-8da2-522c1b9a378e",
+                "app": "com.android.stk/com.android.stk.StkMain#0",
+                "page": 1,
+                "col": 3,
+                "row": 5
+            },
+            {
+                "id": "a-made-one",
+                "widget": {
+                    "name": {
+                        "it": "Fatto a mano",
+                        "en": "Made by hand"
+                    },
+                    "parts": [
+                        {
+                            "kind": "text",
+                            "text": "Prova"
+                        },
+                        {
+                            "kind": "ring",
+                            "y": 0.45,
+                            "h": 0.45,
+                            "colour": "accent"
+                        }
+                    ]
+                },
+                "page": 1,
+                "w": 2,
+                "h": 2
+            },
+            {
+                "id": "a-folder",
+                "folder": {
+                    "apps": [
+                        "com.android.deskclock/com.android.deskclock.DeskClock#0",
+                        "com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity#0"
+                    ],
+                    "name": "Insieme"
+                },
+                "page": 1,
+                "col": 3
+            },
+            {
+                "id": "a-guest",
+                "guest": {
+                    "id": 3,
+                    "provider": "com.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider#0"
+                },
+                "page": 1,
+                "row": 4,
+                "w": 3,
+                "h": 2
+            }
+        ],
+        "dock": [
+            "com.android.camera2/com.android.camera.CameraLauncher#0",
+            "org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity#0",
+            "com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity#0",
+            "com.android.dialer/com.android.dialer.main.impl.MainActivity#0"
+        ],
+        "shape": {
+            "cols": 5,
+            "rows": 7,
+            "dock": 5
+        },
+        "kept": [
+            2
+        ],
+        "first": 1
+    },
+    "ready": true,
+    "faintRead": true
+}

@@ -1,0 +1,8 @@
+shape-seen
+     70 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+    198 s  shape-seen
+    127 s  shape-looks
+      4 s  the logs, at the end
+    394 s  all of shape-seen: 806 s before the 1200 s after which no other check starts

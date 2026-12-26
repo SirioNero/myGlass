@@ -1,0 +1,16 @@
+guests
+     69 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     12 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     53 s  host-add
+     45 s  host-glass
+     28 s  host-restart
+     40 s  host-resize
+      9 s  host-hold
+     26 s  host-gone
+     38 s  host-touch
+     21 s  host-twice
+    121 s  host-scroll
+     49 s  apps-open
+      5 s  the logs, at the end
+    500 s  all of guests: 700 s before the 1200 s after which no other check starts
