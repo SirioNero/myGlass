@@ -6911,9 +6911,12 @@ def house_hand():
         raise Unseen(f"each time that a finger came down on the button of {LAMP} the house was looked at: {asked_house()[-6:]}")
     try:
         other, told = next(one for one in verbs if one != word), told_to_do()
-        if not until(lambda: looked() > before, 60):
-            raise Unseen(f"for a minute nobody has asked how the house is: {asked_house()[-4:]}")
-        need_push(LAMP, other)
+        # The friend has begun again with its lamps as they are at first: the first time that they are looked at this one may
+        # have come to be as it was here, and then it is the other way round half a minute later.
+        if not on_screen(lambda: (push_of(LAMP) or [None])[0] == other, 100):
+            if looked() < before + 2:
+                raise Unseen(f"for more than a minute nobody has asked how the house is: {asked_house()[-4:]}")
+            raise Wrong(f"the lamps were the other way round each time that somebody asked, and the button of {LAMP} is still {push_of(LAMP)}. On the screen: {words()}")
         time.sleep(1)
     finally:
         touch("motionevent", "UP", *at)
