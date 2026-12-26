@@ -946,8 +946,14 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       garage, una serratura, un allarme, un sensore, e quello che non si conosce, mai. Prese, clima, scene, script e pulsanti
       vogliono due tocchi (`twice`): cosa fanno non lo sa nessuno.
     - Un tocco non vale (`Press`) se il tasto è arrivato, ha cambiato parola o si è spostato da meno di mezzo secondo: era
-      per quello che c'era prima. Quello che fa è il verbo che c'era scritto quando il dito è sceso. Nessuno comanda senza
-      passare da lì.
+      per quello che c'era prima. Né se da meno di mezzo secondo è cambiato quello che ha intorno (`Calm`): un menu, la pagina
+      "Ricerca", le notifiche o la tastiera che se ne sono andati, il foglio che è tornato al suo posto. Vanno via tutti in un
+      momento, il tasto lì sotto c'era da sempre, e il secondo di due tocchi svelti fuori da un menu accenderebbe una luce. Una
+      cosa nuova che può coprire i risultati si aggiunge lì (`beside` in `home/Library.kt`, `Searching.covered`). Un dito che si
+      sposta, anche lungo il tasto, non l'ha toccato. Quello che un tocco fa è il verbo che c'era scritto quando il dito è
+      sceso. Nessuno comanda senza passare da lì.
+    - Chi si fa leggere lo schermo sente il tasto un momento prima di premerlo, e intanto la parola può cambiare: con lei c'è
+      com'è la cosa (`stateDescription`), che si rilegge da sé quando cambia lì, e «Conferma» dice anche cosa.
     - Una chiamata a un'altra app non si interrompe, e può non finire mai: una fonte ha due thread suoi, uno per leggere e
       uno per comandare, e chi non aspetta più smette di ascoltare. Il client è quello instabile: con l'altro, se cade la
       fonte Android chiude anche myGlass.
@@ -1311,9 +1317,11 @@ Difetti noti:
       c'è la ricerca la propone per prima, un tocco apre l'amica, che lascia entrare myGlass, e tornando indietro le cose
       sono lì, trovate per nome, per stanza e per quello che sono; una temperatura che si guarda si aggiorna dov'è),
       `house-act` (il tasto accende e la riga lo dice; due tocchi svelti ne fanno uno, e un dito che scende sul tasto e
-      scorre nessuno; cancello, garage e serratura non hanno un tasto, e un tocco lì non fa niente; la presa vuole il secondo
-      tocco, e del primo si dimentica; il tasto Vai apre quella che la sua app mostra, e non ne comanda nessuna; di una luce
-      che non risponde si legge «Inviato, nessuna conferma»; chi legge lo schermo preme il tasto senza un dito),
+      scorre, o va lungo il tasto, nessuno; cancello, garage e serratura non hanno un tasto, e un tocco lì non fa niente; la
+      presa vuole il secondo tocco, e del primo si dimentica; il tasto Vai apre quella che la sua app mostra, e non ne comanda
+      nessuna; di una luce che non risponde si legge «Inviato, nessuna conferma»; chi legge lo schermo preme il tasto senza un
+      dito), `house-over` (il menu di un'altra riga copre tutto, e un tocco dove una luce ha il suo tasto lo manda via: il
+      secondo, che arriva subito, alla luce non fa niente, uno che arriva dopo sì),
       `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e quello che
       si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è nessuno di
       quei nomi e di quelle stanze, né quello che è stato scritto).
@@ -1493,8 +1501,8 @@ Difetti noti:
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
     `sources-seen` fino a 6 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
     altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
-    Con `focus`, `sources`, `sources-seen` e `published-photo` i gruppi sono ventiquattro, e GitHub dà venti macchine alla
-    volta: in una corsa intera almeno quattro aspettano che altri finiscano. Il 26 dicembre, con altre corse accanto, hanno
+    Con `focus`, `sources`, `sources-seen`, i tre della casa e `published-photo` i gruppi sono ventisette, e GitHub dà venti
+    macchine alla volta: in una corsa intera almeno sette aspettano che altri finiscano. Il 26 dicembre, con altre corse accanto, hanno
     aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
