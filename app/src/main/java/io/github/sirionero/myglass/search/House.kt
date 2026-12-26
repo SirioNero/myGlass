@@ -71,6 +71,8 @@ internal data class Housed(
     val after: Map<String, Pair<Outcome, Long>> = emptyMap(),
     /** Why they were not brought up to date. */
     val stale: Outcome? = null,
+    /** Whether there is a source to ask at all. */
+    val open: Boolean = false,
 ) {
     fun thing(id: String): Thing? = newer[id] ?: things?.by?.get(id)
 
@@ -136,14 +138,18 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
         silent.forget()
         refreshes.forget()
         forget()
-        state.value = Housed()
+        state.value = Housed(open = door != null)
     }
 
     /** Whether its list is here for who looks through it, or another app has to be asked for it first. */
     val there: Boolean get() = state.value.things != null && time.now - used < KEPT
 
-    /** The list, for who looks through it: as soon as it is there, or null when the source gives none. */
+    /**
+     * The list, for who looks through it: as soon as it is there, or null when the source gives none. The search hears that the
+     * house is on while what allowed it is still being written, and its source is there only after that: it is waited for.
+     */
     suspend fun things(): Things? = here {
+        now.first { it.open }
         begin()
         now.first { it.things != null || !it.reading }.things
     }
@@ -250,7 +256,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
     private fun forget() {
         stamp = null
         hollow = false
-        state.update { Housed(said = it.said, reading = it.reading, doing = it.doing) }
+        state.update { Housed(said = it.said, reading = it.reading, doing = it.doing, open = it.open) }
     }
 
     /**
