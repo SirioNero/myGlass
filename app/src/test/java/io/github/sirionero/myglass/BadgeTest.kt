@@ -2,10 +2,12 @@ package io.github.sirionero.myglass
 
 import io.github.sirionero.myglass.apps.IconArt
 import io.github.sirionero.myglass.apps.IconShape
+import io.github.sirionero.myglass.apps.asideOf
 import io.github.sirionero.myglass.apps.badge
 import io.github.sirionero.myglass.apps.hairAround
 import io.github.sirionero.myglass.theme.contrast
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.hypot
@@ -89,6 +91,32 @@ class BadgeTest {
         }
         // What the picture has there in place of its colour, a line or a letter, doesn't change it.
         assertEquals(hairAround(List(40) { 0xFF106B1E.toInt() }), hairAround(List(40) { if (it < 8) -1 else 0xFF106B1E.toInt() }))
+    }
+
+    @Test
+    fun `the sign of an action is beside it, whole, and as large as those of the other actions`() {
+        val side = 168
+        /** Where a sign ends, left, top, right and bottom, that fills this much of its icon: as it was, and beside its badge. Null where it stays. */
+        fun ends(left: Float, top: Float, right: Float, bottom: Float): List<Float>? {
+            val sign = IntArray(side * side) { if (it % side in (left * side).roundToInt() until (right * side).roundToInt() && it / side in (top * side).roundToInt() until (bottom * side).roundToInt()) -1 else 0 }
+            return asideOf(sign, side)?.let { listOf(it.x + left * it.part, it.y + top * it.part, it.x + right * it.part, it.y + bottom * it.part) }
+        }
+        // As the actions of real apps are: most are a third of the icon, some are more than half of it, high or wide, and not in its middle.
+        val signs = listOf(listOf(0.33f, 0.33f, 0.67f, 0.67f), listOf(0.23f, 0.23f, 0.77f, 0.77f), listOf(0.23f, 0.34f, 0.77f, 0.66f), listOf(0.34f, 0.23f, 0.76f, 0.77f), listOf(0.29f, 0.21f, 0.79f, 0.71f), listOf(0.40f, 0.40f, 0.60f, 0.58f))
+        for ((left, top, right, bottom) in signs) {
+            val (l, t, r, b) = ends(left, top, right, bottom)!!
+            val was = maxOf(right - left, bottom - top)
+            assertEquals("as large as it was, or as there is room for", minOf(was, 0.38f), maxOf(r - l, b - t), 0.006f)
+            assertEquals("of the same form", (right - left) / (bottom - top), (r - l) / (b - t), 0.03f)
+            for (shape in IconShape.entries) for (glass in listOf(true, false)) {
+                val pane = (if (glass) shape.onGlass else shape).points(1f, IconArt.RIM)
+                for ((x, y) in listOf(l to t, r to t, l to b, r to b)) assertTrue("$shape, $glass: $x, $y", pane.holds(x, y))
+                // The badge has round corners, and so has nearly every sign: a hair less of it is what comes nearest.
+                assertTrue("$shape, $glass: the badge is on it, $r, $b", !outline(shape, glass, room = true).holds(r - 0.01f, b - 0.01f))
+            }
+        }
+        assertNull("the mark of a site, as large as its icon nearly", ends(0.15f, 0.2f, 0.85f, 0.8f))
+        assertNull("nothing", asideOf(IntArray(side * side), side))
     }
 
     @Test

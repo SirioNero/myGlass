@@ -188,9 +188,9 @@ object IconArt {
      */
     fun density(side: Int, layers: Boolean): Int = if (layers) densityFor(108, ceil(side * BLEED).toInt()) else densityFor(48, large(side))
 
-    /** An icon as a [look] wants it: see [glyph] and [colour]. */
-    fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape, plates: Plates): Drawn =
-        if (look == IconLook.Glass) Drawn(glyph(icon, side, cut), Plated.No) else colour(icon, side, cut, plates)
+    /** An icon as a [look] wants it: see [glyph] and [colour]. One that is [marked] has a badge coming on it, and a sign makes room for that. */
+    fun of(icon: Drawable, look: IconLook, side: Int, cut: IconShape, plates: Plates, marked: Boolean = false): Drawn =
+        if (look == IconLook.Glass) Drawn(glyph(icon, side, cut, marked), Plated.No) else colour(icon, side, cut, plates, marked)
 
     /**
      * The icon of a shortcut with the [mark] of its app on it, small, where [badge] says: drawn in the same look, and cut
@@ -248,11 +248,22 @@ object IconArt {
         return Drawn(out, icon.plated)
     }
 
-    /** The icon's own colours, cut to [cut] and with a thread of light on the edge, as thin as that of the glass. */
-    fun colour(icon: Drawable, side: Int, cut: IconShape, plates: Plates): Drawn {
+    /** The icon's own colours, cut to [cut] and with a thread of light on the edge, as thin as that of the glass. [marked] is as in [of]. */
+    fun colour(icon: Drawable, side: Int, cut: IconShape, plates: Plates, marked: Boolean = false): Drawn {
+        val drawn = square(icon, side, cut, plates)
+        if (marked) aside(drawn.art, icon, groundOf(drawn.art.pixels(), side)?.colour) { square(icon, it, cut, plates).art }
+        val canvas = Canvas(drawn.art)
+        val shape = outline(cut, side.toFloat())
+        mask(canvas, side, shape)
+        thread(canvas, side.toFloat(), shape)
+        mask(canvas, side, shape)
+        return drawn
+    }
+
+    /** All that the shape [cut] is cut out of: the drawing of an [icon], and its ground up to the corners. */
+    private fun square(icon: Drawable, side: Int, cut: IconShape, plates: Plates): Drawn {
         val out = createBitmap(side, side)
         val canvas = Canvas(out)
-        val shape = outline(cut, side.toFloat())
         var plated = Plated.No
         if (icon is AdaptiveIconDrawable) {
             draw(icon.background, canvas, side, BLEED)
@@ -279,11 +290,25 @@ object IconArt {
                 plated = if (plate == plates.usual) Plated.Usual else Plated.Other
             }
         }
-        mask(canvas, side, shape)
-        thread(canvas, side.toFloat(), shape)
-        mask(canvas, side, shape)
         return Drawn(out, plated)
     }
+
+    /**
+     * Puts the sign that an [icon] is, if it is one, beside the badge that comes on it, see [asideOf]: it is [drawn] again as large as it is
+     * there, alone, and its [ground] goes on around it. On glass it has none.
+     */
+    private fun aside(out: Bitmap, icon: Drawable, ground: Int?, drawn: (side: Int) -> Bitmap) {
+        if (signOf(pixelsOf(icon, LOOKED), LOOKED) == null) return
+        fun alone(art: Bitmap) = art.pixels().also { for (at in it.indices) if (ground != null && apart(it[at], ground) <= SAME) it[at] = 0 }
+        val aside = asideOf(alone(out), out.width) ?: return
+        val sign = drawn((out.width * aside.part).roundToInt())
+        sign.setPixels(alone(sign), 0, sign.width, 0, 0, sign.width, sign.height)
+        out.eraseColor(ground ?: Color.TRANSPARENT)
+        Canvas(out).drawBitmap(sign, (out.width * aside.x).roundToInt().toFloat(), (out.width * aside.y).roundToInt().toFloat(), null)
+        sign.recycle()
+    }
+
+    private fun Bitmap.pixels() = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
 
     /**
      * The drawing alone of an old [icon] that is a tile or a disc, in a square of [large]: of one colour, see [OwnTile], or with a ground,
@@ -347,14 +372,15 @@ object IconArt {
     /** A shape that has a square's corners, or nearly: the others cut away what an icon has near its own. */
     private val IconShape.square get() = this == IconShape.Squircle || this == IconShape.Square
 
-    /** The points of an old icon, all of it, [side] pixels wide. */
+    /** The points of an icon, all of it, [side] pixels wide. */
     private fun pixelsOf(icon: Drawable, side: Int): IntArray {
         val whole = createBitmap(side, side)
-        draw(icon, Canvas(whole), side, 1f)
-        val pixels = IntArray(side * side)
-        whole.getPixels(pixels, 0, side, 0, 0, side, side)
-        whole.recycle()
-        return pixels
+        val canvas = Canvas(whole)
+        if (icon is AdaptiveIconDrawable) {
+            draw(icon.background, canvas, side, BLEED)
+            draw(icon.foreground, canvas, side, BLEED)
+        } else draw(icon, canvas, side, 1f)
+        return whole.pixels().also { whole.recycle() }
     }
 
     private fun large(side: Int) = (side * LARGE).roundToInt()
@@ -384,9 +410,10 @@ object IconArt {
         canvas.drawPath(outline, line)
     }
 
-    /** Only the drawing, in white on nothing: the glass colours it. [cut] is the shape of that glass. */
-    fun glyph(icon: Drawable, side: Int, cut: IconShape = IconShape.Squircle): Bitmap {
+    /** Only the drawing, in white on nothing: the glass colours it. [cut] is the shape of that glass, and [marked] is as in [of]. */
+    fun glyph(icon: Drawable, side: Int, cut: IconShape = IconShape.Squircle, marked: Boolean = false): Bitmap {
         val out = drawing(icon, side, cut)
+        if (marked) aside(out, icon, null) { drawing(icon, it, cut) }
         // One that its app made for glass can go on past the edge: it ends where the glass takes the light.
         mask(Canvas(out), side, outline(cut, side.toFloat(), side * RIM))
         return out
