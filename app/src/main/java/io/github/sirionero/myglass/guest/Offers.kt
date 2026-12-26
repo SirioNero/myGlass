@@ -75,9 +75,14 @@ private const val MANY = 6
 /** With no more widgets than these, they are all shown without a touch. */
 private const val FEW = 6
 
-/** The room for the picture of a widget in the list, in dp, and what a picture on a stage leaves free around it. */
+/**
+ * The room for the picture of a widget in the list, in dp: as wide for all, which keeps their names in line, and [LOW] for one
+ * of a single row of cells, which would be larger here than on the Home, or in the middle of nothing. And what a picture on a
+ * stage leaves free around it.
+ */
 private const val WIDE = 148f
 private const val HIGH = 100f
+private const val LOW = 56f
 private const val EDGE = 8f
 
 /** How much of the colour of the writing a stage is made of: enough for a white picture to be read on a white page. */
@@ -193,13 +198,15 @@ internal fun Preview(offer: Offer, cells: Cells, grid: CellGrid, like: RemoteVie
     var laidOut by remember(offer.key) { mutableStateOf<Tone?>(null) }
     val art = if (failed) rememberPicture(offer) else null
     val staged = (if (failed) art?.tone else laidOut)?.lostOn(theme.look.dark) == true
+    // Known before there is anything to show: no row moves when its picture comes.
+    val room = if (cells.h == 1) LOW else HIGH
     val wide = if (staged) WIDE - 2 * EDGE else WIDE
-    val high = if (staged) HIGH - 2 * EDGE else HIGH
+    val high = if (staged) room - 2 * EDGE else room
     val stage = remember(corner) { Squircle(16.dp, corner) }
     val w = grid.width(cells.w)
     val h = grid.height(cells.h)
     Box(
-        Modifier.size(WIDE.dp, HIGH.dp).then(if (staged) Modifier.background(theme.ink.copy(alpha = STAGE), stage) else Modifier),
+        Modifier.size(WIDE.dp, room.dp).then(if (staged) Modifier.background(theme.ink.copy(alpha = STAGE), stage) else Modifier),
         if (staged) Alignment.Center else Alignment.CenterStart,
     ) {
         if (failed) {
