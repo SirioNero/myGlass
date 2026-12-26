@@ -11853,13 +11853,11 @@ def lifted_from(app, box, seen_box, middles, name):
 
 def collection_menu():
     """An app held on the glass of a collection has the menu of an app of the list, Aggiungi alla Home with it; and its copy
-    is lifted from where it is, as large as it is there, and flat as on that glass. Here the icons are of glass: flat they
-    have a tile, and on the Home a glass of their own. One held in a collection that is open has its menu as in a folder
-    that is open, and the copy is flat in the same way."""
-    first = settings()
+    is lifted from where it is, as large as it is there. One held in a collection that is open has its menu as in a folder
+    that is open, and its copy is lifted in the same way. The icon of the emulator is all a picture: inside it the copy of
+    one that is flat, as on the glass, is the same as one that is not, which has a shadow around it."""
     app = CONTACTS[0]
     try:
-        start_with(first | {"icons": "glass"})
         app_list()
         if not on_screen(lambda: TALK in shelf_of(app), 15):
             raise Unseen(f"{app} is not on the glass of {TALK}. On the screen: {words()}")
@@ -11900,7 +11898,6 @@ def collection_menu():
             raise Wrong(f"the menu does not say whose it is: the copy of {app} is not as it was in {TALK} open, or not lifted. {inside}")
         return f"{on[0].upper()}{on[1:]}; {inside}"
     finally:
-        start_with(first)
         home()
 
 
@@ -13077,7 +13074,7 @@ STEPS = [
     ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
     ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
     ("collection-open", "held between its apps a collection opens over the list, its apps open from there, and the way back and a touch outside close it", collection_open),
-    ("collection-menu", "an app held on a collection, and one in a collection that is open, have the menu of the list, and are lifted from where they are, flat as on the glass", collection_menu),
+    ("collection-menu", "an app held on a collection, and one in a collection that is open, have the menu of the list, and are lifted from where they are, as large as they are", collection_menu),
     ("a-to-z", "the field brings the apps from A to Z under their letters; scrolled, the keyboard goes and they stay; the way back brings the collections", a_to_z),
     ("a-to-z-letters", "a finger on the letters at the edge goes to the last ones and back to the first", a_to_z_letters),
     ("collections-again", "turned off again, the list is the one of all the apps", collections_again),

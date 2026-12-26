@@ -1919,9 +1919,10 @@ Difetti noti:
       quattro app più aperte l'elenco è in raccolte: «Più usate» per prima con quattro app, Telefono, Messaggi e Contatti in
       «Chiamate e messaggi», Impostazioni negli strumenti, ognuna detta col suo nome e quante app ha), `collection-open`
       («Chiamate e messaggi» tenuta in mezzo al vetro si apre con le sue app e i loro nomi, Contatti si apre da lì, Indietro e
-      un tocco sul campo la chiudono e l'elenco resta), `collection-menu` (con le icone di vetro, Contatti tenuta sulla
-      raccolta e nella raccolta aperta ha il menu dell'elenco con «Aggiungi alla Home», e la copia della sua icona è quella
-      di lì, piatta e 1,07 volte più grande: `collection-menu-held.png`, `collection-menu-in.png`), `a-to-z` (il campo porta
+      un tocco sul campo la chiudono e l'elenco resta), `collection-menu` (Contatti tenuta sulla raccolta e nella raccolta
+      aperta ha il menu dell'elenco con «Aggiungi alla Home», e la copia della sua icona è quella di lì, al suo posto, 1,07
+      volte più grande: `collection-menu-held.png`, `collection-menu-in.png`; piatta o no, dentro l'icona dell'emulatore
+      è la stessa, e la copia piatta la mostrano le foto del debug), `a-to-z` (il campo porta
       le app dalla A alla Z sotto le loro lettere, in ordine; scorrendo la tastiera va via e loro restano; Indietro riporta
       alle raccolte, e di nuovo chiude l'elenco),
       `a-to-z-letters` (un dito in fondo all'indice porta alle ultime lettere, in cima di nuovo alla prima),
