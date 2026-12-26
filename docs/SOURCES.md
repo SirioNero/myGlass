@@ -279,9 +279,9 @@ not speak, it is not used, and the settings of the search say which of the two a
 
 - myGlass keeps a list in memory, for up to ten minutes after the last search that used it. It writes none of it to disk, to a
   backup or to the log.
-- Whether the person has turned a source on in myGlass is not carried by a backup or by a copy of the settings: on another
-  phone the person turns it on again. It is remembered with the certificate of the source, and forgotten if the source goes
-  away or comes back signed by somebody else.
+- What the person has allowed in myGlass is not carried by a backup or by a copy of the settings: on another phone the person
+  turns the source on again, also where a copy says that it was on. It is remembered with the certificate of the source, and
+  forgotten if the source goes away or comes back signed by somebody else.
 - A source keeps its own copy where it likes; a cache is the right place. It deletes the copy when the person turns the source
   off, or changes what it talks to. Its own switch should not travel in a backup either.
 
