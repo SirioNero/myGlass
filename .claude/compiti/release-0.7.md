@@ -34,21 +34,23 @@ Dopo, la stessa sera:
 
 | # | Compito | Ramo | Chi | Quando |
 |---|---|---|---|---|
-| 6 | il giallo sul vetro | `fix/guest-glass-yellow` | sviluppo «vetro» | sparito anche all'utente: si corregge solo se una corsa lo riproduce, se no va nei difetti noti; niente 0.6.1 |
+| 6 | il giallo sul vetro | `fix/guest-glass-yellow` | sviluppo «vetro» | fatto: nei difetti noti (2f5c8449); niente 0.6.1. Da aggiungere alle app vere della Preview (`apps`): il widget di Fossify Calendar col vetro dal menu, in un tema chiaro e in uno scuro |
 | 7 | Binks: Bitcoin e Lightning | myGlass `feature/binks`; README di myCar e Xonos su `claude/brave-tesla-taavr9`; Plancia sul ramo della porta | sviluppo «Binks» | subito; myGlass con la 0.7.0, i README con un link all'utente, Plancia con la porta |
-| 8 | i primi risultati del web | — | da dare | dopo il sì dell'utente (internet) e col disegno |
-| — | i file salvati della 0.6.0 per i test | `chore/saved-0.6.0` | sviluppo «vetro» | dopo `published` su `main` |
+| 8 | i primi risultati del web, e l'icona del browser | `feature/web-results` | sviluppo «web» | l'utente ha detto sì il 26 dicembre; disegno, punto 6 |
+| — | i file salvati della 0.6.0 per i test | `chore/saved-0.6.0` | sviluppo «vetro» | fatto (8b73b2db) |
 | 1 | spazio privato | `feature/private-space` | sviluppo «profili» | subito |
 | 2 | l'elenco delle app a raccolte | `feature/app-library` | sviluppo «profili» | dopo l'1 e col disegno |
 | 4, 5 | la porta di Plancia, seconda versione | Plancia `claude/brave-tesla-taavr9`, myGlass `feature/house-rooms` | sviluppo «casa» | subito |
 | 4, 5 | stanza e persona nella ricerca, i contatti | `feature/house-rooms` | sviluppo «casa» | dopo la porta e col disegno |
-| 3 | le icone delle app da scaricare | `feature/store-icons` | da dare | dopo il sì dell'utente |
-| 2-5 | il disegno | — | estetica | subito; va in `design-0.7.md` |
+| 3 | le icone delle app da scaricare | `feature/store-icons` | sviluppo «vetro» | l'utente ha detto sì il 26 dicembre; disegno, punto 5 |
+| 2-6 | il disegno | — | estetica | fatto: `design-0.7.md` |
 
 Le stesse cartelle non hanno due agenti insieme:
 - «vetro» lavora in `glass/` e `guest/`;
 - «profili» in `apps/`, nell'elenco delle app e nel manifest;
-- «casa» in `search/House*`, `Pact`, `Things`, `Press`, `Trust`, `Waits` e in `docs/SOURCES.md`.
+- «casa» in `search/House*`, `Pact`, `Things`, `Press`, `Trust`, `Waits` e in `docs/SOURCES.md`, poi (fase 2) in `lamp` e
+  `onLamp` del tema;
+- «web» in `search/Web*`; «vetro» in `tools/fdroid/` e nelle icone delle app da scaricare.
 
 `Results.kt` e `Found.kt` li tocca uno alla volta, chi lo chiede al coordinatore. `.github/preview-release.py`, i testi e
 `CLAUDE.md` li toccano tutti: ognuno scrive vicino al suo gruppo o al suo argomento, senza riformattare il resto.
@@ -66,16 +68,22 @@ Le stesse cartelle non hanno due agenti insieme:
 - **Persone**: Plancia dà la posizione di una persona solo se lì è acceso un interruttore nuovo, spento finché la persona non
   lo accende. myGlass non scrive posizioni su disco né nel log: le tiene in memoria come il resto dell'elenco (al più dieci
   minuti). La freccia apre la mappa del telefono. Non è un comando di casa: è un'app che si apre.
-- **Icone delle app da scaricare**: myGlass non ha `INTERNET`, quindi andrebbero dentro l'APK, ognuna con la licenza della sua
-  app. È un file con licenza propria, e l'APK cresce: serve il sì dell'utente, con quanti MB costa.
+- **Icone delle app da scaricare**: dentro l'APK, ognuna con la licenza della sua app. Il 26 dicembre gli è stato chiesto in
+  chiaro: «Posso mettere dentro myGlass le icone delle app da scaricare da F-Droid? Sono i disegni di quelle app, ognuno con la
+  sua licenza, e myGlass diventerebbe più pesante di qualche MB.» Ha risposto «Sì, procedi». Quelle delle app più conosciute,
+  entro circa 8 MB (si sceglie dopo la misura); il peso esatto gli si dice prima di pubblicare.
 - **Raccolte**: somiglianza di stile, disegni e nomi nostri. Il nome della funzione di Apple non va nell'app.
 - **Binks**: la stessa parte in ogni app e in ogni README: «Offri un liquore a Binks» in ogni lingua, poi Bitcoin e Lightning.
   L'offerta Lightning (BOLT12, 392 caratteri) si copia sempre da un file, mai a mano, e alla fine si confronta byte per byte.
   myCar e Xonos per ora cambiano solo il README, senza versioni nuove; nelle loro app arriva con le prossime versioni.
-- **Risultati del web**: myGlass non ha `INTERNET`, quindi oggi apre solo il browser. Per i primi risultati con le immagini
-  servirebbe, e solo quando chi cerca li chiede con un tocco. L'utente ha risposto «procedi» a «finché non mi rispondi, vado
-  avanti senza», che vale in tutti e due i sensi: gli è stato chiesto di nuovo, in chiaro. Lo stesso per le icone delle app da
-  scaricare.
+- **Risultati del web**: il 26 dicembre gli è stato chiesto in chiaro (il primo «procedi» valeva in tutti e due i sensi):
+  «Posso dare a myGlass il permesso di usare internet solo per mostrarti i primi risultati del web, quando tocchi "Mostra
+  risultati dal web"? Quello che hai scritto andrebbe a DuckDuckGo e a Wikipedia.» Ha risposto «Sì, procedi». Quindi
+  `INTERNET` solo per quella riga, in un punto solo del codice, e solo dopo il tocco; la fonte è accesa di partenza, perché la
+  riga da sola non manda niente. F-Droid potrebbe segnare myGlass con NonFreeNet per DuckDuckGo: è stato detto all'utente.
+- **Disegno** (`design-0.7.md`): le tre domande del direttore artistico le ha decise il coordinatore, e l'utente lo sa: le
+  luci accese sono oro (`lamp`); le icone delle app da scaricare stanno entro circa 8 MB; lo spazio privato che Android nasconde
+  si apre scrivendo «spazio privato» nella ricerca, come in Launcher3.
 - **Versioni**:
   - 0.6.1: non c'è, il giallo è sparito.
   - 0.7.0: il resto, Binks compreso, con Plancia ≥ 0.1.39 per stanze e persone. Con una Plancia più vecchia la ricerca resta
