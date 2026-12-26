@@ -1,7 +1,7 @@
 #!/bin/bash
 # The pictures of the Preview workflow, in groups. preview.sh <group> takes those of one, with an emulator on where nothing
-# was done before: no group counts on what another leaves, and no two have a picture with the same name. Nothing here stops
-# the run, so that whatever could be taken is published.
+# was done before: no group counts on what another leaves, and no two have a picture with the same name. Once myGlass is
+# installed nothing here stops the run, so that whatever could be taken is published.
 # The workflow asks it two things more: preview.sh groups "<names>", which groups to give an emulator to, and
 # preview.sh together <folder> "<names>", to make one of what they left.
 app=io.github.sirionero.myglass.dev
@@ -148,7 +148,7 @@ adb shell settings put secure long_press_timeout 2000
 # An emulator that has just started is busy, and so it is with a new app: until it is calm Android's own apps can hang.
 ui settle 120
 # Where Gradle leaves the APK; the workflow builds it on another machine, and says where it has come.
-adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}"
+adb install -r -g "${APK:-app/build/outputs/apk/debug/app-debug.apk}" || { echo "::error title=$group::myGlass did not install"; exit 1; }
 ui settle 60
 adb shell cmd locale set-app-locales $app --user 0 --locales it-IT
 adb shell cmd role add-role-holder android.app.role.HOME $app 0
@@ -597,4 +597,7 @@ adb shell pidof $app > $out/alive.txt || echo "myGlass is not running" > $out/al
   [ -n "$BEGUN" ] && printf ', after %d s for the emulator to be made and started' $(($(date +%s) - BEGUN - SECONDS))
   echo
 } | tee $out/timings.txt
-exit 0
+# An emulator that has stopped answering leaves the pictures empty, one after the other.
+empty=$(find $out -name '*.png' -size 0 | wc -l)
+[ $empty = 0 ] || echo "::error title=$group::The emulator stopped answering: $empty of its pictures are empty"
+[ $empty = 0 ]
