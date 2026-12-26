@@ -234,8 +234,7 @@ private fun FieldGlass(sheet: Sheet, travel: Travel, away: State<Float>) {
             compositingStrategy = CompositingStrategy.ModulateAlpha
         },
     ) {
-        // A defect, on purpose: a closed one is drawn too, where nobody sees it.
-        if (away.value >= 1f) return@Canvas
+        if (!sheet.out || away.value >= 1f || !travel.on && sheet.listed <= 0f) return@Canvas
         val now = if (travel.on) travel.now else null
         val at = now?.glass ?: travel.place.glass.translate(0f, sheet.below)
         val pane = if (now == null) field else BUTTON.towards(field, now.part, glass)

@@ -343,7 +343,7 @@ class Sheet(
         // A defect, on purpose: with the movements taken away it moves all the same.
         val still = scope.coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f
         val slow = object : androidx.compose.ui.MotionDurationScale {
-            override val scaleFactor = 3f
+            override val scaleFactor = 1f
         }
         moving = scope.launch(if (still && focus) slow else kotlin.coroutines.EmptyCoroutineContext, CoroutineStart.UNDISPATCHED) {
             springTo(open, if (to) 1f else 0f, if (to && focus) Motion.SearchSettle else Motion.Settle, at, clock()) {
