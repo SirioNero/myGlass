@@ -13,8 +13,12 @@ internal object WebPlaces {
     const val ANSWERS = "api.duckduckgo.com"
     const val DUCK = "duckduckgo.com"
 
-    /** Of Wikipedia: the two whose pages are asked for, and where their pictures are. */
+    /**
+     * Of Wikipedia: the two whose pages are asked for, and where their pictures are. In its answers of 26 December 2026 they are
+     * on a host of their own ([THUMBS]); before they were on that of its files ([UPLOADS]), and may be again.
+     */
     val WIKIS = setOf("it.wikipedia.org", "en.wikipedia.org")
+    const val THUMBS = "thumb.wikimedia.org"
     const val UPLOADS = "upload.wikimedia.org"
 
     /** No address that is asked for or opened is longer. */
@@ -66,22 +70,36 @@ internal object WebPlaces {
             SUGGESTS -> path.startsWith("/ac/?")
             ANSWERS -> path.startsWith("/?")
             in WIKIS -> path.startsWith("/w/api.php?")
-            DUCK, UPLOADS -> isPicture(host, path)
+            DUCK, THUMBS, UPLOADS -> isPicture(host, path)
             else -> false
         }
     }
 
-    /** Where the picture that an answer [said] is, if it may be asked for: DuckDuckGo gives a path of its own, Wikipedia a whole address. */
+    /**
+     * Where the picture that an answer [said] is, if it may be asked for: DuckDuckGo gives a path of its own, Wikipedia a whole
+     * address. To that Wikipedia adds where it gave it (`utm_source=it.wikipedia.org`, `utm_campaign=api`): those words are the
+     * same for everybody, the picture does not need them, and they do not go.
+     */
     fun picture(said: String?): String? {
         val text = said?.trim().orEmpty()
-        val url = when {
-            text.isEmpty() -> return null
-            text.startsWith("//") -> "https:$text"
-            text.startsWith("/") -> "https://$DUCK$text"
-            else -> text
-        }
+        val url = untagged(
+            when {
+                text.isEmpty() -> return null
+                text.startsWith("//") -> "https:$text"
+                text.startsWith("/") -> "https://$DUCK$text"
+                else -> text
+            },
+        )
         val (host, path) = parts(url) ?: return null
         return url.takeIf { isPicture(host, path) }
+    }
+
+    /** The [url] without the words of its query that say where it was found (`utm_…`), and without what comes after a `#`. */
+    private fun untagged(url: String): String {
+        val whole = url.substringBefore('#')
+        if ('?' !in whole) return whole
+        val kept = whole.substringAfter('?').split('&').filter { it.isNotEmpty() && !it.startsWith("utm_") }
+        return whole.substringBefore('?') + if (kept.isEmpty()) "" else kept.joinToString("&", "?")
     }
 
     /** An address that a touch gives to the browser: of the web, with nothing odd in it. The browser opens it, and not myGlass. */
@@ -93,7 +111,8 @@ internal object WebPlaces {
         return url.takeIf { host.isNotEmpty() && '@' !in host }
     }
 
-    private fun isPicture(host: String, path: String) = host == DUCK && path.startsWith("/i/") || host == UPLOADS && path.startsWith("/wikipedia/")
+    private fun isPicture(host: String, path: String) =
+        host == DUCK && path.startsWith("/i/") || (host == THUMBS || host == UPLOADS) && path.startsWith("/wikipedia/")
 
     /** The host and what comes after it of an HTTPS [url] that has neither a name nor a port before its host, nor anything odd in it. */
     private fun parts(url: String): Pair<String, String>? {

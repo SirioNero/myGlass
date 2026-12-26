@@ -1286,9 +1286,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       indirizzi che lascia passare `WebPlaces.mayAsk`. Tre richieste insieme: i suggerimenti della ricerca di DuckDuckGo
       (`ac.duckduckgo.com/ac/`, col `kl` della regione del telefono), la sua risposta istantanea (`api.duckduckgo.com`, con
       `t=myglass`), le prime tre pagine di Wikipedia, in italiano su un telefono in italiano e se no in inglese; poi al più
-      quattro immagini (`upload.wikimedia.org`, `duckduckgo.com/i/`). Quelle di Wikipedia sono larghe 250 punti:
-      Wikimedia le dà solo in certe larghezze (20, 40, 60, 120, 250, 330, 500, 960 e più), e a un'altra risponde 429
-      (T360589); con 240 non ne arrivava nessuna. Lo User-Agent è `myGlass/<versione>
+      quattro immagini (`duckduckgo.com/i/`, e di Wikipedia `thumb.wikimedia.org` o `upload.wikimedia.org`). Wikipedia dà
+      le sue su `thumb.wikimedia.org` (visto il 26 dicembre 2026: fino ad allora myGlass le lasciava passare solo da
+      `upload.wikimedia.org`, e non ne arrivava nessuna), con in fondo tre parole che dicono da dove le ha date
+      (`utm_source=it.wikipedia.org`, `utm_campaign=api`, `utm_content=thumbnail`): uguali per tutti, all'immagine non
+      servono, e non escono (`WebPlaces.picture`). Sono larghe 250 punti: Wikimedia le dà solo in certe larghezze (20, 40,
+      60, 120, 250, 330, 500, 960 e più), e a un'altra risponde 429 (T360589). Lo User-Agent è `myGlass/<versione>
       (+https://github.com/SirioNero/myGlass)`; niente cookie (se il processo ne ha un gestore non si chiede niente),
       niente cache, niente Referer, niente id, nessun reindirizzamento seguito, e ogni connessione si chiude appena
       letta la risposta (`Connection: close`: Android la terrebbe aperta cinque minuti).

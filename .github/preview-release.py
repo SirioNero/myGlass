@@ -5623,7 +5623,7 @@ class Stays(urllib.request.HTTPRedirectHandler):
 def web_to_the_runner():
     """What DuckDuckGo and Wikipedia answer the runner for the same words, asked as myGlass asks them (WebPlaces.kt): where
     something did not come to the emulator, whether there was anything to give. The answer of Wikipedia is in
-    web-runner.json."""
+    web-runner.json. A picture is asked as myGlass asks it, without the words that Wikipedia adds to say where it gave it."""
     words = urllib.parse.quote(MOUNTAIN)
     wiki = (f"https://it.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch={words}"
             "&gsrlimit=3&prop=pageimages%7Cdescription%7Cextracts%7Cinfo&piprop=thumbnail&pithumbsize=250&exintro=1&explaintext=1"
@@ -5656,7 +5656,9 @@ def web_to_the_runner():
         thumbs = [page["thumbnail"]["source"] for page in pages if "source" in page.get("thumbnail", {})]
         said.append(f"Wikipedia gives {len(thumbs)} pictures for {len(pages)} pages")
         if thumbs:
-            said.append(f"the first picture answers {asked(thumbs[0])[0]}")
+            first = urllib.parse.urlsplit(thumbs[0])
+            kept = "&".join(part for part in first.query.split("&") if part and not part.startswith("utm_"))
+            said.append(f"the first picture, on {first.hostname}, answers {asked(urllib.parse.urlunsplit(first._replace(query=kept, fragment='')))[0]}")
     said.append(f"DuckDuckGo's instant answer {asked(duck)[0]}")
     return "To the runner " + ", ".join(said)
 

@@ -132,6 +132,9 @@ class WebTest {
             "https://de.wikipedia.org/w/api.php?action=query",
             "https://it.wikipedia.org/wiki/Roma",
             "https://upload.wikimedia.org/other/a.jpg",
+            "https://thumb.wikimedia.org/other/a.jpg",
+            "https://thumb.wikimedia.org.example.org/wikipedia/a.jpg",
+            "https://commons.wikimedia.org/wikipedia/a.jpg",
             "https://example.org/i/a.jpg",
             "https://ac.duckduckgo.com/ac/?q=a b",
             "https://ac.duckduckgo.com/ac/?q=a\\b",
@@ -144,6 +147,7 @@ class WebTest {
         for (url in no) assertFalse(url, WebPlaces.mayAsk(url))
         assertTrue(WebPlaces.mayAsk("https://duckduckgo.com/i/abc.png"))
         assertTrue(WebPlaces.mayAsk("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg"))
+        assertTrue(WebPlaces.mayAsk("https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg"))
     }
 
     @Test
@@ -151,6 +155,13 @@ class WebTest {
         assertEquals("https://duckduckgo.com/i/abc.png", WebPlaces.picture("/i/abc.png"))
         assertEquals("https://duckduckgo.com/i/abc.png", WebPlaces.picture(" https://duckduckgo.com/i/abc.png "))
         assertEquals("https://upload.wikimedia.org/wikipedia/a.jpg", WebPlaces.picture("//upload.wikimedia.org/wikipedia/a.jpg"))
+        // Where Wikipedia gives them now, with the words that say where it did: those do not go.
+        assertEquals(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg",
+            WebPlaces.picture("https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Roma.jpg/250px-Roma.jpg?utm_source=it.wikipedia.org&utm_campaign=api&utm_content=thumbnail"),
+        )
+        assertEquals("https://thumb.wikimedia.org/wikipedia/a.jpg?v=2", WebPlaces.picture("https://thumb.wikimedia.org/wikipedia/a.jpg?utm_source=x&v=2#top"))
+        assertEquals("https://duckduckgo.com/i/abc.png", WebPlaces.picture("/i/abc.png?utm_medium=y"))
         for (no in listOf(null, "", "/assets/logo.png", "https://example.org/i/a.png", "http://duckduckgo.com/i/a.png", "/i/a b.png")) {
             assertNull("$no", WebPlaces.picture(no))
         }
@@ -220,6 +231,16 @@ class WebTest {
         assertEquals("https://it.wikipedia.org/wiki/Roma", pages[0].url)
         assertNull(pages[1].picture)
         assertEquals(emptyList<WikiPage>(), readPages("""{"batchcomplete":true}""".encodeToByteArray()))
+
+        // As Wikipedia answered on 26 December 2026: until then myGlass let no picture of it through.
+        val now = readPages(
+            """{"batchcomplete":true,"continue":{"gsroffset":3,"continue":"gsroffset||"},"query":{"pages":[{"pageid":7,"ns":0,"title":"Monte Bianco",
+               "index":1,"thumbnail":{"source":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Monte.jpg/250px-Monte.jpg?utm_source=it.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+               "width":250,"height":188},"description":"vetta","descriptionsource":"central","extract":"Una vetta.","contentmodel":"wikitext",
+               "fullurl":"https://it.wikipedia.org/wiki/Monte_Bianco","canonicalurl":"https://it.wikipedia.org/wiki/Monte_Bianco"}]}}""".encodeToByteArray(),
+        )!!
+        assertEquals("https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Monte.jpg/250px-Monte.jpg", now.single().picture)
+        assertTrue(WebPlaces.mayAsk(now.single().picture!!))
         assertEquals(emptyList<WikiPage>(), readPages("""{"query":{"pages":[{"title":"No address","index":1}]}}""".encodeToByteArray()))
         assertNull(readPages("{".encodeToByteArray()))
         assertNull(readPages("[]".encodeToByteArray()))
