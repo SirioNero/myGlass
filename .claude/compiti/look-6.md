@@ -286,6 +286,18 @@ uniscono in quest'ordine: `undo`, `small-looks` (porta anche le prove con le app
 uniti per prova: i risultati sono in `/tmp/claude-0/s/152947695241/scratchpad/small-looks/join/resolved/` (`undo/`, `dark-veil/`), e
 vanno guardati, non copiati a occhi chiusi, perché i rami sono andati avanti.
 
+**Dal coordinatore, 26 dicembre, 05:10 UTC: si può cominciare.** I tre rami sono finiti e letti: `feature/undo` a 84f09cfc (94 controlli su 94 con Android 15 e
+con la 17; dopo è cambiato solo il nome di una foto), `feature/small-looks` a feb316df (66 su 66 con tutti e due), `feature/real-apps-fixes` a 43ef82a6. I primi
+due hanno già dentro `main` con la ricerca e il velo di sera. Conflitti contati adesso: `undo` + `small-looks` in `estetica.md`, `CLAUDE.md`,
+`home/SizeFrame.kt` e due punti di `preview-release.py`; `real-apps-fixes` in `estetica.md`, `CLAUDE.md`, `docs/THEMES.md` e negli import di `GuestTest.kt`.
+
+- **L'alone dei nomi scuri dove la foto ha una zona scura** (l'ha lasciato da decidere chi ha corretto «Gli occhi»; foglio
+  `small-looks/fogli-finali/10-nomi.png`, ultime due righe). Il 30% di 1,5 dp è giusto dove la foto è chiara dappertutto, e lì resta. Sopra una foto chiara
+  con dentro un bosco i nomi stanno a 3,45:1, e in `main` a 3,98: sono scritte piccole, e lì si perdono. Dove sulla parte più scura della foto le lettere
+  scure da sole non arrivano a 4,5:1, l'alone è più forte e altrettanto stretto: 80% di 1,5 dp (4,6:1 nella simulazione). Quanto è scura lo dice quello che il
+  tema sa già della sua foto (`Backdrop.lights`), una volta per tema e sfondo e mai a ogni fotogramma; l'alone è uno solo per tutta la Home, e lo stesso
+  nella ricerca. Sullo sfondo del tema com'è disegnato non cambia niente. In `Theme.halo`, con un test; foto: `veil-light.png` prima e dopo, e una foto chiara
+  senza zone scure.
 - **`undo` con `small-looks`.** `home/SizeFrame.kt`: resta la riga di `undo`, con `roundOf(tile, apart)`, e la loro `roundOf` riceve quanto
   sta fuori la cornice (`APART`, o `ARC_APART` per gli archi): un widget di un'altra app ha il raggio di `guestRound`. Nello script della
   Preview `along(box, inside, bend)`: i punti sono `along(box, 7 - APART, drawn_in + APART)` (`APART` è 4 dopo le correzioni di `undo`), gli archi
