@@ -11436,7 +11436,7 @@ def space_menu():
             break
     else:
         raise Wrong(f"held, the clock of the space did not open a menu with Informazioni app. On the screen: {words()}")
-    picture("space-menu")
+    picture("space-menu-held")
     # Its middle is in the middle of its place, as far down as half of how large the icon is, which is not known here.
     near = [(middle + x, box[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
     now = pixels(seen_box)
