@@ -1,0 +1,15 @@
+folders
+     68 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     23 s  folder-born
+     40 s  folder-open
+     14 s  folder-fill
+     45 s  folder-name
+     28 s  folder-dock
+     36 s  folder-out
+     45 s  folder-menu
+     50 s  folder-large
+     37 s  folder-mirrored
+      2 s  the logs, at the end
+    355 s  all of folders: 845 s before the 1200 s after which no other check starts

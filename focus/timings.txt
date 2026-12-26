@@ -1,0 +1,14 @@
+focus
+     73 s  before this script: the emulator made and started
+     53 s  before its checks, the release installs
+     13 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     63 s  focus-open
+    109 s  focus-close
+     78 s  focus-stays
+     24 s  focus-keyboards
+     56 s  focus-list
+     27 s  focus-forgets
+     45 s  focus-still
+     70 s  focus-scrolls
+      3 s  the logs, at the end
+    540 s  all of focus: 660 s before the 1200 s after which no other check starts
