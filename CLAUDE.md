@@ -1321,10 +1321,10 @@ Difetti noti:
       presa vuole il secondo tocco, e del primo si dimentica; il tasto Vai apre quella che la sua app mostra, e non ne comanda
       nessuna; di una luce che non risponde si legge «Inviato, nessuna conferma»; chi legge lo schermo preme il tasto senza un
       dito), `house-over` (il menu di un'altra riga copre tutto, e un tocco dove una luce ha il suo tasto lo manda via: il
-      secondo, che arriva subito, alla luce non fa niente, uno che arriva dopo sì),
-      `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e quello che
-      si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è nessuno di
-      quei nomi e di quelle stanze, né quello che è stato scritto).
+      secondo, che arriva subito, alla luce non fa niente, uno che arriva dopo sì. Visto cadere su un ramo di prova, senza
+      `Calm`), `house-hand` (qualcuno in casa usa l'interruttore mentre un dito è sul tasto: la parola cambia sotto il dito, e
+      quello che si fa è quello che c'era scritto quando è sceso), `house-quiet` (nel log di myGlass e nei suoi file non c'è
+      nessuno di quei nomi e di quelle stanze, né quello che è stato scritto).
     - `house-trust`, che comincia con la casa già accesa: `house-copy` (una copia dice che Casa era accesa, e nient'altro di
       lei; rimessa, Casa è spenta, la pagina lo dice, e l'amica non riceve chiamate finché una mano non la riaccende),
       `house-fails` (l'amica che non risponde mai, che muore mentre accende, che lancia errori: la riga dice «Friend non
@@ -1499,11 +1499,12 @@ Difetti noti:
     mezzo), `shape-panes` di solito 8 e mezzo con `edit-panes`,
     che ci è appena arrivato (su una macchina lenta, a conti fatti, 11), `folders-seen` e `memory` fino a
     9, `start` fino a 8 e mezzo, `folders`, `pins-seen` e `shape-pages` fino a 8, `sources` fino a 7 e mezzo,
-    `sources-seen` fino a 6 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle
-    altre app). Uno dopo l'altro gli stessi controlli vorrebbero tre ore.
+    `sources-seen` fino a 6 e mezzo, `house` fino a 9, `house-trust` e `house-seen` fino a 7 e mezzo, `published-photo` 5,
+    `published` 3 (4 se la versione pubblicata conosce i widget delle altre app). Uno dopo l'altro gli stessi controlli
+    vorrebbero più di tre ore.
     Con `focus`, `sources`, `sources-seen`, i tre della casa e `published-photo` i gruppi sono ventisette, e GitHub dà venti
-    macchine alla volta: in una corsa intera almeno sette aspettano che altri finiscano. Il 26 dicembre, con altre corse accanto, hanno
-    aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
+    macchine alla volta: in una corsa intera almeno sette aspettano che altri finiscano. Il 26 dicembre, quando erano
+    ventiquattro e c'erano altre corse accanto, hanno aspettato in nove, fino a 8 minuti, e la corsa è durata 23 e mezzo.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
