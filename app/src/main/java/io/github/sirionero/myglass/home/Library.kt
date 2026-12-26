@@ -2,6 +2,7 @@ package io.github.sirionero.myglass.home
 
 import android.content.Context
 import android.provider.Settings.Secure
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,10 +39,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -73,6 +77,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -120,7 +125,9 @@ import io.github.sirionero.myglass.ui.Motion
 import io.github.sirionero.myglass.ui.rememberPush
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 /** From the bottom of the status bar: where the apps begin, and the strip where they fade out under the field. */
 private val APPS_TOP = 92.dp
@@ -171,6 +178,23 @@ fun Library(
     val grid = rememberLazyGridState()
     val focus = remember { FocusRequester() }
     val menu by rememberUpdatedState(asked)
+    // In collections, for who wants them so, and from A to Z once the field is touched.
+    val store = context.myGlass.store
+    val collections by remember(store) { store.settings.map { it.collections }.distinctUntilChanged() }.collectAsState(store.settings.value.collections)
+    val shelves = rememberLazyGridState()
+    val letters = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val opening = remember { Opening(scope) }
+    val focuses = LocalFocusManager.current
+    // The keyboard that a finger on the list from A to Z sends down, which leaves the caret where it is: no way back.
+    val lowered = remember { mutableStateOf(false) }
+    val down = remember(keyboard) {
+        {
+            lowered.value = true
+            keyboard?.hide()
+            Unit
+        }
+    }
     val searching = rememberSearching(
         apps,
         active = { sheet.out },
@@ -226,9 +250,30 @@ fun Library(
                 // Only asked for: a finger that is still scrolling them, when a key closes the list, would refuse
                 // scrollToItem, and this effect would end there for good.
                 grid.requestScrollToItem(0)
+                shelves.requestScrollToItem(0)
+                letters.requestScrollToItem(0)
             }
         }
     }
+    LaunchedEffect(sheet) {
+        // A collection that is open closes with the list, and is gone at once with it.
+        snapshotFlow { sheet.wanted to sheet.out }.collect { (wanted, out) -> if (!out) opening.drop() else if (!wanted) opening.close() }
+    }
+    LaunchedEffect(sheet, collections) {
+        if (!collections) return@LaunchedEffect
+        // From A to Z with nothing written, the way back goes back to the collections in one step, though it is the keyboard
+        // that takes it: it goes, and the caret with it. Not when a finger has sent the keyboard down to look.
+        val gone = KeyboardGone(context::keyboard)
+        var up = false
+        snapshotFlow { Triple(coming.getBottom(density), ime.getBottom(density), caret.value && window.isWindowFocused && !sheet.focus && query.text.isBlank()) }.collect { (to, now, writing) ->
+            if (to > 0 && !up) lowered.value = false
+            up = to > 0
+            if (gone.look(to, now, writing)) {
+                if (lowered.value) lowered.value = false else focuses.clearFocus()
+            }
+        }
+    }
+    if (collections) BackToCollections({ caret.value && !sheet.focus && query.text.isBlank() && !menu() }) { focuses.clearFocus() }
 
     Box(
         Modifier
@@ -251,8 +296,22 @@ fun Library(
         Veil(sheet)
         // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
         // that are written in it, which has a pane that cuts what is scrolled.
-        UnderField(sheet, travel, scrolled = { query.text.isBlank() && grid.canScrollBackward }) {
-            AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end) { !sheet.focus && query.text.isBlank() }
+        UnderField(sheet, travel, scrolled = { query.text.isBlank() && if (collections) !caret.value && shelves.canScrollBackward else grid.canScrollBackward }) {
+            if (collections) {
+                val gathered by rememberCollections(apps) { !sheet.out }
+                Collections(gathered, shelves, around(FIELD_SIDE), cols, iconSize, hands, opening, travel::end, Modifier.seen { !sheet.focus && query.text.isBlank() && !caret.value }) {
+                    ListedApp(it, iconSize, hands, travel::end, inSpace = true)
+                }
+                // Made the first time that it is wanted, and then kept.
+                var lettered by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    snapshotFlow { caret.value && !sheet.focus }.first { it }
+                    lettered = true
+                }
+                if (lettered) AToZ(apps, letters, around(FIELD_SIDE, UNDER_PANE), travel::end, hands, down, Modifier.seen { !sheet.focus && query.text.isBlank() && caret.value })
+            } else {
+                AllApps(sheet, apps, grid, iconSize, cols, hands, travel::end) { !sheet.focus && query.text.isBlank() }
+            }
             MostUsed(searching, apps, cols, looking = { sheet.focus }, Modifier.padding(under).onSizeChanged { most.intValue = it.height }.seen { sheet.focus && query.text.isBlank() }) {
                 ListedApp(it, iconSize, hands)
             }
@@ -305,9 +364,17 @@ fun Library(
             }
         }
     }
+    if (collections) OpenCollection(opening, hands, iconSize, travel::end, menu)
     KeyboardLeaves(grid.interactionSource)
     // They leave with the list, and not once it is gone: by then the Home is back, and they would be over it.
     SearchPages(searching, there = { sheet.wanted })
+}
+
+/** The way back, while it [goes] from A to Z to the collections: before the Home takes it, which would close the list. */
+@Composable
+private fun BackToCollections(goes: () -> Boolean, back: () -> Unit) {
+    val now by remember { derivedStateOf(goes) }
+    BackHandler(now, back)
 }
 
 /**
