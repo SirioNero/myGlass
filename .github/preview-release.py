@@ -6678,6 +6678,13 @@ def told_to_do():
     return asked_house().count("act")
 
 
+def house_page():
+    """The page that says where to look, from the search. The sign for it may be there only while nothing is written."""
+    if not find(OPTIONS):
+        go(on(CLEAR), FIELD, OPTIONS, fault=Wrong)
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+
+
 def push_of(thing):
     """The button of this thing: what it says now, and where it is. None if it has none. Only a row has one: the name of the
     thing alone may be what is typed in the field."""
@@ -6703,7 +6710,7 @@ def house_on():
     things are found that were asked for, by their name, their room and what they are. While somebody looks at one that is
     old it is asked for again, and is written anew where it is."""
     look_for("veranda", TRY_PEOPLE, MORE_FILES)
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    house_page()
     bring(IN_MUSIC)
     if find(IN_HOUSE):
         raise Wrong(f"there is no app with a house, and the page has {IN_HOUSE}. On the screen: {words()}")
@@ -6862,7 +6869,7 @@ def house_fails():
         picture(f"house-fails-{like[6:]}")
         if told_to_do() != before + 1:
             raise Wrong(f"as {like} the friend was to be told once, and was {told_to_do() - before} times")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    house_page()
     bring(IN_HOUSE)
     if not find(NO_ANSWER) or turned_on(IN_HOUSE) != [IN_HOUSE]:
         raise Wrong(f"the friend does not answer, and the page does not say so of a house that is on. On the screen: {words()}")
@@ -6978,7 +6985,7 @@ def house_copy():
     if told:
         raise Wrong(f"the copy says which app has the house, or something that is in it: {told}")
     look_for("veranda", IN_HOUSE, LAMP)
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    house_page()
     turned(IN_HOUSE, "House", False)
     if FRIENDLY in adb("shell", "cat", GRANTED):
         raise Wrong(f"the house was turned off, and its app is still allowed: {adb('shell', 'cat', GRANTED)[:200]}")
@@ -7000,7 +7007,7 @@ def house_copy():
     look_for("veranda", TRY_HOUSE)
     if find(LAMP):
         raise Wrong("only a copy has the house on, and its things are found")
-    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    house_page()
     bring(IN_HOUSE)
     if not wait("Era accesa nella copia: riaccendila qui") or turned_on(IN_HOUSE):
         raise Wrong(f"only a copy has the house on, and the page does not say so, or has it on: {turned_on(IN_HOUSE)}. On the screen: {words()}")
@@ -7044,7 +7051,7 @@ def house_strangers():
             raise Wrong(f"{'Allowed by hand, one' if by_hand else 'One'} of two apps that nobody knows has a house here: {left}. On the screen: {words()}")
         if by_hand:
             picture("house-strangers")
-        go(on(OPTIONS), "Cosa trova", fault=Wrong)
+        house_page()
         bring(IN_MUSIC)
         if find(IN_HOUSE):
             raise Wrong(f"the only apps with a house are of somebody else, and the page has {IN_HOUSE}")
@@ -7072,7 +7079,7 @@ def house_real():
         look_for("veranda", *([TRY_HOUSE] if has else []), TRY_PEOPLE)
         if not has and find(TRY_HOUSE):
             raise Wrong("this Plancia has no door, and its house is offered")
-        go(on(OPTIONS), "Cosa trova", fault=Wrong)
+        house_page()
         if has:
             bring(IN_HOUSE)
             tap(IN_HOUSE)
