@@ -206,6 +206,14 @@ CHOSEN
   reach Regola; shot laid-light-dark 4
   ui tap Fine; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
   show --es theme dark; shot laid-home-dark-dark 4
+  # Over that photo with the phone followed: Android goes dark, and light again, and only the theme is another. Taken at
+  # once, while the Home may not have looked at its widgets yet, for what is under them to be seen: a veil, and no sheet.
+  chosen '{"follow": true, "day": "light", "night": "dark"}'
+  show; shot follow-day 4
+  for now in evening:yes morning:no; do
+    adb shell cmd uimode night ${now#*:} > /dev/null
+    for try in 1 2 3; do adb exec-out screencap -p > "$out/follow-${now%:*}-$try.png"; done
+  done
   # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies
   # on it is written as the names of the apps are, and what covers it as the theme is. With a folder, a large one and one
   # in the dock, and a widget whose file wants glass whatever the wallpaper: as it is, with a folder open, the list of the
