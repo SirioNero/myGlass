@@ -61,7 +61,8 @@ ti sembrano strette, il motivo è lì. Niente di quello che segue è stato visto
    `search.json`: quelli che ci sono non si toccano, e i nuovi, una volta scelti, non si cambiano.
 3. **Quello che arriva dopo va in fondo**, sotto tutto, anche sotto le proposte, nell'ordine in cui arriva. Niente di quello
    che è sullo schermo si sposta, e non c'è nessuna riga d'attesa che poi sparisce. Regola pura, con test.
-4. **Il tasto Vai** (`firstOf`, in `Groups.kt`) non sceglie mai, e quindi non è mai evidenziata: una riga che suona (anche una
+4. **Il tasto Vai** (`firstOf`, in `Groups.kt`) apre la prima riga di tutte o niente: se la prima è di quelle qui sotto nessuna è
+   evidenziata, e Vai abbassa la tastiera e basta, senza andare a quella dopo. Non sceglie mai: una riga che suona (anche una
    canzone tra i file), una riga che comanda la casa, un messaggio trovato solo da una parola del suo testo, una riga delle
    notifiche che non ha la scorciatoia della conversazione. Regola pura, con test.
 5. **Spento se non è scritto.** Oggi un gruppo non scritto in `search.json` vale acceso, tranne File e Contatti
@@ -78,6 +79,24 @@ ti sembrano strette, il motivo è lì. Niente di quello che segue è stato visto
 9. **Le proposte in fondo ai risultati**: al massimo due per volta. Prima Casa, se c'è Plancia (non chiede niente ad Android),
    poi SMS, poi notifiche. "Non proporlo più" come le altre.
 10. **Sezioni brevi**: SMS e Tra le notifiche mostrano al più due righe finché ci sono altri gruppi.
+
+### Com'è venuta la parte 1 (in `main` dal 26 dicembre): da sapere prima di aggiungere una fonte
+
+I passi per farne una sono in `CLAUDE.md`, voce "Ricerca" («Quello che c'è da sapere di una fonte sta in un punto solo»). In più:
+
+- `Asking` ha tre casi: nessuno, una finestra di Android, una sua pagina. Un sì chiesto a un'altra app, come Plancia, è un caso nuovo, col
+  suo testo in `Sources.asks`. L'ordine delle proposte, e che siano due al più, stanno in `OFFERED` e `OFFERS` (`Groups.kt`).
+- Una risposta ha 150 ms, o 500 se una fonte accesa non ha ancora letto (`Memory.there`, `Search.hasRead`); poi va sotto tutto. Chi parla con
+  un'altra app tiene pronto il suo elenco, o finirà spesso in fondo. Quante righe si vedono di un gruppo lo dice `few`: le due al più di SMS
+  e notifiche vanno lì.
+- Chi legge all'avvio aspetta `choices.known()`; `turn(false)` butta tutto. Il testo di un'altra app passa da `told()`, le iniziali da
+  `Initials(name, mark)`, e un'immagine di una scorciatoia si chiede solo dopo `pictureBy`.
+- Chi ha scritto si trova già in "Conversazioni": perché non ci sia due volte, un messaggio trovato si riconosce dalla sua app e dal
+  `LocusId` (`Shortcut.locus`), o dalla scorciatoia.
+- Nella Preview: `quiet-log` resta l'ultimo controllo del gruppo `sources`, e ogni parola nuova scritta nei controlli, o trovata, si aggiunge
+  al suo elenco `secret`. L'amica fa quello che le dice `friend_says(like)`, e quello che pubblica in ogni caso sta in `FRIEND_TELLS`; la riga
+  del web si cerca con `on_web(parola)`. Le foto stanno in `sources-seen` (`SOURCES_ON` sono gli aspetti), i controlli in `sources`, che ne
+  ha già da 5 a 7 minuti e mezzo: per le parti 2 e 3 c'è un gruppo loro. Un nome dato a due cose dello script ferma la corsa.
 
 ## Parte 0 — il guardiano dell'APK (`feature/apk-guard`)
 

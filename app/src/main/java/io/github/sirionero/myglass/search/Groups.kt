@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What is found, by what it is: in this order on the screen. */
-enum class Group { Sums, Apps, Actions, Pages, People, Files, Downloads, Web, Stores }
+enum class Group { Sums, Apps, Actions, Chats, Pages, People, Music, Files, Downloads, Web, Stores }
 
 /** The rows of a [group], the best first. */
 class Section<out T>(val group: Group, val rows: List<T>)
@@ -33,12 +33,62 @@ private const val FEW = 3
 fun List<Group>.few(of: Group): Int = if (of == Group.Downloads && takeWhile { it != of }.any { it < of }) 1 else FEW
 
 /**
- * The best of what was found: the first of what is there at once, that is [now]; if nothing is, the first of what came
- * [later], by the order of the groups and not by who came first. Until [all] have answered that is not known: somebody of
- * the address book may still be on the way, and the row of the web is there already.
+ * What the slow sources have found until now. The [first] of it was shown all together, with the rows that are always
+ * there; the rest came [late], when that was on the screen already.
  */
-fun <T> firstOf(now: List<Section<T>>, later: List<Section<T>>, all: Boolean): T? =
-    now.firstOrNull()?.rows?.first() ?: if (all) later.minByOrNull { it.group }?.rows?.first() else null
+class Answers<out T>(val first: List<Section<T>>, val late: List<Section<T>> = emptyList()) {
+    val all: List<Section<T>> get() = first + late
+}
+
+/** What arrives now is late, and goes under what was late before it. */
+fun <T> Answers<T>.then(arrived: List<Section<T>>): Answers<T> =
+    Answers(first, late.then(arrived.filter { one -> first.none { it.group == one.group } }))
+
+/** What arrives while nobody sees the rows moves nothing under a finger: it goes where it belongs, as what came in time. */
+fun <T> Answers<T>.among(arrived: List<Section<T>>): Answers<T> =
+    Answers(first.then(arrived.filter { one -> late.none { it.group == one.group } }).sortedBy { it.group }, late)
+
+/** What is left of it when nobody looks any more in the places that are [off]: their rows go at once, and not with the next letter. */
+fun <T> Answers<T>.without(off: Set<Group>): Answers<T> =
+    if (off.isEmpty()) this else Answers(first.filter { it.group !in off }, late.filter { it.group !in off })
+
+/** What is on the pane, one thing under the other. */
+sealed interface Piece<out T> {
+    class Rows<out T>(val section: Section<T>) : Piece<T>
+
+    /** The places where the search does not look yet, and could. */
+    class Offers(val groups: List<Group>) : Piece<Nothing>
+}
+
+/**
+ * All that is on the pane, from its top: what there is [now], in the same frame as the letter, what the slow sources
+ * [found] in time, what is offered at the end of it, and only then what came late, in the order it came. So nothing that is on
+ * the screen moves, however long a source takes to answer.
+ */
+fun <T> pieces(now: List<Section<T>>, found: Answers<T>, offers: List<Group>): List<Piece<T>> = buildList {
+    for (section in now + found.first) add(Piece.Rows(section))
+    if (offers.isNotEmpty()) add(Piece.Offers(offers))
+    for (section in found.late) add(Piece.Rows(section))
+}
+
+/** The places that are offered, in this order, and how many of them at the same time. */
+private val OFFERED = listOf(Group.People, Group.Files)
+private const val OFFERS = 2
+
+/** What is offered at the end of what was found for [typed], of what [may] still be: nothing before there are three letters. */
+fun offers(typed: String, may: (Group) -> Boolean): List<Group> = if (typed.trim().length < 3) emptyList() else OFFERED.filter(may).take(OFFERS)
+
+/**
+ * The best of what was found, which "Go" opens and which is marked for that: the first row of all, by the order of the groups
+ * and not by who came first. What is there [now] comes before what came [later], and when there is none it is not known until
+ * [all] have answered: somebody of the address book may still be on the way, and the row of the web is there already. When
+ * it is a row that ["Go" may not open][may] there is no best: whoever sees that one at the top is after it, and not after
+ * what is under it.
+ */
+fun <T : Any> firstOf(now: List<Section<T>>, later: List<Section<T>>, all: Boolean, may: (T) -> Boolean): T? {
+    fun List<Section<T>>.first() = firstNotNullOfOrNull { it.rows.firstOrNull() }
+    return (now.first() ?: if (all) later.sortedBy { it.group }.first() else null)?.takeIf(may)
+}
 
 /**
  * "Go" on the keyboard, that has to [open] the best of what was found for the words that are [typed]: at once, or as soon
@@ -82,10 +132,16 @@ class Go<T : Any>(private val typed: () -> String, private val open: (T) -> Unit
 
 /**
  * Asks the slow sources all at once, and shows what they found together with the [last] rows, which are always
- * there. Who has not answered within [patience] is not waited for: what it finds goes under the rest when it comes.
- * Each time [show] has all there is until then. One that fails has found nothing.
+ * there. Who has not answered within [patience] is not waited for: what it finds goes under the rest when it comes, or to
+ * its place if the rows are not [seen] then. Each time [show] has all there is until then. One that fails has found nothing.
  */
-suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section<T>>, patience: Long, show: (List<Section<T>>) -> Unit) = coroutineScope {
+suspend fun <T> gather(
+    asked: List<suspend () -> Section<T>>,
+    last: List<Section<T>>,
+    patience: Long,
+    seen: () -> Boolean = { true },
+    show: (Answers<T>) -> Unit,
+) = coroutineScope {
     val answers = asked.map { ask ->
         async {
             try {
@@ -99,11 +155,13 @@ suspend fun <T> gather(asked: List<suspend () -> Section<T>>, last: List<Section
     }
     withTimeoutOrNull(patience) { answers.awaitAll() }
     val (early, late) = answers.partition { it.isCompleted }
-    var shown = emptyList<Section<T>>().then(early.mapNotNull { it.await() } + last)
+    var shown = Answers(emptyList<Section<T>>().then(early.mapNotNull { it.await() } + last))
     show(shown)
     for (answer in late) launch {
-        val more = shown.then(listOfNotNull(answer.await()))
-        if (more.size > shown.size) {
+        // Before what is shown is looked at: meanwhile another one may have come late too.
+        val came = listOfNotNull(answer.await())
+        val more = if (seen()) shown.then(came) else shown.among(came)
+        if (more.all.size > shown.all.size) {
             shown = more
             show(shown)
         }

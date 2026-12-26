@@ -82,7 +82,9 @@ private fun Named<*>.almost(wanted: Wanted): Boolean = names.any { it.find(wante
 private fun Named<*>.nearly(wanted: Wanted): Boolean = nearly(wanted.starts.filter { start -> names.none { start in it } })
 
 /** Whether only one word is [missing] in it, and that is one of its name but for a mistake. */
-internal fun Named<*>.nearly(missing: List<String>): Boolean = missing.size == 1 && names.any { it.nearly(missing[0].trim(), FORGIVING) }
+internal fun Named<*>.nearly(missing: List<String>): Boolean = names.nearly(missing)
+
+internal fun List<Name>.nearly(missing: List<String>): Boolean = missing.size == 1 && any { it.nearly(missing[0].trim(), FORGIVING) }
 
 /** From how many letters one of them may be wrong. */
 private const val FORGIVING = 5
