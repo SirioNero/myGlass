@@ -44,6 +44,15 @@ class Searching internal constructor(
     /** Whether the page that says where to look is open, over the list. */
     internal var options by mutableStateOf(false)
 
+    /** What it was opened for, that has to be in sight there; null when it is all of it. */
+    internal var about by mutableStateOf<Group?>(null)
+        private set
+
+    internal fun show(about: Group? = null) {
+        this.about = about
+        options = true
+    }
+
     /** Either of them is over the search. */
     internal val covered: Boolean get() = options || held != null
 

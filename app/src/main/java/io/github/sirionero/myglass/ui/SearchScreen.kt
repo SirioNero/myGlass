@@ -2,11 +2,17 @@ package io.github.sirionero.myglass.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -35,9 +41,21 @@ private val switches = listOf(
     Triple(Group.Stores, R.string.find_stores, R.string.search_stores_detail),
 )
 
-/** What the search of the apps looks for, and what it remembers. */
+/**
+ * Of what Android guards and has not allowed: the reason is not known, but one of them can be told how to be got rid of, in
+ * Android's words, and where. It is there only after a no.
+ */
 @Composable
-fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
+private fun Stuck(sources: Sources) = Row(
+    Modifier.fillMaxWidth().padding(bottom = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+) {
+    Say(stringResource(R.string.search_stuck), Type.Small, LocalTheme.current.soft, Modifier.weight(1f))
+    Chip(stringResource(R.string.open), false) { sources.details() }
+}
+
+/** What the search of the apps looks for, and what it remembers. With one source that it is opened [about], that one is in sight. */
+@Composable
+fun SearchScreen(sources: Sources = rememberSources(), about: Group? = null, close: () -> Unit) {
     BackHandler(onBack = close)
     val context = LocalContext.current
     val search = context.search
@@ -57,7 +75,16 @@ fun SearchScreen(sources: Sources = rememberSources(), close: () -> Unit) {
                         asks != null -> "$finds. $asks."
                         else -> finds
                     }
-                    SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
+                    val sight = remember { BringIntoViewRequester() }
+                    Column(Modifier.bringIntoViewRequester(sight)) {
+                        SwitchLine(stringResource(title), said, group in sources.on) { sources.turn(group, it) }
+                        if (sources.stuck(group)) Stuck(sources)
+                    }
+                    if (group == about) LaunchedEffect(sight) {
+                        // It is laid out first.
+                        withFrameNanos { }
+                        sight.bringIntoView()
+                    }
                 }
             }
         }

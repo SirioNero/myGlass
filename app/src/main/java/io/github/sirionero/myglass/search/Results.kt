@@ -197,7 +197,7 @@ fun SearchResults(
             Column(Modifier.animateItem(tween(160), null, null).padding(top = if (at == 0) 0.dp else 12.dp)) {
                 for ((number, group) in piece.groups.withIndex()) key(group) {
                     if (number > 0) Hair()
-                    Offer(group, sources)
+                    Offer(group, sources) { searching.show(group) }
                 }
             }
         }
@@ -516,25 +516,36 @@ private fun Do(mark: Mark, label: String, run: () -> Unit) {
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
 
-/** A place where the search does not look yet: Android may have to allow it, and it can be told not to ask again. */
+/** A place where the search does not look yet: Android may have to allow it, and when it did not there is [help]. It can be told not to ask again. */
 @Composable
-private fun Offer(group: Group, sources: Sources) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
+private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifier.fillMaxWidth().padding(start = ROW_SIDE), verticalAlignment = Alignment.CenterVertically) {
     val theme = LocalTheme.current
+    val quiet = keyboardAway()
     val (mark, also) = when (group) {
         Group.Sms -> Mark.Write to R.string.find_also_sms
         // The music comes with the files, as long as nobody has said anything of it.
         Group.Files -> Mark.Folder to if (Group.Music.name !in sources.choices.groups) R.string.find_also_files else R.string.find_also_only_files
         else -> Mark.Person to R.string.find_also_people
     }
+    // Android has said no: what can be done about it is on our page, and it is not asked the same again from here.
+    val stuck = sources.stuck(group)
+    val ask = {
+        if (stuck) {
+            quiet()
+            help()
+        } else {
+            sources.turn(group, true)
+        }
+    }
     Row(
-        Modifier.weight(1f).press { sources.turn(group, true) }.heightIn(min = 58.dp).padding(vertical = 8.dp),
+        Modifier.weight(1f).press(onClick = ask).heightIn(min = 58.dp).padding(vertical = 8.dp),
         Arrangement.spacedBy(ROW_GAP),
         Alignment.CenterVertically,
     ) {
         MarkTile(mark)
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Say(stringResource(also))
-            sources.asks(group)?.let { Say(stringResource(it), Type.Small, theme.soft) }
+            (if (stuck) R.string.find_stuck else sources.asks(group))?.let { Say(stringResource(it), Type.Small, theme.soft) }
         }
     }
     val no = stringResource(R.string.find_no_offer)

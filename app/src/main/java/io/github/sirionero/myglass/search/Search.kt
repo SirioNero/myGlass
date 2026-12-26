@@ -100,7 +100,7 @@ class Search private constructor(private val context: Context) {
         Group.Chats -> Source(memory = quick.chats)
         Group.People -> Source(Asking.Window(Manifest.permission.READ_CONTACTS), people.all) { people.allowed }
         Group.Music -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.songs) { files.allowed }
-        Group.Sms -> Source(Asking.Window(Manifest.permission.READ_SMS), texts) { texts.allowed }
+        Group.Sms -> Source(Asking.Window(Manifest.permission.READ_SMS, guarded = true), texts) { texts.allowed }
         Group.Files -> Source(Asking.Page(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION), files.all) { files.allowed }
         Group.Downloads -> Source(memory = downloads)
     }

@@ -21,12 +21,17 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sirionero.myglass.R
 
-/** Who has to allow that the search looks in a place, and how that is asked. */
+/**
+ * Who has to allow that the search looks in a place, and how that is asked. What is [guarded] Android may refuse without asking
+ * anybody, to an app that has come from a file and not from a store, until its page for that app is told otherwise.
+ */
 internal sealed interface Asking {
+    val guarded: Boolean get() = false
+
     data object Nobody : Asking
 
     /** Android, with its window for a [permission]. */
-    class Window(val permission: String) : Asking
+    class Window(val permission: String, override val guarded: Boolean = false) : Asking
 
     /** Android, on the page of its settings that [action] opens for this app. */
     class Page(val action: String) : Asking
@@ -52,6 +57,12 @@ class Sources internal constructor(private val context: Context, private val sea
 
     /** Whether it was turned on here, but nobody has allowed it. */
     fun refused(group: Group): Boolean = choices.groups[group.name] == true && group !in allowed
+
+    /**
+     * Whether that may be for a reason that asking again does not change. Android doesn't say which one it was: whoever wants it is
+     * told what can be done, on the page that says where to look.
+     */
+    fun stuck(group: Group): Boolean = refused(group) && search.source(group).asking.guarded
 
     /** What there is to say of the permission that it still needs from Android, asked when it is turned on; null when it needs none. */
     fun asks(group: Group): Int? = if (group in allowed) null else when (search.source(group).asking) {
@@ -88,8 +99,11 @@ class Sources internal constructor(private val context: Context, private val sea
     /** After it was refused twice Android says no by itself, at once: what is left is its page for this app. */
     internal fun answered(yes: Boolean) {
         look()
-        if (!yes && SystemClock.uptimeMillis() - asked < 500) page(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+        if (!yes && SystemClock.uptimeMillis() - asked < 500) details()
     }
+
+    /** Android's own page for myGlass, where what it guards can be allowed. */
+    fun details() = page(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
 
     private fun page(action: String) {
         val app = Uri.fromParts("package", context.packageName, null)

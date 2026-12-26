@@ -121,6 +121,7 @@
     <string name="find_allow_page">Allow it on Android’s page</string>
     <string name="find_allow_window">Android asks you first</string>
     <string name="find_allow_sms">Android will say “send and view”: myGlass only reads them</string>
+    <string name="find_stuck">Android does not allow it yet: tap to see what you can do</string>
     <string name="find_no_offer">Don’t offer it again</string>
     <string name="search_clear">Clear</string>
     <string name="search_options_open">Search settings</string>
@@ -138,6 +139,7 @@
     <string name="search_sms_detail">Who writes to you and what: myGlass reads them only while you search, from the third letter</string>
     <string name="search_files_detail">By name and folder</string>
     <string name="search_refused">Android does not allow it yet: turn it on to ask again</string>
+    <string name="search_stuck">If Android says that the setting is restricted: on the page of the app tap the three dots at the top, then “Allow restricted settings”, and try again.</string>
     <string name="search_downloads">Apps to download</string>
     <string name="search_downloads_detail">Those of F-Droid that you don’t have, from a list inside myGlass</string>
     <string name="search_web_detail">Your browser opens only when you choose that result</string>
