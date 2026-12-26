@@ -42,19 +42,20 @@ class PlatesTest {
     private fun drawing(vararg points: Pair<Int, Int>) = points.flatMap { (colour, count) -> List(count) { colour } }.let { (it + List(it.size) { 0 }).toIntArray() }
 
     @Test
-    fun `every theme of myGlass has a plate of its own, and one for what is lost on it`() {
+    fun `every theme of myGlass has plates by its side, and says none in its file`() {
         val plates = mapOf(
             "light" to ("#FFFFFF" to "#383838"),
             "paper" to ("#FFFFFF" to "#383838"),
             "sunrise" to ("#FFFFFF" to "#383838"),
             "dune" to ("#FFFFFF" to "#443B2C"),
-            "dark" to ("#3D4959" to "#FFFFFF"),
-            "velvet" to ("#45305A" to "#FFFFFF"),
-            "lagoon" to ("#1D4757" to "#FFFFFF"),
-            "monokai" to ("#42433A" to "#FFFFFF"),
-            "amber" to ("#28231B" to "#FFFFFF"),
+            "dark" to ("#2E3643" to "#FFFFFF"),
+            "velvet" to ("#392C44" to "#FFFFFF"),
+            "lagoon" to ("#2C3E44" to "#FFFFFF"),
+            "monokai" to ("#3B3C34" to "#FFFFFF"),
+            "amber" to ("#383838" to "#FFFFFF"),
         )
         assertEquals(plates, themes.associate { it.id to it.iconPlates.hexes() })
+        assertEquals(emptyList<String>(), themes.mapNotNull { it.iconPlate })
         // The light ones have the same: what lies on it is drawn once for the four of them.
         assertEquals(setOf("on #FFFFFF"), themes.filter { !it.dark }.map { it.iconPlates.first }.toSet())
     }
