@@ -1266,16 +1266,18 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       indirizzi che lascia passare `WebPlaces.mayAsk`. Tre richieste insieme: i suggerimenti della ricerca di DuckDuckGo
       (`ac.duckduckgo.com/ac/`, col `kl` della regione del telefono), la sua risposta istantanea (`api.duckduckgo.com`, con
       `t=myglass`), le prime tre pagine di Wikipedia, in italiano su un telefono in italiano e se no in inglese; poi al più
-      quattro immagini (`upload.wikimedia.org`, `duckduckgo.com/i/`). Lo User-Agent è `myGlass/<versione>
-      (+https://github.com/SirioNero/myGlass)`; niente cookie (se il processo ne ha un gestore non si chiede niente), niente
-      cache, niente Referer, niente id, nessun reindirizzamento seguito, e ogni connessione si chiude appena letta la
-      risposta (`Connection: close`: Android la terrebbe aperta cinque minuti).
+      quattro immagini (`upload.wikimedia.org`, `duckduckgo.com/i/`). Quelle di Wikipedia sono larghe 250 punti:
+      Wikimedia le dà solo in certe larghezze (20, 40, 60, 120, 250, 330, 500, 960 e più), e a un'altra risponde 429
+      (T360589); con 240 non ne arrivava nessuna. Lo User-Agent è `myGlass/<versione>
+      (+https://github.com/SirioNero/myGlass)`; niente cookie (se il processo ne ha un gestore non si chiede niente),
+      niente cache, niente Referer, niente id, nessun reindirizzamento seguito, e ogni connessione si chiude appena
+      letta la risposta (`Connection: close`: Android la terrebbe aperta cinque minuti).
     - Limiti: 5 secondi dal tocco per tutto, immagini comprese (`WEB_WAIT`); al più 16 KB i suggerimenti, 256 KB la
       risposta, 64 KB le pagine, 512 KB un'immagine, che non si legge oltre 4096 punti di lato; tutto fuori dal main thread.
       Il testo che arriva passa da `told`.
     - Niente su disco. In memoria finché quello che è arrivato è sullo schermo (`DisposableEffect` in `Results.kt`), immagini
-      comprese. Nel log solo il tipo di un errore (`WebTrouble`, la classe) e quale delle richieste era: mai parole,
-      indirizzi o titoli.
+      comprese. Nel log solo il tipo di un errore (`WebTrouble`, la classe, e di una risposta che non era quella chiesta
+      il suo codice) e quale delle richieste era: mai parole, indirizzi o titoli.
     - Cosa si vede: una scheda sola (`webFound`, quattro casi: DuckDuckGo non ha niente, la prima pagina di Wikipedia; ha una
       risposta, una definizione o un riassunto di un'altra fonte, quello, firmato «DuckDuckGo · fonte»; ha un riassunto di
       Wikipedia, la prima pagina della Wikipedia del telefono, e se non c'è quel riassunto), le altre pagine di Wikipedia, e i
@@ -1594,22 +1596,25 @@ Difetti noti:
       la mappa delle app di `dumpsys netstats`, `mAppUidStatsMap`, che nessuno svuota; quello che il dump ne dice va in
       `web-netstats.txt`. Deve essere `ok` in ogni corsa), `web-results` (un tocco sulla riga, e arrivano la scheda, le pagine
       e i suggerimenti, con le immagini, viste dai colori nel loro posto; solo adesso i byte ci sono, e con loro quello che
-      dice `web-quiet` vale qualcosa: `web-came.png`), `web-letter` (una lettera in più toglie quello che era arrivato, la riga
-      torna a chiedere, e negli 8 secondi dopo non passano più di 300 byte), `web-offline` (in modalità aereo il blocco dice
-      che il telefono non arriva a internet, `web-no-way.png`). Dove DuckDuckGo o Wikipedia non rispondono all'emulatore, o
-      non hanno niente, è `not seen` e non `FAIL`.
+      dice `web-quiet` vale qualcosa: `web-came.png`. Se non è arrivata nessuna immagine chiede le stesse cose dal
+      runner, come le chiede myGlass, e dice quante immagini dà lì Wikipedia, cosa rispondono la prima e la risposta
+      istantanea di DuckDuckGo: la risposta di Wikipedia è in `web-runner.json`), `web-letter` (una lettera in più toglie
+      quello che era arrivato, la riga torna a chiedere, e negli 8 secondi dopo non passano più di 300 byte),
+      `web-offline` (in modalità aereo il blocco dice che il telefono non arriva a internet, `web-no-way.png`). Dove
+      DuckDuckGo o Wikipedia non rispondono all'emulatore, o non hanno niente, è `not seen` e non `FAIL`.
     - `focus`, la ricerca in focus: `focus-open` (toccando "Cerca", anche due volte in fretta, o appena la Home è di
       nuovo lì dopo un arresto forzato, e tirando giù: campo, tastiera, "Più usate" e nessun'altra app; un'app trovata
       sta sopra tutto il resto; la X cancella e la tastiera torna; una tirata corta lascia la Home com'era, senza
       tastiera), `focus-close` (Indietro, il tasto Home, un tocco fuori e un dito che tira giù, dal velo, dal campo e
       dai risultati: ogni volta la Home con "Cerca" dov'era, e senza tastiera; con qualcosa di scritto prima se ne va
-      solo quella; e la Home tornando da un'app trovata), `focus-stays` (quello che non deve chiuderla: un tocco che ha
-      mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo vuoto, le notifiche tirate giù e
-      rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di un'app: la tastiera, che per il
-      menu se n'era andata, torna; due tocchi svelti fuori, sopra un'icona della Home, non aprono niente; e con Android
-      17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la chiude:
-      `focus-stays-gesture.png` è a metà), `focus-keyboards` (la tastiera che se ne va perché ne è stata scelta un'altra
-      non la chiude. Nell'emulatore ce n'è una sola: gliene viene scritta come scelta una che non c'è, e Android fa
+      solo quella; e la Home tornando da un'app trovata. Il tocco fuori cade 48 dp sotto l'ultima riga trovata, se è più
+      giù di 440 dp, e mai sulla tastiera, di cui Android dice dove comincia: `off_found`), `focus-stays` (quello che
+      non deve chiuderla: un tocco che ha mancato qualcosa di poco, un dito che ci ripensa o che va in su, Vai a campo
+      vuoto, le notifiche tirate giù e rimandate su, sotto le quali la tastiera resta, e Indietro che chiude il menu di
+      un'app: la tastiera, che per il menu se n'era andata, torna; due tocchi svelti fuori, sopra un'icona della Home, non
+      aprono niente; e con Android 17 il gesto Indietro dal bordo, cominciato e ripreso, la lascia dov'è, lasciato andare la
+      chiude: `focus-stays-gesture.png` è a metà), `focus-keyboards` (la tastiera che se ne va perché ne è stata scelta
+      un'altra non la chiude. Nell'emulatore ce n'è una sola: gliene viene scritta come scelta una che non c'è, e Android fa
       quello che fa col tasto che le cambia, fino a dove verrebbe l'altra: `focus-keyboards-none.png`), `focus-list`
       (l'altra porta: nell'elenco le stesse parole trovano le stesse cose, Indietro e la X lasciano l'elenco, e così la
       domanda di Android per i contatti), `focus-forgets` (a ricerca aperta un'app tolta dal telefono lascia subito "Più
