@@ -11423,6 +11423,219 @@ def space_kept():
     return "Neither the files, nor the log, nor the copy made once the space was gone"
 
 
+# The list of the apps in collections, which Aspetto turns on (Settings.collections). Those of the calls and of the tools are
+# there on every emulator, and so are their apps. Each says its name and how many apps it has, to who has the screen read.
+GROUPED = "Raggruppa in raccolte"
+TALK, TOOLS = "Chiamate e messaggi", "Strumenti"
+TALKING = "Telefono", "Messaggi", "Contatti"
+SAID_SHELF = re.compile(r"(.+), (\d+) app")
+# From the name of a collection to its glass, and from the edge of the list from A to Z to the middle of its letters, in dp.
+TO_SHELF, TO_LETTERS = 8, 20
+
+
+def shelves():
+    """The collections on the screen, by the name under each: {name: (how many apps it says it has, the box of the name)}."""
+    found = {}
+    for names, box in screen():
+        for name in names:
+            said = SAID_SHELF.fullmatch(name)
+            if said and said[1] in names and len(box) == 4:
+                found[said[1]] = int(said[2]), box
+    return found
+
+
+def shelf_of(app):
+    """The collections that have this app large on their glass: the names under the glass that its icon is in."""
+    places, found = shelves(), []
+    for names, box in screen():
+        if app not in names or len(box) != 4:
+            continue
+        x, y = centre(box)
+        for name, (_, under) in places.items():
+            wide = under[2] - under[0]
+            if under[0] <= x <= under[2] and under[1] - wide * 1.15 <= y < under[1]:
+                found.append(name)
+    return found
+
+
+def open_shelf(name):
+    """A collection, held in the middle of its glass, between its apps, where it opens; until its apps have their names."""
+    places = shelves()
+    if name not in places:
+        raise Unseen(f"the list has no collection {name}. On the screen: {words()}")
+    under = places[name][1]
+    wide = under[2] - under[0]
+    x, y = centre(under)[0], int(under[1] - dp(TO_SHELF) - wide / 2)
+    field = find(FIELD)
+    if field and y - wide / 2 < field[3]:
+        raise Unseen(f"the glass of {name} is under the field, and can't be held all. On the screen: {words()}")
+    for _ in range(2):
+        touch("swipe", x, y, x, y, 4000)
+        if on_screen(lambda: any(views(text=app) for app in TALKING), 10):
+            return
+    raise Wrong(f"held in the middle of its glass, {name} did not open. On the screen: {words()}")
+
+
+def to_letters():
+    """The field of the list touched, which brings the list from A to Z with the keyboard; and a finger that begins to
+    scroll it, which sends the keyboard away with the caret: the screen is at rest only so."""
+    field = find(FIELD)
+    if not field:
+        raise Unseen(f"the list has no field. On the screen: {words()}")
+    touch("swipe", *centre(field) * 2, 60)
+    if not until(writing, 10):
+        raise Unseen("the field was touched, and the keyboard did not come")
+    begin_to_scroll(field)
+    if writing():
+        raise Wrong("a finger scrolled the list from A to Z, and the keyboard stayed")
+
+
+def letter_heads():
+    """The letters on the screen, over the apps of each in the list from A to Z: {letter: its box}."""
+    return {name: box for names, box in screen() if len(box) == 4 for name in names if re.fullmatch(r"[A-Z#]", name)}
+
+
+def collections_off():
+    """On a new phone «Raggruppa in raccolte» is off, in a block of Aspetto of its own, and the list of the apps is as it
+    was: all of them, with no collections."""
+    look()
+    bring(GROUPED)
+    if not find("Elenco delle app"):
+        raise Wrong(f"{GROUPED} is not in its block, Elenco delle app. On the screen: {words()}")
+    said = read_aloud(GROUPED)
+    if said != "off":
+        raise Wrong(f"{GROUPED} says {said or 'nothing'} on a new phone, and not off")
+    if "collections" in settings():
+        raise Wrong(f"settings.json has the collections before anybody chose them: {settings()['collections']}")
+    app_list()
+    if shelves() or not find("Impostazioni"):
+        raise Wrong(f"with the switch off the list is not the one of all the apps. On the screen: {words()}")
+    picture("collections-unchosen")
+    return f"{GROUPED} off, and the list as it was"
+
+
+def collections_on():
+    """Turned on it is saved, and the list is in collections from the next time it opens: the most used first, with the four
+    apps opened more; the phone, the messages and the contacts in Chiamate e messaggi, and Impostazioni among the tools; each
+    collection with its name under it, said with how many apps it has."""
+    opened_more(4)
+    look()
+    bring(GROUPED)
+    saves(lambda: tap(GROUPED), lambda saved: saved.get("collections") is True, "the collections")
+    app_list()
+    if not on_screen(lambda: {MOST_OPENED, TALK} <= set(shelves()), 20):
+        raise Wrong(f"the list is not in collections, or has not {MOST_OPENED} and {TALK}. On the screen: {words()}")
+    picture("collections-chosen")
+    places = shelves()
+    top = min(places, key=lambda name: (places[name][1][1], places[name][1][0]))
+    if top != MOST_OPENED or places[MOST_OPENED][0] != 4:
+        raise Wrong(f"{MOST_OPENED} is not the first collection, with the four apps opened more: {places}")
+    away = [app for app in TALKING if TALK not in shelf_of(app)]
+    if away:
+        raise Wrong(f"not in {TALK}: {', '.join(away)}. The collections on the screen: {places}")
+    bring(TOOLS)
+    tools = shelves().get(TOOLS)
+    if not tools:
+        raise Wrong(f"there is no {TOOLS}. On the screen: {words()}")
+    if tools[0] <= 4 and TOOLS not in shelf_of("Impostazioni"):
+        raise Wrong(f"Impostazioni is not in {TOOLS}, which has {tools[0]} apps. On the screen: {words()}")
+    return f"Collections: {', '.join(f'{name} ({count})' for name, (count, _) in sorted(shelves().items(), key=lambda it: it[1][1][1]))}"
+
+
+def collection_open():
+    """Held in the middle of its glass, between its apps, a collection opens over the list, with its apps and their names, as
+    a folder does; one of them opens from there. The way back closes it, and so does a touch outside, and the list is under
+    it as it was."""
+    app_list()
+    field = find(FIELD)
+    if not field:
+        raise Unseen(f"the list has no field. On the screen: {words()}")
+    open_shelf(TALK)
+    on_screen(lambda: all(views(text=app) for app in TALKING), 10)
+    missing = [app for app in TALKING if not views(text=app)]
+    picture("collection-shown")
+    if missing:
+        raise Wrong(f"{TALK} is open, and has not {', '.join(missing)} with their names. On the screen: {words()}")
+    touch("swipe", *centre(views(text=CONTACTS[0])[0]) * 2, 60)
+    if not until(lambda: front() == CONTACTS[1], 20):
+        raise Wrong(f"{CONTACTS[0]} did not open from {TALK}: in front there is {front()}")
+    app_list()
+    open_shelf(TALK)
+    touch("keyevent", "KEYCODE_BACK")
+    if not on_screen(lambda: not views(text=CONTACTS[0]) and TALK in shelves(), 15):
+        raise Wrong(f"the way back did not close {TALK}, or closed the list too. On the screen: {words()}")
+    open_shelf(TALK)
+    # On the field, which the open collection darkens.
+    touch("swipe", *centre(field) * 2, 60)
+    if not on_screen(lambda: not views(text=CONTACTS[0]) and TALK in shelves(), 15):
+        raise Wrong(f"a touch outside did not close {TALK}, or closed the list too. On the screen: {words()}")
+    home()
+    return f"{TALK} opened with {', '.join(TALKING)}, {CONTACTS[0]} opened from there, and it closed with the way back and with a touch outside"
+
+
+def a_to_z():
+    """The field touched, with nothing written, brings all the apps from A to Z under their letters, and the keyboard. A
+    finger that scrolls them sends the keyboard away, with the caret, and they stay; the way back brings the collections again,
+    and once more closes the list."""
+    app_list()
+    to_letters()
+    if not on_screen(lambda: len(letter_heads()) >= 3 and not shelves(), 15):
+        raise Wrong(f"there is not the list from A to Z, with its letters, in place of the collections. On the screen: {words()}")
+    heads = letter_heads()
+    picture("a-to-z-shown")
+    order = sorted(heads, key=lambda letter: heads[letter][1])
+    if order != sorted(order, key=lambda letter: (letter == "#", letter)):
+        raise Wrong(f"the letters are not in order: {order}")
+    rows = {name: box for names, box in screen() if len(box) == 4 for name in names if name in ("Calendario", "Contatti")}
+    after = [letter for letter in order if letter > "C"]
+    if "C" in heads and rows and not all(heads["C"][1] < box[1] < (heads[after[0]][1] if after else 99999) for box in rows.values()):
+        raise Wrong(f"Calendario and Contatti are not under C: C at {heads['C']}, then {after[:1]}, and they at {rows}")
+    touch("keyevent", "KEYCODE_BACK")
+    if not on_screen(lambda: TALK in shelves() and not letter_heads(), 15):
+        raise Wrong(f"the way back did not bring the collections again. On the screen: {words()}")
+    touch("keyevent", "KEYCODE_BACK")
+    if not on_screen(lambda: find("Cerca") and not find(FIELD), 15):
+        raise Wrong(f"from the collections the way back did not close the list. On the screen: {words()}")
+    return f"Letters {''.join(order)} in order, with their apps under them"
+
+
+def a_to_z_letters():
+    """A finger on the letters at the edge of the list from A to Z goes to them: at the bottom of them the last letters are in
+    view, and the first ones not; at the top the first ones again."""
+    app_list()
+    to_letters()
+    on_screen(lambda: len(letter_heads()) >= 2, 15)
+    first = letter_heads()
+    lists = [box for box in views(scrollable="true") if box[0] < 540 < box[2]]
+    if not lists or len(first) < 2:
+        raise Unseen(f"the list from A to Z is not there to scroll. On the screen: {words()}")
+    pane = max(lists, key=lambda box: box[3] - box[1])
+    x = pane[2] - dp(TO_LETTERS)
+    top = min(first, key=lambda letter: first[letter][1])
+    touch("swipe", x, pane[3] - dp(50), x, pane[3] - dp(50), 60)
+    if not on_screen(lambda: letter_heads() and top not in letter_heads(), 10):
+        raise Wrong(f"the bottom of the letters did not bring the last ones: there are {sorted(letter_heads())}, with {top} still")
+    last = sorted(letter_heads(), key=lambda letter: (letter == "#", letter))
+    picture("a-to-z-last")
+    touch("swipe", x, pane[1] + dp(50), x, pane[1] + dp(50), 60)
+    if not on_screen(lambda: top in letter_heads(), 10):
+        raise Wrong(f"the top of the letters did not bring {top} again: there are {sorted(letter_heads())}")
+    home()
+    return f"From {top} to {''.join(last)}, and back"
+
+
+def collections_again():
+    """Turned off again, the list is the one of all the apps once more, with no collection."""
+    look()
+    bring(GROUPED)
+    saves(lambda: tap(GROUPED), lambda saved: not saved.get("collections"), "the collections turned off")
+    app_list()
+    if not on_screen(lambda: find("Impostazioni") and not shelves(), 15):
+        raise Wrong(f"turned off, the list is not the one of all the apps. On the screen: {words()}")
+    home()
+    return "All the apps, as before"
+
+
 # The Home with real apps, from F-Droid: real_apps.py says which, and what each is for. The apps of the emulator have no icon
 # of the old kind and few actions, and nobody uses their widgets. These come from the network, so their groups are only for
 # who asks for them by name (BY_NAME).
@@ -12513,6 +12726,13 @@ STEPS = [
     ("space-search", "the search finds its clock only while it is open, and its whole name a row that opens it", space_search),
     ("space-hidden", "from Android 16, hidden by Android while locked it is not in the list, and the search opens it", space_hidden),
     ("space-kept", "nothing of it in opened.json, settings.json, search.json, the copy of everything or the log", space_kept),
+    group("collections", OPENED),
+    ("collections-off", "on a new phone Raggruppa in raccolte is off, in Elenco delle app, and the list is as it was", collections_off),
+    ("collections-on", "turned on it is saved, and the list is in collections: the most used first, the calls and the tools with their apps, each named", collections_on),
+    ("collection-open", "held between its apps a collection opens over the list, its apps open from there, and the way back and a touch outside close it", collection_open),
+    ("a-to-z", "the field brings the apps from A to Z under their letters; scrolled, the keyboard goes and they stay; the way back brings the collections", a_to_z),
+    ("a-to-z-letters", "a finger on the letters at the edge goes to the last ones and back to the first", a_to_z_letters),
+    ("collections-again", "turned off again, the list is the one of all the apps", collections_again),
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
     ("published-settings", "all that the published version had saved is there with the same values once this one has written it again", published_settings),
