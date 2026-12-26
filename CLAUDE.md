@@ -928,7 +928,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     (`TextMessages.kt`, `READ_SMS`; le regole in `Messages.kt`, pura, con test) e "Tra le notifiche" (`Noticed.kt` e
     `notices/`), i messaggi di ogni app finché la loro notifica è lì. **Di quello che c'è scritto, e di chi l'ha scritto,
     niente va nel log, su disco, in una copia o a un'altra app**: nel log c'è quanto ci ha messo a leggere gli SMS, e di che
-    tipo era un errore.
+    tipo era un errore. Né al servizio di Android che riceve i testi sullo schermo delle app (Content Capture: sui Pixel lo usa
+    Android System Intelligence, GrapheneOS non ce l'ha). Compose gli dà ogni parola che disegna: a ogni avvio mette da sé su
+    sì `importantForContentCapture` della sua vista, non chiede a nessuna vista se è importante, e salta solo i campi password,
+    non quello che è `sensitiveContent` (letto nei sorgenti di Compose 1.11.2): una vista messa a no non basterebbe. Per questo
+    `MainActivity.onCreate` lo spegne per tutta la finestra di myGlass (`setContentCaptureEnabled(false)`, dove Android dice di
+    chiamarlo): Compose fa ancora il suo lavoro, e Android lo butta. Letto, non visto: l'emulatore quel servizio non ce l'ha.
     - Si leggono dalla terza lettera (`inMessages`), mai all'avvio né aprendo la ricerca: gli ultimi 10.000 SMS, di mille
       segni al più, e i messaggi di 50 notifiche. Se ne vanno un minuto dopo la ricerca, e subito quando il posto si spegne o
       Android lo nega. Una loro riga è contenuto sensibile (`MessageRow.kt`): da Android 15 chi condivide lo schermo non la fa

@@ -2,6 +2,7 @@ package io.github.sirionero.myglass
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.contentcapture.ContentCaptureManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -102,6 +103,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         window.isNavigationBarContrastEnforced = false
+        // Compose gives the words it draws to Android's content capture service, where the phone has one, without asking any view
+        // whether they are important for it: so would go what the search finds in messages and contacts. This window gives it nothing.
+        getSystemService(ContentCaptureManager::class.java)?.isContentCaptureEnabled = false
         savedInstanceState?.let { home.again(it.getString(SCREEN), it.getInt(PRESSES)) }
         // Android closed myGlass while something else was on the screen, and who comes back to it comes from there.
         away = savedInstanceState != null
