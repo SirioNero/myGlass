@@ -1,0 +1,11 @@
+apps-widgets
+     84 s  before this script: the emulator made and started
+     49 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+     29 s  before its checks, the real apps are installed
+    189 s  before its checks, the real apps are given something to show
+    502 s  apps-widgets
+    124 s  apps-glass
+    125 s  apps-lists
+      7 s  the logs, at the end
+   1036 s  all of apps-widgets: 164 s before the 1200 s after which no other check starts, and more than the 720 s that a group is meant to take

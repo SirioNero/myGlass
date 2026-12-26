@@ -1,0 +1,3 @@
+ok        apps-looks: pictures of the Home with real apps, their folder and the list of them, under seven looks: in each icon something is seen. 7 looks; myGlass keeps 46 pictures of icons, 4.9 MB
+ok        apps-search: the search finds the real apps by name, by what they are for and by their actions
+ok        apps-measures: while the list with all of them moves, the Home under it is not worked out again and no shader is made. 18 frames: the Home worked out again 0 times and its tiles 0, 13 panes of glass drawn, 0 shaders made
