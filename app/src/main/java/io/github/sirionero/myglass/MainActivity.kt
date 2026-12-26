@@ -54,6 +54,7 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.home.byHand
 import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.ui.AtFullRate
 import io.github.sirionero.myglass.ui.Front
@@ -317,7 +318,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 cell.height / cell.width,
                 add = { spec ->
                     val new = tile(spec)
-                    app.store.changeHome { it.add(new) }
+                    app.byHand(home, new.id) { it.add(new) }
                     home.show = new.id
                     home.screen = null
                 },
@@ -343,7 +344,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 IntSize(shape.cols, shape.rows),
                 save = { spec ->
                     val new = tile(spec)
-                    app.store.changeHome { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
+                    app.byHand(home, screen.tile ?: new.id) { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
                     home.show = screen.tile ?: new.id
                     home.screen = null
                 },

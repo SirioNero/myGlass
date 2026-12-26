@@ -23,6 +23,10 @@ import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.UNDOES
 import io.github.sirionero.myglass.home.Undo
 import io.github.sirionero.myglass.home.place
+import io.github.sirionero.myglass.widget.Base
+import io.github.sirionero.myglass.widget.Ground
+import io.github.sirionero.myglass.widget.Part
+import io.github.sirionero.myglass.widget.PartKind
 import io.github.sirionero.myglass.widget.WidgetSpec
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -95,6 +99,25 @@ class UndoTest {
         // And again from there.
         hand("c") { it.remove("c") }
         assertEquals(home, kept.undo.undo()?.home)
+    }
+
+    @Test
+    fun `a widget that was added goes, one made over is as it was, and what was taken away before them comes back`() {
+        val kept = Kept(home)
+        val made = WidgetSpec(w = 2, h = 2, base = Base(Ground.None), parts = listOf(Part(PartKind.Text, text = "{time}")))
+        kept.undo.step("s") { it.remove("s") }
+        // What the page of the widgets and the editor of one do, over a Home that is being changed.
+        kept.undo.step("new") { it.add(Tile(id = "new", widget = made, w = 2, h = 2)) }
+        assertEquals(made, kept.home.tile("new")?.widget)
+        kept.undo.step("o") { it.replace("o", made) }
+        assertEquals(made, kept.home.tile("o")?.widget)
+        assertEquals(3, kept.undo.steps.value.all.size)
+        assertEquals("the one of before, and where it was", home.tile("o"), kept.undo.undo()?.home?.tile("o"))
+        assertEquals(home.remove("s"), kept.undo.undo()?.home)
+        assertEquals(home, kept.undo.undo()?.home)
+        // Saved as it was: there is nothing to undo.
+        kept.undo.step("o") { it.replace("o", it.tile("o")!!.toEdit!!) }
+        assertFalse(kept.undo.steps.value.any)
     }
 
     @Test

@@ -74,8 +74,9 @@ internal fun Grid.placeOf(id: String, shown: Shown): Rect? {
 }
 
 /**
- * The one way by which a hand changes the Home, with a finger, from a menu, or by a name for whom doesn't see it. While the
- * Home is being changed what it does can be undone ([Undo]), and then the Home goes to the page of this tile, [at] which it was done.
+ * The one way by which a hand changes the Home, with a finger, from a menu, from the page of the widgets, or by a name for
+ * whom doesn't see it. While the Home is being changed what it does can be undone ([Undo]), and then the Home goes to the page
+ * of this tile, [at] which it was done.
  */
 internal fun MyGlass.byHand(state: HomeState, at: String?, how: (HomeLayout) -> HomeLayout) = if (state.editing) undo.step(at, how) else store.changeHome(how)
 
