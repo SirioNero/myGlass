@@ -26,6 +26,7 @@ import io.github.sirionero.myglass.glass.held
 import io.github.sirionero.myglass.guest.CellGrid
 import io.github.sirionero.myglass.home.LARGEST_ICON
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.Undo
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.IconLook
@@ -76,6 +77,8 @@ import kotlin.math.roundToInt
  * @param stamp another one each time the picture is, or is drawn another way: see [pinTurned]
  * @param name its longer name, where it has another one than the [label] under its icon
  * @param spared whether it is kept though the Home doesn't hold it, and is seen nowhere: see [sparedPins]
+ * @param taken whether it is kept because a hand, that has taken it away from the Home, can put it back: see [takenPins]. It
+ * is in the file for the next time that myGlass starts, when nobody can: then it is let go
  */
 @Serializable
 data class PinRecord(
@@ -88,6 +91,7 @@ data class PinRecord(
     val stamp: Long = 0,
     val name: String? = null,
     val spared: Boolean = false,
+    val taken: Boolean = false,
 )
 
 /**
@@ -117,12 +121,14 @@ class Seat(val page: () -> Int, val grid: () -> CellGrid?)
  *
  * Android is told to let go of one only when it is seen to leave the Home. One that is missing when myGlass starts
  * went with settings that could not be read: it is spared, kept here and pinned there, and searched for nowhere, so
- * that a copy can still put it back ([sparedPins]).
+ * that a copy can still put it back ([sparedPins]). So is, while the Home is being changed, one that a hand has taken
+ * away and can put back ([takenPins]): what the Home holds and what it can hold again are asked in one breath ([Undo.seen]).
  */
 class Pins(private val context: Context, private val apps: Apps, private val scope: CoroutineScope) {
     private val launcher = context.getSystemService(LauncherApps::class.java)
     private val users = context.getSystemService(UserManager::class.java)
     private val store: SettingsStore get() = context.myGlass.store
+    private val undo: Undo get() = context.myGlass.undo
     private val file = AtomicFile(File(context.filesDir, "pins.json"))
     private val folder = File(context.filesDir, "pins")
 
@@ -130,7 +136,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
     private val lock = Mutex()
     private val again = Channel<Unit>(Channel.CONFLATED)
 
-    /** Those on the Home, as they were last read, and those that are spared; null until the file is. */
+    /** Those on the Home, as they were last read, those that are spared, and those that a hand can put back; null until the file is. */
     private val kept = MutableStateFlow<Map<String, PinRecord>?>(null)
 
     /** Whether Android and the Home were made to agree since myGlass started: see [settle]. */
@@ -158,7 +164,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     /** Those on the Home, for who looks for one by its name. */
     val onHome: StateFlow<List<AppEntry>> = combine(kept, apps.all) { saved, _ ->
-        saved.orEmpty().mapNotNull { (key, record) -> if (record.spared) null else entry(key, record) }
+        saved.orEmpty().mapNotNull { (key, record) -> if (record.spared || record.taken) null else entry(key, record) }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** A Home is in view again, and something went on it while another app was in front: see [arrived]. */
@@ -175,8 +181,10 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         scope.launch(Dispatchers.IO) {
             for (ask in again) runCatching { settle() }.onFailure { Log.w(TAG, "The shortcuts of the Home could not be looked after: ${it.javaClass.simpleName}") }
         }
-        // Whatever puts one on the Home or takes it away, Android is told. The first time is when myGlass starts.
-        scope.launch { store.settings.map { held(it.home.apps) }.distinctUntilChanged().collect { refresh() } }
+        // Whatever puts one on the Home or takes it away, Android is told; and once nobody can put it back. The first time is when myGlass starts.
+        scope.launch {
+            combine(store.settings.map { held(it.home.apps) }.distinctUntilChanged(), undo.steps.map { held(it.apps) }.distinctUntilChanged()) { _, _ -> }.collect { refresh() }
+        }
         scope.launch(Dispatchers.IO) { kept.filterNotNull().collect { write(it) } }
         // An app that changes may have another icon, which is in the badge of its shortcuts.
         scope.launch { combine(kept, apps.all) { _, _ -> }.collect { show() } }
@@ -192,7 +200,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     /**
      * What the icons of the shortcuts are kept under ([pinArt]), of those pictures that somebody may still ask for: on the
-     * Home, in a menu or in a question, in the fingers. One that is spared is seen nowhere.
+     * Home, or taken away and still to be put back, in a menu or in a question, in the fingers. One that is spared is seen nowhere.
      */
     internal fun arts(): Set<String> = buildSet {
         for ((key, record) in kept.value.orEmpty()) if (!record.spared) add(pinArt(key, record.stamp))
@@ -200,7 +208,7 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
         for ((key, record) in carried.value) add(pinArt(key, record.stamp))
     }
 
-    private fun held(keys: List<String>): Set<String> = keys.filterTo(LinkedHashSet(), ::isPin)
+    private fun held(keys: Collection<String>): Set<String> = keys.filterTo(LinkedHashSet(), ::isPin)
 
     /** Something may have changed: the default Home, a profile, the shortcuts of an app. */
     fun refresh() {
@@ -286,17 +294,23 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
      * Makes Android and the Home agree, and what is kept here follow them. Android is told what the Home holds; what it
      * doesn't have then is gone, with its app or because the app took it away, and leaves the Home; of the others the
      * name, the picture and whether they open are read again where they changed. What the Home lost while myGlass was
-     * not running is not let go: see [sparedPins].
+     * not running is not let go: see [sparedPins]. Nor is what a hand can put back: see [takenPins].
      */
     private suspend fun settle() = lock.withLock {
-        val saved = kept.value ?: read()
-        val held = held(store.settings.value.home.apps)
-        val spared = sparedPins(saved.mapValues { it.value.spared }, held, first = !settled)
+        val (home, steps) = undo.seen()
+        val held = held(home.apps)
+        val taken = takenPins(steps.apps, held)
+        val read = kept.value ?: read()
+        // This comes first: the file has to say so before the one of the settings no longer has them, or, should myGlass end
+        // there, they would be taken for lost and spared for good.
+        val saved = read.mapValues { (key, record) -> if (key in taken) record.copy(taken = true) else record }
+        kept.value = saved
+        val spared = sparedPins(saved.mapValues { it.value.spared }, held, first = !settled, taken + saved.filterValues { it.taken }.keys)
         if (!settled && spared.isNotEmpty()) Log.w(TAG, "${spared.size} of the shortcuts that were on the Home are not there, and are spared")
         var lost = emptySet<String>()
         var told = ask()
         if (told != null) {
-            val wrong = toPin(held, told.pinned.keys, told.asked, spared)
+            val wrong = toPin(held, told.pinned.keys, told.asked, spared + taken)
             var all = true
             for ((whose, ids) in wrong) all = pin(whose, ids) && all
             if (wrong.isNotEmpty()) told = ask()
@@ -308,11 +322,13 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
             }
         }
         val now = HashMap<String, PinRecord>()
-        for (key in held(store.settings.value.home.apps)) {
+        val (after, left) = undo.seen()
+        val on = held(after.apps)
+        for (key in on + takenPins(left.apps, on)) {
             val draft = drafts[key]
             val before = saved[key]?.copy(spared = false) ?: draft?.let { save(key, it) }
             val info = told?.pinned?.get(key)
-            (if (info != null) read(key, info, before) else before)?.let { now[key] = it }
+            (if (info != null) read(key, info, before) else before)?.let { now[key] = it.copy(taken = key !in on) }
         }
         // One that Android has no more is nobody's to spare.
         val gone = told?.let { lostPins(spared, it.pinned.keys, it.asked) }.orEmpty()
@@ -520,7 +536,8 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
 
     /**
      * These drafts are of no use any more to whoever read them. One that went on the Home meanwhile is kept first with
-     * the others that are there, so that the Home never finds it missing between the two.
+     * the others that are there, so that the Home never finds it missing between the two: also if it was taken away again,
+     * and can be put back.
      */
     fun done(of: Collection<AppEntry?>) = forget(of.filterNotNull().mapNotNull { app -> app.pin?.let { app.key to it.stamp } }.toMap())
 
@@ -536,8 +553,10 @@ class Pins(private val context: Context, private val apps: Apps, private val sco
             lock.withLock {
                 val own = theirs.mapNotNull { (key, stamp) -> drafts[key]?.takeIf { it.record.stamp == stamp }?.let { key to it } }
                 val saved = kept.value ?: read()
-                val onHome = held(store.settings.value.home.apps)
-                val more = own.filter { (key, _) -> key in onHome && key !in saved }.map { (key, draft) -> key to save(key, draft) }
+                val (home, steps) = undo.seen()
+                val onHome = held(home.apps)
+                val taken = takenPins(steps.apps, onHome)
+                val more = own.filter { (key, _) -> key !in saved && (key in onHome || key in taken) }.map { (key, draft) -> key to save(key, draft).copy(taken = key in taken) }
                 if (more.isNotEmpty()) kept.value = saved + more
                 for ((key, draft) in own) drafts.remove(key, draft)
                 carried.update { held -> held.filterNot { (key, record) -> theirs[key] == record.stamp } }

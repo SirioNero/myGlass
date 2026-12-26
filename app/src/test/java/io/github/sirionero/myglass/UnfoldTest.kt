@@ -4,16 +4,27 @@ import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import io.github.sirionero.myglass.home.ABREAST
+import io.github.sirionero.myglass.home.CELL_ROOM
 import io.github.sirionero.myglass.home.Folder
 import io.github.sirionero.myglass.home.Grid
+import io.github.sirionero.myglass.home.ICON_SIZES
+import io.github.sirionero.myglass.home.Lettering
 import io.github.sirionero.myglass.home.Minis
+import io.github.sirionero.myglass.home.NAME_GAP
+import io.github.sirionero.myglass.home.NAME_HIGH
+import io.github.sirionero.myglass.home.NAME_STANDS
 import io.github.sirionero.myglass.home.Opened
+import io.github.sirionero.myglass.home.PAGE_SIDE
 import io.github.sirionero.myglass.home.PEEK
+import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.Unfold
 import io.github.sirionero.myglass.home.Way
 import io.github.sirionero.myglass.home.asMuch
 import io.github.sirionero.myglass.home.cells
+import io.github.sirionero.myglass.home.fit
+import io.github.sirionero.myglass.home.largest
 import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.openedOf
 import io.github.sirionero.myglass.home.picture
@@ -150,9 +161,9 @@ class UnfoldTest {
     }
 
     // As on a phone 1080 wide, in pixels.
-    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f, cols = 4, dockW = 245f)
+    private val grid = Grid(left = 50f, top = 120f, cellW = 245f, cellH = 270f, dockTop = 1960f, dockH = 240f, icon = 166f, room = 18f, cols = 4, dockW = 245f, under = 55f, letters = 46f)
     private val free = Rect(0f, 150f, 1080f, 2150f)
-    private fun opened(count: Int, free: Rect = this.free) = grid.openedOf(count, free, title = 180f, edge = 40f)
+    private fun opened(count: Int, free: Rect = this.free) = grid.openedOf(count, free, title = 180f, margin = 73f, least = 21f)
 
     @Test
     fun `nine small icons are on the slab, as far from one edge as from the other`() {
@@ -182,6 +193,44 @@ class UnfoldTest {
         }
         val narrow = opened(4, Rect(0f, 0f, 700f, 2000f))
         assertTrue("it never sticks out: ${narrow.panel}", narrow.panel.left >= -0.01f && narrow.panel.right <= 700.01f)
+    }
+
+    @Test
+    fun `what is around the apps is the same on every side, in every Home`() {
+        val margin = 28f
+        val least = 8f
+        var nearer = 0
+        for ((wide, high) in listOf(360f to 780f, 411.4f to 914.3f)) for (cols in Shape.COLS) for (rows in Shape.ROWS) for (size in listOf(ICON_SIZES.start, 1f, ICON_SIZES.endInclusive)) for (letters in Lettering.entries) {
+            val shape = Shape(cols, rows, 4)
+            val which = "$shape on $wide, icons at $size, $letters"
+            val name = 12f * letters.times * NAME_HIGH
+            val fit = fit(wide, high, 28f, 24f, shape, minOf(size, largest(wide, high, 28f, 24f, shape, name).size), name)
+            val grid = Grid(PAGE_SIDE, fit.top, fit.cellW, fit.cellH, fit.dockTop, fit.dockH, fit.icon, CELL_ROOM, cols, fit.dockW, NAME_GAP + name, NAME_GAP + name * NAME_STANDS)
+            val free = Rect(0f, 28f, wide, high - 24f)
+            for (count in listOf(2, 9, 20)) {
+                val opened = grid.openedOf(count, free, title = 67.6f, margin, least)
+                val panel = opened.panel
+                fun icon(index: Int) = Rect(opened.view.topLeft + opened.corner(index) + opened.middle, grid.icon / 2)
+                assertEquals("$which: on the left", margin, icon(0).left - panel.left, 0.01f)
+                assertEquals("$which: on the right", margin, panel.right - icon(ABREAST - 1).right, 0.01f)
+                // When there are more than are seen at once, the last ones are there once they have scrolled up.
+                val scrolls = opened.tall - opened.view.height
+                if (scrolls < 0.01f) assertEquals("$which: all of them are seen", 0f, scrolls, 0.01f) else assertTrue("$which: cut by ${opened.foot}", opened.foot > margin / 2 - 0.01f)
+                assertEquals("$which: under the last names", margin, panel.bottom - (icon(count - 1).bottom + grid.letters - scrolls), 0.01f)
+                assertTrue("$which: names keep off the sides, by ${opened.edge}", opened.edge > least - 0.01f)
+                assertTrue("$which: no cell goes on under the edge, by ${opened.foot}", opened.foot > -0.01f)
+                assertTrue("$which: on the screen, $panel", panel.left > 0f && panel.right < wide && panel.top > free.top && panel.bottom < free.bottom)
+                assertTrue("$which: icons ${grid.icon} wide in cells of ${opened.cell.width}", opened.cell.width > grid.icon + 5f)
+                assertTrue("$which: names over each other", opened.cell.height > CELL_ROOM + grid.icon + grid.letters)
+                assertTrue("$which: farther from each other than on the Home", opened.cell.width < grid.cellW + 0.01f && opened.cell.height < grid.cellH + 0.01f)
+                if (opened.cell != Size(grid.cellW, grid.cellH)) nearer++ else if (count == 2) assertEquals(which, 3 * grid.cellW, opened.view.width, 0.01f)
+            }
+            if (shape == Shape() && size == 1f) grid.openedOf(2, free, 67.6f, margin, least).cell.let { cell ->
+                assertEquals("$which: as it comes they are as far from each other as on the Home", grid.cellW, cell.width, 0.01f)
+                assertEquals("$which: and so are their rows, to the eye", grid.cellH, cell.height, 5f)
+            }
+        }
+        assertTrue("there are Homes with much room around the icons, or this has not tried them", nearer > 20)
     }
 
     @Test

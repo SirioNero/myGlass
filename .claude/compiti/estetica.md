@@ -480,35 +480,36 @@ Quello che il direttore artistico e i revisori hanno trovato rileggendo i rami d
    larghezza della scheda; in Laguna solo ad alcune, perché la cresta chiara dell'onda in piccolo si perde.
 6. Fatto dopo la 0.5.0 (0c4d9aa3): la cornice della parte scelta nell'editor è quella di un widget sulla Home.
 7. Fatto dopo la 0.5.0 (f6385c6e): "Sfondo" in Aspetto ha i due tasti accanto alla miniatura, ed è 52 dp più basso.
-8. **Un «Annulla» dopo il meno** (revisione di `feature/clean-edit`, 25 dicembre). Il meno toglie con un tocco solo, e solo per una
-   cartella chiede: chi sbaglia riquadro deve cercare di nuovo l'app nell'elenco, e di un widget ha perso le scelte. In
-   `home/HomeState.kt` e nella barra di "Modifica Home": per qualche secondo dopo c'è «Annulla», che rimette la Home di prima. Il
-   widget di un'altra app torna ad Android (`leftover` in `guest/Guest.kt`) solo quando «Annulla» se ne va.
-9. **Una frase per TalkBack dopo «Togli»** (la stessa revisione): il riquadro se ne va e nel codice niente lo dice. "Tolto: nome", detto
-   come la misura di un widget dopo ogni cambio (`says` in `home/SizeFrame.kt`).
+8. Fatto dopo la 0.5.0 (663f06cd, 2c2caa95, 21dcb8f6, f1f1af13): «Annulla» nella barra di "Modifica Home", per tutto quello che fa una
+   mano lì e quante volte si vuole, finché la modifica non finisce, anche se intanto lo schermo si spegne (49678dc9), e per un widget
+   messo o ritoccato intanto (1a9e0d13). Due tocchi in fretta disfano una cosa sola (4060d49f), e quello che torna si salva subito
+   (66627f79). Il widget di un'altra app e una scorciatoia restano di myGlass anche per Android finché si possono rimettere.
+9. Fatto dopo la 0.5.0 (f1f1af13): "Tolto: nome", detto a chi non vede; e così quello che si annulla (aefa403e).
 
 Quello che resta dell'ultimo sguardo a tutta l'app (direttore artistico, 25 dicembre, su Android 15 e 17: "niente che blocchi la
 0.5.0"). I nomi sono quelli delle foto della Preview.
 
 10. Fatto dopo la 0.5.0, col punto 1 (d1d5d5d5): sopra una foto c'è una tinta sola in tutta la Home, quella dei nomi delle app, e un
     widget che lì non si legge ha il velo.
-11. **L'icona tenuta resta accesa sotto il suo menu**: ora si scurisce come tutte, e non si capisce di chi è il menu. Un buco
-    nell'ombra di `MenuCard`, con la forma dell'icona, nello stesso rettangolo da cui si calcola il posto del menu (`seen`).
+11. Fatto dopo la 0.5.0 (1ec6de12): l'icona tenuta resta accesa sotto il suo menu, i cui lati stanno sulle linee tra le colonne. Così
+    quello che mostra un widget senza niente dietro, di myGlass o di un'altra app, senza un rettangolo acceso attorno, che sembrava una
+    lastra che non ha (cd1d48f8). Su una Home chiara il resto si scurisce del 20%, era 14 (a74ed777). E il menu di una cartella grande
+    non tocca più il dock (fbab1980). Di un'app dell'elenco salita a metà sotto il campo della ricerca resta accesa solo la parte che
+    se ne vede, e non anche il pezzo di campo che la copre (7024f8f9).
 12. **Caratteri al 200%**: i nomi sotto le icone si tagliano dopo quattro o cinque lettere (`edit-seen-letters-200.png`): un tetto di
     1,3 per i nomi. In «Regola» sopra il pannello spunta una fetta di quattro icone (`laid-large.png`, 87–997 × 407–447): quando il
     pannello le copre non vanno disegnate.
-13. **Cartella aperta**: 39 dp sotto i nomi, 26 sopra il titolo, 29 ai lati (`published-photo-folder.png`). Tutti a 28 (E26).
+13. Fatto dopo la 0.5.0 (b57649e0): cartella aperta con 28 dp da ogni lato, in ogni misura della Home.
 14. **Cursori** (`Slider` in `ui/Kit.kt`): il binario comincia 7 dp più dentro delle scritte, 31 contro 24. Largo quanto loro, col
     centro del pomello a 12 dp dai capi.
-15. **L'arco per ridimensionare nei temi chiari** è il segno più pesante della Home in modifica: 4 dp quasi neri
-    (`resize-seen-light-one.png`). Provare 3 dp all'85%, senza ridurre quello che prende il dito.
-16. **La cornice sull'orologio grande**: il punto di sinistra sta a circa 3 px dalla prima cifra
-    (`resize-seen-light-on-a-dark-photo-wide.png`, vicino a 60, 463).
+15. Fatto dopo la 0.5.0 (a7b16304): l'arco per ridimensionare è di 3 dp all'85% dove le scritte sono scure. Quello che prende il dito
+    è lo stesso.
+16. Fatto dopo la 0.5.0 (a7b16304, ea43ef28): la cornice sta 4 dp fuori dal suo widget, era 2, coi punti più piccoli: non toccano più la
+    prima cifra dell'orologio grande, né il tasto meno del riquadro sotto. E la barra di "Modifica Home" sta a 8 dp dal dock.
 17. **«Pagine e griglia»**: la riga che lascia sola a capo la parola «altre.» (`shape-looks-pages-light.png`) va accorciata.
-18. **Le voci già rimandate**: tutte le domande al centro (E24), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei
-    nomi (E30).
-19. **Il menu può cambiare lato** quando arrivano le azioni di un'app, che sono righe in più: in una Home 4×6 succede alla quarta riga.
-    Era già così. In `home/TileMenu.kt` il lato si decide una volta, contando anche le righe che stanno arrivando.
+18. **Le voci già rimandate**: tutte le domande al centro (E24; di lei è fatto, in 1ec6de12, il filo nel menu tra le azioni dell'app e
+    le voci di myGlass), una regola sola per i raggi (E33), i margini del dock (E2), l'alone dei nomi (E30).
+19. Fatto dopo la 0.5.0 (1ec6de12): il menu decide il suo lato una volta, contando anche le azioni di un'app che stanno arrivando.
 
 E quello che si è visto con le app vere di F-Droid nell'emulatore (gruppo `apps`, non ancora in `main`):
 
@@ -546,3 +547,25 @@ Quello che resta del velo sopra una foto (revisione e direttore artistico, 26 di
     vetro del tema, come su una Home girata (63d3dac7, tolta con 7ed7131f): il rosa va a 3,0:1, ma nel dock le tessere sono nere in Ambra,
     petrolio in Laguna e quasi niente in Monokai, accanto a quella di una cartella che resta chiara, e in foto è peggio. Se si riprova
     vanno cambiate tutte insieme.
+
+Quello che resta di «Annulla», del menu di un riquadro e della cornice (revisione e direttore artistico, 26 dicembre: "niente che
+blocchi"):
+
+29. **Un «Ripeti» accanto ad «Annulla»**: vuole che anche quello che si è annullato resti ad Android, il widget di un'altra app e la
+    scorciatoia, finché si può rimettere (`Steps` in `home/Undo.kt`, `Undo.seen`). Senza, chi annulla una volta di troppo rifà a mano.
+30. **«Annulla» che si accende cambia solo da spento ad acceso**, e chi guarda l'icona appena tolta può non accorgersene: un respiro solo
+    del segno, da 1 a 1,12 e ritorno in circa 250 ms (`BarSign` in `home/HomeScreen.kt`). Da giudicare sul telefono.
+31. **I tasti meno degli altri riquadri mentre c'è una cornice**: farli sbiadire, e resta una cosa sola da guardare. Cambia però cosa fa un
+    tocco lì (`SizeFrame.meant`): va pensato.
+32. **«Cerca» tagliata a metà lettere dal menu di un widget della seconda fila** (`menu-seen-on-a-dark-photo-widget.png`: il menu finisce a
+    y 2028, «Cerca» va da 1991 a 2080). Provare a spegnerla quando un menu le passa sopra.
+33. **Il nome dell'icona tenuta** si scurisce col resto: acceso insieme a lei.
+34. **Quello che un menu lascia fuori di poco**: quello di un'icona del dock con quattro righe comincia 1 dp sotto le icone dell'ultima
+    fila, e ne copre i nomi; in una cartella aperta gli angoli in basso del pannello spuntano 12,5 dp ai suoi lati
+    (`menu-seen-on-a-dark-photo-folder.png`); quello corto di una Home bloccata lascia strisce delle icone che ha sotto.
+35. **Coi caratteri al 200% i segni della barra** restano di 22 dp accanto a un «Fine» molto grande: farli crescere un poco, come quelli
+    accanto a una parola (`WordGlyph`).
+36. **Gli archi su una Home scura** sono 4 dp di bianco pieno, e a grandezza vera vanno bene. Solo se sul telefono pesano: 3 dp all'85%,
+    come nei temi chiari.
+37. **Due cose con lo stesso nome tolte di fila** sono dette una volta sola a chi non vede (`HomeState.taken` è lo stesso testo). Letto nel
+    codice, da sentire con TalkBack vero.

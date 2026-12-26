@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
-import io.github.sirionero.myglass.apps.isPin
 import io.github.sirionero.myglass.glass.Backdrop
 import io.github.sirionero.myglass.glass.Held
 import io.github.sirionero.myglass.glass.LocalBackdrop
@@ -55,6 +54,7 @@ import io.github.sirionero.myglass.home.Screen
 import io.github.sirionero.myglass.home.Tile
 import io.github.sirionero.myglass.home.WIDGET_ROOM
 import io.github.sirionero.myglass.home.activity
+import io.github.sirionero.myglass.home.byHand
 import io.github.sirionero.myglass.home.on
 import io.github.sirionero.myglass.home.scenery
 import io.github.sirionero.myglass.theme.coverOf
@@ -240,9 +240,7 @@ private fun Root(home: HomeState, bars: (Boolean, Boolean) -> Unit) = BoxWithCon
         app.store.changeHome { it.following(keys) }
         // Not at once: an app that changes its icon may switch the old one off a moment before the new one is on.
         delay(2_000)
-        val profiles = keys.map { it.substringAfterLast('#') }.toSet()
-        // Not the shortcuts, which are no icon of an app: Android says when one is gone, and Pins hears it.
-        app.store.changeHome { layout -> layout.without { !isPin(it) && it !in keys && it.substringAfterLast('#') in profiles } }
+        app.store.changeHome { it.withoutGone(keys) }
     }
 
     val seconds = settings.home.tiles.any { it.widget?.needsSeconds() == true } || (home.screen as? Screen.Editor)?.spec?.needsSeconds() == true
@@ -324,7 +322,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 cell.height / cell.width,
                 add = { spec ->
                     val new = tile(spec)
-                    app.store.changeHome { it.add(new) }
+                    app.byHand(home, new.id) { it.add(new) }
                     home.show = new.id
                     home.screen = null
                 },
@@ -350,7 +348,7 @@ private fun Over(screen: Screen?, home: HomeState, settings: Settings, dark: Boo
                 IntSize(shape.cols, shape.rows),
                 save = { spec ->
                     val new = tile(spec)
-                    app.store.changeHome { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
+                    app.byHand(home, screen.tile ?: new.id) { if (screen.tile != null) it.replace(screen.tile, spec) else it.add(new) }
                     home.show = screen.tile ?: new.id
                     home.screen = null
                 },

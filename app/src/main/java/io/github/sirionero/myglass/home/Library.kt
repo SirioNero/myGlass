@@ -237,7 +237,7 @@ fun Library(apps: List<AppEntry>, sheet: Sheet, iconSize: Dp, cols: Int, hands: 
         // What is under the field: all the apps, or for the search alone those opened more, or what is found for the words
         // that are written in it, which has a pane that cuts what is scrolled.
         UnderField(sheet, scrolled = { query.text.isBlank() && grid.canScrollBackward }) {
-            AllApps(sheet, apps, grid, iconSize, cols, hands) { !sheet.focus && query.text.isBlank() }
+            AllApps(sheet, apps, grid, iconSize, cols, hands, { field.intValue }) { !sheet.focus && query.text.isBlank() }
             MostUsed(searching, apps, cols, looking = { sheet.focus }, Modifier.padding(under).onSizeChanged { most.intValue = it.height }.seen { sheet.focus && query.text.isBlank() }) {
                 ListedApp(it, iconSize, hands)
             }
@@ -412,10 +412,19 @@ private fun Modifier.seen(now: () -> Boolean): Modifier = layout { measurable, c
 
 /**
  * All the apps. While something else is in their place they are not [shown]: they stay as they are, ready for when the
- * field is empty again.
+ * field is empty again. They go up behind the [field], which ends so far down.
  */
 @Composable
-private fun AllApps(sheet: Sheet, apps: List<AppEntry>, grid: LazyGridState, iconSize: Dp, cols: Int, hands: Hands, shown: () -> Boolean) {
+private fun AllApps(
+    sheet: Sheet,
+    apps: List<AppEntry>,
+    grid: LazyGridState,
+    iconSize: Dp,
+    cols: Int,
+    hands: Hands,
+    field: () -> Int,
+    shown: () -> Boolean,
+) {
     // The first time a row more at each frame: all together they would take the time of several. For whom has opened the
     // search alone, which shows none of them, they wait.
     var rows by remember { mutableIntStateOf(0) }
@@ -433,7 +442,7 @@ private fun AllApps(sheet: Sheet, apps: List<AppEntry>, grid: LazyGridState, ico
         contentPadding = around(),
         verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
-        items(if (rows < ALL_SEEN) apps.take(rows * cols) else apps, key = { it.key }) { ListedApp(it, iconSize, hands) }
+        items(if (rows < ALL_SEEN) apps.take(rows * cols) else apps, key = { it.key }) { ListedApp(it, iconSize, hands, field) }
     }
 }
 
@@ -454,8 +463,9 @@ private fun ContentDrawScope.fading(top: Float, scrolled: Boolean) {
 /** The keyboard that Android writes with now, whichever it is. */
 private fun Context.keyboard(): String? = runCatching { Secure.getString(contentResolver, Secure.DEFAULT_INPUT_METHOD) }.getOrNull()
 
+/** An app in the list, which goes up behind the [field], or among those opened more or found, that stay under it. */
 @Composable
-private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands) {
+private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands, field: () -> Int = { 0 }) {
     val quiet = keyboardAway()
     val spot = remember { Placed() }
     val push = rememberPush(Motion.ICON_GIVES)
@@ -470,7 +480,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands) {
                 contentDescription = app.label
                 role = Role.Button
                 onClick { hands.launch(app, null); true }
-                onLongClick { quiet(); hands.ask(app, spot.bounds); true }
+                onLongClick { quiet(); hands.ask(app, spot.bounds, field()); true }
             }
             .pointerInput(app.key, hands) {
                 detectTapGestures(
@@ -487,7 +497,7 @@ private fun ListedApp(app: AppEntry, iconSize: Dp, hands: Hands) {
                         push.up(true)
                         // Not for the menu that comes: closed, it is over the same search.
                         quiet()
-                        hands.ask(app, spot.bounds)
+                        hands.ask(app, spot.bounds, field())
                     },
                     onTap = {
                         quiet()

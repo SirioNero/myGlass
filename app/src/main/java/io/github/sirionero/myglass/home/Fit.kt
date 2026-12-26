@@ -38,6 +38,9 @@ private const val BETWEEN = 8f
 /** How high a name is, of the size of its letters: one line of them. */
 const val NAME_HIGH = 1.25f
 
+/** How far down in that its letters stand: under them there are only the tails of a few, and to the eye the name ends there. */
+const val NAME_STANDS = 0.775f
+
 /** An icon is not made smaller than this for its name: on a screen so low it is the name that has less room, as it always had. */
 private const val SMALLEST = 28f
 
@@ -47,7 +50,13 @@ private const val SMALLEST = 28f
  * @param icon the side of an icon, on the pages and in the dock
  * @param dockW how wide a place of the dock is: as wide as a cell, or less where the places are more than the columns
  */
-data class Fit(val top: Float, val cellW: Float, val cellH: Float, val icon: Float, val searchTop: Float, val dockTop: Float, val dockH: Float, val dockW: Float)
+data class Fit(val top: Float, val cellW: Float, val cellH: Float, val icon: Float, val searchTop: Float, val dockTop: Float, val dockH: Float, val dockW: Float) {
+    /**
+     * Where the bar of a Home that is being changed begins, which is there in place of the pill, and is higher than that: the lowest
+     * dot of a frame ends just over it, and it ends 8 before the dock.
+     */
+    val barTop: Float get() = searchTop - 2f
+}
 
 /**
  * The Home of this [shape] on a screen so wide and so high, between the bars of Android.
