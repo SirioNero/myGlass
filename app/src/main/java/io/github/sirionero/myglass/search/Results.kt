@@ -164,6 +164,8 @@ fun SearchResults(
     }
     KeyboardLeaves(list.interactionSource)
 
+    fun lit(one: Found) = searching.lights(one, one == best)
+
     // Whether there are more of its rows, for who asks for them.
     fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > shown.few(section.group)
     val rows: LazyListScope.() -> Unit = {
@@ -183,11 +185,11 @@ fun SearchResults(
                 val more = others(section)
                 val some = if (more) section.rows.take(shown.few(section.group)) else section.rows
                 for ((number, one) in some.withIndex()) key(one.id) {
-                    if (number > 0) Hair(seen = one != best && some[number - 1] != best)
+                    if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
                     FoundRow(searching, one, one == best, home)
                 }
                 if (more) {
-                    Hair(seen = some.last() != best)
+                    Hair(seen = !lit(some.last()))
                     More { all += section.group }
                 }
             }
@@ -286,7 +288,7 @@ private fun Heading(group: Group, title: Int, home: Store?) =
         }
     }
 
-/** Between two rows of the same group, as far as their text goes. Beside the best one, whose ground ends there, it only has its place. */
+/** Between two rows of the same group, as far as their text goes. Beside one that is lit, whose ground ends there, it only has its place. */
 @Composable
 private fun Hair(seen: Boolean = true) =
     Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = if (seen) 0.12f else 0f)))
@@ -326,15 +328,16 @@ private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (
 @Composable
 private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?) {
     val search = searching.search
+    val bare = searching.lights(one, best)
     when (one) {
         is Found.App -> {}
         is Found.Sum -> {
             val copy = stringResource(R.string.find_copy)
-            Touched(searching, one, best, one.result, "${one.said} · $copy", copy, large = true) { MarkTile(Mark.Equals, best) }
+            Touched(searching, one, best, one.result, "${one.said} · $copy", copy, large = true) { MarkTile(Mark.Equals, bare) }
         }
         is Found.Action -> {
             val inside = stringResource(R.string.find_action_in, one.app.label)
-            Touched(searching, one, best, one.name, inside, inside) { AppMark(one.app, best) }
+            Touched(searching, one, best, one.name, inside, inside) { AppMark(one.app, bare) }
         }
         is Found.Chat -> Touched(searching, one, best, one.name, one.app.label, stringResource(R.string.find_open_chat)) {
             val side = with(LocalDensity.current) { MARK.roundToPx() }
@@ -344,12 +347,12 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Page -> {
             // What it opens the name of its group has said already: here only who can't see it hears it.
             Touched(searching, one, best, stringResource(one.page.title), "", stringResource(R.string.find_page_detail)) {
-                search.settings?.let { AppMark(it, best) } ?: MarkTile(Mark.Gear, best)
+                search.settings?.let { AppMark(it, bare) } ?: MarkTile(Mark.Gear, bare)
             }
         }
         is Found.Call -> {
             val opens = stringResource(R.string.find_call_detail)
-            Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call, best) }
+            Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call, bare) }
         }
         is Found.Human -> {
             val person = one.person
@@ -376,26 +379,26 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(
                 searching, one, best, file.name, listOf(file.folder.name, day).filter { it.isNotEmpty() }.joinToString(" · "),
                 stringResource(if (file.isApp) R.string.find_show_folder else R.string.find_open_file), hold = true,
-            ) { Seen(search.files, file, best) }
+            ) { Seen(search.files, file, bare) }
         }
         is Found.Tune -> {
             // One that says neither has only its name: the folder is that of every song, and says nothing of it.
             val of = listOfNotNull(one.song.artist, one.song.album).joinToString(" · ") { it.text }
-            Touched(searching, one, best, one.song.title.text, of, stringResource(R.string.find_open_song), hold = true) { Seen(search.files, one.file, best) }
+            Touched(searching, one, best, one.song.title.text, of, stringResource(R.string.find_open_song), hold = true) { Seen(search.files, one.file, bare) }
         }
         is Found.Download -> {
             val opens = if (home == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_open_in, home.name)
-            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name, best) }
+            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name, bare) }
         }
         is Found.Web -> {
             val web = search.web?.takeIf { it.asks }
             val opens = if (web == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_opens, web.name)
             val where = if (web == null) stringResource(R.string.find_on_web_page) else opens
-            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe, best) }
+            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe, bare) }
         }
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
-            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, best) }
+            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
     }
 }
