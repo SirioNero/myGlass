@@ -952,8 +952,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
       cosa nuova che può coprire i risultati si aggiunge lì (`beside` in `home/Library.kt`, `Searching.covered`). Un dito che si
       sposta, anche lungo il tasto, non l'ha toccato. Quello che un tocco fa è il verbo che c'era scritto quando il dito è
       sceso. Nessuno comanda senza passare da lì.
-    - Chi si fa leggere lo schermo sente il tasto un momento prima di premerlo, e intanto la parola può cambiare: con lei c'è
-      com'è la cosa (`stateDescription`), che si rilegge da sé quando cambia lì, e «Conferma» dice anche cosa.
+    - Chi si fa leggere lo schermo sente il tasto un momento prima di premerlo, e intanto la parola può cambiare: con lei ci
+      sono la stanza e lo stato (`stateDescription`), che si rileggono da sé quando cambiano lì, e «Conferma» dice anche cosa.
     - Una chiamata a un'altra app non si interrompe, e può non finire mai: una fonte ha due thread suoi, uno per leggere e
       uno per comandare, e chi non aspetta più smette di ascoltare. Il client è quello instabile: con l'altro, se cade la
       fonte Android chiude anche myGlass.

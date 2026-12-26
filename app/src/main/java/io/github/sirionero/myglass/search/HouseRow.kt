@@ -143,7 +143,7 @@ internal fun HouseRow(searching: Searching, one: Found.OfHouse, best: Boolean, t
     DisposableEffect(sight, one.id) { onDispose { sight.gone(one.id) } }
     val act: @Composable (Modifier) -> Unit = { modifier ->
         val verb = doing ?: known?.verb
-        if (verb != null) Act(verb, thing.kind, thing.title, line.rest.takeIf { thing.says && !touched }, waits = doing != null, typed = typed, sight.calm, modifier) {
+        if (verb != null) Act(verb, thing.kind, thing.title, line.toString().takeIf { !touched }, waits = doing != null, typed = typed, sight.calm, modifier) {
             touched = true
             house.touch(one.id, thing.kind, it)
         }
@@ -191,10 +191,11 @@ internal fun WhereAndHow(where: String, how: String, colour: Color) = Layout(
  *
  * The fingers are read here one by one, as it matters when each of them came down; who has the screen read, or uses a
  * keyboard, has no finger, and comes the other way. Who only hears the word has to be told when it is another by the time of
- * the touch: [how] the thing is belongs to what is read of its button, as what is read again when it changes there.
+ * the touch: what is [under] the name, where the thing is and how, belongs to what is read of the button, and is read again
+ * when it changes there. Null if the row itself says what changes.
  */
 @Composable
-private fun Act(verb: Verb, kind: ThingKind, title: String, how: String?, waits: Boolean, typed: String, calm: Calm, modifier: Modifier, run: (Verb) -> Unit) {
+private fun Act(verb: Verb, kind: ThingKind, title: String, under: String?, waits: Boolean, typed: String, calm: Calm, modifier: Modifier, run: (Verb) -> Unit) {
     val theme = LocalTheme.current
     val press = remember(typed, calm) { Press(calm) }
     var asks by remember(press) { mutableStateOf(false) }
@@ -236,7 +237,7 @@ private fun Act(verb: Verb, kind: ThingKind, title: String, how: String?, waits:
                     }
                     .semantics {
                         contentDescription = says
-                        if (how != null) stateDescription = how
+                        if (under != null) stateDescription = under
                         if (asks) liveRegion = LiveRegionMode.Polite
                     }
                     .clickable(remember { MutableInteractionSource() }, indication = null, enabled = !waits, role = Role.Button) { does(press.click(SystemClock.uptimeMillis())) }
