@@ -212,9 +212,23 @@ Dal coordinatore, 26 dicembre, 00:48 UTC, dopo il direttore artistico. Ho guarda
   adesso (di solito apre una finestra sua, e la Home lascia lo schermo), e così la griglia e le pagine. Un test in `UndoTest`, due righe in
   `edit-undo` se ci stanno nel tempo del gruppo, e la frase in `CLAUDE.md` che dice il contrario si corregge.
 
-Di quello che trova chi cerca di perdere qualcosa: ogni strada in cui «Annulla» toglie o raddoppia qualcosa si corregge, con un test che
-senza la correzione cade; il resto con la regola di sempre (piccolo e provabile sì, se no nei difetti noti). Prima delle ultime corse si
-unisce `origin/main`, e del `README.md` si tiene quello di `main`.
+**Dopo chi ha provato a perdere qualcosa** (26 dicembre, 01:54 UTC): la regola regge, e i suoi quattro punti si fanno.
+
+- **R1, sì: i passi durano quanto la modifica.** «Quando la Home lascia lo schermo», nel compito, voleva dire quando si smette. Uno schermo che
+  si spegne da solo, o un'altra app che passa davanti, con la Home ancora in modifica non toglie niente: `if (!state.editing)
+  undo.forget()` nei due punti, com'è scritto lì. In `edit-undo` lo si prova come dice lui (tolto il contatto, schermo spento e riacceso,
+  «Annulla», il contatto si apre), e col codice di adesso deve cadere. Se nel gruppo non c'è tempo, va in `pins-actions` o in uno suo.
+- **R2, tutte e due le regole**, coi test puri: un secondo tocco entro 300 ms non conta (`TWICE`, la stessa costante del meno), e la Home va
+  alla pagina da cui qualcosa se ne va. Ora che un widget fatto a mano è un passo, «da correggere» e non più «piccolo».
+- **R3** come l'ha provata, col suo test. **R4**: la riga che salva subito, fuori dal main thread; quello che resta nei primi millisecondi non
+  si scrive da nessuna parte, è meno di quello che perde un telefono che si spegne.
+- Delle sue cose per dopo, adesso: `edit-undo` visto cadere una volta su un ramo di prova con `taken` vuoto (`try/undo-mutant`, mai unito), e
+  per chi non vede «Annulla» dice che ha annullato, anche due volte di fila (due testi, nelle due lingue), se sono poche righe.
+- Un «Ripeti» non si fa adesso: vuole che anche quello che si è annullato resti ad Android. Va in `estetica.md`, tra le cose per dopo.
+
+Prima delle ultime corse si unisce `origin/main` (ha già le fonti della ricerca, e le foto del debug in cinque gruppi: `comune.md`); del
+`README.md` si tiene quello di `main`. Le prove larghe si fanno una volta sola quando i tre rami sono uniti: qui bastano la Build, i gruppi che
+il codice tocca con Android 15 (`resize folders pins pins-actions shape home guests`) e, con Android 17, quello di `edit-undo` e `resize-seen`.
 
 ## Per chi corregge «Gli occhi» (`feature/small-looks`)
 
