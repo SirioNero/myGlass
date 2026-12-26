@@ -820,12 +820,12 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Un'app è scritta col numero del profilo, che in un altro telefono o per un altro utente è diverso: quelle del profilo
   da cui viene la copia si cercano in quello in cui gira myGlass (`Here`, `Backup.home`), e chi non c'è non lascia buchi.
   `app/src/test/resources/settings/` ha quello che salvavano le versioni pubblicate, scritto dal loro codice con qualcosa
-  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json` e `0.4.0-home.json` sono la Home che la
-  Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i widget di serie che
-  diventano quelli di adesso, e salta una versione uscita già con questi, che non ha niente da rinnovare. Dalla 0.4.0 ci
-  sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva
-  dove il file non dice niente (`unsaid/`): un valore di partenza cambiato cambia, aggiornando, quello che nessuno ha
-  toccato. Dopo ogni Release si aggiungono i suoi (vedi "Quando esce una Release").
+  di ogni cosa: i test lo rileggono intero, anche da una copia. `0.3.0-home.json`, `0.4.0-home.json` e `0.5.0-home.json`
+  sono la Home che la Preview fa usare alla versione pubblicata (`published-settings-before.json`): `StockTest` ci prova i
+  widget di serie che diventano quelli di adesso, e salta una versione uscita già con questi, che non ha niente da
+  rinnovare. Dalla 0.4.0 ci sono anche la copia fatta da quella versione (`copies/`) e quello che leggeva dove il file non
+  dice niente (`unsaid/`): un valore di partenza cambiato cambia, aggiornando, quello che nessuno ha toccato. Dopo ogni
+  Release si aggiungono i suoi (vedi "Quando esce una Release").
 - Mai cambiare i modificatori del nodo che un dito sta trascinando: il gesto viene annullato.
 - Uno scorrimento che aspetta (`scrollToItem`) un dito già giù lo rifiuta, e l'effetto che lo ha chiesto finisce lì per
   sempre: dove l'effetto deve restare si chiede e basta (`requestScrollToItem`), o si lancia a parte. Lo stesso per le
