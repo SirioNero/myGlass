@@ -12154,20 +12154,15 @@ def collection_menu():
         open_shelf(TALK)
         if not on_screen(lambda: views(text=app), 10):
             raise Wrong(f"{TALK} is open, and has not {app} with its name. On the screen: {words()}")
-        box = views(text=app)[0]
+        # Its place begins with its icon, and its name is under it: what is read of it may end before, but not begin after.
+        places = views(text=app)
+        box = max(places, key=lambda box: box[3] - box[1])
         middle = (box[0] + box[2]) // 2
-        # The icon is at the top of its place, over its name, which is 25 dp high with what there is before it. What has the
-        # words may be the name alone: then the icon ends 6 dp over it.
-        if box[3] - box[1] > dp(50):
-            seen_box = (middle - dp(12), box[1] + dp(6), middle + dp(18), box[3] - dp(30))
-            near = [(middle + x, box[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
-        else:
-            end = box[1] - dp(6)
-            seen_box = (middle - dp(12), end - dp(30), middle + dp(18), end - dp(6))
-            near = [(middle + x, end - y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(20), dp(44), 3)]
+        seen_box = (middle - dp(12), box[1] + dp(6), middle + dp(18), box[1] + dp(36))
+        near = [(middle + x, box[1] + y) for x in range(-dp(2), dp(2) + 1, 2) for y in range(dp(22), dp(50), 3)]
         lifted, still = lifted_from(app, box, seen_box, near, "collection-menu-in")
         added = find("Aggiungi alla Home")
-        inside = f"of the copy of {app} in {TALK} open, {lifted:.1%} is not as it was there, and {still:.1%} not as large as it was"
+        inside = f"of the copy of {app} in {TALK} open, {lifted:.1%} is not as it was there, and {still:.1%} not as large as it was (read at {places})"
         back()
         if not on_screen(lambda: not find("Informazioni app") and views(text=app), 10):
             raise Wrong(f"the way back did not close the menu of {app}, or closed {TALK} with it. On the screen: {words()}")
