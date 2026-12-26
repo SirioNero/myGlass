@@ -525,27 +525,29 @@ private_space() {
   adb shell pm remove-user $user > /dev/null; sleep 3
 }
 
-# Touches the first thing whose words begin with $1 and end with $2: a collection that says how many more apps it has.
-tap_like() {
-  python3 - "$1" "$2" <<'EOF'
+# Holds a finger on the glass over a name, $2 of its width across it and $3 of that up from it: a collection, where no app is.
+hold_over() {
+  python3 - "$@" <<'EOF'
 import sys
 sys.path.insert(0, ".github")
 from ui import adb, nodes
-begins, ends = sys.argv[1].lower(), sys.argv[2].lower()
+text, across, up = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
 for names, box in nodes():
-    for name in names:
-        if len(box) == 4 and name.lower().startswith(begins) and name.lower().endswith(ends):
-            x, y = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
-            adb("shell", "input", "tap", str(x), str(y))
-            print(f"tap {name} at {x},{y}")
-            sys.exit(0)
-print("not found: what begins with", begins, "and ends with", ends)
+    if len(box) == 4 and text in names:
+        wide = box[2] - box[0]
+        x, y = int(box[0] + across * wide), int(box[1] - up * wide)
+        adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "4000")
+        print(f"hold over {text} at {x},{y}")
+        sys.exit(0)
+print("not found:", text)
 sys.exit(1)
 EOF
 }
 # The list in collections, as it is chosen in Aspetto, under Scuro and Chiaro: the collections at the top and at the end, one
-# open, then the list from A to Z that the field brings with the keyboard, scrolled, with a finger on its letters, back to the
-# collections with the way back, and what some letters find. Those of the dock count as opened, for the most used.
+# open and closed with the way back, then the list from A to Z that the field brings with the keyboard, scrolled, with a
+# finger on its letters, back to the collections with the way back, and what some letters find. Those of the dock count as
+# opened, for the most used. No collection of the emulator has more than four apps, nor the small ones in its last place: the
+# one of the calls is held where its fourth app would be.
 collections() {
   local before theme
   before=$(adb shell cat $settings)
@@ -555,9 +557,7 @@ collections() {
     show --es theme $theme; sleep 3
     pull collections-$theme 540 1500 540 500 1500
     swipe 540 1900 540 600 800; shot collections-$theme-end 2.5
-    swipe 540 600 540 1900 800; sleep 1.5
-    tap_like "Apri " " app"; shot collection-open-$theme 2.5
-    swipe 540 1700 540 1100 800; shot collection-scrolled-$theme 2
+    hold_over "Chiamate e messaggi" 0.73 0.3; shot collection-open-$theme 2.5
     adb shell input keyevent KEYCODE_BACK; shot collection-closed-$theme 2.5
     ui tap "Cerca app e altro" "Search apps and more"; shot a-to-z-$theme 2.5
     swipe 540 1700 540 1000 800; shot a-to-z-$theme-scrolled 2.5
