@@ -579,7 +579,10 @@ phone() {
 
 $group
 
-adb logcat -d -b crash > $out/crash.txt
+# Empty if myGlass never crashed. An app of the emulator that did is in crash-others.txt.
+adb logcat -d -b crash > $out/crash-others.txt
+: > $out/crash.txt
+grep -qE "Process: $app,|>>> $app <<<" $out/crash-others.txt && mv $out/crash-others.txt $out/crash.txt
 # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
 # what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
 # Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
