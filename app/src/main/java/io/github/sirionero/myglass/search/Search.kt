@@ -292,7 +292,7 @@ class Search private constructor(private val context: Context) {
         return found.mapNotNull { one ->
             val note = one.written.note
             val app = owners.getValue(note.owner)
-            if (one.said.byWho && note.owner to note.shortcut in chats) return@mapNotNull null
+            if (one.said.byWho && note.owner to one.written.chat in chats) return@mapNotNull null
             if (sms.any { it.isAlso(one.line, one.written.title, ofTexts = app.component.packageName == ofTexts) }) return@mapNotNull null
             Found.Notice(app, one)
         }

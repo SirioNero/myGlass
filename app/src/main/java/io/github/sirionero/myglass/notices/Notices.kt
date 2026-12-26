@@ -149,7 +149,6 @@ class Notices private constructor(private val context: Context) : Memory {
             "${one.packageName}#$profile",
             one.postTime,
             isMessage(ranked && rank.isConversation, it.category, it.extras?.getString(Notification.EXTRA_TEMPLATE), summary),
-            if (ranked) rank.conversationShortcutInfo?.id else null,
         )
     }
 
@@ -173,10 +172,15 @@ class Notices private constructor(private val context: Context) : Memory {
     private fun read(): List<Written> {
         val from = kept.from ?: return emptyList()
         val messages = kept.messages(READ).associateBy { it.key }
-        return from.those(messages.keys.toList()) { one -> messages[one.key]?.let { written(it, one.notification) } }.sortedByDescending { it.note.time }
+        val ranking = from.currentRanking
+        val rank = Ranking()
+        return from.those(messages.keys.toList()) { one ->
+            val chat = if (ranking != null && ranking.getRanking(one.key, rank)) rank.conversationShortcutInfo?.id else null
+            messages[one.key]?.let { written(it, one.notification, chat) }
+        }.sortedByDescending { it.note.time }
     }
 
-    private fun written(note: Note, from: Notification): Written? {
+    private fun written(note: Note, from: Notification, chat: String?): Written? {
         val extras = from.extras ?: return null
         val messages = Notification.MessagingStyle.Message.getMessagesFromBundleArray(BundleCompat.getParcelableArray(extras, Notification.EXTRA_MESSAGES, Bundle::class.java))
         return written(
@@ -188,6 +192,7 @@ class Notices private constructor(private val context: Context) : Memory {
             extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES).orEmpty().toList(),
             extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
             extras.getCharSequence(Notification.EXTRA_TEXT),
+            chat,
         )
     }
 

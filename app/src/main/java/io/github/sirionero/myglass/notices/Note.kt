@@ -4,15 +4,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * All that is kept of a notification: nothing of what it says, no picture, and never the notification itself.
+ * All that is kept of a notification: nothing of what it says, no picture, and never the notification itself. Not which
+ * conversation it is of either, which for some apps says who writes: that is asked again when somebody looks, see [Written].
  *
- * @param key what Android calls it
+ * @param key what Android calls it. Its app chooses a part of it, and some put in it who writes: so it is here only as long as
+ *   the search may look in the notifications, and goes when that is turned off or Android stops bringing them
  * @param owner whose it is, as the icon of an app says it too: "package#profile"
  * @param time when it came
  * @param message whether somebody wrote to the person, see [isMessage]
- * @param shortcut the conversation it is of, as its app calls it; null when Android knows of none
  */
-class Note(val key: String, val owner: String, val time: Long, val message: Boolean, val shortcut: String?)
+class Note(val key: String, val owner: String, val time: Long, val message: Boolean)
 
 /** What an app says of a notification in which somebody writes: by its category, or by how it is laid out. */
 private const val MESSAGE = "msg"

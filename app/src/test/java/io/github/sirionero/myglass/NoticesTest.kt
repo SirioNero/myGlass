@@ -31,7 +31,7 @@ import org.junit.Test
 
 /** What is kept of the notifications, what is read in them, and what is found there. Nobody here is anybody. */
 class NoticesTest {
-    private fun note(key: String, time: Long = 0, message: Boolean = true, shortcut: String? = null) = Note(key, "org.example.chat#0", time, message, shortcut)
+    private fun note(key: String, time: Long = 0, message: Boolean = true) = Note(key, "org.example.chat#0", time, message)
 
     @Test
     fun `it is a message when Android or its app says so, and it is not the one that stands for a group`() {
@@ -201,7 +201,8 @@ class NoticesTest {
         long: CharSequence? = null,
         text: CharSequence? = null,
         note: Note = note("a", time = 50),
-    ): Written? = written(note, conversation, title, messages, lines, long, text)
+        chat: String? = null,
+    ): Written? = written(note, conversation, title, messages, lines, long, text, chat)
 
     @Test
     fun `what is written is read where its app has put it`() {
@@ -233,7 +234,7 @@ class NoticesTest {
     }
 
     private val chats = listOf(
-        read(listOf(Line("Ada Prova", "Ci vediamo al molo dopo la regata", 30), Line("Ada Prova", "Porto il pane", 40)), note = note("ada", 40, shortcut = "ada"))!!,
+        read(listOf(Line("Ada Prova", "Ci vediamo al molo dopo la regata", 30), Line("Ada Prova", "Porto il pane", 40)), note = note("ada", 40), chat = "ada")!!,
         read(listOf(Line("Ines Prova", "Le chiavi sono dal fornaio", 20), Line("Ada Prova", "Grazie Ines", 25), Line(null, "Le prendo dopo il molo", 27, mine = true)), "Vicini", "Vicini: Ada Prova", note = note("many", 27))!!,
         read(title = "Banca Prova", text = "Il codice per entrare è 482913. Non darlo a nessuno.", note = note("bank", 10))!!,
     )

@@ -34,7 +34,7 @@ private fun Written.find(line: Line, looked: InMessages, opens: Boolean): Notice
     val by = line.who?.takeIf { !line.mine && title != null && it != title }
     val piece = pieceOf(line.said, looked)
     val said = Quote(title ?: line.who.orEmpty(), if (by == null) piece else "$by: $piece", line.mine, line.time, byWho = rest.isEmpty())
-    return NoticedIn(this, line, said, note.shortcut.takeIf { opens })
+    return NoticedIn(this, line, said, chat.takeIf { opens })
 }
 
 /** A message is in both places within so long: the phone may have been busy, or without a network. */
