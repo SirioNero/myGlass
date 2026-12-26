@@ -583,6 +583,7 @@
     <string name="license_app">myGlass, Copyright (C) 2026 SirioNero, and its list of the apps to download, by the contributors of F-Droid: GNU Affero General Public License, version 3.</string>
     <string name="license_typeface">The Inter typeface, by The Inter Project Authors: SIL Open Font License, version 1.1.</string>
     <string name="license_libraries">AndroidX and Compose, by The Android Open Source Project; Kotlin, its coroutines and its serialization, by JetBrains: Apache License, version 2.0.</string>
+    <string name="license_icons">The icons of the apps to download are those that the apps have on F-Droid, each under the license of its app: which one is in licenses/F-Droid-icons.tsv, with the source code. Some of these names and logos are trademarks of their owners.</string>
     <!-- Pour Binks a sake, the last row of More: the same words as in the other apps of the same author, and in the README. -->
     <string name="binks">Pour Binks a sake</string>
     <string name="binks_detail">myGlass is a free app, with no ads and no tracking. Pour Binks a sake to support the project.</string>

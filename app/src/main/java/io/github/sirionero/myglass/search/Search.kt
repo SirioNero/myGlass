@@ -53,7 +53,10 @@ class Search private constructor(private val context: Context) {
     val texts = TextMessages(context, scope, people)
     val notices = Notices.of(context)
     val stores = Stores(context)
-    private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList()) { listed() }
+
+    /** The icons of the first apps to download, which are in the APK and go with their list. */
+    val downloadIcons = DownloadIcons(context, PackedIcons(context))
+    private val downloads = Shelf(scope, { Locale.getDefault().language }, emptyList(), downloadIcons::forget) { listed() }
     val quick = Shortcuts(context, ::again)
 
     /** Whatever goes on with a house does so where the screen is drawn, a little at a time; and nothing that goes wrong there takes the Home with it. */

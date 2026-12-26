@@ -5594,6 +5594,78 @@ def search_downloads():
     opens("In the results", "search-downloads-open", on("Fennec F-Droid"), browser())
 
 
+def download_mark(name, about):
+    """Where the row of the app to download [name], which says [about] under it, has its mark; how much of the mark is of the
+    colours of a picture, that is of a colour and far from the ground of the pane beside it; and how much of it stands out of
+    that ground at all. The first letter of a name, which an app has without its icon, is grey, on a ground a little greyer
+    than the pane."""
+    title, under = find(name), find(about)
+    if not title or not under:
+        raise Unseen(f"the row of {name} is not there, with {about} under its name. On the screen: {words()}")
+    # 40 dp, 12 dp before the words, in the middle of them.
+    right, middle = title[0] - dp(12), (title[1] + under[3]) // 2
+    box = right - dp(40), middle - dp(20), right, middle + dp(20)
+    ground = sorted(bytes(row[at:at + 3]) for row in pixels((box[0] - dp(8), box[1], box[0] - dp(2), box[3])) for at in range(0, len(row), 4))
+    ground = ground[len(ground) // 2]
+    points = [row[at:at + 3] for row in pixels(box) for at in range(0, len(row), 4)]
+
+    def far(rgb):
+        return sum(abs(a - b) for a, b in zip(rgb, ground))
+
+    coloured = sum(1 for rgb in points if max(rgb) - min(rgb) > 64 and far(rgb) > 90)
+    out = sum(1 for rgb in points if far(rgb) > 120)
+    return box, coloured / len(points), out / len(points)
+
+
+def search_download_icon():
+    """The row of an app to download has the icon that the app has on F-Droid, and not the first letter of its name, which
+    it had before. How large the APK is with the icons in it is said too, and that they are in it as they are, not packed
+    again: so each one is read where it is."""
+    with zipfile.ZipFile(APK) as apk:
+        icons = apk.getinfo("assets/fdroid-icons.pack")
+    weight = f"the APK is {os.path.getsize(APK) / 1e6:.2f} MB, {icons.compress_size / 1e6:.2f} of them the icons"
+    if icons.compress_type != zipfile.ZIP_STORED:
+        raise Wrong(f"the icons are packed again in the APK, and none can be read where it is: {weight}")
+    look_for("fenn", "Da scaricare", "Fennec F-Droid", "Naviga sul web")
+    # The icon comes a moment after the row, over the letter.
+    time.sleep(2)
+    box, coloured, _ = download_mark("Fennec F-Droid", "Naviga sul web")
+    picture("search-download-icon-found")
+    if coloured < 0.1:
+        raise Wrong(f"the row of Fennec F-Droid has its letter, or another mark: {coloured:.0%} of its mark, at {box}, is of a colour")
+    return f"{coloured:.0%} of the mark of Fennec F-Droid, at {box}, is of a colour; {weight}, as they are"
+
+
+def search_download_letter():
+    """An app to download that has no icon on F-Droid has the first letter of its name, in the shape of the icons."""
+    look_for("kodi", "Da scaricare", "Kodi", "Centro multimediale")
+    time.sleep(2)
+    box, coloured, out = download_mark("Kodi", "Centro multimediale")
+    picture("search-download-letter-found")
+    seen_ = f"{coloured:.0%} of the mark of Kodi, at {box}, is of a colour, and {out:.0%} stands out of the pane"
+    if coloured > 0.02 or out < 0.02:
+        raise Wrong(f"the row of Kodi, which has no icon on F-Droid, has not its letter: {seen_}")
+    return seen_
+
+
+def search_download_icon_dense():
+    """The icon of an app to download on a screen with finer points, as a phone has them at its full resolution: there it is
+    drawn larger than it is in the APK, and the picture shows how sharp it is. That of Kore fills all of its shape, where
+    that of Fennec F-Droid lies smaller on a plate; and Kodi, above it, has its letter."""
+    adb("shell", "wm density 560")
+    try:
+        look_for("kodi", "Da scaricare", "Kore", "Kore, Official Remote for Kodi")
+        time.sleep(2)
+        box, coloured, _ = download_mark("Kore", "Kore, Official Remote for Kodi")
+        picture("search-download-icon-dense-found")
+    finally:
+        adb("shell", "wm density reset")
+        home()
+    if coloured < 0.1:
+        raise Wrong(f"at 560 dpi the row of Kore has a letter, or another mark: {coloured:.0%} of its mark, at {box}, is of a colour")
+    return f"at 560 dpi {coloured:.0%} of the mark of Kore, at {box}, is of a colour"
+
+
 def in_sight(box):
     """The colours in this box of the screen, as colours() has those of all of it, closer together."""
     raw = adb("exec-out", "screencap", binary=True)
@@ -12544,6 +12616,9 @@ STEPS = [
     ("search-sum", "a sum has its result, and a touch copies it", search_sum),
     ("search-web", "what nothing on the phone is called is looked for on the web, in the browser", search_web),
     ("search-downloads", "an app of F-Droid that is not here is found, and opens on its page", search_downloads),
+    ("search-download-icon", "an app to download has in its row the icon that it has on F-Droid, and not its letter; the icons are in the APK as they are", search_download_icon),
+    ("search-download-letter", "one that has no icon on F-Droid has the first letter of its name, in the shape of the icons", search_download_letter),
+    ("search-download-icon-dense", "the icon on a screen with finer points, as a phone at its full resolution", search_download_icon_dense),
     # Before the contacts and the files are allowed: the rows that offer them make the page longer than the room for it.
     ("search-top", "what comes in later over the others is in sight under the field, with the keyboard there", search_top),
     ("search-people", "somebody of the address book is found once Android was asked, from the results; a touch opens the card, another the phone", search_people),

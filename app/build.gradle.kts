@@ -66,6 +66,11 @@ android {
         compose = true
     }
 
+    androidResources {
+        // The icons of the apps to download are WebP already, and each is read where it is in the APK: see search/PackedIcons.kt.
+        noCompress += "fdroid-icons.pack"
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
