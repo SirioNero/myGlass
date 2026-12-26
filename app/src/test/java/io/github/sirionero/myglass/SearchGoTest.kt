@@ -29,7 +29,7 @@ class SearchGoTest {
     private val web = Section(Group.Web, listOf(Found.Web("onde")))
 
     @Test
-    fun `Go never asks the web for its results: that wants a finger, and it opens the browser of the phone`() {
+    fun `Go never asks the web for its results, which wants a finger, and it opens the browser of the phone`() {
         val fromWeb = Section(Group.FromWeb, listOf(Found.FromWeb("onde")))
         assertEquals(null, goes(fromWeb))
         assertEquals("web", goes(fromWeb, web))
