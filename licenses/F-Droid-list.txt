@@ -4,3 +4,9 @@ categories, cut and put in another order.
 
 They come from https://gitlab.com/fdroid/fdroiddata, by the contributors of F-Droid, under the GNU Affero General
 Public License, version 3: the same as myGlass, in LICENSE.
+
+app/src/main/assets/fdroid-icons.pack has the icons of the first apps of that list, made smaller by the same script from
+the pictures in F-Droid's repository. They are not under that license: each icon is of its app, under the license of its
+app. F-Droid-icons.tsv, beside this file, says for each one its package, that license, where the source of the app is and
+where the icon was taken. Apps whose assets are not free, as F-Droid says (NonFreeAssets), are not among them: that file
+has them too, as left out. Some of these names and logos are trademarks of their owners.
