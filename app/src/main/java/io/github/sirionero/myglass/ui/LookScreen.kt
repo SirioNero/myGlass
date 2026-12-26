@@ -106,9 +106,11 @@ import io.github.sirionero.myglass.system.GlassWallpaper
 import io.github.sirionero.myglass.system.Phone
 import io.github.sirionero.myglass.system.Place
 import io.github.sirionero.myglass.system.Reach
+import io.github.sirionero.myglass.system.allSet
 import io.github.sirionero.myglass.system.faint
 import io.github.sirionero.myglass.system.reach
 import io.github.sirionero.myglass.system.toDo
+import io.github.sirionero.myglass.system.toSee
 import io.github.sirionero.myglass.theme.GlassJson
 import io.github.sirionero.myglass.theme.GlassLook
 import io.github.sirionero.myglass.theme.GlassTheme
@@ -416,8 +418,8 @@ private fun HoldColours() {
  * two things only the user can allow, being the Home and being the wallpaper, and what Android does with the
  * colours the wallpaper gives it. What can't be read isn't said.
  *
- * It is open when the page opens with something left to do in it, and then only a touch closes it: not the last of those
- * things, under the eyes of who has just done it. With nothing left it is a row that says so.
+ * It is open when the page opens with something in it to see to, and then only a touch closes it: not the last of those
+ * things, under the eyes of who has just done it. With nothing left it is a row that says so, if the phone has answered.
  *
  * @param phoneDark the phone is in dark mode, which is not the theme's to choose
  */
@@ -443,7 +445,12 @@ fun WholePhoneCard(phoneDark: Boolean, settings: Settings, follow: () -> Unit) {
     val openStyle: () -> Unit = { Phone.openStyle(context) }
 
     val left = toDo(isHome, place, reached)
-    Fold(stringResource(R.string.whole_phone), if (left == 0) stringResource(R.string.all_set) else pluralStringResource(R.plurals.to_do, left, left), opened = left > 0) {
+    val now = when {
+        left > 0 -> pluralStringResource(R.plurals.to_do, left, left)
+        allSet(isHome, place, reached) -> stringResource(R.string.all_set)
+        else -> null
+    }
+    Fold(stringResource(R.string.whole_phone), now, opened = toSee(isHome, place, reached)) {
         Say(stringResource(R.string.whole_phone_detail), Type.Small, theme.soft)
         Step(stringResource(R.string.be_home), stringResource(R.string.be_home_detail).takeUnless { isHome }, isHome) {
             runCatching { ask.launch(Phone.askHome(context)) }
