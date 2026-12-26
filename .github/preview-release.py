@@ -12213,6 +12213,39 @@ def a_to_z():
     return f"Letters {''.join(order)} in order, with their apps under them"
 
 
+def a_to_z_web():
+    """With nothing written, the list from A to Z has not the row that asks the web for its first results: that comes with
+    words in the field, as in the search, and goes with them, when the field is cleared."""
+    app_list()
+    field = find(FIELD)
+    to_letters()
+    if not on_screen(lambda: len(letter_heads()) >= 3, 15):
+        raise Wrong(f"there is not the list from A to Z. On the screen: {words()}")
+    if find(FROM_WEB):
+        picture("a-to-z-web-blank")
+        raise Wrong(f"with nothing written, the list from A to Z has the row that asks the web. On the screen: {words()}")
+    touch("swipe", *centre(field) * 2, 60)
+    if not until(writing, 10):
+        raise Unseen("the field was touched again, and the keyboard did not come")
+    type_in("ca")
+    begin_to_scroll(field)
+    if not on_screen(lambda: find(FROM_WEB) and not letter_heads(), 15):
+        raise Wrong(f"with ca written in the field, there is not the row that asks the web, or the list from A to Z is still there. On the screen: {words()}")
+    picture("a-to-z-web-written")
+    clear = [box for box in boxes_of("Cancella") if box[1] <= centre(field)[1] <= box[3]]
+    if not clear:
+        raise Unseen(f"with ca written, the field has no Cancella. On the screen: {words()}")
+    touch("swipe", *centre(clear[0]) * 2, 60)
+    if not until(writing, 10):
+        raise Unseen("the field was cleared, and the keyboard did not come again")
+    begin_to_scroll(field)
+    if not on_screen(lambda: len(letter_heads()) >= 3 and not find(FROM_WEB), 15):
+        picture("a-to-z-web-cleared")
+        raise Wrong(f"the field cleared, the list from A to Z is not there again without the row that asks the web. On the screen: {words()}")
+    home()
+    return "Not there with nothing written; there with ca written, as in the search; gone again with the field cleared"
+
+
 def a_to_z_letters():
     """A finger on the letters at the edge of the list from A to Z goes to them: at the bottom of them the last letters are in
     view, and the first ones not; at the top the first ones again."""
@@ -13364,6 +13397,7 @@ STEPS = [
     ("collection-menu", "an app held on a collection, and one in a collection that is open, have the menu of the list, and are lifted from where they are, as large as they are", collection_menu),
     ("a-to-z", "the field brings the apps from A to Z under their letters; scrolled, the keyboard goes and they stay; the way back brings the collections", a_to_z),
     ("a-to-z-letters", "a finger on the letters at the edge goes to the last ones and back to the first", a_to_z_letters),
+    ("a-to-z-web", "the list from A to Z has not the row that asks the web: it comes with words in the field, and goes with them", a_to_z_web),
     ("collections-again", "turned off again, the list is the one of all the apps", collections_again),
     group("published", FROM_PUBLISHED),
     ("published-home", "this version put over the published one opens on the same Home, with nothing of the first time", published_home),
