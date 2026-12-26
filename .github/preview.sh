@@ -261,6 +261,7 @@ paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"x": 0.7, "zoom": 1.
 dark {"photos": {}, "lays": {"dark": {"x": 0.3, "y": 0.35, "zoom": 1.8}}, "iconShape": "drop"}
 amber {"photos": {"amber": "two.png"}, "lays": {"two.png": {"x": 0.28, "blur": 0.7}}, "iconShape": "hexagon"}
 CHOSEN
+  adb emu kill; sleep 10
   # The light theme over the same photo, as it is and then made dark: there the pane that a widget needs is a veil with the
   # white writing of that Home on it, and not a white sheet, which would be the brightest thing there. And a dark theme
   # over the dark one: its own glass, written on in white too, and not a white veil.
