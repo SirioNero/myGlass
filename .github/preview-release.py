@@ -9047,6 +9047,9 @@ def edit_undo():
     go(on(BIG_CLOCK), "Salva", "Anello", fault=Wrong)
     go(lambda: tap("Anello"), "Salva", "Batteria")
     saves(lambda: find("Salva") and tap("Salva"), lambda now: now["home"] != added, f"a Home with {BIG_CLOCK} made over")
+    # The editor has a button of the same name: that has to be gone first.
+    if not wait("Fine", BIG_CLOCK, within=20):
+        raise Wrong(f"{BIG_CLOCK} was made over, and the Home that is being changed is not back. On the screen: {words()}")
     undo(added, BIG_CLOCK)
     undo(was, BIG_CLOCK, there=False)
     if undoes() is not False:
