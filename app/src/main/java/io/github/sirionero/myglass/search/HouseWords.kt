@@ -210,7 +210,7 @@ internal fun Housed.line(thing: Thing, source: String, numbers: Numbers, text: (
 internal class BarSays(val title: String, val detail: String, val percent: String?)
 
 /** A level as a bar writes it: "60%". */
-private fun Numbers.percent(level: Int): String = write(BigDecimal(level)) + "%"
+internal fun Numbers.percent(level: Int): String = write(BigDecimal(level)) + "%"
 
 /**
  * What the bar of the lights of a room says: "Luci", and "3 di 4 accese", "Tutte spente" or "Tutte accese"; with one light, its
