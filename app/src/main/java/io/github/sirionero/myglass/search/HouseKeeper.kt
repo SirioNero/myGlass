@@ -101,6 +101,9 @@ internal class Keeper(
                 }
                 choices.change { it.with(Group.House, on) }
                 choices.known()
+                // Trial: a phone whose memory is slow to be written.
+                house.lost = File(context.filesDir, "lost").exists()
+                if (on) kotlinx.coroutines.delay(3_000)
                 settle()
             }
             if (!on) return@launch

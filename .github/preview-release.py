@@ -6867,6 +6867,8 @@ def true_act():
     time.sleep(2)
     pushed("luce veranda", LAMP, "Spegni", f"{VERANDA} · Spenta", "lamp-off")
     pushed("tapparella", BLIND, "Apri", f"{VERANDA} · Si sta aprendo", "blind")
+    time.sleep(2)
+    pushed("tapparella", BLIND, "Ferma", f"{VERANDA} · Aperta", "blind-stopped")
     pushed("zenzero", "Robot Zenzero", "Avvia", f"{LOFT} · Sta pulendo", "robot")
     pushed("bacheca", SLOW_LAMP, "Accendi", NOT_SEEN, "sent")
     look_for("acquario", IN_HOUSE, PLUG, f"{LOFT} · Acceso")
@@ -6879,7 +6881,9 @@ def true_act():
     if buttons:
         raise Wrong(f"what may open the house has a button: {buttons}")
     picture("true-outside")
-    look_for("perimetro", IN_HOUSE, "Allarme perimetro")
+    look_for("cantina", IN_HOUSE, "Cantina · Inceppata", "Cantina · Ha un problema", "Cantina · Non disponibile")
+    picture("true-codes")
+    look_for("perimetro", IN_HOUSE, "Allarme perimetro", "Inserito per la notte")
     if push_of("Allarme perimetro"):
         raise Wrong("an alarm has a button")
     picture("true-alarm")
@@ -6891,6 +6895,27 @@ def true_act():
     if running() != process:
         raise Wrong(f"the process of myGlass was {process}, and is {running()}")
     return f"the door was told {told} things, and asked {len(asked_house())} times"
+
+
+def true_again(lost):
+    """Turned off and on again with a finger, on the page that lies over the search, with the words still written there: what is
+    behind the door is found when that page goes. In this trial what was allowed takes three seconds to be written. When it is to
+    be [lost], who looks for the list does not wait for the door, as it was before the correction."""
+    folder = f"/data/user/0/{APP}/files"
+    adb("shell", f"echo > {folder}/lost; chown $(stat -c %U:%G {folder}) {folder}/lost; chcon $(stat -c %C {folder}) {folder}/lost" if lost else f"rm -f {folder}/lost")
+    look_for("veranda", IN_HOUSE, LAMP)
+    house_page()
+    turned(IN_HOUSE, "House", False)
+    before = len(asked_house())
+    turned(IN_HOUSE, "House", True)
+    if not until(lambda: "things" in asked_house()[before:], 15):
+        raise Wrong(f"turned on again, the list was not asked for: {asked_house()[before:]}")
+    page_shut("veranda")
+    there = on_screen(lambda: find(LAMP), 10)
+    picture("true-again-lost" if lost else "true-again")
+    if bool(there) == lost:
+        raise Wrong(f"it was {'to be lost' if lost else 'to be found'}, and is {'there' if there else 'not there'}. It was asked for {asked_house()[before:]}. On the screen: {words()}")
+    return f"asked for {', '.join(asked_house()[before:])}"
 
 
 def house_over():
@@ -9686,6 +9711,8 @@ STEPS = [
     group("true-door", OPENED),
     ("true-on", "the true door of Plancia lets myGlass in, and what is behind it is found and kept up to date", house_on),
     ("true-act", "what it lets myGlass do is done, and said; what may open the house has no button", true_act),
+    ("true-again-lost", "as it was: turned off and on again with something written under the page, its things are lost", lambda: true_again(True)),
+    ("true-again", "as it is now: they are found", lambda: true_again(False)),
     ("true-quiet", "and nothing of that is in the log, nor in the files of myGlass", house_quiet),
     # Apart, as all of it would take longer than a group is meant to.
     group("house-trust", OPENED, A_HOUSE),

@@ -15,6 +15,9 @@ mkdir -p "$to" tools/friend/src/main/res/values
 for name in Callers Door House Listing Pace Pact Roads Shelf Table Talk Words; do cp "$from/main/java/it/plancia/ha/door/$name.kt" "$to/"; done
 for name in FakeHome FakePhone; do cp "$from/test/java/it/plancia/ha/door/$name.kt" "$to/"; done
 
+# The lines that Plancia is to have: with them it gives a code for all that a lock, an alarm and a vacuum can be.
+patch "$to/Table.kt" .github/true-door.patch
+
 # Who asks for what goes in the log, as the friend writes it.
 python3 -I - "$to/Door.kt" <<'END'
 import sys

@@ -100,6 +100,7 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
     val now: StateFlow<Housed> get() = state
 
     private var door: Door? = null
+    var lost = false
 
     /** What goes on with this door, and ends with it. */
     private var open: CoroutineScope? = null
@@ -149,7 +150,8 @@ internal class House(private val scope: CoroutineScope, private val time: Time) 
      * house is on while what allowed it is still being written, and its source is there only after that: it is waited for.
      */
     suspend fun things(): Things? = here {
-        now.first { it.open }
+        // Trial: as it was before, nobody waits for the source.
+        now.first { it.open || lost }
         begin()
         now.first { it.things != null || !it.reading }.things
     }

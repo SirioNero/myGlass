@@ -4,6 +4,7 @@ import android.app.Application
 import it.plancia.ha.door.FakeHome
 import it.plancia.ha.door.FakePhone
 import it.plancia.ha.door.House
+import it.plancia.ha.door.Phone
 import it.plancia.ha.door.Shelf
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -28,12 +29,26 @@ class PlanciaApp : Application() {
         add("vacuum.zenzero", "Robot Zenzero", "paused", area = "s")
         add("alarm_control_panel.perimetro", "Allarme perimetro", "armed_night")
         add("scene.cinema", "Serata cinema", FakeHome.EARLIER)
-        // One lamp takes what it is told, and nobody sees it change.
+        // What Plancia says of these only with the lines that it is to have.
+        add("lock.cantina", "Serratura cantina", "jammed", area = "c")
+        add("vacuum.menta", "Robot Menta", "error", area = "c")
+        // One lamp takes what it is told, and nobody sees it change; and the blind goes on opening until it is stopped.
         val does = service
-        service = { one, what -> if (one.id == "light.bacheca") emptyList() else does(one, what) }
+        service = { one, what ->
+            when {
+                one.id == "light.bacheca" -> emptyList()
+                what == "open_cover" -> listOf(one.copy(state = "opening"))
+                else -> does(one, what)
+            }
+        }
     }
 
-    val house by lazy { House(FakePhone().apply { homes[FakePhone.HOME] = home }, Shelf(cacheDir, noBackupFilesDir)) }
+    /** The phone of Plancia's tests, with the time that it is. */
+    private class Today(private val phone: Phone) : Phone by phone {
+        override fun time() = System.currentTimeMillis()
+    }
+
+    val house by lazy { House(Today(FakePhone().apply { homes[FakePhone.HOME] = home }), Shelf(cacheDir, noBackupFilesDir)) }
 
     override fun onCreate() {
         super.onCreate()

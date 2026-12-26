@@ -1,0 +1,25 @@
+--- a/app/src/main/java/it/plancia/ha/door/Table.kt
++++ b/app/src/main/java/it/plancia/ha/door/Table.kt
+@@ -220,11 +220,19 @@
+         Kind.LIGHT, Kind.FAN, Kind.SWITCH, Kind.SCRIPT -> raw.state.takeIf { it == "on" || it == "off" }
+         Kind.CLIMATE -> if (raw.state == "off") "off" else "on"
+         Kind.BLIND, Kind.GARAGE, Kind.GATE, Kind.DOOR -> raw.state.takeIf { it in setOf("open", "closed", "opening", "closing") }
+-        Kind.LOCK -> raw.state.takeIf { it == "locked" || it == "unlocked" }
++        // Lo scrocco tirato: chi la guarda vuole sapere solo che non è chiusa.
++        Kind.LOCK -> when (raw.state) {
++            "open" -> "unlocked"
++            "opening" -> "unlocking"
++            else -> raw.state.takeIf { it in setOf("locked", "unlocked", "locking", "unlocking", "jammed") }
++        }
+         Kind.MEDIA -> if (raw.state == "buffering") "playing" else raw.state.takeIf { it in setOf("playing", "paused", "idle", "on", "off") }
+-        Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle", "paused") }
++        Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle", "paused", "error") }
+         Kind.SENSOR -> sensorCode(raw)
+-        Kind.ALARM -> null
++        Kind.ALARM -> when (raw.state) {
++            "armed_vacation", "armed_custom_bypass" -> "armed"
++            else -> raw.state.takeIf { it in setOf("disarmed", "arming", "armed_home", "armed_away", "armed_night", "pending", "disarming", "triggered") }
++        }
+         // Lo stato è l'ora dell'ultima volta: non dice com'è la cosa.
+         Kind.SCENE, Kind.BUTTON -> return Now()
+     }
