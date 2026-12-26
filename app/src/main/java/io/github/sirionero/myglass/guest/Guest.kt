@@ -137,8 +137,16 @@ private const val ROUND = 30f
  * @param edges how much of what is there its outlines from side to side are. Writing has many; the end of a ground has two in
  *   each row, and the shadow under it none
  * @param bands the same of what a widget has on nothing, for each strip of it from the top ([BAND])
+ * @param full in how many of the rows of points where a widget draws something that goes from side to side
  */
-class Tone(val cover: Float, val light: Float, val lines: Float, private val edges: Float = 0f, private val bands: List<Tone> = emptyList()) {
+class Tone(
+    val cover: Float,
+    val light: Float,
+    val lines: Float,
+    private val edges: Float = 0f,
+    private val bands: List<Tone> = emptyList(),
+    private val full: Float = 0f,
+) {
     /** Lines of a colour in between are neither: those are seen on a light ground and on a dark one. */
     internal val white: Boolean get() = lines > 0.6f
     internal val black: Boolean get() = lines < 0.47f
@@ -148,7 +156,7 @@ class Tone(val cover: Float, val light: Float, val lines: Float, private val edg
      * panels of a light theme are, or dark as those of a dark one. The widgets made to lie on a wallpaper are drawn
      * so, in white.
      */
-    fun lostOn(darkPanels: Boolean): Boolean = cover > 0.004f && cover < 0.5f && if (darkPanels) light < 0.35f else light > 0.65f
+    fun lostOn(darkPanels: Boolean): Boolean = cover > NOTHING && cover < 0.5f && if (darkPanels) light < 0.35f else light > 0.65f
 
     /**
      * Whether a widget would be lost on the wallpaper, where that is [ground] light: most of it is air, and its lines
@@ -166,8 +174,20 @@ class Tone(val cover: Float, val light: Float, val lines: Float, private val edg
         if (bareOver(ground, has)) this else bands.firstOrNull { it.edges > (if (has) STILL_LINES else LINES) && it.bareOver(ground, has) }
 
     private fun bareOver(ground: Float, has: Boolean): Boolean =
-        cover > 0.004f && cover < (if (has) STILL_BARE else BARE) && (white && ground > LIGHT || black && ground < DARK)
+        cover > NOTHING && cover < (if (has) STILL_BARE else BARE) && (white && ground > LIGHT || black && ground < DARK)
+
+    /**
+     * Whether a widget is a card by itself: most of the rows where it draws something have a ground of its own from side to side.
+     * It goes as far as the pane behind it does, and the two are one card, with what it writes on nothing on the glass: with the
+     * pane showing all around it would be a panel in a panel. How much of its tile it leaves empty says nothing of that: the
+     * list of an agenda is longer on some days. One that already lies so ([isOne]) goes on for longer: in another room it draws
+     * something else, and must not go from one to the other and back.
+     */
+    fun card(isOne: Boolean): Boolean = full > if (isOne) STILL_CARD else CARD
 }
+
+/** With no more of it there than this there is nothing to see. */
+private const val NOTHING = 0.004f
 
 /** With less than this of it there a widget lies on what is behind it, with more it has a ground of its own. */
 private const val BARE = 0.4f
@@ -179,6 +199,14 @@ private const val STILL_LINES = 0.2f
 
 /** How high the bands of a widget are, in dp: as the header of a list. */
 private const val BAND = 40f
+
+/** With more than this of its rows full a widget is a card ([Tone.card]); and with more than the second, where it lies as one. */
+private const val CARD = 0.5f
+private const val STILL_CARD = 0.35f
+
+/** A row is full, from side to side, with so many of its points at least so much there: its ends are round, or a little in. */
+private const val SIDE_TO_SIDE = 0.9f
+private const val THERE = 0.3f
 
 /**
  * White lines are lost on a wallpaper lighter than [LIGHT], as the names of the apps would be, and black ones on one
@@ -227,7 +255,7 @@ fun backing(tone: Tone?, ground: Float, glass: Float, ink: Float, thin: Float, v
 
 /**
  * The tone of a picture, from its points, [across] in a row, as Android gives them: alpha, red, green, blue in one number.
- * Of a widget, with how [high] it is on the Home in dp, that of its bands too.
+ * Of a widget, with how [high] it is on the Home in dp, that of its bands too, and whether it is a card.
  */
 fun toneOf(points: IntArray, across: Int = points.size, high: Float = 0f): Tone {
     var there = 0f
@@ -256,8 +284,17 @@ fun toneOf(points: IntArray, across: Int = points.size, high: Float = 0f): Tone 
     }
     if (points.isEmpty()) return Tone(0f, 0f, 0f)
     val all = if (solid > 0f) light / solid else 0f
-    val bands = if (high > 0f) bandsOf(points, across, high) else emptyList()
-    return Tone(there / points.size, all, if (outline > 0f) lines / outline else all, if (solid > 0f) sides / solid else 0f, bands)
+    val rows = if (high > 0f) List(points.size / across) { Row(points, it * across, across) } else emptyList()
+    val bands = if (high > 0f) bandsOf(points, across, high, rows) else emptyList()
+    val full = rows.count { it.full } / rows.count { it.cover > NOTHING }.coerceAtLeast(1).toFloat()
+    return Tone(there / points.size, all, if (outline > 0f) lines / outline else all, if (solid > 0f) sides / solid else 0f, bands, full)
+}
+
+/** A row of the points of a widget, [across] of them [from] the first: how much of it is there, and whether that goes from side to side. */
+private class Row(points: IntArray, from: Int, across: Int) {
+    private val alphas = IntArray(across) { points[from + it] ushr 24 }
+    val cover = alphas.sum() / (255f * across)
+    val full = alphas.count { it >= THERE * 255 } >= SIDE_TO_SIDE * across
 }
 
 /**
@@ -265,12 +302,10 @@ fun toneOf(points: IntArray, across: Int = points.size, high: Float = 0f): Tone 
  * may begin a little under its header, and what is written on them is read anyway. Nor right beside one: a ground that begins
  * halfway through a row of points is half as solid there, and would count as something drawn that has no outlines.
  */
-private fun bandsOf(points: IntArray, across: Int, high: Float): List<Tone> {
-    val rows = points.size / across
-    val band = (rows * BAND / high).roundToInt().coerceIn(1, rows)
-    val grounds = BooleanArray(rows) { row -> (0 until across).sumOf { points[row * across + it] ushr 24 } >= BARE * 255 * across }
-    return (0 until rows)
-        .filter { row -> (row - 1..row + 1).none { grounds.getOrElse(it) { false } } }
+private fun bandsOf(points: IntArray, across: Int, high: Float, rows: List<Row>): List<Tone> {
+    val band = (rows.size * BAND / high).roundToInt().coerceIn(1, rows.size)
+    return rows.indices
+        .filter { row -> (row - 1..row + 1).none { near -> rows.getOrNull(near)?.let { it.cover >= BARE } == true } }
         .groupBy { it / band }.values
         .map { bare -> toneOf(IntArray(bare.size * across) { points[bare[it / across] * across + it % across] }, across) }
 }

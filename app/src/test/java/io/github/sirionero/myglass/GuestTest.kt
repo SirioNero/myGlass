@@ -566,6 +566,43 @@ class GuestTest {
         assertFalse("a pane put by hand behind the disc is not for its ends", disc.lostOver(0.12f, has = true))
     }
 
+    @Test
+    fun `a widget that is a card by itself goes as far as its pane does, whatever it leaves empty`() {
+        for (ground in listOf(0xFFFFFFFF, 0xFF6A6E74, 0x99303030).map { it.toInt() }) {
+            assertTrue("an agenda with all its rows full", agenda(halfWhite, ground).card(isOne = false))
+            // As high as a page, a row of points is 7 dp of it: from a day with one appointment, and nothing under it, to a full one.
+            for (rows in 6..90 step 6) {
+                val some = painted(677f) { x, y -> if (y in 5 until 5 + rows) ground else if (y in 1..3 && x in 3..60 && x % 3 == 0) halfWhite else 0 }
+                assertTrue("$rows rows of points of 96", some.card(isOne = false))
+            }
+        }
+        // With a margin of its own, as the widgets of an older Android have it, and with round corners.
+        val inside = painted(216f) { x, y -> if (x in 4..139 && y in 4..91) 0xFFFFFFFF.toInt() else 0 }
+        assertTrue(inside.card(isOne = false))
+        // What is written on nothing needs room around it on a pane, and so do an icon with its name and a disc.
+        val clock = painted(216f) { x, y -> if (y in 20..60 && x in 10..130 && x % 6 < 3) 0xFFFFFFFF.toInt() else 0 }
+        val icon = painted(101f) { x, y -> if (y in 10..60 && x in 30..110 || y in 74..84 && x in 10..134 && x % 3 == 0) 0xFFFFFFFF.toInt() else 0 }
+        val disc = painted(101f) { x, y -> if (kotlin.math.hypot((x - 71.5) * 80 / 144, (y - 47.5) * 101 / 96) < 37.5) 0xFFFFFFFF.toInt() else 0 }
+        val line = painted(216f) { x, y -> if (y == 50 || y in 20..40 && x in 10..90 && x % 3 == 0) 0xFFFFFFFF.toInt() else 0 }
+        for ((what, tone) in listOf("a clock" to clock, "an icon" to icon, "a disc" to disc, "a text over a thin line" to line, "nothing" to painted(216f) { _, _ -> 0 })) {
+            assertFalse(what, tone.card(isOne = false))
+            assertFalse("$what, with a pane", tone.card(isOne = true))
+        }
+        assertFalse("one that isn't a widget", toneOf(picture(90, 0xFFFFFFFF.toInt())).card(isOne = false))
+    }
+
+    @Test
+    fun `a widget doesn't go from the edge of its pane to 8 dp in from it, and back`() {
+        // In 16 dp less what it writes on nothing is as high as it was, and so is the ground under that, as far as there is room.
+        for (high in listOf(54, 62, 84, 101, 216, 677)) for (writing in 4..high / 2 step 6) for (ground in 4..high step 6) {
+            fun card(high: Int, isOne: Boolean) = painted(high.toFloat()) { x, y ->
+                val down = y * high / 96
+                if (down < writing) (if (x in 20..100 && x % 3 == 0) halfWhite else 0) else if (down < writing + ground) 0xFFFFFFFF.toInt() else 0
+            }.card(isOne)
+            if (card(high - 16, isOne = false) && !card(high, isOne = false)) assertTrue("$high dp high, $writing of writing and $ground of ground", card(high, isOne = true))
+        }
+    }
+
     /** When a widget is looked at, in milliseconds, if something in it changes at each of these times. */
     private fun looks(changes: Iterable<Long>): List<Long> {
         val looks = Looks()

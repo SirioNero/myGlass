@@ -8429,9 +8429,10 @@ def real_widgets():
 
 def real_glass():
     """On the light wallpaper of Chiaro, what myGlass thinks of three of those widgets by itself. The agenda writes its date and
-    its buttons in white on nothing, over rows that have a ground of their own: it has a dark pane, which stays. The calendar
-    is all ground: around it a pane is only a frame, and its menu has no word of it. The battery leaves much of its tile
-    free: its menu puts a pane there, as round as so small a tile, and takes it away again."""
+    its buttons in white on nothing, over rows that have a ground of their own: it has a dark pane, which stays, and those rows
+    go to its very edge: the two are one card. The calendar is all ground: around it a pane is only a frame, and its menu has
+    no word of it. The battery leaves much of its tile free: its menu puts a pane there, as round as so small a tile, and
+    takes it away again."""
     agenda, calendar, battery = "org.andstatus.todoagenda", "ws.xsoh.etar", "com.darshancomputing.BatteryIndicatorPro"
     tiles = {tile["id"][5:]: tile for tile in guest.get("placed", {}).get("tiles", [])}
     if not {agenda, calendar, battery} <= set(tiles):
@@ -8440,11 +8441,18 @@ def real_glass():
     chosen = lambda package: guest_tile(id=f"real-{package}")["guest"].get("panel", "auto")
 
     def darker(package):
-        """How much darker its tile is, between its edge and what the widget draws, than right beside it."""
+        """How much darker its tile is, between its edge and what the widget draws, than right beside it. Of the agenda that is
+        beside its title, before the first letter and under the round corner: lower down its own rows go to the edge."""
         left, top, right, bottom = guest["boxes"][f"real-{package}"]
-        rows = top + (bottom - top) // 3, bottom - (bottom - top) // 3
+        rows = (top + dp(29), top + dp(37)) if package == agenda else (top + (bottom - top) // 3, bottom - (bottom - top) // 3)
         within, beside = lights((left + dp(9), rows[0], left + dp(13), rows[1]), (left, rows[0], left + dp(4), rows[1]))
         return beside - within
+
+    def framed():
+        """How far apart in light the first row of the agenda is right inside its pane, and further in where it writes nothing."""
+        left, top, right, bottom = guest["boxes"][f"real-{agenda}"]
+        edge, within = lights(*((left + from_, top + dp(44), left + to, top + dp(68)) for from_, to in ((dp(9), dp(13)), (dp(100), dp(150)))))
+        return abs(within - edge)
 
     def menu(package, more=""):
         """What its menu says of the pane, which is left open."""
@@ -8464,6 +8472,8 @@ def real_glass():
         picture("apps-glass-agenda")
         if min(was) < 0.3:
             raise Wrong(f"the pane behind the agenda comes and goes: its edge was {', '.join(f'{one:.2f}' for one in was)} darker than what is beside it")
+        if framed() > 0.15:
+            raise Wrong(f"the rows of the agenda have a ground from side to side, and its pane shows around them: a panel in a panel, {framed():.2f} apart in light")
         said_so = {package: menu(package) for package in (agenda, calendar, battery)}
         if said_so != {agenda: [NO_GLASS], calendar: [], battery: [GLASS]}:
             raise Wrong(f"of a pane the menus say {said_so}: that of the agenda should take it away, that of the calendar, which has a ground of its own, say nothing, and that of the battery put one there")
@@ -8480,7 +8490,7 @@ def real_glass():
     finally:
         start_with({**first, "home": guest["placed"]})
         home()
-    return f"the edge of the agenda is {min(was):.2f} darker than what is beside it, and stays so; the calendar has no pane to put behind it; the battery has, and one that was put there is gone when it is taken away"
+    return f"the pane of the agenda is {min(was):.2f} darker beside its title than what is around it, and stays so, and its rows go to the edge; the calendar has no pane to put behind it; the battery has, and one that was put there is gone when it is taken away"
 
 
 def in_dp(raw):

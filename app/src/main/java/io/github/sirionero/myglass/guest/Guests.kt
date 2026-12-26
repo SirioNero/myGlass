@@ -24,6 +24,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.SettingsStore
 import io.github.sirionero.myglass.apps.plainText
 import io.github.sirionero.myglass.glass.Pane
@@ -54,8 +56,8 @@ class Offer(val info: AppWidgetProviderInfo, val key: String, val label: String,
     val group: String get() = "${info.provider.packageName}#${key.substringAfterLast('#')}"
 }
 
-/** What there is behind a widget on the Home: its [pane], if it has one, and whether it would be [lost] without. */
-class Behind(val lost: Boolean, val pane: Pane?)
+/** What there is behind a widget on the Home: its [pane], if it has one, with how far in from its [edge] the widget lies, and whether it would be [lost] without. */
+class Behind(val lost: Boolean, val pane: Pane?, val edge: Dp = 0.dp)
 
 /** A widget on its way to the Home, [from] that page on: Android may ask the user about it first, and then the widget itself, if it [asks]. */
 private class Adding(val id: Int, val key: String, val cells: Cells, val tile: String?, val from: Int, val asks: Boolean, val done: (String?) -> Unit)
