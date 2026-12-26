@@ -118,10 +118,10 @@ class Theme private constructor(
     val hint = ink.copy(alpha = if (planeIsLight) 0.06f else GlassLook.QUIET)
 
     /**
-     * What an icon lies on where there is a pane under it already, and it has no glass of its own: a [hint], or on a veil, for
-     * a drawing that has the colours of the theme there too, its [plate].
+     * What an icon lies on where there is a pane under it already, and it has no glass of its own: a [hint], or on
+     * the veil of a turned Home, for a drawing that has the colours of the theme there too, its [plate].
      */
-    val tile = if (veil == null || look.iconInk == IconInk.Ink) hint else veil.own.plate
+    val tile = if (veil == null || !veil.by.turned || look.iconInk == IconInk.Ink) hint else veil.own.plate
 
     /** What the old icons lie on: on a Home that isn't turned what they have on the pages of this theme too, whatever its glass is. */
     val iconPlates = (if (veil == null || veil.by.turned) look else veil.own.look).iconPlates

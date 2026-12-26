@@ -642,11 +642,10 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
   Menu, domande, schede che galleggiano e pagine restano del tema; «Fine» e «Salva» restano nell'accento. Un'icona di vetro va
   con la Home, vetro e disegno (`Theme.icons`; dentro un widget, `Stand.ofHome`): col vetro del tema sarebbe la cosa più
   accesa dello schermo. Solo su una Home girata una nell'accento o nei colori della tavolozza tiene il vetro del tema, per cui
-  quei colori sono scelti. Dove è già sopra un velo, nel dock e in una cartella aperta, la sua tessera è di quel colore su ogni
-  Home (`Theme.tile`): sulla tinta d'inchiostro che hanno le altre il rosa di Monokai era a 1,4:1, sulla sua è a 3,1.
-  Su una Home chiara col velo le ombre sono ancora più leggere (`BY_DAY`). Su una scura il filo di luce è tutto intorno almeno
-  il 30% (`LINED`), e di più in un tema che ha il filo più debole (`rim`), così se ne vede quanto in Chiaro (`LINE_SEEN`; in
-  Scuro è il 51%): dove la foto è quasi nera il velo ha la sua stessa luce, e una cartella chiusa si riconosce solo dal filo.
+  quei colori sono scelti (sul velo, `Theme.tile`). Su una Home chiara col velo le ombre sono ancora più leggere
+  (`BY_DAY`). Su una scura il filo di luce è tutto intorno almeno il 30% (`LINED`), e di più in un tema che ha il filo più debole
+  (`rim`), così se ne vede quanto in Chiaro (`LINE_SEEN`; in Scuro è il 51%): dove la foto è quasi nera il velo ha la sua stessa
+  luce, e una cartella chiusa si riconosce solo dal filo.
   - È un tema come gli altri, `Theme.home` (`ui/Theme.kt`), calcolato una volta per un tema e il suo sfondo, mai a ogni
     fotogramma; da lui si torna con `Theme.own`. Chi disegna non chiede niente: `OnHome { }` e `OverHome { }` dicono quale
     dei due è `LocalTheme`. Una cartella che si apre è della Home fino in fondo, e non cambia colore a metà strada. Una
