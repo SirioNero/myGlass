@@ -1,15 +1,19 @@
 package io.github.sirionero.myglass
 
+import androidx.compose.ui.geometry.Rect
 import io.github.sirionero.myglass.home.KeyboardGone
+import io.github.sirionero.myglass.home.Passage
+import io.github.sirionero.myglass.home.Rest
 import io.github.sirionero.myglass.home.Untaken
 import io.github.sirionero.myglass.home.twice
 import io.github.sirionero.myglass.home.untaken
+import io.github.sirionero.myglass.ui.Motion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** What closes the search alone, and what must not. */
+/** How the search alone comes and goes: what it is on its way, what closes it, and what must not. */
 class FocusTest {
     /** The keyboard that Android has. */
     private var keyboard: String? = "one"
@@ -146,5 +150,166 @@ class FocusTest {
         assertTrue("told of late, it came before", twice(down = 990, asked = 1_000, within = 300))
         assertFalse(twice(down = 1_300, asked = 1_000, within = 300))
         assertFalse("nothing was asked for yet", twice(down = 90_000, asked = 0, within = 300))
+    }
+
+    // In dp, on a screen as that of the emulator: the field, and its button with the lens or with so many pages.
+    private val field = Rest(Rect(18f, 65f, 393f, 111f), sign = 14f, word = 45f, large = 16f, lens = 19f)
+
+    private fun button(pages: Int = 1, search: Float = 45f, top: Float = 759f): Rest {
+        val signs = if (pages > 1) pages * 14f else 16f
+        val wide = 16f + signs + 6f + search + 16f
+        return Rest(Rect(205.5f - wide / 2, top, 205.5f + wide / 2, top + 34f), sign = 16f, word = 16f + signs + 6f, large = 13.5f, lens = if (pages > 1) 0f else 16f)
+    }
+
+    // The two as they are there with the largest letters that Android has: those of the button are nearly as large as those in
+    // the field, and its lens is not.
+    private val largeField = Rest(Rect(12f, 65f, 399f, 122f), sign = 20f, word = 60.5f, large = 28f, lens = 28.5f)
+    private val largeButton = Rest(Rect(138f, 753f, 273f, 787f), sign = 16f, word = 46f, large = 25.5f, lens = 24f)
+
+    private val steps = (0..200).map { it / 200f }
+
+    @Test
+    fun `at its two ends the search is its button and its field, and it goes past neither`() {
+        for (pages in listOf(1, 2, 5)) {
+            val button = button(pages)
+            for (open in listOf(-0.1f, 0f)) assertEquals(button.glass, Passage(button, field, open).glass)
+            for (open in listOf(1f, 1.0004f, 1.03f)) with(Passage(button, field, open)) {
+                assertEquals(field.glass, glass)
+                assertEquals("all that is written is where it always is, not near it", listOf(0f, 1f, 0f, 1f, 0f), listOf(across, smaller, lens, lensSmaller, lower))
+                assertEquals(1f, turned, 0f)
+                assertEquals(1f, under, 0f)
+            }
+            with(Passage(button, field, 0f)) {
+                assertEquals(listOf(0f, button.word, button.sign, 1f, 1f), listOf(turned, word, sign, larger, signLarger))
+                assertEquals(0f, under, 0f)
+            }
+        }
+        // A page more while the search was open, and the way back ends where the button is by then.
+        assertEquals(button(6, top = 700f).glass, Passage(button(6, top = 700f), field, 0f).glass)
+    }
+
+    @Test
+    fun `a finger that pulls the field down has it point by point`() {
+        val way = 759f - 65f
+        for (far in listOf(0.5f, 50f, 100f, 350f, 690f)) with(Passage(button(), field, 1f - far / way)) {
+            assertEquals(65f + far, glass.top, 1e-3f)
+            assertEquals("and with it all that hangs from it", far, lower, 1e-3f)
+        }
+    }
+
+    @Test
+    fun `on its way it only gets wider and higher, early and then softly, and never more than the field`() {
+        // Also with letters twice as large, and with more pages than anybody has.
+        for (button in listOf(button(), button(2), button(5), button(5, search = 90f), button(15, search = 90f))) {
+            var before = button.glass
+            for (open in steps) {
+                val now = Passage(button, field, open).glass
+                assertTrue("$open: $before $now", now.width >= before.width - 1e-3f && now.height >= before.height - 1e-3f && now.top <= before.top + 1e-3f)
+                assertTrue("$open: $now", now.left >= field.glass.left - 1e-3f && now.right <= field.glass.right + 1e-3f && now.height <= 46.001f)
+                before = now
+            }
+            assertTrue("half of the way, three quarters of the width", Passage(button, field, 0.5f).glass.width >= button.glass.width + 0.74f * (375f - button.glass.width))
+        }
+    }
+
+    @Test
+    fun `its word is one, that goes from the place it has on the button to the one in the field while the Home goes`() {
+        for (pages in listOf(1, 2, 5)) for (search in listOf(45f, 90f)) {
+            val button = button(pages, search)
+            for (open in steps) with(Passage(button, field, open)) {
+                val part = (open / Motion.HOME_GONE).coerceAtMost(1f)
+                assertEquals("$open", part, turned, 1e-5f)
+                assertEquals("along a line", button.word + (45f - button.word) * part, word, 1e-3f)
+                assertTrue("in the glass, all of it: $pages at $open", word >= 0f && (turned == 1f || word + search * larger <= glass.width))
+                // The first letter of what is in the field is right there too, and the last one: there they are as large, but a
+                // hundredth wider on the button, whose word has bolder letters.
+                assertEquals(glass.left + word, 18f + 45f + across, 1e-3f)
+                assertEquals(13.5f * larger, 16f * smaller * (1f - 0.01f * part), 1e-3f)
+                if (pages == 1) {
+                    assertEquals("the lens is one as well", glass.left + sign, 18f + 45f + across + (14f + lens - 45f) * smaller, 1e-3f)
+                    assertTrue(sign in 13.99f..16.01f)
+                } else {
+                    assertEquals("the pages go with the word", (button.word - 16f) * larger, word - sign, 1e-3f)
+                    assertEquals(listOf(larger, 0f, 1f), listOf(signLarger, lens, lensSmaller))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the lens is one and has a size of its own, also where the letters have another`() {
+        for ((from, to) in listOf(button() to field, largeButton to largeField)) for (open in steps) with(Passage(from, to, open)) {
+            val large = from.lens + (to.lens - from.lens) * turned
+            assertEquals("$open: that of the button", large, from.lens * signLarger, 1e-3f)
+            assertEquals("$open: and that of the field, in the same place", large, to.lens * lensSmaller * smaller, 1e-3f)
+        }
+    }
+
+    @Test
+    fun `what is the same turns into the other, and of two different things only one is seen`() {
+        for (pages in listOf(1, 3)) for (mirrored in listOf(false, true)) for (written in listOf(false, true)) {
+            var before = Passage(button(pages), field, 0f, mirrored, written)
+            assertEquals(listOf(1f, 1f, 0f, 0f), listOf(before.leaves, before.signLeaves, before.comes, before.lensComes))
+            for (open in steps) with(Passage(button(pages), field, open, mirrored, written)) {
+                assertTrue("$open: never a glass with nothing on it", leaves + comes >= 0.3f)
+                // Not the two of them together: each half there, they are not one that is all there.
+                if (!mirrored && !written) assertEquals("$open: the word is all there all the time", 1f, maxOf(leaves, comes), 0f)
+                else assertTrue("$open: $leaves and $comes, one over the other", minOf(leaves, comes) <= 0.2f)
+                if (pages == 1 && !mirrored) assertEquals("$open: and so is the lens, whatever is written beside it", 1f, maxOf(signLeaves, lensComes), 0f)
+                else assertTrue("$open: $signLeaves and $lensComes, one over the other", minOf(signLeaves, lensComes) <= 0.2f)
+                assertTrue("neither comes back", leaves <= before.leaves && signLeaves <= before.signLeaves && comes >= before.comes && lensComes >= before.lensComes)
+                before = this
+            }
+            assertEquals("in its place nothing of the button is left", listOf(0f, 0f, 1f, 1f), listOf(before.leaves, before.signLeaves, before.comes, before.lensComes))
+        }
+    }
+
+    @Test
+    fun `what follows the word in the field comes where the glass has room for some of it`() {
+        // With the word go the letters after it, and those that are nearer to the end of the glass than 16 are fading out there.
+        for ((from, to, search) in listOf(Triple(button(), field, 45f), Triple(button(2), field, 45f), Triple(largeButton, largeField, 72.5f))) for (open in steps) with(Passage(from, to, open)) {
+            if (comes > 0f) assertTrue("$open: ${glass.width - 16f - word - search * larger}", glass.width - 16f - word - search * larger > 30f)
+        }
+    }
+
+    @Test
+    fun `where one reads from the right the two stay each at its own end of the glass`() {
+        val button = button(2)
+        for (open in steps) with(Passage(button, field, open, mirrored = true)) {
+            assertEquals(listOf(button.word, button.sign, 1f, 1f), listOf(word, sign, larger, signLarger))
+            assertEquals(glass.right, field.glass.right + across, 1e-3f)
+            assertEquals(listOf(1f, 0f, 1f), listOf(smaller, lens, lensSmaller))
+        }
+        assertEquals(0f, Passage(button, field, 1f, mirrored = true).across, 0f)
+    }
+
+    @Test
+    fun `the sign at the end of the field goes with that end of the glass, and comes when there is room for it`() {
+        for (mirrored in listOf(false, true)) for ((from, to) in listOf(button() to field, largeButton to largeField)) {
+            var before = 0f
+            for (open in steps) with(Passage(from, to, open, mirrored)) {
+                if (open <= 0.55f) assertEquals("$open", 0f, ends, 1e-5f) else assertTrue("$open", ends > before || ends == 1f)
+                if (open >= 0.85f) assertEquals("all there before what is under the field", 1f, ends, 1e-5f)
+                before = ends
+                if (ends == 0f) continue
+                val (now, then) = if (mirrored) glass.left to to.glass.left else glass.right to to.glass.right
+                assertEquals("as far from that end as in its place", now, then + across + end, 1e-3f)
+                assertEquals("and as large", 1f, smaller, 0f)
+                // It is seen from 40 before the end, and with these letters "Cerca app e altro" goes as far as 289.
+                if (to == largeField) assertTrue("$open: over none of the words", glass.width - 40f > 289f)
+            }
+            assertEquals(listOf(1f, 0f), with(Passage(from, to, 1f, mirrored)) { listOf(ends, end) })
+        }
+    }
+
+    @Test
+    fun `what is under the field is seen once that is nearly there`() {
+        var before = 0f
+        for (open in steps) {
+            val now = Passage(button(), field, open).under
+            if (open <= 0.85f) assertEquals("$open", 0f, now, 1e-5f) else assertTrue("$open", now > before)
+            before = now
+        }
+        assertEquals(1f, before, 0f)
     }
 }

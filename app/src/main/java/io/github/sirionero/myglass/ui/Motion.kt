@@ -19,14 +19,25 @@ object Motion {
     /** The way of a finger from the list of the apps closed to the list open. The list goes as far as the finger. */
     val ListWay = 320.dp
 
-    /** The same for the search, which comes down from above: well before the end of it the field is in its place. */
+    /**
+     * The same for the search. What goes as far as this finger is the Home, which it pulls down; the button of the search,
+     * let go of, comes up the other way and is the field at the end of it. Pulled away from there it is the field that goes
+     * with the finger, along all the way down to its button, and as much of this decides that it goes.
+     */
     val SearchWay = 200.dp
 
     /** A finger that leaves faster than this, in dp a second, has decided, wherever it had got to. */
     val Flick = 1000.dp
 
-    /** The list, let go or sent for: quick to set off, soft to arrive. It opens and closes with this one. */
+    /** The list, let go or sent for: quick to set off, soft to arrive. It opens and closes with this one, and the search closes with it. */
     val Settle: SpringSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 320f, visibilityThreshold = 0.0005f)
+
+    /**
+     * The search on its way to be the field, twice as far as the list goes and more. Its glass is never past its place: with
+     * a spring that goes there it would stop short. Not on its way back, which takes longer with this one: a finger that
+     * goes on with something else waits for the end of that.
+     */
+    val SearchSettle: SpringSpec<Float> = spring(dampingRatio = 1f, stiffness = 300f, visibilityThreshold = 0.0005f)
 
     /**
      * How open the list is when nothing of the Home is left to see, which is where the list begins to show, and when it
@@ -36,8 +47,12 @@ object Motion {
     const val HOME_GONE = 0.25f
     const val LIST_THERE = 0.5f
 
-    /** How much of its way out from under the status bar the field has done when it is all there, and no longer pale. */
-    const val FIELD_THERE = 0.6f
+    /**
+     * How near its place the field of the search is when what is under it begins to be seen: before that it would run after
+     * it. The sign at its end is all there by then, and comes from where the glass is wide enough for it.
+     */
+    const val FIELD_NEAR = 0.85f
+    const val FIELD_WIDE = 0.55f
 
     /**
      * How much of the keyboard is still there when it has gone for good: Android's way back takes it down by a tenth as

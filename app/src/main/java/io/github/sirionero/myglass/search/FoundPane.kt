@@ -42,7 +42,10 @@ import io.github.sirionero.myglass.ui.Under
 import io.github.sirionero.myglass.ui.fadingOut
 import io.github.sirionero.myglass.ui.readable
 
-/** The pane that what is found lies on: how round it is, and how far from its outline its rows are. */
+/**
+ * The pane that what is found lies on: how round it is, and how far from its outline its rows are. So far in are the apps over
+ * it too, which lie on no pane: they are in the columns of the Home, and the pane is as much wider as the dock is there.
+ */
 internal val ROUND = 24.dp
 internal val EDGE = 6.dp
 
@@ -141,8 +144,8 @@ internal fun AppsOverPane(
     ),
     Modifier.fillMaxSize(),
 ) { (over, under), constraints ->
-    val left = padding.calculateLeftPadding(layoutDirection).roundToPx()
-    val wide = constraints.maxWidth - left - padding.calculateRightPadding(layoutDirection).roundToPx()
+    val left = (padding.calculateLeftPadding(layoutDirection) + EDGE).roundToPx()
+    val wide = constraints.maxWidth - left - (padding.calculateRightPadding(layoutDirection) + EDGE).roundToPx()
     val high = padding.calculateTopPadding().roundToPx()
     val found = over.firstOrNull()?.measure(Constraints.fixedWidth(wide))
     extent.apps = if (found == null) 0 else high + found.height

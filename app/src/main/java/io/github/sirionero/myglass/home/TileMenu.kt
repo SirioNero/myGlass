@@ -276,7 +276,7 @@ fun MenuOf(
     floor: Float? = hands.floor(menu),
     carries: Boolean = false,
     close: () -> Unit,
-) = MenuCard(menu.anchor, choices, screen, hands.takeIf { carries }, Around(floor, hands.columns(menu), lit(menu, hands)), menu.growth, close)
+) = MenuCard(menu.anchor, choices, screen, hands.takeIf { carries }, Around(floor, hands.columns(menu), lit(menu, hands)), menu.growth, close = close)
 
 /** What gets darker behind a menu or a question. More where it is dark there already, under a light theme too: on a dark photo a little of it is not seen. */
 private val Theme.dimmed: Color get() = Color.Black.copy(alpha = if (look.dark || !wallpaperIsLight) 0.34f else 0.20f)
@@ -385,9 +385,13 @@ private fun DrawScope.drawDimmed(colour: Color, lit: Lit?) {
     for (piece in lit.outside) drawPath(piece, colour)
 }
 
-/** A menu that is of nothing on the Home, and from which nothing is carried away. */
+/**
+ * A menu that is of nothing on the Home, and from which nothing is carried away. The menu of something as wide as the screen
+ * can begin so far [from] the side where one begins to read.
+ */
 @Composable
-fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Unit) = MenuCard(anchor, choices, screen, null, null, remember { Growth() }, close)
+fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, from: Int? = null, close: () -> Unit) =
+    MenuCard(anchor, choices, screen, null, null, remember { Growth() }, from, close)
 
 /**
  * The menu grows out of what was held, on the side where there is room for it ([beside]), and stays on that side. One that is
@@ -395,7 +399,7 @@ fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, close: () -> Uni
  * there is, on the Home. With the [hands] of it, the actions in it can be carried there.
  */
 @Composable
-private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, around: Around?, growth: Growth, close: () -> Unit) {
+private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: Hands?, around: Around?, growth: Growth, from: Int? = null, close: () -> Unit) {
     val theme = LocalTheme.current
     val density = LocalDensity.current
     LaunchedEffect(growth) { growth.comes() }
@@ -405,7 +409,11 @@ private fun MenuCard(anchor: Rect, choices: List<Choice>, screen: Size, hands: H
     // Wider for larger letters, as far as there are columns, or screen.
     val sides = around?.columns?.span(anchor.center.x, with(density) { (MENU_WIDE * fontScale).dp.toPx() }, rtl) ?: run {
         val wide = with(density) { (WIDE * fontScale).coerceAtMost(WIDEST).toPx() }.coerceAtMost(screen.width - gap * 2.8f)
-        val left = (anchor.center.x - wide / 2).coerceIn(gap * 1.4f, (screen.width - wide - gap * 1.4f).coerceAtLeast(gap * 1.4f))
+        val left = when {
+            from == null -> (anchor.center.x - wide / 2).coerceIn(gap * 1.4f, (screen.width - wide - gap * 1.4f).coerceAtLeast(gap * 1.4f))
+            rtl -> screen.width - wide - from
+            else -> from.toFloat()
+        }
         left..left + wide
     }
     val x = sides.start.roundToInt()

@@ -85,9 +85,9 @@ fun MarkIcon(mark: Mark, colour: Color, modifier: Modifier = Modifier, size: Dp 
 /** How large is what stands at the start of a row. */
 internal val MARK = 40.dp
 
-/** The quiet ground of that. None where it is [bare], on the row that Go opens: that lies on one itself, and it would be a box in a box. */
+/** The quiet ground of that. None where it is [bare], on a row that is lit: that lies on one itself, and it would be a box in a box. */
 @Composable
-private fun Modifier.tile(bare: Boolean): Modifier = if (bare) this else background(LocalTheme.current.ink.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+private fun Modifier.tile(bare: Boolean): Modifier = if (bare) this else background(LocalTheme.current.hint, RoundedCornerShape(12.dp))
 
 /** A mark at the start of a row, on its ground or [bare]. */
 @Composable
@@ -101,7 +101,7 @@ internal fun Initials(name: String, mark: Mark) {
     val letters = remember(name) { initials(name) }
     // As the circle, and as the marks, they are as large whatever the letters of the phone are: two wide ones would be cut.
     val size = with(LocalDensity.current) { Type.Body.fontSize.value.dp.toSp() }
-    Box(Modifier.size(MARK).background(theme.ink.copy(alpha = 0.12f), CircleShape), Alignment.Center) {
+    Box(Modifier.size(MARK).background(theme.hint, CircleShape), Alignment.Center) {
         if (letters.isEmpty()) MarkIcon(mark, theme.ink) else Say(letters, Type.Body.copy(fontSize = size), lines = 1)
     }
 }

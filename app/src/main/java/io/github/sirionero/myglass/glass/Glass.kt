@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
@@ -28,7 +29,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import io.github.sirionero.myglass.theme.GlassLook
+import io.github.sirionero.myglass.theme.hexToArgb
 import io.github.sirionero.myglass.ui.LocalTheme
 
 /** The size and thickness of one pane; what it is made of comes from the theme. */
@@ -59,6 +62,28 @@ data class Pane(
      */
     fun toRead(cover: Float, least: Float = READ): Pane = copy(cover = maxOf(cover, least), frost = 1f, vivid = 1f)
 
+    /**
+     * This pane on its way to become the [other], whose glass covers more than that of the theme, [glass], blurs all that is
+     * behind it and pushes none of its colours. At both ends it is the pane that is there, and nothing worked out from it: one
+     * that travels takes the place of one that is still, and gives it back, and not a point of them may change.
+     */
+    fun towards(other: Pane, part: Float, glass: GlassLook): Pane = if (part == 0f) this else if (part == 1f) other else Pane(
+        radius = lerp(radius, other.radius, part),
+        bevel = lerp(bevel, other.bevel, part),
+        bend = lerp(bend, other.bend, part),
+        lift = lerp(lift, other.lift, part),
+        drop = lerp(drop, other.drop, part),
+        relief = between(relief, other.relief, part.coerceIn(0f, 1f)),
+        tint = other.tint?.let { to ->
+            val from = tint ?: Color(hexToArgb(glass.tint) ?: 0)
+            // Nearly always the same: not when the text of the theme isn't read on the colour of its glass.
+            if (from == to) to else lerp(from, to, part.coerceIn(0f, 1f))
+        },
+        cover = between(cover ?: glass.cover, other.cover ?: glass.cover, part.coerceAtMost(1f)),
+        frost = between(frost ?: glass.frost, other.frost ?: glass.frost, part.coerceAtMost(1f)),
+        vivid = between(vivid ?: glass.vivid, other.vivid ?: glass.vivid, part.coerceAtMost(1f)),
+    )
+
     companion object {
         /** How much a pane to read on covers, at the least. */
         const val READ = 0.78f
@@ -68,6 +93,8 @@ data class Pane(
         val Pill = Pane(radius = 18.dp, bevel = 9.dp, bend = 16.dp, lift = 12.dp, drop = 4.dp)
     }
 }
+
+private fun between(one: Float, other: Float, part: Float): Float = one + (other - one) * part
 
 /** Where the light comes from, as a unit vector on the screen. */
 val LocalLight = staticCompositionLocalOf<State<Offset>> { mutableStateOf(STILL_LIGHT) }

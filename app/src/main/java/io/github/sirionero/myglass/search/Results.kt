@@ -22,11 +22,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,7 +89,7 @@ private const val READING = 500L
 private const val APP_ROWS = 2
 
 /** In a row of the pane: what is before the first thing in it, and where its text begins, which is where the lines between two rows do. */
-private val ROW_SIDE = 10.dp
+private val ROW_SIDE = 16.dp
 private val ROW_GAP = 12.dp
 private val ROW_TEXT = ROW_SIDE + MARK + ROW_GAP
 
@@ -108,8 +106,7 @@ private class Shown(var typed: String, var first: Group?)
  * the groups, and which "Go" opens.
  *
  * [padding] is the room around all this, which the field and the keyboard take, and [field] says where the field ends.
- * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them. The state that
- * the Home has [kept] for the rows is not for them any more, see below: it can go from there too.
+ * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them.
  */
 @Composable
 fun SearchResults(
@@ -117,7 +114,6 @@ fun SearchResults(
     typed: String,
     apps: List<AppEntry>,
     cols: Int,
-    @Suppress("UNUSED_PARAMETER") kept: LazyListState,
     padding: PaddingValues,
     field: () -> Int,
     extent: Extent,
@@ -191,6 +187,8 @@ fun SearchResults(
     }
     KeyboardLeaves(list.interactionSource)
 
+    fun lit(one: Found) = searching.lights(one, one == best)
+
     // Whether there are more of its rows, for who asks for them.
     fun others(section: Section<Found>) = section.group != Group.Stores && section.group !in all && section.rows.size > few(section.group)
     val rows: LazyListScope.() -> Unit = {
@@ -214,11 +212,11 @@ fun SearchResults(
                     Heading(section.group, title, home)
                 }
                 for ((number, one) in some.withIndex()) key(one.id) {
-                    if (number > 0) Hair(seen = one != best && some[number - 1] != best)
+                    if (number > 0) Hair(seen = !lit(one) && !lit(some[number - 1]))
                     FoundRow(searching, one, one == best, home, typed, sight)
                 }
                 if (more) {
-                    Hair(seen = some.last() != best)
+                    Hair(seen = !lit(some.last()))
                     More { all += section.group }
                 }
             }
@@ -308,7 +306,7 @@ private fun OnWallpaper(title: String, rows: List<Found>, cols: Int, best: Found
         // With what the names of the apps under it have around them: a photo may have any colour behind it.
         val style = with(LocalDensity.current) { Type.Small.copy(fontWeight = FontWeight.Medium, shadow = LocalTheme.current.halo(this)) }
         // In line with the names of the groups on the pane.
-        Say(title, style, LocalTheme.current.onWallpaper, Modifier.padding(horizontal = EDGE + ROW_SIDE).semantics { heading() }, lines = 1)
+        Say(title, style, LocalTheme.current.onWallpaper, Modifier.padding(horizontal = ROW_SIDE).semantics { heading() }, lines = 1)
         Icons(rows, cols, best, app)
     }
 
@@ -329,7 +327,7 @@ private fun Heading(group: Group, title: Int, home: Store?) =
         }
     }
 
-/** Between two rows of the same group, as far as their text goes. Beside the best one, whose ground ends there, it only has its place. */
+/** Between two rows of the same group, as far as their text goes. Beside one that is lit, whose ground ends there, it only has its place. */
 @Composable
 private fun Hair(seen: Boolean = true) =
     Box(Modifier.padding(start = ROW_TEXT, end = ROW_SIDE).fillMaxWidth().height(1.dp).background(LocalTheme.current.ink.copy(alpha = if (seen) 0.12f else 0f)))
@@ -372,15 +370,16 @@ private fun Icons(rows: List<Found>, cols: Int, best: Found?, app: @Composable (
 @Composable
 private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Store?, typed: String, sight: InSight) {
     val search = searching.search
+    val bare = searching.lights(one, best)
     when (one) {
         is Found.App -> {}
         is Found.Sum -> {
             val copy = stringResource(R.string.find_copy)
-            Touched(searching, one, best, one.result, "${one.said} · $copy", copy, large = true) { MarkTile(Mark.Equals, best) }
+            Touched(searching, one, best, one.result, "${one.said} · $copy", copy, large = true) { MarkTile(Mark.Equals, bare) }
         }
         is Found.Action -> {
             val inside = stringResource(R.string.find_action_in, one.app.label)
-            Touched(searching, one, best, one.name, inside, inside) { AppMark(one.app, best) }
+            Touched(searching, one, best, one.name, inside, inside) { AppMark(one.app, bare) }
         }
         is Found.Chat -> Touched(searching, one, best, one.name, one.app.label, stringResource(R.string.find_open_chat)) {
             val side = with(LocalDensity.current) { MARK.roundToPx() }
@@ -390,12 +389,12 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Page -> {
             // What it opens the name of its group has said already: here only who can't see it hears it.
             Touched(searching, one, best, stringResource(one.page.title), "", stringResource(R.string.find_page_detail)) {
-                search.settings?.let { AppMark(it, best) } ?: MarkTile(Mark.Gear, best)
+                search.settings?.let { AppMark(it, bare) } ?: MarkTile(Mark.Gear, bare)
             }
         }
         is Found.Call -> {
             val opens = stringResource(R.string.find_call_detail)
-            Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call, best) }
+            Touched(searching, one, best, stringResource(R.string.find_call_number, one.number), opens, opens) { MarkTile(Mark.Call, bare) }
         }
         is Found.Human -> {
             val person = one.person
@@ -417,7 +416,7 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         is Found.Notice -> {
             val does = if (one.found.chat != null) stringResource(R.string.find_open_chat) else stringResource(R.string.find_open_in, one.app.label)
             // Not every app says who wrote.
-            MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, best) }
+            MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, bare) }
         }
         is Found.OfHouse -> HouseRow(searching, one, best, typed, sight)
         is Found.Document -> {
@@ -428,26 +427,26 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
             Touched(
                 searching, one, best, file.name, listOf(file.folder.name, day).filter { it.isNotEmpty() }.joinToString(" · "),
                 stringResource(if (file.isApp) R.string.find_show_folder else R.string.find_open_file), hold = true,
-            ) { Seen(search.files, file, best) }
+            ) { Seen(search.files, file, bare) }
         }
         is Found.Tune -> {
             // One that says neither has only its name: the folder is that of every song, and says nothing of it.
             val of = listOfNotNull(one.song.artist, one.song.album).joinToString(" · ") { it.text }
-            Touched(searching, one, best, one.song.title.text, of, stringResource(R.string.find_open_song), hold = true) { Seen(search.files, one.file, best) }
+            Touched(searching, one, best, one.song.title.text, of, stringResource(R.string.find_open_song), hold = true) { Seen(search.files, one.file, bare) }
         }
         is Found.Download -> {
             val opens = if (home == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_open_in, home.name)
-            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name, best) }
+            Touched(searching, one, best, one.app.name, one.app.about.ifEmpty { opens }, opens, hold = true) { ToFetch(one.app.name, bare) }
         }
         is Found.Web -> {
             val web = search.web?.takeIf { it.asks }
             val opens = if (web == null) stringResource(R.string.find_open_browser) else stringResource(R.string.find_opens, web.name)
             val where = if (web == null) stringResource(R.string.find_on_web_page) else opens
-            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe, best) }
+            Touched(searching, one, best, stringResource(R.string.find_on_web, one.typed.short()), where, opens) { MarkTile(Mark.Globe, bare) }
         }
         is Found.InStore -> {
             val opens = stringResource(if (one.store.asks == Asks.Empty) R.string.find_in_store_empty else R.string.find_in_store_detail)
-            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, best) }
+            Touched(searching, one, best, stringResource(R.string.find_in_store, one.typed.short(), one.store.name), opens, opens) { MarkTile(Mark.Bag, bare) }
         }
     }
 }
@@ -524,8 +523,10 @@ internal fun Touched(
     val quiet = keyboardAway()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
+    // As under the finger for as long as its menu is there, or nobody could say of which of them it is.
+    val lit = pressed || searching.holds(one)
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    val ground = if (pressed) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
+    val ground = if (lit) theme.ink.copy(alpha = 0.14f) else if (best) theme.marked else Color.Transparent
     // As with an app that is held: the keyboard goes, or the menu could open behind it.
     val ask = {
         quiet()
@@ -553,7 +554,7 @@ internal fun Touched(
         sign()
         Column(Modifier.weight(1f)) {
             Column(if (opens) Modifier else read, Arrangement.spacedBy(1.dp)) {
-                val soft = if (best || pressed) theme.softMarked else theme.soft
+                val soft = if (best || lit) theme.softMarked else theme.soft
                 if (time != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Say(title, modifier = Modifier.weight(1f).alignByBaseline(), lines = 1)
@@ -579,7 +580,7 @@ private fun Do(mark: Mark, label: String, run: () -> Unit) {
         Modifier
             .finger(Modifier.press(onClick = run).semantics { contentDescription = label })
             .size(ButtonHeight)
-            .background(theme.ink.copy(alpha = 0.08f), CircleShape),
+            .background(theme.hint, CircleShape),
         Alignment.Center,
     ) { MarkIcon(mark, theme.ink, size = 20.dp) }
 }
@@ -619,6 +620,6 @@ private fun Offer(group: Group, sources: Sources, help: () -> Unit) = Row(Modifi
         }
     }
     val no = stringResource(R.string.find_no_offer)
-    // As far as the edge of the pane, so that its sign is right under the one at the end of the field.
-    Box(Modifier.offset(x = EDGE).press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
+    // As far as the edge of the row, so that its sign is right under the one at the end of the field.
+    Box(Modifier.press { sources.quiet(group) }.semantics { contentDescription = no }.size(48.dp), Alignment.Center) { GlyphIcon(Glyph.Close, theme.soft, size = 18.dp) }
 }
