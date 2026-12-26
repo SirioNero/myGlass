@@ -55,6 +55,12 @@ fun Guest.lost(has: String?, mayStillSay: () -> Boolean): Boolean = if (has == n
 data class Cells(val w: Int, val h: Int)
 
 /**
+ * How small a widget says that it can be made, in dp, by the [pixels] that Android has for it on a screen of this [density]: 0 there was
+ * said, and means as small as anyone likes, which is 1 here. For one that says nothing Android puts the size above itself.
+ */
+internal fun leastSaid(pixels: Int, density: Float): Float = (pixels / density).coerceAtLeast(1f)
+
+/**
  * What a widget says about its size, in dp, and 0 where it says nothing. [cellsW] and [cellsH] are the cells it would
  * like on a Home with a grid, [resize] the sides it lets the user change: 1 for the width, 2 for the height.
  */
