@@ -560,8 +560,9 @@ collections() {
     hold_over "Chiamate e messaggi" 0.73 0.3; shot collection-open-$theme 2.5
     adb shell input keyevent KEYCODE_BACK; shot collection-closed-$theme 2.5
     ui tap "Cerca app e altro" "Search apps and more"; shot a-to-z-$theme 2.5
-    swipe 540 1700 540 1000 800; shot a-to-z-$theme-scrolled 2.5
-    adb shell input tap 996 1500; shot a-to-z-$theme-letter 2
+    # Over the keyboard, which goes; and then on the letters, low on the edge of the pane, which go to the last one.
+    swipe 540 1300 540 700 800; shot a-to-z-$theme-scrolled 2.5
+    adb shell input tap 996 2100; shot a-to-z-$theme-letter 2
     adb shell input keyevent KEYCODE_BACK; shot a-to-z-$theme-back 2.5
     ui tap "Cerca app e altro" "Search apps and more"; sleep 1.5; adb shell input text "se"; shot a-to-z-$theme-typed 2
     adb shell input keyevent KEYCODE_DEL KEYCODE_DEL; shot a-to-z-$theme-cleared 2
