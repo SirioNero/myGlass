@@ -196,9 +196,8 @@ val GlassTheme.iconPlates: Plates
 
 /**
  * What the file of this theme would say of its plate if it were drawn for a photo ([overPhoto][io.github.sirionero.myglass.glass.overPhoto]):
- * the one of a dark theme was chosen beside its own wallpaper, and over a photo of another colour its slate is seen as such.
- * There it is as that of a light theme on a Home that is turned: under Dark the very one of Light, and with one of them by day
- * and the other by night the old icons are the same pictures. The white one of a light theme is white over any photo.
+ * nearly grey in a dark theme, as that of a light theme on a Home that is turned, and in a light one what its file says. Of it, as
+ * of any, only its side counts ([Plates.light]): dark in a dark theme, and in a light one that of its file.
  */
 val GlassTheme.photoPlate: String?
     get() = if (dark) argbToHex(toned(hexToArgb(glass.tint) ?: 0, ON_PHOTO, NEARLY_GREY)) else iconPlate
