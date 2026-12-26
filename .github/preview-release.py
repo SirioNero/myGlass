@@ -11387,14 +11387,21 @@ def space_kept():
     if not until(lambda: f"{CLOCK[1]}/" in adb("shell", "cat", COUNTED), 15):
         raise Wrong(f"the clock of the phone opened from the Home is not counted in opened.json: {adb('shell', 'cat', COUNTED)[:300]}")
     found = [path.rpartition("/")[2] for path in (COUNTED, SETTINGS, LOOKS) if key.search(adb("shell", "cat", path))]
+    found += [f"the log: {line[:200]}" for line in adb("logcat", "-d", "-s", "myGlass").splitlines() if key.search(line)]
+    if found:
+        raise Wrong(f"something of the private space is kept, with #{space_said()[2]}: {'; '.join(found)}")
+    # The copy with the space locked: open, Android's picker in the emulator opened on the recent files, and saved nothing
+    # in the downloads either (Android 15 showed the two profiles apart there, the first with no name).
+    lock_space()
+    home()
     look()
     unfold(COPY, "Esporta")
     go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
-    # With another profile on the phone Android's picker opens on the recent files, where nothing is saved: the downloads.
     if find("Show roots") and not find("Downloads"):
         go(lambda: tap("Show roots"), "Downloads")
-        go(lambda: tap("Downloads"), "Save")
+        tap("Downloads")
         time.sleep(2)
+    picture("space-kept-picker")
     for _ in range(2):
         if find("Save"):
             tap("Save")
@@ -11402,14 +11409,13 @@ def space_kept():
             break
     copies = lambda: adb("shell", "ls -t /sdcard/Download/myGlass-*.zip").split()
     if not wait("Il file è salvato.", within=20) or not copies():
-        raise Unseen(f"the copy of everything is not saved: {copies()}. On the screen: {words()}")
+        raise Unseen(f"opened.json, settings.json, search.json and the log have nothing of it; the copy is not saved, by Android's picker: {copies()}. On the screen: {words()}")
     copy = subprocess.run(["adb", "exec-out", "cat", copies()[0]], capture_output=True, timeout=60).stdout
     with zipfile.ZipFile(io.BytesIO(copy)) as inside:
         found += [f"the copy, {name}" for name in inside.namelist() if key.search(inside.read(name).decode("utf-8", "replace"))]
-    found += [f"the log: {line[:200]}" for line in adb("logcat", "-d", "-s", "myGlass").splitlines() if key.search(line)]
     home()
     if found:
-        raise Wrong(f"something of the private space is kept, with #{space_said()[2]}: {'; '.join(found)}")
+        raise Wrong(f"something of the private space is in the copy, with #{space_said()[2]}: {'; '.join(found)}")
     return "Neither the files, nor the copy, nor the log"
 
 
