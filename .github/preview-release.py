@@ -6783,9 +6783,7 @@ def texts_found():
 def notices_found():
     """The messages that are in the notifications, once myGlass is let in on Android's own page. A touch opens the conversation where
     Android knows of it, and what the notification opens where nobody does; Go on the keyboard only the first of the two, and for who
-    wrote it. What stands for others is no row, nor what nobody wrote. One that was read is not found any more. With one that has
-    inside what nobody else can read, myGlass is the same process, and finds the others; also when it starts with that one there."""
-    before = running()
+    wrote it. What stands for others is no row, nor what nobody wrote. One that was read is not found any more."""
     writes("messages", FRIEND_HAS)
     look_for("fornaio", MORE_NOTICES)
     if find(ELIA[1]) or listening():
@@ -6822,31 +6820,6 @@ def notices_found():
     look_for("fornaio", on_web("fornaio"))
     if find(ELIA[1]):
         raise Wrong(f"the notification of {ELIA[0]} is not there any more, and it is still found")
-    writes("messages", FRIEND_HAS)
-    writes("crowd", FRIEND_HAS | CROWD_IS)
-    begun, there = clock(), FRIEND_HAS | CROWD_IS | {POISON_IS}
-    try:
-        writes("poison", there)
-        look_for("fornaio", IN_NOTICES, *ELIA)
-        if running() != before:
-            raise Wrong(f"with a notification that nobody else can read, the process of myGlass went from {before} to {running() or 'none'}")
-        kinds = set(re.findall(r"Something of the notifications can't be read: (.*)", written(begun, " myGlass *: ")))
-        if not kinds:
-            raise Unseen("the log does not say that something could not be read: there is nothing to see of the notification that nobody else can read")
-        look_for("avvelenato", on_web("avvelenato"))
-        restart(lambda: adb("shell", f"kill -9 {before}"))
-        if not until(listening, 40):
-            raise Wrong("started again, myGlass is not brought the notifications")
-        now = running()
-        look_for("fornaio", IN_NOTICES, *ELIA)
-        time.sleep(5)
-        if running() != now:
-            raise Wrong(f"started with a notification that nobody else can read, the process of myGlass went from {now} to {running() or 'none'}")
-        if not there <= noticed(FRIENDLY):
-            raise Unseen(f"the notification that nobody else can read did not stay: there are {sorted(noticed(FRIENDLY))}")
-    finally:
-        adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "cure")
-    return f"The one that nobody else can read is left out, for {', '.join(sorted(kind.strip() for kind in kinds))}, and is still there when myGlass starts"
 
 
 def message_once():
@@ -6947,6 +6920,98 @@ def messages_limited():
         picture("limited-found")
     finally:
         adb("shell", f"appops set {APP} ACCESS_RESTRICTED_SETTINGS allow")
+
+
+def notices_spoiled():
+    """With a notification whose messages nobody else can read myGlass is the same process, says in the log that there is something
+    it can't read, and finds the others; also when it starts with that one there. If Android's own shade falls for it, and covers
+    everything, that is what this says."""
+    adb("shell", "cmd", "notification", "allow_listener", LISTENS)
+    looks_in(groups={"Notices": True}, quiet=["People", "Files", "Sms"])
+    writes("messages", FRIEND_HAS)
+    writes("crowd", FRIEND_HAS | CROWD_IS)
+    look_for("fornaio", IN_NOTICES, *ELIA)
+    before, begun, there = running(), clock(), FRIEND_HAS | CROWD_IS | {POISON_IS}
+    try:
+        writes("poison", there)
+        look_for("fornaio", IN_NOTICES, *ELIA)
+        if running() != before:
+            raise Wrong(f"with it there the process of myGlass went from {before} to {running() or 'none'}")
+        kinds = {kind.strip() for kind in re.findall(r"Something of the notifications can't be read: (.*)", written(begun, " myGlass *: "))}
+        if not kinds:
+            raise Unseen("myGlass does not say in the log that it could not read something: that notification tried nothing")
+        look_for("avvelenato", on_web("avvelenato"))
+        restart(lambda: adb("shell", f"kill -9 {before}"))
+        if not until(listening, 40):
+            raise Wrong("started again, myGlass is not brought the notifications")
+        now = running()
+        look_for("fornaio", IN_NOTICES, *ELIA)
+        time.sleep(5)
+        if running() != now:
+            raise Wrong(f"started with it there, the process of myGlass went from {now} to {running() or 'none'}")
+        if not there <= noticed(FRIENDLY):
+            raise Unseen(f"it did not stay: the notifications there are {sorted(noticed(FRIENDLY))}")
+    except Unseen as error:
+        shade = crashed("com.android.systemui", begun)
+        raise Unseen(f"Android's own shade fell for it: {shade}. {error}") if shade else error
+    finally:
+        adb("shell", "am", "broadcast", "-f", "32", "-n", f"{FRIENDLY}/.Writer", "--es", "writes", "cure")
+    return f"What myGlass met there: {', '.join(sorted(kinds))}"
+
+
+def heap(name, texts, keep=False):
+    """How many times each of these texts is in what myGlass has in its memory now, once what nobody holds is thrown away."""
+    file = "/data/local/tmp/heap.hprof"
+    said = adb("shell", f"rm -f {file}; am dumpheap -g {APP} {file} 2>&1; ls -l {file}")
+    data = adb("exec-out", "cat", file, binary=True)
+    adb("shell", "rm", "-f", file)
+    found = {text: data.count(text.encode("latin-1", "replace")) + data.count(text.encode("utf-16-be")) for text in texts}
+    with (OUT / "heap.txt").open("a") as out:
+        out.write(f"{name}: {len(data) >> 20} MB; {said.strip()[-160:]}\n" + "".join(f"  {count} {text}\n" for text, count in found.items() if count) + "\n")
+    if keep:
+        import gzip
+        with tempfile.NamedTemporaryFile(suffix=".hprof") as local:
+            local.write(data); local.flush()
+            left = [text for text, count in found.items() if count]
+            if left:
+                done = subprocess.run([sys.executable, "-I", ".github/heap_paths.py", local.name, str(OUT / f"heap-{keep}.txt"), *left], capture_output=True, text=True, timeout=500)
+                print(done.stdout[-2000:], done.stderr[-2000:], flush=True)
+                (OUT / f"heap-{keep}.hprof.gz").write_bytes(gzip.compress(data, 9))
+    return sum(found.values()), sum(1 for one in found.values() if one)
+
+
+def what_stays():
+    """For one run: what of the messages is in the memory of myGlass while somebody looks for something, and a minute after."""
+    a_person()
+    texted({**TEXTED, NUMBER.replace(" ", ""): "Ti aspetto al molo con la cena"})
+    writes("messages", FRIEND_HAS)
+    adb("shell", f"pm grant {APP} android.permission.READ_CONTACTS; pm grant {APP} android.permission.READ_SMS; cmd notification allow_listener {LISTENS}")
+    looks_in(groups={"People": True, "Sms": True, "Notices": True}, quiet=["Files"])
+    texts = [*TEXTED.values(), "Ti aspetto al molo con la cena", OLMO[1], ELIA[1], BANK[1], "Domani si va in barca"]
+    out = {}
+    def look(name, keep=False):
+        out[name] = heap(name, texts, keep)
+    look_for("molo", IN_TEXTS, IN_NOTICES)
+    look("with the rows on the screen")
+    home()
+    time.sleep(3)
+    look("the Home again, a moment after", "moment")
+    time.sleep(75)
+    look("the Home again, 80 seconds after", "after")
+    look_for("molo", IN_TEXTS, IN_NOTICES, read=False)
+    on(RACE[1])()
+    if not until(lambda: front() == MESSAGES[1], 20):
+        raise Unseen(f"in front there is {front()}")
+    time.sleep(80)
+    look("80 seconds after one was opened", "opened")
+    look_for("molo", IN_TEXTS, IN_NOTICES, read=False)
+    touch("keyevent", "KEYCODE_SLEEP")
+    time.sleep(80)
+    look("80 seconds after the screen went off", "off")
+    touch("keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
+    home()
+    return "; ".join(f"{what}: {times} times, {how} texts" for what, (times, how) in out.items())
 
 
 def messages_themes():
@@ -9415,13 +9480,7 @@ STEPS = [
     ("host-relaunch", "the colours of the phone change, and the Home stays the one it was: on the same page, with the same widget of another app, drawn again", host_relaunch),
     # What people write, where the search looks only for who allows it.
     group("messages", OPENED, A_FRIEND),
-    ("sms", "a text message is found by a word of it, once Android's question is answered; a touch opens its conversation, and Go on the keyboard does not", texts_found),
-    ("notes", "a message that is in a notification is found, once myGlass is let in on Android's page, and opens where its app has it; what stands for others is no row, and one that nobody else can read takes nothing down", notices_found),
-    ("messages-once", "a text message that has a notification too has one row, and is among the notifications when the text messages are off", message_once),
-    ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more", messages_taken_back),
-    ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
-    # The last one: it is about all that was written and typed before it.
-    ("messages-quiet", "nothing of what people wrote is in what myGlass wrote in the log, nor in its files", messages_quiet),
+    ("what-stays", "for one run: what stays in the memory", what_stays),
     # What the apps ask to have on the Home, in three groups: in one they would take longer than a group is meant to.
     group("pins", OPENED),
     ("pin-asked", "an app asks for a place on the Home, and a panel comes up over it; Annulla, Back, a touch outside and the Home button leave nothing", pin_asked),

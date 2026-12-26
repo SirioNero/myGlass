@@ -1315,15 +1315,16 @@ Difetti noti:
       trova per una parola, da solo, con chi l'ha mandato; di uno lungo si vede il punto giusto; un tocco apre la sua
       conversazione, il tasto Vai no), `notes` (la riga apre la pagina di Android, e tornando indietro la ricerca è com'era;
       il messaggio con una conversazione apre quella, l'altro quello che dice la sua notifica; né un riassunto di gruppo né un
-      avviso sono righe; uno tolto non si trova più; e con una notifica i cui messaggi nessuno può leggere myGlass è lo stesso
-      processo, dice nel log che una non si legge e trova le altre, anche quando parte con quella già lì. La tendina di Android
-      ci cadrebbe, e di nuovo ogni volta che riparte: per questo sta in fondo a un gruppo di altre, di cui Android prepara solo
-      le prime nove), `messages-once` (un SMS che ha anche una notifica ha una riga sola, e spenti gli SMS è tra le notifiche.
-      La mette l'amica, come un'app che mostra gli SMS accanto ai suoi messaggi: quella degli SMS dell'emulatore non ne mette),
-      `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo: le loro righe se ne vanno da sole e gli
-      SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti e due, la pagina dice che Android non
-      li permette, e di quello che era scritto non c'è niente), `limited` (Android che nega gli SMS come a un'app arrivata da
-      un file: la ricerca dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede),
+      avviso sono righe; uno tolto non si trova più), `messages-once` (un SMS che ha anche una notifica ha una riga sola, e
+      spenti gli SMS è tra le notifiche. La mette l'amica, come un'app che mostra gli SMS accanto ai suoi messaggi: quella
+      degli SMS dell'emulatore non ne mette), `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo:
+      le loro righe se ne vanno da sole e gli SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti
+      e due, la pagina dice che Android non li permette, e di quello che era scritto non c'è niente), `limited` (Android che
+      nega gli SMS come a un'app arrivata da un file: la ricerca dice cosa fare, da lì si apre la pagina dell'app, si toglie
+      la limitazione e dopo Android chiede), `notes-spoiled` (con una notifica i cui messaggi nessuno può leggere myGlass è lo
+      stesso processo, scrive nel log che una cosa non si legge e trova le altre, anche quando parte con quella già lì. La
+      tendina di Android, 15 o 17, ci cadrebbe a ogni riavvio, e coprirebbe tutto: per questo la notifica sta in fondo a un
+      gruppo di tredici, di cui Android prepara solo le prime nove, e il controllo viene dopo quelli che guardano lo schermo),
       `messages-quiet` (niente di quei testi, di chi li ha scritti e di quello che è stato cercato è nel log o nei file di
       myGlass).
     - `pins`, quello che un'app chiede di mettere sulla Home. Nell'emulatore chiede la rubrica: la scheda di un contatto ha
