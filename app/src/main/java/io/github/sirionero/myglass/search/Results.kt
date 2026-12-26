@@ -374,7 +374,8 @@ private fun FoundRow(searching: Searching, one: Found, best: Boolean, home: Stor
         }
         is Found.Notice -> {
             val does = if (one.found.chat != null) stringResource(R.string.find_open_chat) else stringResource(R.string.find_open_in, one.app.label)
-            MessageRow(searching, one, best, one.found.said, does) { AppMark(one.app, best) }
+            // Not every app says who wrote.
+            MessageRow(searching, one, best, one.found.said, does, one.found.said.who.ifEmpty { one.app.label }) { AppMark(one.app, best) }
         }
         is Found.Document -> {
             val file = one.file
