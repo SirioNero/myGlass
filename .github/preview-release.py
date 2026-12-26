@@ -6094,6 +6094,38 @@ def on_veil():
     return 540, dp(440)
 
 
+def keyboard_top():
+    """Where the keyboard begins on the screen, as Android says it of the insets of the display, in either of the two ways it
+    writes them: None without a keyboard, or if Android does not say it. Of the part of it that is seen, where it says that."""
+    for line in adb("shell", "dumpsys", "window").splitlines():
+        if re.search(r"(?:\btype|\bmType)=ime\b", line) and re.search(r"(?:\bvisible|\bmVisible)=true", line):
+            said = re.search(r"(?:\bvisibleFrame|\bmVisibleFrame)=\[\d+,(\d+)\]", line) or re.search(r"(?:\bframe|\bmFrame)=\[\d+,(\d+)\]", line)
+            if said:
+                return int(said[1])
+    return None
+
+
+def off_found():
+    """Where the search has nothing with something found under the field: on_veil(), or further down where the rows of what
+    is found come down there (the row of the web, the one that asks it for its first results and those that offer more
+    places), past the strip under them in which a touch is for what it has missed by little (untaken in home/Focus.kt, 24
+    dp). Never on the keyboard: where it leaves no room, that is not seen."""
+    x, y = on_veil()
+    field = find(FIELD)
+    rows = [box for box in views(clickable="true")
+            if box[2] - box[0] > 700 and (not field or box[1] >= field[3]) and box[3] - box[1] < dp(200)]
+    lowest = max((box[3] for box in rows), default=None)
+    if lowest is not None:
+        y = max(y, lowest + dp(48))
+    if writing():
+        top = keyboard_top()
+        if top is None and y > on_veil()[1]:
+            raise Unseen(f"with the keyboard there, Android does not say where it begins, and what is found comes down to {lowest} px")
+        if top is not None and y > top - dp(12):
+            raise Unseen(f"what is found comes down to {lowest} px, and the keyboard begins at {top}: there is no place between them")
+    return x, y
+
+
 def back():
     touch("keyevent", "KEYCODE_BACK")
 
@@ -6254,10 +6286,11 @@ def focus_close():
     opened_more(2)
     home()
     at = find("Cerca")
-    outside = lambda: touch("swipe", *on_veil() * 2, 60)
+    outside = lambda: touch("swipe", *off_found() * 2, 60)
 
     def written():
-        """With the keyboard, and little under the field: one row, and then the veil."""
+        """With the keyboard, and under the field the rows of the web, the one that asks it for its first results and those
+        that offer more places; then the veil."""
         search_alone()
         type_in(NOTHING)
         if not wait(NOTHING, ON_WEB, within=25):
