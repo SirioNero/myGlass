@@ -1304,7 +1304,9 @@ Difetti noti:
     - `sources-seen`: `sources-themes` (foto: conversazioni, un contatto, canzoni e file trovati con la stessa parola, con la
       tastiera e senza, sotto Chiaro, Scuro e Carta, e sotto Chiaro sopra una foto scura, lì anche coi caratteri al 200%, dove
       si scorre fino ai file, e con la pagina "Ricerca"), `messages-themes` (lo stesso con SMS e notifiche, e la pagina dopo che
-      Android ha detto di no a tutti e due).
+      Android ha detto di no a tutti e due), `limited` (Android che nega gli SMS come a un'app arrivata da un file: la ricerca
+      dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede. Sta qui perché con
+      `messages` non c'è posto).
     - `phone`, che comincia con un widget di un'altra app sulla Home: `system-colours` (lo sfondo di myGlass impostato
       dalla scheda di Aspetto, poi un tema, un accento e una foto: cosa riceve Android e cosa ne dice la scheda; per
       nessuno di quei colori Android rifà la Home), `system-colours-restart` (il processo chiuso e riavviato
@@ -1327,8 +1329,7 @@ Difetti noti:
       `am dumpheap`, non c'è più nessuno dei testi trovati, né di quelli solo guardati, che prima c'erano tutti),
       `messages-taken-back` (Android toglie le notifiche coi risultati sullo schermo: le loro righe se ne vanno da sole e gli
       SMS restano; toglie anche quelli, e chiude myGlass: è di nuovo lì, propone tutti e due, la pagina dice che Android non
-      li permette, e di quello che era scritto non c'è niente), `limited` (Android che nega gli SMS come a un'app arrivata da
-      un file: la ricerca dice cosa fare, da lì si apre la pagina dell'app, si toglie la limitazione e dopo Android chiede),
+      li permette, e di quello che era scritto non c'è niente),
       `notes-spoiled` (con una notifica i cui messaggi nessuno può leggere myGlass è lo stesso processo, scrive nel log che
       una cosa non si legge e trova le altre, anche quando parte con quella già lì. La tendina di Android, 15 o 17, ci
       cadrebbe a ogni riavvio, e coprirebbe tutto: per questo la notifica sta in fondo a un gruppo di tredici, di cui Android

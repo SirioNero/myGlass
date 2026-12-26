@@ -6944,6 +6944,7 @@ def messages_limited():
     """An app that has come from a file, and not from a store, Android may keep from the messages: it asks nobody, and says that the
     setting is restricted. The row that offers them opens then the page of the search, on what can be done; from there Android's page
     for myGlass, where in the menu at the top it can be allowed; and then Android asks as ever."""
+    adb("shell", f"cmd notification disallow_listener {LISTENS}; pm revoke {APP} android.permission.READ_SMS")
     looks_in(quiet=["People", "Files"])
     adb("shell", f"pm clear-permission-flags {APP} android.permission.READ_SMS user-set user-fixed; appops set {APP} ACCESS_RESTRICTED_SETTINGS deny")
     try:
@@ -9487,6 +9488,8 @@ STEPS = [
     group("sources-seen", OPENED, A_FRIEND),
     ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
     ("messages-themes", "pictures of the text messages and of the notifications, in the same places", messages_themes),
+    # With the text messages that are there from the one before: in their own group there is no room for it.
+    ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
@@ -9503,7 +9506,6 @@ STEPS = [
     ("notes-off", "with the notifications turned off Android does not bring them to myGlass, and they are not found; turned on again they are, with no question", notices_off),
     ("messages-gone", "a minute after the search was left for another app, nothing of what people wrote is in the memory of myGlass", messages_gone),
     ("messages-taken-back", "Android takes both back while they are on the screen: their rows go, myGlass finds the rest, and says what is not allowed any more", messages_taken_back),
-    ("limited", "where Android keeps myGlass from the messages the search says what can be done, and from there they can be allowed", messages_limited),
     # After all that looks at the screen: if Android's own shade fell for it too, there would be nothing to see any more.
     ("notes-spoiled", "a notification that nobody else can read takes nothing down, and the others are found, also when myGlass starts with it there", notices_spoiled),
     # The last one: it is about all that was written and typed before it.
