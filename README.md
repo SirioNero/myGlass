@@ -27,11 +27,18 @@ that carries the theme's colours to the rest of the phone. **No root, no ADB, no
 - **Folders**, on the pages and in the dock: drop an app on another. They name themselves until you do, and a large
   one opens its first apps with a single touch.
 - **A Home made to measure**: 3 to 6 columns, 4 to 8 rows, 3 to 6 places in the dock, the size of icons and names, the
-  order of the pages and the one that the Home button opens. Once it is as you like it, you can lock it.
+  order of the pages and the one that the Home button opens. While you change it, an arrow undoes what you have done,
+  one thing at a time. Once it is as you like it, you can lock it.
 - **"Add to Home screen"**, in a browser or in another app, reaches myGlass: a site, a contact, a widget. And the
   actions of an app can be carried to the Home from its menu.
-- **One search for everything**: apps, pages of Android's settings, actions inside your apps, sums and measures, the
-  apps of F-Droid you don't have yet and, if you allow it, your files and contacts. What you type is not saved.
+- **One search for everything**: apps, pages of Android's settings, actions inside your apps, your chats by their name,
+  sums and measures, the apps of F-Droid you don't have yet and, if you allow it, your contacts, your files, your songs,
+  your text messages and the messages in your notifications. It opens with the keyboard ready, and has the screen to
+  itself. What you type is not saved, and the messages are read only while you search.
+- **The things of your house**, with [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) for Home
+  Assistant: the search finds lights, blinds and sensors by their name, says how they are, and has a button for what can
+  be done from there. Plugs and scenes want a second tap; doors, gates, garages, locks and alarms never have a button.
+  What you type never reaches Plancia.
 - **The whole phone**: lock screen, quick settings, Settings and apps with dynamic colours follow the theme.
 - **Everything in one file**: the Home, your widgets, themes, photos and choices, to keep or to take to another phone.
 
@@ -75,8 +82,11 @@ will have to look for new versions yourself.
 
 ### Permissions
 
-myGlass has no access to the network. Two permissions are there only for the search, and stay off until you turn them on
-from its settings: *all files access*, to find files by their name, and *contacts*. Everything else works without them.
+myGlass has no access to the network. Four permissions are there only for the search, and stay off until you turn them
+on from its settings: *all files access*, to find files by their name and songs also by who made them; *contacts*;
+*SMS*, which Android calls "send and view", while myGlass only reads them; and *notification access*, to find the
+messages in the notifications, which myGlass only reads too. Everything else works without them. The things of your
+house ask Android for nothing: you allow them in Plancia.
 
 ### What Android does not allow
 
@@ -120,11 +130,18 @@ rete.**
 - **Cartelle**, sulle pagine e nel dock: porta un'app su un'altra. Si danno un nome da sole finché non lo scrivi tu, e
   in una grande le prime app si aprono con un tocco solo.
 - **Una Home su misura**: da 3 a 6 colonne, da 4 a 8 righe, da 3 a 6 posti nel dock, la grandezza di icone e nomi,
-  l'ordine delle pagine e quella che si apre col tasto Home. Quando è come la vuoi, la puoi bloccare.
+  l'ordine delle pagine e quella che si apre col tasto Home. Mentre la modifichi, una freccia disfa quello che hai
+  fatto, una cosa alla volta. Quando è come la vuoi, la puoi bloccare.
 - **"Aggiungi a schermata Home"**, in un browser o in un'altra app, arriva a myGlass: un sito, un contatto, un widget.
   E le azioni di un'app si portano sulla Home dal suo menu.
-- **Una ricerca sola per tutto**: app, pagine delle Impostazioni, azioni dentro le app, conti e misure, le app di
-  F-Droid che non hai ancora e, se lo permetti, i tuoi file e i tuoi contatti. Quello che scrivi non viene salvato.
+- **Una ricerca sola per tutto**: app, pagine delle Impostazioni, azioni dentro le app, le tue chat per nome, conti e
+  misure, le app di F-Droid che non hai ancora e, se lo permetti, i tuoi contatti, i tuoi file, le tue canzoni, gli SMS
+  e i messaggi nelle notifiche. Si apre con la tastiera già pronta, e ha lo schermo tutto per sé. Quello che scrivi non
+  viene salvato, e i messaggi si leggono solo mentre cerchi.
+- **Le cose di casa**, con [Plancia](https://github.com/SirioNero/Home-Assistant-on-Gearslip) per Home Assistant: la
+  ricerca trova luci, tapparelle e sensori per nome, dice come sono, e ha un tasto per quello che si comanda da lì.
+  Prese e scene vogliono un secondo tocco; porte, cancelli, garage, serrature e allarmi un tasto non ce l'hanno mai.
+  Quello che scrivi a Plancia non arriva.
 - **Tutto il telefono**: blocco schermo, impostazioni rapide, Impostazioni e app con colori dinamici seguono il tema.
 - **Tutto in un file**: la Home, i tuoi widget, i temi, le foto e le scelte, da conservare o da portare su un altro
   telefono.
@@ -152,9 +169,11 @@ nuove dovrai cercarle tu.
 
 ### Permessi
 
-myGlass non ha accesso alla rete. Due permessi servono solo alla ricerca, e restano spenti finché non li accendi tu dalle
-sue impostazioni: *accesso a tutti i file*, per trovare i file dal nome, e *contatti*. Senza, tutto il resto funziona
-uguale.
+myGlass non ha accesso alla rete. Quattro permessi servono solo alla ricerca, e restano spenti finché non li accendi tu
+dalle sue impostazioni: *accesso a tutti i file*, per trovare i file dal nome e le canzoni anche dall'artista;
+*contatti*; *SMS*, che Android chiama "inviare e visualizzare", mentre myGlass li legge e basta; e *accesso alle
+notifiche*, per trovare i messaggi che ci sono dentro: anche quelli myGlass li legge e basta. Senza, tutto il resto
+funziona uguale. Le cose di casa ad Android non chiedono niente: le permetti in Plancia.
 
 ### Cosa Android non permette
 
