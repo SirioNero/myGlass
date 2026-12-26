@@ -18,6 +18,7 @@ the groups run side by side and one can be tried alone:
 Two of the groups, published and published-photo, begin from the version of myGlass that is out, and put this one over it.
 """
 import ast
+import hashlib
 import io
 import itertools
 import json
@@ -6308,11 +6309,16 @@ SONGS_SAID, ALLOW_THERE = "Le canzoni salvate sul telefono, per titolo, artista 
 FRIENDS_MEDIA = f"/sdcard/Android/media/{FRIENDLY}/Voice Notes"
 
 
+def put_app(file, name):
+    """An app that is not myGlass, on the phone with all that it asks of Android."""
+    done = subprocess.run(["adb", "install", "-r", "-g", str(file)], capture_output=True, text=True, timeout=120)
+    if "Success" not in done.stdout:
+        raise Unseen(f"Android refused {name}: {(done.stdout + done.stderr).strip()[-300:]}")
+
+
 def a_friend():
     """The friend is on the phone, and has told Android about its conversations."""
-    done = subprocess.run(["adb", "install", "-r", "-g", str(FRIEND)], capture_output=True, text=True, timeout=120)
-    if "Success" not in done.stdout:
-        raise Unseen(f"Android refused the friend: {(done.stdout + done.stderr).strip()[-300:]}")
+    put_app(FRIEND, "the friend")
     friend_says()
 
 
@@ -6616,17 +6622,508 @@ def sources_themes():
 def quiet_log():
     """Nothing of what was typed in the checks before this one, and none of the names and titles that it found, is in the
     log on any line that myGlass has written since it is on the phone, whatever part of it wrote it."""
+    return nothing_told({MAKER.split()[0], "prova", DOING, *(name.split()[0] for name in CHATTING), SONG, RECORD, BARE_SONG, NO_WORDS, *(voice.split()[0] for voice in VOICES)})
+
+
+def nothing_told(secret):
+    """None of these words is in the log, on any line that myGlass has written since it is on the phone."""
     who = adb("shell", "stat", "-c", "%u", f"/data/user/0/{APP}").strip()
     lines = adb("shell", "logcat", "-d", "-b", "main,system,events,crash", f"--uid={who}").splitlines()
     written = [line for line in lines if re.match(r"\d\d-\d\d ", line)]
     if len(written) < 20:
         raise Unseen(f"the log has only {len(written)} lines of myGlass, whose number is {who}")
-    secret = {MAKER.split()[0], "prova", DOING, *(name.split()[0] for name in CHATTING), SONG, RECORD, BARE_SONG, NO_WORDS, *(voice.split()[0] for voice in VOICES)}
     told = [line for line in written if re.search(rf"\b({'|'.join(map(re.escape, secret))})\b", line, re.I)]
     if told:
         (OUT / "quiet-log-told.txt").write_text("\n".join(told))
         raise Wrong(f"{len(told)} lines of the {len(written)} that myGlass wrote have something that was typed or found: see quiet-log-told.txt")
     return f"{len(written)} lines of myGlass, and none has any of {len(secret)} words"
+
+
+# The things of a house, that another app has and gives to the search (docs/SOURCES.md): in the emulator it is the friend, once
+# it is opened to be like one with a house. It writes in the log each time that somebody asks it for something. Beside it
+# there may be the same app twice more, as the two that myGlass must not believe, with a key of their own: one that nobody
+# knows, and one with the name of Plancia; and the Plancia that people have.
+
+STRANGER, IMPOSTOR, PLANCIA = (Path(os.environ.get(name, f"{name.lower()}.apk")) for name in ("STRANGER", "IMPOSTOR", "PLANCIA"))
+STRANGE, KNOWN = f"{FRIENDLY}.stranger", "it.plancia.ha"
+IN_HOUSE, IN_PEOPLE, TRY_HOUSE, TRY_PEOPLE = "Casa", "Contatti", "Cerca anche in casa", "Cerca anche nei contatti"
+# What it has: in one room a lamp, a sensor and a blind; a lamp that never says what became of it, and a plug, in another; and
+# outside what may open the house, for which it offers something to do all the same.
+VERANDA, LOFT = "Veranda", "Soppalco"
+LAMP, WARM, BLIND = "Luce veranda", "Temperatura veranda", "Tapparella veranda"
+SLOW_LAMP, PLUG = "Faretto bacheca", "Presa acquario"
+OUTSIDE = "Cancello vialetto", "Basculante rimessa", "Serratura portone"
+LET_IN, NO_ANSWER, NOT_SEEN = "Let myGlass in", "Friend non risponde", "Inviato, nessuna conferma"
+# Which app may be asked for a house was said with a finger here, and is kept where no copy goes.
+GRANTED = f"/data/user/0/{APP}/no_backup/granted.json"
+
+
+def house_is(like, app=FRIENDLY):
+    """This app, the friend or one like it, is opened to be like one with a house: from then on Android has its door. Its
+    process begins again, and with it whoever has never had an answer from it."""
+    adb("shell", "am", "force-stop", app)
+    adb("shell", "am", "start", "-W", "-n", f"{app}/{FRIENDLY}.FriendActivity", "--es", "like", like)
+    if not until(lambda: f"{FRIENDLY}.House" in adb("shell", "dumpsys", "package", app).partition("enabledComponents:")[2], 30):
+        raise Unseen(f"{app} was opened to have a house, and Android has no door of it")
+
+
+def asked_house(app=FRIENDLY):
+    """What myGlass has asked the house of this app for since the emulator is there, as that app has written it."""
+    log = adb("shell", "logcat", "-d", "-s", "Friend")
+    return re.findall(rf"The house of {re.escape(app)} is asked by {re.escape(APP)}: (\w+)\s*$", log, re.M)
+
+
+def told_to_do():
+    """How many times the friend was told to do something in its house."""
+    return asked_house().count("act")
+
+
+def push_of(thing):
+    """The button of this thing: what it says now, and where it is. None if it has none."""
+    return next(((name.partition(", ")[0], box) for names, box in screen() for name in names if name.endswith(f", {thing}") and len(box) == 4), None)
+
+
+def need_push(thing, word):
+    """Where the button is that says this for this thing."""
+    if not on_screen(lambda: (push_of(thing) or [None])[0] == word, 12):
+        raise Wrong(f"the button of {thing} is to say {word}, and it is {push_of(thing)}. On the screen: {words()}")
+    return push_of(thing)[1]
+
+
+def warmth():
+    """How warm it is in the room of the friend, as it is written on the screen."""
+    said = next((name for names, _ in screen() for name in names if re.fullmatch(rf"{VERANDA} · [\d,]+ °C", name)), None)
+    return float(re.search(r"[\d,]+", said)[0].replace(",", ".")) if said else None
+
+
+def house_on():
+    """As long as no app has a house nothing says that there could be one. Then the search offers it before the rest, and a
+    touch there opens that app, where somebody lets myGlass in; before that it was asked for nothing. Back from there the
+    things are found that were asked for, by their name, their room and what they are. While somebody looks at one that is
+    old it is asked for again, and is written anew where it is."""
+    look_for("veranda", TRY_PEOPLE, MORE_FILES)
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    bring(IN_MUSIC)
+    if find(IN_HOUSE):
+        raise Wrong(f"there is no app with a house, and the page has {IN_HOUSE}. On the screen: {words()}")
+    put_app(FRIEND, "the friend")
+    house_is("house")
+    look_for("veranda", TRY_HOUSE, TRY_PEOPLE)
+    if find(MORE_FILES) or centre(find(TRY_HOUSE))[1] > centre(find(TRY_PEOPLE))[1]:
+        raise Wrong(f"the house is to be offered first, and with one other. On the screen: {words()}")
+    if asked_house():
+        raise Wrong(f"nobody has wanted the house yet, and it was asked for {asked_house()}")
+    picture("house-on-offer")
+    go(on(TRY_HOUSE), LET_IN, fault=Wrong, within=25)
+    if set(asked_house()) != {"hello"}:
+        raise Wrong(f"the friend has not let myGlass in, and was asked for {asked_house()}")
+    go(on(LET_IN), "Friend")
+    back()
+    if not wait("veranda", IN_HOUSE, LAMP, f"{VERANDA} · Spenta", WARM, BLIND, f"{VERANDA} · Chiusa", within=30):
+        raise Wrong(f"back from the friend, which has let myGlass in, its house is not there. It was asked for {asked_house()}. On the screen: {words()}")
+    if asked_house().count("refresh") != 1 or told_to_do():
+        raise Wrong(f"a house that had never looked is to be told to once, and nothing else: {asked_house()}")
+    picture("house-on-found")
+    if looks() != {"House": True} or FRIENDLY not in adb("shell", "cat", GRANTED):
+        raise Wrong(f"what is saved is {looks()}, and what is allowed is {adb('shell', 'cat', GRANTED)[:200]}")
+    look_for("bacheca", IN_HOUSE, SLOW_LAMP, f"{LOFT} · Spenta")
+    look_for("luci giardino")
+    if any(map(find, OUTSIDE)) or find(IN_HOUSE):
+        raise Wrong(f"there is no lamp outside, and something of the house is found for one. On the screen: {words()}")
+    look_for("temperatura", IN_HOUSE, WARM)
+    before, since = warmth(), time.monotonic()
+    if before is None:
+        raise Wrong(f"{WARM} does not say how warm it is. On the screen: {words()}")
+    if not on_screen(lambda: (warmth() or 0) > before, 75):
+        raise Wrong(f"for {time.monotonic() - since:.0f} s somebody has looked at {before} °C, and it was not asked for again: {asked_house()}")
+    picture("house-on-warmer")
+    return f"it said {before} °C, and {warmth()} °C {time.monotonic() - since:.0f} s later"
+
+
+def house_act():
+    """A touch on the button of a lamp turns it on, and the row says so; two quick ones do no more than one, and a finger that
+    goes on from there to scroll does nothing. What may open the house has no button, whatever its app offers. A plug wants a
+    second touch, and forgets the first; Go on the keyboard never does anything to a thing, and opens only the one that its
+    app shows. Of a lamp that never answers it is said that it was told, and not that it is on. What reads the screen
+    aloud pushes a button as a finger does."""
+    process, said = running(), []
+    look_for("luce veranda", IN_HOUSE, LAMP, f"{VERANDA} · Spenta")
+    at, before = centre(need_push(LAMP, "Accendi")), told_to_do()
+    with no_hold():
+        stroke(at, -90)
+    if told_to_do() != before:
+        raise Wrong("a finger that came down on the button of a lamp and went on to scroll has turned it on")
+    look_for("luce veranda", IN_HOUSE, LAMP, f"{VERANDA} · Spenta")
+    gap = two_touches(centre(need_push(LAMP, "Accendi")))
+    if not until(lambda: told_to_do() > before, 10):
+        raise Wrong(f"the button of a lamp was touched, and the friend was not told. On the screen: {words()}")
+    if not wait(f"{VERANDA} · Accesa", within=20) or told_to_do() != before + 1:
+        # Too late after the first it is another touch, for what the button says by then.
+        soon(gap)
+        raise Wrong(f"two quick touches on the button of a lamp are to turn it on, and the friend was told {told_to_do() - before} things. On the screen: {words()}")
+    need_push(LAMP, "Spegni")
+    picture("house-act-on")
+    said.append(f"two touches {gap} ms apart were one")
+
+    look_for("giardino", IN_HOUSE, *OUTSIDE, "Giardino · Chiuso", "Giardino · Chiusa a chiave")
+    pushed = {thing: push_of(thing) for thing in OUTSIDE if push_of(thing)}
+    if pushed:
+        raise Wrong(f"what may open the house has a button: {pushed}")
+    picture("house-act-outside")
+    for thing in OUTSIDE:
+        touch("tap", 1080 - dp(70), centre(find(thing))[1])
+    time.sleep(3)
+    if told_to_do() != before + 1 or front() != APP or not wait("giardino", *OUTSIDE):
+        raise Wrong(f"a touch where the others have their button did something. In front: {front()}. The friend was asked for {asked_house()[-4:]}")
+
+    look_for("acquario", IN_HOUSE, PLUG, f"{LOFT} · Acceso")
+    at = centre(need_push(PLUG, "Spegni"))
+    touch("tap", *at)
+    as_it_comes("house-act-asks", 1.2)
+    time.sleep(3.5)
+    need_push(PLUG, "Spegni")
+    if told_to_do() != before + 1:
+        raise Wrong("one touch has turned a plug off")
+    for _ in range(3):
+        adb("shell", f"input tap {at[0]} {at[1]}; sleep 0.9; input tap {at[0]} {at[1]}")
+        if until(lambda: told_to_do() > before + 1, 6):
+            break
+    if not on_screen(lambda: find(f"{LOFT} · Spento")) or told_to_do() != before + 2:
+        raise Wrong(f"a plug was touched twice, and is to be off. The friend was told {told_to_do() - before - 1} times. On the screen: {words()}")
+    picture("house-act-plug")
+
+    look_for("acquario", IN_HOUSE, PLUG, read=False)
+    field = find("acquario")
+    keyboard_gone("Go on the keyboard, with a plug at the top", lambda: touch("keyevent", "KEYCODE_ENTER"), "acquario", PLUG, field=field)
+    if front() != APP or told_to_do() != before + 2:
+        raise Wrong(f"Go on the keyboard, with a plug at the top, did something. In front: {front()}. The friend was asked for {asked_house()[-4:]}")
+    look_for("luce veranda", IN_HOUSE, LAMP, read=False)
+    go(lambda: touch("keyevent", "KEYCODE_ENTER"), "In the house: light.veranda", fault=Wrong)
+    if told_to_do() != before + 2:
+        raise Wrong("Go on the keyboard, with a lamp at the top, has turned it off")
+
+    look_for("bacheca", IN_HOUSE, SLOW_LAMP, f"{LOFT} · Spenta")
+    touch("swipe", *centre(need_push(SLOW_LAMP, "Accendi")) * 2, 60)
+    as_it_comes("house-act-doing", 1.8)
+    if not wait(NOT_SEEN, within=25):
+        raise Wrong(f"a lamp was told to go on and has not said that it did, and its row does not say that. On the screen: {words()}")
+    picture("house-act-sent")
+
+    look_for("luce veranda", IN_HOUSE, LAMP, f"{VERANDA} · Accesa")
+    need_push(LAMP, "Spegni")
+    said.append(f"who reads the screen was heard {read_and_pushed(f'Spegni, {LAMP}')} s after it was there")
+    if not wait(f"{VERANDA} · Spenta", within=20) or told_to_do() != before + 4:
+        raise Wrong(f"who has the screen read aloud has asked for the button of a lamp, and it is not off. The friend was told {told_to_do() - before - 3} times. On the screen: {words()}")
+    if running() != process:
+        raise Wrong(f"the process of myGlass was {process}, and is {running()}")
+    return "; ".join(said)
+
+
+def as_it_comes(name, after):
+    """A picture so many seconds after a touch, however much still moves: of what is there only for a while."""
+    time.sleep(after)
+    (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+def read_and_pushed(name):
+    """What is read aloud by this name is pushed by an app that reads the screen, with no finger. It is there only for this
+    moment: while uiautomator looks at the screen Android sends every other one away, and lets it back after."""
+    adb("shell", f"settings put secure enabled_accessibility_services {FRIENDLY}/{FRIENDLY}.Reader; settings put secure accessibility_enabled 1")
+    said = lambda: re.findall(r"The reader has asked for it: (\w+)", adb("shell", "logcat", "-d", "-s", "Friend"))
+    try:
+        before, begun = len(said()), time.monotonic()
+        for _ in range(15):
+            time.sleep(1)
+            adb("shell", f"am broadcast -a {FRIENDLY}.PUSH --es name {shlex.quote(name)}")
+            if until(lambda: len(said()) > before, 2):
+                if said()[-1] == "true":
+                    return round(time.monotonic() - begun)
+                before = len(said())
+        raise Unseen(f"the reader found nothing that is called {name}, or was never there: {said()}")
+    finally:
+        adb("shell", "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0")
+
+
+def house_fails():
+    """The friend never answers, dies while it does something, or throws something each time: the row says that it doesn't
+    answer, and nothing else comes of it. It has more things than are read: that is said, and those that are read are found.
+    It has a name of a million letters, and an id: the one is cut, the other left out. myGlass is there all the time."""
+    process = running()
+    for like in ("house-silent", "house-dies", "house-throws"):
+        house_is(like)
+        look_for("luce veranda", IN_HOUSE, LAMP)
+        said, before = push_of(LAMP), told_to_do()
+        if not said:
+            raise Wrong(f"the list was read a moment ago, and {LAMP} has no button. On the screen: {words()}")
+        touch("swipe", *centre(said[1]) * 2, 60)
+        if not wait(NO_ANSWER, within=30):
+            raise Wrong(f"as {like} the friend was told to do something, and its row does not say {NO_ANSWER}. It was asked for {asked_house()[-4:]}. On the screen: {words()}")
+        picture(f"house-fails-{like[6:]}")
+        if told_to_do() != before + 1:
+            raise Wrong(f"as {like} the friend was to be told once, and was {told_to_do() - before} times")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    bring(IN_HOUSE)
+    if not find(NO_ANSWER) or turned_on(IN_HOUSE) != [IN_HOUSE]:
+        raise Wrong(f"the friend does not answer, and the page does not say so of a house that is on. On the screen: {words()}")
+    picture("house-fails-page")
+    if running() != process:
+        raise Wrong(f"the process of myGlass was {process}, and is {running()}: the friend took it along")
+    house_is("house-many")
+    restart()
+    process = running()
+    look_for("luce 2000", IN_HOUSE, "Luce 2000", "Ne guardo 2.000 su 3.000")
+    picture("house-fails-many")
+    look_for("luce 2001")
+    if find("Luce 2001"):
+        raise Wrong("more of its things are read than two thousand")
+    house_is("house-long")
+    if running() != process:
+        raise Wrong(f"with three thousand things the process of myGlass was {process}, and is {running()}")
+    restart()
+    process = running()
+    look_for("luce", IN_HOUSE, "Luce breve")
+    picture("house-fails-long")
+    longest = max((name for names, _ in screen() for name in names if name.startswith("Luce a")), key=len, default="")
+    if len(longest) != 100 or find("Luce senza fine"):
+        raise Wrong(f"a name of a million letters is cut to a hundred, and it has {len(longest)}; what has an id as long is left out. On the screen: {words()}")
+    house_is("house-open")
+    if running() != process:
+        raise Wrong(f"with texts of a million letters the process of myGlass was {process}, and is {running()}")
+
+
+def house_quiet():
+    """Nothing of the house is anywhere: none of its names and rooms, nor what was typed for them, is in what myGlass has
+    written in the log, or in any of its files."""
+    secret = {word for name in (VERANDA, LOFT, LAMP, WARM, BLIND, SLOW_LAMP, PLUG, *OUTSIDE, "giardino", "perimetro", "zenzero") for word in name.split()[-1:]}
+    said = nothing_told(secret)
+    kept = adb("shell", f"grep -rliE {shlex.quote('|'.join(sorted(secret)))} /data/user/0/{APP} /data/user_de/0/{APP}").split()
+    if kept:
+        raise Wrong(f"there is something of the house in {kept}")
+    return f"{said}; nor any of its files"
+
+
+def a_house():
+    """The friend is there with a house, which was turned on by the short way: how a person does it is for other steps."""
+    put_app(FRIEND, "the friend")
+    house_is("house-open")
+    signed = re.search(r"[0-9a-f]{64}", key_of(FRIENDLY) or "")
+    if not signed:
+        raise Unseen(f"Android does not say which key the friend was signed with: {key_of(FRIENDLY)}")
+    allow_house(FRIENDLY, signed[0])
+
+
+def key_of(app):
+    """The SHA-256 of the certificate that this app was signed with, as Android has it."""
+    path = adb("shell", "pm", "path", app).strip().partition(":")[2]
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "one.apk"
+        adb("pull", path, str(file))
+        return certificate_of(file)
+
+
+def certificate_of(file):
+    """The SHA-256 of the certificate in the signature of this APK, which is between its files and their list."""
+    raw = file.read_bytes()
+    end = raw.rfind(b"PK\5\6")
+    start = struct.unpack("<I", raw[end + 16:end + 20])[0]
+    if raw[start - 16:start] != b"APK Sig Block 42":
+        return None
+    size = struct.unpack("<Q", raw[start - 24:start - 16])[0]
+    at, block = start - size, raw
+    # Pieces of a length and a number each; the one of version 2 of the signature has first the digests, then the certificates.
+    sized = lambda data, begin: data[begin + 4:begin + 4 + struct.unpack("<I", data[begin:begin + 4])[0]]
+    while at < start - 24:
+        long, number = struct.unpack("<QI", block[at:at + 12])
+        if number == 0x7109871A:
+            signed = sized(sized(sized(block, at + 12), 0), 0)
+            digests = 4 + struct.unpack("<I", signed[:4])[0]
+            return hashlib.sha256(sized(sized(signed, digests), 0)).hexdigest()
+        at += 8 + long
+    return None
+
+
+def allow_house(app, by):
+    """It is written by hand that the house is on, and which app was allowed to have it, and myGlass is started again."""
+    old, files = running(), {LOOKS: {"groups": {**looks(), "House": True}}, GRANTED: {"house": {"app": app, "by": by}}}
+    lines = [f"kill -STOP {old}"]
+    for file, what in files.items():
+        folder = os.path.dirname(file)
+        lines.append(f"echo {shlex.quote(json.dumps(what))} > {file}; chown $(stat -c %U:%G {folder}) {file}; chcon $(stat -c %C {folder}) {file}")
+    restart(lambda: adb("shell", "; ".join([*lines, f"kill -9 {old}"])))
+
+
+def house_copy():
+    """A copy made while the house is on has that it was on, and nothing of the house, nor which app was allowed. Where that was
+    not allowed it is put back: the house is off, the page says that it was on, and the friend is asked for nothing until
+    somebody turns it on there."""
+    look()
+    unfold(COPY, "Esporta")
+    go(lambda: find("Save") or tap("Esporta"), "Save", within=25)
+    copies = lambda: adb("shell", "ls /sdcard/Download/myGlass-*.zip").split()
+    for _ in range(2):
+        if find("Save"):
+            tap("Save")
+        if until(lambda: front() == APP, 20):
+            break
+    if not wait("Il file è salvato.", within=20) or len(copies()) != 1:
+        raise Unseen(f"the copy was not made: {copies()}. On the screen: {words()}")
+    file = copies()[0]
+    copy = subprocess.run(["adb", "exec-out", "cat", file], capture_output=True, timeout=60).stdout
+    with zipfile.ZipFile(io.BytesIO(copy)) as inside:
+        has = {name: inside.read(name) for name in inside.namelist()}
+    if json.loads(has.get("search.json", b"{}")).get("groups", {}).get("House") is not True:
+        raise Wrong(f"the house is on, and the copy does not have that: {has.get('search.json')}")
+    told = [name for name, content in has.items() if re.search(rf"{FRIENDLY}|{VERANDA}".encode(), content)]
+    if told:
+        raise Wrong(f"the copy says which app has the house, or something that is in it: {told}")
+    look_for("luce veranda", IN_HOUSE, LAMP)
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    turned(IN_HOUSE, "House", False)
+    if FRIENDLY in adb("shell", "cat", GRANTED):
+        raise Wrong(f"the house was turned off, and its app is still allowed: {adb('shell', 'cat', GRANTED)[:200]}")
+    page_shut("luce veranda")
+    if find(LAMP):
+        raise Wrong(f"the house was turned off, and {LAMP} is still there")
+    before = asked_house()
+    look()
+    unfold(COPY, "Importa")
+    name = file.rpartition("/")[2]
+    pick_file("Importa", name)
+    go(lambda: find(name) and tap(name), "Annulla", "Sostituisci", within=25)
+    for _ in range(2):
+        on("Sostituisci")()
+        if until(lambda: looks().get("House") is True, 15):
+            break
+    else:
+        raise Unseen(f"the copy was not put back: {looks()}. On the screen: {words()}")
+    look_for("luce veranda", TRY_HOUSE)
+    if find(LAMP):
+        raise Wrong("only a copy has the house on, and its things are found")
+    go(on(OPTIONS), "Cosa trova", fault=Wrong)
+    bring(IN_HOUSE)
+    if not wait("Era accesa nella copia: riaccendila qui") or turned_on(IN_HOUSE):
+        raise Wrong(f"only a copy has the house on, and the page does not say so, or has it on: {turned_on(IN_HOUSE)}. On the screen: {words()}")
+    picture("house-copy-page")
+    if asked_house() != before:
+        raise Wrong(f"only a copy has the house on, and the friend was asked for {asked_house()[len(before):]}")
+    for _ in range(2):
+        tap(IN_HOUSE)
+        if until(lambda: FRIENDLY in adb("shell", "cat", GRANTED), 8):
+            break
+    else:
+        raise Wrong(f"the house was turned on with a finger, and what is allowed is {adb('shell', 'cat', GRANTED)[:200]}")
+    # The friend had let myGlass in long before: there is nothing to ask there.
+    page_shut("luce veranda", IN_HOUSE, LAMP)
+
+
+def house_strangers():
+    """The app with the house is taken off the phone: what was allowed goes with it, and the house is off. There are two others
+    that say they have one, signed by somebody else, and one of them is called as an app that myGlass knows. Neither is
+    offered nor asked for anything, not even when a file says that it was allowed. Nor does the friend answer to anybody else."""
+    refusal = adb("shell", f"content call --uri content://{FRIENDLY}.house --method hello 2>&1; content query --uri content://{FRIENDLY}.house/things 2>&1")
+    if refusal.count("SecurityException") != 2 or "Row" in refusal or "Result" in refusal:
+        raise Wrong(f"somebody who is not myGlass was answered: {refusal[:400]}")
+    adb("uninstall", FRIENDLY)
+    look_for("luce veranda", TRY_PEOPLE)
+    if not until(lambda: FRIENDLY not in adb("shell", "cat", GRANTED) and looks().get("House") is not True, 20):
+        raise Wrong(f"the app with the house is gone, and what is saved is {looks()}, what is allowed {adb('shell', 'cat', GRANTED)[:200]}")
+    open_to_all = {}
+    for file, app in ((STRANGER, STRANGE), (IMPOSTOR, KNOWN)):
+        put_app(file, app)
+        house_is("house-open", app)
+        open_to_all[app] = adb("shell", f"content call --uri content://{app}.house --method hello 2>&1")
+    if not all("state=ready" in said for said in open_to_all.values()):
+        raise Unseen(f"these two are to answer whoever asks them, and they said: {open_to_all}")
+    for by_hand in (False, True):
+        if by_hand:
+            allow_house(STRANGE, key_of(STRANGE))
+        look_for("luce veranda", TRY_PEOPLE)
+        left = [text for text in (TRY_HOUSE, IN_HOUSE, LAMP) if find(text)]
+        if left:
+            raise Wrong(f"{'Allowed by hand, one' if by_hand else 'One'} of two apps that nobody knows has a house here: {left}. On the screen: {words()}")
+        if by_hand:
+            picture("house-strangers")
+        go(on(OPTIONS), "Cosa trova", fault=Wrong)
+        bring(IN_MUSIC)
+        if find(IN_HOUSE):
+            raise Wrong(f"the only apps with a house are of somebody else, and the page has {IN_HOUSE}")
+    asked = {app: asked_house(app) for app in open_to_all}
+    for app in open_to_all:
+        adb("uninstall", app)
+    if any(asked.values()):
+        raise Wrong(f"two apps of somebody else were asked for their house: {asked}")
+
+
+def house_real():
+    """The Plancia that people have, as its Release has it: it is known by its own signature. As long as it has no door the page
+    says to update it, and nothing else does. Once it has one it does not let in the myGlass of an emulator, nor anybody
+    else: nothing of it is found, and the page says so."""
+    why = PLANCIA.with_suffix(".txt")
+    if not PLANCIA.exists():
+        raise Unseen(f"there is no Plancia to try: {why.read_text().strip() if why.exists() else 'the build says nothing of it'}")
+    put_app(PLANCIA, "Plancia")
+    try:
+        door = f"{KNOWN}.myglass"
+        has = door in adb("shell", "dumpsys", "package", KNOWN)
+        refusal = adb("shell", f"content call --uri content://{door} --method hello 2>&1")
+        if has and "SecurityException" not in refusal:
+            raise Wrong(f"its door is open to somebody who is not myGlass: {refusal[:300]}")
+        look_for("luce veranda", *([TRY_HOUSE] if has else []), TRY_PEOPLE)
+        if not has and find(TRY_HOUSE):
+            raise Wrong("this Plancia has no door, and its house is offered")
+        go(on(OPTIONS), "Cosa trova", fault=Wrong)
+        if has:
+            bring(IN_HOUSE)
+            tap(IN_HOUSE)
+        else:
+            bring("Casa: aggiorna Plancia")
+        if not on_screen(lambda: find("Plancia non accetta questa myGlass" if has else "Casa: aggiorna Plancia"), 20):
+            raise Wrong(f"the page does not say what is with this Plancia, which has {'a' if has else 'no'} door. On the screen: {words()}")
+        picture("house-real-page")
+        if has:
+            page_shut("luce veranda")
+            if find(IN_HOUSE) or find(TRY_HOUSE):
+                raise Wrong(f"Plancia does not accept this myGlass, and its house is there or is offered. On the screen: {words()}")
+    finally:
+        adb("uninstall", KNOWN)
+    return f"{why.read_text().strip()}, {'with' if has else 'without'} a door"
+
+
+# What house_themes looks at, as sources_themes does.
+HOUSE_ON = (("light", "light", None, 1.0), ("dark", "dark", None, 1.0), (PAPER, PAPER, None, 1.0),
+            ("light-on-a-dark-photo", "light", "night.png", 1.0), ("letters-200", "light", "night.png", 2.0))
+
+
+def house_themes():
+    """Pictures, to be looked at: the lamps of a house, with the keyboard, on a light, a dark and a white ground, and with the
+    light theme over a dark photo, there with letters twice as large too. Then the other things of the house, and the
+    button that wants a second touch."""
+    put_photos()
+    first, larger, unseen = settings(), "settings put system font_scale {}", []
+    try:
+        for name, id, behind, letters in HOUSE_ON:
+            if letters > 1:
+                adb("shell", larger.format(letters))
+                time.sleep(3)
+            start_with({**first, "theme": id, "photo": behind})
+            look_for("luce", read=False)
+            # With the keyboard there and without scrolling, as somebody who has typed that wants it.
+            if letters == 1 and not (wait(LAMP, within=15) and push_of(LAMP) and writing()):
+                unseen.append(name)
+            picture(f"house-themes-{name}-luce")
+            for typed, some in (("soppalco", PLUG), ("allarme", "Allarme perimetro"), ("veranda", WARM)):
+                look_for(typed, *((IN_HOUSE, some) if letters == 1 else ()))
+                if typed == "soppalco" and push_of(PLUG):
+                    touch("tap", *centre(push_of(PLUG)[1]))
+                    as_it_comes(f"house-themes-{name}-asks", 1.2)
+                picture(f"house-themes-{name}-{typed}")
+    finally:
+        adb("shell", larger.format(1.0))
+        time.sleep(3)
+        start_with(first)
+        home()
+    if unseen:
+        raise Wrong(f"typing luce, with the keyboard there, the button of {LAMP} is not in sight: {unseen}")
 
 
 # What the apps ask to have on the Home, which Android calls pinned shortcuts. In the emulator the address book asks: the
@@ -8889,6 +9386,7 @@ def group(name, *ready):
 OPENED = "myGlass is started for the first time, and Aspetto closed", opened
 A_GUEST = "a widget of another app is put on the Home", a_guest
 A_FRIEND = "the friend is installed, and tells Android about its conversations", a_friend
+A_HOUSE = "the friend is installed with a house, which is on", a_house
 # In place of the install of this version: the two phones that it comes to as an update.
 FROM_PUBLISHED = "the version that is published is installed, used, and made the Home and the wallpaper of the phone", published_used
 OVER_A_PHOTO = "the version that is published is installed, made the Home of the phone, and used with a dark photo behind its light theme", published_over_a_photo
@@ -9012,6 +9510,19 @@ STEPS = [
     # Apart, as with those before it there is no room for so many pictures.
     group("sources-seen", OPENED, A_FRIEND),
     ("sources-themes", "pictures of all that together, light, dark, on white panels and over a dark photo, there with letters twice as large too", sources_themes),
+    group("house", OPENED),
+    ("house-on", "the things of a house are offered once there is an app that has them, are there when that has let myGlass in, and are kept up to date while they are looked at", house_on),
+    ("house-act", "a touch on the button of a lamp turns it on, a plug wants two, and what may open the house has none; two quick touches, a finger that scrolls and Go on the keyboard do nothing more", house_act),
+    ("house-fails", "an app that never answers, dies, throws something or has far too much is said not to answer, or cut, and myGlass is there all the time", house_fails),
+    # The last one: it is about all that was typed and found before it.
+    ("house-quiet", "nothing of the house is in what myGlass wrote in the log, nor in its files", house_quiet),
+    # Apart, as all of it would take longer than a group is meant to.
+    group("house-trust", OPENED, A_HOUSE),
+    ("house-themes", "pictures of the things of a house, light, dark, on white panels and over a dark photo, there with letters twice as large too", house_themes),
+    ("house-copy", "a copy made with the house on is put back: the house is off until somebody turns it on here", house_copy),
+    # These two take the friend off the phone.
+    ("house-strangers", "two apps of somebody else that say they have a house, one with the name of a known one, are never offered nor asked; and the friend answers to nobody but myGlass", house_strangers),
+    ("house-real", "the Plancia that is published is known by its signature, and the page says what is with it", house_real),
     group("phone", OPENED, A_GUEST),
     # The last one that changes something: from here on myGlass is the wallpaper, and Android takes the colours of the
     # phone from it. The widget that this group begins with is on the Home all the while.
