@@ -216,19 +216,26 @@ class IconsKeptTest {
     }
 
     @Test
-    fun `off the screen an old icon stays on either of its plates, and in a menu goes from the side that no theme in use tries first`() {
+    fun `off the screen an old icon stays on the side that a theme in use tries first, and on the other only where it lies under one`() {
         val site = pinArt(pinKey("org.web", "a|b|on #1", 0), 77)
         val shapes = listOf("Colour|180", "Colour|180|Drop", "Colour|74|bare", "Colour|74|Circle|bare")
         val all = listOf(phone, site).flatMap { art -> shapes.flatMap { names(art, light, it) } }
-        fun inMenus(side: String) = all.filter { it.endsWith("|bare") && "|$side|" in it }
-        assertEquals(inMenus("on dark"), ofOtherPlates(all, setOf(light)))
-        assertEquals(inMenus("on light"), ofOtherPlates(all, setOf(dark)))
-        assertEquals(emptyList<String>(), ofOtherPlates(all, setOf(light, dark)))
-        assertEquals(all.filter { it.endsWith("|bare") && "|on " in it.removePrefix(site) }, ofOtherPlates(all, emptySet()))
+        fun on(side: String) = all.filter { "|$side|" in it }
+        val sides = Sides()
+        assertEquals(on("on dark"), ofOtherPlates(all, setOf(light), sides))
+        assertEquals(on("on light"), ofOtherPlates(all, setOf(dark), sides))
+        assertEquals(emptyList<String>(), ofOtherPlates(all, setOf(light, dark), sides))
+        // Lost on its light plate, an icon lies on the dark one under a light theme too: there it stays, but not in a menu,
+        // which is of the side of its theme. Nor does it keep another size, or another icon.
+        IconName(phone, light, "Colour|180", sides).drawn(Plated.Dark)
+        IconName(site, light, "Colour|180|Drop", sides).drawn(Plated.Dark)
+        val kept = listOf("$phone|on dark|Colour|180", "$site|on dark|Colour|180|Drop")
+        assertEquals(on("on dark") - kept.toSet(), ofOtherPlates(all, setOf(light), sides))
+        assertEquals(on("on light"), ofOtherPlates(all, setOf(dark), sides))
         // Those of before, which said the colour of their plate, go in any case.
         val before = listOf("$phone|on #FFFFFF|Colour|180", "$phone|on #FFFFFF or #383838|Colour|180", "$site|on #2E3643|Colour|74|bare")
-        assertEquals(before, ofOtherPlates(before + all, setOf(light, dark)))
-        assertEquals(emptyList<String>(), ofOtherPlates(listOf("180", ""), setOf(light)))
+        assertEquals(before, ofOtherPlates(before + all, setOf(light, dark), sides))
+        assertEquals(emptyList<String>(), ofOtherPlates(listOf("180", ""), setOf(light), sides))
     }
 
     @Test

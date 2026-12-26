@@ -464,19 +464,26 @@ class IconName(private val art: String, plates: Plates, private val drawn: Strin
      * under plates of the other side lies there under these too. On the other side only one that is known to be lost on this one:
      * one that is seen on both sides has a picture on each.
      */
-    fun tried(): List<String> = listOfNotNull(of(Plated.No), of(first), sides.lost(asked())?.let(::of))
+    fun tried(): List<String> = listOfNotNull(of(Plated.No), of(first), sides.lost(asked(art, drawn, first))?.let(::of))
 
     /** That it was drawn [plated] under the plates it is asked with. */
-    fun drawn(plated: Plated) = sides.drawn(asked(), plated.takeIf { it != Plated.No && it != first })
-
-    /** What it is asked by, with the side that its plates try first. */
-    private fun asked() = "$art|$drawn|$first"
+    fun drawn(plated: Plated) = sides.drawn(asked(art, drawn, first), plated.takeIf { it != Plated.No && it != first })
 
     companion object {
         /** How a name says the plate in it: on the light one, or on the dark one. A name of before said its colour, "on #…". */
         const val SAID = "on "
         const val ON_LIGHT = "${SAID}light"
         const val ON_DARK = "${SAID}dark"
+
+        /** The side that this part of a name says, or null if it says none of the two. */
+        fun sideOf(on: String): Plated? = when (on) {
+            ON_LIGHT -> Plated.Light
+            ON_DARK -> Plated.Dark
+            else -> null
+        }
+
+        /** What an icon of [art], [drawn] so, is asked by under plates that try [first] first. */
+        fun asked(art: String, drawn: String, first: Plated) = "$art|$drawn|$first"
     }
 }
 
@@ -557,17 +564,26 @@ fun Settings.iconPlates(themes: List<GlassTheme>): Set<Plates> =
 
 /**
  * Of the icons that are kept, by their [names], those on a plate that is of no use with these [plates]: the old ones, and the
- * shortcuts with something old in them. The others say no plate. On its light plate or on its dark one an icon stays: it lies
- * there in any theme where it is lost on the other. In a menu it is of the side of its theme, and of a side that none of these
- * try first it goes; and so does one with a name of before, which said the colour of its plate. The plate is said in one place
- * only, right before the look: what an icon is of may have anything in it, but ends with the number of a profile or of a picture.
+ * shortcuts with something old in them. The others say no plate. On the side that one of these tries first an icon stays. On
+ * the other one only if it is known to lie there under them, being lost on theirs ([sides]): in a menu it is of the side of its
+ * theme, and never. One with a name of before, which said the colour of its plate, goes. One that is let go and asked for again
+ * is drawn again once. The plate is said in one place only, right before the look: what an icon is of may have anything in it,
+ * but ends with the number of a profile or of a picture.
  */
-fun ofOtherPlates(names: Collection<String>, plates: Set<Plates>): List<String> {
-    val sides = setOf(IconName.ON_LIGHT, IconName.ON_DARK)
-    val tried = plates.map { if (it.light) IconName.ON_LIGHT else IconName.ON_DARK }.toSet()
+fun ofOtherPlates(names: Collection<String>, plates: Set<Plates>, sides: Sides = Sides.everywhere): List<String> {
+    val tried = plates.map { it.side }.toSet()
     return names.filter { name ->
-        val on = name.removeSuffix("|bare").split('|').dropLast(ending(name).size).lastOrNull().orEmpty()
-        on.startsWith(IconName.SAID) && (on !in sides || name.endsWith("|bare") && on !in tried)
+        val parts = name.removeSuffix("|bare").split('|')
+        val at = parts.size - ending(name).size - 1
+        val on = parts.getOrNull(at).orEmpty()
+        val side = IconName.sideOf(on)
+        when {
+            !on.startsWith(IconName.SAID) -> false
+            side == null -> true
+            side in tried -> false
+            name.endsWith("|bare") -> true
+            else -> tried.none { sides.lost(IconName.asked(parts.subList(0, at).joinToString("|"), parts.subList(at + 1, parts.size).joinToString("|"), it)) == side }
+        }
     }
 }
 
