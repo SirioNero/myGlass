@@ -1,17 +1,24 @@
 package io.github.sirionero.myglass.apps
 
 import android.app.ActivityOptions
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
+import android.content.pm.LauncherUserInfo
 import android.content.pm.ShortcutInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.UserHandle
@@ -40,6 +47,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.Collator
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -61,9 +69,11 @@ class AppEntry private constructor(
     val info: LauncherActivityInfo?,
     val pin: Pinned?,
     private val edition: Int,
+    /** Of the private space, and only while that is open: see [PrivateSpace]. Nothing of it is counted, kept or written. */
+    val secret: Boolean = false,
 ) {
-    constructor(info: LauncherActivityInfo, serial: Long, label: String, edition: Int) :
-        this("${info.componentName.flattenToString()}#$serial", info.componentName, info.user, label, info, null, edition)
+    constructor(info: LauncherActivityInfo, serial: Long, label: String, edition: Int, secret: Boolean = false) :
+        this("${info.componentName.flattenToString()}#$serial", info.componentName, info.user, label, info, null, edition, secret)
 
     /** A shortcut, by its [key]: the [edition] is that of its app, whose icon is in its badge. */
     constructor(key: String, packageName: String, user: UserHandle, label: String, pin: Pinned, edition: Int) :
@@ -88,6 +98,16 @@ class AppEntry private constructor(
  * @param name its name where there is room for all of it: the one under the icon may be a shorter one
  */
 data class Pinned(val id: String, val from: String, val off: String?, val stamp: Long, val name: String)
+
+/** What Android says when a profile opens or closes, and when one comes or goes: from Android 15, which has the private space. */
+private val PROFILES = listOf(
+    Intent.ACTION_PROFILE_AVAILABLE,
+    Intent.ACTION_PROFILE_UNAVAILABLE,
+    Intent.ACTION_PROFILE_ACCESSIBLE,
+    Intent.ACTION_PROFILE_INACCESSIBLE,
+    Intent.ACTION_PROFILE_ADDED,
+    Intent.ACTION_PROFILE_REMOVED,
+)
 
 class Apps(private val context: Context, private val scope: CoroutineScope) {
     private val launcher = context.getSystemService(LauncherApps::class.java)
@@ -116,6 +136,11 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     /** What the apps asked to have on the Home. */
     val pins = Pins(context, this, scope)
 
+    private val space = MutableStateFlow<PrivateSpace>(PrivateSpace.None)
+
+    /** The private space, if the phone has one and Android shows it to this Home: read with the apps. See [PrivateSpace]. */
+    val privateSpace: StateFlow<PrivateSpace> get() = space
+
     /** How many times a package has changed since myGlass started. */
     internal fun edition(packageName: String): Int = editions[packageName] ?: 0
 
@@ -127,7 +152,26 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
             override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = changed(*packageNames)
             override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = changed(*packageNames)
             override fun onShortcutsChanged(packageName: String, shortcuts: List<ShortcutInfo>, user: UserHandle) = pins.changed(packageName)
+
+            // From Android 16: the private space is to be seen while it is closed, or no longer.
+            override fun onUserConfigChanged(info: LauncherUserInfo) {
+                reload.trySend(Unit)
+            }
         })
+        // The private space opens and closes without any app changing, and may come or go: Android says so.
+        if (Build.VERSION.SDK_INT >= 35) {
+            val profiles = IntentFilter()
+            for (one in PROFILES) profiles.addAction(one)
+            context.registerReceiver(
+                object : BroadcastReceiver() {
+                    override fun onReceive(context: Context, intent: Intent) {
+                        reload.trySend(Unit)
+                    }
+                },
+                profiles,
+                Context.RECEIVER_NOT_EXPORTED,
+            )
+        }
         scope.launch(Dispatchers.IO) { for (ask in reload) list.value = read() }
         reload.trySend(Unit)
     }
@@ -149,10 +193,13 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         pins.back()
     }
 
-    /** All that the list depends on, besides the apps: the profiles, which are open, and the language of the names. */
+    /**
+     * All that the list depends on, besides the apps: the profiles, which are open, whether the private space is to be seen
+     * while it is closed, and the language of the names.
+     */
     private fun profiles(): Any? = runCatching {
         Pair(
-            launcher.profiles.map { user -> Triple(user, users.isUserUnlocked(user), users.isQuietModeEnabled(user)) },
+            launcher.profiles.map { user -> listOf(user, users.isUserUnlocked(user), users.isQuietModeEnabled(user), launcher.hiddenWhenClosed(user)) },
             context.resources.configuration.locales,
         )
     }.getOrNull()
@@ -161,13 +208,93 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
         val order = Collator.getInstance()
         val now = profiles()
         var whole = true
+        var privateUser: UserHandle? = null
         val all = launcher.profiles.flatMap { user ->
+            // Its apps are not among the others: they have their own place at the end of the list, and only while it is open.
+            if (launcher.isPrivate(user)) {
+                privateUser = user
+                return@flatMap emptyList()
+            }
             val serial = users.getSerialNumberForUser(user)
             runCatching { launcher.getActivityList(null, user) }.onFailure { whole = false }.getOrDefault(emptyList())
                 .map { AppEntry(it, serial, it.label.toString(), editions[it.componentName.packageName] ?: 0) }
         }.sortedWith { a, b -> order.compare(a.label, b.label) }
-        known = now.takeIf { whole }
+        val (read, spaceRead) = readSpace(privateUser, order)
+        val before = space.value
+        space.value = read
+        // Of a space that has closed nothing is kept, not even the icons in the memory.
+        if (before is PrivateSpace.Open && (read !is PrivateSpace.Open || read.user != before.user)) forget(before.apps)
+        known = now.takeIf { whole && spaceRead }
         return all
+    }
+
+    /**
+     * The private space, in the profile [user], if there is one: closed, nothing of it is read; open, its apps. With whether
+     * all of it could be read: if not, it is read again the next time that the Home is back.
+     */
+    private fun readSpace(user: UserHandle?, order: Collator): Pair<PrivateSpace, Boolean> {
+        if (user == null) return PrivateSpace.None to true
+        val unlocked = runCatching { users.isUserUnlocked(user) }.getOrDefault(false)
+        val quiet = runCatching { users.isQuietModeEnabled(user) }.getOrDefault(true)
+        val hidden = launcher.hiddenWhenClosed(user)
+        val names = spaceNames()
+        if (spaceIs(there = true, unlocked, quiet, hidden) == SpaceIs.Open) {
+            val serial = users.getSerialNumberForUser(user)
+            val found = runCatching { launcher.getActivityList(null, user) }.getOrNull()
+                // It may have closed meanwhile: then it is read again the next time that the Home is back.
+                ?: return PrivateSpace.Closed(user, hidden, names) to false
+            val apps = found.map { AppEntry(it, serial, it.label.toString(), editions[it.componentName.packageName] ?: 0, secret = true) }
+                .sortedWith { a, b -> order.compare(a.label, b.label) }
+            return PrivateSpace.Open(user, apps, launcher.spaceSettings(), hidden, names) to true
+        }
+        // Android says that it is no more closed at once, and that it is open once it has started it.
+        return PrivateSpace.Closed(user, hidden, names, opening = !quiet) to true
+    }
+
+    /** The name of the private space in the language of the phone, and in English, which is also looked for with it. */
+    private fun spaceNames(): List<String> {
+        val english = runCatching {
+            context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) }).getString(R.string.private_space)
+        }.getOrNull()
+        return listOfNotNull(context.getString(R.string.private_space), english).distinct()
+    }
+
+    /** The icons of these [apps] go, from here and from where [Shaped] keeps them. */
+    private fun forget(apps: List<AppEntry>) {
+        val names = apps.map { "${it.art}|" }
+        icons.snapshot().keys.filter { name -> names.any(name::startsWith) }.forEach(icons::remove)
+        Shaped.forget(names)
+    }
+
+    /**
+     * Asks Android to open the private space, which asks first for its lock, or for that of the phone: false if it doesn't
+     * take the question. Only the Home of the phone may, and only while it is in sight: that is when a finger has touched it.
+     */
+    suspend fun openSpace(): Boolean {
+        val user = (space.value as? PrivateSpace.Closed)?.user ?: return false
+        return withContext(Dispatchers.IO) {
+            runCatching { users.requestQuietModeEnabled(false, user) }
+                .onFailure { Log.w("myGlass", "Android has not opened the private space: ${it.javaClass.simpleName}") }
+                .also { reload.trySend(Unit) }
+                .isSuccess
+        }
+    }
+
+    /** As [openSpace], for who doesn't wait for the answer: what was found in the search, which goes away. */
+    fun askForSpace() {
+        scope.launch { openSpace() }
+    }
+
+    /** Closes the private space: its apps leave at once, without waiting for Android, which stops them. */
+    fun closeSpace() {
+        val open = space.value as? PrivateSpace.Open ?: return
+        space.value = PrivateSpace.Closed(open.user, open.hidden, open.names)
+        forget(open.apps)
+        scope.launch(Dispatchers.IO) {
+            runCatching { users.requestQuietModeEnabled(true, open.user) }
+                .onFailure { Log.w("myGlass", "Android has not closed the private space: ${it.javaClass.simpleName}") }
+            reload.trySend(Unit)
+        }
     }
 
     /**
@@ -187,12 +314,15 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     fun launch(app: AppEntry, icon: Rect?, view: View?, itself: () -> Unit) {
         if (app.pin == null && isThisApp(app)) return itself()
         // Without the animation an app opens all the same. Not the key of a shortcut in the log: it may have a name in it.
+        // Of the private space not even which app it is, nor the words of the error, which may say it.
         val options = if (icon == null || view == null) null else runCatching { reveal(icon, view) }
-            .onFailure { Log.w("myGlass", "${app.component.packageName} opens without its animation", it) }.getOrNull()
+            .onFailure { if (app.secret) Log.w("myGlass", "An app of the private space opens without its animation") else Log.w("myGlass", "${app.component.packageName} opens without its animation", it) }
+            .getOrNull()
         if (app.pin != null) return pins.start(app, icon, options)
         runCatching { launcher.startMainActivity(app.component, app.user, icon, options) }
-            .onSuccess { opened.count(app) }
-            .onFailure { Log.w("myGlass", "${app.key} can't be opened", it) }
+            // What is opened in the private space is not counted: of that, nothing is kept.
+            .onSuccess { if (!app.secret) opened.count(app) }
+            .onFailure { if (app.secret) Log.w("myGlass", "An app of the private space can't be opened: ${it.javaClass.simpleName}") else Log.w("myGlass", "${app.key} can't be opened", it) }
     }
 
     /**
@@ -245,8 +375,24 @@ class Apps(private val context: Context, private val scope: CoroutineScope) {
     /** Draws the icon of an app, or of a shortcut, cut to [shape]. It takes a moment: never on the main thread. */
     internal fun draw(app: AppEntry, look: IconLook, plates: Plates, side: Int, shape: IconShape, badge: Boolean): Drawn {
         if (app.pin != null) return pins.draw(app, look, plates, side, shape, badge)
-        return IconArt.of(drawable(app, side), look, side, shape, plates)
+        val drawn = IconArt.of(drawable(app, side), look, side, shape, plates)
+        return if (app.secret && badge) ofProfile(drawn, app.user) else drawn
     }
+
+    /**
+     * An icon of an app of the private space, where it is among the others, as in the search: with the badge that Android gives
+     * to that profile, where Android puts it. Android draws it on the icon itself, which is new and nobody else's.
+     */
+    private fun ofProfile(drawn: Drawn, user: UserHandle): Drawn = runCatching {
+        // As large as it is for Android, which puts the badge on all of it, whatever the size of the screen.
+        val art = drawn.art.copy(Bitmap.Config.ARGB_8888, true).apply { density = context.resources.displayMetrics.densityDpi }
+        val badged = context.packageManager.getUserBadgedIcon(BitmapDrawable(context.resources, art), user)
+        if ((badged as? BitmapDrawable)?.bitmap === art) return@runCatching Drawn(art, drawn.plated)
+        val whole = Bitmap.createBitmap(art.width, art.height, Bitmap.Config.ARGB_8888)
+        badged.setBounds(0, 0, art.width, art.height)
+        badged.draw(Canvas(whole))
+        Drawn(whole, drawn.plated)
+    }.getOrDefault(drawn)
 
     /**
      * The picture that Android has for the icon of an app, for one that is drawn [side] pixels wide. At the density of the phone an

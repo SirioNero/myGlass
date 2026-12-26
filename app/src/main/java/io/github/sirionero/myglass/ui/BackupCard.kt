@@ -34,6 +34,8 @@ import io.github.sirionero.myglass.Here
 import io.github.sirionero.myglass.MyGlass
 import io.github.sirionero.myglass.NoBackup
 import io.github.sirionero.myglass.R
+import io.github.sirionero.myglass.apps.forTheHome
+import io.github.sirionero.myglass.apps.isPrivate
 import io.github.sirionero.myglass.missing
 import io.github.sirionero.myglass.myGlass
 import io.github.sirionero.myglass.over
@@ -171,9 +173,10 @@ private fun Context.number(profile: UserHandle): String = getSystemService(UserM
 /** What there is for the Home of a copy now, on this phone and for this user of it. */
 private suspend fun MyGlass.here(): Here = withContext(Dispatchers.Default) {
     val own = number(Process.myUserHandle())
-    // The closed ones too, such as a work profile that is paused.
-    val profiles = runCatching { getSystemService(LauncherApps::class.java).profiles.map(::number) }.getOrDefault(emptyList())
-    Here(own, profiles.toSet() + own, apps.all.value.orEmpty().mapTo(HashSet()) { it.key }, guests.offers().mapTo(HashSet()) { it.key }, apps.pins.here())
+    // The closed ones too, such as a work profile that is paused. Not the private space: nothing of it goes on the Home.
+    val launcher = getSystemService(LauncherApps::class.java)
+    val profiles = runCatching { forTheHome(launcher.profiles.associate { number(it) to launcher.isPrivate(it) }) }.getOrDefault(emptySet())
+    Here(own, profiles + own, apps.all.value.orEmpty().mapTo(HashSet()) { it.key }, guests.offers().mapTo(HashSet()) { it.key }, apps.pins.here())
 }
 
 /**
