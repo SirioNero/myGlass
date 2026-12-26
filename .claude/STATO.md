@@ -1,6 +1,6 @@
 # Stato del lavoro — per il coordinatore che riprende
 
-Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 01:40 UTC. Aggiornare quando cambia, e togliere quello che non è più vero: la storia sta in git.
+Riscritto il 25 dicembre 2026, di sera, e aggiornato il 26 alle 02:06 UTC. Aggiornare quando cambia, e togliere quello che non è più vero: la storia sta in git.
 
 ## Da dove si riparte
 
@@ -18,27 +18,28 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    (`feature/search-messages`). Ognuna riletta dal coordinatore. Vedi "La 0.6.0"; l'ultimo tratto, dal
    `main` finito al link per l'utente, è in `release-0.6.md`.
 3. **Il velo di sera** (`look-5.md`, `feature/dark-veil`, `wf_ec0f1635-301`): consegnato a 5137526a, letto dal coordinatore, verde nei gruppi
-   che lo toccano con Android 15 e 17, riletto dai due: niente che blocchi. Si corregge: cosa, è in cima a `look-5.md` (l'ombra più leggera, il
-   filo, le placche, il lampo quando «Segui il telefono» cambia tema).
+   che lo toccano con Android 15 e 17, riletto dai due: niente che blocchi. Tutte le correzioni in cima a `look-5.md` sono fatte (codice e
+   foto visti dal coordinatore a 1861a9d1): mancano le ultime corse sull'ultimo commit, poi si unisce.
 4. **Le cose piccole** (`look-6.md`), in tre rami:
    - «Le mani», `feature/undo` (`wf_61fc2f6f-596`: «Annulla», il menu che dice di chi è, la cartella aperta, la cornice): consegnato a
-     8616df92, letto dal coordinatore, verde con Android 15 e 17. Le decisioni dopo il direttore artistico sono in `look-6.md`.
+     8616df92, letto dal coordinatore, verde con Android 15 e 17, riletto dai due: niente che blocchi. Si corregge; le decisioni sono in
+     `look-6.md` (la più importante: «Annulla» resta valido anche se lo schermo si spegne mentre si modifica).
    - «Gli occhi», `feature/small-looks` (`wf_395e2ceb-aff`: i widget delle altre app, i cursori, Aspetto, i caratteri grandi, l'alone dei
      nomi, e le prove con le app vere): consegnato a 74319894, letto dal coordinatore e riletto dai due: niente che blocchi. Si corregge; le
      decisioni sono in `look-6.md`.
    - «Le icone», `feature/real-apps-fixes` (`wf_0c7db0fe-214`, ultima tappa: cosa fare è in cima a `look-4.md`): tutti i punti fatti, coi
-     conti sulle 285 icone vere; mancano le corse.
+     conti sulle 285 icone vere; il coordinatore ha guardato i fogli finali (`scratchpad/apps-fix/fogli-finali`); mancano le ultime corse.
 
    Come si uniscono in `feature/small-things`, da un `main` che ha già il velo di sera, è scritto in fondo a `look-6.md`.
 5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo; cosa è cambiato da quando il compito è
-   stato scritto è in fondo a `focus.md`): al lavoro dal 26 dicembre.
+   stato scritto è in fondo a `focus.md`): al lavoro dal 26 dicembre; tutti i passi fatti, mancano le ultime corse, poi i due che rileggono.
 6. **Casa e messaggi** (`search-apps.md`, parti 2 e 3; `feature/search-house`, `wf_88aa0045-123`, e `feature/search-messages`): due squadre
-   che non si aspettano. Casa è al lavoro dal 26 dicembre, i messaggi partono appena una delle altre finisce (la macchina è al limite). La 4 quando l'utente ha detto quali app di musica usa. Restano poi quello che c'è in
-   `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
+   che non si aspettano, tutte e due al lavoro dal 26 dicembre (i messaggi: `wf_42659b2a-1e5`). La 4 quando l'utente ha detto quali app di
+   musica usa. Restano poi quello che c'è in `estetica.md` (E2, E3, E14) e i pallini (`dots.md`).
 7. **Le foto di prova su cinque macchine** (`feature/preview-parts`): in `main` dal 26 dicembre (b1abab92). Il debug intero dura 13 minuti e
-   non 41, in cinque gruppi, `themes library look turned phone`, con gli stessi 229 nomi di prima; `only` ne prende quanti se ne vuole. Un
-   revisore lo rilegge ancora (`wf_3231dcd5-438`): quello che trova si corregge in un'altra unione. Con `feature/dark-veil` restano due
-   conflitti in `CLAUDE.md`: `turned` prende le foto `veil-*`.
+   non 41, in cinque gruppi, `themes library look turned phone`, con gli stessi 229 nomi di prima; `only` ne prende quanti se ne vuole. Chi
+   lo ha riletto (`wf_3231dcd5-438`) ha confrontato le foto una per una: due cose piccole, che si correggono in un'altra unione. Il velo di
+   sera porta un sesto gruppo, `veiled`.
 
 ## La 0.5.0
 
