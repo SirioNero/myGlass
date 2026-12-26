@@ -19,11 +19,24 @@ Il 26 dicembre, dopo la 0.6.0. Sono le sue parole, con i refusi corretti:
 6. Un bug: «Ho provato a mettere un vetro sul widget del calendario Fossify, ma dà del giallo che non so da dove viene. La
    versione precedente non lo dava.»
 
+Dopo, la stessa sera:
+
+7. «Oltre a quell'indirizzo btc, se voglio offrire un liquore a Binks aggiungi questa fattura riutilizzabile di lightning. Sia
+   in myGlass, sia in Plancia, MyCar e Xonos. Ugualizza su tutti quella parte: nelle varie lingue, Offri un liquore a Binks per
+   supportare il progetto.» Poi: «ti ho detto di aggiornare le descrizioni con i dettagli della fattura lightning, non di
+   partire con Xonos», e «voglio che ci concentriamo su myGlass e su cosa serve per poterlo portare al livello che voglio».
+8. «Se cerco qualcosa e la corrispondenza potrebbe stare nel browser, sì, mostra dove cerca con... Ma anche deve darmi i primi
+   risultati, con tanto di icone o immagini se ci sono, non sembrare tutto spento.»
+9. Sul giallo: «Il giallo è sparito, non so... lavora sul resto, e tienilo lì come segnalazione da sistemare se ti capita nei
+   futuri test.»
+
 ## Compiti
 
 | # | Compito | Ramo | Chi | Quando |
 |---|---|---|---|---|
-| 6 | il giallo sul vetro | `fix/guest-glass-yellow` | sviluppo «vetro» | subito; esce da solo come 0.6.1 |
+| 6 | il giallo sul vetro | `fix/guest-glass-yellow` | sviluppo «vetro» | sparito anche all'utente: si corregge solo se una corsa lo riproduce, se no va nei difetti noti; niente 0.6.1 |
+| 7 | Binks: Bitcoin e Lightning | myGlass `feature/binks`; README di myCar e Xonos su `claude/brave-tesla-taavr9`; Plancia sul ramo della porta | sviluppo «Binks» | subito; myGlass con la 0.7.0, i README con un link all'utente, Plancia con la porta |
+| 8 | i primi risultati del web | — | da dare | dopo il sì dell'utente (internet) e col disegno |
 | — | i file salvati della 0.6.0 per i test | `chore/saved-0.6.0` | sviluppo «vetro» | dopo `published` su `main` |
 | 1 | spazio privato | `feature/private-space` | sviluppo «profili» | subito |
 | 2 | l'elenco delle app a raccolte | `feature/app-library` | sviluppo «profili» | dopo l'1 e col disegno |
@@ -56,6 +69,14 @@ Le stesse cartelle non hanno due agenti insieme:
 - **Icone delle app da scaricare**: myGlass non ha `INTERNET`, quindi andrebbero dentro l'APK, ognuna con la licenza della sua
   app. È un file con licenza propria, e l'APK cresce: serve il sì dell'utente, con quanti MB costa.
 - **Raccolte**: somiglianza di stile, disegni e nomi nostri. Il nome della funzione di Apple non va nell'app.
+- **Binks**: la stessa parte in ogni app e in ogni README: «Offri un liquore a Binks» in ogni lingua, poi Bitcoin e Lightning.
+  L'offerta Lightning (BOLT12, 392 caratteri) si copia sempre da un file, mai a mano, e alla fine si confronta byte per byte.
+  myCar e Xonos per ora cambiano solo il README, senza versioni nuove; nelle loro app arriva con le prossime versioni.
+- **Risultati del web**: myGlass non ha `INTERNET`, quindi oggi apre solo il browser. Per i primi risultati con le immagini
+  servirebbe, e solo quando chi cerca li chiede con un tocco. L'utente ha risposto «procedi» a «finché non mi rispondi, vado
+  avanti senza», che vale in tutti e due i sensi: gli è stato chiesto di nuovo, in chiaro. Lo stesso per le icone delle app da
+  scaricare.
 - **Versioni**:
-  - 0.6.1: solo il giallo, appena è corretto e provato.
-  - 0.7.0: il resto, con Plancia ≥ 0.1.39 per stanze e persone. Con una Plancia più vecchia la ricerca resta com'è.
+  - 0.6.1: non c'è, il giallo è sparito.
+  - 0.7.0: il resto, Binks compreso, con Plancia ≥ 0.1.39 per stanze e persone. Con una Plancia più vecchia la ricerca resta
+    com'è.
