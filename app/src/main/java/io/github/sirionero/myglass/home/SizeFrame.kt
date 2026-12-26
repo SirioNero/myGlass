@@ -85,13 +85,13 @@ private val NEAR = 14.dp
 
 /**
  * How far out of the widget the line of its frame lies, how thick it is, how large a dot is from its middle, and its rim. A
- * widget with nothing behind it can begin at its very edge, as the first digit of a large clock: a dot is as far from it as
- * another thing is. And whatever is beside the widget begins where the dots have ended, 2 dp farther.
+ * widget with nothing behind it can begin at its very edge, as the first digit of a large clock: of that a dot is over 2 dp and
+ * no more. And whatever is beside the widget is as far from where the dots end as the line is from the widget.
  */
-private val APART = 5.dp
+private val APART = 4.dp
 private val LINE = 1.5.dp
-private val DOT = 5.dp
-private val RIM = 2.dp
+private val DOT = 4.5.dp
+private val RIM = 1.5.dp
 
 /** And how far out an arc is: nearly on the edge, being all that there is of it. */
 private val ARC_APART = 2.dp
@@ -727,14 +727,15 @@ internal fun BoxScope.Arc(round: Dp, at: Grip) {
         Modifier.matchParentSize().padding(WIDGET_ROOM - ARC_APART).graphicsLayer { }.drawBehind {
             val path = Path()
             for (point in arcAt(size, at, (round + ARC_APART).toPx(), corner, LEAST.toPx())) if (path.isEmpty) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((thick + RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, theme.plane.copy(alpha = 1f), style = Stroke((thick + ARC_RIM).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             drawPath(path, ink, style = Stroke(thick.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         },
     )
 }
 
-/** How thick an arc is, and how long at the least on either side of its middle. */
+/** How thick an arc is, and how much thicker with its rim; and how long at the least on either side of its middle. */
 private val ARC = 4.dp
+private val ARC_RIM = 2.dp
 private val LEAST = 11.dp
 
 /** Where the writing is dark there is less of it: as thick, and nearly black, it was the heaviest thing on the Home. */

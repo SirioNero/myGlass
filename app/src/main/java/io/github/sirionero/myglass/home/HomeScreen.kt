@@ -168,9 +168,9 @@ val LocalLettering = staticCompositionLocalOf { 1f }
 
 /** Where everything on the Home lies: what [fit] says for its measure, and whether the icons of the dock have their names. */
 @Immutable
-private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp, val letters: Dp) {
+private data class Plan(val top: Dp, val cellW: Dp, val cellH: Dp, val icon: Dp, val searchTop: Dp, val barTop: Dp, val dockTop: Dp, val dockH: Dp, val dockW: Dp, val cols: Int, val dockNames: Boolean, val under: Dp, val letters: Dp) {
     constructor(fit: Fit, cols: Int, dockNames: Boolean, name: Float) :
-        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp, (NAME_GAP + name * NAME_STANDS).dp)
+        this(fit.top.dp, fit.cellW.dp, fit.cellH.dp, fit.icon.dp, fit.searchTop.dp, fit.barTop.dp, fit.dockTop.dp, fit.dockH.dp, fit.dockW.dp, cols, dockNames, (NAME_GAP + name).dp, (NAME_GAP + name * NAME_STANDS).dp)
 
     fun corner(tile: Tile): Modifier = Modifier.offset(MARGIN + cellW * tile.col, top + cellH * tile.row)
     fun size(tile: Tile) = DpSize(cellW * tile.w, cellH * tile.h)
@@ -451,7 +451,7 @@ private fun Home(settings: Settings, state: HomeState, apps: List<AppEntry>, liv
             // Where the pill was: over the dock, and clear of the lowest dot of a frame around what is in the last row.
             AnimatedVisibility(
                 state.editing && state.carried == null,
-                Modifier.offset(y = plan.searchTop).align(Alignment.TopCenter),
+                Modifier.offset(y = plan.barTop).align(Alignment.TopCenter),
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
             ) { EditBar(state, hands, this@BoxWithConstraints.maxWidth) }

@@ -7171,8 +7171,8 @@ def along(box, inside, bend):
 
 # A pane is 7 dp inside of the box of its tile, and its corners are 30 dp round: these are lines around it.
 def dots(box):
-    """Where the dots of the frame around a tile in this [box] can be: on its line, 5 dp out of the pane."""
-    return along(box, 2, 35)
+    """Where the dots of the frame around a tile in this [box] can be: on its line, 4 dp out of the pane."""
+    return along(box, 3, 34)
 
 
 def arc_places(box):
@@ -7229,10 +7229,10 @@ def ringed(box, names):
     def light(colour):
         return sum(share * (one / 12.92 if one <= 0.04 else ((one + 0.055) / 1.055) ** 2.4) for share, one in zip((0.2126, 0.7152, 0.0722), (part / 255 for part in colour)))
 
-    # In the middle of the rim, which is 2 dp around the 5 of the dot; aslant, because the line of the frame isn't there. A
+    # In the middle of the rim, which is 1.5 dp around the 4.5 of the dot; aslant, because the line of the frame isn't there. A
     # part of it is out of the box.
     left, top, right, bottom = box[0] - dp(8), box[1] - dp(8), box[2] + dp(8), box[3] + dp(8)
-    rows, aslant, found = pixels((left, top, right, bottom)), round(dp(6) * 0.7071), {}
+    rows, aslant, found = pixels((left, top, right, bottom)), round(dp(5.25) * 0.7071), {}
     for name, (x, y) in dots(box).items():
         if name in names:
             across, down = 1 if "right" in name else -1, 1 if "bottom" in name else -1
@@ -7624,7 +7624,7 @@ def put_photos():
 def goes_along(box, ground):
     """A finger takes the lower corner of a widget with a pane, in this box and three columns wide, in and up by less than
     half a cell, and then past it, where the widget has a column less; and each time it stands still. The pane has to end
-    5 dp in from the line of the frame: there is one colour inside of that, and another one outside of the line. Then
+    4 dp in from the line of the frame: there is one colour inside of that, and another one outside of the line. Then
     Android takes the touch away."""
     left, top, right, bottom = box
     cell, up = (right - left) // 3, (bottom - top) // 8
