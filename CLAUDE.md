@@ -1840,20 +1840,21 @@ Difetti noti:
     controlli di un gruppo (l'installazione, il primo avvio) c'è una riga in più col nome del gruppo, e la foto
     `<gruppo>-not-ready.png`.
   - Quanto dura è in `timings.txt`: ogni controllo, ogni gruppo, tutta la corsa. Una corsa dura quanto il suo gruppo più
-    lungo e altri 5 o 6 minuti, per preparare l'APK e l'emulatore, se nessun gruppo aspetta una macchina. Nelle corse intere
-    del 26 dicembre 2026, una con Android 15 e una con la 17, lanciate insieme a una del debug: `sources-seen` e
-    `house-trust` poco più di 12 minuti con Android 15 (743 e 728 s: passano i 12 di `ROOM`, e la corsa l'ha detto), 8 e
-    mezzo e 10 con la 17; `messages` fino a 11 e mezzo, `search` e `resize-seen` fino a 10 e mezzo, `house` e
-    `pins-actions` fino a 9 e mezzo, `focus` e `home` fino a 9, `look`, `start`, `folders-seen`, `shape-panes`, `pins` e
-    `pins-seen` fino a 8 e mezzo, `phone`, `memory`, `memory-long`, `guests` e `resize` fino a 8, `house-seen` fino a 7 e
-    mezzo, `folders` e `shape` fino a 7, `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages`
-    fino a 5 e mezzo, `published-photo` 5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app);
-    `browser`, lanciato a parte, 7 e mezzo. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look`
-    12 minuti e mezzo, dove ne voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
+    lungo e altri 5-8 minuti, per compilare l'APK (il 26 dicembre 2026 da 2 minuti e mezzo a 5 e mezzo) e preparare
+    l'emulatore, se nessun gruppo aspetta una macchina. Nelle corse intere di quel giorno, una con Android 15 e una con
+    la 17, lanciate insieme a una del debug: `sources-seen` e `house-trust` poco più di 12 minuti con Android 15 (743 e
+    728 s: passano i 12 di `ROOM`, e la corsa l'ha detto), 8 e mezzo e 10 con la 17; `messages` fino a 11 e mezzo,
+    `search` e `resize-seen` fino a 10 e mezzo, `house` e `pins-actions` fino a 9 e mezzo, `focus` e `home` fino a 9,
+    `look`, `start`, `folders-seen`, `shape-panes`, `pins` e `pins-seen` fino a 8 e mezzo, `phone`, `memory`,
+    `memory-long`, `guests` e `resize` fino a 8, `house-seen` fino a 7 e mezzo, `folders` e `shape` fino a 7,
+    `shape-seen` e `focus-seen` fino a 6 e mezzo, `sources` fino a 6, `shape-pages` fino a 5 e mezzo, `published-photo`
+    5, `published` 3 (4 se la versione pubblicata conosce i widget delle altre app); `browser`, lanciato a parte, 7 e
+    mezzo. Su una macchina lenta un gruppo dura anche un quarto di più (una volta `look` 12 minuti e mezzo, dove ne
+    voleva 10). Uno dopo l'altro gli stessi controlli vorrebbero quasi quattro ore.
     I gruppi sono ventinove, senza quelli che partono solo col loro nome (`BY_NAME`), e GitHub dà venti macchine alla
     volta, anche a più corse insieme: in una corsa intera almeno nove aspettano che altri finiscano. Quel giorno con
-    Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo, hanno
-    aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
+    Android 15 hanno aspettato in undici, fino a 11 minuti, e la corsa è durata 29; con la 17, pronta un minuto dopo,
+    hanno aspettato tutti, da 6 a 23 minuti, e la corsa è durata 38.
   - **Aggiungere un controllo**: in `timings.txt` si cerca un gruppo che abbia posto. Un gruppo è pensato per 12
     minuti al massimo (`ROOM`): se li passa la corsa avvisa, e dopo 20 (`LIMIT`) non comincia nessun altro suo
     controllo, e quelli rimasti sono `not seen`. Si scrive la funzione in `preview-release.py` (`raise Wrong` è
