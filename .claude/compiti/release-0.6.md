@@ -31,6 +31,9 @@ versione non si ferma per un pezzo solo.
   subito; poi «Cose piccole» in una frase; in fondo che la Home resta al suo posto, e i permessi com'è vero (se ci sono i messaggi: «due
   permessi nuovi, spenti finché non li accendi tu», con le parole che si leggono sullo schermo). Ogni promessa si controlla sulle foto
   di quella versione. Se la 0.5.0 non è mai uscita, le sue novità vengono qui: prima quelle che si vedono di più.
+- **Casa** ha una voce sua, nelle novità e nel `README.md`, solo se la versione di Plancia che le risponde è già uscita: senza quella in
+  myGlass non se ne vede niente, e chi legge la cercherebbe. Se no se ne parla nella versione dopo. Lo stesso per ogni cosa che dipende da
+  un'altra app.
 - **`README.md`**, nelle due lingue: tornano le righe della ricerca nuova (f62af8e8 in `feature/focus-next`, e i commit che toccano
   `README.md` nella storia delle fonti: le frasi su chat e canzoni sono in `d351a378:README.md`), con quello che c'è in più: conversazioni,
   musica, «Annulla». Niente su cose che non ci sono.
