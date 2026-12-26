@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.sirionero.myglass.R
@@ -60,6 +61,9 @@ private val APART = 12.dp
 
 /** The margin of the page of the app, which the row of the pages goes through to the edges of the screen. */
 private val SIDE = pageSide(PageGround)
+
+/** What a sentence says of the pages and of the grid: its lines are about as long as each other, and no word is alone on the last. */
+internal val Told = Type.Small.copy(lineBreak = LineBreak.Heading)
 
 /** A page that a finger carries among the others: which one, and how far it has gone. Read only where it is drawn. */
 @Stable
@@ -253,18 +257,18 @@ fun PagesCard(settings: Settings, front: Front, iconSize: () -> Float) = Block(s
                 chosen = pages
             }
         }
-        Say(stringResource(R.string.pages_hint), Type.Small, theme.soft)
+        Say(stringResource(R.string.pages_hint), Told, theme.soft)
     } else {
         // Where what is on it would go, in the numbers that the pages have now; or that it can't go anywhere.
         val to = remember(home, asking) { home.takers(asking) }
         // Who can't see it hears that it has come, under the buttons that are no more.
         Say(stringResource(R.string.page_remove_ask, asking + 1), Type.Body, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         if (to == null) {
-            Say(stringResource(R.string.page_no_room), Type.Small, theme.soft)
+            Say(stringResource(R.string.page_no_room), Told, theme.soft)
             Row(Modifier.align(Alignment.End)) { PillButton(stringResource(R.string.cancel)) { asked = null } }
         } else {
             val where = to.joinToString(", ") { "${it + 1}" }
-            Say(stringResource(if (to.size == 1) R.string.page_goes_one else R.string.page_goes_many, where), Type.Small, theme.soft)
+            Say(stringResource(if (to.size == 1) R.string.page_goes_one else R.string.page_goes_many, where), Told, theme.soft)
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(stringResource(R.string.cancel)) { asked = null }
                 PillButton(stringResource(R.string.remove), main = true) {

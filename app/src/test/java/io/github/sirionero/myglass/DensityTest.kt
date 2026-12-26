@@ -30,6 +30,8 @@ class DensityTest {
         // 40 dp, as what the search finds.
         assertEquals(listOf(480, 480), listOf(105, 120).map { IconArt.density(it, layers = false) })
         assertEquals(listOf(240, 320), listOf(105, 120).map { IconArt.density(it, layers = true) })
+        // A tile is drawn a fifth larger than the icon is, see OwnTile: 144 pixels of 480 are enough for this side, and not for that.
+        assertEquals("a tile of 156 pixels", 640, IconArt.density(130, layers = false))
         // The badge on a shortcut of the Home.
         val badge = IconArt.badgeSide(168, IconLook.Colour, IconShape.Squircle)
         assertEquals(52, badge)

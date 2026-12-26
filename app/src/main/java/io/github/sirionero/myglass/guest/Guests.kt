@@ -24,13 +24,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.sirionero.myglass.SettingsStore
 import io.github.sirionero.myglass.apps.plainText
 import io.github.sirionero.myglass.glass.Pane
 import io.github.sirionero.myglass.home.Tile
+import io.github.sirionero.myglass.home.Undo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -54,8 +58,8 @@ class Offer(val info: AppWidgetProviderInfo, val key: String, val label: String,
     val group: String get() = "${info.provider.packageName}#${key.substringAfterLast('#')}"
 }
 
-/** What there is behind a widget on the Home: its [pane], if it has one, and whether it would be [lost] without. */
-class Behind(val lost: Boolean, val pane: Pane?)
+/** What there is behind a widget on the Home: its [pane], if it has one, with how far in from its [edge] the widget lies, and whether it would be [lost] without. */
+class Behind(val lost: Boolean, val pane: Pane?, val edge: Dp = 0.dp)
 
 /** A widget on its way to the Home, [from] that page on: Android may ask the user about it first, and then the widget itself, if it [asks]. */
 private class Adding(val id: Int, val key: String, val cells: Cells, val tile: String?, val from: Int, val asks: Boolean, val done: (String?) -> Unit)
@@ -63,8 +67,11 @@ private class Adding(val id: Int, val key: String, val cells: Cells, val tile: S
 /**
  * The widgets of other apps: Android keeps them, by an id, and here is the one place that talks to it about them.
  * Everything is done on the main thread, and nothing before something asks: a Home without them pays nothing.
+ *
+ * One that a hand has taken away while the Home is being changed stays Android's for as long as it can be put back: then it
+ * is the same widget, with what was chosen for it. So wherever this asks what the Home has, it asks for its steps too ([Undo.seen]).
  */
-class Guests(private val context: Context, private val store: SettingsStore, private val scope: CoroutineScope) {
+class Guests(private val context: Context, private val store: SettingsStore, private val undo: Undo, private val scope: CoroutineScope) {
     /** Some devices have no widgets at all. */
     val able: Boolean = context.packageManager.hasSystemFeature(PackageManager.FEATURE_APP_WIDGETS)
 
@@ -96,8 +103,12 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
     private var checked = 0L
 
     init {
-        // Whatever takes a tile away, here its id goes back to Android.
-        scope.launch(Dispatchers.Main) { store.settings.map { it.home.guests }.distinctUntilChanged().drop(1).collect { tidy() } }
+        // Whatever takes a tile away, here its id goes back to Android, once nobody can put the tile back. One that was put
+        // back may have been lost meanwhile, when there was no tile to say so.
+        scope.launch(Dispatchers.Main) {
+            combine(store.settings.map { it.home.guests }.distinctUntilChanged(), undo.steps.map { it.guests }.distinctUntilChanged()) { on, _ -> on }
+                .drop(1).collect { on -> if (on.all(live::containsKey)) tidy() else check() }
+        }
     }
 
     private inner class Host : AppWidgetHost(context, HOST) {
@@ -118,8 +129,9 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
     }
 
     /**
-     * Asks Android about the widgets on the Home. One that it no longer has, or has for another app, loses its id and
-     * waits in its place to be put back; the ids that no tile has go back to Android.
+     * Asks Android about the widgets on the Home, and about those that a hand can put back there. One on the Home that it no
+     * longer has, or has for another app, loses its id and waits in its place to be put back; the ids that nobody has any use
+     * for go back to Android.
      */
     fun check() {
         checked = SystemClock.uptimeMillis()
@@ -130,12 +142,16 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
         // then the widget is only not shown, and keeps its id for when Android says of it again.
         val open by lazy { profiles().mapTo(HashSet()) { it.second.toString() } }
         val safe by lazy { context.packageManager.isSafeMode }
+        val (home, steps) = undo.seen()
         try {
-            for (tile in store.settings.value.home.tiles) {
-                val guest = tile.guest?.takeIf { it.bound } ?: continue
+            for (guest in (home.tiles + steps.all.flatMap { it.home.tiles }).mapNotNull { it.guest }.filter { it.bound }.distinctBy { it.id }) {
                 val info = manager.getAppWidgetInfo(guest.id)
                 val has = info?.let(::key)
-                if (info != null && has == guest.provider) found[guest.id] = info else if (guest.lost(has) { safe || guest.profile !in open }) lost += guest
+                if (info != null && has == guest.provider) {
+                    found[guest.id] = info
+                } else if (guest.id in home.guests && guest.lost(has) { safe || guest.profile !in open }) {
+                    lost += guest
+                }
             }
         } catch (e: RuntimeException) {
             // Without an answer nothing is taken for lost.
@@ -163,10 +179,10 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
         if (checked == 0L) check()
     }
 
-    /** Gives back to Android the ids that no tile has. */
+    /** Gives back to Android the ids that no tile has, nor can have again. */
     private fun tidy() {
         if (!able) return
-        val used = store.settings.value.home.guests
+        val used = undo.seen().let { (home, steps) -> home.guests + steps.guests }
         for (id in live.keys.toList()) if (id !in used && id !in waiting) forget(id)
         try {
             leftover(host.appWidgetIds.toList(), used, waiting).forEach(::giveBack)
@@ -296,9 +312,8 @@ class Guests(private val context: Context, private val store: SettingsStore, pri
             cellsW = info.targetCellWidth,
             cellsH = info.targetCellHeight,
             resize = info.resizeMode,
-            // For a widget that says nothing here Android puts the size above itself: a 0 was said, and means as small as anyone likes.
-            minResizeW = (info.minResizeWidth / density).coerceAtLeast(1f),
-            minResizeH = (info.minResizeHeight / density).coerceAtLeast(1f),
+            minResizeW = leastSaid(info.minResizeWidth, density),
+            minResizeH = leastSaid(info.minResizeHeight, density),
             maxResizeW = info.maxResizeWidth / density,
             maxResizeH = info.maxResizeHeight / density,
         )

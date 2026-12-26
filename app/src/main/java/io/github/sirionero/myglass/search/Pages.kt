@@ -95,7 +95,7 @@ fun SearchPages(searching: Searching, there: () -> Boolean) = OverHome {
         // From where the pane begins that the row is on: in the middle it would leave half of the words beside it.
         val side = with(LocalDensity.current) { FIELD_SIDE.roundToPx() }
         Box(Modifier.fillMaxSize().keepsDrags()) {
-            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize(), null, null, side) { searching.held = null }
+            MenuCard(held.at, choices(searching, held.found), LocalWindowInfo.current.containerSize.toSize(), side) { searching.held = null }
         }
     }
 }

@@ -177,18 +177,21 @@ internal fun Rect.scaled(by: Float, around: Offset = center) = Rect(around + (to
 @Immutable
 data class Opened(
     val count: Int,
-    /** The pane of glass, with the name of the folder in the [title] of it, and [edge] around the apps. */
+    /** The pane of glass, with the name of the folder in the [title] of it, and the cells of the apps an [edge] from its sides and a [foot] from its bottom. */
     val panel: Rect,
     val title: Float,
     val edge: Float,
+    val foot: Float,
     val cell: Size,
     /** From the corner of a cell to the middle of the icon in it. */
     val middle: Offset,
+    /** How high all of the apps are together, also those that are not seen. */
+    val tall: Float,
 ) {
     val rows: Int get() = rowsOf(count)
 
     /** Where the apps are seen: those that don't fit scroll. */
-    val view: Rect get() = Rect(panel.left + edge, panel.top + title, panel.right - edge, panel.bottom - edge)
+    val view: Rect get() = Rect(panel.left + edge, panel.top + title, panel.right - edge, panel.bottom - foot)
 
     /** The corner of the cell in this [place], from that of the first. */
     fun corner(place: Int) = Offset(place % ABREAST * cell.width, place / ABREAST * cell.height)
@@ -204,18 +207,29 @@ data class Opened(
 private fun rowsOf(count: Int) = (count + ABREAST - 1) / ABREAST
 
 /**
- * A folder with [count] apps, open in the middle of what is [free] of the screen. Its cells are those of the Home, so its
- * apps are as large as they are there and as far from each other. Of more rows than there is room for, half of the last
- * one is seen: it says that there is more below.
+ * A folder with [count] apps, open in the middle of what is [free] of the screen, under a [title] so high. To the eye there is
+ * the same [margin] on every side of the panel: from its edge to the icons, and under the letters of the last names.
+ *
+ * The apps are as large as they are on the Home, and as far from each other. Only where they have much room around them there
+ * they are nearer here, or no margin would be as large as what is between them: their cells come no nearer than the [least] to
+ * the sides of the panel, as a name is nearly as wide as its cell, and never go on under its edge.
+ *
+ * Of more rows than there is room for, half of the last one is seen: it says that there is more below. They are cut farther
+ * from the edge, where a name in a corner is still on the glass, and the last names, once they are there, are where they
+ * would be without all this.
  */
-fun Grid.openedOf(count: Int, free: Rect, title: Float, edge: Float): Opened {
-    val cell = Size(minOf(cellW, (free.width - 2 * edge) / ABREAST), cellH)
+fun Grid.openedOf(count: Int, free: Rect, title: Float, margin: Float, least: Float): Opened {
+    val high = room + icon + letters
+    val cell = Size(minOf(cellW, icon + 2 * (margin - least), (free.width - icon) / 2 - margin), minOf(cellH, high + margin))
+    val edge = margin - (cell.width - icon) / 2
+    val under = margin - (cell.height - high)
     val rows = rowsOf(count).coerceAtLeast(1)
-    val most = floor((free.height - title - edge) / cell.height).coerceIn(1f, MOST_ROWS.toFloat())
+    val most = floor((free.height - title - under) / cell.height).coerceIn(1f, MOST_ROWS.toFloat())
     val seen = if (rows <= most) rows.toFloat() else maxOf(most - 0.5f, 1f)
-    val size = Size(ABREAST * cell.width + 2 * edge, title + seen * cell.height + edge)
+    val foot = if (rows <= most) under else maxOf(under, margin / 2)
+    val size = Size(ABREAST * cell.width + 2 * edge, title + seen * cell.height + foot)
     val panel = Rect(Offset(free.center.x - size.width / 2, free.center.y - size.height / 2), size)
-    return Opened(count, panel, title, edge, cell, iconBox(Rect(Offset.Zero, cell), icon, room).center)
+    return Opened(count, panel, title, edge, foot, cell, iconBox(Rect(Offset.Zero, cell), icon, room).center, rows * cell.height - (foot - under))
 }
 
 /**

@@ -301,7 +301,7 @@ private fun Asked(request: LauncherApps.PinItemRequest, wait: (Boolean) -> Unit,
                             }
                         }
                         is Wanted.Widget -> {
-                            Preview(what.offer, what.cells, what.grid, what.like)
+                            Preview(what.offer, what.cells, what.grid, what.like, alone = true)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Say(what.offer.label, lines = 2)
                                 Say(stringResource(R.string.pin_from, what.offer.app), Type.Small, theme.soft)

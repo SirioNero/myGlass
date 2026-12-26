@@ -337,7 +337,7 @@ print(json.dumps(json.loads(sys.argv[2]) | {"home": home}))' "$first" "$with")"
 # A Home that the photo behind it has turned, a light theme over a dark one or a dark theme over a light one: what lies on it
 # is written as the names of the apps are, and what covers it as the theme is.
 turned() {
-  local theme
+  local theme before
   one_photo
   adb shell "run-as $app sh -c 'cat > files/photos/light.webp'" < app/src/main/assets/wallpapers/light.webp
   # In the last all is dark but for a lamp right behind the way into search, which has to be read over it as well.
@@ -351,6 +351,18 @@ turned-paper-dark paper {"photos": {"paper": "one.png"}, "lays": {"one.png": {"d
 turned-dark dark {"photos": {"dark": "light.webp"}, "lays": {}}
 turned-lamp light {"photos": {"light": "lamp.png"}, "lays": {}}
 TURNED
+  # And the two widgets that have something in the accent with nothing in their files that says so: the middle of a dial, with its
+  # second hand, and today in a month. It is the accent that all the rest of that Home has.
+  before=$(adb shell cat $settings)
+  chosen "$(python3 -c '
+import json, sys
+home = json.loads(sys.argv[1])["home"]
+dial, month = (json.load(open(f"app/src/main/assets/widgets/{name}.json")) for name in ("4-dial", "5-month"))
+dial["parts"][0]["seconds"] = True
+two = [{"id": "dial", "widget": dial, "w": 2, "h": 2}, {"id": "month", "widget": month, "col": 2, "w": 2, "h": 2}]
+print(json.dumps({"home": home | {"tiles": two + [tile for tile in home["tiles"] if tile.get("app")]}, "photos": {"light": "one.png"}}))' "$before")"
+  show --es theme light; shot turned-accent 4
+  chosen "$(python3 -c 'import json, sys; print(json.dumps({"home": json.loads(sys.argv[1])["home"], "photos": {}}))' "$before")"
   # The same two over the wallpaper of the theme, with the widgets of the other apps and the choice of an app for a widget.
   for theme in dark paper; do
     show --es theme $theme --es screen gallery; shot gallery-$theme 4
@@ -374,6 +386,10 @@ veil-dark dark {"photos": {"dark": "one.png"}, "lays": {"one.png": {"dark": 0.3}
 veil-monokai monokai {"photos": {"monokai": "one.png"}, "lays": {}}
 veil-light light {"photos": {"light": "day.png"}, "lays": {"day.png": {"y": 0.62, "zoom": 1.25}}}
 VEILED
+  # That light photo again, where it has no woods: there is less light around the names there, and no veil.
+  chosen '{"photos": {"light": "day.png"}, "lays": {"day.png": {"y": 0.2, "zoom": 2}}}'
+  show --es theme light; shot names-on-light 4
+  chosen '{"photos": {}, "lays": {}}'
 }
 # The rest of the group look.
 cards() {

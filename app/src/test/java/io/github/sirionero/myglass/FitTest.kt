@@ -7,9 +7,11 @@ import io.github.sirionero.myglass.home.ICON_SIZES
 import io.github.sirionero.myglass.home.LARGEST_ICON
 import io.github.sirionero.myglass.home.Largest
 import io.github.sirionero.myglass.home.Lettering
+import io.github.sirionero.myglass.home.NAMES_GROW
 import io.github.sirionero.myglass.home.Shape
 import io.github.sirionero.myglass.home.fit
 import io.github.sirionero.myglass.home.largest
+import io.github.sirionero.myglass.home.nameScale
 import io.github.sirionero.myglass.home.roughly
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -35,6 +37,17 @@ class FitTest {
     /** As the Home is, and its drawing, when this size is saved: no larger than it can be there. */
     private fun seen(shape: Shape, size: Float, screen: List<Float> = phone, name: Float = this.name, dockNames: Boolean = false) =
         on(screen, shape, minOf(size, most(shape, screen, name, dockNames).size), name, dockNames)
+
+    @Test
+    fun `the names grow with the letters of the phone, but not until they are all cut`() {
+        for (phone in listOf(0.85f, 1f, 1.15f, 1.3f)) assertEquals("as large as the phone has its letters", phone, nameScale(phone), 0f)
+        for (phone in listOf(1.5f, 1.8f, 2f)) assertEquals(NAMES_GROW, nameScale(phone), 0f)
+        // What is chosen for them counts all the same there, or three choices would be one.
+        for (phone in listOf(1f, 1.3f, 2f)) {
+            val (small, usual, large) = Lettering.entries.map { nameScale(phone, it.times) }
+            assertTrue("$phone: $small, $usual, $large", small < usual * 0.9f && large > usual * 1.1f)
+        }
+    }
 
     @Test
     fun `without a choice everything is where it always was`() {

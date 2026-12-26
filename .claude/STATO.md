@@ -5,6 +5,11 @@ vero: la storia sta in git.
 
 ## Da dove si riparte
 
+**26 dicembre, 10:30 UTC: il coordinamento è passato alla sessione «myGlass su Obtainium»** (quella che firma i commit con
+`session_01SncfSqMVNNtWnfrpkCmHxP`): la sessione di prima si è fermata dopo l'uscita della 0.5.0, e i suoi Workflow non si possono
+riprendere da qui. L'utente ha chiesto di arrivare alla 0.6.0. Un coordinatore alla volta: chi riprende guarda prima chi ha scritto
+gli ultimi commit.
+
 L'utente lavora "in ultracode": più agenti insieme (strumento Workflow), ogni lavoro riletto da chi non l'ha scritto prima di
 entrare in `main`. A ogni agente si danno `.claude/compiti/comune.md` e il suo compito; le righe di attribuzione dei commit
 sono quelle della sessione del coordinatore. Il limite d'uso dell'abbonamento è già scattato due volte (24 dicembre) e ha
@@ -22,14 +27,12 @@ riprende con `resumeFromRunId`. Se succede ancora, all'utente si dice cosa è fe
    sull'ultimo commit (74d7480c) tutta la release con Android 15 (51881754088) e con la 17 (51885921936), 134 controlli su 134 ognuna, e
    tutto il debug (51881726796, 266 foto). Quello che resta è scritto in `estetica.md` (25, 26 e 28) e, per il quadrante e il mese, in
    fondo a `look-6.md`. Sul telefono si guarda il passaggio da Chiaro a Scuro la sera, a velocità vera.
-4. **Le cose piccole** (`look-6.md`): i tre rami sono **finiti**, letti dal coordinatore e verdi con Android 15 e 17:
-   - «Le mani», `feature/undo` a 84f09cfc («Annulla», il menu che dice di chi è, la cartella aperta, la cornice): 94 controlli su 94;
-   - «Gli occhi», `feature/small-looks` a feb316df (i widget delle altre app, i cursori, Aspetto, i caratteri grandi, l'alone dei nomi, e le
-     prove con le app vere): 66 su 66;
-   - «Le icone», `feature/real-apps-fixes` a 43ef82a6.
-
-   Dal 26 dicembre alle 05:05 UTC si riuniscono in **`feature/small-things`** (`wf_c40494df-1cf`, da `scratchpad/launch/small-things.js`: chi
-   unisce, poi un revisore e il direttore artistico su tutta l'app, poi le correzioni). Come, è scritto in fondo a `look-6.md`.
+4. **Le cose piccole** (`look-6.md`, `feature/small-things`): **in `main`** dal 26 dicembre (96873c6d), con «Annulla», il menu che dice
+   di chi è, la cornice, i widget e le icone delle altre app, l'alone dei nomi. Verdi sullo stesso codice (61648070, con la 0.5.0
+   dentro): tutta la release con Android 15 e 17 (51906457807, 51909297493), poi `focus published published-photo` e i gruppi delle app
+   vere con tutti e due (51933930216, 51933932406: 26 su 26 ognuna) e il debug intero (51936752507: 268 foto, nessuna caduta). Il
+   giudizio del direttore artistico sull'Orologio sotto un tema scuro e quello che resta in `estetica.md` vanno nella sua revisione prima
+   della 0.6.0 (`release-0.6.md`, punto 4).
 5. **La tappa 2 della ricerca** (`feature/focus-travel`, `wf_97638a0c-599`: «Cerca» diventa il campo): letta dal coordinatore e riletta dai
    due: in più di mille prove a caso sullo schermo non si è mai bloccata, e niente ferma l'unione. Si fanno le ultime correzioni: le
    decisioni, e come si unisce agli altri rami, sono in fondo a `focus.md` («03:35», «04:40»), con quello che si prova solo sul telefono.
