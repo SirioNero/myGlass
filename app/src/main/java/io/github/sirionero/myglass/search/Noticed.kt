@@ -6,7 +6,7 @@ import io.github.sirionero.myglass.notices.Written
 import kotlin.math.abs
 
 /** What was found in one notification: the [line] of it that a row shows, as [said] there, and the [chat] it opens in its app; null if nobody knows which. */
-class NoticedIn(val written: Written, val line: Line, val said: Said, val chat: String?) {
+class NoticedIn(val written: Written, val line: Line, val said: Quote, val chat: String?) {
     /**
      * Whether "Go" may open it: as a text message, only when it was found by who wrote it. And only in a conversation that Android
      * knows of: what touching the notification itself would open nobody knows before.
@@ -17,12 +17,14 @@ class NoticedIn(val written: Written, val line: Line, val said: Said, val chat: 
 /**
  * The first [most] of these in which there is what is [wanted], each with one row: the last thing written there that has it. It is
  * looked for as in the text messages: each of the words begins one of what is written, or of the name of who wrote it or of the
- * conversation it is in. [opens] says whether myGlass may open a conversation in its app, as only the default Home may.
+ * conversation it is in. The newest is first, by when that was written, as the row says: a notification comes again with each
+ * new message, and may have what is looked for in an old one. [opens] says whether myGlass may open a conversation in its app, as
+ * only the default Home may.
  */
 internal fun List<Written>.find(wanted: Wanted, most: Int, opens: Boolean): List<NoticedIn> {
     val looked = InMessages(wanted)
     if (!looked.enough) return emptyList()
-    return asSequence().mapNotNull { one -> one.lines.firstNotNullOfOrNull { line -> one.find(line, looked, opens) } }.take(most).toList()
+    return mapNotNull { one -> one.lines.firstNotNullOfOrNull { line -> one.find(line, looked, opens) } }.sortedByDescending { it.said.time }.take(most)
 }
 
 private fun Written.find(line: Line, looked: InMessages, opens: Boolean): NoticedIn? {
@@ -31,7 +33,7 @@ private fun Written.find(line: Line, looked: InMessages, opens: Boolean): Notice
     // In a conversation of many it says whose words these are.
     val by = line.who?.takeIf { !line.mine && title != null && it != title }
     val piece = pieceOf(line.said, looked)
-    val said = Said(title ?: line.who.orEmpty(), if (by == null) piece else "$by: $piece", line.mine, line.time, byWho = rest.isEmpty())
+    val said = Quote(title ?: line.who.orEmpty(), if (by == null) piece else "$by: $piece", line.mine, line.time, byWho = rest.isEmpty())
     return NoticedIn(this, line, said, note.shortcut.takeIf { opens })
 }
 

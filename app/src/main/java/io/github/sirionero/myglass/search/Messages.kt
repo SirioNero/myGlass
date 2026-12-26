@@ -76,10 +76,10 @@ internal class ByNumber(people: List<Named<Person>>) {
  * [piece] of it that has what was looked for, and when it came. It was found [byWho] when all that was typed is in that name or
  * number, and not only in what is written.
  */
-class Said(val who: String, val piece: String, val mine: Boolean, val time: Long, val byWho: Boolean)
+class Quote(val who: String, val piece: String, val mine: Boolean, val time: Long, val byWho: Boolean)
 
 /** A text [message] that was found, and the [person] who wrote it, if the address book has one with that number. */
-class SaidIn(val message: Message, val person: Person?, val said: Said)
+class SaidIn(val message: Message, val person: Person?, val said: Quote)
 
 /**
  * The first [most] of these messages that have what is [wanted], in the order they are in, which is from the newest: each of the
@@ -105,7 +105,7 @@ internal fun List<Message>.find(wanted: Wanted, most: Int, people: ByNumber? = n
         }
         if (!rest.all { looked.has(one.words, it) }) continue
         val person = people?.get(one.who)?.it
-        found += SaidIn(one, person, Said(person?.name ?: shown(one.who.number), pieceOf(one.said, looked), one.mine, one.time, byWho = rest.isEmpty()))
+        found += SaidIn(one, person, Quote(person?.name ?: shown(one.who.number), pieceOf(one.said, looked), one.mine, one.time, byWho = rest.isEmpty()))
     }
     return found
 }

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -103,7 +104,8 @@ private class Shown(var typed: String, var first: Group?)
  * the groups, and which "Go" opens.
  *
  * [padding] is the room around all this, which the field and the keyboard take, and [field] says where the field ends.
- * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them.
+ * [extent] is told where it all is; an [app] is drawn, and answers the finger, as in the list of all of them. The state that
+ * the Home has [kept] for the rows is not for them any more, see below: it can go from there too.
  */
 @Composable
 fun SearchResults(
@@ -111,12 +113,15 @@ fun SearchResults(
     typed: String,
     apps: List<AppEntry>,
     cols: Int,
-    list: LazyListState,
+    @Suppress("UNUSED_PARAMETER") kept: LazyListState,
     padding: PaddingValues,
     field: () -> Int,
     extent: Extent,
     app: @Composable (AppEntry) -> Unit,
 ) {
+    // It goes with the rows: the state of a list holds all that the list showed last, and one that is there as long as the Home
+    // is would have what somebody wrote in its memory until something else is looked for.
+    val list = rememberLazyListState()
     val search = searching.search
     val sources = searching.sources
     val ready by search.ready.collectAsStateWithLifecycle()

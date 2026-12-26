@@ -33,6 +33,9 @@ import java.io.File
 import java.io.IOException
 import java.util.Locale
 
+/** What was read for a search stays in the memory this long after it, for the next one. */
+internal const val RESTS = 60_000L
+
 /**
  * Looks for what is typed among everything the phone can open. What is typed stays here: it is written nowhere, not even
  * in the log.
@@ -191,7 +194,7 @@ class Search private constructor(private val context: Context) {
     fun rest() {
         resting?.cancel()
         resting = scope.launch {
-            delay(60_000)
+            delay(RESTS)
             for (group in Group.entries) source(group).memory?.drop()
         }
     }
