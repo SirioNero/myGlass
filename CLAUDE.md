@@ -1298,8 +1298,8 @@ Difetti noti:
       Impostazioni.
   - Nei risultati del debug le foto dei gruppi stanno tutte insieme (due con lo stesso nome fanno una corsa rossa), e i testi
     sono uno per nome, con la parte di ogni gruppo sotto il suo: `crash.txt`, vuoto se ogni gruppo è arrivato in fondo
-    e myGlass non è mai caduta, `log.txt`,
-    `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` da 10 a 11 minuti, gli altri da
+    e myGlass non è mai caduta (un gruppo in cui è caduta finisce le sue foto, poi è rosso, e dice cosa è caduto e dove,
+    come i controlli della release), `log.txt`, `memory.txt`… In `timings.txt` c'è quanto è durato ognuno: il 26 dicembre 2026 `turned` da 10 a 11 minuti, gli altri da
     5 a 9, e la corsa intera da 13 a 15 (con un emulatore solo erano 40). Un gruppo è pensato per 17 minuti al massimo, e oltre la
     corsa avvisa: le foto che vengono dopo vanno in uno nuovo, una funzione di `preview.sh` col suo nome in `groups`.
   - Una Preview per ramo: una nuova ferma solo quella in corso dello stesso ramo. I risultati vanno su

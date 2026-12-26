@@ -643,6 +643,13 @@ emulator_there
 adb logcat -d -b crash > $out/crash-others.txt
 : > $out/crash.txt
 grep -qE "Process: $app,|>>> $app <<<" $out/crash-others.txt && mv $out/crash-others.txt $out/crash.txt
+# Then the group is red, when it has taken all that it could. What crashed is said as the checks of the release say it:
+# the three lines after the first one that names myGlass, without the time and the tag.
+if [ -s $out/crash.txt ]; then
+  crashed=$(grep -m 1 -A 3 -E "Process: $app,|>>> $app <<<" $out/crash.txt | tail -n +2 |
+    sed -E 's/^[^ ]+ [^ ]+ +[0-9]+ +[0-9]+ [A-Z] [^:]*: //; s/^[[:space:]]+//' | awk 'NR > 1 { printf " | " } { printf "%s", $0 }')
+  echo "::error title=$group::myGlass crashed: ${crashed//%/%25}. All of it is in crash.txt"
+fi
 # Not what AppsFilter says: 260 lines with the name of myGlass each time it starts, and the last 300 were those. Nor
 # what Android says of the APKs of other apps that it has done with, a line for each: a fifth of what was left.
 # Of AndroidRuntime only what went wrong: each command of adb writes five lines with that tag, a third of the 300.
@@ -663,4 +670,4 @@ fi
 # One that stopped answering for a while leaves some pictures empty.
 empty=$(find $out -name '*.png' -size 0 | wc -l)
 [ $empty = 0 ] || echo "::error title=$group::The emulator stopped answering for a while: $empty of its pictures are empty"
-[ $empty = 0 ]
+[ $empty = 0 ] && [ ! -s $out/crash.txt ]
