@@ -1,0 +1,301 @@
+--- library ---
+12-23 09:41:07.571   562  2306 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:07.571   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.573   562  2306 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.606  5538  5542 I ero.myglass.dev: Compiler allocated 6704KB to compile kotlin.Unit io.github.sirionero.myglass.home.HomeScreenKt.Home$lambda$0(io.github.sirionero.myglass.home.HomeState, io.github.sirionero.myglass.Settings, java.util.List, androidx.compose.runtime.State, androidx.compose.ui.unit.LayoutDirection, androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-23 09:41:00.290   562  1348 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.645  5538  5538 E FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@io.github.sirionero.myglass.dev>
+12-23 09:41:00.006  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:c5d200b7: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:00.019  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:e4d1fcea: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-23 09:41:00.088   562  2306 D ImeInsetsSourceProvider: showImePostLayout cancelled, isScheduledAndReadyToShowIme: false, mImeRequester: Window{f389f63 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, serverVisible: false, frozen: false, mWindowContainer is: non-null, windowState: Window{5e6857d u0 InputMethod}, isDrawn: false, mGivenInsetsPending: false, dcTarget: Window{f389f63 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, controlTarget: Window{f389f63 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.088   562  2306 I ImeTracker: io.github.sirionero.myglass.dev:c5d200b7: onCancelled at PHASE_WM_SHOW_IME_RUNNER
+12-23 09:41:00.247  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:e4d1fcea: onShown
+12-23 09:41:03.725  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 12MB AllocSpace bytes, 30(2696KB) LOS objects, 49% free, 10MB/21MB, paused 309us,19.124ms total 153.163ms
+12-23 09:41:01.609  5538  5538 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.sirionero.myglass.dev>
+12-23 09:41:06.100   562   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:06.100   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.103   562  1989 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.120  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:571cc501: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:06.120  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:be702dbf: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-23 09:41:06.129  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:be702dbf: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:06.130  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:6a959a8e: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-23 09:41:06.130  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:571cc501: onHidden
+12-23 09:41:06.131   562   679 I ImeTracker: io.github.sirionero.myglass.dev:6a959a8e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:07.616   562   579 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:07.617   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.619   562  1348 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.137  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 6(912KB) LOS objects, 49% free, 17MB/34MB, paused 131us,6.745ms total 192.402ms
+12-23 09:41:08.657  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 25MB AllocSpace bytes, 18(1368KB) LOS objects, 49% free, 17MB/34MB, paused 214us,12.369ms total 280.076ms
+12-23 09:41:09.192  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 23MB AllocSpace bytes, 32(3152KB) LOS objects, 46% free, 27MB/51MB, paused 199us,8.890ms total 321.665ms
+12-23 09:41:09.879  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 48MB AllocSpace bytes, 60(6228KB) LOS objects, 43% free, 31MB/55MB, paused 2.786ms,9.385ms total 502.050ms
+12-23 09:41:10.341  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 48MB AllocSpace bytes, 38(3740KB) LOS objects, 49% free, 17MB/34MB, paused 361us,1.986ms total 164.666ms
+12-23 09:41:10.886  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 32MB AllocSpace bytes, 23(2144KB) LOS objects, 42% free, 32MB/56MB, paused 3.193ms,7.866ms total 449.088ms
+12-23 09:41:11.489  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 47MB AllocSpace bytes, 87(7900KB) LOS objects, 49% free, 13MB/27MB, paused 157us,4.054ms total 249.473ms
+12-23 09:41:00.552   562  2306 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:02.382  5538  5538 E FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@io.github.sirionero.myglass.dev>
+12-23 09:41:00.005  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:45b4791d: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:00.012  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:b15de9e2: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-23 09:41:00.147   562  5536 D ImeInsetsSourceProvider: showImePostLayout cancelled, isScheduledAndReadyToShowIme: false, mImeRequester: Window{f389f63 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, serverVisible: false, frozen: false, mWindowContainer is: non-null, windowState: Window{5e6857d u0 InputMethod}, isDrawn: false, mGivenInsetsPending: false, dcTarget: Window{f389f63 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, controlTarget: Window{f389f63 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.147   562  5536 I ImeTracker: io.github.sirionero.myglass.dev:45b4791d: onCancelled at PHASE_WM_SHOW_IME_RUNNER
+12-23 09:41:00.336  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:b15de9e2: onShown
+12-23 09:41:00.239  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 16MB AllocSpace bytes, 15(1596KB) LOS objects, 50% free, 15MB/30MB, paused 205us,3.973ms total 205.322ms
+12-23 09:41:03.774  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 17MB AllocSpace bytes, 17(1568KB) LOS objects, 49% free, 11MB/22MB, paused 234us,3.573ms total 158.869ms
+12-23 09:41:01.383  5538  5538 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.sirionero.myglass.dev>
+12-23 09:41:03.448   562   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.449   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:03.451   562  5490 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:03.464  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:823469a5: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:03.464  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:2481358b: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-23 09:41:03.499  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:2481358b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:03.500  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:e76eca66: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-23 09:41:03.500  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:823469a5: onHidden
+12-23 09:41:03.500   562   679 I ImeTracker: io.github.sirionero.myglass.dev:e76eca66: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:04.962   562  1348 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:04.962   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:04.965   562  1989 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.261   562  2306 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.618  5538  5538 E FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@io.github.sirionero.myglass.dev>
+12-23 09:41:02.484  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:f2222c0b: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:02.489  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:5ddb1391: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-23 09:41:00.269  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:5ddb1391: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:00.290  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:f2222c0b: onShown
+12-23 09:41:03.895  5538  5538 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.sirionero.myglass.dev>
+12-23 09:41:03.601   562   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.601   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:03.603   562  1041 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:03.616  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:81384b86: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:03.616  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:fbc3f4eb: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-23 09:41:03.630  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:fbc3f4eb: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:03.631  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:898f3da1: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-23 09:41:03.636   562   679 I ImeTracker: io.github.sirionero.myglass.dev:898f3da1: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:03.636  5538  5538 I ImeTracker: io.github.sirionero.myglass.dev:81384b86: onHidden
+12-23 09:41:04.075  5538  5543 I ero.myglass.dev: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 16(752KB) LOS objects, 49% free, 10MB/21MB, paused 118us,218.625ms total 454.561ms
+12-23 09:41:05.112  6627  6627 W sh      : type=1400 audit(0.0:31): avc:  denied  { ioctl } for  path="socket:[85490]" dev="sockfs" ino=85490 ioctlcmd=0x5401 scontext=u:r:runas_app:s0:c148,c256,c512,c768 tcontext=u:r:su:s0 tclass=unix_stream_socket permissive=0 app=io.github.sirionero.myglass.dev
+12-23 09:41:05.112  6627  6627 W sh      : type=1400 audit(0.0:32): avc:  denied  { ioctl } for  path="socket:[85492]" dev="sockfs" ino=85492 ioctlcmd=0x5401 scontext=u:r:runas_app:s0:c148,c256,c512,c768 tcontext=u:r:su:s0 tclass=unix_stream_socket permissive=0 app=io.github.sirionero.myglass.dev
+12-23 09:41:05.168   562   644 I WindowManager: WIN DEATH: Window{f389f63 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.168   562   644 W InputManager-JNI: Input channel object 'f389f63 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 09:41:05.169   562   579 I ImeTracker: io.github.sirionero.myglass.dev:f1ae4723: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-23 09:41:05.169   562  1348 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 5538) has died: fg  TOP 
+12-23 09:41:05.169   562   579 I ImeTracker: io.github.sirionero.myglass.dev:f1ae4723: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:05.185   562   596 I ActivityManager: Start proc 6636:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.202  6636  6636 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:05.212  6636  6636 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:05.213  6636  6636 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:05.213  6636  6636 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:05.260  6636  6636 W ziparchive: Unable to open '/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.dm': No such file or directory
+12-23 09:41:05.260  6636  6636 W ziparchive: Unable to open '/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.dm': No such file or directory
+12-23 09:41:05.329  6636  6636 D nativeloader: Configuring clns-7 for other apk /data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/lib/x86_64:/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.sirionero.myglass.dev
+12-23 09:41:05.413  6636  6653 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:05.413   562   644 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.449   562  1348 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.451  6636  6636 W HWUI    : Unknown dataspace 0
+12-23 09:41:05.539  6636  6636 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:05.563   562  1348 D CoreBackPreview: Window{56700e8 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@11f4394, mPriority=0, mIsAnimationCallback=false}
+12-23 09:41:05.595  6636  6656 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.624  6636  6640 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:05.724   562   679 I ImeTracker: io.github.sirionero.myglass.dev:5bcb15ba: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:05.724   562   679 I ImeTracker: io.github.sirionero.myglass.dev:5bcb15ba: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:07.229   562   644 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:07.229   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.634  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 46MB AllocSpace bytes, 95(5340KB) LOS objects, 49% free, 12MB/24MB, paused 228us,1.451ms total 366.456ms
+12-23 09:41:07.753   562   644 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:07.973  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 24MB AllocSpace bytes, 23(2300KB) LOS objects, 49% free, 14MB/28MB, paused 3.021ms,10.945ms total 240.505ms
+12-23 09:41:09.043  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 29MB AllocSpace bytes, 20(2072KB) LOS objects, 42% free, 32MB/56MB, paused 224us,8.226ms total 794.172ms
+12-23 09:41:09.841  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 48MB AllocSpace bytes, 55(5548KB) LOS objects, 46% free, 27MB/51MB, paused 592us,3.866ms total 492.737ms
+12-23 09:41:10.713  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 44MB AllocSpace bytes, 51(4284KB) LOS objects, 49% free, 16MB/32MB, paused 397us,1.461ms total 136.113ms
+12-23 09:41:11.184  6636  6676 D ProfileInstaller: Installing profile for io.github.sirionero.myglass.dev
+12-23 09:41:11.191  6636  6640 I ero.myglass.dev: Compiler allocated 6704KB to compile kotlin.Unit io.github.sirionero.myglass.home.HomeScreenKt.Home$lambda$0(io.github.sirionero.myglass.home.HomeState, io.github.sirionero.myglass.Settings, java.util.List, androidx.compose.runtime.State, androidx.compose.ui.unit.LayoutDirection, androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-23 09:41:11.444  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 33MB AllocSpace bytes, 48(4884KB) LOS objects, 49% free, 10MB/21MB, paused 2.084ms,3.200ms total 591.455ms
+12-23 09:41:11.896  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 32(2544KB) LOS objects, 49% free, 8498KB/16MB, paused 2.921ms,2.603ms total 106.261ms
+12-23 09:41:00.728   562  1348 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.005  6636  6636 I ImeTracker: io.github.sirionero.myglass.dev:5b438254: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:00.017  6636  6636 I ImeTracker: io.github.sirionero.myglass.dev:c0c078a6: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-23 09:41:00.260   562  5073 D ImeInsetsSourceProvider: showImePostLayout cancelled, isScheduledAndReadyToShowIme: false, mImeRequester: Window{56700e8 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, serverVisible: true, frozen: false, mWindowContainer is: non-null, windowState: Window{5e6857d u0 InputMethod}, isDrawn: false, mGivenInsetsPending: false, dcTarget: Window{56700e8 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, controlTarget: Window{56700e8 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.260   562  5073 I ImeTracker: io.github.sirionero.myglass.dev:5b438254: onCancelled at PHASE_WM_SHOW_IME_RUNNER
+12-23 09:41:00.293  6636  6636 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=io.github.sirionero.myglass.dev
+12-23 09:41:00.331  6636  6636 I ImeTracker: io.github.sirionero.myglass.dev:c0c078a6: onShown
+12-23 09:41:00.520  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 8574KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 10MB/20MB, paused 208us,7.096ms total 140.237ms
+12-23 09:41:00.220  6636  6641 I ero.myglass.dev: Background concurrent mark compact GC freed 9160KB AllocSpace bytes, 1(20KB) LOS objects, 49% free, 10MB/21MB, paused 3.250ms,8.238ms total 67.978ms
+12-23 09:41:00.900  6636  6636 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.sirionero.myglass.dev>
+12-23 09:41:04.807   562   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:04.807   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:04.810   562  5073 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:04.827  6636  6636 I ImeTracker: io.github.sirionero.myglass.dev:2c0d84ee: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:04.827  6636  6636 I ImeTracker: io.github.sirionero.myglass.dev:af631f0a: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-23 09:41:04.865  6636  6636 I ImeTracker: io.github.sirionero.myglass.dev:ff9c1be1: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-23 09:41:04.866   562   679 I ImeTracker: io.github.sirionero.myglass.dev:ff9c1be1: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:04.866  6636  6636 I ImeTracker: io.github.sirionero.myglass.dev:2c0d84ee: onHidden
+12-23 09:41:05.036  6636  6636 I ImeTracker: io.github.sirionero.myglass.dev:af631f0a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:06.316  6937  6937 W sh      : type=1400 audit(0.0:33): avc:  denied  { ioctl } for  path="socket:[87545]" dev="sockfs" ino=87545 ioctlcmd=0x5401 scontext=u:r:runas_app:s0:c148,c256,c512,c768 tcontext=u:r:su:s0 tclass=unix_stream_socket permissive=0 app=io.github.sirionero.myglass.dev
+12-23 09:41:06.316  6937  6937 W sh      : type=1400 audit(0.0:34): avc:  denied  { ioctl } for  path="socket:[87547]" dev="sockfs" ino=87547 ioctlcmd=0x5401 scontext=u:r:runas_app:s0:c148,c256,c512,c768 tcontext=u:r:su:s0 tclass=unix_stream_socket permissive=0 app=io.github.sirionero.myglass.dev
+12-23 09:41:06.382   562  5489 I WindowManager: WIN DEATH: Window{56700e8 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.382   562  1041 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 6636) has died: fg  TOP 
+12-23 09:41:06.382   562  5489 W InputManager-JNI: Input channel object '56700e8 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 09:41:06.383   562  1970 I ImeTracker: io.github.sirionero.myglass.dev:e352582f: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-23 09:41:06.384   562  1970 I ImeTracker: io.github.sirionero.myglass.dev:e352582f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:06.391   562   596 I ActivityManager: Start proc 6947:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:06.415  6947  6947 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:06.428  6947  6947 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:06.428  6947  6947 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:06.428  6947  6947 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:06.469  6947  6947 W ziparchive: Unable to open '/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.dm': No such file or directory
+12-23 09:41:06.469  6947  6947 W ziparchive: Unable to open '/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.dm': No such file or directory
+12-23 09:41:06.541  6947  6947 D nativeloader: Configuring clns-7 for other apk /data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/lib/x86_64:/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.sirionero.myglass.dev
+12-23 09:41:06.630  6947  6963 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:06.630   562  5489 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.674   562   630 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:06.682  6947  6947 W HWUI    : Unknown dataspace 0
+12-23 09:41:06.792  6947  6947 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:06.819   562   630 D CoreBackPreview: Window{66218eb u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cc758c7, mPriority=0, mIsAnimationCallback=false}
+12-23 09:41:06.843  6947  6951 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:06.847  6947  6968 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:06.986   562   679 I ImeTracker: io.github.sirionero.myglass.dev:4162b357: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.986   562   679 I ImeTracker: io.github.sirionero.myglass.dev:4162b357: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:08.419   562  1041 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:08.420   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.617   562   630 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:11.710  6947  6984 D ProfileInstaller: Installing profile for io.github.sirionero.myglass.dev
+12-23 09:41:00.849   562   630 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.025  6947  6947 I ImeTracker: io.github.sirionero.myglass.dev:139c6710: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:00.079  6947  6952 I ero.myglass.dev: Background concurrent mark compact GC freed 23MB AllocSpace bytes, 109(4292KB) LOS objects, 49% free, 8087KB/15MB, paused 302us,2.955ms total 108.167ms
+12-23 09:41:00.177  6947  6947 I ImeTracker: io.github.sirionero.myglass.dev:5cf539e9: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-23 09:41:00.304   562  5489 D ImeInsetsSourceProvider: showImePostLayout cancelled, isScheduledAndReadyToShowIme: false, mImeRequester: Window{66218eb u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, serverVisible: true, frozen: false, mWindowContainer is: non-null, windowState: Window{5e6857d u0 InputMethod}, isDrawn: false, mGivenInsetsPending: false, dcTarget: Window{66218eb u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, controlTarget: Window{66218eb u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.305   562  5489 I ImeTracker: io.github.sirionero.myglass.dev:139c6710: onCancelled at PHASE_WM_SHOW_IME_RUNNER
+12-23 09:41:00.337  6947  6947 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=io.github.sirionero.myglass.dev
+12-23 09:41:00.358  6947  6947 I ImeTracker: io.github.sirionero.myglass.dev:5cf539e9: onShown
+12-23 09:41:00.895  6947  6952 I ero.myglass.dev: Background concurrent mark compact GC freed 9397KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 10MB/21MB, paused 363us,11.238ms total 315.428ms
+12-23 09:41:05.237  6947  6947 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.sirionero.myglass.dev>
+12-23 09:41:03.628   562   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.629   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:03.632   562   630 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:03.656  6947  6947 I ImeTracker: io.github.sirionero.myglass.dev:9d3ca4de: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:03.656  6947  6947 I ImeTracker: io.github.sirionero.myglass.dev:9a0112df: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-23 09:41:03.699  6947  6947 I ImeTracker: io.github.sirionero.myglass.dev:2483f12: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-23 09:41:03.699  6947  6947 I ImeTracker: io.github.sirionero.myglass.dev:9d3ca4de: onHidden
+12-23 09:41:03.699   562   679 I ImeTracker: io.github.sirionero.myglass.dev:2483f12: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:03.857  6947  6947 I ImeTracker: io.github.sirionero.myglass.dev:9a0112df: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:05.182   562  6946 I WindowManager: WIN DEATH: Window{66218eb u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.183   562  4633 I ImeTracker: io.github.sirionero.myglass.dev:9b471683: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-23 09:41:05.183   562  4633 I ImeTracker: io.github.sirionero.myglass.dev:9b471683: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:05.184   562   630 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 6947) has died: fg  TOP 
+12-23 09:41:05.184   562  6946 W InputManager-JNI: Input channel object '66218eb io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 09:41:05.201   562   596 I ActivityManager: Start proc 7258:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.224  7258  7258 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:05.235  7258  7258 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:05.236  7258  7258 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:05.236  7258  7258 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:05.277  7258  7258 W ziparchive: Unable to open '/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.dm': No such file or directory
+12-23 09:41:05.277  7258  7258 W ziparchive: Unable to open '/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.dm': No such file or directory
+12-23 09:41:05.354  7258  7258 D nativeloader: Configuring clns-7 for other apk /data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/lib/x86_64:/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.sirionero.myglass.dev
+12-23 09:41:05.448  7258  7275 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:05.449   562  6946 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.494   562  6946 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.495  7258  7258 W HWUI    : Unknown dataspace 0
+12-23 09:41:05.591  7258  7258 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:05.620   562  6946 D CoreBackPreview: Window{491543e u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a4a764a, mPriority=0, mIsAnimationCallback=false}
+12-23 09:41:05.652  7258  7279 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:05.676  7258  7262 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:05.821   562   679 I ImeTracker: io.github.sirionero.myglass.dev:e4ff6bb7: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:05.821   562   679 I ImeTracker: io.github.sirionero.myglass.dev:e4ff6bb7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:07.204   562  4630 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:07.205   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:07.480   562  6946 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:10.935   562  2312 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:11.447  7258  7305 D ProfileInstaller: Installing profile for io.github.sirionero.myglass.dev
+12-23 09:41:11.753  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:ac1eeb27: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:11.759  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:76c1bbf5: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-23 09:41:11.841   562   967 D ImeInsetsSourceProvider: showImePostLayout cancelled, isScheduledAndReadyToShowIme: false, mImeRequester: Window{491543e u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, serverVisible: false, frozen: false, mWindowContainer is: non-null, windowState: Window{5e6857d u0 InputMethod}, isDrawn: false, mGivenInsetsPending: false, dcTarget: Window{491543e u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, controlTarget: Window{491543e u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:11.842   562   967 I ImeTracker: io.github.sirionero.myglass.dev:ac1eeb27: onCancelled at PHASE_WM_SHOW_IME_RUNNER
+12-23 09:41:11.986  7258  7258 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=io.github.sirionero.myglass.dev
+12-23 09:41:12.012  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:76c1bbf5: onShown
+12-23 09:41:15.464  7258  7263 I ero.myglass.dev: Background concurrent mark compact GC freed 22MB AllocSpace bytes, 91(3500KB) LOS objects, 49% free, 8028KB/15MB, paused 136us,5.402ms total 43.823ms
+12-23 09:41:15.552  7312  7312 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9594; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 2400); boundsInWindow: Rect(0, 0 - 1080, 2400); packageName: io.github.sirionero.myglass.dev; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-23 09:41:15.556  7312  7312 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@84fd; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(0, 0 - 1080, 2400); boundsInWindow: Rect(0, 0 - 1080, 2400); packageName: io.github.sirionero.myglass.dev; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+12-23 09:41:18.415  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:a028ea7e: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:18.416  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:56395b33: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-23 09:41:18.425  7258  7262 I ero.myglass.dev: Compiler allocated 6676KB to compile kotlin.Unit io.github.sirionero.myglass.home.HomeScreenKt.Home$lambda$0(io.github.sirionero.myglass.home.HomeState, io.github.sirionero.myglass.Settings, java.util.List, androidx.compose.runtime.State, androidx.compose.ui.unit.LayoutDirection, androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+12-23 09:41:18.508  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:56395b33: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:18.561  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:43319ac5: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-23 09:41:18.575   562   679 I ImeTracker: io.github.sirionero.myglass.dev:43319ac5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:18.580  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:a028ea7e: onHidden
+12-23 09:41:18.883  7258  7258 W FrameTracker: Missed App frame:UNKNOWN: 328, 34079, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.sirionero.myglass.dev>
+12-23 09:41:03.050  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:f66956e: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:03.061  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:6390100d: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-23 09:41:03.249  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:6390100d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:03.282  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:f66956e: onShown
+12-23 09:41:03.491  7258  7258 W FrameTracker: Missed App frame:UNKNOWN: 88, 36117, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@io.github.sirionero.myglass.dev>
+12-23 09:41:03.491  7258  7258 W FrameTracker: Missed SF frame:UNKNOWN: 88, 36117, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@io.github.sirionero.myglass.dev>
+12-23 09:41:03.945   562   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.945   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:03.953   562  2312 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:03.997  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:4443d062: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:03.997  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:143018dd: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-23 09:41:04.128  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:14a4fd0f: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-23 09:41:04.128   562   679 I ImeTracker: io.github.sirionero.myglass.dev:14a4fd0f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:04.128  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:4443d062: onHidden
+12-23 09:41:04.232  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:143018dd: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:05.561   562  1970 D CoreBackPreview: Window{491543e u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}: Setting back callback null
+12-23 09:41:05.566   562  6946 W InputManager-JNI: Input channel object '491543e io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 09:41:05.581   562  1970 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.640   562   644 D CoreBackPreview: Window{3c48692 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@febad54, mPriority=0, mIsAnimationCallback=false}
+12-23 09:41:05.693   562  4630 I WindowManager: finishDrawing of relaunch: Window{3c48692 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} 214ms
+12-23 09:41:06.097   562   679 I ImeTracker: io.github.sirionero.myglass.dev:55cd1dcf: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:06.097   562   679 I ImeTracker: io.github.sirionero.myglass.dev:55cd1dcf: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:06.626   926  1991 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:07.677  7258  7263 I ero.myglass.dev: Background concurrent mark compact GC freed 5065KB AllocSpace bytes, 23(1880KB) LOS objects, 49% free, 8980KB/17MB, paused 137us,4.139ms total 112.189ms
+12-23 09:41:08.176  1349  1367 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.581   562  4630 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:08.597   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.857   562  4630 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.455   562   644 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:00.666  7258  7258 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.sirionero.myglass.dev>
+12-23 09:41:01.556  7258  7258 E FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@io.github.sirionero.myglass.dev>
+12-23 09:41:02.479  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:97084461: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:00.000  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:8139686e: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-23 09:41:00.172   562  6946 D ImeInsetsSourceProvider: showImePostLayout cancelled, isScheduledAndReadyToShowIme: false, mImeRequester: Window{3c48692 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, serverVisible: false, frozen: false, mWindowContainer is: non-null, windowState: Window{5e6857d u0 InputMethod}, isDrawn: false, mGivenInsetsPending: false, dcTarget: Window{3c48692 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}, controlTarget: Window{3c48692 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:00.172   562  6946 I ImeTracker: io.github.sirionero.myglass.dev:97084461: onCancelled at PHASE_WM_SHOW_IME_RUNNER
+12-23 09:41:00.263  1724  2847 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:00.676  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:8139686e: onShown
+12-23 09:41:00.368  7258  7263 I ero.myglass.dev: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 12(352KB) LOS objects, 49% free, 12MB/24MB, paused 209us,3.076ms total 159.809ms
+12-23 09:41:03.548   562   584 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-23 09:41:03.549   926   972 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:03.555   562  1830 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:03.571  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:6761e2a7: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-23 09:41:03.571  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:f181cbdd: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-23 09:41:03.581  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:2016e085: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-23 09:41:03.581  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:6761e2a7: onHidden
+12-23 09:41:03.582   562   679 I ImeTracker: io.github.sirionero.myglass.dev:2016e085: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:03.689  7258  7258 I ImeTracker: io.github.sirionero.myglass.dev:f181cbdd: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-23 09:41:05.373   562  6946 I WindowManager: finishDrawing of relaunch: Window{3c48692 u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity} 248ms
+12-23 09:41:05.414   562  6946 W InputManager-JNI: Input channel object '3c48692 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 09:41:05.416   562   644 I WindowManager: setOnBackInvokedCallback(): No window state for package:io.github.sirionero.myglass.dev
+12-23 09:41:05.445   562  2312 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:05.479   562  4630 D CoreBackPreview: Window{40522fd u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@65e75a2, mPriority=0, mIsAnimationCallback=false}
+12-23 09:41:05.596  1349  1367 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:05.622   562   679 I ImeTracker: io.github.sirionero.myglass.dev:797e846e: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:05.638   562   679 I ImeTracker: io.github.sirionero.myglass.dev:797e846e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:05.639  7258  7258 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@io.github.sirionero.myglass.dev>
+12-23 09:41:06.408  7258  7263 I ero.myglass.dev: Background concurrent mark compact GC freed 10MB AllocSpace bytes, 41(2508KB) LOS objects, 49% free, 11MB/22MB, paused 348us,9.469ms total 76.074ms
+12-23 09:41:08.207   562  5071 I WindowManager: WIN DEATH: Window{40522fd u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.208   562  1970 I ActivityManager: Process io.github.sirionero.myglass.dev (pid 7258) has died: fg  TOP 
+12-23 09:41:08.208   562  5071 W InputManager-JNI: Input channel object '40522fd io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 09:41:08.208   562  6946 I ImeTracker: io.github.sirionero.myglass.dev:62dcaeb: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-23 09:41:08.208   562  6946 I ImeTracker: io.github.sirionero.myglass.dev:62dcaeb: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 09:41:08.216   562   596 I ActivityManager: Start proc 7644:io.github.sirionero.myglass.dev/u0a148 for top-activity {io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}
+12-23 09:41:08.240  7644  7644 I ero.myglass.dev: Late-enabling -Xcheck:jni
+12-23 09:41:08.252  7644  7644 I ero.myglass.dev: Using CollectorTypeCMC GC.
+12-23 09:41:08.253  7644  7644 W ero.myglass.dev: Unexpected CPU variant for x86: x86_64.
+12-23 09:41:08.253  7644  7644 W ero.myglass.dev: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-23 09:41:08.304  7644  7644 W ziparchive: Unable to open '/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.dm': No such file or directory
+12-23 09:41:08.304  7644  7644 W ziparchive: Unable to open '/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.dm': No such file or directory
+12-23 09:41:08.382  7644  7644 D nativeloader: Configuring clns-7 for other apk /data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/lib/x86_64:/data/app/~~CQ5Qfh7TKeuLUFjjWazeJA==/io.github.sirionero.myglass.dev-9oJp-tPwWZ3AJ70SRng_kQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.sirionero.myglass.dev
+12-23 09:41:08.470  7644  7663 W ero.myglass.dev: Accessing hidden method Landroid/content/pm/LauncherApps;->getPrivateSpaceSettingsIntent()Landroid/content/IntentSender; (blocked, linking, denied)
+12-23 09:41:08.476   562  1970 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.517   562  5536 D ShortcutService: Getting shortcuts for launcher= io.github.sirionero.myglass.devuser=0 pkg=null
+12-23 09:41:08.519  7644  7644 W HWUI    : Unknown dataspace 0
+12-23 09:41:08.618  7644  7644 W ero.myglass.dev: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-23 09:41:08.650   562  5071 D CoreBackPreview: Window{195978e u0 io.github.sirionero.myglass.dev/io.github.sirionero.myglass.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8d79e9a, mPriority=0, mIsAnimationCallback=false}
+12-23 09:41:08.680  7644  7665 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-23 09:41:08.726  7644  7648 I ero.myglass.dev: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 09:41:08.818   562   679 I ImeTracker: io.github.sirionero.myglass.dev:b104839: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-23 09:41:08.818   562   679 I ImeTracker: io.github.sirionero.myglass.dev:b104839: onCancelled at PHASE_SERVER_SHOULD_HIDE
