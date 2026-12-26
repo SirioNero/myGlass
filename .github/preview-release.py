@@ -8253,23 +8253,32 @@ def dotted(box):
 def ringed(box, names):
     """How far the colour of the rim is from that of the dot in it, as WCAG counts it, from 1 for the same: for each of these
     dots of a frame, on whichever of two sides it is less. A dot is seen on whatever is behind it because it has two colours
-    that are far from each other: one of the two is far from any other."""
-    accent = bytes.fromhex(json.loads(Path(f"app/src/main/assets/themes/{theme_of(settings())}.json").read_text())["accent"][1:])
+    that are far from each other: one of the two is far from any other. And how far each dot goes from its middle, in dp."""
+    accent = bytes.fromhex(themed("accent")[1:])
 
     def light(colour):
         return sum(share * (one / 12.92 if one <= 0.04 else ((one + 0.055) / 1.055) ** 2.4) for share, one in zip((0.2126, 0.7152, 0.0722), (part / 255 for part in colour)))
 
-    # In the middle of the rim, which is 1.5 dp around the 4.5 of the dot; aslant, because the line of the frame isn't there. A
-    # part of it is out of the box.
+    # A part of a dot is out of the box.
     left, top, right, bottom = box[0] - dp(8), box[1] - dp(8), box[2] + dp(8), box[3] + dp(8)
-    rows, aslant, found = pixels((left, top, right, bottom)), round(dp(5.25) * 0.7071), {}
+    rows, reach, rims, large = pixels((left, top, right, bottom)), dp(5.25), {}, {}
+    at = lambda x, y: rows[y - top][(x - left) * 4:][:3]
+
+    def within(x, y):
+        """All that there is of the accent as far from here as the middle of the rim: in it there is nothing of the line."""
+        return [(a, b) for b in range(y - reach, y + reach + 1) for a in range(x - reach, x + reach + 1)
+                if (a - x) ** 2 + (b - y) ** 2 <= reach ** 2 and all(abs(one - other) <= 40 for one, other in zip(at(a, b), accent))]
+
     for name, (x, y) in dots(box).items():
         if name in names:
-            across, down = 1 if "right" in name else -1, 1 if "bottom" in name else -1
-            sides = [((x + across * way - left) * 4, y + down * way - top) for way in (aslant, -aslant)]
-            pairs = [sorted((light(accent), light(rows[row][at:at + 3]))) for at, row in sides]
-            found[name] = min((more + 0.05) / (less + 0.05) for less, more in pairs)
-    return found
+            # The rim is 1.5 dp, which are four pixels, and a dot can lie one or two beside where it is counted to be: its middle is
+            # that of all that there is of its colour. Aslant from there, because the line of the frame isn't.
+            x, y = (round(sum(ways) / len(ways)) for ways in zip(*within(x, y) or [(x, y)]))
+            across = 1 if ("right" in name) == ("bottom" in name) else -1
+            pairs = [sorted((light(accent), light(at(x + across * way, y + way)))) for way in (round(reach * 0.7071), -round(reach * 0.7071))]
+            rims[name] = min((more + 0.05) / (less + 0.05) for less, more in pairs)
+            large[name] = (len(within(x, y)) / 3.1416) ** 0.5 / dp(100) * 100
+    return rims, large
 
 
 def arced(box, ink=None):
@@ -8717,7 +8726,10 @@ def resize_seen():
                 if there != wanted:
                     raise Wrong(f"{ground}: around {name} there are dots on {sorted(there)}, and not on {sorted(wanted)}")
                 picture(f"resize-seen-{ground}-{short}")
-                rims = ringed(boxes[name], wanted)
+                rims, large = ringed(boxes[name], wanted)
+                # The points on its edge are not all counted: one of 4.5 is 4.4. Larger ones lay on the buttons of what is beside it.
+                if not all(4.1 < one < 4.6 for one in large.values()):
+                    raise Wrong(f"{ground}: around {name} a dot should go 4.5 dp from its middle, and they go { {dot: round(one, 1) for dot, one in large.items()} }")
                 if min(rims.values()) < RINGED:
                     raise Wrong(f"{ground}: around {name} the rim of the dots is too near to the colour of the dots, and a dot like that is lost on some photo: { {dot: round(far, 1) for dot, far in rims.items()} }, of {RINGED}. It should be of the colour of the panels of the theme, as it was drawn")
                 least = min(least, *rims.values())
