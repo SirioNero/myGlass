@@ -571,7 +571,7 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     Due tocchi in fretta disfano una cosa sola: chi tocca due volte quella voleva, e l'altra nessuno la potrebbe rifare. Il
     secondo non fa niente se scende entro 300 ms da quando il primo ha disfatto (`TWICE`). Quello che torna si salva subito, e
     non dopo il quarto di secondo di sempre: finché non è scritto, una myGlass chiusa a forza riparte da un file che non lo ha, e
-    allora il widget e la scorciatoia sono persi. Resta scoperto il tempo di scrivere il file, pochi millesimi.
+    allora il widget e la scorciatoia sono persi.
   - Quello che un passo tiene resta di myGlass anche per Android: l'id del widget di un'altra app, e una scorciatoia, che da
     qui nessuno potrebbe rifare. Chi ne parla con Android (`Guests`, `Pins`) guarda la Home e i passi insieme (`Undo.seen`), e
     li lascia andare quando i passi se ne vanno. La riga di una scorciatoia tolta e non ancora lasciata dice `taken`, in
@@ -608,8 +608,8 @@ Rispondi sempre in **italiano**. Codice, commenti e commit in inglese.
     cella al più. Se la cornice se ne va a metà strada il widget va avanti da solo, da dove lo si vedeva.
   - Il filo è 4 dp fuori dalla lastra (`APART`), uguale per ogni widget: uno senza niente dietro comincia proprio sul suo bordo,
     e a 2 dp il punto di sinistra stava a 3 dp dalla prima cifra dell'orologio grande. A 5, coi punti più grandi, quello in basso
-    copriva il tasto che toglie il riquadro sotto. Col suo bordo un punto è largo 12 dp, e a 4 non copre il vicino né il suo
-    tasto, e non esce dallo schermo (`SizeFrameTest`). Un arco è a 2 (`ARC_APART`).
+    copriva il tasto che toglie il riquadro sotto. Col suo bordo un punto è largo 12 dp, e a 4 non copre il vicino
+    (`SizeFrameTest`) né il suo tasto (`MinusTest`), e non esce dallo schermo. Un arco è a 2 (`ARC_APART`).
   - Un punto e un arco si prendono da 24 dp dal loro centro. Sotto l'ultima riga, dove ci sono i tasti, solo da 14 (`NEAR`):
     il punto in basso è lì a 7 dp da loro, e un dito che mira a lui scende tante volte sotto il centro quante sopra. Un
     arco lascia al widget il dito che è più vicino al centro di un riquadro: in una griglia fitta uno di una cella si
