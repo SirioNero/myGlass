@@ -71,6 +71,7 @@ import io.github.sirionero.myglass.glass.glass
 import io.github.sirionero.myglass.guest.Behind
 import io.github.sirionero.myglass.guest.Guest
 import io.github.sirionero.myglass.guest.Guests
+import io.github.sirionero.myglass.guest.Tone
 import io.github.sirionero.myglass.guest.backing
 import io.github.sirionero.myglass.guest.guestRound
 import io.github.sirionero.myglass.myGlass
@@ -120,7 +121,11 @@ fun GuestTile(
     // While a size is tried its pane is the one it had, as those of the other widgets are: none comes or goes under the finger.
     val trying by remember { derivedStateOf { state.trial != null } }
     var place by remember { mutableStateOf(cells) }
-    if (!trying) place = cells
+    var tone by remember(guest.id) { mutableStateOf(guests.tones[guest.id]) }
+    if (!trying) {
+        place = cells
+        tone = guests.tones[guest.id]
+    }
     val glide = rememberGlide(tile.id, cells, frame, framed)
     val sizes = sizeActions(tile, frame)
     val round = guestRound(size.width.value - WIDGET_ROOM.value * 2, size.height.value - WIDGET_ROOM.value * 2).dp
@@ -191,7 +196,7 @@ fun GuestTile(
         ) {
             val inside = Modifier.size(size).padding(WIDGET_ROOM)
             if (there) {
-                val behind = paneBehind(guest, guests, place, round)
+                val behind = paneBehind(guest, guests, place, tone, round)
                 val pane = behind.pane
                 if (pane != null) Box(inside.glass(pane, theme.under(pane.tint != null)))
                 Spacer(inside.graphicsLayer { }.thread(round, state.editing && !framed && pane == null))
@@ -222,12 +227,11 @@ tailrec fun Context.activity(): Activity? = when (this) {
  * when the theme, the wallpaper, the place or what the widget looks like change, and never while something is drawn.
  */
 @Composable
-private fun paneBehind(guest: Guest, guests: Guests, place: Rect, round: Dp): Behind {
+private fun paneBehind(guest: Guest, guests: Guests, place: Rect, tone: Tone?, round: Dp): Behind {
     val theme = LocalTheme.current.own
     val glass = theme.look.glass
     val backdrop = LocalBackdrop.current ?: return Behind(lost = false, pane = null)
     val ground = remember(backdrop, place) { backdrop.lightUnder(place) }
-    val tone = guests.tones[guest.id]
     val was = guests.behind[guest.id]
     // One that came by itself stays for longer. One that was put by hand says nothing of what the Home would do without it, which is
     // what taking it away goes back to.
