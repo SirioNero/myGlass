@@ -3616,6 +3616,43 @@ def measures():
     return said
 
 
+def menu_moves():
+    """The menu of an app, held while the page of the measures records, and closed with Back: what comes behind it and goes
+    is drawn, and the Home is worked out again only as the menu comes and as it goes, its tiles not at all."""
+    home()
+    name = PHONE_SETTINGS[0]
+    if not find(name):
+        raise Unseen(f"{name} is not on the Home to be held. On the screen: {words()}")
+    at = centre(find(name))
+    still = colours()
+    moved, menu = 0, False
+
+    def record():
+        nonlocal moved, menu
+        look()
+        bring("Misure")
+        go(lambda: tap("Misure"), "Registra 10 secondi", "Memoria in uso")
+        tap("Registra 10 secondi")
+        # It begins when the page has gone.
+        time.sleep(2)
+        touch("swipe", *at * 2, 900)
+        menu = wait("Informazioni app", within=5)
+        raw = adb("exec-out", "screencap", binary=True)
+        moved = apart(colours(raw), still)
+        (OUT / "menu-moves-open.png").write_bytes(packed(raw))
+        touch("keyevent", "KEYCODE_BACK")
+
+    go(record, "Dieci secondi di Home", fault=Wrong, within=30)
+    frames, homes, tiles, panes, shaders = measured()
+    said = f"{frames} frames: the Home worked out again {homes} times and its tiles {tiles}, {panes} panes of glass drawn, {shaders} shaders made; the screen {moved:.0f} apart from the Home with the menu"
+    if not menu:
+        raise Unseen(f"the menu did not open while it was measured. {said}")
+    # Once as the menu comes and once as it goes: what it is of, and the shade of the rest, are drawn where they are.
+    if homes > 2 or tiles > 1 or shaders:
+        raise Wrong(f"while a menu came and went, myGlass did what it should not. {said}")
+    return said
+
+
 def inset(ground, framed):
     """How far in from its edge a widget lays its parts out, in dp: `Base.inset` in widget/Stand.kt, the one place that
     says so in myGlass. Only one with no ground of its own, on the pane of the theme that came under it."""
@@ -4095,6 +4132,35 @@ def memory_folder():
     go(lambda: touch("keyevent", "KEYCODE_BACK"), "Cerca")
     weigh("folder-closed")
     return f"on the graphics card {closed:.1f} MB with the folders on the Home, and {opened:.1f} with one of {count} apps open"
+
+
+def memory_menu():
+    """With the menu of an app open, held on the Home and in the list of all of them: what comes behind a menu is drawn as it
+    comes, and is no picture of its own. Each once the menu has gone again too."""
+    name = PHONE_SETTINGS[0]
+    home()
+    _, closed, spare = weigh("menu-closed")
+    held_menu(name, "Informazioni app", fault=Unseen)
+    _, opened, spare_open = weigh("menu-open")
+    picture("memory-menu-open")
+
+    def back():
+        touch("keyevent", "KEYCODE_BACK")
+        if not on_screen(lambda: not find("Informazioni app")):
+            raise Unseen(f"Back did not close the menu of {name}. On the screen: {words()}")
+
+    back()
+    _, gone, _ = weigh("menu-gone")
+    app_list()
+    _, listed, spare_list = weigh("menu-list")
+    held_menu(name, "Informazioni app", fault=Unseen)
+    _, listed_open, spare_list_open = weigh("menu-list-open")
+    picture("memory-menu-list-open")
+    back()
+    home()
+    return (f"on the graphics card {closed:.1f} MB on the Home ({closed - spare:.1f} in use), {opened:.1f} with the menu of {name} open"
+            f" ({opened - spare_open:.1f} in use) and {gone:.1f} once it has gone; in the list of the apps {listed:.1f} ({listed - spare_list:.1f}"
+            f" in use), and {listed_open:.1f} with its menu open ({listed_open - spare_list_open:.1f} in use)")
 
 
 def memory_guest():
@@ -12055,6 +12121,7 @@ STEPS = [
     ("theme-delete", "the imported theme deleted while it is on", delete_theme),
     ("licenses", "the licenses at the end of Aspetto open and can be read", licenses),
     ("measures", "the page of the measures records the Home while the list of the apps moves, and the Home is not worked out again for it", measures),
+    ("menu-moves", "and while the menu of an app comes and goes: the Home is worked out again only for that, its tiles not at all", menu_moves),
     # After the ones above: they leave a Home of their own.
     ("widget-bare", "a widget of the first Home lies right on the wallpaper where it is read, and has the pane of the theme where it or the one beside it isn't", widget_bare),
     ("widget-glass", "the glass of a widget of myGlass is taken away and put back from its menu", widget_glass),
@@ -12063,6 +12130,7 @@ STEPS = [
     ("memory-tour", "what myGlass holds on the graphics card as the Home starts, and back from the list of the apps and from Aspetto", memory_tour),
     # As it comes, in the pictures that the check before it has taken.
     ("page-whole", "Aspetto is whole as it comes over the Home and as it goes: it is not cut off on its way", page_whole),
+    ("memory-menu", "and with the menu of an app open, on the Home and in the list of the apps", memory_menu),
     ("memory-folder", "and with folders on the Home, one of them open", memory_folder),
     ("memory-guest", "and with a widget of another app on the Home", memory_guest),
     ("memory-wallpaper", "and when it is the wallpaper of the phone too", memory_wallpaper),
