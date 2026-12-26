@@ -24,7 +24,8 @@ versione non si ferma per un pezzo solo.
   permessi nuovi, spenti finché non li accendi tu», con le parole che si leggono sullo schermo). Ogni promessa si controlla sulle foto
   di quella versione. Se la 0.5.0 non è mai uscita, le sue novità vengono qui: prima quelle che si vedono di più.
 - **`README.md`**, nelle due lingue: tornano le righe della ricerca nuova (f62af8e8 in `feature/focus-next`, e i commit che toccano
-  `README.md` in `feature/search-sources`), con quello che c'è in più: conversazioni, musica, «Annulla». Niente su cose che non ci sono.
+  `README.md` nella storia delle fonti: le frasi su chat e canzoni sono in `d351a378:README.md`), con quello che c'è in più: conversazioni,
+  musica, «Annulla». Niente su cose che non ci sono.
   La tabella delle foto si rifà tutta con `readme-photos.py` dalle corse intere del codice finale; `home-dark` e `photo` sono quelle che
   cambiano di più. Quella della ricerca deve far vedere app, una conversazione, una canzone e un contatto, tutti coi nomi finti della
   Preview: se non c'è una foto così si prende dal gruppo `sources-seen`.
