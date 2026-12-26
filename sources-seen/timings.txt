@@ -1,0 +1,8 @@
+sources-seen
+     66 s  before this script: the emulator made and started
+     25 s  before its checks, the release installs
+     11 s  before its checks, myGlass is started for the first time, and Aspetto closed
+      4 s  before its checks, the friend is installed, and tells Android about its conversations
+    160 s  sources-themes
+      3 s  the logs, at the end
+    203 s  all of sources-seen: 997 s before the 1200 s after which no other check starts
